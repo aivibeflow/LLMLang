@@ -1,6 +1,9 @@
-//! Integration tests of the unified dependency-family migration (plan item
-//! 109): the end-to-end chain, the fail-closed refusal gates, the identity
-//! preservation, the staged swap and the journal recovery.
+//! Integration tests of the unified migration over the historical profiles:
+//! the dependency family (plan item 109) and the native-import family (plan
+//! item 110): the end-to-end chain, the fail-closed refusal gates, the
+//! linkage-policy mapping through the proven evidence, the V15 inline
+//! c_import materialization, the identity preservation, the staged swap and
+//! the journal recovery.
 
 use super::*;
 use crate::tests::private_state_directory;
@@ -671,6 +674,153 @@ fn system_linkage_evidence_on_a_static_archive_refuses() {
 }
 
 #[test]
+fn system_library_without_evidence_refuses_the_package() {
+    let directory = private_state_directory();
+    let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    let package = author_fixture(&mut server, "fixture_sys", &[], &[
+        json!({"op": "put_import", "id": "imp", "provider": {
+            "abi": MACOS_ABI, "library": "System", "linkage": "system_library"}}),
+        json!({"op": "put_constant", "id": "c1", "name": "fixture_sys.level",
+               "type": "I64", "value": "5"}),
+    ]);
+    let import_hash = package.tables["imports"].keys().next().unwrap().clone();
+    publish_fixture(&mut server, package);
+    seal_fixture(&server);
+    let state = file_digest(&server.root.join("state.json"));
+    drop(server);
+    // IM-5 (RF-20): a system_library provider without a proven linkage
+    // witness refuses; the migration invents no linkage and no fallback
+    // policy.
+    let error = Server::migrate_unified_copy(directory.path(), None, None).unwrap_err();
+    assert_eq!(
+        error.message,
+        format!("missing proven system linkage for {import_hash}"),
+        "{error}"
+    );
+    assert_nothing_written(directory.path(), &state);
+}
+
+#[test]
+fn linkage_witness_selects_the_stated_policy_without_fallback() {
+    let directory = private_state_directory();
+    let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    // The historical static archive: the provider row itself states the
+    // linkage; the conversion needs no evidence and introduces none.
+    let archive = author_fixture(&mut server, "fixture_arch", &[], &[
+        json!({"op": "put_import", "id": "imp", "provider": {
+            "abi": LINUX_ABI, "library": "support", "linkage": "static_archive"}}),
+        json!({"op": "put_constant", "id": "c1", "name": "fixture_arch.level",
+               "type": "I64", "value": "2"}),
+    ]);
+    let archive_hash = archive.tables["imports"].keys().next().unwrap().clone();
+    let archive_row = archive.tables["imports"].get(&archive_hash).unwrap().clone();
+    publish_fixture(&mut server, archive);
+    // A system_library provider becomes the policy its witness states: a
+    // static witness maps to static_library_only, never to a shared policy.
+    let system = author_fixture(&mut server, "fixture_sys_static", &[], &[
+        json!({"op": "put_import", "id": "imp", "provider": {
+            "abi": MACOS_ABI, "library": "System", "linkage": "system_library"}}),
+        json!({"op": "put_constant", "id": "c1", "name": "fixture_sys_static.level",
+               "type": "I64", "value": "3"}),
+    ]);
+    let system_hash = system.tables["imports"].keys().next().unwrap().clone();
+    publish_fixture(&mut server, system);
+    seal_fixture(&server);
+    drop(server);
+
+    let witness = json!({
+        "import_hash": system_hash,
+        "linkage": "static",
+        "source_digest": "cd".repeat(32),
+        "witness": "provider metadata records the linked System archive",
+    });
+    let evidence = json!({
+        "kind": EVIDENCE_KIND,
+        "system_linkages": [witness],
+        "abi_proofs": [],
+    });
+    let report = Server::migrate_unified_copy(directory.path(), Some(&evidence), None).unwrap();
+    assert_eq!(report["converted"].as_array().unwrap().len(), 2, "{report}");
+    let reopened = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    for name in ["fixture_arch", "fixture_sys_static"] {
+        let program = reopened
+            .state
+            .snapshots
+            .values()
+            .find(|program| program.name == name && program.unified)
+            .unwrap_or_else(|| panic!("the {name} conversion is missing"));
+        let imports =
+            llmlang_spg::unified_imports::from_rows(&program.tables["imports"], true).unwrap();
+        assert_eq!(imports.len(), 1, "{imports:?}");
+        // IM-3: the conversion produces only native_package,
+        // static_library_only and shared_library_only; no *_first fallback
+        // policy ever appears.
+        assert!(imports.iter().all(|row| matches!(
+            row.kind,
+            llmlang_spg::unified_imports::ImportType::NativePackage
+                | llmlang_spg::unified_imports::ImportType::StaticLibraryOnly
+                | llmlang_spg::unified_imports::ImportType::SharedLibraryOnly
+        )));
+        // The original linkage policy is unchanged: a historical static
+        // archive stays static, and the system_library import follows its
+        // static witness instead of a shared default.
+        let row = &imports[0];
+        assert_eq!(row.kind, llmlang_spg::unified_imports::ImportType::StaticLibraryOnly);
+        assert_eq!(row.version, None);
+        assert!(row.key().ends_with(":static_library_only"), "{}", row.key());
+    }
+    // MP-3: the static_archive policy names its historical provider row as
+    // the source; the witness-mapped policy names the witness record.
+    let mapping: Value = read_json(&directory.path().join(MAPPING_FILE)).unwrap();
+    let records = mapping["packages"].as_array().unwrap();
+    let archive_record = records
+        .iter()
+        .find(|record| record["package"] == "fixture_arch")
+        .unwrap();
+    assert_eq!(archive_record["imports"][0]["old_kind"], "import_hash");
+    assert_eq!(archive_record["imports"][0]["new_key"], "support:static_library_only");
+    assert_eq!(
+        archive_record["imports"][0]["source"],
+        json!(format!("{:x}", Sha256::digest(serde_json::to_vec(&archive_row).unwrap())))
+    );
+    let system_record = records
+        .iter()
+        .find(|record| record["package"] == "fixture_sys_static")
+        .unwrap();
+    assert_eq!(system_record["imports"][0]["old_kind"], "import_hash");
+    assert_eq!(system_record["imports"][0]["new_key"], "System:static_library_only");
+    assert_eq!(system_record["imports"][0]["source"], witness_digest(&witness));
+}
+
+#[test]
+fn a_refused_body_publishes_no_converted_imports() {
+    let directory = private_state_directory();
+    let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    // The IMPORTS conversion completes at S5; the source body refuses at S7.
+    // The package is one unit: a body refusal publishes nothing, and the
+    // staged swap leaves the directory exactly as it was.
+    let package = author_fixture(&mut server, "fixture_mixed", &[], &[
+        json!({"op": "put_import", "id": "imp", "provider": {
+            "abi": LINUX_ABI, "library": "support", "linkage": "static_archive"}}),
+        json!({"op": "put_function", "id": "double", "signature": "(a: I32) -> I32",
+               "canonical_body": "{ return a + a; }",
+               "provided_contract": {"local": "plain"}}),
+    ]);
+    let old_impl = package.tables["functions"].keys().next().unwrap().clone();
+    publish_fixture(&mut server, package);
+    seal_fixture(&server);
+    let state = file_digest(&server.root.join("state.json"));
+    drop(server);
+    let error = Server::migrate_unified_copy(directory.path(), None, None).unwrap_err();
+    assert_eq!(
+        error.message,
+        format!("function {old_impl} uses the stored source body, which the canonical AST does not admit"),
+        "{error}"
+    );
+    assert_nothing_written(directory.path(), &state);
+}
+
+#[test]
 fn a_plain_function_body_refuses_at_the_projection_gate() {
     let directory = private_state_directory();
     let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
@@ -766,6 +916,176 @@ fn an_inline_c_import_materializes_and_refuses_at_the_abi_gate() {
     assert_eq!(
         error.message,
         "no ABI proof for linux-x86_64-sysv: callingConvention cannot be derived"
+    );
+    assert_nothing_written(directory.path(), &state);
+}
+
+#[test]
+fn v15_inline_c_import_maps_the_witness_policy_before_the_body_refusal() {
+    let directory = private_state_directory();
+    let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    let package = author_fixture(&mut server, "fixture_c_sys", &[], &[
+        json!({"op": "put_function", "id": "reader", "signature": "(a: I32) -> I32",
+               "arch": "aarch64", "os": "macos",
+               "c_import": {"abi": MACOS_ABI, "symbol": "open", "linkage": "system_library",
+                            "library": "System"},
+               "provided_contract": {"local": "plain"}}),
+    ]);
+    let old_impl = package.tables["functions"].keys().next().unwrap().clone();
+    // The V15 archive stores the C import as a row column, not as a foreign
+    // body; the provider row supplies the record the column carries.
+    let mut program = package;
+    let provider = program.tables["imports"].values().next().unwrap().clone();
+    program.tables.remove("imports");
+    let c_import_value = {
+        let row = program.tables.get_mut("functions").unwrap().get_mut(&old_impl).unwrap();
+        let symbol = row["canonical_body"]["foreign"]["symbol"].as_str().unwrap().to_owned();
+        let value = json!({
+            "abi": provider["provider"]["abi"],
+            "symbol": symbol,
+            "linkage": provider["provider"]["linkage"],
+            "library": provider["provider"]["library"],
+        });
+        let fields = row.as_object_mut().unwrap();
+        fields.remove("canonical_body");
+        fields.insert("c_import".into(), value.clone());
+        value
+    };
+    // EV-2 and EV-5: the witness names the storage identity of the inline
+    // V15 provider — the identity the IM-6 materialization stages the row
+    // under.
+    let import: llmlang_spg::CImport = serde_json::from_value(c_import_value).unwrap();
+    let identity = c_import_identity(&program, &import).unwrap();
+    publish_fixture(&mut server, program);
+    seal_fixture(&server);
+    let state = file_digest(&server.root.join("state.json"));
+    drop(server);
+
+    let witness = json!({
+        "import_hash": identity,
+        "linkage": "shared",
+        "source_digest": "ab".repeat(32),
+        "witness": "the macOS SDK ships libSystem as a shared library",
+    });
+    let evidence = json!({
+        "kind": EVIDENCE_KIND,
+        "system_linkages": [witness],
+        "abi_proofs": [],
+    });
+    // The evidence is consumed through the materialized identity: the run
+    // passes the RF-07 scope match and the RF-20 linkage gate, materializes
+    // the inline import (IM-6) and maps its policy (IM-5) — the S5 IMPORTS
+    // conversion completes before the S7 body refusal (RF-30, D-4) — and the
+    // refused body publishes nothing.
+    let error = Server::migrate_unified_copy(directory.path(), Some(&evidence), None).unwrap_err();
+    assert_eq!(
+        error.message,
+        format!("no ABI proof for {MACOS_ABI}: callingConvention cannot be derived"),
+        "{error}"
+    );
+    assert_nothing_written(directory.path(), &state);
+}
+
+#[test]
+fn an_inline_c_import_with_a_signature_refuses() {
+    let directory = private_state_directory();
+    let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    let package = author_fixture(&mut server, "fixture_c_sig", &[], &[
+        json!({"op": "put_function", "id": "reader", "signature": "(a: I32) -> I32",
+               "arch": "x86_64", "os": "linux",
+               "c_import": {"abi": LINUX_ABI, "symbol": "read", "linkage": "static_archive",
+                            "library": "support"},
+               "provided_contract": {"local": "plain"}}),
+    ]);
+    let old_impl = package.tables["functions"].keys().next().unwrap().clone();
+    let mut program = package;
+    let provider = program.tables["imports"].values().next().unwrap().clone();
+    program.tables.remove("imports");
+    let row = program.tables.get_mut("functions").unwrap().get_mut(&old_impl).unwrap();
+    let symbol = row["canonical_body"]["foreign"]["symbol"].as_str().unwrap().to_owned();
+    let fields = row.as_object_mut().unwrap();
+    fields.remove("canonical_body");
+    fields.insert(
+        "c_import".into(),
+        json!({
+            "abi": provider["provider"]["abi"],
+            "symbol": symbol,
+            "linkage": provider["provider"]["linkage"],
+            "library": provider["provider"]["library"],
+            // An inline signature has no unified projection (IM-6, RF-22).
+            // The archive carries a well-formed declaration that matches the
+            // function signature; the migration refuses the family, not the
+            // shape.
+            "signature": {"parameters": ["int"], "result": null},
+        }),
+    );
+    publish_fixture(&mut server, program);
+    seal_fixture(&server);
+    let state = file_digest(&server.root.join("state.json"));
+    drop(server);
+    let error = Server::migrate_unified_copy(directory.path(), None, None).unwrap_err();
+    assert_eq!(
+        error.message,
+        "legacy inline C import carries a signature or an effect",
+        "{error}"
+    );
+    assert_nothing_written(directory.path(), &state);
+}
+
+#[test]
+fn an_ambiguous_foreign_and_inline_import_refuses() {
+    let directory = private_state_directory();
+    let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    let package = author_fixture(&mut server, "fixture_c_both", &[], &[
+        json!({"op": "put_function", "id": "reader", "signature": "(a: I32) -> I32",
+               "arch": "x86_64", "os": "linux",
+               "c_import": {"abi": LINUX_ABI, "symbol": "read", "linkage": "static_archive",
+                            "library": "support"},
+               "provided_contract": {"local": "plain"}}),
+    ]);
+    let old_impl = package.tables["functions"].keys().next().unwrap().clone();
+    // The archive shape a corruption would produce: the V17 foreign body and
+    // the V15 inline declaration on one row. The historical save validation
+    // rejects the shape (`imported function also declares an inline
+    // import`), so the fixture reconstructs the corrupted archive directly:
+    // the catalog snapshot carries the ambiguous row and the package
+    // directory carries agreeing metadata, which is all the conversion reads
+    // before the classification refuses.
+    let mut program = package;
+    let provider = program.tables["imports"].values().next().unwrap().clone();
+    let row = program.tables.get_mut("functions").unwrap().get_mut(&old_impl).unwrap();
+    let fields = row.as_object_mut().unwrap();
+    fields.insert(
+        "c_import".into(),
+        json!({
+            "abi": provider["provider"]["abi"],
+            "symbol": "read",
+            "linkage": provider["provider"]["linkage"],
+            "library": provider["provider"]["library"],
+        }),
+    );
+    let id = snapshot_id(&program).unwrap();
+    let path = server.package_path(&program).unwrap();
+    fs::create_dir_all(&path).unwrap();
+    write_atomic(
+        &path.join("package.json"),
+        &PackageMetadata {
+            name: program.name.clone(),
+            selection: program.selection.clone(),
+            snapshot_id: id.clone(),
+        },
+    )
+    .unwrap();
+    server.state.snapshots.insert(id, program);
+    seal_fixture(&server);
+    let state = file_digest(&server.root.join("state.json"));
+    drop(server);
+    // RF-26: one row may not be both a foreign body and an inline import.
+    let error = Server::migrate_unified_copy(directory.path(), None, None).unwrap_err();
+    assert_eq!(
+        error.message,
+        "ambiguous historical foreign declaration",
+        "{error}"
     );
     assert_nothing_written(directory.path(), &state);
 }

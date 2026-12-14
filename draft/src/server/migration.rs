@@ -1,19 +1,24 @@
 //! Deterministic migration of the historical package profiles to the unified
-//! profile: the dependency family of plan item 109, implemented over the
-//! ADR-073/074/075 migration algorithm specification. The pipeline follows
+//! profile: the dependency and native-import families of plan items 109 and
+//! 110, implemented over the ADR-073/074/075 migration algorithm
+//! specification. The pipeline follows
 //! the specification steps S1 to S16: an offline copy is locked, the scope
 //! closure is ordered providers before importers, each historical snapshot is
 //! converted through manifest, IMPORTS, unchanged-identity tables, stamped
 //! tables and the publication stamp, and the whole run is staged, verified
 //! and swapped atomically under a journal.
 //!
-//! This increment converts only the dependency family: `manifest.dependencies`
-//! become exact `IMPORTS.native_package` rows through the old-to-new version
-//! mapping, and V17 native providers become the linkage policies their
-//! evidence states. Function bodies, foreign declarations and implementation
-//! references belong to the plan items 110-112 integrations and refuse
-//! fail-closed with their specification refusal codes until those land: no
-//! partial conversion, no approximate version match and no fallback policy.
+//! Both import families are integrated: `manifest.dependencies` become exact
+//! `IMPORTS.native_package` rows through the old-to-new version mapping
+//! (IM-1, IM-2), V17 native providers become the linkage policies their
+//! evidence states (IM-4, IM-5), and V15 inline c_import rows materialize
+//! into provider rows through IM-6 before the same conversion, with the
+//! proven system linkage accepted through both the V17 import identity and
+//! the V15 c_import identity. Foreign declarations, function bodies and
+//! implementation references belong to the plan items 111-112 integrations
+//! and refuse fail-closed with their specification refusal codes until those
+//! land: no partial conversion, no approximate version match and no fallback
+//! policy.
 //!
 //! Refusal diagnostics are the exact strings of the algorithm specification's
 //! refusal table (RF-01 to RF-52); every refusal is deterministic and a

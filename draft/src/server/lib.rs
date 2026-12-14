@@ -383,9 +383,12 @@ impl Server {
     }
 
     /// Convert a private, disposable offline copy of a state directory to the
-    /// unified profile (the ADR-073/074/075 migration algorithm, plan item
-    /// 109): the dependency family of `manifest.dependencies` to exact
+    /// unified profile (the ADR-073/074/075 migration algorithm, plan items
+    /// 109 and 110): the dependency family of `manifest.dependencies` to exact
     /// `IMPORTS.native_package` rows under the old-to-new version mapping,
+    /// and the historical native imports to the linkage policies their
+    /// evidence states — V17 `imports` rows through the proven system linkage
+    /// and V15 inline `c_import` rows through the lossless materialization —
     /// with the historical package names, labels and snapshot identities
     /// preserved. The copy must contain no pending commit; like `migrate`,
     /// the conversion takes the exclusive directory lock, requires
