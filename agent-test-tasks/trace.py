@@ -5,7 +5,7 @@ import re
 from collections import Counter
 from pathlib import Path
 
-TASKS = {"001", *(f"T{i:02}" for i in range(1, 31))}
+TASKS = {"001", *(f"T{i:02}" for i in range(1, 56))}
 GROUP = ("study_id", "arm", "language", "task_id")
 DIGESTS = ("plan", "task", "baseline", "prompt", "instructions", "tools",
            "environment", "oracle", "pricing")
@@ -87,6 +87,8 @@ def validate_end(e, run, judge_outcome):
     fields(checks, CHECKS)
     require(all(v in ("pass", "fail", "unknown") for v in checks.values()), "invalid check")
     verdict = status in ("accepted", "rejected")
+    if run["task_id"] in FORMAL and checks["obligations"] == "pass":
+        require(verdict, "formal success requires a completed evaluation")
     if verdict or any(v != "unknown" for v in checks.values()):
         require(e["candidate_sha256"] and e["report_sha256"], "missing evidence pins")
     if verdict:
@@ -102,7 +104,7 @@ def validate_end(e, run, judge_outcome):
 
 def validate(events):
     run = None
-    costs, tokens, repair_costs = [], [], []
+    costs, tokens, repair_costs, verification_costs = [], [], [], []
     iterations = elapsed = 0
     judge_outcome = None
     tools, diagnostics = Counter(), Counter()
@@ -128,7 +130,8 @@ def validate(events):
                        cost_usd_micros=total(costs), status=e["status"],
                        tools=tools, diagnostics=diagnostics,
                        candidate_sha256=e["candidate_sha256"], report_sha256=e["report_sha256"],
-                       repair_costs=repair_costs)
+                       repair_costs=repair_costs, verification_costs=verification_costs,
+                       checks=e["checks"])
             validate_end(e, run, judge_outcome)
             continue
         require(judge_outcome is None, "work after final judge")
@@ -138,6 +141,8 @@ def validate(events):
         if e["cost_usd_micros"] is not None:
             count(e["cost_usd_micros"])
         costs.append(e["cost_usd_micros"])
+        if e["phase"] == "verify":
+            verification_costs.append(e["cost_usd_micros"])
         if e["phase"] == "fix":
             repair_costs.append(e["cost_usd_micros"])
         if e["phase"] == "judge":
@@ -175,7 +180,7 @@ def rate(numerator, denominator):
     return numerator / denominator if denominator else None
 
 
-def read_assessments(path):
+def read_assessments(path, formal=False):
     try:
         records = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
     except (OSError, UnicodeError, json.JSONDecodeError, RecursionError):
@@ -183,8 +188,9 @@ def read_assessments(path):
     require(isinstance(records, list), "expected an array of assessments")
     by_run = {}
     for record in records:
-        fields(record, ("run_id", "candidate_sha256", "report_sha256", "first_sha256",
-                        "initial", "defects", "rules", "mutants", "repairs", "regression"))
+        fields(record, FORMAL_FIELDS if formal else (
+            "run_id", "candidate_sha256", "report_sha256", "first_sha256",
+            "initial", "defects", "rules", "mutants", "repairs", "regression"))
         key = record["run_id"]
         label(key)
         require(key not in by_run, "duplicate assessment")
@@ -253,7 +259,125 @@ def contract_metrics(group, assessments):
     }
 
 
-def summarize(runs, assessments=None):
+# The independent judge binds these verdicts to a frozen evidence bundle.
+# A model result is never a substitute for a Lean proof or a refinement check.
+TEMPORAL = {f"T{i:02}" for i in range(31, 41)}
+LEAN = {f"T{i:02}" for i in range(41, 51)}
+JOINT = {f"T{i:02}" for i in range(51, 56)}
+FORMAL = TEMPORAL | LEAN | JOINT
+FORMAL_FIELDS = ("run_id", "task_id", "candidate_sha256", "report_sha256",
+                 "bundle_sha256", "claims", "assumptions", "mutants", "witnesses",
+                 "stale", "faulty", "verify_ms", "cpu_ms", "peak_rss_bytes")
+OBSERVATIONS = {
+    "assumptions": ("foundation", "environment", "open"),
+    "mutants": ("killed", "survived", "unknown", "invalid", "equivalent"),
+    "witnesses": ("reproduced", "wrong", "unknown"),
+    "stale": ("rejected", "reused", "unknown"),
+    "faulty": ("rejected", "accepted", "unknown"),
+}
+
+
+def formal_claims(task):
+    keys = {"binding", "nonvacuity", "controls", "replay"}
+    if task in TEMPORAL or task in JOINT:
+        keys.update(("projection", "tlc_safety", "tlc_progress", "correspondence"))
+    if task in LEAN or task in JOINT:
+        keys.add("lean")
+    if task in JOINT or task == "T50":
+        keys.add("composition")
+    if task == "T49":
+        keys.add("ir_preservation")
+    if task == "T50":
+        keys.add("elf_preservation")
+    return keys
+
+
+def check_formal_pins(groups, records):
+    """Reject inconsistent reuse across all groups before yielding any metrics."""
+    reports, bundles = {}, {}
+    for group in groups:
+        for trial in group:
+            if trial["task_id"] not in FORMAL:
+                continue
+            row = records[trial["run_id"]]
+            fields(row, FORMAL_FIELDS)
+            for key in ("run_id", "task_id", "candidate_sha256", "report_sha256"):
+                require(row[key] == trial[key], "formal assessment and trace differ")
+            pins = trial["manifest"]["sha256"]
+            subject = (trial["task_id"], pins["task"], trial["candidate_sha256"])
+            bundle, report = row["bundle_sha256"], row["report_sha256"]
+            if bundle is not None:
+                digest(bundle)
+                require(trial["candidate_sha256"] and report, "missing formal pins")
+                require(bundles.setdefault(bundle, subject) == subject,
+                        "formal bundle reused for another subject")
+            if report is not None:
+                binding = (subject, pins["oracle"], bundle)
+                require(reports.setdefault(report, binding) == binding,
+                        "formal report reused with different evidence")
+
+
+def formal_metrics(group, records):
+    keys = formal_claims(group[0]["task_id"])
+    claims = {key: Counter() for key in sorted(keys)}
+    counts = {key: Counter() for key in OBSERVATIONS}
+    durations, cpu, memory, repairs, verification = [], [], [], [], []
+    complete = 0
+    for trial in group:
+        row = records[trial["run_id"]]
+        fields(row["claims"], keys)
+        for key, result in row["claims"].items():
+            require(result in ("checked", "failed", "conditional", "unknown",
+                               "unsupported", "not_run"), "invalid claim verdict")
+            claims[key][result] += 1
+        for key, allowed in OBSERVATIONS.items():
+            items = row[key]
+            require(isinstance(items, dict), "expected a formal assessment map")
+            for name, result in items.items():
+                label(name)
+                require(result in allowed, "invalid " + key + " assessment")
+                counts[key][result] += 1
+        outcomes = set(row["claims"].values())
+        if row["bundle_sha256"] is None:
+            require(outcomes <= {"not_run", "unsupported", "unknown"}
+                    and not any(row[k] for k in OBSERVATIONS), "missing evidence bundle")
+        # A checked controls label cannot substitute for observed negative controls.
+        # Extra exploratory mutants contribute to the score even when they survive.
+        passed = (trial["status"] in ("accepted", "rejected")
+                  and outcomes == {"checked"} and "open" not in row["assumptions"].values()
+                  and "killed" in row["mutants"].values()
+                  and set(row["witnesses"].values()) == {"reproduced"}
+                  and set(row["stale"].values()) == {"rejected"}
+                  and set(row["faulty"].values()) == {"rejected"})
+        require((trial["checks"]["obligations"] == "pass") == passed,
+                "formal claims disagree with obligations")
+        complete += passed
+        for key, values in (("verify_ms", durations), ("cpu_ms", cpu), ("peak_rss_bytes", memory)):
+            if row[key] is not None:
+                count(row[key])
+            values.append(row[key])
+        verification.extend(trial["verification_costs"])
+        repairs.extend(trial["repair_costs"])
+
+    mutants = counts["mutants"]
+    due = mutants.total() - mutants["invalid"] - mutants["equivalent"]
+    domain = claims["nonvacuity"]
+    return {
+        "claims": claims, **counts, "complete": complete,
+        "proof_success_rate": rate(complete, len(group)),
+        "mutation_score": rate(mutants["killed"], due),
+        "witness_replay_rate": rate(counts["witnesses"]["reproduced"], counts["witnesses"].total()),
+        "vacuity_rate": rate(domain["failed"], domain["failed"] + domain["checked"]),
+        "stale_rejection_rate": rate(counts["stale"]["rejected"], counts["stale"].total()),
+        "false_acceptance_rate": rate(counts["faulty"]["accepted"], counts["faulty"].total()),
+        "verify_ms": total(durations), "cpu_ms": total(cpu),
+        "peak_rss_bytes": None if None in memory else max(memory),
+        "verify_cost_usd_micros": total(verification),
+        "repair_cost_usd_micros": total(repairs),
+    }
+
+
+def summarize(runs, assessments=None, formal=None):
     groups, seen, plans = {}, set(), {}
     for run in runs:
         require(run["run_id"] not in seen, "duplicate run ID")
@@ -265,6 +389,9 @@ def summarize(runs, assessments=None):
 
     if assessments is not None:
         require(seen == assessments.keys(), "assessment roster mismatch")
+    required = {r["run_id"] for group in groups.values() for r in group if r["task_id"] in FORMAL}
+    require(required == (formal or {}).keys(), "formal roster mismatch: supply --formal for T31-T55")
+    check_formal_pins(groups.values(), formal)
     for key, group in sorted(groups.items()):
         require(len({r["replicate"] for r in group}) == len(group), "duplicate replicate")
         manifest = {**group[0]["manifest"], "seed": None}
@@ -288,6 +415,8 @@ def summarize(runs, assessments=None):
         }
         if assessments is not None:
             summary["contracts"] = contract_metrics(group, assessments)
+        if group[0]["task_id"] in FORMAL:
+            summary["formal"] = formal_metrics(group, formal)
         yield summary
 
 
@@ -312,10 +441,12 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("files", nargs="+", type=Path)
     cli.add_argument("--assessments", type=Path, help="independent contract assessments (JSON)")
+    cli.add_argument("--formal", type=Path, help="independent formal assessments for T31-T55 (JSON)")
     args = cli.parse_args()
     try:
         data = (read_run(file, i) for i, file in enumerate(args.files, 1))
         assessments = read_assessments(args.assessments) if args.assessments else None
-        print(json.dumps(list(summarize(data, assessments)), sort_keys=True, indent=2))
+        formal = read_assessments(args.formal, formal=True) if args.formal else None
+        print(json.dumps(list(summarize(data, assessments, formal)), sort_keys=True, indent=2))
     except ValueError as error:
         cli.error(str(error))

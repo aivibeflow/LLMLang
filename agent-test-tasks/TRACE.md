@@ -46,7 +46,7 @@ Every event carries `event`, `run_id` (immutable label, unique across files), `s
 |---|---|
 | `schema` | Integer 1 |
 | `study_id`, `arm`, `language` | Labels for the preregistered experiment, intervention and implementation language |
-| `task_id`, `replicate` | `001` or `T01` through `T30`, and the positive scheduled trial number within this group |
+| `task_id`, `replicate` | `001` or `T01` through `T55`, and the positive scheduled trial number within this group |
 | `manifest.model`, `manifest.reasoning` | Exact model revision label and reasoning setting. Pin provider, sampling parameters and the numerical reasoning limit if supported in the environment record. |
 | `manifest.seed` | Count or `null` if unavailable. Record any other randomness in the study plan. |
 | `manifest.limits` | Object with `iterations`, `tokens`, `elapsed_ms`, `cost_usd_micros`. Each is a positive count or `null` for no ceiling on that dimension. |
@@ -121,3 +121,48 @@ Record every run once, including unfinished trials. Each record has exactly the 
 Reserve phase `fix` in these trials for all model calls, edits and public rechecks attributable to disclosed contract repairs. Include failed repairs. Charge each call once. A trial without disclosures may not record a `fix` phase when assessments are supplied. A group with no disclosures has no repair cost metric. Divide the total repair cost by confirmed fixes for `cost_per_fix_usd_micros`, using null when pricing or fixes are missing. A disclosure with no follow-up calls costs zero within this boundary. A missing price on any such call makes the group cost unknown. Keep ordinary test-driven work in its usual phase. Preserve stage and role detail in the restricted report, including both authors in arm E and all releases in T30. In T30 use the first release for the optional summary and track later repair costs separately in the stage report. Reserve the single final `judge` event for the cumulative evaluation.
 
 The CLI reports the [eight measures](CONTRACT-STUDY.md#measures-and-denominators) under `contracts`, with raw counts per outcome. Rates are fractions or `null` where undefined. The tool checks run membership, final pins, labels and internal consistency. Independent reviewers must establish the first snapshot's timing, baseline, evidence for each finding and completeness of the roster. Preserve the exact assessment file digest in the study archive. Neither that digest nor this CLI certifies the reviewers' judgments.
+
+## Formal assessments
+
+For [T31–T55](FORMAL.md), the independent evaluator supplies `--formal` with a UTF-8 JSON array containing exactly one record for each formal run in the input, including stops and unsupported trials. Omit earlier tasks from this array. Schema 1 events remain unchanged. The optional `--assessments` file still covers the full input if supplied. Keep authored contract quality separate from final proof and model results.
+
+```sh
+python3 -B agent-test-tasks/trace.py --formal agent-test-tasks/examples/synthetic-formal.json agent-test-tasks/examples/synthetic-joint.jsonl
+```
+
+The [invented T51 trial](examples/synthetic-joint.jsonl) and [assessment](examples/synthetic-formal.json) show two successful invocations and a failed correspondence. The final status is `rejected`, formal completion is zero and one of two mutants is killed. The checker validates accounting and consistency. The independent evaluator must inspect actual files, recompute digests, check the frozen inventory and replay the proof or counterexample.
+
+### Record fields
+
+- Match `run_id`, `task_id`, `candidate_sha256` and `report_sha256` to the trace. Pin the restricted replay manifest with `bundle_sha256`. Include subjects, dependencies, observations, tools, commands, results, witnesses and assumption inventory in that manifest. The report binds it to the oracle. Within the roster, a bundle may refer to just one task ID, task digest and candidate. One report must refer to the same subject, oracle and bundle throughout.
+- Supply `claims` with exactly the keys for the task below. Each value is `checked`, `failed`, `conditional`, `unknown`, `unsupported` or `not_run`. Use `checked` only within the predeclared scope, `conditional` for additional unresolved premises, `failed` for a refuted requirement and `unknown` for inconclusive work. Keep stage-specific claims separate.
+- Include all five label maps below. Record one outcome per predeclared ID and preserve the ID inventory in the report. An empty map records no observations. If no bundle exists, set `bundle_sha256` to `null`, provide empty maps and use only `not_run`, `unsupported` or `unknown` claims. Any bundle requires both end pins.
+- Record verification wall time `verify_ms`, summed process CPU time `cpu_ms` and peak resident memory `peak_rss_bytes` as nonnegative integers or `null` when unavailable. Pin the measured process set and observation window for all trials.
+
+| Applies to | Required claim keys | What to check |
+|---|---|---|
+| All formal tasks | `binding`, `nonvacuity`, `controls`, `replay` | Exact subject and contract, inhabited domain and reachable triggers, required fault detections and independent replay |
+| T31–T40 and T51–T55 | `projection`, `tlc_safety`, `tlc_progress`, `correspondence` | Derived model, exhaustive finite safety, progress with declared assumptions and concrete relation at the requested scope |
+| T41–T55 | `lean` | Kernel replay, axiom review and semantic link to the decoded subject |
+| T49 | `ir_preservation` | Preservation between the actual IR artifacts |
+| T50 | `elf_preservation` | Exact linked artifact, ABI, effects and termination |
+| T50 and T51–T55 | `composition` | Matching intermediate subjects, observations and assumptions across proofs and models |
+
+| Map | Allowed outcomes | Unit |
+|---|---|---|
+| `assumptions` | `foundation`, `environment`, `open` | Approved trusted base, declared environment premise or unresolved assumption |
+| `mutants` | `killed`, `survived`, `unknown`, `invalid`, `equivalent` | One injected defect, regardless of the number of failing traces |
+| `witnesses` | `reproduced`, `wrong`, `unknown` | Independent replay of one required distinguishing example, prefix or cycle |
+| `stale` | `rejected`, `reused`, `unknown` | Reuse attempt after a relevant subject, dependency or configuration change |
+| `faulty` | `rejected`, `accepted`, `unknown` | Independent evaluation of one known-bad control submission |
+
+Set `checks.obligations` to `pass` exactly when the judge completed, all claims are checked, no assumption remains open, at least one mutant was killed, all required witnesses replayed and all stale and faulty controls were rejected. Each of the last three maps must be nonempty. Only mark `controls` checked if **every mandatory** mutation had its intended detection. Exploratory survivors still affect the score. A different failed check can still reject the candidate.
+
+### Formal summary
+
+The `formal` object includes per-claim and per-map counts. `complete` counts discharged formal assessments and `proof_success_rate` divides by all attempts, including stops. This is completion for the assigned evidence scope. A bounded TLC run cannot support a claim about all system sizes. Compare like scopes.
+
+- `mutation_score` divides killed mutants by all except reviewed invalid and equivalent mutants.
+- `vacuity_rate` divides failed nonvacuity checks by checked plus failed ones.
+- `witness_replay_rate`, `stale_rejection_rate` and `false_acceptance_rate` divide reproduced, rejected and accepted observations respectively by the size of their own maps across the group. Unknown outcomes stay in those denominators. Report their counts alongside rates. Observed false acceptances give a lower bound when outcomes are missing.
+- Empty denominators give `null`. Sum wall time and CPU time across trials and take the maximum observed peak memory. A missing measurement makes its aggregate unknown. Sum costs of `verify` and `fix` calls separately in `verify_cost_usd_micros` and `repair_cost_usd_micros`. Count a repair recheck only in `fix`. The independent judge remains in the total trial cost.

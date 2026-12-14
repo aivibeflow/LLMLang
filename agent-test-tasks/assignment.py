@@ -7,8 +7,8 @@ EXAMPLES = Path(__file__).resolve().parent / "examples"
 
 
 def brief(task, release=None):
-    if not re.fullmatch(r"T(?:0[1-9]|[12][0-9]|30)", task):
-        raise ValueError("choose a task from T01 through T30")
+    if not re.fullmatch(r"T(?:0[1-9]|[1-4][0-9]|5[0-5])", task):
+        raise ValueError("choose a task from T01 through T55")
     if task == "T30":
         if type(release) is not int or release not in range(1, 6):
             raise ValueError("T30 requires --release 1 through 5")
@@ -22,6 +22,10 @@ def brief(task, release=None):
     start, = re.findall(r"^\*\*Starting point\.\*\* .+$", text, re.M)
     _, body = text.split("## Inputs and inherited rules\n\n")
     body, _ = body.split("\n\n**Contract obligations.**")
+    if task > "T30":
+        if body.count("**Formal deliverable.**") != 1:
+            raise ValueError("missing or ambiguous public formal deliverable")
+        body += "\n\n" + (EXAMPLES / "FORMAL-RULES.md").read_text(encoding="utf-8")
     if release is not None:
         # Withhold the future requests and the worked cross-release example.
         body, _ = body.split("\n\n**Examples.**")

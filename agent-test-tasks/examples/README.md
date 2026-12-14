@@ -1,12 +1,14 @@
 # Coding agent assignments
 
-**Workload revision 2 · proposed experiments.** These are assignment specifications and acceptance criteria. No live-agent result or implementation coverage is claimed. Start with the [study instructions](../README.md). The design follows the [RT-01 workload controls](../../research/language-design/RT-01/RT-01-REFERENCE-WORKLOADS.md), [RT-16 independent validation experiment](../../research/security/RT-16/RT-16-INDEPENDENT-VALIDATION-2026-11-25.md) and [RT-31 syntax and tool study](../../research/language-design/RT-31/RT-31-AI-ORIENTED-SYNTAX-AND-TOOLCHAIN-OPTIMIZATION.md).
+**Workload revision 3 · proposed experiments.** These are assignment specifications and acceptance criteria. No live-agent result or implementation coverage is claimed. Start with the [study instructions](../README.md). The design follows the [RT-01 workload controls](../../research/language-design/RT-01/RT-01-REFERENCE-WORKLOADS.md), [RT-16 independent validation experiment](../../research/security/RT-16/RT-16-INDEPENDENT-VALIDATION-2026-11-25.md) and [RT-31 syntax and tool study](../../research/language-design/RT-31/RT-31-AI-ORIENTED-SYNTAX-AND-TOOLCHAIN-OPTIMIZATION.md).
 
-Use [001 — Safe Average and Checked Division](../001-safe-average.md) separately to calibrate the verifier, native build, execution and timing capture. Record the chosen variant. Its standalone timing and retry rules differ from a budgeted comparison. Keep its results separate from T01–T30.
+Use [001 — Safe Average and Checked Division](../001-safe-average.md) separately to calibrate the verifier, native build, execution and timing capture. Record the chosen variant. Its standalone timing and retry rules differ from a budgeted comparison. Keep its results separate from T01–T55.
 
-The same shop grows from one multiplication to an upgrade of a running reservation service. Reusing the domain allows a study to change the shape of the program while holding a pricing rule fixed, or change the rule while holding the program structure fixed. The later branches add settlement, resource accounting and a five-release maintenance study. The [contract study](../CONTRACT-STUDY.md) defines how to separate specification errors from implementation errors. Use the [variant design](../VARIANTS.md) to prepare new cases.
+In T01–T30 the same shop grows from one multiplication to an upgrade of a running reservation service. Reusing the domain allows a study to change the shape of the program while holding a pricing rule fixed, or change the rule while holding the program structure fixed. The later branches add settlement, resource accounting and a five-release maintenance study. The [contract study](../CONTRACT-STUDY.md) defines how to separate specification errors from implementation errors. Use the [variant design](../VARIANTS.md) to prepare new cases.
 
 Open the assignment links in the [workload map](#workload-map) for the starting point, inputs, requested change, examples and independent checks. The [synthetic trial](synthetic.jsonl) illustrates the [trace format](../TRACE.md).
+
+T31–T40 test TLA+ models, T41–T50 test Lean proofs and T51–T55 combine both on one implementation. Start with [T33](T33-scheduler-cancellation.md), [T42](T42-range-copy.md) and [T51](T51-concurrent-bank-ledger.md). The [formal study](../FORMAL.md) defines readiness and scoring. Include the [shared submission rules](FORMAL-RULES.md) in every formal assignment. The exporter appends them automatically.
 
 ## Preparing an assignment
 
@@ -52,6 +54,31 @@ The architecture and rule columns describe independent dimensions. They are labe
 | T28 | [Historical migration](T28-historical-migration.md) | [T14](T14-rolling-policy-change.md) | Two store generations | Policy-specific history | Lossless validation and restart |
 | T29 | [Interacting rules](T29-interacting-rules.md) | [T14](T14-rolling-policy-change.md) | Reservations and receipts | Price, shipping and deadlines | Cross-module transition checks |
 | T30 | [Longitudinal maintenance](T30-longitudinal-maintenance.md) | [T29](T29-interacting-rules.md) | Five successive releases | Cumulative policy changes | Staged upgrades and historical replay |
+| T31 | [FIFO mutex](T31-fifo-mutex.md) | Mutex | Three clients | Admission and FIFO ownership | Token lifetime and starvation |
+| T32 | [Bounded FIFO queue](T32-bounded-fifo-queue.md) | Channel | Two slots and four actors | Ordering and closure | Blocking, draining and progress |
+| T33 | [Scheduler with cancellation](T33-scheduler-cancellation.md) | Queue from 0012 | Competing workers | Wait, wake, cancel and cleanup | Transition projection and fairness |
+| T34 | [Readers–writer lock](T34-readers-writer-lock.md) | Shared lock | Reader batches and writers | Writer order and withdrawal | Conditional progress |
+| T35 | [Concurrent bank transfers](T35-concurrent-bank-transfers.md) | Bank | Two workers and a journal | Transfers and duplicate requests | Serial histories and atomicity |
+| T36 | [Lease fencing](T36-lease-fencing.md) | Dispatch | Remote workers and storage | Expiration and stale writes | Durable fencing |
+| T37 | [Two-phase commit](T37-two-phase-commit.md) | [T24](T24-distributed-reservations.md) | Coordinator and two participants | Abort, cancellation and recovery | Agreement and blocking |
+| T38 | [Replicated log](T38-replicated-log.md) | Fixed leader | Three replicas | Quorum commitment and apply order | Delayed messages and replay |
+| T39 | [Consensus reconfiguration](T39-consensus-reconfiguration.md) | [T38](T38-replicated-log.md) | Joint membership | Prefix continuity | Ballot and quorum evidence |
+| T40 | [Distributed order service](T40-distributed-order-service.md) | T36–T39 adapters | Replicated order service | One settlement across handoff | Composed protocol traces |
+| T41 | [Checked array sum](T41-checked-array-sum.md) | Array view | Single loop | First overflow index | Checked arithmetic and induction |
+| T42 | [Range copy](T42-range-copy.md) | P01 | Borrowed byte ranges | Entry bytes and write frame | Memory snapshots and termination |
+| T43 | [Binary search](T43-binary-search.md) | P02 | Sorted slice | Search boundaries and duplicates | Quantifiers and decreasing measure |
+| T44 | [In-place sorting](T44-in-place-sorting.md) | P03 | Mutable slice | Order and permutation | Multisets and nested loops |
+| T45 | [Linked list reversal](T45-linked-list-reversal.md) | P04 | Node arena | Reverse links and preserve identity | Separation and reachability |
+| T46 | [Balanced search tree](T46-balanced-search-tree.md) | P05 extension | Owned tree | Insert, rebalance and count | Structural induction and rotations |
+| T47 | [Rounded allocation](T47-rounded-allocation.md) | Settlement | Weighted recipients | Rounding and ties | Exact arithmetic and ordering |
+| T48 | [Equivalent implementations](T48-equivalent-implementations.md) | Account | Sequential and chunked processors | Equivalent observations | Relational proof over streams |
+| T49 | [IR optimization](T49-ir-optimization.md) | Checked quotient | Before and after optimization | Failure order and effects | IR preservation |
+| T50 | [Linked range copy](T50-linked-range-copy.md) | [T42](T42-range-copy.md) | Linked x86-64 ELF | Copy and calling convention | Source-to-machine preservation |
+| T51 | [Concurrent bank ledger](T51-concurrent-bank-ledger.md) | Optimistic ledger | Concurrent clients | Revision checks and receipts | Local proof and serial histories |
+| T52 | [Concurrent queue](T52-concurrent-queue.md) | Delayed FIFO | Producers and consumers | Cancellation and publication order | Physical-to-logical queue relation |
+| T53 | [Hierarchical quota transfers](T53-hierarchical-quota-transfers.md) | Quota broker | Root and two groups | Transfer, use and cancellation | Shared ancestor and interference |
+| T54 | [Distributed payments](T54-distributed-payments.md) | Payment service | Two durable stores | Escrow and repeated delivery | Conservation across recovery |
+| T55 | [Scheduler refinement](T55-scheduler-refinement.md) | Scheduler from 0012 | Two tasks and two claimers | Wait registration and stale wakeups | Concrete scheduler refinement |
 
 **Controlled comparisons.** T02 and T03 start from the same T01 function and implement identical behavior. T04 and T05 start from the same T03 code and implement identical offers. Compare the extra cost of a helper and a package boundary respectively. To isolate a rule change, also run T03 and T04 as fresh implementations against a common empty two-function skeleton with the same membership parameter, ignored in T03. Give this variant its own fixture ID. Do not pool it with the maintenance tasks.
 
@@ -70,7 +97,7 @@ flowchart TD
 
 Arrows show the initial T01–T14 starter dependencies. T06 is an independent upgrade exercise. T08 resumes from T05 and T07, so errors in an upgrade cannot contaminate the stateful exercises.
 
-The remaining branches use reviewed starting projects. T20, T23, T24 and T25 each start independently. T30 carries accepted changes between releases inside a single trial.
+The other T01–T30 branches use reviewed starting projects. T20, T23, T24 and T25 each start independently. T30 carries accepted changes between releases inside a single trial.
 
 ```mermaid
 flowchart TD

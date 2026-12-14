@@ -698,9 +698,14 @@ Design and evaluate persistent multi-client authorization, concurrency and crash
   change and paired uncertainty. Re-test a single tool or instruction
   intervention on held-out variants before adopting it.
 
-- [ ] Calibrate the [30 assignments](agent-test-tasks/examples/README.md#workload-map)
+- [ ] Calibrate the [55 assignments](agent-test-tasks/examples/README.md#workload-map)
   on disjoint development cases. Prepare [10–20 sealed variants per task](agent-test-tasks/VARIANTS.md),
   review starter projects and independently test reference solutions and negative controls.
+- [ ] Qualify the [formal agent pilots](agent-test-tasks/FORMAL.md) independently.
+  Check T33 scheduler projection and progress, T42 source copy correctness and T51
+  joint ledger refinement. Reproduce the stale publication control through the
+  actual toolchain. Require replay, nonvacuity, rejection of stale evidence and
+  independent correspondence checks before expanding to the other formal tasks.
 - [ ] Run the [A–F contract study](agent-test-tasks/CONTRACT-STUDY.md).
   Evaluate authored contracts against business rules, capture the first complete
   implementation before feedback and report detection, escapes, unknowns, repair

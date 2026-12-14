@@ -33,6 +33,11 @@ A capability is ready only when a reviewed reference runs through the assigned p
 | Pricing and returns · T15–T19 | Tagged outcomes, exact ratios, ordered allocations, immutable transaction values and time | Reject incorrect tie priority, over-refunds, conversion at a later rate and restoration of expired points. |
 | State and resources · T20–T25 | Per-task fixtures for isolated updates, controlled cancellation, ordered logs, message simulation and atomic quotas | Check all affected and untouched records. Exercise cancellation on both sides of publication, stale messages and contending admissions. |
 | Maintenance · T26–T30 | Frozen dependency graphs, historical data, upgrades and one isolated workspace per release sequence | Test consumer-specific guarantees, lossless migration, historical receipts and regressions at every release. |
+| Temporal · T31–T40 | Typed SPG projection, controllable transitions and TLC | Compare enabled steps, check safety and progress separately, replay a counterexample and reject a model that drops an allowed action. |
+| Lean · T41–T50 | Decoded SPG, kernel replay and dependency checks | Reject weaker theorems, stale subjects and unsupported assumptions. Validate IR or the exact executable where requested. |
+| Joint · T51–T55 | Both paths plus a concrete-to-abstract relation | Challenge a broken correspondence while the local proof and abstract model each pass. |
+
+Use the [formal pilots and evidence checklist](FORMAL.md) to qualify these three tracks individually. Supply the [formal assessment](TRACE.md#formal-assessments) for every recorded T31–T55 trial, including incomplete trials.
 
 For every scored stage require a clean reset, identical opt-in permissions, one isolated workspace per trial, revision-checked edits, an inspectable semantic or source diff, external evaluation and complete resource accounting. A scalar pilot needs neither a general scheduler nor self-hosting. If the language cannot express a required property, record the unsupported dimension and defer that arm for the corresponding assurance comparison. Never translate a formal requirement to a few examples and report the same guarantee.
 

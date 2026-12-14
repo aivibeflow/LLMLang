@@ -1,8 +1,10 @@
 # How often do contracts catch agent mistakes?
 
-**Proposed study.** The [30 assignments](examples/README.md#workload-map) support two questions. Does verification expose mistakes in implementations? Can an agent translate business requirements into a sufficiently strong contract? Success at one does not establish success at the other. The [T04 Python experiment](T04-MUTATIONS.md) illustrates the distinction between caller and helper coverage. No agent error rates or LLMLang detection rates have been measured here.
+**Proposed study.** The [55 assignments](examples/README.md#workload-map) support two questions. Does verification expose mistakes in implementations? Can an agent translate business requirements into a sufficiently strong contract? Success at one does not establish success at the other. The [T04 Python experiment](T04-MUTATIONS.md) illustrates the distinction between caller and helper coverage. No agent error rates or LLMLang detection rates have been measured here.
 
 Use the [study protocol](PROTOCOL.md) for independent evaluation, matched budgets, evidence, pricing and uncertainty. Use the same reviewed requirements, input domain and permitted changes within a comparison. The following arms vary the information or work allocated to the agent.
+
+For T31–T55 apply the [formal study](FORMAL.md) in addition to the selected contract assessment. Keep the public formal deliverable fixed across paired trials. Report behavior-only arms separately when they cannot produce that evidence. Separate T01–T30 contract outcomes, temporal checks, Lean proofs and joint acceptance in aggregate reports.
 
 ## Comparisons A through F
 
@@ -76,7 +78,7 @@ Choose a reference model revision, reasoning level and budget on disjoint develo
 
 Keep the easy and very difficult cases in the full report. Publish counts, uncertainty and sensitivity to missing first submissions. Leave a task unclassified if uncertainty spans bands or losses could change the assignment. Five repeats of one starter are exploratory. Estimate the number of independent variants needed from the pilot. If a strong model already solves most cases, add interacting constraints, transitive callers and longer maintenance histories. Never inject agent errors to meet a target.
 
-Prepare [10–20 sealed variants per task](VARIANTS.md) across the 30 tasks. The design target is 300–600 distinct assignments before replication. Account for shared ancestry when estimating uncertainty. A variant becomes eligible only after reference and rejection controls pass. A count of named files, rule combinations or model retries cannot establish this coverage.
+Prepare [10–20 sealed variants per task](VARIANTS.md) across the 55 tasks. The design target is 550–1,100 distinct assignments before replication. Account for shared ancestry when estimating uncertainty. A variant becomes eligible only after reference and rejection controls pass. A count of named files, rule combinations or model retries cannot establish this coverage.
 
 ## Public controls for the pilot
 
@@ -86,4 +88,4 @@ Prepare [10–20 sealed variants per task](VARIANTS.md) across the 30 tasks. The
 | [T06](examples/T06-replace-the-pricing-provider.md) | The provider body returns 101 for gross 1,212 and membership, yet its guarantee permits zero | Reject the modular substitution using the consumer's exact requirement even if all executions agree. |
 | [T11](examples/T11-expiring-reservations.md) | An early retry return preserves the cached reply and the stock sum | Hold the only unit at tick 4. Replay its key as the first operation at tick 9. Return the original reply, emit exactly one expiry, mark the order expired and restore availability. |
 
-The [organizer answer key](secret.md) adds 300 control cases. Keep it outside participant workspaces. These worked examples are public calibration controls. Keep the final cases, concrete changes and evaluation schedule sealed. Verify a correct solution and a faulty variation at each boundary before using that property to grade an agent.
+The [organizer answer key](secret.md) adds 550 control cases. Keep it outside participant workspaces. These worked examples are public calibration controls. Keep the final cases, concrete changes and evaluation schedule sealed. Verify a correct solution and a faulty variation at each boundary before using that property to grade an agent.
