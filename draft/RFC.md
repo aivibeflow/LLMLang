@@ -3152,6 +3152,34 @@ The MVP publication policy accepts the exact registered assumptions
 and requires all applicable formal checks and process cases. An assumed
 boundary supplies no claim of proved conformance.
 
+In the unified profile a wrapper of a registered primitive is one
+`primitive_call` node of the canonical AST (owner decision, 2026-12-15).
+The node carries the primitive's registered contract reference, its
+ordered operands and its result surface; the family admits the raw
+system-call wrapper (`builtin__syscall`, result `AbiResult`), the trap
+(`builtin__trap`, declared result `Never`) and the two errno slots
+(result `CMutPtr<I32>`) beside the floating-point and Boolean outcomes,
+and nothing else: an unregistered primitive, a reference outside the
+family, or a body of a package other than `builtin` that calls a
+primitive fails closed. The reference is the content hash of the
+registration — the registration schema, the primitive name and the
+registered entry, under the framing of the unified profile
+implementation specification — and never the `primitive_contract_hash`
+above: that digest embeds the runtime source digest, the language
+version and the registry digest, which are verification-context inputs,
+so `BodyHash` and `ImplHash` of a wrapper do not move when the
+toolchain's runtime changes. Verification resolves the reference against
+the reader's registration, records the `primitive_contract_hash` in the
+run and reports the wrapper as `ASSUMED`; the run reaches the Snapshot
+ID and no package identity. The system-call number stays an argument of the one
+generic primitive: the name, number and result domain of a particular
+system call remain the `syscall_boundary` record of its wrapper, which
+calls `builtin.syscall` as an ordinary interface call. The node, its
+reference framing, the admitted registrations and the admission rules
+are specified in the [primitive-call family
+section](adr/implementation-073-075-unified-profile.md#511-the-primitive-call-family)
+of the unified profile implementation specification.
+
 ### Linux syscall wrapper result domains
 
 The `syscalls` package stores the Linux system-call contracts in its SPG
@@ -3855,6 +3883,16 @@ admission and scheduling conformance, and measured CPU-quantum
 defaults. Signal-based preemption, runtime promotion, and movable
 heavy stacks remain separate capabilities.
 
+The admitted primitive-call family of the unified profile is specified,
+not implemented: the projection that converts a wrapper to its node, the
+validators of the three result surfaces and the vectors of the reference
+are open, and until they land the migration still refuses the `builtin`
+wrappers fail-closed. Which registration a reader must hold to admit a
+package that calls a primitive, and how a reader establishes that it
+holds the writer's registration, is specified only as the equality of
+the reference; the edition admission of the family beyond the initially
+enabled edition waits for the edition matrix.
+
 [standalone scalar MVP release]: https://github.com/aivibeflow/LLMLang/blob/138ba12f754967c9fbc6c0adbf29fc8d591836a3/draft/llmlang_mvp/RELEASE.md
 
 ## Sources
@@ -3927,7 +3965,6 @@ heavy stacks remain separate capabilities.
 - [ADR-078 — Function descriptions and caller contract derivations](adr/078-function-descriptions-and-caller-derivations.md) — Accepted on 2026-12-10.
 <!-- end ADR list -->
 
-- [ADR-073/074/075 implementation design — the unified SPG profile](adr/implementation-073-075-unified-profile.md) — the profile's tables, codec, identification and gates; the specification of the accepted new profile section.
-- [ADR-073/074/075 implementation design — deterministic migration of the historical profiles to the unified profile](adr/implementation-073-075-migration-algorithm.md) — the migration algorithm referenced by the migration paragraph.
+- [ADR-073/074/075 implementation design — the unified SPG profile](adr/implementation-073-075-unified-profile.md) — the profile's tables, codec, identification and gates; the specification of the accepted new profile section and of its primitive-call family.
 - [IEEE Std 754-2019](https://standards.ieee.org/ieee/754/6210/)
 - [OCP 8-bit Floating Point Specification, revision 1.1](https://www.opencompute.org/documents/ocp-8-bit-floating-point-specification-ofp8-revision-1-1-final-pdf/)

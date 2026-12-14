@@ -1,6 +1,6 @@
 # ADR-073/074/075 implementation design — the unified SPG profile
 
-Status: implementation specification candidate for item 023 of the [implementation plan](../../plan-adr.md) (joint integration), not a new accepted ADR. Baseline: 85fc2742 (branch `implement/adr-073-075-wire-spec`). Normative decisions: [073](073-unified-imports-and-foreign-calling-conventions.md), [074](074-bodyhash-and-duplicate-discovery.md), [075](075-content-addressed-binding-versions.md), [062](062-package-private-static-variables.md), [061](061-exact-package-dependency-versions.md), [050](050-function-target-scopes.md), [020](020-immutable-objects-and-implhash-calls.md), [036](036-canonical-platform-identifiers.md). Historical profiles are unchanged. By owner decision of 2026-12-10 no unified profile exists until item 023 is accepted: the three new Protobuf messages and every framing marked *proposed* below take effect only through owner acceptance. By owner decisions of 2026-12-12 the profile is identified by the manifest's `language_version` without a separate mark (section 2), foreign declarations stay encoded in the canonical AST envelope with no separate Protobuf message (section 5.5), and the manifest `dependencies` member is prohibited, including empty (sections 5.2 and 8.2). Nothing in this document changes a schema, a formula, a package or a tool at the baseline.
+Status: implementation specification candidate for item 023 of the [implementation plan](../../plan-adr.md) (joint integration), not a new accepted ADR. Baseline: 85fc2742 (branch `implement/adr-073-075-wire-spec`). Normative decisions: [073](073-unified-imports-and-foreign-calling-conventions.md), [074](074-bodyhash-and-duplicate-discovery.md), [075](075-content-addressed-binding-versions.md), [062](062-package-private-static-variables.md), [061](061-exact-package-dependency-versions.md), [050](050-function-target-scopes.md), [020](020-immutable-objects-and-implhash-calls.md), [036](036-canonical-platform-identifiers.md). Historical profiles are unchanged. By owner decision of 2026-12-10 no unified profile exists until item 023 is accepted: the three new Protobuf messages and every framing marked *proposed* below take effect only through owner acceptance. By owner decisions of 2026-12-12 the profile is identified by the manifest's `language_version` without a separate mark (section 2), foreign declarations stay encoded in the canonical AST envelope with no separate Protobuf message (section 5.5), and the manifest `dependencies` member is prohibited, including empty (sections 5.2 and 8.2). By owner decision of 2026-12-15 the profile admits the primitive-call family of the canonical AST with typed outcomes: the raw system-call, trap and errno-slot wrappers of `builtin` are representable as registered `primitive_call` nodes (section 5.11). Nothing in this document changes a schema, a formula, a package or a tool at the baseline.
 
 ## 1. Problem, objective and scope
 
@@ -27,11 +27,12 @@ Assumptions:
 |---|---|
 | ADR-073, ADR-074, ADR-075 | Normative. Nothing here contradicts or relaxes them. |
 | ADR-062, ADR-061, ADR-050, ADR-020, ADR-036, ADR-076 | Normative for the tables and rules they govern. |
+| ADR-034, ADR-040, ADR-059 | Normative for the primitive-call family of section 5.11: the `builtin` owner rule, the primitive registration and its assumption identity, the system-call wrapper result domains. |
 | Plan sections 019–022 | Publication inventory, SelectedManifest schema, identity dependencies and exact snapshot resolution: the design inputs of the tables. |
 | [Canonical AST design](implementation-073-075-ast.md), [loop family design](implementation-073-075-sequences-loop-family.md) | The body codec that `FUNCTIONS` carries. |
 | Code at the baseline | Existing behavior that the profile reuses unchanged. |
 
-Every rule below carries its basis in brackets: `A073`–`A075` and `A0xx` for accepted decisions, `P019`–`P022` for plan sections, `baseline` for existing behavior reused unchanged, `proposed` for a rule that is new in this document and needs adoption, `Owner decision, 2026-12-12` for a rule adopted by the owner on that date.
+Every rule below carries its basis in brackets: `A073`–`A075` and `A0xx` for accepted decisions, `P019`–`P022` for plan sections, `baseline` for existing behavior reused unchanged, `proposed` for a rule that is new in this document and needs adoption, `Owner decision, 2026-12-12` and `Owner decision, 2026-12-15` for a rule adopted by the owner on that date.
 
 Terminology:
 
@@ -186,6 +187,7 @@ Every identity that the profile defines or adopts is `SHA-256(domain ‖ 0x00 �
 | VersionHash | `llmlang-selected-publication/v1` | Canonical SelectedManifest v1 projection | Existing primitive, adopted (A075, P020) |
 | Manifest `profile` member | none — a manifest value, not a hash | Equals the manifest's `language_version` (section 2.2) | Owner decision, 2026-12-12 |
 | static_variable_hash | `llmlang-static-variable-v1` | Section 4.6 | Domain and inputs fixed by A062, member names proposed |
+| PrimitiveContractHash | `llmlang-primitive-contract/v1` | Section 5.11: the registration schema, the primitive name and the registered entry | proposed; it enters `BodyHash` as the `reference` of a `primitive_call` |
 | Snapshot ID | `llmlang-spg-snapshot/v1` | Section 3.1 | proposed |
 | Verification context identity, obligation and run identities | `llmlang-verification-context/v2` and the existing obligation, input, toolchain and run tags | Existing server framings | Unchanged; see section 3.3 |
 | `pinned_selection_hash` | `llmlang-pinned-selection/v1` | Selection plus imports with versions | Existing experimental projection identity; it is not a Snapshot ID (P021) |
@@ -222,6 +224,8 @@ The table restates plan item 021 and the validation lists of ADR-074 and ADR-075
 | Change a statement, a type or a reference in a body | changes | changes | changes | changes |
 | Change only the declared `arch` or `os` of a function | unchanged | changes | changes | changes |
 | Re-pin a direct call to another `ImplHash` | changes | changes | changes | changes |
+| Change the registered entry of a referenced primitive: outcome, effects, premises or provided contract (section 5.11) | changes | changes | changes | changes |
+| Re-verify under another toolchain runtime source digest, the primitive registration unchanged (section 5.11) | unchanged | unchanged | unchanged | changes (through the recorded runs) |
 | Change `IMPORTS.version` to a compatible selection | unchanged | unchanged | unchanged | changes |
 | Add, remove or change an export | unchanged | unchanged | changes | changes |
 | Change the request text of a selected contract | unchanged | unchanged | changes | changes |
@@ -326,6 +330,7 @@ Primary key: `impl_hash`. The member set equals the existing `SemanticFunction` 
 | U-FN-8 | The signature hash and the provided contract hash must resolve to rows of the package or of an authorized merged dependency. | A020 |
 | U-FN-9 | A wire body whose carried measure, type or reference does not re-derive is rejected. The codec alone does not establish semantics. | A074, loop family design |
 | U-FN-10 | A foreign declaration carries `library`, `type`, `symbol` and `callingConvention`. `library` is nonempty, `type` is one of the four native-library types, `symbol` is an identifier, and `callingConvention` is `C`, the only supported value. A missing or unsupported convention is rejected, with no fallback. | A073, baseline `ForeignDeclaration::validate` |
+| U-FN-11 | A `primitive_call` node is admitted only under the rules of section 5.11: its `reference` is the content hash of a registration the reader holds and re-derives at admission, it carries no verification-context input (no runtime digest, language version, registry digest or build target), its owning package is `builtin`, and its result surface is one the family admits for the entry's outcome class. | Owner decision, 2026-12-15; A034, A040; details proposed |
 
 Relationships: section 4.8.
 
@@ -532,6 +537,7 @@ The references that admission resolves, including those that have no column beca
 | `FUNCTIONS`, foreign body | `(library, type)` | An `IMPORTS` row of a native-library type | A073 |
 | `FUNCTIONS`, body | Direct call | `FUNCTIONS` by `impl_hash`, and `CONTRACTS` by the required contract | A020, A074 |
 | `FUNCTIONS`, body | Package call | An `IMPORTS` `native_package` row for the package slot; the retained requirement rows `INTERFACES`, `CONTRACTS` and `FUNCTION_SIGNATURES` | A073 |
+| `FUNCTIONS`, body | `primitive_call` reference | An entry of the reader's primitive registration — the toolchain's reviewed registry and scoped models, a resolver input and not a package table; the owning package must be `builtin` | Section 5.11, A034, A040 |
 | `FUNCTIONS`, body | Record types, record literals, field access, receiver calls, layout queries, constant references | `STRUCTURE_TYPES`, `STRUCTURE_LAYOUTS`, `STRUCTURES`, `CONSTANTS` | AST design, plan item 035 |
 | `BINDINGS` | `version_hash`, `interface_hash`, `impl_hash` | `VERSIONS`, `INTERFACES`, `FUNCTIONS` | baseline |
 | `STRUCTURE_BINDINGS` | `version_hash`, `type_hash` | `VERSIONS`, `STRUCTURE_TYPES` | baseline |
@@ -553,6 +559,7 @@ Under the unified profile references are extracted from the typed AST, never fro
 | A stored `BodyHash` index | Derived and rebuildable | A074 |
 | A Snapshot ID in `IMPORTS` | Resolution input or receipt field | P022 |
 | An opaque or unknown-node fallback | A node the codec does not represent is unsupported, not erased | A074 |
+| A verification-context digest as a stored reference: the ADR-040 `primitive_contract_hash`, a guarded-provider digest, or any reference embedding a runtime source digest, a language version or a registry digest | `BodyHash` must not depend on the verifying toolchain; such digests belong to the verification context and the recorded run | A040, A074, section 5.11 |
 
 ## 5. Codec
 
@@ -715,7 +722,7 @@ AST families that are not implemented yet are not reserved by inventing fields. 
 |---|---|---|
 | Loops and iterators, sequence increments 2 and 3 | New statement kinds (`for`, `loop`) and expression kinds (iterator shapes) | `while`, `break`, `continue`, `slice_len`, `index`, `array_literal` |
 | SIMD | New scalar and body type variants for vector types, and typed operation nodes | `ScalarType` and `BodyType` variants |
-| Inline assembly and intrinsics | New statement or expression kinds carrying the exact intrinsic identity | `primitive_call` with its exact contract reference |
+| Inline assembly and intrinsics | New statement or expression kinds carrying the exact intrinsic identity | `primitive_call`, an admitted family since the owner decision of 2026-12-15 (section 5.11), with its registered contract reference |
 | Ownership | New statement kinds for move, copy, borrow, reborrow, drop and transfer; roles are identity | `BorrowRole`, the receiver ownership role, capture roles |
 | Effects and concurrency | Additive envelope fields, omitted when they hold the default | `callable_form`, `callable_kind` |
 | Foreign calling conventions | The value set of `foreign.callingConvention` | `C` |
@@ -728,7 +735,166 @@ Rules for every extension:
 - A reader that predates a variant rejects the record that carries it.
 - A change that alters the bytes of any previously admitted body is a new AST encoding version, hence new `BodyHash` values and a migration, and requires a new profile revision.
 
-### 5.11 Record validation rules
+### 5.11 The primitive-call family
+
+Status: the admission of the family is the owner decision of 2026-12-15 — option (a) of the recorded alternatives, extending the profile with an admitted `primitive_call` family that carries typed outcomes. The rules below that fix the node shape, the reference framing and the admitted outcome classes are proposed and are adopted together with the rest of this document.
+
+#### Problem
+
+The canonical AST has one node for a call of a compiler primitive, `primitive_call`. Before this section its registered outcomes were floating-point, Boolean and unit only: a carried operand had to be float-typed, and the result had to be `Float(_)`, `Bool` or `Unit` (`canonical_ast.rs`, `expr_type`). The four wrappers of the `builtin` package — `builtin.syscall`, `builtin.trap`, `builtin.libc_thread_errno_slot` and `builtin.libc_task_errno_slot` — have the result surfaces `AbiResult`, `Never`, `CMutPtr<I32>` and `CMutPtr<I32>`, which the body-surface types did not admit, and each stored body is one tail call to a raw `builtin__` primitive. The migration therefore refused the package fail-closed with the RF-32 diagnostic `function {old impl} uses the AbiResult type surface, which the canonical AST does not admit` (`migration/tests.rs`, `the_shipped_builtin_refuses_at_its_primitive_surface`). The profile could not re-publish its own root package, so gate AG-3 (every construct the enabled edition admits is representable) could not hold. The owner decision admits the family with typed outcomes.
+
+#### The node
+
+The node is the existing `primitive_call` expression kind of the canonical AST: a call of one exact registered compiler primitive (ADR-034, ADR-040). Its identity is the registered contract reference, which commits the outcome and the effects of the call, so the node never duplicates them as fields. Platform premises stay in the verification context and never enter the node.
+
+| Field | Wire form | Content |
+|---|---|---|
+| `reference` | `sha256:` followed by 64 lowercase hexadecimal digits | The PrimitiveContractHash of the reference rule below |
+| `operand` | one expression; omitted when absent | The single evaluated input of a primitive with exactly one operand parameter (the historical shape) |
+| `arguments` | an array of expressions; omitted when empty | The ordered evaluated inputs of a primitive with any other operand count (new) |
+| `result` | a body type | The value surface the call produces when it returns |
+
+The three shapes, in canonical member order (`arguments` < `kind` < `operand` < `reference` < `result`); the reference values are those of section 12:
+
+```json
+{"kind":"primitive_call","reference":"sha256:aa2fc70f…","result":"Unit"}
+{"arguments":[{"id":0,"kind":"binding"},{"id":1,"kind":"binding"},{"id":2,"kind":"binding"},{"id":3,"kind":"binding"},{"id":4,"kind":"binding"},{"id":5,"kind":"binding"},{"id":6,"kind":"binding"}],"kind":"primitive_call","reference":"sha256:40df6df1…","result":"AbiResult"}
+{"kind":"primitive_call","operand":{"id":0,"kind":"binding"},"reference":"sha256:…","result":"f64"}
+```
+
+| Rule | Statement | Basis |
+|---|---|---|
+| PC-1 | A node carries `operand` or `arguments`, never both. A primitive with exactly one operand parameter carries `operand`; a primitive with any other count carries `arguments` with exactly that many entries, omitted when there are none. The parameterless shape and the single-operand shape are byte-identical to the encodings before this section, and `arguments` is a spelling no historical encoding used. | proposed; section 5.10 |
+| PC-2 | The operand parameters of a registration are the parameter names its facts declare: the premises of `requires` before the facts of `outcomes`, inside a premise its `number` before its `words`, arrays in order, a repeated name counted once at its first occurrence. Each argument's type equals the type of the parameter at the same position of the owning function's signature, the declared order equals ascending signature position, and the argument count equals the operand-parameter count. | proposed, A040 |
+| PC-3 | Argument order is identity; the arguments are evaluated in list order before the primitive executes. | A074, baseline float increment |
+
+#### Primitive identity: the registered contract reference
+
+The baseline identifies a primitive in two layers, and the node takes only the first.
+
+1. **Registration** (`primitive_contracts.rs`, ADR-040). A raw primitive such as `builtin__syscall` is identified by its registration: an entry of the toolchain's JSON registry, keyed by the historical `ImplHash` of the wrapper, with the members `primitive`, `provided_contract_hash`, `requires`, `outcomes` and `effects`; or a scoped model that the toolchain derives in code for an exact declaration, under its own schema tag (`llmlang-libc-io-primitive/v1` for the two errno slots, `builtin.rs` module `errno`). The toolchain's assumption identity `primitive_contract_hash` hashes the registration schema, the target, the wrapper hash, the runtime source digest, the language version, the registry digest and the entry.
+2. **System-call wrapper** (`syscall_contracts.rs`, ADR-059). A wrapper `syscalls.<op>` is identified by its `ImplHash`. Its `syscall_boundary` rule records the system-call name, the number, `primitive_implementation_hash` (the identity of the `builtin.syscall` wrapper it calls), the outcome domain (`value_range` with its `meaning`, byte counts, command profiles, continuation modes), the effects, the declaration and the sources, and the whole catalog is trusted through a digest. The layer describes wrappers that call `builtin::syscall` as an ordinary package call with the number as a literal argument (ADR-034); it is not a property of the primitive.
+
+The node's identity is therefore the registration of layer 1. The system-call number is an argument of the one generic primitive, not an identity; the name, the number and the result domain of a particular system call belong to the wrapper's `syscall_boundary` rule of layer 2 and never enter a `primitive_call`.
+
+```text
+PrimitiveContractHash = SHA-256(
+    "llmlang-primitive-contract/v1" ‖ 0x00 ‖ CanonicalJSON({
+        "schema": s,        // the registration schema tag
+        "primitive": p,     // the primitive name with its builtin__ prefix (ADR-034)
+        "entry": e }))      // the registered entry exactly as the toolchain registers it
+```
+
+For a registry entry `e` has the five members `effects`, `outcomes`, `primitive`, `provided_contract_hash` and `requires`; for a scoped model `e` is its evidence object. The domain tag, the member names and the framing are proposed. No historical digest exists for this identity and no Rust code computes it yet; item 017 owns its vectors. Section 12 prints the values of the four registrations the `builtin` wrappers use.
+
+| Rule | Statement | Basis |
+|---|---|---|
+| PC-4 | `reference` equals the PrimitiveContractHash of a registration the reader holds. The reader recomputes it from its own registration — the toolchain's reviewed registry and scoped models, a resolver input of the same kind as the edition registry of I-5 and never package data — and rejects a reference that re-derives from none of its registrations. | proposed, A040, U-FN-9 |
+| PC-5 | The registration's `primitive` is the node's primitive and its `provided_contract_hash` equals the `provided_contract_hash` of the `FUNCTIONS` row. A row that does not match its registration exactly is rejected; a change of the wrapper's signature or provided contract needs a matching registration, as at the baseline. | A040, baseline `primitive_contracts::resolve` |
+| PC-6 | The owning package is `builtin`. A body of any other package that carries a `primitive_call` is rejected at graph admission, including an implementation reached through a dependency. | A034 |
+| PC-7 | A stored reference never carries a verification-context digest. A wire body whose `reference` is an ADR-040 `primitive_contract_hash`, a guarded floating-provider digest or any other identity that embeds a runtime source digest, a language version or a registry digest does not re-derive under PC-4 and is rejected. Those digests belong to the verification context and to the recorded run. | A040, A074, proposed |
+
+What each input reaches:
+
+| Input | `BodyHash` | `ImplHash` | `VersionHash` | Verification context and run |
+|---|---|---|---|---|
+| Node kind, `reference`, `operand` or `arguments`, `result` | yes | through `BodyHash` | through the implementation list | — |
+| Registration schema and entry, through `reference` | yes | through `BodyHash` | through the implementation list | — |
+| Declared `arch`, `os` | no | yes | yes | yes (the exact target) |
+| Runtime source digest, registration target, platform premise | no | no | no | yes |
+| Language version | no | no | through the `profile` member (section 3.2) | yes |
+| Language registry digest | no | no | no | yes |
+| ADR-040 `primitive_contract_hash` | no | no | no | yes |
+
+The reference excludes the runtime source digest, the language registry digest and the registration target on purpose. ADR-040 states that the primitive registry and its report leave package record layouts and hashes unchanged, and the migration inventory classifies the primitive boundaries and the runtime fingerprint as build and verification inputs. A reference that embedded them would move the `BodyHash` of every primitive wrapper — then its `ImplHash`, its callers' pins, the `VersionHash` and the Snapshot ID — on every edit of the toolchain's runtime sources. The toolchain commitment is kept where it belongs: the run records the ADR-040 `primitive_contract_hash`, which commits to the runtime, and the run reaches the Snapshot ID only.
+
+#### Typed outcomes
+
+Three body-surface spellings join the type surface. Each is spelled the same on the wire and in annotations, like `Unit` and `Record_<hash>`; none was used by a historical encoding.
+
+| Surface | Meaning | Admitted in this section |
+|---|---|---|
+| `AbiResult` | The raw signed return word of a Linux x86-64 system call (ADR-059): non-negative on success, `-4095` to `-1` an errno | Only as the `result` of the `builtin__syscall` node and as the declared result of a function whose body is that node |
+| `Never` | The function never returns normally | Only as the declared result of a function whose body is one `discard` of an `aborts_process` primitive call |
+| `CMutPtr<I32>` | A C mutable pointer to a 32-bit `int`: the errno slot of the current thread or task | Only as the `result` of an errno-slot node and as the declared result of a function whose body is that node |
+
+The registrations the `builtin` wrappers use at the baseline:
+
+| Primitive | Registration | Outcome fact | Effects | Operand parameters | Node result | Wrapper signature |
+|---|---|---|---|---|---|---|
+| `builtin__syscall` | registry entry | `raw_linux_syscall_result` | `selected_syscall` | `number`, `arg0` to `arg5` — seven `Usize` | `AbiResult` | `(number: Usize, arg0: Usize, …, arg5: Usize) -> AbiResult` |
+| `builtin__trap` | registry entry | `aborts_process` | `terminate_process` | none | `Unit` | `() -> Never` |
+| `builtin__libc_thread_errno_slot` | scoped model `llmlang-libc-io-primitive/v1` | the errno slot of the current OS thread, not nullable | none | none | `CMutPtr<I32>` | `() -> CMutPtr<I32>` |
+| `builtin__libc_task_errno_slot` | scoped model `llmlang-libc-io-primitive/v1` | the errno slot of the active task, nullable | none | none | `CMutPtr<I32>` | `() -> CMutPtr<I32>` |
+| floating-point and Boolean outcomes | registry entries and guarded providers | `floating_square_root`, floating `source_operation` | none | one float | `Float(_)`, `Bool` | unchanged |
+
+| Rule | Statement | Basis |
+|---|---|---|
+| PC-8 | The `result` of a node is fixed by the outcome class of its registration: `raw_linux_syscall_result` gives `AbiResult`, `aborts_process` gives `Unit`, an errno-slot scoped model gives `CMutPtr<I32>`, and the floating-point and Boolean classes keep `Float(_)`, `Bool` and `Unit`. Any other outcome class, and any other result surface, fails closed. | Owner decision, 2026-12-15; classes proposed |
+| PC-9 | The three new surfaces are admitted only in the wrapper shape: the body is one statement, a `return` of the `primitive_call` for `AbiResult` and `CMutPtr<I32>` and a `discard` of it for `Never`. A binding, parameter, sum payload, argument or operand of these surfaces, and every operation over them, fails closed; those uses belong to the consumer families — the `syscalls`, `libc` and `stdlib` wrappers and the ADR-059 result domains — and are not specified here. | proposed |
+| PC-10 | A function whose declared result is `Never` exits on every path through the `discard` of PC-9: that discard is an exit for that function and for no other. Elsewhere a `discard` of a `Unit`-result primitive call is an ordinary observable discard whose result is dropped, which is the pinned shape of the trap inside any function. | proposed; baseline `primitive_calls_carry_the_exact_registered_reference` |
+| PC-11 | The family is admitted for the enabled edition `2.5.8.1.1` (C-6). At the baseline the errno-slot scoped models are keyed to that edition and to the Linux x86-64 target; enabling another edition is gated by O-2 to O-4. | Owner decision, 2026-12-12; baseline `errno::primitive` |
+| PC-12 | The registration target is not part of the reference. Whether a reached implementation's primitive is available on a build target is checked where ADR-050 checks it — at build and verification, against the registration target — and never at package admission. | A050, A040 |
+
+#### Verification
+
+The diagram is the proposed admission and verification model of one primitive wrapper.
+
+```mermaid
+flowchart TD
+    W["Historical builtin wrapper:<br/>one tail call to a raw primitive"] -->|"conversion, BD-9"| N["primitive_call node<br/>reference, operand or arguments, result"]
+    N --> R{"Reference re-derives from<br/>the reader's registration?<br/>PC-4, PC-5"}
+    R -- "no" --> X1["Reject: unregistered or mismatched"]
+    R -- "yes" --> O{"Owner package is builtin?<br/>PC-6"}
+    O -- "no" --> X2["Reject: owner package"]
+    O -- "yes" --> T{"Result surface matches<br/>the outcome class and the shape?<br/>PC-1, PC-2, PC-8, PC-9"}
+    T -- "no" --> X3["Reject: typed outcome"]
+    T -- "yes" --> A["Admitted FUNCTIONS row<br/>BodyHash and ImplHash, U-FN-2, U-FN-3"]
+    A --> V["Verification of the body_conformance obligation:<br/>primitive_conformance boundary<br/>against the build target"]
+    V -- "registration matches primitive,<br/>provided contract and target" --> S["ASSUMED: run records the ADR-040<br/>primitive_contract_hash (runtime digest,<br/>language version, registry digest)"]
+    V -- "no registration for this target" --> U["UNSUPPORTED: blocks publication"]
+    S --> P["Publishes: ASSUMPTIONS_RECORDED<br/>or PARTIALLY_VERIFIED"]
+```
+
+*Figure 3. Admission and verification of a primitive wrapper (proposed model). Package admission depends on the registration content only, never on the verifying toolchain. Verification commits to the toolchain through the ADR-040 assumption identity, which the run records; the run reaches the Snapshot ID and no package identity.*
+
+- A `FUNCTIONS` row that carries a `primitive_call` derives the same `body_conformance` obligation as any other body, against its provided contract. The production derivation (`validate_edit`) derives `call_compatibility` obligations from direct-call pins only; a wrapper has none, so the family adds no obligation of that kind (migration rule VF-2).
+- The verifier resolves the reference to its registration and records a `primitive_conformance` boundary in the unchanged ADR-040 framing: `ASSUMED` when the registration matches the primitive, the row's provided contract and the build target, carrying `primitive_contract_hash`, `primitive_runtime_digest` and the applicable call rows; `UNSUPPORTED` with a reason otherwise.
+- `ASSUMED` means that the toolchain's runtime is trusted to implement the registered contract and that conformance is not proved. The run records the ADR-040 `primitive_contract_hash`, which commits to the runtime source digest, the language version and the registry digest: this is the verification-context commitment of section 3.3, and no package identity carries it (PC-7).
+- An `ASSUMED` boundary is a recorded assumption and publishes: the aggregate is `ASSUMPTIONS_RECORDED` when no formal check ran and `PARTIALLY_VERIFIED` when the applicable formal checks passed. An `UNSUPPORTED` boundary blocks publication. This is the historical semantics — the four `builtin` obligations are `ASSUMED` and the package is published — and the RFC's publication policy states it: the registered assumptions are accepted and all applicable formal checks and process cases are required. The obligations and runs reach the Snapshot ID and are excluded from `VersionHash` (U-VER-8).
+- Not established by this section: kernel conformance, runtime conformance, liveness and caller argument premises. The limitations of ADR-040 and ADR-059 stand.
+
+#### Family boundary
+
+The following fail closed, at projection or at admission:
+
+- a reference that re-derives from no registration of the reader (PC-4), or a registration that does not match the row (PC-5);
+- a registered primitive whose outcome class is outside PC-8, or a node whose `result` is not the surface of its class;
+- `operand` and `arguments` together, an argument count or type that disagrees with the registration, an operand parameter named in no fact of the registration (PC-1, PC-2);
+- a `primitive_call` in a body of any package other than `builtin` (PC-6);
+- the three new surfaces outside the wrapper shape: a binding, parameter, sum payload, argument or operand of `AbiResult`, `Never` or `CMutPtr<I32>`, and every operation over them (PC-9);
+- a system-call number or name carried as node identity, and a `syscall_boundary` fact inside a body;
+- a verification-context digest stored as a reference (PC-7);
+- inline assembly and register templates, `register_asm`, `cpu_supports`, C imports and unsafe source: these are the slots of section 5.10 and the foreign family, not this family.
+
+#### Migration and compatibility
+
+- A historical primitive wrapper — a function of `builtin` whose stored body is one tail call to one registered `builtin__` primitive — converts to one `primitive_call` node under migration rule BD-9: the tail call of a value-producing primitive becomes a `return` of the node and the trap becomes a `discard`; the reference is computed from the registration that matches the primitive and the row's provided contract (PC-5); the signature and the scope are copied (BD-6, BD-7); the identity re-derivation is unchanged (ID-1 to ID-8). Anything else that references a primitive refuses the package (RF-32).
+- A body without a `primitive_call` is byte-identical before and after this section: the three spellings are new bare names, `arguments` is a new field name, and the two existing shapes keep their bytes (section 5.10). No unified function with a primitive was published before — the conversion refused — so no existing unified identity changes; a primitive wrapper receives its first unified `BodyHash` and `ImplHash` here.
+- The historical profiles are unchanged: the V15 `builtin` and `syscalls` directories, their identities, the `primitive_conformance` and `syscall_conformance` reports and the trusted catalog digests stay as they are.
+- Inputs to the plan items: 017 — vectors for the three spellings, `arguments` and the reference; 026 and 030 — the validators PC-1 to PC-12 in V-12; 035 — the reference extraction of section 4.8; 036 — admission under U-FN-11; 037 and 038 — the node lowers to the registered primitive call of the target; 122 — the registration exposes the reference and the scoped models' exact-declaration checks are re-expressed over the canonical row; 123 — `builtin` converts; 124 — the `syscalls` wrappers consume `AbiResult` and re-pin their `syscall_boundary` rules, which is the ADR-059 layer and is not specified here.
+
+#### Alternatives considered
+
+| Option | Description | Assessment |
+|---|---|---|
+| ADR-040 digest as the reference | `reference` equals the `primitive_contract_hash` of the baseline, as the float channel's proof fragment uses it | Rejected: the digest embeds the runtime source digest, the language version and the registry digest, so every runtime edit would move the `BodyHash` of every primitive wrapper and with it `ImplHash`, `VersionHash` and Snapshot ID; it contradicts ADR-040's statement that the registry leaves package hashes unchanged |
+| A `syscall` node with number and name as identity | One node per system call, fusing the wrapper and the primitive | Rejected: the number is an argument of the one generic primitive, the name, number and result domain are the wrapper's ADR-059 record, and ADR-034 makes `builtin::syscall` an ordinary interface call; the two-layer model of the baseline stays intact |
+| A second encoding or a Protobuf field for primitives | A typed message for primitive calls beside the canonical AST | Rejected by the single-body-encoding principle (5.1) and by the foreign-declaration decision (5.5) |
+| `arguments` for every shape | Replace `operand` by a one-element `arguments` | Rejected: it alters the bytes of the single-operand shape, which section 5.10 forbids under the same encoding version |
+| Keep failing closed | Leave the wrappers outside the families | Rejected by the owner decision: the root package could not be re-published and AG-3 could not hold |
+
+### 5.12 Record validation rules
 
 The list is the input to plan item 030. Every rule applies on write and on read.
 
@@ -745,7 +911,7 @@ The list is the input to plan item 030. Every rule applies on write and on read.
 | V-9 | The recomputed storage Content Hash equals the header and index value (T-5). |
 | V-10 | Keys are strictly ascending and unique; content hashes are unique within a table. |
 | V-11 | The embedded encoding versions are supported (T-8). |
-| V-12 | The table rules U-IMP, U-FN, U-VER, U-BND, U-SB, U-EXP and U-SV hold, and the interface identity re-derives from its declared prototype, name and public contract. |
+| V-12 | The table rules U-IMP, U-FN, U-VER, U-BND, U-SB, U-EXP and U-SV hold, the interface identity re-derives from its declared prototype, name and public contract, and a `primitive_call` satisfies PC-1 to PC-12 of section 5.11. |
 | V-13 | Graph admission accepts the result: primary keys, reference closure, target scopes and contract membership (section 7). |
 
 ## 6. Publication, the write path
@@ -773,7 +939,7 @@ sequenceDiagram
     A->>C: atomic publication
 ```
 
-*Figure 3. Publication order. `VersionHash` is computed from the unversioned selection before any row carries it, and the Snapshot ID is computed after evidence is recorded, so neither identity is an input of its own preimage.*
+*Figure 4. Publication order. `VersionHash` is computed from the unversioned selection before any row carries it, and the Snapshot ID is computed after evidence is recorded, so neither identity is an input of its own preimage.*
 
 | Step | Action | Basis |
 |---|---|---|
@@ -816,7 +982,7 @@ flowchart TD
     U6 -- "any failure" --> X5["Reject: graph"]
 ```
 
-*Figure 4. Admission of a unified-profile package. The branch at the top is decided by the manifest members alone, `profile` against `language_version`; no package data participates. Every later stage fails the whole package; nothing is skipped or read partially.*
+*Figure 5. Admission of a unified-profile package. The branch at the top is decided by the manifest members alone, `profile` against `language_version`; no package data participates. Every later stage fails the whole package; nothing is skipped or read partially.*
 
 | Step | Action | Rule |
 |---|---|---|
@@ -825,7 +991,7 @@ flowchart TD
 | A-3 | Require exactly the 17 tables, each with a dump and an index. | T-1 |
 | A-4 | For every record: frame check, decode, canonical re-encode, key equality, storage Content Hash, ascending unique keys. | V-3 to V-11 |
 | A-5 | Apply the table rules: import keys and versions; `BodyHash` and `ImplHash` recomputation and target scopes; `VersionHash` recomputation, `profile` equality and stamped-table equality; local membership; static variable hashes and name uniqueness. | V-12 |
-| A-6 | Build the graph: primary-key uniqueness, rejection of conflicting payloads under one identity, reference resolution of section 4.8, binding scopes against implementation scopes, and contract membership. | V-13 |
+| A-6 | Build the graph: primary-key uniqueness, rejection of conflicting payloads under one identity, reference resolution of section 4.8, binding scopes against implementation scopes, contract membership, and for a `primitive_call` the reference re-derivation and the `builtin` owner rule of section 5.11. | V-13 |
 | A-7 | Link providers. Each `native_package` row selects a provider by `VersionHash`, and exact replay also requires the recorded Snapshot ID to match the current one. The caller supplies the authorized provider snapshots, the linked graph merges their rows as it does today, and ADR-061 edition and registry rules apply. | P022, A061 |
 | A-8 | Reject the candidate atomically on any failure, leaving the previously committed state unchanged. | A073 |
 
@@ -891,6 +1057,7 @@ These are limits of the specification, stated plainly. None is resolved by this 
 | O-9 | **Record size.** A selected manifest or a body larger than 1 MiB is rejected by the unchanged record limit. | A large package may need a limit decision before publication. |
 | O-10 | **Cross-edition system packages after migration.** The ADR-061 exception for registered system packages is keyed by package name and historical version label. Content-addressed versions have no label. | The migration rule for that whitelist is not specified. |
 | O-11 | **Verification context preimage.** Section 3.3: not audited for the inputs that item 021 requires. | Belongs to the verification-integration items. |
+| O-12 | **Primitive registration as a resolver input.** PC-4 makes the toolchain's registration an admission input: a reader admits a `primitive_call` only when its own registration holds the referenced entry. Which registration a reader must hold to admit a given package, and how a reader establishes that it holds the same registration as the writer, is not specified beyond the equality of the reference. | Two readers with different registrations admit different package sets, exactly as two readers with different editions do (I-5). The registration that the four `builtin` wrappers need is the one of the baseline; item 122 exposes the reference from it. |
 
 The semantic-equivalence check of plan item 018 and the publication closure of O-8 are deliberately not parts of this specification. They are gates (section 10).
 
@@ -916,18 +1083,18 @@ The profile is enabled in the production wire only when every gate holds. A part
 |---|---|---|
 | 024 | Profile identification by the manifest language version (2.2), rules I-1 to I-6, dispatch rules R-1 to R-5 | Registration in the Toolchain and its tests |
 | 025 | `IMPORTS` table and U-IMP-1 to U-IMP-8; the message exists | Wiring the codec into the profile |
-| 026 | `FUNCTIONS` table, U-FN-1 to U-FN-9, `SemanticFunctionRecord` | The Protobuf message and validators |
+| 026 | `FUNCTIONS` table, U-FN-1 to U-FN-11, `SemanticFunctionRecord` | The Protobuf message and validators |
 | 027 | The foreign envelope and U-FN-10 | Validation wiring; a convention registry when a second convention is admitted |
 | 028 | `VERSIONS` table, U-VER-1 to U-VER-10, `SelectedVersionRecord` | The Protobuf message and the stamped-table check |
 | 029 | The three stamped tables, `STATIC_VARIABLES` and its message | Foreign-key validators; the Protobuf message for static variables |
-| 030 | Rules T-1 to T-8 and V-1 to V-13 | Implementation |
+| 030 | Rules T-1 to T-8, V-1 to V-13 and PC-1 to PC-12 | Implementation |
 | 031 | Table set, container reuse, manifest shape | Save and load integration |
 | 032 | Prohibition of `manifest.dependencies` (R-1) | Authoring paths |
 | 033 | Storage Content Hash reuse, index behavior, JSON projection of 5.9 | Integration |
 | 034 | Object types, primary keys and the relations of 4.8 | Graph implementation |
-| 035 | The reference categories of 4.8 | The typed-AST traversal |
-| 036 | U-FN-2, U-FN-3 and U-FN-5 | Admission wiring |
-| 037, 038 | The envelope as the single source of bodies | Compilers and verification |
+| 035 | The reference categories of 4.8, including the primitive reference of section 5.11 | The typed-AST traversal |
+| 036 | U-FN-2, U-FN-3, U-FN-5 and the admission rules of section 5.11 | Admission wiring |
+| 037, 038 | The envelope as the single source of bodies; the `primitive_call` node of section 5.11 as the lowering input for a registered primitive | Compilers and verification |
 | 039 | The shape of the worked example of section 12 | Execution |
 
 ## 12. Worked example
@@ -945,6 +1112,25 @@ The values below come from the Rust primitives of the baseline, called through `
 | Storage Content Hash of the portable row | `b56608139dea01be156500b98ceb1bfd11a8b1fee6127d038d6c3c0d7970a5a7` |
 
 **A foreign function.** The body of section 5.5 has `body_hash` `d66a25a3d30b7567c4eb5b31b1d5766da2eefa4aa2105406d2720c280f38b0ae`.
+
+**Primitive references.** The PrimitiveContractHash values of section 5.11 for the four registrations the `builtin` wrappers use, computed with the `canonical` and `identity` helpers of section 2.3 from `primitive_contracts.json` and the evidence objects of `builtin.rs` at 0975fccd. They are computed values of a proposed identity: no Rust primitive computes them, and they are not the reference vectors of item 017.
+
+| Registration | `schema` | `primitive` | PrimitiveContractHash |
+|---|---|---|---|
+| registry entry keyed by the `builtin.syscall` wrapper | `llmlang-primitive-contracts/v1` | `builtin__syscall` | `sha256:40df6df1fc736bb80e32fc1830a008e21531450ccf2d072af9528c5f5f37b3f2` |
+| registry entry keyed by the `builtin.trap` wrapper | `llmlang-primitive-contracts/v1` | `builtin__trap` | `sha256:aa2fc70fff084b0ba8b30076da91d2a0c5e56452771ca7f77901d129ccadc3d4` |
+| scoped model of the thread errno slot | `llmlang-libc-io-primitive/v1` | `builtin__libc_thread_errno_slot` | `sha256:8fbe33171c67a46861cbeef13525a0fdc69352d69715e96267eb771c73ed8536` |
+| scoped model of the task errno slot | `llmlang-libc-io-primitive/v1` | `builtin__libc_task_errno_slot` | `sha256:9b253554efa56ebe1d8ad5d52bf516972bf03c91bee08ee0f4fc89aa0e309909` |
+
+The canonical bodies of the trap and the system-call wrappers follow from the node shapes of section 5.11; they are illustrative, because no validator admits the `Never` and `AbiResult` surfaces yet and no `body_hash` is asserted for them:
+
+```json
+{"body":{"parameters":[],"result":"Never","statements":[{"kind":"discard","value":{"kind":"primitive_call","reference":"sha256:aa2fc70fff084b0ba8b30076da91d2a0c5e56452771ca7f77901d129ccadc3d4","result":"Unit"}}]},"encoding_version":1}
+```
+
+```json
+{"body":{"parameters":["usize","usize","usize","usize","usize","usize","usize"],"result":"AbiResult","statements":[{"kind":"return","value":{"arguments":[{"id":0,"kind":"binding"},{"id":1,"kind":"binding"},{"id":2,"kind":"binding"},{"id":3,"kind":"binding"},{"id":4,"kind":"binding"},{"id":5,"kind":"binding"},{"id":6,"kind":"binding"}],"kind":"primitive_call","reference":"sha256:40df6df1fc736bb80e32fc1830a008e21531450ccf2d072af9528c5f5f37b3f2","result":"AbiResult"}}]},"encoding_version":1}
+```
 
 **An import.** `{"library":"builtin","type":"native_package","version":"1212…"}` with `version` the 64-digit repetition of `12`.
 
@@ -978,15 +1164,18 @@ Performed:
 - The accepted decisions, the plan sections, both AST design documents and the cited code windows were read at 85fc2742.
 - The registry digest computed in section 2.3 equals the value in the ten shipped package manifests.
 - The worked values of section 12 were produced by the Rust primitives at 85fc2742 with Rust 1.95.0 and reproduced by the Python script. The `version_hash` and the projection byte length of section 12 were recomputed with the formula of U-VER-2 after the profile decision changed the `profile` member; this recomputation was not re-verified against the Rust primitive.
-- The four Mermaid diagrams parsed with Mermaid 11.17.2 before the 2026-12-12 edits; the edited labels of Figures 1 and 4 reuse the same quoted-label syntax as the unchanged labels.
+- The four Mermaid diagrams of the first revisions parsed with Mermaid 11.17.2 before the 2026-12-12 edits; the edited labels of Figures 1 and 5 reuse the same quoted-label syntax as the unchanged labels.
+- After the 2026-12-15 edits all five Mermaid diagrams, including the new Figure 3, were parsed and rendered to SVG with Mermaid 12.4.1 through the Mermaid CLI of the local npm cache and a headless Chromium shell. The renders were not inspected visually.
+- Section 5.11 was written from the code at 0975fccd: the `primitive_call` node, its validation and its projection in `canonical_ast.rs` (`PrimitiveCall`, `expr_type`, `check_primitive_reference`, the float-IR `primitive` dispatch, `primitive_calls_carry_the_exact_registered_reference`); the registration and assumption identity in `primitive_contracts.rs` and `primitive_contracts.json`; the errno-slot scoped model in `builtin.rs` (module `errno`); the system-call wrapper layer in `syscall_contracts.rs`; the shipped `builtin` package (`functions.json`, `function_signatures.json`, `verification_runs.json`); the migration refusal in `migration.rs` and `migration/tests.rs`; the publication aggregate in `lib.rs` (`ASSUMPTIONS_RECORDED`); the obligation derivation in `obligations.rs`.
+- The four PrimitiveContractHash values of section 12 were computed with the Python helpers of section 2.3 from the registry file and the evidence objects read at 0975fccd. The two illustrative bodies of section 12 were written in canonical member order by the same helpers.
 
 Not performed:
 
-- No rendering on GitHub was checked, and the edited labels of Figures 1 and 4 were not re-validated with a Mermaid renderer; the editing environment has no headless browser.
-- No reference vector exists for the Snapshot ID or `static_variable_hash`; no Rust code computes them.
+- No rendering on GitHub was checked.
+- No reference vector exists for the Snapshot ID or `static_variable_hash`; no Rust code computes them. No Rust code computes the PrimitiveContractHash, admits the `AbiResult`, `Never` or `CMutPtr<I32>` surfaces, or decodes the `arguments` field; the feasibility of section 5.11 was assessed by reading, not by building.
 - The three new Protobuf messages, the strict validators and the graph integration are not implemented; their feasibility was assessed by reading, not by building.
 - The server-side framings were inspected only at the cited places.
-- The owner decisions recorded in the status line and in sections 2, 5.2, 5.5, 10 and 12 are adopted; the owner has not reviewed the rest of this document.
+- The owner decisions recorded in the status line and in sections 2, 5.2, 5.5, 5.11, 10 and 12 are adopted; the owner has not reviewed the rest of this document.
 
 ## Sources
 
@@ -999,7 +1188,11 @@ Not performed:
 - [ADR-020 — Immutable semantic objects and calls pinned by ImplHash](020-immutable-objects-and-implhash-calls.md)
 - [ADR-036 — Canonical platform identifiers](036-canonical-platform-identifiers.md)
 - [ADR-076 — Target profile capability bitset](076-target-profile-capability-bitset.md)
+- [ADR-034 — Prefix built-in function names with `builtin__`](034-built-in-function-prefix.md)
+- [ADR-040 — Record native primitive contracts and trust at the verification boundary](040-native-primitive-contracts.md)
+- [ADR-059 — Record Linux syscall result domains](059-linux-syscall-result-domains.md)
 - [ADR-073/074/075 implementation design — canonical semantic AST](implementation-073-075-ast.md)
 - [ADR-073/074/075 implementation design — sequences, the counted loop family and indexed byte access](implementation-073-075-sequences-loop-family.md)
 - [Implementation plan](../../plan-adr.md), items 018 to 040 and sections 019 to 022
 - Code at the baseline: [record.rs](../src/library/record.rs), [spg.rs](../src/library/spg.rs), [graph.rs](../src/library/graph.rs), [language_version.rs](../src/library/language_version.rs), [selected_manifest.rs](../src/library/selected_manifest.rs), [semantic_identity.rs](../src/library/semantic_identity.rs), [canonical_ast.rs](../src/library/canonical_ast.rs), [unified_imports.rs](../src/library/unified_imports.rs), [spg.proto](../build/library/proto/spg.proto), [server lib.rs](../src/server/lib.rs)
+- Code of section 5.11 at 0975fccd: [primitive_contracts.rs](../src/server/primitive_contracts.rs), [primitive_contracts.json](../src/server/primitive_contracts.json), [syscall_contracts.rs](../src/server/syscall_contracts.rs), [builtin.rs](../src/server/builtin.rs), [obligations.rs](../src/server/obligations.rs), [migration.rs](../src/server/migration.rs), [migration tests](../src/server/migration/tests.rs), [builtin package](../packages/builtin/README.md)
