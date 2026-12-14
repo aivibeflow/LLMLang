@@ -114,7 +114,7 @@ impl Server {
         let exports = BTreeMap::from([(name.clone(), provider.to_owned())]);
         let output = run_timing::measure("generator", "cleanup provider library root lowering", || {
             super::lower(&program.name, package, &exports, &bindings, &owners,
-                LINUX_X86_64, None,
+                LINUX_X86_64, None, None,
                 #[cfg(test)]
                 None)
         })?;

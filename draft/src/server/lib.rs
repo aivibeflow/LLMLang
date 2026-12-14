@@ -59,6 +59,7 @@ mod scalar_replay;
 mod scalar_source;
 mod sequence_proof;
 mod unified_source;
+mod unified_native;
 mod errno_framing_proof;
 mod suffix_proof;
 mod pointer_origin;
@@ -1549,6 +1550,7 @@ impl Server {
             &owners,
             target,
             pinned_heavy_loop,
+            Some(&self.root),
             #[cfg(test)]
             pinned_probe,
         )?;
@@ -2845,16 +2847,20 @@ impl Server {
             Ok(changed) => changed,
             Err(error) => return unavailable(error.to_string()),
         };
-        let native_version = |rows: &[llmlang_spg::unified_imports::Import], library: &str| rows
+        // One native-package slot per library: `None` is the row's absence,
+        // `Some` carries the row's own version (an unpinned row is present
+        // without a version), so an added or removed unpinned row is
+        // distinguishable from an unchanged absent row.
+        let native_slot = |rows: &[llmlang_spg::unified_imports::Import], library: &str| rows
             .iter()
             .find(|row| row.library == library
                 && row.kind == llmlang_spg::unified_imports::ImportType::NativePackage)
-            .and_then(|row| row.version.clone());
+            .map(|row| row.version.clone());
         let mut added = BTreeSet::new();
         let mut removed = BTreeSet::new();
         let mut changed_pins = BTreeSet::new();
         for library in changed {
-            match (native_version(&before, &library), native_version(&after, &library)) {
+            match (native_slot(&before, &library), native_slot(&after, &library)) {
                 (None, Some(_)) => { added.insert(library); }
                 (Some(_), None) => { removed.insert(library); }
                 (Some(_), Some(_)) => { changed_pins.insert(library); }
@@ -5821,6 +5827,140 @@ mod tests {
         );
     }
 
+    /// Compile one C static-archive fixture with the host toolchain. The
+    /// archive defines `symbol` as `int symbol(int value)` computing the
+    /// authored body.
+    fn static_archive_fixture(root: &Path, name: &str, symbol: &str, body: &str) -> PathBuf {
+        let source = root.join(format!("{name}.c"));
+        fs::write(&source, format!("int {symbol}(int value) {{ {body} }}\n")).unwrap();
+        let object = root.join(format!("{name}.o"));
+        let compiled = std::process::Command::new("cc")
+            .args(["-std=c17", "-fPIC", "-c"])
+            .arg(&source).arg("-o").arg(&object)
+            .output().unwrap();
+        assert!(compiled.status.success(), "{}", String::from_utf8_lossy(&compiled.stderr));
+        let archive = root.join(format!("lib{name}.a"));
+        let archived = std::process::Command::new("ar")
+            .arg("rcs").arg(&archive).arg(&object)
+            .output().unwrap();
+        assert!(archived.status.success(), "{}", String::from_utf8_lossy(&archived.stderr));
+        archive
+    }
+
+    /// Stage one archive under the server state root's native-library
+    /// directory of one target: the production discovery location of the
+    /// historical archive staging and the unified artifact environment.
+    fn install_staged_archive(state: &Path, target: &str, archive: &Path) {
+        let directory = state.join("native-libraries").join(target);
+        fs::create_dir_all(&directory).unwrap();
+        fs::copy(archive, directory.join(archive.file_name().unwrap())).unwrap();
+    }
+
+    /// Author, verify and commit one unified package whose exported binding
+    /// selects one static-library foreign declaration (the native import
+    /// fixture of plan item 053). The declaration is portable, so its exact
+    /// `(library, type)` slot resolves per build target; the binding selects
+    /// it for the Linux x86-64 target and the C export publishes it. Returns
+    /// the committed snapshot ID.
+    fn commit_unified_foreign_export_fixture(
+        server: &mut Server, name: &str, library: &str, symbol: &str, export_symbol: &str,
+    ) -> String {
+        let workspace = server.call("create_package", json!({
+            "name": name,
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap().to_owned();
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": format!("{name}-declaration"),
+            "operations": [
+                {"op": "put_import", "library": library, "type": "static_library_only"},
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "foreign", "signature": "(value: I32) -> I32",
+                 "canonical_body": {"foreign": {"library": library,
+                     "type": "static_library_only", "symbol": symbol,
+                     "callingConvention": "C"}},
+                 "provided_contract": {"local": "plain"}},
+                {"op": "put_interface", "id": "api", "name": format!("{name}.foreign"),
+                 "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "api"}, "implementation": {"local": "foreign"},
+                 "expected_implementation": null, "arch": "x86_64", "os": "linux"},
+                {"op": "put_export", "interface": {"local": "api"},
+                 "declaration": {"abi": "linux-x86_64-sysv", "symbol": export_symbol}},
+            ],
+        })).unwrap();
+        let scope = json!({"workspace_id": id, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        let committed = server.call("commit_workspace", scope).unwrap();
+        committed["snapshot_id"].as_str().unwrap().to_owned()
+    }
+
+    /// The native lowering of one unified foreign declaration links a real
+    /// static archive through the production resolver (plan item 053): the
+    /// exact slot resolution (047), the artifact discovery, eligibility
+    /// exclusion and linkage selection (048–049) and the deterministic
+    /// artifact choice with its machine validation (050) run inside the
+    /// build lowering, before the historical C-import emission and staging
+    /// machinery links the selected archive unchanged. A missing artifact
+    /// fails the resolver before any compilation runs; the historical C
+    /// import paths and byte outputs are untouched (the branch is
+    /// unified-profile-only). Calling a foreign declaration from a unified
+    /// source body stays with the caller-side integration work; the build
+    /// reaches the declaration through its binding and C export.
+    #[test]
+    fn unified_foreign_declaration_links_a_static_archive_through_the_production_resolver() {
+        let state = private_state_directory();
+        let fixtures = tempfile::tempdir().unwrap();
+        let archive = static_archive_fixture(fixtures.path(), "llmlang_vertical_math",
+            "llmlang_vertical_double", "return value * 2;");
+        let mut server = Server::open(state.path()).unwrap();
+        let snapshot = commit_unified_foreign_export_fixture(&mut server, "unified_native",
+            "llmlang_vertical_math", "llmlang_vertical_double", "llmlang_c_double");
+
+        // Without the artifact the production resolver refuses the build with
+        // its own diagnostic naming the exact slot and target.
+        let failure = server.call("build_package", json!({
+            "snapshot_id": snapshot, "target": "linux-x86_64", "artifact_kind": "c_shared",
+        })).unwrap_err();
+        assert_eq!(failure.code, "BuildFailed");
+        assert!(failure.message.contains(
+            "no eligible native artifact candidate for llmlang_vertical_math:static_library_only on linux-x86_64-sysv"),
+            "{failure}");
+
+        // The staged archive resolves through the production chain, links
+        // through the historical staging machinery and the artifact computes
+        // the foreign function's result.
+        install_staged_archive(state.path(), "linux-x86_64", &archive);
+        let built = server.call("build_package", json!({
+            "snapshot_id": snapshot, "target": "linux-x86_64", "artifact_kind": "c_shared",
+        })).unwrap();
+        let imports = built["native_imports"].as_object().unwrap();
+        assert_eq!(imports.len(), 1, "{built}");
+        let import = imports.values().next().unwrap();
+        assert_eq!(import["library"], "llmlang_vertical_math", "{built}");
+        assert_eq!(import["symbol"], "llmlang_vertical_double", "{built}");
+        assert_eq!(import["linkage"], "static_archive", "{built}");
+        assert_eq!(import["abi"], "linux-x86_64-sysv", "{built}");
+        let header = PathBuf::from(built["header"].as_str().unwrap());
+        let library = PathBuf::from(built["artifact"].as_str().unwrap());
+        let consumer = fixtures.path().join("consumer.c");
+        fs::write(&consumer, format!(
+            "#include \"{header_name}\"\n#include <assert.h>\n\nint main(void) {{\n    assert(llmlang_c_double(21) == 42);\n    return 0;\n}}\n",
+            header_name = header.file_name().unwrap().to_string_lossy(),
+        )).unwrap();
+        let binary = fixtures.path().join("unified_foreign_consumer");
+        let compiled = std::process::Command::new("cc")
+            .arg("-I").arg(header.parent().unwrap())
+            .arg(&consumer).arg(&library).arg("-o").arg(&binary)
+            .output().unwrap();
+        assert!(compiled.status.success(), "{}", String::from_utf8_lossy(&compiled.stderr));
+        let outcome = std::process::Command::new(&binary).output().unwrap();
+        assert!(outcome.status.success(), "{}", outcome.status);
+    }
+
     /// Re-publish a committed unified snapshot under its own binding-version
     /// label with the selected import pin of one native-package slot changed
     /// to `new_pin`. The pin data is outside the VersionHash projection
@@ -7920,7 +8060,7 @@ mod tests {
         let owners = server.native_owners(program, &package).unwrap();
         let bindings = server.native_catalogs(program).unwrap();
         native::lower(
-            &program.name, &package, &exports, &bindings, &owners, native::LINUX_X86_64, None, None,
+            &program.name, &package, &exports, &bindings, &owners, native::LINUX_X86_64, None, None, None,
         ).unwrap().source
     }
 

@@ -127,6 +127,7 @@ fn exact_record_lowering_exchanges_encoded_fields_with_independent_c() {
         exports: json!({}),
         calls: BTreeMap::new(),
         imports: BTreeMap::new(),
+        native_resolutions: BTreeMap::new(),
         local_tasks: false,
         stackful: false,
         pinned_heavy_policy: false,

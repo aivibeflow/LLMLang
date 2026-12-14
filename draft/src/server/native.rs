@@ -3290,6 +3290,10 @@ pub(super) struct Output {
     pub exports: Value,
     pub calls: CallsByCaller,
     pub imports: BTreeMap<String, llmlang_spg::CImport>,
+    /// The resolved unified native imports of the reachable foreign
+    /// declarations (plan item 054): the production resolution records the
+    /// build receipt takes, keyed by implementation identity.
+    pub native_resolutions: BTreeMap<String, super::unified_native::ResolvedNativeImport>,
     pub local_tasks: bool,
     pub stackful: bool,
     pinned_heavy_policy: bool,
@@ -4037,6 +4041,7 @@ pub(super) fn lower(
     owners: &BTreeMap<String, Option<String>>,
     target: Target<'_>,
     pinned_heavy_loop: Option<PinnedHeavyLoop<'_>>,
+    state_root: Option<&Path>,
     #[cfg(test)] pinned_probe: Option<PinnedProbe<'_>>,
 ) -> Result<Output> {
     if exports.is_empty() {
@@ -4047,6 +4052,7 @@ pub(super) fn lower(
     let mut source = String::new();
     let mut imports = BTreeMap::new();
     let mut import_signatures = BTreeMap::new();
+    let mut resolutions = BTreeMap::<String, super::unified_native::ResolvedNativeImport>::new();
     let mut main_wrapper = TokenStream::new();
     let mut requirements = RuntimeRequirements::default();
     let mut records = native_record::Reachable::default();
@@ -4208,6 +4214,38 @@ pub(super) fn lower(
             continue;
         }
         let row = &package.tables["functions"][&implementation];
+        // A unified-profile foreign declaration resolves its own
+        // `(library, type)` import slot through the production resolver
+        // (plan item 053): discovery, eligibility, linkage selection and the
+        // deterministic artifact choice run before the historical C-import
+        // emission, so the resolved artifact is the only one the staging
+        // machinery sees. The resolution is target-scoped by construction:
+        // only the declarations this target's selected implementations
+        // reach are resolved.
+        if super::unified_source::is_foreign_row(package, row) {
+            require_function_target(row, target)?;
+            let (import, resolution) = super::unified_native::resolve_foreign_declaration(
+                package, row, target, state_root,
+            )?;
+            let typed = package.function_signature(row).map_err(validation)?.typed;
+            records.add_signature(&typed);
+            let fixed = typed["parameters"].as_array().expect("parsed signature")
+                .iter().map(|parameter| &parameter["type"]).collect::<Vec<_>>();
+            let prototype = json!([fixed, typed["result"], Option::<&llmlang_spg::CImportCallAbi>::None]);
+            let scope = (target != MACOS_AARCH64).then(|| import.library.clone());
+            let declaration = ((import.linkage, import.library.clone()), prototype);
+            if import_signatures.insert((scope, import.symbol.clone()), declaration.clone())
+                .is_some_and(|prior| prior != declaration)
+            {
+                return Err(validation(format!("conflicting C import signatures for {}", import.symbol)));
+            }
+            source.push_str(&c_abi::emit_import(package, row, &import, public_sources.contains(&implementation))?.to_string());
+            imports.insert(implementation.clone(), import);
+            resolutions.insert(implementation.clone(), resolution);
+            resolved_calls.insert(implementation, BTreeSet::new());
+            requirements.requires_std = true;
+            continue;
+        }
         if let Some(import) = c_abi::import_declaration(package, row)? {
             require_function_target(row, target)?;
             let typed = package.function_signature(row).map_err(validation)?.typed;
@@ -4537,6 +4575,7 @@ pub(super) fn lower(
         freestanding,
         exports: json!(symbols),
         calls: resolved_calls,
+        native_resolutions: resolutions,
         imports,
         local_tasks: requirements.local_tasks,
         stackful: requirements.stackful,
