@@ -2738,3 +2738,156 @@ fn the_shipped_builtin_refuses_at_its_primitive_surface() {
     let reopened = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
     assert!(reopened.state.snapshots.contains_key(&old_id));
 }
+
+/// The shipped darwin_io package (plan item 125): the offline JSON store is
+/// synthesized by the same reproducible production procedure as the builtin
+/// fixture — a fresh JSON-store server imports the checked-in package, stages
+/// its saved package directory beside the sealed state, and
+/// `migrate_unified_copy` runs over the copy with the evidence document that
+/// records the owner decision of 2026-12-15: the historical `System` import
+/// is a shared library, so the `system_linkages` witness maps the slot policy
+/// (IM-5) with the owner decision as its provenance; the witness cites the
+/// migration inventory that records the import row, and its digest is the
+/// recorded provenance source (EV-4). The conversion then refuses fail-closed
+/// at the historical foreign contract rules: seven of the ten foreign
+/// declarations carry recorded `foreign_effect` or `foreign_abi` surfaces the
+/// unified foreign envelope cannot project (U-FN-10) — `open` and the
+/// three-argument `fcntl` carry the `acquire_descriptor` ownership effect,
+/// `read` carries `read_prefix`, `close` carries `close_descriptor` (four
+/// `foreign_effect`), and the two-argument `fcntl`, `stat` and `fstat` carry
+/// explicit `pointerOnly`/`variadicAfter` call ABI options (three
+/// `foreign_abi`) — while the three declarations whose provided contracts
+/// record no foreign surface (`lseek`, `write`, `__error`) prove their C
+/// convention through the 051-052 model on `macos-aarch64-c`
+/// (`prove_foreign_abi_compatibility`: the scalar and borrowed-slice
+/// parameters of `lseek` and `write` classify, and the `CMutPtr<I32>` result
+/// of `__error` classifies as one integer word) and would convert into the
+/// `shared_library_only` envelope beside the witness-mapped slot. The
+/// conversion is all-or-nothing (BD-5, INV-3): the run aborts with nothing
+/// written (INV-1) and the historical snapshot stays beside the empty
+/// mapping. No unified darwin_io snapshot publishes, so the item's build
+/// legs have no darwin_io artifact on this base; the resolver-level macOS
+/// legs are the two-target vertical
+/// (`unified_two_target_vertical_resolves_only_its_own_target_dependencies`,
+/// draft/src/server/lib.rs): the macOS build of a `System:shared_library_only`
+/// slot fails closed on this Linux host with the resolver's missing-candidate
+/// diagnostic, and an artifact installed for one target never satisfies the
+/// other target's slot.
+#[test]
+fn the_shipped_darwin_io_refuses_at_its_foreign_contract_rules() {
+    let directory = private_state_directory();
+    let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    let draft = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let imported = server.import(&draft.join("packages/darwin_io")).unwrap();
+    let old_id = imported["snapshot_id"].as_str().unwrap().to_owned();
+    let old_program = server.state.snapshots[&old_id].clone();
+    // The only historical `imports` row, exactly as the inventory records it.
+    let import_hash = old_program.tables["imports"].keys().next().unwrap().clone();
+    assert_eq!(
+        import_hash,
+        "4871ea7f8c1947fcce8a5c9845f3cbaf84aeb7a9dbab0d2ce74eff310201f5ad"
+    );
+    // PF-2: the offline copy holds the saved package beside the sealed state.
+    let label = old_program.selection.binding_version.as_deref().unwrap();
+    let destination = server
+        .root
+        .join("packages")
+        .join(&old_program.name)
+        .join(label);
+    fs::create_dir_all(destination.parent().unwrap()).unwrap();
+    upgrade::copy_package_entry(&draft.join("packages/darwin_io"), &destination).unwrap();
+    seal_fixture(&server);
+    let state = file_digest(&server.root.join("state.json"));
+    drop(server);
+
+    // The owner decision (2026-12-15): the historical System import of
+    // darwin_io is a shared library. The witness cites the migration
+    // inventory that records the import row; its digest is the recorded
+    // provenance source (EV-4).
+    let witness = json!({
+        "import_hash": import_hash,
+        "linkage": "shared",
+        "source_digest": file_digest(
+            &draft.join("adr/implementation-073-075-migration-inventory.md"),
+        ),
+        "witness": "owner decision 2026-12-15: the darwin_io System import is a shared library",
+    });
+    let evidence = json!({
+        "kind": EVIDENCE_KIND,
+        "system_linkages": [witness],
+        "abi_proofs": [],
+    });
+
+    // The per-declaration convertibility account over the recorded rows: the
+    // declarations whose provided contracts record no foreign surface prove
+    // on macos-aarch64-c; every recorded foreign_effect or foreign_abi
+    // surface refuses before the proof (U-FN-10).
+    let mut proved = Vec::new();
+    let mut refusals: Vec<(String, &'static str)> = Vec::new();
+    for (old_impl, row) in &old_program.tables["functions"] {
+        let symbol = row["canonical_body"]["foreign"]["symbol"]
+            .as_str()
+            .unwrap()
+            .to_owned();
+        let provided = row["provided_contract_hash"].as_str().unwrap();
+        let (effect, call_abi) =
+            foreign_contract_rules(&old_program.tables["contract_rules"], provided).unwrap();
+        if effect.is_some() {
+            refusals.push((old_impl.clone(), "carries a foreign ownership effect"));
+            continue;
+        }
+        if call_abi.is_some() {
+            refusals.push((old_impl.clone(), "carries explicit foreign ABI options"));
+            continue;
+        }
+        let signature_hash = row["function_signature_hash"].as_str().unwrap();
+        let text = old_program.tables["function_signatures"][signature_hash]
+            ["function_signature_content"]
+            .as_str()
+            .unwrap();
+        let signature = llmlang_spg::resolve_function_signature(
+            &old_program.manifest,
+            signature_hash,
+            text,
+        )
+        .unwrap();
+        let parameters: Vec<Value> = signature.typed["parameters"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|parameter| parameter["type"].clone())
+            .collect();
+        let scope = llmlang_spg::target_scope(row).unwrap();
+        llmlang_spg::unified_imports::prove_foreign_abi_compatibility(
+            MACOS_ABI,
+            scope,
+            &old_program.manifest.language_version,
+            &parameters,
+            &signature.typed["result"],
+        )
+        .unwrap();
+        proved.push(symbol);
+    }
+    proved.sort();
+    assert_eq!(proved, ["__error", "lseek", "write"], "the proved declarations");
+    assert_eq!(refusals.len(), 7, "the recorded foreign surfaces refuse");
+    // The OR-7 order is the ascending historical key, so the e2e run converts
+    // the proved declarations until the first refusing row and aborts there.
+    refusals.sort();
+    let (first_refused, phrase) = refusals.first().unwrap().clone();
+
+    // The S5 linkage gate passes with the owner-decision witness — the RF-20
+    // refusal of the unproven run is covered by
+    // `system_library_without_evidence_refuses_the_package` — and the run
+    // aborts at the first recorded foreign surface fail-closed.
+    let error =
+        Server::migrate_unified_copy(directory.path(), Some(&evidence), None).unwrap_err();
+    assert!(
+        error.message.contains(&first_refused) && error.message.contains(phrase),
+        "{error}"
+    );
+    assert_nothing_written(directory.path(), &state);
+    // INV-1: the historical snapshot is carried unchanged beside the state.
+    let reopened = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    assert!(reopened.state.snapshots.contains_key(&old_id));
+}
