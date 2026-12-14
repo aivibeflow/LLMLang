@@ -357,6 +357,205 @@ fn migrates_the_dependency_chain_and_preserves_historical_identities() {
         .iter()
         .all(|record| record["source"] == "run"));
     assert!(dependency_records.iter().all(|record| record["version"].is_string()));
+    // The historical label hash stays in the record as replay metadata: the
+    // old_version_hash is the historical VERSIONS key, distinct from the
+    // content-addressed new one.
+    let historical_consumer = &reopened.state.snapshots[&consumer_id];
+    assert_eq!(
+        consumer_record["old_version_hash"].as_str().unwrap(),
+        historical_consumer.tables["versions"].keys().next().unwrap()
+    );
+    assert_ne!(
+        consumer_record["old_version_hash"],
+        consumer_record["new_version_hash"]
+    );
+    // Each exact selected version is the provider record's own new_version_hash —
+    // the same value the IMPORTS row carries above (MP-1 traceability).
+    let provider_record = records
+        .iter()
+        .find(|record| record["package"] == "fixture_provider")
+        .unwrap();
+    let builtin_record = records
+        .iter()
+        .find(|record| record["package"] == "fixture_builtin")
+        .unwrap();
+    assert_eq!(provider_record["new_version_hash"], json!(provider_version));
+    assert_eq!(builtin_record["new_version_hash"], json!(builtin_version));
+    assert_eq!(
+        dependency_records
+            .iter()
+            .find(|record| record["old_key"] == json!("fixture_provider@1"))
+            .unwrap()["version"],
+        provider_record["new_version_hash"],
+    );
+    assert_eq!(
+        dependency_records
+            .iter()
+            .find(|record| record["old_key"] == json!("fixture_builtin@1"))
+            .unwrap()["version"],
+        builtin_record["new_version_hash"],
+    );
+}
+
+/// A075 label neutrality and the MG-5 coalescing (plan item 115): two
+/// historical snapshots of one package that differ only in their binding
+/// version labels carry identical content, so both convert into one unified
+/// snapshot — the label is not a VersionHash or Snapshot ID input, one
+/// content-addressed version is produced, neither label appears in the
+/// stamped manifest, and the mapping records both historical identities
+/// beside the one conversion whose destination the second record reuses.
+#[test]
+fn two_labels_of_one_content_collapse_into_one_version_hash() {
+    let directory = private_state_directory();
+    let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    let author = |server: &mut Server, label: &str| -> Program {
+        let workspace = server
+            .call("create_package", json!({
+                "name": "fixture_alias", "language_version": EDITION,
+            }))
+            .unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap().to_owned();
+        server
+            .call("apply_change_set", json!({
+                "workspace_id": id,
+                "expected_revision": 0,
+                "idempotency_key": format!("fixture-alias-{label}"),
+                "operations": [
+                    {"op": "set_version", "version": label, "expected_version": null},
+                    {"op": "put_contract", "id": "plain", "rules": []},
+                    {"op": "put_constant", "id": "c1", "name": "fixture_alias.level",
+                     "type": "I64", "value": "5"},
+                ],
+            }))
+            .unwrap();
+        server.state.workspaces.remove(&id).unwrap().program
+    };
+    let first = author(&mut server, "1");
+    let second = author(&mut server, "1.0");
+    let first_id = publish_fixture(&mut server, first);
+    let second_id = publish_fixture(&mut server, second);
+    assert_ne!(first_id, second_id);
+    seal_fixture(&server);
+    drop(server);
+
+    let report = Server::migrate_unified_copy(directory.path(), None, None).unwrap();
+    // One unified output: both historical identities map to the same
+    // snapshot (the outputs coalesce; the second record reuses the written
+    // destination).
+    assert_eq!(report["converted"].as_array().unwrap().len(), 1, "{report}");
+    assert_eq!(report["reused"].as_array().unwrap().len(), 1, "{report}");
+    let new_id = report["snapshot_ids"][&first_id].as_str().unwrap().to_owned();
+    assert_eq!(
+        report["snapshot_ids"][&second_id].as_str().unwrap(),
+        new_id,
+        "{report}"
+    );
+
+    let reopened = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    // The two historical snapshots sit beside exactly one unified output,
+    // whose selection carries no label.
+    assert!(reopened.state.snapshots.contains_key(&first_id));
+    assert!(reopened.state.snapshots.contains_key(&second_id));
+    let unified: Vec<&Program> = reopened
+        .state
+        .snapshots
+        .values()
+        .filter(|program| program.unified)
+        .collect();
+    assert_eq!(unified.len(), 1, "{}", reopened.state.snapshots.len());
+    let program = unified[0];
+    assert_eq!(program.selection.binding_version, None);
+    assert!(program.selection.publication_projection);
+    let version_hash = Server::unified_version_hash(program).unwrap().to_owned();
+
+    // The stamped manifest carries neither label: the typed projection has
+    // no label member, and the serialized document names no label value.
+    let manifest = &program.tables["versions"][&version_hash]["selected_manifest"];
+    let serialized = serde_json::to_string(manifest).unwrap();
+    assert!(!serialized.contains(r#""1""#), "{serialized}");
+    assert!(!serialized.contains(r#""1.0""#), "{serialized}");
+
+    // The mapping records both historical identities beside the one
+    // conversion: two labels, two old snapshot IDs, two distinct historical
+    // version hashes — one new VersionHash.
+    let mapping: Value = read_json(&directory.path().join(MAPPING_FILE)).unwrap();
+    let records = mapping["packages"].as_array().unwrap();
+    assert_eq!(records.len(), 2, "{mapping}");
+    assert_eq!(records[0]["new_snapshot_id"], json!(new_id));
+    assert_eq!(records[1]["new_snapshot_id"], json!(new_id));
+    assert_eq!(records[0]["new_version_hash"], json!(version_hash));
+    assert_eq!(records[1]["new_version_hash"], json!(version_hash));
+    let mut labels: Vec<&str> = records
+        .iter()
+        .map(|record| record["old_version_label"].as_str().unwrap())
+        .collect();
+    labels.sort_unstable();
+    assert_eq!(labels, ["1", "1.0"]);
+    let old_ids: BTreeSet<&str> = records
+        .iter()
+        .map(|record| record["old_snapshot_id"].as_str().unwrap())
+        .collect();
+    assert_eq!(
+        old_ids,
+        BTreeSet::from([first_id.as_str(), second_id.as_str()])
+    );
+    for old in [&first_id, &second_id] {
+        let historical = &reopened.state.snapshots[old];
+        let record = records
+            .iter()
+            .find(|record| record["old_snapshot_id"] == json!(old))
+            .unwrap();
+        assert_eq!(
+            record["old_version_hash"].as_str().unwrap(),
+            historical.tables["versions"].keys().next().unwrap()
+        );
+        assert_ne!(record["old_version_hash"], record["new_version_hash"]);
+    }
+}
+
+/// MG-5 (plan item 115): two historical snapshots of one package with
+/// distinct content are content-addressed to distinct VersionHashes, and the
+/// one-unified-output rule refuses the run before anything is written — the
+/// conversion never coalesces or silently prefers unequal content.
+#[test]
+fn distinct_contents_of_one_package_refuse_the_second_output() {
+    let directory = private_state_directory();
+    let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    for (label, value) in [("1", "5"), ("1.0", "6")] {
+        let workspace = server
+            .call("create_package", json!({
+                "name": "fixture_diverge", "language_version": EDITION,
+            }))
+            .unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap().to_owned();
+        server
+            .call("apply_change_set", json!({
+                "workspace_id": id,
+                "expected_revision": 0,
+                "idempotency_key": format!("fixture-diverge-{label}"),
+                "operations": [
+                    {"op": "set_version", "version": label, "expected_version": null},
+                    {"op": "put_contract", "id": "plain", "rules": []},
+                    {"op": "put_constant", "id": "c1", "name": "fixture_diverge.level",
+                     "type": "I64", "value": value},
+                ],
+            }))
+            .unwrap();
+        let program = server.state.workspaces.remove(&id).unwrap().program;
+        publish_fixture(&mut server, program);
+    }
+    seal_fixture(&server);
+    let state = file_digest(&server.root.join("state.json"));
+    drop(server);
+
+    let error = Server::migrate_unified_copy(directory.path(), None, None).unwrap_err();
+    assert!(
+        error
+            .message
+            .starts_with("package fixture_diverge converts to distinct unified outputs "),
+        "{error}"
+    );
+    assert_nothing_written(directory.path(), &state);
 }
 
 #[test]
