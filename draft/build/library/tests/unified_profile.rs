@@ -1970,3 +1970,690 @@ fn unified_snapshot_identity_covers_the_immutable_snapshot() {
     );
     assert_ne!(id(&seeded), initial);
 }
+
+// ---------------------------------------------------------------------------
+// Fixed identity vectors (plan item 069). Every pinned hash below is
+// cross-checked with an independent Python canonical-JSON SHA-256 script in
+// the accompanying comment (the 6e149f11 precedent above). The fixtures are
+// illustrative vector material, not admitted publications; table admission
+// belongs to the save, load and graph paths.
+// ---------------------------------------------------------------------------
+
+/// The typed identity-vector manifest: one member of every keyed selection
+/// collection over literal hash patterns, with the export row optional.
+fn identity_vector_manifest(
+    static_hash: &str,
+    export_symbol: &str,
+    with_export: bool,
+) -> llmlang_spg::selected_manifest::SelectedManifest {
+    use llmlang_spg::selected_manifest::{
+        ContractRequest, Export, FunctionBinding, SemanticRoot, SelectedManifest, StructureBinding,
+    };
+    use llmlang_spg::structure_layout::TargetAbiProfile;
+    use llmlang_spg::unified_imports::{Import, ImportType};
+    use std::collections::BTreeSet;
+
+    let mut manifest = SelectedManifest {
+        profile: CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+        implementations: vec!["ab".repeat(32)],
+        interfaces: vec!["cd".repeat(32)],
+        bindings: vec![FunctionBinding {
+            interface_hash: "cd".repeat(32),
+            arch: String::new(),
+            os: "linux".into(),
+            impl_hash: "ab".repeat(32),
+        }],
+        structure_bindings: vec![StructureBinding {
+            structure_name: "Pair".into(),
+            target_abi_profile: TargetAbiProfile {
+                abi: llmlang_spg::LINUX_X86_64_C_ABI.into(),
+                version: 1,
+            },
+            type_hash: "ef".repeat(32),
+        }],
+        imports: vec![Import {
+            library: "dep.pkg".into(),
+            kind: ImportType::NativePackage,
+            version: Some("22".repeat(32)),
+        }],
+        exports: vec![],
+        constants: vec!["11".repeat(32)],
+        structures: vec!["ee".repeat(32)],
+        static_variables: vec![static_hash.to_owned()],
+        contract_requests: vec![ContractRequest {
+            contract_hash: "aa".repeat(32),
+            user_request_texts: BTreeSet::from(["clean arithmetic".to_owned()]),
+        }],
+        roots: vec![SemanticRoot::EntryPoint { impl_hash: "ab".repeat(32) }],
+    };
+    if with_export {
+        manifest.exports.push(Export {
+            interface_hash: "cd".repeat(32),
+            declaration: llmlang_spg::CExport {
+                abi: llmlang_spg::LINUX_X86_64_C_ABI.into(),
+                symbol: export_symbol.into(),
+                signature: None,
+            },
+        });
+    }
+    manifest
+}
+
+/// An empty unified vector package over the owning name `vector.pkg`; each
+/// vector test populates the tables it needs.
+fn vector_package() -> Package {
+    Package::empty(Manifest {
+        language_version: CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+        language_component_registry_digest: language_component_registry_digest(),
+        dependencies: Default::default(),
+    })
+    .as_unified_profile()
+    .unwrap()
+}
+
+/// The Snapshot ID of a vector package under the vector owning name.
+fn vector_snapshot_id(package: &Package) -> String {
+    llmlang_spg::unified_snapshot_id("vector.pkg", &package.manifest, &package.tables).unwrap()
+}
+
+/// Fixed VersionHash vectors for exports and record permutations (plan item
+/// 069), cross-checked with an independent Python canonical-JSON SHA-256
+/// script over the same typed manifest:
+///
+/// ```python
+/// import hashlib, json
+/// def canon(v):
+///     if isinstance(v, dict):
+///         return "{" + ",".join(json.dumps(k) + ":" + canon(x)
+///                               for k, x in sorted(v.items())) + "}"
+///     if isinstance(v, list):
+///         return "[" + ",".join(canon(x) for x in v) + "]"
+///     return json.dumps(v, separators=(",", ":"))
+/// def vh(manifest):
+///     # The U-VER-2 projection: import versions dropped, member sets sorted.
+///     body = dict(manifest,
+///         imports=[{"library": row["library"], "type": row["type"]}
+///                  for row in manifest["imports"]],
+///         implementations=sorted(manifest["implementations"]),
+///         constants=sorted(manifest["constants"]))
+///     return hashlib.sha256(b"llmlang-selected-publication/v1\x00"
+///         + canon(body).encode()).hexdigest()
+/// manifest = {"profile": "2.5.8.1.1", "implementations": ["ab" * 32],
+///     "interfaces": ["cd" * 32],
+///     "bindings": [{"arch": "", "impl_hash": "ab" * 32,
+///                   "interface_hash": "cd" * 32, "os": "linux"}],
+///     "structure_bindings": [{"structure_name": "Pair",
+///         "target_abi_profile": {"abi": "linux-x86_64-sysv", "version": 1},
+///         "type_hash": "ef" * 32}],
+///     "imports": [{"library": "dep.pkg", "type": "native_package"}],
+///     "exports": [], "constants": ["11" * 32], "structures": ["ee" * 32],
+///     "static_variables":
+///         ["7da1013f348d5fd85f297d4dfac9207c18135b8ef18667bf0c6b0a1cb3707b10"],
+///     "contract_requests": [{"contract_hash": "aa" * 32,
+///                            "user_request_texts": ["clean arithmetic"]}],
+///     "roots": [{"impl_hash": "ab" * 32, "kind": "entry_point"}]}
+/// exported = dict(manifest, exports=[{"interface_hash": "cd" * 32,
+///     "declaration": {"abi": "linux-x86_64-sysv", "symbol": "llmlang_c_f"}}])
+/// assert vh(exported)
+///     == "9274f7e0830f749abe11dfcfe94d569180985677fd24e2762106a502f3d7b470"
+/// assert vh(manifest)
+///     == "51933bdc301eefd6e69414b3c79b4b98f6bac4281b01d6895b9d7fa907dcdf2f"
+/// assert vh(dict(exported, exports=[{"interface_hash": "cd" * 32,
+///     "declaration": {"abi": "linux-x86_64-sysv", "symbol": "llmlang_c_g"}}]))
+///     == "99e1d3a2e9f0079398b1779414489f544f653dda1b5a596e621011abdbd05e7c"
+/// permuted = dict(exported, implementations=["12" * 32, "ab" * 32],
+///     constants=["22" * 32, "11" * 32])
+/// assert vh(permuted)
+///     == "c387ae8e48fdb0f1c6ac190cfbf756f1fe7410389da0f0282d7bc9489984cf80"
+/// ```
+#[test]
+fn unified_version_hash_vectors_cover_exports_and_permutations() {
+    let static_hash = llmlang_spg::semantic_identity::static_variable_hash(
+        "vector.pkg",
+        CALLABLE_EFFECTS_LANGUAGE_VERSION,
+        &language_component_registry_digest(),
+        "counter",
+        &"ee".repeat(32),
+        "Pair { first: 0, second: 0 }",
+    )
+    .unwrap();
+    assert_eq!(
+        static_hash,
+        "7da1013f348d5fd85f297d4dfac9207c18135b8ef18667bf0c6b0a1cb3707b10"
+    );
+
+    // The export row is VersionHash data: the complete selection with the
+    // export, without it and with a different exported symbol each carry a
+    // pinned, distinct identity. The contract request text set of the same
+    // complete selection is part of the pinned preimage too.
+    let exported = identity_vector_manifest(&static_hash, "llmlang_c_f", true);
+    assert_eq!(
+        exported.version_hash().unwrap(),
+        "9274f7e0830f749abe11dfcfe94d569180985677fd24e2762106a502f3d7b470"
+    );
+    let unexported = identity_vector_manifest(&static_hash, "llmlang_c_f", false);
+    assert_eq!(
+        unexported.version_hash().unwrap(),
+        "51933bdc301eefd6e69414b3c79b4b98f6bac4281b01d6895b9d7fa907dcdf2f"
+    );
+    let renamed = identity_vector_manifest(&static_hash, "llmlang_c_g", true);
+    assert_eq!(
+        renamed.version_hash().unwrap(),
+        "99e1d3a2e9f0079398b1779414489f544f653dda1b5a596e621011abdbd05e7c"
+    );
+
+    // Record permutations are not identity data: the same member sets
+    // inserted in ascending and in reversed order hash identically to one
+    // pinned vector.
+    let mut ascending = identity_vector_manifest(&static_hash, "llmlang_c_f", true);
+    ascending.implementations.push("12".repeat(32));
+    ascending.constants.push("22".repeat(32));
+    let mut reversed = identity_vector_manifest(&static_hash, "llmlang_c_f", true);
+    reversed.implementations = vec!["12".repeat(32), "ab".repeat(32)];
+    reversed.constants = vec!["22".repeat(32), "11".repeat(32)];
+    let permuted = "c387ae8e48fdb0f1c6ac190cfbf756f1fe7410389da0f0282d7bc9489984cf80";
+    assert_eq!(ascending.version_hash().unwrap(), permuted);
+    assert_eq!(reversed.version_hash().unwrap(), permuted);
+}
+
+/// Fixed VersionHash vectors for static initializers (plan item 069). The
+/// static variable hash (U-SV-2) commits to the exact `canonical_initializer`
+/// text, and the selected manifest carries it into the VersionHash:
+///
+/// ```python
+/// import hashlib, json
+/// def canon(v):
+///     if isinstance(v, dict):
+///         return "{" + ",".join(json.dumps(k) + ":" + canon(x)
+///                               for k, x in sorted(v.items())) + "}"
+///     if isinstance(v, list):
+///         return "[" + ",".join(canon(x) for x in v) + "]"
+///     return json.dumps(v, separators=(",", ":"))
+/// def ident(domain, value):
+///     return hashlib.sha256(domain.encode() + b"\x00"
+///         + canon(value).encode()).hexdigest()
+/// REG = "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6"
+/// def static_hash(initializer):
+///     return ident("llmlang-static-variable-v1", {
+///         "name": "counter", "struct_impl_hash": "ee" * 32,
+///         "canonical_initializer": initializer, "package": "vector.pkg",
+///         "language_version": "2.5.8.1.1",
+///         "language_component_registry_digest": REG})
+/// a = static_hash("Pair { first: 0, second: 0 }")
+/// b = static_hash("Pair { first: 0, second: 7 }")
+/// assert a == "7da1013f348d5fd85f297d4dfac9207c18135b8ef18667bf0c6b0a1cb3707b10"
+/// assert b == "10e13e47f38ac2191dbaddafcfcf4207d220031fb08624ec1be77fb02f4ea84f"
+/// def vh(static):
+///     return ident("llmlang-selected-publication/v1", {
+///         "profile": "2.5.8.1.1", "implementations": ["ab" * 32],
+///         "interfaces": ["cd" * 32],
+///         "bindings": [{"arch": "", "impl_hash": "ab" * 32,
+///                       "interface_hash": "cd" * 32, "os": "linux"}],
+///         "structure_bindings": [{"structure_name": "Pair",
+///             "target_abi_profile": {"abi": "linux-x86_64-sysv", "version": 1},
+///             "type_hash": "ef" * 32}],
+///         "imports": [{"library": "dep.pkg", "type": "native_package"}],
+///         "exports": [{"interface_hash": "cd" * 32,
+///                      "declaration": {"abi": "linux-x86_64-sysv",
+///                                      "symbol": "llmlang_c_f"}}],
+///         "constants": ["11" * 32], "structures": ["ee" * 32],
+///         "static_variables": [static],
+///         "contract_requests": [{"contract_hash": "aa" * 32,
+///                                "user_request_texts": ["clean arithmetic"]}],
+///         "roots": [{"impl_hash": "ab" * 32, "kind": "entry_point"}]})
+/// assert vh(a)
+///     == "9274f7e0830f749abe11dfcfe94d569180985677fd24e2762106a502f3d7b470"
+/// assert vh(b)
+///     == "de4ff77dfc606915f6ea4d0e7519a45e548da79729a1d0e4e5a2ca8eaed215a7"
+/// ```
+#[test]
+fn unified_version_hash_vectors_cover_static_initializers() {
+    let static_hash = |initializer: &str| {
+        llmlang_spg::semantic_identity::static_variable_hash(
+            "vector.pkg",
+            CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            &language_component_registry_digest(),
+            "counter",
+            &"ee".repeat(32),
+            initializer,
+        )
+        .unwrap()
+    };
+    let a = static_hash("Pair { first: 0, second: 0 }");
+    let b = static_hash("Pair { first: 0, second: 7 }");
+    assert_eq!(
+        a,
+        "7da1013f348d5fd85f297d4dfac9207c18135b8ef18667bf0c6b0a1cb3707b10"
+    );
+    assert_eq!(
+        b,
+        "10e13e47f38ac2191dbaddafcfcf4207d220031fb08624ec1be77fb02f4ea84f"
+    );
+    assert_ne!(a, b, "the initializer text is static variable identity");
+
+    // The initializer text moves the VersionHash through the selected
+    // static_variables list: both selections carry pinned, distinct hashes.
+    let first = identity_vector_manifest(&a, "llmlang_c_f", true);
+    assert_eq!(
+        first.version_hash().unwrap(),
+        "9274f7e0830f749abe11dfcfe94d569180985677fd24e2762106a502f3d7b470"
+    );
+    let second = identity_vector_manifest(&b, "llmlang_c_f", true);
+    assert_eq!(
+        second.version_hash().unwrap(),
+        "de4ff77dfc606915f6ea4d0e7519a45e548da79729a1d0e4e5a2ca8eaed215a7"
+    );
+    assert_ne!(first.version_hash().unwrap(), second.version_hash().unwrap());
+}
+
+/// One import pin state of the matrix: the two-slot selection and its
+/// package, with the IMPORTS rows built by the production writer.
+fn import_pin_state(sys_version: Option<&str>, native: &str) -> (String, String) {
+    use llmlang_spg::selected_manifest::{SemanticRoot, SelectedManifest};
+    use llmlang_spg::unified_imports::{Import, ImportType};
+
+    let selected = SelectedManifest {
+        profile: CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+        implementations: vec!["ab".repeat(32)],
+        interfaces: vec![],
+        bindings: vec![],
+        structure_bindings: vec![],
+        imports: vec![
+            Import {
+                library: "dep.pkg".into(),
+                kind: ImportType::NativePackage,
+                version: Some(native.to_owned()),
+            },
+            Import {
+                library: "sys.lib".into(),
+                kind: ImportType::SharedLibraryOnly,
+                version: sys_version.map(str::to_owned),
+            },
+        ],
+        exports: vec![],
+        constants: vec![],
+        structures: vec![],
+        static_variables: vec![],
+        contract_requests: vec![],
+        roots: vec![SemanticRoot::EntryPoint { impl_hash: "ab".repeat(32) }],
+    };
+    let mut package = vector_package();
+    package.tables.insert(
+        "imports".into(),
+        llmlang_spg::unified_imports::to_rows(&selected.imports, true).unwrap(),
+    );
+    (
+        selected.version_hash().unwrap(),
+        vector_snapshot_id(&package),
+    )
+}
+
+/// The IMPORTS.version matrix (plan item 069): adding, changing and removing
+/// a version pin never moves the VersionHash (U-IMP-6, the projection carries
+/// the slot keys without versions) while every pin state is its own snapshot
+/// with a pinned Snapshot ID, and removing the pin re-derives the exact
+/// unpinned identity. Cross-checked with an independent Python script:
+///
+/// ```python
+/// import hashlib, json
+/// def canon(v):
+///     if isinstance(v, dict):
+///         return "{" + ",".join(json.dumps(k) + ":" + canon(x)
+///                               for k, x in sorted(v.items())) + "}"
+///     if isinstance(v, list):
+///         return "[" + ",".join(canon(x) for x in v) + "]"
+///     return json.dumps(v, separators=(",", ":"))
+/// def ident(domain, value):
+///     return hashlib.sha256(domain.encode() + b"\x00"
+///         + canon(value).encode()).hexdigest()
+/// def ch(key, row):
+///     return ident("llmlang-spg-content/v1", {"key": key, "content": row})
+/// REG = "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6"
+/// TABLES = ["bindings", "constants", "contract_rules", "contracts", "exports",
+///     "function_signatures", "functions", "imports", "interfaces",
+///     "static_variables", "structure_bindings", "structure_layouts",
+///     "structure_types", "structures", "verification_obligations",
+///     "verification_runs", "versions"]
+/// def snap_id(imports):
+///     listed = {table: [] for table in TABLES}
+///     listed["imports"] = [{"content_hash": ch(k, r), "key": k}
+///                          for k, r in sorted(imports.items())]
+///     return ident("llmlang-spg-snapshot/v1", {
+///         "package": "vector.pkg", "profile": "2.5.8.1.1",
+///         "language_version": "2.5.8.1.1",
+///         "language_component_registry_digest": REG, "tables": listed})
+/// def slot(library, kind, version=None):
+///     row = {"library": library, "type": kind}
+///     if version is not None:
+///         row["version"] = version
+///     return (library + ":" + kind, row)
+/// dep = slot("dep.pkg", "native_package", "22" * 32)
+/// dep55 = slot("dep.pkg", "native_package", "55" * 32)
+/// sys0 = slot("sys.lib", "shared_library_only")
+/// sys1 = slot("sys.lib", "shared_library_only", "1.2")
+/// sys2 = slot("sys.lib", "shared_library_only", "2.0")
+/// # U-IMP-6: the selection projection carries the slot keys without versions.
+/// selection = ident("llmlang-selected-publication/v1", {
+///     "profile": "2.5.8.1.1", "implementations": ["ab" * 32], "interfaces": [],
+///     "bindings": [], "structure_bindings": [],
+///     "imports": [{"library": "dep.pkg", "type": "native_package"},
+///                 {"library": "sys.lib", "type": "shared_library_only"}],
+///     "exports": [], "constants": [], "structures": [], "static_variables": [],
+///     "contract_requests": [],
+///     "roots": [{"impl_hash": "ab" * 32, "kind": "entry_point"}]})
+/// assert selection
+///     == "5e7b021dab240c093aa19373a3d4ec995482d435a40883573edd93119e0ed8c3"
+/// assert snap_id(dict([dep, sys0]))
+///     == "cb36b10db5a78a2d673a04a2722ba943e7891b70d2b79d0e797929f153bf6f0b"
+/// assert snap_id(dict([dep, sys1]))
+///     == "3449cf8120b70bd87624c52bda8c4d8e8a6a572961459bd191f845b9afbd9f18"
+/// assert snap_id(dict([dep, sys2]))
+///     == "16bfd538b89c0622716888c1e655df2301f9127d89acbf2c4accbde130a39098"
+/// assert snap_id(dict([dep55, sys0]))
+///     == "a51b20dbba232b25138c47509feed630c0ad74b47b33d95e4db12d1440cc1bbc"
+/// ```
+#[test]
+fn unified_import_pin_matrix() {
+    let constant_version_hash =
+        "5e7b021dab240c093aa19373a3d4ec995482d435a40883573edd93119e0ed8c3";
+
+    // Unpinned: the shared-library slot carries no version member.
+    let (vh_unpinned, id_unpinned) = import_pin_state(None, &"22".repeat(32));
+    assert_eq!(vh_unpinned, constant_version_hash);
+    assert_eq!(
+        id_unpinned,
+        "cb36b10db5a78a2d673a04a2722ba943e7891b70d2b79d0e797929f153bf6f0b"
+    );
+    // Adding a pin moves only the Snapshot ID.
+    let (vh_added, id_added) = import_pin_state(Some("1.2"), &"22".repeat(32));
+    assert_eq!(vh_added, constant_version_hash);
+    assert_eq!(
+        id_added,
+        "3449cf8120b70bd87624c52bda8c4d8e8a6a572961459bd191f845b9afbd9f18"
+    );
+    // Changing the pin moves only the Snapshot ID.
+    let (vh_changed, id_changed) = import_pin_state(Some("2.0"), &"22".repeat(32));
+    assert_eq!(vh_changed, constant_version_hash);
+    assert_eq!(
+        id_changed,
+        "16bfd538b89c0622716888c1e655df2301f9127d89acbf2c4accbde130a39098"
+    );
+    // Re-pinning the native package slot moves only the Snapshot ID too (the
+    // plan item 063 criterion, pinned over the two-slot matrix).
+    let (vh_native, id_native) = import_pin_state(None, &"55".repeat(32));
+    assert_eq!(vh_native, constant_version_hash);
+    assert_eq!(
+        id_native,
+        "a51b20dbba232b25138c47509feed630c0ad74b47b33d95e4db12d1440cc1bbc"
+    );
+    // Removing the pin re-derives the exact unpinned identity.
+    let (_, removed) = import_pin_state(None, &"22".repeat(32));
+    assert_eq!(removed, id_unpinned);
+    assert_ne!(id_unpinned, id_added);
+    assert_ne!(id_added, id_changed);
+    assert_ne!(id_unpinned, id_native);
+}
+
+/// The illustrative verification run row of the history vectors (the logical
+/// unified row shape).
+fn vector_run_row(id: &str, hour: &str, status: &str) -> (String, serde_json::Value) {
+    (
+        id.to_owned(),
+        serde_json::json!({
+            "run_id": id, "obligation_hash": "33".repeat(32),
+            "status": status, "toolchain_digest": "44".repeat(32),
+            "checked_at": format!("2026-12-14T{hour}:00:00Z"),
+        }),
+    )
+}
+
+/// The history-vector package: one selected contract row plus the given
+/// verification runs.
+fn history_vector_package(runs: llmlang_spg::Rows) -> Package {
+    let mut package = vector_package();
+    let contract = "aa".repeat(32);
+    package.tables.get_mut("contracts").unwrap().insert(
+        contract.clone(),
+        serde_json::json!({
+            "contract_hash": contract, "contract_kind": "function",
+            "review_records": [], "user_request_texts": ["clean arithmetic"],
+        }),
+    );
+    package.tables.insert("verification_runs".into(), runs);
+    package
+}
+
+/// Fixed Snapshot ID vectors for the verification history (plan item 069):
+/// 0, 1 and 2 included runs are three distinct pinned snapshots, and the
+/// same run set rebuilt in another insertion order re-derives the same
+/// identity. Cross-checked with an independent Python script:
+///
+/// ```python
+/// import hashlib, json
+/// def canon(v):
+///     if isinstance(v, dict):
+///         return "{" + ",".join(json.dumps(k) + ":" + canon(x)
+///                               for k, x in sorted(v.items())) + "}"
+///     if isinstance(v, list):
+///         return "[" + ",".join(canon(x) for x in v) + "]"
+///     return json.dumps(v, separators=(",", ":"))
+/// def ident(domain, value):
+///     return hashlib.sha256(domain.encode() + b"\x00"
+///         + canon(value).encode()).hexdigest()
+/// def ch(key, row):
+///     return ident("llmlang-spg-content/v1", {"key": key, "content": row})
+/// REG = "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6"
+/// TABLES = ["bindings", "constants", "contract_rules", "contracts", "exports",
+///     "function_signatures", "functions", "imports", "interfaces",
+///     "static_variables", "structure_bindings", "structure_layouts",
+///     "structure_types", "structures", "verification_obligations",
+///     "verification_runs", "versions"]
+/// def snap_id(contracts, runs):
+///     listed = {table: [] for table in TABLES}
+///     listed["contracts"] = [{"content_hash": ch(k, r), "key": k}
+///                            for k, r in sorted(contracts.items())]
+///     listed["verification_runs"] = [{"content_hash": ch(k, r), "key": k}
+///                                    for k, r in sorted(runs.items())]
+///     return ident("llmlang-spg-snapshot/v1", {
+///         "package": "vector.pkg", "profile": "2.5.8.1.1",
+///         "language_version": "2.5.8.1.1",
+///         "language_component_registry_digest": REG, "tables": listed})
+/// contract = {"aa" * 32: {"contract_hash": "aa" * 32,
+///     "contract_kind": "function", "review_records": [],
+///     "user_request_texts": ["clean arithmetic"]}}
+/// run1 = {"run-1": {"run_id": "run-1", "obligation_hash": "33" * 32,
+///     "status": "VERIFIED", "toolchain_digest": "44" * 32,
+///     "checked_at": "2026-12-14T00:00:00Z"}}
+/// run2 = {"run-2": {"run_id": "run-2", "obligation_hash": "33" * 32,
+///     "status": "PASSED", "toolchain_digest": "44" * 32,
+///     "checked_at": "2026-12-14T01:00:00Z"}}
+/// assert snap_id(contract, {})
+///     == "dba6f0b4b7aa71da19b7a2a285c568961f6776f92c4b3f9ab7fb377a46964642"
+/// assert snap_id(contract, run1)
+///     == "efda9d4f48adf01c0c7b6edbee1f4feefe44c9ea688d39e72849d563fcfe42b5"
+/// assert snap_id(contract, dict(run1, **run2))
+///     == "043bada4eb18c3d528aa5ac86aa6c3d1d9bea0f6485eb6bb1f2e23a88781c33d"
+/// assert snap_id(contract, dict(run2, **run1))
+///     == "043bada4eb18c3d528aa5ac86aa6c3d1d9bea0f6485eb6bb1f2e23a88781c33d"
+/// ```
+#[test]
+fn unified_verification_history_vector() {
+    let none = history_vector_package(llmlang_spg::Rows::new());
+    assert_eq!(
+        vector_snapshot_id(&none),
+        "dba6f0b4b7aa71da19b7a2a285c568961f6776f92c4b3f9ab7fb377a46964642"
+    );
+
+    let mut one = llmlang_spg::Rows::new();
+    let (key, row) = vector_run_row("run-1", "00", "VERIFIED");
+    one.insert(key, row);
+    let one = history_vector_package(one);
+    assert_eq!(
+        vector_snapshot_id(&one),
+        "efda9d4f48adf01c0c7b6edbee1f4feefe44c9ea688d39e72849d563fcfe42b5"
+    );
+
+    let mut two = llmlang_spg::Rows::new();
+    let (key, row) = vector_run_row("run-1", "00", "VERIFIED");
+    two.insert(key, row);
+    let (key, row) = vector_run_row("run-2", "01", "PASSED");
+    two.insert(key, row);
+    let two = history_vector_package(two);
+    assert_eq!(
+        vector_snapshot_id(&two),
+        "043bada4eb18c3d528aa5ac86aa6c3d1d9bea0f6485eb6bb1f2e23a88781c33d"
+    );
+
+    // The same run set rebuilt in reverse insertion order is the same
+    // snapshot: run identity is the run content set, not its build order.
+    let mut reversed = llmlang_spg::Rows::new();
+    let (key, row) = vector_run_row("run-2", "01", "PASSED");
+    reversed.insert(key, row);
+    let (key, row) = vector_run_row("run-1", "00", "VERIFIED");
+    reversed.insert(key, row);
+    assert_eq!(vector_snapshot_id(&history_vector_package(reversed)), vector_snapshot_id(&two));
+
+    assert_ne!(vector_snapshot_id(&none), vector_snapshot_id(&one));
+    assert_ne!(vector_snapshot_id(&one), vector_snapshot_id(&two));
+}
+
+/// Fixed Snapshot ID vectors for extraneous historical objects (plan item
+/// 069): an admissible but unselected row moves the Snapshot ID while the
+/// selection's VersionHash stays, a table outside the closed set never
+/// enters the preimage (T-1) and a historical-format row is rejected by the
+/// unified reader instead of joining any identity. Cross-checked with an
+/// independent Python script:
+///
+/// ```python
+/// import hashlib, json
+/// def canon(v):
+///     if isinstance(v, dict):
+///         return "{" + ",".join(json.dumps(k) + ":" + canon(x)
+///                               for k, x in sorted(v.items())) + "}"
+///     if isinstance(v, list):
+///         return "[" + ",".join(canon(x) for x in v) + "]"
+///     return json.dumps(v, separators=(",", ":"))
+/// def ident(domain, value):
+///     return hashlib.sha256(domain.encode() + b"\x00"
+///         + canon(value).encode()).hexdigest()
+/// def ch(key, row):
+///     return ident("llmlang-spg-content/v1", {"key": key, "content": row})
+/// REG = "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6"
+/// TABLES = ["bindings", "constants", "contract_rules", "contracts", "exports",
+///     "function_signatures", "functions", "imports", "interfaces",
+///     "static_variables", "structure_bindings", "structure_layouts",
+///     "structure_types", "structures", "verification_obligations",
+///     "verification_runs", "versions"]
+/// def snap_id(contracts):
+///     listed = {table: [] for table in TABLES}
+///     listed["contracts"] = [{"content_hash": ch(k, r), "key": k}
+///                            for k, r in sorted(contracts.items())]
+///     return ident("llmlang-spg-snapshot/v1", {
+///         "package": "vector.pkg", "profile": "2.5.8.1.1",
+///         "language_version": "2.5.8.1.1",
+///         "language_component_registry_digest": REG, "tables": listed})
+/// selected = {"aa" * 32: {"contract_hash": "aa" * 32,
+///     "contract_kind": "function", "review_records": [],
+///     "user_request_texts": ["clean arithmetic"]}}
+/// extraneous = dict(selected, **{"bb" * 32: {"contract_hash": "bb" * 32,
+///     "contract_kind": "function", "review_records": [],
+///     "user_request_texts": []}})
+/// assert snap_id(selected)
+///     == "dba6f0b4b7aa71da19b7a2a285c568961f6776f92c4b3f9ab7fb377a46964642"
+/// assert snap_id(extraneous)
+///     == "968336751d6cdf8a8c0201b7951b297a9f6d190b417d3f9d3939b71d6ccf2bf5"
+/// # The selection projection of the same states: table rows are not members.
+/// assert ident("llmlang-selected-publication/v1", {
+///     "profile": "2.5.8.1.1", "implementations": [], "interfaces": [],
+///     "bindings": [], "structure_bindings": [], "imports": [], "exports": [],
+///     "constants": [], "structures": [], "static_variables": [],
+///     "contract_requests": [{"contract_hash": "aa" * 32,
+///                            "user_request_texts": ["clean arithmetic"]}],
+///     "roots": []})
+///     == "81f24444a7a7d1aeb0d3d6f4988d5d49eebe4adf16970016434465554b860947"
+/// ```
+#[test]
+fn unified_superfluous_rows_vector() {
+    use llmlang_spg::selected_manifest::{ContractRequest, SelectedManifest};
+    use std::collections::BTreeSet;
+
+    // The selection references exactly one contract; its VersionHash is
+    // table-state data of neither kind and never moves.
+    let selected = SelectedManifest {
+        profile: CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+        implementations: vec![],
+        interfaces: vec![],
+        bindings: vec![],
+        structure_bindings: vec![],
+        imports: vec![],
+        exports: vec![],
+        constants: vec![],
+        structures: vec![],
+        static_variables: vec![],
+        contract_requests: vec![ContractRequest {
+            contract_hash: "aa".repeat(32),
+            user_request_texts: BTreeSet::from(["clean arithmetic".to_owned()]),
+        }],
+        roots: vec![],
+    };
+    let constant_version_hash =
+        "81f24444a7a7d1aeb0d3d6f4988d5d49eebe4adf16970016434465554b860947";
+    assert_eq!(selected.version_hash().unwrap(), constant_version_hash);
+
+    let build = |extraneous: bool| {
+        let mut package = vector_package();
+        let mut rows = llmlang_spg::Rows::new();
+        rows.insert(
+            "aa".repeat(32),
+            serde_json::json!({
+                "contract_hash": "aa".repeat(32), "contract_kind": "function",
+                "review_records": [],
+                "user_request_texts": ["clean arithmetic"],
+            }),
+        );
+        if extraneous {
+            rows.insert(
+                "bb".repeat(32),
+                serde_json::json!({
+                    "contract_hash": "bb".repeat(32), "contract_kind": "function",
+                    "review_records": [], "user_request_texts": [],
+                }),
+            );
+        }
+        package.tables.insert("contracts".into(), rows);
+        package
+    };
+    let only = build(false);
+    let with_extra = build(true);
+    assert_eq!(vector_snapshot_id(&only), vector_snapshot_id(&build(false)));
+    assert_eq!(
+        vector_snapshot_id(&only),
+        "dba6f0b4b7aa71da19b7a2a285c568961f6776f92c4b3f9ab7fb377a46964642"
+    );
+    assert_eq!(
+        vector_snapshot_id(&with_extra),
+        "968336751d6cdf8a8c0201b7951b297a9f6d190b417d3f9d3939b71d6ccf2bf5"
+    );
+    assert_ne!(vector_snapshot_id(&only), vector_snapshot_id(&with_extra));
+    assert_eq!(selected.version_hash().unwrap(), constant_version_hash);
+
+    // The closed table set (T-1): a table outside the 17-table set never
+    // enters the preimage (and is rejected on load), so it cannot move the
+    // identity even in memory.
+    let mut foreign_table = only.clone();
+    foreign_table.tables.insert("legacy".into(), llmlang_spg::Rows::new());
+    assert_eq!(vector_snapshot_id(&foreign_table), vector_snapshot_id(&only));
+
+    // A historical-format row (the V17 import columns) fails the unified
+    // reader: it can never join a unified identity.
+    let mut historical = llmlang_spg::Rows::new();
+    historical.insert(
+        "x.lib:shared_library_only".to_owned(),
+        serde_json::json!({"library": "x.lib", "type": "shared_library_only",
+            "importHash": "f".repeat(64)}),
+    );
+    let error = llmlang_spg::unified_imports::from_rows(&historical, true)
+        .unwrap_err()
+        .to_string();
+    assert!(error.contains("unknown field"), "{error}");
+}
