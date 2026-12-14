@@ -1729,6 +1729,13 @@ pub(crate) mod canonical_ast_tests {
             | Expression::BitwiseAnd { .. } | Expression::BitwiseOr { .. }
             | Expression::BitwiseXor { .. }
             => panic!("expression outside branch fixture"),
+            // The iterator constructors evaluate to the inert fixture
+            // marker: no admitted node consumes an iterator, so the value
+            // is carried but never read. The pull semantics are checked by
+            // the pull-step harness below.
+            Expression::FromFn { .. } | Expression::IntoIter { .. } => {
+                json!({"iterator": true})
+            }
             Expression::Integer { value, .. } => {
                 let number = value.parse::<u64>().map(i128::from)
                     .or_else(|_| value.parse::<i128>())
@@ -2020,6 +2027,40 @@ pub(crate) mod canonical_ast_tests {
         run_with_calls(statements, bindings, &NoCalls)
     }
 
+    /// The pull-step harness of the from_fn fixtures: evaluates the pull
+    /// closure a limited number of times against the state its captures
+    /// seed, collecting the option each step returns. The step limit is the
+    /// harness unroll bound; admission admits no iterator consumption, so
+    /// the steps are a fixture-level evaluation of the dialect's pull
+    /// semantics ("each step calls pull exactly once"), not a canonical
+    /// node. The assigns of the pull body mutate the retained state, which
+    /// is how the cursor keeps its position between steps.
+    pub(crate) fn evaluate_pull_steps(
+        pull: &Expression,
+        bindings: &BTreeMap<u32, Value>,
+        steps: usize,
+    ) -> Vec<Value> {
+        let Expression::Closure { captures, parameters, statements, .. } = pull else {
+            panic!("the fixture pull is a closure");
+        };
+        assert!(parameters.is_empty(), "the fixture pull is zero-argument");
+        let mut state = BTreeMap::new();
+        for capture in captures {
+            let value = bindings.get(&capture.id)
+                .expect("the pull captures live bindings")
+                .clone();
+            state.insert(capture.id, value);
+        }
+        let mut results = Vec::with_capacity(steps);
+        for _ in 0..steps {
+            let (value, inner) = run_with_calls(statements, state.clone(), &NoCalls);
+            let value = value.expect("the pull exits on every path");
+            results.push(value);
+            state = inner;
+        }
+        results
+    }
+
     /// Run one statement list with loop control: `break` and `continue`
     /// propagate to the nearest enclosing loop, and a counted `while` or a
     /// `for` traversal unrolls under the fixed budget.
@@ -2155,6 +2196,32 @@ pub(crate) mod canonical_ast_tests {
                         if !expression(condition, &mut bindings, calls).as_bool().unwrap() {
                             break;
                         }
+                        iterations += 1;
+                        if iterations > LOOP_UNROLL_BUDGET {
+                            panic!("loop unroll budget exhausted");
+                        }
+                        let (flow, inner) = run_flow(body, bindings.clone(), calls);
+                        match flow {
+                            Flow::Break => break,
+                            Flow::Continue | Flow::Normal => {
+                                bindings.extend(inner.into_iter().filter(|(id, _)| {
+                                    live.contains(id) || *id >= 1 << 31
+                                }));
+                            }
+                            Flow::Exit(value) => return (Flow::Exit(value), bindings),
+                        }
+                    }
+                    Flow::Normal
+                }
+                Statement::Loop { body } => {
+                    // The unconditional loop runs until a `break` binds to
+                    // it; the persisting-binding rule matches the while
+                    // unrolling, and the budget stays the harness runaway
+                    // bound. A diverging loop only ever exits through the
+                    // budget or a return inside the body.
+                    let live: BTreeSet<u32> = bindings.keys().copied().collect();
+                    let mut iterations = 0;
+                    loop {
                         iterations += 1;
                         if iterations > LOOP_UNROLL_BUDGET {
                             panic!("loop unroll budget exhausted");

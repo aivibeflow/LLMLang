@@ -153,6 +153,17 @@ pub enum BodyType {
     /// length. The wire spelling is `[{element}; {length}]`, matching the
     /// source spelling `[0u8; 20]`. Elements follow the sequence rule.
     Array { element: Box<BodyType>, length: u64 },
+    /// The pull-iterator surfaces of increment 3 (owner decision, 2026-12-12):
+    /// the cursor lang.md spells `Iterator<T>` for the owning surface and
+    /// `Iterator<Shared<T>>` / `Iterator<Exclusive<T>>` for the borrowed
+    /// surfaces. The role is identity — the same pull over a shared and an
+    /// owning iterator surface hashes differently. Elements are fixed-width
+    /// scalars other than the word-only U128; generic payloads, owner
+    /// elements and every compound payload fail closed. The frontend's
+    /// parameter-kind spelling `MutIterator<T>` stays in the native layer:
+    /// the body surface has no historical iterator spellings, so no collapse
+    /// form exists.
+    Iterator { element: Box<BodyType>, role: Option<BorrowRole> },
     /// The no-value payload: the ok payload of the allocation push result
     /// (`Result<Unit, U8>` in the hosted profile). The unit surface is
     /// admitted only as a sum payload — a unit binding, parameter or result
@@ -218,7 +229,7 @@ impl BodyType {
             Self::Scalar(ty) => Some(ty),
             Self::Float(_) | Self::U128 | Self::Option(_) | Self::Result(_, _)
             | Self::Sequence { .. } | Self::Array { .. } | Self::Owner { .. }
-            | Self::Record(_) | Self::Callable { .. } | Self::Unit => None,
+            | Self::Record(_) | Self::Callable { .. } | Self::Unit | Self::Iterator { .. } => None,
         }
     }
 
@@ -227,7 +238,7 @@ impl BodyType {
             Self::Float(ty) => Some(ty),
             Self::Scalar(_) | Self::U128 | Self::Option(_) | Self::Result(_, _)
             | Self::Sequence { .. } | Self::Array { .. } | Self::Owner { .. }
-            | Self::Record(_) | Self::Callable { .. } | Self::Unit => None,
+            | Self::Record(_) | Self::Callable { .. } | Self::Unit | Self::Iterator { .. } => None,
         }
     }
 
@@ -248,7 +259,7 @@ impl BodyType {
             Self::Sequence { element, role } => Some((*element, role)),
             Self::Scalar(_) | Self::Float(_) | Self::U128 | Self::Option(_)
             | Self::Result(_, _) | Self::Array { .. } | Self::Owner { .. }
-            | Self::Record(_) | Self::Callable { .. } | Self::Unit => None,
+            | Self::Record(_) | Self::Callable { .. } | Self::Unit | Self::Iterator { .. } => None,
         }
     }
 
@@ -273,7 +284,7 @@ impl BodyType {
             Self::U128 => Some(WordType::U128),
             Self::Float(_) | Self::Option(_) | Self::Result(_, _)
             | Self::Sequence { .. } | Self::Array { .. } | Self::Owner { .. }
-            | Self::Record(_) | Self::Callable { .. } | Self::Unit => None,
+            | Self::Record(_) | Self::Callable { .. } | Self::Unit | Self::Iterator { .. } => None,
         }
     }
 
@@ -286,6 +297,9 @@ impl BodyType {
         }
         if let Some(array) = parse_array_spelling(name)? {
             return Ok(array);
+        }
+        if let Some(iterator) = parse_iterator_spelling(name)? {
+            return Ok(iterator);
         }
         let scalar = match name {
             "bool" => ScalarType::Bool,
@@ -340,6 +354,9 @@ impl BodyType {
         if let Some(array) = parse_array_spelling(name)? {
             return Ok(array);
         }
+        if let Some(iterator) = parse_iterator_spelling(name)? {
+            return Ok(iterator);
+        }
         let scalar = match name {
             "Bool" => ScalarType::Bool,
             "I8" => ScalarType::I8,
@@ -389,6 +406,11 @@ impl BodyType {
                 element.annotation_name(),
             ),
             Self::Array { element, length } => format!("[{}; {}]", element.annotation_name(), length),
+            Self::Iterator { element, role } => match role {
+                None => format!("Iterator<{}>", element.annotation_name()),
+                Some(BorrowRole::Shared) => format!("Iterator<Shared<{}>>", element.annotation_name()),
+                Some(BorrowRole::Exclusive) => format!("Iterator<Exclusive<{}>>", element.annotation_name()),
+            },
             Self::Callable { mutable, input, result } => format!(
                 "{}<{}, {}>",
                 if *mutable { "CallableMut" } else { "Callable" },
@@ -409,10 +431,10 @@ impl BodyType {
             Self::Result(ok, err) => {
                 Some(format!("Result<{}, {}>", ok.annotation_name(), err.annotation_name()))
             }
-            Self::Scalar(_) | Self::Float(_) | Self::U128 | Self::Sequence { .. }
-            | Self::Array { .. } | Self::Owner { .. } | Self::Record(_)
-            | Self::Callable { .. } | Self::Unit => None,
-        }
+        Self::Scalar(_) | Self::Float(_) | Self::U128 | Self::Sequence { .. }
+        | Self::Array { .. } | Self::Owner { .. } | Self::Record(_)
+        | Self::Callable { .. } | Self::Unit | Self::Iterator { .. } => None,
+    }
     }
 
     fn boolean() -> Self {
@@ -510,6 +532,50 @@ fn parse_array_spelling(name: &str) -> Result<Option<BodyType>> {
         element: Box::new(element),
         length: length.parse::<u64>().map_err(|_| invalid("array length out of range"))?,
     }))
+}
+
+/// Parse one pull-iterator spelling (increment 3): `Iterator<{element}>`
+/// for the owning surface, `Iterator<Shared<{element}>>` and
+/// `Iterator<Exclusive<{element}>>` for the borrowed surfaces — the exact
+/// lang.md spellings. Names outside the prefix return `None`; a malformed
+/// spelling, a generic payload and every non-scalar element fail closed.
+/// The frontend's `MutIterator<T>` parameter-kind spelling stays in the
+/// native layer and does not collapse here: the body surface has no
+/// historical iterator spellings.
+fn parse_iterator_spelling(name: &str) -> Result<Option<BodyType>> {
+    let Some(rest) = name.strip_prefix("Iterator<") else {
+        return Ok(None);
+    };
+    let Some(inner) = rest.strip_suffix('>') else {
+        return Err(invalid("unterminated iterator spelling"));
+    };
+    let (role, element) = if let Some(payload) = inner.strip_prefix("Shared<") {
+        let payload = payload.strip_suffix('>')
+            .ok_or_else(|| invalid("unterminated iterator spelling"))?;
+        (Some(BorrowRole::Shared), payload)
+    } else if let Some(payload) = inner.strip_prefix("Exclusive<") {
+        let payload = payload.strip_suffix('>')
+            .ok_or_else(|| invalid("unterminated iterator spelling"))?;
+        (Some(BorrowRole::Exclusive), payload)
+    } else {
+        (None, inner)
+    };
+    let element = BodyType::from_annotation(element).map_err(|_| {
+        invalid("iterator elements must be fixed-width scalar types")
+    })?;
+    check_iterator_element(&element)?;
+    Ok(Some(BodyType::Iterator { element: Box::new(element), role }))
+}
+
+/// The admitted iterator element surface: fixed-width scalar types other
+/// than the word-only U128. Generic variables, sums, records, callables,
+/// floats, owner surfaces and U128 fail closed — the pull-iterator fragment
+/// yields scalar values, not borrows or compound payloads.
+fn check_iterator_element(element: &BodyType) -> Result<()> {
+    match element {
+        BodyType::Scalar(_) => Ok(()),
+        _ => Err(invalid("iterator elements must be fixed-width scalar types")),
+    }
 }
 
 /// Parse one body-surface type annotation for the resolved adapters:
@@ -841,6 +907,14 @@ impl Serialize for BodyType {
             Self::Unit => serializer.serialize_str("Unit"),
             Self::Array { element, length } => serializer
                 .serialize_str(&format!("[{}; {}]", element.annotation_name(), length)),
+            // The iterator surfaces serialize under their canonical
+            // spellings: the bare spelling for the owning surface and the
+            // `Shared`/`Exclusive` wrapper for the borrowed surfaces.
+            Self::Iterator { element, role } => serializer.serialize_str(&match role {
+                None => format!("Iterator<{}>", element.annotation_name()),
+                Some(BorrowRole::Shared) => format!("Iterator<Shared<{}>>", element.annotation_name()),
+                Some(BorrowRole::Exclusive) => format!("Iterator<Exclusive<{}>>", element.annotation_name()),
+            }),
             // The sum spellings are exact: annotation-CamelCase payloads and
             // the `, ` separator. Alternate spellings fail closed on decode.
             Self::Option(payload) => {
@@ -1360,6 +1434,23 @@ pub enum Expression {
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         argument_roles: Vec<ArgumentRole>,
     },
+    /// The `iterator::from_fn` constructor (increment 3): the pull is the
+    /// zero-argument closure whose result is the iterator element as an
+    /// option. The node types by its iterator binding or result context
+    /// exactly like the `ok`/`err` constructors and the reservations — the
+    /// element comes from the pull's option payload and is cross-checked
+    /// against the context, while the borrow role is the context's surface.
+    /// The pull's captured bindings carry the iterator state between steps;
+    /// loops and nested `from_fn` constructors fail closed inside it.
+    #[serde(rename = "from_fn")]
+    FromFn { pull: Box<Expression> },
+    /// The `iterator::into_iter` constructor (increment 3): consumes an
+    /// owned iterable — an own local array or an owned owner — into the
+    /// owning iterator over its elements. Typed bottom-up from the operand;
+    /// borrowed iterables fail closed because the fragment cannot state the
+    /// retained borrow.
+    #[serde(rename = "into_iter")]
+    IntoIter { operand: Box<Expression> },
 }
 
 /// The passing role of one interface-call argument. `value` passes the
@@ -1550,6 +1641,20 @@ pub enum Statement {
     /// obligations.
     #[serde(rename = "for")]
     For { iterator: Expression, pattern: Pattern, body: Vec<Statement> },
+    /// The unconditional loop of increment 3: no condition, no measure —
+    /// termination comes only from a `break` binding to it. The divergence
+    /// rule follows the rustc `!` semantics structurally: the loop diverges
+    /// (exits unconditionally on every path) exactly when no `break`
+    /// belonging to it occurs in its body — a break inside a nested loop
+    /// belongs to that nested loop, and loops fail closed inside closures,
+    /// so no break can cross either boundary. A loop without such a break
+    /// has the never type in rustc, so the statements after it are
+    /// unreachable and fail closed; a loop with one may complete, so the
+    /// statements after it always run, exactly like the `while` and the
+    /// `for`. Unlabeled `break` and `continue` bind to the nearest
+    /// enclosing loop, which a `loop` also is.
+    #[serde(rename = "loop")]
+    Loop { body: Vec<Statement> },
 }
 
 /// The assignment target. A local place writes one binding; an element place
@@ -1604,6 +1709,112 @@ pub enum Pattern {
 pub struct MatchArm {
     pub pattern: Pattern,
     pub statements: Vec<Statement>,
+}
+
+/// Whether any `from_fn` constructor occurs in the statement tree's own
+/// expressions. Nested closures are not descended: each validates itself
+/// and carries the same ban.
+fn statements_contain_from_fn(statements: &[Statement]) -> bool {
+    statements.iter().any(|statement| match statement {
+        Statement::Let { initializer, .. } | Statement::TempLet { initializer, .. } => {
+            expr_contains_from_fn(initializer)
+        }
+        Statement::Block { statements } => statements_contain_from_fn(statements),
+        Statement::If { condition, then_branch, else_branch } => {
+            expr_contains_from_fn(condition)
+                || statements_contain_from_fn(then_branch)
+                || statements_contain_from_fn(else_branch)
+        }
+        Statement::Return { value } | Statement::Discard { value } => {
+            expr_contains_from_fn(value)
+        }
+        Statement::Match { scrutinee, arms, .. } => {
+            expr_contains_from_fn(scrutinee)
+                || arms.iter().any(|arm| statements_contain_from_fn(&arm.statements))
+        }
+        Statement::While { condition, body, measure } => {
+            expr_contains_from_fn(condition)
+                || expr_contains_from_fn(&measure.bound)
+                || statements_contain_from_fn(body)
+        }
+        Statement::Assign { place, value } => match place {
+            Place::Local { .. } => expr_contains_from_fn(value),
+            Place::Element { base, index } => {
+                expr_contains_from_fn(base)
+                    || expr_contains_from_fn(index)
+                    || expr_contains_from_fn(value)
+            }
+        },
+        Statement::For { iterator, body, .. } => {
+            expr_contains_from_fn(iterator) || statements_contain_from_fn(body)
+        }
+        Statement::Loop { body } => statements_contain_from_fn(body),
+        Statement::Break | Statement::Continue | Statement::Fail { .. } => false,
+    })
+}
+
+/// Whether one expression tree contains a `from_fn` constructor. Closures
+/// are not descended: each validates itself and carries the same ban.
+fn expr_contains_from_fn(expr: &Expression) -> bool {
+    match expr {
+        Expression::FromFn { .. } => true,
+        Expression::IntoIter { operand } => expr_contains_from_fn(operand),
+        Expression::Closure { .. } => false,
+        Expression::Bool { .. } | Expression::I64 { .. } | Expression::Integer { .. }
+        | Expression::FloatLiteral { .. } | Expression::Binding { .. }
+        | Expression::DirectCall { .. } | Expression::PackageCall { .. }
+        | Expression::LayoutQuery { .. } | Expression::U128 { .. }
+        | Expression::PrimitiveCall { .. } | Expression::OptionNone { .. }
+        | Expression::None { .. } => false,
+        Expression::RecordLiteral { fields, .. } => {
+            fields.iter().any(|field| expr_contains_from_fn(&field.value))
+        }
+        Expression::FieldAccess { base, .. } => expr_contains_from_fn(base),
+        Expression::MethodCall { receiver, arguments, .. } => {
+            expr_contains_from_fn(receiver) || arguments.iter().any(expr_contains_from_fn)
+        }
+        Expression::Some { operand } | Expression::Ok { operand } | Expression::Err { operand }
+        | Expression::Try { operand } | Expression::Await { operand }
+        | Expression::IntegerConversion { operand, .. } | Expression::FloatNegate { operand }
+        | Expression::FloatToBits { operand, .. } | Expression::FloatFromBits { operand, .. }
+        | Expression::F80SignExponent { operand } | Expression::F80Significand { operand }
+        | Expression::F80FromInteger { operand, .. } | Expression::F80ToInteger { operand, .. }
+        | Expression::SomeInteger { operand, .. } | Expression::LogicalNot { operand }
+        | Expression::WordShift { operand, .. } | Expression::FloatCast { operand, .. }
+        | Expression::WordCast { operand, .. } | Expression::SliceLen { operand }
+        | Expression::Values { capacity: operand } | Expression::TryValues { capacity: operand }
+        | Expression::Pop { owner: operand } | Expression::Len { owner: operand }
+        | Expression::Capacity { owner: operand } | Expression::IntoValues { owner: operand } => {
+            expr_contains_from_fn(operand)
+        }
+        Expression::Index { base, index } | Expression::Push { owner: base, value: index } => {
+            expr_contains_from_fn(base) || expr_contains_from_fn(index)
+        }
+        Expression::RangeSlice { base, start, end } => {
+            expr_contains_from_fn(base) || expr_contains_from_fn(start)
+                || end.as_deref().is_some_and(expr_contains_from_fn)
+        }
+        Expression::Compare { left, right, .. } | Expression::CheckedArithmetic { left, right, .. }
+        | Expression::FloatArithmetic { left, right, .. } | Expression::FloatCompare { left, right, .. }
+        | Expression::LogicalAnd { left, right } | Expression::LogicalOr { left, right }
+        | Expression::BitwiseAnd { left, right } | Expression::BitwiseOr { left, right }
+        | Expression::BitwiseXor { left, right } => {
+            expr_contains_from_fn(left) || expr_contains_from_fn(right)
+        }
+        Expression::DynamicWordShift { operand, count, .. } => {
+            expr_contains_from_fn(operand) || expr_contains_from_fn(count)
+        }
+        Expression::F80FromWords { sign_exponent, significand } => {
+            expr_contains_from_fn(sign_exponent) || expr_contains_from_fn(significand)
+        }
+        Expression::CallbackCall { arguments, .. } | Expression::ArrayLiteral { elements: arguments, .. }
+        | Expression::InterfaceCall { arguments, .. } => {
+            arguments.iter().any(expr_contains_from_fn)
+        }
+        Expression::FloatDirectCall { arguments, .. } => {
+            arguments.iter().any(expr_contains_from_fn)
+        }
+    }
 }
 
 /// The callable boundary must survive projection to scalar proof IR.
@@ -1766,6 +1977,19 @@ pub enum AuthoredExpression {
         arguments: Vec<AuthoredExpression>,
         argument_roles: Vec<ArgumentRole>,
     },
+    /// The `iterator::from_fn` constructor (increment 3): the pull is the
+    /// zero-argument closure the dialect's from_fn spelling takes, and the
+    /// node types by its iterator binding or result context exactly like
+    /// the `ok`/`err` constructors and the reservations. The pull's captured
+    /// bindings carry the iterator state between the steps the dialect
+    /// assigns to each pull call.
+    FromFn { pull: Box<AuthoredExpression> },
+    /// The `iterator::into_iter` constructor (increment 3): consumes an
+    /// owned iterable (an own local array or an owned owner) into the
+    /// owning iterator, typed bottom-up from the operand. Borrowed
+    /// iterables fail closed: the fragment cannot state the retained
+    /// borrow.
+    IntoIter { operand: Box<AuthoredExpression> },
     LogicalAnd { left: Box<AuthoredExpression>, right: Box<AuthoredExpression> },
     LogicalOr { left: Box<AuthoredExpression>, right: Box<AuthoredExpression> },
     LogicalNot { operand: Box<AuthoredExpression> },
@@ -1856,6 +2080,12 @@ pub enum AuthoredStatement {
     For {
         iterator: AuthoredExpression,
         pattern: AuthoredPattern,
+        body: Vec<AuthoredStatement>,
+    },
+    /// An authored unconditional `loop`: the body carries no condition, so
+    /// the value-form hoist inside the body stays per-iteration exactly like
+    /// every other statement hoist, and no loop-condition rule applies.
+    Loop {
         body: Vec<AuthoredStatement>,
     },
 }
@@ -2265,6 +2495,24 @@ fn normalize_expr(
                 argument_roles: argument_roles.clone(),
             }
         }
+        AuthoredExpression::FromFn { pull } => {
+            // The pull must be the zero-argument closure the dialect's
+            // from_fn spelling takes; its captures resolve against the
+            // enclosing scopes and its statements normalize in their own
+            // scope. The element check happens against the binding context
+            // at admission; nested from_fn constructors fail closed there.
+            let pull = normalize_expr(pull, scopes, next, hoisted)?;
+            let Expression::Closure { parameters, .. } = &pull else {
+                return Err(invalid("the from_fn pull must be a closure"));
+            };
+            if !parameters.is_empty() {
+                return Err(invalid("the from_fn pull must be a zero-argument closure"));
+            }
+            Expression::FromFn { pull: Box::new(pull) }
+        }
+        AuthoredExpression::IntoIter { operand } => Expression::IntoIter {
+            operand: Box::new(normalize_expr(operand, scopes, next, hoisted)?),
+        },
         AuthoredExpression::ValueIf { ty, condition, then_statements, then_value, else_statements, else_value } => {
             // The condition is evaluated first, so value forms inside it
             // hoist before this if. The temporary is numbered at its join
@@ -2555,6 +2803,14 @@ fn normalize_statement(
             }
             Statement::For { iterator, pattern, body }
         }
+        AuthoredStatement::Loop { body } => {
+            // The unconditional loop carries no condition, so no hoist can
+            // move a per-iteration computation out: every value form inside
+            // the body hoists within the body and stays per-iteration. The
+            // divergence rule is structural and applies at admission.
+            let body = normalize_block(body, scopes, next)?;
+            Statement::Loop { body }
+        }
         AuthoredStatement::Assign { place, compound, value } => {
             let (place, read) = normalize_place(place, scopes, next, &mut hoisted, compound.is_some())?;
             let mut value = normalize_expr(value, scopes, next, &mut hoisted)?;
@@ -2618,7 +2874,8 @@ fn normalize_place(
 /// Whether any authored statement in the tree is a loop, at any depth.
 fn authored_statements_contain_loops(statements: &[AuthoredStatement]) -> bool {
     statements.iter().any(|statement| match statement {
-        AuthoredStatement::While { .. } => true,
+        AuthoredStatement::While { .. } | AuthoredStatement::For { .. }
+            | AuthoredStatement::Loop { .. } => true,
         AuthoredStatement::Block(items) => authored_statements_contain_loops(items),
         AuthoredStatement::If { then_branch, else_branch, .. } => {
             authored_statements_contain_loops(then_branch)
@@ -2843,16 +3100,21 @@ fn collect_binding_references(expr: &Expression, bindings: &mut BTreeSet<u32>) {
 }
 
 /// Whether a statement list exits unconditionally on every path without
-/// binding a join temporary: its last statement returns, fails, or is a
-/// block, `if` or match whose every branch exits. The exit rules are those
-/// of validate_block; the authored lowering of a let-else uses them to
-/// require a diverging else branch.
+/// binding a join temporary: its last statement returns, fails, is a break
+/// or a continue, is a `loop` whose body carries no break belonging to it
+/// (the rustc `!` divergence rule), or is a block, `if` or match whose every
+/// branch exits. The exit rules are those of validate_block; the authored
+/// lowering of a let-else uses them to require a diverging else branch.
 fn exits_unconditionally(items: &[Statement]) -> bool {
     match items.last() {
         // A loop never exits unconditionally; break and continue leave the
         // enclosing block on every path.
         Some(Statement::Return { .. } | Statement::Fail { .. }
             | Statement::Break | Statement::Continue) => true,
+        // An unconditional `loop` diverges exactly when no break belongs to
+        // it: rustc gives that shape the never type, so the block never
+        // completes.
+        Some(Statement::Loop { body }) => !loop_body_reaches_break(body),
         Some(Statement::Block { statements }) => exits_unconditionally(statements),
         Some(Statement::If { then_branch, else_branch, .. }) => {
             exits_unconditionally(then_branch) && exits_unconditionally(else_branch)
@@ -2871,6 +3133,29 @@ fn exits_unconditionally(items: &[Statement]) -> bool {
         }
         _ => false,
     }
+}
+
+/// Whether a `loop` body contains a `break` that binds to this loop, not to
+/// a nested one: the structural divergence rule of the unconditional loop
+/// (increment 3). A `break` belongs to the innermost enclosing loop, so the
+/// scan skips every nested loop's interior — a `break` there binds to the
+/// nested loop — and descends through blocks, `if` branches and match arms,
+/// which absorb no break. Closures cannot contain an admitted loop, and a
+/// `break` outside a loop fails closed, so no break can cross a closure
+/// boundary either.
+fn loop_body_reaches_break(statements: &[Statement]) -> bool {
+    statements.iter().any(|statement| match statement {
+        Statement::Break => true,
+        Statement::Block { statements } => loop_body_reaches_break(statements),
+        Statement::If { then_branch, else_branch, .. } => {
+            loop_body_reaches_break(then_branch) || loop_body_reaches_break(else_branch)
+        }
+        Statement::Match { arms, .. } => arms.iter()
+            .any(|arm| loop_body_reaches_break(&arm.statements)),
+        // A break inside a nested loop binds to that nested loop.
+        Statement::While { .. } | Statement::For { .. } | Statement::Loop { .. } => false,
+        _ => false,
+    })
 }
 
 /// Normalize one value branch of a value-position if: the branch statements
@@ -2911,12 +3196,13 @@ fn is_value_read(expr: &AuthoredExpression) -> bool {
     )
 }
 
-/// The operands of one authored expression in evaluation order. Value forms
-/// and closures carry statements and are visited by [`check_value_forms`]
-/// itself; they have no operand list here.
+/// The operands of one authored expression in evaluation order. Value forms,
+/// closures and the from_fn pull carry statements and are visited by
+/// [`check_value_forms`] itself; they have no operand list here.
 fn authored_operands(expr: &AuthoredExpression) -> Vec<&AuthoredExpression> {
     match expr {
-        AuthoredExpression::ValueIf { .. } | AuthoredExpression::ValueMatch { .. } | AuthoredExpression::Closure { .. } => Vec::new(),
+        AuthoredExpression::ValueIf { .. } | AuthoredExpression::ValueMatch { .. }
+            | AuthoredExpression::Closure { .. } | AuthoredExpression::FromFn { .. } => Vec::new(),
         AuthoredExpression::Name(_)
         | AuthoredExpression::Bool(_)
         | AuthoredExpression::I64(_)
@@ -2970,6 +3256,7 @@ fn authored_operands(expr: &AuthoredExpression) -> Vec<&AuthoredExpression> {
         | AuthoredExpression::Capacity { owner }
         | AuthoredExpression::IntoValues { owner } => vec![owner],
         AuthoredExpression::InterfaceCall { arguments, .. } => arguments.iter().collect(),
+        AuthoredExpression::IntoIter { operand } => vec![operand],
         AuthoredExpression::ArrayLiteral { elements } => elements.iter().collect(),
         AuthoredExpression::RecordLiteral { fields, .. } => fields.iter().map(|field| &field.value).collect(),
         AuthoredExpression::FieldAccess { base, .. } => vec![base],
@@ -3026,7 +3313,14 @@ fn check_value_forms(statements: &[AuthoredStatement]) -> Result<()> {
                 }
                 check_value_forms(body)?;
             }
-            AuthoredStatement::Assign { place, value, .. } => {
+                        AuthoredStatement::Loop { body } => {
+                // The unconditional loop carries no condition; the body's
+                // value forms hoist within the body and stay
+                // per-iteration.
+                check_value_forms(body)?;
+            }
+            
+AuthoredStatement::Assign { place, value, .. } => {
                 // The place evaluates before the value, so its hoisted
                 // statements extend first; no cross-order rule applies.
                 if let AuthoredPlace::Element { base, index } = place {
@@ -3085,6 +3379,15 @@ fn check_value_forms_expr(expr: &AuthoredExpression) -> Result<bool> {
             Ok(true)
         }
         AuthoredExpression::Closure { statements, .. } => {
+            check_value_forms(statements)?;
+            Ok(false)
+        }
+        AuthoredExpression::FromFn { pull } => {
+            // The pull is a closure: its statements carry the value-form
+            // walk themselves, like any other closure body.
+            let AuthoredExpression::Closure { statements, .. } = pull.as_ref() else {
+                return Err(invalid("the from_fn pull must be a closure"));
+            };
             check_value_forms(statements)?;
             Ok(false)
         }
@@ -3601,6 +3904,28 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
             }
             Ok(signature.result.clone())
         }
+        Expression::FromFn { .. } => Err(invalid(
+            "from_fn types by its iterator binding or result context and cannot nest",
+        )),
+        Expression::IntoIter { operand } => {
+            // The consumption of an owned iterable into the owning iterator:
+            // an own local array or an owned owner moves its elements out.
+            // Borrowed iterables fail closed — the fragment cannot state
+            // the borrow the cursor would retain.
+            match expr_type(operand, active, next)? {
+                BodyType::Array { element, .. } => {
+                    check_iterator_element(&element)?;
+                    Ok(BodyType::Iterator { element, role: None })
+                }
+                BodyType::Owner { element, borrow: OwnerBorrow::Owned, .. } => {
+                    check_iterator_element(&element)?;
+                    Ok(BodyType::Iterator { element, role: None })
+                }
+                _ => Err(invalid(
+                    "into_iter consumes an owned iterable; a borrowed sequence is outside this projection",
+                )),
+            }
+        }
         Expression::ArrayLiteral { length, elements } => {
             if elements.is_empty() || *length != elements.len() as u64 {
                 return Err(invalid(
@@ -3765,6 +4090,33 @@ fn expr_type_checked(
             }
             Ok(expected.clone())
         }
+        // The from_fn constructor types by its iterator binding or result
+        // context exactly like the reservations: the element comes from the
+        // pull's option payload and is cross-checked against the context's
+        // surface, while the borrow role is the context's surface — the
+        // pull alone cannot state which borrowed surface the cursor
+        // retains. The pull validates as a closure of its own, which
+        // carries the nested-from_fn ban.
+        Expression::FromFn { pull } => {
+            let BodyType::Iterator { element, role: _ } = expected else {
+                return Err(invalid("from_fn requires an iterator binding or result"));
+            };
+            check_iterator_element(element)?;
+            let Expression::Closure { captures, parameters, result, statements } = pull.as_ref() else {
+                return Err(invalid("the from_fn pull must be a closure"));
+            };
+            if !parameters.is_empty() {
+                return Err(invalid("the from_fn pull must be a zero-argument closure"));
+            }
+            let BodyType::Option(payload) = result else {
+                return Err(invalid("the from_fn pull must return the element as an option"));
+            };
+            if **payload != **element {
+                return Err(invalid("the from_fn pull payload does not match the iterator element"));
+            }
+            validate_closure(captures, parameters, result, statements, active, next)?;
+            Ok(expected.clone())
+        }
         _ => expr_type(expr, active, next),
     }
 }
@@ -3817,6 +4169,7 @@ fn statements_contain_sum_forms(statements: &[Statement]) -> bool {
         Statement::For { iterator, body, .. } => {
             expr_contains_sum_form(iterator) || statements_contain_sum_forms(body)
         }
+        Statement::Loop { body } => statements_contain_sum_forms(body),
         Statement::Break | Statement::Continue => false,
         Statement::Fail { .. } => false,
     })
@@ -3857,6 +4210,7 @@ fn statements_contain_record_forms(statements: &[Statement]) -> bool {
         Statement::For { iterator, body, .. } => {
             expr_contains_record_form(iterator) || statements_contain_record_forms(body)
         }
+        Statement::Loop { body } => statements_contain_record_forms(body),
         Statement::Break | Statement::Continue => false,
         Statement::Fail { .. } => false,
     })
@@ -3873,6 +4227,13 @@ fn expr_contains_record_form(expr: &Expression) -> bool {
         Expression::CallbackCall { arguments, .. } =>
             arguments.iter().any(expr_contains_record_form),
         Expression::Closure { statements, .. } => statements_contain_record_forms(statements),
+        Expression::FromFn { pull } => {
+            let Expression::Closure { statements, .. } = pull.as_ref() else {
+                return false;
+            };
+            statements_contain_record_forms(statements)
+        }
+        Expression::IntoIter { operand } => expr_contains_record_form(operand),
         Expression::IntegerConversion { operand, .. }
         | Expression::FloatNegate { operand }
         | Expression::FloatToBits { operand, .. }
@@ -3952,6 +4313,13 @@ fn expr_contains_sum_form(expr: &Expression) -> bool {
         Expression::CallbackCall { arguments, .. } =>
             arguments.iter().any(expr_contains_sum_form),
         Expression::Closure { statements, .. } => statements_contain_sum_forms(statements),
+        Expression::FromFn { pull } => {
+            let Expression::Closure { statements, .. } = pull.as_ref() else {
+                return false;
+            };
+            statements_contain_sum_forms(statements)
+        }
+        Expression::IntoIter { operand } => expr_contains_sum_form(operand),
         Expression::IntegerConversion { operand, .. }
         | Expression::FloatNegate { operand }
         | Expression::FloatToBits { operand, .. }
@@ -4075,6 +4443,7 @@ impl BoundaryFacts {
                     self.expr(iterator);
                     self.statements(body);
                 }
+                Statement::Loop { body } => self.statements(body),
                 Statement::Break | Statement::Continue | Statement::Fail { .. } => {}
             }
         }
@@ -4130,6 +4499,20 @@ impl BoundaryFacts {
             Expression::Closure { statements, .. } => {
                 self.boundary_forms = true;
                 self.statements(statements);
+            }
+            // The from_fn pull is a closure and carries the boundary form;
+            // the into_iter consumption moves an owned value like the
+            // allocation operations.
+            Expression::FromFn { pull } => {
+                self.boundary_forms = true;
+                let Expression::Closure { statements, .. } = pull.as_ref() else {
+                    return;
+                };
+                self.statements(statements);
+            }
+            Expression::IntoIter { operand } => {
+                self.boundary_forms = true;
+                self.expr(operand);
             }
             Expression::Try { operand }
             | Expression::Some { operand }
@@ -4287,7 +4670,10 @@ fn check_try_context(
         }
         // A closure body's try contexts were checked against the closure's
         // own result during its validation; the outer result never applies.
-        Expression::Closure { .. } => Ok(()),
+        // The from_fn pull is a closure and carries its own contexts the
+        // same way.
+        Expression::Closure { .. } | Expression::FromFn { .. } => Ok(()),
+        Expression::IntoIter { operand } => recurse(operand, next),
         Expression::Compare { operator: _, left, right }
         | Expression::CheckedArithmetic { operator: _, left, right }
         | Expression::FloatArithmetic { operator: _, left, right }
@@ -4382,6 +4768,16 @@ fn validate_closure(
     if BoundaryFacts::scan(statements).awaits > 0 {
         return Err(invalid("await requires an async function body outside closures"));
     }
+    // The from_fn constructor stays outside closures (increment 3): a
+    // closure-nested iterator is a constructor shape whose consumption
+    // semantics — what pulling an enclosing pull does to the nested
+    // iterator's retained state — have no defined story in this fragment,
+    // and no admitted node consumes an iterator yet. Every nested closure
+    // validates itself, so the scan covers the closure's own statements
+    // only.
+    if statements_contain_from_fn(statements) {
+        return Err(invalid("a from_fn constructor is not admitted inside a closure"));
+    }
     if !validate_block(statements, &mut inner, next, result, None, &mut 0, true)? {
         return Err(invalid("closure must exit on every path"));
     }
@@ -4470,6 +4866,7 @@ impl ClosureBindingScan {
                     self.pattern(pattern);
                     self.statements(body);
                 }
+                Statement::Loop { body } => self.statements(body),
                 Statement::Break | Statement::Continue | Statement::Fail { .. } => {}
             }
         }
@@ -4503,6 +4900,17 @@ impl ClosureBindingScan {
                     self.used.insert(capture.id);
                 }
             }
+            // The from_fn pull is a closure of its own: its captures keep
+            // the enclosing bindings live exactly like a nested closure's.
+            Expression::FromFn { pull } => {
+                let Expression::Closure { captures, .. } = pull.as_ref() else {
+                    return;
+                };
+                for capture in captures {
+                    self.used.insert(capture.id);
+                }
+            }
+            Expression::IntoIter { operand } => self.expr(operand),
             Expression::Await { operand }
             | Expression::Try { operand }
             | Expression::Some { operand }
@@ -4645,6 +5053,7 @@ fn check_closure_positions(statements: &[Statement]) -> Result<()> {
                 closure_position(iterator, false)?;
                 check_closure_positions(body)?;
             }
+            Statement::Loop { body } => check_closure_positions(body)?,
             Statement::Break | Statement::Continue | Statement::Fail { .. } => {}
         }
     }
@@ -4661,6 +5070,17 @@ fn closure_position(expr: &Expression, discarded: bool) -> Result<()> {
             }
             check_closure_positions(statements)
         }
+        // The from_fn pull is the one admitted typed closure position
+        // (increment 3): the pull closure's captures are the iterator
+        // state, and the node types it through its iterator context. The
+        // pull's own body keeps the discard-only rule for further closures.
+        Expression::FromFn { pull } => {
+            let Expression::Closure { statements, .. } = pull.as_ref() else {
+                return Err(invalid("the from_fn pull must be a closure"));
+            };
+            check_closure_positions(statements)
+        }
+        Expression::IntoIter { operand } => closure_position(operand, false),
         Expression::Await { operand } => closure_position(operand, false),
         Expression::CallbackCall { arguments, .. } => {
             for argument in arguments {
@@ -5329,6 +5749,23 @@ fn validate_block(
                 validate_block(body, active, next, result, None, loops, in_closure)?;
                 *loops -= 1;
                 active.remove(&id);
+            }
+            Statement::Loop { body } => {
+                // The unconditional loop carries no condition; its body
+                // validates under its own loop depth, and `break` and
+                // `continue` bind to it like to any other loop. The loop
+                // diverges exactly when no break belonging to it occurs in
+                // its body — the rustc `!` rule — so the statements after a
+                // diverging loop fail closed and a diverging loop is a
+                // legal exit path of a branch, while a loop with a break
+                // may complete and never exits unconditionally.
+                if in_closure {
+                    return Err(invalid("loops are not admitted inside closures"));
+                }
+                *loops += 1;
+                validate_block(body, active, next, result, None, loops, in_closure)?;
+                *loops -= 1;
+                returned = !loop_body_reaches_break(body);
             }
             Statement::Break | Statement::Continue => {
                 // Unlabeled exit targets the nearest enclosing loop; outside
@@ -14780,6 +15217,638 @@ mod for_owner_tests {
         assert_ne!(vector3.body_hash().unwrap(), bounded.body_hash().unwrap());
         // The wire round-trip is byte-exact for every new node family.
         for vector in [vector1, vector2, vector3] {
+            let ast = serde_json::to_value(AstEnvelope {
+                encoding_version: AST_ENCODING_VERSION, body: vector,
+            }).unwrap();
+            let bytes = encode_body(&ast).unwrap();
+            assert_eq!(decode_body(&bytes).unwrap(), ast);
+        }
+    }
+}
+
+#[cfg(test)]
+mod loop_iterator_tests {
+    use super::*;
+    use serde_json::json;
+
+    fn bool_type() -> BodyType { BodyType::Scalar(ScalarType::Bool) }
+    fn u8_type() -> BodyType { BodyType::Scalar(ScalarType::U8) }
+    fn usize_type() -> BodyType { BodyType::Scalar(ScalarType::Usize) }
+    fn usize_literal(value: u64) -> AuthoredExpression {
+        AuthoredExpression::Integer { ty: ScalarType::Usize, value: value.to_string() }
+    }
+    fn u8_literal(value: u8) -> AuthoredExpression {
+        AuthoredExpression::Integer { ty: ScalarType::U8, value: value.to_string() }
+    }
+    fn name(binding: &str) -> AuthoredExpression {
+        AuthoredExpression::Name(binding.to_owned())
+    }
+    fn ret(value: AuthoredExpression) -> AuthoredStatement {
+        AuthoredStatement::Return(value)
+    }
+    fn let_binding(name: &str, ty: BodyType, initializer: AuthoredExpression) -> AuthoredStatement {
+        AuthoredStatement::Let { name: name.to_owned(), ty, initializer }
+    }
+    fn increment(place: &str) -> AuthoredStatement {
+        AuthoredStatement::Assign {
+            place: AuthoredPlace::Local(place.to_owned()),
+            compound: None,
+            value: AuthoredExpression::CheckedArithmetic {
+                operator: CheckedArithmetic::Add,
+                left: Box::new(name(place)),
+                right: Box::new(usize_literal(1)),
+            },
+        }
+    }
+    fn equal(left: AuthoredExpression, right: AuthoredExpression) -> AuthoredExpression {
+        AuthoredExpression::Compare {
+            operator: Comparison::Equal,
+            left: Box::new(left),
+            right: Box::new(right),
+        }
+    }
+
+    /// The unconditional loop follows the rustc `!` divergence rule
+    /// structurally: it diverges exactly when no break belonging to it
+    /// occurs in its body, so the statements after a diverging loop fail
+    /// closed, a diverging loop is a legal exit path, and a loop with a
+    /// break may complete. A break inside a nested loop belongs to that
+    /// nested loop, and loops stay fail-closed inside closures.
+    #[test]
+    fn loop_divergence_follows_rustc_never_semantics() {
+        let spin = |with_break: bool, tail: bool| ScalarBody::normalize(
+            &[("limit".to_owned(), usize_type())],
+            usize_type(),
+            &{
+                let mut statements = vec![
+                    let_binding("count", usize_type(), usize_literal(0)),
+                    AuthoredStatement::Loop {
+                        body: vec![
+                            AuthoredStatement::If {
+                                condition: equal(name("count"), name("limit")),
+                                then_branch: if with_break {
+                                    vec![AuthoredStatement::Break]
+                                } else {
+                                    Vec::new()
+                                },
+                                else_branch: Vec::new(),
+                            },
+                            increment("count"),
+                        ],
+                    },
+                ];
+                if !tail { statements.push(ret(name("count"))); }
+                statements
+            },
+        );
+        // A loop with a break may complete: the return after it runs.
+        spin(true, false).unwrap();
+        // Without the break the loop diverges — the rustc `!` rule — so the
+        // statements after it fail closed...
+        let failure = spin(false, false)
+            .expect_err("a diverging loop is an unconditional exit");
+        assert!(failure.to_string().contains("statement after unconditional exit"), "{failure}");
+        // ...and as the body's exit path it satisfies the all-paths rule.
+        spin(false, true).unwrap();
+        // A break inside a nested loop binds to that nested loop, so the
+        // outer loop still diverges and the statements after it fail.
+        let failure = ScalarBody::normalize(
+            &[("limit".to_owned(), usize_type())],
+            usize_type(),
+            &[
+                let_binding("count", usize_type(), usize_literal(0)),
+                AuthoredStatement::Loop {
+                    body: vec![
+                        AuthoredStatement::Loop {
+                            body: vec![
+                                AuthoredStatement::If {
+                                    condition: equal(name("count"), name("limit")),
+                                    then_branch: vec![AuthoredStatement::Break],
+                                    else_branch: Vec::new(),
+                                },
+                                increment("count"),
+                            ],
+                        },
+                    ],
+                },
+                ret(name("count")),
+            ],
+        ).expect_err("the inner break belongs to the inner loop");
+        assert!(failure.to_string().contains("statement after unconditional exit"), "{failure}");
+        // The same shape with the break moved to the outer body completes:
+        // the inner loop keeps its own break, so it completes, and the
+        // outer break binds to the outer loop.
+        ScalarBody::normalize(
+            &[("limit".to_owned(), usize_type())],
+            usize_type(),
+            &[
+                let_binding("count", usize_type(), usize_literal(0)),
+                AuthoredStatement::Loop {
+                    body: vec![
+                        AuthoredStatement::Loop {
+                            body: vec![
+                                AuthoredStatement::If {
+                                    condition: equal(name("count"), name("limit")),
+                                    then_branch: vec![AuthoredStatement::Break],
+                                    else_branch: Vec::new(),
+                                },
+                                increment("count"),
+                            ],
+                        },
+                        AuthoredStatement::If {
+                            condition: equal(name("limit"), usize_literal(0)),
+                            then_branch: vec![AuthoredStatement::Break],
+                            else_branch: Vec::new(),
+                        },
+                    ],
+                },
+                ret(name("count")),
+            ],
+        ).unwrap();
+        // A loop inside a closure fails closed with the boundary rule.
+        let failure = ScalarBody::normalize(
+            &[],
+            usize_type(),
+            &[
+                AuthoredStatement::Discard(AuthoredExpression::Closure {
+                    captures: Vec::new(),
+                    parameters: Vec::new(),
+                    result: usize_type(),
+                    statements: vec![
+                        AuthoredStatement::Loop { body: Vec::new() },
+                        ret(usize_literal(0)),
+                    ],
+                }),
+                ret(usize_literal(0)),
+            ],
+        ).expect_err("loops are not admitted inside closures");
+        assert!(failure.to_string().contains("loops are not admitted inside closures"), "{failure}");
+    }
+
+    /// The loop and the counted while are distinct identities even when
+    /// they compute the same effect: the node kind and the while's measure
+    /// are identity, while renames inside the loop body stay
+    /// rename-invariant.
+    #[test]
+    fn loop_and_while_are_distinct_identities() {
+        let counted_while = ScalarBody::normalize(
+            &[("limit".to_owned(), usize_type())],
+            usize_type(),
+            &[
+                let_binding("count", usize_type(), usize_literal(0)),
+                AuthoredStatement::While {
+                    condition: AuthoredExpression::Compare {
+                        operator: Comparison::Less,
+                        left: Box::new(name("count")),
+                        right: Box::new(name("limit")),
+                    },
+                    body: vec![increment("count")],
+                },
+                ret(name("count")),
+            ],
+        ).unwrap();
+        let loop_break = ScalarBody::normalize(
+            &[("limit".to_owned(), usize_type())],
+            usize_type(),
+            &[
+                let_binding("count", usize_type(), usize_literal(0)),
+                AuthoredStatement::Loop {
+                    body: vec![
+                        AuthoredStatement::If {
+                            condition: equal(name("count"), name("limit")),
+                            then_branch: vec![AuthoredStatement::Break],
+                            else_branch: Vec::new(),
+                        },
+                        increment("count"),
+                    ],
+                },
+                ret(name("count")),
+            ],
+        ).unwrap();
+        assert_ne!(counted_while.body_hash().unwrap(), loop_break.body_hash().unwrap());
+        // Renaming the loop's local preserves BodyHash.
+        let renamed = ScalarBody::normalize(
+            &[("limit".to_owned(), usize_type())],
+            usize_type(),
+            &[
+                let_binding("step", usize_type(), usize_literal(0)),
+                AuthoredStatement::Loop {
+                    body: vec![
+                        AuthoredStatement::If {
+                            condition: equal(name("step"), name("limit")),
+                            then_branch: vec![AuthoredStatement::Break],
+                            else_branch: Vec::new(),
+                        },
+                        increment("step"),
+                    ],
+                },
+                ret(name("step")),
+            ],
+        ).unwrap();
+        assert_eq!(loop_break.body_hash().unwrap(), renamed.body_hash().unwrap());
+    }
+
+    /// The pull-iterator surfaces: the spellings round-trip, the role is
+    /// identity, and generic, compound and owner elements fail closed.
+    #[test]
+    fn iterator_surfaces_round_trip_strictly() {
+        let owning = BodyType::Iterator { element: Box::new(u8_type()), role: None };
+        let shared = BodyType::Iterator {
+            element: Box::new(u8_type()), role: Some(BorrowRole::Shared),
+        };
+        let exclusive = BodyType::Iterator {
+            element: Box::new(usize_type()), role: Some(BorrowRole::Exclusive),
+        };
+        for (spelling, ty) in [
+            ("Iterator<U8>", &owning),
+            ("Iterator<Shared<U8>>", &shared),
+            ("Iterator<Exclusive<Usize>>", &exclusive),
+        ] {
+            assert_eq!(&BodyType::from_annotation(spelling).unwrap(), ty, "{spelling}");
+            assert_eq!(&BodyType::from_wire_name(spelling).unwrap(), ty, "{spelling}");
+            assert_eq!(&ty.annotation_name(), &spelling.to_owned(), "{spelling}");
+            assert_eq!(&BodyType::from_wire_name(&ty.annotation_name()).unwrap(), ty);
+        }
+        // The roles are identity.
+        assert_ne!(owning, shared);
+        assert_ne!(shared, exclusive);
+        // Generic payloads fail closed on every surface.
+        assert!(BodyType::from_annotation("Iterator<T>").is_err());
+        assert!(BodyType::from_annotation("Iterator<Shared<T>>").is_err());
+        assert!(BodyType::from_wire_name("Iterator<T>").is_err());
+        // Compound payloads, owner elements and the word-only U128 fail
+        // closed: the pull-iterator fragment yields scalar values.
+        assert!(BodyType::from_annotation("Iterator<Option<U8>>").is_err());
+        assert!(BodyType::from_annotation("Iterator<Shared<Option<U8>>>").is_err());
+        assert!(BodyType::from_annotation("Iterator<Vector<U8>>").is_err());
+        assert!(BodyType::from_annotation("Iterator<U128>").is_err());
+        assert!(BodyType::from_annotation("Iterator<F64>").is_err());
+        // Malformed spellings fail closed.
+        assert!(BodyType::from_annotation("Iterator<U8").is_err());
+        assert!(BodyType::from_annotation("Iterator<Shared<U8>").is_err());
+    }
+
+    /// The pull closure as the one admitted typed closure position: the
+    /// zero-argument pull types by its iterator binding context, the pull
+    /// payload must match the context's element, and nested from_fn
+    /// constructors fail closed. The into_iter consumption is typed
+    /// bottom-up over owned iterables only.
+    #[test]
+    fn from_fn_and_into_iter_type_strictly() {
+        let shared_bytes = BodyType::Sequence {
+            element: Box::new(u8_type()), role: BorrowRole::Shared,
+        };
+        let pull = |result: BodyType| AuthoredExpression::Closure {
+            captures: vec![
+                AuthoredCapture { name: "index".to_owned(), mode: CaptureMode::Exclusive },
+                AuthoredCapture { name: "bytes".to_owned(), mode: CaptureMode::Shared },
+            ],
+            parameters: Vec::new(),
+            result: result.clone(),
+            statements: vec![
+                AuthoredStatement::If {
+                    condition: equal(
+                        name("index"),
+                        AuthoredExpression::SliceLen { operand: Box::new(name("bytes")) },
+                    ),
+                    then_branch: vec![ret(AuthoredExpression::OptionNone {
+                        payload: ScalarType::U8,
+                    })],
+                    else_branch: Vec::new(),
+                },
+                ret(AuthoredExpression::SomeInteger {
+                    payload: ScalarType::U8,
+                    operand: Box::new(u8_literal(7)),
+                }),
+            ],
+        };
+        let cursor = |element: BodyType, result: BodyType| ScalarBody::normalize(
+            &[("bytes".to_owned(), shared_bytes.clone())],
+            BodyType::Iterator { element: Box::new(element), role: Some(BorrowRole::Shared) },
+            &[
+                let_binding("index", usize_type(), usize_literal(0)),
+                let_binding(
+                    "cursor",
+                    BodyType::Iterator {
+                        element: Box::new(u8_type()), role: Some(BorrowRole::Shared),
+                    },
+                    AuthoredExpression::FromFn { pull: Box::new(pull(result)) },
+                ),
+                ret(name("cursor")),
+            ],
+        );
+        // The admitted cursor: the pull payload matches the context element.
+        let admitted = cursor(u8_type(), BodyType::Option(Box::new(u8_type()))).unwrap();
+        assert!(admitted.body_hash().is_ok());
+        // The context is the identity: a different role is a different
+        // body.
+        let exclusive_context = ScalarBody::normalize(
+            &[("bytes".to_owned(), shared_bytes.clone())],
+            BodyType::Iterator { element: Box::new(u8_type()), role: Some(BorrowRole::Exclusive) },
+            &[
+                let_binding("index", usize_type(), usize_literal(0)),
+                let_binding(
+                    "cursor",
+                    BodyType::Iterator {
+                        element: Box::new(u8_type()), role: Some(BorrowRole::Exclusive),
+                    },
+                    AuthoredExpression::FromFn {
+                        pull: Box::new(pull(BodyType::Option(Box::new(u8_type())))),
+                    },
+                ),
+                ret(name("cursor")),
+            ],
+        ).unwrap();
+        assert_ne!(admitted.body_hash().unwrap(), exclusive_context.body_hash().unwrap());
+        // A pull payload that mismatches the context element fails closed.
+        let failure = cursor(u8_type(), BodyType::Option(Box::new(bool_type())))
+            .expect_err("the pull payload must match the iterator element");
+        assert!(failure.to_string().contains("pull payload does not match"), "{failure}");
+        // A non-iterator context fails closed.
+        let failure = ScalarBody::normalize(
+            &[("bytes".to_owned(), shared_bytes.clone())],
+            usize_type(),
+            &[
+                let_binding("index", usize_type(), usize_literal(0)),
+                let_binding(
+                    "count",
+                    usize_type(),
+                    AuthoredExpression::FromFn {
+                        pull: Box::new(pull(BodyType::Option(Box::new(u8_type())))),
+                    },
+                ),
+                ret(name("count")),
+            ],
+        ).expect_err("from_fn requires an iterator context");
+        assert!(failure.to_string().contains("from_fn requires an iterator binding or result"), "{failure}");
+        // A pull with a parameter fails closed.
+        let parameterized = AuthoredExpression::Closure {
+            captures: Vec::new(),
+            parameters: vec![AuthoredClosureParameter { name: "seed".to_owned(), ty: usize_type() }],
+            result: BodyType::Option(Box::new(u8_type())),
+            statements: vec![ret(AuthoredExpression::None { payload: u8_type() })],
+        };
+        let failure = ScalarBody::normalize(
+            &[],
+            BodyType::Iterator { element: Box::new(u8_type()), role: None },
+            &[
+                let_binding(
+                    "cursor",
+                    BodyType::Iterator { element: Box::new(u8_type()), role: None },
+                    AuthoredExpression::FromFn { pull: Box::new(parameterized) },
+                ),
+                ret(name("cursor")),
+            ],
+        ).expect_err("the pull must be zero-argument");
+        assert!(failure.to_string().contains("zero-argument closure"), "{failure}");
+        // A pull that does not return an option fails closed.
+        let failure = ScalarBody::normalize(
+            &[],
+            BodyType::Iterator { element: Box::new(u8_type()), role: None },
+            &[
+                let_binding(
+                    "cursor",
+                    BodyType::Iterator { element: Box::new(u8_type()), role: None },
+                    AuthoredExpression::FromFn {
+                        pull: Box::new(AuthoredExpression::Closure {
+                            captures: Vec::new(),
+                            parameters: Vec::new(),
+                            result: u8_type(),
+                            statements: vec![ret(u8_literal(1))],
+                        }),
+                    },
+                ),
+                ret(name("cursor")),
+            ],
+        ).expect_err("the pull must return an option");
+        assert!(failure.to_string().contains("must return the element as an option"), "{failure}");
+        // A pull that is not a closure fails closed.
+        let failure = ScalarBody::normalize(
+            &[],
+            BodyType::Iterator { element: Box::new(u8_type()), role: None },
+            &[
+                let_binding(
+                    "cursor",
+                    BodyType::Iterator { element: Box::new(u8_type()), role: None },
+                    AuthoredExpression::FromFn { pull: Box::new(usize_literal(3)) },
+                ),
+                ret(name("cursor")),
+            ],
+        ).expect_err("the pull must be a closure");
+        assert!(failure.to_string().contains("the from_fn pull must be a closure"), "{failure}");
+        // A nested from_fn constructor fails closed inside any closure: a
+        // pull-nested iterator and a discard-closure-nested one alike.
+        let nested_pull = AuthoredExpression::Closure {
+            captures: Vec::new(),
+            parameters: Vec::new(),
+            result: BodyType::Option(Box::new(u8_type())),
+            statements: vec![
+                let_binding(
+                    "inner",
+                    BodyType::Iterator { element: Box::new(u8_type()), role: None },
+                    AuthoredExpression::FromFn {
+                        pull: Box::new(AuthoredExpression::Closure {
+                            captures: Vec::new(),
+                            parameters: Vec::new(),
+                            result: BodyType::Option(Box::new(u8_type())),
+                            statements: vec![ret(AuthoredExpression::None { payload: u8_type() })],
+                        }),
+                    },
+                ),
+                ret(AuthoredExpression::None { payload: u8_type() }),
+            ],
+        };
+        let failure = ScalarBody::normalize(
+            &[],
+            BodyType::Iterator { element: Box::new(u8_type()), role: None },
+            &[
+                let_binding(
+                    "cursor",
+                    BodyType::Iterator { element: Box::new(u8_type()), role: None },
+                    AuthoredExpression::FromFn { pull: Box::new(nested_pull) },
+                ),
+                ret(name("cursor")),
+            ],
+        ).expect_err("a from_fn constructor is not admitted inside a closure");
+        assert!(failure.to_string().contains("not admitted inside a closure"), "{failure}");
+        // The into_iter consumption is typed bottom-up over owned
+        // iterables only.
+        let owned = ScalarBody::normalize(
+            &[],
+            BodyType::Iterator { element: Box::new(u8_type()), role: None },
+            &[
+                let_binding("items", BodyType::Array {
+                    element: Box::new(u8_type()), length: 3,
+                }, AuthoredExpression::ArrayLiteral {
+                    elements: vec![u8_literal(1), u8_literal(2), u8_literal(3)],
+                }),
+                let_binding(
+                    "iter",
+                    BodyType::Iterator { element: Box::new(u8_type()), role: None },
+                    AuthoredExpression::IntoIter { operand: Box::new(name("items")) },
+                ),
+                ret(name("iter")),
+            ],
+        ).unwrap();
+        assert!(owned.body_hash().is_ok());
+        let failure = ScalarBody::normalize(
+            &[("bytes".to_owned(), shared_bytes.clone())],
+            BodyType::Iterator { element: Box::new(u8_type()), role: None },
+            &[
+                let_binding(
+                    "iter",
+                    BodyType::Iterator { element: Box::new(u8_type()), role: None },
+                    AuthoredExpression::IntoIter { operand: Box::new(name("bytes")) },
+                ),
+                ret(name("iter")),
+            ],
+        ).expect_err("a borrowed sequence is not an owned iterable");
+        assert!(failure.to_string().contains("into_iter consumes an owned iterable"), "{failure}");
+    }
+
+    /// Byte-exact BodyHash vectors for the unconditional loop and the
+    /// from_fn cursor, cross-checked with an independent Python SHA-256
+    /// script over the canonical JSON structure (canonical JSON with sorted
+    /// keys, the domain-separated BodyHash):
+    ///   import hashlib, json
+    ///
+    ///
+    ///   def canon(v):
+    ///       return json.dumps(v, sort_keys=True, separators=(",", ":"))
+    ///
+    ///
+    ///   def bh(e):
+    ///       return hashlib.sha256(b"llmlang-semantic-ast/v1\x00" + canon(e).encode()).hexdigest()
+    ///
+    ///
+    ///   ret = lambda v: {"kind": "return", "value": v}
+    ///   let = lambda i, ty, v: {"id": i, "initializer": v, "kind": "let", "ty": ty}
+    ///   bind = lambda i: {"id": i, "kind": "binding"}
+    ///   int_lit = lambda ty, v: {"kind": "integer", "ty": ty, "value": v}
+    ///   cmp = lambda op, l, r: {"kind": "compare", "operator": op, "left": l, "right": r}
+    ///   add = lambda l, r: {"kind": "checked_arithmetic", "operator": "add", "left": l, "right": r}
+    ///   local = lambda i: {"kind": "local", "id": i}
+    ///   assign = lambda place, v: {"kind": "assign", "place": place, "value": v}
+    ///   sl = lambda v: {"kind": "slice_len", "operand": v}
+    ///   index = lambda b, i: {"kind": "index", "base": b, "index": i}
+    ///   some_int = lambda p, v: {"kind": "some_integer", "payload": p, "operand": v}
+    ///   none_int = lambda p: {"kind": "option_none", "payload": p}
+    ///   closure = lambda captures, result, stmts: {"captures": captures,
+    ///       "kind": "closure", "parameters": [], "result": result, "statements": stmts}
+    ///
+    ///   # Vector 1: the unconditional loop with its structural break, and
+    ///   # the checked increment at the top level of its body.
+    ///   body = [
+    ///       let(1, "usize", int_lit("usize", "0")),
+    ///       {"body": [
+    ///           {"condition": cmp("equal", bind(1), bind(0)), "else_branch": [],
+    ///            "kind": "if", "then_branch": [{"kind": "break"}]},
+    ///           assign(local(1), add(bind(1), int_lit("usize", "1")))],
+    ///        "kind": "loop"},
+    ///       ret(bind(1)),
+    ///   ]
+    ///   e = {"body": {"parameters": ["usize"], "result": "usize",
+    ///                 "statements": body}, "encoding_version": 1}
+    ///   assert bh(e) == "<VECTOR1>"
+    ///
+    ///   # Vector 2: the from_fn cursor over a shared sequence: the pull
+    ///   # captures the exclusive index state and the shared bytes, and the
+    ///   # context carries the iterator surface.
+    ///   pull = closure(
+    ///       [{"id": 1, "mode": "exclusive"}, {"id": 0, "mode": "shared"}],
+    ///       "Option<U8>",
+    ///       [
+    ///           {"condition": cmp("equal", bind(1), sl(bind(0))), "else_branch": [],
+    ///            "kind": "if", "then_branch": [ret(none_int("u8"))]},
+    ///           ret(some_int("u8", index(bind(0), bind(1)))),
+    ///       ])
+    ///   body = [
+    ///       let(1, "usize", int_lit("usize", "0")),
+    ///       let(2, "Iterator<Shared<U8>>", {"kind": "from_fn", "pull": pull}),
+    ///       ret(bind(2)),
+    ///   ]
+    ///   e = {"body": {"parameters": ["Sequence<U8>"], "result": "Iterator<Shared<U8>>",
+    ///                 "statements": body}, "encoding_version": 1}
+    ///   assert bh(e) == "<VECTOR2>"
+    #[test]
+    fn loop_iterator_hash_vectors_match_independent_sha256() {
+        let vector1 = ScalarBody::normalize(
+            &[("limit".to_owned(), usize_type())],
+            usize_type(),
+            &[
+                let_binding("count", usize_type(), usize_literal(0)),
+                AuthoredStatement::Loop {
+                    body: vec![
+                        AuthoredStatement::If {
+                            condition: equal(name("count"), name("limit")),
+                            then_branch: vec![AuthoredStatement::Break],
+                            else_branch: Vec::new(),
+                        },
+                        increment("count"),
+                    ],
+                },
+                ret(name("count")),
+            ],
+        ).unwrap();
+        let vector2 = ScalarBody::normalize(
+            &[("bytes".to_owned(), BodyType::Sequence {
+                element: Box::new(u8_type()), role: BorrowRole::Shared,
+            })],
+            BodyType::Iterator {
+                element: Box::new(u8_type()), role: Some(BorrowRole::Shared),
+            },
+            &[
+                let_binding("index", usize_type(), usize_literal(0)),
+                let_binding(
+                    "cursor",
+                    BodyType::Iterator {
+                        element: Box::new(u8_type()), role: Some(BorrowRole::Shared),
+                    },
+                    AuthoredExpression::FromFn {
+                        pull: Box::new(AuthoredExpression::Closure {
+                            captures: vec![
+                                AuthoredCapture { name: "index".to_owned(), mode: CaptureMode::Exclusive },
+                                AuthoredCapture { name: "bytes".to_owned(), mode: CaptureMode::Shared },
+                            ],
+                            parameters: Vec::new(),
+                            result: BodyType::Option(Box::new(u8_type())),
+                            statements: vec![
+                                AuthoredStatement::If {
+                                    condition: equal(
+                                        name("index"),
+                                        AuthoredExpression::SliceLen {
+                                            operand: Box::new(name("bytes")),
+                                        },
+                                    ),
+                                    then_branch: vec![ret(AuthoredExpression::OptionNone {
+                                        payload: ScalarType::U8,
+                                    })],
+                                    else_branch: Vec::new(),
+                                },
+                                ret(AuthoredExpression::SomeInteger {
+                                    payload: ScalarType::U8,
+                                    operand: Box::new(AuthoredExpression::Index {
+                                        base: Box::new(name("bytes")),
+                                        index: Box::new(name("index")),
+                                    }),
+                                }),
+                            ],
+                        }),
+                    },
+                ),
+                ret(name("cursor")),
+            ],
+        ).unwrap();
+        assert_eq!(
+            vector1.body_hash().unwrap(),
+            "3c102cab6337b77e399540fe6bf2af15ecb26eca85d44cd385ac94f0e8766b48",
+        );
+        assert_eq!(
+            vector2.body_hash().unwrap(),
+            "44571499c0bf8016351923fe011a0eb68c9cd327a1091357e50b755114fb6ab0",
+        );
+        // The wire round-trip is byte-exact for both vectors.
+        for vector in [vector1, vector2] {
             let ast = serde_json::to_value(AstEnvelope {
                 encoding_version: AST_ENCODING_VERSION, body: vector,
             }).unwrap();
