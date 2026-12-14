@@ -162,6 +162,27 @@ fn conversion_type(source: ScalarType, target: ScalarType) -> Result<ScalarType>
     Ok(target)
 }
 
+/// Query kind over an exact record layout. The spelling of the admitted
+/// frontend objects fixes the kind; additional kinds require separate admission.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum LayoutQueryKind { Size }
+
+/// Exact reference to one record revision's layout. Only the semantic
+/// reference and the query kind are identity: the numeric result is derived
+/// from the admitted target layout during lowering and never enters BodyHash.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ExactLayoutQuery {
+    pub kind: LayoutQueryKind,
+    pub type_hash: String,
+}
+impl ExactLayoutQuery {
+    pub fn validate(&self) -> Result<()> {
+        crate::check_hash(&self.type_hash)
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Expression {
@@ -171,6 +192,7 @@ pub enum Expression {
     Binding { id: u32 },
     DirectCall { reference: DirectCall, signature: ScalarCallSignature, arguments: Vec<Expression> },
     PackageCall { reference: PackageCall, signature: ScalarCallSignature, arguments: Vec<Expression> },
+    LayoutQuery { reference: ExactLayoutQuery },
     IntegerConversion { source: ScalarType, target: ScalarType, mode: ConversionMode, operand: Box<Expression> },
     Compare { operator: Comparison, left: Box<Expression>, right: Box<Expression> },
     CheckedArithmetic { operator: CheckedArithmetic, left: Box<Expression>, right: Box<Expression> },
@@ -243,6 +265,7 @@ pub enum AuthoredExpression {
     Name(String),
     DirectCall { reference: DirectCall, signature: ScalarCallSignature, arguments: Vec<AuthoredExpression> },
     PackageCall { reference: PackageCall, signature: ScalarCallSignature, arguments: Vec<AuthoredExpression> },
+    LayoutQuery { reference: ExactLayoutQuery },
     IntegerConversion { source: ScalarType, target: ScalarType, mode: ConversionMode, operand: Box<AuthoredExpression> },
     CheckedArithmetic { operator: CheckedArithmetic, left: Box<AuthoredExpression>, right: Box<AuthoredExpression> },
     Compare {
@@ -289,6 +312,7 @@ fn normalize_expr(expr: &AuthoredExpression, scopes: &[BTreeMap<String, u32>]) -
             signature: signature.clone(),
             arguments: arguments.iter().map(|arg| normalize_expr(arg, scopes)).collect::<Result<Vec<_>>>()?,
         },
+        AuthoredExpression::LayoutQuery { reference } => Expression::LayoutQuery { reference: reference.clone() },
         AuthoredExpression::IntegerConversion { source, target, mode, operand } => Expression::IntegerConversion {
             source: *source, target: *target, mode: *mode,
             operand: Box::new(normalize_expr(operand, scopes)?),
@@ -363,6 +387,12 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, ScalarType>) -> Result<Sc
                 }
             }
             Ok(signature.result)
+        }
+        Expression::LayoutQuery { reference } => {
+            reference.validate()?;
+            // The admitted target layout is a lowering premise; the query
+            // result is an exact unsigned size today.
+            Ok(ScalarType::U64)
         }
         Expression::IntegerConversion { source, target, operand, .. } => {
             if expr_type(operand, active)? != *source {
@@ -698,6 +728,45 @@ pub fn resolve_scalar_package_call<'a>(
     Ok(reference)
 }
 
+/// Exact record revisions authorized for layout queries, keyed by the authored
+/// record pin. Values originate in the authorized structure rows, never in
+/// caller spellings.
+pub type ScalarLayoutQueryCatalog = BTreeMap<String, ExactLayoutQuery>;
+
+/// Build the exact layout-query catalog from authorized structure rows,
+/// mirroring the historical `size_type_hash` resolution: every queried record
+/// pin must resolve to a C record declaration whose row commits to an exact
+/// record-revision type hash. A missing row, a variant (non-C) declaration or
+/// a missing or malformed type hash fails closed. The callback must establish
+/// record-revision admission in its owning graph (identity re-derivation or
+/// membership); hash syntax alone is not authorization.
+pub fn build_exact_layout_query_catalog(
+    structures: &crate::Rows,
+    records: &[String],
+    mut admitted_record: impl FnMut(&ExactLayoutQuery) -> Result<()>,
+) -> Result<ScalarLayoutQueryCatalog> {
+    let mut catalog = BTreeMap::new();
+    for record in records {
+        if !crate::structure::exact_digest(record) {
+            return Err(invalid("invalid exact layout query record pin"));
+        }
+        let row = structures.get(record)
+            .ok_or_else(|| invalid("missing exact structure row for layout query"))?;
+        let declaration: crate::structure::Declaration =
+            serde_json::from_value(row["canonical_declaration"].clone())?;
+        if declaration.variants.is_some() {
+            return Err(invalid("layout query requires a C record layout"));
+        }
+        let type_hash = row["type_hash"].as_str()
+            .ok_or_else(|| invalid("missing exact record revision type hash"))?;
+        crate::check_hash(type_hash)?;
+        let reference = ExactLayoutQuery { kind: LayoutQueryKind::Size, type_hash: type_hash.into() };
+        admitted_record(&reference)?;
+        catalog.insert(record.clone(), reference);
+    }
+    Ok(catalog)
+}
+
 /// Project direct calls before proof lowering introduces temporary aliases.
 /// Graph admission must independently verify each catalog entry against its
 /// implementation, signature, required contract, target and visibility.
@@ -707,7 +776,7 @@ pub fn project_scalar_ir_with_calls(
     ir: &Value,
     calls: &ScalarCallCatalog,
 ) -> Result<ScalarBody> {
-    project_scalar_ir_with_references(parameters, result, ir, calls, &BTreeMap::new())
+    project_scalar_ir_with_references(parameters, result, ir, calls, &BTreeMap::new(), &BTreeMap::new())
 }
 
 /// Project already-resolved package call objects, never provider-pinned proof IR.
@@ -720,6 +789,7 @@ pub fn project_scalar_ir_with_references(
     ir: &Value,
     calls: &ScalarCallCatalog,
     packages: &ScalarPackageCallCatalog,
+    layouts: &ScalarLayoutQueryCatalog,
 ) -> Result<ScalarBody> {
     let mut types = BTreeMap::new();
     for (name, ty) in parameters {
@@ -727,8 +797,21 @@ pub fn project_scalar_ir_with_references(
             return Err(invalid("duplicate parameter"));
         }
     }
-    fn expr(value: &Value, types: &BTreeMap<String, ScalarType>, calls: &ScalarCallCatalog, packages: &ScalarPackageCallCatalog) -> Result<(AuthoredExpression, ScalarType)> {
+    fn expr(value: &Value, types: &BTreeMap<String, ScalarType>, calls: &ScalarCallCatalog, packages: &ScalarPackageCallCatalog, layouts: &ScalarLayoutQueryCatalog) -> Result<(AuthoredExpression, ScalarType)> {
         if let Some(fields) = value.as_object() {
+            if let Some(record) = fields.get("exact_layout_size") {
+                // The frontend object carries only the authored record pin;
+                // the exact revision reference comes from the authorized
+                // resolver, never from the spelling.
+                if fields.len() != 1 {
+                    return Err(invalid("unexpected layout query fields"));
+                }
+                let pin = record.as_str()
+                    .ok_or_else(|| invalid("invalid exact layout query record pin"))?;
+                let reference = layouts.get(pin)
+                    .ok_or_else(|| invalid("unresolved exact layout query record"))?;
+                return Ok((AuthoredExpression::LayoutQuery { reference: reference.clone() }, ScalarType::U64));
+            }
             if let Some(required) = fields.get("package_call") {
                 if fields.len() != 2 || !fields.contains_key("arguments") {
                     return Err(invalid("unexpected package call fields"));
@@ -743,7 +826,7 @@ pub fn project_scalar_ir_with_references(
                 }
                 let mut arguments = Vec::new();
                 for (arg, expected) in args.iter().zip(&signature.parameters) {
-                    let (arg, actual) = expr(arg, types, calls, packages)?;
+                    let (arg, actual) = expr(arg, types, calls, packages, layouts)?;
                     if actual != *expected { return Err(invalid("package call argument type mismatch")); }
                     arguments.push(arg);
                 }
@@ -767,7 +850,7 @@ pub fn project_scalar_ir_with_references(
             }
             let mut arguments = Vec::new();
             for (arg, expected) in args.iter().zip(&signature.parameters) {
-                let (arg, actual) = expr(arg, types, calls, packages)?;
+                let (arg, actual) = expr(arg, types, calls, packages, layouts)?;
                 if actual != *expected { return Err(invalid("direct call argument type mismatch")); }
                 arguments.push(arg);
             }
@@ -808,15 +891,15 @@ pub fn project_scalar_ir_with_references(
                 let target = ScalarType::from_integer_tag(target)
                     .ok_or_else(|| invalid("invalid integer conversion target"))?;
                 let mode = ConversionMode::from_ir(mode)?;
-                let (operand, source) = expr(operand, types, calls, packages)?;
+                let (operand, source) = expr(operand, types, calls, packages, layouts)?;
                 conversion_type(source, target)?;
                 Ok((AuthoredExpression::IntegerConversion {
                     source, target, mode, operand: Box::new(operand),
                 }, target))
             }
             Some([tag, operator, left, right]) if tag == "bin" => {
-                let (left, left_type) = expr(left, types, calls, packages)?;
-                let (right, right_type) = expr(right, types, calls, packages)?;
+                let (left, left_type) = expr(left, types, calls, packages, layouts)?;
+                let (right, right_type) = expr(right, types, calls, packages, layouts)?;
                 if let Some(operator) = CheckedArithmetic::from_ir(operator) {
                     let result = operator.result_type(left_type, right_type)?;
                     return Ok((AuthoredExpression::CheckedArithmetic {
@@ -839,6 +922,7 @@ pub fn project_scalar_ir_with_references(
         mut types: BTreeMap<String, ScalarType>,
         calls: &ScalarCallCatalog,
         packages: &ScalarPackageCallCatalog,
+        layouts: &ScalarLayoutQueryCatalog,
     ) -> Result<Vec<AuthoredStatement>> {
         let items = ir.as_array().ok_or_else(|| invalid("expected scalar IR statements"))?;
         let mut authored = Vec::with_capacity(items.len());
@@ -846,19 +930,19 @@ pub fn project_scalar_ir_with_references(
             authored.push(match item.as_array().map(Vec::as_slice) {
                 Some([tag, name, value]) if tag == "let" => {
                     let name = name.as_str().ok_or_else(|| invalid("invalid local name"))?;
-                    let (initializer, ty) = expr(value, &types, calls, packages)?;
+                    let (initializer, ty) = expr(value, &types, calls, packages, layouts)?;
                     types.insert(name.into(), ty);
                     AuthoredStatement::Let { name: name.into(), ty, initializer }
                 }
                 Some([tag, value]) if tag == "return" => {
-                    AuthoredStatement::Return(expr(value, &types, calls, packages)?.0)
+                    AuthoredStatement::Return(expr(value, &types, calls, packages, layouts)?.0)
                 }
                 Some([tag, error]) if tag == "fail" => AuthoredStatement::Fail(ScalarError::from_ir(error)?),
                 Some([tag, condition, then_branch, else_branch]) if tag == "if" => {
                     AuthoredStatement::If {
-                        condition: expr(condition, &types, calls, packages)?.0,
-                        then_branch: block(then_branch, types.clone(), calls, packages)?,
-                        else_branch: block(else_branch, types.clone(), calls, packages)?,
+                        condition: expr(condition, &types, calls, packages, layouts)?.0,
+                        then_branch: block(then_branch, types.clone(), calls, packages, layouts)?,
+                        else_branch: block(else_branch, types.clone(), calls, packages, layouts)?,
                     }
                 }
                 _ => return Err(invalid("unsupported scalar IR statement for experimental AST")),
@@ -866,7 +950,7 @@ pub fn project_scalar_ir_with_references(
         }
         Ok(authored)
     }
-    let authored = block(ir, types, calls, packages)?;
+    let authored = block(ir, types, calls, packages, layouts)?;
     ScalarBody::normalize(parameters, result, &authored)
 }
 
@@ -1035,7 +1119,7 @@ mod scalar_projection_tests {
         let original = ir(&reference, args.clone());
         let direct = BTreeMap::new();
         let packages = BTreeMap::from([(reference.clone(), signature.clone())]);
-        let project = |value: &Value| project_scalar_ir_with_references(&params, ScalarType::I64, value, &direct, &packages);
+        let project = |value: &Value| project_scalar_ir_with_references(&params, ScalarType::I64, value, &direct, &packages, &BTreeMap::new());
         assert!(project_scalar_ir(&params, ScalarType::I64, &original).is_err());
         let body = project(&original).unwrap();
         assert_ne!(body.body_hash().unwrap(), project(&ir(&reference, json!([["var","b"],["var","a"]]))).unwrap().body_hash().unwrap());
@@ -1048,7 +1132,7 @@ mod scalar_projection_tests {
             let changed_ir = ir(&changed, args.clone());
             assert!(project(&changed_ir).is_err());
             let catalog = BTreeMap::from([(changed, signature.clone())]);
-            let resolved = project_scalar_ir_with_references(&params, ScalarType::I64, &changed_ir, &direct, &catalog).unwrap();
+            let resolved = project_scalar_ir_with_references(&params, ScalarType::I64, &changed_ir, &direct, &catalog, &BTreeMap::new()).unwrap();
             assert_ne!(body.body_hash().unwrap(), resolved.body_hash().unwrap());
         }
         let ast = serde_json::to_value(AstEnvelope { encoding_version: 1, body }).unwrap();
@@ -1294,6 +1378,99 @@ mod scalar_projection_tests {
         assert!(project("<", json!(["bool", false]), json!(["bool", true])).is_err());
         assert!(project("==", smaller, json!(["bool", false])).is_err());
         assert!(project("==", json!(["bool", false]), json!(["bool", true])).is_ok());
+    }
+
+    #[test]
+    fn exact_layout_queries_keep_revision_identity_without_numeric_size() {
+        let pin = "ab".repeat(32);
+        let query = |type_hash: String| ExactLayoutQuery { kind: LayoutQueryKind::Size, type_hash };
+        let layouts = |reference: &ExactLayoutQuery| BTreeMap::from([(pin.clone(), reference.clone())]);
+        let project = |result: ScalarType, reference: &ExactLayoutQuery| project_scalar_ir_with_references(
+            &[], result, &json!([["return", {"exact_layout_size": &pin}]]),
+            &BTreeMap::new(), &BTreeMap::new(), &layouts(reference),
+        );
+        // Different record revisions hash differently even at an equal numeric
+        // size: the query result number never enters the canonical node.
+        let first = project(ScalarType::U64, &query("11".repeat(32))).unwrap();
+        let second = project(ScalarType::U64, &query("22".repeat(32))).unwrap();
+        assert_ne!(first.body_hash().unwrap(), second.body_hash().unwrap());
+        // Renaming bindings around the query does not change identity.
+        let around = |parameter: &str, local: &str| project_scalar_ir_with_references(
+            &[(parameter.into(), ScalarType::I64)], ScalarType::U64,
+            &json!([["let", local, ["var", parameter]], ["return", {"exact_layout_size": &pin}]]),
+            &BTreeMap::new(), &BTreeMap::new(), &layouts(&query("11".repeat(32))),
+        ).unwrap();
+        assert_eq!(around("value", "copy").body_hash().unwrap(), around("seed", "kept").body_hash().unwrap());
+        // The query result is an exact unsigned size.
+        assert!(project(ScalarType::U64, &query("11".repeat(32))).is_ok());
+        assert!(project(ScalarType::I64, &query("11".repeat(32))).is_err());
+        // An unresolvable record pin fails closed at projection.
+        assert!(project_scalar_ir_with_references(
+            &[], ScalarType::U64, &json!([["return", {"exact_layout_size": &pin}]]),
+            &BTreeMap::new(), &BTreeMap::new(), &BTreeMap::new(),
+        ).is_err());
+        assert!(project_scalar_ir_with_references(
+            &[], ScalarType::U64, &json!([["return", {"exact_layout_size": "short"}]]),
+            &BTreeMap::new(), &BTreeMap::new(), &layouts(&query("11".repeat(32))),
+        ).is_err());
+        // Codec round-trip and strict validation of the exact reference.
+        let ast = serde_json::to_value(AstEnvelope { encoding_version: 1, body: first }).unwrap();
+        assert_eq!(ast["body"]["statements"][0]["value"],
+            json!({"kind":"layout_query","reference":{"kind":"size","type_hash":"11".repeat(32)}}));
+        assert_eq!(decode_body(&encode_body(&ast).unwrap()).unwrap(), ast);
+        for (field, value) in [("type_hash", json!("zz")), ("kind", json!("alignment")), ("extra", json!(1))] {
+            let mut bad = ast.clone();
+            bad["body"]["statements"][0]["value"]["reference"][field] = value;
+            assert!(encode_body(&bad).is_err());
+        }
+    }
+
+    #[test]
+    fn exact_layout_query_catalog_resolves_authorized_rows_fail_closed() {
+        let manifest = crate::Manifest {
+            language_version: crate::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: crate::language_component_registry_digest(),
+            dependencies: Default::default(),
+        };
+        let mut package = crate::Package::empty(manifest.clone());
+        let wide = package.stage_structure(&serde_json::from_value(json!({
+            "name": "records.Wide", "parents": [], "copy_policy": "forbidden",
+            "fields": [{"name": "value", "type": "I64"}],
+        })).unwrap()).unwrap();
+        let split = package.stage_structure(&serde_json::from_value(json!({
+            "name": "records.Split", "parents": [], "copy_policy": "forbidden",
+            "fields": [{"name": "low", "type": "I32"}, {"name": "high", "type": "I32"}],
+        })).unwrap()).unwrap();
+        // Both revisions carry the same numeric size under distinct identities.
+        let graph = crate::Graph::from_package(&package).unwrap();
+        let structures = &package.tables["structures"];
+        let wide_hash = structures[&wide]["type_hash"].as_str().unwrap().to_owned();
+        let split_hash = structures[&split]["type_hash"].as_str().unwrap().to_owned();
+        assert_ne!(wide_hash, split_hash);
+        assert_eq!(graph.c_structure_layout(&wide_hash).unwrap().size, 8);
+        assert_eq!(graph.c_structure_layout(&split_hash).unwrap().size, 8);
+        let catalog = build_exact_layout_query_catalog(structures, &[wide.clone(), split.clone()],
+            |_| Ok(())).unwrap();
+        assert_eq!(catalog[&wide], ExactLayoutQuery { kind: LayoutQueryKind::Size, type_hash: wide_hash });
+        assert_eq!(catalog[&split], ExactLayoutQuery { kind: LayoutQueryKind::Size, type_hash: split_hash });
+        let mut enum_records = structures.clone();
+        enum_records.insert("ff".repeat(32), json!({"type_hash": "aa".repeat(32),
+            "canonical_declaration": {"name": "records.Choice", "parents": [], "copy_policy": "forbidden",
+                "fields": [], "variants": [{"name": "Some", "payload": ["I64"]}]}}));
+        for (rows, records) in [
+            (structures.clone(), vec!["ee".repeat(32)]),
+            (enum_records, vec!["ff".repeat(32)]),
+            (structures.clone(), vec!["short".to_owned()]),
+            (structures.clone(), vec!["12".repeat(32)]),
+        ] {
+            assert!(build_exact_layout_query_catalog(&rows, &records, |_| Ok(())).is_err(),
+                "{records:?}");
+        }
+        let mut tampered = structures.clone();
+        tampered.get_mut(&wide).unwrap()["type_hash"] = json!("zz".repeat(32));
+        assert!(build_exact_layout_query_catalog(&tampered, &[wide.clone()], |_| Ok(())).is_err());
+        assert!(build_exact_layout_query_catalog(structures, &[wide.clone()],
+            |_| Err(invalid("unadmitted record revision"))).is_err());
     }
 }
 
