@@ -139,11 +139,10 @@ impl ScalarBody {
         Ok(())
     }
 
-    /// Strict subset codec; a separate experimental domain prevents collisions
-    /// with the existing unconstrained semantic_identity prototype.
+    /// Hash through the shared, strictly validated versioned identity path.
     pub fn body_hash(&self) -> Result<String> {
         self.validate()?;
-        crate::semantic_identity::identity("llmlang-experimental-scalar-ast/v1", &serde_json::to_value(self)?)
+        crate::semantic_identity::body_hash(&serde_json::to_value(AstEnvelope { encoding_version: 1, body: self.clone() })?)
     }
 }
 
