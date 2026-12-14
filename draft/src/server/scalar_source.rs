@@ -871,7 +871,7 @@ pub(super) fn compile(body: &Value) -> Result<Block> {
 #[cfg(test)]
 mod canonical_ast_tests {
     use super::*;
-    use llmlang_spg::canonical_ast::{project_scalar_ir, Comparison, Expression, ScalarType, Statement};
+    use llmlang_spg::canonical_ast::{project_scalar_ir, CheckedArithmetic, Comparison, Expression, ScalarType, Statement};
 
     #[test]
     fn body_identity_ignores_scalar_source_spelling() {
@@ -907,12 +907,63 @@ mod canonical_ast_tests {
     }
 
     #[test]
+    fn canonical_checked_i64_arithmetic_agrees_with_replay() {
+        for (symbol, expected_op) in [
+            ("+", CheckedArithmetic::Add), ("-", CheckedArithmetic::Subtract),
+            ("*", CheckedArithmetic::Multiply), ("/", CheckedArithmetic::Divide),
+        ] {
+            let source = format!("{{ return a {} b; }}", symbol);
+            let ir = lower(&source, llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION).unwrap();
+            let parameters = [("a".to_owned(), ScalarType::I64), ("b".to_owned(), ScalarType::I64)];
+            let body = project_scalar_ir(&parameters, ScalarType::I64, &ir).unwrap();
+            let [Statement::Return { value: Expression::CheckedArithmetic { operator, left, right } }] =
+                body.statements.as_slice() else { panic!("expected checked arithmetic"); };
+            assert_eq!(*operator, expected_op);
+            assert_eq!(**left, Expression::Binding { id: 0 });
+            assert_eq!(**right, Expression::Binding { id: 1 });
+            let program = json!({"schema":"llmlang-spg/v1","functions":{"f":{
+                "params":[["a","i64"],["b","i64"]],"result":"i64","body":ir
+            }}});
+            for (a, b) in [(7, 2), (-7, 2), (0, 0), (i64::MAX, 1),
+                (i64::MIN, 1), (i64::MIN, -1), (i64::MAX, 2), (i64::MIN, 2)] {
+                let value = match operator {
+                    CheckedArithmetic::Add => a.checked_add(b),
+                    CheckedArithmetic::Subtract => a.checked_sub(b),
+                    CheckedArithmetic::Multiply => a.checked_mul(b),
+                    CheckedArithmetic::Divide => a.checked_div(b),
+                };
+                let expected = match value {
+                    Some(value) => json!({"value":value,"error":null}),
+                    None if *operator == CheckedArithmetic::Divide && b == 0 =>
+                        json!({"value":null,"error":"DivisionByZero"}),
+                    None => json!({"value":null,"error":"ArithmeticOverflow"}),
+                };
+                let args = json!({"a":a,"b":b});
+                let replay = super::super::scalar_replay::evaluate(
+                    &program, "f", args.as_object().unwrap(), |_, _, _| Ok(())
+                ).unwrap_or_else(|error| panic!("{}", error.diagnostic()));
+                assert_eq!(replay, expected, "{} {} {}", a, symbol, b);
+            }
+        }
+    }
+
+    #[test]
     fn canonical_scalar_branch_agrees_with_existing_replay() {
         fn expression(expr: &Expression, bindings: &BTreeMap<u32, Value>) -> Value {
             match expr {
                 Expression::Bool { value } => json!(value),
                 Expression::I64 { value } => json!(value),
                 Expression::Binding { id } => bindings[id].clone(),
+                Expression::CheckedArithmetic { operator, left, right } => {
+                    let left = expression(left, bindings).as_i64().unwrap();
+                    let right = expression(right, bindings).as_i64().unwrap();
+                    json!(match operator {
+                        CheckedArithmetic::Add => left.checked_add(right),
+                        CheckedArithmetic::Subtract => left.checked_sub(right),
+                        CheckedArithmetic::Multiply => left.checked_mul(right),
+                        CheckedArithmetic::Divide => left.checked_div(right),
+                    }.expect("branch fixture must not fail arithmetic"))
+                }
                 Expression::Compare { operator, left, right } => {
                     let left = expression(left, bindings);
                     let right = expression(right, bindings);
