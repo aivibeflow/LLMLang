@@ -4125,6 +4125,135 @@ mod tests {
         );
     }
 
+    /// The complete vertical path of a minimal unified-profile package with
+    /// no external dependencies (plan item 039), through the production
+    /// Server API with no isolated test stubs: authoring from source into
+    /// canonical AST envelopes, verification whose Boogie obligations are
+    /// derived from the same AST the compiler consumes, content-addressed
+    /// publication over the closed 17-table set, Graph admission of the
+    /// loaded package with the ADR-075 membership closure, import into a
+    /// fresh server, native compilation and execution of the artifact.
+    #[test]
+    #[ignore = "requires Z3"]
+    fn unified_vertical_path_runs_a_minimal_package() {
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let workspace = server.call("create_package", json!({
+            "name": "unified_vertical",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap();
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": "vertical-callee",
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_contract", "id": "sum", "rules": [
+                    {"kind": "requires", "predicate": "a >= 0"},
+                    {"kind": "requires", "predicate": "b >= 0"},
+                    {"kind": "ensures", "predicate": "result == a + b"},
+                    {"kind": "error_declaration", "error_label": "ArithmeticOverflow"},
+                ]},
+                {"op": "put_contract", "id": "sequence", "rules": [
+                    {"kind": "ensures", "predicate": "result == 3"},
+                    {"kind": "error_declaration", "error_label": "ArithmeticOverflow"},
+                ]},
+                {"op": "put_function", "id": "add", "signature": "(a: I32, b: I32) -> I32",
+                 "canonical_body": "{ let sum = a + b; return sum; }",
+                 "provided_contract": {"local": "sum"}},
+            ],
+        })).unwrap();
+        let add = staged["identities"]["add"].as_str().unwrap().to_owned();
+        let sum = staged["identities"]["sum"].as_str().unwrap().to_owned();
+        let sequence = staged["identities"]["sequence"].as_str().unwrap().to_owned();
+        let plain = staged["identities"]["plain"].as_str().unwrap().to_owned();
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": staged["revision"],
+            "idempotency_key": "vertical-wrapper",
+            "operations": [
+                {"op": "put_function", "id": "wrap", "signature": "() -> I32",
+                 "canonical_body": format!(
+                     r#"{{ let first = call("{add}", "{sum}", 2i32, 0i32); return call("{add}", "{sum}", first, 1i32); }}"#),
+                 "provided_contract": sequence},
+            ],
+        })).unwrap();
+        let wrap = staged["identities"]["wrap"].as_str().unwrap().to_owned();
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": staged["revision"],
+            "idempotency_key": "vertical-entry",
+            "operations": [
+                {"op": "put_function", "id": "main", "signature": "() -> ExitStatus",
+                 "canonical_body": format!(r#"{{ return call("{wrap}", "{sequence}"); }}"#),
+                 "provided_contract": plain},
+                {"op": "put_interface", "id": "entry", "name": "unified_vertical.main",
+                 "public_contract": plain},
+                {"op": "bind", "interface": {"local": "entry"}, "implementation": {"local": "main"},
+                 "expected_implementation": null},
+                {"op": "set_entry_point", "implementation": {"local": "main"},
+                 "expected_implementation": null},
+            ],
+        })).unwrap();
+        let main = staged["identities"]["main"].as_str().unwrap().to_owned();
+
+        // Verify: the Boogie obligations are generated from the AST-derived
+        // scalar program (plan item 038).
+        let scope = json!({"workspace_id": id, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        assert_eq!(verified["report"]["report"]["status"], json!("VERIFIED"), "{verified}");
+
+        // Commit: the content-addressed publication over the closed
+        // 17-table set.
+        let committed = server.call("commit_workspace", scope).unwrap();
+        let path = PathBuf::from(committed["package_path"].as_str().unwrap());
+        let package = llmlang_spg::load(&path, VERSIONS, LoadOptions::default()).unwrap();
+        assert!(package.is_unified_profile());
+        // Graph admission of the loaded package: the semantic call
+        // references are the AST call pins (plan item 035), so the closure
+        // reaches every implementation from the entry point.
+        let graph = llmlang_spg::Graph::from_named_package(&package, Some("unified_vertical"))
+            .unwrap();
+        let entry = graph.get("functions", &[&main]).unwrap();
+        let callees: BTreeSet<_> = entry.call_references()
+            .flat_map(|(callee, _)| vec![callee.object().storage_key.clone()])
+            .collect();
+        assert_eq!(callees, BTreeSet::from([wrap.clone()]), "main reaches wrap");
+        let wrapper = graph.get("functions", &[&wrap]).unwrap();
+        let wrapper_callees: BTreeSet<_> = wrapper.call_references()
+            .flat_map(|(callee, _)| vec![callee.object().storage_key.clone()])
+            .collect();
+        assert_eq!(wrapper_callees, BTreeSet::from([add.clone()]), "wrap reaches add");
+        // The ADR-075 membership closure re-projects the carried manifest
+        // over the admitted graph and requires identity (U-VER-5, U-VER-6).
+        let version_row = package.tables["versions"].values().next().unwrap();
+        let manifest: llmlang_spg::selected_manifest::SelectedManifest =
+            serde_json::from_value(version_row["selected_manifest"].clone()).unwrap();
+        assert_eq!(manifest.profile, json!(llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION));
+        assert_eq!(
+            manifest.implementations.iter().collect::<BTreeSet<_>>(),
+            BTreeSet::from([&add, &wrap, &main]),
+            "the closure selects every reached implementation",
+        );
+        llmlang_spg::graph_membership::validate_membership_closure(&graph, &manifest).unwrap();
+
+        // Import into a fresh server and build the executable from the
+        // canonical AST bodies.
+        let fresh = private_state_directory();
+        let mut builder = Server::open(fresh.path()).unwrap();
+        let imported = builder.call("import_package",
+            json!({"path": committed["package_path"]})).unwrap();
+        assert_eq!(imported["snapshot_id"], committed["snapshot_id"]);
+        let built = builder.call("build_package", json!({
+            "snapshot_id": imported["snapshot_id"], "target": "linux-x86_64",
+        })).unwrap();
+        let artifact = built["artifact"].as_str().unwrap().to_owned();
+        let outcome = std::process::Command::new(&artifact).output().unwrap();
+        assert_eq!(outcome.status.code(), Some(3), "{}", outcome.status);
+        assert!(outcome.stdout.is_empty());
+    }
+
     #[test]
     fn native_build_resolves_the_same_caller_for_each_platform() {
         let directory = private_state_directory();
