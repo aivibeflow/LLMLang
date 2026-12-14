@@ -589,6 +589,189 @@ fn unified_function_identity_substitution_fails_closed() {
     assert!(error.contains("callingConvention"), "{error}");
 }
 
+/// A unified package whose only FUNCTIONS row is a foreign declaration over
+/// the given IMPORTS rows, for the exact-pair resolution tests of plan item
+/// 047 (U-FN-10).
+fn foreign_admission_package(
+    imports: &[llmlang_spg::unified_imports::Import],
+) -> (
+    llmlang_spg::Package,
+    llmlang_spg::semantic_identity::SemanticFunction,
+    llmlang_spg::unified_imports::ForeignDeclaration,
+) {
+    use llmlang_spg::semantic_identity::SemanticFunction;
+    use llmlang_spg::unified_imports::{ForeignDeclaration, ImportType};
+
+    let manifest = Manifest {
+        language_version: CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+        language_component_registry_digest: language_component_registry_digest(),
+        dependencies: Default::default(),
+    };
+    let mut package = Package::empty(manifest).as_unified_profile().unwrap();
+    let signature = package
+        .stage_function_signature(&serde_json::json!({"parameters": [], "result": "I64"}))
+        .unwrap();
+    let declaration = ForeignDeclaration {
+        library: "libc".into(),
+        kind: ImportType::SharedLibraryOnly,
+        symbol: "write".into(),
+        calling_convention: "C".into(),
+    };
+    let foreign = SemanticFunction::new(
+        &signature,
+        declaration.canonical_body().unwrap(),
+        &"cd".repeat(32),
+        "x86_64",
+        "linux",
+    )
+    .unwrap();
+    let mut functions = llmlang_spg::Rows::new();
+    functions.insert(foreign.impl_hash.clone(), foreign.to_row().unwrap());
+    package.tables.insert("functions".into(), functions);
+    package.tables.get_mut("contracts").unwrap().insert(
+        "cd".repeat(32),
+        serde_json::json!({
+            "contract_hash": "cd".repeat(32), "contract_kind": "function",
+            "state_signature": null, "user_request_texts": [], "review_records": [],
+        }),
+    );
+    package.tables.insert(
+        "imports".into(),
+        llmlang_spg::unified_imports::to_rows(imports, true).unwrap(),
+    );
+    (package, foreign, declaration)
+}
+
+#[test]
+fn unified_foreign_declaration_resolves_the_exact_pair_through_graph_admission() {
+    use llmlang_spg::unified_imports::{Import, ImportType};
+    use llmlang_spg::Relation;
+
+    // The exact slot beside a same-library decoy with another policy and a
+    // native-package slot: only the exact `(library, type)` pair may satisfy
+    // the declaration.
+    let imports = vec![
+        Import {
+            library: "libc".into(),
+            kind: ImportType::StaticLibraryOnly,
+            version: Some("1.0".into()),
+        },
+        Import {
+            library: "libc".into(),
+            kind: ImportType::SharedLibraryOnly,
+            version: Some("2.3.4".into()),
+        },
+        Import {
+            library: "org.provider".into(),
+            kind: ImportType::NativePackage,
+            version: Some("ab".repeat(32)),
+        },
+    ];
+    let (package, foreign, declaration) = foreign_admission_package(&imports);
+
+    // The stored foreign envelope names the `(library, type)` pair and
+    // carries no importHash (the historical provider address).
+    let row = &package.tables["functions"][&foreign.impl_hash];
+    assert_eq!(row["canonical_body"]["foreign"]["library"], "libc");
+    assert_eq!(row["canonical_body"]["foreign"]["type"], "shared_library_only");
+    assert!(row["canonical_body"].get("import_hash").is_none());
+    assert!(row.get("c_import").is_none());
+    assert!(row.get("import_hash").is_none());
+
+    // The caller-side resolver returns the exact declared row with no
+    // cross-policy substitution and no version fallback.
+    let resolved = declaration.resolve(&imports).unwrap();
+    assert_eq!(
+        (resolved.library.as_str(), resolved.kind),
+        ("libc", ImportType::SharedLibraryOnly)
+    );
+    assert_eq!(resolved.version.as_deref(), Some("2.3.4"));
+
+    // Graph admission links the foreign pin to the importing package's own
+    // IMPORTS row through the exact composite key.
+    let graph = llmlang_spg::Graph::from_named_package(&package, Some("example.pkg")).unwrap();
+    let foreign_node = graph.get("functions", &[&foreign.impl_hash]).unwrap();
+    let (relation, target) = foreign_node
+        .outgoing()
+        .find(|(relation, _)| *relation == Relation::Import)
+        .expect("foreign declaration import pin");
+    assert_eq!(relation, Relation::Import);
+    assert_eq!(target.object().table, "imports");
+    assert_eq!(target.object().storage_key, "libc:shared_library_only");
+    assert!(graph.unified_imports().iter().any(|import| {
+        import.library == "libc"
+            && import.kind == ImportType::SharedLibraryOnly
+            && import.version.as_deref() == Some("2.3.4")
+    }));
+}
+
+#[test]
+fn unified_foreign_declaration_rejects_native_package_and_undeclared_slots() {
+    use llmlang_spg::unified_imports::{ForeignDeclaration, Import, ImportType};
+
+    // A foreign declaration may not reference a native_package row: the
+    // strict body encoding rejects it before any identity is computed.
+    let wrong = ForeignDeclaration {
+        library: "org.provider".into(),
+        kind: ImportType::NativePackage,
+        symbol: "write".into(),
+        calling_convention: "C".into(),
+    };
+    let error = wrong.canonical_body().unwrap_err().to_string();
+    assert!(error.contains("foreign declaration requires a native library import"), "{error}");
+
+    // A tampered stored row re-derives its identity through the same strict
+    // encoding at graph admission, so the native-package reference fails
+    // closed even when the package declares the matching native_package slot.
+    let imports = vec![Import {
+        library: "org.provider".into(),
+        kind: ImportType::NativePackage,
+        version: Some("ab".repeat(32)),
+    }];
+    let (mut package, foreign, _declaration) = foreign_admission_package(&imports);
+    let row = package
+        .tables
+        .get_mut("functions")
+        .unwrap()
+        .get_mut(&foreign.impl_hash)
+        .unwrap();
+    row["canonical_body"]["foreign"]["type"] = serde_json::json!("native_package");
+    let error = llmlang_spg::Graph::from_named_package(&package, Some("example.pkg"))
+        .unwrap_err()
+        .to_string();
+    assert!(error.contains("foreign declaration requires a native library import"), "{error}");
+
+    // A same-library slot with another policy never substitutes: the exact
+    // missing pair fails closed, naming the composite key.
+    let imports = vec![Import {
+        library: "libc".into(),
+        kind: ImportType::StaticLibraryOnly,
+        version: Some("1.0".into()),
+    }];
+    let (package, _foreign, declaration) = foreign_admission_package(&imports);
+    let error = declaration.resolve(&imports).unwrap_err().to_string();
+    assert!(error.contains("missing reachable import"), "{error}");
+    let error = llmlang_spg::Graph::from_named_package(&package, Some("example.pkg"))
+        .unwrap_err()
+        .to_string();
+    assert!(
+        error.contains("missing Import target imports[libc:shared_library_only]"),
+        "{error}"
+    );
+
+    // A completely absent library fails the same way.
+    let (package, _foreign, declaration) = foreign_admission_package(&[]);
+    let error = declaration.resolve(&[]).unwrap_err().to_string();
+    assert!(error.contains("missing reachable import"), "{error}");
+    let error = llmlang_spg::Graph::from_named_package(&package, Some("example.pkg"))
+        .unwrap_err()
+        .to_string();
+    assert!(
+        error.contains("missing Import target imports[libc:shared_library_only]"),
+        "{error}"
+    );
+}
+
 #[test]
 fn canonical_projection_envelope_round_trips_through_the_wire() {
     use llmlang_spg::canonical_ast::{decode_body, encode_body, AstEnvelope};
