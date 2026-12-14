@@ -258,6 +258,7 @@ fn payload_width(payload: ScalarType) -> Result<(u32, bool)> {
         ScalarType::U8 => (8, false),
         ScalarType::U16 => (16, false),
         ScalarType::U32 => (32, false),
+        ScalarType::Usize => (64, false),
         ScalarType::U64 => (64, false),
         ScalarType::Bool => {
             return Err(invalid("F80 integer conversions require a fixed-width integer target"))

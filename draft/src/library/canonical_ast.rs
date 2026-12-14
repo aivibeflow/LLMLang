@@ -46,7 +46,7 @@ pub fn decode_body(bytes: &[u8]) -> Result<Value> {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
-pub enum ScalarType { Bool, I8, I16, I32, I64, U8, U16, U32, U64 }
+pub enum ScalarType { Bool, I8, I16, I32, I64, U8, U16, U32, U64, Usize }
 
 impl ScalarType {
     pub(crate) fn integer_bounds(self) -> Option<(i128, i128)> {
@@ -56,6 +56,10 @@ impl ScalarType {
             Self::I32 => (true, 32), Self::I64 => (true, 64),
             Self::U8 => (false, 8), Self::U16 => (false, 16),
             Self::U32 => (false, 32), Self::U64 => (false, 64),
+            // Usize is its own 64-bit unsigned type (owner decision,
+            // 2026-12-12), not an alias of U64: it never enters the word
+            // surface and never collapses into U64 spellings.
+            Self::Usize => (false, 64),
         };
         let limit = 1_i128 << (if signed { width - 1 } else { width });
         Some((if signed { -limit } else { 0 }, limit - 1))
@@ -67,8 +71,21 @@ impl ScalarType {
             "i32" => Some(Self::I32), "i64" => Some(Self::I64),
             "u8" => Some(Self::U8), "u16" => Some(Self::U16),
             "u32" => Some(Self::U32), "u64" => Some(Self::U64),
+            "usize" => Some(Self::Usize),
             _ => None,
         }
+    }
+
+    /// Whether one exact integer value fits this type's range. Usize and the
+    /// fixed-width integers admit their full range; Bool and the word-only
+    /// surface admit nothing.
+    pub fn integer_contains(self, value: i128) -> bool {
+        self.integer_bounds().is_some_and(|(low, high)| value >= low && value <= high)
+    }
+
+    /// Whether this scalar is a fixed-width integer type (including Usize).
+    pub fn is_integer(self) -> bool {
+        self.integer_bounds().is_some()
     }
 
     pub fn validate_integer(self, value: &str) -> Result<()> {
@@ -112,6 +129,20 @@ pub enum BodyType {
     /// Body-surface result: an ok payload and an err payload, spelled
     /// `Result<ok, err>` with the exact `, ` separator.
     Result(Box<BodyType>, Box<BodyType>),
+    /// A body-surface sequence: an element type plus its borrow role
+    /// (owner decision, 2026-12-12). The wire spelling is
+    /// `Sequence<{element}>` for the shared role and `MutSequence<{element}>`
+    /// for the exclusive role. The historical byte-slice spellings collapse
+    /// into this surface: `ByteSlice`, `&[U8]` and the borrow-kind objects
+    /// project to the shared `Sequence<U8>`, `MutSequence` and
+    /// `BorrowedSlice` to the exclusive `MutSequence<U8>`. Sequence elements
+    /// are fixed-width scalars other than the word-only U128; generic
+    /// payloads and callable markers fail closed.
+    Sequence { element: Box<BodyType>, role: BorrowRole },
+    /// A body-surface fixed-length array: an element type and its exact
+    /// length. The wire spelling is `[{element}; {length}]`, matching the
+    /// source spelling `[0u8; 20]`. Elements follow the sequence rule.
+    Array { element: Box<BodyType>, length: u64 },
     /// An exact record revision: the record's type hash, exactly like the
     /// exact layout query's reference. The revision identity commits to the
     /// declaration; the wire spelling is `Record_<type hash>`, matching the
@@ -132,11 +163,27 @@ pub enum BodyType {
     Callable { mutable: bool, input: Box<BodyType>, result: Box<BodyType> },
 }
 
+/// The borrow role of a body-surface sequence: shared reads or exclusive
+/// writes. The role is identity — the same traversal over a shared
+/// `Sequence<U8>` and an exclusive `MutSequence<U8>` hashes differently.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum BorrowRole { Shared, Exclusive }
+
+impl BorrowRole {
+    /// The exclusive role permits element writes; the shared role is
+    /// read-only (decision D: a write through a shared borrow fails closed).
+    pub fn writable(self) -> bool {
+        self == Self::Exclusive
+    }
+}
+
 impl BodyType {
     fn scalar(self) -> Option<ScalarType> {
         match self {
             Self::Scalar(ty) => Some(ty),
             Self::Float(_) | Self::U128 | Self::Option(_) | Self::Result(_, _)
+            | Self::Sequence { .. } | Self::Array { .. }
             | Self::Record(_) | Self::Callable { .. } => None,
         }
     }
@@ -145,7 +192,37 @@ impl BodyType {
         match self {
             Self::Float(ty) => Some(ty),
             Self::Scalar(_) | Self::U128 | Self::Option(_) | Self::Result(_, _)
+            | Self::Sequence { .. } | Self::Array { .. }
             | Self::Record(_) | Self::Callable { .. } => None,
+        }
+    }
+
+    /// The fixed-width integer scalar of this body surface, including Usize;
+    /// every other surface returns None.
+    pub fn integer_scalar(&self) -> Option<ScalarType> {
+        match self {
+            Self::Scalar(scalar) if scalar.is_integer() => Some(*scalar),
+            _ => None,
+        }
+    }
+
+    /// The sequence surface of this type: its element and borrow role.
+    /// Arrays are not sequences — indexed reads and lengths treat them
+    /// separately below.
+    fn sequence(self) -> Option<(BodyType, BorrowRole)> {
+        match self {
+            Self::Sequence { element, role } => Some((*element, role)),
+            Self::Scalar(_) | Self::Float(_) | Self::U128 | Self::Option(_)
+            | Self::Result(_, _) | Self::Array { .. } | Self::Record(_)
+            | Self::Callable { .. } => None,
+        }
+    }
+
+    /// The array surface of this type: its element and exact length.
+    fn array(self) -> Option<(BodyType, u64)> {
+        match self {
+            Self::Array { element, length } => Some((*element, length)),
+            _ => None,
         }
     }
 
@@ -154,17 +231,25 @@ impl BodyType {
     }
 
     /// The bit word of a bit-level operation: the fixed-width integer words
-    /// plus the word-only U128. Booleans and floats are not words.
+    /// plus the word-only U128. Booleans, floats, sequences and arrays are
+    /// not words.
     fn word(self) -> Option<WordType> {
         match self {
             Self::Scalar(ty) => WordType::from_scalar(ty),
             Self::U128 => Some(WordType::U128),
             Self::Float(_) | Self::Option(_) | Self::Result(_, _)
+            | Self::Sequence { .. } | Self::Array { .. }
             | Self::Record(_) | Self::Callable { .. } => None,
         }
     }
 
     fn from_wire_name(name: &str) -> Result<Self> {
+        if let Some(sequence) = parse_sequence_spelling(name)? {
+            return Ok(sequence);
+        }
+        if let Some(array) = parse_array_spelling(name)? {
+            return Ok(array);
+        }
         let scalar = match name {
             "bool" => ScalarType::Bool,
             "i8" => ScalarType::I8,
@@ -175,6 +260,7 @@ impl BodyType {
             "u16" => ScalarType::U16,
             "u32" => ScalarType::U32,
             "u64" => ScalarType::U64,
+            "usize" => ScalarType::Usize,
             "u128" => return Ok(Self::U128),
             _ => {
                 if name.starts_with("Option<") || name.starts_with("Result<") {
@@ -201,8 +287,15 @@ impl BodyType {
 
     /// Parse a source or proof type annotation. Signatures spell scalars in
     /// CamelCase and floats per the versioned format names; sum surfaces use
-    /// the strict recursive annotation parser.
+    /// the strict recursive parser; sequence and array surfaces collapse the
+    /// historical byte-slice spellings into the canonical forms.
     fn from_annotation(name: &str) -> Result<Self> {
+        if let Some(sequence) = parse_sequence_spelling(name)? {
+            return Ok(sequence);
+        }
+        if let Some(array) = parse_array_spelling(name)? {
+            return Ok(array);
+        }
         let scalar = match name {
             "Bool" => ScalarType::Bool,
             "I8" => ScalarType::I8,
@@ -213,6 +306,7 @@ impl BodyType {
             "U16" => ScalarType::U16,
             "U32" => ScalarType::U32,
             "U64" => ScalarType::U64,
+            "Usize" => ScalarType::Usize,
             "U128" => return Ok(Self::U128),
             _ => {
                 if name.starts_with("Option<") || name.starts_with("Result<") {
@@ -234,6 +328,12 @@ impl BodyType {
             Self::Float(ty) => ty.canonical_annotation().to_owned(),
             Self::U128 => "U128".to_owned(),
             Self::Record(hash) => format!("Record_{hash}"),
+            Self::Sequence { element, role } => format!(
+                "{}<{}>",
+                if *role == BorrowRole::Exclusive { "MutSequence" } else { "Sequence" },
+                element.annotation_name(),
+            ),
+            Self::Array { element, length } => format!("[{}; {}]", element.annotation_name(), length),
             Self::Callable { mutable, input, result } => format!(
                 "{}<{}, {}>",
                 if *mutable { "CallableMut" } else { "Callable" },
@@ -254,14 +354,92 @@ impl BodyType {
             Self::Result(ok, err) => {
                 Some(format!("Result<{}, {}>", ok.annotation_name(), err.annotation_name()))
             }
-            Self::Scalar(_) | Self::Float(_) | Self::U128 | Self::Record(_)
-            | Self::Callable { .. } => None,
+            Self::Scalar(_) | Self::Float(_) | Self::U128 | Self::Sequence { .. }
+            | Self::Array { .. } | Self::Record(_) | Self::Callable { .. } => None,
         }
     }
 
     fn boolean() -> Self {
         Self::Scalar(ScalarType::Bool)
     }
+}
+
+/// Parse a sequence body-surface spelling. The canonical spellings are
+/// `Sequence<{element}>` (shared) and `MutSequence<{element}>` (exclusive);
+/// the historical byte-slice spellings collapse into the byte forms:
+/// `ByteSlice` and `&[U8]` to the shared `Sequence<U8>`, `MutSequence` and
+/// `BorrowedSlice` to the exclusive `MutSequence<U8>`. `&mut [U8]` spells the
+/// exclusive byte form. Elements are admitted fixed-width scalars other than
+/// the word-only U128; generic variables and every other spelling fail
+/// closed.
+fn parse_sequence_spelling(name: &str) -> Result<Option<BodyType>> {
+    let (rest, role) = match name.strip_prefix("MutSequence<") {
+        Some(rest) => (rest, BorrowRole::Exclusive),
+        None => match name.strip_prefix("Sequence<") {
+            Some(rest) => (rest, BorrowRole::Shared),
+            None if name == "MutSequence" || name == "BorrowedSlice" => {
+                return sequence_element("U8", BorrowRole::Exclusive).map(Some);
+            }
+            None if name == "ByteSlice" || name == "&[U8]" => {
+                return sequence_element("U8", BorrowRole::Shared).map(Some);
+            }
+            None if name == "&mut [U8]" => {
+                return sequence_element("U8", BorrowRole::Exclusive).map(Some);
+            }
+            None => return Ok(None),
+        },
+    };
+    let Some(element) = rest.strip_suffix('>') else {
+        return Err(invalid("unterminated sequence spelling"));
+    };
+    if element.contains('<') || element.contains('>') || element.contains(',') {
+        return Err(invalid("generic or compound sequence payloads fail closed"));
+    }
+    sequence_element(element, role).map(Some)
+}
+
+fn sequence_element(spelling: &str, role: BorrowRole) -> Result<BodyType> {
+    let element = BodyType::from_annotation(spelling)?;
+    check_sequence_element(&element)?;
+    Ok(BodyType::Sequence { element: Box::new(element), role })
+}
+
+/// The admitted sequence and array element surface: fixed-width scalar types
+/// other than the word-only U128. Callable markers, records, sums, floats and
+/// U128 fail closed.
+fn check_sequence_element(element: &BodyType) -> Result<()> {
+    match element {
+        BodyType::U128 => Err(invalid(
+            "U128 is a word-only bit type; sequence and array elements fail closed",
+        )),
+        BodyType::Scalar(_) => Ok(()),
+        _ => Err(invalid("sequence and array elements must be fixed-width scalar types")),
+    }
+}
+
+/// Parse a fixed-length array spelling: `[{element}; {length}]` with a
+/// canonical decimal length. Every other spelling fails closed.
+fn parse_array_spelling(name: &str) -> Result<Option<BodyType>> {
+    let Some(rest) = name.strip_prefix('[') else {
+        return Ok(None);
+    };
+    let Some((element, length)) = rest.rsplit_once("; ") else {
+        return Err(invalid("array spelling requires the exact `; ` separator"));
+    };
+    let Some(length) = length.strip_suffix(']') else {
+        return Err(invalid("unterminated array spelling"));
+    };
+    if length.is_empty() || !length.bytes().all(|byte| byte.is_ascii_digit())
+        || (length.len() > 1 && length.starts_with('0'))
+    {
+        return Err(invalid("noncanonical array length"));
+    }
+    let element = BodyType::from_annotation(element)?;
+    check_sequence_element(&element)?;
+    Ok(Some(BodyType::Array {
+        element: Box::new(element),
+        length: length.parse::<u64>().map_err(|_| invalid("array length out of range"))?,
+    }))
 }
 
 /// Parse one body-surface type annotation for the resolved adapters:
@@ -286,6 +464,7 @@ fn scalar_annotation_name(ty: ScalarType) -> &'static str {
         ScalarType::U16 => "U16",
         ScalarType::U32 => "U32",
         ScalarType::U64 => "U64",
+        ScalarType::Usize => "Usize",
     }
 }
 
@@ -428,6 +607,7 @@ fn parse_sum_leaf(text: &str) -> Result<BodyType> {
         "U16" => ScalarType::U16,
         "U32" => ScalarType::U32,
         "U64" => ScalarType::U64,
+        "Usize" => ScalarType::Usize,
         "U128" => return Ok(BodyType::U128),
         _ => {
             return FloatType::parse_canonical(text).map(BodyType::Float).ok_or_else(|| {
@@ -462,7 +642,7 @@ impl WordType {
 
     fn from_scalar(ty: ScalarType) -> Option<Self> {
         match ty {
-            ScalarType::Bool => None,
+            ScalarType::Bool | ScalarType::Usize => None,
             ScalarType::I8 => Some(Self::I8),
             ScalarType::I16 => Some(Self::I16),
             ScalarType::I32 => Some(Self::I32),
@@ -557,6 +737,15 @@ impl Serialize for BodyType {
                 .serialize_str(&format!("{}<{}, {}>",
                     if *mutable { "CallableMut" } else { "Callable" },
                     input.annotation_name(), result.annotation_name())),
+            // Sequence and array surfaces serialize under their canonical
+            // spellings; the collapse spellings are decode-only inputs.
+            Self::Sequence { element, role } => serializer.serialize_str(&format!(
+                "{}<{}>",
+                if *role == BorrowRole::Exclusive { "MutSequence" } else { "Sequence" },
+                element.annotation_name(),
+            )),
+            Self::Array { element, length } => serializer
+                .serialize_str(&format!("[{}; {}]", element.annotation_name(), length)),
             // The sum spellings are exact: annotation-CamelCase payloads and
             // the `, ` separator. Alternate spellings fail closed on decode.
             Self::Option(payload) => {
@@ -968,6 +1157,21 @@ pub enum Expression {
     /// Bitwise exclusive disjunction over matching word operands.
     #[serde(rename = "bitwise_xor")]
     BitwiseXor { left: Box<Expression>, right: Box<Expression> },
+    /// The element count of a sequence or an own local array, typed `Usize`.
+    /// The operand is evaluated exactly once, in the statement's order.
+    #[serde(rename = "slice_len")]
+    SliceLen { operand: Box<Expression> },
+    /// An indexed read of one sequence or array element. The index is typed
+    /// `Usize`; the result is the element type. Bounds checking is a
+    /// verification obligation, not admission — admission checks types only.
+    #[serde(rename = "index")]
+    Index { base: Box<Expression>, index: Box<Expression> },
+    /// A fixed-length array construction. The ordered element list is the
+    /// evaluation order and is identity: a permutation of the same elements
+    /// changes BodyHash. The length equals the element count, and every
+    /// element must share the (inferred) element type.
+    #[serde(rename = "array_literal")]
+    ArrayLiteral { length: u64, elements: Vec<Expression> },
 }
 
 /// Closed set of explicit errors admitted by the existing scalar frontend.
@@ -1055,7 +1259,68 @@ pub enum Statement {
     /// binding alive after the statement while its else branch exits.
     #[serde(rename = "temp_let")]
     TempLet { id: u32, ty: BodyType, initializer: Expression },
+    /// A counted `while` loop with its explicit termination measure in
+    /// identity (owner decision, 2026-12-12). The measure commits to the
+    /// counter binding, the bound expression and the direction
+    /// (increment toward the bound); admission verifies its structural
+    /// consistency with the condition and the body, not a counted-shape
+    /// heuristic: the counter is incremented by exactly one `counter = counter + 1`
+    /// assignment at the top level of the body, the condition contains one
+    /// comparison of the counter with the bound (an operator that a growing
+    /// counter eventually falsifies), the bound is never assigned in the
+    /// body, and the counter is assigned nowhere else. A `while` never exits
+    /// unconditionally, and every admitted loop terminates by the measure.
+    /// Unlabeled `break` and `continue` bind to the nearest enclosing loop.
+    #[serde(rename = "while")]
+    While {
+        condition: Expression,
+        body: Vec<Statement>,
+        measure: LoopMeasure,
+    },
+    /// A mutable state update. The place must exist before the statement —
+    /// assignment never creates a binding — and its value must match the
+    /// place's type. An element place is admitted only over an exclusive
+    /// sequence or an own local array; a write through a shared borrow fails
+    /// closed. Element bounds are verification, not admission.
+    #[serde(rename = "assign")]
+    Assign { place: Place, value: Expression },
+    /// Exit the nearest enclosing loop. Unlabeled; binding through loop or
+    /// closure boundaries is not expressible (a label fails closed, and
+    /// loops are not admitted inside closures).
+    #[serde(rename = "break")]
+    Break,
+    /// Advance to the next iteration of the nearest enclosing loop.
+    #[serde(rename = "continue")]
+    Continue,
 }
+
+/// The assignment target. A local place writes one binding; an element place
+/// writes one element of a sequence or an own local array. Places are
+/// expressions in identity: the base and the index of an element place enter
+/// BodyHash in their authored order.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
+pub enum Place {
+    Local { id: u32 },
+    Element { base: Box<Expression>, index: Box<Expression> },
+}
+
+/// The explicit termination measure of a counted loop. All three fields are
+/// identity: changing the counter, the bound or the direction changes
+/// BodyHash.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LoopMeasure {
+    pub counter: u32,
+    pub bound: Expression,
+    pub direction: LoopDirection,
+}
+
+/// How the counter moves toward the bound. Increment 1 admits exactly the
+/// increment-to-bound direction; other directions are later increments.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum LoopDirection { IncrementToBound }
 
 /// One arm pattern of a statement match. Constructor payloads are nested
 /// patterns; the payload spelling is mandatory for `some`, `ok` and `err`.
@@ -1198,6 +1463,15 @@ pub enum AuthoredExpression {
     BitwiseAnd { left: Box<AuthoredExpression>, right: Box<AuthoredExpression> },
     BitwiseOr { left: Box<AuthoredExpression>, right: Box<AuthoredExpression> },
     BitwiseXor { left: Box<AuthoredExpression>, right: Box<AuthoredExpression> },
+    /// An authored sequence or array length read. The operand must carry a
+    /// sequence or array type.
+    SliceLen { operand: Box<AuthoredExpression> },
+    /// An authored indexed element read. Bounds are verification, not
+    /// admission.
+    Index { base: Box<AuthoredExpression>, index: Box<AuthoredExpression> },
+    /// An authored fixed-length array construction. The element list is the
+    /// evaluation order and is identity.
+    ArrayLiteral { elements: Vec<AuthoredExpression> },
     LogicalAnd { left: Box<AuthoredExpression>, right: Box<AuthoredExpression> },
     LogicalOr { left: Box<AuthoredExpression>, right: Box<AuthoredExpression> },
     LogicalNot { operand: Box<AuthoredExpression> },
@@ -1255,6 +1529,38 @@ pub enum AuthoredStatement {
         binding: Option<BodyType>,
         else_statements: Vec<AuthoredStatement>,
     },
+    /// An authored counted `while`: normalization derives the termination
+    /// measure structurally from the condition and the body. A value
+    /// position form in the condition fails closed here — the temporary
+    /// scheme hoists before the loop, which would evaluate the hoisted form
+    /// once instead of on every iteration.
+    While {
+        condition: AuthoredExpression,
+        body: Vec<AuthoredStatement>,
+    },
+    /// An authored assignment. A compound form (`+=` and siblings) desugars
+    /// into the plain assignment whose value is the checked arithmetic of
+    /// the place read and the assigned value — exactly `i = i + 1` — which
+    /// is only admitted when every place operand is a plain value read, so
+    /// the desugared re-evaluation of the place is unobservable. `i = 1 + i`
+    /// is a different identity from `i = i + 1`.
+    Assign {
+        place: AuthoredPlace,
+        compound: Option<CheckedArithmetic>,
+        value: AuthoredExpression,
+    },
+    /// Unlabeled exit of the nearest enclosing loop.
+    Break,
+    /// Unlabeled next iteration of the nearest enclosing loop.
+    Continue,
+}
+
+/// The authored assignment target: a binding name or one element of a
+/// sequence or array binding. Nested element places fail closed.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum AuthoredPlace {
+    Local(String),
+    Element { base: Box<AuthoredExpression>, index: Box<AuthoredExpression> },
 }
 
 /// The authored form of one match arm pattern: constructor nesting with
@@ -1525,6 +1831,12 @@ fn normalize_expr(
                 }
                 resolved_parameters.push(ClosureParameter { id: *scope.get(&parameter.name).unwrap(), ty: parameter.ty.clone() });
             }
+            // Loops fail closed inside closures before any measure
+            // derivation runs, so the diagnostic names the rule and not an
+            // incidental uncounted shape.
+            if authored_statements_contain_loops(statements) {
+                return Err(invalid("loops are not admitted inside closures"));
+            }
             scopes.push(scope);
             let statements = normalize_block(statements, scopes, next)?;
             scopes.pop();
@@ -1581,6 +1893,19 @@ fn normalize_expr(
             operator: *operator,
             left: Box::new(normalize_expr(left, scopes, next, hoisted)?),
             right: Box::new(normalize_expr(right, scopes, next, hoisted)?),
+        },
+        AuthoredExpression::SliceLen { operand } => Expression::SliceLen {
+            operand: Box::new(normalize_expr(operand, scopes, next, hoisted)?),
+        },
+        AuthoredExpression::Index { base, index } => Expression::Index {
+            base: Box::new(normalize_expr(base, scopes, next, hoisted)?),
+            index: Box::new(normalize_expr(index, scopes, next, hoisted)?),
+        },
+        AuthoredExpression::ArrayLiteral { elements } => Expression::ArrayLiteral {
+            length: elements.len() as u64,
+            elements: elements.iter()
+                .map(|element| normalize_expr(element, scopes, next, hoisted))
+                .collect::<Result<Vec<_>>>()?,
         },
         AuthoredExpression::ValueIf { ty, condition, then_statements, then_value, else_statements, else_value } => {
             // The condition is evaluated first, so value forms inside it
@@ -1829,10 +2154,283 @@ fn normalize_statement(
                 temporary: None,
             }
         }
+        AuthoredStatement::While { condition, body } => {
+            // A value form in the loop condition would hoist its statement
+            // before the loop, evaluating the hoisted form once instead of
+            // on every iteration; the temporary scheme cannot lift across a
+            // loop header, so it fails closed here.
+            if check_value_forms_expr(condition)? {
+                return Err(invalid("a loop condition cannot contain a value-position if or match"));
+            }
+            let condition = normalize_expr(condition, scopes, next, &mut hoisted)?;
+            let body = normalize_block(body, scopes, next)?;
+            let (counter, bound) = loop_measure(&condition, &body)?;
+            Statement::While {
+                condition,
+                body,
+                measure: LoopMeasure { counter, bound, direction: LoopDirection::IncrementToBound },
+            }
+        }
+        AuthoredStatement::Assign { place, compound, value } => {
+            let (place, read) = normalize_place(place, scopes, next, &mut hoisted, compound.is_some())?;
+            let mut value = normalize_expr(value, scopes, next, &mut hoisted)?;
+            if let Some(operator) = compound {
+                // The compound form desugars into the place read followed by
+                // the assigned value: `i += 1` is exactly `i = i + 1`. The
+                // place operands must be plain reads so that the desugared
+                // re-evaluation of the place is unobservable.
+                value = Expression::CheckedArithmetic {
+                    operator: *operator,
+                    left: Box::new(read),
+                    right: Box::new(value),
+                };
+            }
+            Statement::Assign { place, value }
+        }
+        AuthoredStatement::Break => Statement::Break,
+        AuthoredStatement::Continue => Statement::Continue,
     };
     statements.extend(hoisted);
     statements.push(statement);
     Ok(())
+}
+
+/// Normalize one authored assignment place. A local place must reference an
+/// existing binding — assignment never creates one. An element place
+/// normalizes its base and index in authored order; a compound assignment
+/// additionally requires every place operand to be a plain value read, so
+/// the desugared re-evaluation of the place is unobservable. Returns the
+/// normalized place together with the expression that reads it.
+fn normalize_place(
+    place: &AuthoredPlace,
+    scopes: &mut Vec<BTreeMap<String, u32>>,
+    next: &mut BindingIds,
+    hoisted: &mut Vec<Statement>,
+    compound: bool,
+) -> Result<(Place, Expression)> {
+    match place {
+        AuthoredPlace::Local(name) => {
+            let id = scopes.iter().rev().find_map(|scope| scope.get(name)).copied()
+                .ok_or_else(|| invalid("assignment to an undeclared binding"))?;
+            Ok((Place::Local { id }, Expression::Binding { id }))
+        }
+        AuthoredPlace::Element { base, index } => {
+            if compound && (!is_value_read(base) || !is_value_read(index)) {
+                return Err(invalid(
+                    "compound assignment requires a place whose operands are plain value reads",
+                ));
+            }
+            let base = normalize_expr(base, scopes, next, hoisted)?;
+            let index = normalize_expr(index, scopes, next, hoisted)?;
+            let read = Expression::Index {
+                base: Box::new(base.clone()),
+                index: Box::new(index.clone()),
+            };
+            Ok((Place::Element { base: Box::new(base), index: Box::new(index) }, read))
+        }
+    }
+}
+
+/// Whether any authored statement in the tree is a loop, at any depth.
+fn authored_statements_contain_loops(statements: &[AuthoredStatement]) -> bool {
+    statements.iter().any(|statement| match statement {
+        AuthoredStatement::While { .. } => true,
+        AuthoredStatement::Block(items) => authored_statements_contain_loops(items),
+        AuthoredStatement::If { then_branch, else_branch, .. } => {
+            authored_statements_contain_loops(then_branch)
+                || authored_statements_contain_loops(else_branch)
+        }
+        AuthoredStatement::Match { arms, .. } => arms.iter()
+            .any(|arm| authored_statements_contain_loops(&arm.statements)),
+        AuthoredStatement::LetElse { else_statements, .. } => {
+            authored_statements_contain_loops(else_statements)
+        }
+        _ => false,
+    })
+}
+
+/// Derive the termination measure of a counted `while` from its canonical
+/// condition and body (owner decision, 2026-12-12): the counter is the local
+/// incremented by exactly one `counter = counter + 1` assignment at the top
+/// level of the body, the condition contains exactly one comparison of the
+/// counter with the bound under an operator a growing counter eventually
+/// falsifies, the counter is assigned nowhere else, and no binding the bound
+/// references is assigned anywhere in the body. Every other shape fails
+/// closed with the precise reason. Returns the counter identifier and the
+/// bound expression.
+fn loop_measure(condition: &Expression, body: &[Statement]) -> Result<(u32, Expression)> {
+    // The increment candidates: every top-level `counter = counter + 1`
+    // (either operand order; the type match is the expression typing's job).
+    let mut candidates = BTreeSet::new();
+    for statement in body {
+        if let Statement::Assign { place: Place::Local { id }, value } = statement {
+            if is_increment_by_one(value, *id) {
+                candidates.insert(*id);
+            }
+        }
+    }
+    if candidates.is_empty() {
+        return Err(invalid(
+            "a counted while requires exactly one `counter = counter + 1` assignment at the top level of its body",
+        ));
+    }
+    // The condition comparison: exactly one comparison of a candidate
+    // counter with its bound, under an operator the growing counter
+    // eventually falsifies.
+    let mut comparisons = Vec::new();
+    collect_counter_comparisons(condition, &candidates, &mut comparisons);
+    let [(operator, counter, bound)] = comparisons.as_slice() else {
+        return Err(invalid(
+            "a counted while condition must contain exactly one comparison of its incremented counter with the bound",
+        ));
+    };
+    if !matches!(operator, Comparison::Less | Comparison::LessOrEqual) {
+        return Err(invalid(
+            "a counted while condition must compare its counter with the bound under an operator the increment eventually falsifies",
+        ));
+    }
+    // The counter is assigned exactly once in the whole body: the top-level
+    // increment itself.
+    if local_assign_count(body, *counter) != 1 {
+        return Err(invalid(
+            "a counted while counter must be assigned only by its top-level increment",
+        ));
+    }
+    // The bound stays fixed: no binding it references is assigned anywhere
+    // in the body, at the top level or nested.
+    let mut bound_bindings = BTreeSet::new();
+    collect_binding_references(&bound, &mut bound_bindings);
+    let mut assigned = BTreeSet::new();
+    collect_assigned_locals(body, &mut assigned);
+    if bound_bindings.intersection(&assigned).next().is_some() {
+        return Err(invalid(
+            "a counted while bound must not be assigned in its body",
+        ));
+    }
+    Ok((*counter, bound.clone()))
+}
+
+/// Whether one expression is the increment-by-one form of the counter: the
+/// checked addition of the counter binding and the literal one, in either
+/// operand order.
+fn is_increment_by_one(value: &Expression, counter: u32) -> bool {
+    fn literal_one(expr: &Expression) -> bool {
+        matches!(expr, Expression::Integer { value, .. } if value.as_str() == "1")
+    }
+    fn binding(expr: &Expression, counter: u32) -> bool {
+        matches!(expr, Expression::Binding { id } if *id == counter)
+    }
+    match value {
+        Expression::CheckedArithmetic {
+            operator: CheckedArithmetic::Add,
+            left, right,
+        } => (binding(left, counter) && literal_one(right))
+            || (literal_one(left) && binding(right, counter)),
+        _ => false,
+    }
+}
+
+/// Collect the comparisons of the condition that reference one of the
+/// increment candidates, with the non-counter operand as the bound.
+fn collect_counter_comparisons(
+    expr: &Expression,
+    candidates: &BTreeSet<u32>,
+    comparisons: &mut Vec<(Comparison, u32, Expression)>,
+) {
+    match expr {
+        Expression::Compare { operator, left, right } => {
+            for (first, second) in [(left, right), (right, left)] {
+                if let Expression::Binding { id } = first.as_ref() {
+                    if candidates.contains(id) {
+                        comparisons.push((*operator, *id, (**second).clone()));
+                    }
+                }
+            }
+        }
+        Expression::LogicalAnd { left, right }
+        | Expression::LogicalOr { left, right } => {
+            collect_counter_comparisons(left, candidates, comparisons);
+            collect_counter_comparisons(right, candidates, comparisons);
+        }
+        Expression::LogicalNot { operand } => {
+            collect_counter_comparisons(operand, candidates, comparisons);
+        }
+        _ => {}
+    }
+}
+
+/// Count the assignments to one local at any depth of the statement tree.
+fn local_assign_count(statements: &[Statement], id: u32) -> usize {
+    let mut count = 0;
+    for statement in statements {
+        match statement {
+            Statement::Assign { place: Place::Local { id: assigned }, .. } if *assigned == id => {
+                count += 1;
+            }
+            Statement::Block { statements } => count += local_assign_count(statements, id),
+            Statement::If { then_branch, else_branch, .. } => {
+                count += local_assign_count(then_branch, id)
+                    + local_assign_count(else_branch, id);
+            }
+            Statement::Match { arms, .. } => {
+                for arm in arms {
+                    count += local_assign_count(&arm.statements, id);
+                }
+            }
+            Statement::While { body, .. } => count += local_assign_count(body, id),
+            _ => {}
+        }
+    }
+    count
+}
+
+/// Collect every local assigned at any depth of the statement tree.
+fn collect_assigned_locals(statements: &[Statement], assigned: &mut BTreeSet<u32>) {
+    for statement in statements {
+        match statement {
+            Statement::Assign { place: Place::Local { id }, .. } => {
+                assigned.insert(*id);
+            }
+            Statement::Block { statements } => collect_assigned_locals(statements, assigned),
+            Statement::If { then_branch, else_branch, .. } => {
+                collect_assigned_locals(then_branch, assigned);
+                collect_assigned_locals(else_branch, assigned);
+            }
+            Statement::Match { arms, .. } => {
+                for arm in arms {
+                    collect_assigned_locals(&arm.statements, assigned);
+                }
+            }
+            Statement::While { body, .. } => collect_assigned_locals(body, assigned),
+            _ => {}
+        }
+    }
+}
+
+/// Collect every binding identifier one expression references. This is a
+/// surface walk for the loop-bound rule, not a scope resolution.
+fn collect_binding_references(expr: &Expression, bindings: &mut BTreeSet<u32>) {
+    match expr {
+        Expression::Binding { id } => {
+            bindings.insert(*id);
+        }
+        Expression::SliceLen { operand } => collect_binding_references(operand, bindings),
+        Expression::Index { base, index } => {
+            collect_binding_references(base, bindings);
+            collect_binding_references(index, bindings);
+        }
+        Expression::ArrayLiteral { elements, .. } => {
+            for element in elements {
+                collect_binding_references(element, bindings);
+            }
+        }
+        Expression::CheckedArithmetic { left, right, .. }
+        | Expression::Compare { left, right, .. } => {
+            collect_binding_references(left, bindings);
+            collect_binding_references(right, bindings);
+        }
+        _ => {}
+    }
 }
 
 /// Whether a statement list exits unconditionally on every path without
@@ -1842,7 +2440,10 @@ fn normalize_statement(
 /// require a diverging else branch.
 fn exits_unconditionally(items: &[Statement]) -> bool {
     match items.last() {
-        Some(Statement::Return { .. } | Statement::Fail { .. }) => true,
+        // A loop never exits unconditionally; break and continue leave the
+        // enclosing block on every path.
+        Some(Statement::Return { .. } | Statement::Fail { .. }
+            | Statement::Break | Statement::Continue) => true,
         Some(Statement::Block { statements }) => exits_unconditionally(statements),
         Some(Statement::If { then_branch, else_branch, .. }) => {
             exits_unconditionally(then_branch) && exits_unconditionally(else_branch)
@@ -1946,6 +2547,9 @@ fn authored_operands(expr: &AuthoredExpression) -> Vec<&AuthoredExpression> {
         | AuthoredExpression::Compare { left, right, .. } => vec![left, right],
         AuthoredExpression::DynamicWordShift { operand, count, .. } => vec![operand, count],
         AuthoredExpression::F80FromWords { sign_exponent, significand } => vec![sign_exponent, significand],
+        AuthoredExpression::SliceLen { operand } => vec![operand],
+        AuthoredExpression::Index { base, index } => vec![base, index],
+        AuthoredExpression::ArrayLiteral { elements } => elements.iter().collect(),
         AuthoredExpression::RecordLiteral { fields, .. } => fields.iter().map(|field| &field.value).collect(),
         AuthoredExpression::FieldAccess { base, .. } => vec![base],
         AuthoredExpression::MethodCall { receiver, arguments, .. } => {
@@ -1993,6 +2597,24 @@ fn check_value_forms(statements: &[AuthoredStatement]) -> Result<()> {
                 check_value_forms_expr(scrutinee)?;
                 check_value_forms(else_statements)?;
             }
+            AuthoredStatement::While { condition, body } => {
+                // A value form in the loop condition would hoist before the
+                // loop and evaluate once instead of on every iteration.
+                if check_value_forms_expr(condition)? {
+                    return Err(invalid("a loop condition cannot contain a value-position if or match"));
+                }
+                check_value_forms(body)?;
+            }
+            AuthoredStatement::Assign { place, value, .. } => {
+                // The place evaluates before the value, so its hoisted
+                // statements extend first; no cross-order rule applies.
+                if let AuthoredPlace::Element { base, index } = place {
+                    check_value_forms_expr(base)?;
+                    check_value_forms_expr(index)?;
+                }
+                check_value_forms_expr(value)?;
+            }
+            AuthoredStatement::Break | AuthoredStatement::Continue => {}
             AuthoredStatement::Fail(_) => {}
         }
     }
@@ -2457,6 +3079,38 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
             }
             Ok(left_word.body_type())
         }
+        Expression::SliceLen { operand } => {
+            let operand_type = expr_type(operand, active, next)?;
+            if !matches!(operand_type, BodyType::Sequence { .. } | BodyType::Array { .. }) {
+                return Err(invalid("slice_len requires a sequence or array operand"));
+            }
+            scalar(ScalarType::Usize)
+        }
+        Expression::Index { base, index } => {
+            let base_type = expr_type(base, active, next)?;
+            if expr_type(index, active, next)? != BodyType::Scalar(ScalarType::Usize) {
+                return Err(invalid("an indexed read requires a Usize index"));
+            }
+            match base_type {
+                BodyType::Sequence { element, .. } | BodyType::Array { element, .. } => Ok(*element),
+                _ => Err(invalid("an indexed read requires a sequence or array base")),
+            }
+        }
+        Expression::ArrayLiteral { length, elements } => {
+            if elements.is_empty() || *length != elements.len() as u64 {
+                return Err(invalid(
+                    "an array literal requires at least one element and its exact length",
+                ));
+            }
+            let element = expr_type(&elements[0], active, next)?;
+            for element_expr in &elements[1..] {
+                if expr_type(element_expr, active, next)? != element {
+                    return Err(invalid("array literal elements must share one type"));
+                }
+            }
+            check_sequence_element(&element)?;
+            Ok(BodyType::Array { element: Box::new(element), length: *length })
+        }
     }
 }
 
@@ -2571,6 +3225,20 @@ fn statements_contain_sum_forms(statements: &[Statement]) -> bool {
         // A temporary binding is not a sum form by itself; its initializer
         // decides.
         Statement::TempLet { initializer, .. } => expr_contains_sum_form(initializer),
+        Statement::While { condition, body, measure } => {
+            expr_contains_sum_form(condition)
+                || expr_contains_sum_form(&measure.bound)
+                || statements_contain_sum_forms(body)
+        }
+        Statement::Assign { place, value } => match place {
+            Place::Local { .. } => expr_contains_sum_form(value),
+            Place::Element { base, index } => {
+                expr_contains_sum_form(base)
+                    || expr_contains_sum_form(index)
+                    || expr_contains_sum_form(value)
+            }
+        },
+        Statement::Break | Statement::Continue => false,
         Statement::Fail { .. } => false,
     })
 }
@@ -2594,6 +3262,20 @@ fn statements_contain_record_forms(statements: &[Statement]) -> bool {
             expr_contains_record_form(scrutinee)
                 || arms.iter().any(|arm| statements_contain_record_forms(&arm.statements)),
         Statement::TempLet { initializer, .. } => expr_contains_record_form(initializer),
+        Statement::While { condition, body, measure } => {
+            expr_contains_record_form(condition)
+                || expr_contains_record_form(&measure.bound)
+                || statements_contain_record_forms(body)
+        }
+        Statement::Assign { place, value } => match place {
+            Place::Local { .. } => expr_contains_record_form(value),
+            Place::Element { base, index } => {
+                expr_contains_record_form(base)
+                    || expr_contains_record_form(index)
+                    || expr_contains_record_form(value)
+            }
+        },
+        Statement::Break | Statement::Continue => false,
         Statement::Fail { .. } => false,
     })
 }
@@ -2632,7 +3314,14 @@ fn expr_contains_record_form(expr: &Expression) -> bool {
         | Expression::BitwiseXor { left, right } =>
             expr_contains_record_form(left) || expr_contains_record_form(right),
         Expression::FloatCast { operand, .. }
-        | Expression::WordCast { operand, .. } => expr_contains_record_form(operand),
+        | Expression::WordCast { operand, .. }
+        | Expression::SliceLen { operand } => expr_contains_record_form(operand),
+        Expression::Index { base, index } => {
+            expr_contains_record_form(base) || expr_contains_record_form(index)
+        }
+        Expression::ArrayLiteral { elements, .. } => {
+            elements.iter().any(expr_contains_record_form)
+        }
         Expression::F80FromWords { sign_exponent, significand } =>
             expr_contains_record_form(sign_exponent)
                 || expr_contains_record_form(significand),
@@ -2689,7 +3378,14 @@ fn expr_contains_sum_form(expr: &Expression) -> bool {
         | Expression::BitwiseXor { left, right } =>
             expr_contains_sum_form(left) || expr_contains_sum_form(right),
         Expression::FloatCast { operand, .. }
-        | Expression::WordCast { operand, .. } => expr_contains_sum_form(operand),
+        | Expression::WordCast { operand, .. }
+        | Expression::SliceLen { operand } => expr_contains_sum_form(operand),
+        Expression::Index { base, index } => {
+            expr_contains_sum_form(base) || expr_contains_sum_form(index)
+        }
+        Expression::ArrayLiteral { elements, .. } => {
+            elements.iter().any(expr_contains_sum_form)
+        }
         Expression::F80FromWords { sign_exponent, significand } =>
             expr_contains_sum_form(sign_exponent)
                 || expr_contains_sum_form(significand),
@@ -2751,7 +3447,19 @@ impl BoundaryFacts {
                     }
                 }
                 Statement::TempLet { initializer, .. } => self.expr(initializer),
-                Statement::Fail { .. } => {}
+                Statement::While { condition, body, measure } => {
+                    self.expr(condition);
+                    self.expr(&measure.bound);
+                    self.statements(body);
+                }
+                Statement::Assign { place, value } => {
+                    if let Place::Element { base, index } = place {
+                        self.expr(base);
+                        self.expr(index);
+                    }
+                    self.expr(value);
+                }
+                Statement::Break | Statement::Continue | Statement::Fail { .. } => {}
             }
         }
     }
@@ -2791,7 +3499,17 @@ impl BoundaryFacts {
             | Expression::WordShift { operand, .. }
             | Expression::DynamicWordShift { operand, .. }
             | Expression::FloatCast { operand, .. }
-            | Expression::WordCast { operand, .. } => self.expr(operand),
+            | Expression::WordCast { operand, .. }
+            | Expression::SliceLen { operand } => self.expr(operand),
+            Expression::Index { base, index } => {
+                self.expr(base);
+                self.expr(index);
+            }
+            Expression::ArrayLiteral { elements, .. } => {
+                for element in elements {
+                    self.expr(element);
+                }
+            }
             Expression::Compare { operator: _, left, right }
             | Expression::CheckedArithmetic { operator: _, left, right }
             | Expression::FloatArithmetic { operator: _, left, right }
@@ -2875,7 +3593,18 @@ fn check_try_context(
         | Expression::LogicalNot { operand }
         | Expression::WordShift { operand, .. }
         | Expression::DynamicWordShift { operand, .. }
+        | Expression::SliceLen { operand }
         | Expression::Await { operand } => recurse(operand, next),
+        Expression::Index { base, index } => {
+            recurse(base, next)?;
+            recurse(index, next)
+        }
+        Expression::ArrayLiteral { elements, .. } => {
+            for element in elements {
+                recurse(element, next)?;
+            }
+            Ok(())
+        }
         Expression::CallbackCall { arguments, .. } => {
             for argument in arguments {
                 recurse(argument, next)?;
@@ -2979,7 +3708,7 @@ fn validate_closure(
     if BoundaryFacts::scan(statements).awaits > 0 {
         return Err(invalid("await requires an async function body outside closures"));
     }
-    if !validate_block(statements, &mut inner, next, result, None)? {
+    if !validate_block(statements, &mut inner, next, result, None, &mut 0, true)? {
         return Err(invalid("closure must exit on every path"));
     }
     let (used, owned) = closure_binding_scan(statements);
@@ -3045,7 +3774,24 @@ impl ClosureBindingScan {
                     self.owned.insert(*id);
                     self.expr(initializer);
                 }
-                Statement::Fail { .. } => {}
+                Statement::While { condition, body, measure } => {
+                    self.expr(condition);
+                    self.expr(&measure.bound);
+                    self.statements(body);
+                }
+                Statement::Assign { place, value } => {
+                    // An assigned binding is a use: an own local keeps its
+                    // owner, an outer binding requires its declared capture.
+                    if let Place::Local { id } = place {
+                        self.used.insert(*id);
+                    }
+                    if let Place::Element { base, index } = place {
+                        self.expr(base);
+                        self.expr(index);
+                    }
+                    self.expr(value);
+                }
+                Statement::Break | Statement::Continue | Statement::Fail { .. } => {}
             }
         }
     }
@@ -3096,7 +3842,17 @@ impl ClosureBindingScan {
             | Expression::WordShift { operand, .. }
             | Expression::DynamicWordShift { operand, .. }
             | Expression::FloatCast { operand, .. }
-            | Expression::WordCast { operand, .. } => self.expr(operand),
+            | Expression::WordCast { operand, .. }
+            | Expression::SliceLen { operand } => self.expr(operand),
+            Expression::Index { base, index } => {
+                self.expr(base);
+                self.expr(index);
+            }
+            Expression::ArrayLiteral { elements, .. } => {
+                for element in elements {
+                    self.expr(element);
+                }
+            }
             Expression::Compare { operator: _, left, right }
             | Expression::CheckedArithmetic { operator: _, left, right }
             | Expression::FloatArithmetic { operator: _, left, right }
@@ -3171,7 +3927,19 @@ fn check_closure_positions(statements: &[Statement]) -> Result<()> {
             }
             Statement::TempLet { initializer, .. } => closure_position(initializer, false)?,
             Statement::Block { statements } => check_closure_positions(statements)?,
-            Statement::Fail { .. } => {}
+            Statement::While { condition, body, measure } => {
+                closure_position(condition, false)?;
+                closure_position(&measure.bound, false)?;
+                check_closure_positions(body)?;
+            }
+            Statement::Assign { place, value } => {
+                if let Place::Element { base, index } = place {
+                    closure_position(base, false)?;
+                    closure_position(index, false)?;
+                }
+                closure_position(value, false)?;
+            }
+            Statement::Break | Statement::Continue | Statement::Fail { .. } => {}
         }
     }
     Ok(())
@@ -3211,7 +3979,18 @@ fn closure_position(expr: &Expression, discarded: bool) -> Result<()> {
         | Expression::WordShift { operand, .. }
         | Expression::DynamicWordShift { operand, .. }
         | Expression::FloatCast { operand, .. }
-        | Expression::WordCast { operand, .. } => closure_position(operand, false),
+        | Expression::WordCast { operand, .. }
+        | Expression::SliceLen { operand } => closure_position(operand, false),
+        Expression::Index { base, index } => {
+            closure_position(base, false)?;
+            closure_position(index, false)
+        }
+        Expression::ArrayLiteral { elements, .. } => {
+            for element in elements {
+                closure_position(element, false)?;
+            }
+            Ok(())
+        }
         Expression::Compare { operator: _, left, right }
         | Expression::CheckedArithmetic { operator: _, left, right }
         | Expression::FloatArithmetic { operator: _, left, right }
@@ -3486,6 +4265,8 @@ fn validate_block(
     next: &mut BindingIds,
     result: &BodyType,
     tail: Option<(u32, BodyType)>,
+    loops: &mut usize,
+    in_closure: bool,
 ) -> Result<bool> {
     let mut local = Vec::new();
     let mut returned = false;
@@ -3524,7 +4305,7 @@ fn validate_block(
                 }
                 check_try_context(initializer, active, next, result)?;
             }
-            Statement::Block { statements } => returned = validate_block(statements, active, next, result, None)?,
+            Statement::Block { statements } => returned = validate_block(statements, active, next, result, None, loops, in_closure)?,
             Statement::If { condition, then_branch, else_branch } => {
                 if expr_type(condition, active, next)? != BodyType::boolean() {
                     return Err(invalid("if condition must be boolean"));
@@ -3538,8 +4319,8 @@ fn validate_block(
                         return Err(invalid("noncanonical temporary identifier"));
                     }
                 }
-                let then_returns = validate_block(then_branch, active, next, result, join.clone())?;
-                let else_returns = validate_block(else_branch, active, next, result, join.clone())?;
+                let then_returns = validate_block(then_branch, active, next, result, join.clone(), loops, in_closure)?;
+                let else_returns = validate_block(else_branch, active, next, result, join.clone(), loops, in_closure)?;
                 match &join {
                     Some((id, ty)) => {
                         // The joined temporary is live after the if, like a
@@ -3638,7 +4419,7 @@ fn validate_block(
                 for ((arm, guard), temporary_end) in arms.iter().zip(&guards).zip(&temporaries) {
                     let bindings = check_pattern(&arm.pattern, &scrutinee_type, active, next)?;
                     let exits = match guard {
-                        None => validate_block(&arm.statements, active, next, result, join.clone())?,
+                        None => validate_block(&arm.statements, active, next, result, join.clone(), loops, in_closure)?,
                         Some((condition, then_branch, _)) => {
                             if expr_type(condition, active, next)? != BodyType::boolean() {
                                 return Err(invalid("if condition must be boolean"));
@@ -3646,7 +4427,7 @@ fn validate_block(
                             check_try_context(condition, active, next, result)?;
                             // The fallthrough match is the verbatim copy of
                             // the remaining arms and is validated there.
-                            validate_block(then_branch, active, next, result, join.clone())?
+                            validate_block(then_branch, active, next, result, join.clone(), loops, in_closure)?
                         }
                     };
                     // An arm that binds no join temporary must exit: a path
@@ -3679,6 +4460,78 @@ fn validate_block(
                     }
                     None => returned = arm_exits.into_iter().all(|exits| exits),
                 }
+            }
+            Statement::While { condition, body, measure } => {
+                if in_closure {
+                    return Err(invalid("loops are not admitted inside closures"));
+                }
+                if expr_type(condition, active, next)? != BodyType::boolean() {
+                    return Err(invalid("while condition must be boolean"));
+                }
+                check_try_context(condition, active, next, result)?;
+                // The measure is re-derived from the condition and the body
+                // and must match the stored measure exactly: the counter,
+                // the bound and the direction are identity fields the wire
+                // cannot disconnect from the shape they commit to.
+                let (counter, bound) = loop_measure(condition, body)?;
+                if counter != measure.counter || bound != measure.bound
+                    || measure.direction != LoopDirection::IncrementToBound
+                {
+                    return Err(invalid("loop measure does not match its condition and body"));
+                }
+                // The body validates with its own loop depth; the loop
+                // itself never exits unconditionally, so the following
+                // statements always run.
+                *loops += 1;
+                validate_block(body, active, next, result, None, loops, in_closure)?;
+                *loops -= 1;
+            }
+            Statement::Assign { place, value } => {
+                let place_type = match place {
+                    Place::Local { id } => active.get(id).cloned().ok_or_else(|| {
+                        invalid("assignment to a local that is not in scope")
+                    })?,
+                    Place::Element { base, index } => {
+                        // The place surface is the exclusive-write surface:
+                        // an exclusive sequence or an own local array. A
+                        // write through a shared borrow fails closed; bounds
+                        // are verification, not admission.
+                        let base_type = expr_type(base, active, next)?;
+                        if expr_type(index, active, next)? != BodyType::Scalar(ScalarType::Usize) {
+                            return Err(invalid("an indexed assignment requires a Usize index"));
+                        }
+                        match base_type {
+                            BodyType::Sequence { element, role } if role.writable() => (*element).clone(),
+                            BodyType::Sequence { .. } => {
+                                return Err(invalid(
+                                    "a write through a shared sequence borrow fails closed",
+                                ));
+                            }
+                            BodyType::Array { element, .. } => (*element).clone(),
+                            _ => {
+                                return Err(invalid(
+                                    "an element assignment requires an exclusive sequence or an own array base",
+                                ));
+                            }
+                        }
+                    }
+                };
+                if expr_type_checked(value, active, next, &place_type)? != place_type {
+                    return Err(invalid("assignment value type mismatch"));
+                }
+                if let Place::Element { base, index } = place {
+                    check_try_context(base, active, next, result)?;
+                    check_try_context(index, active, next, result)?;
+                }
+                check_try_context(value, active, next, result)?;
+            }
+            Statement::Break | Statement::Continue => {
+                // Unlabeled exit targets the nearest enclosing loop; outside
+                // one there is no target and the statement fails closed.
+                if *loops == 0 {
+                    return Err(invalid("break and continue require an enclosing loop"));
+                }
+                returned = true;
             }
         }
     }
@@ -3826,7 +4679,7 @@ impl ScalarBody {
         let mut next = BindingIds::default();
         let mut active = BTreeMap::new();
         for ty in &self.parameters { active.insert(next_id(&mut next)?, ty.clone()); }
-        if !validate_block(&self.statements, &mut active, &mut next, &self.result, None)? {
+        if !validate_block(&self.statements, &mut active, &mut next, &self.result, None, &mut 0, false)? {
             return Err(invalid("scalar body must exit on every path"));
         }
         Ok(())
@@ -11950,4 +12803,676 @@ mod guard_let_else_tests {
             "7fac6228e155ac41d665c25a4e464171fb35ff606593f0f4561d148d08212a1d"
         );
     }
+    /// The loop family (owner decision, 2026-12-12): counted while loops
+    /// with an explicit measure in identity, mutable scalar state through
+    /// assignment places, and indexed byte access. The subset is
+    /// experimental; every unsupported loop shape fails closed.
+    mod loop_family {
+        use super::*;
+
+        fn usize_type() -> BodyType { BodyType::Scalar(ScalarType::Usize) }
+        fn u8_type() -> BodyType { BodyType::Scalar(ScalarType::U8) }
+        fn usize_literal(value: u64) -> AuthoredExpression {
+            AuthoredExpression::Integer { ty: ScalarType::Usize, value: value.to_string() }
+        }
+        fn u8_literal(value: u8) -> AuthoredExpression {
+            AuthoredExpression::Integer { ty: ScalarType::U8, value: value.to_string() }
+        }
+        fn name(binding: &str) -> AuthoredExpression {
+            AuthoredExpression::Name(binding.to_owned())
+        }
+        fn ret(value: AuthoredExpression) -> AuthoredStatement {
+            AuthoredStatement::Return(value)
+        }
+        fn let_binding(name: &str, ty: BodyType, initializer: AuthoredExpression) -> AuthoredStatement {
+            AuthoredStatement::Let { name: name.to_owned(), ty, initializer }
+        }
+        fn increment(place: &str, flipped: bool) -> AuthoredStatement {
+            let (left, right) = if flipped {
+                (usize_literal(1), name(place))
+            } else {
+                (name(place), usize_literal(1))
+            };
+            AuthoredStatement::Assign {
+                place: AuthoredPlace::Local(place.to_owned()),
+                compound: None,
+                value: AuthoredExpression::CheckedArithmetic {
+                    operator: CheckedArithmetic::Add,
+                    left: Box::new(left),
+                    right: Box::new(right),
+                },
+            }
+        }
+
+        /// The first_byte traversal shape: a counted while over a shared
+        /// byte slice with an indexed needle comparison and an early some.
+        fn traversal(
+            counter: &str, slice: &str, needle: &str, length: &str, flipped: bool,
+        ) -> Vec<AuthoredStatement> {
+            vec![
+                let_binding(counter, usize_type(), usize_literal(0)),
+                let_binding(length, usize_type(),
+                    AuthoredExpression::SliceLen { operand: Box::new(name(slice)) }),
+                AuthoredStatement::While {
+                    condition: AuthoredExpression::Compare {
+                        operator: Comparison::Less,
+                        left: Box::new(name(counter)),
+                        right: Box::new(name(length)),
+                    },
+                    body: vec![
+                        AuthoredStatement::If {
+                            condition: AuthoredExpression::Compare {
+                                operator: Comparison::Equal,
+                                left: Box::new(AuthoredExpression::Index {
+                                    base: Box::new(name(slice)),
+                                    index: Box::new(name(counter)),
+                                }),
+                                right: Box::new(name(needle)),
+                            },
+                            then_branch: vec![ret(AuthoredExpression::SomeInteger {
+                                payload: ScalarType::Usize,
+                                operand: Box::new(name(counter)),
+                            })],
+                            else_branch: Vec::new(),
+                        },
+                        increment(counter, flipped),
+                    ],
+                },
+                ret(AuthoredExpression::OptionNone { payload: ScalarType::Usize }),
+            ]
+        }
+
+        #[test]
+        fn renames_and_compound_desugaring_preserve_the_loop_identity() {
+            let parameters = [
+                ("bytes".to_owned(), BodyType::Sequence {
+                    element: Box::new(u8_type()), role: BorrowRole::Shared,
+                }),
+                ("needle".to_owned(), u8_type()),
+            ];
+            let plain = ScalarBody::normalize(
+                &parameters, BodyType::Option(Box::new(usize_type())), &traversal(
+                    "index", "bytes", "needle", "length", false,
+                ),
+            ).unwrap();
+            let renamed = ScalarBody::normalize(
+                &[
+                    ("input".to_owned(), BodyType::Sequence {
+                        element: Box::new(u8_type()), role: BorrowRole::Shared,
+                    }),
+                    ("mark".to_owned(), u8_type()),
+                ],
+                BodyType::Option(Box::new(usize_type())),
+                &traversal("cursor", "input", "mark", "count", false),
+            ).unwrap();
+            assert_eq!(plain.body_hash().unwrap(), renamed.body_hash().unwrap());
+            // The flipped operand order is a different algorithm.
+            let flipped = ScalarBody::normalize(
+                &parameters, BodyType::Option(Box::new(usize_type())), &traversal(
+                    "index", "bytes", "needle", "length", true,
+                ),
+            ).unwrap();
+            assert_ne!(plain.body_hash().unwrap(), flipped.body_hash().unwrap());
+            // The compound form desugars exactly into the plain assignment.
+            let mut compound_body = traversal("index", "bytes", "needle", "length", false);
+            let AuthoredStatement::While { body, .. } = &mut compound_body[2] else {
+                unreachable!("the traversal statement list ends with the counted loop")
+            };
+            let last = body.last_mut().unwrap();
+            *last = AuthoredStatement::Assign {
+                place: AuthoredPlace::Local("index".to_owned()),
+                compound: Some(CheckedArithmetic::Add),
+                value: usize_literal(1),
+            };
+            let compound = ScalarBody::normalize(
+                &parameters, BodyType::Option(Box::new(usize_type())), &compound_body,
+            ).unwrap();
+            assert_eq!(plain.body_hash().unwrap(), compound.body_hash().unwrap());
+        }
+
+        /// The assignment place exists before the statement and never
+        /// creates a binding; the element surface admits exactly the
+        /// exclusive sequence and the own mutable array.
+        #[test]
+        fn assignment_places_are_existential_and_element_writes_are_exclusive() {
+            let shared = [("bytes".to_owned(), BodyType::Sequence {
+                element: Box::new(u8_type()), role: BorrowRole::Shared,
+            })];
+            let exclusive = [("dst".to_owned(), BodyType::Sequence {
+                element: Box::new(u8_type()), role: BorrowRole::Exclusive,
+            })];
+            // A write through a shared borrow fails closed; the same shape
+            // over the exclusive role is admitted.
+            let write = |target: &str| vec![
+                let_binding("index", usize_type(), usize_literal(0)),
+                AuthoredStatement::Assign {
+                    place: AuthoredPlace::Element {
+                        base: Box::new(name(target)),
+                        index: Box::new(name("index")),
+                    },
+                    compound: None,
+                    value: u8_literal(48),
+                },
+                ret(name("index")),
+            ];
+            let failure = ScalarBody::normalize(
+                &shared, usize_type(), &write("bytes"),
+            ).expect_err("the shared write must fail closed");
+            assert!(
+                failure.to_string().contains("a write through a shared sequence borrow fails closed"),
+                "{failure}"
+            );
+            ScalarBody::normalize(&exclusive, usize_type(), &write("dst")).unwrap();
+            // Assignment to an undeclared binding fails closed.
+            let failure = ScalarBody::normalize(
+                &[],
+                usize_type(),
+                &[AuthoredStatement::Assign {
+                    place: AuthoredPlace::Local("missing".to_owned()),
+                    compound: None,
+                    value: usize_literal(0),
+                }, ret(name("missing"))],
+            ).expect_err("the undeclared place must fail closed");
+            assert!(
+                failure.to_string().contains("assignment to an undeclared binding"),
+                "{failure}"
+            );
+        }
+
+        /// Every structural measure rule fails closed with its precise
+        /// reason, and a nested counted loop is admitted when each counter
+        /// increments exactly once at its own top level.
+        #[test]
+        fn loop_measures_fail_closed_structurally() {
+            let usize_parameter = [("n".to_owned(), usize_type())];
+            let reject = |statements: &[AuthoredStatement], expected: &str| {
+                let failure = ScalarBody::normalize(&usize_parameter, usize_type(), statements)
+                    .expect_err(expected);
+                assert!(failure.to_string().contains(expected), "{failure}");
+            };
+            let counted = |body: Vec<AuthoredStatement>| vec![
+                let_binding("i", usize_type(), usize_literal(0)),
+                AuthoredStatement::While {
+                    condition: AuthoredExpression::Compare {
+                        operator: Comparison::Less,
+                        left: Box::new(name("i")),
+                        right: Box::new(name("n")),
+                    },
+                    body,
+                },
+                ret(name("i")),
+            ];
+            // No top-level increment at all.
+            reject(&counted(vec![ret(name("i"))]),
+                "a counted while requires exactly one `counter = counter + 1` assignment");
+            // The increment is nested, not at the top level.
+            reject(&counted(vec![AuthoredStatement::If {
+                condition: name("n"),
+                then_branch: vec![increment("i", false)],
+                else_branch: Vec::new(),
+            }]), "a counted while requires exactly one `counter = counter + 1` assignment");
+            // The increment is not by one.
+            let mut not_by_one = counted(vec![increment("i", false)]);
+            if let AuthoredStatement::While { body, .. } = &mut not_by_one[1] {
+                body.pop();
+                body.push(AuthoredStatement::Assign {
+                    place: AuthoredPlace::Local("i".to_owned()),
+                    compound: None,
+                    value: AuthoredExpression::CheckedArithmetic {
+                        operator: CheckedArithmetic::Add,
+                        left: Box::new(name("i")),
+                        right: Box::new(usize_literal(2)),
+                    },
+                });
+            }
+            reject(&not_by_one,
+                "a counted while requires exactly one `counter = counter + 1` assignment");
+            // The comparison operator is not falsified by the increment.
+            let mut not_equal = counted(vec![increment("i", false)]);
+            if let AuthoredStatement::While { condition, .. } = &mut not_equal[1] {
+                *condition = AuthoredExpression::Compare {
+                    operator: Comparison::NotEqual,
+                    left: Box::new(name("i")),
+                    right: Box::new(name("n")),
+                };
+            }
+            reject(&not_equal,
+                "compare its counter with the bound under an operator the increment eventually falsifies");
+            // The counter is assigned twice in the body.
+            let mut twice = counted(vec![increment("i", false)]);
+            if let AuthoredStatement::While { body, .. } = &mut twice[1] {
+                body.push(increment("i", false));
+            }
+            reject(&twice,
+                "a counted while counter must be assigned only by its top-level increment");
+            // The bound is assigned in the body.
+            let bound_assigned = vec![
+                let_binding("i", usize_type(), usize_literal(0)),
+                let_binding("bound", usize_type(), name("n")),
+                AuthoredStatement::While {
+                    condition: AuthoredExpression::Compare {
+                        operator: Comparison::Less,
+                        left: Box::new(name("i")),
+                        right: Box::new(name("bound")),
+                    },
+                    body: vec![AuthoredStatement::Assign {
+                        place: AuthoredPlace::Local("bound".to_owned()),
+                        compound: None,
+                        value: usize_literal(0),
+                    }, increment("i", false)],
+                },
+                ret(name("i")),
+            ];
+            reject(&bound_assigned, "a counted while bound must not be assigned in its body");
+            // The nested counted shape is admitted.
+            let nested = vec![
+                let_binding("outer", usize_type(), usize_literal(0)),
+                let_binding("inner", usize_type(), usize_literal(0)),
+                AuthoredStatement::While {
+                    condition: AuthoredExpression::Compare {
+                        operator: Comparison::Less,
+                        left: Box::new(name("outer")),
+                        right: Box::new(usize_literal(3)),
+                    },
+                    body: vec![
+                        AuthoredStatement::While {
+                            condition: AuthoredExpression::Compare {
+                                operator: Comparison::Less,
+                                left: Box::new(name("inner")),
+                                right: Box::new(usize_literal(3)),
+                            },
+                            body: vec![increment("inner", false)],
+                        },
+                        increment("outer", false),
+                    ],
+                },
+                ret(name("outer")),
+            ];
+            ScalarBody::normalize(&[], usize_type(), &nested).unwrap();
+        }
+
+        /// `break` and `continue` bind to the nearest enclosing loop: they
+        /// are admitted only inside one, leave the block on every path, and
+        /// a loop never exits unconditionally. Loops fail closed inside
+        /// closures, and a value form in a loop condition fails closed.
+        #[test]
+        fn loop_control_fails_closed_outside_and_across_boundaries() {
+            let usize_parameter = [("n".to_owned(), usize_type())];
+            let reject = |statements: &[AuthoredStatement], expected: &str| {
+                let failure = ScalarBody::normalize(&usize_parameter, usize_type(), statements)
+                    .expect_err(expected);
+                assert!(failure.to_string().contains(expected), "{failure}");
+            };
+            // break and continue outside a loop.
+            reject(&[AuthoredStatement::Break, ret(name("n"))],
+                "break and continue require an enclosing loop");
+            reject(&[AuthoredStatement::Continue, ret(name("n"))],
+                "break and continue require an enclosing loop");
+            // A statement after the break in the same block.
+            reject(&[
+                let_binding("i", usize_type(), usize_literal(0)),
+                AuthoredStatement::While {
+                    condition: AuthoredExpression::Compare {
+                        operator: Comparison::Less,
+                        left: Box::new(name("i")),
+                        right: Box::new(name("n")),
+                    },
+                    body: vec![AuthoredStatement::Break, increment("i", false)],
+                },
+                ret(name("i")),
+            ], "statement after unconditional exit in scalar subset");
+            // A loop is never an unconditional exit: the body must still
+            // exit after it.
+            let only_loop = vec![
+                let_binding("i", usize_type(), usize_literal(0)),
+                AuthoredStatement::While {
+                    condition: AuthoredExpression::Compare {
+                        operator: Comparison::Less,
+                        left: Box::new(name("i")),
+                        right: Box::new(name("n")),
+                    },
+                    body: vec![increment("i", false)],
+                },
+            ];
+            let failure = ScalarBody::normalize(&usize_parameter, usize_type(), &only_loop)
+                .expect_err("the loop must not exit unconditionally");
+            assert!(failure.to_string().contains("must exit on every path"), "{failure}");
+            // The counted shape with break and continue inside is admitted:
+            // each leaves one branch, and the other falls through to the
+            // increment.
+            let with_control = |diverge: AuthoredStatement| vec![
+                let_binding("i", usize_type(), usize_literal(0)),
+                AuthoredStatement::While {
+                    condition: AuthoredExpression::Compare {
+                        operator: Comparison::Less,
+                        left: Box::new(name("i")),
+                        right: Box::new(name("n")),
+                    },
+                    body: vec![
+                        AuthoredStatement::If {
+                            condition: AuthoredExpression::Compare {
+                                operator: Comparison::Equal,
+                                left: Box::new(name("i")),
+                                right: Box::new(name("n")),
+                            },
+                            then_branch: vec![diverge],
+                            else_branch: Vec::new(),
+                        },
+                        increment("i", false),
+                    ],
+                },
+                ret(name("i")),
+            ];
+            ScalarBody::normalize(&usize_parameter, usize_type(),
+                &with_control(AuthoredStatement::Break)).unwrap();
+            ScalarBody::normalize(&usize_parameter, usize_type(),
+                &with_control(AuthoredStatement::Continue)).unwrap();
+            // A loop inside a closure fails closed with the boundary rule.
+            let closure_loop = vec![
+                AuthoredStatement::Discard(AuthoredExpression::Closure {
+                    captures: Vec::new(),
+                    parameters: Vec::new(),
+                    result: usize_type(),
+                    statements: vec![
+                        AuthoredStatement::While {
+                            condition: name("n"),
+                            body: vec![AuthoredStatement::Break],
+                        },
+                        ret(usize_literal(0)),
+                    ],
+                }),
+                ret(name("n")),
+            ];
+            reject(&closure_loop, "loops are not admitted inside closures");
+            // A value form in the loop condition fails closed.
+            let value_condition = vec![
+                let_binding("i", usize_type(), usize_literal(0)),
+                AuthoredStatement::While {
+                    condition: AuthoredExpression::ValueIf {
+                        ty: BodyType::boolean(),
+                        condition: Box::new(name("n")),
+                        then_statements: Vec::new(),
+                        then_value: Box::new(AuthoredExpression::Bool(true)),
+                        else_statements: Vec::new(),
+                        else_value: Box::new(AuthoredExpression::Bool(false)),
+                    },
+                    body: vec![increment("i", false)],
+                },
+                ret(name("i")),
+            ];
+            reject(&value_condition,
+                "a loop condition cannot contain a value-position if or match");
+        }
+
+        /// The sequence and array surfaces collapse the historical byte
+        /// slice spellings and stay strict about everything else; the role
+        /// is identity; the wire round-trips byte-exactly.
+        #[test]
+        fn sequence_surfaces_collapse_spellings_and_round_trip() {
+            let shared = parse_body_type_annotation("Sequence<U8>").unwrap();
+            assert_eq!(parse_body_type_annotation("ByteSlice").unwrap(), shared);
+            assert_eq!(parse_body_type_annotation("&[U8]").unwrap(), shared);
+            let exclusive = parse_body_type_annotation("MutSequence<U8>").unwrap();
+            assert_eq!(parse_body_type_annotation("MutSequence").unwrap(), exclusive);
+            assert_eq!(parse_body_type_annotation("BorrowedSlice").unwrap(), exclusive);
+            assert_eq!(parse_body_type_annotation("&mut [U8]").unwrap(), exclusive);
+            assert_ne!(shared, exclusive);
+            let array = parse_body_type_annotation("[U8; 20]").unwrap();
+            assert_eq!(array, BodyType::Array { element: Box::new(u8_type()), length: 20 });
+            assert_eq!(array.annotation_name(), "[U8; 20]");
+            // Generic payloads and non-scalar elements fail closed.
+            assert!(parse_body_type_annotation("Sequence<T>").is_err());
+            assert!(parse_body_type_annotation("Sequence<Option<U8>>").is_err());
+            assert!(parse_body_type_annotation("Sequence<U128>").is_err());
+            assert!(parse_body_type_annotation("Sequence<Callable<I64,Bool>>").is_err());
+            assert!(parse_body_type_annotation("[U8; 0x20]").is_err());
+            assert!(parse_body_type_annotation("[U8; 04]").is_err());
+            // The wire spellings round-trip byte-exactly.
+            assert_eq!(parse_body_type_annotation("Usize").unwrap(), usize_type());
+            for (spelling, expected) in [
+                ("Sequence<U8>", shared.clone()),
+                ("MutSequence<U8>", exclusive.clone()),
+                ("[U8; 20]", array.clone()),
+                ("usize", usize_type()),
+            ] {
+                let wire = serde_json::to_value(&expected).unwrap();
+                assert_eq!(wire, json!(spelling), "{spelling}");
+                let decoded: BodyType = serde_json::from_value(wire).unwrap();
+                assert_eq!(decoded, expected);
+            }
+            // The role is identity: the same traversal over the exclusive
+            // role hashes differently.
+            let traversal = || vec![
+                let_binding("i", usize_type(), usize_literal(0)),
+                let_binding("length", usize_type(),
+                    AuthoredExpression::SliceLen { operand: Box::new(name("bytes")) }),
+                AuthoredStatement::While {
+                    condition: AuthoredExpression::Compare {
+                        operator: Comparison::Less,
+                        left: Box::new(name("i")),
+                        right: Box::new(name("length")),
+                    },
+                    body: vec![increment("i", false)],
+                },
+                ret(name("length")),
+            ];
+            let shared_body = ScalarBody::normalize(
+                &[("bytes".to_owned(), shared)], usize_type(), &traversal(),
+            ).unwrap();
+            let exclusive_body = ScalarBody::normalize(
+                &[("bytes".to_owned(), exclusive)], usize_type(), &traversal(),
+            ).unwrap();
+            assert_ne!(shared_body.body_hash().unwrap(), exclusive_body.body_hash().unwrap());
+        }
+
+        /// The strict codec round-trips the loop nodes byte-exactly, and a
+        /// measure disconnected from its condition or body fails closed on
+        /// the wire.
+        #[test]
+        fn loop_wire_is_strict_and_byte_exact() {
+            let statements = traversal("index", "bytes", "needle", "length", false);
+            let parameters = [
+                ("bytes".to_owned(), BodyType::Sequence {
+                    element: Box::new(u8_type()), role: BorrowRole::Shared,
+                }),
+                ("needle".to_owned(), u8_type()),
+            ];
+            let body = ScalarBody::normalize(
+                &parameters, BodyType::Option(Box::new(usize_type())), &statements,
+            ).unwrap();
+            let envelope = serde_json::to_value(
+                AstEnvelope { encoding_version: AST_ENCODING_VERSION, body: body.clone() },
+            ).unwrap();
+            // The while node carries the derived measure explicitly.
+            let wire = &envelope["body"]["statements"][2];
+            assert_eq!(wire["kind"], json!("while"));
+            assert_eq!(wire["measure"]["counter"], json!(2));
+            assert_eq!(wire["measure"]["direction"], json!("increment_to_bound"));
+            assert_eq!(wire["measure"]["bound"], json!({"id": 3, "kind": "binding"}));
+            assert_eq!(envelope["body"]["parameters"], json!(["Sequence<U8>", "u8"]));
+            assert_eq!(envelope["body"]["result"], json!("Option<Usize>"));
+            // Byte-exact round-trip through the shared codec.
+            let bytes = encode_body(&envelope).unwrap();
+            assert_eq!(decode_body(&bytes).unwrap(), envelope);
+            // A tampered measure fails closed on the wire.
+            let mut tampered = envelope.clone();
+            tampered["body"]["statements"][2]["measure"]["counter"] = json!(3);
+            let failure = encode_body(&tampered).expect_err("the tampered measure must fail");
+            assert!(
+                failure.to_string().contains("loop measure does not match its condition and body"),
+                "{failure}"
+            );
+            let mut tampered = envelope.clone();
+            tampered["body"]["statements"][2]["measure"]["bound"] = json!({"id": 0, "kind": "binding"});
+            assert!(encode_body(&tampered).is_err());
+        }
+
+        /// Byte-exact BodyHash vectors for the loop family, cross-checked
+        /// with an independent Python SHA-256 script over the canonical JSON
+        /// structure (canonical JSON with sorted keys, the domain-separated
+        /// BodyHash):
+        ///   import hashlib, json
+        ///
+        ///
+        ///   def canon(v):
+        ///       return json.dumps(v, sort_keys=True, separators=(",", ":"))
+        ///
+        ///
+        ///   def bh(e):
+        ///       return hashlib.sha256(b"llmlang-semantic-ast/v1\x00" + canon(e).encode()).hexdigest()
+        ///
+        ///
+        ///   T = 0
+        ///   ret = lambda v: {"kind": "return", "value": v}
+        ///   let = lambda i, ty, v: {"id": i, "initializer": v, "kind": "let", "ty": ty}
+        ///   bind = lambda i: {"id": i, "kind": "binding"}
+        ///   int_lit = lambda ty, v: {"kind": "integer", "ty": ty, "value": v}
+        ///   cmp = lambda op, l, r: {"kind": "compare", "operator": op, "left": l, "right": r}
+        ///   add = lambda l, r: {"kind": "checked_arithmetic", "operator": "add", "left": l, "right": r}
+        ///   index = lambda b, i: {"kind": "index", "base": b, "index": i}
+        ///   some_int = lambda p, v: {"kind": "some_integer", "payload": p, "operand": v}
+        ///   none_int = lambda p: {"kind": "option_none", "payload": p}
+        ///   local = lambda i: {"kind": "local", "id": i}
+        ///   assign = lambda place, v: {"kind": "assign", "place": place, "value": v}
+        ///   while_node = lambda c, b, counter, bound: {"kind": "while", "condition": c, "body": b,
+        ///       "measure": {"counter": counter, "bound": bound, "direction": "increment_to_bound"}}
+        ///   slice_len = lambda v: {"kind": "slice_len", "operand": v}
+        ///
+        ///   # Vector 1: the first_byte traversal over the shared sequence.
+        ///   body = [
+        ///       let(2, "usize", int_lit("usize", "0")),
+        ///       let(3, "usize", slice_len(bind(0))),
+        ///       while_node(cmp("less", bind(2), bind(3)), [
+        ///           {"kind": "if",
+        ///            "condition": cmp("equal", index(bind(0), bind(2)), bind(1)),
+        ///            "then_branch": [ret(some_int("usize", bind(2)))],
+        ///            "else_branch": []},
+        ///           assign(local(2), add(bind(2), int_lit("usize", "1")))],
+        ///       2, bind(3)),
+        ///       ret(none_int("usize")),
+        ///   ]
+        ///   e = {"body": {"parameters": ["Sequence<U8>", "u8"], "result": "Option<Usize>",
+        ///                 "statements": body}, "encoding_version": 1}
+        ///   assert bh(e) == "<VECTOR1>"
+        ///
+        ///   # Vector 2: the element write over the exclusive sequence.
+        ///   body = [
+        ///       let(1, "usize", int_lit("usize", "0")),
+        ///       while_node(cmp("less", bind(1), int_lit("usize", "20")), [
+        ///           assign({"kind": "element", "base": bind(0), "index": bind(1)},
+        ///                  int_lit("u8", "48")),
+        ///           assign(local(1), add(bind(1), int_lit("usize", "1")))],
+        ///       1, int_lit("usize", "20")),
+        ///       ret(slice_len(bind(0))),
+        ///   ]
+        ///   e = {"body": {"parameters": ["MutSequence<U8>"], "result": "usize",
+        ///                 "statements": body}, "encoding_version": 1}
+        ///   assert bh(e) == "<VECTOR2>"
+        ///
+        ///   # Vector 3: the own array, the ordered literal and the flipped
+        ///   # increment (`1 + i`).
+        ///   body = [
+        ///       let(0, "[Usize; 3]", {"kind": "array_literal", "length": 3, "elements": [
+        ///           int_lit("usize", "1"), int_lit("usize", "2"), int_lit("usize", "3")]}),
+        ///       let(1, "usize", int_lit("usize", "0")),
+        ///       let(2, "usize", int_lit("usize", "0")),
+        ///       while_node(cmp("less", bind(1), int_lit("usize", "3")), [
+        ///           assign(local(2), add(bind(2), index(bind(0), bind(1)))),
+        ///           assign(local(1), add(int_lit("usize", "1"), bind(1)))],
+        ///       1, int_lit("usize", "3")),
+        ///       ret(bind(2)),
+        ///   ]
+        ///   e = {"body": {"parameters": [], "result": "usize", "statements": body},
+        ///        "encoding_version": 1}
+        ///   assert bh(e) == "<VECTOR3>"
+        #[test]
+        fn loop_hash_vectors_match_independent_sha256() {
+            let vector1 = ScalarBody::normalize(
+                &[
+                    ("bytes".to_owned(), BodyType::Sequence {
+                        element: Box::new(u8_type()), role: BorrowRole::Shared,
+                    }),
+                    ("needle".to_owned(), u8_type()),
+                ],
+                BodyType::Option(Box::new(usize_type())),
+                &traversal("index", "bytes", "needle", "length", false),
+            ).unwrap();
+            assert_eq!(
+                vector1.body_hash().unwrap(),
+                
+                "96b92200ad27ac6a06708ac0a91a45a1edf44c8bf7a55a342b423601b16af670",
+            );
+            let vector2 = ScalarBody::normalize(
+                &[("dst".to_owned(), BodyType::Sequence {
+                    element: Box::new(u8_type()), role: BorrowRole::Exclusive,
+                })],
+                usize_type(),
+                &vec![
+                    let_binding("i", usize_type(), usize_literal(0)),
+                    AuthoredStatement::While {
+                        condition: AuthoredExpression::Compare {
+                            operator: Comparison::Less,
+                            left: Box::new(name("i")),
+                            right: Box::new(usize_literal(20)),
+                        },
+                        body: vec![
+                            AuthoredStatement::Assign {
+                                place: AuthoredPlace::Element {
+                                    base: Box::new(name("dst")),
+                                    index: Box::new(name("i")),
+                                },
+                                compound: None,
+                                value: u8_literal(48),
+                            },
+                            increment("i", false),
+                        ],
+                    },
+                    ret(AuthoredExpression::SliceLen { operand: Box::new(name("dst")) }),
+                ],
+            ).unwrap();
+            assert_eq!(vector2.body_hash().unwrap(),
+                "dd8509d2f1bc3c171ef15d348965a44fd09709c6156222aa221401bfc107a501",
+            );
+            let vector3 = ScalarBody::normalize(
+                &[],
+                usize_type(),
+                &vec![
+                    let_binding("values", BodyType::Array {
+                        element: Box::new(usize_type()), length: 3,
+                    }, AuthoredExpression::ArrayLiteral {
+                        elements: vec![usize_literal(1), usize_literal(2), usize_literal(3)],
+                    }),
+                    let_binding("i", usize_type(), usize_literal(0)),
+                    let_binding("sum", usize_type(), usize_literal(0)),
+                    AuthoredStatement::While {
+                        condition: AuthoredExpression::Compare {
+                            operator: Comparison::Less,
+                            left: Box::new(name("i")),
+                            right: Box::new(usize_literal(3)),
+                        },
+                        body: vec![
+                            AuthoredStatement::Assign {
+                                place: AuthoredPlace::Local("sum".to_owned()),
+                                compound: None,
+                                value: AuthoredExpression::CheckedArithmetic {
+                                    operator: CheckedArithmetic::Add,
+                                    left: Box::new(name("sum")),
+                                    right: Box::new(AuthoredExpression::Index {
+                                        base: Box::new(name("values")),
+                                        index: Box::new(name("i")),
+                                    }),
+                                },
+                            },
+                            increment("i", true),
+                        ],
+                    },
+                    ret(name("sum")),
+                ],
+            ).unwrap();
+            assert_eq!(vector3.body_hash().unwrap(), 
+                "8b97ccfae2b9ac08c40c54312baf03ee47cfefe6a65dc5a04c7c7c13fc2270c0",
+            );
+        }
+    }
+
 }

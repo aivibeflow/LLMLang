@@ -1011,7 +1011,8 @@ fn expression(expr: &Expr, reader: Reader, position: Position) -> Option<Value> 
 mod canonical_projection_tests {
     use super::*;
     use llmlang_spg::canonical_ast::{
-        project_float_ir, BodyType, Expression, FloatType, ScalarType, Statement,
+        project_float_ir, BodyType, CheckedArithmetic, Comparison, Expression, FloatType, Place,
+        ScalarType, Statement,
     };
 
     fn project(source: &str, parameter_type: FloatType) -> llmlang_spg::Result<llmlang_spg::canonical_ast::ScalarBody> {
@@ -1380,8 +1381,8 @@ mod canonical_projection_tests {
 mod sum_source_tests {
     use super::*;
     use llmlang_spg::canonical_ast::{
-        project_float_ir, AstEnvelope, BodyType, Expression, FloatType, Pattern, ScalarType,
-        Statement,
+        project_float_ir, AstEnvelope, BodyType, CheckedArithmetic, Comparison, Expression,
+        FloatType, Pattern, Place, ScalarType, Statement,
     };
     use std::time::{Duration, Instant};
 
@@ -1800,35 +1801,126 @@ mod sum_source_tests {
             ast,
             "the libm bit chain round-trips through the strict codec",
         );
-        // An independent evaluation of the canonical body over `U64`.
+        // An independent evaluation of the canonical body over `U64`, with
+        // bounded unrolling for counted loops.
+        const WORD_UNROLL_BUDGET: u64 = 4096;
         fn word(expression: &Expression, bindings: &BTreeMap<u32, u64>) -> u64 {
             match expression {
                 Expression::Binding { id } => bindings[id],
                 Expression::Integer { ty: ScalarType::U64, value } => value.parse().unwrap(),
                 Expression::BitwiseOr { left, right } => word(left, bindings) | word(right, bindings),
+                Expression::CheckedArithmetic { operator, left, right } => {
+                    let (left, right) = (word(left, bindings), word(right, bindings));
+                    match operator {
+                        CheckedArithmetic::Add => left.checked_add(right),
+                        CheckedArithmetic::Subtract => left.checked_sub(right),
+                        CheckedArithmetic::Multiply => left.checked_mul(right),
+                        CheckedArithmetic::Divide => left.checked_div(right),
+                    }.expect("the fixture must not fail arithmetic")
+                }
+                Expression::Compare { operator, left, right } => {
+                    let (left, right) = (word(left, bindings), word(right, bindings));
+                    u64::from(match operator {
+                        Comparison::Equal => left == right,
+                        Comparison::NotEqual => left != right,
+                        Comparison::Less => left < right,
+                        Comparison::LessOrEqual => left <= right,
+                        Comparison::Greater => left > right,
+                        Comparison::GreaterOrEqual => left >= right,
+                    })
+                }
+                Expression::LogicalAnd { left, right } => {
+                    word(left, bindings) & word(right, bindings)
+                }
+                Expression::LogicalOr { left, right } => {
+                    word(left, bindings) | word(right, bindings)
+                }
                 other => panic!("expression outside the bit-chain fixture: {other:?}"),
             }
         }
-        fn evaluate(statements: &[Statement], bindings: &mut BTreeMap<u32, u64>) -> Option<u64> {
+        enum WordFlow {
+            Normal,
+            Break,
+            Next,
+            Exit,
+        }
+        fn run_words(
+            statements: &[Statement], bindings: &mut BTreeMap<u32, u64>,
+        ) -> (Option<u64>, WordFlow) {
             for statement in statements {
-                match statement {
+                let flow = match statement {
                     Statement::Let { id, initializer, .. } | Statement::TempLet { id, initializer, .. } => {
                         bindings.insert(*id, word(initializer, bindings));
+                        WordFlow::Normal
                     }
-                    Statement::Return { value } => return Some(word(value, bindings)),
-                    Statement::If { condition, then_branch, else_branch } => {
-                        let Expression::Binding { id } = condition else {
-                            panic!("the chain conditions are bindings")
-                        };
-                        let taken = bindings[id] == 1;
-                        if let Some(value) = evaluate(if taken { then_branch } else { else_branch }, bindings) {
-                            return Some(value);
+                    Statement::Return { value } => return (Some(word(value, bindings)), WordFlow::Exit),
+                    Statement::Block { statements } => {
+                        // Block locals keep their scope; loop control and the
+                        // exit value propagate.
+                        let mut inner = bindings.clone();
+                        let (result, flow) = run_words(statements, &mut inner);
+                        if let Some(value) = result {
+                            return (Some(value), WordFlow::Exit);
                         }
+                        match flow {
+                            WordFlow::Normal => {}
+                            other => return (None, other),
+                        }
+                        WordFlow::Normal
                     }
+                    Statement::If { condition, then_branch, else_branch } => {
+                        let taken = match condition {
+                            Expression::Binding { id } => bindings[id] == 1,
+                            other => word(other, bindings) == 1,
+                        };
+                        let branch = if taken { then_branch } else { else_branch };
+                        let (result, inner) = run_words(branch, bindings);
+                        match inner {
+                            WordFlow::Exit => return (result, WordFlow::Exit),
+                            WordFlow::Break => return (None, WordFlow::Break),
+                            WordFlow::Next => return (None, WordFlow::Next),
+                            WordFlow::Normal => {}
+                        }
+                        WordFlow::Normal
+                    }
+                    Statement::While { condition, body, .. } => {
+                        let mut iterations = 0;
+                        loop {
+                            if word(condition, bindings) == 0 {
+                                break;
+                            }
+                            iterations += 1;
+                            if iterations > WORD_UNROLL_BUDGET {
+                                panic!("loop unroll budget exhausted");
+                            }
+                            let (_, inner) = run_words(body, bindings);
+                            match inner {
+                                WordFlow::Break => break,
+                                WordFlow::Next | WordFlow::Normal => {}
+                                WordFlow::Exit => unreachable!("handled inside run_words"),
+                            }
+                        }
+                        WordFlow::Normal
+                    }
+                    Statement::Assign { place, value } => {
+                        let Place::Local { id } = place else {
+                            panic!("the word fixture assigns locals only");
+                        };
+                        bindings.insert(*id, word(value, bindings));
+                        WordFlow::Normal
+                    }
+                    Statement::Break => return (None, WordFlow::Break),
+                    Statement::Continue => return (None, WordFlow::Next),
                     other => panic!("statement outside the bit-chain fixture: {other:?}"),
+                };
+                if !matches!(flow, WordFlow::Normal) {
+                    return (None, flow);
                 }
             }
-            None
+            (None, WordFlow::Normal)
+        }
+        fn evaluate(statements: &[Statement], bindings: &mut BTreeMap<u32, u64>) -> Option<u64> {
+            run_words(statements, bindings).0
         }
         let reference = |root_0: u64, hit_1: bool, hit_2: bool, hit_3: bool| {
             let root_1 = if hit_1 { root_0 | 36028797018963968u64 } else { root_0 };
@@ -1877,7 +1969,67 @@ mod sum_source_tests {
             .expect_err("ordered word comparisons stay outside the canonical fragment")
             .to_string()
             .contains("float operations require float operands"));
-    }
+            // The counted-loop evaluation of the word estimator: a canonical
+        // body with a counted while and local accumulation evaluates under
+        // the bounded unrolling and agrees with the arithmetic reference.
+        {
+            use llmlang_spg::canonical_ast::{AuthoredExpression, AuthoredPlace, AuthoredStatement, ScalarBody};
+            let word_type = || BodyType::Scalar(ScalarType::U64);
+            let name = |binding: &str| AuthoredExpression::Name(binding.to_owned());
+            let word_literal = |value: u64| AuthoredExpression::Integer {
+                ty: ScalarType::U64, value: value.to_string(),
+            };
+            let increment = |place: &str| AuthoredStatement::Assign {
+                place: AuthoredPlace::Local(place.to_owned()),
+                compound: None,
+                value: AuthoredExpression::CheckedArithmetic {
+                    operator: CheckedArithmetic::Add,
+                    left: Box::new(name(place)),
+                    right: Box::new(word_literal(1)),
+                },
+            };
+            let body = ScalarBody::normalize(
+                &[("count".to_owned(), word_type())],
+                word_type(),
+                &[
+                    AuthoredStatement::Let {
+                        name: "sum".to_owned(), ty: word_type(),
+                        initializer: word_literal(0),
+                    },
+                    AuthoredStatement::Let {
+                        name: "i".to_owned(), ty: word_type(),
+                        initializer: word_literal(0),
+                    },
+                    AuthoredStatement::While {
+                        condition: AuthoredExpression::Compare {
+                            operator: Comparison::Less,
+                            left: Box::new(name("i")),
+                            right: Box::new(name("count")),
+                        },
+                        body: vec![
+                            AuthoredStatement::Assign {
+                                place: AuthoredPlace::Local("sum".to_owned()),
+                                compound: None,
+                                value: AuthoredExpression::CheckedArithmetic {
+                                    operator: CheckedArithmetic::Add,
+                                    left: Box::new(name("sum")),
+                                    right: Box::new(name("i")),
+                                },
+                            },
+                            increment("i"),
+                        ],
+                    },
+                    AuthoredStatement::Return(name("sum")),
+                ],
+            ).unwrap();
+            for count in [0_u64, 1, 10, 100] {
+                // Parameter ids first: count=0, sum=1, i=2.
+                let mut bindings = BTreeMap::from([(0_u32, count)]);
+                assert_eq!(run_words(&body.statements, &mut bindings).0,
+                    Some(count.checked_sub(1).unwrap_or(0) * count / 2), "{count}");
+            }
+        }
+}
 
     /// The exact source of the numeric suite fixture
     /// `f80_integer_option_target.checked_u64_source`: the body of
@@ -2116,6 +2268,8 @@ mod sum_source_tests {
         #[derive(Debug, Clone, PartialEq)]
         enum Datum {
             Bool(bool),
+            // The counter and bound datum of the counted-loop fixtures.
+            Usize(u64),
             OptionValue(Option<bool>),
             // The body-result shape Result<Bool, Bool>...
             ResultValue(std::result::Result<bool, bool>),
@@ -2159,6 +2313,8 @@ mod sum_source_tests {
             Continue(Datum),
             // The body result value produced by a propagation or return.
             Exit(Datum),
+            Break,
+            Next,
         }
 
         fn expression(expr: &Expression, bindings: &Bindings) -> Flow {
@@ -2211,37 +2367,111 @@ mod sum_source_tests {
                     }
                     _ => panic!("fixture expressions are total"),
                 },
+                Expression::Integer { ty: ScalarType::Usize, value } => {
+                    Flow::Continue(Datum::Usize(value.parse().expect("fixture Usize literal")))
+                }
+                Expression::CheckedArithmetic { operator, left, right } => {
+                    let (Flow::Continue(Datum::Usize(left)),
+                        Flow::Continue(Datum::Usize(right))) =
+                        (expression(left, bindings), expression(right, bindings))
+                    else {
+                        panic!("fixture arithmetic is Usize");
+                    };
+                    let result = match operator {
+                        CheckedArithmetic::Add => left.checked_add(right),
+                        CheckedArithmetic::Subtract => left.checked_sub(right),
+                        CheckedArithmetic::Multiply => left.checked_mul(right),
+                        CheckedArithmetic::Divide => left.checked_div(right),
+                    }.expect("fixture arithmetic must not fail");
+                    Flow::Continue(Datum::Usize(result))
+                }
+                Expression::Compare { operator, left, right } => {
+                    let (Flow::Continue(left), Flow::Continue(right)) =
+                        (expression(left, bindings), expression(right, bindings))
+                    else {
+                        panic!("fixture comparisons are total");
+                    };
+                    let taken = match (left, right) {
+                        (Datum::Usize(left), Datum::Usize(right)) => match operator {
+                            Comparison::Equal => left == right,
+                            Comparison::NotEqual => left != right,
+                            Comparison::Less => left < right,
+                            Comparison::LessOrEqual => left <= right,
+                            Comparison::Greater => left > right,
+                            Comparison::GreaterOrEqual => left >= right,
+                        },
+                        _ => panic!("fixture comparisons are Usize"),
+                    };
+                    Flow::Continue(Datum::Bool(taken))
+                }
+                Expression::LogicalAnd { left, right } => {
+                    let (Flow::Continue(Datum::Bool(left)),
+                        Flow::Continue(Datum::Bool(right))) =
+                        (expression(left, bindings), expression(right, bindings))
+                    else {
+                        panic!("fixture conjunctions are Boolean");
+                    };
+                    Flow::Continue(Datum::Bool(left && right))
+                }
+                Expression::LogicalOr { left, right } => {
+                    let (Flow::Continue(Datum::Bool(left)),
+                        Flow::Continue(Datum::Bool(right))) =
+                        (expression(left, bindings), expression(right, bindings))
+                    else {
+                        panic!("fixture disjunctions are Boolean");
+                    };
+                    Flow::Continue(Datum::Bool(left || right))
+                }
                 other => panic!("expression outside the sum fixture: {other:?}"),
             }
         }
 
-        /// Run one statement list over mutable bindings. A branch that runs
-        /// without exiting leaves its bindings — pattern bindings and the
-        /// temporary a value match or if joins — visible afterwards, exactly
-        /// like the cross-branch scope of the canonical temporary.
+        /// Run one statement list over mutable bindings and return its body
+        /// result value. A branch that runs without exiting leaves its
+        /// bindings — pattern bindings and the temporary a value match or if
+        /// joins — visible afterwards, exactly like the cross-branch scope of
+        /// the canonical temporary.
         fn evaluate(statements: &[Statement], bindings: &mut Bindings) -> Option<Datum> {
+            match evaluate_flow(statements, bindings) {
+                Flow::Exit(value) => Some(value),
+                _ => None,
+            }
+        }
+
+        /// The loop-aware flow of one statement list: `break` and `continue`
+        /// propagate to the nearest enclosing loop without producing a body
+        /// result value, and the counted `while` unrolls under a fixed
+        /// budget. The `Continue` datum is the statement-level value only;
+        /// block completion carries no value.
+        fn evaluate_flow(statements: &[Statement], bindings: &mut Bindings) -> Flow {
+            const SUM_UNROLL_BUDGET: u64 = 4096;
             for statement in statements {
-                let flow = match statement {
-                    Statement::Let { id, initializer, .. } | Statement::TempLet { id, initializer, .. } => {
+                match statement {
+                    Statement::Let { id, initializer, .. }
+                    | Statement::TempLet { id, initializer, .. } => {
                         match expression(initializer, bindings) {
                             Flow::Continue(value) => {
                                 bindings.insert(*id, value);
-                                None
                             }
-                            Flow::Exit(value) => Some(value),
+                            Flow::Exit(value) => return Flow::Exit(value),
+                            _ => panic!("fixture initializers are total"),
                         }
                     }
                     Statement::Return { value } => match expression(value, bindings) {
-                        Flow::Continue(value) => Some(value),
-                        Flow::Exit(value) => Some(value),
+                        Flow::Continue(value) => return Flow::Exit(value),
+                        Flow::Exit(value) => return Flow::Exit(value),
+                        _ => panic!("fixture returns are total"),
                     },
-                    Statement::Block { statements } => evaluate(statements, bindings),
+                    Statement::Block { statements } => match evaluate_flow(statements, bindings) {
+                        Flow::Continue(_) => {}
+                        flow => return flow,
+                    },
                     Statement::Match { scrutinee, arms, temporary } => {
                         let scrutinee = match expression(scrutinee, bindings) {
                             Flow::Continue(value) => value,
-                            Flow::Exit(value) => return Some(value),
+                            Flow::Exit(value) => return Flow::Exit(value),
+                            _ => panic!("fixture scrutinees are total"),
                         };
-                        let mut result = None;
                         for arm in arms {
                             // A guarded match binds its scrutinee temporary
                             // for the whole match: every arm and every
@@ -2251,39 +2481,80 @@ mod sum_source_tests {
                                 arm_bindings.insert(*id, scrutinee.clone());
                             }
                             if match_pattern(&arm.pattern, &scrutinee, &mut arm_bindings) {
-                                result = evaluate(&arm.statements, &mut arm_bindings);
-                                if result.is_none() {
-                                    // The scrutinee temporary is visible
-                                    // inside the match only.
-                                    if let Some(id) = temporary {
-                                        arm_bindings.remove(id);
+                                match evaluate_flow(&arm.statements, &mut arm_bindings) {
+                                    Flow::Exit(value) => return Flow::Exit(value),
+                                    Flow::Break => return Flow::Break,
+                                    Flow::Next => return Flow::Next,
+                                    // The arm fell through: its bindings —
+                                    // minus the scrutinee temporary — stay
+                                    // visible after the match.
+                                    Flow::Continue(_) => {
+                                        if let Some(id) = temporary {
+                                            arm_bindings.remove(id);
+                                        }
+                                        *bindings = arm_bindings;
                                     }
-                                    *bindings = arm_bindings;
                                 }
                                 break;
                             }
                         }
-                        result
                     }
                     // A discarded `try` (`expr?;`) propagates the failure
                     // and drops the success payload.
                     Statement::Discard { value } => match expression(value, bindings) {
-                        Flow::Continue(_) => None,
-                        Flow::Exit(value) => Some(value),
+                        Flow::Continue(_) => {}
+                        Flow::Exit(value) => return Flow::Exit(value),
+                        _ => panic!("fixture discards are total"),
                     },
                     Statement::If { condition, then_branch, else_branch } => {
                         let Flow::Continue(Datum::Bool(guard)) = expression(condition, bindings) else {
                             panic!("fixture conditions are Boolean and total")
                         };
-                        evaluate(if guard { then_branch } else { else_branch }, bindings)
+                        let branch = if guard { then_branch } else { else_branch };
+                        match evaluate_flow(branch, bindings) {
+                            Flow::Continue(_) => {}
+                            flow => return flow,
+                        }
                     }
-                    other => panic!("statement outside the sum fixture: {other:?}"),
-                };
-                if flow.is_some() {
-                    return flow;
+                    Statement::While { condition, body, .. } => {
+                        let mut iterations = 0;
+                        loop {
+                            let Flow::Continue(Datum::Bool(taken)) = expression(condition, bindings)
+                            else {
+                                panic!("fixture conditions are Boolean and total");
+                            };
+                            if !taken {
+                                break;
+                            }
+                            iterations += 1;
+                            if iterations > SUM_UNROLL_BUDGET {
+                                panic!("loop unroll budget exhausted");
+                            }
+                            match evaluate_flow(body, bindings) {
+                                Flow::Break => break,
+                                Flow::Next | Flow::Continue(_) => {}
+                                flow @ Flow::Exit(_) => return flow,
+                            }
+                        }
+                    }
+                    Statement::Assign { place, value } => {
+                        let Place::Local { id } = place else {
+                            panic!("the sum fixture assigns locals only");
+                        };
+                        match expression(value, bindings) {
+                            Flow::Continue(value) => {
+                                bindings.insert(*id, value);
+                            }
+                            Flow::Exit(value) => return Flow::Exit(value),
+                            _ => panic!("fixture assignments are total"),
+                        }
+                    }
+                    Statement::Break => return Flow::Break,
+                    Statement::Continue => return Flow::Next,
+                    Statement::Fail { .. } => panic!("explicit failure outside branch fixture"),
                 }
             }
-            None
+            Flow::Continue(Datum::Bool(false))
         }
 
         // The monomorphic and_then analog: a tail match over Option<Bool>.
@@ -2480,6 +2751,58 @@ mod sum_source_tests {
                 let expected = Some(Datum::OptionValue(match input { None => None, Some(_) => Some(false) }));
                 assert_eq!(evaluate(&discard_option.statements, &mut bindings), expected, "{input:?}");
             }
+        // The counted-loop evaluation of the sum estimator: the Usize
+        // counter datum drives a bounded unrolled while whose body
+        // accumulates a sum, and the result agrees with the reference.
+        {
+            use llmlang_spg::canonical_ast::{AuthoredExpression, AuthoredPlace, AuthoredStatement, ScalarBody};
+            let usize_type = BodyType::Scalar(ScalarType::Usize);
+            let name = |binding: &str| AuthoredExpression::Name(binding.to_owned());
+            let usize_literal = |value: u64| AuthoredExpression::Integer {
+                ty: ScalarType::Usize, value: value.to_string(),
+            };
+            let body = ScalarBody::normalize(
+                &[("count".to_owned(), usize_type.clone())],
+                usize_type.clone(),
+                &[
+                    AuthoredStatement::Let {
+                        name: "sum".to_owned(), ty: usize_type.clone(),
+                        initializer: usize_literal(0),
+                    },
+                    AuthoredStatement::Let {
+                        name: "i".to_owned(), ty: usize_type.clone(),
+                        initializer: usize_literal(0),
+                    },
+                    AuthoredStatement::While {
+                        condition: AuthoredExpression::Compare {
+                            operator: Comparison::Less,
+                            left: Box::new(name("i")),
+                            right: Box::new(name("count")),
+                        },
+                        body: vec![
+                            AuthoredStatement::Assign {
+                                place: AuthoredPlace::Local("sum".to_owned()),
+                                compound: Some(CheckedArithmetic::Add),
+                                value: name("i"),
+                            },
+                            AuthoredStatement::Assign {
+                                place: AuthoredPlace::Local("i".to_owned()),
+                                compound: Some(CheckedArithmetic::Add),
+                                value: usize_literal(1),
+                            },
+                        ],
+                    },
+                    AuthoredStatement::Return(name("sum")),
+                ],
+            ).unwrap();
+            for count in [0_u64, 1, 10, 64] {
+                // Parameter ids first: count=0, sum=1, i=2.
+                let mut bindings = BTreeMap::from([(0_u32, Datum::Usize(count))]);
+                assert_eq!(evaluate(&body.statements, &mut bindings),
+                    Some(Datum::Usize(count.checked_sub(1).unwrap_or(0) * count / 2)), "{count}");
+            }
+        }
+
     }
 
     /// Match guards, let-else and the discard form of `?` lower through the

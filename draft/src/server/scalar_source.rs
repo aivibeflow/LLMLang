@@ -1285,11 +1285,11 @@ pub(super) fn compile(body: &Value) -> Result<Block> {
 }
 
 #[cfg(test)]
-mod canonical_ast_tests {
+pub(crate) mod canonical_ast_tests {
     use super::*;
     use llmlang_spg::canonical_ast::{
         project_scalar_ir, AuthoredExpression, AuthoredStatement, BodyType, CheckedArithmetic,
-        Comparison, ConversionMode, Expression, Pattern, ScalarType, Statement,
+        Comparison, ConversionMode, Expression, Pattern, Place, ScalarType, Statement,
     };
 
     /// Fail-closed downstream: replay, checked compilation and the Boogie
@@ -1659,8 +1659,8 @@ mod canonical_ast_tests {
         match expr {
             Expression::Bool { value } => json!(value),
             Expression::I64 { value } => json!(value),
-            Expression::Integer { .. } | Expression::IntegerConversion { .. } | Expression::DirectCall { .. } | Expression::PackageCall { .. } | Expression::LayoutQuery { .. }
-            | Expression::RecordLiteral { .. } | Expression::FieldAccess { .. }
+            Expression::IntegerConversion { .. } | Expression::DirectCall { .. } | Expression::PackageCall { .. } | Expression::LayoutQuery { .. }
+            | Expression::RecordLiteral { .. }
             | Expression::MethodCall { .. }
             | Expression::FloatLiteral { .. } | Expression::FloatArithmetic { .. }
             | Expression::FloatNegate { .. } | Expression::FloatCompare { .. }
@@ -1669,8 +1669,6 @@ mod canonical_ast_tests {
             | Expression::F80SignExponent { .. } | Expression::F80Significand { .. }
             | Expression::WordCast { .. } | Expression::U128 { .. }
             | Expression::F80FromInteger { .. } | Expression::F80ToInteger { .. }
-            | Expression::SomeInteger { .. } | Expression::OptionNone { .. }
-            | Expression::Some { .. } | Expression::None { .. }
             | Expression::Ok { .. } | Expression::Err { .. }
             | Expression::Try { .. }
             | Expression::Await { .. } | Expression::CallbackCall { .. }
@@ -1679,52 +1677,129 @@ mod canonical_ast_tests {
             | Expression::WordShift { .. } | Expression::DynamicWordShift { .. }
             | Expression::BitwiseAnd { .. } | Expression::BitwiseOr { .. }
             | Expression::BitwiseXor { .. }
-            | Expression::LogicalAnd { .. } | Expression::LogicalOr { .. }
-            | Expression::LogicalNot { .. } => panic!("expression outside branch fixture"),
+            => panic!("expression outside branch fixture"),
+            Expression::Integer { value, .. } => {
+                let number = value.parse::<u64>().map(i128::from)
+                    .or_else(|_| value.parse::<i128>())
+                    .expect("fixture integer literals are exact");
+                json!(number)
+            }
+            Expression::Some { operand } => json!({"some": expression(operand, bindings)}),
+            Expression::None { .. } => json!({"none": null}),
+            Expression::SomeInteger { operand, .. } => {
+                json!({"some": expression(operand, bindings)})
+            }
+            Expression::OptionNone { .. } => json!({"none": null}),
+            Expression::FieldAccess { base, field, .. } => {
+                let base = expression(base, bindings);
+                base.as_object().expect("fixture record bases are objects")
+                    [field.as_str()].clone()
+            }
+            Expression::LogicalAnd { left, right } => json!(
+                expression(left, bindings).as_bool().unwrap()
+                    && expression(right, bindings).as_bool().unwrap()
+            ),
+            Expression::LogicalOr { left, right } => json!(
+                expression(left, bindings).as_bool().unwrap()
+                    || expression(right, bindings).as_bool().unwrap()
+            ),
+            Expression::LogicalNot { operand } => {
+                json!(!expression(operand, bindings).as_bool().unwrap())
+            }
+            Expression::SliceLen { operand } => {
+                json!(expression(operand, bindings).as_array().map(Vec::len))
+            }
+            Expression::Index { base, index } => {
+                let base = expression(base, bindings);
+                let position = expression(index, bindings).as_u64()
+                    .expect("fixture indices are usize") as usize;
+                base.as_array().expect("fixture bases are arrays")[position].clone()
+            }
+            Expression::ArrayLiteral { elements, .. } => json!(
+                elements.iter().map(|element| expression(element, bindings))
+                    .collect::<Vec<_>>()
+            ),
             Expression::Binding { id } => bindings[id].clone(),
             Expression::CheckedArithmetic { operator, left, right } => {
-                let left = expression(left, bindings).as_i64().unwrap();
-                let right = expression(right, bindings).as_i64().unwrap();
-                json!(match operator {
+                let left = number_of(&expression(left, bindings));
+                let right = number_of(&expression(right, bindings));
+                let result = match operator {
                     CheckedArithmetic::Add => left.checked_add(right),
                     CheckedArithmetic::Subtract => left.checked_sub(right),
                     CheckedArithmetic::Multiply => left.checked_mul(right),
                     CheckedArithmetic::Divide => left.checked_div(right),
-                }.expect("branch fixture must not fail arithmetic"))
+                }.expect("branch fixture must not fail arithmetic");
+                json!(result)
             }
             Expression::Compare { operator, left, right } => {
                 let left = expression(left, bindings);
                 let right = expression(right, bindings);
+                let ordered = |value: &Value| number_of(value);
                 json!(match operator {
                     Comparison::Equal => left == right,
                     Comparison::NotEqual => left != right,
-                    Comparison::Less => left.as_i64().unwrap() < right.as_i64().unwrap(),
-                    Comparison::LessOrEqual => left.as_i64().unwrap() <= right.as_i64().unwrap(),
-                    Comparison::Greater => left.as_i64().unwrap() > right.as_i64().unwrap(),
-                    Comparison::GreaterOrEqual => left.as_i64().unwrap() >= right.as_i64().unwrap(),
+                    Comparison::Less => ordered(&left) < ordered(&right),
+                    Comparison::LessOrEqual => ordered(&left) <= ordered(&right),
+                    Comparison::Greater => ordered(&left) > ordered(&right),
+                    Comparison::GreaterOrEqual => ordered(&left) >= ordered(&right),
                 })
             }
         }
     }
 
-    fn evaluate(statements: &[Statement], bindings: BTreeMap<u32, Value>) -> Option<Value> {
+    /// The exact integer value of one evaluated fixture value.
+    fn number_of(value: &Value) -> i128 {
+        value.as_i64().map(i128::from)
+            .or_else(|| value.as_u64().map(i128::from))
+            .expect("fixture values are exact integers")
+    }
+
+    /// The canonical statement evaluator of the scalar fixtures, shared with
+    /// the callable-source loop fixtures through the test build.
+    pub(crate) fn evaluate(statements: &[Statement], bindings: BTreeMap<u32, Value>) -> Option<Value> {
         run(statements, bindings).0
     }
 
+    /// The control-flow exit of one evaluated block.
+    enum Flow {
+        Normal,
+        Break,
+        Continue,
+        Exit(Value),
+    }
+
+    /// The bounded unroll budget of the loop-aware estimator. Admission
+    /// guarantees every counted loop terminates, so the budget is only a
+    /// test-harness runaway bound, not a semantics boundary.
+    const LOOP_UNROLL_BUDGET: u64 = 4096;
+
     /// Run one statement list and return its exit value together with the
     /// bindings it leaves behind.
-    fn run(
+    pub(crate) fn run(
+        statements: &[Statement],
+        bindings: BTreeMap<u32, Value>,
+    ) -> (Option<Value>, BTreeMap<u32, Value>) {
+        match run_flow(statements, bindings) {
+            (Flow::Exit(value), bindings) => (Some(value), bindings),
+            (_, bindings) => (None, bindings),
+        }
+    }
+
+    /// Run one statement list with loop control: `break` and `continue`
+    /// propagate to the nearest enclosing loop, and a counted `while`
+    /// unrolls under the fixed budget.
+    fn run_flow(
         statements: &[Statement],
         mut bindings: BTreeMap<u32, Value>,
-    ) -> (Option<Value>, BTreeMap<u32, Value>) {
+    ) -> (Flow, BTreeMap<u32, Value>) {
         for statement in statements {
-            let result = match statement {
+            let flow = match statement {
                 Statement::Let { id, initializer, .. } => {
                     bindings.insert(*id, expression(initializer, &bindings));
-                    None
+                    Flow::Normal
                 }
                 Statement::Return { value } => {
-                    return (Some(expression(value, &bindings)), bindings);
+                    return (Flow::Exit(expression(value, &bindings)), bindings);
                 }
                 Statement::Fail { .. } => panic!("explicit failure outside branch fixture"),
                 Statement::Discard { .. } => panic!("discard outside branch fixture"),
@@ -1732,28 +1807,80 @@ mod canonical_ast_tests {
                 // A join temporary binds its branch value like a local.
                 Statement::TempLet { id, initializer, .. } => {
                     bindings.insert(*id, expression(initializer, &bindings));
-                    None
+                    Flow::Normal
                 }
                 // Block locals keep their scope.
-                Statement::Block { statements } => run(statements, bindings.clone()).0,
+                Statement::Block { statements } => {
+                    let (inner, _) = run_flow(statements, bindings.clone());
+                    inner
+                }
                 Statement::If { condition, then_branch, else_branch } => {
                     let guard = expression(condition, &bindings).as_bool().unwrap();
                     let branch = if guard { then_branch } else { else_branch };
-                    let (result, inner) = run(branch, bindings.clone());
-                    if result.is_none() {
+                    let (flow, inner) = run_flow(branch, bindings.clone());
+                    if matches!(flow, Flow::Normal) {
                         // Only the temporary a value-position if or match
                         // joins outlives its branch; the branch locals keep
                         // their scope.
                         bindings.extend(inner.into_iter().filter(|(id, _)| *id >= 1 << 31));
                     }
-                    result
+                    flow
                 }
+                Statement::While { condition, body, .. } => {
+                    // Assignments to bindings that exist before the loop
+                    // (the counter, accumulators) persist across iterations;
+                    // fresh loop-body locals keep their scope.
+                    let live: BTreeSet<u32> = bindings.keys().copied().collect();
+                    let mut iterations = 0;
+                    loop {
+                        if !expression(condition, &bindings).as_bool().unwrap() {
+                            break;
+                        }
+                        iterations += 1;
+                        if iterations > LOOP_UNROLL_BUDGET {
+                            panic!("loop unroll budget exhausted");
+                        }
+                        let (flow, inner) = run_flow(body, bindings.clone());
+                        match flow {
+                            Flow::Break => break,
+                            Flow::Continue | Flow::Normal => {
+                                bindings.extend(inner.into_iter().filter(|(id, _)| {
+                                    live.contains(id) || *id >= 1 << 31
+                                }));
+                            }
+                            Flow::Exit(value) => return (Flow::Exit(value), bindings),
+                        }
+                    }
+                    Flow::Normal
+                }
+                Statement::Assign { place, value } => {
+                    match place {
+                        Place::Local { id } => {
+                            bindings.insert(*id, expression(value, &bindings));
+                        }
+                        Place::Element { base, index } => {
+                            let Expression::Binding { id } = base.as_ref() else {
+                                panic!("fixture element bases are bindings");
+                            };
+                            let position = expression(index, &bindings).as_u64()
+                                .expect("fixture indices are usize") as usize;
+                            let element = expression(value, &bindings);
+                            let array = bindings.get_mut(id)
+                                .expect("assignment to a live binding");
+                            array.as_array_mut().expect("fixture bases are arrays")[position]
+                                = element;
+                        }
+                    }
+                    Flow::Normal
+                }
+                Statement::Break => return (Flow::Break, bindings),
+                Statement::Continue => return (Flow::Continue, bindings),
             };
-            if result.is_some() {
-                return (result, bindings);
+            if !matches!(flow, Flow::Normal) {
+                return (flow, bindings);
             }
         }
-        (None, bindings)
+        (Flow::Normal, bindings)
     }
 
     #[test]
