@@ -181,6 +181,20 @@ RT-20 stores the caller-required Contract hash at each call site and resolves th
 
 [ADR-020](adr/020-immutable-objects-and-implhash-calls.md) adopts named public interface binding, exact implementation pins, separate public and provided Contracts, and refinement checks at binding. The [candidate model](../research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md) explores further details, including the mapping to OpHash and interface groups.
 
+## Unified SPG profile terminology
+
+The [unified imports decision](adr/073-unified-imports-and-foreign-calling-conventions.md), the [body identity decision](adr/074-bodyhash-and-duplicate-discovery.md), and the [content-addressed version decision](adr/075-content-addressed-binding-versions.md) introduce the terms below. The complete profile specification is the [unified profile implementation design](adr/implementation-073-075-unified-profile.md).
+
+**Unified profile:** the registered SPG profile that stores one package with flat `IMPORTS` rows, canonical-AST function bodies, and content-addressed versions, beside the historical V15/V16/V17 profiles, which stay readable under their own rules. It is identified by the manifest's `language_version` (owner decision, 2026-12-12): the manifest's `profile` member equals its `language_version`, and the manifest carries no `dependencies` member.
+
+**IMPORTS slot:** one `(library, type)` row of the flat `IMPORTS` table. A `native_package` slot names the exact provider package and carries the selected provider `VersionHash` in `version`; the four native-library slots carry an optional native-library version constraint. A slot stores no ABI, calling convention, linkage or import hash.
+
+**Exact pin:** a dependency or call reference fixed to one exact immutable identity — a package slot pinned to the provider's `VersionHash`, or a direct call pinned to the callee's `ImplHash`. No alias, label or latest-version fallback substitutes a pin; a compatible provider-version change preserves caller `ImplHash` and importing `VersionHash` but changes the snapshot identity.
+
+**Content-addressed publication:** publication identified by the `VersionHash` of the canonical selected manifest instead of a developer-assigned label. The same canonical selection produces the same `VersionHash`; the catalog keeps one current snapshot per package name, and identical republication reuses the published package. Human release tags remain external metadata, not dependency selectors.
+
+**Migration mapping:** the record an execution of the migration algorithm emits, mapping each migrated `(package, old version, old snapshot)` to the new `VersionHash` and snapshot identity. It carries the old-to-new identity correspondences and is trusted only after its entries re-derive; historical snapshots stay untouched and immutable.
+
 ## Open points
 
 The following details remain for the specification to define:

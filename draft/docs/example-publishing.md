@@ -29,7 +29,7 @@ rejects the directory when any stored byte disagrees with it.
 | --- | --- |
 | Directory name | Equals the package name. The executable entry resolves through the public interface named `<package>.main`, and process cases select the same name. |
 | `package.json` | Commit writes the package `name`, the binding version in `selection.version`, `selection.entry_point: null`, and the `snapshot_id`. Keep `entry_point` null. A native executable uses its bound `<package>.main` interface. Import compares the stored snapshot ID with the recomputed identity. |
-| `manifest.json` | Commit writes the storage `profile`, the `language_version`, the language component registry digest, and the exact dependency binding versions. |
+| `manifest.json` | Commit writes the storage `profile`, the `language_version`, the language component registry digest, and the exact dependency binding versions. A unified-profile manifest instead carries exactly those three members with `profile` equal to `language_version` and no `dependencies` member; its imports live in the `IMPORTS` table. |
 | Table dumps | One binary `<table>.dump` (Protobuf/LZ4 frames), one `<table>.index.json` Content Hash index, and one `<table>.json` debug ProtoJSON file per table — server commits enable the text dump by default. Add `.gitattributes` with `*.dump binary` so Git does not mangle the binary dumps. |
 | Interfaces and bindings | The public interface named `<package>.main` and its binding to the entry implementation, plus any library interfaces. |
 | Verification tables | Keep the `verification_obligations` and `verification_runs` tables and indexes emitted by commit. See [evidence lifecycle](#evidence-lifecycle). |
@@ -61,6 +61,14 @@ directory aside, and start the service again
 covers starting and stopping). Never delete directories from a state
 directory under a live daemon; see
 [shared state directories](toolchain-environment.md#shared-state-directories).
+
+The label workflow above is the historical profile's publication rule. A
+unified-profile publication is content-addressed instead: commit requires
+no binding-version label, the response carries the content-derived
+`version_hash` beside the `snapshot_id`, republishing identical content
+reuses the published package, and each package name keeps one live
+publication directory. The [server guide](server.md#author-a-unified-profile-package)
+walks through that flow.
 
 ## Evidence lifecycle
 
