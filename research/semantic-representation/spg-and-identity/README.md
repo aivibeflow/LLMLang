@@ -10,3 +10,4 @@
 
 - [Identity lifecycle experiment](../RT-05/RT-05-IDENTITY-LIFECYCLE-EXPERIMENT.md)
 - [Git, worktrees and semantic storage](../../toolchain-and-collaboration/git-and-storage/README.md)
+- [ADR-073/074/075 large-SPG scale measurements](ADR-073-075-LARGE-SPG-SCALE-2026-12-15.md) — measured BodyIndex, VersionHash, closure, migration and snapshot costs over a deterministic scale fixture (plan item 135 evidence) with the machine-readable samples and the chart script.

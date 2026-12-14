@@ -1,0 +1,153 @@
+{
+  "schema": 1,
+  "study": "ADR-073-075-LARGE-SPG-SCALE-01",
+  "generated_at": "2026-12-14T22:44:54Z",
+  "revision": "9e34bcd4a0d81f0b3a10288c24fe7ed1f6df604b",
+  "parameters": {
+    "library_points": [
+      100,
+      1000,
+      5000
+    ],
+    "migration_points": [
+      100,
+      2000,
+      5000
+    ],
+    "seed": 0,
+    "run_profile": "cargo test --locked --release",
+    "measurement": "single-run wall-clock stage timings and process peak RSS, journaled by the suites as diagnostics; correctness-only asserts"
+  },
+  "machine": {
+    "host": "1.vm-adtech.yurial-dev.rc.adcld.ru",
+    "kernel": "6.8.0-94-generic",
+    "cpu_model": "Intel(R) Xeon(R) Gold 6338 CPU @ 2.00GHz",
+    "cpu_count": 32,
+    "memory_kib": 127769128,
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "cargo": "cargo 1.95.0 (f2d3ce0bd 2026-03-21)",
+    "python": "3.12.3"
+  },
+  "samples": [
+    {
+      "n": 100,
+      "peak_rss_kib_process": 9768,
+      "revision": "9e34bcd4a0d81f0b3a10288c24fe7ed1f6df604b",
+      "schema": 1,
+      "seed": 0,
+      "stages_ns": {
+        "body_index_build": 6984162,
+        "body_index_rebuild": 8846060,
+        "closure_projection": 226959,
+        "closure_validation": 1968340,
+        "fixture_authoring": 4598420,
+        "fixture_stamp_publication": 8859887,
+        "graph_admission": 9225685,
+        "package_load": 32082465,
+        "package_save": 18444641,
+        "snapshot_identity": 2832686,
+        "version_hash": 362317
+      },
+      "suite": "library",
+      "command": "cargo test --locked --release --manifest-path draft/build/library/Cargo.toml --test large_spg_scale -- --ignored"
+    },
+    {
+      "n": 1000,
+      "peak_rss_kib_process": 45960,
+      "revision": "9e34bcd4a0d81f0b3a10288c24fe7ed1f6df604b",
+      "schema": 1,
+      "seed": 0,
+      "stages_ns": {
+        "body_index_build": 80519581,
+        "body_index_rebuild": 89076021,
+        "closure_projection": 3409546,
+        "closure_validation": 16619128,
+        "fixture_authoring": 52330115,
+        "fixture_stamp_publication": 102299074,
+        "graph_admission": 93472657,
+        "package_load": 262703203,
+        "package_save": 178047193,
+        "snapshot_identity": 26900551,
+        "version_hash": 3655138
+      },
+      "suite": "library",
+      "command": "cargo test --locked --release --manifest-path draft/build/library/Cargo.toml --test large_spg_scale -- --ignored"
+    },
+    {
+      "n": 5000,
+      "peak_rss_kib_process": 208144,
+      "revision": "9e34bcd4a0d81f0b3a10288c24fe7ed1f6df604b",
+      "schema": 1,
+      "seed": 0,
+      "stages_ns": {
+        "body_index_build": 477224273,
+        "body_index_rebuild": 403752080,
+        "closure_projection": 23013170,
+        "closure_validation": 77956541,
+        "fixture_authoring": 229469329,
+        "fixture_stamp_publication": 554462548,
+        "graph_admission": 429073085,
+        "package_load": 1091657069,
+        "package_save": 680807033,
+        "snapshot_identity": 129663093,
+        "version_hash": 24508156
+      },
+      "suite": "library",
+      "command": "cargo test --locked --release --manifest-path draft/build/library/Cargo.toml --test large_spg_scale -- --ignored"
+    },
+    {
+      "converted_snapshot_id": "7d0377f6d54bb447f3946357186744d15098228032b2059b7e817643dd79e828",
+      "n": 100,
+      "peak_rss_kib_process": 23724,
+      "revision": "9e34bcd4a0d81f0b3a10288c24fe7ed1f6df604b",
+      "schema": 1,
+      "seed": 0,
+      "stages_ns": {
+        "authoring_apply": 50619708,
+        "authoring_create": 5843361,
+        "migrated_load": 15979185,
+        "migration": 211534276,
+        "server_open": 224432,
+        "verification": 26866077
+      },
+      "suite": "migration",
+      "command": "cargo test --locked --release --manifest-path draft/build/server/Cargo.toml --test large_spg_migration -- --ignored"
+    },
+    {
+      "converted_snapshot_id": "2a9e84bc9fe450676a92c603e271b62b63433f6370b9aff211c7a767f9616b5d",
+      "n": 2000,
+      "peak_rss_kib_process": 149852,
+      "revision": "9e34bcd4a0d81f0b3a10288c24fe7ed1f6df604b",
+      "schema": 1,
+      "seed": 0,
+      "stages_ns": {
+        "authoring_apply": 1119879465,
+        "authoring_create": 3221221,
+        "migrated_load": 343749120,
+        "migration": 6205279446,
+        "server_open": 242231,
+        "verification": 567399950
+      },
+      "suite": "migration",
+      "command": "cargo test --locked --release --manifest-path draft/build/server/Cargo.toml --test large_spg_migration -- --ignored"
+    },
+    {
+      "converted_snapshot_id": "6f73323a8847a15f44c4324c3b0e7c59525be422b850ddcbceae00429c4aebb2",
+      "n": 5000,
+      "peak_rss_kib_process": 348300,
+      "revision": "9e34bcd4a0d81f0b3a10288c24fe7ed1f6df604b",
+      "schema": 1,
+      "seed": 0,
+      "stages_ns": {
+        "authoring_apply": 2680250565,
+        "authoring_create": 7757466,
+        "migrated_load": 613007232,
+        "migration": 35648424294,
+        "server_open": 562770,
+        "verification": 1429259958
+      },
+      "suite": "migration",
+      "command": "cargo test --locked --release --manifest-path draft/build/server/Cargo.toml --test large_spg_migration -- --ignored"
+    }
+  ]
+}
