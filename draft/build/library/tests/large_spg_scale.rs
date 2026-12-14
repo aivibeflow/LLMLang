@@ -1,0 +1,420 @@
+//! Large-SPG scale fixtures and measurements (plan item 135).
+//!
+//! One deterministic fixture generator (`large_unified_fixture`) authors a
+//! unified-profile package whose N functions form a call chain: the selected
+//! entry direct-calls the next function, the last one returns a literal. The
+//! generator is deterministic by construction — bodies, contracts and pins
+//! derive from the index and the seed through exact integer formatting, no
+//! random source participates — so a given `(n, seed)` pair reproduces the
+//! same package bit for bit.
+//!
+//! The scale run measures five large-SPG surfaces from plan item 135 that
+//! live at the library level:
+//!
+//! 1. BodyIndex build and rebuild (`FunctionIndex::rebuild` over the N
+//!    admitted function rows).
+//! 2. VersionHash computation (`SelectedManifest::version_hash` over the
+//!    projected N-member publication).
+//! 3. Dependency closure (graph admission, the worklist membership closure
+//!    and its validation).
+//! 4. Package snapshot save (`llmlang_spg::save`).
+//! 5. Package snapshot load and identity resolution (`llmlang_spg::load`
+//!    plus `unified_snapshot_id` re-derivation).
+//!
+//! The migration surface (the remaining item-135 surface) is measured by the
+//! server-side companion suite `draft/build/server/tests/large_spg_migration.rs`
+//! because the production migrator lives in the server crate.
+//!
+//! Assertions never inspect time. Every assert checks correctness at scale
+//! (rebuild equality, closure completeness, VersionHash order independence,
+//! snapshot identity). The timing values are journal-only diagnostics: when
+//! `LLMLANG_LARGE_SPG_RESULTS` names a file, one JSON Lines record with the
+//! stage timings and the process peak RSS is appended per run; the Python
+//! harness `draft/build/server/tests/large_spg_scale.py` collects those
+//! records into the machine-readable research data. `cargo test` runs the
+//! small `smoke` test by default; the measurement runs are `#[ignore]`d and
+//! driven by the harness with `LLMLANG_LARGE_SPG_N` set.
+
+use llmlang_spg::graph_membership::{
+    selected_manifest_from_graph, validate_membership_closure, ExportRoot, FunctionBindingRoot,
+    PublicationSelection,
+};
+use llmlang_spg::semantic_identity::{FunctionIndex, SemanticFunction};
+use llmlang_spg::selected_manifest::SelectedManifest;
+use llmlang_spg::structure::Declaration;
+use llmlang_spg::structure_layout::exact_declaration_row;
+use llmlang_spg::unified_imports::{to_rows, Import, ImportType};
+use llmlang_spg::{
+    load, save, unified_snapshot_id, LoadOptions, Manifest, Package, Rows, SaveOptions,
+    CALLABLE_EFFECTS_LANGUAGE_VERSION, LINUX_X86_64_C_ABI, SUPPORTED_LANGUAGE_VERSIONS,
+};
+use serde_json::json;
+use std::collections::BTreeMap;
+use std::fs::OpenOptions;
+use std::io::Write;
+use std::time::Instant;
+
+/// The owning package name of the scale fixture (U-SV-5). It binds the
+/// static-variable identity and the snapshot identity.
+const PACKAGE_NAME: &str = "scale.pkg";
+
+fn peak_rss_kib() -> u64 {
+    // Linux-only diagnostic of the whole test process: the high-water mark
+    // from /proc/self/status. Coarse by design — it attributes the process
+    // peak to the run, not to a single stage.
+    std::fs::read_to_string("/proc/self/status")
+        .ok()
+        .and_then(|status| {
+            status.lines().find(|line| line.starts_with("VmHWM:")).and_then(|line| {
+                line.split_whitespace().nth(1).and_then(|value| value.parse().ok())
+            })
+        })
+        .expect("Linux /proc/self/status carries VmHWM")
+}
+
+fn timed<T>(stages: &mut BTreeMap<String, u128>, name: &str, run: impl FnOnce() -> T) -> T {
+    let start = Instant::now();
+    let result = run();
+    stages.insert(name.to_string(), start.elapsed().as_nanos());
+    result
+}
+
+fn journal(record: &serde_json::Value) {
+    let Some(path) = std::env::var_os("LLMLANG_LARGE_SPG_RESULTS") else {
+        return;
+    };
+    let line = format!("{record}\n");
+    let mut file = OpenOptions::new().create(true).append(true).open(&path).expect("results file");
+    file.write_all(line.as_bytes()).expect("append results record");
+}
+
+fn scalar_body(value: i64) -> serde_json::Value {
+    json!({"encoding_version":1, "body":{"parameters":[], "result":"i64",
+        "statements":[{"kind":"return","value":{"kind":"i64","value":value}}]}})
+}
+
+fn call_body(callee_impl: &str, required: &str) -> serde_json::Value {
+    json!({"encoding_version":1, "body":{"parameters":[], "result":"i64",
+        "statements":[{"kind":"return","value":{"kind":"direct_call",
+            "reference":{"impl_hash": callee_impl, "required_contract_hash": required},
+            "signature":{"parameters":[], "result":"i64"}, "arguments":[]}}]}})
+}
+
+/// One complete unified-profile fixture at parameterized scale.
+///
+/// `n` is the function count (`n >= 2`), `seed` offsets every generated
+/// identity input. Returns the authored package and the entry implementation
+/// hash. The package carries the semantic tables only; the caller stamps the
+/// version, bindings and exports rows from the projected publication
+/// (`stamp_publication`), because the version row carries the exact
+/// projection and must be derived from the closure.
+struct Fixture {
+    package: Package,
+    entry: String,
+    interface: String,
+    static_hash: String,
+}
+
+fn large_unified_fixture(n: usize, seed: u64) -> Fixture {
+    assert!(n >= 2, "the call-chain fixture needs at least two functions");
+    let edition = CALLABLE_EFFECTS_LANGUAGE_VERSION;
+    let manifest = Manifest {
+        language_version: edition.into(),
+        language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+        dependencies: BTreeMap::new(),
+    };
+    let mut package = Package::empty(manifest).as_unified_profile().unwrap();
+
+    // One shared signature for the whole chain; the bodies and contracts
+    // distinguish the functions.
+    let signature = package
+        .stage_function_signature(&json!({"parameters": [], "result": "I64"}))
+        .unwrap();
+
+    // Contracts: one provided contract per function. Each call pins the
+    // callee's provided contract as its required contract, so the closure
+    // carries the same one-contract-per-function shape a real publication
+    // has and the projection stays within the per-record byte limit.
+    let provided = |index: usize| format!("{:064x}", 1_000 + seed + index as u64);
+    let interface = format!("{:064x}", 5_000 + seed);
+    {
+        let contracts = package.tables.get_mut("contracts").unwrap();
+        for index in 0..n {
+            contracts.insert(provided(index), json!({
+                "contract_hash": provided(index), "contract_kind": "function",
+                "user_request_texts": [], "review_records": [],
+            }));
+        }
+    }
+    package.tables.get_mut("interfaces").unwrap().insert(interface.clone(), json!({
+        "interface_hash": interface, "name": "scale.API",
+        "public_contract_hash": provided(0),
+    }));
+
+    let imports = vec![Import {
+        library: "provider.pkg".into(),
+        kind: ImportType::NativePackage,
+        version: Some(format!("{:064x}", 7_000 + seed)),
+    }];
+    *package.tables.get_mut("imports").unwrap() = to_rows(&imports, true).unwrap();
+
+    // The call chain from the tail: the last function returns its seeded
+    // literal, every earlier function direct-calls its successor through the
+    // exact reference with its required contract. The chain head (index 0)
+    // is the selected entry.
+    let mut functions: Vec<SemanticFunction> = Vec::with_capacity(n);
+    let mut entry = String::new();
+    for index in (0..n).rev() {
+        let body = if index + 1 == n {
+            scalar_body((seed as i64) + index as i64)
+        } else {
+            // The successor was pushed by the previous (higher-index)
+            // iteration and sits at the end of the vector.
+            let successor = functions.last().unwrap();
+            call_body(&successor.impl_hash, &provided(index + 1))
+        };
+        let function = SemanticFunction::new(&signature, body, &provided(index), "", "").unwrap();
+        if index == 0 {
+            entry = function.impl_hash.clone();
+        }
+        functions.push(function);
+    }
+    {
+        let table = package.tables.get_mut("functions").unwrap();
+        for function in &functions {
+            table.insert(
+                function.impl_hash.clone(),
+                serde_json::to_value(function).unwrap(),
+            );
+        }
+    }
+
+    // One exact structure revision and one static variable over it, so the
+    // closure also carries the structure family and the explicit static
+    // selection of a real publication.
+    let declaration: Declaration = serde_json::from_value(json!({
+        "name": "scale.Pair", "parents": [], "copy_policy": "copyable",
+        "fields": [{"name": "first", "type": "I64"}, {"name": "second", "type": "I64"}],
+    })).unwrap();
+    let structure_row = exact_declaration_row(&declaration, |_| unreachable!()).unwrap();
+    let structure = structure_row["struct_impl_hash"].as_str().unwrap().to_owned();
+    package.tables.get_mut("structures").unwrap().insert(structure.clone(), structure_row);
+    let static_hash = llmlang_spg::semantic_identity::static_variable_hash(
+        PACKAGE_NAME, edition, &llmlang_spg::language_component_registry_digest(),
+        "counter", &structure, "Pair { first: 0, second: 0 }",
+    ).unwrap();
+    package.tables.get_mut("static_variables").unwrap().insert(static_hash.clone(), json!({
+        "static_variable_hash": static_hash, "name": "counter",
+        "struct_impl_hash": structure, "canonical_initializer": "Pair { first: 0, second: 0 }",
+    }));
+
+    Fixture { package, entry, interface, static_hash }
+}
+
+/// Project the publication once and stamp the version, bindings and exports
+/// rows the stored package carries. The version row is self-verifying, so it
+/// carries the exact canonical projection the closure produced.
+fn stamp_publication(fixture: &mut Fixture) -> (SelectedManifest, String) {
+    let graph = llmlang_spg::Graph::from_named_package(&fixture.package, Some(PACKAGE_NAME)).unwrap();
+    let selection = PublicationSelection {
+        entry_point: Some(fixture.entry.clone()),
+        bindings: vec![FunctionBindingRoot {
+            interface_hash: fixture.interface.clone(),
+            arch: String::new(),
+            os: String::new(),
+            impl_hash: fixture.entry.clone(),
+        }],
+        exports: vec![ExportRoot {
+            interface_hash: fixture.interface.clone(),
+            declaration: json!({"abi": LINUX_X86_64_C_ABI, "symbol": "llmlang_c_main"}),
+        }],
+        static_variables: vec![fixture.static_hash.clone()],
+        ..PublicationSelection::default()
+    };
+    let manifest = selected_manifest_from_graph(&graph, &selection).unwrap();
+    let version = manifest.version_hash().unwrap();
+    fixture.package.tables.get_mut("versions").unwrap().insert(
+        version.clone(),
+        json!({"version_hash": version, "selected_manifest": manifest.projection().unwrap()}),
+    );
+    fixture.package.tables.get_mut("bindings").unwrap().insert(
+        format!("{version}:{}::", fixture.interface),
+        json!({
+            "version_hash": version, "interface_hash": fixture.interface,
+            "impl_hash": fixture.entry, "arch": "", "os": "",
+        }),
+    );
+    fixture.package.tables.get_mut("exports").unwrap().insert(
+        format!("{version}:{}", fixture.interface),
+        json!({
+            "version_hash": version, "interface_hash": fixture.interface,
+            "declaration": {"abi": LINUX_X86_64_C_ABI, "symbol": "llmlang_c_main"},
+        }),
+    );
+    (manifest, version)
+}
+
+/// The measured scale pipeline over the four library surfaces plus the
+/// snapshot save/load pair. Returns the journal record; asserts correctness
+/// and never time.
+fn run_scale_surfaces(n: usize, seed: u64, revision: &str) -> serde_json::Value {
+    let mut stages = BTreeMap::new();
+
+    // Fixture authoring is setup, not a measured surface, but it is journaled
+    // so the reported per-row costs stay interpretable.
+    let mut fixture = timed(&mut stages, "fixture_authoring", || large_unified_fixture(n, seed));
+    let (manifest, version) = timed(&mut stages, "fixture_stamp_publication", || {
+        stamp_publication(&mut fixture)
+    });
+
+    // Surface 3: dependency closure — graph admission, the worklist
+    // membership projection and the closure validation.
+    let graph = timed(&mut stages, "graph_admission", || {
+        llmlang_spg::Graph::from_named_package(&fixture.package, Some(PACKAGE_NAME)).unwrap()
+    });
+    let projected = timed(&mut stages, "closure_projection", || {
+        let selection = PublicationSelection {
+            entry_point: Some(fixture.entry.clone()),
+            bindings: vec![FunctionBindingRoot {
+                interface_hash: fixture.interface.clone(),
+                arch: String::new(),
+                os: String::new(),
+                impl_hash: fixture.entry.clone(),
+            }],
+            exports: vec![ExportRoot {
+                interface_hash: fixture.interface.clone(),
+                declaration: json!({"abi": LINUX_X86_64_C_ABI, "symbol": "llmlang_c_main"}),
+            }],
+            static_variables: vec![fixture.static_hash.clone()],
+            ..PublicationSelection::default()
+        };
+        selected_manifest_from_graph(&graph, &selection).unwrap()
+    });
+    timed(&mut stages, "closure_validation", || {
+        validate_membership_closure(&graph, &projected).unwrap()
+    });
+
+    // Closure completeness: the single entry root must reach every function
+    // of the chain plus the selection's explicit members.
+    assert_eq!(projected.implementations.len(), n, "the closure reaches the whole call chain");
+    assert_eq!(
+        projected.projection().unwrap(),
+        manifest.projection().unwrap(),
+        "the stamped projection equals the re-projected closure",
+    );
+    // Every admitted contract row is a member: the n provided contracts
+    // reached through the implementation edges, each also pinned as the
+    // required contract of the incoming call.
+    assert_eq!(
+        projected.contract_requests.len(),
+        n,
+        "every admitted contract row is a member",
+    );
+    assert_eq!(projected.static_variables, vec![fixture.static_hash.clone()]);
+
+    // Surface 2: VersionHash over the N-member publication. The assert
+    // checks stability and order independence, never the elapsed time.
+    let computed = timed(&mut stages, "version_hash", || manifest.version_hash().unwrap());
+    assert_eq!(computed, version, "the VersionHash re-derives from the projection");
+    let mut shuffled = manifest.clone();
+    shuffled.implementations.reverse();
+    shuffled.interfaces.reverse();
+    shuffled.contract_requests.reverse();
+    assert_eq!(shuffled.version_hash().unwrap(), computed, "member order never moves the hash");
+
+    // Surface 1: BodyIndex build and rebuild over the N admitted rows.
+    let rows: &Rows = &fixture.package.tables["functions"];
+    let index_a = timed(&mut stages, "body_index_build", || FunctionIndex::rebuild(rows).unwrap());
+    let index_b = timed(&mut stages, "body_index_rebuild", || FunctionIndex::rebuild(rows).unwrap());
+    assert_eq!(index_a, index_b, "the BodyIndex rebuilds to the identical index");
+    // Every implementation stays a candidate under its own body hash after
+    // the rebuild.
+    for (key, row) in rows {
+        let body = row["body_hash"].as_str().unwrap();
+        assert!(
+            index_a.candidates(body).any(|candidate| candidate == key),
+            "the rebuilt index keeps the implementation under its body hash",
+        );
+    }
+
+    // Surfaces 4 and 5: package snapshot save, load and identity resolution.
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("scale");
+    timed(&mut stages, "package_save", || {
+        save(&path, &fixture.package, SaveOptions { write_text_dump: false }).unwrap()
+    });
+    let loaded = timed(&mut stages, "package_load", || {
+        load(&path, &SUPPORTED_LANGUAGE_VERSIONS, LoadOptions::default()).unwrap()
+    });
+    timed(&mut stages, "snapshot_identity", || {
+        unified_snapshot_id(PACKAGE_NAME, &fixture.package.manifest, &fixture.package.tables).unwrap()
+    });
+    assert_eq!(loaded.tables, fixture.package.tables, "the loaded snapshot keeps every row");
+    assert!(loaded.is_unified_profile());
+    assert_eq!(
+        unified_snapshot_id(PACKAGE_NAME, &loaded.manifest, &loaded.tables).unwrap(),
+        unified_snapshot_id(PACKAGE_NAME, &fixture.package.manifest, &fixture.package.tables).unwrap(),
+        "the snapshot identity re-derives after the round trip",
+    );
+    let reloaded_functions = loaded.tables["functions"].len();
+    assert_eq!(reloaded_functions, n);
+
+    json!({
+        "schema": 1,
+        "suite": "library",
+        "n": n,
+        "seed": seed,
+        "revision": revision,
+        "stages_ns": stages,
+        "peak_rss_kib_process": peak_rss_kib(),
+    })
+}
+
+/// The default `cargo test` smoke: the full pipeline at a tiny scale with
+/// every correctness assert exercised. Fast and stable; journals nothing
+/// unless `LLMLANG_LARGE_SPG_RESULTS` is set.
+#[test]
+fn smoke_scale_pipeline_is_correct_at_small_n() {
+    let record = run_scale_surfaces(12, 0, "smoke");
+    let stages = record["stages_ns"].as_object().unwrap();
+    for stage in [
+        "fixture_authoring", "fixture_stamp_publication", "graph_admission",
+        "closure_projection", "closure_validation", "version_hash",
+        "body_index_build", "body_index_rebuild", "package_save", "package_load",
+        "snapshot_identity",
+    ] {
+        assert!(stages.contains_key(stage), "the stage {stage} is journaled");
+    }
+}
+
+/// The ignored scale run the harness drives: one JSON Lines record per
+/// invocation, parameterized through `LLMLANG_LARGE_SPG_N` (default 100) and
+/// `LLMLANG_LARGE_SPG_SEED` (default 0). The revision string comes from
+/// `LLMLANG_LARGE_SPG_REVISION` when the harness supplies it.
+#[test]
+#[ignore = "scale measurement: drive through draft/build/server/tests/large_spg_scale.py"]
+fn large_spg_scale_surfaces() {
+    let n = std::env::var("LLMLANG_LARGE_SPG_N")
+        .ok()
+        .and_then(|value| value.parse().ok())
+        .unwrap_or(100);
+    let seed = std::env::var("LLMLANG_LARGE_SPG_SEED")
+        .ok()
+        .and_then(|value| value.parse().ok())
+        .unwrap_or(0);
+    let revision = std::env::var("LLMLANG_LARGE_SPG_REVISION").unwrap_or_else(|_| "unknown".into());
+    let record = run_scale_surfaces(n, seed, &revision);
+    journal(&record);
+}
+
+/// Determinism control, not a measurement: the same `(n, seed)` pair authors
+/// the same package twice; a different seed moves every identity.
+#[test]
+fn fixture_generation_is_deterministic_per_seed() {
+    let first = large_unified_fixture(16, 3);
+    let second = large_unified_fixture(16, 3);
+    assert_eq!(first.package.tables, second.package.tables);
+    assert_eq!(first.entry, second.entry);
+    let changed = large_unified_fixture(16, 4);
+    assert_ne!(first.entry, changed.entry, "the seed moves the generated identities");
+}
