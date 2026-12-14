@@ -5550,6 +5550,115 @@ mod tests {
         assert!(fs::read_dir(build_dir.path().join("artifacts")).unwrap().next().is_none());
     }
 
+    /// Author `operations` in a fresh server and lower the reachable
+    /// closure for Linux x86-64 the way `build_package` does before its
+    /// proof gate: the native translation unit handed to rustc.
+    fn lowered_translation_unit(name: &str, unified: bool, operations: Value) -> String {
+        let directory = private_state_directory();
+        let mut server = Server::open(directory.path()).unwrap();
+        let workspace = server.call("create_package", json!({
+            "name": name,
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": unified,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap();
+        server.call("apply_change_set", json!({
+            "workspace_id": id,
+            "expected_revision": 0,
+            "idempotency_key": "lowering",
+            "operations": operations,
+        })).unwrap();
+        let program = &server.state.workspaces[id].program;
+        let mut package = server.validate(program).unwrap();
+        let exports = Server::native_catalog(program).unwrap().into_iter()
+            .map(|(name, binding)| {
+                let (_, implementation) = binding
+                    .select(native::LINUX_X86_64, &package.tables["functions"])
+                    .unwrap();
+                (name, implementation.to_owned())
+            })
+            .collect::<BTreeMap<_, _>>();
+        let owners = server.native_owners(program, &package).unwrap();
+        let bindings = server.native_catalogs(program).unwrap();
+        native::lower(
+            &program.name, &package, &exports, &bindings, &owners, native::LINUX_X86_64, None, None,
+        ).unwrap().source
+    }
+
+    fn exported_function(name: &str, signature: &str, body: &str) -> Value {
+        json!([
+            {"op": "set_version", "version": "1", "expected_version": null},
+            {"op": "put_contract", "id": "plain", "rules": []},
+            {"op": "put_function", "id": "exported", "signature": signature,
+             "canonical_body": body, "provided_contract": {"local": "plain"}},
+            {"op": "put_interface", "id": "api", "name": format!("{name}.exported"),
+             "public_contract": {"local": "plain"}},
+            {"op": "bind", "interface": {"local": "api"}, "implementation": {"local": "exported"},
+             "expected_implementation": null},
+        ])
+    }
+
+    /// The result type spelled by the one `llmlang_source_` function item.
+    fn lowered_result_type(source: &str) -> &str {
+        let start = source.find("fn llmlang_source_").expect("a lowered function item");
+        let signature = start + source[start..].find(" {").expect("the item body");
+        source[start..signature].rsplit("->").next().unwrap().trim()
+    }
+
+    /// `lower_body` compiles every scalar-profile body inside the
+    /// checked-error closure. A total and an overflow-option body unwrap
+    /// that closure, so they name `LlmlangError` although their own result
+    /// type stays unwrapped, and the translation unit must declare the error
+    /// type as soon as one such body is reachable even when the package has
+    /// no ordinary checked body (Required CI runs 49191400396 and
+    /// 49199801729 failed `check_total_scalar` with rustc E0412/E0433).
+    #[test]
+    fn native_lowering_declares_the_error_type_for_unwrapping_scalar_bodies() {
+        for (name, signature, body, result) in [
+            ("total", "(value: I64) -> I64", "{ total_scalar({ return value + 1; }) }", "i64"),
+            ("option", "(value: I64) -> Option<I64>",
+                "{ return try_arithmetic(value + 1); }", "Option < i64 >"),
+        ] {
+            let source = lowered_translation_unit(name, false,
+                exported_function(name, signature, body));
+            assert!(source.contains("Result < _ , LlmlangError >"),
+                "{name}: the body runs inside the checked-error closure\n{source}");
+            assert_eq!(lowered_result_type(&source), result,
+                "{name}: an unwrapping body keeps its plain result type\n{source}");
+            assert!(source.contains("pub enum LlmlangError"),
+                "{name}: the error type is used but not declared\n{source}");
+        }
+    }
+
+    /// A unified body compiles through the same checked-error channel. An
+    /// ordinary unified body returns the error to its caller and the hosted
+    /// `ExitStatus` main unwraps the closure, so each names `LlmlangError`;
+    /// a package whose only unified body is the main must still declare the
+    /// error type.
+    #[test]
+    fn native_lowering_declares_the_error_type_for_unified_bodies() {
+        let ordinary = lowered_translation_unit("unified_sum", true,
+            exported_function("unified_sum", "(a: I32, b: I32) -> I32", "{ return a + b; }"));
+        assert!(ordinary.contains("Result < I32 , LlmlangError >"), "{ordinary}");
+        assert!(ordinary.contains("pub enum LlmlangError"), "{ordinary}");
+
+        let hosted = lowered_translation_unit("unified_entry", true, json!([
+            {"op": "set_version", "version": "1", "expected_version": null},
+            {"op": "put_contract", "id": "plain", "rules": []},
+            {"op": "put_function", "id": "main", "signature": "() -> ExitStatus",
+             "canonical_body": "{ return 3i32; }", "provided_contract": {"local": "plain"}},
+            {"op": "put_interface", "id": "entry", "name": "unified_entry.main",
+             "public_contract": {"local": "plain"}},
+            {"op": "bind", "interface": {"local": "entry"}, "implementation": {"local": "main"},
+             "expected_implementation": null},
+            {"op": "set_entry_point", "implementation": {"local": "main"},
+             "expected_implementation": null},
+        ]));
+        assert!(hosted.contains("{ (| | -> Result < _ , LlmlangError >"), "{hosted}");
+        assert!(hosted.contains("pub enum LlmlangError"),
+            "the unified hosted main names the error type but it is not declared\n{hosted}");
+    }
+
     #[test]
     fn checks_native_builtin_access_at_import_and_build() {
         let directory = private_state_directory();

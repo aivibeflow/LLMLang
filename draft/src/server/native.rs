@@ -4113,11 +4113,18 @@ pub(super) fn lower(
             resolved_calls.insert(implementation.clone(), resolved);
             // A unified body has no source text: the AST is the only body,
             // and the lowered main body was produced by the converter.
-            let source = if super::unified_source::is_unified_row(package, row) {
+            let unified = super::unified_source::is_unified_row(package, row);
+            let source = if unified {
                 None
             } else {
                 Some(row["canonical_body"].as_str().expect("native main source"))
             };
+            if !exact_layouts && unified {
+                // The unified hosted main unwraps the checked-error closure
+                // of `lower_body`, so it names `LlmlangError` itself; the
+                // declaration must not depend on a reachable checked callee.
+                checked_arithmetic = true;
+            }
             if exact_layouts {
                 records.add_exact_signature(&signature, export);
                 records.add_exact_source(source.expect("native main source"), export)?;
@@ -4344,7 +4351,20 @@ pub(super) fn lower(
             })
             .collect::<Result<Vec<_>>>()?;
         let mut result = signature_rust_type(version, &signature["result"], false, &variables)?;
-        let checked_result = if super::unified_source::is_unified_row(package, row) {
+        let unified = super::unified_source::is_unified_row(package, row);
+        let scalar = !unified && super::scalar_source::supported_signature(package, row);
+        // Every scalar-profile body and every unified body is compiled
+        // inside the checked-error closure of `lower_body`, so the lowered
+        // body names `LlmlangError` even when the callable's own result type
+        // stays unwrapped: a total or overflow-option scalar body unwraps
+        // the closure result instead of returning it. The translation unit
+        // therefore declares the error type as soon as one such body is
+        // reachable, with or without an ordinary checked body.
+        if !exact_layouts && (unified || scalar) {
+            checked_arithmetic = true;
+        }
+        // Only an ordinary checked body returns the error to its caller.
+        let checked_result = if unified {
             // A unified total body admits no scalar error, and a unified
             // hosted main (the ExitStatus result) returns its status
             // directly. Ordinary unified bodies compile with the same
@@ -4352,14 +4372,13 @@ pub(super) fn lower(
             // unified bodies are rejected at authoring in this increment.
             signature["result"] != "ExitStatus"
                 && !super::unified_source::is_total_row(package, row)?
-        } else if super::scalar_source::supported_signature(package, row) {
+        } else if scalar {
             !super::scalar_source::is_total_source(package, row)
                 && !super::scalar_source::is_overflow_option(package, row)
         } else {
             false
         };
         if !exact_layouts && checked_result {
-            checked_arithmetic = true;
             result = parse_quote!(core::result::Result<#result, LlmlangError>);
         }
         if suspending {
