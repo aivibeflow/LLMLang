@@ -224,7 +224,7 @@ compares it against the committed inventory pinned by implementation hash:
 
 | Status | Count | Re-derivation | Meaning |
 | --- | --- | --- | --- |
-| EQUIVALENT | 21 | proof fragment lowers, canonical projection succeeds, the oracle evaluates the body on parsed zero arguments without unsupported nodes | the row participates in the oracle channels; primitive agreement comes from the vector suite |
+| EQUIVALENT | 21 | proof fragment lowers, both the historical lowering and the canonical projection produce canonical ASTs with matching BodyHash values, the oracle evaluates the body on parsed zero arguments without unsupported nodes | the row participates in the oracle channels; primitive agreement comes from the vector suite |
 | NOT_REPRESENTABLE | 87 | lowers, but the canonical projection rejects the body or the evaluated fragment fails closed | the reason names the failing step (named float calls outside the F80 conversion projections, word comparisons in float bodies, registered primitives, CPU queries) |
 | UNSUPPORTED_BY_OLD_FRONTEND | 5 | the proof fragment does not lower the stored body | the old frontend has no form for the row |
 
@@ -288,8 +288,8 @@ Class semantics:
 
 | Status | Meaning | Equivalence evidence | Channel |
 | --- | --- | --- | --- |
-| EQUIVALENT | The stored body projects through a canonical channel and the channel's oracle evaluates it on parsed zero arguments without unsupported nodes | projection agreement plus oracle evaluation | float machinery (increment 1) or the scalar channel |
-| NOT_REPRESENTABLE | The canonical projection, the channel oracle or the signature surface does not admit the row yet; the reason names the failing step and the AG-3 debt | recorded refusal, fail closed | the channel that refused |
+| EQUIVALENT | The stored body projects through a canonical channel, the historical lowering produces the same canonical AST under the same schema and edition (matching BodyHash values), and the channel's oracle evaluates it on parsed zero arguments without unsupported nodes | two-path canonical AST agreement plus oracle evaluation | float machinery (increment 1) or the scalar channel |
+| NOT_REPRESENTABLE | The canonical projection, the historical path's canonical AST, the channel oracle or the signature surface does not admit the row yet; the reason names the failing step and the AG-3 debt. A supported construct without a canonical AST on the historical path records the missing AST coverage and blocks EQUIVALENT, and a BodyHash mismatch between the two paths fails the check | recorded refusal, fail closed | the channel that refused |
 | UNSUPPORTED_BY_OLD_FRONTEND | The old frontend has no form for the stored body (the proof fragment does not lower it, or the body is not a parseable function block) | recorded refusal, fail closed | the float channel for selected rows; the parse gate otherwise |
 | NATIVE_ROW | Outside the canonical AST families by profile: foreign declarations, C imports, native-operation rows, builtin runtime primitives, unsafe ABI boundaries. The historical native rows stay authored spelling; their equivalence evidence is compilation and execution through the native runtime, not a canonical AST | build and execution on target | the native package path |
 
@@ -309,7 +309,11 @@ native operation or source primitive. Its channel projects with
 included) and evaluates the projected statements with the existing scalar
 fixture estimator — the scalar 018 channel — over zero arguments; the
 estimator reports unsupported forms by panicking, and the classification
-records the panic payload as the fail-closed reason. The scalar channel
+records the panic payload as the fail-closed reason. Like the float
+channel, the scalar channel projects the historical lowering through
+`project_historical_scalar_source` and requires the two BodyHash values to
+match before EQUIVALENT: missing AST coverage on the historical path or a
+hash mismatch is recorded as NOT_REPRESENTABLE. The scalar channel
 supplies no call, layout or record catalogs, so a scalar-admissible row
 whose body calls another function or queries a layout records the
 unresolved reference as NOT_REPRESENTABLE, exactly like the float

@@ -4050,20 +4050,182 @@ mod published_rows_tests {
         assert_eq!(statuses.len(), INVENTORY.len());
     }
 
+    /// Every EQUIVALENT inventory row carries matching BodyHash values from
+    /// both lowering paths: the historical lowering and the canonical
+    /// projection produce the same canonical AST under the same schema and
+    /// edition, compared explicitly for each row.
+    #[test]
+    fn equivalent_float_rows_match_body_hashes_across_both_paths() {
+        let package = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages/libm");
+        let rows: Vec<Json> = serde_json::from_str(
+            &std::fs::read_to_string(package.join("functions.json")).expect("the libm functions"),
+        ).expect("a JSON array of function rows");
+        let signatures: Vec<Json> = serde_json::from_str(
+            &std::fs::read_to_string(package.join("function_signatures.json"))
+                .expect("the libm signatures"),
+        ).expect("a JSON array of signature rows");
+        let signature_text = |hash: &str| signatures.iter()
+            .find(|row| row["functionSignatureHash"].as_str() == Some(hash))
+            .map(|row| row["functionSignatureContent"].as_str().unwrap_or_default().to_owned())
+            .unwrap_or_default();
+        let compared = INVENTORY.iter()
+            .filter(|(_, status, _)| *status == "EQUIVALENT")
+            .count();
+        let mut matched = 0;
+        for row in &rows {
+            let hash = row["implHash"].as_str().expect("an implementation hash");
+            let Some((_, status, _)) = INVENTORY.iter().copied().find(|(pinned, _, _)| *pinned == hash)
+            else {
+                continue;
+            };
+            if status != "EQUIVALENT" {
+                continue;
+            }
+            matched += 1;
+            let body = row["canonicalBody"].as_str().expect("a canonical body");
+            let signature = signature_text(row["functionSignatureHash"].as_str().expect("a signature hash"));
+            let (parameters, result) = parse_signature(&signature)
+                .unwrap_or_else(|| panic!("the inventory signature {signature} parses"));
+            let syntax = syn::parse_str::<syn::Block>(body).expect("the stored body parses");
+            let historical_ir = block(&syntax, Tail::Function, Reader::ProofFragment)
+                .unwrap_or_else(|| panic!("the historical lowering lowers row {hash}"));
+            let historical = llmlang_spg::canonical_ast::project_float_ir(&parameters, result.clone(), &historical_ir)
+                .unwrap_or_else(|error| panic!("the historical path projects row {hash}: {error}"));
+            let canonical_ir = block(&syntax, Tail::Function, Reader::CanonicalProjection)
+                .unwrap_or_else(|| panic!("the canonical projection lowers row {hash}"));
+            let canonical = llmlang_spg::canonical_ast::project_float_ir(&parameters, result.clone(), &canonical_ir)
+                .unwrap_or_else(|error| panic!("the canonical path projects row {hash}: {error}"));
+            let historical_hash = historical.body_hash().expect("the historical hash");
+            let canonical_hash = canonical.body_hash().expect("the canonical hash");
+            assert_eq!(historical_hash, canonical_hash,
+                "row {hash} diverges between the historical lowering and the canonical projection");
+            let derived = derive_status(body, &signature);
+            assert_eq!(derived, RowStatus::Equivalent, "row {hash} changed status: {derived:?}");
+        }
+        assert_eq!(matched, compared, "every inventory EQUIVALENT row is compared explicitly");
+    }
+
+    /// A supported construct whose historical path has no canonical AST
+    /// blocks the EQUIVALENT classification: the float-option `Some` payload
+    /// projects through the canonical reader, but the historical lowering's
+    /// `some_integer` form does not admit a float payload, so the hash
+    /// comparison cannot complete and the row fails closed with the missing
+    /// AST coverage as the reason.
+    #[test]
+    fn missing_historical_ast_coverage_blocks_equivalent() {
+        let derived = derive_status("{ return Some(x); }", "(x: F64) -> Option<F64>");
+        let RowStatus::NotRepresentable(reason) = &derived else {
+            panic!("the missing historical coverage must not be EQUIVALENT: {derived:?}");
+        };
+        assert!(reason.contains("missing AST coverage on the historical path"), "{reason}");
+        // The canonical path alone admits the body: the historical path is
+        // the blocker, not the construct.
+        let syntax = syn::parse_str::<syn::Block>("{ return Some(x); }").expect("the body parses");
+        let ir = block(&syntax, Tail::Function, Reader::CanonicalProjection)
+            .expect("the canonical projection lowers the body");
+        let (parameters, result) = parse_signature("(x: F64) -> Option<F64>")
+            .expect("the signature parses");
+        assert!(llmlang_spg::canonical_ast::project_float_ir(&parameters, result, &ir).is_ok(),
+            "the canonical path projects the float-option payload");
+    }
+
+    /// A hash mismatch between the two paths fails the equivalence check
+    /// instead of assigning EQUIVALENT: two canonical ASTs from different
+    /// bodies never pass the comparison, and identical ASTs do.
+    #[test]
+    fn body_hash_mismatch_fails_the_equivalence_check() {
+        let (parameters, result) = parse_signature("(x: F64) -> F64").expect("the signature parses");
+        let project = |source: &str| {
+            let syntax = syn::parse_str::<syn::Block>(source).expect("the mutant parses");
+            let ir = block(&syntax, Tail::Function, Reader::CanonicalProjection)
+                .expect("the canonical projection lowers the body");
+            llmlang_spg::canonical_ast::project_float_ir(&parameters, result.clone(), &ir)
+                .expect("the mutant projects")
+        };
+        let base = project("{ return x; }");
+        let mutant = project("{ return x + 1.0; }");
+        assert!(require_matching_body_hashes(&base, &base).is_ok());
+        let mismatch = require_matching_body_hashes(&base, &mutant)
+            .expect_err("the mutant must fail the hash comparison");
+        assert!(mismatch.contains("different canonical ASTs"), "{mismatch}");
+    }
+
+    /// The scalar channel compares the canonical ASTs of both lowering
+    /// paths: the historical lowering and the canonical projection produce
+    /// the same BodyHash for an admitted body across the ordinary, total and
+    /// overflow-option callable forms.
+    #[test]
+    fn scalar_channel_matches_body_hashes_across_both_paths() {
+        let signature = |result: &str| llmlang_spg::FunctionSignature {
+            typed: serde_json::json!({"parameters": [{"name": "a", "type": "I64"}], "result": result}),
+        };
+        let edition = llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION;
+        let ordinary = "{ let b = a + 1; return b; }";
+        let canonical = crate::scalar_source::project_canonical_source(
+            signature("I64"), ordinary, edition).unwrap();
+        let historical = crate::scalar_source::project_historical_scalar_source(
+            signature("I64"), ordinary, edition).unwrap();
+        assert_eq!(canonical.body_hash().unwrap(), historical.body_hash().unwrap());
+        assert!(require_matching_body_hashes(&historical, &canonical).is_ok());
+
+        let total_source = "{ total_scalar({ return a + 1; }) }";
+        let canonical_total = crate::scalar_source::project_canonical_source(
+            signature("I64"), total_source, edition).unwrap();
+        let historical_total = crate::scalar_source::project_historical_scalar_source(
+            signature("I64"), total_source, edition).unwrap();
+        assert_eq!(canonical_total.body_hash().unwrap(), historical_total.body_hash().unwrap());
+        assert!(require_matching_body_hashes(&historical_total, &canonical_total).is_ok());
+
+        let option_source = "{ return try_arithmetic(a + 1); }";
+        let canonical_option = crate::scalar_source::project_canonical_source(
+            signature("Option<I64>"), option_source, edition).unwrap();
+        let historical_option = crate::scalar_source::project_historical_scalar_source(
+            signature("Option<I64>"), option_source, edition).unwrap();
+        assert_eq!(canonical_option.body_hash().unwrap(), historical_option.body_hash().unwrap());
+        assert!(require_matching_body_hashes(&historical_option, &canonical_option).is_ok());
+    }
+
+
+    /// Require the canonical ASTs of both lowering paths to carry the same
+    /// BodyHash under the same schema and edition: the historical lowering
+    /// and the canonical projection must agree on the canonical
+    /// representation before a row is EQUIVALENT, and a hash mismatch fails
+    /// the check.
+    fn require_matching_body_hashes(
+        historical: &llmlang_spg::canonical_ast::ScalarBody,
+        canonical: &llmlang_spg::canonical_ast::ScalarBody,
+    ) -> Result<(), String> {
+        let historical = historical.body_hash();
+        let canonical = canonical.body_hash();
+        match (historical, canonical) {
+            (Ok(left), Ok(right)) if left == right => Ok(()),
+            (Ok(left), Ok(right)) => Err(format!(
+                "the historical lowering and the canonical projection produce different canonical ASTs: {left} != {right}"
+            )),
+            (Err(error), _) | (_, Err(error)) => Err(format!(
+                "the canonical AST hash of one path is unavailable: {error}"
+            )),
+        }
+    }
 
     /// Derive one row's status from the stored body: proof-fragment
     /// lowering, canonical projection, then an oracle run over zero
-    /// arguments parsed from the signature.
+    /// arguments parsed from the signature. EQUIVALENT additionally requires
+    /// the historical lowering and the canonical projection to produce the
+    /// same canonical AST under the same schema and edition: a supported
+    /// construct without a canonical AST on either path blocks completion of
+    /// the equivalence check, and a hash mismatch fails the check.
     fn derive_status(body: &str, signature: &str) -> RowStatus {
         let Some((parameters, result)) = parse_signature(signature) else {
             return RowStatus::NotRepresentable("the signature spellings stay outside the parsed surface".to_owned());
         };
         let syntax = syn::parse_str::<syn::Block>(body).expect("the stored body parses");
-        if block(&syntax, Tail::Function, Reader::ProofFragment).is_none() {
-            return RowStatus::UnsupportedByOldFrontend(
+        let historical_ir = match block(&syntax, Tail::Function, Reader::ProofFragment) {
+            Some(ir) => ir,
+            None => return RowStatus::UnsupportedByOldFrontend(
                 "the proof fragment does not lower the stored body".to_owned(),
-            );
-        }
+            ),
+        };
         let canonical = match block(&syntax, Tail::Function, Reader::CanonicalProjection) {
             Some(ir) => match llmlang_spg::canonical_ast::project_float_ir(&parameters, result.clone(), &ir) {
                 Ok(body) => body,
@@ -4079,6 +4241,19 @@ mod published_rows_tests {
                 );
             }
         };
+        let historical_body = match
+            llmlang_spg::canonical_ast::project_float_ir(&parameters, result.clone(), &historical_ir)
+        {
+            Ok(body) => body,
+            Err(error) => {
+                return RowStatus::NotRepresentable(format!(
+                    "missing AST coverage on the historical path: the historical lowering does not project into the canonical AST: {error}"
+                ));
+            }
+        };
+        if let Err(mismatch) = require_matching_body_hashes(&historical_body, &canonical) {
+            return RowStatus::NotRepresentable(mismatch);
+        }
         let arguments: Vec<Value> = parameters
             .iter()
             .map(|(_, ty)| zero_value(ty))
@@ -4344,7 +4519,9 @@ mod published_rows_tests {
 
     /// The scalar channel: canonical scalar projection through the checked
     /// scalar mechanism, then the existing fixture estimator (the scalar
-    /// 018 channel) over zero arguments.
+    /// 018 channel) over zero arguments. EQUIVALENT additionally requires
+    /// the historical lowering and the canonical projection to produce the
+    /// same canonical AST under the same schema and edition.
     fn classify_scalar_row(
         package: &llmlang_spg::Package,
         row: &Json,
@@ -4356,7 +4533,7 @@ mod published_rows_tests {
             );
         };
         let body = match crate::scalar_source::project_canonical_source(
-            signature,
+            signature.clone(),
             source,
             &package.manifest.language_version,
         ) {
@@ -4367,6 +4544,21 @@ mod published_rows_tests {
                 ));
             }
         };
+        let historical_body = match crate::scalar_source::project_historical_scalar_source(
+            signature,
+            source,
+            &package.manifest.language_version,
+        ) {
+            Ok(body) => body,
+            Err(error) => {
+                return ShippedStatus::NotRepresentable(format!(
+                    "missing AST coverage on the historical path: the historical lowering does not project into the canonical AST: {error}"
+                ));
+            }
+        };
+        if let Err(mismatch) = require_matching_body_hashes(&historical_body, &body) {
+            return ShippedStatus::NotRepresentable(mismatch);
+        }
         let bindings: BTreeMap<u32, Json> = body
             .parameters
             .iter()

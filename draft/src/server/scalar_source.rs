@@ -73,6 +73,48 @@ pub(super) fn project_canonical_source(
         &BTreeMap::new(), &BTreeMap::new(), &BTreeMap::new())
 }
 
+/// The historical lowering projected into the canonical AST under the same
+/// schema and edition as [`project_canonical_source`]: the production
+/// historical lowering (the proof dispatch with its overflow-option form)
+/// followed by the same scalar-IR projection and callable-form admission.
+/// `Err` means the historical path has no canonical AST coverage for the
+/// body, which blocks the EQUIVALENT classification of that body.
+#[allow(dead_code)]
+pub(super) fn project_historical_scalar_source(
+    signature: llmlang_spg::FunctionSignature,
+    source: &str,
+    language_version: &str,
+) -> Result<llmlang_spg::canonical_ast::ScalarBody> {
+    use llmlang_spg::canonical_ast::{project_scalar_ir, ScalarCallableForm, ScalarType};
+    let syntax: Block = syn::parse_str(source).map_err(|error| diagnostic(error.span(), error))?;
+    let (form, signature, ir) = if language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+        && overflow_option_type(&signature, source).is_some()
+    {
+        (ScalarCallableForm::OverflowOption,
+            project_signature(signature, source).map_err(validation)?,
+            lower_overflow_option(source)?)
+    } else {
+        let form = if language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+            && total_body(&syntax).is_some()
+        {
+            ScalarCallableForm::Total
+        } else {
+            ScalarCallableForm::Ordinary
+        };
+        (form, signature.into_scalar().map_err(validation)?, lower(source, language_version)?)
+    };
+    let scalar_type = |value: &Value| serde_json::from_value::<ScalarType>(value.clone()).map_err(validation);
+    let params = signature.typed["params"].as_array().ok_or_else(|| validation("missing scalar parameters"))?
+        .iter().map(|param| {
+            let name = param[0].as_str().ok_or_else(|| validation("missing scalar parameter name"))?;
+            Ok((name.to_owned(), scalar_type(&param[1])?))
+        }).collect::<Result<Vec<_>>>()?;
+    let result = scalar_type(&signature.typed["result"])?;
+    project_scalar_ir(&params, result, &ir)
+        .and_then(|body| body.with_callable_form(form))
+        .map_err(validation)
+}
+
 /// Experimental source adapter. The caller must supply authorized requirements
 /// and authorized exact record revisions, not the selected provider's current
 /// interface, implementation identity or layout spelling.
@@ -597,12 +639,17 @@ fn qualified_spellings(source: &str) -> Vec<String> {
 }
 
 /// Rebuild the caller's exact retained requirement catalog from candidate-owned
-/// rows: every declared native package slot, every interface row whose
-/// qualified name that slot prefixes, and every signature revision committed by
-/// an implementation row through the interface's public contract. The mandatory
-/// admission callback re-checks ownership and the exact signature/contract
-/// association in the candidate package itself. Provider versions and selected
-/// implementations stay outside the catalog (ADR-073).
+/// rows: every declared native package slot and every interface row whose
+/// qualified name that slot prefixes, pinned to the one signature identity the
+/// caller's implementation rows commit through the interface's public contract.
+/// The contract carries no signature, so the join must yield exactly one
+/// signature for the interface: the caller's immutable call reference pins that
+/// signature exactly, and distinct signature identities through one shared
+/// public contract leave no exact pin — the requirement fails closed instead of
+/// manufacturing an ambiguous or unrelated signature. The mandatory admission
+/// callback re-checks ownership and the exact signature/contract association in
+/// the candidate package itself. Provider versions and selected implementations
+/// stay outside the catalog (ADR-073).
 fn requirement_context(package: &Package) -> Result<Option<RequirementContext>> {
     use llmlang_spg::canonical_ast::{build_exact_scalar_package_catalog, PackageCall};
     use llmlang_spg::unified_imports::{slot_prefixes_interface, Import, ImportType};
@@ -618,20 +665,35 @@ fn requirement_context(package: &Package) -> Result<Option<RequirementContext>> 
             }
             let public = row["public_contract_hash"].as_str()
                 .ok_or_else(|| validation("missing interface contract"))?;
+            let mut signatures = BTreeSet::new();
             for function in package.tables["functions"].values() {
                 if function["provided_contract_hash"].as_str() != Some(public) {
                     continue;
                 }
                 let signature = function["function_signature_hash"].as_str()
                     .ok_or_else(|| validation("missing function signature identity"))?;
-                requirements.insert(PackageCall {
-                    package_slot: slot.clone(),
-                    qualified_interface: name.to_owned(),
-                    required_interface_hash: hash.clone(),
-                    required_contract_hash: public.to_owned(),
-                    function_signature_hash: signature.to_owned(),
-                });
+                signatures.insert(signature.to_owned());
             }
+            if signatures.is_empty() {
+                // No retained signature commits through this interface's
+                // public contract: no exact requirement exists for it and a
+                // qualified spelling against it stays unresolvable.
+                continue;
+            }
+            if signatures.len() > 1 {
+                return Err(validation(format!(
+                    "interface {name} pins no exact signature: the public contract carries no signature and the caller rows sharing it commit {} distinct signature identities",
+                    signatures.len()
+                )));
+            }
+            let signature = signatures.into_iter().next().expect("nonempty");
+            requirements.insert(PackageCall {
+                package_slot: slot.clone(),
+                qualified_interface: name.to_owned(),
+                required_interface_hash: hash.clone(),
+                required_contract_hash: public.to_owned(),
+                function_signature_hash: signature.to_owned(),
+            });
         }
     }
     if requirements.is_empty() {

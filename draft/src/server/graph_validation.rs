@@ -19,7 +19,7 @@
 
 use super::{changes, native, obligations, scalar_source, validation, Package, Program, Result, ServerError};
 use serde_json::Value;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// The authorized admission context for a candidate workspace: the candidate
 /// program itself plus the dependency snapshots selected by its exact
@@ -171,6 +171,39 @@ pub(super) fn validate_call_membership(
                     "the combined graph does not resolve the required interface, contract and signature rows",
                 ));
             }
+            // Loading the selected dependency: resolve the referenced interface
+            // by its qualified name in the dependency that owns the declared
+            // slot and require the signature the dependency commits through
+            // that interface's public contract to match the caller's pinned
+            // signature. The contract carries no signature, so the comparison
+            // is on exact signature identities; a mismatch rejects the change
+            // set and keeps the caller's pin intact for the next dependency
+            // upgrade.
+            if let Some(dependency) = authorized
+                .dependencies
+                .values()
+                .find(|program| program.name == reference.package_slot)
+            {
+                match declared_interface_signatures(dependency, &reference.qualified_interface) {
+                    DeclaredInterfaceSignature::Absent => {}
+                    DeclaredInterfaceSignature::Exact(signature) if signature == reference.function_signature_hash => {}
+                    DeclaredInterfaceSignature::Exact(signature) => {
+                        return Err(rejected_package(
+                            reference,
+                            &format!(
+                                "the selected dependency declares signature {signature} for the referenced interface, which differs from the caller's pinned signature {}",
+                                reference.function_signature_hash
+                            ),
+                        ));
+                    }
+                    DeclaredInterfaceSignature::Ambiguous => {
+                        return Err(rejected_package(
+                            reference,
+                            "the selected dependency commits distinct signature identities through the referenced interface's public contract, which carries no signature",
+                        ));
+                    }
+                }
+            }
             let mut first_rejection = None;
             let mut admitted = false;
             for (index, owner) in owners.iter().enumerate() {
@@ -197,6 +230,50 @@ pub(super) fn validate_call_membership(
     // Native resolved interface pins: the same owner attribution for the
     // implementation rows the candidate's binding catalog selects.
     validate_native_resolved_pins(authorized, combined, &local_package, &owners, &mut snapshots, &package_calls)
+}
+
+/// The signature identities one dependency commits for an interface qualified
+/// name: the signatures of its implementation rows through every interface row
+/// with that name and the interface's public contract. The contract carries no
+/// signature, so this is the only declared-signature source the dependency
+/// rows commit. `Absent` when the dependency declares no such interface or
+/// commits no signature through it (provider resolution itself stays a later
+/// ADR-073 step), `Exact` for one committed signature identity and `Ambiguous`
+/// when distinct signatures commit through the shared contract.
+fn declared_interface_signatures(dependency: &Program, name: &str) -> DeclaredInterfaceSignature {
+    let mut signatures = BTreeSet::new();
+    let mut declared = false;
+    for row in dependency.tables["interfaces"].values() {
+        if row["name"].as_str() != Some(name) {
+            continue;
+        }
+        let Some(contract) = row["public_contract_hash"].as_str() else {
+            continue;
+        };
+        declared = true;
+        for function in dependency.tables["functions"].values() {
+            if function["provided_contract_hash"].as_str() == Some(contract) {
+                if let Some(signature) = function["function_signature_hash"].as_str() {
+                    signatures.insert(signature.to_owned());
+                }
+            }
+        }
+    }
+    if !declared || signatures.is_empty() {
+        return DeclaredInterfaceSignature::Absent;
+    }
+    let mut committed = signatures.into_iter();
+    let first = committed.next().expect("nonempty");
+    if committed.next().is_some() {
+        return DeclaredInterfaceSignature::Ambiguous;
+    }
+    DeclaredInterfaceSignature::Exact(first)
+}
+
+enum DeclaredInterfaceSignature {
+    Absent,
+    Exact(String),
+    Ambiguous,
 }
 
 /// Admit one resolved call pin: the merged graph the obligations and backend
@@ -1671,6 +1748,43 @@ mod tests {
         path.to_string_lossy().into_owned()
     }
 
+    /// Publish a provider snapshot that declares the referenced interface and
+    /// commits one implementation row through its public contract, so loading
+    /// the selected dependency resolves the interface's declared signature.
+    fn publish_declaring_provider(
+        dir: &Path, name: &str, version: &str, interface_name: &str, signature: &str,
+        body: &str,
+    ) -> String {
+        let mut server = Server::open(dir).unwrap();
+        let workspace = server.call("create_package", json!({
+            "name": name,
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+        })).unwrap();
+        server.call("apply_change_set", json!({
+            "workspace_id": workspace["workspace_id"], "expected_revision": 0,
+            "idempotency_key": format!("declaring-provider-{name}-{version}-{signature}"),
+            "operations": [
+                {"op": "set_version", "version": version, "expected_version": null},
+                {"op": "put_contract", "id": "public", "rules": []},
+                {"op": "put_interface", "id": "api", "name": interface_name,
+                 "public_contract": {"local": "public"}},
+                {"op": "put_function", "id": "read", "signature": signature,
+                 "canonical_body": body, "provided_contract": {"local": "public"}},
+            ],
+        })).unwrap();
+        let workspace_id = workspace["workspace_id"].as_str().unwrap().to_owned();
+        let program = server.state.workspaces[&workspace_id].program.clone();
+        let path = dir.join("packages").join(name).join(version);
+        std::fs::create_dir_all(path.parent().expect("package parent directory")).unwrap();
+        llmlang_spg::save(&path, &program.package(), llmlang_spg::SaveOptions::default()).unwrap();
+        write_atomic(&path.join("package.json"), &PackageMetadata {
+            name: program.name.clone(),
+            selection: program.selection.clone(),
+            snapshot_id: snapshot_id(&program).unwrap(),
+        }).unwrap();
+        path.to_string_lossy().into_owned()
+    }
+
     /// Stage the caller-owned retained requirement rows (an exact function
     /// contract, a qualified interface naming the required revision, and a
     /// requirement anchor implementation committing the signature/contract
@@ -1810,6 +1924,147 @@ mod tests {
         assert_eq!(first, second);
         assert_eq!(interface, interface2);
         assert_eq!(public, public2);
+    }
+
+    /// Two interfaces sharing one public contract cannot each pin an exact
+    /// signature when the caller rows sharing that contract commit distinct
+    /// signature identities: the contract carries no signature, so the join
+    /// has no exact pin for either interface and both qualified spellings
+    /// fail closed instead of manufacturing an ambiguous or unrelated
+    /// signature.
+    #[test]
+    fn shared_contract_distinct_signatures_fail() {
+        let dir = state_directory();
+        let mut consumer = Server::open(dir.path()).unwrap();
+        let provider_dir = state_directory();
+        let provider = publish_requirement_provider(provider_dir.path(), "org.pkg", "01".repeat(32).as_str());
+        let workspace = consumer.call("create_package", json!({
+            "name": "requirement_consumer",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+        })).unwrap();
+        let workspace_id = workspace["workspace_id"].as_str().unwrap().to_owned();
+        let imported = consumer.call("import_package", json!({"path": provider})).unwrap();
+        let staged = consumer.call("apply_change_set", json!({
+            "workspace_id": workspace_id, "expected_revision": 0,
+            "idempotency_key": "shared-contract-distinct-signatures-stage",
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "pin_dependency", "name": "org.pkg",
+                 "version": imported["version"], "expected_version": null},
+                {"op": "put_contract", "id": "public", "rules": []},
+                {"op": "put_interface", "id": "read_api", "name": "org.pkg.io.read",
+                 "public_contract": {"local": "public"}},
+                {"op": "put_interface", "id": "write_api", "name": "org.pkg.io.write",
+                 "public_contract": {"local": "public"}},
+                {"op": "put_function", "id": "req_i64", "signature": "(a: I64) -> I64",
+                 "canonical_body": "{ return a; }", "provided_contract": {"local": "public"}},
+                {"op": "put_function", "id": "req_bool", "signature": "(a: Bool) -> Bool",
+                 "canonical_body": "{ return a; }", "provided_contract": {"local": "public"}},
+            ],
+        })).unwrap();
+        let scope = json!({"workspace_id": workspace_id, "expected_revision": staged["revision"]});
+        let public = staged["identities"]["public"].as_str().unwrap().to_owned();
+
+        for (key, spelling) in [
+            ("read", "{ return org::pkg::io::read(a); }"),
+            ("write", "{ return org::pkg::io::write(a); }"),
+        ] {
+            let refused = caller_apply(&mut consumer, &scope, key, spelling, &public).unwrap_err();
+            // The catalog build fails at the first interface whose shared
+            // contract commits distinct signatures, so the diagnostic names
+            // one of the shared-contract interfaces.
+            assert!(refused.message.contains("pins no exact signature")
+                && refused.message.contains("org.pkg.io."), "{refused}");
+            assert_eq!(consumer.state.workspaces[&workspace_id].revision,
+                scope["expected_revision"].as_u64().unwrap());
+        }
+    }
+
+    /// Loading the selected dependency resolves the referenced interface and
+    /// requires the signature the dependency commits through its public
+    /// contract to match the caller's pinned signature: an upgrade to a
+    /// dependency that declares a different signature is rejected atomically
+    /// and the caller's pin stays intact, while an upgrade that declares the
+    /// same signature keeps every identity unchanged.
+    #[test]
+    fn dependency_declared_signature_mismatch_rejects_and_upgrade_keeps_pin() {
+        let dir = state_directory();
+        let mut consumer = Server::open(dir.path()).unwrap();
+        let provider_dir = state_directory();
+        let first = publish_declaring_provider(provider_dir.path(), "org.pkg", "01".repeat(32).as_str(),
+            "org.pkg.io.read", "(a: I64) -> I64", "{ return a; }");
+        let workspace = consumer.call("create_package", json!({
+            "name": "requirement_consumer",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+        })).unwrap();
+        let workspace_id = workspace["workspace_id"].as_str().unwrap().to_owned();
+        let imported = consumer.call("import_package", json!({"path": first})).unwrap();
+        let staged = consumer.call("apply_change_set", json!({
+            "workspace_id": workspace_id, "expected_revision": 0,
+            "idempotency_key": "declared-signature-stage",
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "pin_dependency", "name": "org.pkg",
+                 "version": imported["version"], "expected_version": null},
+                {"op": "put_contract", "id": "public", "rules": []},
+                {"op": "put_interface", "id": "api", "name": "org.pkg.io.read",
+                 "public_contract": {"local": "public"}},
+                {"op": "put_function", "id": "requirement", "signature": "(a: I64) -> I64",
+                 "canonical_body": "{ return a; }", "provided_contract": {"local": "public"}},
+            ],
+        })).unwrap();
+        let scope = json!({"workspace_id": workspace_id, "expected_revision": staged["revision"]});
+        let public = staged["identities"]["public"].as_str().unwrap().to_owned();
+        let changed = caller_apply(&mut consumer, &scope, "author",
+            "{ return org::pkg::io::read(a); }", &public).unwrap();
+        let caller = changed["identities"]["caller"].as_str().unwrap().to_owned();
+        let interface = staged["identities"]["api"].as_str().unwrap().to_owned();
+        let scope = json!({"workspace_id": workspace_id, "expected_revision": changed["revision"]});
+
+        // The same declared signature under a new version keeps the pin and
+        // every identity intact across the upgrade.
+        let same = publish_declaring_provider(provider_dir.path(), "org.pkg", "02".repeat(32).as_str(),
+            "org.pkg.io.read", "(a: I64) -> I64", "{ return a; }");
+        let same_version = consumer.call("import_package", json!({"path": same})).unwrap();
+        let upgraded = consumer.call("apply_change_set", json!({
+            "workspace_id": workspace_id, "expected_revision": scope["expected_revision"],
+            "idempotency_key": "declared-signature-upgrade-same",
+            "operations": [
+                {"op": "pin_dependency", "name": "org.pkg",
+                 "version": same_version["version"], "expected_version": imported["version"]},
+            ],
+        })).unwrap();
+        assert_eq!(upgraded["revision"], scope["expected_revision"].as_u64().unwrap() + 1);
+        assert!(consumer.state.workspaces[&workspace_id].program.tables["functions"]
+            .contains_key(&caller));
+        assert!(consumer.state.workspaces[&workspace_id].program.tables["interfaces"]
+            .contains_key(&interface));
+
+        // A dependency whose interface declares a different signature is
+        // rejected atomically: the caller's pinned signature stays intact and
+        // the workspace keeps its revision and rows.
+        let other = publish_declaring_provider(provider_dir.path(), "org.pkg", "03".repeat(32).as_str(),
+            "org.pkg.io.read", "(a: I64) -> Bool", "{ return a == 0; }");
+        let other_version = consumer.call("import_package", json!({"path": other})).unwrap();
+        let refused = consumer.call("apply_change_set", json!({
+            "workspace_id": workspace_id, "expected_revision": upgraded["revision"],
+            "idempotency_key": "declared-signature-upgrade-mismatch",
+            "operations": [
+                {"op": "pin_dependency", "name": "org.pkg",
+                 "version": other_version["version"], "expected_version": same_version["version"]},
+            ],
+        })).unwrap_err();
+        assert!(
+            refused.message.contains("declares signature")
+                && refused.message.contains("differs from the caller's pinned signature"),
+            "{refused}"
+        );
+        assert_eq!(consumer.state.workspaces[&workspace_id].revision,
+            upgraded["revision"].as_u64().unwrap());
+        assert!(consumer.state.workspaces[&workspace_id].program.tables["functions"]
+            .contains_key(&caller));
+        assert!(consumer.state.workspaces[&workspace_id].program.tables["interfaces"]
+            .contains_key(&interface));
     }
 
     /// A scalar body calling its own interface keeps verifying in a workspace
