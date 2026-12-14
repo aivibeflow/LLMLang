@@ -97,6 +97,28 @@ fn seal_fixture(server: &Server) {
     write_atomic(&server.root.join("state.json"), &server.state).unwrap();
 }
 
+/// Insert one crafted program into the catalog the way an archived broken
+/// catalog would carry it: the package directory carries agreeing metadata,
+/// the snapshot identity is computed over the tables, and the program is
+/// sealed into the state without the SPG save validation the intact
+/// publication path applies.
+fn publish_crafted_fixture(server: &mut Server, program: Program) -> String {
+    let id = snapshot_id(&program).unwrap();
+    let path = server.package_path(&program).unwrap();
+    fs::create_dir_all(&path).unwrap();
+    write_atomic(
+        &path.join("package.json"),
+        &PackageMetadata {
+            name: program.name.clone(),
+            selection: program.selection.clone(),
+            snapshot_id: id.clone(),
+        },
+    )
+    .unwrap();
+    server.state.snapshots.insert(id.clone(), program);
+    id
+}
+
 /// The digest of every file under a directory tree, keyed by relative path.
 fn digest_tree(path: &Path) -> BTreeMap<String, String> {
     fn walk(dir: &Path, prefix: &str, out: &mut BTreeMap<String, String>) {
@@ -877,7 +899,7 @@ fn a_self_pinning_function_refuses_with_its_chain() {
 }
 
 #[test]
-fn an_inline_c_import_materializes_and_refuses_at_the_abi_gate() {
+fn an_inline_c_import_materializes_into_a_unified_foreign_declaration() {
     let directory = private_state_directory();
     let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
     let package = author_fixture(&mut server, "fixture_c", &[], &[
@@ -888,6 +910,8 @@ fn an_inline_c_import_materializes_and_refuses_at_the_abi_gate() {
                "provided_contract": {"local": "plain"}}),
     ]);
     let old_impl = package.tables["functions"].keys().next().unwrap().clone();
+    let old_signature = package.tables["functions"][&old_impl]["function_signature_hash"].clone();
+    let old_contract = package.tables["functions"][&old_impl]["provided_contract_hash"].clone();
     // The V15 archive stores the C import as a row column, not as a foreign
     // body; the provider row supplies the record the column carries.
     let mut program = package;
@@ -908,16 +932,51 @@ fn an_inline_c_import_materializes_and_refuses_at_the_abi_gate() {
     );
     publish_fixture(&mut server, program);
     seal_fixture(&server);
-    let state = file_digest(&server.root.join("state.json"));
     drop(server);
-    // IM-6 materializes the lossless baseline form; FG-4 (D-4) keeps the ABI
-    // proof gate closed until the plan item 111 integration.
-    let error = Server::migrate_unified_copy(directory.path(), None, None).unwrap_err();
-    assert_eq!(
-        error.message,
-        "no ABI proof for linux-x86_64-sysv: callingConvention cannot be derived"
-    );
-    assert_nothing_written(directory.path(), &state);
+    // IM-6 materializes the lossless baseline form; the FG-4 proof classifies
+    // the recorded signature through the 051-052 model and the declaration
+    // converts into the unified canonical foreign envelope under the
+    // re-derived ADR-074 identity.
+    let report = Server::migrate_unified_copy(directory.path(), None, None).unwrap();
+    let new_id = report["converted"].as_array().unwrap()[0].as_str().unwrap().to_owned();
+    let reopened = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    let program = &reopened.state.snapshots[&new_id];
+    assert!(program.unified);
+    let functions = &program.tables["functions"];
+    assert_eq!(functions.len(), 1, "{functions:?}");
+    // ID-4: no unified table carries the old ImplHash of the same package.
+    assert!(!functions.contains_key(&old_impl));
+    let (new_impl, row) = functions.iter().next().unwrap();
+    assert_ne!(new_impl, &old_impl);
+    // FG-5: the unified canonical foreign envelope (U-FN-1, U-FN-10), with
+    // the materialized static-library policy and the proved C convention.
+    assert_eq!(row["canonical_body"], json!({
+        "encoding_version": 1,
+        "foreign": {"library": "support", "type": "static_library_only",
+                    "symbol": "read", "callingConvention": "C"},
+    }));
+    // BD-6/BD-7: the signature hash, the provided contract and the exact
+    // target scope are kept.
+    assert_eq!(row["function_signature_hash"], old_signature);
+    assert_eq!(row["provided_contract_hash"], old_contract);
+    assert_eq!((row["arch"].as_str(), row["os"].as_str()), (Some("x86_64"), Some("linux")));
+    let imports = llmlang_spg::unified_imports::from_rows(&program.tables["imports"], true).unwrap();
+    assert_eq!(imports.len(), 1);
+    assert_eq!(imports[0].library, "support");
+    assert_eq!(imports[0].kind, llmlang_spg::unified_imports::ImportType::StaticLibraryOnly);
+    let declaration =
+        llmlang_spg::unified_imports::ForeignDeclaration::from_body(&row["canonical_body"]).unwrap();
+    assert_eq!(declaration.resolve(&imports).unwrap().kind, imports[0].kind);
+    // MP-1: the mapping records the old and new identities and the new
+    // BodyHash of every converted declaration.
+    let mapping: Value = read_json(&directory.path().join(MAPPING_FILE)).unwrap();
+    let record = &mapping["packages"][0]["functions"][0];
+    assert_eq!(record["old_impl_hash"], old_impl);
+    assert_eq!(record["new_impl_hash"], new_impl.as_str());
+    assert_eq!(record["new_body_hash"], row["body_hash"]);
+    assert_eq!(record["symbol"], "read");
+    assert_eq!(record["library"], "support");
+    assert_eq!(record["type"], "static_library_only");
 }
 
 #[test]
@@ -925,11 +984,14 @@ fn v15_inline_c_import_maps_the_witness_policy_before_the_body_refusal() {
     let directory = private_state_directory();
     let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
     let package = author_fixture(&mut server, "fixture_c_sys", &[], &[
-        json!({"op": "put_function", "id": "reader", "signature": "(a: I32) -> I32",
+        json!({"op": "put_contract", "id": "foreign_call", "rules": [
+            {"kind": "foreign_abi", "predicate": {"variadic_after": 2}},
+        ]}),
+        json!({"op": "put_function", "id": "reader", "signature": "unsafe (fd: I32, cmd: I32, arg: I32) -> I32",
                "arch": "aarch64", "os": "macos",
                "c_import": {"abi": MACOS_ABI, "symbol": "open", "linkage": "system_library",
                             "library": "System"},
-               "provided_contract": {"local": "plain"}}),
+               "provided_contract": {"local": "foreign_call"}}),
     ]);
     let old_impl = package.tables["functions"].keys().next().unwrap().clone();
     // The V15 archive stores the C import as a row column, not as a foreign
@@ -975,15 +1037,387 @@ fn v15_inline_c_import_maps_the_witness_policy_before_the_body_refusal() {
     // The evidence is consumed through the materialized identity: the run
     // passes the RF-07 scope match and the RF-20 linkage gate, materializes
     // the inline import (IM-6) and maps its policy (IM-5) — the S5 IMPORTS
-    // conversion completes before the S7 body refusal (RF-30, D-4) — and the
-    // refused body publishes nothing.
+    // conversion completes before the S7 refusal, whose FG-4 gate rejects
+    // the explicit foreign ABI options the unified envelope cannot project.
     let error = Server::migrate_unified_copy(directory.path(), Some(&evidence), None).unwrap_err();
-    assert_eq!(
-        error.message,
-        format!("no ABI proof for {MACOS_ABI}: callingConvention cannot be derived"),
+    assert!(
+        error.message.contains(&old_impl) && error.message.contains("carries explicit foreign ABI options"),
         "{error}"
     );
     assert_nothing_written(directory.path(), &state);
+}
+
+#[test]
+fn a_foreign_declaration_migrates_on_the_proved_abi_compatibility() {
+    let directory = private_state_directory();
+    let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    let package = author_fixture(&mut server, "fixture_foreign", &[], &[
+        json!({"op": "put_import", "id": "imp", "provider": {
+            "abi": LINUX_ABI, "library": "support", "linkage": "static_archive"}}),
+        json!({"op": "put_function", "id": "worker", "signature": "(value: I64) -> I64",
+               "arch": "x86_64", "os": "linux",
+               "canonical_body": {"foreign": {"import": {"local": "imp"}, "symbol": "work"}},
+               "provided_contract": {"local": "plain"}}),
+    ]);
+    let old_impl = package.tables["functions"].keys().next().unwrap().clone();
+    let old_signature = package.tables["functions"][&old_impl]["function_signature_hash"].clone();
+    // The entry point is one implementation before and after the conversion
+    // mapping (ID-3).
+    let mut program = package;
+    program.selection.entry_point = Some(old_impl.clone());
+    publish_fixture(&mut server, program);
+    seal_fixture(&server);
+    drop(server);
+    // FG-4 (D-4): the proof classifies the recorded signature on the
+    // historical provider ABI with the exact inputs the unified build
+    // re-derives, so callingConvention=C is lossless and the declaration
+    // converts.
+    let report = Server::migrate_unified_copy(directory.path(), None, None).unwrap();
+    let new_id = report["converted"].as_array().unwrap()[0].as_str().unwrap().to_owned();
+    let reopened = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    let program = &reopened.state.snapshots[&new_id];
+    let functions = &program.tables["functions"];
+    assert_eq!(functions.len(), 1, "{functions:?}");
+    let (new_impl, row) = functions.iter().next().unwrap();
+    assert_eq!(row["canonical_body"], json!({
+        "encoding_version": 1,
+        "foreign": {"library": "support", "type": "static_library_only",
+                    "symbol": "work", "callingConvention": "C"},
+    }));
+    assert_eq!(row["function_signature_hash"], old_signature);
+    assert_eq!(program.selection.entry_point.as_deref(), Some(new_impl.as_str()));
+    // The converted snapshot re-derives through the production identity
+    // admission (BD-8, U-FN-2..U-FN-4): the stored row is a SemanticFunction.
+    let stored = llmlang_spg::semantic_identity::SemanticFunction::from_row(new_impl, row).unwrap();
+    assert_eq!(stored.body_hash, row["body_hash"]);
+}
+
+#[test]
+fn a_system_foreign_declaration_migrates_through_its_witness_policy() {
+    let directory = private_state_directory();
+    let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    let package = author_fixture(&mut server, "fixture_mac_foreign", &[], &[
+        json!({"op": "put_import", "id": "imp", "provider": {
+            "abi": MACOS_ABI, "library": "System", "linkage": "system_library"}}),
+        json!({"op": "put_function", "id": "worker", "signature": "(value: I32) -> I32",
+               "arch": "aarch64", "os": "macos",
+               "canonical_body": {"foreign": {"import": {"local": "imp"}, "symbol": "work"}},
+               "provided_contract": {"local": "plain"}}),
+    ]);
+    publish_fixture(&mut server, package);
+    seal_fixture(&server);
+    drop(server);
+    let import_hash = server_import_hash(directory.path(), "fixture_mac_foreign");
+    let witness = json!({
+        "import_hash": import_hash,
+        "linkage": "shared",
+        "source_digest": "ab".repeat(32),
+        "witness": "the macOS SDK ships libSystem as a shared library",
+    });
+    let evidence = json!({
+        "kind": EVIDENCE_KIND,
+        "system_linkages": [witness],
+        "abi_proofs": [],
+    });
+    // The proven shared linkage maps the slot policy (IM-5) and the FG-4
+    // proof classifies the signature on macos-aarch64-c, so the declaration
+    // converts into the shared_library_only envelope.
+    let report = Server::migrate_unified_copy(directory.path(), Some(&evidence), None).unwrap();
+    let new_id = report["converted"].as_array().unwrap()[0].as_str().unwrap().to_owned();
+    let reopened = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    let program = &reopened.state.snapshots[&new_id];
+    let imports = llmlang_spg::unified_imports::from_rows(&program.tables["imports"], true).unwrap();
+    assert_eq!(imports.len(), 1);
+    assert_eq!(imports[0].kind, llmlang_spg::unified_imports::ImportType::SharedLibraryOnly);
+    let row = program.tables["functions"].values().next().unwrap();
+    assert_eq!(row["canonical_body"], json!({
+        "encoding_version": 1,
+        "foreign": {"library": "System", "type": "shared_library_only",
+                    "symbol": "work", "callingConvention": "C"},
+    }));
+}
+
+#[test]
+fn a_foreign_ownership_effect_refuses_the_conversion() {
+    let directory = private_state_directory();
+    let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    let package = author_fixture(&mut server, "fixture_effect", &[], &[
+        json!({"op": "put_import", "id": "imp", "provider": {
+            "abi": MACOS_ABI, "library": "System", "linkage": "system_library"}}),
+        json!({"op": "put_contract", "id": "ownership", "rules": [
+            {"kind": "foreign_effect", "predicate": "close_descriptor"},
+        ]}),
+        json!({"op": "put_function", "id": "closer", "signature": "unsafe (fd: I32) -> I32",
+               "arch": "aarch64", "os": "macos",
+               "canonical_body": {"foreign": {"import": {"local": "imp"}, "symbol": "close"}},
+               "provided_contract": {"local": "ownership"}}),
+    ]);
+    let old_impl = package.tables["functions"].keys().next().unwrap().clone();
+    publish_fixture(&mut server, package);
+    seal_fixture(&server);
+    let state = file_digest(&server.root.join("state.json"));
+    drop(server);
+    // The ownership effect is recorded semantics of the historical lowering
+    // that the unified foreign envelope does not project (the unified build
+    // emits no effect), so the conversion refuses instead of dropping it.
+    let error = Server::migrate_unified_copy(
+        directory.path(),
+        Some(&json!({
+            "kind": EVIDENCE_KIND,
+            "system_linkages": [{
+                "import_hash": server_import_hash(directory.path(), "fixture_effect"),
+                "linkage": "shared",
+                "source_digest": "ab".repeat(32),
+                "witness": "the macOS SDK ships libSystem as a shared library",
+            }],
+            "abi_proofs": [],
+        })),
+        None,
+    )
+    .unwrap_err();
+    assert!(
+        error.message.contains(&old_impl) && error.message.contains("carries a foreign ownership effect"),
+        "{error}"
+    );
+    assert_nothing_written(directory.path(), &state);
+}
+
+/// The provider import hash of one authored fixture package, read from the
+/// sealed catalog.
+fn server_import_hash(directory: &Path, name: &str) -> String {
+    let server = Server::open_with_store(directory, StateStore::Json).unwrap();
+    server
+        .state
+        .snapshots
+        .values()
+        .find(|program| program.name == name)
+        .unwrap()
+        .tables["imports"]
+        .keys()
+        .next()
+        .unwrap()
+        .clone()
+}
+
+#[test]
+fn an_unresolvable_foreign_signature_refuses_the_conversion() {
+    let directory = private_state_directory();
+    let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    let package = author_fixture(&mut server, "fixture_orphan_sig", &[], &[
+        json!({"op": "put_import", "id": "imp", "provider": {
+            "abi": LINUX_ABI, "library": "support", "linkage": "static_archive"}}),
+        json!({"op": "put_function", "id": "worker", "signature": "(value: I32) -> I32",
+               "arch": "x86_64", "os": "linux",
+               "canonical_body": {"foreign": {"import": {"local": "imp"}, "symbol": "work"}},
+               "provided_contract": {"local": "plain"}}),
+    ]);
+    let old_impl = package.tables["functions"].keys().next().unwrap().clone();
+    let signature_hash = package.tables["functions"][&old_impl]["function_signature_hash"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    // The archive shape an incomplete catalog carries: the declaration
+    // survives but its signature row does not. The conversion cannot derive
+    // the convention from an incomplete signature and refuses (RF-30).
+    let mut program = package;
+    program.tables.get_mut("function_signatures").unwrap().remove(&signature_hash);
+    publish_crafted_fixture(&mut server, program);
+    seal_fixture(&server);
+    let state = file_digest(&server.root.join("state.json"));
+    drop(server);
+    let error = Server::migrate_unified_copy(directory.path(), None, None).unwrap_err();
+    assert_eq!(
+        error.message,
+        format!("unresolved function signature {signature_hash}"),
+        "{error}"
+    );
+    assert_nothing_written(directory.path(), &state);
+}
+
+#[test]
+fn a_signature_without_a_c_abi_representation_refuses_the_conversion() {
+    let directory = private_state_directory();
+    let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    // The helper authors the F80 signature the C ABI model refuses; the
+    // historical admission never admits it for a foreign declaration, so the
+    // archive that carries one is reconstructed by repointing the foreign
+    // row at the helper's signature identity.
+    let package = author_fixture(&mut server, "fixture_f80", &[], &[
+        json!({"op": "put_import", "id": "imp", "provider": {
+            "abi": LINUX_ABI, "library": "support", "linkage": "static_archive"}}),
+        json!({"op": "put_function", "id": "worker", "signature": "(value: I32) -> I32",
+               "arch": "x86_64", "os": "linux",
+               "canonical_body": {"foreign": {"import": {"local": "imp"}, "symbol": "work"}},
+               "provided_contract": {"local": "plain"}}),
+        json!({"op": "put_function", "id": "helper", "signature": "(value: F80) -> I32",
+               "canonical_body": "{ return 0; }",
+               "provided_contract": {"local": "plain"}}),
+    ]);
+    let old_impl = package.tables["functions"].iter()
+        .find(|(key, row)| row["canonical_body"].get("foreign").is_some())
+        .map(|(key, _)| key.clone())
+        .unwrap();
+    let helper_impl = package.tables["functions"].iter()
+        .find(|(_, row)| row["canonical_body"].is_string())
+        .map(|(key, _)| key.clone())
+        .unwrap();
+    let f80_signature = package.tables["functions"][&helper_impl]["function_signature_hash"].clone();
+    let mut program = package;
+    {
+        let functions = program.tables.get_mut("functions").unwrap();
+        functions.remove(&helper_impl);
+        let row = functions.get_mut(&old_impl).unwrap();
+        row["function_signature_hash"] = f80_signature.clone();
+    }
+    publish_crafted_fixture(&mut server, program);
+    seal_fixture(&server);
+    let state = file_digest(&server.root.join("state.json"));
+    drop(server);
+    // The signature classifies for the historical admission but carries no C
+    // ABI representation under the 051-052 model, so the convention cannot
+    // be derived and the conversion refuses (RF-30).
+    let error = Server::migrate_unified_copy(directory.path(), None, None).unwrap_err();
+    assert!(
+        error.message.starts_with(
+            &format!("no ABI proof for {LINUX_ABI}: callingConvention cannot be derived")
+        ),
+        "{error}"
+    );
+    assert_nothing_written(directory.path(), &state);
+}
+
+#[test]
+fn a_missing_provider_refuses_the_foreign_declaration() {
+    let directory = private_state_directory();
+    let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    let package = author_fixture(&mut server, "fixture_orphan_provider", &[], &[
+        json!({"op": "put_import", "id": "imp", "provider": {
+            "abi": LINUX_ABI, "library": "support", "linkage": "static_archive"}}),
+        json!({"op": "put_function", "id": "worker", "signature": "(value: I32) -> I32",
+               "arch": "x86_64", "os": "linux",
+               "canonical_body": {"foreign": {"import": {"local": "imp"}, "symbol": "work"}},
+               "provided_contract": {"local": "plain"}}),
+    ]);
+    let old_impl = package.tables["functions"].keys().next().unwrap().clone();
+    // The archive shape a truncated provider table carries: the declaration
+    // survives but its provider row does not. The provider slot cannot be
+    // migrated first (OR-2, OR-4), so the ABI the proof needs is unavailable
+    // and the declaration refuses fail-closed.
+    let mut program = package;
+    program.tables.remove("imports");
+    publish_crafted_fixture(&mut server, program);
+    seal_fixture(&server);
+    let state = file_digest(&server.root.join("state.json"));
+    drop(server);
+    let error = Server::migrate_unified_copy(directory.path(), None, None).unwrap_err();
+    assert_eq!(error.message, "missing historical provider", "{error}");
+    assert_nothing_written(directory.path(), &state);
+}
+
+/// Compile one C static-archive fixture with the host toolchain. The
+/// archive defines `symbol` as `int symbol(int value)` computing the authored
+/// body (the same fixture shape the unified native build tests use).
+fn static_archive_fixture(root: &Path, name: &str, symbol: &str, body: &str) -> PathBuf {
+    let source = root.join(format!("{name}.c"));
+    fs::write(&source, format!("int {symbol}(int value) {{ {body} }}\n")).unwrap();
+    let object = root.join(format!("{name}.o"));
+    let compiled = std::process::Command::new("cc")
+        .args(["-std=c17", "-fPIC", "-c"])
+        .arg(&source).arg("-o").arg(&object)
+        .output().unwrap();
+    assert!(compiled.status.success(), "{}", String::from_utf8_lossy(&compiled.stderr));
+    let archive = root.join(format!("lib{name}.a"));
+    let archived = std::process::Command::new("ar")
+        .arg("rcs").arg(&archive).arg(&object)
+        .output().unwrap();
+    assert!(archived.status.success(), "{}", String::from_utf8_lossy(&archived.stderr));
+    archive
+}
+
+/// Stage one archive under the state root's native-library directory of one
+/// target: the production discovery location of the unified artifact
+/// environment.
+fn install_staged_archive(state: &Path, target: &str, archive: &Path) {
+    let directory = state.join("native-libraries").join(target);
+    fs::create_dir_all(&directory).unwrap();
+    fs::copy(archive, directory.join(archive.file_name().unwrap())).unwrap();
+}
+
+#[test]
+fn a_migrated_foreign_declaration_builds_through_the_production_resolver() {
+    let directory = private_state_directory();
+    let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    let package = author_fixture(&mut server, "fixture_migrated_native", &[], &[
+        json!({"op": "put_import", "id": "imp", "provider": {
+            "abi": LINUX_ABI, "library": "support", "linkage": "static_archive"}}),
+        json!({"op": "put_function", "id": "foreign", "signature": "(value: I32) -> I32",
+               "arch": "x86_64", "os": "linux",
+               "canonical_body": {"foreign": {"import": {"local": "imp"}, "symbol": "llmlang_migrated_double"}},
+               "provided_contract": {"local": "plain"}}),
+        json!({"op": "put_interface", "id": "api", "name": "fixture_migrated_native.native",
+               "public_contract": {"local": "plain"}}),
+        json!({"op": "bind", "interface": {"local": "api"}, "implementation": {"local": "foreign"},
+               "expected_implementation": null, "arch": "x86_64", "os": "linux"}),
+        json!({"op": "put_export", "interface": {"local": "api"},
+               "declaration": {"abi": "linux-x86_64-sysv", "symbol": "llmlang_c_migrated_double"}}),
+    ]);
+    let old_impl = package.tables["functions"].keys().next().unwrap().clone();
+    publish_fixture(&mut server, package);
+    seal_fixture(&server);
+    drop(server);
+    let report = Server::migrate_unified_copy(directory.path(), None, None).unwrap();
+    let new_id = report["converted"].as_array().unwrap()[0].as_str().unwrap().to_owned();
+    let mapping: Value = read_json(&directory.path().join(MAPPING_FILE)).unwrap();
+    let record = mapping["packages"][0]["functions"][0].clone();
+    assert_eq!(record["old_impl_hash"], old_impl);
+
+    // The unified build resolves the migrated declaration through the
+    // production chain (plan item 053): the exact slot resolution, the
+    // artifact discovery, eligibility exclusion, linkage selection and the
+    // deterministic artifact choice, then the Function ABI Contract admission
+    // of the emitted call.
+    let fixtures = tempfile::tempdir().unwrap();
+    let archive = static_archive_fixture(
+        fixtures.path(),
+        "support",
+        "llmlang_migrated_double",
+        "return value * 2;",
+    );
+    install_staged_archive(directory.path(), "linux-x86_64", &archive);
+    let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    let built = server
+        .call("build_package", json!({
+            "snapshot_id": new_id, "target": "linux-x86_64", "artifact_kind": "c_shared",
+        }))
+        .unwrap();
+    let imports = built["native_imports"].as_object().unwrap();
+    assert_eq!(imports.len(), 1, "{built}");
+    let import = imports.values().next().unwrap();
+    assert_eq!(import["library"], "support", "{built}");
+    assert_eq!(import["symbol"], "llmlang_migrated_double", "{built}");
+    assert_eq!(import["linkage"], "static_archive", "{built}");
+    assert_eq!(import["abi"], "linux-x86_64-sysv", "{built}");
+    let resolutions = built["native_resolutions"].as_array().unwrap();
+    assert_eq!(resolutions.len(), 1, "{built}");
+    let resolution = &resolutions[0];
+    assert_eq!(resolution["library"], "support", "{built}");
+    assert_eq!(resolution["type"], "static_library_only", "{built}");
+    assert_eq!(resolution["symbol"], "llmlang_migrated_double", "{built}");
+    assert_eq!(resolution["abi"], "linux-x86_64-sysv", "{built}");
+    assert_eq!(resolution["linkage"], "static", "{built}");
+    assert_eq!(resolution["provenance"], "staged", "{built}");
+    assert_eq!(resolution["contract"]["calling_convention"], "C", "{built}");
+    assert_eq!(resolution["contract"]["target_abi"], "linux-x86_64-sysv", "{built}");
+    assert_eq!(
+        resolution["contract"]["parameters"][0]["placement"]["registers"],
+        json!(["rdi"]),
+        "{built}",
+    );
+    assert_eq!(
+        resolution["contract"]["result"]["placement"]["registers"],
+        json!(["rax"]),
+        "{built}",
+    );
 }
 
 #[test]

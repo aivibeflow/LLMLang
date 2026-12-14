@@ -281,6 +281,49 @@ pub fn migrate_foreign_body(
     Ok(declaration)
 }
 
+/// FG-4 (D-4, plan item 111): the ABI-compatibility proof of one historical
+/// foreign declaration. The unified envelope declares `callingConvention: C`
+/// — the registered default C convention of the target — and the production
+/// build re-derives the Function ABI Contract of the emitted call from
+/// exactly the surface this proof classifies: the target profile of the
+/// historical provider ABI, the C convention, the typed signature kinds, no
+/// selected layouts and the default foreign ABI attributes. The historical
+/// foreign_effect and foreign_abi contract rules have no unified envelope
+/// projection and refuse before the proof (the caller checks them). The
+/// proof holds when the classification succeeds and its target equals the
+/// declaration's exact target binding: the historical lowering and the
+/// unified lowering then classify the same signature under the same model on
+/// the same ABI, so `callingConvention: C` is lossless. Every ambiguous or
+/// potentially incompatible surface fails closed (RF-30): an ABI outside the
+/// registered platform system, a signature the model cannot classify — an
+/// aggregate without its selected layout, a type with no C ABI
+/// representation, a raw result outside its registered target — and a
+/// classified target that does not match the binding.
+pub fn prove_foreign_abi_compatibility(
+    historical_abi: &str,
+    target: (&str, &str),
+    language_version: &str,
+    parameters: &[serde_json::Value],
+    result: &serde_json::Value,
+) -> Result<crate::abi_contract::FunctionAbiContract> {
+    let contract = crate::abi_contract::function_abi_contract(
+        historical_abi,
+        crate::abi_contract::C_CALLING_CONVENTION,
+        language_version,
+        parameters,
+        result,
+        &BTreeMap::new(),
+        &crate::CImportCallAbi::default(),
+    )?;
+    if (contract.arch, contract.os) != target {
+        return Err(invalid(format!(
+            "historical foreign ABI {historical_abi} classifies as ({}, {}), which does not match the exact target binding ({}, {})",
+            contract.arch, contract.os, target.0, target.1,
+        )));
+    }
+    Ok(contract)
+}
+
 /// Exact lookup in the caller's own import declarations. No alias, prefix,
 /// version fallback or cross-policy substitution is permitted.
 pub fn resolve_import<'a>(imports: &'a [Import], library: &str, kind: ImportType) -> Result<&'a Import> {
@@ -517,6 +560,80 @@ mod tests {
         assert!(ForeignDeclaration::from_body(&wrong).is_err());
         function["os"] = serde_json::json!("windows");
         assert!(migrate_foreign_body(&manifest, &rows, &migrated, &function).is_err());
+    }
+
+    /// FG-4 (D-4, plan item 111): the proof classifies the historical
+    /// signature under the 051-052 model with the exact inputs the unified
+    /// build re-derives, and every ambiguous or potentially incompatible
+    /// surface refuses: an ABI outside the registered platform system, a
+    /// signature the model cannot classify (the raw AbiResult outside its
+    /// registered target, an aggregate without its selected layout), and a
+    /// classified target that does not match the binding.
+    #[test]
+    fn foreign_abi_proof_gates_the_convention() {
+        let version = crate::CALLABLE_EFFECTS_LANGUAGE_VERSION;
+        let contract = prove_foreign_abi_compatibility(
+            crate::LINUX_X86_64_C_ABI,
+            ("x86_64", "linux"),
+            version,
+            &[serde_json::json!("I32")],
+            &serde_json::json!("I32"),
+        )
+        .unwrap();
+        assert_eq!((contract.arch, contract.os), ("x86_64", "linux"));
+        assert_eq!(contract.calling_convention, crate::abi_contract::C_CALLING_CONVENTION);
+        assert_eq!(contract.target_abi, crate::LINUX_X86_64_C_ABI);
+        // A borrowed byte slice parameter classifies through the same model
+        // on the macOS aarch64 target.
+        let contract = prove_foreign_abi_compatibility(
+            crate::MACOS_AARCH64_C_ABI,
+            ("aarch64", "macos"),
+            version,
+            &[serde_json::json!("&[U8]"), serde_json::json!("I32")],
+            &serde_json::json!("I64"),
+        )
+        .unwrap();
+        assert_eq!((contract.arch, contract.os), ("aarch64", "macos"));
+        assert_eq!(contract.parameters.len(), 2);
+
+        // The platform system does not cover the target: an ABI outside the
+        // registered profiles refuses, as does a raw AbiResult outside its
+        // registered macOS aarch64 result.
+        assert!(prove_foreign_abi_compatibility(
+            "unknown-abi",
+            ("x86_64", "linux"),
+            version,
+            &[serde_json::json!("I32")],
+            &serde_json::json!("I32"),
+        )
+        .is_err());
+        assert!(prove_foreign_abi_compatibility(
+            crate::LINUX_X86_64_C_ABI,
+            ("x86_64", "linux"),
+            version,
+            &[],
+            &serde_json::json!("AbiResult"),
+        )
+        .is_err());
+        // An aggregate without its selected layout fails closed instead of
+        // guessing the ABI.
+        assert!(prove_foreign_abi_compatibility(
+            crate::LINUX_X86_64_C_ABI,
+            ("x86_64", "linux"),
+            version,
+            &[serde_json::json!({"struct_impl_hash": "cd".repeat(32)})],
+            &serde_json::json!("I32"),
+        )
+        .is_err());
+        // A classified target that does not match the exact binding refuses.
+        assert!(prove_foreign_abi_compatibility(
+            crate::LINUX_X86_64_C_ABI,
+            ("aarch64", "macos"),
+            version,
+            &[serde_json::json!("I32")],
+            &serde_json::json!("I32"),
+        )
+        .is_err());
     }
 
     #[test]

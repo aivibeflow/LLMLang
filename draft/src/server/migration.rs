@@ -14,11 +14,14 @@
 //! evidence states (IM-4, IM-5), and V15 inline c_import rows materialize
 //! into provider rows through IM-6 before the same conversion, with the
 //! proven system linkage accepted through both the V17 import identity and
-//! the V15 c_import identity. Foreign declarations, function bodies and
-//! implementation references belong to the plan items 111-112 integrations
-//! and refuse fail-closed with their specification refusal codes until those
-//! land: no partial conversion, no approximate version match and no fallback
-//! policy.
+//! the V15 c_import identity. Foreign declarations convert at the FG-4
+//! ABI-compatibility proof of plan item 111: the proof derives from recorded
+//! data through the 051-052 Function ABI Contract model, and the converted
+//! row is the unified canonical foreign envelope under the re-derived
+//! ADR-074 identity. Function bodies and the implementation references of
+//! the plan item 112 integration refuse fail-closed with their specification
+//! refusal codes until that lands: no partial conversion, no approximate
+//! version match and no fallback policy.
 //!
 //! Refusal diagnostics are the exact strings of the algorithm specification's
 //! refusal table (RF-01 to RF-52); every refusal is deterministic and a
@@ -48,8 +51,10 @@ const UNIFIED_EDITIONS: &[&str] = &[llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSI
 /// The evidence document of specification section 3.1, restricted to the
 /// facts the dependency family consumes: the proven linkage of a
 /// `system_library` provider. `abi_proofs` records are validated and
-/// scope-matched (EV-1 to EV-5), but the FG-4 gate that would consume them
-/// stays closed until the plan item 111 integration (D-4 undecided).
+/// scope-matched (EV-1 to EV-5); the FG-4 gate of plan item 111 derives its
+/// ABI compatibility proof from the recorded signature through the 051-052
+/// model instead, so the evidence records stay unconsumed pending the owner
+/// decision on their role beside the computed proof (D-4).
 struct Evidence {
     /// `import_hash` to proven linkage (EV-2), keyed exactly as the baseline
     /// `migrate_v17_imports` primitive expects.
@@ -795,19 +800,21 @@ fn convert_package(
     ensure_exact_structure_family(&converted.tables)?;
 
     // S7 (FG-1..FG-6, BD-1..BD-8): FUNCTIONS. Callees convert before callers
-    // in the direct-call pin order (OR-7). The body projection and the
-    // foreign declaration conversion belong to the plan item 112 and 111
-    // integrations: until they land, every function row refuses its package
-    // fail-closed (D-2, D-4) and nothing is projected.
-    if !converted.tables["functions"].is_empty() {
-        convert_functions(&original_manifest, &legacy_rows, &migrated, &converted.tables)?;
-    }
+    // in the direct-call pin order (OR-7). Foreign declarations convert at
+    // the FG-4 ABI-compatibility proof (plan item 111); the body projection
+    // belongs to the plan item 112 integration and refuses fail-closed
+    // (D-2), so any local row refuses its package and nothing is projected.
+    let (impl_map, function_records) = if !converted.tables["functions"].is_empty() {
+        convert_functions(&original_manifest, &legacy_rows, &migrated, &mut converted.tables)?
+    } else {
+        (BTreeMap::new(), Vec::new())
+    };
 
     // S8 (SB-1..SB-5, ID-3, ID-4): the stamped tables and the selection.
-    // Every reference to an old ImplHash is replaced through the mapping; the
-    // dependency-family increment converts no implementation, so any
-    // remaining reference is unmapped and refuses (RF-39).
-    let impl_map: BTreeMap<String, String> = BTreeMap::new();
+    // Every reference to an old ImplHash is replaced through the mapping of
+    // the converted declarations; the body-family increment converts no
+    // further implementation, so any remaining reference is unmapped and
+    // refuses (RF-39).
     let entry_point = match &program.selection.entry_point {
         Some(old) => Some(mapped_impl(&impl_map, old)?),
         None => None,
@@ -871,16 +878,17 @@ fn convert_package(
     };
 
     // MS-5 (RF-43): the publication closure validates over the candidate's
-    // own publication view.
+    // own publication view. The stamped tables stay in the view: the closure
+    // matches the claimed binding, export and structure-binding tuples
+    // against the version-stamped rows in both directions, so a converted
+    // publication that carries them — for example a binding that selects the
+    // converted foreign declaration — closes exactly like an imported one.
     {
         let version_hash = Server::unified_version_hash(&candidate)?;
         let document = candidate.tables["versions"][version_hash]["selected_manifest"].clone();
         let claimed: llmlang_spg::selected_manifest::SelectedManifest =
             serde_json::from_value(document).map_err(validation)?;
-        let mut view = candidate.package();
-        for table in ["versions", "bindings", "exports", "structure_bindings"] {
-            view.tables.get_mut(table).expect("unified table set").clear();
-        }
+        let view = candidate.package();
         let graph =
             llmlang_spg::Graph::from_named_package(&view, Some(&name)).map_err(validation)?;
         llmlang_spg::graph_membership::validate_membership_closure(&graph, &claimed).map_err(
@@ -895,7 +903,8 @@ fn convert_package(
         candidate.tables.get_mut(table).expect("unified table set").clear();
     }
     server.validate_edit(&mut candidate)?;
-    // S12 (VF-4, RF-48): the dependency-family increment converts no body, so
+    // S12 (VF-4, RF-48): the increment converts foreign declarations — which
+    // carry no body and derive no call obligation — and no source body, so
     // the derived obligation set is empty and the formal re-verification has
     // nothing mandatory to check. A derived obligation would need the row 112
     // integration and the verification gate; refuse fail-closed.
@@ -1018,7 +1027,7 @@ fn convert_package(
         "package_path": format!("packages/{name}/{new_id}"),
         "unchanged_tables": unchanged_tables,
         "imports": import_records,
-        "functions": [],
+        "functions": function_records,
         "bindings": [],
     });
     if let Some(new_entry) = &candidate.selection.entry_point {
@@ -1046,23 +1055,25 @@ fn mapped_impl(map: &BTreeMap<String, String>, old: &str) -> Result<String> {
 }
 
 /// S7 (OR-7): classify the legacy function rows, order them by their local
-/// direct-call pins and refuse. The callee conversion of the plan items 111
-/// and 112 is not integrated: a foreign declaration passes the baseline
-/// FG-2/FG-3 checks and refuses at the FG-4 ABI-proof gate (RF-30, D-4), a
-/// local source body refuses at the projection gate (RF-32, D-2), an
-/// unrecognized shape refuses (RF-31) and a pin cycle refuses with its chain
-/// (RF-33). Because the callee conversion is refused, the first row in the
-/// callee-before-caller order is also the first refusal.
+/// direct-call pins and convert. A foreign declaration passes the baseline
+/// FG-2/FG-3 checks and converts at the FG-4 ABI-compatibility proof (D-4,
+/// plan item 111); a local source body refuses at the projection gate
+/// (RF-32, D-2), an unrecognized shape refuses (RF-31) and a pin cycle
+/// refuses with its chain (RF-33). Because the callee conversion of the plan
+/// item 112 is not integrated, the first local row in the callee-before-
+/// caller order is the first refusal. Returns the old-to-new ImplHash
+/// mapping of the converted declarations (ID-3) beside their MP-1 mapping
+/// records.
 fn convert_functions(
     manifest: &Manifest,
     legacy_rows: &Rows,
     migrated: &llmlang_spg::unified_imports::MigratedImports,
-    tables: &Tables,
-) -> Result<()> {
+    tables: &mut Tables,
+) -> Result<(BTreeMap<String, String>, Vec<Value>)> {
     /// The stored shape of one legacy row after the IM-6 materialization.
     enum Shape {
         Local,
-        Foreign(String),
+        Foreign,
     }
     // Classification (RF-31) and pin extraction precede the order check.
     let mut pending: BTreeMap<
@@ -1076,22 +1087,23 @@ fn convert_functions(
         let (shape, pins) = if let Some(source) = body.as_str() {
             let pins = upgrade::exact_call_pins(source)?;
             (Shape::Local, pins)
-        } else if let Some(import_hash) = body["foreign"]["import_hash"].as_str() {
-            (Shape::Foreign(import_hash.to_owned()), Vec::new())
+        } else if body["foreign"]["import_hash"].is_string() {
+            (Shape::Foreign, Vec::new())
         } else {
             return Err(validation("missing legacy function body"));
         };
         pending.insert(old.clone(), (shape, pins, row.clone()));
     }
     // OR-7: a function is ready when every local callee is converted; ties
-    // go to the smallest historical key (the BTreeMap order). The
-    // dependency-family increment converts no row: the first row in the
-    // callee-before-caller order refuses with its specification gate.
+    // go to the smallest historical key (the BTreeMap order). Foreign
+    // declarations carry no pins and convert first.
     let local: BTreeSet<String> = pending.keys().cloned().collect();
     let mut converted: BTreeSet<String> = BTreeSet::new();
+    let mut impl_map: BTreeMap<String, String> = BTreeMap::new();
+    let mut records: Vec<Value> = Vec::new();
     loop {
         if pending.is_empty() {
-            return Ok(());
+            return Ok((impl_map, records));
         }
         let ready = pending
             .iter()
@@ -1123,26 +1135,185 @@ fn convert_functions(
                     "function {ready} uses the stored source body, which the canonical AST does not admit"
                 )));
             }
-            Shape::Foreign(import_hash) => {
-                // FG-2/FG-3 through the baseline primitive: the historical
-                // provider, the exact target and the native mapping. FG-4
-                // (D-4, fail-closed): the ABI-proof gate stays closed until
-                // the plan item 111 integration, so the converted declaration
-                // is never stored.
-                llmlang_spg::unified_imports::migrate_foreign_body(
-                    manifest, legacy_rows, migrated, &row,
-                )
-                .map_err(validation)?;
-                let abi = legacy_rows
-                    .get(&import_hash)
-                    .and_then(|provider| provider["provider"]["abi"].as_str())
-                    .ok_or_else(|| validation("missing historical provider"))?;
-                return Err(validation(format!(
-                    "no ABI proof for {abi}: callingConvention cannot be derived"
-                )));
+            Shape::Foreign => {
+                let (new_impl, record) = convert_foreign_declaration(
+                    manifest, legacy_rows, migrated, tables, &ready, &row,
+                )?;
+                impl_map.insert(ready, new_impl);
+                records.push(record);
             }
         }
     }
+}
+
+/// FG-1 to FG-6 for one historical foreign declaration (plan item 111). The
+/// baseline FG-2/FG-3 checks run through `migrate_foreign_body`; the FG-4
+/// gate (D-4) proves the ABI compatibility from recorded data before the
+/// convention is converted: the historical foreign_effect and foreign_abi
+/// contract rules have no unified envelope projection (U-FN-10) and refuse,
+/// and `prove_foreign_abi_compatibility` classifies the recorded signature
+/// under the 051-052 model on the historical provider ABI with the exact
+/// inputs the unified build re-derives — an ambiguous or potentially
+/// incompatible surface refuses with the RF-30 diagnostic. The proven
+/// declaration converts into the unified canonical foreign envelope under
+/// the ADR-074 identity (FG-5, FG-6, BD-6 to BD-8): the signature hash, the
+/// provided contract and the exact target scope are kept, the BodyHash and
+/// ImplHash re-derive under the unified formulas, and the old row is
+/// replaced so no old ImplHash remains (ID-4). Returns the new ImplHash and
+/// the MP-1 mapping record of the conversion.
+fn convert_foreign_declaration(
+    manifest: &Manifest,
+    legacy_rows: &Rows,
+    migrated: &llmlang_spg::unified_imports::MigratedImports,
+    tables: &mut Tables,
+    old_impl: &str,
+    row: &Value,
+) -> Result<(String, Value)> {
+    let import_hash = row["canonical_body"]["foreign"]["import_hash"]
+        .as_str()
+        .ok_or_else(|| validation("missing legacy function body"))?
+        .to_owned();
+    let abi = legacy_rows
+        .get(&import_hash)
+        .and_then(|provider| provider["provider"]["abi"].as_str())
+        .ok_or_else(|| validation("missing historical provider"))?
+        .to_owned();
+    let provided = row["provided_contract_hash"]
+        .as_str()
+        .ok_or_else(|| validation("missing provided contract"))?
+        .to_owned();
+    let declaration = llmlang_spg::unified_imports::migrate_foreign_body(
+        manifest, legacy_rows, migrated, row,
+    )
+    .map_err(validation)?;
+    // The historical foreign contract rules. Neither predicate has a
+    // unified foreign envelope projection: the envelope carries exactly the
+    // library, type, symbol and calling convention, and the unified build
+    // emits the declaration without an ownership effect or explicit call
+    // ABI, so carrying either would silently drop recorded semantics.
+    let (effect, call_abi) = foreign_contract_rules(&tables["contract_rules"], &provided)?;
+    if effect.is_some() {
+        return Err(validation(format!(
+            "historical foreign declaration {old_impl} carries a foreign ownership effect, which has no unified foreign envelope projection"
+        )));
+    }
+    if call_abi.is_some() {
+        return Err(validation(format!(
+            "historical foreign declaration {old_impl} carries explicit foreign ABI options, which have no unified foreign envelope projection"
+        )));
+    }
+    // FG-4 (D-4): the ABI-compatibility proof over the recorded signature.
+    // The unified build classifies the emitted call from exactly these
+    // inputs, so a classification failure is the RF-30 refusal of the
+    // conversion.
+    let signature_hash = row["function_signature_hash"]
+        .as_str()
+        .ok_or_else(|| validation("missing function signature hash"))?
+        .to_owned();
+    let signature = llmlang_spg::resolve_function_signature(
+        manifest,
+        &signature_hash,
+        tables["function_signatures"]
+            .get(&signature_hash)
+            .and_then(|row| row["function_signature_content"].as_str())
+            .ok_or_else(|| validation(format!("unresolved function signature {signature_hash}")))?,
+    )
+    .map_err(validation)?;
+    let parameters: Vec<Value> = signature.typed["parameters"]
+        .as_array()
+        .ok_or_else(|| validation("missing foreign signature parameters"))?
+        .iter()
+        .map(|parameter| parameter["type"].clone())
+        .collect();
+    let scope = llmlang_spg::target_scope(row).map_err(validation)?;
+    llmlang_spg::unified_imports::prove_foreign_abi_compatibility(
+        &abi,
+        scope,
+        &manifest.language_version,
+        &parameters,
+        &signature.typed["result"],
+    )
+    .map_err(|error| {
+        validation(format!(
+            "no ABI proof for {abi}: callingConvention cannot be derived ({error})"
+        ))
+    })?;
+    // The unified row. The declaration resolved its exact `(library, type)`
+    // slot through `migrate_foreign_body`, so the envelope admission of the
+    // candidate re-derives (FG-5).
+    let ast = declaration.canonical_body().map_err(validation)?;
+    let function = llmlang_spg::semantic_identity::SemanticFunction::new(
+        &signature_hash,
+        ast,
+        &provided,
+        scope.0,
+        scope.1,
+    )
+    .map_err(validation)?;
+    let new_impl = function.impl_hash.clone();
+    let new_row = function.to_row().map_err(validation)?;
+    let record = json!({
+        "old_impl_hash": old_impl,
+        "new_impl_hash": new_impl,
+        "new_body_hash": function.body_hash,
+        "symbol": declaration.symbol,
+        "library": declaration.library,
+        "type": declaration.kind.as_str(),
+    });
+    let functions = tables.get_mut("functions").expect("unified table set");
+    functions.remove(old_impl);
+    if let Some(prior) = functions.insert(new_impl.clone(), new_row.clone()) {
+        if prior != new_row {
+            // ID-5: rows mapping to one new identity carry identical
+            // payloads by construction; anything else is a crafted archive.
+            return Err(validation(format!(
+                "historical row {old_impl} and an existing functions row collide on the unified identity {new_impl} with different payloads"
+            )));
+        }
+    }
+    Ok((new_impl, record))
+}
+
+/// The historical foreign contract rules of one provided contract: the
+/// ownership effect and the explicit call ABI predicates, read with the same
+/// `{contract_hash}:{rule}` prefix scan and canonicality checks the
+/// `Package::foreign_effect` primitives apply.
+fn foreign_contract_rules(
+    rules: &Rows,
+    provided: &str,
+) -> Result<(Option<llmlang_spg::CImportEffect>, Option<llmlang_spg::CImportCallAbi>)> {
+    let mut effect = None;
+    let mut call_abi = None;
+    let prefix = format!("{provided}:");
+    for (_, row) in rules
+        .range(prefix.clone()..)
+        .take_while(|(key, _)| key.starts_with(&prefix))
+    {
+        match row["kind"].as_str() {
+            Some(kind) if kind == llmlang_spg::FOREIGN_EFFECT_RULE => {
+                let value: llmlang_spg::CImportEffect =
+                    serde_json::from_value(row["predicate"].clone()).map_err(validation)?;
+                if effect.replace(value).is_some() {
+                    return Err(validation("a foreign contract may declare one C import effect"));
+                }
+            }
+            Some(kind) if kind == llmlang_spg::FOREIGN_ABI_RULE => {
+                let value: llmlang_spg::CImportCallAbi =
+                    serde_json::from_value(row["predicate"].clone()).map_err(validation)?;
+                if serde_json::to_value(&value).map_err(validation)? != row["predicate"]
+                    || value.pointer_only.windows(2).any(|pair| pair[0] >= pair[1])
+                    || (value.pointer_only.is_empty() && value.variadic_after.is_none())
+                {
+                    return Err(validation("foreign ABI options must be canonical and nonempty"));
+                }
+                if call_abi.replace(value).is_some() {
+                    return Err(validation("a foreign contract may specify one C call ABI"));
+                }
+            }
+            _ => {}
+        }
+    }
+    Ok((effect, call_abi))
 }
 
 /// The RF-33 chain, built like the OR-3 chain: from the smallest remaining
