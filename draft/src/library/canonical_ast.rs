@@ -1010,11 +1010,25 @@ pub enum Statement {
     /// fail closed). Every arm's pattern constructor must match the
     /// scrutinee's sum form, and admission requires exhaustive coverage: the
     /// constructor arms cover the scrutinee variants completely, or a single
-    /// top-level catch-all (wildcard or binding) arm is present. Match
-    /// guards and expression-position matches fail closed until a temporary
-    /// binding scheme exists; arm scopes work like blocks.
+    /// top-level catch-all (wildcard or binding) arm is present. A match in
+    /// a value position ends every arm with the same temporary binding (see
+    /// [`Statement::TempLet`]). Match guards fail closed in this increment;
+    /// arm scopes work like blocks.
     #[serde(rename = "match")]
     Match { scrutinee: Expression, arms: Vec<MatchArm> },
+    /// A join-point temporary binding: the last statement of an `if` branch
+    /// or a `match` arm where every branch of the owning statement ends with
+    /// the same temporary. Exactly one branch runs, so the temporary is
+    /// bound exactly once on every path that reaches the join, and it stays
+    /// visible after the owning statement like a local declared at that
+    /// position — the cross-branch scope that a plain `let` inside a branch
+    /// cannot provide. This is how a value-position `if` or `match` is
+    /// expressed without assignment nodes or expression-level control flow:
+    /// the branches bind the temporary and the consumers read it. The type
+    /// is explicit and every branch initializer must have exactly that type;
+    /// a branch that exits instead of binding the temporary fails closed.
+    #[serde(rename = "temp_let")]
+    TempLet { id: u32, ty: BodyType, initializer: Expression },
 }
 
 /// One arm pattern of a statement match. Constructor payloads are nested
@@ -1166,6 +1180,22 @@ pub enum AuthoredExpression {
         left: Box<AuthoredExpression>,
         right: Box<AuthoredExpression>,
     },
+    /// An authored value-position `if` outside the function tail: both
+    /// branches carry their statements and their value. Normalization hoists
+    /// it into an if statement whose branches end with the same temporary
+    /// binding, and the expression becomes a reference to that temporary.
+    ValueIf {
+        ty: BodyType,
+        condition: Box<AuthoredExpression>,
+        then_statements: Vec<AuthoredStatement>,
+        then_value: Box<AuthoredExpression>,
+        else_statements: Vec<AuthoredStatement>,
+        else_value: Box<AuthoredExpression>,
+    },
+    /// An authored value-position `match`: every arm carries its statements
+    /// and its value, and normalization lowers it into a statement match
+    /// whose arms end with the same temporary binding.
+    ValueMatch { ty: BodyType, scrutinee: Box<AuthoredExpression>, arms: Vec<AuthoredValueArm> },
 }
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum AuthoredStatement {
@@ -1207,6 +1237,15 @@ pub struct AuthoredMatchArm {
     pub statements: Vec<AuthoredStatement>,
 }
 
+/// The authored form of one arm of a value-position match: the pattern, the
+/// arm statements and the value the arm produces.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AuthoredValueArm {
+    pub pattern: AuthoredPattern,
+    pub statements: Vec<AuthoredStatement>,
+    pub value: AuthoredExpression,
+}
+
 /// The authored form of one closure capture: the outer binding's source
 /// name and the resolved ownership role.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -1232,13 +1271,53 @@ pub struct AuthoredRecordField {
     pub value: AuthoredExpression,
 }
 
-fn next_id(next: &mut u32) -> Result<u32> {
-    let id = *next;
-    *next = next.checked_add(1).ok_or_else(|| invalid("too many AST bindings"))?;
+/// Compiler-introduced temporary bindings — the join points of value-position
+/// control flow — take their identifiers from the upper half of the `u32`
+/// identifier space. The two half-spaces are disjoint by construction: a
+/// user binding never reaches the base (allocation stops with an error) and
+/// a temporary never starts below it, so one `binding` reference always
+/// resolves in exactly one space and a temporary can never merge with a
+/// user binding.
+pub(crate) const TEMPORARY_ID_BASE: u32 = 1 << 31;
+
+/// The identifier allocation state of one normalization or validation pass.
+/// User bindings (parameters, locals, pattern and closure bindings) are
+/// numbered from zero in traversal order; temporaries have their own counter
+/// in the reserved upper half, numbered at their join statement in the same
+/// traversal order.
+#[derive(Debug, Default, PartialEq, Eq)]
+struct BindingIds {
+    user: u32,
+    temporary: u32,
+}
+
+fn next_id(next: &mut BindingIds) -> Result<u32> {
+    if next.user >= TEMPORARY_ID_BASE {
+        return Err(invalid("too many AST bindings"));
+    }
+    let id = next.user;
+    next.user += 1;
     Ok(id)
 }
 
-fn normalize_expr(expr: &AuthoredExpression, scopes: &[BTreeMap<String, u32>], next: &mut u32) -> Result<Expression> {
+/// The next temporary identifier. The traversal order of normalization and
+/// of validation is the same, so both passes number a join temporary
+/// identically and admission can replay the sequence exactly.
+fn next_temporary_id(next: &mut BindingIds) -> Result<u32> {
+    let index = next.temporary;
+    let id = TEMPORARY_ID_BASE
+        .checked_add(index)
+        .ok_or_else(|| invalid("too many AST temporaries"))?;
+    next.temporary = index + 1;
+    Ok(id)
+}
+
+fn normalize_expr(
+    expr: &AuthoredExpression,
+    scopes: &mut Vec<BTreeMap<String, u32>>,
+    next: &mut BindingIds,
+    hoisted: &mut Vec<Statement>,
+) -> Result<Expression> {
     Ok(match expr {
         AuthoredExpression::Bool(value) => Expression::Bool { value: *value },
         AuthoredExpression::I64(value) => Expression::I64 { value: *value },
@@ -1254,12 +1333,12 @@ fn normalize_expr(expr: &AuthoredExpression, scopes: &[BTreeMap<String, u32>], n
         AuthoredExpression::PackageCall { reference, signature, arguments } => Expression::PackageCall {
             reference: reference.clone(),
             signature: signature.clone(),
-            arguments: arguments.iter().map(|arg| normalize_expr(arg, scopes, next)).collect::<Result<Vec<_>>>()?,
+            arguments: arguments.iter().map(|arg| normalize_expr(arg, scopes, next, hoisted)).collect::<Result<Vec<_>>>()?,
         },
         AuthoredExpression::DirectCall { reference, signature, arguments } => Expression::DirectCall {
             reference: reference.clone(),
             signature: signature.clone(),
-            arguments: arguments.iter().map(|arg| normalize_expr(arg, scopes, next)).collect::<Result<Vec<_>>>()?,
+            arguments: arguments.iter().map(|arg| normalize_expr(arg, scopes, next, hoisted)).collect::<Result<Vec<_>>>()?,
         },
         AuthoredExpression::LayoutQuery { reference } => Expression::LayoutQuery { reference: reference.clone() },
         AuthoredExpression::RecordLiteral { type_hash, fields } => Expression::RecordLiteral {
@@ -1268,104 +1347,104 @@ fn normalize_expr(expr: &AuthoredExpression, scopes: &[BTreeMap<String, u32>], n
                 Ok(RecordField {
                     name: field.name.clone(),
                     ty: field.ty.clone(),
-                    value: normalize_expr(&field.value, scopes, next)?,
+                    value: normalize_expr(&field.value, scopes, next, hoisted)?,
                 })
             }).collect::<Result<Vec<_>>>()?,
         },
         AuthoredExpression::FieldAccess { base, field, ty } => Expression::FieldAccess {
-            base: Box::new(normalize_expr(base, scopes, next)?),
+            base: Box::new(normalize_expr(base, scopes, next, hoisted)?),
             field: field.clone(),
             ty: ty.clone(),
         },
         AuthoredExpression::MethodCall { receiver, receiver_mode, reference, signature, arguments } => {
             Expression::MethodCall {
-                receiver: Box::new(normalize_expr(receiver, scopes, next)?),
+                receiver: Box::new(normalize_expr(receiver, scopes, next, hoisted)?),
                 receiver_mode: *receiver_mode,
                 reference: reference.clone(),
                 signature: signature.clone(),
-                arguments: arguments.iter().map(|arg| normalize_expr(arg, scopes, next)).collect::<Result<Vec<_>>>()?,
+                arguments: arguments.iter().map(|arg| normalize_expr(arg, scopes, next, hoisted)).collect::<Result<Vec<_>>>()?,
             }
         }
         AuthoredExpression::IntegerConversion { source, target, mode, operand } => Expression::IntegerConversion {
             source: *source, target: *target, mode: *mode,
-            operand: Box::new(normalize_expr(operand, scopes, next)?),
+            operand: Box::new(normalize_expr(operand, scopes, next, hoisted)?),
         },
         AuthoredExpression::CheckedArithmetic { operator, left, right } => Expression::CheckedArithmetic {
             operator: *operator,
-            left: Box::new(normalize_expr(left, scopes, next)?),
-            right: Box::new(normalize_expr(right, scopes, next)?),
+            left: Box::new(normalize_expr(left, scopes, next, hoisted)?),
+            right: Box::new(normalize_expr(right, scopes, next, hoisted)?),
         },
         AuthoredExpression::FloatArithmetic { operator, left, right } => Expression::FloatArithmetic {
             operator: *operator,
-            left: Box::new(normalize_expr(left, scopes, next)?),
-            right: Box::new(normalize_expr(right, scopes, next)?),
+            left: Box::new(normalize_expr(left, scopes, next, hoisted)?),
+            right: Box::new(normalize_expr(right, scopes, next, hoisted)?),
         },
         AuthoredExpression::FloatNegate { operand } => Expression::FloatNegate {
-            operand: Box::new(normalize_expr(operand, scopes, next)?),
+            operand: Box::new(normalize_expr(operand, scopes, next, hoisted)?),
         },
         AuthoredExpression::FloatCompare { operator, left, right } => Expression::FloatCompare {
             operator: *operator,
-            left: Box::new(normalize_expr(left, scopes, next)?),
-            right: Box::new(normalize_expr(right, scopes, next)?),
+            left: Box::new(normalize_expr(left, scopes, next, hoisted)?),
+            right: Box::new(normalize_expr(right, scopes, next, hoisted)?),
         },
         AuthoredExpression::FloatCast { source, target, operand } => Expression::FloatCast {
             source: *source,
             target: *target,
-            operand: Box::new(normalize_expr(operand, scopes, next)?),
+            operand: Box::new(normalize_expr(operand, scopes, next, hoisted)?),
         },
         AuthoredExpression::FloatToBits { ty, operand } => Expression::FloatToBits {
             ty: *ty,
-            operand: Box::new(normalize_expr(operand, scopes, next)?),
+            operand: Box::new(normalize_expr(operand, scopes, next, hoisted)?),
         },
         AuthoredExpression::FloatFromBits { ty, operand } => Expression::FloatFromBits {
             ty: *ty,
-            operand: Box::new(normalize_expr(operand, scopes, next)?),
+            operand: Box::new(normalize_expr(operand, scopes, next, hoisted)?),
         },
         AuthoredExpression::F80FromWords { sign_exponent, significand } => Expression::F80FromWords {
-            sign_exponent: Box::new(normalize_expr(sign_exponent, scopes, next)?),
-            significand: Box::new(normalize_expr(significand, scopes, next)?),
+            sign_exponent: Box::new(normalize_expr(sign_exponent, scopes, next, hoisted)?),
+            significand: Box::new(normalize_expr(significand, scopes, next, hoisted)?),
         },
         AuthoredExpression::F80SignExponent { operand } => Expression::F80SignExponent {
-            operand: Box::new(normalize_expr(operand, scopes, next)?),
+            operand: Box::new(normalize_expr(operand, scopes, next, hoisted)?),
         },
         AuthoredExpression::F80Significand { operand } => Expression::F80Significand {
-            operand: Box::new(normalize_expr(operand, scopes, next)?),
+            operand: Box::new(normalize_expr(operand, scopes, next, hoisted)?),
         },
         AuthoredExpression::WordCast { source, target, operand } => Expression::WordCast {
             source: *source,
             target: *target,
-            operand: Box::new(normalize_expr(operand, scopes, next)?),
+            operand: Box::new(normalize_expr(operand, scopes, next, hoisted)?),
         },
         AuthoredExpression::U128 { value } => Expression::U128 { value: value.clone() },
         AuthoredExpression::F80FromInteger { ty, operand } => Expression::F80FromInteger {
             ty: *ty,
-            operand: Box::new(normalize_expr(operand, scopes, next)?),
+            operand: Box::new(normalize_expr(operand, scopes, next, hoisted)?),
         },
         AuthoredExpression::F80ToInteger { ty, mode, operand } => Expression::F80ToInteger {
             ty: *ty,
             mode: *mode,
-            operand: Box::new(normalize_expr(operand, scopes, next)?),
+            operand: Box::new(normalize_expr(operand, scopes, next, hoisted)?),
         },
         AuthoredExpression::SomeInteger { payload, operand } => Expression::SomeInteger {
             payload: *payload,
-            operand: Box::new(normalize_expr(operand, scopes, next)?),
+            operand: Box::new(normalize_expr(operand, scopes, next, hoisted)?),
         },
         AuthoredExpression::OptionNone { payload } => Expression::OptionNone { payload: *payload },
         AuthoredExpression::Some { operand } => Expression::Some {
-            operand: Box::new(normalize_expr(operand, scopes, next)?),
+            operand: Box::new(normalize_expr(operand, scopes, next, hoisted)?),
         },
         AuthoredExpression::None { payload } => Expression::None { payload: payload.clone() },
         AuthoredExpression::Ok { operand } => Expression::Ok {
-            operand: Box::new(normalize_expr(operand, scopes, next)?),
+            operand: Box::new(normalize_expr(operand, scopes, next, hoisted)?),
         },
         AuthoredExpression::Err { operand } => Expression::Err {
-            operand: Box::new(normalize_expr(operand, scopes, next)?),
+            operand: Box::new(normalize_expr(operand, scopes, next, hoisted)?),
         },
         AuthoredExpression::Try { operand } => Expression::Try {
-            operand: Box::new(normalize_expr(operand, scopes, next)?),
+            operand: Box::new(normalize_expr(operand, scopes, next, hoisted)?),
         },
         AuthoredExpression::Await { operand } => Expression::Await {
-            operand: Box::new(normalize_expr(operand, scopes, next)?),
+            operand: Box::new(normalize_expr(operand, scopes, next, hoisted)?),
         },
         AuthoredExpression::CallbackCall { parameter, arguments } => {
             if parameter.is_empty() {
@@ -1374,7 +1453,7 @@ fn normalize_expr(expr: &AuthoredExpression, scopes: &[BTreeMap<String, u32>], n
             Expression::CallbackCall {
                 parameter: scopes.iter().rev().find_map(|scope| scope.get(parameter)).copied()
                     .ok_or_else(|| invalid("unresolved callback parameter"))?,
-                arguments: arguments.iter().map(|arg| normalize_expr(arg, scopes, next)).collect::<Result<Vec<_>>>()?,
+                arguments: arguments.iter().map(|arg| normalize_expr(arg, scopes, next, hoisted)).collect::<Result<Vec<_>>>()?,
             }
         }
         AuthoredExpression::Closure { captures, parameters, result, statements } => {
@@ -1384,7 +1463,6 @@ fn normalize_expr(expr: &AuthoredExpression, scopes: &[BTreeMap<String, u32>], n
             // their own scope layered over the enclosing one, so captured
             // references keep their outer identifiers.
             let mut resolved_captures = Vec::with_capacity(captures.len());
-            let mut closure_scopes: Vec<BTreeMap<String, u32>> = scopes.to_vec();
             let mut scope = BTreeMap::new();
             for capture in captures {
                 if capture.name.is_empty() {
@@ -1404,8 +1482,9 @@ fn normalize_expr(expr: &AuthoredExpression, scopes: &[BTreeMap<String, u32>], n
                 }
                 resolved_parameters.push(ClosureParameter { id: *scope.get(&parameter.name).unwrap(), ty: parameter.ty.clone() });
             }
-            closure_scopes.push(scope);
-            let statements = normalize_block(statements, &mut closure_scopes, next)?;
+            scopes.push(scope);
+            let statements = normalize_block(statements, scopes, next)?;
+            scopes.pop();
             Expression::Closure {
                 captures: resolved_captures,
                 parameters: resolved_parameters,
@@ -1416,7 +1495,7 @@ fn normalize_expr(expr: &AuthoredExpression, scopes: &[BTreeMap<String, u32>], n
         AuthoredExpression::FloatDirectCall { reference, signature, arguments } => Expression::FloatDirectCall {
             reference: reference.clone(),
             signature: signature.clone(),
-            arguments: arguments.iter().map(|arg| normalize_expr(arg, scopes, next)).collect::<Result<Vec<_>>>()?,
+            arguments: arguments.iter().map(|arg| normalize_expr(arg, scopes, next, hoisted)).collect::<Result<Vec<_>>>()?,
         },
         AuthoredExpression::PrimitiveCall { reference, result } => {
             check_primitive_reference(reference)?;
@@ -1424,101 +1503,339 @@ fn normalize_expr(expr: &AuthoredExpression, scopes: &[BTreeMap<String, u32>], n
         }
         AuthoredExpression::WordShift { left_shift, operand, count } => Expression::WordShift {
             left_shift: *left_shift,
-            operand: Box::new(normalize_expr(operand, scopes, next)?),
+            operand: Box::new(normalize_expr(operand, scopes, next, hoisted)?),
             count: *count,
         },
         AuthoredExpression::DynamicWordShift { left_shift, operand, count } => Expression::DynamicWordShift {
             left_shift: *left_shift,
-            operand: Box::new(normalize_expr(operand, scopes, next)?),
-            count: Box::new(normalize_expr(count, scopes, next)?),
+            operand: Box::new(normalize_expr(operand, scopes, next, hoisted)?),
+            count: Box::new(normalize_expr(count, scopes, next, hoisted)?),
         },
         AuthoredExpression::BitwiseAnd { left, right } => Expression::BitwiseAnd {
-            left: Box::new(normalize_expr(left, scopes, next)?),
-            right: Box::new(normalize_expr(right, scopes, next)?),
+            left: Box::new(normalize_expr(left, scopes, next, hoisted)?),
+            right: Box::new(normalize_expr(right, scopes, next, hoisted)?),
         },
         AuthoredExpression::BitwiseOr { left, right } => Expression::BitwiseOr {
-            left: Box::new(normalize_expr(left, scopes, next)?),
-            right: Box::new(normalize_expr(right, scopes, next)?),
+            left: Box::new(normalize_expr(left, scopes, next, hoisted)?),
+            right: Box::new(normalize_expr(right, scopes, next, hoisted)?),
         },
         AuthoredExpression::BitwiseXor { left, right } => Expression::BitwiseXor {
-            left: Box::new(normalize_expr(left, scopes, next)?),
-            right: Box::new(normalize_expr(right, scopes, next)?),
+            left: Box::new(normalize_expr(left, scopes, next, hoisted)?),
+            right: Box::new(normalize_expr(right, scopes, next, hoisted)?),
         },
         AuthoredExpression::LogicalAnd { left, right } => Expression::LogicalAnd {
-            left: Box::new(normalize_expr(left, scopes, next)?),
-            right: Box::new(normalize_expr(right, scopes, next)?),
+            left: Box::new(normalize_expr(left, scopes, next, hoisted)?),
+            right: Box::new(normalize_expr(right, scopes, next, hoisted)?),
         },
         AuthoredExpression::LogicalOr { left, right } => Expression::LogicalOr {
-            left: Box::new(normalize_expr(left, scopes, next)?),
-            right: Box::new(normalize_expr(right, scopes, next)?),
+            left: Box::new(normalize_expr(left, scopes, next, hoisted)?),
+            right: Box::new(normalize_expr(right, scopes, next, hoisted)?),
         },
         AuthoredExpression::LogicalNot { operand } => Expression::LogicalNot {
-            operand: Box::new(normalize_expr(operand, scopes, next)?),
+            operand: Box::new(normalize_expr(operand, scopes, next, hoisted)?),
         },
         AuthoredExpression::Compare { operator, left, right } => Expression::Compare {
             operator: *operator,
-            left: Box::new(normalize_expr(left, scopes, next)?),
-            right: Box::new(normalize_expr(right, scopes, next)?),
+            left: Box::new(normalize_expr(left, scopes, next, hoisted)?),
+            right: Box::new(normalize_expr(right, scopes, next, hoisted)?),
         },
+        AuthoredExpression::ValueIf { ty, condition, then_statements, then_value, else_statements, else_value } => {
+            // The condition is evaluated first, so value forms inside it
+            // hoist before this if. The temporary is numbered at its join
+            // statement, before the branch interiors, and each branch ends
+            // by binding it; the expression itself reads the temporary.
+            let condition = normalize_expr(condition, scopes, next, hoisted)?;
+            let id = next_temporary_id(next)?;
+            let then_branch = normalize_value_branch(then_statements, then_value, scopes, next, id, ty)?;
+            let else_branch = normalize_value_branch(else_statements, else_value, scopes, next, id, ty)?;
+            hoisted.push(Statement::If { condition, then_branch, else_branch });
+            Expression::Binding { id }
+        }
+        AuthoredExpression::ValueMatch { ty, scrutinee, arms } => {
+            // The scrutinee normalizes first; pattern bindings then take
+            // their user identifiers in arm order exactly like a statement
+            // match, the temporary is numbered at the match, and every arm
+            // ends by binding it.
+            let scrutinee = normalize_expr(scrutinee, scopes, next, hoisted)?;
+            let id = next_temporary_id(next)?;
+            let mut normalized = Vec::with_capacity(arms.len());
+            for arm in arms {
+                let (pattern, bindings) = normalize_pattern(&arm.pattern, next)?;
+                scopes.push(BTreeMap::new());
+                let scope = scopes.last_mut().unwrap();
+                for (name, binding) in &bindings {
+                    if scope.insert(name.clone(), *binding).is_some() {
+                        return Err(invalid("duplicate pattern binding name"));
+                    }
+                }
+                let mut statements = Vec::new();
+                for item in &arm.statements {
+                    normalize_statement(item, scopes, next, &mut statements)?;
+                }
+                let initializer = normalize_expr(&arm.value, scopes, next, &mut statements)?;
+                scopes.pop();
+                statements.push(Statement::TempLet { id, ty: ty.clone(), initializer });
+                normalized.push(MatchArm { pattern, statements });
+            }
+            hoisted.push(Statement::Match { scrutinee, arms: normalized });
+            Expression::Binding { id }
+        }
     })
 }
 
-fn normalize_block(input: &[AuthoredStatement], scopes: &mut Vec<BTreeMap<String, u32>>, next: &mut u32)
-    -> Result<Vec<Statement>>
-{
+/// Normalize the statements of one block into a fresh scope, like a block.
+fn normalize_block(
+    input: &[AuthoredStatement],
+    scopes: &mut Vec<BTreeMap<String, u32>>,
+    next: &mut BindingIds,
+) -> Result<Vec<Statement>> {
     scopes.push(BTreeMap::new());
     let mut statements = Vec::new();
     for item in input {
-        statements.push(match item {
-            AuthoredStatement::Let { name, ty, initializer } => {
-                if name.is_empty() { return Err(invalid("empty local name")); }
-                let initializer = normalize_expr(initializer, scopes, next)?;
-                let id = next_id(next)?;
-                scopes.last_mut().unwrap().insert(name.clone(), id);
-                Statement::Let { id, ty: ty.clone(), initializer }
-            }
-            AuthoredStatement::Block(items) => Statement::Block { statements: normalize_block(items, scopes, next)? },
-            AuthoredStatement::If { condition, then_branch, else_branch } => Statement::If {
-                condition: normalize_expr(condition, scopes, next)?,
-                then_branch: normalize_block(then_branch, scopes, next)?,
-                else_branch: normalize_block(else_branch, scopes, next)?,
-            },
-            AuthoredStatement::Return(value) => Statement::Return { value: normalize_expr(value, scopes, next)? },
-            AuthoredStatement::Fail(error) => Statement::Fail { error: *error },
-            AuthoredStatement::Discard(value) => Statement::Discard { value: normalize_expr(value, scopes, next)? },
-            AuthoredStatement::Match { scrutinee, arms } => {
-                // The scrutinee normalizes first; pattern bindings then take
-                // their identifiers in arm order, nesting outside-in, and
-                // each arm's statements normalize in their own scope, like a
-                // block. Renaming a pattern binding never changes identity.
-                let scrutinee = normalize_expr(scrutinee, scopes, next)?;
-                let mut normalized = Vec::with_capacity(arms.len());
-                for arm in arms {
-                    let (pattern, bindings) = normalize_pattern(&arm.pattern, next)?;
-                    scopes.push(BTreeMap::new());
-                    let scope = scopes.last_mut().unwrap();
-                    for (name, id) in &bindings {
-                        if scope.insert(name.clone(), *id).is_some() {
-                            return Err(invalid("duplicate pattern binding name"));
-                        }
-                    }
-                    let statements = normalize_block(&arm.statements, scopes, next)?;
-                    scopes.pop();
-                    normalized.push(MatchArm { pattern, statements });
-                }
-                Statement::Match { scrutinee, arms: normalized }
-            }
-        });
+        normalize_statement(item, scopes, next, &mut statements)?;
     }
     scopes.pop();
     Ok(statements)
 }
 
+/// Normalize one statement into the list of its block. A value-position if
+/// or match inside the statement's expressions hoists its own statement into
+/// the same list right before this statement — the hoisting that keeps the
+/// authored tree purely structural — and the statement then reads the
+/// temporary. The hoisting order rule is checked once up front by
+/// [`check_value_forms`], so appending in traversal order preserves the
+/// evaluation order.
+fn normalize_statement(
+    item: &AuthoredStatement,
+    scopes: &mut Vec<BTreeMap<String, u32>>,
+    next: &mut BindingIds,
+    statements: &mut Vec<Statement>,
+) -> Result<()> {
+    let mut hoisted = Vec::new();
+    let statement = match item {
+        AuthoredStatement::Let { name, ty, initializer } => {
+            if name.is_empty() { return Err(invalid("empty local name")); }
+            let initializer = normalize_expr(initializer, scopes, next, &mut hoisted)?;
+            let id = next_id(next)?;
+            scopes.last_mut().unwrap().insert(name.clone(), id);
+            Statement::Let { id, ty: ty.clone(), initializer }
+        }
+        AuthoredStatement::Block(items) => Statement::Block { statements: normalize_block(items, scopes, next)? },
+        AuthoredStatement::If { condition, then_branch, else_branch } => Statement::If {
+            condition: normalize_expr(condition, scopes, next, &mut hoisted)?,
+            then_branch: normalize_block(then_branch, scopes, next)?,
+            else_branch: normalize_block(else_branch, scopes, next)?,
+        },
+        AuthoredStatement::Return(value) => Statement::Return { value: normalize_expr(value, scopes, next, &mut hoisted)? },
+        AuthoredStatement::Fail(error) => Statement::Fail { error: *error },
+        AuthoredStatement::Discard(value) => Statement::Discard { value: normalize_expr(value, scopes, next, &mut hoisted)? },
+        AuthoredStatement::Match { scrutinee, arms } => {
+            // The scrutinee normalizes first; pattern bindings then take
+            // their identifiers in arm order, nesting outside-in, and
+            // each arm's statements normalize in their own scope, like a
+            // block. Renaming a pattern binding never changes identity.
+            let scrutinee = normalize_expr(scrutinee, scopes, next, &mut hoisted)?;
+            let mut normalized = Vec::with_capacity(arms.len());
+            for arm in arms {
+                let (pattern, bindings) = normalize_pattern(&arm.pattern, next)?;
+                scopes.push(BTreeMap::new());
+                let scope = scopes.last_mut().unwrap();
+                for (name, id) in &bindings {
+                    if scope.insert(name.clone(), *id).is_some() {
+                        return Err(invalid("duplicate pattern binding name"));
+                    }
+                }
+                let statements = normalize_block(&arm.statements, scopes, next)?;
+                scopes.pop();
+                normalized.push(MatchArm { pattern, statements });
+            }
+            Statement::Match { scrutinee, arms: normalized }
+        }
+    };
+    statements.extend(hoisted);
+    statements.push(statement);
+    Ok(())
+}
+
+/// Normalize one value branch of a value-position if: the branch statements
+/// and the branch value share one branch scope like a block, value forms in
+/// the value hoist into the branch before the binding, and the branch ends
+/// by binding the join temporary.
+fn normalize_value_branch(
+    statements: &[AuthoredStatement],
+    value: &AuthoredExpression,
+    scopes: &mut Vec<BTreeMap<String, u32>>,
+    next: &mut BindingIds,
+    id: u32,
+    ty: &BodyType,
+) -> Result<Vec<Statement>> {
+    scopes.push(BTreeMap::new());
+    let mut branch = Vec::new();
+    for item in statements {
+        normalize_statement(item, scopes, next, &mut branch)?;
+    }
+    let initializer = normalize_expr(value, scopes, next, &mut branch)?;
+    scopes.pop();
+    branch.push(Statement::TempLet { id, ty: ty.clone(), initializer });
+    Ok(branch)
+}
+
+/// Whether one authored expression is a plain value read: a literal or a
+/// name. Reading an immutable binding or a literal has no effect, so a
+/// value read may be moved past a hoisted value form unobservably.
+fn is_value_read(expr: &AuthoredExpression) -> bool {
+    matches!(
+        expr,
+        AuthoredExpression::Bool(_)
+            | AuthoredExpression::I64(_)
+            | AuthoredExpression::Integer { .. }
+            | AuthoredExpression::FloatLiteral { .. }
+            | AuthoredExpression::U128 { .. }
+            | AuthoredExpression::Name(_)
+    )
+}
+
+/// The operands of one authored expression in evaluation order. Value forms
+/// and closures carry statements and are visited by [`check_value_forms`]
+/// itself; they have no operand list here.
+fn authored_operands(expr: &AuthoredExpression) -> Vec<&AuthoredExpression> {
+    match expr {
+        AuthoredExpression::ValueIf { .. } | AuthoredExpression::ValueMatch { .. } | AuthoredExpression::Closure { .. } => Vec::new(),
+        AuthoredExpression::Name(_)
+        | AuthoredExpression::Bool(_)
+        | AuthoredExpression::I64(_)
+        | AuthoredExpression::Integer { .. }
+        | AuthoredExpression::FloatLiteral { .. }
+        | AuthoredExpression::U128 { .. }
+        | AuthoredExpression::LayoutQuery { .. }
+        | AuthoredExpression::OptionNone { .. }
+        | AuthoredExpression::None { .. }
+        | AuthoredExpression::PrimitiveCall { .. } => Vec::new(),
+        AuthoredExpression::IntegerConversion { operand, .. }
+        | AuthoredExpression::FloatNegate { operand }
+        | AuthoredExpression::FloatToBits { operand, .. }
+        | AuthoredExpression::FloatFromBits { operand, .. }
+        | AuthoredExpression::F80SignExponent { operand }
+        | AuthoredExpression::F80Significand { operand }
+        | AuthoredExpression::WordCast { operand, .. }
+        | AuthoredExpression::FloatCast { operand, .. }
+        | AuthoredExpression::F80FromInteger { operand, .. }
+        | AuthoredExpression::F80ToInteger { operand, .. }
+        | AuthoredExpression::SomeInteger { operand, .. }
+        | AuthoredExpression::Some { operand }
+        | AuthoredExpression::Ok { operand }
+        | AuthoredExpression::Err { operand }
+        | AuthoredExpression::Try { operand }
+        | AuthoredExpression::Await { operand }
+        | AuthoredExpression::WordShift { operand, .. }
+        | AuthoredExpression::LogicalNot { operand } => vec![operand],
+        AuthoredExpression::CheckedArithmetic { left, right, .. }
+        | AuthoredExpression::FloatArithmetic { left, right, .. }
+        | AuthoredExpression::FloatCompare { left, right, .. }
+        | AuthoredExpression::LogicalAnd { left, right }
+        | AuthoredExpression::LogicalOr { left, right }
+        | AuthoredExpression::BitwiseAnd { left, right }
+        | AuthoredExpression::BitwiseOr { left, right }
+        | AuthoredExpression::BitwiseXor { left, right }
+        | AuthoredExpression::Compare { left, right, .. } => vec![left, right],
+        AuthoredExpression::DynamicWordShift { operand, count, .. } => vec![operand, count],
+        AuthoredExpression::F80FromWords { sign_exponent, significand } => vec![sign_exponent, significand],
+        AuthoredExpression::RecordLiteral { fields, .. } => fields.iter().map(|field| &field.value).collect(),
+        AuthoredExpression::FieldAccess { base, .. } => vec![base],
+        AuthoredExpression::MethodCall { receiver, arguments, .. } => {
+            let mut operands = Vec::with_capacity(1 + arguments.len());
+            operands.push(receiver.as_ref());
+            operands.extend(arguments.iter());
+            operands
+        }
+        AuthoredExpression::DirectCall { arguments, .. }
+        | AuthoredExpression::PackageCall { arguments, .. }
+        | AuthoredExpression::FloatDirectCall { arguments, .. }
+        | AuthoredExpression::CallbackCall { arguments, .. } => arguments.iter().collect(),
+    }
+}
+
+/// The hoisting order rule over the statement tree: a value-position if or
+/// match hoists its statement before the enclosing statement, so every
+/// operand of its node that is evaluated earlier must be a value read.
+/// Moving a later read of an immutable binding past the hoisted control flow
+/// is unobservable, while moving an effectful operand (a call, checked
+/// arithmetic, a conversion) past it would reorder evaluation.
+fn check_value_forms(statements: &[AuthoredStatement]) -> Result<()> {
+    for statement in statements {
+        match statement {
+            AuthoredStatement::Let { initializer, .. } => {
+                check_value_forms_expr(initializer)?;
+            }
+            AuthoredStatement::Block(items) => check_value_forms(items)?,
+            AuthoredStatement::If { condition, then_branch, else_branch } => {
+                check_value_forms_expr(condition)?;
+                check_value_forms(then_branch)?;
+                check_value_forms(else_branch)?;
+            }
+            AuthoredStatement::Return(value) | AuthoredStatement::Discard(value) => {
+                check_value_forms_expr(value)?;
+            }
+            AuthoredStatement::Match { scrutinee, arms } => {
+                check_value_forms_expr(scrutinee)?;
+                for arm in arms {
+                    check_value_forms(&arm.statements)?;
+                }
+            }
+            AuthoredStatement::Fail(_) => {}
+        }
+    }
+    Ok(())
+}
+
+/// Check one expression tree and report whether it contains a value form.
+/// Inside one node, the operands evaluated before the first operand that
+/// contains a value form must all be value reads.
+fn check_value_forms_expr(expr: &AuthoredExpression) -> Result<bool> {
+    match expr {
+        AuthoredExpression::ValueIf { condition, then_statements, then_value, else_statements, else_value, .. } => {
+            check_value_forms_expr(condition)?;
+            check_value_forms(then_statements)?;
+            check_value_forms_expr(then_value)?;
+            check_value_forms(else_statements)?;
+            check_value_forms_expr(else_value)?;
+            Ok(true)
+        }
+        AuthoredExpression::ValueMatch { scrutinee, arms, .. } => {
+            check_value_forms_expr(scrutinee)?;
+            for arm in arms {
+                check_value_forms(&arm.statements)?;
+                check_value_forms_expr(&arm.value)?;
+            }
+            Ok(true)
+        }
+        AuthoredExpression::Closure { statements, .. } => {
+            check_value_forms(statements)?;
+            Ok(false)
+        }
+        _ => {
+            let operands = authored_operands(expr);
+            let mut hoists = Vec::with_capacity(operands.len());
+            for operand in &operands {
+                hoists.push(check_value_forms_expr(operand)?);
+            }
+            if let Some(first) = hoists.iter().position(|&hoists| hoists) {
+                if operands[..first].iter().any(|operand| !is_value_read(operand)) {
+                    return Err(invalid(
+                        "a value-position if or match cannot follow an operand with effects; bind that operand to a local first",
+                    ));
+                }
+            }
+            Ok(hoists.into_iter().any(|hoists| hoists))
+        }
+    }
+}
+
 /// Assign identifiers to one arm pattern's bindings in deterministic
 /// traversal order: the constructor tag comes first, then its payload
 /// outside-in. Unnamed constructor tags and wildcards consume no identifier.
-fn normalize_pattern(pattern: &AuthoredPattern, next: &mut u32) -> Result<(Pattern, Vec<(String, u32)>)> {
-    let recurse = |payload: &AuthoredPattern, next: &mut u32| normalize_pattern(payload, next);
+fn normalize_pattern(pattern: &AuthoredPattern, next: &mut BindingIds) -> Result<(Pattern, Vec<(String, u32)>)> {
+    let recurse = |payload: &AuthoredPattern, next: &mut BindingIds| normalize_pattern(payload, next);
     Ok(match pattern {
         AuthoredPattern::Wildcard => (Pattern::Wildcard, Vec::new()),
         AuthoredPattern::None => (Pattern::None, Vec::new()),
@@ -1544,7 +1861,7 @@ fn normalize_pattern(pattern: &AuthoredPattern, next: &mut u32) -> Result<(Patte
     })
 }
 
-fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut u32) -> Result<BodyType> {
+fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut BindingIds) -> Result<BodyType> {
     let scalar = |ty| Ok(BodyType::Scalar(ty));
     let float_operand = |ty: BodyType, what: &str| match ty {
         BodyType::Float(ty) => Ok(ty),
@@ -1970,7 +2287,7 @@ fn check_option_payload(payload: &BodyType) -> Result<()> {
 fn expr_type_checked(
     expr: &Expression,
     active: &BTreeMap<u32, BodyType>,
-    next: &mut u32,
+    next: &mut BindingIds,
     expected: &BodyType,
 ) -> Result<BodyType> {
     match expr {
@@ -2027,6 +2344,9 @@ fn statements_contain_sum_forms(statements: &[Statement]) -> bool {
         // A match statement is itself a sum form regardless of its arms'
         // contents.
         Statement::Match { .. } => true,
+        // A temporary binding is not a sum form by itself; its initializer
+        // decides.
+        Statement::TempLet { initializer, .. } => expr_contains_sum_form(initializer),
         Statement::Fail { .. } => false,
     })
 }
@@ -2049,6 +2369,7 @@ fn statements_contain_record_forms(statements: &[Statement]) -> bool {
         Statement::Match { scrutinee, arms } =>
             expr_contains_record_form(scrutinee)
                 || arms.iter().any(|arm| statements_contain_record_forms(&arm.statements)),
+        Statement::TempLet { initializer, .. } => expr_contains_record_form(initializer),
         Statement::Fail { .. } => false,
     })
 }
@@ -2241,6 +2562,7 @@ fn statements_contain_try(statements: &[Statement]) -> bool {
         Statement::Match { scrutinee, arms } =>
             expr_contains_try(scrutinee)
                 || arms.iter().any(|arm| statements_contain_try(&arm.statements)),
+        Statement::TempLet { initializer, .. } => expr_contains_try(initializer),
         Statement::Fail { .. } => false,
     })
 }
@@ -2281,6 +2603,7 @@ impl BoundaryFacts {
                         self.statements(&arm.statements);
                     }
                 }
+                Statement::TempLet { initializer, .. } => self.expr(initializer),
                 Statement::Fail { .. } => {}
             }
         }
@@ -2376,10 +2699,10 @@ impl BoundaryFacts {
 fn check_try_context(
     expr: &Expression,
     active: &BTreeMap<u32, BodyType>,
-    next: &mut u32,
+    next: &mut BindingIds,
     result: &BodyType,
 ) -> Result<()> {
-    let recurse = |expr: &Expression, next: &mut u32| check_try_context(expr, active, next, result);
+    let recurse = |expr: &Expression, next: &mut BindingIds| check_try_context(expr, active, next, result);
     match expr {
         Expression::Try { operand } => {
             let operand_type = expr_type(operand, active, next)?;
@@ -2482,7 +2805,7 @@ fn validate_closure(
     result: &BodyType,
     statements: &[Statement],
     active: &BTreeMap<u32, BodyType>,
-    next: &mut u32,
+    next: &mut BindingIds,
 ) -> Result<()> {
     let mut declared = BTreeSet::new();
     for capture in captures {
@@ -2509,7 +2832,7 @@ fn validate_closure(
     if BoundaryFacts::scan(statements).awaits > 0 {
         return Err(invalid("await requires an async function body outside closures"));
     }
-    if !validate_block(statements, &mut inner, next, result)? {
+    if !validate_block(statements, &mut inner, next, result, None)? {
         return Err(invalid("closure must exit on every path"));
     }
     let (used, owned) = closure_binding_scan(statements);
@@ -2570,6 +2893,10 @@ impl ClosureBindingScan {
                         self.pattern(&arm.pattern);
                         self.statements(&arm.statements);
                     }
+                }
+                Statement::TempLet { id, initializer, .. } => {
+                    self.owned.insert(*id);
+                    self.expr(initializer);
                 }
                 Statement::Fail { .. } => {}
             }
@@ -2695,6 +3022,7 @@ fn check_closure_positions(statements: &[Statement]) -> Result<()> {
                     check_closure_positions(&arm.statements)?;
                 }
             }
+            Statement::TempLet { initializer, .. } => closure_position(initializer, false)?,
             Statement::Block { statements } => check_closure_positions(statements)?,
             Statement::Fail { .. } => {}
         }
@@ -2797,7 +3125,7 @@ fn check_pattern(
     pattern: &Pattern,
     expected: &BodyType,
     active: &mut BTreeMap<u32, BodyType>,
-    next: &mut u32,
+    next: &mut BindingIds,
 ) -> Result<Vec<u32>> {
     match pattern {
         Pattern::Wildcard => Ok(Vec::new()),
@@ -2932,11 +3260,66 @@ fn check_match_exhaustiveness(arms: &[MatchArm], scrutinee: &BodyType) -> Result
     Ok(())
 }
 
-fn validate_block(items: &[Statement], active: &mut BTreeMap<u32, BodyType>, next: &mut u32, result: &BodyType) -> Result<bool> {
+/// The temporary joined by an if statement: both branches end with the same
+/// temporary binding, or neither ends with one. A temporary on one side
+/// only, or two different temporaries, would let a path reach the join
+/// without a binding and fail closed.
+fn branch_join(then_branch: &[Statement], else_branch: &[Statement]) -> Result<Option<(u32, BodyType)>> {
+    match (branch_temporary(then_branch), branch_temporary(else_branch)) {
+        (None, None) => Ok(None),
+        (Some(then), Some(otherwise)) if then == otherwise => Ok(Some(then)),
+        _ => Err(invalid(
+            "both branches of an if that binds a temporary must end with the same temporary binding",
+        )),
+    }
+}
+
+/// The temporary joined by a match statement: every arm ends with the same
+/// temporary binding, or no arm ends with one.
+fn arms_join(arms: &[MatchArm]) -> Result<Option<(u32, BodyType)>> {
+    let mut join: Option<Option<(u32, BodyType)>> = None;
+    for arm in arms {
+        let temporary = branch_temporary(&arm.statements);
+        match (&join, &temporary) {
+            (None, _) => join = Some(temporary),
+            (Some(Some(expected)), Some(actual)) if expected == actual => {}
+            (Some(None), None) => {}
+            _ => {
+                return Err(invalid(
+                    "every arm of a match that binds a temporary must end with the same temporary binding",
+                ))
+            }
+        }
+    }
+    Ok(join.flatten())
+}
+
+/// The temporary a statement list ends with, if its last statement is a
+/// temporary binding.
+fn branch_temporary(statements: &[Statement]) -> Option<(u32, BodyType)> {
+    match statements.last()? {
+        Statement::TempLet { id, ty, .. } => Some((*id, ty.clone())),
+        _ => None,
+    }
+}
+
+/// Validate one statement list. `tail` is the temporary the list must end
+/// with when it is a branch of an if or a match arm that joins a temporary,
+/// and `None` everywhere else — a block, a closure body or the body itself,
+/// where a temporary binding is a structural error. Returns whether the list
+/// exits unconditionally.
+fn validate_block(
+    items: &[Statement],
+    active: &mut BTreeMap<u32, BodyType>,
+    next: &mut BindingIds,
+    result: &BodyType,
+    tail: Option<(u32, BodyType)>,
+) -> Result<bool> {
     let mut local = Vec::new();
     let mut returned = false;
-    for item in items {
+    for (index, item) in items.iter().enumerate() {
         if returned { return Err(invalid("statement after unconditional exit in scalar subset")); }
+        let last = index + 1 == items.len();
         match item {
             Statement::Let { id, ty, initializer } => {
                 if matches!(ty, BodyType::Callable { .. }) {
@@ -2949,15 +3332,52 @@ fn validate_block(items: &[Statement], active: &mut BTreeMap<u32, BodyType>, nex
                 active.insert(*id, ty.clone());
                 local.push(*id);
             }
-            Statement::Block { statements } => returned = validate_block(statements, active, next, result)?,
+            Statement::TempLet { id, ty, initializer } => {
+                // The join binding of a value-position if or match: only the
+                // owner of the branch declares it, so the branch must end
+                // with exactly the temporary the owner joined.
+                let Some((expected, expected_type)) = &tail else {
+                    return Err(invalid(
+                        "a temporary binding must end a branch of an if or match statement",
+                    ));
+                };
+                if !last {
+                    return Err(invalid("a temporary binding must be the last statement of its branch"));
+                }
+                if *id != *expected || ty != expected_type {
+                    return Err(invalid("temporary binding does not match the joined temporary"));
+                }
+                if expr_type_checked(initializer, active, next, ty)? != *ty {
+                    return Err(invalid("noncanonical or mistyped temporary binding"));
+                }
+                check_try_context(initializer, active, next, result)?;
+            }
+            Statement::Block { statements } => returned = validate_block(statements, active, next, result, None)?,
             Statement::If { condition, then_branch, else_branch } => {
                 if expr_type(condition, active, next)? != BodyType::boolean() {
                     return Err(invalid("if condition must be boolean"));
                 }
                 check_try_context(condition, active, next, result)?;
-                let then_returns = validate_block(then_branch, active, next, result)?;
-                let else_returns = validate_block(else_branch, active, next, result)?;
-                returned = then_returns && else_returns;
+                let join = branch_join(then_branch, else_branch)?;
+                // The temporary is numbered at its join statement, before
+                // the branch interiors, exactly like normalization.
+                if let Some((id, _)) = &join {
+                    if *id != next_temporary_id(next)? {
+                        return Err(invalid("noncanonical temporary identifier"));
+                    }
+                }
+                let then_returns = validate_block(then_branch, active, next, result, join.clone())?;
+                let else_returns = validate_block(else_branch, active, next, result, join.clone())?;
+                match &join {
+                    Some((id, ty)) => {
+                        // The joined temporary is live after the if, like a
+                        // local declared at this position; a joining if
+                        // never exits unconditionally.
+                        active.insert(*id, ty.clone());
+                        local.push(*id);
+                    }
+                    None => returned = then_returns && else_returns,
+                }
             }
             Statement::Fail { .. } => returned = true,
             Statement::Discard { value } => {
@@ -2984,16 +3404,29 @@ fn validate_block(items: &[Statement], active: &mut BTreeMap<u32, BodyType>, nex
                     ));
                 }
                 check_match_exhaustiveness(arms, &scrutinee_type)?;
+                let join = arms_join(arms)?;
+                if let Some((id, _)) = &join {
+                    if *id != next_temporary_id(next)? {
+                        return Err(invalid("noncanonical temporary identifier"));
+                    }
+                }
                 let mut arm_exits = Vec::with_capacity(arms.len());
                 for arm in arms {
                     let bindings = check_pattern(&arm.pattern, &scrutinee_type, active, next)?;
-                    let arm_returns = validate_block(&arm.statements, active, next, result)?;
+                    let arm_returns = validate_block(&arm.statements, active, next, result, join.clone())?;
                     for id in bindings { active.remove(&id); }
                     arm_exits.push(arm_returns);
                 }
-                // The match exits unconditionally only when every arm exits;
-                // an arm that falls through lets the following statements run.
-                returned = arm_exits.iter().all(|exits| *exits);
+                match &join {
+                    Some((id, ty)) => {
+                        active.insert(*id, ty.clone());
+                        local.push(*id);
+                    }
+                    // The match exits unconditionally only when every arm
+                    // exits; an arm that falls through lets the following
+                    // statements run.
+                    None => returned = arm_exits.iter().all(|exits| *exits),
+                }
             }
         }
     }
@@ -3015,7 +3448,10 @@ impl ScalarBody {
         statements: &[AuthoredStatement],
         callable_kind: ScalarCallableKind,
     ) -> Result<Self> {
-        let mut next = 0;
+        // Value-position if and match forms hoist statements; the order
+        // rule is checked before any hoisting happens.
+        check_value_forms(statements)?;
+        let mut next = BindingIds::default();
         let mut names = BTreeMap::new();
         for (name, _) in parameters {
             if name.is_empty() || names.insert(name.clone(), next_id(&mut next)?).is_some() {
@@ -3135,10 +3571,10 @@ impl ScalarBody {
         // position is the discarded statement: the closure is evaluated for
         // its capture identity and dropped.
         check_closure_positions(&self.statements)?;
-        let mut next = 0;
+        let mut next = BindingIds::default();
         let mut active = BTreeMap::new();
         for ty in &self.parameters { active.insert(next_id(&mut next)?, ty.clone()); }
-        if !validate_block(&self.statements, &mut active, &mut next, &self.result)? {
+        if !validate_block(&self.statements, &mut active, &mut next, &self.result, None)? {
             return Err(invalid("scalar body must exit on every path"));
         }
         Ok(())
@@ -4203,12 +4639,15 @@ pub fn project_record_ir(
 /// conversion spellings that project onto the conversion nodes.
 /// Guards and tail if-expressions desugar into statement form with a return
 /// on every exit; no expression-if node exists. A tail match desugars into a
-/// statement match with a return on every arm over a closed sum scrutinee;
-/// matches in initializer or operand positions fail closed.
+/// statement match with a return on every arm over a closed sum scrutinee.
+/// An if or match in any other value position (a let initializer, an
+/// operand, a return or discard value) hoists into the same statement form
+/// over a temporary binding: every branch ends with the same `temp_let`
+/// and the expression reads that temporary.
 /// Observe sites are diagnostic coordinates excluded from identity, exactly
 /// like conversion coordinates. Other named calls, word `-`/`*`/`/` and
-/// ordered word comparisons, nested expression-ifs and unsuffixed integer
-/// literals are later increments and fail closed here.
+/// ordered word comparisons and unsuffixed integer literals are later
+/// increments and fail closed here.
 pub fn project_float_ir(
     parameters: &[(String, BodyType)],
     result: BodyType,
@@ -4341,9 +4780,10 @@ fn settle_float_pair(
 fn float_bool_operand(
     value: &Value,
     types: &BTreeMap<String, BodyType>,
+    result: &BodyType,
     calls: &FloatCallCatalog,
 ) -> Result<AuthoredExpression> {
-    match float_expr(value, types, None, calls)? {
+    match float_expr(value, types, result, None, calls)? {
         FloatDraft::Typed(expr, BodyType::Scalar(ScalarType::Bool)) => Ok(expr),
         _ => Err(invalid("logical operators require boolean operands")),
     }
@@ -4352,9 +4792,10 @@ fn float_bool_operand(
 fn float_condition(
     value: &Value,
     types: &BTreeMap<String, BodyType>,
+    result: &BodyType,
     calls: &FloatCallCatalog,
 ) -> Result<AuthoredExpression> {
-    match float_expr(value, types, None, calls)? {
+    match float_expr(value, types, result, None, calls)? {
         FloatDraft::Typed(expr, BodyType::Scalar(ScalarType::Bool)) => Ok(expr),
         _ => Err(invalid("a float body condition must be boolean")),
     }
@@ -4366,7 +4807,7 @@ fn float_return(
     result: BodyType,
     calls: &FloatCallCatalog,
 ) -> Result<AuthoredExpression> {
-    let draft = float_expr(value, types, Some(result.clone()), calls)?;
+    let draft = float_expr(value, types, &result, Some(result.clone()), calls)?;
     let (expr, actual) = resolve_float(draft, Some(result.clone()), "return")?;
     if actual != result {
         return Err(invalid("return type mismatch"));
@@ -4443,6 +4884,7 @@ fn f80_widening_spelling(name: &str) -> Option<ScalarType> {
 fn float_expr(
     value: &Value,
     types: &BTreeMap<String, BodyType>,
+    result: &BodyType,
     expected: Option<BodyType>,
     calls: &FloatCallCatalog,
 ) -> Result<FloatDraft> {
@@ -4515,7 +4957,7 @@ fn float_expr(
         Some([tag, target, operand]) if tag == "float_cast" => {
             let target = FloatType::parse(target.as_str().ok_or_else(|| invalid("invalid float cast target"))?)
                 .ok_or_else(|| invalid("unsupported float cast target"))?;
-            let (operand, source) = resolve_float(float_expr(operand, types, None, calls)?, None, "float cast")?;
+            let (operand, source) = resolve_float(float_expr(operand, types, result, None, calls)?, None, "float cast")?;
             let source = source
                 .float()
                 .ok_or_else(|| invalid("float cast requires a float operand"))?;
@@ -4536,7 +4978,7 @@ fn float_expr(
                 target.as_str().ok_or_else(|| invalid("invalid word cast target"))?,
             )
             .ok_or_else(|| invalid("unsupported word cast target"))?;
-            let (operand, source) = resolve_float(float_expr(operand, types, None, calls)?, None, "word cast")?;
+            let (operand, source) = resolve_float(float_expr(operand, types, result, None, calls)?, None, "word cast")?;
             let source = source
                 .word()
                 .ok_or_else(|| invalid("word cast requires an integer word operand"))?;
@@ -4563,7 +5005,7 @@ fn float_expr(
                     }
                     AuthoredExpression::FloatToBits {
                         ty,
-                        operand: Box::new(float_typed_operand(operand, types, BodyType::Float(ty), "bitcast", calls)?),
+                        operand: Box::new(float_typed_operand(operand, types, result, BodyType::Float(ty), "bitcast", calls)?),
                     }
                 }
                 (None, Some(ty)) => {
@@ -4575,10 +5017,7 @@ fn float_expr(
                     }
                     AuthoredExpression::FloatFromBits {
                         ty,
-                        operand: Box::new(float_typed_operand(
-                            operand,
-                            types,
-                            BodyType::Scalar(word),
+                        operand: Box::new(float_typed_operand(operand, types, result, BodyType::Scalar(word),
                             "bitcast",
                             calls,
                         )?),
@@ -4605,17 +5044,11 @@ fn float_expr(
                     if operands.len() != 2 {
                         return Err(invalid("wrong F80 word operation arity"));
                     }
-                    let sign_exponent = float_typed_operand(
-                        &operands[0],
-                        types,
-                        BodyType::Scalar(ScalarType::U16),
+                    let sign_exponent = float_typed_operand(&operands[0], types, result, BodyType::Scalar(ScalarType::U16),
                         "f80::from_words",
                         calls,
                     )?;
-                    let significand = float_typed_operand(
-                        &operands[1],
-                        types,
-                        BodyType::Scalar(ScalarType::U64),
+                    let significand = float_typed_operand(&operands[1], types, result, BodyType::Scalar(ScalarType::U64),
                         "f80::from_words",
                         calls,
                     )?;
@@ -4628,10 +5061,7 @@ fn float_expr(
                     if operands.len() != 1 {
                         return Err(invalid("wrong F80 word operation arity"));
                     }
-                    let operand = float_typed_operand(
-                        &operands[0],
-                        types,
-                        BodyType::Float(FloatType::F80),
+                    let operand = float_typed_operand(&operands[0], types, result, BodyType::Float(FloatType::F80),
                         "f80::sign_exponent",
                         calls,
                     )?;
@@ -4643,10 +5073,7 @@ fn float_expr(
                     if operands.len() != 1 {
                         return Err(invalid("wrong F80 word operation arity"));
                     }
-                    let operand = float_typed_operand(
-                        &operands[0],
-                        types,
-                        BodyType::Float(FloatType::F80),
+                    let operand = float_typed_operand(&operands[0], types, result, BodyType::Float(FloatType::F80),
                         "f80::significand",
                         calls,
                     )?;
@@ -4665,7 +5092,7 @@ fn float_expr(
             Ok(FloatDraft::Typed(node, ty))
         }
         Some([tag, operand]) if tag == "some_integer" => {
-            let (operand, payload) = resolve_float(float_expr(operand, types, None, calls)?, None, "Some")?;
+            let (operand, payload) = resolve_float(float_expr(operand, types, result, None, calls)?, None, "Some")?;
             let payload = payload
                 .scalar()
                 .ok_or_else(|| invalid("Some requires a fixed-width integer operand"))?;
@@ -4683,7 +5110,7 @@ fn float_expr(
             // operand's own type: a fixed-width integer payload keeps the
             // dedicated some_integer node, other payloads construct the
             // general some node.
-            let (operand, payload) = resolve_float(float_expr(operand, types, None, calls)?, None, "some")?;
+            let (operand, payload) = resolve_float(float_expr(operand, types, result, None, calls)?, None, "some")?;
             if let BodyType::Scalar(scalar) = &payload {
                 if scalar.integer_bounds().is_some() {
                     return Ok(FloatDraft::Typed(
@@ -4709,7 +5136,7 @@ fn float_expr(
             };
             let payload = (**ok_payload).clone();
             let (operand, operand_type) =
-                resolve_float(float_expr(operand, types, Some(payload.clone()), calls)?, Some(payload), "ok")?;
+                resolve_float(float_expr(operand, types, result, Some(payload.clone()), calls)?, Some(payload), "ok")?;
             if operand_type != **ok_payload {
                 return Err(invalid("ok operand type mismatch"));
             }
@@ -4727,7 +5154,7 @@ fn float_expr(
             };
             let payload = (**err_payload).clone();
             let (operand, operand_type) =
-                resolve_float(float_expr(operand, types, Some(payload.clone()), calls)?, Some(payload), "err")?;
+                resolve_float(float_expr(operand, types, result, Some(payload.clone()), calls)?, Some(payload), "err")?;
             if operand_type != **err_payload {
                 return Err(invalid("err operand type mismatch"));
             }
@@ -4743,7 +5170,7 @@ fn float_expr(
             // operand's sum type and the body result is checked against the
             // body result in validate_block, not here.
             let (operand, operand_type) =
-                resolve_float(float_expr(operand, types, None, calls)?, None, "try")?;
+                resolve_float(float_expr(operand, types, result, None, calls)?, None, "try")?;
             let payload = match operand_type {
                 BodyType::Option(payload) => *payload,
                 BodyType::Result(ok, _) => *ok,
@@ -4758,8 +5185,8 @@ fn float_expr(
             let operator = operator.as_str().ok_or_else(unsupported)?;
             match operator {
                 "and" | "or" => {
-                    let left = float_bool_operand(left, types, calls)?;
-                    let right = float_bool_operand(right, types, calls)?;
+                    let left = float_bool_operand(left, types, result, calls)?;
+                    let right = float_bool_operand(right, types, result, calls)?;
                     let expr = if operator == "and" {
                         AuthoredExpression::LogicalAnd {
                             left: Box::new(left), right: Box::new(right),
@@ -4774,8 +5201,8 @@ fn float_expr(
                 "&" | "|" | "^" => {
                     // Bitwise word operations: both operands must already be
                     // typed words; the word-only U128 participates here.
-                    let left = float_expr(left, types, None, calls)?;
-                    let right = float_expr(right, types, None, calls)?;
+                    let left = float_expr(left, types, result, None, calls)?;
+                    let right = float_expr(right, types, result, None, calls)?;
                     let (FloatDraft::Typed(left_expr, left_type),
                          FloatDraft::Typed(right_expr, right_type)) = (left, right) else {
                         return Err(invalid("bitwise operations require typed word operands"));
@@ -4801,8 +5228,8 @@ fn float_expr(
                     Ok(FloatDraft::Typed(expr, left_type))
                 }
                 "+" | "==" => {
-                    let left = float_expr(left, types, None, calls)?;
-                    let right = float_expr(right, types, None, calls)?;
+                    let left = float_expr(left, types, result, None, calls)?;
+                    let right = float_expr(right, types, result, None, calls)?;
                     // Word addition and equality reuse the canonical checked
                     // arithmetic and comparison nodes; both operands must be
                     // typed words (the word-only U128 stays rejected by the
@@ -4838,8 +5265,8 @@ fn float_expr(
                     }, BodyType::boolean()))
                 }
                 "-" | "*" | "/" | "!=" | "<" | "<=" | ">" | ">=" => {
-                    let left = float_expr(left, types, None, calls)?;
-                    let right = float_expr(right, types, None, calls)?;
+                    let left = float_expr(left, types, result, None, calls)?;
+                    let right = float_expr(right, types, result, None, calls)?;
                     let (left, left_type, right, _) = settle_float_pair(left, right, expected.and_then(BodyType::float))?;
                     if let Some(operator) = FloatOperator::from_symbol(operator) {
                         return Ok(FloatDraft::Typed(AuthoredExpression::FloatArithmetic {
@@ -4857,7 +5284,7 @@ fn float_expr(
             }
         }
         Some([tag, operand]) if tag == "negate" => {
-            let draft = float_expr(operand, types, expected.clone(), calls)?;
+            let draft = float_expr(operand, types, result, expected.clone(), calls)?;
             let (operand, ty) = resolve_float(draft, expected, "negation")?;
             let ty = ty
                 .float()
@@ -4868,7 +5295,7 @@ fn float_expr(
             ))
         }
         Some([tag, operand]) if tag == "not" => {
-            let operand = float_bool_operand(operand, types, calls)?;
+            let operand = float_bool_operand(operand, types, result, calls)?;
             Ok(FloatDraft::Typed(
                 AuthoredExpression::LogicalNot { operand: Box::new(operand) },
                 BodyType::boolean(),
@@ -4878,13 +5305,13 @@ fn float_expr(
             // Observe sites carry diagnostic operator and source coordinates
             // only; they never enter identity, like conversion coordinates.
             validate_observe_site(site)?;
-            float_expr(inner, types, expected, calls)
+            float_expr(inner, types, result, expected, calls)
         }
         Some([tag, left_shift, operand, count]) if tag == "word_shift" => {
             let left_shift = left_shift.as_bool().ok_or_else(|| invalid("expected shift direction"))?;
             let count = count.as_u64().and_then(|count| u32::try_from(count).ok())
                 .ok_or_else(|| invalid("expected a nonnegative literal shift count"))?;
-            let (operand, ty) = resolve_float(float_expr(operand, types, None, calls)?, None, "word shift")?;
+            let (operand, ty) = resolve_float(float_expr(operand, types, result, None, calls)?, None, "word shift")?;
             if ty.clone().word().is_none() {
                 return Err(invalid("word shift requires an integer word operand"));
             }
@@ -4895,11 +5322,11 @@ fn float_expr(
         }
         Some([tag, left_shift, operand, count]) if tag == "dynamic_word_shift" => {
             let left_shift = left_shift.as_bool().ok_or_else(|| invalid("expected shift direction"))?;
-            let (operand, ty) = resolve_float(float_expr(operand, types, None, calls)?, None, "word shift")?;
+            let (operand, ty) = resolve_float(float_expr(operand, types, result, None, calls)?, None, "word shift")?;
             if ty.clone().word().is_none() {
                 return Err(invalid("word shift requires an integer word operand"));
             }
-            let (count, count_type) = resolve_float(float_expr(count, types, None, calls)?, None, "word shift count")?;
+            let (count, count_type) = resolve_float(float_expr(count, types, result, None, calls)?, None, "word shift count")?;
             match count_type.word() {
                 Some(word) if !word.signed() => {}
                 _ => return Err(invalid("a variable word shift requires an unsigned word count")),
@@ -4934,7 +5361,7 @@ fn float_expr(
             }
             let mut projected = Vec::with_capacity(arguments.len());
             for (argument, parameter) in arguments.iter().zip(&signature.parameters) {
-                let draft = float_expr(argument, types, Some(parameter.clone()), calls)?;
+                let draft = float_expr(argument, types, result, Some(parameter.clone()), calls)?;
                 let (argument, _) = resolve_float(draft, Some(parameter.clone()), "float call argument")?;
                 projected.push(argument);
             }
@@ -4957,7 +5384,7 @@ fn float_expr(
                 };
                 let value = f80_trunc_operand(argument)?;
                 let (operand, actual) =
-                    resolve_float(float_expr(value, types, None, calls)?, None, "F80 integer conversion")?;
+                    resolve_float(float_expr(value, types, result, None, calls)?, None, "F80 integer conversion")?;
                 if actual != BodyType::Float(FloatType::F80) {
                     return Err(invalid("F80 integer conversion requires an F80 operand"));
                 }
@@ -4978,7 +5405,7 @@ fn float_expr(
                     return Err(invalid("F80 integer widening takes exactly one argument"));
                 };
                 let (operand, actual) =
-                    resolve_float(float_expr(argument, types, None, calls)?, None, "F80 integer widening")?;
+                    resolve_float(float_expr(argument, types, result, None, calls)?, None, "F80 integer widening")?;
                 if actual != BodyType::Scalar(ty) {
                     return Err(invalid("F80 integer widening requires the declared integer operand type"));
                 }
@@ -5012,8 +5439,149 @@ fn float_expr(
                 expected,
             ))
         }
+        // A value-position if or match in a non-tail position (a let
+        // initializer, an operand, a return or discard value) becomes an
+        // authored value form; normalization hoists it into a statement
+        // join over a temporary. The tail keeps its historical statement
+        // form with a return on every exit.
+        Some(items @ [tag, ..]) if tag == "if" => float_value_if(items, types, result, expected, calls),
+        Some(items @ [tag, ..]) if tag == "match" => float_value_match(items, types, result, expected, calls),
         _ => Err(unsupported()),
     }
+}
+
+/// Lower one value branch — `["block", [statements, value]]` or a bare
+/// value — of a value-position if: the statements lower in a branch-local
+/// copy of the lexical types exactly like a block, then the value settles
+/// against the expected type. Returns the statements, the value and the
+/// value's own type.
+fn float_value_branch(
+    body: &Value,
+    types: &BTreeMap<String, BodyType>,
+    result: &BodyType,
+    expected: Option<BodyType>,
+    calls: &FloatCallCatalog,
+) -> Result<(Vec<AuthoredStatement>, AuthoredExpression, BodyType)> {
+    let mut branch_types = types.clone();
+    let (statements, tail) = match body.as_array().map(Vec::as_slice) {
+        Some([tag, block_body]) if tag == "block" => {
+            let Some([block_statements, tail]) = block_body.as_array().map(Vec::as_slice) else {
+                return Err(invalid("invalid value branch block"));
+            };
+            let block_statements = block_statements.as_array()
+                .ok_or_else(|| invalid("invalid value branch statements"))?;
+            let statements = float_statements(block_statements, &mut branch_types, result.clone(), calls)?;
+            (statements, tail)
+        }
+        _ => (Vec::new(), body),
+    };
+    let (value, ty) = resolve_float(float_expr(tail, &branch_types, result, expected.clone(), calls)?, expected, "value branch")?;
+    Ok((statements, value, ty))
+}
+
+/// Lower a value-position if: `["if", condition, ["block", [statements,
+/// value]], else]`. The condition lowers first; the then branch keeps its
+/// block; the else side is a block, a nested else-if or a bare value. The
+/// join type is the context's expected type when there is one and otherwise
+/// the then branch's own type, and both branches must have exactly it.
+fn float_value_if(
+    items: &[Value],
+    types: &BTreeMap<String, BodyType>,
+    result: &BodyType,
+    expected: Option<BodyType>,
+    calls: &FloatCallCatalog,
+) -> Result<FloatDraft> {
+    let [_, condition, then_block, else_value] = items else {
+        return Err(invalid("invalid value-position if"));
+    };
+    let condition = float_condition(condition, types, result, calls)?;
+    let Some([tag, _then_body]) = then_block.as_array().map(Vec::as_slice) else {
+        return Err(invalid("a value-position if requires a block then branch"));
+    };
+    if tag.as_str() != Some("block") {
+        return Err(invalid("a value-position if requires a block then branch"));
+    }
+    let (then_statements, then_value, then_type) = float_value_branch(then_block, types, result, expected.clone(), calls)?;
+    let ty = expected.clone().unwrap_or_else(|| then_type.clone());
+    if then_type != ty {
+        return Err(invalid("the branches of a value-position if must share the context type"));
+    }
+    let (else_statements, else_value, else_type) = float_value_branch(else_value, types, result, Some(ty.clone()), calls)?;
+    if else_type != ty {
+        return Err(invalid("the branches of a value-position if must share one type"));
+    }
+    Ok(FloatDraft::Typed(
+        AuthoredExpression::ValueIf {
+            ty: ty.clone(),
+            condition: Box::new(condition),
+            then_statements,
+            then_value: Box::new(then_value),
+            else_statements,
+            else_value: Box::new(else_value),
+        },
+        ty,
+    ))
+}
+
+/// Lower a value-position match: `["match", scrutinee, arms]` with arm
+/// bodies `[statements, value]`. The scrutinee lowers first and the pattern
+/// bindings carry their payload types into the arm exactly like a tail
+/// match; every arm value must have the join type, which is the context's
+/// expected type when there is one and otherwise the first arm's own type.
+fn float_value_match(
+    items: &[Value],
+    types: &BTreeMap<String, BodyType>,
+    result: &BodyType,
+    expected: Option<BodyType>,
+    calls: &FloatCallCatalog,
+) -> Result<FloatDraft> {
+    let [_, scrutinee, arms] = items else {
+        return Err(invalid("invalid value-position match"));
+    };
+    let (scrutinee, scrutinee_type) =
+        resolve_float(float_expr(scrutinee, types, result, None, calls)?, None, "match")?;
+    let arm_items = arms.as_array().ok_or_else(|| invalid("invalid match arms"))?;
+    let mut authored = Vec::with_capacity(arm_items.len());
+    let mut ty = expected;
+    for arm in arm_items {
+        let Some([pattern, arm_body]) = arm.as_array().map(Vec::as_slice) else {
+            return Err(invalid("invalid match arm"));
+        };
+        let (pattern, bindings) = float_pattern(pattern, &scrutinee_type)?;
+        let Some([arm_statements, arm_tail]) = arm_body.as_array().map(Vec::as_slice) else {
+            return Err(invalid("a value match arm must produce a value"));
+        };
+        let mut arm_types = types.clone();
+        for (name, payload) in bindings {
+            if arm_types.insert(name, payload).is_some() {
+                return Err(invalid("duplicate match pattern binding name"));
+            }
+        }
+        let statements = float_statements(
+            arm_statements.as_array().ok_or_else(|| invalid("invalid match arm statements"))?,
+            &mut arm_types,
+            result.clone(),
+            calls,
+        )?;
+        let (value, arm_type) = resolve_float(
+            float_expr(arm_tail, &arm_types, result, ty.clone(), calls)?,
+            ty.clone(),
+            "match arm",
+        )?;
+        match &ty {
+            None => ty = Some(arm_type),
+            Some(ty) if *ty != arm_type => {
+                return Err(invalid("the arms of a value-position match must share one type"));
+            }
+            Some(_) => {}
+        }
+        authored.push(AuthoredValueArm { pattern, statements, value });
+    }
+    let ty = ty.ok_or_else(|| invalid("a value-position match requires at least one arm"))?;
+    Ok(FloatDraft::Typed(
+        AuthoredExpression::ValueMatch { ty: ty.clone(), scrutinee: Box::new(scrutinee), arms: authored },
+        ty,
+    ))
 }
 
 /// Resolve an already-typed operand and require its exact body type. Bit
@@ -5021,11 +5589,12 @@ fn float_expr(
 fn float_typed_operand(
     value: &Value,
     types: &BTreeMap<String, BodyType>,
+    result: &BodyType,
     expected: BodyType,
     what: &str,
     calls: &FloatCallCatalog,
 ) -> Result<AuthoredExpression> {
-    let (operand, actual) = resolve_float(float_expr(value, types, None, calls)?, None, what)?;
+    let (operand, actual) = resolve_float(float_expr(value, types, result, None, calls)?, None, what)?;
     if actual != expected {
         return Err(invalid(format!("{what} operand type mismatch")));
     }
@@ -5059,7 +5628,7 @@ fn float_statements(
                     None if annotation.is_null() => None,
                     None => return Err(invalid("invalid float body type annotation")),
                 };
-                let draft = float_expr(initializer, types, annotation.clone(), calls)?;
+                let draft = float_expr(initializer, types, &result, annotation.clone(), calls)?;
                 let (initializer, actual) = match draft {
                     FloatDraft::Typed(initializer, ty) => (initializer, ty),
                     FloatDraft::Inferred(_) => {
@@ -5107,7 +5676,7 @@ fn float_statements(
                 // branch: the taken branch exits, the remaining path falls
                 // through to the following statements, and the all-path exit
                 // check still covers the whole body.
-                let condition = float_condition(condition, types, calls)?;
+                let condition = float_condition(condition, types, &result, calls)?;
                 let Some([branch_statements, branch_value]) = body.as_array().map(Vec::as_slice)
                 else {
                     return Err(invalid("invalid float guard body"));
@@ -5125,7 +5694,7 @@ fn float_statements(
             Some([tag, value]) if tag == "discard" => {
                 // An observable discard: the value is evaluated for its
                 // effects and observations and the result is dropped.
-                let (value, _) = resolve_float(float_expr(value, types, None, calls)?, None, "discard")?;
+                let (value, _) = resolve_float(float_expr(value, types, &result, None, calls)?, None, "discard")?;
                 authored.push(AuthoredStatement::Discard(value));
             }
             _ => return Err(invalid("unsupported float proof IR statement")),
@@ -5149,7 +5718,7 @@ fn float_tail(
         // every exit; nested else-if chains keep their order without any
         // expression-if node.
         Some([tag, condition, then_block, else_expr]) if tag == "if" => {
-            let condition = float_condition(condition, types, calls)?;
+            let condition = float_condition(condition, types, &result, calls)?;
             let Some([tag, block_body]) = then_block.as_array().map(Vec::as_slice) else {
                 return Err(unsupported());
             };
@@ -5186,11 +5755,12 @@ fn float_tail(
         // every arm, mirroring the tail-if precedent. The scrutinee must be
         // a closed sum; constructor tags must match its form and the payload
         // types of pattern bindings come from the scrutinee's own sum type.
-        // Matches in initializer or operand positions have no temporary
-        // binding scheme and never reach the tail, so they fail closed.
+        // A match in a non-tail value position never reaches the tail: the
+        // expression lowering turns it into a statement match whose arms end
+        // with the same temporary binding.
         Some([tag, scrutinee, arms]) if tag == "match" => {
             let (scrutinee_expr, scrutinee_type) =
-                resolve_float(float_expr(scrutinee, types, None, calls)?, None, "match")?;
+                resolve_float(float_expr(scrutinee, types, &result, None, calls)?, None, "match")?;
             let arm_items = arms.as_array().ok_or_else(|| invalid("invalid match arms"))?;
             let mut desugared = Vec::with_capacity(arm_items.len());
             for arm in arm_items {
@@ -6231,7 +6801,10 @@ mod float_ast_tests {
             {"line": 1, "column": 1}])).is_err());
         assert!(project(json!(["integer", "", "1"])).is_err());
         assert!(project(json!(["integer", "I128", "1"])).is_err());
-        // A nested expression-if has no node and no temporary scheme yet.
+        // A value-position if whose branches carry only unsuffixed literals
+        // has no type context in an operand position and fails closed; the
+        // typed forms project through a temporary join (see the dedicated
+        // temporary-binding tests).
         assert!(project(json!(["binary", "+", ["name", "x"],
             ["if", ["bool", true], ["block", [[], ["float", "", "1"]]], ["float", "", "2"]]])).is_err());
         assert!(project_float_ir(
@@ -9335,5 +9908,635 @@ mod callable_ast_tests {
         // Renaming the captured binding leaves the vector's identity.
         assert_eq!(capture_body("y", CaptureMode::Shared).body_hash().unwrap(),
             "34894a972ec21c91aeebd7a243afab2db6b33ded87c6d443b7cd66fd5aabd19a");
+    }
+}
+
+#[cfg(test)]
+mod temporary_binding_tests {
+    use super::*;
+    use serde_json::json;
+
+    /// The reserved base of the temporary identifier half-space.
+    const TEMPORARY: u32 = 1 << 31;
+
+    fn f64() -> BodyType {
+        BodyType::Float(FloatType::F64)
+    }
+
+    fn word() -> BodyType {
+        BodyType::Scalar(ScalarType::I64)
+    }
+
+    fn option_bool() -> BodyType {
+        BodyType::Option(Box::new(BodyType::boolean()))
+    }
+
+    fn name(binding: &str) -> AuthoredExpression {
+        AuthoredExpression::Name(binding.to_owned())
+    }
+
+    fn envelope(body: &ScalarBody) -> Value {
+        serde_json::to_value(AstEnvelope { encoding_version: 1, body: body.clone() }).unwrap()
+    }
+
+    fn literal(digits: &str) -> Expression {
+        Expression::FloatLiteral { ty: FloatType::F64, bits: encode_literal(FloatType::F64, digits).unwrap() }
+    }
+
+    // Float proof IR constructors: the spellings the source lowering emits.
+    fn ir(statements: Value, tail: Value) -> Value {
+        json!([statements, tail])
+    }
+
+    fn let_ir(binding: &str, annotation: Value, initializer: Value) -> Value {
+        json!(["let", binding, annotation, initializer])
+    }
+
+    fn block_ir(statements: Value, tail: Value) -> Value {
+        json!(["block", [statements, tail]])
+    }
+
+    fn float_ir(digits: &str) -> Value {
+        json!(["float", "F64", digits])
+    }
+
+    fn value_if_ir(condition: Value, then: Value, otherwise: Value) -> Value {
+        json!(["if", condition, then, otherwise])
+    }
+
+    fn value_match_ir(scrutinee: Value, arms: Value) -> Value {
+        json!(["match", scrutinee, arms])
+    }
+
+    fn arm(pattern: Value, value: Value) -> Value {
+        json!([pattern, [[], value]])
+    }
+
+    fn less_than_x() -> Value {
+        json!(["binary", "<", json!(["name", "x"]), float_ir("1")])
+    }
+
+    /// `let <target>: F64 = if x < 1.0 { let <local> = 2.0; <local> + 3.0 }
+    /// else { 4.0 }; <target> * 5.0` — the value-position if of a let
+    /// initializer, with statements inside the then branch.
+    fn value_if_fixture(local: &str, target: &str) -> Result<ScalarBody> {
+        project_float_ir(
+            &[("x".into(), f64())],
+            f64(),
+            &ir(
+                json!([let_ir(target, json!("F64"), value_if_ir(
+                    less_than_x(),
+                    block_ir(
+                        json!([let_ir(local, Value::Null, float_ir("2"))]),
+                        json!(["binary", "+", json!(["name", local]), float_ir("3")]),
+                    ),
+                    float_ir("4"),
+                ))]),
+                json!(["binary", "*", json!(["name", target]), float_ir("5")]),
+            ),
+        )
+    }
+
+    /// `let y = if x < 1.0 { <then> } else { <otherwise> }; y` with literal
+    /// branch values.
+    fn plain_value_if(then: &str, otherwise: &str) -> Result<ScalarBody> {
+        project_float_ir(
+            &[("x".into(), f64())],
+            f64(),
+            &ir(
+                json!([let_ir("y", Value::Null, value_if_ir(
+                    less_than_x(),
+                    block_ir(json!([]), float_ir(then)),
+                    float_ir(otherwise),
+                ))]),
+                json!(["name", "y"]),
+            ),
+        )
+    }
+
+    /// The libc entry form: `let entry_present = match entry { Some(_) =>
+    /// true, None => false }; entry_present` over `Option<Bool>`.
+    fn entry_match_fixture(entry: &str, present: &str) -> Result<ScalarBody> {
+        entry_match_with_arms(entry, present, json!([
+            arm(json!(["some", ["wildcard"]]), json!(["bool", true])),
+            arm(json!(["none"]), json!(["bool", false])),
+        ]))
+    }
+
+    fn entry_match_with_arms(entry: &str, present: &str, arms: Value) -> Result<ScalarBody> {
+        project_float_ir(
+            &[(entry.into(), option_bool())],
+            BodyType::boolean(),
+            &ir(
+                json!([let_ir(present, Value::Null, value_match_ir(json!(["name", entry]), arms))]),
+                json!(["name", present]),
+            ),
+        )
+    }
+
+    /// The temporary of one branch-ending statement list.
+    fn temporary(statements: &[Statement]) -> Option<(u32, BodyType)> {
+        match statements.last()? {
+            Statement::TempLet { id, ty, .. } => Some((*id, ty.clone())),
+            _ => None,
+        }
+    }
+
+    /// A value-position if lowers into the statement form: the if statement
+    /// joins a temporary in the upper identifier half-space, the consuming
+    /// let reads that temporary, and the identity is spelling-independent
+    /// while branch order stays part of it.
+    #[test]
+    fn value_if_lowers_to_a_statement_join_over_a_temporary() {
+        let body = value_if_fixture("t", "y").unwrap();
+        match body.statements.as_slice() {
+            [Statement::If { condition, then_branch, else_branch },
+             Statement::Let { id, ty, initializer },
+             Statement::Return { value }] => {
+                assert!(matches!(condition,
+                    Expression::FloatCompare { operator: Comparison::Less, .. }));
+                assert!(matches!(then_branch.as_slice(),
+                    [Statement::Let { id: 1, ty: local_type, initializer: first },
+                     Statement::TempLet { id, ty: temp_type, initializer: Expression::FloatArithmetic {
+                         operator: FloatOperator::Add, left, .. } }]
+                    if *local_type == f64() && *temp_type == f64()
+                        && *first == literal("2.0")
+                        && *id == TEMPORARY
+                        && matches!(left.as_ref(), Expression::Binding { id: 1 })));
+                assert!(matches!(else_branch.as_slice(),
+                    [Statement::TempLet { id, ty, initializer }]
+                    if *id == TEMPORARY && *ty == f64() && *initializer == literal("4.0")));
+                assert_eq!((*id, ty.clone(), initializer.clone()),
+                    (2, f64(), Expression::Binding { id: TEMPORARY }));
+                assert!(matches!(value,
+                    Expression::FloatArithmetic { operator: FloatOperator::Multiply, left, .. }
+                    if matches!(left.as_ref(), Expression::Binding { id: 2 })));
+            }
+            other => panic!("expected a hoisted value-if join: {other:?}"),
+        }
+        let ast = envelope(&body);
+        assert_eq!(ast["body"]["statements"][0]["then_branch"][1]["kind"], json!("temp_let"));
+        assert_eq!(ast["body"]["statements"][0]["then_branch"][1]["id"], json!(TEMPORARY));
+        assert_eq!(ast["body"]["statements"][1]["initializer"]["id"], json!(TEMPORARY));
+        assert_eq!(decode_body(&encode_body(&ast).unwrap()).unwrap(), ast,
+            "the temporary join round-trips byte-exactly through the strict codec");
+        // Renaming the local and the target preserves the identity.
+        let hash = body.body_hash().unwrap();
+        assert_eq!(value_if_fixture("u", "z").unwrap().body_hash().unwrap(), hash);
+        assert_ne!(plain_value_if("1", "2").unwrap().body_hash().unwrap(),
+            plain_value_if("2", "1").unwrap().body_hash().unwrap(),
+            "swapping the branches changes the identity");
+    }
+
+    /// Nested and sequential value forms number their temporaries in
+    /// traversal order at the join statements: the outer join comes before
+    /// the inner one, sequential joins count up, and two temporaries never
+    /// merge. Moving a form to another position changes the identity.
+    #[test]
+    fn temporaries_are_numbered_deterministically_and_never_merge() {
+        let nested = project_float_ir(
+            &[],
+            f64(),
+            &ir(
+                json!([let_ir("y", Value::Null, value_if_ir(
+                    json!(["bool", true]),
+                    block_ir(json!([]), float_ir("1")),
+                    value_if_ir(
+                        json!(["bool", false]),
+                        block_ir(json!([]), float_ir("2")),
+                        float_ir("3"),
+                    ),
+                ))]),
+                json!(["name", "y"]),
+            ),
+        )
+        .unwrap();
+        let [Statement::If { then_branch, else_branch, .. },
+            Statement::Let { id, initializer, .. },
+            Statement::Return { .. }] = nested.statements.as_slice() else {
+            panic!("expected a hoisted nested value-if: {:?}", nested.statements)
+        };
+        assert_eq!(temporary(then_branch), Some((TEMPORARY, f64())));
+        let [Statement::If { then_branch: inner_then, else_branch: inner_else, .. },
+            Statement::TempLet { id: outer, initializer: outer_value, .. }] =
+            else_branch.as_slice() else {
+            panic!("expected the else-if chain inside the else branch: {else_branch:?}")
+        };
+        let inner = TEMPORARY + 1;
+        assert_eq!(temporary(inner_then), Some((inner, f64())));
+        assert_eq!(temporary(inner_else), Some((inner, f64())));
+        assert_eq!((*outer, outer_value.clone()),
+            (TEMPORARY, Expression::Binding { id: inner }));
+        assert_eq!((*id, initializer.clone()), (0, Expression::Binding { id: TEMPORARY }));
+        // Sequential value forms count up in statement order.
+        let sequential = |first: &str, second: &str| {
+            project_float_ir(
+                &[("c".into(), BodyType::boolean())],
+                f64(),
+                &ir(
+                    json!([
+                        let_ir("a", Value::Null, value_if_ir(
+                            json!(["name", "c"]),
+                            block_ir(json!([]), float_ir(first)),
+                            float_ir("0"),
+                        )),
+                        let_ir("b", Value::Null, value_if_ir(
+                            json!(["name", "c"]),
+                            block_ir(json!([]), float_ir(second)),
+                            float_ir("0"),
+                        )),
+                    ]),
+                    json!(["binary", "+", json!(["name", "a"]), json!(["name", "b"])]),
+                ),
+            )
+            .unwrap()
+        };
+        let sequential_body = sequential("1", "2");
+        let [Statement::If { then_branch: first_then, .. },
+            Statement::Let { initializer: first, .. },
+            Statement::If { then_branch: second_then, .. },
+            Statement::Let { initializer: second, .. },
+            Statement::Return { .. }] = sequential_body.statements.as_slice() else {
+            panic!("expected two sequential joins")
+        };
+        assert_eq!(temporary(first_then), Some((TEMPORARY, f64())));
+        assert_eq!(temporary(second_then), Some((TEMPORARY + 1, f64())));
+        assert_eq!(first, &Expression::Binding { id: TEMPORARY });
+        assert_eq!(second, &Expression::Binding { id: TEMPORARY + 1 });
+        assert_ne!(sequential("1", "2").body_hash().unwrap(),
+            sequential("2", "1").body_hash().unwrap(),
+            "moving a value form to another position changes the identity");
+    }
+
+    /// A value-position if in an operand position hoists before the
+    /// statement and the operand reads the temporary. A name evaluated
+    /// earlier stays in place — reading an immutable binding later is
+    /// unobservable — while an earlier operand with effects fails closed
+    /// because hoisting would move the control flow in front of it.
+    #[test]
+    fn operand_position_hoists_and_keeps_the_evaluation_order() {
+        let value_if = value_if_ir(
+            json!(["bool", true]),
+            block_ir(json!([]), float_ir("1")),
+            float_ir("2"),
+        );
+        let leading = project_float_ir(
+            &[("x".into(), f64())],
+            f64(),
+            &ir(json!([]), json!(["binary", "*", value_if.clone(), json!(["name", "x"])])),
+        )
+        .unwrap();
+        assert!(matches!(leading.statements.as_slice(),
+            [Statement::If { .. }, Statement::Return { value: Expression::FloatArithmetic {
+                operator: FloatOperator::Multiply, left, .. } }]
+            if matches!(left.as_ref(), Expression::Binding { id } if *id == TEMPORARY)));
+        let trailing = project_float_ir(
+            &[("x".into(), f64())],
+            f64(),
+            &ir(json!([]), json!(["binary", "*", json!(["name", "x"]), value_if])),
+        )
+        .unwrap();
+        assert!(matches!(trailing.statements.as_slice(),
+            [Statement::If { .. }, Statement::Return { value: Expression::FloatArithmetic {
+                operator: FloatOperator::Multiply, right, .. } }]
+            if matches!(right.as_ref(), Expression::Binding { id } if *id == TEMPORARY)));
+        // The order rule on the authored tree, independent of the float
+        // adapter: the effectful operand may follow the value form but not
+        // precede it.
+        let effectful = || AuthoredExpression::CheckedArithmetic {
+            operator: CheckedArithmetic::Add,
+            left: Box::new(AuthoredExpression::I64(1)),
+            right: Box::new(AuthoredExpression::I64(2)),
+        };
+        let value_form = || AuthoredExpression::ValueIf {
+            ty: word(),
+            condition: Box::new(name("flag")),
+            then_statements: Vec::new(),
+            then_value: Box::new(name("p")),
+            else_statements: Vec::new(),
+            else_value: Box::new(AuthoredExpression::I64(0)),
+        };
+        let parameters = [("flag".to_owned(), BodyType::boolean()), ("p".to_owned(), word())];
+        let after = ScalarBody::normalize(
+            &parameters,
+            word(),
+            &[AuthoredStatement::Return(AuthoredExpression::CheckedArithmetic {
+                operator: CheckedArithmetic::Add,
+                left: Box::new(value_form()),
+                right: Box::new(effectful()),
+            })],
+        )
+        .unwrap();
+        assert!(matches!(after.statements.as_slice(),
+            [Statement::If { .. }, Statement::Return { value: Expression::CheckedArithmetic {
+                operator: CheckedArithmetic::Add, left, .. } }]
+            if matches!(left.as_ref(), Expression::Binding { id } if *id == TEMPORARY)));
+        let before = ScalarBody::normalize(
+            &parameters,
+            word(),
+            &[AuthoredStatement::Return(AuthoredExpression::CheckedArithmetic {
+                operator: CheckedArithmetic::Add,
+                left: Box::new(effectful()),
+                right: Box::new(value_form()),
+            })],
+        )
+        .expect_err("an effectful operand before a value form must fail closed");
+        assert!(before.to_string().contains("cannot follow an operand with effects"), "{before}");
+        // A value form that only joins a temporary never lets the body exit.
+        let unexiting = ScalarBody::normalize(&parameters, word(), &[AuthoredStatement::Discard(value_form())])
+            .expect_err("a body that only joins a temporary must fail closed");
+        assert!(unexiting.to_string().contains("must exit on every path"), "{unexiting}");
+    }
+
+    /// The libc entry form lowers into a statement match whose arms end
+    /// with the same temporary; the identity survives source renames and
+    /// tracks the arm order, and pattern bindings keep their identifiers.
+    #[test]
+    fn initializer_match_lowers_to_a_temporary_join() {
+        let body = entry_match_fixture("entry", "entry_present").unwrap();
+        match body.statements.as_slice() {
+            [Statement::Match { scrutinee, arms },
+             Statement::Let { id, ty, initializer },
+             Statement::Return { value }] => {
+                assert!(matches!(scrutinee, Expression::Binding { id: 0 }));
+                assert_eq!(arms.len(), 2);
+                assert!(matches!(&arms[0].pattern, Pattern::Some { payload }
+                    if matches!(**payload, Pattern::Wildcard)));
+                assert!(matches!(&arms[1].pattern, Pattern::None));
+                assert!(matches!(arms[0].statements.as_slice(),
+                    [Statement::TempLet { id, ty, initializer: Expression::Bool { value: true } }]
+                    if *id == TEMPORARY && *ty == BodyType::boolean()));
+                assert!(matches!(arms[1].statements.as_slice(),
+                    [Statement::TempLet { id, initializer: Expression::Bool { value: false }, .. }]
+                    if *id == TEMPORARY));
+                assert_eq!((*id, ty.clone(), initializer.clone()),
+                    (1, BodyType::boolean(), Expression::Binding { id: TEMPORARY }));
+                assert!(matches!(value, Expression::Binding { id: 1 }));
+            }
+            other => panic!("expected a hoisted match join: {other:?}"),
+        }
+        let hash = body.body_hash().unwrap();
+        assert_eq!(entry_match_fixture("item", "present").unwrap().body_hash().unwrap(), hash,
+            "renaming the source bindings preserves the identity");
+        let reversed = entry_match_with_arms(
+            "entry",
+            "entry_present",
+            json!([
+                arm(json!(["none"]), json!(["bool", false])),
+                arm(json!(["some", ["wildcard"]]), json!(["bool", true])),
+            ]),
+        )
+        .unwrap();
+        assert_ne!(reversed.body_hash().unwrap(), hash, "arm order stays part of the identity");
+        // A binding pattern arm keeps its identifier, numbered in arm order
+        // like a statement match.
+        let binding = entry_match_with_arms(
+            "entry",
+            "flag",
+            json!([
+                arm(json!(["some", ["bind", "value"]]), json!(["name", "value"])),
+                arm(json!(["none"]), json!(["bool", false])),
+            ]),
+        )
+        .unwrap();
+        let [Statement::Match { arms, .. }, Statement::Let { id, .. }, Statement::Return { .. }] =
+            binding.statements.as_slice() else {
+            panic!("expected a match join: {:?}", binding.statements)
+        };
+        assert!(matches!(&arms[0].pattern, Pattern::Some { payload }
+            if matches!(**payload, Pattern::Binding { id: 1 })));
+        assert!(matches!(arms[0].statements.as_slice(),
+            [Statement::TempLet { id, initializer: Expression::Binding { id: value }, .. }]
+            if *id == TEMPORARY && *value == 1));
+        assert_eq!(*id, 2);
+    }
+
+    /// Admission fails closed on every malformed join: a temporary in the
+    /// wrong position, a branch or arm without the temporary, mismatched or
+    /// noncanonical identifiers, identifiers outside their half-space, reads
+    /// outside the live range, a branch of another type, and a non-strict
+    /// wire spelling.
+    #[test]
+    fn temporary_joins_fail_closed() {
+        let ast = envelope(&value_if_fixture("t", "y").unwrap());
+        let then = ast["body"]["statements"][0]["then_branch"].clone();
+        let rejected = |bad: Value, expected: &str| {
+            let error = encode_body(&bad).expect_err("the malformed join must fail closed");
+            assert!(error.to_string().contains(expected), "{error}");
+        };
+        let mut bad = ast.clone();
+        bad["body"]["statements"][0]["then_branch"] = json!([then[1], then[0], then[1]]);
+        rejected(bad, "must be the last statement of its branch");
+        let mut bad = ast.clone();
+        bad["body"]["statements"][0]["else_branch"] = json!([]);
+        rejected(bad, "must end with the same temporary binding");
+        let mut bad = ast.clone();
+        bad["body"]["statements"][0]["else_branch"][0]["id"] = json!(TEMPORARY + 1);
+        rejected(bad, "must end with the same temporary binding");
+        let mut bad = ast.clone();
+        bad["body"]["statements"][0]["then_branch"][1]["id"] = json!(TEMPORARY + 1);
+        bad["body"]["statements"][0]["else_branch"][0]["id"] = json!(TEMPORARY + 1);
+        rejected(bad, "noncanonical temporary identifier");
+        let mut bad = ast.clone();
+        bad["body"]["statements"][0]["then_branch"][1]["id"] = json!(0);
+        bad["body"]["statements"][0]["else_branch"][0]["id"] = json!(0);
+        rejected(bad, "noncanonical temporary identifier");
+        let mut bad = ast.clone();
+        bad["body"]["statements"][1]["id"] = json!(TEMPORARY);
+        rejected(bad, "noncanonical or mistyped local binding");
+        let mut bad = ast.clone();
+        bad["body"]["statements"][0]["condition"]["right"] = json!({"kind": "binding", "id": TEMPORARY});
+        rejected(bad, "binding outside lexical scope");
+        let mut bad = ast.clone();
+        bad["body"]["statements"][0]["then_branch"][0]["initializer"] =
+            json!({"kind": "binding", "id": TEMPORARY});
+        rejected(bad, "binding outside lexical scope");
+        let mut bad = ast.clone();
+        bad["body"]["statements"][0]["else_branch"] = json!([{
+            "kind": "temp_let", "id": TEMPORARY, "ty": "u64",
+            "initializer": {"kind": "integer", "ty": "u64", "value": "4"},
+        }]);
+        rejected(bad, "must end with the same temporary binding");
+        let mut bad = ast.clone();
+        bad["body"]["statements"][0]["then_branch"] =
+            json!([{"kind": "block", "statements": [then[1]]}]);
+        bad["body"]["statements"][0]["else_branch"] = json!([{
+            "kind": "block",
+            "statements": [bad["body"]["statements"][0]["else_branch"][0].clone()],
+        }]);
+        rejected(bad, "must end a branch of an if or match statement");
+        let mut bad = ast.clone();
+        bad["body"]["statements"].as_array_mut().unwrap().insert(0, then[1].clone());
+        rejected(bad, "must end a branch of an if or match statement");
+        // Strict wire spellings.
+        let mut bad = ast.clone();
+        bad["body"]["statements"][0]["then_branch"][1]["extra"] = json!(true);
+        assert!(encode_body(&bad).is_err());
+        let mut bad = ast.clone();
+        bad["body"]["statements"][0]["then_branch"][1]["kind"] = json!("temporary_let");
+        assert!(encode_body(&bad).is_err());
+        let mut bad = ast;
+        bad["body"]["statements"][0]["then_branch"][1].as_object_mut().unwrap().remove("ty");
+        assert!(encode_body(&bad).is_err());
+        // The match join: an arm without the temporary, and a second arm
+        // binding another identifier.
+        let ast = envelope(&entry_match_fixture("entry", "entry_present").unwrap());
+        let mut bad = ast.clone();
+        bad["body"]["statements"][0]["arms"][1]["statements"] = json!([]);
+        rejected(bad, "must end with the same temporary binding");
+        let mut bad = ast.clone();
+        bad["body"]["statements"][0]["arms"][1]["statements"][0]["id"] = json!(TEMPORARY + 1);
+        rejected(bad, "must end with the same temporary binding");
+        let mut bad = ast;
+        bad["body"]["statements"][0]["arms"][0]["statements"][0]["id"] = json!(TEMPORARY + 1);
+        bad["body"]["statements"][0]["arms"][1]["statements"][0]["id"] = json!(TEMPORARY + 1);
+        rejected(bad, "noncanonical temporary identifier");
+    }
+
+    /// The value-form lowering fails closed where the form has no else
+    /// branch, branches or arms without one shared type, a context type the
+    /// branches disagree with, and a match that is not a closed sum or is
+    /// not exhaustive.
+    #[test]
+    fn value_forms_fail_closed_without_a_total_join() {
+        let error = |result: BodyType, body: Value| {
+            project_float_ir(
+                &[("x".into(), f64()), ("entry".into(), option_bool())],
+                result,
+                &body,
+            )
+            .expect_err("the value form must fail closed")
+            .to_string()
+        };
+        let literal_if = |then: Value, otherwise: Value| {
+            value_if_ir(json!(["bool", true]), block_ir(json!([]), then), otherwise)
+        };
+        // No else branch: a value position has no join without it.
+        let without_else = json!(["if", json!(["bool", true]),
+            block_ir(json!([]), float_ir("1")), Value::Null]);
+        assert!(error(f64(), ir(json!([let_ir("y", Value::Null, without_else)]), json!(["name", "y"])))
+            .contains("outside the admitted float fragment"));
+        // Branches of different types never share a join type.
+        assert!(error(f64(), ir(
+            json!([let_ir("y", Value::Null, literal_if(float_ir("1"), json!(["bool", false])))]),
+            json!(["name", "y"]),
+        ))
+        .contains("must share one type"));
+        // A branch type that disagrees with the annotated context.
+        assert!(error(f64(), ir(
+            json!([let_ir("y", json!("F32"), literal_if(float_ir("1"), float_ir("2")))]),
+            json!(["name", "y"]),
+        ))
+        .contains("must share the context type"));
+        // Unsuffixed branch literals have no type context in an operand
+        // position.
+        let unsuffixed = value_if_ir(
+            json!(["bool", true]),
+            block_ir(json!([]), json!(["float", "", "1"])),
+            json!(["float", "", "2"]),
+        );
+        assert!(error(f64(), ir(json!([]), json!(["binary", "*", unsuffixed, json!(["name", "x"])])))
+            .contains("unsuffixed float literal"));
+        let boolean = || BodyType::boolean();
+        // A match over a non-sum scrutinee and a match with a missing arm.
+        assert!(error(f64(), ir(
+            json!([let_ir("y", Value::Null, value_match_ir(
+                json!(["bool", true]), json!([arm(json!(["wildcard"]), float_ir("1"))])))]),
+            json!(["name", "y"]),
+        ))
+        .contains("match requires an option or result scrutinee"));
+        assert!(error(boolean(), ir(
+            json!([let_ir("y", Value::Null, value_match_ir(
+                json!(["name", "entry"]), json!([arm(json!(["none"]), json!(["bool", false]))])))]),
+            json!(["name", "y"]),
+        ))
+        .contains("non-exhaustive"));
+        // Arms of different value types.
+        assert!(error(boolean(), ir(
+            json!([let_ir("y", Value::Null, value_match_ir(json!(["name", "entry"]), json!([
+                arm(json!(["some", ["wildcard"]]), json!(["bool", true])),
+                arm(json!(["none"]), float_ir("1")),
+            ])))]),
+            json!(["name", "y"]),
+        ))
+        .contains("must share one type"));
+        // An arm value that disagrees with the annotated context type.
+        assert!(error(f64(), ir(
+            json!([let_ir("y", json!("F64"), value_match_ir(json!(["name", "entry"]), json!([
+                arm(json!(["some", ["wildcard"]]), float_ir("1")),
+                arm(json!(["none"]), json!(["bool", false])),
+            ])))]),
+            json!(["name", "y"]),
+        ))
+        .contains("must share one type"));
+    }
+
+    /// Byte-exact BodyHash vectors for the two value forms, cross-checked
+    /// with an independent Python SHA-256 script over the canonical JSON
+    /// structure.
+    #[test]
+    fn temporary_join_hash_vectors_match_independent_sha256() {
+        // The canonical bytes were reconstructed and hashed independently of
+        // Rust with the following Python script (canonical JSON with sorted
+        // keys over the exact serde structure, domain-separated BodyHash):
+        //
+        //   import hashlib, json
+        //   def canon(v): return json.dumps(v, sort_keys=True, separators=(",", ":"))
+        //   def bh(e): return hashlib.sha256(
+        //       b"llmlang-semantic-ast/v1\x00" + canon(e).encode()).hexdigest()
+        //   T = 2147483648
+        //   bind = lambda i: {"id": i, "kind": "binding"}
+        //   ret = lambda v: {"kind": "return", "value": v}
+        //   lit = lambda b: {"bits": {"u64": b}, "kind": "float_literal", "ty": "f64"}
+        //   tlet = lambda i, ty, v: {"id": i, "initializer": v, "kind": "temp_let", "ty": ty}
+        //   e = {"body": {"parameters": ["f64"], "result": "f64", "statements": [
+        //       {"condition": {"kind": "float_compare", "left": bind(0), "operator": "less",
+        //           "right": lit(4607182418800017408)},
+        //        "else_branch": [tlet(T, "f64", lit(4616189618054758400))],
+        //        "kind": "if",
+        //        "then_branch": [
+        //            {"id": 1, "initializer": lit(4611686018427387904), "kind": "let", "ty": "f64"},
+        //            tlet(T, "f64", {"kind": "float_arithmetic", "left": bind(1),
+        //                "operator": "add", "right": lit(4613937818241073152)})]},
+        //       {"id": 2, "initializer": bind(T), "kind": "let", "ty": "f64"},
+        //       ret({"kind": "float_arithmetic", "left": bind(2), "operator": "multiply",
+        //           "right": lit(4617315517961601024)})]},
+        //       "encoding_version": 1}
+        //   assert bh(e) == "84509f395b2b0a12686279dd3db8ef8ca9640276dad9487c5e455ef4a8bbe03b"
+        //   e = {"body": {"parameters": ["Option<Bool>"], "result": "bool", "statements": [
+        //       {"arms": [
+        //           {"pattern": {"payload": {"kind": "wildcard"}, "kind": "some"},
+        //            "statements": [tlet(T, "bool", {"kind": "bool", "value": True})]},
+        //           {"pattern": {"kind": "none"},
+        //            "statements": [tlet(T, "bool", {"kind": "bool", "value": False})]}],
+        //        "kind": "match", "scrutinee": bind(0)},
+        //       {"id": 1, "initializer": bind(T), "kind": "let", "ty": "bool"},
+        //       ret(bind(1))]},
+        //       "encoding_version": 1}
+        //   assert bh(e) == "5e3b4d0cc01daaef3b9a9661c8c4ad97666546fa80b035de30a4e36e3651c050"
+        assert_eq!(value_if_fixture("t", "y").unwrap().body_hash().unwrap(),
+            "84509f395b2b0a12686279dd3db8ef8ca9640276dad9487c5e455ef4a8bbe03b");
+        assert_eq!(entry_match_fixture("entry", "entry_present").unwrap().body_hash().unwrap(),
+            "5e3b4d0cc01daaef3b9a9661c8c4ad97666546fa80b035de30a4e36e3651c050");
+        // The historical tail forms keep their statement identity: the tail
+        // if and the tail match still desugar to a return on every exit and
+        // never produce a temporary.
+        let tail = project_float_ir(
+            &[("x".into(), f64())],
+            f64(),
+            &ir(
+                json!([]),
+                value_if_ir(
+                    json!(["bool", true]),
+                    block_ir(json!([]), float_ir("1")),
+                    float_ir("2"),
+                ),
+            ),
+        )
+        .unwrap();
+        assert!(matches!(tail.statements.as_slice(),
+            [Statement::If { then_branch, else_branch, .. }]
+            if matches!(then_branch.as_slice(), [Statement::Return { .. }])
+                && matches!(else_branch.as_slice(), [Statement::Return { .. }])));
     }
 }

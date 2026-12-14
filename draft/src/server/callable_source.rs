@@ -836,6 +836,20 @@ fn collect_outer_references_expr(
                 collect_outer_references_expr(argument, inner, lower, outer)?;
             }
         }
+        AuthoredExpression::ValueIf { condition, then_statements, then_value, else_statements, else_value, .. } => {
+            collect_outer_references_expr(condition, inner, lower, outer)?;
+            collect_outer_references_in(then_statements, inner, lower, outer)?;
+            collect_outer_references_expr(then_value, inner, lower, outer)?;
+            collect_outer_references_in(else_statements, inner, lower, outer)?;
+            collect_outer_references_expr(else_value, inner, lower, outer)?;
+        }
+        AuthoredExpression::ValueMatch { scrutinee, arms, .. } => {
+            collect_outer_references_expr(scrutinee, inner, lower, outer)?;
+            for arm in arms {
+                collect_outer_references_in(&arm.statements, inner, lower, outer)?;
+                collect_outer_references_expr(&arm.value, inner, lower, outer)?;
+            }
+        }
         AuthoredExpression::Closure { captures, .. } => {
             // A nested closure's capture declarations keep the enclosing
             // bindings live; its interior carries no further references of
