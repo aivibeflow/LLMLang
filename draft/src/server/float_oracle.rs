@@ -4088,10 +4088,18 @@ mod published_rows_tests {
         }
     }
 
-    /// Parse a flat libm signature `(name: Type, ...) -> Type`.
+    /// Parse a flat signature `(name: Type, ...) -> Type`; the explicit
+    /// `safe` and `unsafe` callable-safety spellings are stripped first.
     fn parse_signature(signature: &str) -> Option<(Vec<(String, BodyType)>, BodyType)> {
         let (parameters_text, result_text) = signature.split_once("->")?;
-        let inner = parameters_text.trim().strip_prefix('(')?.strip_suffix(')')?;
+        let mut parameters_text = parameters_text.trim();
+        if let Some(rest) = parameters_text.strip_prefix("safe ") {
+            parameters_text = rest.trim_start();
+        }
+        if let Some(rest) = parameters_text.strip_prefix("unsafe ") {
+            parameters_text = rest.trim_start();
+        }
+        let inner = parameters_text.strip_prefix('(')?.strip_suffix(')')?;
         let mut parameters = Vec::new();
         if !inner.trim().is_empty() {
             for part in inner.split(',') {
@@ -4105,6 +4113,9 @@ mod published_rows_tests {
     fn parse_body_type(text: &str) -> Option<BodyType> {
         if let Some(float) = llmlang_spg::canonical_ast::FloatType::parse(text) {
             return Some(BodyType::Float(float));
+        }
+        if text == "Unit" {
+            return Some(BodyType::Unit);
         }
         if let Some(rest) = text.strip_prefix("Option<").and_then(|rest| rest.strip_suffix('>')) {
             return Some(BodyType::Option(Box::new(parse_body_type(rest)?)));
@@ -4127,6 +4138,8 @@ mod published_rows_tests {
             "U32" => ScalarType::U32,
             "U64" => ScalarType::U64,
             "Usize" => ScalarType::Usize,
+            // The float proof mapping of the process exit surface.
+            "ExitStatus" => ScalarType::I32,
             _ => return None,
         };
         Some(BodyType::Scalar(scalar))
@@ -4146,6 +4159,439 @@ mod published_rows_tests {
             BodyType::U128 => Value::Word128(0),
             BodyType::Unit => Value::Unit,
             other => panic!("the inventory runs over scalar surfaces only: {other:?}"),
+        }
+    }
+
+    // -------------------------------------------------------------------
+    // The package-wide state machine (task 018, package-wide increment).
+    // Every shipped function row of the published packages and the
+    // examples carries an explicit equivalence classification; the
+    // committed snapshot pins (implementation hash, status, reason) for
+    // each row, so any drift forces an explicit reclassification.
+    // -------------------------------------------------------------------
+
+    /// The explicit equivalence status of one shipped row, package-wide.
+    /// The float statuses reuse the increment-1 semantics; `NativeRow`
+    /// records the historical native families whose equivalence evidence
+    /// is compilation and execution, not a canonical AST.
+    #[derive(Clone, Debug, PartialEq, Eq)]
+    enum ShippedStatus {
+        /// The stored body projects through one of the canonical channels
+        /// and the channel's oracle evaluates it on the zero arguments
+        /// without unsupported nodes.
+        Equivalent,
+        /// The canonical projection or the channel's oracle does not admit
+        /// the row yet; the reason names the failing step and the AG-3
+        /// completeness debt it belongs to.
+        NotRepresentable(String),
+        /// The old frontend has no form for the stored body.
+        UnsupportedByOldFrontend(String),
+        /// Outside the canonical AST families by profile: a foreign
+        /// declaration, a C import, or a native-operation row whose
+        /// equivalence evidence is compilation and execution through the
+        /// native runtime.
+        NativeRow(String),
+    }
+
+    impl ShippedStatus {
+        fn code(&self) -> &'static str {
+            match self {
+                Self::Equivalent => "EQUIVALENT",
+                Self::NotRepresentable(_) => "NOT_REPRESENTABLE",
+                Self::UnsupportedByOldFrontend(_) => "UNSUPPORTED_BY_OLD_FRONTEND",
+                Self::NativeRow(_) => "NATIVE_ROW",
+            }
+        }
+
+        fn reason(&self) -> &str {
+            match self {
+                Self::Equivalent => "",
+                Self::NotRepresentable(reason)
+                | Self::UnsupportedByOldFrontend(reason)
+                | Self::NativeRow(reason) => reason,
+            }
+        }
+    }
+
+    /// The shipped packages of the package-wide classification, in their
+    /// published order.
+    const SHIPPED_PACKAGES: &[&str] =
+        &["builtin", "syscalls", "darwin_io", "stdlib", "libc", "linux_net", "libm"];
+
+    /// The committed snapshot of the package-wide classification.
+    const SNAPSHOT_PATH: &str = "tests/fixtures/package_equivalence_snapshot.json";
+
+    /// Classify one shipped row through the package-wide state machine.
+    /// The decision order follows the admission mechanisms: the float
+    /// proof mechanism, the checked scalar mechanism, the native families,
+    /// then the recorded AG-3 debts for the surfaces outside both
+    /// fragments.
+    fn classify_shipped_row(
+        package: &llmlang_spg::Package,
+        impl_hash: &str,
+        row: &Json,
+        signature_text: &str,
+    ) -> ShippedStatus {
+        if row["c_import"].is_object() {
+            return ShippedStatus::NativeRow(
+                "C import declaration: equivalence is ABI conformance and execution, not a canonical AST"
+                    .to_owned(),
+            );
+        }
+        let Some(source) = row["canonical_body"].as_str() else {
+            if row["canonical_body"].get("foreign").is_some() {
+                return ShippedStatus::NativeRow(
+                    "foreign declaration: equivalence is compilation and execution through the native runtime, not a canonical AST"
+                        .to_owned(),
+                );
+            }
+            panic!("row {impl_hash} carries neither stored source, a foreign declaration nor a C import");
+        };
+        let parses = syn::parse_str::<syn::Block>(source).is_ok();
+        // The float family: the float proof mechanism selects the row, and
+        // the increment-1 machinery derives the status exactly like the
+        // published libm inventory.
+        if crate::float_verification::signature(package, row).is_some() {
+            if !parses {
+                return ShippedStatus::UnsupportedByOldFrontend(
+                    "the stored body does not parse as a function block".to_owned(),
+                );
+            }
+            return match derive_status(source, signature_text) {
+                RowStatus::Equivalent => ShippedStatus::Equivalent,
+                RowStatus::NotRepresentable(reason) => ShippedStatus::NotRepresentable(reason),
+                RowStatus::UnsupportedByOldFrontend(reason) => {
+                    ShippedStatus::UnsupportedByOldFrontend(reason)
+                }
+            };
+        }
+        // The historical native families: equivalence evidence is
+        // compilation and execution through the native runtime.
+        let version = package.manifest.language_version.as_str();
+        if crate::native::uses_native_operation(source, version)
+            || crate::builtin::uses_source_primitive(source)
+        {
+            return ShippedStatus::NativeRow(
+                "native operation: equivalence is compilation and execution through the native runtime, not a canonical AST"
+                    .to_owned(),
+            );
+        }
+        if crate::builtin::primitive_references(source).is_ok_and(|names| !names.is_empty()) {
+            return ShippedStatus::NativeRow(
+                "builtin runtime primitive: equivalence is compilation and execution through the native runtime, not a canonical AST"
+                    .to_owned(),
+            );
+        }
+        let signature = package.function_signature(row).ok();
+        if signature.as_ref().and_then(|typed| typed.typed.get("safety")).and_then(Json::as_str)
+            == Some("unsafe")
+        {
+            return ShippedStatus::NativeRow(
+                "unsafe foreign boundary: equivalence is compilation and execution through the native runtime, not a canonical AST"
+                    .to_owned(),
+            );
+        }
+        // Every remaining family needs a parseable block: a stored body the
+        // old frontend cannot even parse fails closed here.
+        if !parses {
+            return ShippedStatus::UnsupportedByOldFrontend(
+                "the stored body does not parse as a function block".to_owned(),
+            );
+        }
+        // The scalar family: the checked scalar mechanism selects the row.
+        if crate::scalar_source::supported_signature(package, row) {
+            return classify_scalar_row(package, row, source);
+        }
+        // Outside both fragments: the recorded AG-3 completeness debts.
+        if signature.as_ref().is_some_and(|typed| typed.typed.get("type_parameters").is_some()) {
+            return ShippedStatus::NotRepresentable(
+                "generic bodies: type variables and the owner hash-to-body decision are not introduced yet (AG-3)"
+                    .to_owned(),
+            );
+        }
+        if source.contains("size_of") {
+            return ShippedStatus::NotRepresentable(
+                "exact layout queries project through the authorized record catalog, which this classifier does not supply (AG-3)"
+                    .to_owned(),
+            );
+        }
+        if signature
+            .as_ref()
+            .is_some_and(|typed| typed.typed["result"].is_object())
+        {
+            return ShippedStatus::NotRepresentable(
+                "record surfaces project through the authorized record fragment, which this classifier does not supply (AG-3)"
+                    .to_owned(),
+            );
+        }
+        let body_sniff: String = source.chars().take(80).collect();
+        ShippedStatus::NotRepresentable(format!(
+            "no admission mechanism selects the row: the signature surface {signature_text} and the body {body_sniff:?} stay outside the scalar and float fragments (AG-3)"
+        ))
+    }
+
+    /// The scalar channel: canonical scalar projection through the checked
+    /// scalar mechanism, then the existing fixture estimator (the scalar
+    /// 018 channel) over zero arguments.
+    fn classify_scalar_row(
+        package: &llmlang_spg::Package,
+        row: &Json,
+        source: &str,
+    ) -> ShippedStatus {
+        let Ok(signature) = package.function_signature(row) else {
+            return ShippedStatus::UnsupportedByOldFrontend(
+                "the stored signature does not resolve in the package tables".to_owned(),
+            );
+        };
+        let body = match crate::scalar_source::project_canonical_source(
+            signature,
+            source,
+            &package.manifest.language_version,
+        ) {
+            Ok(body) => body,
+            Err(error) => {
+                return ShippedStatus::NotRepresentable(format!(
+                    "the canonical scalar projection does not admit the body: {error}"
+                ));
+            }
+        };
+        let bindings: BTreeMap<u32, Json> = body
+            .parameters
+            .iter()
+            .enumerate()
+            .map(|(position, ty)| {
+                let zero = if *ty == BodyType::Scalar(ScalarType::Bool) {
+                    Json::Bool(false)
+                } else {
+                    serde_json::json!(0)
+                };
+                (u32::try_from(position).expect("parameter counts fit u32"), zero)
+            })
+            .collect();
+        // The fixture estimator reports unsupported forms by panicking; the
+        // classification records the panic as the fail-closed reason. The
+        // panic hook is silenced so a classified refusal does not flood the
+        // test log.
+        let previous_hook = std::panic::take_hook();
+        std::panic::set_hook(Box::new(|_| {}));
+        let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            crate::scalar_source::canonical_ast_tests::run(&body.statements, bindings)
+        }));
+        std::panic::set_hook(previous_hook);
+        match outcome {
+            // The projection and the estimator admit the body: the exit
+            // value or a divergence without unsupported nodes, exactly like
+            // the inventory's EQUIVALENT semantics.
+            Ok(_) => ShippedStatus::Equivalent,
+            Err(payload) => {
+                let message = payload
+                    .downcast_ref::<String>()
+                    .cloned()
+                    .or_else(|| {
+                        payload
+                            .downcast_ref::<&'static str>()
+                            .map(|message| (*message).to_owned())
+                    })
+                    .unwrap_or_else(|| "unknown evaluation failure".to_owned());
+                ShippedStatus::NotRepresentable(format!(
+                    "the scalar estimator does not admit the body on the zero arguments: {message}"
+                ))
+            }
+        }
+    }
+
+    /// Classify every shipped row and compare against the committed
+    /// snapshot. The test does not require 100% EQUIVALENT (that is the
+    /// AG-2/AG-3 program); it requires that no row is left without an
+    /// explicit classification and that no classification drifts silently.
+    #[test]
+    fn every_shipped_row_has_an_explicit_equivalence_classification() {
+        let repository = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let mut directories: Vec<(String, std::path::PathBuf)> = SHIPPED_PACKAGES
+            .iter()
+            .map(|name| (format!("packages/{name}"), repository.join("packages").join(name)))
+            .collect();
+        let mut examples = std::fs::read_dir(repository.join("examples"))
+            .expect("the example directories")
+            .filter_map(|entry| entry.ok())
+            .map(|entry| entry.path())
+            .filter(|path| path.is_dir())
+            .collect::<Vec<_>>();
+        examples.sort();
+        for path in &examples {
+            let name = path.file_name().and_then(|name| name.to_str()).expect("an example name");
+            directories.push((format!("examples/{name}"), path.clone()));
+        }
+        let mut classified: BTreeMap<String, (String, &'static str, String)> = BTreeMap::new();
+        let mut counts: BTreeMap<&str, BTreeMap<&str, BTreeMap<String, usize>>> = BTreeMap::new();
+        let mut libm_signature_texts: BTreeMap<String, String> = BTreeMap::new();
+        for (label, path) in &directories {
+            let package = llmlang_spg::load(
+                path,
+                llmlang_spg::SUPPORTED_LANGUAGE_VERSIONS,
+                llmlang_spg::LoadOptions::default(),
+            )
+            .expect("the shipped package loads");
+            for (impl_hash, row) in package
+                .tables
+                .get("functions")
+                .expect("a functions table")
+                .iter()
+            {
+                let signature_text = package.tables["function_signatures"]
+                    .get(row["function_signature_hash"].as_str().expect("a signature hash"))
+                    .map(|signature| {
+                        signature["function_signature_content"]
+                            .as_str()
+                            .unwrap_or_default()
+                            .to_owned()
+                    })
+                    .unwrap_or_default();
+                let status = classify_shipped_row(&package, impl_hash, row, &signature_text);
+                *counts
+                    .entry(label)
+                    .or_default()
+                    .entry(status.code())
+                    .or_default()
+                    .entry(status.reason().to_owned())
+                    .or_insert(0) += 1;
+                let previous = classified.insert(
+                    impl_hash.clone(),
+                    (label.clone(), status.code(), status.reason().to_owned()),
+                );
+                assert!(
+                    previous.is_none(),
+                    "implementation hash {impl_hash} labels two shipped rows"
+                );
+                if label == "packages/libm" {
+                    libm_signature_texts.insert(impl_hash.clone(), signature_text);
+                }
+            }
+        }
+        for (impl_hash, (_, code, reason)) in &classified {
+            if *code != "EQUIVALENT" {
+                assert!(
+                    !reason.is_empty(),
+                    "row {impl_hash} ({code}) carries no reason"
+                );
+            }
+        }
+        // The increment-1 cross-check: every libm float row keeps its
+        // inventory status under the package-wide classifier.
+        let markers = ["F16", "F32", "F64", "F80", "E4M3FN", "E5M2"];
+        let mut float_rows = 0;
+        for (impl_hash, signature_text) in &libm_signature_texts {
+            if !markers.iter().any(|marker| signature_text.contains(marker)) {
+                continue;
+            }
+            float_rows += 1;
+            let (label, code, reason) = classified
+                .get(impl_hash)
+                .expect("the libm float row is classified");
+            assert_eq!(label, "packages/libm");
+            let inventory = INVENTORY
+                .iter()
+                .copied()
+                .find(|(hash, _, _)| *hash == impl_hash.as_str())
+                .unwrap_or_else(|| panic!("libm float row {impl_hash} left the pinned inventory"));
+            assert_eq!(
+                *code, inventory.1,
+                "libm float row {impl_hash} changed status under the package-wide classifier"
+            );
+            assert_eq!(
+                reason, inventory.2,
+                "libm float row {impl_hash} changed reason under the package-wide classifier"
+            );
+        }
+        assert_eq!(
+            float_rows,
+            INVENTORY.len(),
+            "the libm float-row set matches the pinned inventory size"
+        );
+        // The committed snapshot pins the whole classification.
+        let snapshot_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(SNAPSHOT_PATH);
+        let snapshot_rows: Vec<Json> = classified
+            .iter()
+            .map(|(impl_hash, (label, code, reason))| {
+                serde_json::json!({
+                    "package": label,
+                    "impl_hash": impl_hash,
+                    "status": code,
+                    "reason": reason,
+                })
+            })
+            .collect();
+        if std::env::var_os("LLMLANG_EQUIVALENCE_SNAPSHOT_REGENERATE").is_some() {
+            let snapshot = serde_json::json!({
+                "generator": "every_shipped_row_has_an_explicit_equivalence_classification",
+                "state_machine": "draft/adr/implementation-073-075-float-equivalence-oracle.md, the package-wide state machine section",
+                "rows": snapshot_rows,
+            });
+            std::fs::write(
+                &snapshot_path,
+                format!("{}\n", serde_json::to_string_pretty(&snapshot).expect("the snapshot serializes")),
+            )
+            .expect("the snapshot writes");
+            println!(
+                "regenerated {} with {} rows",
+                snapshot_path.display(),
+                classified.len()
+            );
+            return;
+        }
+        let snapshot: Json = serde_json::from_str(
+            &std::fs::read_to_string(&snapshot_path).expect("the committed snapshot"),
+        )
+        .expect("a JSON snapshot");
+        let mut pinned: BTreeMap<String, (String, String, String)> = BTreeMap::new();
+        for row in snapshot["rows"].as_array().expect("snapshot rows") {
+            let impl_hash = row["impl_hash"].as_str().expect("a snapshot impl hash");
+            let previous = pinned.insert(
+                impl_hash.to_owned(),
+                (
+                    row["package"].as_str().expect("a snapshot package").to_owned(),
+                    row["status"].as_str().expect("a snapshot status").to_owned(),
+                    row["reason"].as_str().unwrap_or_default().to_owned(),
+                ),
+            );
+            assert!(previous.is_none(), "snapshot impl hash {impl_hash} labels two rows");
+        }
+        for (impl_hash, (label, code, reason)) in &classified {
+            let (pinned_label, pinned_code, pinned_reason) = pinned
+                .get(impl_hash)
+                .unwrap_or_else(|| panic!("row {label}/{impl_hash} is not in the snapshot; classify it explicitly and regenerate the snapshot"));
+            assert_eq!(
+                pinned_label, label,
+                "row {label}/{impl_hash} moved between packages; review the drift and regenerate the snapshot deliberately"
+            );
+            assert_eq!(
+                pinned_code, code,
+                "row {label}/{impl_hash} changed its equivalence classification; review the drift and regenerate the snapshot deliberately"
+            );
+            assert_eq!(
+                pinned_reason, reason,
+                "row {label}/{impl_hash} changed its classification reason; review the drift and regenerate the snapshot deliberately"
+            );
+        }
+        for impl_hash in pinned.keys() {
+            assert!(
+                classified.contains_key(impl_hash),
+                "snapshot row {impl_hash} is no longer a shipped row; remove it from the snapshot deliberately"
+            );
+        }
+        assert_eq!(classified.len(), pinned.len(), "the snapshot covers every row exactly once");
+        for (label, statuses) in &counts {
+            let summary: Vec<String> = statuses
+                .iter()
+                .map(|(code, reasons)| {
+                    let total: usize = reasons.values().sum();
+                    format!("{code}={total}")
+                })
+                .collect();
+            println!("{label}: {} rows ({})", {
+                let total: usize = statuses.values().map(|reasons| reasons.values().sum::<usize>()).sum();
+                total
+            }, summary.join(", "));
         }
     }
 }

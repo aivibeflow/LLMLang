@@ -6,7 +6,9 @@ bodies and the canonical AST on existing programs. Status: implemented and
 executed locally; awaiting Required CI. Increment 2 (the Z3 and native
 channels below) is implemented and executed locally against Z3 4.8.12 on
 Linux x86-64; its tests stay `#[ignore = "requires Z3"]` and outside
-Required CI by the owner decision of 2026-12-12.
+Required CI by the owner decision of 2026-12-12. Increment 3 (the
+package-wide state machine below) is implemented and executed locally;
+awaiting Required CI.
 
 This document is an implementation record, not an accepted architecture
 decision: it does not change any accepted ADR and introduces no production
@@ -230,6 +232,133 @@ A new, removed or changed row (any implHash drift) fails the test until it
 is reclassified explicitly: the inventory is the fail-closed gate for
 published float semantics.
 
+### The package-wide state machine (implemented)
+
+Increment 3 extends the explicit classification from the 113 libm float
+rows to every shipped function row: the seven published packages
+(`builtin`, `syscalls`, `darwin_io`, `stdlib`, `libc`, `linux_net`, `libm`)
+and every example package under `draft/examples/`. The test
+`every_shipped_row_has_an_explicit_equivalence_classification` classifies
+each row through a fixed state machine, compares the whole classification
+against a committed snapshot
+(`fixtures/package_equivalence_snapshot.json`, one entry per implementation
+hash with the status and the reason), and fails on any new, removed,
+re-hashed or reclassified row. The test does not require 100% EQUIVALENT —
+that is the AG-2 acceptance program — it requires that no shipped row is
+left without an explicit classification (uncategorized = 0) and that no
+classification drifts silently. Regeneration is deliberate: the test
+rewrites the snapshot only under
+`LLMLANG_EQUIVALENCE_SNAPSHOT_REGENERATE=1`, the same review precedent as
+the pinned libm inventory.
+
+The decision order follows the existing admission mechanisms, not a new
+taxonomy: a row is classified by the mechanism that historically admits it.
+
+```mermaid
+flowchart TD
+    ROW["One shipped function row<br/>(implHash, canonicalBody, signature)"] --> CI{"c_import?"}
+    CI -->|yes| NR["NATIVE_ROW<br/>(ABI conformance)"]
+    CI -->|no| FB{"canonicalBody is a<br/>foreign declaration?"}
+    FB -->|yes| NR
+    FB -->|no| FV{"float_verification::signature<br/>selects the row?"}
+    FV -->|yes| FCH["Float channel: proof fragment,<br/>canonical projection, oracle<br/>(derive_status, increment 1)"]
+    FV -->|no| NATV{"native operation, builtin<br/>source primitive or builtin<br/>runtime primitive?"}
+    NATV -->|yes| NB["NATIVE_ROW<br/>(compilation and execution)"]
+    NATV -->|no| UNS{"unsafe callable<br/>safety?"}
+    UNS -->|yes| NB
+    UNS -->|no| P{"The stored body parses<br/>as a function block?"}
+    P -->|no| UOF["UNSUPPORTED_BY_OLD_FRONTEND"]
+    P -->|yes| SC{"scalar_source::supported_signature<br/>selects the row?"}
+    SC -->|yes| SCH["Scalar channel: canonical scalar<br/>projection + the fixture estimator<br/>over zero arguments"]
+    SC -->|no| GEN{"Generic type parameters?"}
+    GEN -->|yes| AG3["NOT_REPRESENTABLE<br/>(reason names the AG-3 debt)"]
+    GEN -->|no| REC{"size_of layout query or<br/>record-typed result?"}
+    REC -->|yes| AG3
+    REC -->|no| AG3
+```
+
+Figure: the per-row decision order. The declaration boundaries (C imports
+and foreign declarations) come first; the float family, the native
+families and the parse gate follow in admission order; then the scalar
+channel; and the final block records the AG-3 completeness debts with
+named reasons. Every leaf is an explicit status: the machine has no
+fallthrough to an empty classification.
+
+Class semantics:
+
+| Status | Meaning | Equivalence evidence | Channel |
+| --- | --- | --- | --- |
+| EQUIVALENT | The stored body projects through a canonical channel and the channel's oracle evaluates it on parsed zero arguments without unsupported nodes | projection agreement plus oracle evaluation | float machinery (increment 1) or the scalar channel |
+| NOT_REPRESENTABLE | The canonical projection, the channel oracle or the signature surface does not admit the row yet; the reason names the failing step and the AG-3 debt | recorded refusal, fail closed | the channel that refused |
+| UNSUPPORTED_BY_OLD_FRONTEND | The old frontend has no form for the stored body (the proof fragment does not lower it, or the body is not a parseable function block) | recorded refusal, fail closed | the float channel for selected rows; the parse gate otherwise |
+| NATIVE_ROW | Outside the canonical AST families by profile: foreign declarations, C imports, native-operation rows, builtin runtime primitives, unsafe ABI boundaries. The historical native rows stay authored spelling; their equivalence evidence is compilation and execution through the native runtime, not a canonical AST | build and execution on target | the native package path |
+
+The float family gate is `float_verification::signature` itself: a row
+whose typed signature surface parses (floats, plain integers, `Bool`,
+`ExitStatus`) and that either carries a float type or uses a native
+operation is processed by the increment-1 machinery exactly like the
+inventory rows. This is why some non-libm rows (a scalar `Bool` predicate
+with short-circuit operators, the libc `unsafe` wrappers with plain
+integer surfaces, the zero-argument `() -> ExitStatus` example mains) are
+float-selected and carry the float channel's verdict — including
+UNSUPPORTED_BY_OLD_FRONTEND when the proof fragment has no form for their
+bodies. The scalar family gate is `scalar_source::supported_signature`:
+the row's surface converts through `into_scalar`, and the body uses no
+native operation or source primitive. Its channel projects with
+`project_canonical_source` (the total-scalar and overflow-option forms
+included) and evaluates the projected statements with the existing scalar
+fixture estimator — the scalar 018 channel — over zero arguments; the
+estimator reports unsupported forms by panicking, and the classification
+records the panic payload as the fail-closed reason. The scalar channel
+supplies no call, layout or record catalogs, so a scalar-admissible row
+whose body calls another function or queries a layout records the
+unresolved reference as NOT_REPRESENTABLE, exactly like the float
+channel's named-call refusals.
+
+Snapshot verification numbers (committed with this increment, HEAD
+`872ba352`):
+
+| Package | Rows | EQUIVALENT | NOT_REPRESENTABLE | UNSUPPORTED_BY_OLD_FRONTEND | NATIVE_ROW |
+| --- | --- | --- | --- | --- | --- |
+| builtin | 4 | — | — | — | 4 |
+| syscalls | 358 | — | — | — | 358 |
+| darwin_io | 10 | — | — | — | 10 |
+| stdlib | 53 | — | 10 | — | 43 |
+| libc | 23 | 3 | — | 8 | 12 |
+| linux_net | 2 | — | 2 | — | — |
+| libm | 134 | 21 | 87 | 7 | 19 |
+| examples (10 packages) | 18 | 6 | 2 | 7 | 3 |
+| **Total** | **602** | **30** | **101** | **22** | **449** |
+
+The libm cross-check is asserted inside the test: the 113 float-marker
+rows keep their inventory statuses exactly (21 EQUIVALENT, 87
+NOT_REPRESENTABLE, 5 UNSUPPORTED_BY_OLD_FRONTEND), so the package-wide
+classifier agrees with the increment-1 inventory. The 21 non-float libm
+rows split into 19 NATIVE_ROW (the SIMD register-asm and vector-conversion
+wrappers) and 2 UNSUPPORTED_BY_OLD_FRONTEND (the SSE-accelerated scalar
+rows — dynamic bit extraction and CRC32 — whose `cpu_supports` dispatch
+the float proof fragment does not lower; their portable fallback bodies
+ride the same proof fragment refusal).
+
+AG-2 accounting for this snapshot: mismatch = 0 (the committed snapshot
+equals the re-derived classification), oracle_gap = 0 (every row a
+canonical channel admits received that channel's verdict) and
+uncategorized = 0 (the state machine is total; the test asserts a
+non-empty status with a reason for every non-EQUIVALENT row). The 101
+NOT_REPRESENTABLE rows and the 22 UNSUPPORTED_BY_OLD_FRONTEND rows are
+attributed to AG-3 (AST family completeness) with named reasons. The
+NOT_REPRESENTABLE reasons are: 45 float operand-typing refusals, 41 named
+float calls outside the F80 conversion projections, 7 generic bodies
+(type variables and the owner hash-to-body decision are not introduced),
+2 dedicated `i64` literal nodes, 2 record surfaces, 2 unresolved scalar
+calls or layout queries, 1 scalar-estimator conversion gap and 1
+scalar-estimator checked-arithmetic refusal on the zero arguments —
+45+41+7+2+2+2+1+1 = 101. The 22 UNSUPPORTED_BY_OLD_FRONTEND rows are the
+5 inventory libm float rows, the 2 SSE-dispatched libm scalar rows, the 8
+libc `unsafe` integer wrappers and the 7 zero-argument example mains.
+Closing any of these reasons is an AG-3 increment, not a silent snapshot
+edit.
+
 ### The comparison table of failures
 
 | Failure | Test behavior |
@@ -355,6 +484,17 @@ of 2026-12-12, and their N-channel F80 coverage is deferred (the harness
 exercises the compact formats; the F80 pair rides the O, RT and Z
 channels).
 
+Verified locally by increment 3 (awaiting Required CI): all 602 shipped
+rows (seven published packages plus ten example packages) carry an
+explicit classification through the package-wide state machine — 30
+EQUIVALENT, 101 NOT_REPRESENTABLE with named AG-3 reasons, 22
+UNSUPPORTED_BY_OLD_FRONTEND and 449 NATIVE_ROW — pinned by the committed
+snapshot with the libm float inventory reproduced exactly (21/87/5). The
+equivalence evidence covers the canonical channels (projection plus
+zero-argument oracle evaluation) for the EQUIVALENT rows; the NATIVE_ROW
+families' evidence remains compilation and execution, which this test
+records as a class but does not itself execute.
+
 ## Unresolved questions
 
 - The float proof-IR reader rejects ordered word comparisons in float
@@ -372,6 +512,16 @@ channels).
   float proof-IR projection admits only the square-root provider model and
   fails closed on the others; naming their parameter (or projecting them
   from the source operand) is a later decision.
+- The scalar fixture estimator does not evaluate canonical integer
+  conversion nodes or explicit failure paths, so scalar-projected rows
+  using them (the stdlib absolute-value conversion, one calculator
+  checked-arithmetic path) record the estimator refusal as
+  NOT_REPRESENTABLE; widening the estimator is an AG-3 increment.
+- The scalar channel supplies no call, layout or record catalogs, so
+  scalar-admissible rows with internal package calls, `size_of` queries or
+  record results record the missing catalog as NOT_REPRESENTABLE; supplying
+  the authorized catalogs (as the production resolvers do) is a later
+  increment.
 
 ## Artifacts
 
@@ -384,7 +534,11 @@ channels).
 - Tests (server crate, required CI): `canonical_float_primitives_agree_with_exact_rational_vectors`,
   `canonical_float_primitives_agree_with_runtime_types`,
   `canonical_float_control_flow_agrees_with_reference`,
-  `published_float_rows_have_explicit_equivalence_status`
+  `published_float_rows_have_explicit_equivalence_status`,
+  `every_shipped_row_has_an_explicit_equivalence_classification`
+- Package-wide snapshot: `draft/build/server/tests/fixtures/package_equivalence_snapshot.json`
+  (602 rows, generated at revision `872ba352`; regenerate deliberately
+  with `LLMLANG_EQUIVALENCE_SNAPSHOT_REGENERATE=1`)
 - Tests (server crate, outside Required CI): `z3_proof_model_agrees_with_the_oracle_on_float_fixtures`,
   `z3_proof_model_agrees_with_the_oracle_on_word_fixtures`,
   `z3_channel_detects_injected_divergences`,
