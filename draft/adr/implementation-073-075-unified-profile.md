@@ -700,7 +700,7 @@ message StaticVariableRecord {
 }
 ```
 
-The storage key is `static_variable_hash`, so the dump is ordered by hash. ADR-062 asks for records ordered by name; see open boundary O-5.
+The storage key is `static_variable_hash`. The dump follows the container's ordinary storage-key order.
 
 ### 5.9 JSON projections
 
@@ -884,7 +884,7 @@ These are limits of the specification, stated plainly. None is resolved by this 
 | O-2 | **Edition admission of AST families is not written down as a matrix.** The AST design requires types to be validated with the existing edition registry, and the plan records edition tests for some forms, for example the callable forms. No complete mapping from AST families to the editions that admit them was found for this specification: neither AST design names an edition for `usize`, sequences or the loop family, and `ScalarBody::validate` takes no edition input. | Rule C-3 cannot be enforced from the edition string alone until the matrix exists. It is part of gate AG-3. |
 | O-3 | **Structure family per edition.** The profile stores the exact family for every edition, but at the baseline only edition `2.5.9.1.1` runs the exact structure admission. How a package of another edition owns structure rows, and how legacy structures are projected into exact rows, is undecided. | The profile cannot be enabled for an edition with structures until this is resolved. |
 | O-4 | **Foreign declarations per edition.** At the baseline historical C imports require edition `2.5.8.1.1`, and edition `2.5.9.1.1` rejects every foreign function row. The unified foreign envelope has no edition rule of its own. | Same gate as O-2. |
-| O-5 | **Static variable physical rules.** ADR-062 calls `static_variable_hash` the primary key and the record Content Hash, and asks for records ordered by name. The container orders records by their storage key, so a hash-keyed dump cannot be in name order. Nor can one value be both identities: their domains and preimages differ. The profile keys by hash and keeps the generic storage Content Hash. | Needs an owner decision: accept hash order, or key the table by name and validate the hash as a column. |
+| O-5 | **Storage Content Hash for static variables.** ADR-062 assigns both the primary key and the record Content Hash to `static_variable_hash`. The unified profile uses it as the primary key and computes the record Content Hash under the generic storage rule. The two formulas have different domains and inputs. | Requires an owner decision on the record Content Hash rule. |
 | O-6 | **Static variable identity details.** ADR-062 fixes the domain and the inputs of `static_variable_hash` but not the member names or the envelope shape. The owning package name is an input and is not stored in the package directory. | The names of section 4.6 are proposed. The package name is an explicit admission input (U-SV-5). |
 | O-7 | **Snapshot ID framing.** Section 3.1 is a proposal. It assumes that everything a snapshot includes is stored in its tables. | Adoption is part of gate AG-1. |
 | O-8 | **Publication closure.** The production membership projection, closure validation and `VersionHash` computation (the deferred steps of plan items 019 and 020) do not exist. | The profile specifies where their result is stored and how it is checked. Their implementation is gate AG-4. |
