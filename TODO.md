@@ -35,3 +35,9 @@ Open items and known issues. Remove entries once resolved.
       tests should exist (currently they run only locally); IM-10 mapping fields
       (provider ABI/linkage not stored in mapping records) and the unreachable RF-40 —
       recorded in the spec-sync report for owner review.
+- [ ] Owner question: the self-verifying VERSIONS record carries the whole selected
+      projection, so the 1 MiB `MAX_RECORD` limit rejects snapshot saves between
+      N=5900 and N=6000 functions on the chain-fixture shape (measured in
+      LARGE-SPG-SCALE-01, research/semantic-representation/spg-and-identity).
+      Decision needed: a record layout change (externalized projection) or a limit
+      raise, or document the boundary as supported-scale.
