@@ -1304,10 +1304,27 @@ fn put(
             if let Some(source) = body.as_str() {
                 if !exact && parsed.clone().into_scalar().is_ok()
                     && !super::builtin::uses_source_primitive(source)
-                    && !native::uses_native_operation(source, &package.manifest.language_version)
                     && !native_record::uses_source(&package.manifest.language_version, source)
                 {
-                    scalar_source::lower(source, &package.manifest.language_version)?;
+                    // ADR-073 production authoring: qualified call paths resolve
+                    // against the candidate's declared package slots and its
+                    // exact retained requirement catalog. Unknown spellings,
+                    // ambiguous slots or revisions fail closed here; every other
+                    // body keeps the historical lowering unchanged.
+                    match scalar_source::package_call_context(package, source)? {
+                        Some(context) => {
+                            let scalar = parsed.clone().into_scalar()
+                                .map_err(|error| invalid(error.to_string()))?;
+                            let parameters = scalar_source::scalar_parameter_tags(&scalar)?;
+                            scalar_source::lower_with_requirements(
+                                source, &package.manifest.language_version, &parameters, &context,
+                            )?;
+                        }
+                        None if !native::uses_native_operation(source, &package.manifest.language_version) => {
+                            scalar_source::lower(source, &package.manifest.language_version)?;
+                        }
+                        None => {}
+                    }
                 }
             } else {
                 parsed

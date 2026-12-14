@@ -227,6 +227,11 @@ impl Procedure<'_> {
         names: &Bindings,
         out: &mut Vec<String>,
     ) -> Result<(String, String)> {
+        if expr.get("package_call").is_some() {
+            return Err(unsupported(
+                "package calls require resolved provider compatibility",
+            ));
+        }
         let pieces = list(expr)?;
         let kind = text(
             pieces
