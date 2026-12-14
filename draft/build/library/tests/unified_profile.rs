@@ -155,7 +155,7 @@ fn omitting_any_required_unified_table_fails_before_publication() {
         let path = root.path().join(format!("missing-{table}"));
         let error = save(&path, &package, SaveOptions::default()).unwrap_err().to_string();
         assert!(
-            error.contains("complete unified table set"),
+            error.contains("exactly the unified profile tables"),
             "{table}: {error}"
         );
         // The failure happens before staging, so nothing is published.
@@ -1412,4 +1412,211 @@ fn historical_packages_resave_byte_identical() {
             assert_eq!(stored, original, "{}: {}", path.display(), name.to_string_lossy());
         }
     }
+}
+
+#[test]
+fn indexes_are_deterministic_across_saves() {
+    use llmlang_spg::content_hash;
+    use std::collections::BTreeSet;
+
+    let root = tempfile::tempdir().unwrap();
+    let package = complete_unified_package();
+
+    // Two independent saves of one package produce byte-identical index
+    // files for every table of the closed 17-table set (T-1). The index is
+    // deterministic because the rows are written in the ascending
+    // storage-key order of the table map (T-2) and every index key is the
+    // record's storage Content Hash (T-5).
+    let first = root.path().join("first");
+    let second = root.path().join("second");
+    save(&first, &package, SaveOptions { write_text_dump: true }).unwrap();
+    save(&second, &package, SaveOptions { write_text_dump: true }).unwrap();
+    for table in unified_tables() {
+        let name = format!("{table}.index.json");
+        let first_bytes = fs::read(first.join(&name)).unwrap();
+        let second_bytes = fs::read(second.join(&name)).unwrap();
+        assert_eq!(
+            first_bytes, second_bytes,
+            "{table}: index must be byte-identical across independent saves"
+        );
+
+        // The index key set equals the storage Content Hash set of the
+        // table's rows: an index digest matches exactly the row content it
+        // addresses, once each (T-5, V-9, V-10).
+        let index: BTreeMap<String, u64> = serde_json::from_slice(&first_bytes).unwrap();
+        let keys: BTreeSet<String> = index.keys().cloned().collect();
+        let expected: BTreeSet<String> = package.tables[table]
+            .iter()
+            .map(|(key, row)| content_hash(key, row).unwrap())
+            .collect();
+        assert_eq!(keys, expected, "{table}: index keys must equal the row Content Hashes");
+
+        // The Protobuf JSON text dumps (section 5.9) belong to the same
+        // deterministic representation.
+        let text = format!("{table}.json");
+        assert_eq!(
+            fs::read(first.join(&text)).unwrap(),
+            fs::read(second.join(&text)).unwrap(),
+            "{table}: text dump must be byte-identical across independent saves"
+        );
+    }
+}
+
+#[test]
+fn cache_hit_path_validates_profile_membership() {
+    use llmlang_spg::{content_hash, load_record};
+
+    let root = tempfile::tempdir().unwrap();
+    let package = complete_unified_package();
+    let path = root.path().join("unified");
+    save(&path, &package, SaveOptions::default()).unwrap();
+    let versions = &[CALLABLE_EFFECTS_LANGUAGE_VERSION];
+
+    let (function_key, function_row) = package.tables["functions"]
+        .iter()
+        .find(|(_, row)| row["canonical_body"].get("body").is_some())
+        .map(|(key, row)| (key.clone(), row.clone()))
+        .unwrap();
+    let function_hash = content_hash(&function_key, &function_row).unwrap();
+
+    // A mutated dump byte under a preserved index: without the cache the
+    // indexed offset no longer yields the record and the read fails.
+    let index: BTreeMap<String, u64> =
+        serde_json::from_slice(&fs::read(path.join("functions.index.json")).unwrap()).unwrap();
+    let offset = index[&function_hash] as usize;
+    let mut dump = fs::read(path.join("functions.dump")).unwrap();
+    dump[offset + 12] ^= 0xff; // a byte of the frame's stored Content Hash
+    fs::write(path.join("functions.dump"), &dump).unwrap();
+    assert!(load_record(&path, versions, "functions", &function_hash, None).is_err());
+
+    // A cache hit short-circuits the damaged dump, and the cached row is
+    // validated again under the profile selected from the manifest members
+    // before it is returned: the genuine entry passes.
+    let valid = BTreeMap::from([(
+        function_hash.clone(),
+        (function_key.clone(), function_row.clone()),
+    )]);
+    assert_eq!(
+        load_record(&path, versions, "functions", &function_hash, Some(&valid))
+            .unwrap()
+            .unwrap(),
+        (function_key.clone(), function_row.clone()),
+    );
+
+    // A tampered body under the same cache key fails the identity
+    // re-derivation (U-FN-2, U-FN-3): the cache hit cannot bypass the
+    // profile-membership validation.
+    let mut tampered = function_row.clone();
+    tampered["canonical_body"]["body"]["statements"][0]["value"]["value"] = serde_json::json!(43);
+    let cache = BTreeMap::from([(function_hash.clone(), (function_key.clone(), tampered))]);
+    let error = load_record(&path, versions, "functions", &function_hash, Some(&cache))
+        .unwrap_err()
+        .to_string();
+    assert!(error.contains("identity mismatch"), "{error}");
+
+    // A valid row of another function under this hash fails the storage
+    // Content Hash re-check.
+    let other = package.tables["functions"]
+        .iter()
+        .find(|(key, _)| *key != &function_key)
+        .map(|(key, row)| (key.clone(), row.clone()))
+        .unwrap();
+    let cache = BTreeMap::from([(function_hash.clone(), other)]);
+    let error = load_record(&path, versions, "functions", &function_hash, Some(&cache))
+        .unwrap_err()
+        .to_string();
+    assert!(error.contains("content hash mismatch"), "{error}");
+
+    // A hash missing from the index is not served from the cache even when
+    // a candidate row is supplied: the index lookup precedes any cache use.
+    let absent = "11".repeat(32);
+    let cache = BTreeMap::from([(absent.clone(), (function_key, function_row))]);
+    assert_eq!(
+        load_record(&path, versions, "functions", &absent, Some(&cache)).unwrap(),
+        None,
+    );
+
+    // Every unified table revalidates its cached rows under the profile
+    // rules before returning them.
+    let imports_key = package.tables["imports"].keys().next().unwrap().clone();
+    let imports_row = package.tables["imports"][&imports_key].clone();
+    let imports_hash = content_hash(&imports_key, &imports_row).unwrap();
+    let mut historical = imports_row.clone();
+    historical["provider"] = serde_json::json!({"name": "libexample.so"});
+    let cache = BTreeMap::from([(imports_hash, (imports_key, historical))]);
+    let error = load_record(
+        &path, versions, "imports",
+        cache.keys().next().unwrap(), Some(&cache),
+    ).unwrap_err().to_string();
+    assert!(error.contains("unknown field"), "{error}");
+
+    let version_key = package.tables["versions"].keys().next().unwrap().clone();
+    let version_row = package.tables["versions"][&version_key].clone();
+    let version_hash = content_hash(&version_key, &version_row).unwrap();
+    let mut substituted = version_row.clone();
+    substituted["selected_manifest"]["constants"] = serde_json::json!(["12".repeat(32)]);
+    let cache = BTreeMap::from([(version_hash, (version_key, substituted))]);
+    let error = load_record(
+        &path, versions, "versions",
+        cache.keys().next().unwrap(), Some(&cache),
+    ).unwrap_err().to_string();
+    assert!(error.contains("version hash does not match"), "{error}");
+
+    let static_key = package.tables["static_variables"].keys().next().unwrap().clone();
+    let static_row = package.tables["static_variables"][&static_key].clone();
+    let static_hash = content_hash(&static_key, &static_row).unwrap();
+    let mut renamed = static_row.clone();
+    renamed["name"] = serde_json::json!("not an identifier");
+    let cache = BTreeMap::from([(static_hash, (static_key, renamed))]);
+    let error = load_record(
+        &path, versions, "static_variables",
+        cache.keys().next().unwrap(), Some(&cache),
+    ).unwrap_err().to_string();
+    assert!(error.contains("ASCII identifier"), "{error}");
+}
+
+#[test]
+fn rebuild_index_reproduces_the_index() {
+    use llmlang_spg::rebuild_index;
+
+    let root = tempfile::tempdir().unwrap();
+    let package = complete_unified_package();
+    let path = root.path().join("unified");
+    save(&path, &package, SaveOptions::default()).unwrap();
+    let versions = &[CALLABLE_EFFECTS_LANGUAGE_VERSION];
+
+    // Rebuilding every table index from the verified dump reproduces the
+    // written index byte-identically, including the empty tables.
+    let mut originals = BTreeMap::new();
+    for table in unified_tables() {
+        let file = path.join(format!("{table}.index.json"));
+        let original = fs::read(&file).unwrap();
+        let rebuilt = rebuild_index(&path, versions, table).unwrap();
+        assert_eq!(
+            fs::read(&file).unwrap(),
+            original,
+            "{table}: rebuilt index must be byte-identical"
+        );
+        let parsed: BTreeMap<String, u64> = serde_json::from_slice(&original).unwrap();
+        assert_eq!(rebuilt, parsed, "{table}: rebuilt index must equal the stored index");
+        originals.insert(table, original);
+    }
+
+    // A damaged index fails the load and is restored byte-identically by
+    // the rebuild; the whole package loads again afterwards.
+    let file = path.join("functions.index.json");
+    let original = originals["functions"].clone();
+    fs::write(&file, "{}\n").unwrap();
+    let error = load(&path, versions, LoadOptions::default()).unwrap_err().to_string();
+    assert!(error.contains("index does not describe dump"), "{error}");
+    rebuild_index(&path, versions, "functions").unwrap();
+    assert_eq!(fs::read(&file).unwrap(), original);
+    load(&path, versions, LoadOptions::default()).unwrap();
+
+    // A rebuild refuses a dump that fails validation instead of writing an
+    // index over it.
+    let mut damaged = fs::read(path.join("functions.dump")).unwrap();
+    damaged[0] = b'X';
+    fs::write(path.join("functions.dump"), &damaged).unwrap();
+    assert!(rebuild_index(&path, versions, "functions").is_err());
 }
