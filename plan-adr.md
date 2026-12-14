@@ -38,7 +38,7 @@ Follow-up: 002 DONE (complete plan with dependencies and components); strict AST
 
 Statuses: **DONE** means all criteria are verified. **PARTIAL** means part of the implementation is verified. **NOT VERIFIED** means the reviewed changes do not confirm completion; it does not imply that main lacks the code. The presence of unit tests does not establish that they passed or that the feature is integrated into production.
 
-Task totals by recorded status — 5 DONE, 103 PARTIAL, 39 NOT VERIFIED.
+Task totals by recorded status — 8 DONE, 104 PARTIAL, 35 NOT VERIFIED.
 
 The totals describe individual checks and design tasks, including results
 recorded before the rebase. They do not establish release readiness. Rerun
