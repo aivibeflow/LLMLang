@@ -2787,75 +2787,112 @@ impl Server {
         run_timing::measure("mcp-stage", "commit_workspace/publication gate", || {
             publication::check_revision(self, program)
         })?;
-        let (id, path) = run_timing::measure(
+        let (id, path, reused) = run_timing::measure(
             "mcp-stage", "commit_workspace/resolve publication", || -> Result<_> {
                 let id = snapshot_id(program)?;
                 self.check_binding_version(program, &id)?;
                 let path = self.package_path(program)?;
-                if path.exists() {
+                if !path.exists() {
+                    return Ok((id, path, false));
+                }
+                // Plan item 064: a unified destination follows the Snapshot
+                // ID, so republishing identical content reuses the published
+                // package (022: a duplicate Snapshot ID is reused only when
+                // the canonical snapshot matches). Any other destination
+                // occupant stays a conflict, and a historical destination is
+                // never reused.
+                if !program.unified {
                     return Err(conflict("package destination already exists"));
                 }
-                Ok((id, path))
+                let metadata: PackageMetadata = read_json(&path.join("package.json"))?;
+                if metadata.snapshot_id != id {
+                    return Err(conflict("package destination already exists"));
+                }
+                let package = llmlang_spg::load(&path, VERSIONS, LoadOptions::default())
+                    .map_err(validation)?;
+                if package != program.package() {
+                    return Err(validation("published package differs from the candidate"));
+                }
+                Ok((id, path, true))
             },
         )?;
-
-        let staged = self.root.join("pending-package");
-        run_timing::measure("mcp-stage", "commit_workspace/write package tables", || {
-            llmlang_spg::save(
-                &staged,
-                &program.package(),
-                SaveOptions {
-                    write_text_dump: true,
-                },
-            )
-            .map_err(validation)
-        })?;
         let version = program.selection.binding_version.clone().expect("checked binding version");
-        let metadata = PackageMetadata {
-            name: program.name.clone(),
-            selection: program.selection.clone(),
-            snapshot_id: id.clone(),
-        };
-        if let Err(error) = run_timing::measure("mcp-stage", "commit_workspace/write package metadata", || {
-            write_atomic(&staged.join("package.json"), &metadata)
-        }) {
-            fs::remove_dir_all(&staged)?;
-            return Err(error);
+
+        if reused {
+            // The published package already holds this exact snapshot: the
+            // catalog insert is idempotent, nothing new is written to the
+            // package area and no journal is needed because no publication
+            // can be interrupted.
+            let next = run_timing::measure(
+                "mcp-stage", "commit_workspace/stage state", || -> Result<_> {
+                    let mut next = self.state.clone();
+                    next.snapshots.insert(id.clone(), workspace.program.clone());
+                    workspace.committed = Some(id.clone());
+                    next.workspaces.insert(args.workspace_id, workspace);
+                    Ok(next)
+                },
+            )?;
+            run_timing::measure("mcp-stage", "commit_workspace/persist state", || {
+                self.store(next)
+            })?;
+        } else {
+            let staged = self.root.join("pending-package");
+            run_timing::measure("mcp-stage", "commit_workspace/write package tables", || {
+                llmlang_spg::save(
+                    &staged,
+                    &program.package(),
+                    SaveOptions {
+                        write_text_dump: true,
+                    },
+                )
+                .map_err(validation)
+            })?;
+            let metadata = PackageMetadata {
+                name: program.name.clone(),
+                selection: program.selection.clone(),
+                snapshot_id: id.clone(),
+            };
+            if let Err(error) = run_timing::measure("mcp-stage", "commit_workspace/write package metadata", || {
+                write_atomic(&staged.join("package.json"), &metadata)
+            }) {
+                fs::remove_dir_all(&staged)?;
+                return Err(error);
+            }
+            let (next, pending) = run_timing::measure(
+                "mcp-stage", "commit_workspace/stage state", || -> Result<_> {
+                    let mut next = self.state.clone();
+                    next.snapshots.insert(id.clone(), workspace.program.clone());
+                    workspace.committed = Some(id.clone());
+                    next.workspaces.insert(args.workspace_id, workspace);
+                    let pending = PendingCommit {
+                        state: next.clone(),
+                        snapshot_id: id.clone(),
+                    };
+                    Ok((next, pending))
+                },
+            )?;
+            if let Err(error) = run_timing::measure("mcp-stage", "commit_workspace/write pending journal", || {
+                self.storage.save_pending(pending)
+            }) {
+                fs::remove_dir_all(staged)?;
+                return Err(error);
+            }
+            if let Err(error) = run_timing::measure("mcp-stage", "commit_workspace/publish package", || {
+                publish_new(&staged, &path)
+            }) {
+                self.clear_pending()?;
+                return Err(error);
+            }
+            if let Err(error) = run_timing::measure("mcp-stage", "commit_workspace/persist state", || {
+                self.storage.save_state(&next)
+            }) {
+                // The journal remains available if restoring the previous generation fails.
+                fs::rename(&path, &staged)?;
+                self.clear_pending()?;
+                return Err(error);
+            }
+            self.state = next;
         }
-        let (next, pending) = run_timing::measure(
-            "mcp-stage", "commit_workspace/stage state", || -> Result<_> {
-                let mut next = self.state.clone();
-                next.snapshots.insert(id.clone(), workspace.program.clone());
-                workspace.committed = Some(id.clone());
-                next.workspaces.insert(args.workspace_id, workspace);
-                let pending = PendingCommit {
-                    state: next.clone(),
-                    snapshot_id: id.clone(),
-                };
-                Ok((next, pending))
-            },
-        )?;
-        if let Err(error) = run_timing::measure("mcp-stage", "commit_workspace/write pending journal", || {
-            self.storage.save_pending(pending)
-        }) {
-            fs::remove_dir_all(staged)?;
-            return Err(error);
-        }
-        if let Err(error) = run_timing::measure("mcp-stage", "commit_workspace/publish package", || {
-            publish_new(&staged, &path)
-        }) {
-            self.clear_pending()?;
-            return Err(error);
-        }
-        if let Err(error) = run_timing::measure("mcp-stage", "commit_workspace/persist state", || {
-            self.storage.save_state(&next)
-        }) {
-            // The journal remains available if restoring the previous generation fails.
-            fs::rename(&path, &staged)?;
-            self.clear_pending()?;
-            return Err(error);
-        }
-        self.state = next;
         if let Some(program) = self.state.snapshots.get(&id) {
             Self::index_unified_program(&mut self.body_index, program)?;
         }
@@ -2873,6 +2910,15 @@ impl Server {
             .ok_or_else(|| invalid("binding version is required"))?;
         safe_name(&program.name)?;
         safe_name(version)?;
+        // Plan item 064: a unified package may carry several snapshots of
+        // one binding-version label, so its published destination follows
+        // the content-derived Snapshot ID (plan item 063) and a new
+        // snapshot never overwrites the historical one (022). The
+        // historical destination stays the label-keyed directory.
+        if program.unified {
+            let id = snapshot_id(program)?;
+            return Ok(self.root.join("packages").join(&program.name).join(id));
+        }
         Ok(self.root.join("packages").join(&program.name).join(version))
     }
 
@@ -2881,6 +2927,15 @@ impl Server {
             old_id != id
                 && old.name == program.name
                 && old.selection.binding_version == program.selection.binding_version
+                // Plan item 064: two unified snapshots of one package may
+                // share a binding-version label. The catalog is keyed by the
+                // content-derived Snapshot ID (plan item 063) and unified
+                // resolution matches the exact VersionHash (040), not the
+                // label. A label stays unique across profiles: the
+                // historical label resolver (`dependency`) matches name and
+                // label only, so a shared label could redirect a historical
+                // consumer to a snapshot of the other profile.
+                && !(old.unified && program.unified)
         }) {
             return Err(conflict(
                 "binding version already identifies another snapshot for this package",
@@ -5001,6 +5056,319 @@ mod tests {
                 && error.message.contains(replica_id.as_str()),
             "{error}",
         );
+    }
+
+    /// Re-publish a committed unified snapshot under its own binding-version
+    /// label with the selected import pin of one native-package slot changed
+    /// to `new_pin`. The pin data is outside the VersionHash projection
+    /// (U-IMP-6), so the new snapshot keeps the `(package, VersionHash)`
+    /// pair and changes only the Snapshot ID (022, plan item 063). Returns
+    /// the commit response.
+    fn republish_with_changed_pin(
+        server: &mut Server, snapshot: &str, slot: &str, new_pin: &str, key: &str,
+    ) -> Value {
+        let reopened = server.call("open_workspace", json!({"snapshot_id": snapshot})).unwrap();
+        let workspace_id = reopened["workspace_id"].as_str().unwrap().to_owned();
+        let revision = reopened["revision"].as_u64().unwrap();
+        let label = server.state.workspaces[&workspace_id].program.selection
+            .binding_version.clone().expect("committed binding version");
+        server.state.workspaces.get_mut(&workspace_id).unwrap().program.tables
+            .get_mut("imports").unwrap()
+            .insert(format!("{slot}:native_package"),
+                json!({"library": slot, "type": "native_package", "version": new_pin}));
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": workspace_id, "expected_revision": revision,
+            "idempotency_key": key,
+            "operations": [
+                {"op": "set_version", "version": label, "expected_version": label},
+            ],
+        })).unwrap();
+        let scope = json!({"workspace_id": workspace_id, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        server.call("commit_workspace", scope).unwrap()
+    }
+
+    /// Plan item 064: the publication catalog retains every unified snapshot
+    /// of one package version. Re-publishing the committed provider under
+    /// its own binding-version label with a changed import pin stores a
+    /// second snapshot of the same `(package, VersionHash)` instead of
+    /// rejecting the label or overwriting the first snapshot; both snapshots
+    /// stay available under their own Snapshot IDs and re-import from their
+    /// own published packages; republishing identical content reuses the
+    /// published snapshot (022).
+    #[test]
+    fn unified_publish_retains_every_snapshot_of_one_package_version() {
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+
+        // The provider imports one helper package, so its IMPORTS row
+        // carries a selected pin to change; two helper snapshots offer two
+        // real pins with different VersionHashes.
+        let (helper_one, helper_one_hash) =
+            publish_unified_provider(&mut server, "retained_helper", "1", 1);
+        let (helper_two, helper_two_hash) =
+            publish_unified_provider(&mut server, "retained_helper", "2", 2);
+        assert_ne!(helper_one_hash, helper_two_hash);
+        let workspace = stage_unified_consumer_slot(
+            &mut server, "retained_provider", "retained_helper", Some(&helper_one_hash));
+        let staged = author_unified_consumer(&mut server, &workspace, 0, "retained-provider").unwrap();
+        let scope = json!({"workspace_id": workspace, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        let committed = server.call("commit_workspace", scope).unwrap();
+        let first_id = committed["snapshot_id"].as_str().unwrap().to_owned();
+        let version_hash = server.state.snapshots[&first_id].tables["versions"]
+            .keys().next().unwrap().clone();
+
+        // Re-publish under the same binding-version label with the changed
+        // import pin: the second snapshot keeps the same
+        // (package, VersionHash) and changes the Snapshot ID.
+        let committed = republish_with_changed_pin(
+            &mut server, &first_id, "retained_helper", &helper_two_hash,
+            "retained-provider-repin",
+        );
+        let second_id = committed["snapshot_id"].as_str().unwrap().to_owned();
+        assert_ne!(second_id, first_id);
+        assert_eq!(committed["version"], json!("1"), "the binding-version label is retained");
+        assert_eq!(
+            server.state.snapshots[&second_id].tables["versions"].keys().next().unwrap(),
+            &version_hash,
+            "both snapshots carry the same (package, VersionHash)",
+        );
+        assert_eq!(
+            server.state.snapshots[&second_id].tables["imports"]
+                ["retained_helper:native_package"]["version"],
+            json!(helper_two_hash),
+        );
+
+        // Both snapshots are retained and available: the catalog holds
+        // exactly them, each keeps its own import pin, each opens under its
+        // own Snapshot ID and each re-imports from its own published
+        // package under the same identity.
+        let labeled: Vec<&String> = server.state.snapshots.iter()
+            .filter(|(_, program)| program.name == "retained_provider"
+                && program.selection.binding_version.as_deref() == Some("1"))
+            .map(|(id, _)| id)
+            .collect();
+        assert_eq!(labeled.len(), 2, "{labeled:?}");
+        assert!(labeled.contains(&&first_id) && labeled.contains(&&second_id));
+        assert_eq!(
+            server.state.snapshots[&first_id].tables["imports"]
+                ["retained_helper:native_package"]["version"],
+            json!(helper_one_hash),
+        );
+        assert!(server.call("open_workspace", json!({"snapshot_id": first_id})).is_ok());
+        assert!(server.call("open_workspace", json!({"snapshot_id": second_id})).is_ok());
+        let first_path = server.package_path(&server.state.snapshots[&first_id]).unwrap();
+        let second_path = server.package_path(&server.state.snapshots[&second_id]).unwrap();
+        assert_ne!(first_path, second_path, "the second publication never overwrites the first");
+        assert!(first_path.is_dir() && second_path.is_dir());
+        let mut fresh = Server::open(private_state_directory().path()).unwrap();
+        for helper in [&helper_one, &helper_two] {
+            let path = server.package_path(&server.state.snapshots[helper]).unwrap();
+            let imported = fresh.call("import_package", json!({"path": path})).unwrap();
+            assert_eq!(imported["snapshot_id"], json!(helper));
+        }
+        let imported = fresh.call("import_package", json!({"path": first_path})).unwrap();
+        assert_eq!(imported["snapshot_id"], json!(first_id));
+        let imported = fresh.call("import_package", json!({"path": second_path})).unwrap();
+        assert_eq!(imported["snapshot_id"], json!(second_id));
+        assert_eq!(fresh.state.snapshots.len(), 4);
+
+        // Republishing the identical content reuses the published snapshot:
+        // the same Snapshot ID comes back and no third snapshot appears.
+        let reopened = server.call("open_workspace", json!({"snapshot_id": first_id})).unwrap();
+        let recommitted = server.call("commit_workspace", json!({
+            "workspace_id": reopened["workspace_id"],
+            "expected_revision": reopened["revision"],
+        })).unwrap();
+        assert_eq!(recommitted["snapshot_id"], json!(first_id));
+        let labeled = server.state.snapshots.values()
+            .filter(|program| program.name == "retained_provider"
+                && program.selection.binding_version.as_deref() == Some("1"))
+            .count();
+        assert_eq!(labeled, 2, "the identical republish reuses one snapshot");
+    }
+
+    /// Plan item 064: the 022 policy over a multi-snapshot catalog reached
+    /// through the production publish path. A committed consumer re-resolves
+    /// its recorded VersionHash pin to the recorded provider snapshot after
+    /// another snapshot of the same package is published (the replay leg),
+    /// and two snapshots under one `(package, VersionHash)` make a fresh
+    /// resolution ambiguous with the candidates reported in sorted Snapshot
+    /// ID order — never silently resolved.
+    #[test]
+    fn unified_resolution_replays_and_surfaces_ambiguity_over_a_multi_snapshot_catalog() {
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let (_helper_one, helper_one_hash) =
+            publish_unified_provider(&mut server, "resolution_helper", "1", 1);
+        let (_, helper_two_hash) =
+            publish_unified_provider(&mut server, "resolution_helper", "2", 2);
+        assert_ne!(helper_one_hash, helper_two_hash);
+        let workspace = stage_unified_consumer_slot(
+            &mut server, "resolution_provider", "resolution_helper", Some(&helper_one_hash));
+        let staged = author_unified_consumer(&mut server, &workspace, 0, "resolution-provider").unwrap();
+        let scope = json!({"workspace_id": workspace, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        let committed = server.call("commit_workspace", scope).unwrap();
+        let provider_id = committed["snapshot_id"].as_str().unwrap().to_owned();
+        let version_hash = server.state.snapshots[&provider_id].tables["versions"]
+            .keys().next().unwrap().clone();
+
+        // The consumer commits with the recorded pin.
+        let consumer = stage_unified_consumer_slot(
+            &mut server, "resolution_consumer", "resolution_provider", Some(&version_hash));
+        let staged = author_unified_consumer(&mut server, &consumer, 0, "resolution-consumer").unwrap();
+        let scope = json!({"workspace_id": consumer, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        let committed = server.call("commit_workspace", scope).unwrap();
+        let consumer_id = committed["snapshot_id"].as_str().unwrap().to_owned();
+        assert_eq!(
+            server.state.snapshots[&consumer_id].tables["imports"]
+                ["resolution_provider:native_package"]["version"],
+            json!(version_hash),
+        );
+
+        // Another snapshot of the same package under another VersionHash
+        // joins the catalog: the recorded pin still selects exactly the
+        // recorded snapshot (022 replay leg) and the identical consumer
+        // republish reuses its own snapshot.
+        let (other_id, other_hash) =
+            publish_unified_provider(&mut server, "resolution_provider", "2", 8);
+        assert_ne!(other_id, provider_id);
+        assert_ne!(other_hash, version_hash);
+        let reopened = server.call("open_workspace", json!({"snapshot_id": consumer_id})).unwrap();
+        let scope = json!({
+            "workspace_id": reopened["workspace_id"], "expected_revision": reopened["revision"],
+        });
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        let recommitted = server.call("commit_workspace", scope).unwrap();
+        assert_eq!(
+            recommitted["snapshot_id"], json!(consumer_id),
+            "the recorded pin replays the recorded snapshot",
+        );
+
+        // A second snapshot of the SAME VersionHash joins the catalog via
+        // the publish path (a changed import pin under the same label): a
+        // fresh resolution under the pair is now ambiguous (022), with the
+        // candidates reported in sorted Snapshot ID order.
+        let committed = republish_with_changed_pin(
+            &mut server, &provider_id, "resolution_helper", &helper_two_hash,
+            "resolution-provider-replica",
+        );
+        let replica_id = committed["snapshot_id"].as_str().unwrap().to_owned();
+        assert_ne!(replica_id, provider_id);
+        assert_eq!(
+            server.state.snapshots[&replica_id].tables["versions"].keys().next().unwrap(),
+            &version_hash,
+            "the replica keeps the same (package, VersionHash)",
+        );
+        let pinned = stage_unified_consumer_slot(
+            &mut server, "resolution_pinned_consumer", "resolution_provider", Some(&version_hash));
+        let error = author_unified_consumer(&mut server, &pinned, 0, "pinned-ambiguous").unwrap_err();
+        assert!(
+            error.message.contains("ambiguous unified package import resolution_provider"),
+            "{error}",
+        );
+        let (first, second) = if provider_id < replica_id {
+            (&provider_id, &replica_id)
+        } else {
+            (&replica_id, &provider_id)
+        };
+        let first_at = error.message.find(first.as_str()).expect("first candidate listed");
+        let second_at = error.message.find(second.as_str()).expect("second candidate listed");
+        assert!(first_at < second_at, "candidates are listed in sorted order: {error}");
+    }
+
+    /// Publish a minimal historical-profile provider: one function bound to
+    /// its entry interface and entry point under the given binding-version
+    /// label. Returns the commit response.
+    fn publish_historical_provider(server: &mut Server, name: &str, label: &str, result: i64) -> Value {
+        let workspace = server.call("create_package", json!({
+            "name": name,
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap().to_owned();
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": format!("{name}-{label}-authoring"),
+            "operations": [
+                {"op": "set_version", "version": label, "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "value", "signature": "() -> I32",
+                 "canonical_body": format!("{{ return {result}i32; }}"),
+                 "provided_contract": {"local": "plain"}},
+                {"op": "put_interface", "id": "entry", "name": format!("{name}.value"),
+                 "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "entry"}, "implementation": {"local": "value"},
+                 "expected_implementation": null},
+                {"op": "set_entry_point", "implementation": {"local": "value"},
+                 "expected_implementation": null},
+            ],
+        })).unwrap();
+        let scope = json!({"workspace_id": id, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        server.call("commit_workspace", scope).unwrap()
+    }
+
+    /// Plan item 064 keeps the historical publication byte-for-byte: a
+    /// historical package still publishes one snapshot per binding-version
+    /// label (the label conflict), an identical historical republish still
+    /// conflicts on the occupied destination, and the historical package
+    /// directory stays `packages/<name>/<label>`.
+    #[test]
+    fn historical_publication_keeps_the_single_label_snapshot_rule() {
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let first = publish_historical_provider(&mut server, "legacy_provider", "1", 7);
+        let first_id = first["snapshot_id"].as_str().unwrap().to_owned();
+
+        // A changed candidate under the same label keeps the historical
+        // binding-version conflict.
+        let reopened = server.call("open_workspace", json!({"snapshot_id": first_id})).unwrap();
+        let reopened_id = reopened["workspace_id"].as_str().unwrap().to_owned();
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": reopened_id, "expected_revision": reopened["revision"],
+            "idempotency_key": "legacy-provider-change",
+            "operations": [
+                {"op": "put_constant", "id": "extra", "name": "legacy_provider.EXTRA",
+                 "type": "I32", "value": "8"},
+            ],
+        })).unwrap();
+        let scope = json!({"workspace_id": reopened_id, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        let error = server.call("commit_workspace", scope).unwrap_err();
+        assert!(
+            error.message.contains("binding version already identifies another snapshot"),
+            "{error}",
+        );
+
+        // An identical historical republish still conflicts on the occupied
+        // destination instead of silently reusing or rewriting it.
+        let reopened = server.call("open_workspace", json!({"snapshot_id": first_id})).unwrap();
+        let error = server.call("commit_workspace", json!({
+            "workspace_id": reopened["workspace_id"],
+            "expected_revision": reopened["revision"],
+        })).unwrap_err();
+        assert_eq!(error.message, "package destination already exists", "{error}");
+
+        // The historical destination stays the label-keyed directory and the
+        // catalog keeps exactly one snapshot under the label.
+        let destination = server.package_path(&server.state.snapshots[&first_id]).unwrap();
+        assert!(destination.ends_with("legacy_provider/1"), "{destination:?}");
+        assert!(destination.is_dir());
+        let labeled = server.state.snapshots.values()
+            .filter(|program| program.name == "legacy_provider"
+                && program.selection.binding_version.as_deref() == Some("1"))
+            .count();
+        assert_eq!(labeled, 1);
     }
 
     /// Rewrite one unified workspace function into a body whose single
