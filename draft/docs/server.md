@@ -272,33 +272,357 @@ insufficient funds, destination and parse overflow, and malformed input.
 
 `llmlang-server --state-store json --state-dir PATH
 --migrate-unified-copy` converts a private offline copy of a state
-directory to the unified profile (plan item 109, the dependency family
-of the [migration algorithm](../adr/implementation-073-075-migration-algorithm.md)).
-The run converts every historical publication of an enabled edition:
-`manifest.dependencies` become exact `IMPORTS.native_package` rows whose
-versions are the converted providers' own content-addressed
-VersionHashes — a dependency label is never read as a hash and never
-substituted approximately, and an unresolvable or cross-edition provider
-refuses the run. Optional flags are `--migration-evidence PATH` (the
-canonical evidence document that proves the linkage of `system_library`
-providers) and `--migration-scope name@label,name@label` (an explicit
-scope and its dependency closure). A system `system_library` provider
-becomes the policy its witness states; a `static_archive` provider
-becomes `static_library_only`.
+directory to the unified profile (plan items 109–112; the
+[migration algorithm](../adr/implementation-073-075-migration-algorithm.md)
+is the normative specification for every rule this section names —
+`S` steps, `RF` refusals, `EV` evidence, `AT` atomicity, `OR` order, `BD`
+body rules, `MP` mapping). The run converts every historical publication
+of the enabled edition `2.5.8.1.1` together with its dependency closure,
+providers before importers: `manifest.dependencies` become exact
+`IMPORTS.native_package` rows whose versions are the converted providers'
+own content-addressed VersionHashes — a dependency label is never read as
+a hash and never substituted approximately, and an unresolvable or
+cross-edition provider refuses the run. V17 native providers and V15
+inline `c_import` rows become linkage-policy `IMPORTS` rows, foreign
+declarations convert into the canonical foreign envelope at the proved
+ABI compatibility, and local source bodies project into canonical-AST
+function rows. The command stages the whole directory — historical
+packages copied byte for byte, unified packages written beside them —
+verifies the staged tree, and swaps it atomically under a journal. A
+refusal anywhere aborts the run with nothing written. This page documents
+the commands, prerequisites, examples, identity mapping, rollback and
+test reproduction; the specification owns the rules themselves.
 
-The command stages the whole directory — historical packages copied byte
-for byte, unified packages written beside them — verifies the staged
-tree (every copied digest equals its source and every Snapshot ID
-re-derives), and swaps it under `migration-mapping.json`'s companion
-journal, which replays a previous interruption first. The historical
-snapshots, labels and package directories stay untouched; the unified
-snapshots publish beside them without a label, and the old-to-new
-identity record lands in `migration-mapping.json`. Function bodies,
-foreign declarations and implementation references are not migrated
-yet: the affected packages refuse fail-closed with the specification
-refusal codes until the plan items 110-112 integrations land. A refusal
-anywhere aborts the run with nothing written; the command prints the
-converted and reused snapshot IDs as JSON.
+#### Commands
+
+```sh
+draft/build/server/target/debug/llmlang-server \
+  --state-store json --state-dir /path/to/offline-copy --migrate-unified-copy
+```
+
+| Flag | Meaning |
+| --- | --- |
+| `--migrate-unified-copy` | The migration mode: convert the offline copy and exit; nothing serves HTTP. Requires the JSON store and `--state-dir`. |
+| `--migration-evidence PATH` | The canonical evidence document ([the evidence document](#the-evidence-document)). Optional, but required in practice whenever the scope holds a `system_library` provider. |
+| `--migration-scope LIST` | Comma-separated `name@label` pairs without spaces. The run converts these historical publications and their dependency closure; without the flag every historical publication of the enabled edition converts. Both optional flags are accepted only together with `--migrate-unified-copy`. |
+
+A successful run prints one JSON object to stdout:
+
+```json
+{"converted":["<new snapshot id>"],"reused":[],"snapshot_ids":{"<old snapshot id>":"<new snapshot id>"}}
+```
+
+`converted` and `reused` list the new unified Snapshot IDs (a re-run over
+an already migrated copy reuses every output and converts nothing);
+`snapshot_ids` maps each historical catalog ID to its new ID. A refused
+run prints the exact diagnostic to stderr and exits nonzero.
+
+The preflight is run-level: every check below refuses before any package
+is converted (RF-01 to RF-05).
+
+- **Offline copy only.** No `pending.json` or `pending-package` in the
+  directory — `state must be an offline copy with no pending commit`.
+- **JSON store.** A `state.sqlite3` copy refuses — `state migration
+  requires the json state store`; passing any `--state-store` other than
+  `json` in a migration mode refuses the same way.
+- **Private directory, exclusive lock.** `state directory must be private
+  to its owner` (mode `0700`) and `state directory is already in use`
+  when another process, typically a daemon, holds the lock.
+- **Journal replay first.** A journal of an interrupted run replays
+  before the state opens ([rollback](#rollback-interruption-and-recovery));
+  `migration journal cannot be replayed: {reason}` when it cannot be
+  recovered (RF-04).
+- **Current state format.** A copy an earlier format migration has not
+  reached refuses with the state-check message; convert it first with
+  `--migrate-vN-copy` ([offline state conversion](#offline-state-conversion);
+  format 12 at this release).
+
+The run is fully offline: it never contacts a daemon and never invokes
+the proof toolchain — converted obligations refuse fail-closed rather
+than being verified in place (see the refusal boundaries below).
+
+#### The evidence document
+
+The conversion needs one fact no snapshot records: the linkage of a
+`system_library` provider. The evidence document supplies it as canonical
+JSON (EV-1 to EV-6) — exactly the three members below, sorted keys,
+records sorted and unique, each record exactly its four members, a
+nonempty `witness`, and hash-shaped `source_digest` values. A single
+trailing newline is the file convention:
+
+```json
+{"abi_proofs":[],"kind":"llmlang-unified-migration-evidence/v1","system_linkages":[{"import_hash":"<64 hex digits>","linkage":"shared","source_digest":"<64 hex digits>","witness":"<why this linkage holds, with its source>"}]}
+```
+
+- A `system_linkages` record names a historical native import by its
+  `import_hash` — the key of a V17 `imports` row, or the storage identity
+  of an inline `c_import` provider — and states the linkage: `shared`
+  maps the provider to `shared_library_only`, `static` to
+  `static_library_only`. Evidence attached to a `static_archive` provider
+  refuses — `unexpected system linkage evidence for a static archive`
+  (RF-21).
+- `abi_proofs` records name one of the registered historical C ABIs
+  (`linux-x86_64-sysv`, `macos-aarch64-c`) with `calling_convention: C`.
+  They are validated and scope-matched but not consumed: the conversion
+  proves the ABI compatibility of a foreign declaration from the recorded
+  signature itself (the FG-4 gate of plan item 111), and the records'
+  final role is the owner decision D-4.
+- Every record must match the scope (EV-5): a record naming an import or
+  an ABI absent from the scope refuses the run with an
+  `evidence record {index}: …` diagnostic, so evidence never stops
+  applying silently.
+- The digest of the whole document is recorded as `evidence_digest` in
+  the mapping (EV-6); with no document the digest of the empty input is
+  recorded.
+
+The owner decision carried here: a `system_library` provider without a
+proven linkage refuses its package — `missing proven system linkage for
+{import_hash}` (RF-20). The migration invents no linkage and no fallback
+policy; migrate the closure around the blocked package through
+`--migration-scope` until a witness exists.
+
+#### Worked examples
+
+**The dependence chain.** The test suite's chain fixture is the smallest
+complete example: `fixture_builtin` holds one constant, `fixture_provider`
+depends on `fixture_builtin@1` and declares one `static_archive` provider
+`support`, and `fixture_consumer` depends on `fixture_provider@1` and
+`fixture_builtin@1`. Providers convert first (ties go to the ascending
+Snapshot ID), and the report maps every old identity:
+
+```json
+{"converted":["<builtin new>","<provider new>","<consumer new>"],"reused":[],"snapshot_ids":{"<builtin old>":"<builtin new>","<provider old>":"<provider new>","<consumer old>":"<consumer new>"}}
+```
+
+Afterwards the consumer's `IMPORTS` table (readable through `inspect_spg`
+on the new snapshot ID) holds `fixture_provider:native_package` at the
+provider's new VersionHash and `fixture_builtin:native_package` at the
+builtin's — each exactly the `new_version_hash` of the provider's own
+mapping record. The provider's `support:static_archive` becomes
+`support:static_library_only` with no version and no evidence. The
+historical snapshots keep their old IDs, labels and directories byte for
+byte; a historical importer keeps resolving providers by name and label,
+while a unified importer resolves by VersionHash, so a unified candidate
+can only select a migrated provider (C-5).
+
+**A V15 inline `c_import`.** A V15 package stores its C import as a row
+column (`{"abi":"linux-x86_64-sysv","symbol":"read","linkage":"static_archive","library":"support"}`).
+The migration materializes the lossless provider form, then converts the
+declaration into the canonical foreign envelope:
+
+```json
+{"encoding_version":1,"foreign":{"library":"support","type":"static_library_only","symbol":"read","callingConvention":"C"}}
+```
+
+The signature hash, the provided contract and the `arch`/`os` scope are
+kept, and the row re-derives as a unified semantic function. An inline
+`signature` or `effect` refuses (`legacy inline C import carries a
+signature or an effect`, RF-22); a row that is both a foreign body and an
+inline import refuses (`ambiguous historical foreign declaration`, RF-26).
+
+**Refusals with their exact diagnostics.** Every refusal aborts the whole
+run; the state file stays byte-identical and none of `migration-mapping.json`,
+`migration-staging/` or `migration-journal.json` appears.
+
+| Scenario | Diagnostic |
+| --- | --- |
+| A dependency cycle in the catalog (RF-08) | `dependency cycle in the old catalog: {first} requires {second} requires {first}` — the chain starts at the smallest remaining snapshot, follows the smallest-named remaining dependency and repeats it |
+| A scoped consumer whose provider was already migrated by an earlier run (RF-17) | `missing version migration for fixture_provider@1` — the stored mapping of the earlier run supplies the missing version (MP-6) |
+| Linkage evidence on a static archive (RF-21) | `unexpected system linkage evidence for a static archive` |
+| A `system_library` provider without a witness (RF-20) | `missing proven system linkage for {import_hash}` |
+| A scope name with no historical snapshot (RF-06) | `scope selects {name}@{label}, which is absent or not historical` |
+
+A refusal is deterministic: the same input refuses at the same step with
+the same message, so a re-run after fixing the input starts clean.
+
+#### The identity mapping
+
+The old-to-new identity record is `<state-dir>/migration-mapping.json`,
+canonical JSON with a trailing newline, written atomically with the swap.
+Top-level members (alphabetical, as written):
+
+```json
+{"algorithm":"llmlang-unified-migration/v1","evidence_digest":"<Hash>","kind":"llmlang-unified-migration-mapping/v1","packages":[]}
+```
+
+`packages` holds one record per converted historical snapshot, sorted by
+package name and then old Snapshot ID. Field reference:
+
+| Field | Content |
+| --- | --- |
+| `package`, `language_version`, `historical_profile` | Name, edition, and the historical profile name (`llmlang.spg.tables.v15`, `v16`, or `v17`) |
+| `old_snapshot_id`, `new_snapshot_id` | The catalog keys before and after the conversion |
+| `pre_verification_snapshot_id` | The deterministic anchor S₀; equals `new_snapshot_id` while the converted package carries no recorded verification run |
+| `old_version_label`, `old_version_hash`, `old_binding_hash` | The historical publication identities, kept as replay metadata |
+| `new_version_hash` | The content-addressed VersionHash of the converted selection |
+| `package_path` | `packages/<name>/<new_snapshot_id>` |
+| `unchanged_tables` | The tables copied under unchanged identities |
+| `imports[]` | `{old_kind: "dependency" \| "import_hash" \| "c_import", old_key, new_key: "library:type", version?, source}` |
+| `functions[]` | `{old_impl_hash, new_impl_hash, new_body_hash}`; a foreign declaration adds `symbol`, `library`, `type` |
+| `bindings[]` | `{interface_hash, arch, os, old_impl_hash, new_impl_hash}` |
+| `entry_point` | `{old_impl_hash, new_impl_hash}`; absent when the historical selection had none |
+
+Provenance (MP-3): every version value states whether it was computed in
+the run (`source: "run"`) or taken from a verified stored-mapping entry
+(`source: "stored-mapping"`); every linkage policy names the digest of
+the witness record that vouches for it — or, for a static archive, the
+digest of the historical provider row. Two historical rows that project
+to one unified identity (identical payload) appear as separate records
+sharing the same `new_impl_hash`, so no collapse loses an old identity.
+The completeness, traceability, provenance and collapse rules are MP-1 to
+MP-6 of the algorithm specification (section 9).
+
+The old-to-new changes at a glance:
+
+| Historical | Unified |
+| --- | --- |
+| Snapshot ID | New Snapshot ID over the converted tables and identities |
+| Binding label | Dropped — the label stays reserved; the mapping keeps it |
+| Historical version identities | One content-addressed `new_version_hash` |
+| `impl_hash` of every function row | The mapped unified ImplHash (`llmlang-implementation/v2`) |
+| `manifest.dependencies` | `IMPORTS.native_package` rows pinned to the providers' VersionHashes |
+| `imports` row or inline `c_import` | One `IMPORTS` row keyed `library:type`; the legacy `import_hash` disappears |
+
+Kept unchanged: function signature hashes, provided contract hashes and
+contract rows, interface hashes, constants, exact-family structure rows,
+export declarations, `arch`/`os` target scopes, the language version and
+its component registry digest.
+
+A stored mapping is an input, never truth (MP-6): an entry is used only
+after the catalog confirms a unified snapshot of that package carrying
+the recorded VersionHash, and a re-run that re-derives a different
+VersionHash or S₀ refuses — `migration is not reproducible for snapshot
+{old}: {field} was {a} and is {b}` (RF-46). Never edit the file.
+
+#### Rollback, interruption and recovery
+
+- **Nothing written on refusal (INV-3).** A refusal before the swap
+  removes the staging directory and leaves the directory exactly as it
+  was. A run has two outcomes: the complete conversion of its scope, or
+  no change at all.
+- **The journal (AT-6, AT-7).** Before the first rename the run writes
+  and syncs `migration-journal.json`, then renames in a fixed sequence:
+  `packages` → `packages.previous`; `migration-staging/packages` →
+  `packages`; `migration-staging/state.json` → `state.json`;
+  `migration-staging/migration-mapping.json` → `migration-mapping.json`;
+  then `packages.previous` and the journal are removed. Before the
+  journal exists, the staged tree is fully verified: every copied file's
+  digest equals its source, every staged package reloads and re-derives
+  its Snapshot ID, and the staged state holds the historical snapshots
+  unchanged (AT-5).
+- **Recovery (AT-8).** A journal without `packages.previous` means the
+  package tree was never swapped: the previous generation is intact, and
+  the replay removes the staging and the journal (roll back). A journal
+  with `packages.previous` means the staged tree was already verified, so
+  the replay completes the remaining renames (roll forward). The replay
+  is idempotent, and no crash state mixes the two generations.
+- **The open guard (AT-11).** A daemon refuses to open a directory that
+  still carries a journal — `state directory carries an unfinished
+  migration journal`; re-running the migration command replays the
+  journal first.
+- **After a completed run.** The historical snapshots, labels and package
+  directories are byte for byte what they were (INV-1, re-checked by the
+  staged verification); the unified publications live beside them in
+  their own `packages/<name>/<Snapshot ID>` directories. To undo a
+  completed migration, discard the offline copy and re-copy from the
+  live state: the migration never writes to the live directory, and no
+  command removes a completed run's output.
+
+#### A safe migration procedure for agents
+
+1. **Never migrate a live directory.** Copy the state directory aside
+   (`cp -a`) and work on the copy with mode `0700`. The migration takes
+   the exclusive lock, so a running daemon on the same directory fails
+   with `state directory is already in use`.
+2. **Check the copy.** JSON store (`state.json` present, no
+   `state.sqlite3`), current state format, owner-private mode
+   ([Commands](#commands)).
+3. **Determine the scope.** Without `--migration-scope` every historical
+   publication of the enabled edition converts, including its dependency
+   closure; one blocked package aborts the whole run. A scope that names
+   the convertible closure lets the rest migrate; repeat when a gate
+   resolves. List candidate `name@label` pairs from the copy's catalog —
+   each historical publication's name and binding label.
+4. **Build the evidence document when the scope holds `system_library`
+   providers.** The `import_hash` values are the historical `imports` row
+   keys (or the storage identity of an inline `c_import`); state the
+   linkage with a real witness and its source digest. Without it those
+   packages refuse (RF-20).
+5. **Run the command and parse the stdout JSON.** `converted` and
+   `reused` list the new Snapshot IDs; `snapshot_ids` maps old to new.
+6. **Verify after migration.** Start a daemon on the migrated copy
+   ([build and connect](#build-and-connect)) and inspect the new
+   snapshots: `inspect_spg` with the new `snapshot_id` shows the unified
+   tables — the `IMPORTS` rows, the canonical-AST function rows and the
+   stamped `VERSIONS` row; `inspect_spg` with `{}` lists every package
+   with its historical and unified snapshots side by side. The old-to-new
+   identities and their provenance are in `migration-mapping.json`, and
+   the same map rides the run's `snapshot_ids` output.
+7. **On refusal, fix the input and rerun.** The command exits nonzero
+   with the exact diagnostic and writes nothing — check that `state.json`
+   is byte-identical and no mapping, staging tree or journal appeared.
+   The refusal code names the failing package and rule; adjust the scope,
+   the evidence document or the state, and rerun.
+8. **Leave `migration-mapping.json` untouched.** It is the next run's
+   stored mapping, and its entries are re-derived and compared, never
+   trusted (RF-46).
+
+#### Reproduce the migration tests
+
+The integration suite lives in `draft/src/server/migration/tests.rs`:
+45 tests under `migration::tests` covering the conversion families and
+the fail-closed gates below. Build and run them from the repository root:
+
+```sh
+export RUSTUP_TOOLCHAIN=1.85.1   # or any Rust 1.85.1+ toolchain on PATH
+export BOOGIE=/path/to/boogie Z3=/path/to/z3 DOTNET_ROOT="$HOME/.dotnet"
+cargo test --locked --manifest-path draft/build/server/Cargo.toml migration::tests
+```
+
+The environment is the [toolchain environment](toolchain-environment.md):
+Boogie with its .NET runtime (`DOTNET_ROOT`) and Z3 serve the wider
+server suite that shares this manifest. The migration family itself
+issues neither a Boogie nor a Z3 process — the conversion derives
+obligations and refuses them fail-closed (the plan item 118 gate) — but
+one fixture compiles a C static archive with the host `cc` and `ar` to
+exercise the production native resolver. A single test runs through the
+same filter:
+
+```sh
+cargo test --locked --manifest-path draft/build/server/Cargo.toml \
+  migration::tests::migrates_the_dependency_chain_and_preserves_historical_identities
+```
+
+The [server README](../build/server/README.md#verification) lists the
+same commands and the timing-runner wrapper. Every refusal test asserts
+the nothing-written guarantee: the state file digest is unchanged and no
+mapping, staging tree or journal exists afterwards.
+
+| Family (what it pins down) | Tests |
+| --- | --- |
+| End-to-end conversion and coexistence | `migrates_the_dependency_chain_and_preserves_historical_identities`, `migrates_local_source_bodies_into_the_canonical_ast`, `an_inline_c_import_materializes_into_a_unified_foreign_declaration`, `a_foreign_declaration_migrates_on_the_proved_abi_compatibility`, `a_system_foreign_declaration_migrates_through_its_witness_policy`, `a_migrated_foreign_declaration_builds_through_the_production_resolver`, `v15_inline_c_import_maps_the_witness_policy_before_the_body_refusal` |
+| Determinism, reuse and coalescing (INV-4, AT-10, MG-5) | `equal_inputs_produce_byte_identical_outputs`, `equal_body_inputs_produce_byte_identical_conversions`, `a_second_run_reuses_the_converted_snapshots`, `two_labels_of_one_content_collapse_into_one_version_hash`, `identical_converted_payloads_collapse_into_one_implementation`, `distinct_contents_of_one_package_refuse_the_second_output` |
+| Linkage policy and provenance (IM-5, MP-3) | `proven_system_linkage_maps_the_policy`, `linkage_witness_selects_the_stated_policy_without_fallback` |
+| Preconditions and preflight (RF-01..RF-05, RF-13, RF-15, RF-24) | `preconditions_refuse_the_offline_copy`, `an_exact_layouts_structure_package_refuses_at_the_preflight`, `the_shipped_builtin_refuses_at_its_primitive_surface`, `a_legacy_structure_family_refuses` |
+| Scope, ordering and call pins (SC-2, RF-06, RF-17, RF-18, OR-2, OR-4, OR-7, RF-33, RF-34, RF-48) | `a_scope_without_a_version_migration_refuses`, `a_cross_edition_stored_provider_refuses`, `a_dependency_cycle_refuses_with_its_chain`, `a_self_pinning_function_refuses_with_its_chain`, `a_local_direct_call_pin_maps_to_the_converted_callee`, `a_cross_package_pin_maps_to_the_converted_provider`, `an_unresolved_direct_call_refuses_the_conversion` |
+| Import and evidence gates (RF-20..RF-22, RF-26, RF-27, RF-30) | `system_linkage_evidence_on_a_static_archive_refuses`, `system_library_without_evidence_refuses_the_package`, `an_inline_c_import_with_a_signature_refuses`, `an_ambiguous_foreign_and_inline_import_refuses`, `a_missing_provider_refuses_the_foreign_declaration`, `a_foreign_ownership_effect_refuses_the_conversion`, `an_unresolvable_foreign_signature_refuses_the_conversion`, `a_signature_without_a_c_abi_representation_refuses_the_conversion` |
+| Identity checks and body projection (RF-35..RF-37, RF-39, RF-42, BD-5) | `a_stored_identity_that_does_not_re_derive_refuses`, `an_unresolved_signature_or_contract_refuses`, `an_unregistered_target_scope_refuses_the_state`, `an_entry_point_without_a_conversion_mapping_refuses`, `a_binding_without_a_conversion_mapping_refuses`, `a_body_outside_the_projection_refuses_with_its_construct`, `a_refused_body_publishes_no_converted_imports` |
+| Journal and atomicity (AT-8, AT-11, RF-04) | `an_interrupted_run_replays_its_journal`, `an_interrupted_swap_rolls_forward` |
+| Publication projection and membership (MS-1..MS-4, SB-1, SB-4) | `migrated_publication_projection_matches_the_stamped_manifest`, `migrated_constants_only_chain_selects_its_own_membership` |
+
+**Refusal boundaries of this release.** The families above leave these
+gates fail-closed, each with its specification code: editions other than
+`2.5.8.1.1` refuse at the preflight (RF-13, D-1); packages matched by
+toolchain literal pins refuse (RF-15, D-5); legacy-family structure rows
+have no exact projection (RF-24, D-3); a converted body that pins a
+provider implementation has no unified cross-package direct-call
+publication; and a converted call that derives a mandatory obligation
+refuses until the formal re-verification gate lands — `mandatory
+obligation {hash} of {impl} is UNVERIFIED` (RF-48). The shipped builtin
+package refuses at its primitive surface (`function {impl} uses the
+AbiResult type surface, which the canonical AST does not admit`, RF-32).
+The open owner decisions D-1 to D-6 of the algorithm specification list
+which packages each gate blocks.
 
 ## Tools and resources
 
