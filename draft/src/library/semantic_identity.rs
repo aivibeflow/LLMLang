@@ -160,6 +160,31 @@ pub struct DuplicateCandidate {
     pub os: String,
     pub exact_identity: bool,
     pub compatibility: CandidateCompatibility,
+    /// Where the candidate implementation exists among the published
+    /// packages accessible to the caller (ADR-074, plan item 097): package
+    /// name, binding version and the published interface name. The library
+    /// never fills it — it has no catalog access — so the server collects it
+    /// from its catalog and attaches it to the candidate; it stays `None`
+    /// for candidates without a published row, for example a function
+    /// staged earlier in the same workspace. Only names and versions are
+    /// disclosed, never a canonical body or contract content (plan item 095).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub context: Option<DuplicateCandidateContext>,
+}
+
+/// Accessible catalog location of one duplicate candidate (ADR-074, plan
+/// item 097). The candidate ImplHash exists in a published package with the
+/// reported binding version and, when a BINDINGS row publishes the
+/// implementation, through the reported interface name. Names and versions
+/// only: bodies and contracts stay behind the disclosure boundary.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
+pub struct DuplicateCandidateContext {
+    pub package: String,
+    pub version: String,
+    /// The interface name through which a BINDINGS row publishes the
+    /// implementation; omitted when the candidate has no published binding.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub interface: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
@@ -243,7 +268,7 @@ impl FunctionIndex {
                 impl_hash: hash.into(), function_signature_hash: row.function_signature_hash.clone(),
                 provided_contract_hash: row.provided_contract_hash.clone(),
                 arch: row.arch.clone(), os: row.os.clone(),
-                exact_identity: exact, compatibility,
+                exact_identity: exact, compatibility, context: None,
             });
         }
         Ok((!candidates.is_empty()).then(|| DuplicateWarning {
@@ -454,6 +479,46 @@ mod tests {
         let staged_json = serde_json::to_string(&staged).unwrap();
         assert!(staged_json.contains("\"not_checked\""), "{staged_json}");
         assert!(!staged_json.contains("equivalent"), "{staged_json}");
+    }
+
+    /// Plan item 097: the candidate context is optional and carries only
+    /// names and versions. It stays out of the serialized candidate while
+    /// unfilled (the library never has catalog access) and names the
+    /// package, version and interface once the server attaches it.
+    #[test]
+    fn duplicate_candidate_context_is_optional_and_name_only() {
+        let sig = "ab".repeat(32);
+        let contract = "cd".repeat(32);
+        let existing = SemanticFunction::new(&sig, scalar_body(42), &contract, "", "").unwrap();
+        let twin = SemanticFunction::new(&sig, scalar_body(42), &contract, "x86_64", "linux").unwrap();
+        let mut rows = crate::Rows::new();
+        rows.insert(existing.impl_hash.clone(), existing.to_row().unwrap());
+        let mut index = FunctionIndex::rebuild(&rows).unwrap();
+        let warning = index.insert(twin).unwrap().unwrap();
+        let candidate = warning.candidates[0].clone();
+        assert_eq!(candidate.context, None);
+        let serialized = serde_json::to_value(&candidate).unwrap();
+        assert!(!serialized.as_object().unwrap().contains_key("context"), "{serialized}");
+
+        let mut published = candidate.clone();
+        published.context = Some(DuplicateCandidateContext {
+            package: "example.pkg".into(),
+            version: "1".into(),
+            interface: Some("example.pkg.entry".into()),
+        });
+        let serialized = serde_json::to_value(&published).unwrap();
+        assert_eq!(serialized["context"], json!({
+            "package": "example.pkg", "version": "1", "interface": "example.pkg.entry",
+        }));
+
+        // A candidate reachable without a published interface binding omits
+        // the interface name instead of claiming one.
+        published.context.as_mut().unwrap().interface = None;
+        let serialized = serde_json::to_value(&published).unwrap();
+        assert_eq!(serialized["context"], json!({"package": "example.pkg", "version": "1"}));
+        let disclosure = serialized["context"].to_string();
+        assert!(!disclosure.contains("canonical_body"), "{disclosure}");
+        assert!(!disclosure.contains("contract"), "{disclosure}");
     }
 
     #[test]

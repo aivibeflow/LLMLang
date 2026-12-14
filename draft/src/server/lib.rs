@@ -592,7 +592,8 @@ impl Server {
         let diagnostics = run_timing::measure(
             "mcp-stage", "apply_change_set/staged duplicate discovery", || {
                 Self::staged_duplicate_diagnostics(
-                    &self.body_index, &workspace.program, &previously_staged,
+                    &self.body_index, &self.state.snapshots, &workspace.program,
+                    &previously_staged,
                 )
             },
         )?;
@@ -2992,9 +2993,14 @@ impl Server {
     /// indexed catalog objects and the candidate rows are all visible to
     /// the caller, and the advisory discloses hashes and signature,
     /// contract and scope identifiers only — never a canonical body or
-    /// source text (plan item 095).
+    /// source text (plan item 095). Each candidate is additionally resolved
+    /// against the committed catalog (plan item 097): a candidate published
+    /// in an accessible unified snapshot names its package, binding version
+    /// and interface, and a workspace-local candidate keeps the context
+    /// empty.
     fn staged_duplicate_diagnostics(
         committed: &FunctionIndex,
+        snapshots: &BTreeMap<String, Program>,
         program: &Program,
         previously_staged: &BTreeSet<String>,
     ) -> Result<Vec<llmlang_spg::semantic_identity::DuplicateWarning>> {
@@ -3024,7 +3030,50 @@ impl Server {
             let warning = staged.insert(function).map_err(validation)?;
             diagnostics.extend(warning);
         }
+        for warning in &mut diagnostics {
+            for candidate in &mut warning.candidates {
+                candidate.context =
+                    Self::published_candidate_context(snapshots, &candidate.impl_hash);
+            }
+        }
         Ok(diagnostics)
+    }
+
+    /// Resolve the accessible published context of one candidate
+    /// implementation (ADR-074, plan item 097): the committed unified
+    /// snapshot that carries the ImplHash, reported as its package name,
+    /// binding version and the interface name through which a BINDINGS row
+    /// publishes the implementation. The snapshot-ID iteration keeps the
+    /// reported location deterministic when several published snapshots
+    /// carry the same identity. Only names and versions are disclosed —
+    /// never a canonical body or contract content (plan item 095); a
+    /// candidate absent from the catalog keeps the context empty.
+    fn published_candidate_context(
+        snapshots: &BTreeMap<String, Program>,
+        implementation: &str,
+    ) -> Option<llmlang_spg::semantic_identity::DuplicateCandidateContext> {
+        for program in snapshots.values() {
+            if !program.unified
+                || !program.tables["functions"].contains_key(implementation)
+            {
+                continue;
+            }
+            let Some(version) = program.selection.binding_version.as_deref() else {
+                continue;
+            };
+            let interface = program.tables["bindings"].values()
+                .find(|row| row["impl_hash"].as_str() == Some(implementation))
+                .and_then(|row| row["interface_hash"].as_str())
+                .and_then(|hash| program.tables["interfaces"].get(hash))
+                .and_then(|row| row["name"].as_str())
+                .map(str::to_owned);
+            return Some(llmlang_spg::semantic_identity::DuplicateCandidateContext {
+                package: program.name.clone(),
+                version: version.to_owned(),
+                interface,
+            });
+        }
+        None
     }
 
     /// Rebuild the derived BodyHash → Set<ImplHash> duplicate index from the
@@ -6495,6 +6544,12 @@ mod tests {
         );
         assert_eq!(candidates[0]["exact_identity"], json!(false));
         assert_eq!(candidates[0]["compatibility"], "not_checked");
+        // The candidates are workspace-local staged rows, not published
+        // catalog rows, so the plan item 097 context stays empty.
+        assert!(
+            !candidates[0].as_object().unwrap().contains_key("context"),
+            "{diagnostics:?}",
+        );
         assert_eq!(
             server.body_index,
             llmlang_spg::semantic_identity::FunctionIndex::default(),
@@ -6566,6 +6621,58 @@ mod tests {
         {
             assert!(candidate.contains_key(field), "{candidate:?}");
         }
+    }
+
+    /// Plan item 097: a duplicate of a function published in an accessible
+    /// catalog package names that package, its binding version and the
+    /// interface through which the candidate is published, so the agent can
+    /// locate and evaluate the existing implementation; the advisory still
+    /// discloses no bodies.
+    #[test]
+    fn body_index_diagnostics_carry_published_context() {
+        let source = private_state_directory();
+        let mut server = Server::open(source.path()).unwrap();
+        let published = publish_unified_functions(&mut server, "unified_dupctx_published", "1", &[42]);
+        let snapshot = published["snapshot_id"].as_str().unwrap().to_owned();
+        let program = &server.state.snapshots[&snapshot];
+        assert_eq!(program.tables["functions"].len(), 1, "the published package must carry one function");
+        let identity = program.tables["functions"].keys().next().unwrap().to_owned();
+
+        // Authoring the identical signature, body, contract and target scope
+        // in a fresh workspace re-derives the published ImplHash and must
+        // report the published candidate with its accessible context.
+        let workspace = server.call("create_package", json!({
+            "name": "unified_dupctx_follower",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap();
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": "dupctx-authoring",
+            "operations": [
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "twin", "signature": "() -> I32",
+                 "canonical_body": "{ return 42i32; }", "provided_contract": {"local": "plain"}},
+            ],
+        })).unwrap();
+        assert_eq!(staged["identities"]["twin"].as_str().unwrap(), identity, "{staged}");
+        let diagnostics = staged["diagnostics"].as_array().unwrap();
+        assert_eq!(diagnostics.len(), 1, "{staged}");
+        assert_eq!(diagnostics[0]["code"], "DuplicateFunctionBody");
+        let candidates = diagnostics[0]["candidates"].as_array().unwrap();
+        assert_eq!(candidates.len(), 1, "{diagnostics:?}");
+        assert_eq!(candidates[0]["impl_hash"].as_str().unwrap(), identity);
+        assert_eq!(candidates[0]["exact_identity"], json!(true));
+        assert_eq!(candidates[0]["context"], json!({
+            "package": "unified_dupctx_published",
+            "version": "1",
+            "interface": "unified_dupctx_published.value0",
+        }));
+        let disclosure = serde_json::to_string(&diagnostics).unwrap();
+        assert!(!disclosure.contains("canonical_body"), "{disclosure}");
+        assert!(!disclosure.contains("return 42i32"), "{disclosure}");
+        assert!(!disclosure.contains("statements"), "{disclosure}");
     }
 
     /// Plan item 096: re-putting an identical function returns the existing
