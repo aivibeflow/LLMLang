@@ -637,7 +637,95 @@ impl Server {
         &'a self,
         program: &Program,
     ) -> Result<BTreeMap<String, &'a Program>> {
+        if program.unified {
+            return self.resolve_unified_dependencies(program);
+        }
         self.dependencies_for_manifest(&program.manifest)
+    }
+
+    /// ADR-073 production resolver for the exact package slots of a unified
+    /// candidate (plan item 040). Every declared `native_package` slot must
+    /// resolve to one authorized snapshot of the publication catalog under
+    /// the exact snapshot resolution policy (022): a `version` pin selects
+    /// the snapshot whose binding VersionHash equals the pin exactly, and
+    /// without a pin a single authorized snapshot under the package is taken.
+    /// Zero candidates report `MissingDependency` and more than one is
+    /// ambiguous with the candidates reported in sorted snapshot ID order; a
+    /// failed post-selection check never triggers another search. The
+    /// selected snapshot rechecks the ADR-061 edition compatibility after
+    /// selection (C-4): equal editions and equal registry digests, no
+    /// substitution of a different version for a missing selected one. A
+    /// historical snapshot never resolves a unified slot (C-5): a provider is
+    /// reachable only after migration. Authorization is catalog membership:
+    /// the server state carries only published or imported snapshots, so an
+    /// unpublished workspace candidate is never selected. The result is keyed
+    /// by snapshot ID exactly like `dependencies_for_manifest`, so it feeds
+    /// the same combined package, authorized-graph call-membership admission,
+    /// native catalogs and publication projection; the historical label
+    /// resolver is untouched.
+    fn resolve_unified_dependencies<'a>(
+        &'a self,
+        program: &Program,
+    ) -> Result<BTreeMap<String, &'a Program>> {
+        let mut dependencies = BTreeMap::new();
+        if !program.unified {
+            return Ok(dependencies);
+        }
+        let imports = llmlang_spg::unified_imports::from_rows(&program.tables["imports"], false)
+            .map_err(validation)?;
+        for row in imports.iter()
+            .filter(|row| row.kind == llmlang_spg::unified_imports::ImportType::NativePackage)
+        {
+            // Catalog candidates in ascending snapshot ID order: the state
+            // map iterates sorted. An entry without exactly one
+            // self-verifying VERSIONS row carries no VersionHash and is no
+            // publication under any (package, VersionHash) pair — the empty
+            // workspace-base placeholder — so it is never a candidate; every
+            // committed and imported snapshot carries the validated row.
+            let mut candidates: Vec<(&String, &Program)> = Vec::new();
+            for (id, snapshot) in &self.state.snapshots {
+                if !snapshot.unified || snapshot.name != row.library {
+                    continue;
+                }
+                let Ok(version_hash) = Self::unified_version_hash(snapshot) else { continue };
+                if row.version.as_deref().is_none_or(|pin| pin == version_hash) {
+                    candidates.push((id, snapshot));
+                }
+            }
+            match candidates.as_slice() {
+                [] => {
+                    let pin = row.version.as_deref()
+                        .map(|pin| format!(" at {pin}"))
+                        .unwrap_or_default();
+                    return Err(ServerError::new(
+                        "MissingDependency",
+                        format!("unavailable unified package {}{pin}", row.library),
+                    ));
+                }
+                [(id, snapshot)] => {
+                    if snapshot.manifest.language_version != program.manifest.language_version
+                        || snapshot.manifest.language_component_registry_digest
+                            != program.manifest.language_component_registry_digest
+                    {
+                        return Err(ServerError::new(
+                            "UnsupportedProfile",
+                            "dependency language version differs",
+                        ));
+                    }
+                    dependencies.insert((*id).clone(), *snapshot);
+                }
+                _ => {
+                    let candidates = candidates.iter().map(|(id, _)| id.as_str())
+                        .collect::<Vec<_>>()
+                        .join(", ");
+                    return Err(validation(format!(
+                        "ambiguous unified package import {}: candidate snapshots {candidates}",
+                        row.library,
+                    )));
+                }
+            }
+        }
+        Ok(dependencies)
     }
 
     fn dependencies_for_manifest(
@@ -788,23 +876,28 @@ impl Server {
         Ok(())
     }
 
+    /// The content-addressed VersionHash of a unified program: the key of its
+    /// exactly one self-verifying VERSIONS row (U-VER-1). The binding version
+    /// of a unified program is this content-addressed hash, and the authoring
+    /// label only selects the workspace. Several rows cannot be resolved by
+    /// any selection policy, so they fail closed instead of guessing the
+    /// newest one.
+    fn unified_version_hash(program: &Program) -> Result<&str> {
+        let mut rows = program.tables["versions"].values();
+        let hash = rows.next().and_then(|row| row["version_hash"].as_str())
+            .ok_or_else(|| validation("selected binding version is absent from the package"))?;
+        if rows.next().is_some() {
+            return Err(validation("ambiguous binding version"));
+        }
+        Ok(hash)
+    }
+
     fn native_catalog(program: &Program) -> Result<native::Catalog> {
         let Some(version) = program.selection.binding_version.as_deref() else {
             return Ok(native::Catalog::new());
         };
         let version_hash = if program.unified {
-            // The unified VERSIONS row carries no version label (U-VER-1):
-            // the binding version is the content-addressed VersionHash, and
-            // the authoring label only selects the workspace. A candidate
-            // with several version rows cannot be resolved by label, so it
-            // fails closed instead of guessing the newest one.
-            let mut rows = program.tables["versions"].values();
-            let hash = rows.next().and_then(|row| row["version_hash"].as_str())
-                .ok_or_else(|| validation("selected binding version is absent from the package"))?;
-            if rows.next().is_some() {
-                return Err(validation("ambiguous binding version"));
-            }
-            hash.to_owned()
+            Self::unified_version_hash(program)?.to_owned()
         } else {
             let mut versions = program.tables["versions"]
                 .values()
@@ -4252,6 +4345,301 @@ mod tests {
         let outcome = std::process::Command::new(&artifact).output().unwrap();
         assert_eq!(outcome.status.code(), Some(3), "{}", outcome.status);
         assert!(outcome.stdout.is_empty());
+    }
+
+    /// Publish a minimal unified-profile provider: one constant function
+    /// bound to its entry interface. The committed snapshot lands in the
+    /// server publication catalog; returns (snapshot ID, VersionHash).
+    fn publish_unified_provider(
+        server: &mut Server, name: &str, label: &str, result: i64,
+    ) -> (String, String) {
+        let workspace = server.call("create_package", json!({
+            "name": name,
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap().to_owned();
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": format!("{name}-{label}-authoring"),
+            "operations": [
+                {"op": "set_version", "version": label, "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "value", "signature": "() -> I32",
+                 "canonical_body": format!("{{ return {result}i32; }}"),
+                 "provided_contract": {"local": "plain"}},
+                {"op": "put_interface", "id": "entry", "name": format!("{name}.value"),
+                 "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "entry"}, "implementation": {"local": "value"},
+                 "expected_implementation": null},
+                {"op": "set_entry_point", "implementation": {"local": "value"},
+                 "expected_implementation": null},
+            ],
+        })).unwrap();
+        let scope = json!({"workspace_id": id, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        let committed = server.call("commit_workspace", scope).unwrap();
+        let snapshot = committed["snapshot_id"].as_str().unwrap().to_owned();
+        let version_hash = server.state.snapshots[&snapshot].tables["versions"]
+            .keys().next().unwrap().clone();
+        (snapshot, version_hash)
+    }
+
+    /// Open a unified consumer workspace with one exact native-package import
+    /// slot declared in its IMPORTS table before authoring, so the stamped
+    /// publication projection carries the declared slot.
+    fn stage_unified_consumer_slot(
+        server: &mut Server, name: &str, slot: &str, version: Option<&str>,
+    ) -> String {
+        let workspace = server.call("create_package", json!({
+            "name": name,
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap().to_owned();
+        let mut row = json!({"library": slot, "type": "native_package"});
+        if let Some(version) = version {
+            row["version"] = json!(version);
+        }
+        server.state.workspaces.get_mut(&id).unwrap().program.tables
+            .get_mut("imports").unwrap()
+            .insert(format!("{slot}:native_package"), row);
+        id
+    }
+
+    /// Author the minimal body of a unified consumer candidate: one function
+    /// bound to its entry interface, no calls. The raw result is returned so
+    /// a rejected ChangeSet surfaces its resolver error.
+    fn author_unified_consumer(
+        server: &mut Server, id: &str, revision: u64, key: &str,
+    ) -> Result<Value> {
+        server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": revision,
+            "idempotency_key": key,
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "main", "signature": "() -> I32",
+                 "canonical_body": "{ return 1i32; }", "provided_contract": {"local": "plain"}},
+                {"op": "put_interface", "id": "entry", "name": "unified_consumer.main",
+                 "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "entry"}, "implementation": {"local": "main"},
+                 "expected_implementation": null},
+            ],
+        }))
+    }
+
+    /// The production unified resolver (plan item 040): an available exact
+    /// dependency resolves. A published unified provider is selected by its
+    /// exact VersionHash pin among same-name providers, verify and commit
+    /// admit the consumer with the resolved provider feeding the authorized
+    /// graph, and the ADR-075 publication projection keeps the provider
+    /// outside the caller's membership while the declared slot enters it
+    /// without its selected version (U-IMP-6). Re-pinning the slot to another
+    /// published snapshot of the same package resolves the new selection and
+    /// changes the consuming snapshot identity without changing its
+    /// VersionHash (ADR-073).
+    #[test]
+    fn unified_import_slot_resolves_the_published_provider() {
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let (first_id, first_hash) =
+            publish_unified_provider(&mut server, "unified_provider", "1", 7);
+        let (second_id, second_hash) =
+            publish_unified_provider(&mut server, "unified_provider", "2", 8);
+        assert_ne!(first_hash, second_hash, "distinct selections carry distinct VersionHashes");
+        assert_ne!(first_id, second_id);
+
+        let id = stage_unified_consumer_slot(
+            &mut server, "unified_consumer", "unified_provider", Some(&first_hash));
+        let staged = author_unified_consumer(&mut server, &id, 0, "unified-consumer").unwrap();
+        let scope = json!({"workspace_id": id, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        let projection = &verified["publication_projection"];
+        assert_eq!(projection["available"], json!(true), "{verified}");
+        // The caller's own publication view: the provider rows feed the
+        // authorized graph but never the caller's membership, and the
+        // declared slot is projected without its selected version.
+        let implementations = projection["projection"]["implementations"].as_array().unwrap();
+        assert_eq!(implementations.len(), 1, "{projection}");
+        let provider_value = server.state.snapshots[&first_id].tables["functions"]
+            .keys().next().unwrap().clone();
+        assert_ne!(implementations[0], json!(provider_value), "{projection}");
+        assert_eq!(
+            projection["projection"]["imports"],
+            json!([{"library": "unified_provider", "type": "native_package"}]),
+            "{projection}",
+        );
+
+        let committed = server.call("commit_workspace", scope).unwrap();
+        let first_snapshot = committed["snapshot_id"].as_str().unwrap().to_owned();
+        let consumer_version = server.state.snapshots[&first_snapshot].tables["versions"]
+            .keys().next().unwrap().clone();
+        assert_eq!(
+            server.state.snapshots[&first_snapshot].tables["imports"]
+                ["unified_provider:native_package"]["version"],
+            json!(first_hash),
+        );
+
+        // Re-pin the same slot to the second published snapshot of the same
+        // package: the exact new pin resolves (the first provider cannot
+        // satisfy it), the snapshot identity changes and the consumer's
+        // VersionHash stays the same (ADR-073, U-IMP-6).
+        let reopened = server.call("open_workspace", json!({"snapshot_id": first_snapshot})).unwrap();
+        let reopened_id = reopened["workspace_id"].as_str().unwrap().to_owned();
+        server.state.workspaces.get_mut(&reopened_id).unwrap().program.tables
+            .get_mut("imports").unwrap()
+            .insert("unified_provider:native_package".to_owned(),
+                json!({"library": "unified_provider", "type": "native_package", "version": second_hash}));
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": reopened_id, "expected_revision": reopened["revision"],
+            "idempotency_key": "unified-consumer-repin",
+            "operations": [
+                {"op": "set_version", "version": "2", "expected_version": "1"},
+            ],
+        })).unwrap();
+        let scope = json!({"workspace_id": reopened_id, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        let committed = server.call("commit_workspace", scope).unwrap();
+        let second_snapshot = committed["snapshot_id"].as_str().unwrap().to_owned();
+        assert_ne!(second_snapshot, first_snapshot);
+        assert_eq!(
+            server.state.snapshots[&second_snapshot].tables["versions"]
+                .keys().next().unwrap(),
+            &consumer_version,
+            "re-pinning changes the snapshot identity, not the VersionHash",
+        );
+        assert_eq!(
+            server.state.snapshots[&second_snapshot].tables["imports"]
+                ["unified_provider:native_package"]["version"],
+            json!(second_hash),
+        );
+    }
+
+    /// Missing, wrong-pinned, ambiguous and edition-incompatible unified
+    /// dependencies are rejected fail-closed (plan item 040): the resolver
+    /// never substitutes a version for a missing selected one, ambiguity
+    /// reports the candidate snapshot IDs in sorted order (022) and the
+    /// ADR-061 edition compatibility is rechecked after selection without
+    /// another search (C-4). Every rejection is an atomic ChangeSet refusal.
+    #[test]
+    fn unified_import_slots_fail_closed_on_missing_ambiguous_and_incompatible_providers() {
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let (provider_id, provider_hash) =
+            publish_unified_provider(&mut server, "unified_provider", "1", 7);
+        let (legacy_id, legacy_hash) =
+            publish_unified_provider(&mut server, "unified_legacy", "1", 9);
+        let wrong_pin = "ab".repeat(32);
+
+        // Missing package: no catalog snapshot carries the library name.
+        let id = stage_unified_consumer_slot(
+            &mut server, "unified_consumer", "unified_absent", Some(&provider_hash));
+        let error = author_unified_consumer(&mut server, &id, 0, "missing-consumer").unwrap_err();
+        assert_eq!(error.code, "MissingDependency", "{error}");
+
+        // Wrong pin: the exact selected version is unavailable and no other
+        // snapshot of the same package may substitute for it.
+        let id = stage_unified_consumer_slot(
+            &mut server, "unified_consumer", "unified_provider", Some(&wrong_pin));
+        let error = author_unified_consumer(&mut server, &id, 0, "wrong-pin-consumer").unwrap_err();
+        assert_eq!(error.code, "MissingDependency", "{error}");
+        assert!(error.message.contains(wrong_pin.as_str()), "{error}");
+
+        // Ambiguity: two authorized snapshots carry the same package name and
+        // VersionHash. The rejection lists every candidate snapshot ID in
+        // sorted order (022).
+        let mut replica = server.state.snapshots[&provider_id].clone();
+        replica.selection.binding_version = Some("2".into());
+        let replica_id = snapshot_id(&replica).unwrap();
+        assert_ne!(replica_id, provider_id);
+        server.state.snapshots.insert(replica_id.clone(), replica);
+        let id = stage_unified_consumer_slot(
+            &mut server, "unified_consumer", "unified_provider", Some(&provider_hash));
+        let error = author_unified_consumer(&mut server, &id, 0, "ambiguous-consumer").unwrap_err();
+        assert_eq!(error.code, "ValidationFailed", "{error}");
+        assert!(
+            error.message.contains("ambiguous unified package import unified_provider"),
+            "{error}",
+        );
+        let (first, second) = if provider_id < replica_id {
+            (&provider_id, &replica_id)
+        } else {
+            (&replica_id, &provider_id)
+        };
+        let first_at = error.message.find(first.as_str()).expect("first candidate listed");
+        let second_at = error.message.find(second.as_str()).expect("second candidate listed");
+        assert!(first_at < second_at, "candidates are listed in sorted order: {error}");
+
+        // Incompatible edition: the only candidate under the exact pin is
+        // selected first and then rejected on the ADR-061 edition rule; the
+        // resolver never searches for another selection afterwards.
+        server.state.snapshots.get_mut(&legacy_id).unwrap()
+            .manifest.language_version = llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION.into();
+        let id = stage_unified_consumer_slot(
+            &mut server, "unified_consumer", "unified_legacy", Some(&legacy_hash));
+        let error = author_unified_consumer(&mut server, &id, 0, "edition-consumer").unwrap_err();
+        assert_eq!(error.code, "UnsupportedProfile", "{error}");
+        assert!(error.message.contains("dependency language version differs"), "{error}");
+    }
+
+    /// The unpinned branch of the exact resolution policy (022): a single
+    /// authorized snapshot under the package is taken, several candidates are
+    /// ambiguous and zero are missing; no implicit fallback to a newest
+    /// snapshot and no substitution.
+    #[test]
+    fn unified_resolver_takes_the_single_unpinned_candidate() {
+        fn unpinned_slot_program(server: &mut Server, name: &str, slot: &str) -> Program {
+            let workspace = server.call("create_package", json!({
+                "name": name,
+                "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+                "unified": true,
+            })).unwrap();
+            let id = workspace["workspace_id"].as_str().unwrap().to_owned();
+            server.state.workspaces.get_mut(&id).unwrap().program.tables
+                .get_mut("imports").unwrap()
+                .insert(format!("{slot}:native_package"),
+                    json!({"library": slot, "type": "native_package"}));
+            server.state.workspaces.remove(&id).unwrap().program
+        }
+
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let (provider_id, _hash) =
+            publish_unified_provider(&mut server, "unified_provider", "1", 7);
+
+        let program = unpinned_slot_program(&mut server, "unified_consumer", "unified_provider");
+        let resolved = server.resolve_unified_dependencies(&program).unwrap();
+        assert_eq!(resolved.len(), 1);
+        assert!(resolved.contains_key(&provider_id));
+
+        let missing = unpinned_slot_program(&mut server, "unified_other", "unified_absent");
+        let error = match server.resolve_unified_dependencies(&missing) {
+            Err(error) => error,
+            Ok(_) => panic!("a missing unpinned dependency was accepted"),
+        };
+        assert_eq!(error.code, "MissingDependency", "{error}");
+
+        // A second authorized snapshot under the same package — even with a
+        // different VersionHash — makes the unpinned request ambiguous.
+        let mut replica = server.state.snapshots[&provider_id].clone();
+        replica.selection.binding_version = Some("2".into());
+        let replica_id = snapshot_id(&replica).unwrap();
+        server.state.snapshots.insert(replica_id.clone(), replica);
+        let error = match server.resolve_unified_dependencies(&program) {
+            Err(error) => error,
+            Ok(_) => panic!("an ambiguous unpinned dependency was accepted"),
+        };
+        assert_eq!(error.code, "ValidationFailed", "{error}");
+        assert!(
+            error.message.contains("ambiguous unified package import unified_provider")
+                && error.message.contains(provider_id.as_str())
+                && error.message.contains(replica_id.as_str()),
+            "{error}",
+        );
     }
 
     #[test]

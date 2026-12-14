@@ -153,9 +153,27 @@ pub(super) fn validate_call_membership(
     // package slot, the combined graph must resolve the retained
     // interface/contract/signature rows, and one authorized snapshot must own
     // the requirement with its committed signature/contract association.
+    // A unified candidate declares its slots in its own IMPORTS table
+    // (ADR-073); its manifest prohibits dependencies (R-1), so the declared
+    // native-package libraries come from the admitted import rows.
+    let unified_slots: BTreeSet<String> = if authorized.local.unified {
+        llmlang_spg::unified_imports::from_rows(&authorized.local.tables["imports"], false)
+            .map_err(validation)?
+            .into_iter()
+            .filter(|row| row.kind == llmlang_spg::unified_imports::ImportType::NativePackage)
+            .map(|row| row.library)
+            .collect()
+    } else {
+        BTreeSet::new()
+    };
     for references in package_calls.values() {
         for reference in references {
-            if !authorized.local.manifest.dependencies.contains_key(&reference.package_slot) {
+            let declared = if authorized.local.unified {
+                unified_slots.contains(&reference.package_slot)
+            } else {
+                authorized.local.manifest.dependencies.contains_key(&reference.package_slot)
+            };
+            if !declared {
                 return Err(rejected_package(
                     reference,
                     "the caller does not declare the package import slot",
