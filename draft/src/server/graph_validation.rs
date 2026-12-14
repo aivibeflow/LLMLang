@@ -147,7 +147,7 @@ pub(super) fn validate_call_membership(
     }
     // Native resolved interface pins: the same owner attribution for the
     // implementation rows the candidate's binding catalog selects.
-    validate_native_resolved_pins(authorized, combined, &owners, &mut snapshots)
+    validate_native_resolved_pins(authorized, combined, &owners, &mut snapshots, &package_calls)
 }
 
 /// Admit one resolved call pin: the merged graph the obligations and backend
@@ -194,27 +194,32 @@ fn admit_pin<'a>(
 /// same production mechanism the authoring path and obligation derivation use —
 /// [`native::resolved_calls`] over catalogs rebuilt exactly like
 /// [`super::Server::native_catalogs`] — and attributes every resolved pin
-/// through the same owner admission as a direct pin. Resolution runs last so
-/// the direct-pin and package-call diagnostics keep their historical
-/// precedence, and only when the candidate actually has native rows, so pure
-/// scalar candidates pay nothing.
+/// through the same owner admission as a direct pin. `package_calls` holds the
+/// candidate's package-call callers as classified once by
+/// [`obligations::from_ir`] from the candidate's own package view; their rows
+/// are excluded here because their package call references stay
+/// provider-unresolved and were admitted by the package-call branch above.
+/// Resolution runs last so the direct-pin and package-call diagnostics keep
+/// their historical precedence, and only when the candidate actually has
+/// native rows, so pure scalar candidates pay nothing.
 fn validate_native_resolved_pins<'a>(
     authorized: &AuthorizedGraph<'_>,
     combined: &Package,
     owners: &[&'a Program],
     snapshots: &mut [Option<Snapshot<'a>>],
+    package_calls: &obligations::PackageCallsByCaller,
 ) -> Result<()> {
     // The candidate's native rows: the exact branch condition of the resolved
-    // call obligation derivation (non-C-import, non-package-call, non-scalar).
+    // call obligation derivation (non-C-import, non-package-call, non-scalar),
+    // with the package-call classification taken from the candidate's own
+    // lowered view, never from the merged graph.
     let mut native_rows = Vec::new();
-    for (_, row) in &authorized.local.tables["functions"] {
+    for (implementation, row) in &authorized.local.tables["functions"] {
         if combined.c_import(row).map_err(validation)?.is_some() {
             continue;
         }
-        if let Some(text) = row["canonical_body"].as_str() {
-            if scalar_source::package_call_context(combined, text)?.is_some() {
-                continue;
-            }
+        if package_calls.contains_key(implementation) {
+            continue;
         }
         if scalar_source::supported_signature(combined, row) {
             continue;
@@ -1036,6 +1041,121 @@ mod tests {
         assert_eq!(first, second);
         assert_eq!(interface, interface2);
         assert_eq!(public, public2);
+    }
+
+    /// A scalar body calling its own interface keeps verifying in a workspace
+    /// with declared slots next to a real provider catalog: the package-call
+    /// classification must come from the candidate's own package view, so the
+    /// provider's non-scalar anchor rows merged into the combined graph never
+    /// enter the retained requirement catalog.
+    #[test]
+    fn own_interface_call_verifies_next_to_imported_provider_catalog() {
+        let dir = state_directory();
+        let mut consumer = Server::open(dir.path()).unwrap();
+        let packages = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages");
+        let imported = consumer.call("import_package",
+            json!({"path": packages.join("builtin")})).unwrap();
+        let workspace = consumer.call("create_package", json!({
+            "name": "requirement_consumer",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+        })).unwrap();
+        let workspace_id = workspace["workspace_id"].as_str().unwrap().to_owned();
+        let changed = consumer.call("apply_change_set", json!({
+            "workspace_id": workspace_id, "expected_revision": 0,
+            "idempotency_key": "own-interface-call-next-to-provider",
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "pin_dependency", "name": "builtin",
+                 "version": imported["version"], "expected_version": null},
+                {"op": "put_contract", "id": "public", "rules": []},
+                {"op": "put_function", "id": "anchor", "signature": "(a: I64) -> I64",
+                 "canonical_body": "{ return a; }", "provided_contract": {"local": "public"}},
+                {"op": "put_interface", "id": "api", "name": "requirement_consumer.probe",
+                 "public_contract": {"local": "public"}},
+                {"op": "bind", "interface": {"local": "api"},
+                 "implementation": {"local": "anchor"}, "expected_implementation": null},
+                {"op": "put_function", "id": "caller",
+                 "signature": "(a: I64) -> I64 effects(suspends)",
+                 "canonical_body": "{ return requirement_consumer::probe(a); }",
+                 "provided_contract": {"local": "public"}},
+            ],
+        })).unwrap();
+        let row = &consumer.state.workspaces[&workspace_id].program.tables["functions"]
+            [changed["identities"]["caller"].as_str().unwrap()];
+        assert_eq!(row["canonical_body"], json!("{ return requirement_consumer::probe(a); }"));
+
+        let verified = consumer.call("verify_workspace", json!({
+            "workspace_id": workspace_id,
+            "expected_revision": changed["revision"],
+        })).unwrap();
+        assert_eq!(verified["report"]["ok"], true, "{verified}");
+    }
+
+    /// Verification and compilation of package-call bodies stay fail-closed:
+    /// neither surface holds the requirement resolver, so a total package-call
+    /// body refuses the proof plan and an entry package-call body refuses the
+    /// native source generation instead of being lowered or compiled.
+    #[test]
+    fn package_call_body_stays_rejected_for_verify_and_compile() {
+        // Verification: a total package-call body enters the proof scope, and
+        // the proof machinery refuses the workspace instead of proving the
+        // unlowered body.
+        let dir = state_directory();
+        let mut consumer = Server::open(dir.path()).unwrap();
+        let (scope, workspace_id, _, public) = stage_requirement_consumer(
+            &mut consumer, &[("org.pkg", "01".repeat(32).as_str())], "org.pkg.io.read",
+            "package-call-verify",
+        );
+        let changed = consumer.call("apply_change_set", json!({
+            "workspace_id": workspace_id,
+            "expected_revision": scope["expected_revision"],
+            "idempotency_key": "package-call-verify-rejection",
+            "operations": [
+                {"op": "put_function", "id": "probe", "signature": "(a: I64) -> I64",
+                 "canonical_body": "{ total_scalar({ return org::pkg::io::read(a); }) }",
+                 "provided_contract": public},
+            ],
+        })).unwrap();
+        let refused = consumer.call("verify_workspace", json!({
+            "workspace_id": workspace_id, "expected_revision": changed["revision"],
+        })).err().expect("a package-call proof body must stay rejected");
+        assert!(refused.message.contains("package contains no functions"), "{refused}");
+
+        // Compilation: the entry package-call body must lower for the emitted
+        // native source, and the native lowering rejects the unresolved
+        // qualified call.
+        let dir = state_directory();
+        let mut consumer = Server::open(dir.path()).unwrap();
+        let (scope, workspace_id, _, public) = stage_requirement_consumer(
+            &mut consumer, &[("org.pkg", "01".repeat(32).as_str())], "org.pkg.io.read",
+            "package-call-compile",
+        );
+        let changed = consumer.call("apply_change_set", json!({
+            "workspace_id": workspace_id,
+            "expected_revision": scope["expected_revision"],
+            "idempotency_key": "package-call-compile-rejection",
+            "operations": [
+                {"op": "put_function", "id": "probe", "signature": "(a: I64) -> I64",
+                 "canonical_body": "{ return org::pkg::io::read(a); }",
+                 "provided_contract": public},
+                {"op": "put_interface", "id": "probe_api", "name": "requirement_consumer.probe",
+                 "public_contract": public},
+                {"op": "bind", "interface": {"local": "probe_api"},
+                 "implementation": {"local": "probe"}, "expected_implementation": null},
+            ],
+        })).unwrap();
+        let caller = changed["identities"]["probe"].as_str().unwrap().to_owned();
+        {
+            let workspace = consumer.state.workspaces.get_mut(&workspace_id).unwrap();
+            workspace.program.selection.entry_point = Some(caller.clone());
+        }
+        let program = consumer.state.workspaces[&workspace_id].program.clone();
+        let mut package = consumer.validate(&program).unwrap();
+        let error = consumer.native_output_for(
+            &program, &mut package, native::LINUX_X86_64, false, crate::RuntimeProfile::Auto,
+            None, None,
+        ).err().expect("a package-call body must stay rejected by compilation");
+        assert!(error.message.contains("call is outside the native profile"), "{error}");
     }
 
     /// Graph admission of package call references: a reference inside a
