@@ -516,11 +516,16 @@ impl CExport {
         ) {
             return Err(invalid("C exports require an edition with native C ABI declarations"));
         }
-        if export.abi != LINUX_X86_64_C_ABI {
+        export.validate_declaration()?;
+        Ok(export)
+    }
+
+    pub(crate) fn validate_declaration(&self) -> Result<()> {
+        if self.abi != LINUX_X86_64_C_ABI {
             return Err(invalid("unsupported C export ABI"));
         }
         // The hosted artifact links a host runtime. Its symbols need a distinct namespace.
-        if !export
+        if !self
             .symbol
             .strip_prefix("llmlang_c_")
             .is_some_and(|suffix| {
@@ -534,10 +539,10 @@ impl CExport {
                 "hosted C export symbols must start with llmlang_c_",
             ));
         }
-        if let Some(signature) = &export.signature {
+        if let Some(signature) = &self.signature {
             signature.validate_parameter_names()?;
         }
-        Ok(export)
+        Ok(())
     }
 }
 
