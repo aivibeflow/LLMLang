@@ -1751,8 +1751,11 @@ impl Server {
             // function validation (BodyHash over the envelope bytes and
             // ImplHash over signature, body, provided contract and scope).
             // The call pins already came from the AST through the same
-            // converter the compiler consumes.
-            if unified_source::is_unified_row(package, row) {
+            // converter the compiler consumes. The foreign declaration
+            // envelope is a unified row of the same identity rules.
+            if unified_source::is_unified_row(package, row)
+                || unified_source::is_foreign_row(package, row)
+            {
                 llmlang_spg::semantic_identity::SemanticFunction::from_row(implementation, row)
                     .map_err(validation)?;
                 continue;
@@ -5475,6 +5478,261 @@ mod tests {
         let committed = server.call("commit_workspace", scope).unwrap();
         let snapshot = committed["snapshot_id"].as_str().unwrap().to_owned();
         assert_ne!(snapshot, provider_id);
+    }
+
+    /// A qualified package/interface call authors through the production
+    /// change-set surface (plan item 102): the consumer declares the exact
+    /// slot through put_import, retains the requirement rows (the interface,
+    /// its public contract and the exact signature) beside an anchor
+    /// implementation, and the suspending caller's qualified spelling lowers
+    /// through the retained catalog into the resolved AST reference. Unknown
+    /// spellings and undeclared slots fail closed at authoring; the stored
+    /// body keeps the resolved reference — never the spelling (U-FN-6) — and
+    /// verify, commit and the save/load round-trip admit it.
+    #[test]
+    fn unified_qualified_package_call_authors_through_the_change_set() {
+        use llmlang_spg::canonical_ast::AstEnvelope;
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let (provider_id, provider_hash) =
+            publish_unified_provider(&mut server, "unified_provider", "1", 7);
+
+        let workspace = server.call("create_package", json!({
+            "name": "unified_consumer",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap().to_owned();
+
+        // The declared slot and the retained requirement rows: the interface
+        // and public contract re-derive the provider's exact identities,
+        // and the anchor implementation commits the exact signature
+        // identity through the interface's public contract.
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": "unified-package-call-retained-rows",
+            "operations": [
+                {"op": "put_import", "library": "unified_provider",
+                 "type": "native_package", "version": provider_hash},
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "anchor", "signature": "() -> I32",
+                 "canonical_body": "{ return 0i32; }", "provided_contract": {"local": "plain"}},
+                {"op": "put_interface", "id": "requirement",
+                 "name": "unified_provider.value", "public_contract": {"local": "plain"}},
+            ],
+        })).unwrap();
+        let program = &server.state.workspaces[&id].program;
+        let contract_hash = staged["identities"]["plain"].as_str().unwrap().to_owned();
+        let requirement = program.tables["interfaces"].values().next().unwrap().clone();
+        assert_eq!(requirement["name"], json!("unified_provider.value"));
+        let provider_interface = server.state.snapshots[&provider_id].tables["interfaces"]
+            .values().next().unwrap().clone();
+        assert_eq!(requirement["interface_hash"], provider_interface["interface_hash"],
+            "the retained interface re-derives the provider's exact identity");
+        let signature_hash = program.tables["functions"].values()
+            .map(|row| row["function_signature_hash"].as_str().unwrap().to_owned())
+            .collect::<BTreeSet<_>>();
+        assert_eq!(signature_hash.len(), 1);
+
+        // Unknown spellings and undeclared slots fail closed at authoring.
+        // Local IDs live inside one change set, so the later operations pin
+        // the retained contract by its exact hash.
+        let revision = staged["revision"].as_u64().unwrap();
+        let error = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": revision,
+            "idempotency_key": "unified-package-call-unknown-spelling",
+            "operations": [
+                {"op": "put_function", "id": "caller",
+                 "signature": "() -> I32 effects(suspends)",
+                 "canonical_body": "{ return unified_provider::missing(); }",
+                 "provided_contract": contract_hash},
+            ],
+        })).unwrap_err();
+        assert!(
+            error.message.contains("missing qualified package interface"),
+            "{error}",
+        );
+        let error = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": revision,
+            "idempotency_key": "unified-package-call-undeclared-slot",
+            "operations": [
+                {"op": "put_function", "id": "caller",
+                 "signature": "() -> I32 effects(suspends)",
+                 "canonical_body": "{ return other_pkg::value(); }",
+                 "provided_contract": contract_hash},
+            ],
+        })).unwrap_err();
+        assert!(
+            error.message.contains("missing qualified package interface")
+                || error.message.contains("does not resolve"),
+            "{error}",
+        );
+
+        // The resolved call: the qualified spelling lowers through the
+        // retained catalog and the stored body is the AST envelope with the
+        // exact package-call reference.
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": revision,
+            "idempotency_key": "unified-package-call-authoring",
+            "operations": [
+                {"op": "put_function", "id": "caller",
+                 "signature": "() -> I32 effects(suspends)",
+                 "canonical_body": "{ return unified_provider::value(); }",
+                 "provided_contract": contract_hash},
+                {"op": "put_interface", "id": "api", "name": "unified_consumer.caller",
+                 "public_contract": contract_hash},
+                {"op": "bind", "interface": {"local": "api"},
+                 "implementation": {"local": "caller"}, "expected_implementation": null},
+            ],
+        })).unwrap();
+        let caller = staged["identities"]["caller"].as_str().unwrap().to_owned();
+        let row = server.state.workspaces[&id].program.tables["functions"][&caller].clone();
+        let envelope: AstEnvelope = serde_json::from_value(row["canonical_body"].clone()).unwrap();
+        assert!(
+            !row["canonical_body"].as_str().is_some(),
+            "the unified body is the AST envelope, never the source spelling",
+        );
+        let statements = envelope.body.statements;
+        let llmlang_spg::canonical_ast::Statement::Return {
+            value: llmlang_spg::canonical_ast::Expression::PackageCall { reference, .. },
+        } = &statements[0] else {
+            panic!("expected the resolved package call, got {statements:?}");
+        };
+        assert_eq!(reference.package_slot, "unified_provider");
+        assert_eq!(reference.qualified_interface, "unified_provider.value");
+        assert_eq!(reference.required_interface_hash, requirement["interface_hash"]);
+        assert_eq!(
+            reference.function_signature_hash,
+            signature_hash.iter().next().unwrap().as_str(),
+        );
+
+        // Verify, commit and the save/load round-trip admit the resolved
+        // reference; the suspending caller stays out of the proof program,
+        // so the fail-closed proof boundary for package calls is untouched.
+        let scope = json!({"workspace_id": id, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        let committed = server.call("commit_workspace", scope).unwrap();
+        let path = PathBuf::from(committed["package_path"].as_str().unwrap());
+        let loaded = llmlang_spg::load(&path, VERSIONS, LoadOptions::default()).map_err(validation).unwrap();
+        assert_eq!(
+            loaded.tables["functions"][&caller]["canonical_body"],
+            row["canonical_body"],
+            "the resolved reference survives the save/load round-trip",
+        );
+    }
+
+    /// A unified foreign declaration authors through the production
+    /// change-set surface (plan item 102): the put_function body is the
+    /// canonical foreign declaration (the ADR-073 fields with the C calling
+    /// convention), it resolves its exact `(library, type)` row in the
+    /// candidate's own IMPORTS table, and the stored FUNCTIONS row is the
+    /// canonical foreign envelope under the ADR-074 identity. Verify, commit
+    /// and the save/load round-trip admit it; referencing declarations fail
+    /// closed.
+    #[test]
+    fn unified_foreign_declaration_authors_through_the_change_set() {
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let workspace = server.call("create_package", json!({
+            "name": "unified_foreign",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap().to_owned();
+
+        // The declaration references a native-library row by (library, type);
+        // a missing row or a package slot fails closed (U-FN-10).
+        let error = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": "unified-foreign-undeclared-row",
+            "operations": [
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "work", "signature": "() -> I32",
+                 "canonical_body": {"foreign": {"library": "support",
+                     "type": "shared_library_only", "symbol": "work",
+                     "callingConvention": "C"}},
+                 "provided_contract": {"local": "plain"}},
+            ],
+        })).unwrap_err();
+        assert!(error.message.contains("missing reachable import"), "{error}");
+
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": "unified-foreign-authoring",
+            "operations": [
+                {"op": "put_import", "library": "support",
+                 "type": "shared_library_only"},
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "work", "signature": "() -> I32",
+                 "arch": "x86_64", "os": "linux",
+                 "canonical_body": {"foreign": {"library": "support",
+                     "type": "shared_library_only", "symbol": "work",
+                     "callingConvention": "C"}},
+                 "provided_contract": {"local": "plain"}},
+                {"op": "put_interface", "id": "entry", "name": "unified_foreign.work",
+                 "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "entry"},
+                 "implementation": {"local": "work"}, "expected_implementation": null,
+                 "arch": "x86_64", "os": "linux"},
+            ],
+        })).unwrap();
+        let work = staged["identities"]["work"].as_str().unwrap().to_owned();
+        let row = server.state.workspaces[&id].program.tables["functions"][&work].clone();
+        assert_eq!(
+            row["canonical_body"],
+            json!({"encoding_version": 1, "foreign": {
+                "library": "support", "type": "shared_library_only",
+                "symbol": "work", "callingConvention": "C"}}),
+            "{row:?}",
+        );
+        llmlang_spg::semantic_identity::SemanticFunction::from_row(&work, &row)
+            .map_err(validation).unwrap();
+
+        // A package-slot reference and an unsupported convention fail closed.
+        let contract_hash = staged["identities"]["plain"].as_str().unwrap().to_owned();
+        let revision = staged["revision"].as_u64().unwrap();
+        let error = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": revision,
+            "idempotency_key": "unified-foreign-package-slot",
+            "operations": [
+                {"op": "put_function", "id": "wrong", "signature": "() -> I32",
+                 "canonical_body": {"foreign": {"library": "support",
+                     "type": "native_package", "symbol": "work",
+                     "callingConvention": "C"}},
+                 "provided_contract": contract_hash},
+            ],
+        })).unwrap_err();
+        assert!(error.message.contains("requires a native library import"), "{error}");
+
+        // The removal guard: the import row cannot be removed while the
+        // declaration references it.
+        let error = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": revision,
+            "idempotency_key": "unified-foreign-removal-guard",
+            "operations": [
+                {"op": "remove_import", "library": "support",
+                 "type": "shared_library_only"},
+            ],
+        })).unwrap_err();
+        assert!(
+            error.message.contains("the foreign declaration of") && error.message.contains(work.as_str()),
+            "{error}",
+        );
+
+        let scope = json!({"workspace_id": id, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        let committed = server.call("commit_workspace", scope).unwrap();
+        let path = PathBuf::from(committed["package_path"].as_str().unwrap());
+        let loaded = llmlang_spg::load(&path, VERSIONS, LoadOptions::default()).map_err(validation).unwrap();
+        assert_eq!(
+            loaded.tables["functions"][&work]["canonical_body"],
+            row["canonical_body"],
+            "the foreign envelope survives the save/load round-trip",
+        );
     }
 
     /// Re-publish a committed unified snapshot under its own binding-version

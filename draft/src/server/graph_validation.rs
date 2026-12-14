@@ -371,6 +371,12 @@ fn validate_native_resolved_pins<'a>(
         if combined.c_import(row).map_err(validation)?.is_some() {
             continue;
         }
+        // A unified foreign declaration has no resolvable native pins in
+        // this profile: the concrete target ABI and the selected artifact
+        // belong to native-library resolution (ADR-073, 040+).
+        if super::unified_source::is_foreign_row(combined, row) {
+            continue;
+        }
         if package_calls.contains_key(implementation) {
             continue;
         }
@@ -539,8 +545,11 @@ impl<'a> Snapshot<'a> {
         let package = self.combined.as_ref().expect("combined owner package");
         // A unified-profile row re-derives its ADR-074 identity through the
         // shared semantic function validation; the historical server
-        // formula never sees a unified row (rules R-3 and R-5).
-        if super::unified_source::is_unified_row(package, row) {
+        // formula never sees a unified row (rules R-3 and R-5). The foreign
+        // declaration envelope is a unified row of the same identity rules.
+        if super::unified_source::is_unified_row(package, row)
+            || super::unified_source::is_foreign_row(package, row)
+        {
             return llmlang_spg::semantic_identity::SemanticFunction::from_row(implementation, row)
                 .map(|_| ())
                 .map_err(validation);

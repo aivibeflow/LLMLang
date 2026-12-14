@@ -12,13 +12,17 @@
 //! Supported subset of this increment: the statements `let`, `return`,
 //! `fail`, `if` and `block`, and the expressions `bool`, `i64`, fixed-width
 //! integer literals, bindings, integer conversions, comparisons, checked
-//! arithmetic and exact direct calls. Every other canonical node fails
+//! arithmetic and exact direct calls. Resolved package calls carry their
+//! exact required-reference object into the scalar IR for the obligation and
+//! admission views (plan item 102) while proof lowering and native emission
+//! keep rejecting them fail-closed. Every other canonical node fails
 //! closed with its exact spelling; the scalar IR has no node for it, so
 //! lowering it here would either lose semantics or invent a bridge the
 //! historical profile never admitted. A unified body therefore cannot carry
-//! loops, matches, sums, records, floats, logical operators, package calls,
-//! word casts, SIMD, assembly, callbacks, closures or awaits in this
-//! increment.
+//! matches, sums, records, floats, logical operators, word casts, SIMD,
+//! assembly, callbacks, closures or awaits in this increment. A unified
+//! foreign declaration is not lowered at all: it stays an opaque body in
+//! the historical foreign machinery (U-FN-10).
 
 use super::{scalar_source, validation, Package, Result, ServerError};
 use llmlang_spg::canonical_ast::{
@@ -33,12 +37,28 @@ fn unsupported(kind: impl std::fmt::Display) -> ServerError {
 }
 
 /// Whether the row is a unified-profile function implementation: the
-/// candidate is a unified package, the row carries no C import and its body
-/// is the canonical AST envelope object rather than source text.
+/// candidate is a unified package, the row carries no C import, its body is
+/// the canonical AST envelope object rather than source text, and it is not
+/// a foreign declaration. A unified foreign declaration is the canonical
+/// foreign envelope (U-FN-1, U-FN-10): it stays an opaque body in the
+/// historical foreign machinery like every C import row, and its identity
+/// re-derives through the shared semantic function validation.
 pub(super) fn is_unified_row(package: &Package, row: &Value) -> bool {
     package.is_unified_profile()
         && row["c_import"].is_null()
         && row["canonical_body"].is_object()
+        && !is_foreign_row(package, row)
+}
+
+/// Whether the row is a unified-profile foreign declaration: the candidate
+/// is a unified package and the body is the canonical foreign envelope. The
+/// declaration resolves its own `(library, type)` import row through the
+/// graph admission (U-FN-10).
+pub(super) fn is_foreign_row(package: &Package, row: &Value) -> bool {
+    package.is_unified_profile()
+        && row["c_import"].is_null()
+        && row["canonical_body"].get("encoding_version").is_some()
+        && row["canonical_body"].get("foreign").is_some()
 }
 
 /// Decode the strictly validated canonical AST envelope of one unified row.
@@ -152,7 +172,18 @@ fn expression(expr: &Expression, parameters: &[String]) -> Result<Value> {
             "arguments": arguments.iter().map(|argument| expression(argument, parameters))
                 .collect::<Result<Vec<_>>>()?,
         }),
-        Expression::PackageCall { .. } => return Err(unsupported("package_call")),
+        // The resolved package call keeps its exact required-reference object
+        // in the scalar IR, exactly like the historical obligation view: the
+        // reference carries the declared slot, the required interface and
+        // contract identities and the pinned signature, so graph admission
+        // and the obligation derivation see the same resolved reference the
+        // authoring catalog produced (plan item 102). Proof lowering and
+        // native emission keep rejecting the node fail-closed.
+        Expression::PackageCall { reference, arguments, .. } => json!({
+            "package_call": serde_json::to_value(reference)?,
+            "arguments": arguments.iter().map(|argument| expression(argument, parameters))
+                .collect::<Result<Vec<_>>>()?,
+        }),
         Expression::FloatLiteral { .. } => return Err(unsupported("float_literal")),
         Expression::FloatArithmetic { .. } => return Err(unsupported("float_arithmetic")),
         Expression::FloatNegate { .. } => return Err(unsupported("float_negate")),
@@ -480,17 +511,6 @@ mod tests {
             );
         }
         let expressions: Vec<Expression> = vec![
-            Expression::PackageCall {
-                reference: llmlang_spg::canonical_ast::PackageCall {
-                    package_slot: "p".into(),
-                    qualified_interface: "p.i".into(),
-                    required_interface_hash: "ab".repeat(32),
-                    required_contract_hash: "cd".repeat(32),
-                    function_signature_hash: "ef".repeat(32),
-                },
-                signature: ScalarCallSignature { parameters: Vec::new(), result: ScalarType::I64 },
-                arguments: Vec::new(),
-            },
             Expression::LogicalAnd {
                 left: Box::new(Expression::Bool { value: true }),
                 right: Box::new(Expression::Bool { value: false }),
@@ -514,6 +534,36 @@ mod tests {
                 "{}: {}", error, error.message
             );
         }
+    }
+
+    /// A resolved package call carries its exact required-reference object
+    /// into the scalar IR (plan item 102): the reference and the ordered
+    /// arguments keep their identities, so the obligation derivation and
+    /// graph admission see the same resolved reference the authoring catalog
+    /// produced. Proof lowering and native emission keep rejecting the node.
+    #[test]
+    fn package_call_lowering_keeps_the_resolved_reference() {
+        let reference = llmlang_spg::canonical_ast::PackageCall {
+            package_slot: "p".into(),
+            qualified_interface: "p.i".into(),
+            required_interface_hash: "ab".repeat(32),
+            required_contract_hash: "cd".repeat(32),
+            function_signature_hash: "ef".repeat(32),
+        };
+        let call = Expression::PackageCall {
+            reference: reference.clone(),
+            signature: ScalarCallSignature { parameters: Vec::new(), result: ScalarType::I64 },
+            arguments: vec![Expression::I64 { value: 1 }],
+        };
+        assert_eq!(
+            expression(&call, &[]).unwrap(),
+            json!({"package_call": {
+                "package_slot": "p", "qualified_interface": "p.i",
+                "required_interface_hash": "ab".repeat(32),
+                "required_contract_hash": "cd".repeat(32),
+                "function_signature_hash": "ef".repeat(32),
+            }, "arguments": [["i64", 1]]}),
+        );
     }
 
     #[test]

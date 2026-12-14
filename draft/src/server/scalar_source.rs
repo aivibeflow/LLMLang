@@ -1,6 +1,8 @@
 //! The braced source dialect for the executable scalar semantics.
 
 use super::{validation, Package, Result};
+use llmlang_spg::canonical_ast::PackageCall;
+use llmlang_spg::unified_imports::{slot_prefixes_interface, Import, ImportType};
 use proc_macro2::Span;
 use serde_json::{json, Value};
 use std::{borrow::Cow, collections::{BTreeMap, BTreeSet}};
@@ -595,7 +597,15 @@ pub(super) struct RequirementContext {
     packages: llmlang_spg::canonical_ast::ScalarPackageCallCatalog,
 }
 
-fn has_qualified_calls(source: &str) -> bool {
+impl RequirementContext {
+    /// The exact retained requirement catalog of the context: the projection
+    /// consumes it as the authoritative package-call resolver.
+    pub(super) fn packages(&self) -> &llmlang_spg::canonical_ast::ScalarPackageCallCatalog {
+        &self.packages
+    }
+}
+
+pub(super) fn has_qualified_calls(source: &str) -> bool {
     use syn::visit_mut::VisitMut;
     if !source.contains("::") {
         return false;
@@ -651,13 +661,65 @@ fn qualified_spellings(source: &str) -> Vec<String> {
 /// the candidate package itself. Provider versions and selected implementations
 /// stay outside the catalog (ADR-073).
 fn requirement_context(package: &Package) -> Result<Option<RequirementContext>> {
-    use llmlang_spg::canonical_ast::{build_exact_scalar_package_catalog, PackageCall};
-    use llmlang_spg::unified_imports::{slot_prefixes_interface, Import, ImportType};
     let imports: Vec<_> = package.manifest.dependencies.keys()
         .map(|library| Import { library: library.clone(), kind: ImportType::NativePackage, version: None })
         .collect();
+    let slots: Vec<_> = package.manifest.dependencies.keys().cloned().collect();
+    requirement_context_over(package, imports, &slots)
+}
+
+/// The unified candidate's resolver context (plan item 102): the declared
+/// `native_package` slots come from the candidate's own IMPORTS table, the
+/// sole source of import declarations in the profile (ADR-073) — a unified
+/// manifest prohibits dependencies (R-1), so the historical manifest-driven
+/// catalog never sees a unified candidate. The retained requirements and the
+/// exact catalog rules are those of [`requirement_context`].
+pub(super) fn unified_requirement_context(package: &Package) -> Result<Option<RequirementContext>> {
+    let imports = llmlang_spg::unified_imports::from_rows(&package.tables["imports"], false)
+        .map_err(validation)?;
+    let slots: Vec<_> = imports.iter()
+        .filter(|row| row.kind == ImportType::NativePackage)
+        .map(|row| row.library.clone())
+        .collect();
+    requirement_context_over(package, imports, &slots)
+}
+
+/// Build the resolver context over the given declared native-package slots
+/// and their exact import rows. `None` when the candidate retains no package
+/// requirement: qualified spellings cannot be exact package calls then, and
+/// the caller keeps its own fail-closed handling.
+fn requirement_context_over(
+    package: &Package, imports: Vec<Import>, slots: &[String],
+) -> Result<Option<RequirementContext>> {
+    let mut requirements = retained_requirements(package, slots)?;
+    if requirements.is_empty() {
+        // No retained requirements: qualified spellings cannot be exact package
+        // calls, so the historical lowering keeps handling the source.
+        return Ok(None);
+    }
+    let requirements: Vec<_> = requirements.into_iter().collect();
+    let packages = llmlang_spg::canonical_ast::build_exact_scalar_package_catalog(
+        &package.manifest, &imports, &package.tables["interfaces"],
+        &package.tables["function_signatures"], &requirements,
+        super::changes::exact_package_requirement_admission(package),
+    ).map_err(|error| validation(error.to_string()))?;
+    Ok(Some(RequirementContext { imports, packages }))
+}
+
+/// Collect the candidate's exact retained package requirements over the given
+/// declared native package slots: every interface row whose qualified name one
+/// slot prefixes, pinned to the one signature identity the
+/// candidate's implementation rows commit through the interface's public
+/// contract.
+/// The contract carries no signature, so the join must yield exactly one
+/// signature for the interface: the caller's immutable call reference pins that
+/// signature exactly, and distinct signature identities through one shared
+/// public contract leave no exact pin — the requirement fails closed instead of
+/// manufacturing an ambiguous or unrelated signature. Provider versions and
+/// selected implementations stay outside the catalog (ADR-073).
+fn retained_requirements(package: &Package, slots: &[String]) -> Result<BTreeSet<PackageCall>> {
     let mut requirements = BTreeSet::new();
-    for (slot, _) in &package.manifest.dependencies {
+    for slot in slots {
         for (hash, row) in &package.tables["interfaces"] {
             let name = row["name"].as_str().ok_or_else(|| validation("missing interface name"))?;
             if !slot_prefixes_interface(slot, name).map_err(validation)? {
@@ -696,18 +758,7 @@ fn requirement_context(package: &Package) -> Result<Option<RequirementContext>> 
             });
         }
     }
-    if requirements.is_empty() {
-        // No retained requirements: qualified spellings cannot be exact package
-        // calls, so the historical lowering keeps handling the source.
-        return Ok(None);
-    }
-    let requirements: Vec<_> = requirements.into_iter().collect();
-    let packages = build_exact_scalar_package_catalog(
-        &package.manifest, &imports, &package.tables["interfaces"],
-        &package.tables["function_signatures"], &requirements,
-        super::changes::exact_package_requirement_admission(package),
-    ).map_err(|error| validation(error.to_string()))?;
-    Ok(Some(RequirementContext { imports, packages }))
+    Ok(requirements)
 }
 
 /// The resolver context for a scalar source body: `Some` only in the

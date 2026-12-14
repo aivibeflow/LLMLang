@@ -1441,7 +1441,38 @@ fn put_unified_function(
             Ok((name.to_owned(), scalar_type(kind)?))
         })
         .collect::<Result<Vec<_>>>()?;
-    let ir = super::scalar_source::lower(source, &package.manifest.language_version)?;
+    // Plan item 102: qualified package/interface calls lower through the
+    // candidate's exact retained requirement catalog over its own IMPORTS
+    // slots. The stored body is the resolved AST — the qualified spelling is
+    // never source text (U-FN-6) — and provider versions stay outside the
+    // identity (ADR-073). Unknown spellings, ambiguous slots and ambiguous
+    // requirement revisions fail closed here.
+    let requirement = if super::scalar_source::has_qualified_calls(source) {
+        Some(
+            super::scalar_source::unified_requirement_context(package)?.ok_or_else(|| {
+                invalid(
+                    "the qualified package calls do not resolve against the candidate's retained package requirements",
+                )
+            })?,
+        )
+    } else {
+        None
+    };
+    let ir = match &requirement {
+        Some(context) => {
+            // The caller's scalar parameters type the package-call arguments;
+            // the tags come from the row's own surface without collapsing the
+            // callable kind, so a suspending caller lowers its qualified calls
+            // exactly like a synchronous one.
+            let tags: Vec<(String, String)> = parameters.iter().map(|(name, kind)| {
+                (name.clone(), serde_json::to_value(kind).unwrap().as_str().expect("scalar tag").to_owned())
+            }).collect();
+            super::scalar_source::lower_with_requirements(
+                source, &package.manifest.language_version, &tags, context,
+            )?
+        }
+        None => super::scalar_source::lower(source, &package.manifest.language_version)?,
+    };
     let mut resolved = BTreeSet::new();
     super::obligations::collect_pins(&ir, &mut resolved);
     let pins: Vec<_> = resolved.into_iter()
@@ -1459,8 +1490,13 @@ fn put_unified_function(
         (arch, os),
         exact_direct_contract_admission(package),
     ).map_err(|error| invalid(error.to_string()))?;
-    let body = llmlang_spg::canonical_ast::project_scalar_ir_with_calls(
-        &parameters, body_result, &ir, &catalog,
+    let empty_requirements = llmlang_spg::canonical_ast::ScalarPackageCallCatalog::new();
+    let requirements = match &requirement {
+        Some(context) => context.packages(),
+        None => &empty_requirements,
+    };
+    let body = llmlang_spg::canonical_ast::project_scalar_ir_with_references(
+        &parameters, body_result, &ir, &catalog, requirements, &BTreeMap::new(),
     ).map_err(|error| invalid(error.to_string()))?;
     let ast = serde_json::to_value(llmlang_spg::canonical_ast::AstEnvelope {
         encoding_version: 1, body,
@@ -1478,6 +1514,68 @@ fn put_unified_function(
     // content matches exactly; the existing identity is returned and no
     // second row is staged, and a conflicting payload under an existing
     // identity fails closed.
+    if let Some(existing) = package.tables["functions"].get(&identity) {
+        if existing != &row {
+            return Err(invalid("conflicting immutable implementation"));
+        }
+        return Ok(identity);
+    }
+    insert_row(package, "functions", &identity, row)?;
+    Ok(identity)
+}
+
+/// The authored unified foreign declaration (plan item 102): the canonical
+/// body is exactly one `foreign` object carrying the ADR-073 declaration
+/// fields — the native-library policy, the symbol and the calling
+/// convention. The historical import-reference shape never matches here, so
+/// a unified candidate authoring it fails closed with the strict
+/// missing-field diagnostic instead of reaching the V17 staging path.
+fn unified_foreign_body(
+    body: &Value,
+) -> Result<Option<llmlang_spg::unified_imports::ForeignDeclaration>> {
+    let Some(foreign) = body.get("foreign") else { return Ok(None) };
+    if body.as_object().is_none_or(|fields| fields.len() != 1) {
+        return Err(invalid("canonical body must select one implementation"));
+    }
+    serde_json::from_value(foreign.clone())
+        .map(Some)
+        .map_err(|error| invalid(format!("invalid unified foreign declaration: {error}")))
+}
+
+/// Author one unified-profile foreign declaration FUNCTIONS row (plan item
+/// 102). The declaration carries exactly the ADR-073 fields (U-FN-10): a
+/// native-library import policy — never a package slot — the exact symbol
+/// and the C calling convention, and it resolves its exact `(library, type)`
+/// row in the candidate's own IMPORTS table, so a declaration without its
+/// declared import row fails the change set. The stored body is the
+/// canonical foreign envelope and the row identity is the ADR-074 ImplHash
+/// over the signature, the envelope BodyHash, the provided contract and the
+/// target scope; no provider object, ABI or import hash is stored
+/// (U-FN-6, U-IMP-5) — the concrete target ABI and the selected artifact
+/// belong to resolution.
+fn put_unified_foreign_declaration(
+    package: &mut Package,
+    parsed: &llmlang_spg::FunctionSignature,
+    declaration: llmlang_spg::unified_imports::ForeignDeclaration,
+    provided: &str,
+    (arch, os): (&str, &str),
+) -> Result<String> {
+    declaration.validate().map_err(|error| invalid(error.to_string()))?;
+    let imports = llmlang_spg::unified_imports::from_rows(&package.tables["imports"], false)
+        .map_err(crate::validation)?;
+    declaration.resolve(&imports).map_err(|error| invalid(error.to_string()))?;
+    let ast = declaration.canonical_body().map_err(crate::validation)?;
+    let signature_hash = package
+        .stage_function_signature(&parsed.typed)
+        .map_err(|error| invalid(error.to_string()))?;
+    let function = llmlang_spg::semantic_identity::SemanticFunction::new(
+        &signature_hash, ast, provided, arch, os,
+    ).map_err(|error| invalid(error.to_string()))?;
+    let identity = function.impl_hash.clone();
+    let row = function.to_row().map_err(crate::validation)?;
+    // ADR-074 idempotent insertion (plan 096), identical to the source path:
+    // an existing FUNCTIONS row under the same immutable identity is reused
+    // only when its immutable content matches exactly.
     if let Some(existing) = package.tables["functions"].get(&identity) {
         if existing != &row {
             return Err(invalid("conflicting immutable implementation"));
@@ -1626,6 +1724,24 @@ fn put(
             let provided = locals.resolve(provided_contract, Table::Contracts)?;
             let scope = (arch.as_str(), os.as_str());
             let parsed = authored_signature(package, signature, scope, locals, catalog)?;
+            if package.is_unified_profile() {
+                // Unified authoring (plan items 037 and 102): the body is a
+                // braced source or the canonical foreign declaration. The
+                // historical C-import declaration and foreign-reference
+                // shapes never reach this profile — the C import path below
+                // stages V17 provider rows, and the unified FUNCTIONS row
+                // stores no provider object or import hash (U-FN-6, U-IMP-5).
+                if let Some(declaration) = unified_foreign_body(canonical_body)? {
+                    return put_unified_foreign_declaration(
+                        package, &parsed, declaration, &provided,
+                        (arch.as_str(), os.as_str()),
+                    );
+                }
+                return put_unified_function(
+                    package, &parsed, &canonical_body, c_import.is_some(), &provided,
+                    (arch.as_str(), os.as_str()),
+                );
+            }
             let table = if exact { Table::StructureTypes } else { Table::Structures };
             if let Some(foreign) = authored_foreign_body(canonical_body)? {
                 if c_import.is_some() {
@@ -1652,12 +1768,6 @@ fn put(
             }
             if canonical_body.is_null() {
                 return Err(invalid("a function requires a source body or C import declaration"));
-            }
-            if package.is_unified_profile() {
-                return put_unified_function(
-                    package, &parsed, &canonical_body, c_import.is_some(), &provided,
-                    (arch.as_str(), os.as_str()),
-                );
             }
             if let Some(source) = canonical_body.as_str() {
                 if super::builtin::find_builtin(source, |name| name == super::builtin::RETIRED_LEN)?.is_some() {
@@ -2564,6 +2674,16 @@ pub(super) fn exact_package_requirement_admission<'a>(
             if row["function_signature_hash"].as_str() != Some(reference.function_signature_hash.as_str())
                 || row["provided_contract_hash"].as_str() != Some(reference.required_contract_hash.as_str())
             {
+                continue;
+            }
+            // A unified-profile row (source or foreign declaration) re-derives
+            // its ADR-074 identity through the shared semantic function
+            // validation; the historical server formula never sees one.
+            if super::unified_source::is_unified_row(authorized, row)
+                || super::unified_source::is_foreign_row(authorized, row)
+            {
+                llmlang_spg::semantic_identity::SemanticFunction::from_row(key, row)?;
+                admitted = true;
                 continue;
             }
             let signature = authorized.function_signature(row)?;

@@ -200,6 +200,18 @@ pub(crate) struct ForeignFunctionBody {
 pub(crate) fn foreign_body(body: &Value) -> Result<Option<ForeignFunctionBody>> {
     let Some(value) = body.get("foreign") else { return Ok(None) };
     if body.as_object().is_none_or(|fields| fields.len() != 1) {
+        // The canonical AST envelope family carries the encoding version
+        // beside the foreign object (ADR-074, U-FN-1): the unified-profile
+        // foreign declaration is that envelope, not a V17 import reference,
+        // so it is not a historical C import and the historical consumers
+        // treat it as no foreign body at all. Any other shape stays invalid.
+        if body.as_object().is_some_and(|fields| {
+            fields.len() == 2
+                && fields.contains_key("encoding_version")
+                && crate::unified_imports::ForeignDeclaration::from_body(body).is_ok()
+        }) {
+            return Ok(None);
+        }
         return Err(invalid("canonical body must select one implementation"));
     }
     let foreign: ForeignFunctionBody = serde_json::from_value(value.clone())?;
