@@ -3,6 +3,7 @@
 - **Status** — Accepted
 - **Accepted** — 2026-12-10
 - **Date** — 2026-12-10
+- **Amended** — 2026-12-14 (one active version per package on each server)
 - **Scope** — SPG imports, dependency resolution, foreign declarations, ABI lowering and migration
 - **Related decisions** — [ADR-019](019-bidirectional-native-library-abi.md), [ADR-020](020-immutable-objects-and-implhash-calls.md), [ADR-035](035-platform-specific-bindings.md), [ADR-061](061-exact-package-dependency-versions.md)
 - **Motivating example** — [PR #1066](https://github.com/aivibeflow/LLMLang/pull/1066), unified stdlib 0.9.42 for Linux and macOS.
@@ -56,19 +57,54 @@ Remove manifest dependencies in the new profile. A snapshot commits to the compl
 
 Preserve qualified source paths, e.g. syscalls::write and darwin_io::write. The package component is the exact package name, not an alias. Resolve the import in the caller's own snapshot. External calls retain the required interface/contract identity and signature; a stable qualified interface name identifies the candidate in a newly selected provider version. Do not require the provider's interface revision hash to remain identical when its public contract changes compatibly. The exact required interface revision remains immutable, and the resolved candidate revision and ImplHash are recorded separately. Direct ImplHash pins remain exact under ADR-020; do not silently substitute by name.
 
-IMPORTS.version records the selected provider version. Resolve that exact selection for the build; the policy for proposing a replacement version is a separate toolchain design item, not an implicit latest fallback. An update to IMPORTS.version is an atomic workspace change and must pass automatic compatibility validation before acceptance. On every selected provider version change, automatically check affected reachable calls, signature/type/layout compatibility, contract refinement (no stronger preconditions, no weaker guarantees, compatible effects), provider conformance and proof applicability. Reject incompatible or unproved changes; do not silently weaken caller requirements. Reuse evidence only when applicable to the exact resolved context. Record the selected package VersionHash, snapshot, interface revision, contract and concrete implementation in the build/verification receipt for replay. A compatible change of selected dependency version alone does not change the importing package's VersionHash or caller ImplHash. Rebuild and revalidate affected resolved graphs.
+A `native_package` import checks an exact version against the server's
+only active version of that LLMLang package. At any time, each
+`llmlang-server` instance has at most one active version and one current
+snapshot for an exact package name, shared across clients, workspaces
+and targets. Read the required pin from the caller's snapshot. Look up
+the name and require equality with `IMPORTS.version`. A missing package
+or mismatched pin gives `MissingDependency`. If required paths disagree
+on the pin, reject the conflict with both paths and versions. Matching
+paths share one package instance. Never search retained snapshots, use
+an implicit latest version, or load a second active version to satisfy
+a different caller. These checks follow the reachability rules below.
+The four foreign-library linkage policies retain their own selection
+rules.
+
+Update `IMPORTS.version` through an atomic workspace change. A compatible
+change to the dependency version alone preserves the importing package's
+`VersionHash` and the caller's `ImplHash`. Rebuild and revalidate affected
+graphs. For replay, record the selected package version, snapshot,
+interface revision, contract and concrete implementation in the build
+and verification receipts.
 
 Resolve dotted package names and nested namespace paths unambiguously; reject ambiguous source paths rather than guessing. The precise parser representation and canonical projection must be specified during implementation. Internal calls and language intrinsics do not imply an external package import.
 
 ### Mandatory verify and workspace.commit dependency-upgrade gate
 
-Whenever IMPORTS.version changes, both verify and workspace.commit MUST perform the same dependency compatibility validation on the candidate workspace graph. Verify must report the resulting proof obligations and failures without publishing the candidate. workspace.commit must enforce the same checks as a blocking admission gate before committing or publishing; it cannot rely on a previous successful verify unless the complete verified inputs and exact resolved context are unchanged and the evidence remains applicable. This is not a warning, optional background check or deferred build check.
+Whenever `IMPORTS.version` changes or a provider replacement changes
+the resolved dependency graph, both verify and workspace.commit MUST
+perform the same compatibility validation on the candidate workspace
+graph. This includes changes to transitive selections when a direct
+provider's `VersionHash` stays the same. Validate a staged replacement
+in place of its predecessor, with one state per package in the candidate.
+A workspace candidate is invisible to ordinary resolution. Before
+publication, compare the expected current state and the verified inputs
+again. Reject a stale replacement. Each verification and build must use
+one consistent set of resolved inputs throughout. Publish the verified
+replacement atomically.
+
+Verify must report the resulting proof obligations and failures without
+publishing the candidate. `workspace.commit` must enforce the same checks
+before committing or publishing. It may rely on a previous successful
+verify only if the complete verified inputs and exact resolved context
+are unchanged and the evidence remains applicable.
 
 For each affected call site across all supported target bindings of the importing package, resolve the candidate interface and implementation from the proposed dependency version. Check signature, type/layout and effect compatibility. Establish that the new public interface contract satisfies the caller's exact required contract, not merely that the new implementation satisfies its own contract or that the new and old interface hashes match. In a simple pre/post model, prove RequiredPre implies NewPublicPre and RequiredPre AND NewPublicPost implies RequiredPost, with the appropriate input, old/new state, outcome and effect quantification. Separately establish the selected implementation's conformance to its provided contract and refinement of the new public interface contract. Reuse applicable evidence only. A changed interface revision may be accepted if all caller-specific obligations hold. Do not silently replace or weaken caller requirements; explicit caller requirement changes remain separate semantic edits subject to normal verification.
 
 Compute the affected closure from the changed import, including internal callers, callbacks, type/contract references and transitively affected proof dependencies. Do not restrict the full workspace gate to the currently selected host or build target. Recheck affected obligations or establish applicability of existing evidence to the exact candidate resolution. Preserve direct ImplHash pins. Record exact provider snapshot, interface revision, implementation, target, required contract and verification assumptions so that commit admits precisely the verified selection. Scoped verification, if supported, must not claim full-workspace success or bypass this gate.
 
-If an interface is missing, compatibility is disproved, a required proof is absent/inconclusive/unsupported, or verification fails, verify must report failure and workspace.commit must reject the candidate atomically without publishing a new snapshot. Return actionable diagnostics identifying the changed import, old/new versions, affected caller and call site, target, required and candidate contract identities, and failed obligations. Preserve the workspace for correction and the previously committed snapshot unchanged. Both operations must use the same compatibility rules and proof acceptance policy.
+If an interface is missing, compatibility is disproved, a required proof is absent/inconclusive/unsupported, or verification fails, verify must report failure and workspace.commit must reject the candidate atomically without publishing a new snapshot. Return actionable diagnostics identifying the changed import, previous and candidate versions and snapshot IDs, affected caller and call site, target, required and candidate contract identities, and failed obligations. Preserve the workspace for correction and the previously committed snapshot unchanged. Both operations must use the same compatibility rules and proof acceptance policy.
 
 ### Reachability and target selection
 
@@ -117,6 +153,7 @@ A checked LLMLang callable contract does not supply or change a native callback'
 - Build the same stdlib consumer for Linux x86_64 and macOS aarch64; each build succeeds with the opposite backend absent and fails with its own required backend absent. Verify native System linkage only on the macOS path in this fixture.
 - Exercise open, read, write, close, cleanup and error handling; include type/contract-only imports and initialization roots.
 - Verify transitive closure, cycles, callbacks, automatic compatibility validation on selected version changes, immutable snapshot replay and deterministic dumps.
+- For A importing B, replace B's selected C while B retains its VersionHash. Verify A against the new resolved graph and reject a stale commit prepared against the earlier B snapshot. Keep the old snapshot available only as history. Check a diamond with two incompatible pins to C and require the same conflict in either traversal order.
 - Test verify and workspace.commit against the same candidate dependency upgrade: compatible changed interface accepted, strengthened precondition or weakened caller-required guarantee rejected, missing interface and inconclusive proof rejected, and an incompatible non-host target rejected. Verify is non-publishing; failed commit leaves the prior snapshot unchanged. Change the candidate or resolved dependency after successful verify and require revalidation before commit. Test reuse of unchanged applicable evidence and consistent diagnostics.
 - Change a resolved dependency version without changing semantic references; confirm snapshot and resolution receipt change while importing VersionHash and caller identity remain unchanged. Automatically revalidate affected compatibility and evidence; reject incompatible rebinding. Test compatible changed interface revisions, not just identical hashes.
 - Use two foreign symbols with different supported conventions in one library import; check target ABI lowering and reject unsupported conventions. Cross-build rather than use host ABI.

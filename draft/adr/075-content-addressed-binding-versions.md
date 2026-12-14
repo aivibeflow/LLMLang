@@ -3,6 +3,7 @@
 - **Status** — Accepted
 - **Accepted** — 2026-12-10
 - **Date** — 2026-12-10
+- **Amended** — 2026-12-14 (one active version per package on each server)
 - **Related decisions** — [ADR-027](027-scalar-spg-relational-projection.md), [ADR-036](036-canonical-platform-identifiers.md), [ADR-061](061-exact-package-dependency-versions.md), [ADR-073](073-unified-imports-and-foreign-calling-conventions.md), [ADR-074](074-bodyhash-and-duplicate-discovery.md)
 
 ## Context
@@ -43,7 +44,44 @@ Compute the selected manifest before adding versionHash to any binding rows. Exc
 
 ## Resolution and independent publication
 
-ADR-073 imports retain library, type and version. For native_package, library is the exact package name and version records the exact selected provider VersionHash. IMPORTS.version is excluded from the importing package VersionHash for every import type, but included in the immutable Snapshot ID and recorded in the exact build/verification receipts. Distinct snapshots of the same (package, VersionHash) may differ in selected dependency versions; the catalog must preserve these snapshots and resolve the intended one deterministically rather than overwrite an earlier snapshot or report a VersionHash collision solely due to different excluded fields. The precise snapshot selection policy remains an implementation design item. A compatible change of IMPORTS.version alone does not change the importing VersionHash, but creates a new snapshot. Automatically verify affected interface/signature/contract compatibility and proof applicability on every selected version change; reject incompatible or unproved changes. The exact resolution policy remains a separate toolchain design item; no silent latest fallback. Historical labels and pins are preserved for historical replay or explicitly migrated resolution metadata. Build target selection and verification receipts remain separate. Snapshot identity may change with verification history or other nonsemantic state without changing the binding version. Identical re-publication is idempotent after checking canonical selected content. Same digest with distinct canonical content is a hard collision/integrity error. Independent different selections coexist without version-label conflict; content hashes do not impose chronological ordering or automatically merge divergent code.
+A `native_package` import stores the exact package name in `library`
+and the required provider `VersionHash` in `version`. Every import's
+version contributes to Snapshot ID and the exact build and verification
+receipts. All import versions are excluded from the importing package's
+`VersionHash`. A compatible change to `IMPORTS.version` alone therefore
+creates a new immutable snapshot with the same importing `VersionHash`.
+Verification history and selected metadata can also change Snapshot ID
+without changing the version.
+
+At any instant, an `llmlang-server` instance has at most one active
+version and one current immutable snapshot for each exact LLMLang package
+name. This applies across clients, workspaces and targets. Resolve a
+required name against that state and check the version for exact equality.
+An absent package or a mismatched pin gives `MissingDependency`. Reject
+conflicting required versions for one name and report both paths and pins.
+No choice among historical snapshots occurs. The server needs no separate
+dependency-resolution table or lockfile.
+
+Independent publications can coexist in history. A workspace candidate
+is isolated from active resolution. Reimport of the exact current snapshot
+is idempotent after checking canonical content. Distinct canonical
+version inputs under one digest are an integrity error. Distinct snapshots
+differing only in excluded fields are valid historical states. Activating
+another snapshot, even at unchanged `VersionHash`, requires explicit
+replacement. Check the candidate in place of its predecessor, revalidate
+affected dependencies and the applicability of evidence, and reject
+incompatible or unproved changes. Switch atomically only if the expected
+current state and verified inputs still match. A failed or stale attempt
+leaves the active state unchanged. Hashes imply no chronological order or
+automatic merge.
+
+For example, A pins B at V. B's first snapshot pins C at X and its
+replacement pins C at Y. A's pin stays V. After the switch only the
+second B snapshot resolves for A, and the changed transitive selection
+requires checking the affected graph. Preserve both snapshots, historical
+labels, exact pins and migration mappings for replay. To replay the first
+build, explicitly restore the recorded inputs under the same uniqueness
+rule. Fail if they are unavailable.
 
 ## Migration and validation
 
@@ -51,7 +89,7 @@ ADR-073 imports retain library, type and version. For native_package, library is
 - Compute versions from selected content, regenerate version foreign keys and import declarations, migrate selected dependency pins into IMPORTS.version, preserve historical snapshots and emit mappings from (package, old version, old snapshot) to new identities. Do not silently reinterpret old dependency labels.
 - Verify identical independent publications and reordered input rows produce the same hash; different function bodies, public contracts, target bindings, structure selections, import declarations or exports produce different hashes.
 - Verify changes to selected constants, structures, static initializers and userRequestTexts alter VersionHash; changes only to review records or runtime static values do not.
-- Verify compatible changes only to IMPORTS.version preserve importing VersionHash but change Snapshot ID and resolved build receipts; incompatible changes fail automatic validation. Verify distinct snapshots sharing a VersionHash are retained and exact replay remains possible.
+- Verify that compatible changes to `IMPORTS.version` alone preserve the importing `VersionHash` but change Snapshot ID and resolved build receipts. Incompatible changes must fail automatic validation. Retain distinct snapshots sharing a VersionHash, resolve only the current one and replay the other with its original inputs on a fresh server.
 - Verify export-only additions, removals and declaration changes alter VersionHash without changing ImplHash; reordering exports does not alter VersionHash. Verify export projection excludes its own enclosing versionHash.
 - Verify unrelated historical objects and new proof attempts do not change the digest; verify selected semantic roots are covered.
 - Verify no self-reference, exact resolved dependency replay, atomic concurrent publication, collision rejection, legacy replay and cross-target build compatibility.

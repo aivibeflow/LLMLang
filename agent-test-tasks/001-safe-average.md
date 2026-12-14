@@ -2,13 +2,15 @@
 
 **Type:** authoring + verification + native build + measurement experiment.
 
+For the [comparative study](PROTOCOL.md), keep this exploratory calibration separate from scored trials. Preserve raw diagnostics and commands only in the restricted run archive. Redact confidential material before sharing any deliverable. Use the [runner trace](TRACE.md) for cross-run accounting.
+
 ## Objective
 
 Write a small LLMLang program whose applied purpose is **integer arithmetic that cannot fail silently**: compute the average of two `I64` values without overflow anywhere in the input domain, and provide checked division with explicit `DivisionByZero` and `ArithmeticOverflow` outcomes. Specify the behavior with contracts (`requires` / `ensures` / `error_declaration` / `error_guard`), verify the program with the real verifier from `draft/build/server`, build a native binary, run it, and honestly collect error and timing statistics of your own work. Study the existing toolchain documentation (`draft/docs/`) and the calculator example (`draft/examples/0003-calculator/`) before authoring.
 
 ## Program requirements
 
-- **Default program:** `average(a, b: I64) -> I64` proven overflow-free over the full `I64` domain, plus `div_checked(n, d: I64) -> I64` with `ensures result == quotient(n, d)` and error guards for `d == 0` (`DivisionByZero`) and `n == I64::MIN and d == -1` (`ArithmeticOverflow`); `main()` exercises them, including both division error outcomes. A precondition discharged by a dedicated scalar caller component is part of the exercise.
+- **Default program:** `average(a, b: I64) -> I64` returning the mathematical mean truncated toward zero and proven overflow-free over the full `I64` domain, plus `div_checked(n, d: I64) -> I64` with `ensures d != 0 and not (n == -9223372036854775808 and d == -1) and result == quotient(n, d)` and error guards for `d == 0` (`DivisionByZero`) and `n == I64::MIN and d == -1` (`ArithmeticOverflow`); `main()` exercises them, including both division error outcomes. A precondition discharged by a dedicated scalar caller component is part of the exercise.
 - **Acceptable variants:** `clamp(value, lo, hi)` with error guards or median of three, if they preserve the acceptance criteria — record the substitution in the final report.
 - The scalar verifier profile does not support loops or recursion — model the program on what the calculator example actually verifies (arithmetic contracts plus error guards).
 - Minimum deliverable: a function with a formal contract, successful verification of its contract obligations, a native build, and an execution run. If feasible, add process cases or several runs of the binary with different inputs; if they bloat the task, minimize — the core is contract + verification + build + run.

@@ -690,6 +690,14 @@ Design and evaluate persistent multi-client authorization, concurrency and crash
 
 ## 7.5 Developer experience and adoption
 
+- [ ] Run the [agent pilot](agent-test-tasks/README.md) on the first
+  independently preflighted tasks. Freeze the model, reasoning level,
+  budgets, baselines, tool and instruction revisions, checks and splits.
+  Compare semantic and text workflows separately from language differences.
+  Publish sanitized traces, failure counts, cost per independently accepted
+  change and paired uncertainty. Re-test a single tool or instruction
+  intervention on held-out variants before adopting it.
+
 **Estimated research complexity:** **10/10** — controlled comparative evaluation with real users/agents, correctness, repair effort, cost, and performance.
 
 - [ ] [WIP human] Evaluate learning curve and review quality for human developers.

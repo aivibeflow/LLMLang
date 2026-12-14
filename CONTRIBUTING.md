@@ -16,6 +16,15 @@ When adding or changing an architecture decision record under `draft/adr/`, upda
 
 Every ADR and the RFC must be self-contained within its stated scope. Include the full decision, applicable data definitions, constraints, and behavior directly in the document. When a decision defines a schema, include its complete affected schema with columns, logical or physical types as applicable, required and optional fields, keys, and relationships. Include diagrams and examples where they are needed to interpret the design. External references may support provenance or provide additional evidence. A reader must be able to understand and apply the decision from the document itself. Keep shared schema definitions and diagrams synchronized whenever the design changes.
 
+Run `python3 tools/check_architecture.py --write` after changing an ADR
+title, status or path. It updates the marked lists in the decision register
+and RFC Sources. Update the actual RFC design text separately. Run
+`python3 tools/check_architecture.py` to check the lists, the physical
+profile matrix and the native primitive digest input sequence and field order.
+With `--base <full-PR-base-SHA>` the checker also requires a change to the
+RFC for any change to an ADR in the checked-out merge result. These checks
+detect structural drift. Review the semantics of each amendment separately.
+
 ## Install repository Git hooks
 
 Run this once in your checkout to enable the repository's local hooks:
@@ -32,7 +41,7 @@ The required `ci-required` check always reports a result. A pull request
 uses the documentation fast path when its checked-out merge candidate
 only adds or edits regular, non-executable files matching `*.md` in any
 directory. The suffix is case-sensitive. The fast path checks all tracked
-Markdown for valid UTF-8 text. Other changes, including non-Markdown
+Markdown for valid UTF-8 text. Both modes also run the architecture checker. Other changes, including non-Markdown
 changes, removals, renames, file mode changes, and uncertain
 classifications, use the full suites. Pushes to `main` and manual runs
 also use the full suites. The classifier is taken from the base branch,

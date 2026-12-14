@@ -1,7 +1,8 @@
 # Architecture Decisions
 
-- [ADR-014 — Git repository representation and semantic merge](adr/014-git-semantic-merge.md) — Accepted on 2026-11-25.
-- [ADR-015 — Toolchain Server and semantic development API](adr/015-toolchain-server-semantic-api.md) — Accepted on 2026-11-25.
+<!-- begin ADR list -->
+- [ADR-014: Git repository representation and semantic merge](adr/014-git-semantic-merge.md) — Accepted on 2026-11-25.
+- [ADR-015: Toolchain Server and semantic development API](adr/015-toolchain-server-semantic-api.md) — Accepted on 2026-11-25.
 - [ADR-016 — Bootstrap the LLMLang compiler from source](adr/016-compiler-bootstrap.md) — Accepted on 2026-11-25.
 - [ADR-017 — Default object format for agent interaction through MCP](adr/017-mcp-agent-object-format.md) — Accepted on 2026-11-23.
 - [ADR-018 — Formal verification backends](adr/018-formal-verification-backends.md) — Accepted on 2026-11-25.
@@ -39,21 +40,22 @@
 - [ADR-050 — Scope function implementations to build targets](adr/050-function-target-scopes.md) — Accepted on 2026-11-30.
 - [ADR-051 — Verify SSE and AVX intrinsic contracts and CPU dispatch](adr/051-verify-sse-intrinsics.md) — Accepted on 2026-12-08.
 - [ADR-052 — Define ownership and the shared-memory model](adr/052-ownership-and-memory-model.md) — Accepted on 2026-12-08.
-- [ADR-053 — Define threads, coroutines, and local storage](adr/053-threads-coroutines-and-local-storage.md) — Accepted.
-- [ADR-054 — Define structure operations and object behavior](adr/054-structure-operations-and-object-behavior.md) — Accepted on 2026-12-08 for the synchronous profile and parameter-type discovery; coroutine integration remains proposed.
+- [ADR-053 — Define threads, coroutines, and local storage](adr/053-threads-coroutines-and-local-storage.md) — Accepted on 2026-12-08.
+- [ADR-054 — Define structure operations and object behavior](adr/054-structure-operations-and-object-behavior.md) — Accepted on 2026-12-08 for the synchronous profile and parameter-type discovery.
 - [ADR-055 — Specify NEON, SVE, AMX, SME, and VNNI operations and verification](adr/055-neon-sve-amx-sme-vnni.md) — Accepted on 2026-12-08.
 - [ADR-056 — Account for resources across task scopes](adr/056-resource-accounting-and-attribution.md) — Accepted on 2026-12-08.
 - [ADR-057 — Enforce hierarchical resource limits and policies](adr/057-resource-limits-and-policy.md) — Accepted on 2026-12-08.
 - [ADR-058 — Specify AES-NI, SHA-NI, and PCLMULQDQ contracts and verification](adr/058-x86-crypto-intrinsics.md) — Accepted on 2026-12-08.
 - [ADR-059 — Record Linux syscall result domains](adr/059-linux-syscall-result-domains.md) — Accepted on 2026-11-30.
 - [ADR-060 — Define synchronous file I/O in stdlib.io](adr/060-stdlib-io-sync-files.md) — Accepted on 2026-12-01.
-- [ADR-061 — Select package dependencies by exact version](adr/061-exact-package-dependency-versions.md) — Accepted on 2026-12-01.
+- [ADR-061 — Select package dependencies by exact binding version](adr/061-exact-package-dependency-versions.md) — Accepted on 2026-12-01.
+- [ADR-062 — Declare package-private static variables in `static_variables`](adr/062-package-private-static-variables.md) — Accepted on 2026-12-02.
 - [ADR-063 — Define automatic cleanup for owned structures](adr/063-structure-cleanup.md) — Accepted on 2026-12-08.
 - [ADR-064 — Put call-site safety obligations in contracts](adr/064-callable-safety.md) — Accepted on 2026-12-08.
-- [ADR-065 — Track affine resource authority in contracts](adr/065-affine-resource-contracts.md) — Accepted on 2026-12-08.
+- [ADR-065 — Track affine resource authority in contracts](adr/065-affine-resource-contracts.md) — Accepted on 2026-12-08. The general checker is open.
 - [ADR-066 — Declare package constants and closed enums](adr/066-closed-enums.md) — Accepted on 2026-12-08.
 - [ADR-067 — Declare UTF-8 string values as named constants](adr/067-utf8-constant-values.md) — Accepted on 2026-12-08.
-- [ADR-068 — Per-field byte order in structure layouts](adr/068-network-byte-order-in-structure-layouts.md) — Accepted.
+- [ADR-068 — Per-field byte order in structure layouts](adr/068-network-byte-order-in-structure-layouts.md) — Accepted on 2026-12-07.
 - [ADR-069 — Store verification run history in package tables](adr/069-package-verification-run-history.md) — Accepted.
 - [ADR-070 — Declare and check scheduling effects in function contracts](adr/070-scheduling-effect-contracts.md) — Accepted on 2026-12-08.
 - [ADR-071 — Schedule CPU-heavy stackful tasks with execution permits](adr/071-heavy-fiber-scheduling.md) — Accepted on 2026-12-08.
@@ -64,6 +66,7 @@
 - [ADR-076 — Textual target capabilities and feature-restricted contracts](adr/076-target-profile-capability-bitset.md) — Accepted on 2026-12-10.
 - [ADR-077 — Pin the required contract in a callback type](adr/077-checked-callback-contract-syntax.md) — Accepted on 2026-12-10.
 - [ADR-078 — Function descriptions and caller contract derivations](adr/078-function-descriptions-and-caller-derivations.md) — Accepted on 2026-12-10.
+<!-- end ADR list -->
 
 ## Acceptance order for memory, concurrency, and object semantics
 

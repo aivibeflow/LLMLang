@@ -69,6 +69,44 @@ The C11 self-rebuild is the blocking bootstrap milestone for LLVM. Rust artifact
 
 ## 1. Replace prepared fragments with general source lowering
 
+### Resolve generic builtin applications in the typed SPG
+
+**Planned prerequisite for comparing the C11 and Rust routes.** The current
+[builtin profile](draft/adr/045-generic-builtin-interfaces.md) delegates
+some concrete types and borrow checks to Rust. Move the following work
+into the LLMLang frontend. Preserve the explicit type arguments required
+by [user generics](draft/adr/046-generic-user-functions.md).
+
+- [ ] Inventory the registered generic operations reachable from the bootstrap
+  closure. Specify each receiver convention, ordered type parameters,
+  concrete operand and result constraints, ownership, effects and failures.
+  Reject an unsupported, ambiguous or incomplete application before emission.
+- [ ] Resolve a builtin call once in the typed SPG using its registered
+  rules and the edition's permitted operands. Bind its call site, exact
+  provider and required contract, ordered concrete type identities, result,
+  moves and borrows, relevant effects and target facts to verification and
+  lowering. Include consumed inputs in evidence and specialization keys.
+  Preserve historical package encodings. Decide any new persistent encoding
+  before writing it.
+- [ ] Have both emitters consume the same checked application. Compare values,
+  error outcomes, evaluation order and resource lifetime. Record differences
+  in target ABI separately. A backend must not choose a different overload
+  or make an inadmissible borrow legal.
+- [ ] Exercise the same generic provider at two legal element types, plus a
+  moved receiver, an overlapping mutable borrow and a wrong result use.
+  Require the same frontend diagnostics on both routes. Change only a
+  type argument and show that stale specialization evidence cannot pass.
+  Include cold and cached runs. Use an admitted integer or Boolean pair for
+  bootstrap and test floating variants separately when supported.
+
+**Exit.** A normal package produces a reproducible typed call record for
+each reachable application before code generation. Both routes consume
+those records, pass the positive cases and reject each negative case in
+the frontend. Record outstanding builtins and unsupported target features
+instead of narrowing the corpus silently.
+
+### General lowering tasks
+
 1. Start with the existing C11 validator milestone: lower the remaining opcode arms, state updates and index advance from the typed source. Keep byte-span diagnostics, guard/failure ordering and reference-case behavior. Change a body in a way that changes behavior and require the emitted C11 to change. Reject unsupported source before writing a partial translation.
 2. Replace any remaining prepared entry, span or verifier inputs with the same source-driven lowering. Factor one boundary for typed calls, integer checks, ownership, layout, cleanup and observable order. Existing tools for prepared graphs remain comparison fixtures, not a second production input path.
 3. Connect the normal package-directory entry to that pipeline. Resolve all reachable definitions, lower them and emit linkable C11 with the required startup and host adapters. Exercise a second valid package or implementation variant without changing the translator; malformed inputs must fail through the same entry point.

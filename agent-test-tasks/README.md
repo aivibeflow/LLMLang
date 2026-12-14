@@ -1,0 +1,31 @@
+# Coding agent experiments
+
+We want to learn which changes to LLMLang, its authoring tools and its instructions help agents deliver correct software at lower cost. The unit of work is one independently evaluated change to a fixed starting project. This directory contains proposed experiments, a trace checker and a synthetic example. There are no live-agent results here.
+
+## Where to start
+
+| Document | What to use it for |
+|---|---|
+| [001 · Safe average and checked division](001-safe-average.md) | Calibrate setup, timing, verification, native build and execution. Keep this unbounded exploratory exercise separate from scored runs. |
+| [T01–T14 · Order processing](TASKS.md) | Assign progressively harder tasks, from a line total through package changes, stock invariants, recovery, concurrency and policy migration. |
+| [Study protocol](PROTOCOL.md) | Select the comparison, check prerequisites, freeze trials, score results and evaluate a tool or instruction change. |
+| [Trial events and cost accounting](TRACE.md) | Record observable activity, validate one JSONL per trial and summarize comparable runs. |
+| [Architecture review](../review/2026-12-14-architecture.md) | See why interface updates, weak contracts and stale evidence are useful stress cases. |
+
+Run these checks at the repository root with Python 3.10 or later.
+
+```sh
+python3 -B -m unittest discover -s agent-test-tasks -p test_trace.py
+python3 agent-test-tasks/trace.py agent-test-tasks/examples/synthetic.jsonl
+```
+
+The second command checks the log format and cost arithmetic. It does not invoke an agent. The trace emitter, language-specific starter packages, held-out tests and independent evaluator must be provisioned by the experiment runner before a scored study. Keep hidden inputs outside the editable checkout.
+
+## First study
+
+1. Calibrate with 001. Establish measured readiness independently for each task. Start with T01 and T02 once the public and hidden controls pass. Add T03 and T04 for calls and interacting rules.
+2. Hold the model, reasoning level and resources fixed. Compare two instruction revisions on the same LLMLang tools. Then compare a single tool improvement with instructions held fixed. Use fresh sessions and held-out task variants.
+3. For a cross-language comparison, run matched behavior checks on LLMLang, Rust, C++ and Go where the prerequisite matrix permits. State the assurance each arm actually delivered. Keep the end-to-end comparison distinct from the effect of a specific tool.
+4. Escalate to packages and state only when the corresponding references and rejection controls pass. Report readiness failures. Do not assign agent failures to missing language support.
+
+See [PLAN §7.5](../PLAN.md#75-developer-experience-and-adoption) for the adoption study and [RT-01](../research/language-design/RT-01/RT-01-REFERENCE-WORKLOADS.md) for cross-domain reference workloads.
