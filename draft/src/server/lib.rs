@@ -310,6 +310,20 @@ pub struct Server {
     state_compositions: proof_derivations::Derivations<Value>,
     principal_uid: u32,
     state: State,
+    /// Plan item 067: the publication serialization gate. The resolve-to-
+    /// store section of a publication — the catalog collision checks, the
+    /// reuse decision, the staged write, the atomic no-replace rename and
+    /// the state persist — is atomic: no two publications interleave inside
+    /// it, so no snapshot is lost, no partial publication is observable and
+    /// a user version label is decided by exactly one publication at a
+    /// time. The request loop already serializes whole calls and the state
+    /// directory lock excludes other processes; this mutex keeps the
+    /// invariant local to the publication section itself, so a publication
+    /// stays correct against any concurrent entry into `commit` or
+    /// `import`. Idempotent request receipts stay outside the gate. The
+    /// mutex lives behind an Arc so a held guard borrows the Arc instead of
+    /// the server, keeping the guarded `&mut self` section compilable.
+    publication: std::sync::Arc<std::sync::Mutex<()>>,
     /// Derived, rebuildable BodyHash → Set<ImplHash> duplicate index over the
     /// committed snapshot catalog (ADR-074). The index is never persisted:
     /// it is rebuilt when a state opens and kept current by commit and
@@ -417,6 +431,7 @@ impl Server {
         let body_index = Self::rebuild_body_index(&state.snapshots)?;
         let server = Self {
             state,
+            publication: std::sync::Arc::new(std::sync::Mutex::new(())),
             body_index,
             resolution_receipts: std::sync::Mutex::new(BTreeMap::new()),
             workspace_prefix,
@@ -2924,10 +2939,19 @@ impl Server {
         run_timing::measure("mcp-stage", "commit_workspace/publication gate", || {
             publication::check_revision(self, program)
         })?;
+        // Plan item 067: hold the publication gate across the whole
+        // resolve-to-store section, so concurrent publications — identical
+        // or different selections — never interleave inside it: the
+        // collision checks, the reuse decision, the atomic rename and the
+        // state persist each observe one catalog generation. The guard is
+        // released when the commit returns.
+        let publication = std::sync::Arc::clone(&self.publication);
+        let _publication = publication.lock().unwrap();
         let (id, path, reused) = run_timing::measure(
             "mcp-stage", "commit_workspace/resolve publication", || -> Result<_> {
                 let id = snapshot_id(program)?;
                 self.check_binding_version(program, &id)?;
+                self.check_version_hash_integrity(program, &id)?;
                 let path = self.package_path(program)?;
                 if !path.exists() {
                     return Ok((id, path, false));
@@ -3081,6 +3105,44 @@ impl Server {
         Ok(())
     }
 
+    /// Plan item 066: the VersionHash collision check at publication and
+    /// catalog insertion (022). The content-addressed invariant is that one
+    /// `(package, VersionHash)` pair commits to exactly one canonical
+    /// selected content: the candidate's claimed selected manifest must be
+    /// identical to the manifest of every authorized snapshot already
+    /// carrying the same VersionHash for the same package. A difference
+    /// under the equal hash is a hash collision or a tampering attempt and
+    /// fails closed as an integrity error instead of publishing or reusing
+    /// anything. A change of an excluded field never reaches this check:
+    /// import pins (U-IMP-6) and the binding-version label (plan item 063)
+    /// stay outside the hashed projection, so a candidate that differs only
+    /// in them keeps the same VersionHash with the same projection and is a
+    /// separate snapshot of one version (plan item 064), never a collision.
+    fn check_version_hash_integrity(&self, program: &Program, id: &str) -> Result<()> {
+        if !program.unified {
+            return Ok(());
+        }
+        let version_hash = Self::unified_version_hash(program)?;
+        let document = &program.tables["versions"][version_hash]["selected_manifest"];
+        for (old_id, old) in &self.state.snapshots {
+            if !old.unified || old.name != program.name || old_id == id {
+                continue;
+            }
+            let Ok(old_hash) = Self::unified_version_hash(old) else { continue };
+            if old_hash != version_hash {
+                continue;
+            }
+            if old.tables["versions"][old_hash]["selected_manifest"] != *document {
+                return Err(validation(format!(
+                    "VersionHash integrity failure: package {} at {version_hash} already carries \
+                     a different canonical selected content in snapshot {old_id}",
+                    program.name,
+                )));
+            }
+        }
+        Ok(())
+    }
+
     fn load_snapshot(path: &Path) -> Result<(Program, String)> {
         let metadata: PackageMetadata = run_timing::measure("mcp-stage", "import_package/read metadata", || {
             read_json(&path.join("package.json"))
@@ -3111,8 +3173,19 @@ impl Server {
     }
 
     fn import_snapshot(&mut self, program: Program, id: String) -> Result<Value> {
+        // Plan item 067: the import joins the same publication gate, so a
+        // concurrent commit and import never interleave inside their
+        // resolve-to-store sections.
+        let publication = std::sync::Arc::clone(&self.publication);
+        let _publication = publication.lock().unwrap();
         self.package_path(&program)?;
         self.check_binding_version(&program, &id)?;
+        // Plan item 066: catalog insertion rechecks the VersionHash
+        // collision invariant (022) with the same gate publication uses, so
+        // an imported snapshot that collides with an authorized snapshot of
+        // the same package under one VersionHash with different canonical
+        // selected content fails closed instead of joining the catalog.
+        self.check_version_hash_integrity(&program, &id)?;
         run_timing::measure("mcp-stage", "import_package/validate loaded program", || {
             self.validate(&program)
         })?;
@@ -5348,6 +5421,178 @@ mod tests {
                 && program.selection.binding_version.as_deref() == Some("1"))
             .count();
         assert_eq!(labeled, 2, "the identical republish reuses one snapshot");
+    }
+
+    /// Plan item 066: the VersionHash collision check at publication. A
+    /// catalog snapshot that claims the same `(package, VersionHash)` with
+    /// a different canonical selected manifest is an integrity failure
+    /// (022): republishing the identical candidate surfaces the integrity
+    /// error instead of reusing the published snapshot, and the failed
+    /// commit writes nothing. A changed import pin under the same
+    /// VersionHash is not a collision — the pin is an excluded field
+    /// (U-IMP-6) — and stays a separate snapshot (plan item 064).
+    #[test]
+    fn unified_publication_fails_closed_on_a_version_hash_collision() {
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let (first_id, _) = publish_unified_provider(&mut server, "collision_provider", "1", 5);
+        let version_hash = server.state.snapshots[&first_id].tables["versions"]
+            .keys().next().unwrap().clone();
+
+        // Open the workspace on the untampered snapshot before the surgery,
+        // so the candidate itself stays the exact published content.
+        let reopened = server.call("open_workspace", json!({"snapshot_id": first_id})).unwrap();
+        let scope = json!({
+            "workspace_id": reopened["workspace_id"], "expected_revision": reopened["revision"],
+        });
+
+        // Catalog surgery: a second authorized snapshot joins the catalog
+        // claiming the same VersionHash with a different canonical selected
+        // manifest. The staged candidate keeps the identical manifest, so
+        // only the collision check can tell the two apart.
+        let mut replica = server.state.snapshots[&first_id].clone();
+        replica.tables.get_mut("versions").unwrap()
+            .get_mut(&version_hash).unwrap()
+            .get_mut("selected_manifest").unwrap()
+            ["constants"] = json!(["ab".repeat(32)]);
+        let replica_id = format!("collision-replica-{first_id}");
+        server.state.snapshots.insert(replica_id.clone(), replica);
+        let before: BTreeSet<_> = server.state.snapshots.keys().cloned().collect();
+
+        let error = match server.call("commit_workspace", scope) {
+            Err(error) => error,
+            Ok(_) => panic!("a VersionHash collision was published or reused silently"),
+        };
+        assert_eq!(error.code, "ValidationFailed", "{error}");
+        assert!(error.message.contains("VersionHash integrity failure"), "{error}");
+        assert!(
+            error.message.contains(&replica_id) && error.message.contains(&version_hash),
+            "{error}",
+        );
+
+        // The failed publication wrote nothing: the catalog keeps exactly
+        // the snapshots it held before and the published package is
+        // untouched under its own Snapshot ID.
+        let after: BTreeSet<_> = server.state.snapshots.keys().cloned().collect();
+        assert_eq!(after, before, "{after:?}");
+        let metadata: PackageMetadata = read_json(
+            &server.package_path(&server.state.snapshots[&first_id]).unwrap()
+                .join("package.json"),
+        ).unwrap();
+        assert_eq!(metadata.snapshot_id, first_id);
+    }
+
+    /// Plan item 067: atomic concurrent publication. Concurrent commits of
+    /// identical selections all reuse one snapshot and return the same
+    /// Snapshot ID; concurrent commits of different selections retain every
+    /// snapshot — none lost, none partial — under one shared binding-version
+    /// label without a label conflict. The publication gate serializes the
+    /// resolve-to-store section of every commit and import, the request loop
+    /// serializes whole calls and the state directory lock excludes other
+    /// processes, so each publication observes one catalog generation.
+    #[test]
+    fn concurrent_unified_publications_are_atomic() {
+        fn prepare_workspace(
+            server: &mut Server, name: &str, label: Option<&str>, result: i64, key: &str,
+        ) -> Value {
+            let opened = server.call("create_package", json!({
+                "name": name,
+                "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+                "unified": true,
+            })).unwrap();
+            let id = opened["workspace_id"].as_str().unwrap().to_owned();
+            let mut operations = Vec::new();
+            if let Some(label) = label {
+                operations.push(json!({"op": "set_version", "version": label, "expected_version": null}));
+            }
+            operations.extend([
+                json!({"op": "put_contract", "id": "plain", "rules": []}),
+                json!({"op": "put_function", "id": "value", "signature": "() -> I32",
+                 "canonical_body": format!("{{ return {result}i32; }}"),
+                 "provided_contract": {"local": "plain"}}),
+                json!({"op": "put_interface", "id": "entry", "name": format!("{name}.value"),
+                 "public_contract": {"local": "plain"}}),
+                json!({"op": "bind", "interface": {"local": "entry"}, "implementation": {"local": "value"},
+                 "expected_implementation": null}),
+                json!({"op": "set_entry_point", "implementation": {"local": "value"},
+                 "expected_implementation": null}),
+            ]);
+            let staged = server.call("apply_change_set", json!({
+                "workspace_id": id, "expected_revision": 0,
+                "idempotency_key": key, "operations": operations,
+            })).unwrap();
+            json!({"workspace_id": id, "expected_revision": staged["revision"]})
+        }
+
+        fn commit_all(
+            server: &std::sync::Arc<std::sync::Mutex<Server>>, scopes: Vec<Value>,
+        ) -> Vec<Value> {
+            std::thread::scope(|threads| scopes.into_iter().map(|scope| {
+                let server = std::sync::Arc::clone(server);
+                threads.spawn(move || {
+                    server.lock().unwrap().call("commit_workspace", scope).unwrap()
+                }).join().unwrap()
+            }).collect())
+        }
+
+        let state = private_state_directory();
+        let server = std::sync::Arc::new(std::sync::Mutex::new(
+            Server::open(state.path()).unwrap(),
+        ));
+        let mut scopes = Vec::new();
+        for index in 0..4 {
+            let mut server = server.lock().unwrap();
+            scopes.push(prepare_workspace(
+                &mut server, "atomic_same", Some("1"), 42, &format!("atomic-same-{index}"),
+            ));
+        }
+        for index in 0..4 {
+            let mut server = server.lock().unwrap();
+            scopes.push(prepare_workspace(
+                &mut server, "atomic_different", Some("1"), index as i64 + 1,
+                &format!("atomic-different-{index}"),
+            ));
+        }
+        let (identical, different) = scopes.split_at(4);
+
+        // Identical selections: every concurrent commit succeeds with the
+        // same Snapshot ID and the catalog keeps exactly one snapshot.
+        let ids: BTreeSet<String> = commit_all(&server, identical.to_vec()).into_iter()
+            .map(|committed| {
+                assert_eq!(committed["version"], json!("1"), "{committed}");
+                committed["snapshot_id"].as_str().unwrap().to_owned()
+            })
+            .collect();
+        assert_eq!(ids.len(), 1, "{ids:?}");
+        {
+            let catalog = server.lock().unwrap();
+            let retained: Vec<&String> = catalog.state.snapshots.iter()
+                .filter(|(_, program)| {
+                    program.name == "atomic_same" && !program.tables["versions"].is_empty()
+                })
+                .map(|(id, _)| id)
+                .collect();
+            assert_eq!(retained, vec![ids.iter().next().unwrap()], "{retained:?}");
+        }
+
+        // Different selections: every concurrent commit retains its own
+        // snapshot — no lost update, no partial publication — and the shared
+        // binding-version label never conflicts between unified snapshots.
+        let different_ids: Vec<String> = commit_all(&server, different.to_vec()).into_iter()
+            .map(|committed| committed["snapshot_id"].as_str().unwrap().to_owned())
+            .collect();
+        let catalog = server.lock().unwrap();
+        assert_eq!(different_ids.len(), 4, "{different_ids:?}");
+        let distinct: BTreeSet<&String> = different_ids.iter().collect();
+        assert_eq!(distinct.len(), 4, "{different_ids:?}");
+        for id in &different_ids {
+            let program = &catalog.state.snapshots[id];
+            assert_eq!(program.selection.binding_version.as_deref(), Some("1"));
+            assert!(
+                catalog.package_path(program).unwrap().is_dir(),
+                "no lost snapshot: {id}",
+            );
+        }
     }
 
     /// Plan item 064: the 022 policy over a multi-snapshot catalog reached
