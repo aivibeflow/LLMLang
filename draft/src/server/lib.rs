@@ -2804,9 +2804,75 @@ impl Server {
         result
     }
 
+    /// Plan item 070 (ADR-073): compare the workspace's previous (base)
+    /// snapshot with the candidate workspace and report every added, removed
+    /// and changed `native_package` IMPORTS pin. Detection runs through the
+    /// existing `llmlang_spg::unified_imports::changed_package_pins`
+    /// primitive over the parsed IMPORTS rows; the added/removed/changed
+    /// classification is the per-library presence check across the two
+    /// sides. The result is diagnostic-only report data beside the
+    /// publication projection: it never fails the revision, never enters a
+    /// publication path and never changes a wire identity. Historical
+    /// candidates keep their label paths and carry no pin diagnostic.
+    fn changed_package_pins_diagnostic(
+        &self,
+        workspace: &Workspace,
+        candidate: &Program,
+    ) -> Option<Value> {
+        if !candidate.unified {
+            return None;
+        }
+        let unavailable = |reason: String| Some(json!({"available": false, "reason": reason}));
+        let Some(previous) = self.state.snapshots.get(&workspace.base_snapshot) else {
+            return unavailable(
+                "the workspace base snapshot is not in the publication catalog".into(),
+            );
+        };
+        if !previous.unified {
+            // A unified candidate over a historical base has no IMPORTS
+            // comparison; the historical label paths stay unchanged.
+            return None;
+        }
+        let imports = |program: &Program| -> Result<Vec<llmlang_spg::unified_imports::Import>> {
+            llmlang_spg::unified_imports::from_rows(&program.tables["imports"], false)
+                .map_err(validation)
+        };
+        let (before, after) = match (imports(previous), imports(candidate)) {
+            (Ok(before), Ok(after)) => (before, after),
+            (Err(error), _) | (_, Err(error)) => return unavailable(error.message),
+        };
+        let changed = match llmlang_spg::unified_imports::changed_package_pins(&before, &after) {
+            Ok(changed) => changed,
+            Err(error) => return unavailable(error.to_string()),
+        };
+        let native_version = |rows: &[llmlang_spg::unified_imports::Import], library: &str| rows
+            .iter()
+            .find(|row| row.library == library
+                && row.kind == llmlang_spg::unified_imports::ImportType::NativePackage)
+            .and_then(|row| row.version.clone());
+        let mut added = BTreeSet::new();
+        let mut removed = BTreeSet::new();
+        let mut changed_pins = BTreeSet::new();
+        for library in changed {
+            match (native_version(&before, &library), native_version(&after, &library)) {
+                (None, Some(_)) => { added.insert(library); }
+                (Some(_), None) => { removed.insert(library); }
+                (Some(_), Some(_)) => { changed_pins.insert(library); }
+                (None, None) => unreachable!("a detected pin is absent from both sides"),
+            }
+        }
+        Some(json!({
+            "available": true,
+            "added": added.into_iter().collect::<Vec<_>>(),
+            "removed": removed.into_iter().collect::<Vec<_>>(),
+            "changed": changed_pins.into_iter().collect::<Vec<_>>(),
+        }))
+    }
+
     fn verify_revision(&self, args: &RevisionInput) -> Result<RevisionVerification> {
         let stats = cache_stats::Scope::start();
-        let program = &self.checked_workspace(args)?.program;
+        let workspace = self.checked_workspace(args)?;
+        let program = &workspace.program;
         let package = self.validate(program)?;
         // Publication closure gate: experimental opt-in only; one shared
         // implementation with the commit gate.
@@ -2818,6 +2884,15 @@ impl Server {
         let publication = run_timing::measure(
             "mcp-stage", "verify_revision/publication projection",
             || Ok::<_, ServerError>(publication::diagnostic(self, program)),
+        )?;
+        // Plan item 070 (ADR-073): diagnostic-only comparison of the previous
+        // (base) snapshot and the candidate workspace — the added, removed and
+        // changed package import pins are detected automatically through the
+        // existing changed_package_pins primitive and reported beside the
+        // publication projection. Never on the wire, never a publication path.
+        let changed_pins = run_timing::measure(
+            "mcp-stage", "verify_revision/changed package pins",
+            || Ok::<_, ServerError>(self.changed_package_pins_diagnostic(workspace, program)),
         )?;
         let portable = self.verify_portable_call(program, &package)?;
         let mut report = match &portable {
@@ -2869,14 +2944,18 @@ impl Server {
             Vec::new()
         };
         let cache_stats = stats.report(&report["report"]);
-        Ok(RevisionVerification { portable, response: json!({
+        let mut response = json!({
             "cache_stats": cache_stats,
             "workspace_id": args.workspace_id,
             "revision": args.expected_revision,
             "publication_projection": publication,
             "report": report,
             "failures": failures,
-        }) })
+        });
+        if let Some(pins) = changed_pins {
+            response["changed_package_pins"] = pins;
+        }
+        Ok(RevisionVerification { portable, response })
     }
 
     fn commit(&mut self, args: RevisionInput) -> Result<Value> {
@@ -3091,6 +3170,13 @@ impl Server {
             "revision": args.expected_revision, "cache_stats": verification["cache_stats"]});
         if let Some(version_hash) = version_hash {
             response["version_hash"] = json!(version_hash);
+        }
+        // Plan item 070: the commit response carries the same diagnostic-only
+        // changed-pin report the verify response carries, so a publisher sees
+        // which import pins changed relative to the workspace base without
+        // deriving it from the catalog.
+        if let Some(pins) = verification.get("changed_package_pins") {
+            response["changed_package_pins"] = pins.clone();
         }
         Ok(response)
     }
@@ -6378,6 +6464,254 @@ mod tests {
                 && error.message.contains(replica_id.as_str()),
             "{error}",
         );
+    }
+
+    /// Plan item 070 (ADR-073): the workspace comparison detects every
+    /// added, removed and changed `native_package` IMPORTS pin
+    /// automatically. The verify response reports the detected slots beside
+    /// the publication projection as diagnostic-only report data: a fresh
+    /// consumer detects its declared slot as added over the empty base, the
+    /// unchanged workspace reports nothing, a re-pinned candidate detects
+    /// the changed slot and a candidate without the base's slot detects the
+    /// removal. The historical label path carries no pin diagnostic.
+    #[test]
+    fn unified_verify_detects_added_removed_and_changed_package_pins() {
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let (first_id, first_hash) =
+            publish_unified_provider(&mut server, "pins_provider", "1", 7);
+        let (second_id, second_hash) =
+            publish_unified_provider(&mut server, "pins_provider", "2", 8);
+        assert_ne!(first_id, second_id);
+        assert_ne!(first_hash, second_hash);
+
+        // A fresh consumer over the empty base detects its declared slot as
+        // added.
+        let id = stage_unified_consumer_slot(
+            &mut server, "pins_consumer", "pins_provider", Some(&first_hash));
+        let staged = author_unified_consumer(&mut server, &id, 0, "pins-consumer").unwrap();
+        let scope = json!({"workspace_id": id, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        assert_eq!(verified["changed_package_pins"], json!({
+            "available": true,
+            "added": ["pins_provider"],
+            "removed": [],
+            "changed": [],
+        }), "{verified}");
+
+        // The committed candidate against itself: no pin changes.
+        let committed = server.call("commit_workspace", scope).unwrap();
+        let snapshot = committed["snapshot_id"].as_str().unwrap().to_owned();
+        let reopened = server.call("open_workspace", json!({"snapshot_id": snapshot})).unwrap();
+        let verified = server.call("verify_workspace", json!({
+            "workspace_id": reopened["workspace_id"],
+            "expected_revision": reopened["revision"],
+        })).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        assert_eq!(verified["changed_package_pins"], json!({
+            "available": true,
+            "added": [],
+            "removed": [],
+            "changed": [],
+        }), "{verified}");
+
+        // Re-pin the slot to the second published snapshot: the changed pin
+        // is detected.
+        let reopened = server.call("open_workspace", json!({"snapshot_id": snapshot})).unwrap();
+        let repinned = reopened["workspace_id"].as_str().unwrap().to_owned();
+        server.state.workspaces.get_mut(&repinned).unwrap().program.tables
+            .get_mut("imports").unwrap()
+            .insert("pins_provider:native_package".to_owned(),
+                json!({"library": "pins_provider", "type": "native_package",
+                    "version": second_hash}));
+        let verified = server.call("verify_workspace", json!({
+            "workspace_id": repinned, "expected_revision": reopened["revision"],
+        })).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        assert_eq!(verified["changed_package_pins"], json!({
+            "available": true,
+            "added": [],
+            "removed": [],
+            "changed": ["pins_provider"],
+        }), "{verified}");
+
+        // Drop the declared slot: the removal is detected. Dropping a slot
+        // changes the publication closure, so the authoring re-stamp
+        // (set_version) refreshes the stamped tables over the candidate
+        // before the verify.
+        let reopened = server.call("open_workspace", json!({"snapshot_id": snapshot})).unwrap();
+        let dropped = reopened["workspace_id"].as_str().unwrap().to_owned();
+        server.state.workspaces.get_mut(&dropped).unwrap().program.tables
+            .get_mut("imports").unwrap()
+            .remove("pins_provider:native_package");
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": dropped, "expected_revision": reopened["revision"],
+            "idempotency_key": "pins-consumer-drop",
+            "operations": [
+                {"op": "set_version", "version": "2", "expected_version": "1"},
+            ],
+        })).unwrap();
+        let verified = server.call("verify_workspace", json!({
+            "workspace_id": dropped, "expected_revision": staged["revision"],
+        })).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        assert_eq!(verified["changed_package_pins"], json!({
+            "available": true,
+            "added": [],
+            "removed": ["pins_provider"],
+            "changed": [],
+        }), "{verified}");
+
+        // The historical label path is unchanged: a historical candidate
+        // carries no pin diagnostic.
+        let workspace = server.call("create_package", json!({
+            "name": "pins_historical",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap().to_owned();
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": "pins-historical-authoring",
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "main", "signature": "() -> I32",
+                 "canonical_body": "{ return 1i32; }", "provided_contract": {"local": "plain"}},
+                {"op": "put_interface", "id": "entry", "name": "pins_historical.main",
+                 "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "entry"}, "implementation": {"local": "main"},
+                 "expected_implementation": null},
+            ],
+        })).unwrap();
+        let verified = server.call("verify_workspace", json!({
+            "workspace_id": id, "expected_revision": staged["revision"],
+        })).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        assert!(verified.get("changed_package_pins").is_none(), "{verified}");
+    }
+
+    /// Plan item 070 with the 022 replay leg (plan item 065): a changed pin
+    /// makes the workspace candidate a new resolved context. The retained
+    /// receipt is keyed by the root snapshot ID, so the re-pinned candidate
+    /// (a different Snapshot ID, plan item 063) resolves fresh — the
+    /// recorded provider does not carry the new pin — while the unchanged
+    /// base still replays its recorded receipt and reports no pin changes.
+    /// The verify and commit diagnostics name the changed pin.
+    #[test]
+    fn unified_changed_pin_resolves_fresh_and_keeps_the_base_replay() {
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let (provider1_id, first_hash) =
+            publish_unified_provider(&mut server, "pins_provider", "1", 7);
+        let (provider2_id, second_hash) =
+            publish_unified_provider(&mut server, "pins_provider", "2", 8);
+
+        let id = stage_unified_consumer_slot(
+            &mut server, "pins_consumer", "pins_provider", Some(&first_hash));
+        let name = server.state.workspaces[&id].program.name.clone();
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": "pins-replay-consumer-authoring",
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "main", "signature": "() -> ExitStatus",
+                 "canonical_body": "{ return 1i32; }", "provided_contract": {"local": "plain"}},
+                {"op": "put_interface", "id": "entry", "name": format!("{name}.main"),
+                 "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "entry"}, "implementation": {"local": "main"},
+                 "expected_implementation": null},
+                {"op": "set_entry_point", "implementation": {"local": "main"},
+                 "expected_implementation": null},
+            ],
+        })).unwrap();
+        let scope = json!({"workspace_id": id, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        let committed = server.call("commit_workspace", scope).unwrap();
+        let consumer_id = committed["snapshot_id"].as_str().unwrap().to_owned();
+
+        // The build resolves fresh and records the receipt for the committed
+        // consumer (022).
+        let built = server.call("build_package", json!({
+            "snapshot_id": consumer_id, "target": "linux-x86_64",
+        })).unwrap();
+        assert_eq!(built["resolved_dependencies"], json!([
+            {"importer": consumer_id, "library": "pins_provider",
+             "snapshot_id": provider1_id},
+        ]), "{built}");
+
+        // A replica of the first provider joins the catalog: fresh
+        // resolution under the recorded pin is now ambiguous, so the
+        // unchanged workspace verifies only through its receipt — and
+        // reports no pin changes.
+        let mut replica = server.state.snapshots[&provider1_id].clone();
+        replica.tables.get_mut("imports").unwrap()
+            .insert("libcrypto:shared_library_only".to_owned(),
+                json!({"library": "libcrypto", "type": "shared_library_only",
+                    "version": "3.0"}));
+        let replica_id = snapshot_id(&replica).unwrap();
+        assert_ne!(replica_id, provider1_id);
+        server.state.snapshots.insert(replica_id, replica);
+        let probe = stage_unified_consumer_slot(
+            &mut server, "pins_probe", "pins_provider", Some(&first_hash));
+        let error = author_unified_consumer(&mut server, &probe, 0, "pins-probe").unwrap_err();
+        assert!(
+            error.message.contains("ambiguous unified package import pins_provider"),
+            "the multi-snapshot catalog is genuinely ambiguous: {error}",
+        );
+        let reopened = server.call("open_workspace", json!({"snapshot_id": consumer_id})).unwrap();
+        let verified = server.call("verify_workspace", json!({
+            "workspace_id": reopened["workspace_id"],
+            "expected_revision": reopened["revision"],
+        })).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        assert_eq!(verified["changed_package_pins"], json!({
+            "available": true,
+            "added": [],
+            "removed": [],
+            "changed": [],
+        }), "{verified}");
+
+        // Re-pinning the slot makes the candidate a new resolved context:
+        // the resolution is fresh (the recorded provider does not carry the
+        // new pin), the verify diagnostic names the changed pin and the
+        // commit response carries it.
+        let reopened = server.call("open_workspace", json!({"snapshot_id": consumer_id})).unwrap();
+        let repinned = reopened["workspace_id"].as_str().unwrap().to_owned();
+        server.state.workspaces.get_mut(&repinned).unwrap().program.tables
+            .get_mut("imports").unwrap()
+            .insert("pins_provider:native_package".to_owned(),
+                json!({"library": "pins_provider", "type": "native_package",
+                    "version": second_hash}));
+        let scope = json!({
+            "workspace_id": repinned, "expected_revision": reopened["revision"],
+        });
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        assert_eq!(
+            verified["changed_package_pins"]["changed"],
+            json!(["pins_provider"]),
+            "{verified}",
+        );
+        let committed = server.call("commit_workspace", scope).unwrap();
+        assert_eq!(
+            committed["changed_package_pins"]["changed"],
+            json!(["pins_provider"]),
+            "{committed}",
+        );
+        let republished = committed["snapshot_id"].as_str().unwrap().to_owned();
+
+        // The re-pinned publication resolves fresh: its receipt selects the
+        // newly pinned provider snapshot.
+        let built = server.call("build_package", json!({
+            "snapshot_id": republished, "target": "linux-x86_64",
+        })).unwrap();
+        assert_eq!(built["resolved_dependencies"], json!([
+            {"importer": republished, "library": "pins_provider",
+             "snapshot_id": provider2_id},
+        ]), "{built}");
     }
 
     /// Publish a minimal historical-profile provider: one function bound to
