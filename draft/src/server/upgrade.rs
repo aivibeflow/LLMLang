@@ -888,6 +888,7 @@ mod tests {
             selection: Selection::default(),
             manifest: package.manifest,
             tables: package.tables,
+            unified: false,
         };
 
         let mut migrated = BTreeMap::new();
@@ -926,6 +927,7 @@ mod tests {
                 selection: Selection::default(),
                 manifest: package.manifest,
                 tables: package.tables,
+                unified: false,
             }
         };
 

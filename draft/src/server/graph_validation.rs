@@ -356,6 +356,12 @@ fn validate_native_resolved_pins<'a>(
         if package_calls.contains_key(implementation) {
             continue;
         }
+        // A unified-profile row has no source text: its exact call pins were
+        // already admitted from the AST above, and there is no interface
+        // resolution to rebuild from a lowered body.
+        if super::unified_source::is_unified_row(combined, row) {
+            continue;
+        }
         if scalar_source::supported_signature(combined, row) {
             continue;
         }
@@ -513,6 +519,14 @@ impl<'a> Snapshot<'a> {
             self.combined = Some((authorized.combine)(self.program)?);
         }
         let package = self.combined.as_ref().expect("combined owner package");
+        // A unified-profile row re-derives its ADR-074 identity through the
+        // shared semantic function validation; the historical server
+        // formula never sees a unified row (rules R-3 and R-5).
+        if super::unified_source::is_unified_row(package, row) {
+            return llmlang_spg::semantic_identity::SemanticFunction::from_row(implementation, row)
+                .map(|_| ())
+                .map_err(validation);
+        }
         let signature = package.function_signature(row).map_err(validation)?;
         let contract = row["provided_contract_hash"]
             .as_str()

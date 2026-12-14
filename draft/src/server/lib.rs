@@ -58,6 +58,7 @@ mod scalar_frontend;
 mod scalar_replay;
 mod scalar_source;
 mod sequence_proof;
+mod unified_source;
 mod errno_framing_proof;
 mod suffix_proof;
 mod pointer_origin;
@@ -162,6 +163,13 @@ struct Program {
     manifest: Manifest,
     #[serde(serialize_with = "serialize_program_tables", deserialize_with = "program_tables")]
     tables: Tables,
+    /// Explicit unified-profile registration (specification section 2.4,
+    /// plan item 024). Only creating a unified-profile workspace sets it;
+    /// the flag is never inferred from the manifest members or the table
+    /// set, and it is omitted from serialized state while false so every
+    /// historical snapshot identity and journal stay byte-identical.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    unified: bool,
 }
 
 fn program_tables<'de, D: serde::Deserializer<'de>>(input: D) -> std::result::Result<Tables, D::Error> {
@@ -189,7 +197,15 @@ impl Program {
     }
 
     fn package(&self) -> Package {
-        Package::with_tables(self.manifest.clone(), self.tables.clone())
+        let package = Package::with_tables(self.manifest.clone(), self.tables.clone());
+        // The explicit registration rides the program; the unified package
+        // carries the closed 17-table set, so an unregistered historical
+        // package never gains unified tables here (plan item 024).
+        if self.unified {
+            package.as_unified_profile().expect("registered unified tables")
+        } else {
+            package
+        }
     }
 
     fn native_export(&self, hash: &str) -> Option<&Value> {
@@ -413,11 +429,17 @@ impl Server {
                         llmlang_spg::language_component_registry_digest(),
                     dependencies: BTreeMap::new(),
                 });
+                let package = if args.unified {
+                    package.as_unified_profile().map_err(validation)?
+                } else {
+                    package
+                };
                 let program = Program {
                     name: args.name,
                     selection: Selection::default(),
                     manifest: package.manifest,
                     tables: package.tables,
+                    unified: args.unified,
                 };
                 let id = snapshot_id(&program)?;
                 let mut next = self.state.clone();
@@ -770,20 +792,37 @@ impl Server {
         let Some(version) = program.selection.binding_version.as_deref() else {
             return Ok(native::Catalog::new());
         };
-        let mut versions = program.tables["versions"]
-            .values()
-            .filter(|row| row["version"] == version);
-        let version_hash = versions
-            .next()
-            .and_then(|row| row["version_hash"].as_str())
-            .ok_or_else(|| validation("selected binding version is absent from the package"))?;
-        if versions.next().is_some() {
-            return Err(validation("ambiguous binding version"));
-        }
+        let version_hash = if program.unified {
+            // The unified VERSIONS row carries no version label (U-VER-1):
+            // the binding version is the content-addressed VersionHash, and
+            // the authoring label only selects the workspace. A candidate
+            // with several version rows cannot be resolved by label, so it
+            // fails closed instead of guessing the newest one.
+            let mut rows = program.tables["versions"].values();
+            let hash = rows.next().and_then(|row| row["version_hash"].as_str())
+                .ok_or_else(|| validation("selected binding version is absent from the package"))?;
+            if rows.next().is_some() {
+                return Err(validation("ambiguous binding version"));
+            }
+            hash.to_owned()
+        } else {
+            let mut versions = program.tables["versions"]
+                .values()
+                .filter(|row| row["version"] == version);
+            let version_hash = versions
+                .next()
+                .and_then(|row| row["version_hash"].as_str())
+                .ok_or_else(|| validation("selected binding version is absent from the package"))?;
+            if versions.next().is_some() {
+                return Err(validation("ambiguous binding version"));
+            }
+            version_hash.to_owned()
+        };
         let mut catalog = native::Catalog::new();
+        let version_key = version_hash.as_str();
         for binding in program.tables["bindings"]
             .values()
-            .filter(|row| row["version_hash"] == version_hash)
+            .filter(|row| row["version_hash"] == version_key)
         {
             let interface_hash = binding["interface_hash"]
                 .as_str()
@@ -831,7 +870,7 @@ impl Server {
                         version: version.into(),
                         pin: native::InterfacePin {
                             name: name.into(),
-                            version_hash: version_hash.into(),
+                            version_hash: version_hash.clone(),
                             interface_hash: interface_hash.into(),
                             required_contract_hash: contract.into(),
                         },
@@ -912,9 +951,17 @@ impl Server {
                 }
             }
         }
-        for (version, row) in &local.tables["versions"] {
-            if row["binding_hash"] != changes::binding_identity(&local, version)? {
-                return Err(validation("invalid version binding hash"));
+        if program.unified {
+            // The unified VERSIONS row is self-verifying: the VersionHash
+            // re-derivation over the carried selected manifest ran at the
+            // shared record validation point, and the stamped-table
+            // equality is the check_identities unified branch (U-VER-1 to
+            // U-VER-5). There is no historical binding hash.
+        } else {
+            for (version, row) in &local.tables["versions"] {
+                if row["binding_hash"] != changes::binding_identity(&local, version)? {
+                    return Err(validation("invalid version binding hash"));
+                }
             }
         }
         let mut kinds = BTreeMap::new();
@@ -1179,9 +1226,18 @@ impl Server {
                 managed_requirements.insert(hash);
             }
         }
-        let total_requirements = emitted.iter().copied().filter(|hash| {
-            scalar_source::is_total_source(package, &package.tables["functions"][*hash])
-        }).collect::<BTreeSet<_>>();
+        let mut total_requirements = BTreeSet::new();
+        for hash in &emitted {
+            let row = &package.tables["functions"][&hash[..]];
+            let total = if unified_source::is_unified_row(package, row) {
+                unified_source::is_total_row(package, row)?
+            } else {
+                scalar_source::is_total_source(package, row)
+            };
+            if total {
+                total_requirements.insert(hash.clone());
+            }
+        }
         let generic_requirements = generic_arithmetic::providers(package, &emitted)?;
         let current_errno_contracts = pointer_origin::current_errno_contracts(package);
         let current_errno_requirements = emitted.iter().copied().filter(|hash| {
@@ -1192,7 +1248,12 @@ impl Server {
         let integral_admission = float_verification::integral_admission(package, &output.calls)?;
         let requires_proof = || -> Result<bool> {
             for hash in output.calls.keys() {
-                let body = scalar_source::body(package, &package.tables["functions"][hash])?;
+                let row = &package.tables["functions"][hash];
+                let body = if unified_source::is_unified_row(package, row) {
+                    unified_source::scalar_ir(package, row)?
+                } else {
+                    scalar_source::body(package, row)?.into_owned()
+                };
                 if scalar_source::requires_narrowing_proof(&body) {
                     return Ok(true);
                 }
@@ -1339,6 +1400,17 @@ impl Server {
                 if changes::foreign_identity(&signature.typed, import, contract, row.get("c_import").is_some())? != *implementation {
                     return Err(validation("C import implementation identity mismatch"));
                 }
+                continue;
+            }
+            // Unified-profile rows: the canonical AST is the only body, so
+            // the row identity re-derives through the shared semantic
+            // function validation (BodyHash over the envelope bytes and
+            // ImplHash over signature, body, provided contract and scope).
+            // The call pins already came from the AST through the same
+            // converter the compiler consumes.
+            if unified_source::is_unified_row(package, row) {
+                llmlang_spg::semantic_identity::SemanticFunction::from_row(implementation, row)
+                    .map_err(validation)?;
                 continue;
             }
             let source = &row["canonical_body"];
@@ -2068,8 +2140,15 @@ impl Server {
                 }
             }
             for &hash in &checked {
-                let body = scalar_source::body(package, &package.tables["functions"][hash])?;
-                let kind = if scalar_source::is_total_source(package, &package.tables["functions"][hash]) {
+                let row = &package.tables["functions"][hash];
+                let body = if unified_source::is_unified_row(package, row) {
+                    unified_source::scalar_ir(package, row)?
+                } else {
+                    scalar_source::body(package, row)?.into_owned()
+                };
+                let kind = if scalar_source::is_total_source(package, row)
+                    || unified_source::is_total_row(package, row).unwrap_or(false)
+                {
                     "total_scalar"
                 } else if scalar_source::requires_narrowing_proof(&body) {
                     "narrowing_range"
@@ -2130,7 +2209,22 @@ impl Server {
             .retain(|id, _| checked.contains(id.as_str()));
         for hash in checked {
             let row = &package.tables["functions"][hash];
-            let (body, premises) = if let Some(body) = portable_scalar_bodies.remove(hash) {
+            // Unified-profile rows lower through the one AST→scalar-IR
+            // converter of the unified body path: the verified IR is derived
+            // from the same canonical AST the compiler consumes, so the
+            // verified AST is the compiled AST (plan item 038).
+            let (body, premises) = if unified_source::is_unified_row(package, row) {
+                // A unified hosted main has no scalar proof signature; like
+                // the historical path, the main row stays out of the scalar
+                // program.
+                match scalar_source::proof_signature(package, row) {
+                    Ok(_) => (unified_source::scalar_ir(package, row)?, Vec::new()),
+                    Err(_) => {
+                        tables.get_mut("functions").unwrap().remove(hash);
+                        continue;
+                    }
+                }
+            } else if let Some(body) = portable_scalar_bodies.remove(hash) {
                 (body?, Vec::new())
             } else if scalar_source::supported_signature(package, row) {
                 let (body, premises) = scalar_source::proof_body(package, row)?;
@@ -2151,7 +2245,9 @@ impl Server {
                     });
                 }
             }
-            if scalar_source::is_total_source(package, row) {
+            if scalar_source::is_total_source(package, row)
+                || unified_source::is_total_row(package, row).unwrap_or(false)
+            {
                 view["scalar_total"] = json!(true);
             }
             view["typed_signature"] = scalar_source::proof_signature(package, row)
@@ -2613,6 +2709,7 @@ impl Server {
             llmlang_spg::load(path, VERSIONS, LoadOptions::default()).map_err(validation)
         })?;
         let program = Program {
+            unified: package.is_unified_profile(),
             name: metadata.name,
             selection: metadata.selection,
             manifest: package.manifest,
@@ -3043,7 +3140,14 @@ fn check_state_layout(state: &State) -> Result<()> {
             .map(|workspace| &workspace.program),
     );
     for program in programs {
-        if !llmlang_spg::valid_table_layout(&program.tables) {
+        let ok = if program.unified {
+            // The explicit unified registration carries the closed 17-table
+            // set (T-1); a historical layout stays historical (R-5).
+            llmlang_spg::unified_table_layout(&program.tables)
+        } else {
+            llmlang_spg::valid_table_layout(&program.tables)
+        };
+        if !ok {
             return Err(ServerError::new(
                 "UnsupportedProfile",
                 "server state uses another package table layout",
@@ -3232,6 +3336,14 @@ fn rename_new(staged: &Path, destination: &Path) -> io::Result<()> {
 struct Create {
     name: String,
     language_version: String,
+    /// Explicit unified-profile registration (plan items 023 and 024). The
+    /// profile is identified by the manifest language version; the flag
+    /// only registers the workspace package as a unified-profile package
+    /// with the closed 17-table set. A unified manifest declares no
+    /// dependencies (R-1), and unified graph admission and publication
+    /// fail closed until their increments admit the missing pieces.
+    #[serde(default)]
+    unified: bool,
 }
 
 #[derive(Deserialize)]
@@ -3670,6 +3782,7 @@ mod tests {
             selection: Selection { binding_version: Some("1".into()), entry_point: None, publication_projection: false },
             manifest: package.manifest,
             tables: package.tables,
+            unified: false,
         };
         let source = private_state_directory();
         let save = |program: &Program, name: &str| {
@@ -3814,6 +3927,93 @@ mod tests {
         server.state.workspaces.remove(id).unwrap().program
     }
 
+    /// A minimal unified-profile program goes from canonical AST to an
+    /// executable result (plan item 037): two functions — a callee and a
+    /// hosted main calling it through its exact ImplHash pin — are authored
+    /// from braced source, stored as canonical AST envelopes, verified,
+    /// committed, built and executed. The stored rows carry no source text
+    /// (U-FN-6); the build compiles the exact converter output of the AST.
+    #[test]
+    fn unified_build_compiles_the_canonical_ast_bodies() {
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let workspace = server.call("create_package", json!({
+            "name": "unified_minimal",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap();
+        // The explicit unified registration carries the closed 17-table
+        // set (T-1) and stores no source text anywhere in the workspace.
+        assert!(llmlang_spg::unified_table_layout(
+            &server.state.workspaces[id].program.tables
+        ));
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": "unified-callee",
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "add", "signature": "(a: I32, b: I32) -> I32",
+                 "canonical_body": "{ let sum = a + b; return sum; }",
+                 "provided_contract": {"local": "plain"}},
+            ],
+        })).unwrap();
+        let add = staged["identities"]["add"].as_str().unwrap().to_owned();
+        let plain = staged["identities"]["plain"].as_str().unwrap().to_owned();
+        let row = server.state.workspaces[id].program.tables["functions"][&add].clone();
+        assert_eq!(row["arch"], json!(""));
+        // The stored body is the canonical AST envelope, not source text.
+        assert!(row["canonical_body"].is_object());
+        assert_eq!(row["canonical_body"]["encoding_version"], json!(1));
+        assert_eq!(
+            row["body_hash"].as_str().unwrap(),
+            llmlang_spg::semantic_identity::body_hash(&row["canonical_body"]).unwrap(),
+        );
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": staged["revision"],
+            "idempotency_key": "unified-caller",
+            "operations": [
+                {"op": "put_function", "id": "main", "signature": "() -> ExitStatus",
+                 "canonical_body": format!(
+                     r#"{{ return call("{add}", "{plain}", 2i32, 3i32); }}"#),
+                 "provided_contract": plain},
+                {"op": "put_interface", "id": "entry", "name": "unified_minimal.main",
+                 "public_contract": plain},
+                {"op": "bind", "interface": {"local": "entry"}, "implementation": {"local": "main"},
+                 "expected_implementation": null},
+                {"op": "set_entry_point", "implementation": {"local": "main"},
+                 "expected_implementation": null},
+            ],
+        })).unwrap();
+        let program = &server.state.workspaces[id].program;
+        // The publication stamp: one self-verifying VERSIONS row keyed by
+        // the VersionHash of the candidate's own membership closure, with
+        // the stamped BINDINGS row carrying that hash (U-VER-1, U-VER-2).
+        assert_eq!(program.tables["versions"].len(), 1);
+        let (version_hash, version_row) = program.tables["versions"].iter().next().unwrap();
+        assert_eq!(version_row["version_hash"], json!(version_hash));
+        assert!(version_row.get("version").is_none());
+        assert!(version_row["selected_manifest"].is_object());
+        let main = program.selection.entry_point.as_deref().expect("entry point");
+        assert!(program.tables["bindings"].values().any(|binding| {
+            binding["version_hash"] == &**version_hash
+                && binding["impl_hash"] == program.tables["functions"][main]["impl_hash"]
+        }));
+
+        let scope = json!({"workspace_id": id, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        let committed = server.call("commit_workspace", scope).unwrap();
+        let built = server.call("build_package", json!({
+            "snapshot_id": committed["snapshot_id"], "target": "linux-x86_64",
+        })).unwrap();
+        let artifact = built["artifact"].as_str().unwrap().to_owned();
+        let outcome = std::process::Command::new(&artifact).output().unwrap();
+        assert_eq!(outcome.status.code(), Some(5), "{}", outcome.status);
+        assert!(outcome.stdout.is_empty());
+    }
+
     #[test]
     fn native_build_resolves_the_same_caller_for_each_platform() {
         let directory = private_state_directory();
@@ -3930,6 +4130,7 @@ mod tests {
             selection: Selection { binding_version: Some("0.3.1".into()), entry_point: None, publication_projection: false },
             manifest: legacy.manifest.clone(),
             tables: legacy.tables,
+            unified: false,
         };
         server.state.snapshots.insert(snapshot_id(&claimed).unwrap(), claimed);
 
@@ -4159,6 +4360,7 @@ mod tests {
             },
             manifest: package.manifest.clone(),
             tables: package.tables.clone(),
+            unified: false,
         };
         let id = snapshot_id(&legacy).unwrap();
         let path = directory.path().join("legacy-package");
@@ -4237,6 +4439,7 @@ mod tests {
             },
             manifest: package.manifest.clone(),
             tables: package.tables.clone(),
+            unified: false,
         };
         let id = snapshot_id(&program).unwrap();
         let destination = server.package_path(&program).unwrap();

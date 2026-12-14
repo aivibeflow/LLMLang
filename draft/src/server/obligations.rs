@@ -40,7 +40,14 @@ pub(super) fn from_ir(package: &Package) -> Result<(CallsByCaller, PackageCallsB
     let mut packages: PackageCallsByCaller = BTreeMap::new();
     for (caller, row) in &package.tables["functions"] {
         let mut calls = BTreeSet::new();
-        let body = scalar_source::obligation_body(package, row)?;
+        // Unified-profile rows carry the canonical AST envelope: their pins
+        // derive from the same AST→scalar-IR converter the compiler
+        // consumes, never from source text (plan item 037).
+        let body = if super::unified_source::is_unified_row(package, row) {
+            std::borrow::Cow::Owned(super::unified_source::scalar_ir(package, row)?)
+        } else {
+            scalar_source::obligation_body(package, row)?
+        };
         collect_pins(&body, &mut calls);
         collect_package_calls(&body, packages.entry(caller.clone()).or_default())?;
         if !calls.is_empty() {

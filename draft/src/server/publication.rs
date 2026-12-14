@@ -248,6 +248,7 @@ mod tests {
             selection: Selection { binding_version: Some("1".into()), entry_point: None, publication_projection: false },
             manifest: package.manifest.clone(),
             tables: package.tables,
+            unified: false,
         }
     }
 
@@ -311,6 +312,7 @@ mod tests {
             selection: Selection { binding_version: Some("1".into()), entry_point: None, publication_projection: false },
             manifest: package.manifest.clone(),
             tables: package.tables,
+            unified: false,
         };
         let report = diagnostic(&server, &program);
         assert_eq!(report["available"], json!(false), "{report}");

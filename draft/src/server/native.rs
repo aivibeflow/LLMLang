@@ -3366,6 +3366,34 @@ fn lower_body(
         pending.extend(resolved.iter().map(|call| call.callee_impl_hash.clone()));
         return Ok((body, resolved));
     }
+
+    if super::unified_source::is_unified_row(package, row) {
+        // A unified-profile body comes from the canonical AST: the exact
+        // converter output is compiled, never source text (plan item 037).
+        // The pins replay the same callee target checks the scalar path
+        // applies, so the exact-call admission stays profile-independent.
+        let ir = super::unified_source::scalar_ir(package, row)?;
+        let mut resolved = BTreeSet::new();
+        super::obligations::collect_pins(&ir, &mut resolved);
+        for call in &resolved {
+            let callee = &package.tables["functions"][&call.callee_impl_hash];
+            check_direct_target(callee)?;
+            require_function_target(callee, target)?;
+        }
+        pending.extend(resolved.iter().map(|call| call.callee_impl_hash.clone()));
+        let body = super::scalar_source::compile(&ir)?;
+        let signature = package.function_signature(row).map_err(validation)?;
+        let body = if signature.typed["result"] == "ExitStatus" {
+            // The unified hosted main is an ordinary scalar body whose
+            // fixed-width integer result is the exit status (ADR-032 maps
+            // the numeric status to the platform exit code); a scalar
+            // error in this increment aborts through the unwrap.
+            parse_quote!({ (|| -> Result<_, LlmlangError> #body)().unwrap() })
+        } else {
+            body
+        };
+        return Ok((body, resolved));
+    }
     if super::scalar_source::supported_signature(package, row) {
         let body = super::scalar_source::body(package, row)?;
         let mut resolved = BTreeSet::new();
@@ -4083,14 +4111,24 @@ pub(super) fn lower(
                 owners,
             )?;
             resolved_calls.insert(implementation.clone(), resolved);
-            let source = row["canonical_body"].as_str().expect("native main source");
+            // A unified body has no source text: the AST is the only body,
+            // and the lowered main body was produced by the converter.
+            let source = if super::unified_source::is_unified_row(package, row) {
+                None
+            } else {
+                Some(row["canonical_body"].as_str().expect("native main source"))
+            };
             if exact_layouts {
                 records.add_exact_signature(&signature, export);
-                records.add_exact_source(source, export)?;
+                records.add_exact_source(source.expect("native main source"), export)?;
             } else if package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
-                records.add_source(source)?;
+                if let Some(source) = source {
+                    records.add_source(source)?;
+                }
             }
-            records.add_constant_source(source)?;
+            if let Some(source) = source {
+                records.add_constant_source(source)?;
+            }
             let (function, wrapper, requires_std) = hosted_main::emit(
                 &signature, body, owners.get(implementation).cloned().flatten(),
             )?;
@@ -4205,23 +4243,33 @@ pub(super) fn lower(
             .then(|| quote!(async));
         let suspending = signature.callable_kind() == llmlang_spg::CallableKind::Suspending;
         let signature = signature.typed;
-        let source = row["canonical_body"].as_str().expect("native function source");
+        // A unified body has no source text: the AST is the only body, and
+        // the lowered body was produced by the converter.
+        let source = if super::unified_source::is_unified_row(package, row) {
+            None
+        } else {
+            Some(row["canonical_body"].as_str().expect("native function source"))
+        };
         if exact_layouts {
             records.add_exact_signature(&signature, &implementation);
             if super::native_region::static_admission(package, row)?.is_some() {
                 // Successful exact static lowering has checked the complete
                 // candidate shape. Native build separately requires its proofs.
-                records.add_exact_managed_source(source, &implementation)?;
+                records.add_exact_managed_source(source.expect("native function source"), &implementation)?;
             } else {
-                records.add_exact_source(source, &implementation)?;
+                records.add_exact_source(source.expect("native function source"), &implementation)?;
             }
         } else {
             records.add_signature(&signature);
             if package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
-                records.add_source(source)?;
+                if let Some(source) = source {
+                    records.add_source(source)?;
+                }
             }
         }
-        records.add_constant_source(source)?;
+        if let Some(source) = source {
+            records.add_constant_source(source)?;
+        }
         let parameters = signature["parameters"]
             .as_array()
             .ok_or_else(|| invalid("missing native library parameters"))?;
@@ -4296,13 +4344,23 @@ pub(super) fn lower(
             })
             .collect::<Result<Vec<_>>>()?;
         let mut result = signature_rust_type(version, &signature["result"], false, &variables)?;
-        if !exact_layouts && super::scalar_source::supported_signature(package, row) {
-            checked_arithmetic = true;
-            if !super::scalar_source::is_total_source(package, row)
+        let checked_result = if super::unified_source::is_unified_row(package, row) {
+            // A unified total body admits no scalar error, and a unified
+            // hosted main (the ExitStatus result) returns its status
+            // directly. Ordinary unified bodies compile with the same
+            // checked-error channel as the scalar profile. Overflow-option
+            // unified bodies are rejected at authoring in this increment.
+            signature["result"] != "ExitStatus"
+                && !super::unified_source::is_total_row(package, row)?
+        } else if super::scalar_source::supported_signature(package, row) {
+            !super::scalar_source::is_total_source(package, row)
                 && !super::scalar_source::is_overflow_option(package, row)
-            {
-                result = parse_quote!(core::result::Result<#result, LlmlangError>);
-            }
+        } else {
+            false
+        };
+        if !exact_layouts && checked_result {
+            checked_arithmetic = true;
+            result = parse_quote!(core::result::Result<#result, LlmlangError>);
         }
         if suspending {
             result = parse_quote!(core::option::Option<#result>);

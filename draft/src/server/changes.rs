@@ -789,6 +789,24 @@ fn write_selection(
     if structure_edition(package) {
         package.tables.get_mut("structure_bindings").unwrap().clear();
     }
+    if package.is_unified_profile() {
+        // The unified profile publishes the content-addressed selection
+        // (W-4 to W-7): the VersionHash over the candidate's own
+        // publication closure, the self-verifying VERSIONS row and the
+        // stamped BINDINGS rows. There is no version label and no
+        // binding_hash (U-VER-1).
+        if selection.binding_version.is_none()
+            && (!exports.is_empty() || selection.entry_point.is_some())
+        {
+            return Err(invalid(
+                "set a binding version before selecting exports or an entry point",
+            ));
+        }
+        let bindings = exports.iter().map(|((_, arch, os), (interface, implementation))| {
+            (interface.clone(), arch.clone(), os.clone(), implementation.clone())
+        });
+        return stamp_unified_selection(package, selection.entry_point.as_deref(), bindings);
+    }
     if let Some(version) = &selection.binding_version {
         let version_hash = version_identity(version)?;
         for ((_, arch, os), (interface, implementation)) in exports {
@@ -833,6 +851,82 @@ fn write_selection(
         return Err(invalid(
             "set a binding version before selecting exports or an entry point",
         ));
+    }
+    Ok(())
+}
+
+/// Compute the unified-profile publication stamp (the write path W-4 to
+/// W-7 of the profile specification): the content-addressed VersionHash over
+/// the candidate's own publication closure, the self-verifying unified
+/// VERSIONS row, and the stamped BINDINGS and EXPORTS rows. The selection is
+/// the candidate's authoring state: its declared function bindings, its
+/// staged C export declarations and the entry point. The projection view
+/// drops the selection tables, whose rows the stamp itself rewrites; every
+/// semantic row stays exactly as authored, so re-stamping an unchanged
+/// candidate is idempotent and re-stamping after any semantic edit recomputes
+/// the hash. Structure bindings are outside this increment's authoring
+/// surface and fail closed.
+pub(crate) fn stamp_unified_selection(
+    package: &mut Package,
+    entry_point: Option<&str>,
+    bindings: impl IntoIterator<Item = (String, String, String, String)>,
+) -> Result<()> {
+    use llmlang_spg::graph_membership::{
+        selected_manifest_from_graph, ExportRoot, FunctionBindingRoot, PublicationSelection,
+    };
+    if !package.tables["structure_bindings"].is_empty() {
+        return Err(invalid(
+            "unified-profile structure bindings are outside this increment",
+        ));
+    }
+    let mut selection = PublicationSelection::default();
+    selection.entry_point = entry_point.map(str::to_owned);
+    for (interface_hash, arch, os, impl_hash) in bindings {
+        selection.bindings.push(FunctionBindingRoot { interface_hash, arch, os, impl_hash });
+    }
+    for row in package.tables["exports"].values() {
+        selection.exports.push(ExportRoot {
+            interface_hash: string(row, "interface_hash")?.to_owned(),
+            declaration: row["declaration"].clone(),
+        });
+    }
+    let mut view = package.clone();
+    view.tables.get_mut("versions").expect("version table").clear();
+    view.tables.get_mut("bindings").expect("binding table").clear();
+    view.tables.get_mut("exports").expect("export table").clear();
+    let graph = llmlang_spg::Graph::from_package(&view).map_err(crate::validation)?;
+    let manifest = selected_manifest_from_graph(&graph, &selection).map_err(crate::validation)?;
+    let version_hash = manifest.version_hash().map_err(crate::validation)?;
+    let projection = manifest.projection().map_err(crate::validation)?;
+    package.tables.get_mut("versions").expect("version table").clear();
+    package.tables.get_mut("bindings").expect("binding table").clear();
+    let exports = package.tables.get_mut("exports").expect("export table");
+    for (_, row) in std::mem::take(exports) {
+        let interface = string(&row, "interface_hash")?.to_owned();
+        let mut stamped = row;
+        stamped["version_hash"] = json!(version_hash);
+        if exports.insert(format!("{version_hash}:{interface}"), stamped).is_some() {
+            return Err(invalid("duplicate native export for one interface"));
+        }
+    }
+    insert_row(
+        package,
+        "versions",
+        &version_hash,
+        json!({"version_hash": version_hash, "selected_manifest": projection}),
+    )?;
+    for binding in manifest.bindings {
+        let interface = string(&binding, "interface_hash")?.to_owned();
+        let arch = string(&binding, "arch")?.to_owned();
+        let os = string(&binding, "os")?.to_owned();
+        let impl_hash = string(&binding, "impl_hash")?.to_owned();
+        insert_row(
+            package,
+            "bindings",
+            &format!("{version_hash}:{interface}:{arch}:{os}"),
+            json!({"version_hash": version_hash, "interface_hash": interface,
+                "arch": arch, "os": os, "impl_hash": impl_hash}),
+        )?;
     }
     Ok(())
 }
@@ -1116,6 +1210,97 @@ fn put_foreign_function(
     Ok(identity)
 }
 
+/// Author one unified-profile FUNCTIONS row (plan item 037). The braced
+/// source is lowered and projected into the canonical AST through the exact
+/// direct-call catalog of the candidate's own rows; the row identity is the
+/// ADR-074 `ImplHash` over the signature, the envelope BodyHash, the
+/// provided contract and the target scope. The stored body is the AST
+/// envelope — the profile stores no source text (U-FN-6) — so every later
+/// compilation and verification reads the body from the AST.
+fn put_unified_function(
+    package: &mut Package,
+    parsed: &llmlang_spg::FunctionSignature,
+    source: &Value,
+    c_import: bool,
+    provided: &str,
+    (arch, os): (&str, &str),
+) -> Result<String> {
+    if c_import {
+        return Err(invalid("a unified-profile function cannot declare a C import"));
+    }
+    let Some(source) = source.as_str() else {
+        return Err(invalid("a unified-profile function requires a braced source body"));
+    };
+    if source.contains("total_scalar") || source.contains("try_arithmetic") {
+        return Err(invalid(
+            "total and overflow-option unified bodies are outside this increment",
+        ));
+    }
+    let scalar_type = |spelling: &str| {
+        serde_json::from_value::<llmlang_spg::canonical_ast::ScalarType>(
+            json!(spelling.to_lowercase()),
+        )
+        .map_err(|_| {
+            invalid(format!("the unified profile does not admit the {spelling} type"))
+        })
+    };
+    // The body surface of this increment: every parameter and the result are
+    // scalar types. The hosted main keeps its ADR-032 ExitStatus signature;
+    // its body is an ordinary scalar body whose fixed-width integer result
+    // is the exit status.
+    let body_result = if parsed.typed["result"] == "ExitStatus" {
+        llmlang_spg::canonical_ast::ScalarType::I32
+    } else {
+        let result = parsed.typed["result"].as_str()
+            .ok_or_else(|| invalid("missing function result"))?;
+        scalar_type(result)?
+    };
+    let parameters = parsed.typed["parameters"].as_array()
+        .ok_or_else(|| invalid("missing function parameters"))?
+        .iter()
+        .map(|parameter| {
+            let name = parameter["name"].as_str()
+                .ok_or_else(|| invalid("missing parameter name"))?;
+            let kind = parameter["type"].as_str()
+                .ok_or_else(|| invalid("unified parameters must be scalar types"))?;
+            Ok((name.to_owned(), scalar_type(kind)?))
+        })
+        .collect::<Result<Vec<_>>>()?;
+    let ir = super::scalar_source::lower(source, &package.manifest.language_version)?;
+    let mut resolved = BTreeSet::new();
+    super::obligations::collect_pins(&ir, &mut resolved);
+    let pins: Vec<_> = resolved.into_iter()
+        .map(|call| (call.callee_impl_hash, call.required_contract_hash))
+        .collect();
+    // The exact direct-call catalog of the candidate's own admitted rows:
+    // every pinned callee must resolve to an authorized implementation with
+    // its complete required contract, and its scalar signature types every
+    // argument at authoring.
+    let catalog = llmlang_spg::canonical_ast::build_exact_scalar_call_catalog(
+        &package.manifest,
+        &package.tables["functions"],
+        &package.tables["function_signatures"],
+        &pins,
+        (arch, os),
+        exact_direct_contract_admission(package),
+    ).map_err(|error| invalid(error.to_string()))?;
+    let body = llmlang_spg::canonical_ast::project_scalar_ir_with_calls(
+        &parameters, body_result, &ir, &catalog,
+    ).map_err(|error| invalid(error.to_string()))?;
+    let ast = serde_json::to_value(llmlang_spg::canonical_ast::AstEnvelope {
+        encoding_version: 1, body,
+    })?;
+    let signature_hash = package
+        .stage_function_signature(&parsed.typed)
+        .map_err(|error| invalid(error.to_string()))?;
+    let function = llmlang_spg::semantic_identity::SemanticFunction::new(
+        &signature_hash, ast, provided, arch, os,
+    ).map_err(|error| invalid(error.to_string()))?;
+    let identity = function.impl_hash.clone();
+    insert_row(package, "functions", &identity, function.to_row().map_err(crate::validation)?)?;
+    Ok(identity)
+}
+
 fn materialize_imports(package: &mut Package) -> Result<()> {
     let mut legacy = Vec::new();
     for (hash, row) in &package.tables["functions"] {
@@ -1270,6 +1455,12 @@ fn put(
             }
             if canonical_body.is_null() {
                 return Err(invalid("a function requires a source body or C import declaration"));
+            }
+            if package.is_unified_profile() {
+                return put_unified_function(
+                    package, &parsed, &canonical_body, c_import.is_some(), &provided,
+                    (arch.as_str(), os.as_str()),
+                );
             }
             if let Some(source) = canonical_body.as_str() {
                 if super::builtin::find_builtin(source, |name| name == super::builtin::RETIRED_LEN)?.is_some() {
@@ -1554,7 +1745,12 @@ fn references_to(
         if let Some(pin) = pin {
             // The obligation body view keeps direct pins inside package-call
             // bodies visible, exactly like the obligation derivation.
-            let body = scalar_source::obligation_body(package, function)?;
+            // Unified-profile rows lower through the shared AST converter.
+            let body = if super::unified_source::is_unified_row(package, function) {
+                std::borrow::Cow::Owned(super::unified_source::scalar_ir(package, function)?)
+            } else {
+                scalar_source::obligation_body(package, function)?
+            };
             references_in_ir(&body, pin, &mut |value| {
                 found_in_ir |= value.as_str() == Some(hash);
             });
@@ -1605,7 +1801,12 @@ fn affected_functions(
         for (caller, function) in &graph.tables["functions"] {
             // The obligation body view keeps direct pins inside package-call
             // bodies visible, exactly like the obligation derivation.
-            let body = scalar_source::obligation_body(graph, function)?;
+            // Unified-profile rows lower through the shared AST converter.
+            let body = if super::unified_source::is_unified_row(graph, function) {
+                std::borrow::Cow::Owned(super::unified_source::scalar_ir(graph, function)?)
+            } else {
+                scalar_source::obligation_body(graph, function)?
+            };
             references_in_ir(&body, "callee_impl_hash", &mut |pin| {
                 if let Some(callee) = pin.as_str() {
                     dependents
@@ -1941,7 +2142,12 @@ pub(crate) fn apply<'a>(
     write_selection(&mut candidate, &selected, &exports, &structures)?;
     let affected_functions = affected_functions(baseline, &candidate, &seeds)?;
     materialize_imports(&mut candidate)?;
-    if candidate.tables.get("imports").is_some_and(BTreeMap::is_empty) {
+    if !candidate.is_unified_profile()
+        && candidate.tables.get("imports").is_some_and(BTreeMap::is_empty)
+    {
+        // The unified profile carries the closed 17-table set (T-1): its
+        // empty IMPORTS table stays, so the table layout never depends on
+        // the authoring history.
         candidate.tables.remove("imports");
     }
     *package = candidate;
@@ -2235,6 +2441,32 @@ pub(crate) fn check_identities(package: &Package, selection: &Selection) -> Resu
             || package.tables["versions"].get(&version_hash) != Some(&expected)
         {
             return Err(invalid("invalid identities in versions"));
+        }
+        return Ok(());
+    }
+    if package.is_unified_profile() {
+        // The unified publication carries no version label and no
+        // binding_hash; the stamped tables must equal the publication
+        // closure of the candidate's own rows (U-VER-5, U-VER-6). The
+        // stamp is the same implementation the authoring path runs, so
+        // re-deriving it over the current candidate must reproduce the
+        // stored VERSIONS, BINDINGS and EXPORTS rows byte for byte, and a
+        // candidate whose VersionHash no longer matches its stamped rows
+        // fails closed.
+        let bindings = package.tables["bindings"].values()
+            .map(|row| Ok((
+                string(row, "interface_hash")?.to_owned(),
+                string(row, "arch")?.to_owned(),
+                string(row, "os")?.to_owned(),
+                string(row, "impl_hash")?.to_owned(),
+            )))
+            .collect::<Result<Vec<_>>>()?;
+        let mut stamped = package.clone();
+        stamp_unified_selection(&mut stamped, selection.entry_point.as_deref(), bindings)?;
+        for table in ["versions", "bindings", "exports"] {
+            if stamped.tables[table] != package.tables[table] {
+                return Err(invalid(format!("invalid identities in {table}")));
+            }
         }
         return Ok(());
     }

@@ -833,8 +833,16 @@ fn tools() -> Vec<Value> {
             "create_package",
             "Open an empty in-memory scalar workspace.",
             record(
-                &[("name", string()), ("language_version", string())],
-                &[],
+                &[
+                    ("name", string()),
+                    ("language_version", string()),
+                    (
+                        "unified",
+                        json!({"type": "boolean", "description":
+                            "register the workspace as a unified-profile package"}),
+                    ),
+                ],
+                &["unified"],
                 false,
             ),
             workspace(),
