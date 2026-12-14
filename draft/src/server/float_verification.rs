@@ -511,3 +511,87 @@ fn expression(expr: &Expr) -> Option<Value> {
         _ => None,
     }
 }
+
+#[cfg(test)]
+mod canonical_projection_tests {
+    use super::*;
+    use llmlang_spg::canonical_ast::{
+        project_float_ir, BodyType, Expression, FloatType, Statement,
+    };
+
+    fn project(source: &str, parameter_type: FloatType) -> llmlang_spg::Result<llmlang_spg::canonical_ast::ScalarBody> {
+        let syntax: syn::Block = syn::parse_str(source).expect("fixture source parses");
+        let ir = block(&syntax, Tail::Function).expect("fixture lowers to float proof IR");
+        let parameters = [("x".to_owned(), BodyType::Float(parameter_type))];
+        project_float_ir(&parameters, BodyType::Float(parameter_type), &ir)
+    }
+
+    /// Source fixtures lowered by the proof job's own lowering must project
+    /// into the canonical AST with spelling-independent identity: guards and
+    /// tail if-expressions desugar to statement form and observe sites stay
+    /// outside the hash.
+    #[test]
+    fn float_sources_project_with_desugaring_and_stable_identity() {
+        let guarded = "{ let y: F64 = x + 1.5; if y < 2.0 { return 0.5; } y * 4.0 }";
+        let body = project(guarded, FloatType::F64).unwrap();
+        let guard_hash = body.body_hash().unwrap();
+        // Parentheses, an explicit return tail and a renamed local keep the
+        // identity; the guard stays a statement-form if with an empty else.
+        let renamed = "{ let other: F64 = (x) + 1.5; if other < 2.0 { return 0.5; } return other * 4.0; }";
+        assert_eq!(project(renamed, FloatType::F64).unwrap().body_hash().unwrap(), guard_hash);
+        match body.statements.as_slice() {
+            [llmlang_spg::canonical_ast::Statement::Let { initializer, .. },
+             llmlang_spg::canonical_ast::Statement::If { else_branch, then_branch, .. },
+             llmlang_spg::canonical_ast::Statement::Return { .. }] => {
+                assert!(matches!(
+                    initializer,
+                    Expression::FloatArithmetic { operator: llmlang_spg::canonical_ast::FloatOperator::Add, .. }
+                ));
+                assert!(matches!(
+                    then_branch.as_slice(),
+                    [Statement::Return { value: Expression::FloatLiteral { ty: FloatType::F64, .. } }]
+                ));
+                assert!(else_branch.is_empty(), "a guard desugars without an else branch");
+            }
+            other => panic!("unexpected guard body shape: {other:?}"),
+        }
+        // A tail if-expression with an else-if chain desugars to nested
+        // statement-form ifs, one return on every exit.
+        let chained = "{ if x < 1.0 { 2.0 } else if x < 2.0 { 3.0 } else { 4.0 } }";
+        let chain = project(chained, FloatType::F64).unwrap();
+        let chain_ast = serde_json::to_value(
+            llmlang_spg::canonical_ast::AstEnvelope { encoding_version: 1, body: chain.clone() },
+        ).unwrap();
+        assert_eq!(
+            llmlang_spg::canonical_ast::decode_body(
+                &llmlang_spg::canonical_ast::encode_body(&chain_ast).unwrap(),
+            ).unwrap(),
+            chain_ast,
+            "the desugared body round-trips through the strict codec",
+        );
+        // Unsuffixed small-format literals infer from their annotation and
+        // sibling operands; F80 keeps its word pair.
+        let small = "{ let a: F16 = 1.0; a + 2.0 }";
+        assert!(project(small, FloatType::F16).is_ok());
+        let extended = "{ let z: F80 = 1.5f80; z * 2.0f80 }";
+        let f80 = project(extended, FloatType::F80).unwrap();
+        let extended_hash = f80.body_hash().unwrap();
+        // Different formats for the same spelling project differently; an
+        // unannotated let of a bare literal has no inferable format.
+        assert_ne!(project("{ let z = 1.5f64; z * 2.0f64 }", FloatType::F64)
+            .unwrap().body_hash().unwrap(), extended_hash);
+        assert!(project("{ let z = 1.5; z * 2.0 }", FloatType::F64).is_err());
+        // A guard whose taken branch is the whole body cannot lower: the
+        // proof fragment requires the remaining path to reach the tail, so
+        // every projected body exits on all paths.
+        let fall_through: syn::Block =
+            syn::parse_str("{ if x < 1.0 { return 0.5; } }").unwrap();
+        assert!(block(&fall_through, Tail::Function).is_none());
+        // Calls and casts are later increments and fail closed here.
+        assert!(project("{ other(x) * 2.0 }", FloatType::F64).is_err());
+        assert!(project("{ (x as F32) * 2.0 }", FloatType::F64).is_err());
+        // Mixed formats fail closed.
+        let mixed = project("{ let y: F64 = x + 1.5; y }", FloatType::F32);
+        assert!(mixed.is_err());
+    }
+}

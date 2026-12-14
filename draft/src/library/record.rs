@@ -130,8 +130,11 @@ pub(crate) fn validate_logical_value(value: &Value, depth: usize) -> Result<()> 
         return Err(invalid("record exceeds nesting limit"));
     }
     match value {
-        Value::Number(number) if number.as_i64().is_none() => {
-            return Err(invalid("record number must be a signed 64-bit integer"));
+        Value::Number(number) if number.as_i64().is_none() && number.as_u64().is_none() => {
+            // Floating-point literal bits legitimately use the full U64
+            // range (ADR-047); widening this check admits more values and
+            // never rejects a previously accepted record.
+            return Err(invalid("record number must be a 64-bit integer"));
         }
         Value::Array(values) => {
             for child in values {
