@@ -554,6 +554,74 @@ pub struct ScalarCallSignature {
 /// exact implementation AND required contract, never a spelling or alias.
 pub type ScalarCallCatalog = BTreeMap<(String, String), ScalarCallSignature>;
 
+/// Resolve an exact signature row using its owning manifest and recompute its
+/// identity before projecting it. Do not accept caller-supplied scalar types.
+pub fn scalar_signature_from_row(
+    manifest: &crate::Manifest, hash: &str, signatures: &crate::Rows,
+) -> Result<ScalarCallSignature> {
+    crate::check_hash(hash)?;
+    let row = signatures.get(hash).ok_or_else(|| invalid("missing exact signature row"))?;
+    if row.as_object().map(|fields| fields.len()) != Some(2)
+        || row["function_signature_hash"].as_str() != Some(hash)
+    {
+        return Err(invalid("signature row key or shape mismatch"));
+    }
+    let text = row["function_signature_content"].as_str()
+        .ok_or_else(|| invalid("missing signature content"))?;
+    let signature = crate::resolve_function_signature(manifest, hash, text)?.into_scalar()?;
+    let params = signature.typed["params"].as_array()
+        .ok_or_else(|| invalid("missing scalar parameters"))?;
+    let parameters = params.iter().map(|param| {
+        Ok(serde_json::from_value::<ScalarType>(param[1].clone())?)
+    }).collect::<Result<Vec<_>>>()?;
+    let result = serde_json::from_value::<ScalarType>(signature.typed["result"].clone())?;
+    Ok(ScalarCallSignature { parameters, result })
+}
+
+/// Build a conservative direct-call catalog from immutable semantic FUNCTIONS
+/// rows and their exact signature rows. Only an identical required/provided
+/// contract is admitted here; other compatible contracts need a verified
+/// compatibility receipt in the production graph. The input rows must be
+/// caller-authorized, and the callback must check exact function-contract
+/// admission in the owning graph, not merely hash syntax.
+pub fn build_exact_scalar_call_catalog(
+    manifest: &crate::Manifest,
+    functions: &crate::Rows,
+    signatures: &crate::Rows,
+    pins: &[(String, String)],
+    caller_scope: (&str, &str),
+    mut admitted_contract: impl FnMut(&str) -> Result<()>,
+) -> Result<ScalarCallCatalog> {
+    if !crate::valid_binding_target(caller_scope.0, caller_scope.1) {
+        return Err(invalid("invalid caller target scope"));
+    }
+    let mut catalog = BTreeMap::new();
+    for (implementation, required) in pins {
+        crate::check_hash(required)?;
+        let row = functions.get(implementation).ok_or_else(|| invalid("missing exact implementation row"))?;
+        let function = crate::semantic_identity::SemanticFunction::from_row(implementation, row)?;
+        if function.provided_contract_hash != *required {
+            return Err(invalid("nonidentical required contract needs verified compatibility"));
+        }
+        admitted_contract(required)?;
+        if !crate::BUILD_TARGETS.iter().copied().filter(|target| crate::target_matches(caller_scope, *target))
+            .all(|target| crate::target_matches((&function.arch, &function.os), target))
+        {
+            return Err(invalid("callee does not cover caller target scope"));
+        }
+        let signature = scalar_signature_from_row(manifest, &function.function_signature_hash, signatures)?;
+        let envelope: AstEnvelope = serde_json::from_value(function.canonical_body.clone())?;
+        envelope.validate()?;
+        if envelope.body.callable_form != ScalarCallableForm::Ordinary
+            || envelope.body.parameters != signature.parameters || envelope.body.result != signature.result
+        {
+            return Err(invalid("callee body does not match ordinary scalar signature"));
+        }
+        catalog.insert((implementation.clone(), required.clone()), signature);
+    }
+    Ok(catalog)
+}
+
 /// Exact required interface references, independent of provider selections.
 /// All keys and signatures must originate in the authorized semantic resolver.
 pub type ScalarPackageCallCatalog = BTreeMap<PackageCall, ScalarCallSignature>;
@@ -764,6 +832,45 @@ mod scalar_projection_tests {
         assert_eq!(a.body_hash().unwrap(), b.body_hash().unwrap());
         assert!(project_scalar_ir(&[], ScalarType::I64,
             &json!([["return",["bin","%",["i64",1],["i64",2]]]])).is_err());
+    }
+
+    #[test]
+    fn exact_direct_catalog_rechecks_rows_signatures_contracts_and_scope() {
+        let manifest = crate::Manifest {
+            language_version: crate::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: crate::language_component_registry_digest(),
+            dependencies: Default::default(),
+        };
+        let mut package = crate::Package::empty(manifest.clone());
+        let hash = package.stage_function_signature(&json!({
+            "parameters":[{"name":"a","type":"I64"}],"result":"I64"
+        })).unwrap();
+        let body = project_scalar_ir(&[("a".into(), ScalarType::I64)], ScalarType::I64,
+            &json!([["return",["var","a"]]])).unwrap();
+        let ast = serde_json::to_value(AstEnvelope { encoding_version: 1, body }).unwrap();
+        let contract = "cd".repeat(32);
+        let function = crate::semantic_identity::SemanticFunction::new(&hash, ast, &contract, "x86_64", "linux").unwrap();
+        let pins = vec![(function.impl_hash.clone(), contract.clone())];
+        let rows = BTreeMap::from([(function.impl_hash.clone(), function.to_row().unwrap())]);
+        let signatures = &package.tables["function_signatures"];
+        let catalog = build_exact_scalar_call_catalog(&manifest, &rows, signatures, &pins,
+            ("x86_64","linux"), |key| if key == contract { Ok(()) } else { Err(invalid("missing contract")) }).unwrap();
+        assert_eq!(catalog[&pins[0]], ScalarCallSignature { parameters: vec![ScalarType::I64], result: ScalarType::I64 });
+        assert!(build_exact_scalar_call_catalog(&manifest, &rows, signatures, &pins,
+            ("",""), |_| Ok(())).is_err());
+        assert!(build_exact_scalar_call_catalog(&manifest, &rows, signatures, &pins,
+            ("x86_64","linux"), |_| Err(invalid("missing contract"))).is_err());
+        let other = vec![(function.impl_hash.clone(), "ab".repeat(32))];
+        assert!(build_exact_scalar_call_catalog(&manifest, &rows, signatures, &other,
+            ("x86_64","linux"), |_| Ok(())).is_err());
+        let mut bad = signatures.clone();
+        bad.get_mut(&hash).unwrap()["function_signature_content"] = json!("() -> Bool");
+        assert!(build_exact_scalar_call_catalog(&manifest, &rows, &bad, &pins,
+            ("x86_64","linux"), |_| Ok(())).is_err());
+        let mut bad = rows.clone();
+        bad.get_mut(&function.impl_hash).unwrap()["body_hash"] = json!("ef".repeat(32));
+        assert!(build_exact_scalar_call_catalog(&manifest, &bad, signatures, &pins,
+            ("x86_64","linux"), |_| Ok(())).is_err());
     }
 
     #[test]
