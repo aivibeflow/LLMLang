@@ -6030,6 +6030,124 @@ mod tests {
         }
     }
 
+    /// The two-target vertical (plan item 055): one unified package carries
+    /// two target bindings of two foreign declarations with different
+    /// external dependencies — a staged static archive for Linux x86-64 and
+    /// a system SDK provider for macOS aarch64 — and every build resolves
+    /// only its own target's declarations through the production resolver
+    /// (`build_package`), never through the isolated selection functions.
+    /// The Linux build links and runs its own archive without any macOS
+    /// backend; the macOS build fails closed with the resolver's
+    /// missing-candidate diagnostic for its own required dependency (the
+    /// macOS SDK backend is absent on this Linux host), and an artifact
+    /// installed for one target never satisfies the other target's slot.
+    /// Boundary, recorded honestly: the full two-target rustc compilation
+    /// needs both compiler toolchains, so on this Linux host the vertical is
+    /// verified to the resolution and linkage level, which is where the
+    /// criterion is decided; a full macOS build requires a macOS host
+    /// outside this scope.
+    #[test]
+    fn unified_two_target_vertical_resolves_only_its_own_target_dependencies() {
+        let state = private_state_directory();
+        let fixtures = tempfile::tempdir().unwrap();
+        let archive = static_archive_fixture(fixtures.path(), "llmlang_two_target_math",
+            "llmlang_two_target_double", "return value * 2;");
+        let mut server = Server::open(state.path()).unwrap();
+        let workspace = server.call("create_package", json!({
+            "name": "unified_two_target",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap().to_owned();
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": "two-target-declarations",
+            "operations": [
+                {"op": "put_import", "library": "llmlang_two_target_math",
+                 "type": "static_library_only"},
+                {"op": "put_import", "library": "System", "type": "shared_library_only"},
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "main", "signature": "() -> ExitStatus",
+                 "canonical_body": "{ return 1i32; }", "provided_contract": {"local": "plain"}},
+                {"op": "put_function", "id": "foreign_math", "signature": "(value: I32) -> I32",
+                 "canonical_body": {"foreign": {"library": "llmlang_two_target_math",
+                     "type": "static_library_only", "symbol": "llmlang_two_target_double",
+                     "callingConvention": "C"}},
+                 "provided_contract": {"local": "plain"}},
+                {"op": "put_function", "id": "foreign_system", "signature": "(value: I32) -> I32",
+                 "canonical_body": {"foreign": {"library": "System",
+                     "type": "shared_library_only", "symbol": "llmlang_two_target_abs",
+                     "callingConvention": "C"}},
+                 "provided_contract": {"local": "plain"}},
+                {"op": "put_interface", "id": "entry", "name": "unified_two_target.main",
+                 "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "entry"},
+                 "implementation": {"local": "main"}, "expected_implementation": null},
+                {"op": "put_interface", "id": "linux_api",
+                 "name": "unified_two_target.linux_math", "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "linux_api"},
+                 "implementation": {"local": "foreign_math"}, "expected_implementation": null,
+                 "arch": "x86_64", "os": "linux"},
+                {"op": "put_interface", "id": "macos_api",
+                 "name": "unified_two_target.macos_system", "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "macos_api"},
+                 "implementation": {"local": "foreign_system"}, "expected_implementation": null,
+                 "arch": "aarch64", "os": "macos"},
+                {"op": "set_entry_point", "implementation": {"local": "main"},
+                 "expected_implementation": null},
+            ],
+        })).unwrap();
+        let scope = json!({"workspace_id": id, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        let committed = server.call("commit_workspace", scope).unwrap();
+        let snapshot = committed["snapshot_id"].as_str().unwrap().to_owned();
+
+        // The Linux build resolves and links its own static archive and never
+        // probes the macOS backend: the missing macOS implementation of the
+        // macOS-only binding is not a Linux dependency, so the executable
+        // builds and runs.
+        install_staged_archive(state.path(), "linux-x86_64", &archive);
+        let built = server.call("build_package", json!({
+            "snapshot_id": snapshot, "target": "linux-x86_64",
+        })).unwrap();
+        assert_eq!(built["target"], "linux-x86_64", "{built}");
+        let imports = built["native_imports"].as_object().unwrap();
+        assert_eq!(imports.len(), 1, "{built}");
+        assert_eq!(imports.values().next().unwrap()["library"], "llmlang_two_target_math", "{built}");
+        let outcome = std::process::Command::new(built["artifact"].as_str().unwrap()).output().unwrap();
+        assert_eq!(outcome.status.code(), Some(1), "{}", outcome.status);
+
+        // The macOS build requires its own System SDK dependency: even with
+        // the Linux archive installed, the production resolver refuses the
+        // macOS target with its own missing-candidate diagnostic naming the
+        // exact slot and the macOS ABI.
+        let failure = server.call("build_package", json!({
+            "snapshot_id": snapshot, "target": "macos-aarch64",
+        })).unwrap_err();
+        assert_eq!(failure.code, "BuildFailed");
+        assert!(failure.message.contains(
+            "no eligible native artifact candidate for System:shared_library_only on macos-aarch64-c"),
+            "{failure}");
+
+        // Target isolation: the same archive installed only for the macOS
+        // target never satisfies the Linux slot — the Linux build fails with
+        // its own missing-candidate diagnostic while a macOS artifact of the
+        // same library exists.
+        fs::remove_file(
+            state.path().join("native-libraries/linux-x86_64/libllmlang_two_target_math.a"),
+        ).unwrap();
+        install_staged_archive(state.path(), "aarch64-macos", &archive);
+        let failure = server.call("build_package", json!({
+            "snapshot_id": snapshot, "target": "linux-x86_64",
+        })).unwrap_err();
+        assert_eq!(failure.code, "BuildFailed");
+        assert!(failure.message.contains(
+            "no eligible native artifact candidate for llmlang_two_target_math:static_library_only on linux-x86_64-sysv"),
+            "{failure}");
+    }
+
     /// Re-publish a committed unified snapshot under its own binding-version
     /// label with the selected import pin of one native-package slot changed
     /// to `new_pin`. The pin data is outside the VersionHash projection
