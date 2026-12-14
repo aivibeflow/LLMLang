@@ -45,8 +45,10 @@ jobs:
         with:
           name: llmlang-server-ci-binary
           path: draft/build/server/target/debug
-      - name: Restore executable permission
-        run: chmod +x draft/build/server/target/debug/llmlang-server
+      - name: Restore executable permissions
+        run: |
+          chmod +x draft/build/server/target/debug/llmlang-server
+          chmod +x draft/build/server/target/debug/llmlang-stage0
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "8.0.x"
@@ -79,6 +81,22 @@ jobs:
           MCP_SUITE: ${{ matrix.group }}
         run: |
           python -B draft/build/server/tests/mcp_e2e.py draft/build/server/target/debug/llmlang-server --suite "$MCP_SUITE"
+      - name: Qualify the unified-profile publication and Stage 0 path
+        if: matrix.group == 'authoring'
+        env:
+          PYTHONPATH: tools
+        run: >-
+          python -B draft/build/server/run_timing.py stage0-unified-gate --
+          python -B tools/bootstrap/unified_profile_gate.py
+          --checkout "$PWD" --output "$RUNNER_TEMP/unified-profile-gate"
+          --server draft/build/server/target/debug/llmlang-server
+          --stage0 draft/build/server/target/debug/llmlang-stage0
+      - name: Replay the Stage 0 compiler kernel regression
+        if: matrix.group == 'authoring'
+        run: >-
+          python -B draft/build/server/run_timing.py stage0-kernel-regression --
+          python -B draft/build/server/tests/stage0_kernel_e2e.py
+          draft/build/server/target/debug/llmlang-stage0
 
       - name: Save verification timings
         if: always()
