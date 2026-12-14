@@ -2910,6 +2910,14 @@ impl Server {
         run_timing::measure("mcp-stage", "import_package/validate loaded program", || {
             self.validate(&program)
         })?;
+        // Plan item 062: an imported unified package reconstructs its
+        // claimed SelectedManifest and recomputes the VersionHash over its
+        // own publication view, so substituted stamped tuples and content
+        // that does not re-project to the claimed manifest fail closed
+        // before the snapshot is admitted.
+        run_timing::measure("mcp-stage", "import_package/reconstruct published selection", || {
+            publication::check_import(self, &program)
+        })?;
         let (next, version, versions) = run_timing::measure(
             "mcp-stage", "import_package/stage state", || -> Result<_> {
                 let mut next = self.state.clone();
@@ -4926,6 +4934,256 @@ mod tests {
             error.message.contains("cyclic_a") && error.message.contains("cyclic_b"),
             "{error}",
         );
+    }
+
+    /// Build a unified package whose complete selection was stamped by the
+    /// production stamp: the exact structure family, one bound function
+    /// providing a contract, its interface, a staged C export and the
+    /// self-verifying VERSIONS row with the stamped BINDINGS,
+    /// STRUCTURE_BINDINGS and EXPORTS rows. Returns the program and the
+    /// identities the assertions use.
+    fn stamped_unified_fixture(state: &Path, name: &str) -> (Program, String, String) {
+        let mut package = Package::empty(Manifest {
+            language_version: llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+            dependencies: BTreeMap::new(),
+        })
+        .as_unified_profile()
+        .unwrap();
+        let declaration: llmlang_spg::structure::Declaration =
+            serde_json::from_value(json!({
+                "name": format!("{name}.Address"), "parents": [], "copy_policy": "copyable",
+                "fields": [{"name": "port", "type": "U16"}],
+            }))
+            .unwrap();
+        let row = llmlang_spg::structure_layout::exact_declaration_row(
+            &declaration, |_| unreachable!("scalar record"),
+        )
+        .unwrap();
+        let structure = row["struct_impl_hash"].as_str().unwrap().to_owned();
+        let target = llmlang_spg::structure_layout::TargetAbiProfile {
+            abi: llmlang_spg::LINUX_X86_64_C_ABI.into(),
+            version: 1,
+        };
+        let layout = llmlang_spg::structure_layout::ExactLayout::derive_record(
+            &structure,
+            &declaration,
+            target.clone(),
+            serde_json::from_value(json!({"port": {"byte_order": "net"}})).unwrap(),
+            |_| None,
+        )
+        .unwrap();
+        let type_hash = layout.type_hash().unwrap().to_owned();
+        for (table, key, value) in [
+            ("structures", structure.clone(), row),
+            ("structure_layouts", layout.layout_hash().to_owned(),
+                serde_json::to_value(&layout).unwrap()),
+            ("structure_types", type_hash.clone(),
+                json!({"type_hash": type_hash, "layout_hash": layout.layout_hash()})),
+            ("structure_bindings", declaration.name.clone(), json!({
+                "structure_name": declaration.name, "target_abi_profile": target,
+                "type_hash": type_hash,
+            })),
+        ] {
+            package.tables.get_mut(table).unwrap().insert(key, value);
+        }
+        let contract = changes::contract_identity(
+            &package.manifest, "function", &Value::Null, std::iter::empty(),
+        )
+        .unwrap();
+        package.tables.get_mut("contracts").unwrap().insert(contract.clone(), json!({
+            "contract_hash": contract, "contract_kind": "function",
+            "user_request_texts": [], "review_records": [],
+        }));
+        let interface = changes::interface_identity(&format!("{name}.I"), &contract).unwrap();
+        package.tables.get_mut("interfaces").unwrap().insert(interface.clone(), json!({
+            "interface_hash": interface, "name": format!("{name}.I"),
+            "public_contract_hash": contract,
+        }));
+        let signature = package
+            .stage_function_signature(&json!({"parameters": [], "result": "I64"}))
+            .unwrap();
+        let function = llmlang_spg::semantic_identity::SemanticFunction::new(
+            &signature,
+            json!({"encoding_version": 1, "body": {"parameters": [], "result": "i64",
+                "statements": [{"kind": "return", "value": {"kind": "i64", "value": 42}}]}}),
+            &contract, "", "",
+        )
+        .unwrap();
+        let implementation = function.impl_hash.clone();
+        package
+            .tables
+            .get_mut("functions")
+            .unwrap()
+            .insert(implementation.clone(), function.to_row().unwrap());
+        package.tables.get_mut("exports").unwrap().insert(interface.clone(), json!({
+            "interface_hash": interface,
+            "declaration": {"abi": llmlang_spg::LINUX_X86_64_C_ABI, "symbol": "llmlang_c_answer"},
+        }));
+        changes::stamp_unified_selection(
+            &mut package, None,
+            vec![(interface.clone(), String::new(), String::new(), implementation.clone())],
+        )
+        .unwrap();
+        let program = Program {
+            unified: true,
+            name: name.to_owned(),
+            selection: Selection {
+                binding_version: Some("1".into()),
+                entry_point: None,
+                publication_projection: false,
+            },
+            manifest: package.manifest,
+            tables: package.tables,
+        };
+        (program, implementation, structure)
+    }
+
+    /// Save one variant of the stamped fixture under its own snapshot
+    /// identity and import it into a fresh server.
+    fn import_variant(
+        server: &mut Server, state: &Path, program: &Program, name: &str,
+    ) -> Result<Value> {
+        let path = state.join(name);
+        llmlang_spg::save(&path, &program.package(), SaveOptions::default()).map_err(validation)?;
+        write_atomic(
+            &path.join("package.json"),
+            &PackageMetadata {
+                name: program.name.clone(),
+                selection: program.selection.clone(),
+                snapshot_id: snapshot_id(program)?,
+            },
+        )?;
+        server.call("import_package", json!({"path": path}))
+    }
+
+    /// A published unified package reconstructs its claimed SelectedManifest
+    /// and recomputes the VersionHash at import (plan item 062): a clean
+    /// package imports, and a package whose stamped tables or claimed
+    /// manifest no longer re-project to each other is rejected before the
+    /// snapshot is admitted.
+    #[test]
+    fn imported_unified_selection_reconstruction_rejects_tampering() {
+        let state = private_state_directory();
+        let mut server = Server::open(private_state_directory().path()).unwrap();
+        let (program, implementation, _structure) =
+            stamped_unified_fixture(state.path(), "stamp_import");
+        let imported = import_variant(&mut server, state.path(), &program, "clean").unwrap();
+        assert_eq!(imported["snapshot_id"], json!(snapshot_id(&program).unwrap()));
+        let snapshot = imported["snapshot_id"].as_str().unwrap().to_owned();
+        let stored = &server.state.snapshots[&snapshot];
+        let version_hash = stored.tables["versions"].keys().next().unwrap().clone();
+        assert_eq!(stored.tables["bindings"].values().next().unwrap()["version_hash"], json!(version_hash));
+        assert_eq!(stored.tables["exports"].values().next().unwrap()["version_hash"], json!(version_hash));
+        assert_eq!(
+            stored.tables["structure_bindings"].values().next().unwrap()["version_hash"],
+            json!(version_hash),
+        );
+
+        // A substituted binding tuple no longer matches the claimed manifest:
+        // the re-derived selection moves the VersionHash away from the stored
+        // row and the import fails closed. The row key follows the columns,
+        // so the substitution survives the record codec.
+        let tamper_binding = |program: &mut Program| {
+            let version_hash = program.tables["versions"].keys().next().unwrap().clone();
+            let binding_key = program.tables["bindings"].keys().next().unwrap().clone();
+            let interface = binding_key
+                .strip_prefix(&format!("{version_hash}:"))
+                .unwrap()
+                .strip_suffix(":").unwrap()
+                .to_owned();
+            let mut row = program.tables["bindings"][&binding_key].clone();
+            row["os"] = json!("linux");
+            let bindings = program.tables.get_mut("bindings").unwrap();
+            bindings.remove(binding_key.as_str());
+            bindings.insert(format!("{version_hash}:{interface}:linux"), row);
+        };
+        let (mut tampered, _, _) = stamped_unified_fixture(state.path(), "stamp_binding");
+        tamper_binding(&mut tampered);
+        let error =
+            import_variant(&mut server, state.path(), &tampered, "substituted_binding").unwrap_err();
+        assert!(error.message.contains("identities"), "{error}");
+        assert!(!server.state.snapshots.contains_key(&snapshot_id(&tampered).unwrap()));
+
+        // A substituted export declaration and a dropped structure binding
+        // row are rejected the same way.
+        let (mut tampered, _, _) = stamped_unified_fixture(state.path(), "stamp_export");
+        let export_key = tampered.tables["exports"].keys().next().unwrap().clone();
+        tampered.tables.get_mut("exports").unwrap().get_mut(&export_key).unwrap()
+            ["declaration"]["symbol"] = json!("llmlang_c_other");
+        let error =
+            import_variant(&mut server, state.path(), &tampered, "substituted_export").unwrap_err();
+        assert!(error.message.contains("identities"), "{error}");
+
+        let (mut tampered, _, _) = stamped_unified_fixture(state.path(), "stamp_structure");
+        let structure_key = tampered.tables["structure_bindings"].keys().next().unwrap().clone();
+        tampered.tables.get_mut("structure_bindings").unwrap().remove(&structure_key);
+        let error =
+            import_variant(&mut server, state.path(), &tampered, "dropped_structure").unwrap_err();
+        assert!(error.message.contains("identities"), "{error}");
+
+        // A tampered VERSIONS row is rejected before the import path even
+        // runs: the self-verifying record decode recomputes the VersionHash
+        // from the carried manifest bytes (U-VER-2).
+        let (mut tampered, _, _) = stamped_unified_fixture(state.path(), "stamp_hash");
+        let version_key = tampered.tables["versions"].keys().next().unwrap().clone();
+        let mut row = tampered.tables["versions"][&version_key].clone();
+        row["version_hash"] = json!("ab".repeat(32));
+        let versions = tampered.tables.get_mut("versions").unwrap();
+        versions.remove(version_key.as_str());
+        versions.insert("ab".repeat(32), row);
+        let path = state.path().join("substituted_hash");
+        llmlang_spg::save(&path, &tampered.package(), SaveOptions::default()).unwrap_err();
+        let outcome = llmlang_spg::load(&path, VERSIONS, LoadOptions::default());
+        assert!(outcome.is_err(), "the substituted version hash must fail the read");
+    }
+
+    /// The reconstruction itself (plan item 062, the graph/closure level): a
+    /// package whose rows no longer re-project to the claimed manifest — the
+    /// claimed manifest still recomputes its own VersionHash, but a row's
+    /// semantic content moved under it — fails the closure validation, and
+    /// the unmutated claim closes.
+    #[test]
+    fn imported_selection_closure_rejects_content_that_does_not_reproject() {
+        use llmlang_spg::selected_manifest::SelectedManifest;
+        let state = private_state_directory();
+        let (program, _implementation, _structure) =
+            stamped_unified_fixture(state.path(), "closure_import");
+        let server = Server::open(state.path()).unwrap();
+        publication::check_import(&server, &program).unwrap();
+
+        // The claimed manifest is untouched and self-consistent, but the
+        // contract row's request texts moved under it: the re-projection
+        // over the admitted graph no longer equals the claim.
+        let mut tampered = program.clone();
+        let contract = tampered.tables["contracts"].keys().next().unwrap().clone();
+        tampered.tables.get_mut("contracts").unwrap().get_mut(&contract).unwrap()
+            ["user_request_texts"] = json!(["a moved requirement text"]);
+        let error = publication::check_import(&server, &tampered).unwrap_err();
+        assert!(
+            error.message.contains("does not close over the declared roots"),
+            "{error}",
+        );
+
+        // A stranger manifest whose own hash is consistent is rejected as
+        // well: its version-stamped rows pin the original VersionHash, so
+        // the stranger's stamp dangles and admission fails closed.
+        let mut stranger = program.clone();
+        let (old_key, row) = {
+            let versions = &stranger.tables["versions"];
+            (versions.keys().next().unwrap().clone(), versions.values().next().unwrap().clone())
+        };
+        let mut claimed: SelectedManifest =
+            serde_json::from_value(row["selected_manifest"].clone()).unwrap();
+        claimed.bindings.clear();
+        let projection = claimed.projection().unwrap();
+        let new_hash = claimed.version_hash().unwrap();
+        let versions = stranger.tables.get_mut("versions").unwrap();
+        versions.remove(old_key.as_str());
+        versions.insert(new_hash.clone(), json!({
+            "version_hash": new_hash, "selected_manifest": projection,
+        }));
+        assert!(publication::check_import(&server, &stranger).is_err());
     }
 
     /// The multi-target publication fixture (plan items 041-043): the

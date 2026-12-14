@@ -1095,7 +1095,11 @@ impl Graph {
                 Row::ExactStructureBinding(row) => json!({"version_hash": row.version_hash,
                     "structure_name": row.structure_name, "target_abi_profile": row.target_abi_profile,
                     "type_hash": row.type_hash}),
-                Row::Version(_) | Row::Contract(_) => Value::Null,
+                // The unified profile stores the exact structure family for
+                // every edition (section 4.7), so its self-verifying version
+                // rows are the version keys the stamped structure bindings
+                // resolve against.
+                Row::Version(_) | Row::SelectedVersion(_) | Row::Contract(_) => Value::Null,
                 Row::Constant(row) => json!({"canonical_declaration": row.canonical_declaration}),
                 _ => continue,
             };

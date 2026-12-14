@@ -630,6 +630,39 @@ pub(super) fn check_revision(server: &Server, program: &Program) -> Result<()> {
     Ok(())
 }
 
+/// Reconstruct the SelectedManifest of an imported unified package and
+/// recompute its VersionHash at import (plan item 062, U-VER-2 to U-VER-6 at
+/// the publication level). The library's record codec already recomputed the
+/// VersionHash from the carried manifest bytes when the package was read
+/// (plan item 028); this check re-derives the same facts from the loaded
+/// rows instead of trusting the decode: the claimed manifest must be its own
+/// canonical projection, its recomputed VersionHash must equal the
+/// self-verifying VERSIONS row key, and the reconstruction — the selection
+/// recovered from the claimed manifest's explicit roots and keyed
+/// collections — must re-project identically over the package's own
+/// publication view, so substituted stamped tuples, content that does not
+/// re-project to the claimed manifest and orphans fail closed before the
+/// snapshot is admitted.
+pub(super) fn check_import(server: &Server, program: &Program) -> Result<()> {
+    if !program.unified {
+        return Ok(());
+    }
+    let version_hash = Server::unified_version_hash(program)?;
+    let row = &program.tables["versions"][version_hash];
+    let document = &row["selected_manifest"];
+    let claimed: llmlang_spg::selected_manifest::SelectedManifest =
+        serde_json::from_value(document.clone()).map_err(validation)?;
+    if claimed.projection().map_err(validation)? != *document {
+        return Err(validation("the claimed selected manifest is not its canonical projection"));
+    }
+    if claimed.version_hash().map_err(validation)? != version_hash {
+        return Err(validation("the claimed VersionHash does not match the carried manifest"));
+    }
+    let graph = publication_view(server, program)?;
+    validate_membership_closure(&graph, &claimed).map_err(validation)?;
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
