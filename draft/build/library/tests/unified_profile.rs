@@ -983,6 +983,93 @@ fn unified_linkage_matrix_resolves_every_combination_through_the_production_chai
 }
 
 #[test]
+fn unified_artifact_selection_is_reproducible_and_refuses_post_selection_fallback() {
+    use llmlang_spg::native_candidates::{
+        eligible_candidates, ArtifactForm, ArtifactProvenance, NativeArtifact,
+    };
+    use llmlang_spg::unified_imports::{Import, ImportType, Linkage};
+
+    const MACOS: &str = llmlang_spg::MACOS_AARCH64_C_ABI;
+
+    fn artifact(
+        form: ArtifactForm, provenance: ArtifactProvenance, version: &str, identity: &str,
+    ) -> NativeArtifact {
+        NativeArtifact {
+            library: "libc".into(),
+            abi: MACOS.into(),
+            form,
+            provenance,
+            version: Some(version.into()),
+            identity: identity.into(),
+        }
+    }
+
+    fn slot(kind: ImportType) -> Import {
+        Import { library: "libc".into(), kind, version: None }
+    }
+
+    let available = vec![
+        artifact(ArtifactForm::SharedLibrary, ArtifactProvenance::Staged, "1.0", "libc-shared-a"),
+        artifact(ArtifactForm::SharedLibrary, ArtifactProvenance::System, "2.0", "libc-shared-system"),
+        artifact(ArtifactForm::SharedLibrary, ArtifactProvenance::Staged, "2.0", "libc-shared-staged"),
+        artifact(ArtifactForm::StaticArchive, ArtifactProvenance::Staged, "1.0", "libc-static"),
+    ];
+    let eligible = eligible_candidates(&slot(ImportType::SharedLibraryFirst), MACOS, &available).unwrap();
+
+    // The deterministic choice is reproducible: the same candidate set
+    // selects the same artifact in repeated calls, and a reordered
+    // environment report selects the same artifact again. The fixed order is
+    // the greatest reported version, then staged over system, then the
+    // greatest artifact identity.
+    let chosen = eligible.select_artifact(Linkage::Shared).unwrap();
+    assert_eq!(chosen.identity, "libc-shared-staged");
+    for _ in 0..2 {
+        assert_eq!(eligible.select_artifact(Linkage::Shared).unwrap(), chosen);
+    }
+    let mut reordered = available.clone();
+    reordered.reverse();
+    let eligible = eligible_candidates(&slot(ImportType::SharedLibraryFirst), MACOS, &reordered).unwrap();
+    assert_eq!(eligible.select_artifact(Linkage::Shared).unwrap(), chosen);
+
+    // The greatest reported version wins over provenance and identity; the
+    // comparison is byte-wise with no semantic version interpretation.
+    let newer = vec![
+        artifact(ArtifactForm::SharedLibrary, ArtifactProvenance::Staged, "1.0", "libc-shared-a"),
+        artifact(ArtifactForm::SharedLibrary, ArtifactProvenance::System, "9.9", "libc-shared-z"),
+    ];
+    let eligible = eligible_candidates(&slot(ImportType::SharedLibraryOnly), MACOS, &newer).unwrap();
+    assert_eq!(eligible.select_artifact(Linkage::Shared).unwrap().identity, "libc-shared-z");
+
+    // A failed mandatory post-selection validation of the selected artifact
+    // blocks the build: the validator accepts every other candidate, so a
+    // retry with the second shared candidate or a fallback to the static
+    // form would succeed — the resolution still fails.
+    let eligible = eligible_candidates(&slot(ImportType::SharedLibraryFirst), MACOS, &available).unwrap();
+    let error = eligible
+        .resolve_artifact(|artifact| {
+            if artifact.identity == "libc-shared-staged" {
+                Err(llmlang_spg::Error::Invalid("machine validation rejected the selected artifact".into()))
+            } else {
+                Ok(())
+            }
+        })
+        .unwrap_err()
+        .to_string();
+    assert!(error.contains("machine validation rejected the selected artifact"), "{error}");
+
+    // A passing validation resolves the selected artifact with its actual
+    // linkage for the build receipt.
+    let resolved = eligible.resolve_artifact(|artifact| {
+        assert_eq!(artifact.identity, "libc-shared-staged");
+        Ok(())
+    }).unwrap();
+    assert_eq!(resolved.linkage, Linkage::Shared);
+    assert_eq!(resolved.artifact.identity, "libc-shared-staged");
+    assert_eq!(resolved.artifact.provenance, ArtifactProvenance::Staged);
+    assert_eq!(resolved.artifact.version.as_deref(), Some("2.0"));
+}
+
+#[test]
 fn canonical_projection_envelope_round_trips_through_the_wire() {
     use llmlang_spg::canonical_ast::{decode_body, encode_body, AstEnvelope};
     use llmlang_spg::semantic_identity::SemanticFunction;

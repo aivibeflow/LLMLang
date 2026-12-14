@@ -1,15 +1,18 @@
-//! Candidate model and linkage resolution for native library artifacts
-//! (ADR-073 plan items 048 and 049).
+//! Candidate model and production linkage resolution for native library
+//! artifacts (ADR-073 plan items 048–050).
 //!
 //! The model is pure: the caller supplies the artifact environment (which
 //! artifacts exist, in which form, from which provenance), and the model
 //! derives the candidates eligible for one exact import slot on one build
-//! target and resolves their linkage form. Filesystem discovery, catalog
-//! lookup and header-level machine checks stay outside this model: production
-//! discovery lives in the server build path (`resolve_archive`, SDK probes)
-//! and its resolver wiring is plan item 053. Every ineligible artifact is
-//! excluded before linkage selection; an empty eligible set, an unadmitted
-//! target or conflicting artifact identities fail closed.
+//! target, resolves their linkage form (049) and selects one concrete
+//! artifact deterministically (050). Filesystem discovery, catalog lookup
+//! and machine-level archive checks stay outside the model: production
+//! discovery lives in the server build path (`resolve_archive`, SDK probes),
+//! its resolver wiring is plan item 053, and the caller supplies the
+//! machine-level post-selection validation of `EligibleCandidates::
+//! resolve_artifact`. Every ineligible artifact is excluded before linkage
+//! selection; an empty eligible set, an unadmitted target or conflicting
+//! artifact identities fail closed.
 use crate::c_abi::{LINUX_X86_64_C_ABI, MACOS_AARCH64_C_ABI};
 use crate::unified_imports::{Import, ImportType, Linkage, validate_imports};
 use crate::{invalid, Result};
@@ -157,8 +160,10 @@ impl EligibleCandidates {
 ///    reports collapse only when every field agrees, and contradicting
 ///    reports fail closed.
 ///
-/// Machine-level archive checks (ELF/Mach-O headers, symbol definitions)
-/// remain mandatory post-selection validation in the production build path.
+/// Machine-level archive checks (ELF/Mach-O headers, symbol definitions,
+/// file readability) remain the caller-supplied mandatory post-selection
+/// validation of `EligibleCandidates::resolve_artifact` (plan item 050); the
+/// production build path owns these checks.
 pub fn eligible_candidates(
     slot: &Import,
     target_abi: &str,
@@ -327,6 +332,130 @@ pub fn resolve_imports(
     imports.iter()
         .map(|slot| Ok((slot.key(), resolve_import_slot(slot, target_abi, available)?)))
         .collect()
+}
+
+/// One concretely resolved native artifact (plan item 050): the linkage form
+/// actually selected for the build and the deterministic artifact choice.
+/// This is the record a build receipt carries (ADR-073): actual linkage plus
+/// the selected artifact's identity, provenance and version.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ResolvedArtifact {
+    /// Linkage form actually selected for the build.
+    pub linkage: Linkage,
+    /// The selected artifact candidate.
+    pub artifact: NativeCandidate,
+}
+
+impl EligibleCandidates {
+    /// Deterministic choice of one concrete artifact among the eligible
+    /// candidates of the selected linkage form (plan item 050).
+    ///
+    /// Selection rule, fixed and reproducible from the environment report
+    /// alone — the same candidate set always selects the same artifact:
+    /// 1. Artifact version: the greatest byte-wise (lexicographic) order of
+    ///    the exact reported version strings, and an artifact with no
+    ///    reported version loses to any reported version. The comparison is
+    ///    purely lexical with no semantic version interpretation; a pinned
+    ///    slot admits one exact version anyway, so this only breaks ties
+    ///    among unpinned reports.
+    /// 2. Provenance: staged providers win over system SDK providers — the
+    ///    build environment staged the artifact deliberately, while a system
+    ///    SDK provider is the residual SDK fallback.
+    /// 3. Artifact identity: the greatest byte-wise identity breaks any
+    ///    remaining tie. Identity is unique within the candidate set, so the
+    ///    order is total and independent of the environment's report order.
+    pub fn select_artifact(&self, linkage: Linkage) -> Result<&NativeCandidate> {
+        let form = linkage_form(linkage);
+        self.candidates.iter()
+            .filter(|candidate| candidate.form == form)
+            .max_by(|left, right| candidate_rank(left).cmp(&candidate_rank(right)))
+            .ok_or_else(|| {
+                invalid(format!(
+                    "no eligible {} candidate for {}:{} on {}",
+                    if linkage == Linkage::Shared { "shared" } else { "static" },
+                    self.library,
+                    self.kind.as_str(),
+                    self.abi
+                ))
+            })
+    }
+
+    /// Resolve the concrete artifact through the full chain (plan items 049
+    /// and 050): linkage selection over eligible availability, the
+    /// deterministic artifact choice, then mandatory post-selection
+    /// validation. The model first re-derives the selected candidate's
+    /// structural consistency with the resolved slot and the selected
+    /// linkage (`validate_selected`), then applies the caller's machine-level
+    /// validation (ELF/Mach-O headers, symbol definitions, readability — the
+    /// production build path owns these checks, and the same hook carries
+    /// contract verification once wired). Any failure after linkage selection
+    /// fails the whole resolution: the model never retries another candidate
+    /// of the same form and never falls back to the other linkage form
+    /// (ADR-073), because availability was fixed before selection.
+    pub fn resolve_artifact(
+        &self,
+        validate: impl FnOnce(&NativeCandidate) -> Result<()>,
+    ) -> Result<ResolvedArtifact> {
+        let linkage = self.select_linkage_for_slot()?;
+        let artifact = self.select_artifact(linkage)?;
+        validate_selected(self, linkage, artifact)?;
+        validate(artifact)?;
+        Ok(ResolvedArtifact { linkage, artifact: artifact.clone() })
+    }
+}
+
+/// The artifact form of one selected linkage form.
+fn linkage_form(linkage: Linkage) -> ArtifactForm {
+    match linkage {
+        Linkage::Shared => ArtifactForm::SharedLibrary,
+        Linkage::Static => ArtifactForm::StaticArchive,
+    }
+}
+
+/// The deterministic selection rank of one candidate (plan item 050): the
+/// reported version (greatest first, no reported version lowest), the
+/// provenance (staged above system) and the artifact identity (greatest
+/// first). Identity is unique within a candidate set, so the rank is a total
+/// order and the choice never depends on the environment's report order.
+fn candidate_rank(candidate: &NativeCandidate) -> (Option<&str>, u8, &str) {
+    (
+        candidate.version.as_deref(),
+        match candidate.provenance {
+            ArtifactProvenance::System => 0,
+            ArtifactProvenance::Staged => 1,
+        },
+        candidate.identity.as_str(),
+    )
+}
+
+/// Mandatory post-selection structural validation of the model (plan item
+/// 050): the selected candidate must still identify the exact resolved slot,
+/// the requested target and the selected linkage form. The candidate set is
+/// constructed by `eligible_candidates`, so this re-derivation fails only on
+/// an internally inconsistent candidate report; it is the gate the caller's
+/// machine-level validation joins, and its failure is terminal — no other
+/// candidate is tried.
+fn validate_selected(
+    candidates: &EligibleCandidates,
+    linkage: Linkage,
+    artifact: &NativeCandidate,
+) -> Result<()> {
+    let form = linkage_form(linkage);
+    if artifact.library != candidates.library
+        || artifact.kind != candidates.kind
+        || artifact.abi != candidates.abi
+        || artifact.form != form
+        || artifact.identity.is_empty()
+    {
+        return Err(invalid(format!(
+            "selected native artifact {} is inconsistent with the resolved slot {}:{} on {}",
+            artifact.identity,
+            candidates.library,
+            candidates.kind.as_str(),
+            candidates.abi
+        )));
+    }
+    Ok(())
 }
 
 #[cfg(test)]
@@ -626,5 +755,123 @@ mod tests {
         let unselected = vec![slot("builtin", ImportType::NativePackage, None)];
         let error = resolve_imports(&unselected, MACOS, &available).unwrap_err().to_string();
         assert!(error.contains("package import builtin has no selected version"), "{error}");
+    }
+
+    #[test]
+    fn artifact_selection_is_reproducible_and_ordered() {
+        use ArtifactProvenance::*;
+        // System providers exist only on macOS aarch64, so the ordering
+        // environments run on that target.
+        let shared = |provenance: ArtifactProvenance, version: Option<&str>, identity: &str| {
+            artifact("libc", MACOS, ArtifactForm::SharedLibrary, provenance, version, identity)
+        };
+        let available = vec![
+            shared(Staged, Some("1.0"), "libc-shared-a"),
+            shared(System, Some("2.0"), "libc-shared-z"),
+            shared(Staged, None, "libc-shared-m"),
+            artifact("libc", MACOS, ArtifactForm::StaticArchive, Staged, Some("1.0"), "libc-static"),
+        ];
+        let eligible = eligible_candidates(&slot("libc", ImportType::SharedLibraryFirst, None), MACOS, &available).unwrap();
+
+        // The fixed rule: greatest reported version, then staged over
+        // system, then greatest identity. The same set selects the same
+        // artifact in repeated calls.
+        let chosen = eligible.select_artifact(Linkage::Shared).unwrap();
+        assert_eq!(chosen.identity, "libc-shared-z");
+        for _ in 0..2 {
+            assert_eq!(eligible.select_artifact(Linkage::Shared).unwrap(), chosen);
+        }
+
+        // The choice is independent of the environment report order.
+        let mut reordered = available.clone();
+        reordered.reverse();
+        let eligible = eligible_candidates(&slot("libc", ImportType::SharedLibraryFirst, None), MACOS, &reordered).unwrap();
+        assert_eq!(eligible.select_artifact(Linkage::Shared).unwrap(), chosen);
+
+        // Equal versions prefer staged over system.
+        let equal = vec![
+            shared(Staged, Some("2.0"), "libc-shared-a"),
+            shared(System, Some("2.0"), "libc-shared-z"),
+        ];
+        let eligible = eligible_candidates(&slot("libc", ImportType::SharedLibraryFirst, None), MACOS, &equal).unwrap();
+        assert_eq!(eligible.select_artifact(Linkage::Shared).unwrap().identity, "libc-shared-a");
+
+        // Equal version and provenance prefer the greater artifact identity.
+        let tie = vec![
+            shared(Staged, Some("2.0"), "libc-shared-a"),
+            shared(Staged, Some("2.0"), "libc-shared-z"),
+        ];
+        let eligible = eligible_candidates(&slot("libc", ImportType::SharedLibraryFirst, None), MACOS, &tie).unwrap();
+        assert_eq!(eligible.select_artifact(Linkage::Shared).unwrap().identity, "libc-shared-z");
+
+        // The static form selects its own candidates.
+        assert_eq!(
+            eligible_candidates(&slot("libc", ImportType::StaticLibraryOnly, None), MACOS, &available)
+                .unwrap()
+                .select_artifact(Linkage::Static)
+                .unwrap()
+                .identity,
+            "libc-static"
+        );
+
+        // A form with no eligible candidate fails closed naming slot, form
+        // and target.
+        let error = eligible_candidates(&slot("libc", ImportType::StaticLibraryOnly, None), MACOS, &tie)
+            .unwrap()
+            .select_artifact(Linkage::Static)
+            .unwrap_err()
+            .to_string();
+        assert!(
+            error.contains("no eligible static candidate for libc:static_library_only on macos-aarch64-c"),
+            "{error}"
+        );
+    }
+
+    #[test]
+    fn validation_failure_blocks_without_fallback() {
+        use ArtifactProvenance::*;
+        let available = vec![
+            artifact("libc", MACOS, ArtifactForm::SharedLibrary, Staged, Some("2.0"), "libc-shared"),
+            artifact("libc", MACOS, ArtifactForm::SharedLibrary, Staged, Some("1.0"), "libc-shared-old"),
+            artifact("libc", MACOS, ArtifactForm::StaticArchive, Staged, Some("1.0"), "libc-static"),
+        ];
+        let eligible = eligible_candidates(&slot("libc", ImportType::SharedLibraryFirst, None), MACOS, &available).unwrap();
+
+        // The selected shared artifact fails the mandatory post-selection
+        // validation: the resolution fails and never retries the second
+        // shared candidate nor falls back to the static form.
+        let error = eligible
+            .resolve_artifact(|artifact| {
+                if artifact.identity == "libc-shared" {
+                    Err(invalid("machine validation rejected the selected artifact"))
+                } else {
+                    Ok(())
+                }
+            })
+            .unwrap_err()
+            .to_string();
+        assert!(error.contains("machine validation rejected the selected artifact"), "{error}");
+
+        // A static-only policy fails the same way with no other form to
+        // fall back to.
+        let only = eligible_candidates(&slot("libc", ImportType::StaticLibraryOnly, None), MACOS, &available).unwrap();
+        let error = only
+            .resolve_artifact(|artifact| {
+                assert_eq!(artifact.identity, "libc-static");
+                Err(invalid("static artifact unreadable"))
+            })
+            .unwrap_err()
+            .to_string();
+        assert!(error.contains("static artifact unreadable"), "{error}");
+
+        // A passing validation resolves the selected artifact with its
+        // actual linkage.
+        let resolved = eligible.resolve_artifact(|artifact| {
+            assert_eq!(artifact.identity, "libc-shared");
+            Ok(())
+        }).unwrap();
+        assert_eq!(resolved.linkage, Linkage::Shared);
+        assert_eq!(resolved.artifact.identity, "libc-shared");
+        assert_eq!(resolved.artifact.provenance, Staged);
     }
 }
