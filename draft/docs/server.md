@@ -280,14 +280,14 @@ Read successful values from `result.structuredContent`. The result also includes
 
 | Tool | Arguments | Use |
 | --- | --- | --- |
-| `create_package` | `name`, `language_version` | Create a package and open an empty workspace. |
+| `create_package` | `name`, `language_version`; optional `unified` | Create a package and open an empty workspace. Pass `unified: true` to register a unified-profile package; see [Author a unified-profile package](#author-a-unified-profile-package). |
 | `import_package` | `path` | Load and validate a source package and register its snapshot. |
 | `open_workspace` | `snapshot_id` | Open an isolated working revision from a known snapshot. |
 | `inspect_workspace` | `workspace_id` | Read the revision, binding version, manifest, exports, and entry point. |
 | `inspect_spg` | Optional `snapshot_id` or `workspace_id`, `mode`, `table`, and `key` | List published package snapshots or inspect the SPG tables and call graph for a selected snapshot or workspace. |
-| `apply_change_set` | `workspace_id`, `expected_revision`, `idempotency_key`, `operations` | Resolve the batch and derive call compatibility obligations. Validate the complete candidate SPG before advancing the workspace revision. Returns the new revision, local-to-canonical identity mappings, affected function identities, and non-blocking `diagnostics` — currently `DuplicateFunctionBody` recommendations for staged duplicate bodies, with candidate hashes and a compatibility status (`proven`, `incompatible`, or `not_checked`) established from immutable identities only; they never reject the change set and require no waiver. |
-| `verify_workspace` | `workspace_id`, `expected_revision`; optional `run_process_cases` | Verify the exact open revision. The outer `report` has `ok` and a nested verifier `report` with proof, native assumption and process evidence. When the report produces package rows, `run_ids` lists their keys. |
-| `commit_workspace` | `workspace_id`, `expected_revision`; optional `run_process_cases` | Recheck the exact revision. Publish the source-backed package with its verification records when it meets the evidence policy. |
+| `apply_change_set` | `workspace_id`, `expected_revision`, `idempotency_key`, `operations` | Resolve the batch and derive call compatibility obligations. Validate the complete candidate SPG before advancing the workspace revision. Returns the new revision, local-to-canonical identity mappings, affected function identities, and non-blocking `diagnostics` — currently `DuplicateFunctionBody` recommendations for staged duplicate bodies, with candidate hashes and a compatibility status (`proven`, `incompatible`, or `not_checked`) established from immutable identities only; they never reject the change set and require no waiver. On a unified candidate the same operations author unified IMPORTS rows (`put_import`, `remove_import`) and lower braced `put_function` source bodies into stored canonical-AST bodies. |
+| `verify_workspace` | `workspace_id`, `expected_revision`; optional `run_process_cases` | Verify the exact open revision. The outer `report` has `ok` and a nested verifier `report` with proof, native assumption and process evidence. When the report produces package rows, `run_ids` lists their keys. A unified candidate also carries the diagnostic-only `publication_projection` and `changed_package_pins` fields. |
+| `commit_workspace` | `workspace_id`, `expected_revision`; optional `run_process_cases` | Recheck the exact revision. Publish the source-backed package with its verification records when it meets the evidence policy. A unified publication is content-addressed: no manual binding-version label is required, the response carries the content-derived `version_hash` beside the `snapshot_id`, republishing identical content reuses the published package, and the response reports `changed_package_pins` for a unified candidate. |
 | `build_package` | `snapshot_id`, `target` | Build a committed or imported snapshot for `linux-x86_64`. Returns an `artifact` path, `verification_status`, and an `exports` map of public names to Rust symbols. Executables also return `debug_artifact`, an adjacent file with the extracted debug information. |
 | `upgrade_server` | `version` and `idempotency_key`, or `operation_id` | Start or poll an approved upgrade through the MCP supervisor. |
 
@@ -344,6 +344,69 @@ Every Change Set validates the resulting graph, including its dependencies,
 object identities, exports, entry point, and resolved calls. A rejected batch
 leaves the workspace revision and graph intact. Contract proofs run in `verify_workspace` and are required by
 `commit_workspace` before publication.
+
+### Author a unified-profile package
+
+Pass `unified: true` to `create_package` with the language version
+`2.5.8.1.1`. A unified-profile package declares no manifest dependency map:
+dependencies are IMPORTS rows authored through the Change Set, and the
+content-addressed publication below replaces the manual binding-version
+label.
+
+Declare an import with `put_import {library, type, version?}`; it creates or
+replaces the exact `(library, type)` row in place. `remove_import
+{library, type}` removes the row and fails while a foreign declaration
+references it. The closed import type list is `native_package`,
+`shared_library_only`, `shared_library_first`, `static_library_only`, and
+`static_library_first`; the row's own type is its linkage policy. The
+optional `version` pins the exact selected version: the provider's
+content-addressed VersionHash for a `native_package` slot, or the stored
+native-library version for the native-library types. Historical candidates
+keep their provider-shaped `put_import` row, and a unified candidate rejects
+that shape.
+
+```json
+{"op":"put_import","library":"org.pkg.io","type":"native_package","version":"<provider VersionHash>"}
+```
+
+Author functions with `put_function` and a braced scalar source body. The
+server lowers the body into the canonical AST and stores only the resolved
+AST, so the qualified spelling is never kept as source text. A qualified
+package call `slot.interface` resolves against the candidate's declared
+`native_package` slots: an unknown spelling, an undeclared slot, or an
+ambiguous requirement fails the change set, and provider versions stay
+outside the function identity. Declare a native-library foreign function
+with the canonical foreign body
+`{"foreign":{"library":"m","type":"static_library_first","symbol":"sqrt","callingConvention":"C"}}`;
+the declaration resolves its exact `(library, type)` IMPORTS row, and
+`c_import` is not available on a unified candidate.
+
+A unified publication is content-addressed. `set_version` is optional: it
+records an alias label for the historical resolver and human-readable
+listings and never enters the identity. `commit_workspace` computes the
+Snapshot ID and VersionHash from the selection itself, publishes under the
+Snapshot ID, and reuses the published package when identical content is
+republished. The response carries `version_hash` beside `snapshot_id`.
+
+To upgrade a dependency, import the new provider snapshot, re-put its
+`put_import` row with the new exact VersionHash pin, and verify. The verify
+and commit responses report `changed_package_pins` — the sorted `added`,
+`removed`, and `changed` `native_package` slots relative to the workspace's
+base snapshot. An unpinned slot resolves to the single authorized snapshot;
+several candidate snapshots make the resolution fail with the candidate
+snapshot IDs listed. Every published snapshot of one
+`(package, VersionHash)` pair is retained, so an older exact pin keeps
+replaying.
+
+Reuse an existing implementation instead of staging a duplicate body. The
+non-blocking `DuplicateFunctionBody` advisory in the `apply_change_set`
+response (see the tool table above) lists candidate implementations with
+their compatibility status and, when a candidate exists in a published
+package accessible to the caller, its `context`: the package name, binding
+version, and the interface that publishes it. Import that package and call
+through the qualified spelling, or reuse the exact identity, instead of
+authoring a second copy; a duplicate with a separate ImplHash stays
+admissible, so the advisory never blocks.
 
 ## Function descriptions and caller derivations
 

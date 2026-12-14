@@ -387,8 +387,17 @@ fn duplicate_warning_schema() -> Value {
                 "enum": ["proven", "incompatible", "not_checked"],
                 "description": "Established only from immutable identities: proven marks the exact ImplHash match; incompatible marks a differing signature or contract identity; not_checked marks the same body under a different target scope and claims no equivalence.",
             })),
+            ("context", json!({"oneOf": [
+                record(&[
+                    ("package", string()),
+                    ("version", string()),
+                    ("interface", string()),
+                ], &["interface"], false),
+                {"type": "null"},
+            ], "description":
+                "Published location of the candidate among packages accessible to the caller: the package name, its binding version and, when a binding publishes the implementation, the interface name. Present only for a candidate with a published row; only names and versions are disclosed, never a body or contract content. Import that package and call through the qualified spelling or reuse the exact identity instead of staging a second copy."})),
         ],
-        &[],
+        &["context"],
         false,
     );
     record(
@@ -406,6 +415,28 @@ fn duplicate_warning_schema() -> Value {
 
 fn nullable(schema: Value) -> Value {
     json!({"anyOf": [schema, {"type": "null"}]})
+}
+
+/// Wire schema of the diagnostic-only `changed_package_pins` report carried
+/// by the verify and commit responses (plan item 070, ADR-073): the sorted
+/// added, removed and changed `native_package` import pins of a unified
+/// candidate relative to its workspace base snapshot. Diagnostic-only data —
+/// it never fails a revision and is not a publication path.
+fn package_pins_schema() -> Value {
+    let names = || json!({"type": "array", "items": string()});
+    json!({"oneOf": [
+        record(&[
+            ("available", json!({"const": true})),
+            ("added", names()),
+            ("removed", names()),
+            ("changed", names()),
+        ], &[], false),
+        record(&[
+            ("available", json!({"const": false})),
+            ("reason", string()),
+        ], &[], false),
+    ], "description":
+        "Report of the candidate's `native_package` import pins relative to the workspace base snapshot (unified candidates only; historical candidates carry no pin report): the sorted added, removed and changed library names, or `available: false` with a `reason` when the comparison could not run."})
 }
 
 fn object_ref() -> Value {
@@ -565,11 +596,29 @@ fn operation_schema() -> Value {
     let mut function = put("put_function", &[
         ("signature", string()),
         ("canonical_body", json!({"oneOf": [
-            string(),
+            json!({"type": "string", "minLength": 1, "description":
+                "Canonical source body. On a unified candidate it must be a braced scalar source body: the server lowers it into the canonical AST and stores only the resolved AST, with qualified package calls resolved against the candidate's declared IMPORTS slots (the spelling is never kept as source text)."}),
             {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/statement"}},
-            record(&[("foreign", record(&[("import", object_ref()), ("symbol", string())], &[], false))], &[], false),
+            record(&[("foreign", json!({"oneOf": [
+                record(&[("import", object_ref()), ("symbol", string())], &[], false),
+                record(&[
+                    ("library", string()),
+                    ("type", json!({"enum": [
+                        "shared_library_only", "shared_library_first",
+                        "static_library_only", "static_library_first",
+                    ]})),
+                    ("symbol", json!({"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"})),
+                    ("callingConvention", json!({"const": "C"})),
+                ], &[], false),
+            ], "description":
+                "Historical profiles declare the `import` reference shape. A unified-profile candidate declares the ADR-073 fields (a native-library import policy, the exact symbol and the C calling convention); the declaration must resolve its exact `(library, type)` IMPORTS row."}))], &[], false),
         ]})),
-        ("c_import", import_declaration),
+        ("c_import", {
+            let mut declaration = import_declaration;
+            declaration["description"] = json!(
+                "Historical C import declaration; a unified-profile function cannot declare a C import.");
+            declaration
+        }),
         ("provided_contract", object_ref()),
         ("arch", json!({"type": "string", "pattern": "^[A-Za-z0-9_-]*$", "default": ""})),
         ("os", json!({"type": "string", "pattern": "^[A-Za-z0-9_-]*$", "default": ""})),
@@ -599,7 +648,7 @@ fn operation_schema() -> Value {
     ], &[]);
     json!({"oneOf": [
         operation("set_version", &[
-            ("version", json!({"type": "string", "description": "Label for the package's binding set."})),
+            ("version", json!({"type": "string", "description": "Label for the package's binding set. Optional for a unified candidate: it records an alias label for the historical resolver and human-readable listings and never enters the content-addressed identity."})),
             ("expected_version", nullable(string())),
         ], &[]),
         operation("pin_dependency", &[
@@ -884,7 +933,7 @@ fn tools() -> Vec<Value> {
     vec![
         tool(
             "create_package",
-            "Open an empty in-memory scalar workspace.",
+            "Open an empty in-memory scalar workspace. Pass `unified: true` to register a unified-profile package instead: it authors unified IMPORTS rows through `put_import`/`remove_import`, stores canonical-AST function bodies, and publishes content-addressed snapshots without a binding-version label. See llmlang://doc/server.md.",
             record(
                 &[
                     ("name", string()),
@@ -892,7 +941,7 @@ fn tools() -> Vec<Value> {
                     (
                         "unified",
                         json!({"type": "boolean", "description":
-                            "register the workspace as a unified-profile package"}),
+                            "Register the workspace as a unified-profile package: unified `put_import`/`remove_import` authoring, canonical-AST bodies, and content-addressed publication without a manual binding-version label. The unified scalar authoring surface is currently scoped to language version 2.5.8.1.1."}),
                     ),
                 ],
                 &["unified"],
@@ -975,6 +1024,12 @@ fn tools() -> Vec<Value> {
                     ("workspace_id", string()),
                     ("revision", revision()),
                     ("report", object()),
+                    (
+                        "publication_projection",
+                        json!({"type": "object", "description":
+                            "Diagnostic-only ADR-075 membership projection: `available: true` with the stamped `version_hash` and canonical `projection`, or `available: false` with a `reason`; `build_closures` reports the per-target required build closure. Never written to the wire or a publication path."}),
+                    ),
+                    ("changed_package_pins", package_pins_schema()),
                     ("cache_stats", cache_stats_schema()),
                     ("run_ids", json!({"type": "array", "items": string()})),
                     (
@@ -994,7 +1049,7 @@ fn tools() -> Vec<Value> {
                         }}),
                     ),
                 ],
-                &["run_ids"],
+                &["changed_package_pins", "run_ids"],
                 true,
             ),
         ),
@@ -1004,13 +1059,18 @@ fn tools() -> Vec<Value> {
             mutation(),
             record(
                 &[
-                    ("snapshot_id", string()),
-                    ("version", string()),
+                    ("snapshot_id", json!({"type": "string", "minLength": 1, "description":
+                        "Content-derived Snapshot ID. A unified destination follows the Snapshot ID, so republishing identical content reuses the published package instead of conflicting."})),
+                    ("version", nullable(json!({"type": "string", "description":
+                        "Binding-version alias label recorded by `set_version`; null when the unified publication never set one. A unified publication does not require a label — the identity follows the content-addressed Snapshot ID and VersionHash."}))),
+                    ("version_hash", json!({"type": "string", "description":
+                        "Content-addressed VersionHash stamped into the published VERSIONS row (unified publications); absent for a historical publication."})),
+                    ("changed_package_pins", package_pins_schema()),
                     ("package_path", string()),
                     ("revision", revision()),
                     ("cache_stats", cache_stats_schema()),
                 ],
-                &[],
+                &["version_hash", "changed_package_pins"],
                 true,
             ),
         ),

@@ -346,7 +346,10 @@ Configure the verifier before starting the server. Set
 1. Connect to the server and use `tools/list` and `resources/templates/list`
    to discover the interface. For a local session, use the [Python MCP client](#run-the-python-mcp-client).
    Call `create_package` with `language_version: "0.1.0.0.0"`. Keep the returned `workspace_id` and
-   `revision`.
+   `revision`. For a unified-profile package, pass `unified: true` with
+   language version `2.5.8.1.1` and follow
+   [Author a unified-profile package](server.md#author-a-unified-profile-package)
+   instead of the manifest dependency flow.
 2. Describe the behavior with typed signatures, contracts, and implementation
    bodies. Submit the batch with `apply_change_set`, the current
    `expected_revision`, and a fresh idempotency key. Pin the exact callee
