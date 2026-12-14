@@ -126,7 +126,7 @@ fn explicit_unified_registration_rejects_dependencies() {
 }
 
 #[test]
-fn unified_packages_fail_closed_outside_the_identified_read_path() {
+fn unified_packages_fail_closed_on_graph_admission() {
     let root = tempfile::tempdir().unwrap();
     let path = root.path().join("unified");
     write_empty_package(&path, &unified_manifest(CALLABLE_EFFECTS_LANGUAGE_VERSION));
@@ -146,16 +146,6 @@ fn unified_packages_fail_closed_outside_the_identified_read_path() {
         .to_string();
     assert!(
         error.contains("unified profile graph admission is not implemented"),
-        "{error}"
-    );
-
-    // The write path is not wired yet; a unified package is never written
-    // under a historical profile name.
-    let error = save(&root.path().join("out"), &package, SaveOptions::default())
-        .unwrap_err()
-        .to_string();
-    assert!(
-        error.contains("unified profile package publication is not wired yet"),
         "{error}"
     );
 }
@@ -202,4 +192,167 @@ fn manifests_reject_members_that_no_profile_admits() {
     .unwrap_err()
     .to_string();
     assert!(error.contains("unknown field `imports_hint`"), "{error}");
+}
+
+fn unified_import_fixtures() -> Vec<llmlang_spg::unified_imports::Import> {
+    use llmlang_spg::unified_imports::{Import, ImportType};
+    [
+        ImportType::NativePackage,
+        ImportType::SharedLibraryOnly,
+        ImportType::SharedLibraryFirst,
+        ImportType::StaticLibraryOnly,
+        ImportType::StaticLibraryFirst,
+    ]
+    .into_iter()
+    .map(|kind| Import {
+        library: format!("exact.{}", kind.as_str()),
+        kind,
+        version: Some(if kind == ImportType::NativePackage {
+            "ab".repeat(32)
+        } else {
+            "1.2".into()
+        }),
+    })
+    .collect()
+}
+
+#[test]
+fn all_five_import_types_round_trip_through_the_unified_read_path() {
+    use llmlang_spg::unified_imports::{self, Import, ImportType};
+    use llmlang_spg::{content_hash, load_record};
+
+    let root = tempfile::tempdir().unwrap();
+    let manifest = Manifest {
+        language_version: CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+        language_component_registry_digest: language_component_registry_digest(),
+        dependencies: Default::default(),
+    };
+    let imports = unified_import_fixtures();
+    let mut package = Package::empty(manifest).as_unified_profile().unwrap();
+    package.tables.insert(
+        "imports".into(),
+        unified_imports::to_rows(&imports, true).unwrap(),
+    );
+
+    let path = root.path().join("unified");
+    save(&path, &package, SaveOptions { write_text_dump: true }).unwrap();
+
+    // The stored manifest carries exactly the three members of the unified
+    // shape, with the profile member equal to the language version.
+    let stored = fs::read_to_string(path.join("manifest.json")).unwrap();
+    assert_eq!(
+        stored,
+        format!(
+            r#"{{"profile":"{}","language_version":"{}","language_component_registry_digest":"{}"}}"#,
+            CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            language_component_registry_digest()
+        ) + "\n"
+    );
+
+    let versions = &[CALLABLE_EFFECTS_LANGUAGE_VERSION];
+    let loaded = load(&path, versions, LoadOptions::default()).unwrap();
+    assert!(loaded.is_unified_profile());
+    assert_eq!(loaded, package);
+    assert_eq!(loaded.tables["imports"], package.tables["imports"]);
+
+    // The wire bytes of every stored row are the unified record, and the
+    // codec round-trips all five import types.
+    for import in &imports {
+        let raw = import.encode_record().unwrap();
+        assert_eq!(Import::decode_record(&raw).unwrap(), *import);
+        assert_eq!(Import::decode_record(&raw).unwrap().key(), import.key());
+    }
+
+    // Every row resolves through the single-record read path with its
+    // (library, type) storage key.
+    for (key, row) in &package.tables["imports"] {
+        let hash = content_hash(key, row).unwrap();
+        let found = load_record(&path, versions, "imports", &hash, None)
+            .unwrap()
+            .unwrap();
+        assert_eq!(found, (key.clone(), row.clone()));
+        assert_eq!(ImportType::parse(row["type"].as_str().unwrap()).unwrap().as_str(), key.rsplit(':').next().unwrap());
+    }
+
+    // The text dump uses the Protobuf JSON mapping and never carries an
+    // excluded field.
+    let text = fs::read_to_string(path.join("imports.json")).unwrap();
+    assert!(text.contains(r#""type":"native_package""#), "{text}");
+    for excluded in ["importHash", "callingConvention", "provider", "abi"] {
+        assert!(!text.contains(excluded), "{excluded} leaked: {text}");
+    }
+
+    // The stored rows stay canonical: an excluded or unknown column, a key
+    // that does not match (library, type), and an unresolved published
+    // native_package slot all fail the publication.
+    let mutate_first_import = |package: &mut Package, change: &dyn Fn(&mut serde_json::Value)| {
+        let row = package.tables.get_mut("imports").unwrap()
+            .values_mut().next().unwrap();
+        change(row);
+    };
+    for (name, change) in [
+        (
+            "excluded-column",
+            (&|row: &mut serde_json::Value| {
+                row["importHash"] = serde_json::json!("f".repeat(64));
+            }) as &dyn Fn(&mut serde_json::Value),
+        ),
+        (
+            "wrong-key",
+            (&|row: &mut serde_json::Value| {
+                row["library"] = serde_json::json!("other.package");
+            }) as &dyn Fn(&mut serde_json::Value),
+        ),
+        (
+            "unresolved-slot",
+            (&|row: &mut serde_json::Value| {
+                row.as_object_mut().unwrap().remove("version");
+            }) as &dyn Fn(&mut serde_json::Value),
+        ),
+        (
+            "unknown-type",
+            (&|row: &mut serde_json::Value| {
+                row["type"] = serde_json::json!("unknown");
+            }) as &dyn Fn(&mut serde_json::Value),
+        ),
+    ] {
+        let mut broken = package.clone();
+        mutate_first_import(&mut broken, change);
+        let error = save(&root.path().join(name), &broken, SaveOptions::default())
+            .unwrap_err()
+            .to_string();
+        assert!(!error.is_empty());
+    }
+}
+
+#[test]
+fn unified_manifests_reject_the_dependencies_member_even_when_empty() {
+    // Rule R-1: a dependencies member, empty or not, is rejected before any
+    // table is read.
+    let root = tempfile::tempdir().unwrap();
+    for (name, dependencies) in [("empty", "{}"), ("filled", r#"{"builtin":"0.4.32"}"#)] {
+        let path = root.path().join(format!("deps-{name}"));
+        let manifest = format!(
+            r#"{{"profile":"{}","language_version":"{}","language_component_registry_digest":"{}","dependencies":{}}}"#,
+            CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            language_component_registry_digest(),
+            dependencies
+        );
+        write_empty_package(&path, &manifest);
+        let error = load(
+            &path,
+            &[CALLABLE_EFFECTS_LANGUAGE_VERSION],
+            LoadOptions::default(),
+        )
+        .unwrap_err()
+        .to_string();
+        assert!(
+            error.contains(
+                "carries exactly the profile, language_version and language_component_registry_digest"
+            ),
+            "{error}"
+        );
+    }
 }

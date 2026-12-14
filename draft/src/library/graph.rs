@@ -634,6 +634,7 @@ impl Graph {
         for (source, object) in self.objects.iter().enumerate() {
             if let Row::Constant(row) = &object.row {
                 super::check_semantic_record(
+                    WireProfile::for_manifest(&self.manifest),
                     &self.manifest, "constants", &row.constant_hash,
                     &serde_json::json!({"name": row.name, "canonical_declaration": row.canonical_declaration}),
                 )?;

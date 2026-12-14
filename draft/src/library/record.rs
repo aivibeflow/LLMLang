@@ -46,8 +46,10 @@ pub(crate) fn validate_staged_scheduling_rule(row: &Value) -> Result<()> {
     Ok(())
 }
 
-// This codec is separate from V17's ImportRecord. Adoption by the package
-// wire profile requires a profile migration, including functions and receipts.
+// This codec is separate from V17's ImportRecord. The unified profile wires
+// it into its own IMPORTS dump (plan item 025); a historical profile never
+// decodes a unified row with it, and no reader converts between the two
+// record shapes (rules R-3 and R-5).
 pub fn encode_unified_import(row: &crate::unified_imports::Import) -> Result<Vec<u8>> {
     crate::unified_imports::validate_imports(std::slice::from_ref(row), false)?;
     Ok(wire::UnifiedImportRecord {
@@ -70,6 +72,29 @@ pub fn decode_unified_import(raw: &[u8]) -> Result<crate::unified_imports::Impor
         return Err(invalid("noncanonical unified import Protobuf record"));
     }
     Ok(row)
+}
+
+/// Encode one unified IMPORTS logical row. The logical row is the canonical
+/// `Import` JSON (`library`, `type`, optional `version`) keyed by the
+/// `(library, type)` storage key, the same form the `unified_imports`
+/// helpers produce. Unknown or excluded columns (`importHash`, ABI,
+/// calling convention, provider) fail the strict serde deserialization.
+pub(crate) fn encode_unified_import_row(key: &str, row: &Value) -> Result<Vec<u8>> {
+    let import: crate::unified_imports::Import = serde_json::from_value(row.clone())
+        .map_err(|error| invalid(format!("imports: {error}")))?;
+    if import.key() != key {
+        return Err(invalid("imports: row key does not match primary key columns"));
+    }
+    encode_unified_import(&import)
+}
+
+/// Decode one unified IMPORTS record into its storage key and canonical
+/// logical row. The codec rejects missing required fields, unknown type
+/// spellings, unknown Protobuf fields and noncanonical bytes.
+pub(crate) fn decode_unified_import_row(raw: &[u8]) -> Result<(String, Value)> {
+    let import = decode_unified_import(raw)?;
+    let key = import.key();
+    Ok((key, serde_json::to_value(&import)?))
 }
 
 #[cfg(test)]

@@ -42,7 +42,7 @@ pub use signature::{
 pub use record::content_hash;
 mod verification_certificate;
 pub use verification_certificate::VerificationCertificate;
-use record::{digest, TableRecord as Record, WireProfile};
+use record::{decode_unified_import_row, digest, encode_unified_import_row, TableRecord as Record, WireProfile};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::BTreeMap;
@@ -223,7 +223,13 @@ impl Package {
         let signatures = tables.get("function_signatures")
             .ok_or_else(|| invalid("missing system dependency signature table"))?;
         for (hash, row) in signatures {
-            check_semantic_record(dependency, "function_signatures", hash, row)?;
+            check_semantic_record(
+                WireProfile::for_manifest(dependency),
+                dependency,
+                "function_signatures",
+                hash,
+                row,
+            )?;
         }
         self.legacy_signatures.extend(signatures.keys().cloned());
         Ok(())
@@ -269,14 +275,36 @@ struct PackageManifest {
     dependencies: BTreeMap<String, String>,
 }
 
+/// The exact on-disk manifest of a unified-profile package (specification
+/// section 5.2): exactly these three members, in this order, with the
+/// `profile` member equal to the `language_version` value (I-2). A
+/// `dependencies` member is prohibited, empty or not (R-1).
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct UnifiedPackageManifest {
+    profile: String,
+    language_version: String,
+    language_component_registry_digest: String,
+}
+
 fn read_manifest(path: &Path, supported_versions: &[&str]) -> Result<(Manifest, WireProfile)> {
-    let manifest: PackageManifest = serde_json::from_slice(&read_metadata(&path.join(MANIFEST))?)?;
+    let data = read_metadata(&path.join(MANIFEST))?;
+    let manifest: PackageManifest = serde_json::from_slice(&data)?;
     let result = Manifest {
         language_version: manifest.language_version,
         language_component_registry_digest: manifest.language_component_registry_digest,
         dependencies: manifest.dependencies,
     };
     let profile = WireProfile::identify(&manifest.profile, &result.language_version)?;
+    if profile == WireProfile::Unified {
+        // Rule R-1: a unified manifest carries exactly the three permitted
+        // members; a dependencies member, even an empty one, is rejected.
+        serde_json::from_slice::<UnifiedPackageManifest>(&data).map_err(|_| {
+            invalid(
+                "a unified profile manifest carries exactly the profile, language_version and language_component_registry_digest members",
+            )
+        })?;
+    }
     check_manifest(&result, supported_versions)?;
     Ok((result, profile))
 }
@@ -297,15 +325,14 @@ fn package_profile(manifest: &Manifest, tables: &Tables) -> Result<WireProfile> 
 
 /// Write a complete package and publish it at a new directory.
 pub fn save(path: &Path, package: &Package, options: SaveOptions) -> Result<()> {
-    // The unified write path arrives with the codec wiring (plan item 025).
-    // Failing closed here never writes a unified package under a historical
-    // profile name.
-    if package.is_unified_profile() {
+    check_manifest(&package.manifest, &[&package.manifest.language_version])?;
+    let unified = package.is_unified_profile();
+    if unified && !package.manifest.dependencies.is_empty() {
+        // A unified manifest prohibits dependencies, empty or not (R-1).
         return Err(invalid(
-            "unified profile package publication is not wired yet",
+            "a unified profile manifest cannot declare dependencies",
         ));
     }
-    check_manifest(&package.manifest, &[&package.manifest.language_version])?;
     if !valid_table_layout(&package.tables) {
         return Err(invalid(
             "package must contain exactly the repository profile tables",
@@ -313,17 +340,35 @@ pub fn save(path: &Path, package: &Package, options: SaveOptions) -> Result<()> 
     }
     check_local_rows(package)?;
     let staging = stage(path)?;
-    let profile = package_profile(&package.manifest, &package.tables)?;
-    let manifest = PackageManifest {
-        profile: profile.name().into(),
-        language_version: package.manifest.language_version.clone(),
-        language_component_registry_digest: package
-            .manifest
-            .language_component_registry_digest
-            .clone(),
-        dependencies: package.manifest.dependencies.clone(),
+    let profile = if unified {
+        // The unified profile is explicit; it is never inferred from the
+        // table set (plan items 024 and 025).
+        WireProfile::Unified
+    } else {
+        package_profile(&package.manifest, &package.tables)?
     };
-    write_json(File::create(staging.path().join(MANIFEST))?, &manifest)?;
+    if unified {
+        let manifest = UnifiedPackageManifest {
+            profile: package.manifest.language_version.clone(),
+            language_version: package.manifest.language_version.clone(),
+            language_component_registry_digest: package
+                .manifest
+                .language_component_registry_digest
+                .clone(),
+        };
+        write_json(File::create(staging.path().join(MANIFEST))?, &manifest)?;
+    } else {
+        let manifest = PackageManifest {
+            profile: profile.name().into(),
+            language_version: package.manifest.language_version.clone(),
+            language_component_registry_digest: package
+                .manifest
+                .language_component_registry_digest
+                .clone(),
+            dependencies: package.manifest.dependencies.clone(),
+        };
+        write_json(File::create(staging.path().join(MANIFEST))?, &manifest)?;
+    }
     for (table, rows) in &package.tables {
         let mut dump = BufWriter::new(File::create(dump_path(staging.path(), table))?);
         dump.write_all(MAGIC)?;
@@ -331,9 +376,19 @@ pub fn save(path: &Path, package: &Package, options: SaveOptions) -> Result<()> 
         let mut offset = MAGIC.len() as u64;
         let mut text = TextDump::open(staging.path(), table, options.write_text_dump)?;
         for (key, row) in rows {
-            let record = Record::new_for(profile, table, key, row)?;
-            check_semantic_record(&package.manifest, table, key, row)?;
-            let raw = record.encode_to_vec();
+            let (raw, projection) = if unified && table == "imports" {
+                // The unified IMPORTS dump stores `UnifiedImportRecord`
+                // frames keyed by `(library, type)`; the text projection of
+                // the message equals the canonical logical row.
+                check_semantic_record(profile, &package.manifest, table, key, row)?;
+                let raw = encode_unified_import_row(key, row)?;
+                (raw, row.clone())
+            } else {
+                let record = Record::new_for(profile, table, key, row)?;
+                check_semantic_record(profile, &package.manifest, table, key, row)?;
+                let raw = record.encode_to_vec();
+                (raw, record.proto_json())
+            };
             if raw.len() > MAX_RECORD {
                 return Err(invalid("record exceeds byte limit"));
             }
@@ -346,7 +401,7 @@ pub fn save(path: &Path, package: &Package, options: SaveOptions) -> Result<()> 
             dump.write_all(&hash)?;
             dump.write_all(&compressed)?;
             offset += HEADER + compressed.len() as u64;
-            text.record(&record)?;
+            text.record(&projection)?;
         }
         dump.flush()?;
         text.finish()?;
@@ -382,7 +437,7 @@ pub fn load(path: &Path, supported_versions: &[&str], options: LoadOptions<'_>) 
             text.is_some(),
         )?;
         let observed = scan(path, &manifest, profile, table, |frame| {
-            output.record(&frame.record)?;
+            output.record(&frame.text)?;
             rows.insert(frame.key, frame.row);
             Ok(())
         })?;
@@ -411,7 +466,25 @@ pub fn load(path: &Path, supported_versions: &[&str], options: LoadOptions<'_>) 
     Ok(package)
 }
 
-fn check_semantic_record(manifest: &Manifest, table: &str, key: &str, row: &Value) -> Result<()> {
+fn check_semantic_record(
+    profile: WireProfile,
+    manifest: &Manifest,
+    table: &str,
+    key: &str,
+    row: &Value,
+) -> Result<()> {
+    if profile == WireProfile::Unified && table == "imports" {
+        // The unified IMPORTS row is the canonical flat `Import` JSON keyed
+        // by `(library, type)`; unknown or excluded columns fail the strict
+        // deserialization. A stored unified package is a published snapshot,
+        // so a native_package row must carry its selected version (U-IMP-3).
+        let import: crate::unified_imports::Import = serde_json::from_value(row.clone())
+            .map_err(|error| invalid(format!("imports: {error}")))?;
+        if import.key() != key {
+            return Err(invalid("imports: row key does not match primary key columns"));
+        }
+        return crate::unified_imports::validate_imports(std::slice::from_ref(&import), true);
+    }
     if table == "function_signatures" {
         let text = row["function_signature_content"]
             .as_str()
@@ -432,8 +505,14 @@ fn check_semantic_record(manifest: &Manifest, table: &str, key: &str, row: &Valu
 fn check_local_rows(package: &Package) -> Result<()> {
     constant::validate_names(package.tables["constants"].values())?;
     if let Some(imports) = package.tables.get("imports") {
-        for (key, row) in imports {
-            c_abi::check_import_row(&package.manifest, key, &row["provider"])?;
+        if package.is_unified_profile() {
+            // The unified IMPORTS table holds canonical flat rows keyed by
+            // `(library, type)`; a stored package is published (U-IMP-3).
+            crate::unified_imports::from_rows(imports, true)?;
+        } else {
+            for (key, row) in imports {
+                c_abi::check_import_row(&package.manifest, key, &row["provider"])?;
+            }
         }
     }
     for function in package.tables["functions"].values() {
@@ -488,9 +567,12 @@ pub fn load_record(
         return Ok(None);
     };
     if let Some((key, row)) = cache.and_then(|cache| cache.get(hash)) {
-        check_semantic_record(&manifest, table, key, row)?;
-        let record = Record::new_for(profile, table, key, row)?;
-        let size = record.encode_to_vec().len();
+        check_semantic_record(profile, &manifest, table, key, row)?;
+        let size = if profile == WireProfile::Unified && table == "imports" {
+            encode_unified_import_row(key, row)?.len()
+        } else {
+            Record::new_for(profile, table, key, row)?.encode_to_vec().len()
+        };
         if size > MAX_RECORD || hex::encode(digest(key, row)?) != hash {
             return Err(invalid(
                 "cached record content hash mismatch or invalid size",
@@ -510,7 +592,10 @@ pub fn load_record(
 }
 
 struct Frame {
-    record: Record,
+    /// The Protobuf JSON projection rendered for the text dump. Unified
+    /// IMPORTS rows carry their canonical logical row, which equals the
+    /// message projection.
+    text: Value,
     key: String,
     row: Value,
     hash: [u8; 32],
@@ -558,13 +643,25 @@ fn read_frame(
     if raw_bytes.len() != raw {
         return Err(invalid("decompressed record size mismatch"));
     }
-    let (record, key, row) = Record::parse_for(profile, table, &raw_bytes)?;
-    check_semantic_record(manifest, table, &key, &row)?;
-    if digest(&key, &row)? != hash {
-        return Err(invalid("record content hash mismatch"));
-    }
+    let (text, key, row) = if profile == WireProfile::Unified && table == "imports" {
+        // Rule R-3: the unified reader decodes its own IMPORTS table with
+        // the unified codec alone, never with the historical ImportRecord.
+        let (key, row) = decode_unified_import_row(&raw_bytes)?;
+        check_semantic_record(profile, manifest, table, &key, &row)?;
+        if digest(&key, &row)? != hash {
+            return Err(invalid("record content hash mismatch"));
+        }
+        (row.clone(), key, row)
+    } else {
+        let (record, key, row) = Record::parse_for(profile, table, &raw_bytes)?;
+        check_semantic_record(profile, manifest, table, &key, &row)?;
+        if digest(&key, &row)? != hash {
+            return Err(invalid("record content hash mismatch"));
+        }
+        (record.proto_json(), key, row)
+    };
     Ok(Frame {
-        record,
+        text,
         key,
         row,
         hash,
@@ -722,13 +819,13 @@ impl TextDump {
         Ok(Self(output, true))
     }
 
-    fn record(&mut self, record: &Record) -> Result<()> {
+    fn record(&mut self, text: &Value) -> Result<()> {
         if let Some(output) = &mut self.0 {
             if !self.1 {
                 output.write_all(b",")?;
             }
             output.write_all(b"\n")?;
-            serde_json::to_writer(output, &record.proto_json())?;
+            serde_json::to_writer(output, text)?;
             self.1 = false;
         }
         Ok(())
