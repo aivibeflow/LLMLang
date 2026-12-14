@@ -46,6 +46,39 @@ pub fn implementation_hash(signature: &str, body: &str, contract: &str, arch: &s
     identity("llmlang-implementation/v2", &input)
 }
 
+/// Identity of a package-private static variable (U-SV-2, ADR-062). The
+/// owning package name is an explicit input of admission (U-SV-5): it is
+/// not a manifest member and it is never inferred from a directory name,
+/// so the caller supplies it alongside the manifest's language version and
+/// registry digest. A change of the initializer changes this hash, the
+/// publication's VersionHash through the selected manifest's
+/// `static_variables` list, and the snapshot, and leaves every ImplHash
+/// unchanged (U-SV-4).
+pub fn static_variable_hash(
+    package: &str,
+    language_version: &str,
+    registry_digest: &str,
+    name: &str,
+    struct_impl_hash: &str,
+    canonical_initializer: &str,
+) -> Result<String> {
+    if package.is_empty() {
+        return Err(invalid("static variable requires an owning package name"));
+    }
+    if name.is_empty() || canonical_initializer.is_empty() {
+        return Err(invalid("static variable requires a name and an initializer"));
+    }
+    crate::check_hash(struct_impl_hash)?;
+    identity("llmlang-static-variable-v1", &json!({
+        "name": name,
+        "struct_impl_hash": struct_impl_hash,
+        "canonical_initializer": canonical_initializer,
+        "package": package,
+        "language_version": language_version,
+        "language_component_registry_digest": registry_digest,
+    }))
+}
+
 /// Identity-bearing logical FUNCTIONS row for the new profile. Its input
 /// AST must have been produced by the semantic frontend; hash validation is
 /// not a substitute for checking AST semantics or resolved references.
@@ -213,6 +246,73 @@ mod tests {
         json!({"encoding_version":1,"body":{"parameters":[],"result":"i64",
             "statements":[{"kind":"return","value":{"kind":"i64","value":value}}]}})
     }
+    #[test]
+    fn static_variable_identity_binds_the_explicit_package_name() {
+        // Pinned U-SV-2 vector, cross-checked with an independent Python
+        // SHA-256 script over the canonical JSON preimage (specification
+        // section 4.6). The owning package name is an explicit input
+        // (U-SV-5), so the vector fixes one package spelling.
+        assert_eq!(
+            crate::language_component_registry_digest(),
+            "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+        );
+        let hash = static_variable_hash(
+            "example.pkg",
+            crate::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            &crate::language_component_registry_digest(),
+            "counter",
+            &"cd".repeat(32),
+            "Pair { first: 0, second: 0 }",
+        ).unwrap();
+        assert_eq!(hash, "90111c5ed8a8aa849a71d7d0b3fb30b20c09c8e47eea67acc5063ffa911a2a20");
+
+        // Every identity input moves the hash: the initializer (U-SV-4),
+        // the name, the structure and the owning package.
+        let changed = |name: &str, initializer: &str, package: &str| static_variable_hash(
+            package, crate::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            &crate::language_component_registry_digest(),
+            name, &"cd".repeat(32), initializer,
+        ).unwrap();
+        assert_ne!(hash, changed("counter", "Pair { first: 1, second: 0 }", "example.pkg"));
+        assert_ne!(hash, changed("total", "Pair { first: 0, second: 0 }", "example.pkg"));
+        assert_ne!(hash, changed("counter", "Pair { first: 0, second: 0 }", "other.pkg"));
+
+        // The registry digest and the language version enter the preimage.
+        assert_ne!(hash, static_variable_hash(
+            "example.pkg", crate::SIMD_LANGUAGE_VERSION,
+            &crate::language_component_registry_digest(),
+            "counter", &"cd".repeat(32), "Pair { first: 0, second: 0 }",
+        ).unwrap());
+        assert_ne!(hash, static_variable_hash(
+            "example.pkg", crate::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            &"00".repeat(32),
+            "counter", &"cd".repeat(32), "Pair { first: 0, second: 0 }",
+        ).unwrap());
+
+        // The structure hash must be a digest, and the package name, the
+        // name and the initializer are required inputs.
+        assert!(static_variable_hash(
+            "example.pkg", crate::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            &crate::language_component_registry_digest(),
+            "counter", "not-a-hash", "Pair { first: 0, second: 0 }",
+        ).is_err());
+        assert!(static_variable_hash(
+            "", crate::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            &crate::language_component_registry_digest(),
+            "counter", &"cd".repeat(32), "Pair { first: 0, second: 0 }",
+        ).is_err());
+        assert!(static_variable_hash(
+            "example.pkg", crate::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            &crate::language_component_registry_digest(),
+            "", &"cd".repeat(32), "Pair { first: 0, second: 0 }",
+        ).is_err());
+        assert!(static_variable_hash(
+            "example.pkg", crate::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            &crate::language_component_registry_digest(),
+            "counter", &"cd".repeat(32), "",
+        ).is_err());
+    }
+
     #[test]
     fn semantic_rows_and_transactional_duplicate_index() {
         let sig = "ab".repeat(32);

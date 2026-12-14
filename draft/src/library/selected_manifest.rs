@@ -162,7 +162,12 @@ impl SelectedManifest {
         if self.profile.is_empty() {
             return Err(invalid("missing semantic profile"));
         }
-        validate_imports(&self.imports, true)?;
+        // The manifest projection carries import slots without versions
+        // (U-IMP-6, U-VER-5): the rows of a published snapshot's IMPORTS
+        // table carry the selected versions and enforce that requirement
+        // (U-IMP-3) where the snapshot is stored and read, never inside the
+        // hashed manifest.
+        validate_imports(&self.imports, false)?;
         let implementations = hashes(&self.implementations)?;
         let imports = self.imports.iter().map(|row| json!({"library":row.library,"type":row.kind})).collect::<Vec<_>>();
         let bindings = versioned_rows(&self.bindings, &["interface_hash", "arch", "os"], |row: &FunctionBinding| {

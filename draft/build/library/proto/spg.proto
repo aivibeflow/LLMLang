@@ -195,6 +195,16 @@ message SelectedVersionRecord {
   optional bytes selected_manifest = 2;
 }
 
+// Unified profile STATIC_VARIABLES row (ADR-062, specification sections 4.6
+// and 5.8). All four columns are required (U-SV-1); the semantic hash binds
+// the owning package name as an explicit admission input (U-SV-2, U-SV-5).
+message StaticVariableRecord {
+  optional string static_variable_hash = 1;
+  optional string name = 2;
+  optional string struct_impl_hash = 3;
+  optional string canonical_initializer = 4;
+}
+
 message CImportProvider {
   optional string abi = 1;
   optional string linkage = 2;

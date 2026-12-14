@@ -20,6 +20,8 @@ const DUMP_MAGIC: &[u8] = b"LLSPG\x0b\r\n";
 fn unified_tables() -> Vec<&'static str> {
     let mut tables: Vec<_> = TABLES.to_vec();
     tables.push("imports");
+    // The unified profile carries the closed 17-table set (T-1).
+    tables.push("static_variables");
     tables
 }
 
@@ -708,4 +710,638 @@ fn unified_version_identity_substitution_fails_closed() {
     stage_row(&mut broken, version_hash, row);
     let error = save_error("profile-mismatch", &broken);
     assert!(error.contains("does not match the package manifest"), "{error}");
+}
+
+#[test]
+fn unified_static_variable_rows_round_trip_through_the_unified_read_path() {
+    use llmlang_spg::semantic_identity::static_variable_hash;
+    use llmlang_spg::{content_hash, load_record};
+
+    let root = tempfile::tempdir().unwrap();
+    let manifest = Manifest {
+        language_version: CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+        language_component_registry_digest: language_component_registry_digest(),
+        dependencies: Default::default(),
+    };
+    // The owning package name is an explicit admission input (U-SV-5); the
+    // test supplies one so the rows carry real U-SV-2 identities.
+    let static_hash = |name: &str, initializer: &str| {
+        static_variable_hash(
+            "example.pkg",
+            CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            &language_component_registry_digest(),
+            name,
+            &"cd".repeat(32),
+            initializer,
+        )
+        .unwrap()
+    };
+    let mut statics = llmlang_spg::Rows::new();
+    for (name, initializer) in [
+        ("counter", "Pair { first: 0, second: 0 }"),
+        ("total", "Pair { first: 0, second: 7 }"),
+    ] {
+        let hash = static_hash(name, initializer);
+        statics.insert(
+            hash.clone(),
+            serde_json::json!({
+                "static_variable_hash": hash, "name": name,
+                "struct_impl_hash": "cd".repeat(32),
+                "canonical_initializer": initializer,
+            }),
+        );
+    }
+    let mut package = Package::empty(manifest).as_unified_profile().unwrap();
+    package.tables.insert("static_variables".into(), statics);
+
+    let path = root.path().join("unified");
+    save(&path, &package, SaveOptions { write_text_dump: true }).unwrap();
+
+    let versions = &[CALLABLE_EFFECTS_LANGUAGE_VERSION];
+    let loaded = load(&path, versions, LoadOptions::default()).unwrap();
+    assert!(loaded.is_unified_profile());
+    assert_eq!(loaded, package);
+
+    // Every row resolves through the single-record read path with its
+    // static_variable_hash storage key.
+    for (key, row) in &package.tables["static_variables"] {
+        let hash = content_hash(key, row).unwrap();
+        assert_eq!(
+            load_record(&path, versions, "static_variables", &hash, None)
+                .unwrap()
+                .unwrap(),
+            (key.clone(), row.clone()),
+        );
+    }
+
+    // The text dump carries the lower camelCase members of specification
+    // section 5.9.
+    let text = fs::read_to_string(path.join("static_variables.json")).unwrap();
+    for member in ["staticVariableHash", "name", "structImplHash", "canonicalInitializer"] {
+        assert!(text.contains(&format!(r#""{member}""#)), "{member}: {text}");
+    }
+    assert!(!text.contains("versionHash"), "no version stamp leaks: {text}");
+
+    // The strict row rules (U-SV-1): a wrong primary key, an unknown or
+    // missing column, a non-ASCII or non-identifier name, a non-ASCII or
+    // empty initializer, a digest column outside the repository spelling
+    // and a duplicate name all fail the publication.
+    let mutate_first = |package: &mut Package, change: &dyn Fn(&mut serde_json::Value)| {
+        let row = package
+            .tables
+            .get_mut("static_variables")
+            .unwrap()
+            .values_mut()
+            .next()
+            .unwrap();
+        change(row);
+    };
+    for (name, change) in [
+        (
+            "wrong-key",
+            (&|row: &mut serde_json::Value| {
+                row["static_variable_hash"] = serde_json::json!("12".repeat(32));
+            }) as &dyn Fn(&mut serde_json::Value),
+        ),
+        (
+            "unknown-column",
+            (&|row: &mut serde_json::Value| {
+                row["version_hash"] = serde_json::json!("12".repeat(32));
+            }) as &dyn Fn(&mut serde_json::Value),
+        ),
+        (
+            "missing-column",
+            (&|row: &mut serde_json::Value| {
+                row.as_object_mut().unwrap().remove("canonical_initializer");
+            }) as &dyn Fn(&mut serde_json::Value),
+        ),
+        (
+            "non-ascii-name",
+            (&|row: &mut serde_json::Value| {
+                row["name"] = serde_json::json!("zähler");
+            }) as &dyn Fn(&mut serde_json::Value),
+        ),
+        (
+            "non-identifier-name",
+            (&|row: &mut serde_json::Value| {
+                row["name"] = serde_json::json!("9lives");
+            }) as &dyn Fn(&mut serde_json::Value),
+        ),
+        (
+            "non-ascii-initializer",
+            (&|row: &mut serde_json::Value| {
+                row["canonical_initializer"] = serde_json::json!("Pair { first: 0, second: zéro }");
+            }) as &dyn Fn(&mut serde_json::Value),
+        ),
+        (
+            "empty-initializer",
+            (&|row: &mut serde_json::Value| {
+                row["canonical_initializer"] = serde_json::json!("");
+            }) as &dyn Fn(&mut serde_json::Value),
+        ),
+        (
+            "bad-structure-hash",
+            (&|row: &mut serde_json::Value| {
+                row["struct_impl_hash"] = serde_json::json!("not-a-hash");
+            }) as &dyn Fn(&mut serde_json::Value),
+        ),
+    ] {
+        let mut broken = package.clone();
+        mutate_first(&mut broken, change);
+        let error = save(&root.path().join(name), &broken, SaveOptions::default())
+            .unwrap_err()
+            .to_string();
+        assert!(!error.is_empty(), "{name}");
+    }
+
+    // The name is unique in the owning package (U-SV-1). The twin row is a
+    // self-consistent row (key, hash and initializer agree) that reuses the
+    // name of the first row.
+    let mut duplicated = package.clone();
+    let (twin_key, twin_row) = {
+        let rows = duplicated.tables.get("static_variables").unwrap();
+        let (_, row) = rows.iter().next().unwrap();
+        let name = row["name"].as_str().unwrap().to_owned();
+        let initializer = "Pair { first: 1, second: 1 }";
+        let hash = static_hash(&name, initializer);
+        (
+            hash.clone(),
+            serde_json::json!({
+                "static_variable_hash": hash, "name": name,
+                "struct_impl_hash": "cd".repeat(32),
+                "canonical_initializer": initializer,
+            }),
+        )
+    };
+    duplicated
+        .tables
+        .get_mut("static_variables")
+        .unwrap()
+        .insert(twin_key, twin_row);
+    let error = save(&root.path().join("duplicate-name"), &duplicated, SaveOptions::default())
+        .unwrap_err()
+        .to_string();
+    assert!(error.contains("duplicate static variable name"), "{error}");
+}
+
+/// A unified package staged with rows in every one of the 17 tables of the
+/// closed profile set: the unified imports, functions, versions and static
+/// variables plus all historical tables through their unchanged encodings.
+fn complete_unified_package() -> llmlang_spg::Package {
+    use llmlang_spg::constant::{self, Declaration};
+    use llmlang_spg::semantic_identity::SemanticFunction;
+    use llmlang_spg::selected_manifest::SelectedManifest;
+    use llmlang_spg::structure_layout::{exact_declaration_row, ExactLayout, TargetAbiProfile};
+    use llmlang_spg::unified_imports::{ForeignDeclaration, Import, ImportType};
+
+    let manifest = Manifest {
+        language_version: CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+        language_component_registry_digest: language_component_registry_digest(),
+        dependencies: Default::default(),
+    };
+    let mut package = Package::empty(manifest).as_unified_profile().unwrap();
+
+    // Signatures, functions and a contract for the identity chain.
+    let signature = package
+        .stage_function_signature(&serde_json::json!({"parameters": [], "result": "I64"}))
+        .unwrap();
+    let contract = "aa".repeat(32);
+    let interface = "cd".repeat(32);
+    let scalar = SemanticFunction::new(
+        &signature,
+        serde_json::json!({"encoding_version":1,"body":{"parameters":[],"result":"i64",
+            "statements":[{"kind":"return","value":{"kind":"i64","value":42}}]}}),
+        &contract, "", "",
+    )
+    .unwrap();
+    let declaration = ForeignDeclaration {
+        library: "System".into(),
+        kind: ImportType::SharedLibraryOnly,
+        symbol: "write".into(),
+        calling_convention: "C".into(),
+    };
+    let foreign = SemanticFunction::new(
+        &signature,
+        declaration.canonical_body().unwrap(),
+        &contract, "x86_64", "linux",
+    )
+    .unwrap();
+    let mut functions = llmlang_spg::Rows::new();
+    functions.insert(scalar.impl_hash.clone(), scalar.to_row().unwrap());
+    functions.insert(foreign.impl_hash.clone(), foreign.to_row().unwrap());
+    package.tables.insert("functions".into(), functions);
+
+    // The exact structure family carries its own messages under the
+    // unified profile (specification section 4.7).
+    let structure_declaration: llmlang_spg::structure::Declaration =
+        serde_json::from_value(serde_json::json!({
+            "name": "example.Address", "parents": [], "copy_policy": "copyable",
+            "fields": [{"name": "family", "type": "U16"}, {"name": "port", "type": "U16"}],
+        }))
+        .unwrap();
+    let structure_row =
+        exact_declaration_row(&structure_declaration, |_| unreachable!()).unwrap();
+    let structure = structure_row["struct_impl_hash"].as_str().unwrap().to_owned();
+    let target_abi_profile = TargetAbiProfile {
+        abi: llmlang_spg::LINUX_X86_64_C_ABI.into(),
+        version: 1,
+    };
+    let layout = ExactLayout::derive_record(
+        &structure,
+        &structure_declaration,
+        target_abi_profile.clone(),
+        serde_json::from_value(serde_json::json!({})).unwrap(),
+        |_| None,
+    )
+    .unwrap();
+    let type_hash = layout.type_hash().unwrap();
+    package
+        .tables
+        .get_mut("structures")
+        .unwrap()
+        .insert(structure.clone(), structure_row);
+    package
+        .tables
+        .get_mut("structure_layouts")
+        .unwrap()
+        .insert(
+            layout.layout_hash().to_owned(),
+            serde_json::to_value(&layout).unwrap(),
+        );
+    package
+        .tables
+        .get_mut("structure_types")
+        .unwrap()
+        .insert(
+            type_hash.clone(),
+            serde_json::json!({
+                "type_hash": type_hash, "layout_hash": layout.layout_hash(),
+            }),
+        );
+
+    // Static variables with real U-SV-2 identities over the structure row.
+    let static_hash = |name: &str, initializer: &str| {
+        llmlang_spg::semantic_identity::static_variable_hash(
+            "example.pkg",
+            CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            &language_component_registry_digest(),
+            name,
+            &structure,
+            initializer,
+        )
+        .unwrap()
+    };
+    let mut statics = llmlang_spg::Rows::new();
+    let mut static_hashes = Vec::new();
+    for (name, initializer) in [
+        ("address", "Address { family: 0, port: 0 }"),
+        ("backup", "Address { family: 10, port: 1 }"),
+    ] {
+        let hash = static_hash(name, initializer);
+        static_hashes.push(hash.clone());
+        statics.insert(
+            hash.clone(),
+            serde_json::json!({
+                "static_variable_hash": hash, "name": name,
+                "struct_impl_hash": structure,
+                "canonical_initializer": initializer,
+            }),
+        );
+    }
+    package.tables.insert("static_variables".into(), statics);
+
+    // Historical tables through their unchanged encodings.
+    let constant_row = constant::row(
+        "example.LIMIT",
+        &Declaration::Literal { kind: "U64".into(), value: serde_json::json!("7") },
+    )
+    .unwrap();
+    let constant_hash = constant_row["constant_hash"].as_str().unwrap().to_owned();
+    package
+        .tables
+        .get_mut("constants")
+        .unwrap()
+        .insert(constant_hash.clone(), constant_row);
+    package
+        .tables
+        .get_mut("contracts")
+        .unwrap()
+        .insert(
+            contract.clone(),
+            serde_json::json!({
+                "contract_hash": contract, "contract_kind": "function",
+                "user_request_texts": [], "review_records": [],
+            }),
+        );
+    let rule_hash = "bb".repeat(32);
+    package
+        .tables
+        .get_mut("contract_rules")
+        .unwrap()
+        .insert(
+            format!("{contract}:{rule_hash}"),
+            serde_json::json!({
+                "contract_hash": contract, "rule_hash": rule_hash,
+                "kind": "requires", "predicate": true,
+            }),
+        );
+    package
+        .tables
+        .get_mut("interfaces")
+        .unwrap()
+        .insert(
+            interface.clone(),
+            serde_json::json!({
+                "interface_hash": interface, "name": "example.I",
+                "public_contract_hash": contract,
+            }),
+        );
+    let obligation_hash = "ee".repeat(32);
+    package
+        .tables
+        .get_mut("verification_obligations")
+        .unwrap()
+        .insert(
+            obligation_hash.clone(),
+            serde_json::json!({
+                "obligation_hash": obligation_hash, "kind": "contract",
+                "caller_impl_hash": scalar.impl_hash,
+                "verification_context_hash": "ff".repeat(32),
+            }),
+        );
+    package
+        .tables
+        .get_mut("verification_runs")
+        .unwrap()
+        .insert(
+            "run-1".into(),
+            serde_json::json!({
+                "run_id": "run-1", "obligation_hash": obligation_hash,
+                "status": "passed", "toolchain_digest": "aa".repeat(32),
+                "checked_at": "2026-12-14T00:00:00Z",
+            }),
+        );
+
+    // Imports with their selected versions.
+    let imports: Vec<Import> = [
+        (ImportType::NativePackage, "ab".repeat(32)),
+        (ImportType::SharedLibraryOnly, "1.2".into()),
+        (ImportType::SharedLibraryFirst, "2.1".into()),
+        (ImportType::StaticLibraryOnly, "1.0".into()),
+        (ImportType::StaticLibraryFirst, "0.9".into()),
+    ]
+    .into_iter()
+    .map(|(kind, version)| Import {
+        library: format!("exact.{}", kind.as_str()),
+        kind,
+        version: Some(version),
+    })
+    .collect();
+    package
+        .tables
+        .insert("imports".into(), llmlang_spg::unified_imports::to_rows(&imports, true).unwrap());
+
+    // The selected manifest closes over every selection, including the
+    // static variables (U-SV-3), and stamps the version-keyed tables.
+    let selected = SelectedManifest {
+        profile: CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+        implementations: vec![scalar.impl_hash.clone()],
+        interfaces: vec![interface.clone()],
+        bindings: vec![serde_json::json!({
+            "interface_hash": interface, "impl_hash": scalar.impl_hash,
+            "arch": "", "os": "linux",
+        })],
+        structure_bindings: vec![serde_json::json!({
+            "structure_name": "example.Address",
+            "target_abi_profile": target_abi_profile,
+            "type_hash": type_hash,
+        })],
+        imports,
+        exports: vec![serde_json::json!({
+            "interface_hash": interface,
+            "declaration": {"abi": llmlang_spg::LINUX_X86_64_C_ABI, "symbol": "llmlang_c_f"},
+        })],
+        constants: vec![constant_hash],
+        structures: vec![structure],
+        static_variables: static_hashes,
+        contract_requests: vec![],
+        roots: vec![serde_json::json!({
+            "kind": "entry_point", "impl_hash": scalar.impl_hash,
+        })],
+    };
+    let version_hash = selected.version_hash().unwrap();
+    package
+        .tables
+        .get_mut("versions")
+        .unwrap()
+        .insert(
+            version_hash.clone(),
+            serde_json::json!({
+                "version_hash": version_hash,
+                "selected_manifest": selected.projection().unwrap(),
+            }),
+        );
+    package
+        .tables
+        .get_mut("bindings")
+        .unwrap()
+        .insert(
+            format!("{}:{}::linux", version_hash, interface),
+            serde_json::json!({
+                "version_hash": version_hash, "interface_hash": interface,
+                "impl_hash": scalar.impl_hash, "arch": "", "os": "linux",
+            }),
+        );
+    let structure_bindings_key = target_abi_profile
+        .binding_key(&version_hash, "example.Address")
+        .unwrap();
+    package
+        .tables
+        .get_mut("structure_bindings")
+        .unwrap()
+        .insert(
+            structure_bindings_key,
+            serde_json::json!({
+                "version_hash": version_hash, "structure_name": "example.Address",
+                "target_abi_profile": target_abi_profile, "type_hash": type_hash,
+            }),
+        );
+    package
+        .tables
+        .get_mut("exports")
+        .unwrap()
+        .insert(
+            format!("{version_hash}:{interface}"),
+            serde_json::json!({
+                "version_hash": version_hash, "interface_hash": interface,
+                "declaration": {"abi": llmlang_spg::LINUX_X86_64_C_ABI, "symbol": "llmlang_c_f"},
+            }),
+        );
+    package
+}
+
+#[test]
+fn complete_unified_package_round_trips_through_every_table() {
+    use llmlang_spg::load_record;
+
+    let root = tempfile::tempdir().unwrap();
+    let package = complete_unified_package();
+    assert_eq!(package.tables.len(), 17);
+    let path = root.path().join("unified");
+    save(&path, &package, SaveOptions { write_text_dump: true }).unwrap();
+
+    // The stored manifest carries exactly the three unified members.
+    let stored = fs::read_to_string(path.join("manifest.json")).unwrap();
+    assert_eq!(
+        stored,
+        format!(
+            r#"{{"profile":"{}","language_version":"{}","language_component_registry_digest":"{}"}}"#,
+            CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            language_component_registry_digest()
+        ) + "\n"
+    );
+
+    let versions = &[CALLABLE_EFFECTS_LANGUAGE_VERSION];
+    let loaded = load(&path, versions, LoadOptions::default()).unwrap();
+    assert!(loaded.is_unified_profile());
+    assert_eq!(loaded, package);
+    for table in llmlang_spg::TABLES {
+        assert_eq!(
+            loaded.tables[table], package.tables[table],
+            "{table} rows must survive the round trip unchanged"
+        );
+    }
+
+    // Every row of every table resolves through the single-record read
+    // path, unified tables and historical tables alike.
+    for (table, rows) in &loaded.tables {
+        for (key, row) in rows {
+            let hash = llmlang_spg::content_hash(key, row).unwrap();
+            assert_eq!(
+                load_record(&path, versions, table, &hash, None).unwrap().unwrap(),
+                (key.clone(), row.clone()),
+                "{table}:{key}",
+            );
+        }
+    }
+
+    // The stamps bind the selected version: the binding, the structure
+    // binding and the export rows carry the VersionHash of the VERSIONS row.
+    let version_hash = loaded.tables["versions"].keys().next().unwrap().clone();
+    for table in ["bindings", "structure_bindings", "exports"] {
+        for row in loaded.tables[table].values() {
+            assert_eq!(row["version_hash"], version_hash, "{table}");
+        }
+    }
+}
+
+#[test]
+fn unified_dumps_are_deterministic_and_rejections_leave_no_directory() {
+    let root = tempfile::tempdir().unwrap();
+    let package = complete_unified_package();
+
+    // Repeated saves produce byte-identical directories (deterministic
+    // dumps): manifest, every dump, every index and every text dump.
+    let first = root.path().join("first");
+    let second = root.path().join("second");
+    save(&first, &package, SaveOptions { write_text_dump: true }).unwrap();
+    save(&second, &package, SaveOptions { write_text_dump: true }).unwrap();
+    let mut names: Vec<_> = fs::read_dir(&first)
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name())
+        .collect();
+    names.sort();
+    let mut other: Vec<_> = fs::read_dir(&second)
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name())
+        .collect();
+    other.sort();
+    assert_eq!(names, other);
+    for name in &names {
+        assert_eq!(
+            fs::read(first.join(name)).unwrap(),
+            fs::read(second.join(name)).unwrap(),
+            "{}",
+            name.to_string_lossy()
+        );
+    }
+
+    // An interrupted publication leaves no partial directory: a broken row
+    // in an early table fails the write inside the staging area, the
+    // destination is never created and no staging directory survives. The
+    // bindings row passes the pre-staging local checks and fails the
+    // per-record validation of the write loop, so the failure happens after
+    // earlier tables were already written into staging.
+    let mut broken = package.clone();
+    let binding_key = broken.tables["bindings"].keys().next().unwrap().clone();
+    let row = broken
+        .tables
+        .get_mut("bindings")
+        .unwrap()
+        .get_mut(&binding_key)
+        .unwrap();
+    row["os"] = serde_json::json!("made-up");
+    let destination = root.path().join("broken");
+    let before: Vec<_> = fs::read_dir(root.path())
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name())
+        .collect();
+    let error = save(&destination, &broken, SaveOptions::default()).unwrap_err();
+    assert!(!error.to_string().is_empty());
+    assert!(!destination.exists());
+    let after: Vec<_> = fs::read_dir(root.path())
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name())
+        .collect();
+    assert_eq!(before, after);
+
+    // The closed table set (T-1): an extra table file fails the load
+    // before any record is read, while a non-table file stays ignored.
+    let extra = root.path().join("extra");
+    fs_extra_copy(&first, &extra);
+    fs::write(extra.join("legacy.dump"), DUMP_MAGIC).unwrap();
+    let error = load(&extra, &[CALLABLE_EFFECTS_LANGUAGE_VERSION], LoadOptions::default())
+        .unwrap_err()
+        .to_string();
+    assert!(error.contains("unexpected table legacy"), "{error}");
+    fs::remove_file(extra.join("legacy.dump")).unwrap();
+    fs::write(extra.join("notes.txt"), "ignored").unwrap();
+    load(&extra, &[CALLABLE_EFFECTS_LANGUAGE_VERSION], LoadOptions::default()).unwrap();
+}
+
+fn fs_extra_copy(source: &Path, destination: &Path) {
+    fs::create_dir_all(destination).unwrap();
+    for entry in fs::read_dir(source).unwrap() {
+        let entry = entry.unwrap();
+        if entry.file_type().unwrap().is_file() {
+            fs::copy(entry.path(), destination.join(entry.file_name())).unwrap();
+        }
+    }
+}
+
+#[test]
+fn historical_packages_resave_byte_identical() {
+    // The unified increments leave the historical profiles untouched: every
+    // shipped package reloads and re-saves with byte-identical artifacts.
+    let packages = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages");
+    let root = tempfile::tempdir().unwrap();
+    for entry in fs::read_dir(&packages).unwrap() {
+        let path = entry.unwrap().path();
+        if !path.join("manifest.json").is_file() {
+            continue;
+        }
+        let package = load(&path, SUPPORTED_LANGUAGE_VERSIONS, LoadOptions::default())
+            .unwrap_or_else(|error| panic!("{}: {error}", path.display()));
+        assert!(!package.is_unified_profile());
+        let resave = root.path().join(path.file_name().unwrap());
+        save(&resave, &package, SaveOptions { write_text_dump: true }).unwrap();
+        for file in fs::read_dir(&resave).unwrap() {
+            let name = file.unwrap().file_name();
+            let stored = fs::read(resave.join(&name)).unwrap();
+            let original = fs::read(path.join(&name))
+                .unwrap_or_else(|error| panic!("{}: {}: {error}", path.display(), name.to_string_lossy()));
+            assert_eq!(stored, original, "{}: {}", path.display(), name.to_string_lossy());
+        }
+    }
 }

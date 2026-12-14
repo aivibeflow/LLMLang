@@ -254,6 +254,56 @@ pub(crate) fn unified_version_proto_json(row: &Value) -> Result<Value> {
     }))
 }
 
+// Unified STATIC_VARIABLES row (plan item 029, specification sections 4.6
+// and 5.8). The logical row has exactly the four columns of the message;
+// unknown columns fail the strict deserialization (U-SV-1). The semantic
+// hash U-SV-2 binds the owning package name, which is an explicit input of
+// admission (U-SV-5): it is not a manifest member, never inferred from a
+// directory name and not stored in the package directory, so the row
+// carries no preimage to re-derive at the record level. Graph admission
+// binds the hash once the admission supplies the package name; the unified
+// graph admission fails closed until that increment (plan items 034+), so
+// no record passes admission without it. A historical profile rejects the
+// table by name (rules R-2, R-3 and R-5).
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct StaticVariableRow {
+    pub(crate) static_variable_hash: String,
+    pub(crate) name: String,
+    pub(crate) struct_impl_hash: String,
+    pub(crate) canonical_initializer: String,
+}
+
+/// Validate one unified STATIC_VARIABLES logical row: the strict four-column
+/// parse, the primary key, both hash columns, the ASCII identifier name and
+/// the nonempty ASCII initializer (U-SV-1). The U-SV-2 hash binding over the
+/// owning package name runs at graph admission with the explicit package
+/// name (U-SV-5).
+pub(crate) fn validate_unified_static_variable(key: &str, row: &Value) -> Result<()> {
+    let row: StaticVariableRow = serde_json::from_value(row.clone())
+        .map_err(|error| invalid(format!("static_variables: {error}")))?;
+    if row.static_variable_hash != key {
+        return Err(invalid(
+            "static_variables: row key does not match primary key columns",
+        ));
+    }
+    crate::check_hash(&row.static_variable_hash)
+        .map_err(|_| invalid("static_variables: invalid static_variable_hash"))?;
+    crate::check_hash(&row.struct_impl_hash)
+        .map_err(|_| invalid("static_variables: invalid struct_impl_hash"))?;
+    if !crate::structure::identifier(&row.name) {
+        return Err(invalid("static_variables: name must be an ASCII identifier"));
+    }
+    if row.canonical_initializer.is_empty()
+        || !row.canonical_initializer.bytes().all(|byte| byte.is_ascii())
+    {
+        return Err(invalid(
+            "static_variables: canonical_initializer must be nonempty ASCII",
+        ));
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod unified_import_wire_tests {
     use super::*;
@@ -703,6 +753,124 @@ mod unified_version_wire_tests {
     }
 }
 
+#[cfg(test)]
+mod unified_static_variable_wire_tests {
+    use super::*;
+
+    fn static_row(hash: &str, name: &str, structure: &str, initializer: &str) -> (String, Value) {
+        let row = json!({
+            "static_variable_hash": hash, "name": name,
+            "struct_impl_hash": structure, "canonical_initializer": initializer,
+        });
+        (hash.to_owned(), row)
+    }
+
+    #[test]
+    fn canonical_static_variable_records_round_trip_byte_exact() {
+        // Pinned canonical bytes were generated with an independent Python
+        // Protobuf encoder over the four required columns in field order
+        // (specification sections 4.6 and 5.8); the table is new in the
+        // unified profile and no historical reader admits the message.
+        let (key, row) = static_row(
+            &"ab".repeat(32), "counter", &"cd".repeat(32),
+            "Pair { first: 0, second: 0 }",
+        );
+        let record = TableRecord::new_for(WireProfile::Unified, "static_variables", &key, &row)
+            .unwrap();
+        let pinned = concat!(
+            "0a40616261626162616261626162616261626162616261626162616261626162",
+            "6162616261626162616261626162616261626162616261626162616261626162",
+            "61621207636f756e7465721a4063646364636463646364636463646364636463",
+            "6463646364636463646364636463646364636463646364636463646364636463",
+            "64636463646364636463646364221c50616972207b2066697273743a20302c20",
+            "7365636f6e643a2030207d",
+        );
+        assert_eq!(hex::encode(record.encode_to_vec()), pinned);
+        let (parsed, parsed_key, parsed_row) = TableRecord::parse_for(
+            WireProfile::Unified, "static_variables", &record.encode_to_vec(),
+        ).unwrap();
+        assert_eq!((parsed_key, parsed_row), (key.clone(), row.clone()));
+        assert_eq!(parsed.encode_to_vec(), record.encode_to_vec());
+
+        // The Protobuf JSON projection uses the lower camelCase members of
+        // specification section 5.9.
+        assert_eq!(record.proto_json(), json!({
+            "staticVariableHash": "ab".repeat(32),
+            "name": "counter",
+            "structImplHash": "cd".repeat(32),
+            "canonicalInitializer": "Pair { first: 0, second: 0 }",
+        }));
+
+        // The storage key is the primary key column (T-2).
+        assert!(TableRecord::new_for(
+            WireProfile::Unified, "static_variables", &"12".repeat(32), &row,
+        ).is_err());
+        assert!(TableRecord::new_for(WireProfile::Unified, "static_variables", "", &row).is_err());
+
+        // A historical reader rejects the table by name: no arm carries a
+        // historical profile, so the table never decodes under one (rules
+        // R-2, R-3 and R-5).
+        for profile in [WireProfile::V15, WireProfile::V16, WireProfile::V17] {
+            assert!(TableRecord::new_for(profile, "static_variables", &key, &row).is_err());
+            assert!(TableRecord::parse_for(profile, "static_variables", &record.encode_to_vec())
+                .is_err());
+        }
+    }
+
+    #[test]
+    fn static_variable_wire_rejects_missing_columns_and_unknown_fields() {
+        let (key, row) = static_row(
+            &"ab".repeat(32), "counter", &"cd".repeat(32),
+            "Pair { first: 0, second: 0 }",
+        );
+        let raw = TableRecord::new_for(WireProfile::Unified, "static_variables", &key, &row)
+            .unwrap()
+            .encode_to_vec();
+
+        // Unknown and duplicated Protobuf fields break the canonical bytes
+        // (T-6), and the empty record misses every required column (T-3).
+        let mut unknown = raw.clone();
+        unknown.extend([0x2a, 0x01, 0x01]); // unknown field 5
+        assert!(TableRecord::parse_for(WireProfile::Unified, "static_variables", &unknown).is_err());
+        let mut duplicate = raw.clone();
+        duplicate.extend([0x12, 0x01, b'x']); // duplicate field 2
+        assert!(TableRecord::parse_for(WireProfile::Unified, "static_variables", &duplicate).is_err());
+        assert!(TableRecord::parse_for(WireProfile::Unified, "static_variables", &[]).is_err());
+
+        // Every column is required.
+        let decoded = wire::StaticVariableRecord::decode(raw.as_slice()).unwrap();
+        for (name, record) in [
+            ("static_variable_hash", wire::StaticVariableRecord {
+                static_variable_hash: None, ..decoded.clone() }),
+            ("name", wire::StaticVariableRecord { name: None, ..decoded.clone() }),
+            ("struct_impl_hash", wire::StaticVariableRecord {
+                struct_impl_hash: None, ..decoded.clone() }),
+            ("canonical_initializer", wire::StaticVariableRecord {
+                canonical_initializer: None, ..decoded.clone() }),
+        ] {
+            assert!(
+                TableRecord::parse_for(WireProfile::Unified, "static_variables", &record.encode_to_vec())
+                    .is_err(),
+                "{name}",
+            );
+        }
+
+        // Both hash columns must carry the repository digest spelling (T-4).
+        for (name, hash, structure) in [
+            ("static_variable_hash", "not-a-hash".to_owned(), "cd".repeat(32)),
+            ("struct_impl_hash", "ab".repeat(32), "12".repeat(31)),
+        ] {
+            let (bad_key, bad_row) = static_row(&hash, "counter", &structure,
+                "Pair { first: 0, second: 0 }");
+            assert!(
+                TableRecord::new_for(WireProfile::Unified, "static_variables", &bad_key, &bad_row)
+                    .is_err(),
+                "{name}",
+            );
+        }
+    }
+}
+
 /// Compute the logical Content Hash independently of the table encoding.
 pub fn content_hash(key: &str, row: &Value) -> Result<String> {
     if key.is_empty() {
@@ -1074,10 +1242,11 @@ impl WireProfile {
             // for that table.
             Self::V17 if table != "functions" && table != "imports" => Ok(Self::V15),
             Self::Unified => match table {
-                // The unified IMPORTS, FUNCTIONS and VERSIONS rows are decoded
-                // by the dedicated row codecs in spg.rs and never reach the
-                // historical match arms below.
-                "imports" | "functions" | "versions" => Ok(Self::Unified),
+                // The unified IMPORTS and VERSIONS rows are decoded by the
+                // dedicated row codecs in spg.rs and never reach the
+                // historical match arms below; FUNCTIONS and STATIC_VARIABLES
+                // carry their own unified messages through the match arms.
+                "imports" | "versions" | "static_variables" => Ok(Self::Unified),
                 // The exact structure family is reused unchanged
                 // (specification section 4.1).
                 "structures" | "structure_types" | "structure_layouts"
@@ -1092,6 +1261,9 @@ impl WireProfile {
         crate::TABLES
             .into_iter()
             .chain(matches!(self, Self::V17 | Self::Unified).then_some("imports"))
+            // The unified STATIC_VARIABLES table is new (specification
+            // section 4.1); historical profiles keep the 15-table set.
+            .chain(matches!(self, Self::Unified).then_some("static_variables"))
     }
 
     pub(crate) fn name(self) -> &'static str {
@@ -1154,7 +1326,11 @@ macro_rules! table_records {
                         ),+];
                         let key = parts.join(":");
                         if table == "structure_bindings" {
-                            if profile == WireProfile::V16 {
+                            // The exact structure family (the mapped V16
+                            // profile, also under the unified profile)
+                            // keys by the target ABI profile; the legacy
+                            // shape appends the arch and OS scope.
+                            if profile.record_profile(table)? == WireProfile::V16 {
                                 let target: crate::structure_layout::TargetAbiProfile =
                                     serde_json::from_value(row["target_abi_profile"].clone())?;
                                 return target.binding_key(
@@ -1281,6 +1457,16 @@ table_records! {
         version_hash: (true, "versionHash"),
         version: (true, "version"),
         binding_hash: (true, "bindingHash"),
+    },
+    // Unified profile only (specification sections 4.6 and 5.8); a
+    // historical reader rejects the table by name because no arm carries
+    // its profile. The semantic rules U-SV-1 and U-SV-2 run in
+    // check_semantic_record; the hash columns are checked below by T-4.
+    "static_variables" / Unified => StaticVariable(StaticVariableRecord) [static_variable_hash] {
+        static_variable_hash: (true, "staticVariableHash"),
+        name: (true, "name"),
+        struct_impl_hash: (true, "structImplHash"),
+        canonical_initializer: (true, "canonicalInitializer"),
     },
     "interfaces" => Interface(InterfaceRecord) [interface_hash] {
         interface_hash: (true, "interfaceHash"),

@@ -198,12 +198,19 @@ impl Package {
 
     /// Register the package explicitly as a unified-profile package
     /// (plan item 024). A unified manifest prohibits dependencies (R-1), so
-    /// a nonempty dependency set is rejected here as well.
+    /// a nonempty dependency set is rejected here as well. The unified
+    /// profile carries the closed 17-table set (T-1): the 15 repository
+    /// tables plus `imports` and `static_variables`, each with a dump and
+    /// an index even when empty, so registration normalizes the table map
+    /// to that set.
     pub fn as_unified_profile(mut self) -> Result<Self> {
         if !self.manifest.dependencies.is_empty() {
             return Err(invalid(
                 "a unified profile manifest cannot declare dependencies",
             ));
+        }
+        for table in ["imports", "static_variables"] {
+            self.tables.entry(table.to_owned()).or_default();
         }
         self.unified_profile = true;
         Ok(self)
@@ -337,7 +344,15 @@ pub fn save(path: &Path, package: &Package, options: SaveOptions) -> Result<()> 
             "a unified profile manifest cannot declare dependencies",
         ));
     }
-    if !valid_table_layout(&package.tables) {
+    if unified {
+        // The unified profile carries the closed 17-table set (T-1); the
+        // historical layout check below never names the unified tables.
+        if !unified_table_layout(&package.tables) {
+            return Err(invalid(
+                "a unified profile package must contain exactly the unified profile tables",
+            ));
+        }
+    } else if !valid_table_layout(&package.tables) {
         return Err(invalid(
             "package must contain exactly the repository profile tables",
         ));
@@ -416,6 +431,26 @@ pub fn save(path: &Path, package: &Package, options: SaveOptions) -> Result<()> 
 /// Read all records and verify that every index describes its companion dump.
 pub fn load(path: &Path, supported_versions: &[&str], options: LoadOptions<'_>) -> Result<Package> {
     let (manifest, profile) = read_manifest(path, supported_versions)?;
+    if profile == WireProfile::Unified {
+        // T-1: the unified table set is closed. A missing table fails when
+        // the scan reaches it; an extra table is rejected before any record
+        // is read. Non-table files, including the optional text dumps, stay
+        // outside the check.
+        let expected: std::collections::BTreeSet<&str> = profile.tables().collect();
+        for entry in fs::read_dir(path)? {
+            let name = entry?.file_name().to_string_lossy().into_owned();
+            if let Some(table) = name
+                .strip_suffix(".dump")
+                .or_else(|| name.strip_suffix(".index.json"))
+            {
+                if !expected.contains(table) {
+                    return Err(invalid(format!(
+                        "unified profile package carries the unexpected table {table}"
+                    )));
+                }
+            }
+        }
+    }
     let text = if options.write_text_dump {
         let destination = options
             .text_dump_dir
@@ -578,6 +613,19 @@ fn check_semantic_record(
                 }
                 return Ok(());
             }
+            "static_variables" => {
+                // The unified STATIC_VARIABLES row has exactly the four
+                // required columns (U-SV-1): the strict parse rejects
+                // unknown or missing columns, the primary key and both hash
+                // columns carry the repository digest spelling (T-2, T-4),
+                // the name is an ASCII identifier and the initializer is
+                // nonempty ASCII. The U-SV-2 hash binding over the owning
+                // package name needs the explicit package name of admission
+                // (U-SV-5); graph admission binds it and fails closed for
+                // the unified profile until that increment (plan items
+                // 034+). The table carries no version stamp (U-SV-3).
+                return record::validate_unified_static_variable(key, row);
+            }
             _ => {}
         }
     }
@@ -622,6 +670,18 @@ fn check_local_rows(package: &Package) -> Result<()> {
         let versions = &package.tables["versions"];
         for (key, row) in versions {
             check_semantic_record(WireProfile::Unified, &package.manifest, "versions", key, row)?;
+        }
+        // The static variable name is unique in the owning package
+        // (U-SV-1, ADR-062), and each row passes the strict table rules.
+        let mut static_names = std::collections::BTreeSet::new();
+        for (key, row) in &package.tables["static_variables"] {
+            check_semantic_record(
+                WireProfile::Unified, &package.manifest, "static_variables", key, row,
+            )?;
+            let name = row["name"].as_str().expect("validated static variable name");
+            if !static_names.insert(name) {
+                return Err(invalid(format!("duplicate static variable name {name}")));
+            }
         }
         return Ok(());
     }
@@ -813,6 +873,17 @@ fn insert_hash(index: &mut Index, hash: &[u8; 32], offset: u64) -> Result<()> {
 pub fn valid_table_layout(tables: &Tables) -> bool {
     tables.len() == TABLES.len() + usize::from(tables.contains_key("imports"))
         && TABLES.iter().all(|table| tables.contains_key(*table))
+}
+
+/// The closed 17-table set of the unified profile (T-1, specification
+/// section 4.1): the 15 repository tables plus `imports` and
+/// `static_variables`. A historical package with a static-variables table
+/// is not a unified package and never passes this check.
+fn unified_table_layout(tables: &Tables) -> bool {
+    tables.len() == TABLES.len() + 2
+        && TABLES.iter().all(|table| tables.contains_key(*table))
+        && tables.contains_key("imports")
+        && tables.contains_key("static_variables")
 }
 
 fn check_table(profile: WireProfile, table: &str) -> Result<()> {
