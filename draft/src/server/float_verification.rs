@@ -2549,6 +2549,9 @@ mod sum_source_tests {
                             _ => panic!("fixture assignments are total"),
                         }
                     }
+                    // The loop family stays outside the sum fixture: the
+                    // float reader fails closed on every loop form.
+                    Statement::For { .. } => panic!("loops are outside the sum fixture"),
                     Statement::Break => return Flow::Break,
                     Statement::Continue => return Flow::Next,
                     Statement::Fail { .. } => panic!("explicit failure outside branch fixture"),

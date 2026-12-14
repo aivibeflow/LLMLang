@@ -1,12 +1,12 @@
 # ADR-073/074/075 implementation design — sequences, the counted loop family and indexed byte access
 
-Status: implementation working specification, not a new accepted ADR. Baseline: 7066d8bf (branch `implement/adr-073-075`). Normative decisions: [073](073-unified-imports-and-foreign-calling-conventions.md), [074](074-bodyhash-and-duplicate-discovery.md), [075](075-content-addressed-binding-versions.md), [020](020-immutable-objects-and-implhash-calls.md), [050](050-function-target-scopes.md). Historical profiles are unchanged. The owner decisions in this document are dated 2026-12-12; everything else is implementation design subject to the plan's acceptance criteria. The experimental subset is not a production profile.
+Status: implementation working specification, not a new accepted ADR. Baseline: 7066d8bf (branch `implement/adr-073-075`); increment 1 (the counted-while family) and increment 2 (the for-owner family, owner decision, 2026-12-12) are implemented on this branch. Normative decisions: [073](073-unified-imports-and-foreign-calling-conventions.md), [074](074-bodyhash-and-duplicate-discovery.md), [075](075-content-addressed-binding-versions.md), [020](020-immutable-objects-and-implhash-calls.md), [050](050-function-target-scopes.md). Historical profiles are unchanged. The owner decisions in this document are dated 2026-12-12; everything else is implementation design subject to the plan's acceptance criteria. The experimental subset is not a production profile.
 
 ## Problem, objective and frame
 
 The [canonical semantic AST](implementation-073-075-ast.md) closed the temporary-binding scheme for value-position control flow but had no loop statements, no mutable state and no indexed access. The published packages need exactly these forms: the stdlib `first_byte` traversal, the decimal digit writer's two counted loops, and the byte-level file-open path all store `while` loops with `Usize` counters, indexed reads and element writes in their stored bodies. Without them, every such body fails closed at projection and the canonical representation silently misses a whole semantic family the language already admits (RFC: `slice::len` reads the element count as `Usize` through a shared slice; `MutSequence<T>` exclusively borrows a mutable slice).
 
-The objective of increment 1 is a closed, verifiable subset: counted `while` loops with an explicit termination measure in body identity, scalar mutable state through assignment places, and indexed element access over sequences and own arrays. Everything else in the loop family — `for`, `loop`, iterators, allocation-backed collections — stays fail closed for increments 2 and 3.
+The objective of increment 1 was a closed, verifiable subset: counted `while` loops with an explicit termination measure in body identity, scalar mutable state through assignment places, and indexed element access over sequences and own arrays. Increment 2 (implemented, owner decision, 2026-12-12) adds the primitive `for` traversal, the range view read, the borrowed-argument roles of interface calls and the closed allocation-owner family (`Allocation<U8>`, `Vector<U8>`, the seven admitted operations and the trap boundary), which the published `append_bytes` and `join` bodies need verbatim. What stays fail closed: `loop`, iterator types and iterator constructors (`from_fn`, `into_iter`), `split_first_mut`/`option::take`, `for` over a range object, generic bodies, non-byte owner elements, shared owner-borrow parameters, allocation operations beyond the closed list and every proof-lowering path — each with its own diagnostic, for increment 3.
 
 ## Owner decisions (2026-12-12)
 
@@ -18,6 +18,12 @@ The objective of increment 1 is a closed, verifiable subset: counted `while` loo
 
 **D — assignment places.** `Assign { place, value }` with `Place { Local { id } | Element { base, index } }`. An element place is admitted only over an exclusive sequence (`MutSequence`) or an own local array; a write through a shared borrow fails closed. Assignment never creates a binding — the place must exist before the statement. Compound assignments (`+=` and siblings) desugar into the plain assignment whose value is the checked arithmetic of the place read and the assigned value — `i += 1` is exactly `i = i + 1` — and the desugar is admitted only when every place operand is a plain value read (a literal or a name), so the re-evaluation of the place is unobservable. `i = 1 + i` is a different identity from `i = i + 1`; the flipped operand order is a different algorithm and hashes differently.
 
+**E — the `for` traversal is a primitive node with the element role derived from the iterator surface (increment 2, owner decision, 2026-12-12).** `For { iterator, pattern, body }`: the iterator is evaluated exactly once before the loop and its position inside the node is identity; each iteration pulls one element, binds it to the pattern, runs the body, and exhaustion ends the loop. The element role follows the iterator's surface: a shared sequence lends a shared element borrow, an exclusive sequence an exclusive element borrow, and an own array or an owned owner transfers ownership of each element (the traversal consumes them). The traversal is not a sum, so exhaustiveness does not apply — the pattern binds the element or discards it. A `for` never exits unconditionally (the structural exit rule of the `while`), unlabeled `break` and `continue` bind to the nearest enclosing loop, and loops stay fail-closed inside closures. Termination is exhaustion; element bounds stay verification obligations.
+
+**F — argument roles are identity at interface calls (increment 2, owner decision, 2026-12-12).** The resolved interface call carries each argument's passing role from the role-compatible table: a plain value pass (an exact type match; owners move), a shared storage view (`Vector<U8>` and friends lend their elements as the shared sequence parameter), or an exclusive owner borrow. The roles ride the call node only when some argument is not a plain value pass (`skip_serializing_if` keeps the all-value encoding byte-identical to the plain value pass), the adapter derives them through the table, and admission re-derives them — a wire call cannot carry a role its shapes do not commit to. The `&mut owner` spelling of a call argument is the borrow marker at that call: the access mode the operation fixes is what carries identity.
+
+**G — the allocation-owner family is closed and byte-owned (increment 2, owner decision, 2026-12-12).** `BodyType::Owner { element, kind, borrow }` with `OwnerKind { Allocation, Vector }` and the borrow modes owned/exclusive/shared; the wire spellings are `Allocation<U8>` and `Vector<U8>` for the owned surface and `&mut {spelling}` for the exclusive owner borrow (the append and push parameter surface). Owner elements must be bytes in this increment — non-byte owner elements fail closed — and the `ByteVec` collapse spelling decodes to the owned `Vector<U8>` exactly like the byte-slice spellings. The shared borrow mode exists only as the derived element surface of a shared traversal and has no parameter spelling. The admitted operations are exactly `values` (fatal-on-failure reservation, typed by its binding context like the `ok`/`err` constructors), `try_values` (optional reservation), `push` (moves a byte into the next slot; the result is the honest `Result<Unit, element>` — a unit ok because the ABI carries no value, and the element err returning ownership to the caller), `pop` (the element as an option), `len` and `capacity` (shared reads), and `into_values` (consumes an owned allocation into the owned vector). The unit payload is a sum payload only: a unit binding, parameter or result fails closed, and the `ok` constructor cannot produce it because no value exists to carry.
+
 ## Nodes and rules
 
 ### Types
@@ -28,6 +34,8 @@ The objective of increment 1 is a closed, verifiable subset: counted `while` loo
 | `BorrowRole { Shared, Exclusive }` | `shared`, `exclusive` | the role is identity |
 | `BodyType::Sequence { element, role }` | `Sequence<{element}>` / `MutSequence<{element}>` | collapse spellings: `ByteSlice`, `&[U8]` → shared `Sequence<U8>`; `MutSequence`, `BorrowedSlice`, `&mut [U8]` → exclusive `MutSequence<U8>`; the borrow-kind objects `{"type":{"slice":"U8"},"borrow":"shared"/"exclusive"}` collapse the same way |
 | `BodyType::Array { element, length }` | `[{element}; {length}]` | exact decimal length, canonical separator `; ` |
+| `BodyType::Owner { element, kind, borrow }` | `Allocation<U8>` / `Vector<U8>`; `&mut {spelling}` (exclusive) | the owner surfaces of increment 2; `ByteVec` decodes to the owned `Vector<U8>`; owner elements are bytes only; the shared mode is a derived traversal surface with no parameter spelling |
+| `BodyType::Unit` | `Unit` | the no-value sum payload of the push result and the trap result; never a binding, parameter or result surface |
 
 Sequence and array elements are fixed-width scalar types other than the word-only `U128`; generic payloads, callable markers, sums, floats and records fail closed. The element scalarness is enforced at every surface where an element type arises: spelling parse, array-literal inference, and the parameter/binding annotations. All historical scalar, float, sum, record and callable spellings are byte-identical; the sequence spellings are additive.
 
@@ -39,6 +47,7 @@ Sequence and array elements are fixed-width scalar types other than the word-onl
 | `Assign { place, value }` | `assign` | the place must exist; the value type must equal the place type; element places over exclusive sequences and own arrays only |
 | `Break` | `break` | unlabeled exit of the nearest enclosing loop |
 | `Continue` | `continue` | unlabeled next iteration of the nearest enclosing loop |
+| `For { iterator, pattern, body }` | `for` | the primitive traversal (decision E): the iterator evaluates exactly once before the loop, each iteration pulls, binds, runs, and exhaustion ends the loop; the element role follows the iterator surface; never exits unconditionally |
 
 **Nested loops and boundary crossing.** Nesting is admitted structurally: each loop derives its own measure from its own top-level statements, and the deep scans of an outer loop treat the inner loop's assignments like any other nested assignment. `break` and `continue` bind to the nearest enclosing loop; the language has no labeled loops in this fragment (a label fails closed), so crossing a loop boundary is not expressible. A loop inside a closure fails closed (`loops are not admitted inside closures`), which also means a `break` or `continue` can never cross a closure boundary. An instruction after a `break` or `continue` in the same block fails closed by the existing unconditional-exit rule.
 
@@ -51,12 +60,19 @@ Sequence and array elements are fixed-width scalar types other than the word-onl
 | `SliceLen { operand }` | `slice_len` | operand carries a sequence or array type; result `Usize` |
 | `Index { base, index }` | `index` | base sequence or array; index `Usize`; result the element type; bounds are a verification obligation, not admission |
 | `ArrayLiteral { length, elements }` | `array_literal` | the ordered element list is the evaluation order and is identity; the length equals the element count and at least one element is required; all elements share the inferred element type |
+| `RangeSlice { base, start, end? }` | `range_slice` | the view read `x[a..b]` / `x[a..]`; the end bound is optional and omitted from the wire when absent, so the open and the bounded view are byte-distinct identities; the result is the element sequence with the view's role (an array base lends a shared view); bounds are `Usize` and their arithmetic is verification |
+| `Values { capacity }` / `TryValues { capacity }` | `allocation_values` / `allocation_try_values` | the reservations type by their binding context like the `ok`/`err` constructors; the produced owner's element and kind come from the annotation |
+| `Push { owner, value }` | `allocation_push` | moves the byte into the next slot; the result is `Result<Unit, element>` typed bottom-up through the owner argument |
+| `Pop { owner }` | `allocation_pop` | moves the last initialized value out as an option |
+| `Len { owner }` / `Capacity { owner }` | `allocation_len` / `allocation_capacity` | the shared reads of the initialized length and the fixed element limit, typed `Usize` |
+| `IntoValues { owner }` | `allocation_into_values` | consumes an owned allocation into the owned vector; borrowed owners cannot be consumed |
+| `InterfaceCall { reference, signature, arguments, argument_roles? }` | `interface_call` | the same-package qualified call resolved through the candidate's own interface, binding and function rows; body-surface parameters and result; the argument roles ride only when some argument is not a plain value pass (decision F) |
 
 Byte literals `b'x'` project to the existing `Integer { U8 }` node, exactly like `120u8`; the byte spelling is not identity.
 
 ### Normalization
 
-Binding identifiers are assigned in traversal order by syntactic occurrence, never per iteration; the identifier scheme (user half-space and reserved temporary half-space) is unchanged, and loops introduce no temporaries. `Assign` creates no new bindings: a local place resolves against the current lexical scopes and fails closed when the name is undeclared (`assignment to an undeclared binding`). The counter assignment of a measure references an existing local. The measure derives structurally at normalization (the derivation returns the counter and the bound or fails closed with the precise reason), and validation re-derives it and compares it against the stored measure, so a wire-encoded `while` cannot carry a measure disconnected from its condition and body.
+Binding identifiers are assigned in traversal order by syntactic occurrence, never per iteration; the identifier scheme (user half-space and reserved temporary half-space) is unchanged, and loops introduce no temporaries. The `for` pattern binding numbers in traversal order at its loop and stays visible to the body only; the element role derives from the iterator surface at normalization and re-derives at admission, so renaming the element preserves BodyHash while changing the iterator's surface changes it. `Assign` creates no new bindings: a local place resolves against the current lexical scopes and fails closed when the name is undeclared (`assignment to an undeclared binding`). The counter assignment of a measure references an existing local. The measure derives structurally at normalization (the derivation returns the counter and the bound or fails closed with the precise reason), and validation re-derives it and compares it against the stored measure, so a wire-encoded `while` cannot carry a measure disconnected from its condition and body.
 
 ### Admission (validate_block)
 
@@ -71,20 +87,20 @@ All new nodes ride the v1 envelope unchanged: additive `kind` variants under the
 ```mermaid
 flowchart TD
     subgraph source["Stored source body (syn)"]
-        S["while / let mut / x = y / x += 1<br/>x&#91;i&#93; / slice::len / b'x' / &#91;0u8; 20&#93;"]
+        S["while / for / let mut / x = y / x += 1<br/>x&#91;i&#93; / x&#91;a..b&#93; / slice::len / b'x' / &#91;0u8; 20&#93;<br/>allocation::values|push|len|capacity|into_values<br/>stdlib::append_bytes(...) / builtin::trap() / !0usize"]
     end
     subgraph adapter["callable-source adapter (server)"]
-        A1["lowering + fail-closed map<br/>(labels, for, loop, match, unsafe,<br/>deref/field writes, shared writes)"]
-        A2["AuthoredStatement / AuthoredExpression<br/>(While, Assign, Index, SliceLen,<br/>ArrayLiteral, literals)"]
+        A1["lowering + fail-closed map<br/>(labels, loop, plain match, unsafe,<br/>deref/field writes, shared writes,<br/>iterator surfaces, non-byte owners)"]
+        A2["AuthoredStatement / AuthoredExpression<br/>(While, For, Assign, Index, RangeSlice,<br/>allocation ops, InterfaceCall, SliceLen,<br/>ArrayLiteral, literals, if-let over sums)"]
     end
     subgraph ast["Canonical AST (library)"]
-        N1["normalize: ids in traversal order,<br/>+= desugar, measure derivation"]
-        N2["Statement: While{measure} / Assign{place}<br/>/ Break / Continue"]
-        N3["Expression: SliceLen / Index / ArrayLiteral"]
+        N1["normalize: ids in traversal order,<br/>+= desugar, measure derivation,<br/>for element role derivation"]
+        N2["Statement: While{measure} / For{pattern}<br/>/ Assign{place} / Break / Continue"]
+        N3["Expression: SliceLen / Index / RangeSlice /<br/>allocation ops / InterfaceCall{roles} /<br/>ArrayLiteral"]
     end
     subgraph admission["Admission"]
-        V1["validate_block: loop depth, closure flag,<br/>place surfaces, Usize index, types"]
-        V2["measure re-derivation and comparison<br/>(wire tamper fails closed)"]
+        V1["validate_block: loop depth, closure flag,<br/>place surfaces, Usize index, types,<br/>for element surfaces, argument roles,<br/>owner access rules"]
+        V2["measure and role re-derivation<br/>(wire tamper fails closed)"]
         V3["typed codec: byte-exact round-trip,<br/>strict spellings"]
     end
     subgraph identity["Identity and verification"]
@@ -115,6 +131,17 @@ Every rejection carries a precise diagnostic; the map below is the increment-1 c
 |---|---|
 | generic callable bodies | `generic callable bodies are outside this projection` |
 | `for` loops | `for loops are outside this increment; counted while loops are the admitted loop form` |
+| `for` over a range object or an iterator constructor | `a range view requires a base operand` / `resolved interface iterator.from_fn is outside the candidate package` |
+| iterator-typed surfaces (`Iterator<T>`, `MutIterator<T>`) | `unsupported body type annotation` (the body surface has no iterator spellings) |
+| constructor `for` patterns | `a for pattern binds the element or discards it` |
+| iterating a borrowed owner | `iterating a borrowed owner is outside this projection` |
+| non-byte owner elements | `owner elements must be bytes in this increment` |
+| shared owner-borrow parameters | `unsupported body type` (the shared mode has no parameter spelling) |
+| allocation operations beyond the closed list (`prefix`, `reserve`, `bytes_mut`, `try_bytes`, `into_utf8`) | `allocation::<op> is outside this increment; the admitted operations are values, try_values, push, pop, len, capacity and into_values` |
+| reservations without an owner binding context | `values requires an owned owner binding annotation` / `try_values requires an optional owner binding annotation` |
+| unit bindings, parameters and results; `ok` over a unit payload | `the unit surface carries no value and is not admitted as a binding type` / `ok cannot construct a unit payload; only push produces one` |
+| inclusive range bounds; mutable range views | `inclusive range bounds are outside this projection` / `a mutable reference is outside this projection` |
+| value forms in range bounds | `a range bound cannot contain a value-position if or match` |
 | `loop` statements | `loop statements are outside this increment; counted while loops are the admitted loop form` |
 | labeled loops / labeled or valued `break` | `labeled loops are outside this projection` / `labeled or valued breaks are outside this projection` |
 | match statements (constant-variant and or-pattern matches) | `match statements are outside this projection (constant-variant and or-pattern matches are a later increment)` |
@@ -137,9 +164,9 @@ Every rejection carries a precise diagnostic; the map below is the increment-1 c
 
 ## Increments
 
-1. **Increment 1 (this document).** Counted `while` with the measure field in identity; `Assign` with local and element places; `Break`/`Continue`; `SliceLen`, `Index`, `ArrayLiteral`; `Usize`; the sequence and array body surfaces with the collapse spellings; the callable-source adapter forms; byte-exact vectors; the loop-aware estimators.
-2. **Increment 2.** The `for` primitive node (node increment 2) and `Loop`; iterator shapes over admitted sequences; range subviews with explicit bound premises; the proof-lowering integration for termination and element bounds.
-3. **Increment 3.** Allocation-backed collections (`Allocation<U8>`, `Vector`), the trap boundary, and the remaining control forms (`match` over sequence shapes) with their ownership and cleanup semantics.
+1. **Increment 1 (implemented).** Counted `while` with the measure field in identity; `Assign` with local and element places; `Break`/`Continue`; `SliceLen`, `Index`, `ArrayLiteral`; `Usize`; the sequence and array body surfaces with the collapse spellings; the callable-source adapter forms; byte-exact vectors; the loop-aware estimators.
+2. **Increment 2 (implemented, owner decision, 2026-12-12).** The `for` primitive node with the derived element role (decision E); the range view read; the borrowed-argument roles of interface calls with the role-compatible table (decision F); the closed allocation-owner family with its seven operations and the unit payload (decision G); the trap boundary as a registered primitive call in discard positions; the byte-owner sequence elements; the published `append_bytes` and `join` fixtures with the owner-aware estimators; byte-exact vectors.
+3. **Increment 3.** `Loop` and iterator shapes over admitted sequences (`from_fn`, `into_iter`); allocation operations beyond the closed list (`prefix`, `reserve`, `bytes_mut`, `try_bytes`, `into_utf8`) and non-byte owner elements; the remaining control forms (`match` statements over sequence shapes) with their ownership and cleanup semantics; the proof-lowering integration for termination and element bounds.
 
 ## Limitations and unresolved questions
 
@@ -147,4 +174,8 @@ Every rejection carries a precise diagnostic; the map below is the increment-1 c
 - **Measure redundancy.** The measure is derivable from the condition and the body, so it never changes identity independently; its role is to be explicit on the wire and to give the verifier the termination premise directly. The re-derivation comparison is the tamper gate.
 - **Element bounds.** `Index` and element writes do not check bounds at admission. Until the verification increments, a bounds violation is a runtime failure of the admitted program, exactly as in the source language; the proof backends receive the obligation, not an admission gate.
 - **Estimator budgets.** The test estimators unroll loops under a fixed budget (4096 iterations). Admission guarantees termination, so the budget is a harness runaway bound, not a semantics boundary.
-- **Unresolved.** Whether `slice_len` should also admit borrowed iterators of increment 2, whether the measure direction should ever grow beyond `increment_to_bound` (a decrement direction changes the falsifiability rule), and how the element-bound premises compose with the contract language are left to the increments that introduce those forms.
+- **Affinity is admission-loose.** The canonical surface knows an owner is consumed by `into_values` and by a `for` traversal, but the use-after-move check stays a production admission obligation like the borrow-lifetime rule: the wire cannot reject a second use of a moved owner until the checker lands.
+- **The trap boundary does not exit admission.** A discarded trap marks no unconditional exit: statements after it and branches ending in it stay fall-through shapes in admission, which accepts unreachable code after a trap but rejects nothing sound; the divergence premise joins the verification records with the trap contract reference.
+- **The unit payload is producer-locked.** `Result<Unit, element>` has exactly one producer (the push operation) and one consumer shape (the `if let Err` rejection); the `ok` constructor rejects it and the pattern binds wildcards only, so the no-value payload cannot fabricate a value.
+- **Constant spellings.** The `!0<usize type>` maximum-constant spelling projects to the canonical literal at the adapter; no other constant arithmetic folds, and every other bitwise-negation form fails closed.
+- **Unresolved.** Whether `slice_len` should also admit borrowed iterators of increment 3, whether the measure direction should ever grow beyond `increment_to_bound` (a decrement direction changes the falsifiability rule), whether the shared owner-borrow mode should ever gain a parameter spelling, and how the element-bound premises compose with the contract language are left to the increments that introduce those forms.

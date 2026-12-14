@@ -139,10 +139,26 @@ pub enum BodyType {
     /// are fixed-width scalars other than the word-only U128; generic
     /// payloads and callable markers fail closed.
     Sequence { element: Box<BodyType>, role: BorrowRole },
+    /// The affine owner surfaces of the allocation family (increment 2,
+    /// owner decision, 2026-12-12): `Allocation<U8>` and `Vector<U8>`. The
+    /// element must be the byte scalar in this increment — non-byte owner
+    /// elements fail closed. The borrow mode rides in the surface spelling:
+    /// an owned owner is the bare spelling, an exclusive owner borrow is
+    /// `&mut {spelling}` (the parameter surface of the append and push
+    /// operations); a shared owner borrow fails closed. Owners are affine:
+    /// they cannot be copied, a consuming operation moves them, and the
+    /// use-after-move check stays a production admission obligation.
+    Owner { element: Box<BodyType>, kind: OwnerKind, borrow: OwnerBorrow },
     /// A body-surface fixed-length array: an element type and its exact
     /// length. The wire spelling is `[{element}; {length}]`, matching the
     /// source spelling `[0u8; 20]`. Elements follow the sequence rule.
     Array { element: Box<BodyType>, length: u64 },
+    /// The no-value payload: the ok payload of the allocation push result
+    /// (`Result<Unit, U8>` in the hosted profile). The unit surface is
+    /// admitted only as a sum payload — a unit binding, parameter or result
+    /// fails closed, and the `ok` constructor cannot produce it because no
+    /// value exists to carry; only the push operation produces a unit ok.
+    Unit,
     /// An exact record revision: the record's type hash, exactly like the
     /// exact layout query's reference. The revision identity commits to the
     /// declaration; the wire spelling is `Record_<type hash>`, matching the
@@ -170,6 +186,24 @@ pub enum BodyType {
 #[serde(rename_all = "snake_case")]
 pub enum BorrowRole { Shared, Exclusive }
 
+/// The kind of an affine owner surface: the fixed-capacity allocation of
+/// the hosted profile or the growable vector. The kind is identity —
+/// `allocation::into_values` moves an `Allocation<U8>` into a `Vector<U8>`
+/// and the kinds hash differently.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum OwnerKind { Allocation, Vector }
+
+/// How an owner surface is held: owned (the affine value itself),
+/// exclusively borrowed (the `&mut Allocation<U8>` parameter surface of the
+/// push and append operations), or shared (the element surface a shared
+/// traversal lends over owner elements). The mode is identity; the shared
+/// mode arises only as the derived element binding of a `for` traversal and
+/// has no parameter spelling.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum OwnerBorrow { Owned, Shared, Exclusive }
+
 impl BorrowRole {
     /// The exclusive role permits element writes; the shared role is
     /// read-only (decision D: a write through a shared borrow fails closed).
@@ -183,8 +217,8 @@ impl BodyType {
         match self {
             Self::Scalar(ty) => Some(ty),
             Self::Float(_) | Self::U128 | Self::Option(_) | Self::Result(_, _)
-            | Self::Sequence { .. } | Self::Array { .. }
-            | Self::Record(_) | Self::Callable { .. } => None,
+            | Self::Sequence { .. } | Self::Array { .. } | Self::Owner { .. }
+            | Self::Record(_) | Self::Callable { .. } | Self::Unit => None,
         }
     }
 
@@ -192,8 +226,8 @@ impl BodyType {
         match self {
             Self::Float(ty) => Some(ty),
             Self::Scalar(_) | Self::U128 | Self::Option(_) | Self::Result(_, _)
-            | Self::Sequence { .. } | Self::Array { .. }
-            | Self::Record(_) | Self::Callable { .. } => None,
+            | Self::Sequence { .. } | Self::Array { .. } | Self::Owner { .. }
+            | Self::Record(_) | Self::Callable { .. } | Self::Unit => None,
         }
     }
 
@@ -213,8 +247,8 @@ impl BodyType {
         match self {
             Self::Sequence { element, role } => Some((*element, role)),
             Self::Scalar(_) | Self::Float(_) | Self::U128 | Self::Option(_)
-            | Self::Result(_, _) | Self::Array { .. } | Self::Record(_)
-            | Self::Callable { .. } => None,
+            | Self::Result(_, _) | Self::Array { .. } | Self::Owner { .. }
+            | Self::Record(_) | Self::Callable { .. } | Self::Unit => None,
         }
     }
 
@@ -238,12 +272,15 @@ impl BodyType {
             Self::Scalar(ty) => WordType::from_scalar(ty),
             Self::U128 => Some(WordType::U128),
             Self::Float(_) | Self::Option(_) | Self::Result(_, _)
-            | Self::Sequence { .. } | Self::Array { .. }
-            | Self::Record(_) | Self::Callable { .. } => None,
+            | Self::Sequence { .. } | Self::Array { .. } | Self::Owner { .. }
+            | Self::Record(_) | Self::Callable { .. } | Self::Unit => None,
         }
     }
 
     fn from_wire_name(name: &str) -> Result<Self> {
+        if let Some(owner) = parse_owner_spelling(name)? {
+            return Ok(owner);
+        }
         if let Some(sequence) = parse_sequence_spelling(name)? {
             return Ok(sequence);
         }
@@ -262,6 +299,10 @@ impl BodyType {
             "u64" => ScalarType::U64,
             "usize" => ScalarType::Usize,
             "u128" => return Ok(Self::U128),
+            // The no-value surface rides the wire as the push result's ok
+            // payload and the trap primitive's result; binding, parameter
+            // and result surfaces reject it in validation.
+            "Unit" => return Ok(Self::Unit),
             _ => {
                 if name.starts_with("Option<") || name.starts_with("Result<") {
                     return parse_sum(name);
@@ -290,6 +331,9 @@ impl BodyType {
     /// the strict recursive parser; sequence and array surfaces collapse the
     /// historical byte-slice spellings into the canonical forms.
     fn from_annotation(name: &str) -> Result<Self> {
+        if let Some(owner) = parse_owner_spelling(name)? {
+            return Ok(owner);
+        }
         if let Some(sequence) = parse_sequence_spelling(name)? {
             return Ok(sequence);
         }
@@ -328,6 +372,17 @@ impl BodyType {
             Self::Float(ty) => ty.canonical_annotation().to_owned(),
             Self::U128 => "U128".to_owned(),
             Self::Record(hash) => format!("Record_{hash}"),
+            Self::Owner { element, kind, borrow } => format!(
+                "{}{}<{}>",
+                match borrow {
+                    OwnerBorrow::Owned => "",
+                    OwnerBorrow::Shared => "&",
+                    OwnerBorrow::Exclusive => "&mut ",
+                },
+                if *kind == OwnerKind::Allocation { "Allocation" } else { "Vector" },
+                element.annotation_name(),
+            ),
+            Self::Unit => "Unit".to_owned(),
             Self::Sequence { element, role } => format!(
                 "{}<{}>",
                 if *role == BorrowRole::Exclusive { "MutSequence" } else { "Sequence" },
@@ -355,7 +410,8 @@ impl BodyType {
                 Some(format!("Result<{}, {}>", ok.annotation_name(), err.annotation_name()))
             }
             Self::Scalar(_) | Self::Float(_) | Self::U128 | Self::Sequence { .. }
-            | Self::Array { .. } | Self::Record(_) | Self::Callable { .. } => None,
+            | Self::Array { .. } | Self::Owner { .. } | Self::Record(_)
+            | Self::Callable { .. } | Self::Unit => None,
         }
     }
 
@@ -392,14 +448,17 @@ fn parse_sequence_spelling(name: &str) -> Result<Option<BodyType>> {
     let Some(element) = rest.strip_suffix('>') else {
         return Err(invalid("unterminated sequence spelling"));
     };
-    if element.contains('<') || element.contains('>') || element.contains(',') {
-        return Err(invalid("generic or compound sequence payloads fail closed"));
-    }
+    // The element surface decides admission: fixed-width scalars and the
+    // byte owners (`Vector<U8>`, `Allocation<U8>`) are admitted, generic
+    // variables, sums, records, callables and floats fail closed through
+    // the element rule below. The bracket balance is the suffix split's job.
     sequence_element(element, role).map(Some)
 }
 
 fn sequence_element(spelling: &str, role: BorrowRole) -> Result<BodyType> {
-    let element = BodyType::from_annotation(spelling)?;
+    let element = BodyType::from_annotation(spelling).map_err(|_| {
+        invalid("generic or compound sequence payloads fail closed")
+    })?;
     check_sequence_element(&element)?;
     Ok(BodyType::Sequence { element: Box::new(element), role })
 }
@@ -413,6 +472,17 @@ fn check_sequence_element(element: &BodyType) -> Result<()> {
             "U128 is a word-only bit type; sequence and array elements fail closed",
         )),
         BodyType::Scalar(_) => Ok(()),
+        // The byte owners join the element surface in increment 2: a
+        // sequence of `Vector<U8>` (the `ByteVec` collapse spelling) is the
+        // join traversal's parameter surface. Non-byte owner elements fail
+        // closed with the owner rule.
+        BodyType::Owner { element: inner, .. } => {
+            if **inner == BodyType::Scalar(ScalarType::U8) && matches!(element, BodyType::Owner { borrow: OwnerBorrow::Owned, .. }) {
+                Ok(())
+            } else {
+                Err(invalid("owner sequence elements must be byte owners"))
+            }
+        }
         _ => Err(invalid("sequence and array elements must be fixed-width scalar types")),
     }
 }
@@ -597,6 +667,12 @@ fn split_result_payloads(inner: &str) -> Result<(&str, &str)> {
 /// canonical float names, or U128. Legacy float shorthands, lowercase wire
 /// spellings and type variables fail closed.
 fn parse_sum_leaf(text: &str) -> Result<BodyType> {
+    // The byte owners join the payload surface in increment 2: the
+    // try-values result is `Option<Allocation<U8>>` and the push error
+    // payload returns the element.
+    if let Some(owner) = parse_owner_spelling(text)? {
+        return Ok(owner);
+    }
     let scalar = match text {
         "Bool" => ScalarType::Bool,
         "I8" => ScalarType::I8,
@@ -609,6 +685,9 @@ fn parse_sum_leaf(text: &str) -> Result<BodyType> {
         "U64" => ScalarType::U64,
         "Usize" => ScalarType::Usize,
         "U128" => return Ok(BodyType::U128),
+        // The no-value payload of the allocation push result. Unit stays a
+        // sum payload only: it never appears as a bare body surface.
+        "Unit" => return Ok(BodyType::Unit),
         _ => {
             return FloatType::parse_canonical(text).map(BodyType::Float).ok_or_else(|| {
                 invalid(format!("unsupported sum payload spelling '{text}'"))
@@ -744,6 +823,22 @@ impl Serialize for BodyType {
                 if *role == BorrowRole::Exclusive { "MutSequence" } else { "Sequence" },
                 element.annotation_name(),
             )),
+            // The owner surfaces serialize under their exact spellings: the
+            // bare spelling for the owned surface and the `&mut ` prefix for
+            // the exclusive owner borrow. The collapse spellings are
+            // decode-only inputs.
+            Self::Owner { element, kind, borrow } => serializer.serialize_str(&format!(
+                "{}{}<{}>",
+                match borrow {
+                    OwnerBorrow::Owned => "",
+                    OwnerBorrow::Shared => "&",
+                    OwnerBorrow::Exclusive => "&mut ",
+                },
+                if *kind == OwnerKind::Allocation { "Allocation" } else { "Vector" },
+                element.annotation_name(),
+            )),
+            // The unit payload carries no value; its spelling is exact.
+            Self::Unit => serializer.serialize_str("Unit"),
             Self::Array { element, length } => serializer
                 .serialize_str(&format!("[{}; {}]", element.annotation_name(), length)),
             // The sum spellings are exact: annotation-CamelCase payloads and
@@ -855,6 +950,51 @@ impl ConversionMode {
             Some("disable") => Ok(Self::Disable),
             _ => Err(invalid("unsupported integer conversion mode")),
         }
+    }
+}
+
+/// The byte element an allocation operation works on: the owner argument
+/// must be an owned or exclusively held byte owner, and the operation's
+/// fixed access decides which surfaces it accepts. Shared owner borrows do
+/// not exist on the surface, and non-byte owners fail closed.
+fn allocation_owner_element(
+    owner: &Expression,
+    active: &BTreeMap<u32, BodyType>,
+    next: &mut BindingIds,
+    operation: &str,
+) -> Result<BodyType> {
+    match expr_type(owner, active, next)? {
+        BodyType::Owner { element, borrow: OwnerBorrow::Owned | OwnerBorrow::Exclusive, .. } => {
+            if *element != BodyType::Scalar(ScalarType::U8) {
+                return Err(invalid("owner elements must be bytes in this increment"));
+            }
+            Ok(*element)
+        }
+        _ => Err(invalid(format!("{operation} requires an owner operand"))),
+    }
+}
+
+/// The Usize operand check of the allocation reservation operations,
+/// shared by the bottom-up (fail-closed) and context-typed paths.
+fn expr_type_checked_usize(
+    capacity: &Expression,
+    active: &BTreeMap<u32, BodyType>,
+    next: &mut BindingIds,
+) -> Result<()> {
+    if expr_type(capacity, active, next)? != BodyType::Scalar(ScalarType::Usize) {
+        return Err(invalid("an allocation reservation requires a Usize capacity"));
+    }
+    Ok(())
+}
+
+/// Build one byte owner surface of the given kind and borrow mode. The
+/// test fixtures construct owner surfaces through this helper.
+#[cfg(test)]
+fn byte_owner(kind: OwnerKind, borrow: OwnerBorrow) -> BodyType {
+    BodyType::Owner {
+        element: Box::new(BodyType::Scalar(ScalarType::U8)),
+        kind,
+        borrow,
     }
 }
 
@@ -1172,6 +1312,108 @@ pub enum Expression {
     /// element must share the (inferred) element type.
     #[serde(rename = "array_literal")]
     ArrayLiteral { length: u64, elements: Vec<Expression> },
+    /// A range view read over a sequence or an own array: the result is the
+    /// element sequence with the view's role, and the bounds are `Usize`.
+    /// Bounds checking is a verification obligation, not admission. The end
+    /// bound is optional and omitted from the wire when absent, so the
+    /// `x[a..]` and `x[a..b]` spellings stay byte-distinct.
+    #[serde(rename = "range_slice")]
+    RangeSlice {
+        base: Box<Expression>,
+        start: Box<Expression>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        end: Option<Box<Expression>>,
+    },
+    /// The closed allocation-operation family (increment 2). `values` types
+    /// by its binding context exactly like the `ok`/`err` constructors — the
+    /// produced owner's element and kind come from the annotation, never
+    /// from the node. `push` types bottom-up through its owner argument:
+    /// the result is `Result<Unit, element>`. Owner arguments follow each
+    /// operation's fixed access: `len` and `capacity` read,
+    /// `push` and `pop` borrow exclusively, `into_values` consumes an owned
+    /// allocation and yields the owned vector.
+    #[serde(rename = "allocation_values")]
+    Values { capacity: Box<Expression> },
+    #[serde(rename = "allocation_try_values")]
+    TryValues { capacity: Box<Expression> },
+    #[serde(rename = "allocation_push")]
+    Push { owner: Box<Expression>, value: Box<Expression> },
+    #[serde(rename = "allocation_pop")]
+    Pop { owner: Box<Expression> },
+    #[serde(rename = "allocation_len")]
+    Len { owner: Box<Expression> },
+    #[serde(rename = "allocation_capacity")]
+    Capacity { owner: Box<Expression> },
+    #[serde(rename = "allocation_into_values")]
+    IntoValues { owner: Box<Expression> },
+    /// A resolved interface call over body-surface types: the reference
+    /// pins the callee's exact implementation and required contract, the
+    /// signature carries the body-surface parameters and result, and the
+    /// argument roles are the ordered passing roles from the
+    /// role-compatible table. The roles are omitted when every argument is
+    /// a plain value pass, so the historical encodings stay byte-identical.
+    #[serde(rename = "interface_call")]
+    InterfaceCall {
+        reference: DirectCall,
+        signature: RecordCallSignature,
+        arguments: Vec<Expression>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        argument_roles: Vec<ArgumentRole>,
+    },
+}
+
+/// The passing role of one interface-call argument. `value` passes the
+/// argument as the parameter's own surface (an exact type match; owners
+/// move), `shared` re-borrows the argument's storage as the parameter's
+/// shared view, `exclusive` re-borrows it exclusively. The role is identity
+/// and rides the call node only when some argument is not a plain value
+/// pass.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ArgumentRole { Value, Shared, Exclusive }
+
+/// The role-compatible table of the interface calls: one admitted
+/// (parameter surface, argument surface, role) triple per row. Everything
+/// outside the table fails closed. The adapter derives each argument's
+/// passing role through this table and admission re-checks it, so a wire
+/// call cannot carry a role its shapes do not commit to.
+pub fn role_compatible(parameter: &BodyType, argument: &BodyType, role: ArgumentRole) -> bool {
+    match (parameter, argument, role) {
+        // A plain value pass requires the exact surface; owners move.
+        (_, _, ArgumentRole::Value) => parameter == argument,
+        // A shared sequence view over owner storage: the hosted append
+        // surface (`&argument[..]`). The element must match the parameter's.
+        (BodyType::Sequence { element, role: BorrowRole::Shared },
+         BodyType::Owner { element: owner_element, .. }, ArgumentRole::Shared) => {
+            element == owner_element
+        }
+        // An exclusive sequence view over owner storage.
+        (BodyType::Sequence { element, role: BorrowRole::Exclusive },
+         BodyType::Owner { element: owner_element, .. }, ArgumentRole::Exclusive) => {
+            element == owner_element
+        }
+        // A shared sequence parameter over a sequence argument: the exact
+        // shared slice passes, and an exclusive borrow weakens to shared.
+        (BodyType::Sequence { element, role: BorrowRole::Shared },
+         BodyType::Sequence { element: argument_element, role: BorrowRole::Shared },
+         ArgumentRole::Shared) => element == argument_element,
+        (BodyType::Sequence { element, role: BorrowRole::Shared },
+         BodyType::Sequence { element: argument_element, role: BorrowRole::Exclusive },
+         ArgumentRole::Shared) => element == argument_element,
+        // An exclusive sequence parameter over an exclusive sequence
+        // argument.
+        (BodyType::Sequence { element, role: BorrowRole::Exclusive },
+         BodyType::Sequence { element: argument_element, role: BorrowRole::Exclusive },
+         ArgumentRole::Exclusive) => element == argument_element,
+        // An exclusive owner-borrow parameter over an owned or exclusively
+        // held owner: the call takes the exclusive access.
+        (BodyType::Owner { element, kind, borrow: OwnerBorrow::Exclusive },
+         BodyType::Owner { element: argument_element, kind: argument_kind, .. },
+         ArgumentRole::Exclusive) => {
+            element == argument_element && kind == argument_kind
+        }
+        _ => false,
+    }
 }
 
 /// Closed set of explicit errors admitted by the existing scalar frontend.
@@ -1292,6 +1534,22 @@ pub enum Statement {
     /// Advance to the next iteration of the nearest enclosing loop.
     #[serde(rename = "continue")]
     Continue,
+    /// The primitive `for` traversal (node increment 2, owner decision
+    /// 2026-12-12). The iterator expression is evaluated exactly once before
+    /// the loop — its position inside the node is identity — and the loop
+    /// then pulls one element per iteration, binds it to the pattern, runs
+    /// the body and ends at exhaustion. The element role follows the
+    /// iterator's surface: a shared sequence lends a shared element borrow,
+    /// an exclusive sequence an exclusive element borrow, and an own array
+    /// or an owned owner transfers ownership of each element (the traversal
+    /// consumes them). Exhaustiveness does not apply — the traversal is not
+    /// a sum — so the pattern binds the element or discards it. A `for`
+    /// never exits unconditionally, unlabeled `break` and `continue` bind to
+    /// the nearest enclosing loop, and loops stay fail-closed inside
+    /// closures. Termination is exhaustion; element bounds stay verification
+    /// obligations.
+    #[serde(rename = "for")]
+    For { iterator: Expression, pattern: Pattern, body: Vec<Statement> },
 }
 
 /// The assignment target. A local place writes one binding; an element place
@@ -1472,6 +1730,42 @@ pub enum AuthoredExpression {
     /// An authored fixed-length array construction. The element list is the
     /// evaluation order and is identity.
     ArrayLiteral { elements: Vec<AuthoredExpression> },
+    /// An authored range view read: `x[a..b]`, `x[a..]` and their shared
+    /// `&`-prefixed spellings. The end bound is optional; the view's role
+    /// follows the base (an array base lends a shared view, a referenced
+    /// slice view is shared, a bare slice view keeps the base's role). The
+    /// bounds are admitted expressions without value-position forms; the
+    /// bound arithmetic stays a verification obligation.
+    RangeSlice {
+        base: Box<AuthoredExpression>,
+        start: Box<AuthoredExpression>,
+        end: Option<Box<AuthoredExpression>>,
+    },
+    /// The closed allocation-operation family of increment 2 (owner
+    /// decision, 2026-12-12). Every operation's shape is fixed by the
+    /// hosted profile: `values` reserves a fatal-on-failure owner,
+    /// `try_values` an optional one, `push` moves a byte into the next slot
+    /// returning `Ok` unit or `Err(value)`, `pop` moves the last value out
+    /// as an option, `len` and `capacity` read the owner, and
+    /// `into_values` consumes an owned allocation into a vector.
+    Values { capacity: Box<AuthoredExpression> },
+    TryValues { capacity: Box<AuthoredExpression> },
+    Push { owner: Box<AuthoredExpression>, value: Box<AuthoredExpression> },
+    Pop { owner: Box<AuthoredExpression> },
+    Len { owner: Box<AuthoredExpression> },
+    Capacity { owner: Box<AuthoredExpression> },
+    IntoValues { owner: Box<AuthoredExpression> },
+    /// A resolved interface call projected through the resolved signature
+    /// boundary: the same-package qualified call resolves to the candidate's
+    /// own implementation and required contract rows, the callee signature
+    /// carries the body-surface parameter and result types, and each
+    /// argument carries its passing role from the role-compatible table.
+    InterfaceCall {
+        reference: DirectCall,
+        signature: RecordCallSignature,
+        arguments: Vec<AuthoredExpression>,
+        argument_roles: Vec<ArgumentRole>,
+    },
     LogicalAnd { left: Box<AuthoredExpression>, right: Box<AuthoredExpression> },
     LogicalOr { left: Box<AuthoredExpression>, right: Box<AuthoredExpression> },
     LogicalNot { operand: Box<AuthoredExpression> },
@@ -1553,6 +1847,17 @@ pub enum AuthoredStatement {
     Break,
     /// Unlabeled next iteration of the nearest enclosing loop.
     Continue,
+    /// An authored `for` traversal: the iterator still carries source names
+    /// and the pattern is a binding name or a wildcard. Normalization
+    /// numbers the pattern binding in traversal order and keeps it visible
+    /// to the body only. A value-position form in the iterator hoists its
+    /// statement before the loop — the iterator is computed exactly once, so
+    /// the hoist preserves the evaluation order, unlike a loop condition.
+    For {
+        iterator: AuthoredExpression,
+        pattern: AuthoredPattern,
+        body: Vec<AuthoredStatement>,
+    },
 }
 
 /// The authored assignment target: a binding name or one element of a
@@ -1907,6 +2212,59 @@ fn normalize_expr(
                 .map(|element| normalize_expr(element, scopes, next, hoisted))
                 .collect::<Result<Vec<_>>>()?,
         },
+        AuthoredExpression::RangeSlice { base, start, end } => {
+            // The bounds are admitted expressions without value-position
+            // forms (the increment-2 bound rule): a value form would hoist
+            // its statement past the slice's own position without a once
+            // guarantee the scheme cannot state here. The base normalizes
+            // normally.
+            if check_value_forms_expr(start)? {
+                return Err(invalid("a range bound cannot contain a value-position if or match"));
+            }
+            if let Some(end) = end {
+                if check_value_forms_expr(end)? {
+                    return Err(invalid("a range bound cannot contain a value-position if or match"));
+                }
+            }
+            Expression::RangeSlice {
+                base: Box::new(normalize_expr(base, scopes, next, hoisted)?),
+                start: Box::new(normalize_expr(start, scopes, next, hoisted)?),
+                end: end.iter().map(|end| normalize_expr(end, scopes, next, hoisted).map(Box::new))
+                    .collect::<Result<Vec<_>>>()?.into_iter().next(),
+            }
+        }
+        AuthoredExpression::Values { capacity } => Expression::Values {
+            capacity: Box::new(normalize_expr(capacity, scopes, next, hoisted)?),
+        },
+        AuthoredExpression::TryValues { capacity } => Expression::TryValues {
+            capacity: Box::new(normalize_expr(capacity, scopes, next, hoisted)?),
+        },
+        AuthoredExpression::Push { owner, value } => Expression::Push {
+            owner: Box::new(normalize_expr(owner, scopes, next, hoisted)?),
+            value: Box::new(normalize_expr(value, scopes, next, hoisted)?),
+        },
+        AuthoredExpression::Pop { owner } => Expression::Pop {
+            owner: Box::new(normalize_expr(owner, scopes, next, hoisted)?),
+        },
+        AuthoredExpression::Len { owner } => Expression::Len {
+            owner: Box::new(normalize_expr(owner, scopes, next, hoisted)?),
+        },
+        AuthoredExpression::Capacity { owner } => Expression::Capacity {
+            owner: Box::new(normalize_expr(owner, scopes, next, hoisted)?),
+        },
+        AuthoredExpression::IntoValues { owner } => Expression::IntoValues {
+            owner: Box::new(normalize_expr(owner, scopes, next, hoisted)?),
+        },
+        AuthoredExpression::InterfaceCall { reference, signature, arguments, argument_roles } => {
+            Expression::InterfaceCall {
+                reference: reference.clone(),
+                signature: signature.clone(),
+                arguments: arguments.iter()
+                    .map(|argument| normalize_expr(argument, scopes, next, hoisted))
+                    .collect::<Result<Vec<_>>>()?,
+                argument_roles: argument_roles.clone(),
+            }
+        }
         AuthoredExpression::ValueIf { ty, condition, then_statements, then_value, else_statements, else_value } => {
             // The condition is evaluated first, so value forms inside it
             // hoist before this if. The temporary is numbered at its join
@@ -2171,6 +2529,32 @@ fn normalize_statement(
                 measure: LoopMeasure { counter, bound, direction: LoopDirection::IncrementToBound },
             }
         }
+        AuthoredStatement::For { iterator, pattern, body } => {
+            // The iterator is computed exactly once before the loop; a
+            // value-position form inside it hoists before the For statement,
+            // which preserves the once evaluation — unlike a loop condition,
+            // where the hoist would move a per-iteration computation out.
+            let iterator = normalize_expr(iterator, scopes, next, &mut hoisted)?;
+            // The traversal is not a sum: the pattern binds the element or
+            // discards it, and constructor patterns fail closed.
+            let (pattern, binding) = match pattern {
+                AuthoredPattern::Wildcard => (Pattern::Wildcard, None),
+                AuthoredPattern::Binding(name) => {
+                    if name.is_empty() { return Err(invalid("empty local name")); }
+                    let id = next_id(next)?;
+                    (Pattern::Binding { id }, Some((name.clone(), id)))
+                }
+                _ => return Err(invalid("a for pattern binds the element or discards it")),
+            };
+            if let Some((name, id)) = &binding {
+                scopes.last_mut().unwrap().insert(name.clone(), *id);
+            }
+            let body = normalize_block(body, scopes, next)?;
+            if let Some((name, _)) = &binding {
+                scopes.last_mut().unwrap().remove(name);
+            }
+            Statement::For { iterator, pattern, body }
+        }
         AuthoredStatement::Assign { place, compound, value } => {
             let (place, read) = normalize_place(place, scopes, next, &mut hoisted, compound.is_some())?;
             let mut value = normalize_expr(value, scopes, next, &mut hoisted)?;
@@ -2429,6 +2813,31 @@ fn collect_binding_references(expr: &Expression, bindings: &mut BTreeSet<u32>) {
             collect_binding_references(left, bindings);
             collect_binding_references(right, bindings);
         }
+        // The loop-family operands carry bindings a while bound could
+        // reference: the bound-assignment rule must see them.
+        Expression::RangeSlice { base, start, end } => {
+            collect_binding_references(base, bindings);
+            collect_binding_references(start, bindings);
+            if let Some(end) = end {
+                collect_binding_references(end, bindings);
+            }
+        }
+        Expression::Values { capacity } | Expression::TryValues { capacity } => {
+            collect_binding_references(capacity, bindings);
+        }
+        Expression::Push { owner, value } => {
+            collect_binding_references(owner, bindings);
+            collect_binding_references(value, bindings);
+        }
+        Expression::Pop { owner }
+        | Expression::Len { owner }
+        | Expression::Capacity { owner }
+        | Expression::IntoValues { owner } => collect_binding_references(owner, bindings),
+        Expression::InterfaceCall { arguments, .. } => {
+            for argument in arguments {
+                collect_binding_references(argument, bindings);
+            }
+        }
         _ => {}
     }
 }
@@ -2549,6 +2958,18 @@ fn authored_operands(expr: &AuthoredExpression) -> Vec<&AuthoredExpression> {
         AuthoredExpression::F80FromWords { sign_exponent, significand } => vec![sign_exponent, significand],
         AuthoredExpression::SliceLen { operand } => vec![operand],
         AuthoredExpression::Index { base, index } => vec![base, index],
+        AuthoredExpression::RangeSlice { base, start, end } => {
+            let mut operands: Vec<&AuthoredExpression> = vec![base, start];
+            operands.extend(end.iter().map(|end| end.as_ref()));
+            operands
+        }
+        AuthoredExpression::Values { capacity } | AuthoredExpression::TryValues { capacity } => vec![capacity],
+        AuthoredExpression::Push { owner, value } => vec![owner, value],
+        AuthoredExpression::Pop { owner }
+        | AuthoredExpression::Len { owner }
+        | AuthoredExpression::Capacity { owner }
+        | AuthoredExpression::IntoValues { owner } => vec![owner],
+        AuthoredExpression::InterfaceCall { arguments, .. } => arguments.iter().collect(),
         AuthoredExpression::ArrayLiteral { elements } => elements.iter().collect(),
         AuthoredExpression::RecordLiteral { fields, .. } => fields.iter().map(|field| &field.value).collect(),
         AuthoredExpression::FieldAccess { base, .. } => vec![base],
@@ -2613,6 +3034,14 @@ fn check_value_forms(statements: &[AuthoredStatement]) -> Result<()> {
                     check_value_forms_expr(index)?;
                 }
                 check_value_forms_expr(value)?;
+            }
+            AuthoredStatement::For { iterator, body, .. } => {
+                // The iterator is computed exactly once before the loop, so
+                // a value form inside it hoists before the For statement and
+                // keeps the once evaluation; only the bounds of a range
+                // view stay value-form-free (their own rule).
+                check_value_forms_expr(iterator)?;
+                check_value_forms(body)?;
             }
             AuthoredStatement::Break | AuthoredStatement::Continue => {}
             AuthoredStatement::Fail(_) => {}
@@ -3037,10 +3466,11 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
         }
         Expression::PrimitiveCall { reference, result } => {
             check_primitive_reference(reference)?;
-            // The registered primitive models cover floating-point results
-            // and their Boolean predicates; anything else is unmodeled.
-            if !matches!(result, BodyType::Float(_) | BodyType::Scalar(ScalarType::Bool)) {
-                return Err(invalid("primitive calls return float or Boolean results"));
+            // The registered primitive models cover floating-point results,
+            // their Boolean predicates and the trap boundary, which produces
+            // no value; anything else is unmodeled.
+            if !matches!(result, BodyType::Float(_) | BodyType::Scalar(ScalarType::Bool) | BodyType::Unit) {
+                return Err(invalid("primitive calls return float, Boolean or unit results"));
             }
             Ok(result.clone())
         }
@@ -3081,8 +3511,8 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
         }
         Expression::SliceLen { operand } => {
             let operand_type = expr_type(operand, active, next)?;
-            if !matches!(operand_type, BodyType::Sequence { .. } | BodyType::Array { .. }) {
-                return Err(invalid("slice_len requires a sequence or array operand"));
+            if !matches!(operand_type, BodyType::Sequence { .. } | BodyType::Array { .. } | BodyType::Owner { .. }) {
+                return Err(invalid("slice_len requires a sequence, array or owner operand"));
             }
             scalar(ScalarType::Usize)
         }
@@ -3095,6 +3525,81 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
                 BodyType::Sequence { element, .. } | BodyType::Array { element, .. } => Ok(*element),
                 _ => Err(invalid("an indexed read requires a sequence or array base")),
             }
+        }
+        Expression::RangeSlice { base, start, end } => {
+            if expr_type(start, active, next)? != BodyType::Scalar(ScalarType::Usize) {
+                return Err(invalid("a range view start requires a Usize bound"));
+            }
+            if let Some(end) = end {
+                if expr_type(end, active, next)? != BodyType::Scalar(ScalarType::Usize) {
+                    return Err(invalid("a range view end requires a Usize bound"));
+                }
+            }
+            match expr_type(base, active, next)? {
+                // The view keeps the base's role; an own array lends a
+                // shared view.
+                BodyType::Sequence { element, role } => {
+                    Ok(BodyType::Sequence { element, role })
+                }
+                BodyType::Array { element, .. } => Ok(BodyType::Sequence {
+                    element, role: BorrowRole::Shared,
+                }),
+                _ => Err(invalid("a range view requires a sequence or array base")),
+            }
+        }
+        Expression::Values { capacity } | Expression::TryValues { capacity } => {
+            expr_type_checked_usize(capacity, active, next)?;
+            Err(invalid(
+                "values and try_values type by their owner binding context and cannot nest",
+            ))
+        }
+        Expression::Push { owner, value } => {
+            let element = allocation_owner_element(owner, active, next, "push")?;
+            if expr_type(value, active, next)? != element {
+                return Err(invalid("push value type mismatch"));
+            }
+            Ok(BodyType::Result(
+                Box::new(BodyType::Unit),
+                Box::new(element),
+            ))
+        }
+        Expression::Pop { owner } => {
+            let element = allocation_owner_element(owner, active, next, "pop")?;
+            Ok(BodyType::Option(Box::new(element)))
+        }
+        Expression::Len { owner } | Expression::Capacity { owner } => {
+            allocation_owner_element(owner, active, next, "len and capacity")?;
+            scalar(ScalarType::Usize)
+        }
+        Expression::IntoValues { owner } => {
+            match expr_type(owner, active, next)? {
+                // The consumption moves an owned allocation into the owned
+                // vector; borrowed owners cannot be consumed.
+                BodyType::Owner { element, kind: OwnerKind::Allocation, borrow: OwnerBorrow::Owned } => {
+                    Ok(BodyType::Owner {
+                        element,
+                        kind: OwnerKind::Vector,
+                        borrow: OwnerBorrow::Owned,
+                    })
+                }
+                _ => Err(invalid("into_values consumes an owned allocation owner")),
+            }
+        }
+        Expression::InterfaceCall { signature, arguments, argument_roles, .. } => {
+            if arguments.len() != signature.parameters.len() {
+                return Err(invalid("interface call argument count mismatch"));
+            }
+            if !argument_roles.is_empty() && argument_roles.len() != arguments.len() {
+                return Err(invalid("interface call argument roles must be empty or one per argument"));
+            }
+            for (index, (argument, parameter)) in arguments.iter().zip(&signature.parameters).enumerate() {
+                let argument_type = expr_type(argument, active, next)?;
+                let role = argument_roles.get(index).copied().unwrap_or(ArgumentRole::Value);
+                if !role_compatible(parameter, &argument_type, role) {
+                    return Err(invalid("interface call argument role is incompatible with its parameter"));
+                }
+            }
+            Ok(signature.result.clone())
         }
         Expression::ArrayLiteral { length, elements } => {
             if elements.is_empty() || *length != elements.len() as u64 {
@@ -3157,6 +3662,44 @@ fn check_option_payload(payload: &BodyType) -> Result<()> {
     check_sum_payload(payload)
 }
 
+/// Parse an owner body-surface spelling: `Allocation<{element}>` or
+/// `Vector<{element}>` for the owned surface, `&mut {spelling}` for the
+/// exclusive owner borrow. The `ByteVec` collapse spelling decodes to the
+/// owned `Vector<U8>`, exactly like the byte-slice spellings. Elements must
+/// be bytes in this increment; a shared owner borrow fails closed.
+fn parse_owner_spelling(name: &str) -> Result<Option<BodyType>> {
+    let (spelling, borrow) = match name.strip_prefix("&mut ") {
+        Some(rest) => (rest, OwnerBorrow::Exclusive),
+        None => (name, OwnerBorrow::Owned),
+    };
+    let (kind, element) = match spelling.strip_prefix("Allocation<") {
+        Some(rest) => (OwnerKind::Allocation, rest),
+        None => match spelling.strip_prefix("Vector<") {
+            Some(rest) => (OwnerKind::Vector, rest),
+            None if spelling == "ByteVec" => {
+                return owner_surface(OwnerKind::Vector, "U8", borrow).map(Some);
+            }
+            None => return Ok(None),
+        },
+    };
+    let Some(element) = element.strip_suffix('>') else {
+        return Err(invalid("unterminated owner spelling"));
+    };
+    owner_surface(kind, element, borrow).map(Some)
+}
+
+/// Build one owner surface with its element rule: owner elements must be
+/// bytes in this increment, and a shared owner borrow fails closed (the
+/// parser only produces the owned and exclusive modes).
+fn owner_surface(kind: OwnerKind, element: &str, borrow: OwnerBorrow) -> Result<BodyType> {
+    let parsed = BodyType::from_annotation(element)
+        .map_err(|_| invalid("unsupported body type"))?;
+    if parsed != BodyType::Scalar(ScalarType::U8) {
+        return Err(invalid("owner elements must be bytes in this increment"));
+    }
+    Ok(BodyType::Owner { element: Box::new(parsed), kind, borrow })
+}
+
 /// Type one expression in its expected let-binding or return context. The
 /// `ok`/`err` constructors have underdetermined result types outside a
 /// result context and resolve only here — the payload is inferred and
@@ -3173,6 +3716,9 @@ fn expr_type_checked(
             let BodyType::Result(ok_payload, _) = expected else {
                 return Err(invalid("ok requires a result-typed binding or return"));
             };
+            if **ok_payload == BodyType::Unit {
+                return Err(invalid("ok cannot construct a unit payload; only push produces one"));
+            }
             check_sum_payload(ok_payload)?;
             if expr_type(operand, active, next)? != **ok_payload {
                 return Err(invalid("ok operand type mismatch"));
@@ -3183,9 +3729,39 @@ fn expr_type_checked(
             let BodyType::Result(_, err_payload) = expected else {
                 return Err(invalid("err requires a result-typed binding or return"));
             };
+            if **err_payload == BodyType::Unit {
+                return Err(invalid("err cannot construct a unit payload"));
+            }
             check_sum_payload(err_payload)?;
             if expr_type(operand, active, next)? != **err_payload {
                 return Err(invalid("err operand type mismatch"));
+            }
+            Ok(expected.clone())
+        }
+        // The reservation operations type by their binding context exactly
+        // like the ok/err constructors: the produced owner's element and
+        // kind come from the annotation, never from the node. `values`
+        // yields an owned owner; `try_values` an optional one.
+        Expression::Values { capacity } => {
+            expr_type_checked_usize(capacity, active, next)?;
+            let BodyType::Owner { element, borrow: OwnerBorrow::Owned, .. } = expected else {
+                return Err(invalid("values requires an owned owner binding or return"));
+            };
+            if **element != BodyType::Scalar(ScalarType::U8) {
+                return Err(invalid("owner elements must be bytes in this increment"));
+            }
+            Ok(expected.clone())
+        }
+        Expression::TryValues { capacity } => {
+            expr_type_checked_usize(capacity, active, next)?;
+            let BodyType::Option(payload) = expected else {
+                return Err(invalid("try_values requires an optional owner binding or return"));
+            };
+            let BodyType::Owner { element, borrow: OwnerBorrow::Owned, .. } = &**payload else {
+                return Err(invalid("try_values requires an optional owned owner payload"));
+            };
+            if **element != BodyType::Scalar(ScalarType::U8) {
+                return Err(invalid("owner elements must be bytes in this increment"));
             }
             Ok(expected.clone())
         }
@@ -3238,6 +3814,9 @@ fn statements_contain_sum_forms(statements: &[Statement]) -> bool {
                     || expr_contains_sum_form(value)
             }
         },
+        Statement::For { iterator, body, .. } => {
+            expr_contains_sum_form(iterator) || statements_contain_sum_forms(body)
+        }
         Statement::Break | Statement::Continue => false,
         Statement::Fail { .. } => false,
     })
@@ -3275,6 +3854,9 @@ fn statements_contain_record_forms(statements: &[Statement]) -> bool {
                     || expr_contains_record_form(value)
             }
         },
+        Statement::For { iterator, body, .. } => {
+            expr_contains_record_form(iterator) || statements_contain_record_forms(body)
+        }
         Statement::Break | Statement::Continue => false,
         Statement::Fail { .. } => false,
     })
@@ -3319,6 +3901,21 @@ fn expr_contains_record_form(expr: &Expression) -> bool {
         Expression::Index { base, index } => {
             expr_contains_record_form(base) || expr_contains_record_form(index)
         }
+        Expression::RangeSlice { base, start, end } => {
+            expr_contains_record_form(base)
+                || expr_contains_record_form(start)
+                || end.as_ref().is_some_and(|end| expr_contains_record_form(end))
+        }
+        Expression::Values { capacity } | Expression::TryValues { capacity } =>
+            expr_contains_record_form(capacity),
+        Expression::Push { owner, value } =>
+            expr_contains_record_form(owner) || expr_contains_record_form(value),
+        Expression::Pop { owner }
+        | Expression::Len { owner }
+        | Expression::Capacity { owner }
+        | Expression::IntoValues { owner } => expr_contains_record_form(owner),
+        Expression::InterfaceCall { arguments, .. } =>
+            arguments.iter().any(expr_contains_record_form),
         Expression::ArrayLiteral { elements, .. } => {
             elements.iter().any(expr_contains_record_form)
         }
@@ -3383,6 +3980,21 @@ fn expr_contains_sum_form(expr: &Expression) -> bool {
         Expression::Index { base, index } => {
             expr_contains_sum_form(base) || expr_contains_sum_form(index)
         }
+        Expression::RangeSlice { base, start, end } => {
+            expr_contains_sum_form(base)
+                || expr_contains_sum_form(start)
+                || end.as_ref().is_some_and(|end| expr_contains_sum_form(end))
+        }
+        Expression::Values { capacity } | Expression::TryValues { capacity } =>
+            expr_contains_sum_form(capacity),
+        Expression::Push { owner, value } =>
+            expr_contains_sum_form(owner) || expr_contains_sum_form(value),
+        Expression::Pop { owner }
+        | Expression::Len { owner }
+        | Expression::Capacity { owner }
+        | Expression::IntoValues { owner } => expr_contains_sum_form(owner),
+        Expression::InterfaceCall { arguments, .. } =>
+            arguments.iter().any(expr_contains_sum_form),
         Expression::ArrayLiteral { elements, .. } => {
             elements.iter().any(expr_contains_sum_form)
         }
@@ -3459,6 +4071,10 @@ impl BoundaryFacts {
                     }
                     self.expr(value);
                 }
+                Statement::For { iterator, body, .. } => {
+                    self.expr(iterator);
+                    self.statements(body);
+                }
                 Statement::Break | Statement::Continue | Statement::Fail { .. } => {}
             }
         }
@@ -3470,6 +4086,39 @@ impl BoundaryFacts {
                 self.awaits += 1;
                 self.boundary_forms = true;
                 self.expr(operand);
+            }
+            Expression::RangeSlice { base, start, end } => {
+                self.expr(base);
+                self.expr(start);
+                if let Some(end) = end {
+                    self.expr(end);
+                }
+            }
+            // The allocation operations carry runtime mutation effects and
+            // the interface calls cross a body-typed call boundary; total
+            // and overflow-option proof forms reject them exactly like the
+            // other callable-boundary runtime forms.
+            Expression::Values { capacity } | Expression::TryValues { capacity } => {
+                self.boundary_forms = true;
+                self.expr(capacity);
+            }
+            Expression::Push { owner, value } => {
+                self.boundary_forms = true;
+                self.expr(owner);
+                self.expr(value);
+            }
+            Expression::Pop { owner }
+            | Expression::Len { owner }
+            | Expression::Capacity { owner }
+            | Expression::IntoValues { owner } => {
+                self.boundary_forms = true;
+                self.expr(owner);
+            }
+            Expression::InterfaceCall { arguments, .. } => {
+                self.boundary_forms = true;
+                for argument in arguments {
+                    self.expr(argument);
+                }
             }
             Expression::CallbackCall { parameter, arguments } => {
                 *self.callback_calls.entry(*parameter).or_default() += 1;
@@ -3598,6 +4247,31 @@ fn check_try_context(
         Expression::Index { base, index } => {
             recurse(base, next)?;
             recurse(index, next)
+        }
+        Expression::RangeSlice { base, start, end } => {
+            recurse(base, next)?;
+            recurse(start, next)?;
+            if let Some(end) = end {
+                recurse(end, next)?;
+            }
+            Ok(())
+        }
+        Expression::Values { capacity } | Expression::TryValues { capacity } => {
+            recurse(capacity, next)
+        }
+        Expression::Push { owner, value } => {
+            recurse(owner, next)?;
+            recurse(value, next)
+        }
+        Expression::Pop { owner }
+        | Expression::Len { owner }
+        | Expression::Capacity { owner }
+        | Expression::IntoValues { owner } => recurse(owner, next),
+        Expression::InterfaceCall { arguments, .. } => {
+            for argument in arguments {
+                recurse(argument, next)?;
+            }
+            Ok(())
         }
         Expression::ArrayLiteral { elements, .. } => {
             for element in elements {
@@ -3791,6 +4465,11 @@ impl ClosureBindingScan {
                     }
                     self.expr(value);
                 }
+                Statement::For { iterator, pattern, body } => {
+                    self.expr(iterator);
+                    self.pattern(pattern);
+                    self.statements(body);
+                }
                 Statement::Break | Statement::Continue | Statement::Fail { .. } => {}
             }
         }
@@ -3847,6 +4526,29 @@ impl ClosureBindingScan {
             Expression::Index { base, index } => {
                 self.expr(base);
                 self.expr(index);
+            }
+            Expression::RangeSlice { base, start, end } => {
+                self.expr(base);
+                self.expr(start);
+                if let Some(end) = end {
+                    self.expr(end);
+                }
+            }
+            Expression::Values { capacity } | Expression::TryValues { capacity } => {
+                self.expr(capacity);
+            }
+            Expression::Push { owner, value } => {
+                self.expr(owner);
+                self.expr(value);
+            }
+            Expression::Pop { owner }
+            | Expression::Len { owner }
+            | Expression::Capacity { owner }
+            | Expression::IntoValues { owner } => self.expr(owner),
+            Expression::InterfaceCall { arguments, .. } => {
+                for argument in arguments {
+                    self.expr(argument);
+                }
             }
             Expression::ArrayLiteral { elements, .. } => {
                 for element in elements {
@@ -3939,6 +4641,10 @@ fn check_closure_positions(statements: &[Statement]) -> Result<()> {
                 }
                 closure_position(value, false)?;
             }
+            Statement::For { iterator, body, .. } => {
+                closure_position(iterator, false)?;
+                check_closure_positions(body)?;
+            }
             Statement::Break | Statement::Continue | Statement::Fail { .. } => {}
         }
     }
@@ -3984,6 +4690,31 @@ fn closure_position(expr: &Expression, discarded: bool) -> Result<()> {
         Expression::Index { base, index } => {
             closure_position(base, false)?;
             closure_position(index, false)
+        }
+        Expression::RangeSlice { base, start, end } => {
+            closure_position(base, false)?;
+            closure_position(start, false)?;
+            if let Some(end) = end {
+                closure_position(end, false)?;
+            }
+            Ok(())
+        }
+        Expression::Values { capacity } | Expression::TryValues { capacity } => {
+            closure_position(capacity, false)
+        }
+        Expression::Push { owner, value } => {
+            closure_position(owner, false)?;
+            closure_position(value, false)
+        }
+        Expression::Pop { owner }
+        | Expression::Len { owner }
+        | Expression::Capacity { owner }
+        | Expression::IntoValues { owner } => closure_position(owner, false),
+        Expression::InterfaceCall { arguments, .. } => {
+            for argument in arguments {
+                closure_position(argument, false)?;
+            }
+            Ok(())
         }
         Expression::ArrayLiteral { elements, .. } => {
             for element in elements {
@@ -4259,6 +4990,48 @@ fn branch_temporary(statements: &[Statement]) -> Option<(u32, BodyType)> {
 /// and `None` everywhere else — a block, a closure body or the body itself,
 /// where a temporary binding is a structural error. Returns whether the list
 /// exits unconditionally.
+/// The element surface a `for` pattern binds, derived from the iterator's
+/// own surface (the increment-2 role rule): a shared sequence lends a
+/// shared element borrow, an exclusive sequence an exclusive element
+/// borrow, and an own array or an owned owner transfers ownership of each
+/// element. Every other iterator surface fails closed.
+fn for_element_type(iterator: &BodyType) -> Result<BodyType> {
+    match iterator {
+        BodyType::Sequence { element, role } => match &**element {
+            BodyType::Owner { element: inner, kind, .. } => Ok(BodyType::Owner {
+                element: inner.clone(),
+                kind: *kind,
+                // The element role follows the iteration: a shared
+                // sequence lends shared element borrows, an exclusive
+                // sequence exclusive ones.
+                borrow: match role {
+                    BorrowRole::Shared => OwnerBorrow::Shared,
+                    BorrowRole::Exclusive => OwnerBorrow::Exclusive,
+                },
+            }),
+            element => Ok(element.clone()),
+        },
+        BodyType::Array { element, .. } => match &**element {
+            BodyType::Owner { element: inner, kind, .. } => Ok(BodyType::Owner {
+                element: inner.clone(),
+                kind: *kind,
+                borrow: OwnerBorrow::Owned,
+            }),
+            element => Ok(element.clone()),
+        },
+        // The traversal of an owned owner consumes it and yields each
+        // initialized element as an owned value; iterating a borrowed owner
+        // fails closed with its own reason.
+        BodyType::Owner { element, borrow: OwnerBorrow::Owned, .. } => Ok((**element).clone()),
+        BodyType::Owner { .. } => {
+            Err(invalid("iterating a borrowed owner is outside this projection"))
+        }
+        _ => Err(invalid(
+            "a for iterator must be a sequence, an own array or an owned owner",
+        )),
+    }
+}
+
 fn validate_block(
     items: &[Statement],
     active: &mut BTreeMap<u32, BodyType>,
@@ -4277,6 +5050,9 @@ fn validate_block(
             Statement::Let { id, ty, initializer } => {
                 if matches!(ty, BodyType::Callable { .. }) {
                     return Err(invalid("callback types are not admitted as binding types"));
+                }
+                if *ty == BodyType::Unit {
+                    return Err(invalid("the unit surface carries no value and is not admitted as a binding type"));
                 }
                 if expr_type_checked(initializer, active, next, ty)? != *ty || *id != next_id(next)? {
                     return Err(invalid("noncanonical or mistyped local binding"));
@@ -4525,6 +5301,35 @@ fn validate_block(
                 }
                 check_try_context(value, active, next, result)?;
             }
+            Statement::For { iterator, pattern, body } => {
+                // The traversal evaluates the iterator once and pulls one
+                // element per iteration; the element role follows the
+                // iterator's surface, and the loop itself never exits
+                // unconditionally. Loops stay fail-closed inside closures.
+                if in_closure {
+                    return Err(invalid("loops are not admitted inside closures"));
+                }
+                check_try_context(iterator, active, next, result)?;
+                let element = for_element_type(&expr_type(iterator, active, next)?)?;
+                let id = match pattern {
+                    Pattern::Binding { id } => *id,
+                    Pattern::Wildcard => {
+                        validate_block(body, active, next, result, None, loops, in_closure)?;
+                        continue;
+                    }
+                    // The traversal is not a sum: constructor patterns fail
+                    // closed.
+                    _ => return Err(invalid("a for pattern binds the element or discards it")),
+                };
+                if id != next_id(next)? {
+                    return Err(invalid("noncanonical binding identifier"));
+                }
+                active.insert(id, element);
+                *loops += 1;
+                validate_block(body, active, next, result, None, loops, in_closure)?;
+                *loops -= 1;
+                active.remove(&id);
+            }
             Statement::Break | Statement::Continue => {
                 // Unlabeled exit targets the nearest enclosing loop; outside
                 // one there is no target and the statement fails closed.
@@ -4654,6 +5459,9 @@ impl ScalarBody {
         }
         if matches!(self.result, BodyType::Callable { .. }) {
             return Err(invalid("callback types are not admitted as body results"));
+        }
+        if self.parameters.iter().any(|ty| *ty == BodyType::Unit) || self.result == BodyType::Unit {
+            return Err(invalid("the unit surface carries no value and stays off binding, parameter and result surfaces"));
         }
         if self.callable_form == ScalarCallableForm::OverflowOption {
             fn arithmetic_operand(expr: &Expression) -> bool {
@@ -13475,4 +14283,508 @@ mod guard_let_else_tests {
         }
     }
 
+}
+
+#[cfg(test)]
+mod for_owner_tests {
+    use super::*;
+    use serde_json::json;
+
+    fn u8_type() -> BodyType { BodyType::Scalar(ScalarType::U8) }
+    fn usize_type() -> BodyType { BodyType::Scalar(ScalarType::Usize) }
+    fn usize_literal(value: u64) -> AuthoredExpression {
+        AuthoredExpression::Integer { ty: ScalarType::Usize, value: value.to_string() }
+    }
+    fn u8_literal(value: u8) -> AuthoredExpression {
+        AuthoredExpression::Integer { ty: ScalarType::U8, value: value.to_string() }
+    }
+    fn name(binding: &str) -> AuthoredExpression {
+        AuthoredExpression::Name(binding.to_owned())
+    }
+    fn ret(value: AuthoredExpression) -> AuthoredStatement {
+        AuthoredStatement::Return(value)
+    }
+    fn let_binding(name: &str, ty: BodyType, initializer: AuthoredExpression) -> AuthoredStatement {
+        AuthoredStatement::Let { name: name.to_owned(), ty, initializer }
+    }
+
+    /// The traversal identity: the element role follows the iterator's
+    /// surface, the pull order and the body order are identity, and the
+    /// pattern binding is the element itself.
+    #[test]
+    fn for_traversal_identity_rules() {
+        let body = |role: BorrowRole| ScalarBody::normalize(
+            &[("bytes".to_owned(), BodyType::Sequence {
+                element: Box::new(u8_type()), role,
+            }), ("needle".to_owned(), u8_type())],
+            BodyType::Option(Box::new(u8_type())),
+            &[
+                AuthoredStatement::For {
+                    iterator: name("bytes"),
+                    pattern: AuthoredPattern::Binding("byte".to_owned()),
+                    body: vec![AuthoredStatement::If {
+                        condition: AuthoredExpression::Compare {
+                            operator: Comparison::Equal,
+                            left: Box::new(name("byte")),
+                            right: Box::new(name("needle")),
+                        },
+                        then_branch: vec![ret(AuthoredExpression::SomeInteger {
+                            payload: ScalarType::U8,
+                            operand: Box::new(name("byte")),
+                        })],
+                        else_branch: Vec::new(),
+                    }],
+                },
+                ret(AuthoredExpression::OptionNone { payload: ScalarType::U8 }),
+            ],
+        ).unwrap();
+        // The same traversal over the shared and the exclusive surface
+        // hashes differently: the element role is identity through the
+        // iterator's surface.
+        let shared = body(BorrowRole::Shared);
+        let exclusive = body(BorrowRole::Exclusive);
+        assert_ne!(shared.body_hash().unwrap(), exclusive.body_hash().unwrap());
+        // Renaming the element binding preserves the hash.
+        let renamed = ScalarBody::normalize(
+            &[("input".to_owned(), BodyType::Sequence {
+                element: Box::new(u8_type()), role: BorrowRole::Shared,
+            }), ("mark".to_owned(), u8_type())],
+            BodyType::Option(Box::new(u8_type())),
+            &[
+                AuthoredStatement::For {
+                    iterator: name("input"),
+                    pattern: AuthoredPattern::Binding("item".to_owned()),
+                    body: vec![AuthoredStatement::If {
+                        condition: AuthoredExpression::Compare {
+                            operator: Comparison::Equal,
+                            left: Box::new(name("item")),
+                            right: Box::new(name("mark")),
+                        },
+                        then_branch: vec![ret(AuthoredExpression::SomeInteger {
+                            payload: ScalarType::U8,
+                            operand: Box::new(name("item")),
+                        })],
+                        else_branch: Vec::new(),
+                    }],
+                },
+                ret(AuthoredExpression::OptionNone { payload: ScalarType::U8 }),
+            ],
+        ).unwrap();
+        assert_eq!(shared.body_hash().unwrap(), renamed.body_hash().unwrap());
+        // The pull/body order is identity: an extra statement inside the
+        // body changes the hash, and a wildcard pattern discards the
+        // element without binding one.
+        let order = ScalarBody::normalize(
+            &[("bytes".to_owned(), BodyType::Sequence {
+                element: Box::new(u8_type()), role: BorrowRole::Shared,
+            }), ("needle".to_owned(), u8_type())],
+            BodyType::Option(Box::new(u8_type())),
+            &[
+                AuthoredStatement::For {
+                    iterator: name("bytes"),
+                    pattern: AuthoredPattern::Wildcard,
+                    body: vec![AuthoredStatement::If {
+                        condition: AuthoredExpression::Compare {
+                            operator: Comparison::Equal,
+                            left: Box::new(name("needle")),
+                            right: Box::new(u8_literal(0)),
+                        },
+                        then_branch: vec![ret(AuthoredExpression::SomeInteger {
+                            payload: ScalarType::U8,
+                            operand: Box::new(u8_literal(0)),
+                        })],
+                        else_branch: Vec::new(),
+                    }],
+                },
+                ret(AuthoredExpression::OptionNone { payload: ScalarType::U8 }),
+            ],
+        ).unwrap();
+        assert_ne!(shared.body_hash().unwrap(), order.body_hash().unwrap());
+    }
+
+    /// The traversal fail-closed map: constructor patterns, non-iterator
+    /// surfaces, borrowed owners and closures carry their reasons.
+    #[test]
+    fn for_traversal_fails_closed() {
+        let fail = |parameters: &[(String, BodyType)], pattern: AuthoredPattern,
+                    iterator: AuthoredExpression, fragment: &str| {
+            let failure = ScalarBody::normalize(parameters, usize_type(), &[
+                AuthoredStatement::For {
+                    iterator, pattern, body: Vec::new(),
+                },
+                ret(usize_literal(0)),
+            ]).expect_err(fragment);
+            assert!(failure.to_string().contains(fragment), "{failure}");
+        };
+        // The traversal is not a sum: constructor patterns fail closed.
+        fail(
+            &[("bytes".to_owned(), BodyType::Sequence {
+                element: Box::new(u8_type()), role: BorrowRole::Shared,
+            })],
+            AuthoredPattern::Some(Box::new(AuthoredPattern::Binding("byte".to_owned()))),
+            name("bytes"),
+            "a for pattern binds the element or discards it",
+        );
+        // Scalars do not iterate.
+        fail(
+            &[("flag".to_owned(), BodyType::boolean())],
+            AuthoredPattern::Binding("item".to_owned()),
+            name("flag"),
+            "a for iterator must be a sequence, an own array or an owned owner",
+        );
+        // Iterating a borrowed owner is outside the increment.
+        fail(
+            &[("owner".to_owned(), byte_owner(OwnerKind::Allocation, OwnerBorrow::Shared))],
+            AuthoredPattern::Binding("item".to_owned()),
+            name("owner"),
+            "iterating a borrowed owner is outside this projection",
+        );
+        // Loops stay fail-closed inside closures.
+        let failure = ScalarBody::normalize(
+            &[("bytes".to_owned(), BodyType::Sequence {
+                element: Box::new(u8_type()), role: BorrowRole::Shared,
+            })],
+            usize_type(),
+            &[
+                AuthoredStatement::Discard(AuthoredExpression::Closure {
+                    captures: vec![AuthoredCapture { name: "bytes".to_owned(), mode: CaptureMode::Shared }],
+                    parameters: Vec::new(),
+                    result: usize_type(),
+                    statements: vec![AuthoredStatement::For {
+                        iterator: name("bytes"),
+                        pattern: AuthoredPattern::Wildcard,
+                        body: Vec::new(),
+                    }],
+                }),
+                ret(usize_literal(0)),
+            ],
+        ).expect_err("loops are not admitted inside closures");
+        assert!(failure.to_string().contains("loops are not admitted inside closures"), "{failure}");
+    }
+
+    /// The owner surfaces: the spellings round-trip, the collapse spelling
+    /// stays decode-only, and the wire rejects tampered elements.
+    #[test]
+    fn owner_surfaces_round_trip_strictly() {
+        for (spelling, ty) in [
+            ("Allocation<U8>", byte_owner(OwnerKind::Allocation, OwnerBorrow::Owned)),
+            ("Vector<U8>", byte_owner(OwnerKind::Vector, OwnerBorrow::Owned)),
+            ("&mut Allocation<U8>", byte_owner(OwnerKind::Allocation, OwnerBorrow::Exclusive)),
+            ("ByteVec", byte_owner(OwnerKind::Vector, OwnerBorrow::Owned)),
+        ] {
+            assert_eq!(BodyType::from_annotation(spelling).unwrap(), ty, "{spelling}");
+            assert_eq!(BodyType::from_wire_name(&ty.annotation_name()).unwrap(), ty);
+        }
+        // The canonical spellings re-serialize byte-exactly; the collapse
+        // spelling serializes to the canonical form.
+        assert_eq!(byte_owner(OwnerKind::Vector, OwnerBorrow::Owned).annotation_name(), "Vector<U8>");
+        assert_eq!(
+            byte_owner(OwnerKind::Allocation, OwnerBorrow::Exclusive).annotation_name(),
+            "&mut Allocation<U8>",
+        );
+        // Non-byte owner elements fail closed on every surface.
+        assert!(BodyType::from_annotation("Allocation<U16>").is_err());
+        assert!(BodyType::from_annotation("Vector<Bool>").is_err());
+        // A shared owner borrow has no parameter spelling.
+        assert!(BodyType::from_annotation("&Allocation<U8>").is_err());
+        assert!(BodyType::from_annotation("&Vector<U8>").is_err());
+        // The byte owner joins the sequence element surface and stays
+        // decode-only for the collapse spelling.
+        assert_eq!(
+            BodyType::from_annotation("Sequence<ByteVec>").unwrap(),
+            BodyType::Sequence {
+                element: Box::new(byte_owner(OwnerKind::Vector, OwnerBorrow::Owned)),
+                role: BorrowRole::Shared,
+            },
+        );
+        assert_eq!(
+            BodyType::from_annotation("Sequence<Vector<U8>>").unwrap(),
+            BodyType::Sequence {
+                element: Box::new(byte_owner(OwnerKind::Vector, OwnerBorrow::Owned)),
+                role: BorrowRole::Shared,
+            },
+        );
+        assert!(BodyType::from_annotation("Sequence<Allocation<U16>>").is_err());
+        // The unit surface rides sums and stays off the binding surfaces.
+        assert_eq!(
+            BodyType::from_annotation("Result<Unit, U8>").unwrap(),
+            BodyType::Result(
+                Box::new(BodyType::Unit),
+                Box::new(u8_type()),
+            ),
+        );
+        assert!(BodyType::from_annotation("Unit").is_err());
+    }
+
+    /// The allocation-operation rules: the reservations type by context,
+    /// the push result is the unit/element pair, the consumption moves the
+    /// allocation into the vector, and the unit payload cannot be
+    /// constructed or bound.
+    #[test]
+    fn allocation_operations_type_strictly() {
+        let owner = byte_owner(OwnerKind::Allocation, OwnerBorrow::Owned);
+        let push_body = |initializer: AuthoredExpression, ty: BodyType| ScalarBody::normalize(
+            &[("owner".to_owned(), owner.clone())],
+            usize_type(),
+            &[
+                let_binding("pushed", ty, initializer),
+                ret(AuthoredExpression::Len { owner: Box::new(name("owner")) }),
+            ],
+        );
+        // The push result is the honest sum: a unit ok and the element err.
+        let pushed = push_body(
+            AuthoredExpression::Push {
+                owner: Box::new(name("owner")),
+                value: Box::new(u8_literal(7)),
+            },
+            BodyType::Result(Box::new(BodyType::Unit), Box::new(u8_type())),
+        ).unwrap();
+        assert!(pushed.body_hash().is_ok());
+        // A pushed bool mismatches the element type.
+        assert!(push_body(
+            AuthoredExpression::Push {
+                owner: Box::new(name("owner")),
+                value: Box::new(AuthoredExpression::Bool(true)),
+            },
+            BodyType::Result(Box::new(BodyType::Unit), Box::new(u8_type())),
+        ).is_err());
+        // The ok constructor cannot produce the unit payload.
+        let failure = ScalarBody::normalize(
+            &[],
+            BodyType::Result(Box::new(BodyType::Unit), Box::new(u8_type())),
+            &[ret(AuthoredExpression::Ok { operand: Box::new(u8_literal(1)) })],
+        ).expect_err("ok cannot construct a unit payload");
+        assert!(failure.to_string().contains("ok cannot construct a unit payload"), "{failure}");
+        // The unit surface carries no value: a unit binding fails closed.
+        let failure = ScalarBody::normalize(
+            &[],
+            BodyType::Scalar(ScalarType::Bool),
+            &[let_binding("nothing", BodyType::Unit, AuthoredExpression::I64(0))],
+        ).expect_err("unit bindings fail closed");
+        assert!(failure.to_string().contains("unit surface carries no value"), "{failure}");
+        // The reservation types by its binding context.
+        let reserved = ScalarBody::normalize(
+            &[],
+            usize_type(),
+            &[
+                let_binding("owner", owner.clone(), AuthoredExpression::Values {
+                    capacity: Box::new(usize_literal(3)),
+                }),
+                ret(AuthoredExpression::Len { owner: Box::new(name("owner")) }),
+            ],
+        ).unwrap();
+        assert!(reserved.body_hash().is_ok());
+        // A reservation without an owner context fails closed.
+        let failure = ScalarBody::normalize(
+            &[],
+            usize_type(),
+            &[
+                let_binding("count", usize_type(), AuthoredExpression::Values {
+                    capacity: Box::new(usize_literal(3)),
+                }),
+                ret(name("count")),
+            ],
+        ).expect_err("values requires an owned owner binding");
+        assert!(failure.to_string().contains("values requires an owned owner binding"), "{failure}");
+        // The consumption moves an owned allocation into the vector.
+        let consumed = ScalarBody::normalize(
+            &[],
+            byte_owner(OwnerKind::Vector, OwnerBorrow::Owned),
+            &[
+                let_binding("owner", owner.clone(), AuthoredExpression::Values {
+                    capacity: Box::new(usize_literal(3)),
+                }),
+                ret(AuthoredExpression::IntoValues { owner: Box::new(name("owner")) }),
+            ],
+        ).unwrap();
+        assert!(consumed.body_hash().is_ok());
+    }
+
+    /// The range-view rules: the end bound is optional and its presence is
+    /// identity, the bounds are Usize, and value forms in bounds fail
+    /// closed.
+    #[test]
+    fn range_view_rules() {
+        let view = |end: Option<AuthoredExpression>| ScalarBody::normalize(
+            &[("bytes".to_owned(), BodyType::Sequence {
+                element: Box::new(u8_type()), role: BorrowRole::Shared,
+            })],
+            usize_type(),
+            &[
+                let_binding("view", BodyType::Sequence {
+                    element: Box::new(u8_type()), role: BorrowRole::Shared,
+                }, AuthoredExpression::RangeSlice {
+                    base: Box::new(name("bytes")),
+                    start: Box::new(usize_literal(1)),
+                    end: end.map(Box::new),
+                }),
+                ret(AuthoredExpression::SliceLen { operand: Box::new(name("view")) }),
+            ],
+        ).unwrap();
+        // The open view and the bounded view are different identities.
+        assert_ne!(view(None).body_hash().unwrap(), view(Some(usize_literal(2))).body_hash().unwrap());
+        // An owner base fails closed.
+        let failure = ScalarBody::normalize(
+            &[("owner".to_owned(), byte_owner(OwnerKind::Allocation, OwnerBorrow::Owned))],
+            usize_type(),
+            &[
+                let_binding("view", BodyType::Sequence {
+                    element: Box::new(u8_type()), role: BorrowRole::Shared,
+                }, AuthoredExpression::RangeSlice {
+                    base: Box::new(name("owner")),
+                    start: Box::new(usize_literal(1)),
+                    end: None,
+                }),
+                ret(AuthoredExpression::SliceLen { operand: Box::new(name("view")) }),
+            ],
+        ).expect_err("owner bases fail closed");
+        assert!(failure.to_string().contains("a range view requires a sequence or array base"), "{failure}");
+    }
+
+    /// The byte-exact BodyHash vectors of the for-owner family,
+    /// cross-checked with an independent Python canonical-JSON SHA-256
+    /// script; all pinned historical vectors pass byte-for-byte unchanged
+    /// because every addition is a new node or spelling no historical
+    /// encoding used.
+    ///
+    ///   import hashlib, json
+    ///   def canon(v): return json.dumps(v, sort_keys=True, separators=(",", ":"))
+    ///   def bh(e): return hashlib.sha256(
+    ///       b"llmlang-semantic-ast/v1\x00" + canon(e).encode()).hexdigest()
+    ///   bind = lambda i: {"kind": "binding", "id": i}
+    ///   u8 = lambda v: {"kind": "integer", "ty": "u8", "value": str(v)}
+    ///   us = lambda v: {"kind": "integer", "ty": "usize", "value": str(v)}
+    ///
+    ///   # Vector 1: the traversal over a shared byte sequence; the element
+    ///   # binding, the comparison and the early some are the identity.
+    ///   e = {"body": {"parameters": ["Sequence<U8>", "u8"], "result": "Option<U8>",
+    ///                 "statements": [
+    ///       {"kind": "for", "iterator": bind(0), "pattern": {"kind": "binding", "id": 2},
+    ///        "body": [{"kind": "if",
+    ///            "condition": {"kind": "compare", "operator": "equal", "left": bind(2),
+    ///                "right": bind(1)},
+    ///            "then_branch": [{"kind": "return", "value": {"kind": "some_integer",
+    ///                "payload": "u8", "operand": bind(2)}}],
+    ///            "else_branch": []}]},
+    ///       {"kind": "return", "value": {"kind": "option_none", "payload": "u8"}}]},
+    ///        "encoding_version": 1}
+    ///   assert bh(e) == "<VECTOR1>"
+    ///
+    ///   # Vector 2: the owner state — the reservation, the push and the
+    ///   # length read.
+    ///   e = {"body": {"parameters": [], "result": "usize", "statements": [
+    ///       {"kind": "let", "id": 0, "ty": "Allocation<U8>",
+    ///        "initializer": {"kind": "allocation_values", "capacity": us(3)}},
+    ///       {"kind": "discard", "value": {"kind": "allocation_push", "owner": bind(0),
+    ///        "value": u8(7)}},
+    ///       {"kind": "return", "value": {"kind": "allocation_len", "owner": bind(0)}}]},
+    ///        "encoding_version": 1}
+    ///   assert bh(e) == "<VECTOR2>"
+    ///
+    ///   # Vector 3: the open range view; the bounded view is a different
+    ///   # identity (the end field's presence is identity).
+    ///   e = {"body": {"parameters": ["Sequence<U8>"], "result": "usize", "statements": [
+    ///       {"kind": "let", "id": 1, "ty": "Sequence<U8>",
+    ///        "initializer": {"kind": "range_slice", "base": bind(0), "start": us(1)}},
+    ///       {"kind": "return", "value": {"kind": "slice_len", "operand": bind(1)}}]},
+    ///        "encoding_version": 1}
+    ///   assert bh(e) == "<VECTOR3>"
+    #[test]
+    fn for_owner_hash_vectors_match_independent_sha256() {
+        let vector1 = ScalarBody::normalize(
+            &[
+                ("bytes".to_owned(), BodyType::Sequence {
+                    element: Box::new(u8_type()), role: BorrowRole::Shared,
+                }),
+                ("needle".to_owned(), u8_type()),
+            ],
+            BodyType::Option(Box::new(u8_type())),
+            &[
+                AuthoredStatement::For {
+                    iterator: name("bytes"),
+                    pattern: AuthoredPattern::Binding("byte".to_owned()),
+                    body: vec![AuthoredStatement::If {
+                        condition: AuthoredExpression::Compare {
+                            operator: Comparison::Equal,
+                            left: Box::new(name("byte")),
+                            right: Box::new(name("needle")),
+                        },
+                        then_branch: vec![ret(AuthoredExpression::SomeInteger {
+                            payload: ScalarType::U8,
+                            operand: Box::new(name("byte")),
+                        })],
+                        else_branch: Vec::new(),
+                    }],
+                },
+                ret(AuthoredExpression::OptionNone { payload: ScalarType::U8 }),
+            ],
+        ).unwrap();
+        assert_eq!(
+            vector1.body_hash().unwrap(),
+            "0826c9dd5004fd868f565a7fae8f5283ceba5cb95903076a63a678c1e36da8ba",
+        );
+        let vector2 = ScalarBody::normalize(
+            &[],
+            usize_type(),
+            &[
+                let_binding("owner", byte_owner(OwnerKind::Allocation, OwnerBorrow::Owned),
+                    AuthoredExpression::Values { capacity: Box::new(usize_literal(3)) }),
+                AuthoredStatement::Discard(AuthoredExpression::Push {
+                    owner: Box::new(name("owner")),
+                    value: Box::new(u8_literal(7)),
+                }),
+                ret(AuthoredExpression::Len { owner: Box::new(name("owner")) }),
+            ],
+        ).unwrap();
+        assert_eq!(
+            vector2.body_hash().unwrap(),
+            "0802254bfed3a052dc482710fa3cb0b8755e9e00205d5c07bd4ef23b43ad3258",
+        );
+        let vector3 = ScalarBody::normalize(
+            &[("bytes".to_owned(), BodyType::Sequence {
+                element: Box::new(u8_type()), role: BorrowRole::Shared,
+            })],
+            usize_type(),
+            &[
+                let_binding("view", BodyType::Sequence {
+                    element: Box::new(u8_type()), role: BorrowRole::Shared,
+                }, AuthoredExpression::RangeSlice {
+                    base: Box::new(name("bytes")),
+                    start: Box::new(usize_literal(1)),
+                    end: None,
+                }),
+                ret(AuthoredExpression::SliceLen { operand: Box::new(name("view")) }),
+            ],
+        ).unwrap();
+        assert_eq!(
+            vector3.body_hash().unwrap(),
+            "9979f31c1f385d66cdc4789e7888afd42a1271e1956106b1c13140793f1db335",
+        );
+        // The bounded view is a different identity from the open view.
+        let bounded = ScalarBody::normalize(
+            &[("bytes".to_owned(), BodyType::Sequence {
+                element: Box::new(u8_type()), role: BorrowRole::Shared,
+            })],
+            usize_type(),
+            &[
+                let_binding("view", BodyType::Sequence {
+                    element: Box::new(u8_type()), role: BorrowRole::Shared,
+                }, AuthoredExpression::RangeSlice {
+                    base: Box::new(name("bytes")),
+                    start: Box::new(usize_literal(1)),
+                    end: Some(Box::new(usize_literal(2))),
+                }),
+                ret(AuthoredExpression::SliceLen { operand: Box::new(name("view")) }),
+            ],
+        ).unwrap();
+        assert_ne!(vector3.body_hash().unwrap(), bounded.body_hash().unwrap());
+        // The wire round-trip is byte-exact for every new node family.
+        for vector in [vector1, vector2, vector3] {
+            let ast = serde_json::to_value(AstEnvelope {
+                encoding_version: AST_ENCODING_VERSION, body: vector,
+            }).unwrap();
+            let bytes = encode_body(&ast).unwrap();
+            assert_eq!(decode_body(&bytes).unwrap(), ast);
+        }
+    }
 }

@@ -1653,9 +1653,60 @@ pub(crate) mod canonical_ast_tests {
         }
     }
 
+    /// The fixture call harness of the interface-call evaluation: the
+    /// resolver supplies the projected statements of one pinned callee by
+    /// its implementation hash, so the estimator can interpret bodies that
+    /// call the candidate's own functions.
+    pub(crate) trait InterfaceCalls {
+        fn resolve(&self, implementation: &str) -> Option<(&[Statement], usize)>;
+    }
+
+    /// The call-free evaluator: every interface call panics.
+    struct NoCalls;
+
+    impl InterfaceCalls for NoCalls {
+        fn resolve(&self, _implementation: &str) -> Option<(&[Statement], usize)> {
+            None
+        }
+    }
+
+    /// The initialized elements of one owner-shaped fixture value: the
+    /// vector spelling carries its elements directly, the allocation
+    /// spelling carries them under `initialized`.
+    fn owner_elements(value: &Value) -> &Vec<Value> {
+        if let Some(elements) = value.get("vector").and_then(Value::as_array) {
+            return elements;
+        }
+        value.get("allocation")
+            .and_then(|allocation| allocation.get("initialized"))
+            .and_then(Value::as_array)
+            .expect("fixture owner values carry their initialized elements")
+    }
+
+    /// Whether one fixture value carries an owner shape.
+    fn is_owner_value(value: &Value) -> bool {
+        value.get("vector").is_some() || value.get("allocation").is_some()
+    }
+
+    /// The storage elements of one owner value, for the shared view pass.
+    fn owner_view(value: Value) -> Value {
+        match value {
+            Value::Array(_) => value,
+            value if value.get("vector").is_some() => value["vector"].clone(),
+            value if value.get("allocation").is_some() => value["allocation"]["initialized"].clone(),
+            value => value,
+        }
+    }
+
     /// Evaluate the canonical scalar nodes of the branch fixture
-    /// independently of the projection and of the replay engine.
-    fn expression(expr: &Expression, bindings: &BTreeMap<u32, Value>) -> Value {
+    /// independently of the projection and of the replay engine. Owner
+    /// bindings mutate in place through the allocation operations, and
+    /// interface calls resolve through the fixture harness.
+    fn expression(
+        expr: &Expression,
+        bindings: &mut BTreeMap<u32, Value>,
+        calls: &dyn InterfaceCalls,
+    ) -> Value {
         match expr {
             Expression::Bool { value } => json!(value),
             Expression::I64 { value } => json!(value),
@@ -1684,45 +1735,178 @@ pub(crate) mod canonical_ast_tests {
                     .expect("fixture integer literals are exact");
                 json!(number)
             }
-            Expression::Some { operand } => json!({"some": expression(operand, bindings)}),
+            Expression::Some { operand } => json!({"some": expression(operand, bindings, calls)}),
             Expression::None { .. } => json!({"none": null}),
             Expression::SomeInteger { operand, .. } => {
-                json!({"some": expression(operand, bindings)})
+                json!({"some": expression(operand, bindings, calls)})
             }
             Expression::OptionNone { .. } => json!({"none": null}),
             Expression::FieldAccess { base, field, .. } => {
-                let base = expression(base, bindings);
+                let base = expression(base, bindings, calls);
                 base.as_object().expect("fixture record bases are objects")
                     [field.as_str()].clone()
             }
             Expression::LogicalAnd { left, right } => json!(
-                expression(left, bindings).as_bool().unwrap()
-                    && expression(right, bindings).as_bool().unwrap()
+                expression(left, bindings, calls).as_bool().unwrap()
+                    && expression(right, bindings, calls).as_bool().unwrap()
             ),
             Expression::LogicalOr { left, right } => json!(
-                expression(left, bindings).as_bool().unwrap()
-                    || expression(right, bindings).as_bool().unwrap()
+                expression(left, bindings, calls).as_bool().unwrap()
+                    || expression(right, bindings, calls).as_bool().unwrap()
             ),
             Expression::LogicalNot { operand } => {
-                json!(!expression(operand, bindings).as_bool().unwrap())
+                json!(!expression(operand, bindings, calls).as_bool().unwrap())
             }
             Expression::SliceLen { operand } => {
-                json!(expression(operand, bindings).as_array().map(Vec::len))
+                let value = expression(operand, bindings, calls);
+                match value {
+                    Value::Array(elements) => json!(elements.len()),
+                    owner if is_owner_value(&owner) => json!(owner_elements(&owner).len()),
+                    value => json!(value.as_array().map(Vec::len)),
+                }
             }
             Expression::Index { base, index } => {
-                let base = expression(base, bindings);
-                let position = expression(index, bindings).as_u64()
+                let base = expression(base, bindings, calls);
+                let position = expression(index, bindings, calls).as_u64()
                     .expect("fixture indices are usize") as usize;
                 base.as_array().expect("fixture bases are arrays")[position].clone()
             }
+            Expression::RangeSlice { base, start, end } => {
+                let base = expression(base, bindings, calls);
+                let start = expression(start, bindings, calls).as_u64()
+                    .expect("fixture bounds are usize") as usize;
+                let end = match end {
+                    Some(end) => expression(end, bindings, calls).as_u64()
+                        .expect("fixture bounds are usize") as usize,
+                    None => owner_elements(&base).len().max(base.as_array().map(Vec::len).unwrap_or(0)),
+                };
+                match base {
+                    Value::Array(elements) => Value::Array(elements[start..end].to_vec()),
+                    owner => Value::Array(owner_elements(&owner)[start..end].to_vec()),
+                }
+            }
+            // The allocation family over the owner-shaped fixture values.
+            Expression::Values { capacity } => {
+                let capacity = expression(capacity, bindings, calls).as_u64()
+                    .expect("fixture capacities are usize");
+                json!({"allocation": {"initialized": [], "capacity": capacity}})
+            }
+            Expression::TryValues { capacity } => {
+                let capacity = expression(capacity, bindings, calls).as_u64()
+                    .expect("fixture capacities are usize");
+                json!({"some": {"allocation": {"initialized": [], "capacity": capacity}}})
+            }
+            Expression::Push { owner, value } => {
+                let owner_value = expression(owner, bindings, calls);
+                let byte = expression(value, bindings, calls);
+                let allocation = owner_value.get("allocation")
+                    .expect("push mutates an allocation fixture value");
+                let initialized = allocation["initialized"].as_array()
+                    .expect("fixture allocations carry their elements").clone();
+                let capacity = allocation["capacity"].as_u64()
+                    .expect("fixture allocations carry their capacity");
+                if initialized.len() as u64 >= capacity {
+                    return json!({"err": byte});
+                }
+                let mut initialized = initialized;
+                initialized.push(byte);
+                let mutated = json!({
+                    "allocation": {"initialized": initialized, "capacity": capacity},
+                });
+                if let Expression::Binding { id } = owner.as_ref() {
+                    bindings.insert(*id, mutated.clone());
+                }
+                json!({"ok": null})
+            }
+            Expression::Pop { owner } => {
+                let owner_value = expression(owner, bindings, calls);
+                let allocation = owner_value.get("allocation")
+                    .expect("pop mutates an allocation fixture value");
+                let initialized = allocation["initialized"].as_array()
+                    .expect("fixture allocations carry their elements").clone();
+                let capacity = allocation["capacity"].as_u64()
+                    .expect("fixture allocations carry their capacity");
+                let mut initialized = initialized;
+                let popped = initialized.pop();
+                let mutated = json!({
+                    "allocation": {"initialized": initialized, "capacity": capacity},
+                });
+                if let Expression::Binding { id } = owner.as_ref() {
+                    bindings.insert(*id, mutated.clone());
+                }
+                match popped {
+                    Some(byte) => json!({"some": byte}),
+                    None => json!({"none": null}),
+                }
+            }
+            Expression::Len { owner } => {
+                json!(owner_elements(&expression(owner, bindings, calls)).len())
+            }
+            Expression::Capacity { owner } => {
+                let owner_value = expression(owner, bindings, calls);
+                json!(owner_value.get("allocation")
+                    .and_then(|allocation| allocation.get("capacity"))
+                    .and_then(Value::as_u64)
+                    .expect("fixture allocations carry their capacity"))
+            }
+            Expression::IntoValues { owner } => {
+                let owner_value = expression(owner, bindings, calls);
+                if let Expression::Binding { id } = owner.as_ref() {
+                    // The consumption moves the owner: the binding keeps its
+                    // last state for the fixture harness, and the produced
+                    // vector carries the elements.
+                    bindings.insert(*id, owner_value.clone());
+                }
+                match owner_value {
+                    value if value.get("allocation").is_some() => json!({"vector": value["allocation"]["initialized"]}),
+                    value if value.get("vector").is_some() => value,
+                    _ => panic!("into_values consumes an allocation fixture value"),
+                }
+            }
+            Expression::InterfaceCall { reference, arguments, argument_roles, .. } => {
+                let (callee_statements, arity) = calls.resolve(&reference.impl_hash)
+                    .expect("fixture interface calls resolve through the harness");
+                assert_eq!(arity, arguments.len(), "fixture call arity");
+                let mut callee_bindings = BTreeMap::new();
+                for (index, argument) in arguments.iter().enumerate() {
+                    let role = argument_roles.get(index).copied()
+                        .unwrap_or(llmlang_spg::canonical_ast::ArgumentRole::Value);
+                    let value = expression(argument, bindings, calls);
+                    // A shared view pass lends the owner storage; an
+                    // exclusive pass keeps the owner state for the
+                    // copy-back below.
+                    let value = if role == llmlang_spg::canonical_ast::ArgumentRole::Shared
+                        && is_owner_value(&value)
+                    {
+                        owner_view(value)
+                    } else {
+                        value
+                    };
+                    callee_bindings.insert(index as u32, value);
+                }
+                let (result, final_bindings) =
+                    run_with_calls(callee_statements, callee_bindings, calls);
+                // The exclusively borrowed arguments keep the callee's
+                // final owner state in the caller's bindings.
+                for (index, role) in argument_roles.iter().enumerate() {
+                    if *role == llmlang_spg::canonical_ast::ArgumentRole::Exclusive {
+                        if let Expression::Binding { id } = &arguments[index] {
+                            if let Some(value) = final_bindings.get(&(index as u32)) {
+                                bindings.insert(*id, value.clone());
+                            }
+                        }
+                    }
+                }
+                result.expect("fixture interface calls return")
+            }
             Expression::ArrayLiteral { elements, .. } => json!(
-                elements.iter().map(|element| expression(element, bindings))
+                elements.iter().map(|element| expression(element, bindings, calls))
                     .collect::<Vec<_>>()
             ),
             Expression::Binding { id } => bindings[id].clone(),
             Expression::CheckedArithmetic { operator, left, right } => {
-                let left = number_of(&expression(left, bindings));
-                let right = number_of(&expression(right, bindings));
+                let left = number_of(&expression(left, bindings, calls));
+                let right = number_of(&expression(right, bindings, calls));
                 let result = match operator {
                     CheckedArithmetic::Add => left.checked_add(right),
                     CheckedArithmetic::Subtract => left.checked_sub(right),
@@ -1732,8 +1916,8 @@ pub(crate) mod canonical_ast_tests {
                 json!(result)
             }
             Expression::Compare { operator, left, right } => {
-                let left = expression(left, bindings);
-                let right = expression(right, bindings);
+                let left = expression(left, bindings, calls);
+                let right = expression(right, bindings, calls);
                 let ordered = |value: &Value| number_of(value);
                 json!(match operator {
                     Comparison::Equal => left == right,
@@ -1747,6 +1931,47 @@ pub(crate) mod canonical_ast_tests {
         }
     }
 
+    /// Whether one constructor pattern matches a fixture sum value,
+    /// binding the payload of a binding pattern.
+    fn fixture_match(
+        pattern: &llmlang_spg::canonical_ast::Pattern,
+        value: &Value,
+        bindings: &mut BTreeMap<u32, Value>,
+    ) -> bool {
+        use llmlang_spg::canonical_ast::Pattern;
+        match pattern {
+            Pattern::Wildcard => true,
+            Pattern::Binding { id } => {
+                bindings.insert(*id, value.clone());
+                true
+            }
+            Pattern::Some { payload } => value.get("some")
+                .map(|payload_value| fixture_match(payload, payload_value, bindings))
+                .unwrap_or(false),
+            Pattern::None => value.get("none").is_some(),
+            Pattern::Ok { payload } => value.get("ok")
+                .map(|payload_value| fixture_match(payload, payload_value, bindings))
+                .unwrap_or(false),
+            Pattern::Err { payload } => value.get("err")
+                .map(|payload_value| fixture_match(payload, payload_value, bindings))
+                .unwrap_or(false),
+        }
+    }
+
+    /// The binding identifiers one pattern introduces.
+    fn fixture_pattern_bindings(
+        pattern: &llmlang_spg::canonical_ast::Pattern,
+    ) -> Vec<u32> {
+        use llmlang_spg::canonical_ast::Pattern;
+        match pattern {
+            Pattern::Binding { id } => vec![*id],
+            Pattern::Some { payload } | Pattern::Ok { payload } | Pattern::Err { payload } => {
+                fixture_pattern_bindings(payload)
+            }
+            Pattern::Wildcard | Pattern::None => Vec::new(),
+        }
+    }
+
     /// The exact integer value of one evaluated fixture value.
     fn number_of(value: &Value) -> i128 {
         value.as_i64().map(i128::from)
@@ -1757,7 +1982,20 @@ pub(crate) mod canonical_ast_tests {
     /// The canonical statement evaluator of the scalar fixtures, shared with
     /// the callable-source loop fixtures through the test build.
     pub(crate) fn evaluate(statements: &[Statement], bindings: BTreeMap<u32, Value>) -> Option<Value> {
-        run(statements, bindings).0
+        run_with_calls(statements, bindings, &NoCalls).0
+    }
+
+    /// The evaluator with the fixture call harness: interface calls resolve
+    /// through the supplied callee statements.
+    pub(crate) fn run_with_calls(
+        statements: &[Statement],
+        bindings: BTreeMap<u32, Value>,
+        calls: &dyn InterfaceCalls,
+    ) -> (Option<Value>, BTreeMap<u32, Value>) {
+        match run_flow(statements, bindings, calls) {
+            (Flow::Exit(value), bindings) => (Some(value), bindings),
+            (_, bindings) => (None, bindings),
+        }
     }
 
     /// The control-flow exit of one evaluated block.
@@ -1779,52 +2017,133 @@ pub(crate) mod canonical_ast_tests {
         statements: &[Statement],
         bindings: BTreeMap<u32, Value>,
     ) -> (Option<Value>, BTreeMap<u32, Value>) {
-        match run_flow(statements, bindings) {
-            (Flow::Exit(value), bindings) => (Some(value), bindings),
-            (_, bindings) => (None, bindings),
-        }
+        run_with_calls(statements, bindings, &NoCalls)
     }
 
     /// Run one statement list with loop control: `break` and `continue`
-    /// propagate to the nearest enclosing loop, and a counted `while`
-    /// unrolls under the fixed budget.
+    /// propagate to the nearest enclosing loop, and a counted `while` or a
+    /// `for` traversal unrolls under the fixed budget.
     fn run_flow(
         statements: &[Statement],
         mut bindings: BTreeMap<u32, Value>,
+        calls: &dyn InterfaceCalls,
     ) -> (Flow, BTreeMap<u32, Value>) {
         for statement in statements {
             let flow = match statement {
                 Statement::Let { id, initializer, .. } => {
-                    bindings.insert(*id, expression(initializer, &bindings));
+                    let value = expression(initializer, &mut bindings, calls);
+                    bindings.insert(*id, value);
                     Flow::Normal
                 }
                 Statement::Return { value } => {
-                    return (Flow::Exit(expression(value, &bindings)), bindings);
+                    return (Flow::Exit(expression(value, &mut bindings, calls)), bindings);
                 }
                 Statement::Fail { .. } => panic!("explicit failure outside branch fixture"),
                 Statement::Discard { .. } => panic!("discard outside branch fixture"),
-                Statement::Match { .. } => panic!("match outside branch fixture"),
+                Statement::Match { scrutinee, arms, temporary } => {
+                    // The constructor match over a closed sum: the first
+                    // matching arm runs in its own scope, the scrutinee
+                    // temporary stays visible to every arm, and the pattern
+                    // bindings keep the arm scope only.
+                    let scrutinee_value = expression(scrutinee, &mut bindings, calls);
+                    let live: BTreeSet<u32> = bindings.keys().copied().collect();
+                    let mut executed = false;
+                    for arm in arms {
+                        let mut arm_bindings = bindings.clone();
+                        if let Some(id) = temporary {
+                            arm_bindings.insert(*id, scrutinee_value.clone());
+                        }
+                        if fixture_match(&arm.pattern, &scrutinee_value, &mut arm_bindings) {
+                            let (flow, inner) = run_flow(&arm.statements, arm_bindings, calls);
+                            match flow {
+                                Flow::Break => return (Flow::Break, bindings),
+                                Flow::Continue => return (Flow::Continue, bindings),
+                                Flow::Exit(value) => return (Flow::Exit(value), bindings),
+                                Flow::Normal => {
+                                    bindings.extend(inner.into_iter().filter(|(id, _)| {
+                                        live.contains(id) || *id >= 1 << 31
+                                    }));
+                                    if let Some(id) = temporary {
+                                        bindings.remove(&id);
+                                    }
+                                    for id in fixture_pattern_bindings(&arm.pattern) {
+                                        bindings.remove(&id);
+                                    }
+                                }
+                            }
+                            executed = true;
+                            break;
+                        }
+                    }
+                    assert!(executed, "fixture matches are exhaustive");
+                    Flow::Normal
+                }
                 // A join temporary binds its branch value like a local.
                 Statement::TempLet { id, initializer, .. } => {
-                    bindings.insert(*id, expression(initializer, &bindings));
+                    let value = expression(initializer, &mut bindings, calls);
+                    bindings.insert(*id, value);
                     Flow::Normal
                 }
                 // Block locals keep their scope.
                 Statement::Block { statements } => {
-                    let (inner, _) = run_flow(statements, bindings.clone());
+                    let (inner, _) = run_flow(statements, bindings.clone(), calls);
                     inner
                 }
                 Statement::If { condition, then_branch, else_branch } => {
-                    let guard = expression(condition, &bindings).as_bool().unwrap();
+                    let guard = expression(condition, &mut bindings, calls).as_bool().unwrap();
                     let branch = if guard { then_branch } else { else_branch };
-                    let (flow, inner) = run_flow(branch, bindings.clone());
+                    // Assignments to bindings that exist before the branch
+                    // persist past it exactly like the canonical block
+                    // scope; the branch's own locals keep their scope, and
+                    // only the temporary a value-position form joins
+                    // outlives its branch.
+                    let live: BTreeSet<u32> = bindings.keys().copied().collect();
+                    let (flow, inner) = run_flow(branch, bindings.clone(), calls);
                     if matches!(flow, Flow::Normal) {
-                        // Only the temporary a value-position if or match
-                        // joins outlives its branch; the branch locals keep
-                        // their scope.
-                        bindings.extend(inner.into_iter().filter(|(id, _)| *id >= 1 << 31));
+                        bindings.extend(inner.into_iter().filter(|(id, _)| {
+                            live.contains(id) || *id >= 1 << 31
+                        }));
                     }
                     flow
+                }
+                Statement::For { iterator, pattern, body } => {
+                    // The traversal pulls one element per iteration, binds
+                    // it to the pattern, runs the body and ends at
+                    // exhaustion. The element binding keeps the loop's own
+                    // scope, and the persisting-binding rule matches the
+                    // while unrolling.
+                    let elements: Vec<Value> = {
+                        let value = expression(iterator, &mut bindings, calls);
+                        match value {
+                            Value::Array(elements) => elements,
+                            owner if is_owner_value(&owner) => owner_elements(&owner).clone(),
+                            value => panic!("fixture for iterators are arrays or owners: {value}"),
+                        }
+                    };
+                    let live: BTreeSet<u32> = bindings.keys().copied().collect();
+                    let bound = match pattern {
+                        llmlang_spg::canonical_ast::Pattern::Binding { id } => Some(*id),
+                        _ => None,
+                    };
+                    for element in elements {
+                        if let Some(id) = bound {
+                            bindings.insert(id, element.clone());
+                        }
+                        let (flow, inner) = run_flow(body, bindings.clone(), calls);
+                        match flow {
+                            Flow::Break => break,
+                            Flow::Continue | Flow::Normal => {
+                                bindings.extend(inner.into_iter().filter(|(id, _)| {
+                                    live.contains(id) || *id >= 1 << 31
+                                }));
+                            }
+                            Flow::Exit(value) => return (Flow::Exit(value), bindings),
+                        }
+                    }
+                    if let Some(id) = bound {
+                        bindings.remove(&id);
+                    }
+                    Flow::Normal
                 }
                 Statement::While { condition, body, .. } => {
                     // Assignments to bindings that exist before the loop
@@ -1833,14 +2152,14 @@ pub(crate) mod canonical_ast_tests {
                     let live: BTreeSet<u32> = bindings.keys().copied().collect();
                     let mut iterations = 0;
                     loop {
-                        if !expression(condition, &bindings).as_bool().unwrap() {
+                        if !expression(condition, &mut bindings, calls).as_bool().unwrap() {
                             break;
                         }
                         iterations += 1;
                         if iterations > LOOP_UNROLL_BUDGET {
                             panic!("loop unroll budget exhausted");
                         }
-                        let (flow, inner) = run_flow(body, bindings.clone());
+                        let (flow, inner) = run_flow(body, bindings.clone(), calls);
                         match flow {
                             Flow::Break => break,
                             Flow::Continue | Flow::Normal => {
@@ -1856,15 +2175,16 @@ pub(crate) mod canonical_ast_tests {
                 Statement::Assign { place, value } => {
                     match place {
                         Place::Local { id } => {
-                            bindings.insert(*id, expression(value, &bindings));
+                            let value = expression(value, &mut bindings, calls);
+                        bindings.insert(*id, value);
                         }
                         Place::Element { base, index } => {
                             let Expression::Binding { id } = base.as_ref() else {
                                 panic!("fixture element bases are bindings");
                             };
-                            let position = expression(index, &bindings).as_u64()
+                            let position = expression(index, &mut bindings, calls).as_u64()
                                 .expect("fixture indices are usize") as usize;
-                            let element = expression(value, &bindings);
+                            let element = expression(value, &mut bindings, calls);
                             let array = bindings.get_mut(id)
                                 .expect("assignment to a live binding");
                             array.as_array_mut().expect("fixture bases are arrays")[position]
@@ -2008,7 +2328,7 @@ pub(crate) mod canonical_ast_tests {
     }
 
     /// The plain payload of a sum constructor of the fixture.
-    fn payload(expr: &Expression, bindings: &BTreeMap<u32, Value>) -> Value {
+    fn payload(expr: &Expression, bindings: &mut BTreeMap<u32, Value>) -> Value {
         match sum_expression(expr, bindings) {
             SumFlow::Value(value) => value,
             SumFlow::Exit(_) => panic!("constructor payloads are plain values"),
@@ -2016,14 +2336,14 @@ pub(crate) mod canonical_ast_tests {
     }
 
     /// The U64 word of one arithmetic or comparison operand of the fixture.
-    fn word(expr: &Expression, bindings: &BTreeMap<u32, Value>) -> u64 {
+    fn word(expr: &Expression, bindings: &mut BTreeMap<u32, Value>) -> u64 {
         payload(expr, bindings).as_u64().expect("fixture operands are U64 words")
     }
 
     /// Evaluate one expression of the integer-sum fixture. Sums are JSON
     /// objects (`{"some": v}`, `{"none": null}`, `{"ok": v}`, `{"err": v}`);
     /// a `try` yields the success payload or propagates the failure.
-    fn sum_expression(expr: &Expression, bindings: &BTreeMap<u32, Value>) -> SumFlow {
+    fn sum_expression(expr: &Expression, bindings: &mut BTreeMap<u32, Value>) -> SumFlow {
         match expr {
             Expression::Integer { value, .. } => {
                 SumFlow::Value(json!(value.parse::<u64>().unwrap()))
@@ -2067,7 +2387,7 @@ pub(crate) mod canonical_ast_tests {
                 };
                 SumFlow::Value(json!(compared))
             }
-            other => SumFlow::Value(expression(other, bindings)),
+            other => SumFlow::Value(expression(other, bindings, &NoCalls)),
         }
     }
 
@@ -2193,25 +2513,25 @@ pub(crate) mod canonical_ast_tests {
             for statement in statements {
                 match statement {
                     Statement::Let { id, initializer, .. }
-                    | Statement::TempLet { id, initializer, .. } => match sum_expression(initializer, &bindings) {
+                    | Statement::TempLet { id, initializer, .. } => match sum_expression(initializer, &mut bindings) {
                         SumFlow::Value(value) => {
                             bindings.insert(*id, value);
                         }
                         SumFlow::Exit(value) => return (Some(value), bindings),
                     },
                     Statement::Return { value } => {
-                        let value = match sum_expression(value, &bindings) {
+                        let value = match sum_expression(value, &mut bindings) {
                             SumFlow::Value(value) | SumFlow::Exit(value) => value,
                         };
                         return (Some(value), bindings);
                     }
                     Statement::Discard { value } => {
-                        if let SumFlow::Exit(value) = sum_expression(value, &bindings) {
+                        if let SumFlow::Exit(value) = sum_expression(value, &mut bindings) {
                             return (Some(value), bindings);
                         }
                     }
                     Statement::Match { scrutinee, arms, temporary } => {
-                        let SumFlow::Value(scrutinee) = sum_expression(scrutinee, &bindings) else {
+                        let SumFlow::Value(scrutinee) = sum_expression(scrutinee, &mut bindings) else {
                             panic!("the fixture scrutinees are plain names")
                         };
                         let mut matched = false;
@@ -2237,7 +2557,7 @@ pub(crate) mod canonical_ast_tests {
                     // A guarded arm is the guard `if` over the arm body with
                     // its fallthrough match in the else branch.
                     Statement::If { condition, then_branch, else_branch } => {
-                        let SumFlow::Value(guard) = sum_expression(condition, &bindings) else {
+                        let SumFlow::Value(guard) = sum_expression(condition, &mut bindings) else {
                             panic!("fixture conditions are plain values")
                         };
                         let branch = if guard.as_bool().unwrap() { then_branch } else { else_branch };
