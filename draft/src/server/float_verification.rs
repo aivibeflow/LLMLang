@@ -1335,8 +1335,9 @@ mod canonical_projection_tests {
         ).unwrap();
         assert!(matches!(
             primitive.statements.as_slice(),
-            [Statement::Return { value: Expression::PrimitiveCall { .. } }]
-        ));
+            [Statement::Return { value: Expression::PrimitiveCall { operand: Some(operand), .. } }]
+                if **operand == llmlang_spg::canonical_ast::Expression::Binding { id: 0 }
+        ), "the projection carries the registry parameter as the operand");
 
         // The observable discard, the word bit operations and the word
         // arithmetic reuse the canonical nodes with their exact operands.

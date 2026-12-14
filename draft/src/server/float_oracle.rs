@@ -530,16 +530,71 @@ pub(crate) enum Outcome {
     Diverged,
 }
 
-/// Oracle failures. `PrimitiveCall` is the hard refusal of registered
-/// compiler primitives; `Unsupported` fails closed on nodes this increment
-/// does not evaluate; `Budget` bounds every loop form; `Invalid` marks
-/// values outside defined semantics.
+/// Oracle failures. `PrimitiveCall` is the fail-closed refusal of a
+/// registered primitive reference with no modeled outcome (the trap
+/// boundary, unmodeled source operations); `Unsupported` fails closed on
+/// nodes this increment does not evaluate; `Budget` bounds every loop
+/// form; `Invalid` marks values outside defined semantics.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum OracleError {
     PrimitiveCall { node: &'static str, reference: String },
     Unsupported { node: &'static str },
     Budget { node: &'static str },
     Invalid(String),
+}
+
+/// The modeled outcome of one registered primitive reference. Only the
+/// floating outcomes are modeled: the square-root provider model and the
+/// floating source operations. Every other reference (the trap boundary,
+/// syscalls, non-floating source operations) stays a fail-closed
+/// [`OracleError::PrimitiveCall`] refusal.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum PrimitiveOutcome {
+    /// IEEE square root: the one operation the standard defines as
+    /// correctly rounded, so the exact rational root rounds once.
+    SquareRoot,
+    /// Absolute value: the sign bit clears, every other bit (including NaN
+    /// payloads) survives.
+    Abs,
+    /// The NaN predicate over one float operand.
+    IsNan,
+    /// The finite predicate over one float operand.
+    IsFinite,
+}
+
+/// The primitive outcome table of one evaluation, keyed by the exact
+/// contract reference of each registered primitive.
+pub(crate) type PrimitiveModels = BTreeMap<String, PrimitiveOutcome>;
+
+/// Parse the registered primitive models of one verification context (the
+/// `floating_models` rows whose outcome carries a `contract_hash`) into the
+/// oracle's outcome table. Non-floating outcomes return nothing and their
+/// references stay refused, exactly like the fail-closed inventory.
+pub(crate) fn primitive_models(models: &[serde_json::Value]) -> PrimitiveModels {
+    let mut table = PrimitiveModels::new();
+    for model in models {
+        let Some(reference) = model.get("contract_hash").and_then(serde_json::Value::as_str) else {
+            continue;
+        };
+        let outcome = model.get("outcome");
+        let parsed = match outcome.and_then(|outcome| outcome.get("kind")).and_then(serde_json::Value::as_str) {
+            Some("floating_square_root") => Some(PrimitiveOutcome::SquareRoot),
+            Some("source_operation") => match outcome
+                .and_then(|outcome| outcome.get("operation"))
+                .and_then(serde_json::Value::as_str)
+            {
+                Some(operation) if operation.starts_with("abs_") => Some(PrimitiveOutcome::Abs),
+                Some(operation) if operation.starts_with("is_nan_") => Some(PrimitiveOutcome::IsNan),
+                Some(operation) if operation.starts_with("is_finite_") => Some(PrimitiveOutcome::IsFinite),
+                _ => None,
+            },
+            _ => None,
+        };
+        if let Some(parsed) = parsed {
+            table.insert(reference.to_owned(), parsed);
+        }
+    }
+    table
 }
 
 /// The coverage trace of one evaluation: which branches, match arms and
@@ -569,7 +624,13 @@ enum Flow {
 }
 
 /// Evaluate one canonical float body. Parameters bind positionally from 0.
-pub(crate) fn run(body: &llmlang_spg::canonical_ast::ScalarBody, arguments: &[Value]) -> Result<Outcome, OracleError> {
+/// `primitives` carries the modeled registered primitive outcomes the body
+/// may call; an unmodeled reference fails closed.
+pub(crate) fn run(
+    body: &llmlang_spg::canonical_ast::ScalarBody,
+    arguments: &[Value],
+    primitives: &PrimitiveModels,
+) -> Result<Outcome, OracleError> {
     if body.parameters.len() != arguments.len() {
         return Err(OracleError::Invalid("parameter count mismatch".to_owned()));
     }
@@ -579,24 +640,26 @@ pub(crate) fn run(body: &llmlang_spg::canonical_ast::ScalarBody, arguments: &[Va
         check_type(&body.parameters[position], value)?;
         bindings.insert(id, value.clone());
     }
-    run_statements(&body.statements, &mut bindings)
+    run_statements(&body.statements, &mut bindings, primitives)
 }
 
 /// Evaluate one statement list over explicit bindings.
 pub(crate) fn run_statements(
     statements: &[Statement],
     bindings: &mut BTreeMap<u32, Value>,
+    primitives: &PrimitiveModels,
 ) -> Result<Outcome, OracleError> {
-    run_with_coverage(statements, bindings).map(|(outcome, _)| outcome)
+    run_with_coverage(statements, bindings, primitives).map(|(outcome, _)| outcome)
 }
 
 /// Evaluate with the coverage trace exposed for the fixture assertions.
 pub(crate) fn run_with_coverage(
     statements: &[Statement],
     bindings: &mut BTreeMap<u32, Value>,
+    primitives: &PrimitiveModels,
 ) -> Result<(Outcome, Coverage), OracleError> {
     let mut coverage = Coverage::default();
-    let flow = evaluate_flow(statements, bindings, &mut coverage)?;
+    let flow = evaluate_flow(statements, bindings, &mut coverage, primitives)?;
     let outcome = match flow {
         Flow::Exit(value) => Outcome::Returned(value),
         Flow::Fail(error) => Outcome::Failed(error),
@@ -638,9 +701,10 @@ fn evaluate_flow(
     statements: &[Statement],
     bindings: &mut BTreeMap<u32, Value>,
     coverage: &mut Coverage,
+    primitives: &PrimitiveModels,
 ) -> Result<Flow, OracleError> {
     for statement in statements {
-        let flow = evaluate_statement(statement, bindings, coverage)?;
+        let flow = evaluate_statement(statement, bindings, coverage, primitives)?;
         let Flow::Normal(_) = flow else { return Ok(flow) };
     }
     Ok(Flow::Normal(Value::Unit))
@@ -697,10 +761,11 @@ fn evaluate_statement(
     statement: &Statement,
     bindings: &mut BTreeMap<u32, Value>,
     coverage: &mut Coverage,
+    primitives: &PrimitiveModels,
 ) -> Result<Flow, OracleError> {
     match statement {
         Statement::Let { id, initializer, .. } | Statement::TempLet { id, initializer, .. } => {
-            let value = value_of!(evaluate(initializer, bindings, coverage)?);
+            let value = value_of!(evaluate(initializer, bindings, coverage, primitives)?);
             bindings.insert(*id, value);
             Ok(Flow::Normal(Value::Unit))
         }
@@ -708,12 +773,12 @@ fn evaluate_statement(
             // Block locals keep their scope; loop control and exits
             // propagate.
             let mut inner = bindings.clone();
-            evaluate_flow(statements, &mut inner, coverage)
+            evaluate_flow(statements, &mut inner, coverage, primitives)
         }
         Statement::If { condition, then_branch, else_branch } => {
-            let taken = boolean_of(value_of!(evaluate(condition, bindings, coverage)?))?;
+            let taken = boolean_of(value_of!(evaluate(condition, bindings, coverage, primitives)?))?;
             let (branch, taken_branch) = if taken { (then_branch, true) } else { (else_branch, false) };
-            let flow = evaluate_flow(branch, bindings, coverage)?;
+            let flow = evaluate_flow(branch, bindings, coverage, primitives)?;
             if taken_branch {
                 coverage.if_then += 1;
             } else {
@@ -734,15 +799,15 @@ fn evaluate_statement(
             }
             Ok(flow)
         }
-        Statement::Return { value } => Ok(Flow::Exit(value_of!(evaluate(value, bindings, coverage)?))),
+        Statement::Return { value } => Ok(Flow::Exit(value_of!(evaluate(value, bindings, coverage, primitives)?))),
         Statement::Fail { error } => Ok(Flow::Fail(*error)),
         Statement::Discard { value } => {
             // An observable discard: exits and failures propagate, the
             // success value drops.
-            evaluate(value, bindings, coverage)
+            evaluate(value, bindings, coverage, primitives)
         }
         Statement::Match { scrutinee, arms, temporary } => {
-            let scrutinee = value_of!(evaluate(scrutinee, bindings, coverage)?);
+            let scrutinee = value_of!(evaluate(scrutinee, bindings, coverage, primitives)?);
             if !matches!(scrutinee, Value::OptionValue(_) | Value::ResultValue(_)) {
                 return Err(OracleError::Invalid("matches over integers or floats fail closed".to_owned()));
             }
@@ -756,7 +821,7 @@ fn evaluate_statement(
                     continue;
                 }
                 coverage.match_arms_taken += 1;
-                let flow = evaluate_flow(&arm.statements, &mut arm_bindings, coverage)?;
+                let flow = evaluate_flow(&arm.statements, &mut arm_bindings, coverage, primitives)?;
                 match flow {
                     Flow::Normal(_) => {
                         // The arm fell through: its bindings, minus the
@@ -790,10 +855,10 @@ fn evaluate_statement(
                 if coverage.loop_iterations > UNROLL_BUDGET {
                     return Err(OracleError::Budget { node: "while" });
                 }
-                if !boolean_of(value_of!(evaluate(condition, bindings, coverage)?))? {
+                if !boolean_of(value_of!(evaluate(condition, bindings, coverage, primitives)?))? {
                     break;
                 }
-                match evaluate_flow(body, bindings, coverage)? {
+                match evaluate_flow(body, bindings, coverage, primitives)? {
                     Flow::Break => break,
                     Flow::Normal(_) | Flow::Continue => {}
                     flow @ (Flow::Exit(_) | Flow::Fail(_)) => return Ok(flow),
@@ -802,7 +867,7 @@ fn evaluate_statement(
             Ok(Flow::Normal(Value::Unit))
         }
         Statement::Assign { place, value } => {
-            let value = value_of!(evaluate(value, bindings, coverage)?);
+            let value = value_of!(evaluate(value, bindings, coverage, primitives)?);
             match place {
                 Place::Local { id } => {
                     bindings.insert(*id, value);
@@ -811,7 +876,7 @@ fn evaluate_statement(
                     let Expression::Binding { id } = base.as_ref() else {
                         return Err(OracleError::Unsupported { node: "element assignment through a computed base" });
                     };
-                    let index = integer_of(value_of!(evaluate(index, bindings, coverage)?))?;
+                    let index = integer_of(value_of!(evaluate(index, bindings, coverage, primitives)?))?;
                     let index = usize::try_from(index.1)
                         .map_err(|_| OracleError::Invalid("element indices are nonnegative".to_owned()))?;
                     let Some(Value::Array(elements)) = bindings.get_mut(id) else {
@@ -828,7 +893,7 @@ fn evaluate_statement(
         Statement::Break => Ok(Flow::Break),
         Statement::Continue => Ok(Flow::Continue),
         Statement::For { iterator, pattern, body } => {
-            let elements = match value_of!(evaluate(iterator, bindings, coverage)?) {
+            let elements = match value_of!(evaluate(iterator, bindings, coverage, primitives)?) {
                 Value::Array(elements) => elements,
                 Value::Owner { elements, capacity } => {
                     // An owned traversal consumes its owner: the binding
@@ -852,7 +917,7 @@ fn evaluate_statement(
                 if !match_pattern(pattern, &element, bindings) {
                     continue;
                 }
-                match evaluate_flow(body, bindings, coverage)? {
+                match evaluate_flow(body, bindings, coverage, primitives)? {
                     Flow::Break => break,
                     Flow::Normal(_) | Flow::Continue => {}
                     flow @ (Flow::Exit(_) | Flow::Fail(_)) => return Ok(flow),
@@ -868,7 +933,7 @@ fn evaluate_statement(
                 if coverage.loop_iterations > UNROLL_BUDGET {
                     return Err(OracleError::Budget { node: "loop" });
                 }
-                match evaluate_flow(body, bindings, coverage)? {
+                match evaluate_flow(body, bindings, coverage, primitives)? {
                     Flow::Break => break,
                     Flow::Normal(_) | Flow::Continue => {}
                     flow @ (Flow::Exit(_) | Flow::Fail(_)) => return Ok(flow),
@@ -908,6 +973,7 @@ fn evaluate(
     expr: &Expression,
     bindings: &mut BTreeMap<u32, Value>,
     coverage: &mut Coverage,
+    primitives: &PrimitiveModels,
 ) -> Result<Flow, OracleError> {
     let value = match expr {
         Expression::Bool { value } => Value::Bool(*value),
@@ -927,12 +993,12 @@ fn evaluate(
             .cloned()
             .ok_or_else(|| OracleError::Invalid("binding outside lexical scope".to_owned()))?,
         Expression::FloatArithmetic { operator, left, right } => {
-            let left = float_operand(value_of!(evaluate(left, bindings, coverage)?), "float arithmetic")?;
-            let right = float_operand(value_of!(evaluate(right, bindings, coverage)?), "float arithmetic")?;
+            let left = float_operand(value_of!(evaluate(left, bindings, coverage, primitives)?), "float arithmetic")?;
+            let right = float_operand(value_of!(evaluate(right, bindings, coverage, primitives)?), "float arithmetic")?;
             Value::Float(float_arithmetic(*operator, &left, &right)?)
         }
         Expression::FloatNegate { operand } => {
-            let operand = float_operand(value_of!(evaluate(operand, bindings, coverage)?), "float negation")?;
+            let operand = float_operand(value_of!(evaluate(operand, bindings, coverage, primitives)?), "float negation")?;
             // Negation flips the sign bit and keeps every other bit,
             // including NaN payloads and rounded zeros.
             let bits = match &operand.bits {
@@ -946,19 +1012,19 @@ fn evaluate(
             })
         }
         Expression::FloatCompare { operator, left, right } => {
-            let left = float_operand(value_of!(evaluate(left, bindings, coverage)?), "float comparison")?;
-            let right = float_operand(value_of!(evaluate(right, bindings, coverage)?), "float comparison")?;
+            let left = float_operand(value_of!(evaluate(left, bindings, coverage, primitives)?), "float comparison")?;
+            let right = float_operand(value_of!(evaluate(right, bindings, coverage, primitives)?), "float comparison")?;
             Value::Bool(float_compare(*operator, &left, &right))
         }
         Expression::FloatCast { source, target, operand } => {
-            let operand = float_operand(value_of!(evaluate(operand, bindings, coverage)?), "float cast")?;
+            let operand = float_operand(value_of!(evaluate(operand, bindings, coverage, primitives)?), "float cast")?;
             if operand.ty != *source {
                 return Err(OracleError::Invalid("float cast source type mismatch".to_owned()));
             }
             Value::Float(float_cast(*target, &operand)?)
         }
         Expression::FloatToBits { ty, operand } => {
-            let operand = float_operand(value_of!(evaluate(operand, bindings, coverage)?), "float to_bits")?;
+            let operand = float_operand(value_of!(evaluate(operand, bindings, coverage, primitives)?), "float to_bits")?;
             if operand.ty != *ty {
                 return Err(OracleError::Invalid("float to_bits type mismatch".to_owned()));
             }
@@ -976,15 +1042,15 @@ fn evaluate(
             Value::Integer(bits_word_scalar(*ty), i128::from(word))
         }
         Expression::FloatFromBits { ty, operand } => {
-            let word = word_bits_operand(value_of!(evaluate(operand, bindings, coverage)?), *ty)?;
+            let word = word_bits_operand(value_of!(evaluate(operand, bindings, coverage, primitives)?), *ty)?;
             if *ty == FloatType::F80 {
                 return Err(OracleError::Unsupported { node: "float_from_bits on F80" });
             }
             Value::Float(FloatVal::exact(*ty, Bits::Word(word)))
         }
         Expression::F80FromWords { sign_exponent, significand } => {
-            let sign_exponent = fixed_word_operand(value_of!(evaluate(sign_exponent, bindings, coverage)?), ScalarType::U16)?;
-            let significand = fixed_word_operand(value_of!(evaluate(significand, bindings, coverage)?), ScalarType::U64)?;
+            let sign_exponent = fixed_word_operand(value_of!(evaluate(sign_exponent, bindings, coverage, primitives)?), ScalarType::U16)?;
+            let significand = fixed_word_operand(value_of!(evaluate(significand, bindings, coverage, primitives)?), ScalarType::U64)?;
             // Canonical words are preserved exactly; a mismatched integer
             // bit yields the positive canonical quiet NaN.
             let bits = if f80_words_canonical(sign_exponent as u16, significand) {
@@ -995,21 +1061,21 @@ fn evaluate(
             Value::Float(FloatVal::exact(FloatType::F80, bits))
         }
         Expression::F80SignExponent { operand } => {
-            let operand = f80_operand(value_of!(evaluate(operand, bindings, coverage)?))?;
+            let operand = f80_operand(value_of!(evaluate(operand, bindings, coverage, primitives)?))?;
             let Bits::Wide(sign_exponent, _) = operand.bits else {
                 panic!("F80 values carry the word pair");
             };
             Value::Integer(ScalarType::U16, i128::from(sign_exponent))
         }
         Expression::F80Significand { operand } => {
-            let operand = f80_operand(value_of!(evaluate(operand, bindings, coverage)?))?;
+            let operand = f80_operand(value_of!(evaluate(operand, bindings, coverage, primitives)?))?;
             let Bits::Wide(_, significand) = operand.bits else {
                 panic!("F80 values carry the word pair");
             };
             Value::Integer(ScalarType::U64, significand as i128)
         }
         Expression::WordCast { source, target, operand } => {
-            let word = word_operand(value_of!(evaluate(operand, bindings, coverage)?))?;
+            let word = word_operand(value_of!(evaluate(operand, bindings, coverage, primitives)?))?;
             word_cast(*source, *target, word)?
         }
         Expression::U128 { value } => {
@@ -1019,14 +1085,14 @@ fn evaluate(
             Value::Word128(word)
         }
         Expression::F80FromInteger { ty, operand } => {
-            let value = integer_of(value_of!(evaluate(operand, bindings, coverage)?))?;
+            let value = integer_of(value_of!(evaluate(operand, bindings, coverage, primitives)?))?;
             if value.0 != *ty {
                 return Err(OracleError::Invalid("F80 integer widening type mismatch".to_owned()));
             }
             Value::Float(f80_from_integer(*ty, value.1))
         }
         Expression::F80ToInteger { ty, mode, operand } => {
-            let operand = f80_operand(value_of!(evaluate(operand, bindings, coverage)?))?;
+            let operand = f80_operand(value_of!(evaluate(operand, bindings, coverage, primitives)?))?;
             match mode {
                 F80ConversionMode::Proof => {
                     // Proof mode relies on the fits precondition; the
@@ -1053,19 +1119,19 @@ fn evaluate(
             }
         }
         Expression::SomeInteger { payload, operand } => {
-            let value = integer_of(value_of!(evaluate(operand, bindings, coverage)?))?;
+            let value = integer_of(value_of!(evaluate(operand, bindings, coverage, primitives)?))?;
             if value.0 != *payload {
                 return Err(OracleError::Invalid("some_integer payload type mismatch".to_owned()));
             }
             Value::OptionValue(Some(Box::new(Value::Integer(*payload, value.1))))
         }
         Expression::OptionNone { .. } => Value::OptionValue(None),
-        Expression::Some { operand } => Value::OptionValue(Some(Box::new(value_of!(evaluate(operand, bindings, coverage)?)))),
+        Expression::Some { operand } => Value::OptionValue(Some(Box::new(value_of!(evaluate(operand, bindings, coverage, primitives)?)))),
         Expression::None { .. } => Value::OptionValue(None),
-        Expression::Ok { operand } => Value::ResultValue(Ok(Box::new(value_of!(evaluate(operand, bindings, coverage)?)))),
-        Expression::Err { operand } => Value::ResultValue(Err(Box::new(value_of!(evaluate(operand, bindings, coverage)?)))),
+        Expression::Ok { operand } => Value::ResultValue(Ok(Box::new(value_of!(evaluate(operand, bindings, coverage, primitives)?)))),
+        Expression::Err { operand } => Value::ResultValue(Err(Box::new(value_of!(evaluate(operand, bindings, coverage, primitives)?)))),
         Expression::Try { operand } => {
-            return match evaluate(operand, bindings, coverage)? {
+            return match evaluate(operand, bindings, coverage, primitives)? {
                 Flow::Normal(Value::OptionValue(Some(value))) => Ok(Flow::Normal(*value)),
                 Flow::Normal(Value::OptionValue(None)) => Ok(Flow::Exit(Value::OptionValue(None))),
                 Flow::Normal(Value::ResultValue(Ok(value))) => Ok(Flow::Normal(*value)),
@@ -1081,13 +1147,13 @@ fn evaluate(
             };
         }
         Expression::Compare { operator, left, right } => {
-            let left = value_of!(evaluate(left, bindings, coverage)?);
-            let right = value_of!(evaluate(right, bindings, coverage)?);
+            let left = value_of!(evaluate(left, bindings, coverage, primitives)?);
+            let right = value_of!(evaluate(right, bindings, coverage, primitives)?);
             Value::Bool(compare_values(*operator, &left, &right)?)
         }
         Expression::CheckedArithmetic { operator, left, right } => {
-            let left = integer_of(value_of!(evaluate(left, bindings, coverage)?))?;
-            let right = integer_of(value_of!(evaluate(right, bindings, coverage)?))?;
+            let left = integer_of(value_of!(evaluate(left, bindings, coverage, primitives)?))?;
+            let right = integer_of(value_of!(evaluate(right, bindings, coverage, primitives)?))?;
             if left.0 != right.0 {
                 return Err(OracleError::Invalid("checked arithmetic operands share their type".to_owned()));
             }
@@ -1110,25 +1176,25 @@ fn evaluate(
             };
             Value::Integer(left.0, value)
         }
-        Expression::LogicalNot { operand } => Value::Bool(!boolean_of(value_of!(evaluate(operand, bindings, coverage)?))?),
+        Expression::LogicalNot { operand } => Value::Bool(!boolean_of(value_of!(evaluate(operand, bindings, coverage, primitives)?))?),
         Expression::LogicalAnd { left, right } => {
             // Short-circuit: the right operand evaluates only when the
             // left is true.
-            if boolean_of(value_of!(evaluate(left, bindings, coverage)?))? {
-                Value::Bool(boolean_of(value_of!(evaluate(right, bindings, coverage)?))?)
+            if boolean_of(value_of!(evaluate(left, bindings, coverage, primitives)?))? {
+                Value::Bool(boolean_of(value_of!(evaluate(right, bindings, coverage, primitives)?))?)
             } else {
                 Value::Bool(false)
             }
         }
         Expression::LogicalOr { left, right } => {
-            if boolean_of(value_of!(evaluate(left, bindings, coverage)?))? {
+            if boolean_of(value_of!(evaluate(left, bindings, coverage, primitives)?))? {
                 Value::Bool(true)
             } else {
-                Value::Bool(boolean_of(value_of!(evaluate(right, bindings, coverage)?))?)
+                Value::Bool(boolean_of(value_of!(evaluate(right, bindings, coverage, primitives)?))?)
             }
         }
         Expression::WordShift { left_shift, operand, count } => {
-            let word = word_operand(value_of!(evaluate(operand, bindings, coverage)?))?;
+            let word = word_operand(value_of!(evaluate(operand, bindings, coverage, primitives)?))?;
             if word.is_u128() {
                 return Ok(Flow::Normal(Value::Word128(word.shift_u128(*left_shift, u64::from(*count)))));
             }
@@ -1138,8 +1204,8 @@ fn evaluate(
             Value::Integer(word.scalar, word.shift(*left_shift, u64::from(*count)))
         }
         Expression::DynamicWordShift { left_shift, operand, count } => {
-            let word = word_operand(value_of!(evaluate(operand, bindings, coverage)?))?;
-            let count = integer_of(value_of!(evaluate(count, bindings, coverage)?))?;
+            let word = word_operand(value_of!(evaluate(operand, bindings, coverage, primitives)?))?;
+            let count = integer_of(value_of!(evaluate(count, bindings, coverage, primitives)?))?;
             let count = u64::try_from(count.1)
                 .map_err(|_| OracleError::Invalid("dynamic shift counts are nonnegative".to_owned()))?;
             let width = if word.is_u128() { 128 } else { word.width };
@@ -1153,11 +1219,11 @@ fn evaluate(
             }
             Value::Integer(word.scalar, word.shift(*left_shift, count))
         }
-        Expression::BitwiseAnd { left, right } => return bitwise(left, right, bindings, coverage, |a, b| a & b),
-        Expression::BitwiseOr { left, right } => return bitwise(left, right, bindings, coverage, |a, b| a | b),
-        Expression::BitwiseXor { left, right } => return bitwise(left, right, bindings, coverage, |a, b| a ^ b),
+        Expression::BitwiseAnd { left, right } => return bitwise(left, right, bindings, coverage, primitives, |a, b| a & b),
+        Expression::BitwiseOr { left, right } => return bitwise(left, right, bindings, coverage, primitives, |a, b| a | b),
+        Expression::BitwiseXor { left, right } => return bitwise(left, right, bindings, coverage, primitives, |a, b| a ^ b),
         Expression::SliceLen { operand } => {
-            let len = match value_of!(evaluate(operand, bindings, coverage)?) {
+            let len = match value_of!(evaluate(operand, bindings, coverage, primitives)?) {
                 Value::Array(elements) => elements.len(),
                 Value::Owner { elements, .. } => elements.len(),
                 _ => return Err(OracleError::Invalid("slice_len reads an array, sequence or owner".to_owned())),
@@ -1165,8 +1231,8 @@ fn evaluate(
             Value::Integer(ScalarType::Usize, len as i128)
         }
         Expression::Index { base, index } => {
-            let base = value_of!(evaluate(base, bindings, coverage)?);
-            let index = integer_of(value_of!(evaluate(index, bindings, coverage)?))?;
+            let base = value_of!(evaluate(base, bindings, coverage, primitives)?);
+            let index = integer_of(value_of!(evaluate(index, bindings, coverage, primitives)?))?;
             let index = usize::try_from(index.1)
                 .map_err(|_| OracleError::Invalid("indices are nonnegative".to_owned()))?;
             match base {
@@ -1184,15 +1250,15 @@ fn evaluate(
         Expression::ArrayLiteral { elements, .. } => {
             let mut values = Vec::with_capacity(elements.len());
             for element in elements {
-                values.push(value_of!(evaluate(element, bindings, coverage)?));
+                values.push(value_of!(evaluate(element, bindings, coverage, primitives)?));
             }
             Value::Array(values)
         }
         Expression::RangeSlice { base, start, end } => {
-            let base = value_of!(evaluate(base, bindings, coverage)?);
-            let start = integer_of(value_of!(evaluate(start, bindings, coverage)?))?.1;
+            let base = value_of!(evaluate(base, bindings, coverage, primitives)?);
+            let start = integer_of(value_of!(evaluate(start, bindings, coverage, primitives)?))?.1;
             let end = match end {
-                Some(end) => Some(integer_of(value_of!(evaluate(end, bindings, coverage)?))?.1),
+                Some(end) => Some(integer_of(value_of!(evaluate(end, bindings, coverage, primitives)?))?.1),
                 None => None,
             };
             let (elements, span) = match &base {
@@ -1211,13 +1277,13 @@ fn evaluate(
             Value::Array(elements[start..end].to_vec())
         }
         Expression::Values { capacity } => {
-            let capacity = integer_of(value_of!(evaluate(capacity, bindings, coverage)?))?.1;
+            let capacity = integer_of(value_of!(evaluate(capacity, bindings, coverage, primitives)?))?.1;
             let capacity = u64::try_from(capacity)
                 .map_err(|_| OracleError::Invalid("allocation capacities are nonnegative".to_owned()))?;
             Value::Owner { elements: Vec::new(), capacity }
         }
         Expression::Push { owner, value } => {
-            let value = value_of!(evaluate(value, bindings, coverage)?);
+            let value = value_of!(evaluate(value, bindings, coverage, primitives)?);
             let Expression::Binding { id } = owner.as_ref() else {
                 return Err(OracleError::Unsupported { node: "push through a computed owner" });
             };
@@ -1242,21 +1308,21 @@ fn evaluate(
             Value::OptionValue(elements.pop().map(Box::new))
         }
         Expression::Len { owner } => {
-            let len = match value_of!(evaluate(owner, bindings, coverage)?) {
+            let len = match value_of!(evaluate(owner, bindings, coverage, primitives)?) {
                 Value::Owner { elements, .. } => elements.len(),
                 _ => return Err(OracleError::Invalid("len reads an owner".to_owned())),
             };
             Value::Integer(ScalarType::Usize, len as i128)
         }
         Expression::Capacity { owner } => {
-            let capacity = match value_of!(evaluate(owner, bindings, coverage)?) {
+            let capacity = match value_of!(evaluate(owner, bindings, coverage, primitives)?) {
                 Value::Owner { capacity, .. } => capacity,
                 _ => return Err(OracleError::Invalid("capacity reads an owner".to_owned())),
             };
             Value::Integer(ScalarType::Usize, capacity as i128)
         }
         Expression::IntoValues { owner } => {
-            let (elements, capacity) = match value_of!(evaluate(owner, bindings, coverage)?) {
+            let (elements, capacity) = match value_of!(evaluate(owner, bindings, coverage, primitives)?) {
                 Value::Owner { elements, capacity } => (elements, capacity),
                 _ => return Err(OracleError::Invalid("into_values consumes an owned allocation".to_owned())),
             };
@@ -1268,8 +1334,72 @@ fn evaluate(
         // Registered compiler primitives stay a hard refusal: their
         // outcome and effects come from the primitive contract, which this
         // increment does not model. The owner decision stays open.
-        Expression::PrimitiveCall { reference, .. } => {
-            return Err(OracleError::PrimitiveCall { node: "primitive_call", reference: reference.clone() });
+        Expression::PrimitiveCall { reference, operand, result } => {
+            // The registered primitive models: the operand is computed by
+            // the oracle from the node, the outcome comes from the model
+            // table and the result follows the outcome's format rule. An
+            // unmodeled reference (the trap boundary, syscalls,
+            // non-floating source operations) stays the fail-closed
+            // refusal.
+            let outcome = primitives.get(reference.as_str()).ok_or_else(|| {
+                OracleError::PrimitiveCall { node: "primitive_call", reference: reference.clone() }
+            })?;
+            let Some(operand) = operand else {
+                return Err(OracleError::Invalid(
+                    "the modeled primitive outcomes take one operand".to_owned(),
+                ));
+            };
+            let operand = value_of!(evaluate(operand, bindings, coverage, primitives)?);
+            match outcome {
+                PrimitiveOutcome::SquareRoot => {
+                    let operand = float_operand(operand, "primitive square root")?;
+                    let value = float_sqrt(&operand)?;
+                    if *result != BodyType::Float(value.ty) {
+                        return Err(OracleError::Invalid(
+                            "the square-root result leaves its format".to_owned(),
+                        ));
+                    }
+                    Value::Float(value)
+                }
+                PrimitiveOutcome::Abs => {
+                    let operand = float_operand(operand, "primitive absolute value")?;
+                    if *result != BodyType::Float(operand.ty) {
+                        return Err(OracleError::Invalid(
+                            "the absolute-value result leaves its format".to_owned(),
+                        ));
+                    }
+                    let bits = match &operand.bits {
+                        Bits::Word(word) => Bits::Word(word & !(1 << (total_bits(operand.ty) - 1))),
+                        Bits::Wide(field, significand) => Bits::Wide(field & 0x7fff, *significand),
+                    };
+                    Value::Float(FloatVal {
+                        ty: operand.ty,
+                        bits,
+                        nan_payload_unobserved: operand.nan_payload_unobserved,
+                    })
+                }
+                PrimitiveOutcome::IsNan => {
+                    let operand = float_operand(operand, "primitive NaN predicate")?;
+                    if *result != BodyType::Scalar(ScalarType::Bool) {
+                        return Err(OracleError::Invalid(
+                            "the NaN predicate result is Boolean".to_owned(),
+                        ));
+                    }
+                    Value::Bool(decode_class(operand.ty, &operand.bits).0 == Class::NotNumber)
+                }
+                PrimitiveOutcome::IsFinite => {
+                    let operand = float_operand(operand, "primitive finite predicate")?;
+                    if *result != BodyType::Scalar(ScalarType::Bool) {
+                        return Err(OracleError::Invalid(
+                            "the finite predicate result is Boolean".to_owned(),
+                        ));
+                    }
+                    Value::Bool(!matches!(
+                        decode_class(operand.ty, &operand.bits).0,
+                        Class::Infinity | Class::NotNumber
+                    ))
+                }
+            }
         }
         // Every remaining node fails closed in this increment, each under
         // its own wire spelling.
@@ -1286,7 +1416,7 @@ fn evaluate(
                 // Proof mode relies on the fits precondition; the oracle
                 // re-checks it fail closed. The bits keep the source width
                 // and are reinterpreted at the target width.
-                let value = integer_of(value_of!(evaluate(operand, bindings, coverage)?))?;
+                let value = integer_of(value_of!(evaluate(operand, bindings, coverage, primitives)?))?;
                 if value.0 != *source {
                     return Err(OracleError::Invalid("integer conversion source type mismatch".to_owned()));
                 }
@@ -1473,6 +1603,71 @@ fn float_cast(target: FloatType, operand: &FloatVal) -> Result<FloatVal, OracleE
             Ok(FloatVal::exact(target, bits))
         }
     }
+}
+
+/// IEEE square root: the one operation the standard defines as correctly
+/// rounded, so the exact rational root rounds once through the same
+/// nearest-even engine. The exact value `s = sqrt(p/q)` is bracketed by an
+/// integer square root with guard bits: `t = floor(sqrt(p*q*4^g))` gives
+/// `t ≤ s*q*2^g < t+1`, so the approximation `t/(q*2^g)` stays within
+/// `2^-g` of `s` — far below the distance between any irrational `s` and
+/// the nearest dyadic rounding midpoint (`|s - m| ≥ 1/(q*(s+m))`), while an
+/// exactly representable root keeps the approximation exact and lets the
+/// tie rule decide.
+fn float_sqrt(operand: &FloatVal) -> Result<FloatVal, OracleError> {
+    let ty = operand.ty;
+    let (class, negative) = decode_class(ty, &operand.bits);
+    match class {
+        Class::NotNumber => Ok(FloatVal::computed_nan(ty)),
+        // sqrt(-0) is -0; every other zero keeps its sign.
+        Class::Zero => Ok(FloatVal::exact(ty, set_sign_bits(ty, zero_bits(ty), negative))),
+        Class::Infinity => {
+            if negative {
+                // A negative infinity operand is the invalid operation.
+                Ok(FloatVal::computed_nan(ty))
+            } else {
+                Ok(FloatVal::exact(ty, positive_infinity(ty)))
+            }
+        }
+        Class::Finite(..) => {
+            let value = exact_value(ty, &operand.bits).expect("a finite class decodes");
+            if value.negative() {
+                // A negative finite operand is the invalid operation.
+                return Ok(FloatVal::computed_nan(ty));
+            }
+            let format = format_of(ty);
+            let guard = u64::from(format.precision)
+                + 2 * u64::try_from(format.max_exponent - format.min_exponent)
+                    .expect("the exponent span fits u64")
+                + 32;
+            let product = &value.numerator * &value.denominator << (2 * guard as usize);
+            let root = integer_sqrt(&product);
+            let approx = Rational::new(root, &value.denominator << guard as usize);
+            let rounded = round_nearest_even(&format, &approx);
+            let bits = encode_rounded(ty, rounded, false, false)?;
+            Ok(FloatVal::exact(ty, bits))
+        }
+    }
+}
+
+/// Floor square root of a nonnegative integer by Newton iteration on the
+/// exact integer domain; the oracle carries no float math anywhere.
+fn integer_sqrt(value: &BigInt) -> BigInt {
+    debug_assert!(value.sign() != Sign::Minus, "the integer square root runs over nonnegative values");
+    if *value < BigInt::from(2) {
+        return value.clone();
+    }
+    // An overestimate above the true root: Newton then decreases to the
+    // floor root and stops at the first non-decreasing step.
+    let mut guess = BigInt::from(1) << (value.bits() / 2 + 1);
+    loop {
+        let next = (&guess + value / &guess) >> 1u32;
+        if next >= guess {
+            break;
+        }
+        guess = next;
+    }
+    guess
 }
 
 /// Encode one exact signed rational into canonical bits with one
@@ -1793,13 +1988,14 @@ fn bitwise(
     right: &Expression,
     bindings: &mut BTreeMap<u32, Value>,
     coverage: &mut Coverage,
+    primitives: &PrimitiveModels,
     combine: impl Fn(u128, u128) -> u128,
 ) -> Result<Flow, OracleError> {
-    let left = match evaluate(left, bindings, coverage)? {
+    let left = match evaluate(left, bindings, coverage, primitives)? {
         Flow::Normal(value) => value,
         other => return Ok(other),
     };
-    let right = match evaluate(right, bindings, coverage)? {
+    let right = match evaluate(right, bindings, coverage, primitives)? {
         Flow::Normal(value) => value,
         other => return Ok(other),
     };
@@ -2278,7 +2474,7 @@ mod equivalence_tests {
         for (position, value) in arguments.iter().enumerate() {
             bindings.insert(position as u32, value.clone());
         }
-        let (outcome, coverage) = run_with_coverage(&body.statements, &mut bindings)
+        let (outcome, coverage) = run_with_coverage(&body.statements, &mut bindings, &PrimitiveModels::new())
             .unwrap_or_else(|error| panic!("vector {} evaluates: {error:?}", vector["id"]));
         (outcome, coverage)
     }
@@ -2957,7 +3153,7 @@ mod control_flow_tests {
             for (position, value) in arguments.iter().enumerate() {
                 bindings.insert(position as u32, value.clone());
             }
-            let (outcome, trace) = run_with_coverage(&body.statements, &mut bindings)
+            let (outcome, trace) = run_with_coverage(&body.statements, &mut bindings, &PrimitiveModels::new())
                 .unwrap_or_else(|error| panic!("the oracle evaluates the fixture: {error:?}"));
             coverage.if_then += trace.if_then;
             coverage.if_else += trace.if_else;
@@ -3875,7 +4071,7 @@ mod published_rows_tests {
             .iter()
             .map(|(_, ty)| zero_value(ty))
             .collect();
-        match run(&canonical, &arguments) {
+        match run(&canonical, &arguments, &PrimitiveModels::new()) {
             Ok(_) => RowStatus::Equivalent,
             Err(OracleError::Unsupported { node }) => RowStatus::NotRepresentable(format!(
                 "the evaluated fragment does not admit the body: unsupported node {node}"
@@ -3951,5 +4147,394 @@ mod published_rows_tests {
             BodyType::Unit => Value::Unit,
             other => panic!("the inventory runs over scalar surfaces only: {other:?}"),
         }
+    }
+}
+
+#[cfg(test)]
+mod primitive_call_tests {
+    use super::*;
+    use llmlang_spg::canonical_ast::{
+        project_float_ir, AuthoredExpression as Ax, AuthoredStatement as Ast, ScalarBody,
+    };
+    use serde_json::{json, Value as Json};
+
+    /// The square-root provider model of one exact reference over one
+    /// parameter, shaped exactly like the verification context rows.
+    fn sqrt_model(reference: &str, parameter: &str) -> Json {
+        json!({
+            "outcome": {"kind": "floating_square_root", "parameter": parameter},
+            "contract_hash": reference,
+        })
+    }
+
+    /// The source-operation model of one exact reference (abs, the NaN and
+    /// the finite predicates), shaped exactly like the registry outcomes.
+    fn source_operation_model(reference: &str, operation: &str) -> Json {
+        json!({
+            "outcome": {"kind": "source_operation", "operation": operation},
+            "contract_hash": reference,
+        })
+    }
+
+    /// The projected square-root body over one float parameter.
+    fn sqrt_body(ty: FloatType, parameter: &str, reference: &str) -> ScalarBody {
+        let ir = json!([
+            [],
+            ["primitive", sqrt_model(reference, parameter), {"line": 1, "column": 1}],
+        ]);
+        project_float_ir(&[(parameter.to_owned(), BodyType::Float(ty))], BodyType::Float(ty), &ir)
+            .expect("the square-root body projects")
+    }
+
+    /// A directly authored primitive body over one float parameter: the
+    /// shape the source-operation primitives take, whose models name no
+    /// parameter and whose operand comes from the authored source.
+    fn authored_primitive_body(
+        ty: FloatType, reference: &str, result: BodyType,
+    ) -> ScalarBody {
+        ScalarBody::normalize(
+            &[("x".to_owned(), BodyType::Float(ty))], result.clone(),
+            &[Ast::Return(Ax::PrimitiveCall {
+                reference: reference.to_owned(),
+                operand: Some(Box::new(Ax::Name("x".to_owned()))),
+                result: result.clone(),
+            })],
+        ).expect("the authored primitive body normalizes")
+    }
+
+    fn returned_value(outcome: Outcome) -> Value {
+        match outcome {
+            Outcome::Returned(value) => value,
+            other => panic!("the primitive body returns a value: {other:?}"),
+        }
+    }
+
+    fn returned_float(outcome: Outcome) -> FloatVal {
+        match returned_value(outcome) {
+            Value::Float(value) => value,
+            other => panic!("the primitive body returns a float: {other:?}"),
+        }
+    }
+
+    /// The host result's observation: the exact bits when defined, the
+    /// quiet-NaN class on a NaN result (a computed NaN payload stays
+    /// implementation-defined in F32/F64, matching the oracle criterion).
+    fn host_f64_sqrt_observation(host: f64) -> FloatObservation {
+        if host.is_nan() {
+            FloatObservation::QuietNan
+        } else {
+            FloatObservation::Exact(FloatType::F64, Bits::Word(host.to_bits()))
+        }
+    }
+
+    fn host_f32_sqrt_observation(host: f32) -> FloatObservation {
+        if host.is_nan() {
+            FloatObservation::QuietNan
+        } else {
+            FloatObservation::Exact(FloatType::F32, Bits::Word(u64::from(host.to_bits())))
+        }
+    }
+
+    /// The F64 square root agrees with the host `f64::sqrt` bit for bit on
+    /// every defined input, and both classify the invalid inputs as NaN.
+    #[test]
+    fn oracle_sqrt_agrees_with_the_host_f64_sqrt() {
+        let reference = format!("sha256:{}", "11".repeat(32));
+        let body = sqrt_body(FloatType::F64, "x", &reference);
+        let models = primitive_models(&[sqrt_model(&reference, "x")]);
+        let cases = [
+            0.0_f64, -0.0, 1.0, 0.25, 0.5, 2.0, 4.0, 1e300, 1e-300, 5e-324,
+            f64::MIN_POSITIVE, f64::INFINITY, f64::MAX, -1.0, -4.0, f64::NEG_INFINITY, f64::NAN,
+        ];
+        for value in cases {
+            let outcome = run(
+                &body,
+                &[Value::Float(FloatVal::exact(FloatType::F64, Bits::Word(u64::from(value.to_bits()))))],
+                &models,
+            ).unwrap_or_else(|error| panic!("f64 sqrt({value}) evaluates: {error:?}"));
+            let observed = returned_float(outcome);
+            let expected = f64::sqrt(value);
+            assert_eq!(
+                observed.observation(),
+                host_f64_sqrt_observation(expected),
+                "f64 sqrt({value})",
+            );
+        }
+    }
+
+    /// The F32 square root agrees with the host `f32::sqrt` bit for bit.
+    #[test]
+    fn oracle_sqrt_agrees_with_the_host_f32_sqrt() {
+        let reference = format!("sha256:{}", "22".repeat(32));
+        let body = sqrt_body(FloatType::F32, "x", &reference);
+        let models = primitive_models(&[sqrt_model(&reference, "x")]);
+        let cases = [
+            0.0_f32, -0.0, 1.0, 0.5, 2.0, 4.0, 1e30, 1e-30, f32::MIN_POSITIVE,
+            f32::INFINITY, f32::MAX, -1.0, f32::NEG_INFINITY, f32::NAN,
+        ];
+        for value in cases {
+            let outcome = run(
+                &body,
+                &[Value::Float(FloatVal::exact(FloatType::F32, Bits::Word(u64::from(value.to_bits()))))],
+                &models,
+            ).unwrap_or_else(|error| panic!("f32 sqrt({value}) evaluates: {error:?}"));
+            let observed = returned_float(outcome);
+            let expected = f32::sqrt(value);
+            assert_eq!(
+                observed.observation(),
+                host_f32_sqrt_observation(expected),
+                "f32 sqrt({value})",
+            );
+        }
+    }
+
+    /// The small formats pin their canonical NaN and keep the exact grid
+    /// values: every case below is exact in its format, so the expected
+    /// bits follow from the definition of the square root.
+    #[test]
+    fn oracle_sqrt_keeps_the_small_formats_exact() {
+        let reference = format!("sha256:{}", "33".repeat(32));
+        let cases: [(FloatType, u64, u64); 8] = [
+            // F16: sqrt(4)=2, sqrt(0.25)=0.5, sqrt(2.25)=1.5, sqrt(1)=1.
+            (FloatType::F16, 0x4400, 0x4000),
+            (FloatType::F16, 0x3400, 0x3800),
+            (FloatType::F16, 0x4080, 0x3e00),
+            (FloatType::F16, 0x3c00, 0x3c00),
+            // F8E5M2: sqrt(4)=2, sqrt(1)=1.
+            (FloatType::F8E5M2, 0x44, 0x40),
+            (FloatType::F8E5M2, 0x3c, 0x3c),
+            // F8E4M3FN: sqrt(4)=2, sqrt(1)=1.
+            (FloatType::F8E4M3FN, 0x48, 0x40),
+            (FloatType::F8E4M3FN, 0x38, 0x38),
+        ];
+        for (ty, input_bits, expected_bits) in cases {
+            let body = sqrt_body(ty, "x", &reference);
+            let models = primitive_models(&[sqrt_model(&reference, "x")]);
+            let input = match ty {
+                FloatType::F80 => Bits::Wide((input_bits >> 48) as u16, input_bits & !(u64::from(u16::MAX) << 48)),
+                _ => Bits::Word(input_bits),
+            };
+            let outcome = run(
+                &body, &[Value::Float(FloatVal::exact(ty, input))], &models,
+            ).unwrap_or_else(|error| panic!("{ty:?} sqrt({input_bits:#x}) evaluates: {error:?}"));
+            let observed = returned_float(outcome);
+            let expected = match ty {
+                FloatType::F80 => Bits::Wide((expected_bits >> 48) as u16, expected_bits & !(u64::from(u16::MAX) << 48)),
+                _ => Bits::Word(expected_bits),
+            };
+            assert_eq!(observed.bits, expected, "{ty:?} sqrt({input_bits:#x})");
+            assert!(!observed.nan_payload_unobserved);
+        }
+        // F80: sqrt(4)=2, sqrt(1)=1; the canonical word pair stays exact.
+        let body = sqrt_body(FloatType::F80, "x", &reference);
+        let models = primitive_models(&[sqrt_model(&reference, "x")]);
+        for (input, expected) in [
+            (Bits::Wide(0x4001, 1 << 63), Bits::Wide(0x4000, 1 << 63)),
+            (Bits::Wide(0x3fff, 1 << 63), Bits::Wide(0x3fff, 1 << 63)),
+        ] {
+            let outcome = run(
+                &body, &[Value::Float(FloatVal::exact(FloatType::F80, input.clone()))], &models,
+            ).unwrap_or_else(|error| panic!("F80 sqrt evaluates: {error:?}"));
+            let observed = returned_float(outcome);
+            assert_eq!(observed.bits, expected, "F80 sqrt({input:?})");
+            assert!(!observed.nan_payload_unobserved);
+        }
+    }
+
+    /// The special-value rules: signed zeros keep the sign, negative
+    /// operands yield the format's computed NaN, an infinite root follows
+    /// the format's overflow rule, and a NaN propagates.
+    #[test]
+    fn oracle_sqrt_keeps_the_special_value_rules() {
+        let reference = format!("sha256:{}", "44".repeat(32));
+        let models = primitive_models(&[sqrt_model(&reference, "x")]);
+        let run_sqrt = |ty: FloatType, bits: Bits| {
+            let body = sqrt_body(ty, "x", &reference);
+            let outcome = run(&body, &[Value::Float(FloatVal::exact(ty, bits))], &models)
+                .unwrap_or_else(|error| panic!("{ty:?} sqrt evaluates: {error:?}"));
+            returned_float(outcome)
+        };
+        // Signed zeros: sqrt(+0) = +0, sqrt(-0) = -0.
+        assert_eq!(run_sqrt(FloatType::F64, Bits::Word(0)).bits, Bits::Word(0));
+        assert_eq!(
+            run_sqrt(FloatType::F64, Bits::Word(1 << 63)).bits,
+            Bits::Word(1 << 63),
+        );
+        assert_eq!(run_sqrt(FloatType::F80, Bits::Wide(0, 0)).bits, Bits::Wide(0, 0));
+        assert_eq!(
+            run_sqrt(FloatType::F80, Bits::Wide(0x8000, 0)).bits,
+            Bits::Wide(0x8000, 0),
+        );
+        // Negative operands: the computed NaN of the format. F32/F64 carry
+        // only the class; the pinned formats commit the canonical NaN.
+        assert_eq!(
+            run_sqrt(FloatType::F64, Bits::Word(0xc000_0000_0000_0000)).observation(),
+            FloatObservation::QuietNan,
+        );
+        assert_eq!(
+            run_sqrt(FloatType::F16, Bits::Word(0xc400)).bits,
+            canonical_nan(FloatType::F16),
+        );
+        assert_eq!(
+            run_sqrt(FloatType::F8E4M3FN, Bits::Word(0xc4)).bits,
+            canonical_nan(FloatType::F8E4M3FN),
+        );
+        assert_eq!(
+            run_sqrt(FloatType::F80, Bits::Wide(0xc000, 1 << 63)).bits,
+            canonical_nan(FloatType::F80),
+        );
+        // Infinite roots: the signed infinity where the format has one, the
+        // reserved canonical NaN where it has none.
+        assert_eq!(
+            run_sqrt(FloatType::F64, Bits::Word(0x7ff0_0000_0000_0000)).bits,
+            positive_infinity(FloatType::F64),
+        );
+        assert_eq!(
+            run_sqrt(FloatType::F80, Bits::Wide(0x7fff, 1 << 63)).bits,
+            positive_infinity(FloatType::F80),
+        );
+        assert_eq!(
+            run_sqrt(FloatType::F8E5M2, Bits::Word(0x7c)).bits,
+            positive_infinity(FloatType::F8E5M2),
+            "the infinite root keeps the signed infinity where the format has one",
+        );
+        // A NaN operand propagates through the pinned formats' canonical NaN.
+        assert_eq!(
+            run_sqrt(FloatType::F16, Bits::Word(0x7e00)).bits,
+            canonical_nan(FloatType::F16),
+        );
+    }
+
+    /// The floating source operations: the absolute value clears the sign
+    /// bit and keeps every other bit (the payload of a NaN survives), the
+    /// predicates agree with the host, and a computed F32/F64 NaN keeps its
+    /// unobserved payload through the absolute value.
+    #[test]
+    fn oracle_source_operations_agree_with_the_host() {
+        let abs_reference = format!("sha256:{}", "55".repeat(32));
+        let nan_reference = format!("sha256:{}", "66".repeat(32));
+        let finite_reference = format!("sha256:{}", "77".repeat(32));
+        let models = primitive_models(&[
+            source_operation_model(&abs_reference, "abs_f32"),
+            source_operation_model(&nan_reference, "is_nan_f32"),
+            source_operation_model(&finite_reference, "is_finite_f32"),
+        ]);
+        let abs_body = authored_primitive_body(
+            FloatType::F32, &abs_reference, BodyType::Float(FloatType::F32),
+        );
+        let nan_body = authored_primitive_body(
+            FloatType::F32, &nan_reference, BodyType::Scalar(ScalarType::Bool),
+        );
+        let finite_body = authored_primitive_body(
+            FloatType::F32, &finite_reference, BodyType::Scalar(ScalarType::Bool),
+        );
+        let cases = [1.5_f32, -1.5, 0.0, -0.0, f32::INFINITY, f32::NEG_INFINITY];
+        for value in cases {
+            let input = Value::Float(FloatVal::exact(FloatType::F32, Bits::Word(u64::from(value.to_bits()))));
+            let abs = returned_float(run(&abs_body, &[input.clone()], &models).unwrap());
+            let expected_abs = value.abs();
+            assert_eq!(abs.bits, Bits::Word(u64::from(expected_abs.to_bits())), "f32 abs({value})");
+            assert_eq!(
+                returned_value(run(&nan_body, &[input.clone()], &models).unwrap()),
+                Value::Bool(value.is_nan()),
+                "f32 is_nan({value})",
+            );
+            assert_eq!(
+                returned_value(run(&finite_body, &[input], &models).unwrap()),
+                Value::Bool(value.is_finite()),
+                "f32 is_finite({value})",
+            );
+        }
+        // A NaN payload survives the absolute value exactly.
+        let payload_nan = 0x7fc0_0001_u32;
+        let input = Value::Float(FloatVal::exact(FloatType::F32, Bits::Word(u64::from(payload_nan))));
+        let abs = returned_float(run(&abs_body, &[input.clone()], &models).unwrap());
+        assert_eq!(abs.bits, Bits::Word(u64::from(payload_nan)));
+        assert_eq!(
+            returned_value(run(&nan_body, &[input], &models).unwrap()),
+            Value::Bool(true),
+        );
+        // A computed NaN stays payload-unobserved through the absolute value.
+        let computed_nan = returned_float(run(
+            &sqrt_body(FloatType::F32, "x", &abs_reference), // reuse any modeled body shape below
+            &[Value::Float(FloatVal::exact(FloatType::F32, Bits::Word(u64::from((-1.0_f32).to_bits()))))],
+            &primitive_models(&[sqrt_model(&abs_reference, "x")]),
+        ).unwrap());
+        assert!(computed_nan.nan_payload_unobserved);
+        let abs = returned_float(run(
+            &abs_body,
+            &[Value::Float(computed_nan.clone())],
+            &models,
+        ).unwrap());
+        assert!(abs.nan_payload_unobserved, "the unobserved payload survives the absolute value");
+        assert_eq!(abs.observation(), FloatObservation::QuietNan);
+    }
+
+    /// The fail-closed paths: an unmodeled reference keeps the primitive
+    /// refusal, a modeled reference without an operand fails closed, and a
+    /// result surface that disagrees with the outcome fails closed.
+    #[test]
+    fn oracle_primitive_calls_fail_closed_outside_the_models() {
+        let reference = format!("sha256:{}", "88".repeat(32));
+        let sqrt_body = sqrt_body(FloatType::F64, "x", &reference);
+        // An unmodeled reference (the empty table) keeps the refusal.
+        let error = run(
+            &sqrt_body,
+            &[Value::Float(FloatVal::exact(FloatType::F64, Bits::Word(4.0_f64.to_bits())))],
+            &PrimitiveModels::new(),
+        ).expect_err("the unmodeled reference refuses");
+        assert_eq!(
+            error,
+            OracleError::PrimitiveCall { node: "primitive_call", reference: reference.clone() },
+        );
+        // The trap boundary outcome parses into no model and stays refused.
+        let trap_models = primitive_models(&[json!({
+            "outcome": {"kind": "aborts_process"},
+            "contract_hash": reference,
+        })]);
+        assert!(trap_models.is_empty(), "the trap boundary models nothing");
+        // A modeled reference without an operand fails closed.
+        let operandless = ScalarBody::normalize(
+            &[], BodyType::Float(FloatType::F64),
+            &[Ast::Return(Ax::PrimitiveCall {
+                reference: reference.clone(), operand: None,
+                result: BodyType::Float(FloatType::F64),
+            })],
+        ).unwrap();
+        let error = run(
+            &operandless,
+            &[],
+            &primitive_models(&[sqrt_model(&reference, "x")]),
+        ).expect_err("the operandless modeled call fails closed");
+        assert!(matches!(error, OracleError::Invalid(_)), "{error:?}");
+        // A Boolean result over the square-root model disagrees with the
+        // outcome and fails closed.
+        let boolean_sqrt = ScalarBody::normalize(
+            &[("x".to_owned(), BodyType::Float(FloatType::F64))],
+            BodyType::Scalar(ScalarType::Bool),
+            &[Ast::Return(Ax::PrimitiveCall {
+                reference: reference.clone(),
+                operand: Some(Box::new(Ax::Name("x".to_owned()))),
+                result: BodyType::Scalar(ScalarType::Bool),
+            })],
+        ).unwrap();
+        let error = run(
+            &boolean_sqrt,
+            &[Value::Float(FloatVal::exact(FloatType::F64, Bits::Word(4.0_f64.to_bits())))],
+            &primitive_models(&[sqrt_model(&reference, "x")]),
+        ).expect_err("the disagreeing result fails closed");
+        assert!(matches!(error, OracleError::Invalid(_)), "{error:?}");
+        // The parser keeps exactly the modeled floating outcomes.
+        let models = primitive_models(&[
+            sqrt_model(&reference, "x"),
+            source_operation_model(&format!("sha256:{}", "99".repeat(32)), "abs_f16"),
+            source_operation_model(&format!("sha256:{}", "aa".repeat(32)), "is_nan_f64"),
+            source_operation_model(&format!("sha256:{}", "bb".repeat(32)), "is_finite_f64"),
+            source_operation_model(&format!("sha256:{}", "cc".repeat(32)), "is_empty"),
+            json!({"outcome": {"kind": "raw_linux_syscall_result", "continuation_calls": [],
+                "continuation_result": 0}, "contract_hash": format!("sha256:{}", "dd".repeat(32))}),
+        ]);
+        assert_eq!(models.len(), 4, "only the floating outcomes model");
+        assert_eq!(models[&reference], PrimitiveOutcome::SquareRoot);
     }
 }

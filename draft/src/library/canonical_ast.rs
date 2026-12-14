@@ -1346,9 +1346,21 @@ pub enum Expression {
     /// exact registered primitive contract reference; that reference commits
     /// the outcome and the effects of the call, so the node never duplicates
     /// them as fields. Platform premises stay in the verification context and
-    /// never enter the node.
+    /// never enter the node. The operand is the primitive's single evaluated
+    /// input, carried so an evaluator reads it from the node itself: a
+    /// parameterless registered primitive keeps `None` (the field is omitted
+    /// on the wire, so historical parameterless encodings stay byte-exact),
+    /// and a primitive whose registry contract declares a parameter carries
+    /// `Some` — admission keeps the two shapes in correspondence with the
+    /// registry, so a parameter-bearing model with no operand and a
+    /// parameterless model with one both fail closed.
     #[serde(rename = "primitive_call")]
-    PrimitiveCall { reference: String, result: BodyType },
+    PrimitiveCall {
+        reference: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        operand: Option<Box<Expression>>,
+        result: BodyType,
+    },
     /// Word shift by a literal count (`<<`/`>>` over a word operand): left
     /// shifts fill with zeros, right shifts fill with zeros for unsigned and
     /// with the sign bit for signed words. The literal count must be smaller
@@ -1764,8 +1776,11 @@ fn expr_contains_from_fn(expr: &Expression) -> bool {
         | Expression::FloatLiteral { .. } | Expression::Binding { .. }
         | Expression::DirectCall { .. } | Expression::PackageCall { .. }
         | Expression::LayoutQuery { .. } | Expression::U128 { .. }
-        | Expression::PrimitiveCall { .. } | Expression::OptionNone { .. }
+        | Expression::OptionNone { .. }
         | Expression::None { .. } => false,
+        Expression::PrimitiveCall { operand, .. } => {
+            operand.as_deref().is_some_and(expr_contains_from_fn)
+        }
         Expression::RecordLiteral { fields, .. } => {
             fields.iter().any(|field| expr_contains_from_fn(&field.value))
         }
@@ -1926,7 +1941,9 @@ pub enum AuthoredExpression {
         statements: Vec<AuthoredStatement>,
     },
     FloatDirectCall { reference: DirectCall, signature: FloatCallSignature, arguments: Vec<AuthoredExpression> },
-    PrimitiveCall { reference: String, result: BodyType },
+    /// The authored primitive call: the operand still carries source names
+    /// and stays absent for a parameterless primitive.
+    PrimitiveCall { reference: String, operand: Option<Box<AuthoredExpression>>, result: BodyType },
     WordShift { left_shift: bool, operand: Box<AuthoredExpression>, count: u32 },
     DynamicWordShift { left_shift: bool, operand: Box<AuthoredExpression>, count: Box<AuthoredExpression> },
     BitwiseAnd { left: Box<AuthoredExpression>, right: Box<AuthoredExpression> },
@@ -2387,9 +2404,13 @@ fn normalize_expr(
             signature: signature.clone(),
             arguments: arguments.iter().map(|arg| normalize_expr(arg, scopes, next, hoisted)).collect::<Result<Vec<_>>>()?,
         },
-        AuthoredExpression::PrimitiveCall { reference, result } => {
+        AuthoredExpression::PrimitiveCall { reference, operand, result } => {
             check_primitive_reference(reference)?;
-            Expression::PrimitiveCall { reference: reference.clone(), result: result.clone() }
+            let operand = match operand {
+                Some(operand) => Some(Box::new(normalize_expr(operand, scopes, next, hoisted)?)),
+                None => None,
+            };
+            Expression::PrimitiveCall { reference: reference.clone(), operand, result: result.clone() }
         }
         AuthoredExpression::WordShift { left_shift, operand, count } => Expression::WordShift {
             left_shift: *left_shift,
@@ -3211,8 +3232,10 @@ fn authored_operands(expr: &AuthoredExpression) -> Vec<&AuthoredExpression> {
         | AuthoredExpression::U128 { .. }
         | AuthoredExpression::LayoutQuery { .. }
         | AuthoredExpression::OptionNone { .. }
-        | AuthoredExpression::None { .. }
-        | AuthoredExpression::PrimitiveCall { .. } => Vec::new(),
+        | AuthoredExpression::None { .. } => Vec::new(),
+        AuthoredExpression::PrimitiveCall { operand, .. } => {
+            operand.as_deref().into_iter().collect()
+        }
         AuthoredExpression::IntegerConversion { operand, .. }
         | AuthoredExpression::FloatNegate { operand }
         | AuthoredExpression::FloatToBits { operand, .. }
@@ -3767,8 +3790,19 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
             }
             Ok(signature.result.clone())
         }
-        Expression::PrimitiveCall { reference, result } => {
+        Expression::PrimitiveCall { reference, operand, result } => {
             check_primitive_reference(reference)?;
+            // Every parameterized registered primitive carries one float
+            // operand (the square-root provider model and the floating
+            // source operations); a carried operand therefore types as a
+            // float, and its exact name/type correspondence with the
+            // registry parameter is checked where the registry model is in
+            // hand — the projections that build the node.
+            if let Some(operand) = operand {
+                if expr_type(operand, active, next)?.float().is_none() {
+                    return Err(invalid("primitive call operands are float-typed"));
+                }
+            }
             // The registered primitive models cover floating-point results,
             // their Boolean predicates and the trap boundary, which produces
             // no value; anything else is unmodeled.
@@ -4295,8 +4329,10 @@ fn expr_contains_record_form(expr: &Expression) -> bool {
         | Expression::FloatLiteral { .. }
         | Expression::Binding { .. }
         | Expression::LayoutQuery { .. }
-        | Expression::U128 { .. }
-        | Expression::PrimitiveCall { .. } => false,
+        | Expression::U128 { .. } => false,
+        Expression::PrimitiveCall { operand, .. } => {
+            operand.as_deref().is_some_and(expr_contains_record_form)
+        }
     }
 }
 
@@ -4385,8 +4421,10 @@ fn expr_contains_sum_form(expr: &Expression) -> bool {
         | Expression::FloatLiteral { .. }
         | Expression::Binding { .. }
         | Expression::LayoutQuery { .. }
-        | Expression::U128 { .. }
-        | Expression::PrimitiveCall { .. } => false,
+        | Expression::U128 { .. } => false,
+        Expression::PrimitiveCall { operand, .. } => {
+            operand.as_deref().is_some_and(expr_contains_sum_form)
+        }
     }
 }
 
@@ -4584,9 +4622,13 @@ impl BoundaryFacts {
             | Expression::Binding { .. }
             | Expression::LayoutQuery { .. }
             | Expression::U128 { .. }
-            | Expression::PrimitiveCall { .. }
             | Expression::None { .. }
             | Expression::OptionNone { .. } => {}
+            Expression::PrimitiveCall { operand, .. } => {
+                if let Some(operand) = operand {
+                    self.expr(operand);
+                }
+            }
         }
     }
 }
@@ -4721,9 +4763,12 @@ fn check_try_context(
         | Expression::Binding { .. }
         | Expression::LayoutQuery { .. }
         | Expression::U128 { .. }
-        | Expression::PrimitiveCall { .. }
         | Expression::None { .. }
         | Expression::OptionNone { .. } => Ok(()),
+        Expression::PrimitiveCall { operand, .. } => match operand {
+            Some(operand) => check_try_context(operand, active, next, result),
+            None => Ok(()),
+        },
     }
 }
 
@@ -5004,9 +5049,13 @@ impl ClosureBindingScan {
             | Expression::FloatLiteral { .. }
             | Expression::LayoutQuery { .. }
             | Expression::U128 { .. }
-            | Expression::PrimitiveCall { .. }
             | Expression::None { .. }
             | Expression::OptionNone { .. } => {}
+            Expression::PrimitiveCall { operand, .. } => {
+                if let Some(operand) = operand {
+                    self.expr(operand);
+                }
+            }
         }
     }
 }
@@ -5187,9 +5236,12 @@ fn closure_position(expr: &Expression, discarded: bool) -> Result<()> {
         | Expression::Binding { .. }
         | Expression::LayoutQuery { .. }
         | Expression::U128 { .. }
-        | Expression::PrimitiveCall { .. }
         | Expression::None { .. }
         | Expression::OptionNone { .. } => Ok(()),
+        Expression::PrimitiveCall { operand, .. } => match operand {
+            Some(operand) => closure_position(operand, false),
+            None => Ok(()),
+        },
     }
 }
 
@@ -7773,7 +7825,11 @@ fn float_expr(
             // The registered primitive call: the exact contract reference is
             // identity; the outcome and effects stay committed by that
             // reference and the platform premise stays in verification. The
-            // diagnostic site coordinates stay outside identity.
+            // diagnostic site coordinates stay outside identity. The
+            // registry outcome keeps the operand correspondence: an outcome
+            // that names its parameter projects onto an operand read of
+            // that parameter, an outcome without one projects onto the
+            // operand-free node, and the two shapes never mix.
             let expected = expected
                 .ok_or_else(|| invalid("a primitive call needs an expected result type"))?;
             if !matches!(expected, BodyType::Float(_) | BodyType::Scalar(ScalarType::Bool)) {
@@ -7782,9 +7838,41 @@ fn float_expr(
             let reference = model.get("contract_hash").and_then(Value::as_str)
                 .ok_or_else(|| invalid("primitive call model carries no contract reference"))?;
             check_primitive_reference(reference)?;
+            let outcome = model.get("outcome").ok_or_else(|| invalid("primitive call model carries no outcome"))?;
+            let kind = outcome.get("kind").and_then(Value::as_str);
+            let parameter = outcome.get("parameter").and_then(Value::as_str);
+            // The registry keeps the operand correspondence. Only the
+            // square-root provider model projects in this increment: its
+            // outcome must name the parameter, and the operand reads that
+            // parameter with the result's own format. An outcome without a
+            // parameter (the trap boundary, the source operations) carries
+            // no operand here — a source operation has no projected operand
+            // form yet and fails closed instead of guessing one.
+            let operand = match (kind, parameter) {
+                (Some("floating_square_root"), Some(parameter)) => {
+                    let (operand, actual) = resolve_float(
+                        float_expr(&serde_json::json!(["name", parameter]), types, result, None, calls)?,
+                        None, "primitive call operand",
+                    )?;
+                    if actual != expected {
+                        return Err(invalid(
+                            "the square-root primitive takes the result's own format",
+                        ));
+                    }
+                    Some(Box::new(operand))
+                }
+                (Some("floating_square_root"), None) => {
+                    return Err(invalid("the square-root provider model names no operand parameter"));
+                }
+                _ => {
+                    return Err(invalid(
+                        "registered primitive outcomes outside the square-root projection fail closed",
+                    ));
+                }
+            };
             Ok(FloatDraft::Typed(
                 AuthoredExpression::PrimitiveCall {
-                    reference: reference.to_owned(), result: expected.clone(),
+                    reference: reference.to_owned(), operand, result: expected.clone(),
                 },
                 expected,
             ))
@@ -9557,15 +9645,16 @@ mod float_call_primitive_word_tests {
     }
 
     /// The registered primitive call node: the exact sha256 reference is the
-    /// identity, the platform premise stays in verification and outside the
-    /// node, effects are never duplicated as fields, and unmodeled result
-    /// types fail closed.
+    /// identity, the operand reads the registry parameter and is identity,
+    /// the platform premise stays in verification and outside the node,
+    /// effects are never duplicated as fields, and unmodeled result types
+    /// fail closed.
     #[test]
     fn primitive_calls_carry_the_exact_registered_reference() {
         let reference = format!("sha256:{}", "11".repeat(32));
-        let model = |premise: bool| {
+        let model = |premise: bool, parameter: &str| {
             let mut value = json!({
-                "outcome": {"kind": "floating_square_root", "parameter": "x"},
+                "outcome": {"kind": "floating_square_root", "parameter": parameter},
                 "contract_hash": reference,
             });
             if premise {
@@ -9576,12 +9665,13 @@ mod float_call_primitive_word_tests {
         let parameters = [("x".into(), BodyType::Float(FloatType::F64))];
         let body = |premise: bool| project_with(
             &parameters, BodyType::Float(FloatType::F64), json!([]),
-            json!(["primitive", model(premise), {"line": 4, "column": 9}]), &BTreeMap::new(),
+            json!(["primitive", model(premise, "x"), {"line": 4, "column": 9}]), &BTreeMap::new(),
         ).unwrap();
         let call = body(false);
         match call.statements.as_slice() {
-            [Statement::Return { value: Expression::PrimitiveCall { reference, result } }] => {
+            [Statement::Return { value: Expression::PrimitiveCall { reference, operand, result } }] => {
                 assert_eq!(reference, &format!("sha256:{}", "11".repeat(32)));
+                assert_eq!(operand.as_deref(), Some(&Expression::Binding { id: 0 }));
                 assert_eq!(*result, BodyType::Float(FloatType::F64));
             }
             other => panic!("expected a primitive call return: {other:?}"),
@@ -9592,12 +9682,29 @@ mod float_call_primitive_word_tests {
         // coordinates are not.
         let other_reference = format!("sha256:{}", "22".repeat(32));
         let other = project_with(&parameters, BodyType::Float(FloatType::F64), json!([]),
-            json!(["primitive", {"outcome": {"kind": "floating_square_root"},
+            json!(["primitive", {"outcome": {"kind": "floating_square_root", "parameter": "x"},
                 "contract_hash": other_reference}, {"line": 4, "column": 9}]), &BTreeMap::new()).unwrap();
         assert_ne!(call.body_hash().unwrap(), other.body_hash().unwrap());
         let moved = project_with(&parameters, BodyType::Float(FloatType::F64), json!([]),
-            json!(["primitive", model(false), {"line": 90, "column": 2}]), &BTreeMap::new()).unwrap();
+            json!(["primitive", model(false, "x"), {"line": 90, "column": 2}]), &BTreeMap::new()).unwrap();
         assert_eq!(call.body_hash().unwrap(), moved.body_hash().unwrap());
+        // The operand is identity: the same reference over another declared
+        // float parameter carries another operand and another BodyHash.
+        let twin = [("x".into(), BodyType::Float(FloatType::F64)),
+            ("w".into(), BodyType::Float(FloatType::F64))];
+        let other_operand = project_with(&twin, BodyType::Float(FloatType::F64), json!([]),
+            json!(["primitive", model(false, "w"), {"line": 4, "column": 9}]), &BTreeMap::new()).unwrap();
+        assert_ne!(call.body_hash().unwrap(), other_operand.body_hash().unwrap());
+        // A parameter outside the lexical scope, a parameterless
+        // square-root model and a source-operation outcome fail closed.
+        assert!(project_with(&parameters, BodyType::Float(FloatType::F64), json!([]),
+            json!(["primitive", model(false, "w"), {"line": 1, "column": 1}]), &BTreeMap::new()).is_err());
+        assert!(project_with(&parameters, BodyType::Float(FloatType::F64), json!([]),
+            json!(["primitive", {"outcome": {"kind": "floating_square_root"},
+                "contract_hash": reference}, {"line": 1, "column": 1}]), &BTreeMap::new()).is_err());
+        assert!(project_with(&parameters, BodyType::Float(FloatType::F64), json!([]),
+            json!(["primitive", {"outcome": {"kind": "source_operation", "operation": "abs_f64"},
+                "contract_hash": reference}, {"line": 1, "column": 1}]), &BTreeMap::new()).is_err());
         // A malformed reference, a missing reference and an unmodeled result
         // type fail closed.
         for bad_reference in ["11".repeat(32), format!("sha256:{}", "zz".repeat(32)),
@@ -9609,17 +9716,36 @@ mod float_call_primitive_word_tests {
         assert!(project_with(&parameters, BodyType::Float(FloatType::F64), json!([]),
             json!(["primitive", {"outcome": {}}, {"line": 1, "column": 1}]), &BTreeMap::new()).is_err());
         assert!(project_with(&parameters, BodyType::Scalar(ScalarType::I64), json!([]),
-            json!(["primitive", model(false), {"line": 1, "column": 1}]), &BTreeMap::new()).is_err());
-        // The node round-trips through the strict codec; an effects field is
-        // rejected like every unknown field.
+            json!(["primitive", model(false, "x"), {"line": 1, "column": 1}]), &BTreeMap::new()).is_err());
+        // The node round-trips through the strict codec; the carried operand
+        // rides the wire and an effects field is rejected like every unknown
+        // field.
         let ast = serde_json::to_value(AstEnvelope { encoding_version: 1, body: call }).unwrap();
         assert_eq!(ast["body"]["statements"][0]["value"], json!({
             "kind": "primitive_call", "reference": format!("sha256:{}", "11".repeat(32)),
-            "result": "f64"}));
+            "operand": {"id": 0, "kind": "binding"}, "result": "f64"}));
         assert_eq!(decode_body(&encode_body(&ast).unwrap()).unwrap(), ast);
         let mut bad = ast;
         bad["body"]["statements"][0]["value"]["effects"] = json!([]);
         assert!(encode_body(&bad).is_err());
+        // The parameterless shape keeps the historical bytes: an authored
+        // node without an operand omits the field on the wire and
+        // round-trips byte-exactly, so the zero-argument trap encoding is
+        // unchanged. The trap rides in the discard position: the no-value
+        // surface stays off the body's result.
+        let trap = ScalarBody::normalize(&[("x".to_owned(), BodyType::Float(FloatType::F64))],
+            BodyType::Float(FloatType::F64), &[
+            AuthoredStatement::Discard(AuthoredExpression::PrimitiveCall {
+                reference: format!("sha256:{}", "44".repeat(32)),
+                operand: None, result: BodyType::Unit,
+            }),
+            AuthoredStatement::Return(AuthoredExpression::Name("x".to_owned())),
+        ]).unwrap();
+        let trap_ast = serde_json::to_value(AstEnvelope { encoding_version: 1, body: trap }).unwrap();
+        assert_eq!(trap_ast["body"]["statements"][0]["value"], json!({
+            "kind": "primitive_call", "reference": format!("sha256:{}", "44".repeat(32)),
+            "result": "Unit"}));
+        assert_eq!(decode_body(&encode_body(&trap_ast).unwrap()).unwrap(), trap_ast);
     }
 
     /// The observable discard statement: the discarded value stays typed and
@@ -9875,12 +10001,18 @@ mod float_call_primitive_word_tests {
 
         //   e = {"body": {"parameters": ["f64", "i64"], "result": "f80", "statements": [
         //       {"id": 2, "initializer": {"kind": "primitive_call",
+        //           "operand": bind(0),
         //           "reference": "sha256:" + "33" * 32, "result": "f64"},
         //           "kind": "let", "ty": "f64"},
         //       {"id": 3, "initializer": {"kind": "f80_from_integer", "operand": bind(1),
         //           "ty": "i64"}, "kind": "let", "ty": "f80"},
         //       {"kind": "return", "value": bind(3)}]}, "encoding_version": 1}
-        //   assert bh(e) == "12e3bc14b28899507c61ff764f1cd96d8f97a709a7bf09db660652a293c82625"
+        //   assert bh(e) == "7a7fcf9e9efddb359cb55464effe41a6a6c3a8727d9d4d03be5bb60b3ad93f8f"
+        // The vector carried no operand field before the operand decision of
+        // 2026-12-12 and hashed to
+        // 12e3bc14b28899507c61ff764f1cd96d8f97a709a7bf09db660652a293c82625;
+        // the experimental node gained its operand, the square-root model
+        // names its parameter and the operand rides the wire.
         let vector_b = project_ir(
             &[("x".into(), BodyType::Float(FloatType::F64)),
               ("n".into(), BodyType::Scalar(ScalarType::I64))],
@@ -9895,7 +10027,7 @@ mod float_call_primitive_word_tests {
                 ["name", "widened"],
             ]),
         ).unwrap();
-        assert_eq!(vector_b.body_hash().unwrap(), "12e3bc14b28899507c61ff764f1cd96d8f97a709a7bf09db660652a293c82625");}
+        assert_eq!(vector_b.body_hash().unwrap(), "7a7fcf9e9efddb359cb55464effe41a6a6c3a8727d9d4d03be5bb60b3ad93f8f");}
 }
 
 #[cfg(test)]

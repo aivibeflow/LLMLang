@@ -1373,7 +1373,8 @@ impl Lower<'_> {
     /// the terminate_process effect) under its own domain; the runtime
     /// digest and caller binding stay in the verification records. The
     /// result carries the no-value unit surface: the call never returns a
-    /// value to observe.
+    /// value to observe. The trap contract declares no parameter, so the
+    /// node keeps no operand.
     fn trap_call(&mut self, call: &ExprCall) -> Result<(AuthoredExpression, BodyType)> {
         if !call.args.is_empty() {
             return Err(diagnostic(call.span(), "builtin::trap takes no arguments"));
@@ -1384,6 +1385,7 @@ impl Lower<'_> {
         Ok((
             AuthoredExpression::PrimitiveCall {
                 reference: format!("sha256:{digest}"),
+                operand: None,
                 result: BodyType::Unit,
             },
             BodyType::Unit,
