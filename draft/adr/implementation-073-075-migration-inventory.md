@@ -6,7 +6,7 @@ Status: implementation inventory for plan item 107, the input to the migration a
 
 ### 1.1 Problem
 
-Plan item 107 reads, verbatim: "**Migration.** Inventory historical profiles, packages, objects, versions, references, receipts and verification evidence. Define the complete migration dependency graph." Its acceptance criterion reads, verbatim: "All historical data needed for recovery and migration is accounted for." Its predecessors are 023 (the unified profile specification), 039 (the vertical integration test) and 068 (publication computes VersionHash and Snapshot ID without a manual label). Its components are the historical SPG readers, migration, mapping, verification and replay tests ([plan-adr.md](../../plan-adr.md), rows 107–128).
+Plan item 107 reads, verbatim: "**Migration.** Inventory historical profiles, packages, objects, versions, references, receipts and verification evidence. Define the complete migration dependency graph." Its acceptance criterion reads, verbatim: "All historical data needed for recovery and migration is accounted for." Its predecessors are 023 (the unified profile specification), 039 (the vertical integration test) and 068 (publication computes VersionHash without a manual label). Its components are the historical SPG readers, migration, mapping, verification and replay tests ([plan-adr.md](../../plan-adr.md), rows 107–128).
 
 Items 109–128 move every active package to the unified profile. Each of them needs an exact answer to three questions that no document answers in one place: which historical data exists and where it is stored; which identities are recomputed and which stored data depends on them; and where the stored data is not sufficient, so that no algorithm can be deterministic until a decision is made.
 
@@ -36,7 +36,7 @@ Out of scope: the migration algorithm itself (item 108), any implementation, any
 | historical profile | V15, V16 or V17, the three repository wire profiles named by `manifest.json:profile` |
 | unified profile | The profile of the companion design, identified by `profile` equal to `language_version` |
 | label | A binding version label: a package-scoped string such as `0.4.32` or `39`, stored in the `versions` and `bindings` tables |
-| snapshot | One immutable catalog entry (package name, selection, manifest, tables), keyed by its Snapshot ID |
+| historical snapshot | One immutable catalog entry (package name, selection, manifest, tables), keyed by its Snapshot ID |
 | pin | A direct reference by exact `ImplHash` inside a function body, spelled `call("<ImplHash>", "<ContractHash>", …)` |
 | obligation | One row of `verification_obligations`: a check that a caller owes for its body, a call or its public contract |
 | run | One row of `verification_runs`: the recorded outcome of one obligation under one toolchain |
@@ -107,7 +107,7 @@ A historical `functions` row admits exactly one storage shape: source text, a V1
 | `import_hash` (V17) | `llmlang-c-import-provider/v1` over the provider | `library/c_abi.rs:622` | Replaced by the storage key `library:type` |
 | RuleHash | `llmlang-server-rule-v1` over the rule | `server/changes.rs:390-392` | Record reused unchanged |
 | ContractHash | `llmlang-server-contract-v3` over kind, state signature, edition, the `sha256:`-prefixed registry digest and the ordered rule hashes | `server/changes.rs:394-410` | Record reused unchanged; ProvidedContractHash keeps its formula |
-| InterfaceHash | `llmlang-server-interface-v1` over name and public contract hash | `server/changes.rs:437-442` | Record reused unchanged |
+| InterfaceHash | `llmlang-server-interface-v1` over name and public contract hash | `server/changes.rs:437-442` | Recompute with the common prototype under `llmlang-server-interface-v2` |
 | ConstantHash | `llmlang-constant/v1` | `library/constant.rs:82` | Record reused unchanged |
 | Structure identities, legacy family | `llmlang-structure-shape/v1`, `llmlang-structure-type/v2`, `llmlang-structure-declaration/v1`, `llmlang-structure-layout/v1` (Linux x86-64 C ABI, version 1) | `library/structure.rs:462-500`, `library/structure.rs:738-750` | Replaced by the exact family; **open owner decision** (O-3) |
 | Structure identities, exact family | `llmlang-structure-shape/v2`, `llmlang-structure-declaration/v2`, `llmlang-structure-layout/v2`, `llmlang-structure-type/v3` | `library/structure_layout.rs:212-215`, `library/structure_layout.rs:247-249`, `library/structure_layout.rs:280-285` | Reused unchanged |
@@ -115,7 +115,7 @@ A historical `functions` row admits exactly one storage shape: source text, a V1
 | `version_hash` | `llmlang-server-version-v1` over `{"version": label}` | `server/changes.rs:444-446` | Replaced by VersionHash `llmlang-selected-publication/v1` (`library/selected_manifest.rs:18`) |
 | `binding_hash` | `llmlang-server-bindings-v3`, `-v4`, `-v5` or `-v6` over the binding rows of one label, with structure bindings and native exports by edition | `server/changes.rs:448-470` | No unified spelling (U-VER-1) |
 | Storage Content Hash | `llmlang-spg-content/v1` over canonical JSON `{"key", "content"}` | `library/record.rs:951-955` | Reused unchanged |
-| Snapshot ID | `llmlang-server-snapshot/v1` over the serialized whole `Program` (name, selection, manifest, tables) | `server/lib.rs:3913-3932` | Replaced by `llmlang-spg-snapshot/v1` (`library/record.rs:985-1010`); the framing is proposed (O-7) |
+| Snapshot ID | `llmlang-server-snapshot/v1` over the serialized whole `Program` (name, selection, manifest, tables) | `server/lib.rs:3913-3932` | Preserved only as source provenance. Unified publications are selected by package name and checked against their version and import pins |
 
 Two properties of the historical formulas drive the migration graph of section 4. The native `ImplHash` includes the provider's `version_hash`, so a caller's identity depends on the version label of the package it calls. The historical `version_hash` is the hash of the label string, so every row stamped with it is keyed by a label, not by content.
 
@@ -124,7 +124,7 @@ Two properties of the historical formulas drive the migration graph of section 4
 | Group | Count | Domain tags | Stored in a package |
 |---|---|---|---|
 | Stored SPG identities | 26 | The rows of the table above, including the four `llmlang-server-bindings-*` tags | Yes, as keys and hash columns |
-| Unified-profile identities | 6 | `llmlang-semantic-ast/v1`, `llmlang-implementation/v2`, `llmlang-static-variable-v1`, `llmlang-selected-publication/v1`, `llmlang-spg-snapshot/v1`, `llmlang-pinned-selection/v1` | Only in unified packages, none on disk |
+| Unified-profile experiments at the baseline | 6 | `llmlang-semantic-ast/v1`, `llmlang-implementation/v2`, `llmlang-static-variable-v1`, `llmlang-selected-publication/v1`, two experimental domains for the full package and the pinned selection | Inventory at `15f78aea` only. Both experimental digests have been withdrawn |
 | Verification evidence | 6 | `llmlang-verification-context/v1`, `llmlang-verification-context/v2`, `llmlang-verification-obligation/v1`, `llmlang-verification-input/v1`, `llmlang-verification-run/v2`, `llmlang-verification-toolchain/v1` | Yes, as `verification_context_hash`, `obligation_hash`, `run_id` and `toolchain_digest` |
 | Receipts and certificates | 5 | `llmlang-canonical-proof-query/v1`, `llmlang-local-verdict/v1`, `llmlang-local-run/v1`, `llmlang-certificate-query/v1`, `llmlang-bool-enumeration/v1` | Only the certificate format, in the `certificate` member |
 | Offline-conversion identities | 2 | `llmlang-function-signature/v1`, `llmlang-upgrade-v9-verification-context/v1` (`server/upgrade.rs:474`, `server/upgrade/unsigned.rs:1053`) | No |
@@ -297,7 +297,7 @@ The conversion returns `{"snapshot_ids": {old: new}, "smoke_snapshot_id": …}` 
 - **Identities embedded in server code.** The archived Snapshot IDs of `builtin` `0.3.1` and `0.3.4` (`server/lib.rs:95-98`, `server/lib.rs:191-198`); two archived SIMD implementations with their bodies and signature hashes (`server/lib.rs:99-102`, `server/lib.rs:3676-3694`); and a whitelist of six registered system packages keyed by name, label and Snapshot ID: `builtin` `0.3.1`, `0.3.4`, `0.3.5` and `linux.syscalls` `v6.12-2`, `v6.12-5`, `v6.12-6` (`server/lib.rs:989-997`, `library/language_version.rs:94-105`). None of these snapshots is on disk; they are recoverable from Git history only.
 - **Archived function sources for identity replay.** 25 `.llm` files and 8 Rust modules, about 246 KB, are compiled into the server under `server/upgrade/` (`server/upgrade.rs:14-25`).
 - **Package publishers.** The Python scripts under `draft/build/server` and its `tests` directory that publish packages; 101 of them call `commit_workspace` or a publisher helper, and the current publishers emit numeric labels (`draft/build/server/tests/binding_publisher_versions.py`).
-- **Partial migration primitives.** `migrate_v17_imports` and `migrate_foreign_body` with `MigratedImports { imports, historical_package_pins, legacy_native_keys }` (`library/unified_imports.rs:127-190`, `254-282`); the membership projection (`library/graph_membership.rs:203`, `library/graph_membership.rs:681`; `server/publication.rs:124-186`); the unified Snapshot ID (`library/record.rs:985-1010`).
+- **Partial migration primitives.** `migrate_v17_imports` and `migrate_foreign_body` with `MigratedImports { imports, historical_package_pins, legacy_native_keys }` (`library/unified_imports.rs:127-190`, `254-282`); the membership projection (`library/graph_membership.rs:203`, `library/graph_membership.rs:681`; `server/publication.rs:124-186`); the since-withdrawn complete-package digest experiment (`library/record.rs:985-1010`).
 
 ### 3.8 External proof assistants
 
@@ -358,7 +358,7 @@ flowchart TD
         M9["7. Stamp version_hash into BINDINGS, EXPORTS,<br/>STRUCTURE_BINDINGS; write the VERSIONS row"]
         M10["8. Derive obligations again; drop runs"]
         M11["9. Re-verify; record new runs"]
-        M12["REHASH. Snapshot ID<br/>llmlang-spg-snapshot/v1"]
+        M12["Admit named publication<br/>with verified rows and import pins"]
         MAP["10. Mapping from old to new identities"]
     end
     VM -.-> M1
@@ -395,7 +395,7 @@ flowchart TD
     M12 --> MAP
     M8 -.->|"provider VersionHash feeds the importer's version_map"| VM
     classDef rehash stroke-dasharray: 6 4,stroke-width: 2px
-    class M5,M8,M12 rehash
+    class M5,M8 rehash
 ```
 
 *Figure 1. Migration dependency graph. The left group is historical input, which migration reads and never mutates. The middle group is evidence that no package stores. The right group is the traversal of one package in order. Nodes with a dashed border (prefixed `REHASH`) compute a new identity. An arrow means "is an input of". The arrow from VersionHash back to `version_map` is the only edge that leaves one package and enters another: a provider's new VersionHash becomes the evidence of its importers.*
@@ -463,36 +463,37 @@ flowchart LR
 | 7. Stamping | 115 | `VersionHash` | `BINDINGS`, `EXPORTS` and `STRUCTURE_BINDINGS` rows keyed by the new hash; the `VERSIONS` row |
 | 8. Evidence | 117 | The migrated graph | Obligations derived again; runs dropped |
 | 9. Re-verification | 118 | The migrated graph and the resolved dependencies | New obligations and runs |
-| Snapshot ID | 115 | All seventeen tables, the package name and the manifest | The unified Snapshot ID |
+| Publication | 115 | Package name, selected version, verified Protobuf tables and exact import pins | One current publication per name |
 | 10. Mapping | 116 | Every identity produced above | The old-to-new mapping |
 
-Three orderings are forced by the data. Steps 1 to 3 precede step 4 because a foreign body needs its `IMPORTS` rows and a package call needs its declared slot. Step 4 and the identity step iterate in the order of direct pins, a callee before its callers, because a pin is part of the caller's body. Step 9 precedes the Snapshot ID because run rows are part of its preimage, and the Snapshot ID is computed once, over the final tables.
+Three orderings are forced by the data. Steps 1 to 3 precede step 4 because a foreign body needs its `IMPORTS` rows and a package call needs its declared slot. Step 4 and the identity step iterate in the order of direct pins, a callee before its callers, because a pin is part of the caller's body. Step 9 precedes admission because the publication must carry fresh applicable evidence.
 
 ### 4.3 Identity recomputation and cascades
 
 | Identity | Historical | Unified | What changes with it |
 |---|---|---|---|
-| FunctionSignatureHash, ContractHash, RuleHash, InterfaceHash, ConstantHash | `llmlang-function-signature/v2`, `llmlang-server-contract-v3`, `llmlang-server-rule-v1`, `llmlang-server-interface-v1`, `llmlang-constant/v1` | The same formulas (unified profile, section 3) | Nothing: the rows are carried as they are |
+| FunctionSignatureHash, ContractHash, RuleHash, ConstantHash | `llmlang-function-signature/v2`, `llmlang-server-contract-v3`, `llmlang-server-rule-v1`, `llmlang-constant/v1` | Same formulas | Preserve the rows |
+| InterfaceHash | `llmlang-server-interface-v1` | `llmlang-server-interface-v2` including the canonical prototype | Rewrite bindings, exports and dependent references |
 | BodyHash | None; the source text is part of the ImplHash | `llmlang-semantic-ast/v1` over the AST envelope | Every function receives one |
 | ImplHash | `llmlang-server-implementation-v1` or `llmlang-native-source-impl/v2` | `llmlang-implementation/v2` | The storage key of `functions`; `bindings.impl_hash`; the entry point; direct pins inside callers; `caller_impl_hash`, `callee_impl_hash` and `struct_impl_hash` of obligations; the in-memory duplicate index |
 | `import_hash` | `llmlang-c-import-provider/v1` | The key `library:type` | The foreign bodies that name it (step 3) |
 | `version_hash` | `llmlang-server-version-v1` over the label | VersionHash | The storage keys of `bindings`, `exports` and `structure_bindings`; the `versions` row |
 | `binding_hash` | `llmlang-server-bindings-v3` to `-v6` | None | Dropped |
-| Snapshot ID | `llmlang-server-snapshot/v1` over `Program` | `llmlang-spg-snapshot/v1` | The catalog key; `package.json`; `workspace.base_snapshot` and `committed`; every dependency pin of a state |
+| Historical Snapshot ID | `llmlang-server-snapshot/v1` over `Program` | No counterpart | Keep the historical ID as source provenance in the mapping |
 
-A cascade is complete when no stored value still names a historical identity. The cascade of ImplHash is the longest one: it reaches the pins in the bodies of callers, so each caller is re-hashed after its callees, and it reaches the obligations and runs, which is why evidence is handled by its own step. The cascade of VersionHash is short: it reaches only the three stamped tables and the `versions` row. The cascade of the Snapshot ID reaches only the catalog and the state records.
+A cascade is complete when no stored value still names a historical identity. The cascade of ImplHash is the longest one: it reaches the pins in the bodies of callers, so each caller is re-hashed after its callees, and it reaches the obligations and runs, which is why evidence is handled by its own step. The cascade of VersionHash is short: it reaches only the three stamped tables and the `versions` row.
 
 ### 4.4 Properties of the graph
 
 1. **No cycle through VersionHash.** Imports enter the SelectedManifest as `library:type` without versions (unified profile, section 5.6; rule U-IMP-6). A provider's VersionHash therefore does not depend on its importers, and an importer's VersionHash does not depend on the version selected for a provider.
-2. **The Snapshot ID is a sink.** It depends on `IMPORTS.version` (the provider's VersionHash) and on the verification tables, and nothing inside the same snapshot depends on it (unified profile, section 3.1). Evidence that depends on the final Snapshot ID cannot be stored in the snapshot it identifies.
+2. **Build inputs are explicit.** Preserve import versions and verify the selected bindings. A new check time affects the run record alone. Compare the full staged contents before coalescing sources.
 3. **Direct pins form the only identity cycle risk.** A pin is part of the caller's body bytes, so the caller's BodyHash depends on the callee's ImplHash. A cycle of pins has no solution and fails closed (`server/upgrade.rs:264-272`); a pin to the caller's own implementation is impossible by construction. Cross-package pins exist (`bootstrap_lowering`), so a provider must be hashed completely before its importers.
 4. **Everything that depends on a label is left behind.** The native ImplHash (through the provider's `version_hash`), the `call_compatibility` context (through `dependencies`), the historical `version_hash`, `binding_hash` and Snapshot ID.
-5. **Everything that does not depend on a label is carried.** Signatures, contracts, rules, interfaces, constants and the exact structure family keep their identities: the unified design adopts the signature and provided-contract formulas unchanged (unified profile, section 3), and no binding version label enters the signature, contract, rule or interface formulas (`library/signature.rs:835-846`, `server/changes.rs:390-442`).
+5. **Check unchanged identities separately.** Signatures, contracts, rules, constants and the exact structure family keep their formulas. Interface revisions now include the prototype.
 
 ### 4.5 Content of the old-to-new mapping
 
-Plan item 116 requires that every migrated object be traceable to its historical source. The graph determines what the mapping must hold, per package: `(package name, old label, old Snapshot ID)` to `(VersionHash, new Snapshot ID)`; old `ImplHash` to new `ImplHash` and to `BodyHash`; `(dependency name, label)` to the provider's VersionHash; legacy `import_hash` to `library:type`; each direct pin's old and new callee; identities that collapse, when several historical rows receive one new identity; and the provenance of each external evidence input of steps 1 to 3. What already exists is `MigratedImports { historical_package_pins, legacy_native_keys }` (`library/unified_imports.rs:130-134`) and the `snapshot_ids` map of the offline conversion (`server/upgrade.rs:203`). Where the historical source text is kept is an **open owner decision** (section 5, point 7).
+Plan item 116 requires that every migrated object be traceable to its historical source. The graph determines what the mapping must hold, per package: `(package name, old label, old Snapshot ID)` to `(package name, VersionHash, exact import pins)`; old `ImplHash` to new `ImplHash` and to `BodyHash`; `(dependency name, label)` to the provider's VersionHash; legacy `import_hash` to `library:type`; each direct pin's old and new callee; identities that collapse, when several historical rows receive one new identity; and the provenance of each external evidence input of steps 1 to 3. What already exists is `MigratedImports { historical_package_pins, legacy_native_keys }` (`library/unified_imports.rs:130-134`) and the `snapshot_ids` map of the offline conversion (`server/upgrade.rs:203`). Where the historical source text is kept is an **open owner decision** (section 5, point 7).
 
 ## 5. Points that need a decision before migration
 
@@ -506,10 +507,10 @@ Thirteen points where the stored historical data is not sufficient. None is deci
 | 4 | Calling convention | `migrate_foreign_body` writes `callingConvention = "C"` unconditionally after checking that the provider's ABI equals the function's target (`library/unified_imports.rs:267-269`, `277-279`); `C` is the only admitted value (`library/unified_imports.rs:212-228`). Compatibility of `macos-aarch64-c` with the C convention is asserted, not proved. | **open owner decision**: item 111 and boundary O-4. |
 | 5 | Identities inside string literals | `bootstrap_rust_compiller` stores 173 escaped `call("<ImplHash>", "<ContractHash>")` fragments inside byte-string literals, source text that the compiler emits as LLMLang output. They are data whose meaning is an identity. Rewriting them changes the compiler's output and its BodyHash; leaving them makes the compiler emit historical pins. | **open owner decision**: no boundary covers it. Item 108 needs a rule, and items 123–127 a regeneration step. |
 | 6 | Cross-package direct pins | `bootstrap_lowering` pins 6 implementations owned by `bootstrap_rust_compiller` and `bootstrap_spg_framing`. A cycle of direct pins has no solution; the historical conversion fails closed on it (`server/upgrade.rs:264-272`). | **open owner decision**: the cycle handling of item 108. The hash-relevant dependency edges and cycles of LL-005 remain open in research ([Scenario 91](../../research/semantic-representation/RT-05/RESEARCH-SCENARIO-91-VERSIONED-CONTENT-ADDRESSES-AND-DIGEST-MIGRATION.md), section 5). |
-| 7 | Parameter and local names; the source archive | FunctionSignatureHash covers the signature text with its parameter names (`library/signature.rs:835-846`), and the AST design keeps the signature text unchanged. Local names, comments and formatting leave identity. The unified FUNCTIONS row stores no source text (rule U-FN-6), and the readable view required by the contribution rules is the `canonicalBody` of `functions.json` ([CONTRIBUTING.md](../../CONTRIBUTING.md), package source storage). | **open owner decision**: where the historical source text is archived (the replay metadata of item 116), and whether parameter names stay reachable only through `function_signature_content`. |
+| 7 | Parameter and local names; the source archive | FunctionSignatureHash covers the signature text with its parameter names (`library/signature.rs:835-846`), and the AST design keeps the signature text unchanged. Local names, comments and formatting leave identity. The unified FUNCTIONS row stores no source text (rule U-FN-6), and the inspector and optional `functions.json` export expose `canonicalBody` ([CONTRIBUTING.md](../../CONTRIBUTING.md), package source storage). | **open owner decision**: where the historical source text is archived (the replay metadata of item 116), and whether parameter names stay reachable only through `function_signature_content`. |
 | 8 | Evidence depends on labels, time and the server binary | The obligation context contains `dependencies` or the provider's `version_hash` (`server/obligations.rs:137-148`); the run identity contains `checked_at` and a toolchain digest that includes the server binary (`server/verification_runs.rs:628-634`, `server/verification_runs.rs:703-746`). No historical obligation or run can apply to a migrated identity, and no run is reproducible between environments. | **open owner decision**: boundary O-11 (verification context preimage). Item 117 invalidates; what item 118 can reuse is undecided. |
 | 9 | Label space | Labels are package-scoped and not unique (`1`, `6`, `24`, `39`, `57`, `0.3.0`). `0011-atomic-publication` pins `builtin` `1.2`, which only a test publishes. The whitelist of registered system packages is keyed by labels (`library/language_version.rs:94-105`). A label stays unique across profiles in one catalog (`server/lib.rs:3126-3130`), so a migrated package that keeps its label collides with the historical snapshot of the same name. | **open owner decision**: boundary O-10, and whether a migrated package keeps a label at all. |
-| 10 | Package name outside the manifest | The unified Snapshot ID and `static_variable_hash` require the owning package name as an input (`library/record.rs:985-990`, `library/semantic_identity.rs:49-56`), which reaches a snapshot only through `package.json`. | **open owner decision**: boundaries O-6 (U-SV-5) and O-7. A package directory without `package.json` cannot be migrated. |
+| 10 | Package name outside the manifest | The owning package is read from the historical `package.json`. Unified `package.pb` carries it with the selection. | O-6 remains open for the static identity formula. U-SV-5 applies to the conformance candidate. Refuse migration when the source metadata is missing. |
 | 11 | Record size limit | A record is at most 1 MiB; the largest stored body is 124,703 bytes of source text, and its AST envelope may exceed the limit. | **open owner decision**: boundary O-9. |
 | 12 | Collapsing identities | Normalization removes trivia and local names from identity, so several historical `ImplHash` values may receive one new one; several bindings may then select one implementation. The historical conversion rejects conflicting rows under one identity (`server/upgrade.rs:324-328`). | **open owner decision**: the merge rule of item 108 and how the mapping records a many-to-one correspondence. |
 | 13 | Manifest and README disagree | The manifest of `darwin_io` declares no dependency; `packages/README.md` lists `builtin` `0.4.32`. | **open owner decision**: whether `darwin_io` depends on `builtin`; the import table of the migrated package follows the answer. |
@@ -557,10 +558,10 @@ The ten main risks, as input to the deterministic algorithm of item 108.
 | 112 | Bodies to the canonical AST; BodyHash and ImplHash recomputed; target scopes preserved | `body_hash`, `implementation_hash`, `SemanticFunction::new` (`library/semantic_identity.rs:25-130`); the source adapters `server/callable_source.rs` and `server/scalar_source.rs`; the pin rewrite and the cycle check of `server/upgrade.rs:264-285`, `server/upgrade.rs:360-384` | Per family; first the 39 `EQUIVALENT` rows and the 10 foreign rows. Blocked by point 1 |
 | 113 | References to migrated identities | The precedents of `server/upgrade.rs:340-352`; the obligation replacement of `server/obligations.rs:164-177`; the graph validator `server/graph_validation.rs` as the final check | In one pass with item 112 |
 | 114 | `BINDINGS`, `EXPORTS`, static variables, roots and membership | `publication_selection` (`server/publication.rs:124-186`); `selected_manifest_from_graph` and `validate_membership_closure` (`library/graph_membership.rs:203`, `library/graph_membership.rs:681`) | After item 113. Blocked by point 2 for packages with legacy structures; must close over the 14 unbound implementations |
-| 115 | Labels to VersionHash; Snapshot ID; exact versions of imports | `SelectedManifest::version_hash` (`library/selected_manifest.rs:18`); `unified_snapshot_id` (`library/record.rs:985-1010`) | After item 114 and after the providers; needs the package name of `package.json` |
+| 115 | Labels to VersionHash and exact import versions | `SelectedManifest::version_hash` (`library/selected_manifest.rs:18`) | After item 114 and the providers. Preserve historical source metadata |
 | 116 | The complete old-to-new mapping | `MigratedImports` (`library/unified_imports.rs:130-134`); `snapshot_ids` (`server/upgrade.rs:203`) | Accumulated from item 109; finalized after item 115; content in section 4.5 |
 | 117 | Invalidation of certificates and receipts | The clearing of `server/upgrade.rs:196-198`, `server/upgrade.rs:353-356`, `server/upgrade.rs:605-607` | Inside the pass of items 112 to 114; the historical copy stays immutable |
-| 118 | Full re-verification | `verification_runs::record` (`server/verification_runs.rs:569-582`) | After the staging of item 119 and before the final Snapshot ID |
+| 118 | Full re-verification | `verification_runs::record` (`server/verification_runs.rs:569-582`) | After the staging of item 119 and before publication |
 | 119 | Atomic migration with rollback | The scratch-directory swap of `server/upgrade.rs:715-784`; the publication gate (`server/lib.rs:326`, `server/lib.rs:3210-3211`) | Extended from one directory to the whole catalog and the mapping |
 | 120 | Determinism tests | The end-to-end tests of the offline conversion and of the MCP upgrade, `draft/build/server/tests/mcp_offline_migration_e2e.py` and `draft/build/server/tests/mcp_upgrade_e2e.py`, as precedents | Last; compares ASTs, hashes, the mapping, the SelectedManifest and the canonical dumps without `verification_runs` |
 
@@ -577,7 +578,7 @@ Two bounded experimental observations of research support the order of items 117
 | 109, 110 | The dependency pins of Tables 1 and 4, the import row of `darwin_io`, the label-space point | The complete migrator, the snapshot mapping and the linkage evidence |
 | 111 | The ten foreign bodies and their provider | The ABI compatibility evidence |
 | 112, 113 | The classification of Table 5, the stored pins, the reference cascade of section 4.3 | The projection, the hashing order and the reference update |
-| 114, 115 | The binding, export and structure counts, the membership and Snapshot ID inputs | The membership, VersionHash and Snapshot ID computation |
+| 114, 115 | The binding, export and structure counts, membership and exact pin inputs | Membership, VersionHash and publication checks |
 | 116 | The mapping content of section 4.5 | The implementation |
 | 117–120 | The evidence model of section 3.6, the atomicity precedent, the determinism boundary | Invalidation, re-verification, rollback and the tests |
 

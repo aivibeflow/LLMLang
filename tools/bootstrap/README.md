@@ -199,7 +199,7 @@ PYTHONPATH=tools RUSTUP_TOOLCHAIN=1.85.1 python3 -B tools/bootstrap/unified_prof
   --stage0 "$work/build/debug/llmlang-stage0"
 ```
 
-Inspect `$work/result/unified-profile-gate.json` for the Snapshot ID,
+Inspect `$work/result/unified-profile-gate.json` for the package name,
 VersionHash, emitted Rust digest, commands and four refusal controls.
 The receipt includes temporary paths, so compare identifiers and digests
 across runs. This one library check does not qualify the shipped packages,

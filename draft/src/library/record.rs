@@ -7,7 +7,7 @@ use serde_json::{json, Map, Value};
 use sha2::{Digest, Sha256};
 
 #[allow(clippy::enum_variant_names)]
-mod wire {
+pub(crate) mod wire {
     include!(concat!(env!("OUT_DIR"), "/llmlang.spg.storage.v7.rs"));
 }
 
@@ -97,27 +97,45 @@ pub(crate) fn decode_unified_import_row(raw: &[u8]) -> Result<(String, Value)> {
     Ok((key, serde_json::to_value(&import)?))
 }
 
-// Unified FUNCTIONS row bridge (plan items 026 and 027). The logical row is
-// the canonical `SemanticFunction` JSON keyed by `impl_hash`, with
-// `canonical_body` carried as the parsed canonical AST envelope document;
-// the wire record stores the exact envelope bytes that `body_hash` commits
-// to (specification sections 4.3 and 5.5). A foreign declaration stays
-// inside that envelope as its only encoding (owner decision, 2026-12-12):
-// the strict `encode_body` validation rejects an unsupported calling
-// convention or a missing declaration field with no fallback (U-FN-10).
-// Unknown or excluded columns (`importHash`, provider, source text,
-// `c_import`) fail the strict deserialization, and a historical profile
-// never decodes a unified row with this codec (rules R-3 and R-5).
+// U-FN-1. Store a single versioned Protobuf tree for each validated body.
+// The semantic encoder determines BodyHash independently of wire encoding.
+fn wire_ast(ast: &Value) -> Result<wire::SemanticAst> {
+    use crate::storage::to_wire;
+    use wire::semantic_ast::Implementation;
+    let implementation = match ast.get("foreign") {
+        Some(declaration) => Implementation::Foreign(to_wire(declaration)?),
+        None => Implementation::Body(to_wire(&ast["body"])?),
+    };
+    Ok(wire::SemanticAst {
+        encoding_version: Some(crate::canonical_ast::AST_ENCODING_VERSION),
+        implementation: Some(implementation),
+    })
+}
+
+fn logical_ast(ast: wire::SemanticAst) -> Result<Value> {
+    use crate::storage::from_wire;
+    use wire::semantic_ast::Implementation;
+    let version = ast.encoding_version.ok_or_else(|| invalid("functions: missing AST version"))?;
+    crate::canonical_ast::check_encoding_version(version)?;
+    let (arm, contents) = match ast.implementation {
+        Some(Implementation::Body(value)) => ("body", value),
+        Some(Implementation::Foreign(value)) => ("foreign", value),
+        None => return Err(invalid("functions: missing AST implementation")),
+    };
+    Ok(json!({"encoding_version": version, (arm): from_wire(contents)?}))
+}
+
 pub(crate) fn encode_unified_function_row(key: &str, row: &Value) -> Result<Vec<u8>> {
     let function: crate::semantic_identity::SemanticFunction = serde_json::from_value(row.clone())
         .map_err(|error| invalid(format!("functions: {error}")))?;
     if function.impl_hash != key {
         return Err(invalid("functions: row key does not match primary key columns"));
     }
+    function.validate()?;
     Ok(wire::SemanticFunctionRecord {
         impl_hash: Some(function.impl_hash),
         function_signature_hash: Some(function.function_signature_hash),
-        canonical_body: Some(crate::canonical_ast::encode_body(&function.canonical_body)?),
+        canonical_body: Some(wire_ast(&function.canonical_body)?),
         body_hash: Some(function.body_hash),
         provided_contract_hash: Some(function.provided_contract_hash),
         arch: Some(function.arch),
@@ -127,13 +145,12 @@ pub(crate) fn encode_unified_function_row(key: &str, row: &Value) -> Result<Vec<
 
 /// Decode one unified FUNCTIONS record into its storage key and canonical
 /// logical row. The codec rejects missing columns, unknown Protobuf fields
-/// and noncanonical bytes, and re-derives the row identity from the carried
-/// preimage: `body_hash` from the stored envelope bytes and `impl_hash` from
-/// the identity inputs (U-FN-2, U-FN-3). A substituted hash fails closed.
+/// and noncanonical bytes. Re-encoding rechecks the logical AST, BodyHash
+/// and ImplHash (U-FN-2, U-FN-3), including foreign declarations (U-FN-10).
 pub(crate) fn decode_unified_function_row(raw: &[u8]) -> Result<(String, Value)> {
     let record = wire::SemanticFunctionRecord::decode(raw).map_err(Error::Protobuf)?;
     let body = record.canonical_body.ok_or_else(|| invalid("functions: missing canonical_body"))?;
-    let canonical_body = crate::canonical_ast::decode_body(&body)?;
+    let canonical_body = logical_ast(body)?;
     let function = crate::semantic_identity::SemanticFunction {
         impl_hash: record.impl_hash.ok_or_else(|| invalid("functions: missing impl_hash"))?,
         function_signature_hash: record.function_signature_hash
@@ -145,7 +162,6 @@ pub(crate) fn decode_unified_function_row(raw: &[u8]) -> Result<(String, Value)>
         arch: record.arch.ok_or_else(|| invalid("functions: missing arch"))?,
         os: record.os.ok_or_else(|| invalid("functions: missing os"))?,
     };
-    function.validate()?;
     let row = serde_json::to_value(&function)?;
     if encode_unified_function_row(&function.impl_hash, &row)? != raw {
         return Err(invalid("noncanonical unified function Protobuf record"));
@@ -153,9 +169,7 @@ pub(crate) fn decode_unified_function_row(raw: &[u8]) -> Result<(String, Value)>
     Ok((function.impl_hash, row))
 }
 
-/// The Protobuf JSON projection of a unified FUNCTIONS row (specification
-/// section 5.9): lower camelCase members, with `canonicalBody` embedded as
-/// the JSON document it holds instead of a base64 string.
+/// Inspector view of a unified FUNCTIONS row. Expose the logical AST.
 pub(crate) fn unified_function_proto_json(row: &Value) -> Result<Value> {
     let function: crate::semantic_identity::SemanticFunction = serde_json::from_value(row.clone())
         .map_err(|error| invalid(format!("functions: {error}")))?;
@@ -170,18 +184,8 @@ pub(crate) fn unified_function_proto_json(row: &Value) -> Result<Value> {
     }))
 }
 
-// Unified VERSIONS row bridge (plan item 028). The logical row is exactly
-// the version hash and the carried selected-manifest document (U-VER-1);
-// the historical `version` and `binding_hash` columns have no unified
-// spelling. The wire record stores the exact canonical projection bytes
-// that `version_hash` commits to (specification sections 4.4 and 5.6), so
-// the row is self-verifying: a reader recomputes the hash from the stored
-// bytes and rejects any substitution. A historical profile never decodes a
-// unified row with this codec (rules R-3 and R-5).
-/// The unified VERSIONS logical row (specification section 4.4): exactly
-/// the version hash and the carried selected-manifest projection bytes
-/// (U-VER-1). Defined here because the row bridge is the wire codec's
-/// logical shape; the graph row enum reuses it.
+/// The logical VERSIONS row carries the version hash and the complete
+/// selection. Historical labels and binding hashes are excluded (U-VER-1).
 #[derive(Debug, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SelectedVersionRow {
@@ -219,26 +223,18 @@ pub(crate) fn encode_unified_version_row(key: &str, row: &Value) -> Result<Vec<u
     }
     Ok(wire::SelectedVersionRecord {
         version_hash: Some(row.version_hash),
-        selected_manifest: Some(bytes),
+        selected_manifest: Some(wire::SelectedManifestRecord::read(Some(&row.selected_manifest))?),
     }.encode_to_vec())
 }
 
-/// Decode one unified VERSIONS record into its storage key and canonical
-/// logical row. The codec rejects missing columns, unknown Protobuf fields
-/// and noncanonical bytes, recomputes the VersionHash from the stored
-/// manifest bytes (U-VER-2) and requires the document to be the canonical
-/// projection under the strict schema (U-VER-3).
+/// Reconstruct the logical projection. Encoding it again checks the schema,
+/// canonical ordering, VersionHash and byte-exact Protobuf form (U-VER-2..3).
 pub(crate) fn decode_unified_version_row(raw: &[u8]) -> Result<(String, Value)> {
     let record = wire::SelectedVersionRecord::decode(raw).map_err(Error::Protobuf)?;
     let version_hash = record.version_hash
         .ok_or_else(|| invalid("versions: missing version_hash"))?;
-    let bytes = record.selected_manifest
+    let document = record.selected_manifest.logical()?
         .ok_or_else(|| invalid("versions: missing selected_manifest"))?;
-    if crate::selected_manifest::version_hash_bytes(&bytes) != version_hash {
-        return Err(invalid("versions: version hash does not match the carried manifest"));
-    }
-    let document: Value = serde_json::from_slice(&bytes)?;
-    parse_unified_selected_manifest(&document)?;
     let row = json!({"version_hash": version_hash, "selected_manifest": document});
     if encode_unified_version_row(&version_hash, &row)? != raw {
         return Err(invalid("noncanonical unified version Protobuf record"));
@@ -246,9 +242,7 @@ pub(crate) fn decode_unified_version_row(raw: &[u8]) -> Result<(String, Value)> 
     Ok((version_hash, row))
 }
 
-/// The Protobuf JSON projection of a unified VERSIONS row (specification
-/// section 5.9): lower camelCase members, with `selectedManifest` embedded
-/// as the JSON document it holds instead of a base64 string.
+/// Inspector view of a unified VERSIONS row. Expose the logical selection.
 pub(crate) fn unified_version_proto_json(row: &Value) -> Result<Value> {
     let row: SelectedVersionRow = serde_json::from_value(row.clone())
         .map_err(|error| invalid(format!("versions: {error}")))?;
@@ -260,14 +254,12 @@ pub(crate) fn unified_version_proto_json(row: &Value) -> Result<Value> {
 
 // Unified STATIC_VARIABLES row (plan item 029, specification sections 4.6
 // and 5.8). The logical row has exactly the four columns of the message;
-// unknown columns fail the strict deserialization (U-SV-1). The semantic
+// unknown columns fail the strict deserialization (U-SV-1). The candidate
 // hash U-SV-2 binds the owning package name, which is an explicit input of
 // admission (U-SV-5): it is not a manifest member, never inferred from a
 // directory name and not stored in the package directory, so the row
-// carries no preimage to re-derive at the record level. Graph admission
-// binds the hash once the admission supplies the package name; the unified
-// graph admission fails closed until that increment (plan items 034+), so
-// no record passes admission without it. A historical profile rejects the
+// carries no preimage to re-derive at the record level. Conformance graph
+// admission supplies that name. A historical profile rejects the
 // table by name (rules R-2, R-3 and R-5).
 /// The unified STATIC_VARIABLES logical row (specification section 4.6):
 /// exactly the four required columns (U-SV-1). Defined here because the
@@ -404,7 +396,7 @@ mod unified_function_wire_tests {
     #[test]
     fn canonical_function_records_round_trip_byte_exact() {
         // Pinned canonical bytes were generated with an independent Python
-        // Protobuf encoder over the canonical JSON envelope; the portable
+        // Protobuf encoder using the ordered StoredValue tree. The portable
         // row keeps both empty target columns present on the wire.
         let signature = "ab".repeat(32);
         let contract = "cd".repeat(32);
@@ -417,21 +409,19 @@ mod unified_function_wire_tests {
             "6137383835356136383439366165353935326234363361623737663638633062",
             "6631124061626162616261626162616261626162616261626162616261626162",
             "6162616261626162616261626162616261626162616261626162616261626162",
-            "616261621a81017b22626f6479223a7b22706172616d6574657273223a5b5d2c",
-            "22726573756c74223a22693634222c2273746174656d656e7473223a5b7b226b",
-            "696e64223a2272657475726e222c2276616c7565223a7b226b696e64223a2269",
-            "3634222c2276616c7565223a34327d7d5d7d2c22656e636f64696e675f766572",
-            "73696f6e223a317d224032633061376566363736336265623633646665383237",
-            "6339396632366232623235376535663435613534363232333231666664363963",
-            "636138393062316163622a406364636463646364636463646364636463646364",
+            "616261621a6c080112684801520e0a0a706172616d65746572734001520d0a06",
+            "726573756c743a0369363452450a0a73746174656d656e747340015235480152",
+            "0e0a046b696e643a0672657475726e52210a0576616c75654801520b0a046b69",
+            "6e643a0369363452090a0576616c7565282a2240326330613765663637363362",
+            "6562363364666538323763393966323662326232353765356634356135343632",
+            "32333231666664363963636138393062316163622a4063646364636463646364",
             "6364636463646364636463646364636463646364636463646364636463646364",
-            "63646364636463646364636432003a00",
+            "6364636463646364636463646364636463646364636432003a00",
         );
         assert_eq!(hex::encode(&raw), wire1);
         assert_eq!(decode_unified_function_row(&raw).unwrap(), (key.clone(), logical.clone()));
 
-        // The carried body_hash is the domain hash of the exact envelope
-        // bytes the record stores (U-FN-2).
+        // BodyHash still uses the canonical logical envelope (U-FN-2).
         let body_bytes = crate::canonical_ast::encode_body(&logical["canonical_body"]).unwrap();
         let mut material = b"llmlang-semantic-ast/v1\0".to_vec();
         material.extend_from_slice(&body_bytes);
@@ -464,15 +454,14 @@ mod unified_function_wire_tests {
             "6237613462613236323430396530646661386166333235393630306631383536",
             "6630124061626162616261626162616261626162616261626162616261626162",
             "6162616261626162616261626162616261626162616261626162616261626162",
-            "616261621a7b7b22656e636f64696e675f76657273696f6e223a312c22666f72",
-            "6569676e223a7b2263616c6c696e67436f6e76656e74696f6e223a2243222c22",
-            "6c696272617279223a2253797374656d222c2273796d626f6c223a2277726974",
-            "65222c2274797065223a227368617265645f6c6962726172795f6f6e6c79227d",
-            "7d22406436366132356133643330623735363763346562356233316231643537",
-            "3636646132656566613461613231303534303664323732306332383066333862",
-            "3061652a40636463646364636463646364636463646364636463646364636463",
+            "616261621a5f08011a5b480152160a1163616c6c696e67436f6e76656e74696f",
+            "6e3a014352110a076c6962726172793a0653797374656d520f0a0673796d626f",
+            "6c3a057772697465521b0a04747970653a137368617265645f6c696272617279",
+            "5f6f6e6c79224064363661323561336433306237353637633465623562333162",
+            "3164353736366461326565666134616132313035343036643237323063323830",
+            "663338623061652a406364636463646364636463646364636463646364636463",
             "6463646364636463646364636463646364636463646364636463646364636463",
-            "646364636432067838365f36343a056c696e7578",
+            "64636463646364636432067838365f36343a056c696e7578",
         );
         assert_eq!(hex::encode(&raw), wire2);
         assert_eq!(decode_unified_function_row(&raw).unwrap(),
@@ -541,7 +530,7 @@ mod unified_function_wire_tests {
         assert!(decode_unified_function_row(&tampered_impl_hash.encode_to_vec()).is_err());
 
         // A different body under the carried hashes fails both re-derivations.
-        let other_body = crate::canonical_ast::encode_body(&scalar_envelope(43)).unwrap();
+        let other_body = wire_ast(&scalar_envelope(43)).unwrap();
         let substituted_body = wire::SemanticFunctionRecord {
             canonical_body: Some(other_body.clone()), ..decoded.clone()
         };
@@ -554,13 +543,38 @@ mod unified_function_wire_tests {
         };
         assert!(decode_unified_function_row(&substituted_with_hash.encode_to_vec()).is_err());
 
-        // Noncanonical envelope bytes are rejected before the identity check.
-        let document = scalar_envelope(42);
-        let pretty = serde_json::to_vec_pretty(&document).unwrap();
-        let noncanonical = wire::SemanticFunctionRecord {
-            canonical_body: Some(pretty), ..decoded
-        };
-        assert!(decode_unified_function_row(&noncanonical.encode_to_vec()).is_err());
+        let mut reversed = decoded.clone();
+        let Some(wire::semantic_ast::Implementation::Body(tree)) =
+            &mut reversed.canonical_body.as_mut().unwrap().implementation else { panic!() };
+        tree.children.reverse();
+        assert!(decode_unified_function_row(&reversed.encode_to_vec()).is_err());
+
+        let mut missing = decoded.clone();
+        missing.canonical_body.as_mut().unwrap().encoding_version = None;
+        assert!(decode_unified_function_row(&missing.encode_to_vec()).is_err());
+
+        let mut unsupported = decoded.clone();
+        unsupported.canonical_body.as_mut().unwrap().encoding_version = Some(2);
+        assert!(decode_unified_function_row(&unsupported.encode_to_vec()).is_err());
+
+        // In development the former length-delimited field carried JSON.
+        // A matching BodyHash must never allow that form into storage.
+        let mut old = decoded;
+        old.canonical_body = None;
+        let mut legacy = old.encode_to_vec();
+        let bytes = crate::canonical_ast::encode_body(&scalar_envelope(42)).unwrap();
+        prost::encoding::bytes::encode(3, &bytes, &mut legacy);
+        assert!(decode_unified_function_row(&legacy).is_err());
+    }
+
+    #[test]
+    fn function_wire_preserves_signed_integer_extremes() {
+        for value in [i64::MIN, -1, 0, i64::MAX] {
+            let function = new_function(&"ab".repeat(32), &scalar_envelope(value), &"cd".repeat(32), "", "");
+            let row = function.to_row().unwrap();
+            let raw = encode_unified_function_row(&function.impl_hash, &row).unwrap();
+            assert_eq!(decode_unified_function_row(&raw).unwrap(), (function.impl_hash, row));
+        }
     }
 
     #[test]
@@ -672,21 +686,14 @@ mod unified_version_wire_tests {
     #[test]
     fn canonical_version_records_round_trip_byte_exact() {
         // Pinned canonical bytes were generated with an independent Python
-        // Protobuf encoder over the canonical SelectedManifest projection;
-        // the projection members are sorted canonical JSON (section 5.1).
+        // Protobuf encoder. Only the profile is present for an empty selection.
         let manifest = empty_manifest("2.5.8.1.1");
         let (version_hash, row) = version_row(&manifest);
         let raw = encode_unified_version_row(&version_hash, &row).unwrap();
         let pinned = concat!(
             "0a40323236333431373636333637666632623237613861373434396561636164",
             "3631316135373963363666306533313638636266363730643031366466383337",
-            "646112d3017b2262696e64696e6773223a5b5d2c22636f6e7374616e7473223a",
-            "5b5d2c22636f6e74726163745f7265717565737473223a5b5d2c226578706f72",
-            "7473223a5b5d2c22696d706c656d656e746174696f6e73223a5b5d2c22696d70",
-            "6f727473223a5b5d2c22696e7465726661636573223a5b5d2c2270726f66696c",
-            "65223a22322e352e382e312e31222c22726f6f7473223a5b5d2c227374617469",
-            "635f7661726961626c6573223a5b5d2c227374727563747572655f62696e6469",
-            "6e6773223a5b5d2c2273747275637475726573223a5b5d7d",
+            "6461120b0a09322e352e382e312e31",
         );
         assert_eq!(hex::encode(&raw), pinned);
         assert_eq!(
@@ -694,13 +701,54 @@ mod unified_version_wire_tests {
             (version_hash.clone(), row.clone()),
         );
 
-        // The carried bytes are the exact preimage of the library identity
-        // formula (U-VER-2), so both recomputations agree.
+        // The logical VersionHash stays unchanged across storage encodings.
         assert_eq!(version_hash, manifest.version_hash().unwrap());
 
         // The storage key is the primary key column.
         assert!(encode_unified_version_row(&"12".repeat(32), &row).is_err());
         assert!(encode_unified_version_row("", &row).is_err());
+    }
+
+    #[test]
+    fn version_wire_preserves_every_root_role_request_text_and_export_slot() {
+        use crate::selected_manifest::{ContractRequest, Export, SemanticRoot};
+
+        let mut manifest = empty_manifest("2.5.8.1.1");
+        manifest.implementations.push("11".repeat(32));
+        manifest.constants.push("22".repeat(32));
+        manifest.contract_requests.push(ContractRequest {
+            contract_hash: "33".repeat(32),
+            user_request_texts: ["".into(), " simple ".into(), "Δ\n".into()].into(),
+        });
+        manifest.interfaces.push("44".repeat(32));
+        manifest.exports.push(Export {
+            interface_hash: "44".repeat(32),
+            declaration: serde_json::from_value(json!({
+                "abi": crate::LINUX_X86_64_C_ABI,
+                "symbol": "llmlang_c_example",
+                "signature": {
+                    "parameters": [null, "int", {"name": "size", "alias": "size_t"}],
+                    "result": null,
+                }
+            })).unwrap(),
+        });
+        manifest.roots = vec![
+            SemanticRoot::EntryPoint { impl_hash: "11".repeat(32) },
+            SemanticRoot::Constant { constant_hash: "22".repeat(32) },
+            SemanticRoot::ContractRequest { contract_hash: "33".repeat(32) },
+            SemanticRoot::StructureType { type_hash: "55".repeat(32) },
+            SemanticRoot::StructureLayout { layout_hash: "66".repeat(32) },
+        ];
+        let (hash, row) = version_row(&manifest);
+        let raw = encode_unified_version_row(&hash, &row).unwrap();
+        assert_eq!(decode_unified_version_row(&raw).unwrap(), (hash, row));
+
+        // Duplicating a request inside the message cannot be normalized away
+        // by the logical BTreeSet before canonical wire comparison.
+        let mut decoded = wire::SelectedVersionRecord::decode(raw.as_slice()).unwrap();
+        let requests = &mut decoded.selected_manifest.as_mut().unwrap().contract_requests;
+        requests[0].user_request_texts.insert(0, String::new());
+        assert!(decode_unified_version_row(&decoded.encode_to_vec()).is_err());
     }
 
     #[test]
@@ -735,37 +783,46 @@ mod unified_version_wire_tests {
             version_hash: Some("12".repeat(32)), ..decoded.clone()
         };
         assert!(decode_unified_version_row(&tampered_hash.encode_to_vec()).is_err());
-        let mut tampered_bytes = decoded.clone();
-        tampered_bytes.selected_manifest = Some(b"{\"profile\":\"2.5.9.1.1\"}".to_vec());
-        assert!(decode_unified_version_row(&tampered_bytes.encode_to_vec()).is_err());
+        let mut tampered = decoded.clone();
+        tampered.selected_manifest.as_mut().unwrap().profile = Some("2.5.9.1.1".into());
+        assert!(decode_unified_version_row(&tampered.encode_to_vec()).is_err());
 
-        // A canonical JSON document that is not the canonical projection
-        // fails the strict schema or the projection equality (U-VER-3), even
-        // when the carried hash matches its own bytes.
-        let non_projection = |document: Value| {
+        let mut missing = decoded.clone();
+        missing.selected_manifest.as_mut().unwrap().profile = None;
+        assert!(decode_unified_version_row(&missing.encode_to_vec()).is_err());
+
+        let mut unknown_role = decoded.clone();
+        unknown_role.selected_manifest.as_mut().unwrap().roots.push(wire::SelectedRoot { role: None });
+        assert!(decode_unified_version_row(&unknown_role.encode_to_vec()).is_err());
+
+        // Rehashing an unsorted list or a duplicate cannot turn it into
+        // the canonical selection. Validate both directions (U-VER-3).
+        for entries in [vec!["ef".repeat(32), "ab".repeat(32)], vec!["ab".repeat(32); 2]] {
+            let mut document = row["selected_manifest"].clone();
+            document["implementations"] = json!(entries);
             let mut bytes = Vec::new();
             canonical_json(&document, &mut bytes).unwrap();
+            let hash = crate::selected_manifest::version_hash_bytes(&bytes);
             let record = wire::SelectedVersionRecord {
-                version_hash: Some(crate::selected_manifest::version_hash_bytes(&bytes)),
-                selected_manifest: Some(bytes),
+                version_hash: Some(hash.clone()),
+                selected_manifest: Some(wire::SelectedManifestRecord::read(Some(&document)).unwrap()),
             };
-            decode_unified_version_row(&record.encode_to_vec()).is_err()
-        };
-        // An unknown member fails the strict schema.
-        let mut extra = empty_manifest("2.5.8.1.1").projection().unwrap();
-        extra["derived"] = json!([]);
-        assert!(non_projection(extra));
-        // An unsorted collection fails the projection equality.
-        let mut unsorted = empty_manifest("2.5.8.1.1").projection().unwrap();
-        unsorted["implementations"] = json!(["ef".repeat(32), "ab".repeat(32)]);
-        assert!(non_projection(unsorted));
-        // A document outside the JSON schema fails the strict parse after the
-        // hash comparison.
-        let bytes = b"not json".to_vec();
-        assert!(decode_unified_version_row(&wire::SelectedVersionRecord {
-            version_hash: Some(crate::selected_manifest::version_hash_bytes(&bytes)),
-            selected_manifest: Some(bytes),
-        }.encode_to_vec()).is_err());
+            assert!(decode_unified_version_row(&record.encode_to_vec()).is_err());
+            let forged = json!({"version_hash": hash, "selected_manifest": document});
+            assert!(encode_unified_version_row(&hash, &forged).is_err());
+        }
+
+        let mut extra = row.clone();
+        extra["selected_manifest"]["derived"] = json!([]);
+        assert!(encode_unified_version_row(&version_hash, &extra).is_err());
+
+        // Reject the old JSON payload even with its correct VersionHash.
+        let mut legacy = wire::SelectedVersionRecord {
+            version_hash: Some(version_hash.clone()), selected_manifest: None,
+        }.encode_to_vec();
+        let (_, bytes) = parse_unified_selected_manifest(&row["selected_manifest"]).unwrap();
+        prost::encoding::bytes::encode(2, &bytes, &mut legacy);
+        assert!(decode_unified_version_row(&legacy).is_err());
 
         // The logical row has exactly the two unified columns: a historical
         // version label or binding hash fails, and the historical record
@@ -1045,61 +1102,6 @@ pub(crate) fn digest(key: &str, row: &Value) -> Result<[u8; 32]> {
     let mut material = b"llmlang-spg-content/v1\0".to_vec();
     canonical_json(&json!({"key": key, "content": row}), &mut material)?;
     Ok(Sha256::digest(material).into())
-}
-
-/// The unified-profile Snapshot ID (plan item 063; specification section
-/// 3.1, proposed framing, owner gate AG-1 still open): the content identity
-/// of the complete immutable snapshot,
-///
-/// ```text
-/// SnapshotId = SHA-256("llmlang-spg-snapshot/v1" ‖ 0x00 ‖ CanonicalJSON({
-///     "package": name,
-///     "profile": language_version,
-///     "language_version": language_version,
-///     "language_component_registry_digest": digest,
-///     "tables": { "<table>": [ { "key": ..., "content_hash": ... }, ... ] } }))
-/// ```
-///
-/// `tables` carries exactly the 17 closed-set tables of the profile, an
-/// empty array when the table is empty, each array in ascending storage-key
-/// order with the records' logical storage Content Hashes. The preimage
-/// therefore commits to the owning package name, the manifest members (the
-/// unified `profile` member equals the `language_version`, rule I-2), the
-/// complete selection and version-stamped tables through their stored rows,
-/// the selected import versions and any included verification history —
-/// the coverage that plan item 021 requires. It is re-derivable from the
-/// package directory and the package name alone; evidence that depends on
-/// the final Snapshot ID cannot be stored in the snapshot it identifies,
-/// which keeps the identity chain acyclic. The framing is proposed until
-/// the owner accepts it; the historical `llmlang-server-snapshot/v1`
-/// formula and the experimental `pinned_selection_hash` projection
-/// identity stay unchanged (P021: the pinned selection hash is not a
-/// Snapshot ID).
-pub fn unified_snapshot_id(
-    name: &str, manifest: &crate::Manifest, tables: &crate::Tables,
-) -> Result<String> {
-    if name.is_empty() {
-        return Err(invalid("snapshot identity requires the owning package name"));
-    }
-    let empty = crate::Rows::new();
-    let mut listed = Map::new();
-    for table in WireProfile::Unified.tables() {
-        let rows = tables.get(table).unwrap_or(&empty);
-        let mut records = Vec::new();
-        for (key, row) in rows {
-            records.push(json!({"key": key, "content_hash": content_hash(key, row)?}));
-        }
-        listed.insert(table.to_owned(), Value::Array(records));
-    }
-    let mut material = b"llmlang-spg-snapshot/v1\0".to_vec();
-    canonical_json(&json!({
-        "package": name,
-        "profile": manifest.language_version,
-        "language_version": manifest.language_version,
-        "language_component_registry_digest": manifest.language_component_registry_digest,
-        "tables": Value::Object(listed),
-    }), &mut material)?;
-    Ok(format!("{:x}", Sha256::digest(&material)))
 }
 
 trait Column: Sized {

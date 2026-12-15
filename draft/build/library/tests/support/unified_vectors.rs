@@ -84,9 +84,7 @@ fn function_version_and_stamped_frames_match_the_reference() {
         "exports",
     ] {
         let rows = &reloaded.tables[table];
-        let index: Index =
-            serde_json::from_slice(&fs::read(path.join(format!("{table}.index.json"))).unwrap())
-                .unwrap();
+        let index: Index = super::parse_index(&fs::read(path.join(format!("{table}.index.pb"))).unwrap());
         let dump = fs::read(path.join(format!("{table}.dump"))).unwrap();
         let records = if table == "functions" {
             expected[table].as_array().unwrap().as_slice()

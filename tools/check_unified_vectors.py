@@ -46,6 +46,29 @@ def field(tag, value):
     return varint(tag * 8 + 2) + varint(len(value)) + value
 
 
+def integer(tag, value):
+    return varint(tag << 3) + varint(value)
+
+
+def stored_value(value):
+    """Encode the storage.proto arms used by the AST fixtures below."""
+    if isinstance(value, dict):
+        children = (field(1, name) + stored_value(child) for name, child in sorted(value.items()))
+        return integer(9, 1) + b"".join(field(10, child) for child in children)
+    if isinstance(value, list):
+        return integer(8, 1) + b"".join(field(10, stored_value(child)) for child in value)
+    if isinstance(value, str):
+        return field(7, value)
+    if type(value) is int and value >= 0:
+        return integer(5, value)
+    raise ValueError(f"unsupported fixture value: {value!r}")
+
+
+def wire_ast(ast):
+    arm, tag = ("body", 2) if "body" in ast else ("foreign", 3)
+    return integer(1, ast["encoding_version"]) + field(tag, stored_value(ast[arm]))
+
+
 def record(key, row, wire):
     return {
         "key": key,
@@ -67,7 +90,7 @@ def function(signature, ast, arch="", os=""):
         identity.update(arch=arch, os=os)
     impl = digest("llmlang-implementation/v2", identity)
     row = dict(identity, impl_hash=impl, canonical_body=ast, arch=arch, os=os)
-    wire = (field(1, impl) + field(2, signature) + field(3, canonical(ast)) +
+    wire = (field(1, impl) + field(2, signature) + field(3, wire_ast(ast)) +
             field(4, body) + field(5, CONTRACT) + field(6, arch) + field(7, os))
     return dict(record(impl, row, wire), body_hash=body)
 
@@ -101,6 +124,7 @@ def publication(signature, impl):
     type_hash = digest("llmlang-structure-type/v3", [layout])
     constant = digest("llmlang-constant/v1", [
         "example.LIMIT", {"kind": "literal", "type": "U64", "value": "7"}])
+    # Conformance candidate only. The static formula is awaiting approval.
     statics = [digest("llmlang-static-variable-v1", {
         "name": name, "struct_impl_hash": structure, "canonical_initializer": initializer,
         "package": "example.pkg", "language_version": EDITION,
@@ -126,10 +150,30 @@ def publication(signature, impl):
     version = digest("llmlang-selected-publication/v1", manifest)
     # ExactStructureBindingRecord contains a nested TargetAbiProfile.
     # Its second field is uint64 (wire type 0).
-    target = field(1, ABI) + varint(2 << 3) + varint(profile["version"])
+    target = field(1, ABI) + integer(2, profile["version"])
+    # This fixture has one binding, one structure binding, one export,
+    # one contract with no request text and two roots. Keep the reference
+    # independent of generated schema code and Rust serialization.
+    declaration_wire = field(1, ABI) + field(2, export["declaration"]["symbol"])
+    root_fields = {"entry_point": (1, "impl_hash"), "constant": (4, "constant_hash")}
+    roots_wire = b""
+    for root in manifest["roots"]:
+        tag, name = root_fields[root["kind"]]
+        roots_wire += field(12, field(tag, root[name]))
+    selection = (
+        field(1, EDITION) + field(2, impl) + field(3, interface)
+        + field(4, field(1, interface) + field(2, "") + field(3, "linux") + field(4, impl))
+        + field(5, field(1, declaration["name"]) + field(2, target) + field(3, type_hash))
+        + b"".join(field(6, field(1, slot["library"]) + field(2, slot["type"]))
+                   for slot in manifest["imports"])
+        + field(7, field(1, interface) + field(2, declaration_wire))
+        + field(8, constant) + field(9, structure)
+        + b"".join(field(10, h) for h in manifest["static_variables"])
+        + field(11, field(1, CONTRACT)) + roots_wire
+    )
     return {
         "versions": record(version, {"version_hash": version, "selected_manifest": manifest},
-                           field(1, version) + field(2, canonical(manifest))),
+                           field(1, version) + field(2, selection)),
         "bindings": record(f"{version}:{interface}::linux", dict(binding, version_hash=version),
                            field(2, version) + field(3, interface) + field(4, impl) +
                            field(6, "") + field(7, "linux")),
@@ -138,7 +182,7 @@ def publication(signature, impl):
             field(2, version) + field(3, "example.Address") + field(7, target) + field(8, type_hash)),
         "exports": record(f"{version}:{interface}", dict(export, version_hash=version),
                           field(1, version) + field(2, interface) +
-                          field(3, field(1, ABI) + field(2, "llmlang_c_f"))),
+                          field(3, declaration_wire)),
     }
 
 

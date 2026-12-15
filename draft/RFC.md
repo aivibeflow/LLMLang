@@ -9,25 +9,25 @@ LLMLang is a language and toolchain for developing software with coding agents. 
 
 ## From repository to accepted program
 
-The Toolchain reconstructs a candidate SPG from versioned inputs and pinned dependencies, or applies a structured Change Set to an immutable base snapshot. Verification and compilation consume the same typed semantics and resolved calls. Acceptance publishes a snapshot and its package files after the candidate satisfies the applicable evidence policy. A subsequent Git commit or push has its own lifecycle.
+The Toolchain reconstructs a candidate SPG from versioned inputs and pinned dependencies, or applies a structured Change Set to a workspace based on a publication. Verification and compilation consume the same typed semantics and resolved calls. Acceptance installs the verified publication and its package files atomically. A subsequent Git commit or push has its own lifecycle.
 
 ```mermaid
 flowchart LR
     G["Git checkout and pinned dependencies"] --> I["Import package or conforming source"]
     I --> C["Candidate typed SPG"]
-    S["Immutable base snapshot"] --> W["Isolated workspace and Change Set"]
+    S["Initial package selection"] --> W["Isolated workspace and Change Set"]
     W --> C
     C --> V["Verify the exact revision"]
     T["Target and selected bindings"] --> V
     V --> A["Publish under the applicable evidence policy"]
-    A --> E["Immutable snapshot and package files"]
+    A --> E["Current publication and package files"]
     E --> B["Compile reachable functions"]
     T --> B
 ```
 
 ### Program entry points
 
-A package is a program for the selected startup mode when the corresponding public interface has a valid binding for the build target in the selected snapshot and its implementation has a permitted signature. The binding pins the implementation by `ImplHash`. Ordinary startup performs the required runtime initialization and calls `main() -> ExitStatus` or `main(args: LaunchArgs) -> ExitStatus`. `LaunchArgs` is an ordered sequence of byte arguments and `ExitStatus` is numeric. Embedding and other modes that transfer control directly invoke `_entry` without additional LLMLang runtime initialization. The startup profile defines the `_entry` signature and calling convention.
+A package is a program for the selected startup mode when the corresponding public interface has a valid binding for the build target in the selected publication and its implementation has a permitted signature. The binding pins the implementation by `ImplHash`. Ordinary startup performs the required runtime initialization and calls `main() -> ExitStatus` or `main(args: LaunchArgs) -> ExitStatus`. `LaunchArgs` is an ordered sequence of byte arguments and `ExitStatus` is numeric. Embedding and other modes that transfer control directly invoke `_entry` without additional LLMLang runtime initialization. The startup profile defines the `_entry` signature and calling convention.
 
 In a profile supporting [package static variables](#package-static-variables), ordinary native startup through `main` uses an internal initializer for the linked application. It contains the stores needed to install the checked initial values for the application package and its linked LLMLang dependencies. The initializer takes no arguments and returns no result. It writes each linked static slot once, including when several dependency paths reach the same package. It performs only stores of values prepared at build time, so package ordering does not affect the result.
 
@@ -1145,7 +1145,7 @@ and `cursor`. Reject unknown fields and malformed descriptors.
 
 | Field | Shape and behavior |
 | --- | --- |
-| `scope` | Exactly `{snapshot_id: String}` or `{workspace_id: String, expected_revision: Revision}` using existing server identifiers. A stale revision fails; the lookup never rewrites the workspace. |
+| `scope` | Select the current unified publication with `{package_name: String}`, a historical package with `{snapshot_id: String}`, or a workspace with `{workspace_id: String, expected_revision: Revision}`. Supply exactly one scope. Reject stale revisions. The query is read-only. |
 | `parameters` | An array of selectors `{type: TypeSelector, passing?: "any" \| "value" \| "shared" \| "exclusive"}`. The count is the required arity; `[]` asks for zero-argument functions. The default `passing` is `any`. |
 | `TypeSelector` | Exactly `{descriptor: TypeDescriptor}` using an exact canonical signature type descriptor without an outer parameter borrow, or `{name: QualifiedIdentifier}` for a named type. Resolve a name in the requesting package and its pinned dependency context for the selected target. Reject absence or ambiguity rather than selecting a different revision. |
 | `target` | Optional existing build-target identifier. If omitted, include only target-independent selections; never assume the server host target. |
@@ -1166,7 +1166,7 @@ complete assignment exists rather than taking the first greedy match.
 
 ```json
 {
-  "scope": {"snapshot_id": "<snapshot>"},
+  "scope": {"package_name": "example"},
   "parameters": [
     {"type": {"name": "example.A"}},
     {"type": {"name": "example.B"}}
@@ -1633,18 +1633,18 @@ through `TransferError`.
 ## Development and storage
 
 - **Git and semantic merge.** Git versions and distributes the authoritative program inputs. The content-addressed semantic store is reconstructible from the checkout and declared dependencies. Git IDs describe physical history, semantic hashes describe logical content, and action keys describe computations and their inputs. Merge compares base, ours, and theirs as semantic states. The Git driver requires local setup and a diagnostic command. Repository-wide validation gates acceptance. Ambiguous or invalid merges produce diagnostics.
-- **Toolchain and agent access.** The transport-neutral Toolchain API owns semantic operations, errors and policy. Workspaces isolate changes against a base Snapshot. Change Sets carry typed operations, exact targets, expected hashes, provenance, idempotency keys and validation evidence. Optimistic concurrency rejects stale writes. Source-text import passes through parsing, semantic diff and conflict validation. Canonical export detects concurrent external edits before it publishes a consistent file generation. The Toolchain enforces authorization and acceptance and starts as a modular monolith. MCP exposes operations and read-only views. Agent-facing SPG objects use JSON by default and refer to other graph objects by ID.
+- **Toolchain and agent access.** The transport-neutral Toolchain API owns semantic operations, errors and policy. Workspaces isolate changes against the initial package selection. Change Sets carry typed operations, exact targets, expected hashes, provenance, idempotency keys and validation evidence. Optimistic concurrency rejects stale writes. Source-text import passes through parsing, semantic diff and conflict validation. Canonical export detects concurrent external edits before it publishes a consistent file generation. The Toolchain enforces authorization and acceptance and starts as a modular monolith. MCP exposes operations and read-only views. Agent-facing SPG objects use JSON by default and refer to other graph objects by ID.
 
 ### MVP package authoring through MCP
 
-`llmlang-server` supports creating and editing a scalar package through its Toolchain API. The MCP adapter exposes structured JSON tools and read-only Resources for scoped graph objects, dependencies, and reports. `create_package` opens a workspace on an empty snapshot. `import_package` reconstructs a snapshot from its manifest and verified table files, and `open_workspace` opens an isolated view of that snapshot for editing. `inspect_workspace` returns the revision and current package selection. The draft retains source-backed workspaces and snapshots across restart.
+`llmlang-server` supports creating and editing a scalar package through its Toolchain API. The MCP adapter exposes structured JSON tools and read-only Resources for scoped graph objects, dependencies, and reports. `create_package` opens an empty workspace. `import_package` reconstructs a publication from its manifest and verified table files, and `open_workspace` opens an isolated view for editing. `inspect_workspace` returns the revision and current package selection. The draft retains source-backed workspaces and publications across restart.
 
 `apply_change_set` applies typed operations for versions, dependencies, contracts, implementations, interfaces, bindings, calls, and entry points. A batch can refer to objects created in the same request. The server checks the expected revision and object or binding preconditions, resolves references, and validates the complete candidate before advancing the revision. A failed batch leaves the workspace untouched. A retry with the same request and idempotency key returns the stored result.
 
 A **binding version** identifies a published selection of interfaces and
 providers. Each selected function binding identifies an exact `impl_hash`.
 An `llmlang-server` instance admits at most one active version and one
-current immutable snapshot per exact LLMLang package name at a time,
+current publication per exact LLMLang package name at a time,
 shared across all clients, workspaces and targets. That version may
 contain multiple implementations and target bindings. Workspace candidates
 and archived publications provide no additional active versions.
@@ -1695,11 +1695,11 @@ removal. Import and commit return the selected version alongside the
 snapshot ID used by workspace and build requests.
 
 The preceding label-based operations describe the legacy profile. New
-authoring uses snapshot-scoped `IMPORTS` operations or compatibility
+authoring uses package-scoped `IMPORTS` operations or compatibility
 adapters, with expected-revision and atomic Change Set validation. A
 `native_package` row requires the provider's exact `VersionHash`. There
 is no alias, latest fallback, additional resolver table or lockfile.
-Record the active snapshot, version, interface revision, required and
+Record the package name, version, selected import pins, interface revision, required and
 provided contracts, implementation, target and applicable assumptions in
 the build and verification receipts. For supported replay, explicitly restore
 the recorded inputs under the same uniqueness rule or fail if unavailable.
@@ -1708,15 +1708,26 @@ Validate a replacement in isolation, using it in place of its predecessor.
 Check all affected dependencies, including a changed transitive selection
 under an unchanged direct `VersionHash`. For example, A pins B at V and B
 changes its import of C from X to Y. Validate the coherent candidate with
-the replacement B snapshot and C at Y. Do not mix earlier and later inputs.
+the replacement B and C at Y. Do not mix earlier and later inputs.
 Only after successful checks and a comparison with the expected active
 state and verified inputs may the server publish the replacement atomically.
 A stale or failed replacement leaves the prior state unchanged. Report the
-old and candidate snapshot IDs as well as versions on a mismatch.
+old and candidate versions and import selections on a mismatch.
 
-`verify_workspace` provides a preview report. `commit_workspace` invokes verification on the exact requested revision and checks authorization, applicable review policy, and revision freshness before publication. Verification covers body conformance, public contract refinement, and exact call compatibility. Every successful commit publishes an immutable snapshot and writes its package directory to the configured destination. It returns the snapshot ID and package location. A failed commit preserves the previous package and accepted catalog. An interrupted commit must recover to a consistent package and catalog before either is served as committed. The MVP server enables per-table ProtoJSON by default on successful commits for debugging. Commit requires a source-backed workspace and evidence under the applicable publication policy. `build_package` builds a selected committed snapshot for a supported target. The package directory can be imported in a fresh server process and tracked in Git.
+`verify_workspace` provides a preview report. `commit_workspace` invokes verification on the exact requested revision and checks authorization, applicable review policy, and revision freshness before publication. Verification covers body conformance, public contract refinement, and exact call compatibility. Every successful commit publishes the verified selection and returns its scope, version and package location. A failed commit preserves the previous package and accepted catalog. An interrupted commit must recover to a consistent package and catalog before either is served as committed. The historical MVP enables per-table ProtoJSON by default on commit. Unified commits write binary files only. The inspector and optional text export provide readable views. Commit requires a source-backed workspace and evidence under the applicable publication policy. `build_package` builds the selected publication for a supported target. The package directory can be imported in a fresh server process and tracked in Git.
 
-In the new profile, `verify` and `workspace.commit` enforce the same dependency-upgrade compatibility rules on the exact candidate. For every affected call across all supported target bindings, resolve the candidate provider by qualified interface name, check signature/type/layout/effect compatibility, and prove that the caller's required precondition implies the new public precondition and that the new public guarantees under the caller's admitted inputs imply the required guarantees (including state, outcomes and effects). Separately establish provider body conformance and refinement of the candidate public contract. Follow affected internal calls, callbacks, type/contract references and transitive proof dependencies. A changed interface revision may be compatible; exact direct ImplHash pins cannot be substituted. Verify is non-publishing; commit rejects missing, incompatible, unsupported or inconclusive evidence atomically, retaining the workspace and old snapshot. Reuse evidence only when its consumed premises and inputs remain applicable to the candidate resolution; changed transitive implementations do not require reproving callers whose contract-level premises remain valid. A prior verify cannot authorize a different candidate or changed applicable context without validation.
+For a unified publication, `package_name` selects the current package
+in `open_workspace`, `build_package`, `inspect_spg` and discovery.
+Read objects at `llmlang://package/{package_name}/object/{table}/{id}`.
+The package name addresses the live contents. It does not pin a past
+state. Commit and import return `package_name`, `version_hash` and
+`imports`, a map from each exact `library:type` slot to its selected
+version or null. To replace live contents on import, pass
+`expected_current` with that version hash and the complete import map.
+Keep an author's edits after a competing publication and block a stale
+commit. The historical selector applies only to historical packages.
+
+In the new profile, `verify_workspace` and `commit_workspace` enforce the same dependency-upgrade compatibility rules on the exact candidate. For every affected call across all supported target bindings, resolve the candidate provider by qualified interface name, check signature/type/layout/effect compatibility, and prove that the caller's required precondition implies the new public precondition and that the new public guarantees under the caller's admitted inputs imply the required guarantees (including state, outcomes and effects). Separately establish provider body conformance and refinement of the candidate public contract. Follow affected internal calls, callbacks, type/contract references and transitive proof dependencies. A changed interface revision may be compatible; exact direct ImplHash pins cannot be substituted. Verify is non-publishing; commit rejects missing, incompatible, unsupported or inconclusive evidence atomically, retaining the workspace and previous publication. Reuse evidence only when its consumed premises and inputs remain applicable to the candidate resolution; changed transitive implementations do not require reproving callers whose contract-level premises remain valid. A prior verify cannot authorize a different candidate or changed applicable context without validation.
 
 Obtain the exact candidate's current applicable obligations before looking
 up proofs. For generation reuse, compare a versioned key covering all
@@ -1794,8 +1805,8 @@ Profile recognition, conformance testing and production adoption are
 separate. The first candidate edition is `2.5.8.1.1`. The server limits
 unified authoring, import, publication and native builds to its explicit
 conformance build (`unified-conformance`). AG-1 still requires separate
-owner decisions on the Snapshot ID framing and the static-variable
-identity fields in sections 3.1 and 4.6 of the implementation specification.
+owner approval of the static-variable identity formula in section 4.6
+of the implementation specification.
 The [fixed vectors](build/library/tests/support/unified_vectors.json)
 and [independent encoder](../tools/check_unified_vectors.py) check
 candidate behavior. They confer no approval. Semantic equivalence and
@@ -1887,7 +1898,7 @@ The new profile removes the manifest `dependencies` field (prohibited, empty or 
 | `type` | `native_package`, `shared_library_only`, `shared_library_first`, `static_library_only`, or `static_library_first` |
 | `version` | Exact selected provider VersionHash for a published native_package import; optional native-library version constraint otherwise |
 
-The primary key is `(library, type)`; no `importHash`, ABI or platform selector is stored in IMPORTS. A native_package slot is its exact package name, without aliases. An unresolved workspace may omit the package version until selection. All import fields enter Snapshot ID; only `(library, type)` enters VersionHash. The version is not part of caller ImplHash. A foreign declaration refers to the exact native-library tuple and never to a native_package row.
+The primary key is `(library, type)`; no `importHash`, ABI or platform selector is stored in IMPORTS. A native_package slot is its exact package name, without aliases. An unresolved workspace may omit the package version until selection. Store all import fields. Only `(library, type)` enters VersionHash. The version is not part of caller ImplHash. A foreign declaration refers to the exact native-library tuple and never to a native_package row.
 
 | Policy | Both eligible | Shared only | Static only | Neither |
 | --- | --- | --- | --- | --- |
@@ -1913,11 +1924,39 @@ loads the digest-named companion relative to the consumer. Deploy both
 files together. A staged macOS `.dylib` remains unsupported. A missing
 export or failed link stops the build even if an archive is available.
 
-For exact build replay, return the recorded `resolved_dependencies`
-and `native_resolutions` arrays as `expected_dependencies` and
-`expected_native_resolutions`. Each native row records its owners and
-snapshots, implementation, assumed contract, exact slot, ABI and layouts,
-symbol, artifact digest, linkage, provenance and version when available.
+For full build replay, use the original `package_name`, target and
+build options and supply the complete `build_inputs` object from the
+previous build as `expected_build_inputs`. Compare it with fresh
+resolution before compilation. Require all fields, including explicit
+nulls and empty arrays. This receipt is specific to the build and
+cannot select a publication.
+
+| Required `build_inputs` fields | Value |
+| --- | --- |
+| `package_name`, `version_hash`, `imports` | Exact root name, VersionHash and complete map from slot keys to versions or null. |
+| `resolved_dependencies` | Array of reached edges with `importer`, `library`, provider `version_hash` and its `imports`. |
+| `bindings` | Array of selected `package_name`, `interface_hash` and `impl_hash` triples. |
+| `native_resolutions` | Array of actual native provider selections. An empty array means none were used. |
+| `language_version`, `language_component_registry_digest` | Root edition and registry digest. |
+| `target`, `rustc` | Build target and compiler version as reported by `rustc --version`. |
+| `generated_source_sha256` | SHA-256 of the generated native source alone. |
+| `artifact_kind`, `runtime_profile`, `optimize` | `native` or `c_shared`, `auto` or `independent`, and a Boolean optimization flag. |
+| `pinned_heavy_loop`, `pinned_heavy_quantum_ns`, `pinned_heavy_policy` | Effective loop export, integer quantum in nanoseconds and scheduling policy. Retain null values for inapplicable fields. |
+
+For narrower checks the caller can supply individual expected values.
+
+| Build output | Replay input | Comparison |
+| --- | --- | --- |
+| `package_name` | `package_name` | Exact root name |
+| `version_hash` | `expected_version_hash` | Exact root selection |
+| `imports` | `expected_imports` | Complete root import map including null versions |
+| `resolved_dependencies` | `expected_dependencies` | Each reached edge with `importer`, `library`, provider `version_hash` and its `imports` map |
+| `native_resolutions` | `expected_native_resolutions` | Owners and versions, implementation, assumed contract, slot, ABI and layouts, symbol, artifact digest, linkage, provenance and version when available |
+
+A fresh build resolves current inputs. A replay compares the supplied
+inputs against fresh resolution and refuses any missing or changed
+selection. A change to the verification history alone leaves this
+comparison unchanged. For native inputs, retain the resolution digest.
 The digest covers the ordered resolution rows without discovery paths.
 It scopes verification plans and proof caches to those inputs. The
 receipt pins directly selected files. The host still supplies their
@@ -1944,21 +1983,36 @@ VersionHash = Hash(
 )
 ```
 
-Use framed collections, canonical ordering and collision/content checks. Structure bindings include the name, target selector and selected type or structure identity under their applicable schema. Exclude enclosing versionHash and other derived identity fields from all tuples. Export declarations include all semantic fields including symbol and ABI attributes. The projection carries the manifest's `profile` member, which equals its `language_version`, so the published version commits to the edition through the existing manifest member; the registry digest is validated at admission and does not enter VersionHash. Include entry/root selection and semantic profile identity when not already committed. Selected internal objects count; unrelated historical objects do not. Include constants via constantHash, structures directly via structImplHash and static declarations via staticVariableHash (including initializer, name, owning package, structure and language profile). Runtime mutable values, review records, obligations and verification runs are excluded. Preserve exact selected userRequestTexts with their contractHash in the immutable snapshot selection; their change alters VersionHash but not behavioral ContractHash. The physical association and complete root membership/codec remain implementation specification items.
+Use framed collections, canonical ordering and collision/content checks. Structure bindings include the name, target selector and selected type or structure identity under their applicable schema. Exclude enclosing versionHash and other derived identity fields from all tuples. Export declarations include all semantic fields including symbol and ABI attributes. The projection carries the manifest's `profile` member, which equals its `language_version`, so the published version commits to the edition through the existing manifest member; the registry digest is validated at admission and does not enter VersionHash. Include entry/root selection and semantic profile identity when not already committed. Selected internal objects count; unrelated historical objects do not. Include constants via constantHash, structures directly via structImplHash and static declarations via staticVariableHash. The static identity formula awaits owner approval under AG-1. Runtime mutable values, review records, obligations and verification runs are excluded. Preserve exact selected userRequestTexts with their contractHash in the selected publication; their change alters VersionHash but not behavioral ContractHash. The physical association and complete root membership/codec remain implementation specification items.
 
-Do not hash the enclosing VersionHash, old label, bindingHash, Snapshot ID or resolved IMPORTS.version. Stamp the digest into BINDINGS, STRUCTURE_BINDINGS and EXPORTS after calculation; reconstruct and verify the unversioned projection on import. Local calls must not pin their enclosing version digest. Reimporting the exact current snapshot is idempotent after validation. A different snapshot requires explicit replacement even when its VersionHash is unchanged. Distinct canonical version inputs under one digest are an integrity error. Distinct snapshots sharing a VersionHash are not collisions merely because selected import versions or verification history differ. A compatible dependency-version-only change preserves caller ImplHash and importing VersionHash but changes Snapshot ID. Exact historical replay uses the recorded resolution inputs; preserve old profiles and identity mappings. Human release tags are external metadata, not dependency selectors.
+Exclude the enclosing VersionHash, old label, bindingHash and resolved
+IMPORTS.version. Stamp the digest into BINDINGS, STRUCTURE_BINDINGS
+and EXPORTS after calculation. Reconstruct and verify the unversioned
+projection on import. Local calls must not pin their enclosing version
+digest. Compare canonical version inputs on hash reuse and reject
+different inputs under one digest. Changing an import version alone can
+preserve caller ImplHash and importing VersionHash while changing a
+build receipt. Human release tags are external metadata.
 
-A unified package has one current catalog snapshot and one live publication directory per package name. Successful explicit replacement atomically switches the live contents and discards the superseded snapshot from the server. Replay by its ID alone fails. Preserve the recorded inputs separately for explicit restoration. Receipts may carry its identifier for diagnostics. A dependency closure admits one snapshot per package name and rejects conflicting transitive selections.
+A unified package has one current publication and one live directory per
+package name. There is no identifier for the entire package state.
+Reimporting identical contents is idempotent. Different contents require
+explicit replacement even when the version matches. Switch the catalog
+and live directory atomically, discard superseded committed copies from
+workspaces, indexes, caches and staging, and recover before serving any
+interrupted publication. Retain earlier build inputs separately for
+explicit restoration. A closure admits one publication per package
+name and rejects conflicting transitive selections.
 
-For a supported release transition, migration to the unified profile re-publishes a historical package instead of reinterpreting its bytes: the functions become canonical-AST rows under the new `ImplHash`, the version becomes a content-addressed `VERSIONS` row with stamped bindings, and `IMPORTS` is rebuilt from the legacy manifest dependencies and imports under a manifest whose `profile` member equals its `language_version`. The migration records the mapping from each old package version and snapshot to the new `VersionHash` and snapshot identity, and it invalidates verification evidence that no longer applies to the migrated identities. Until a provider package is migrated, no unified importer can select it, because a unified `native_package` slot pins the provider's `VersionHash`. The deterministic algorithm and its refusal rules follow the migration implementation specification in Sources. Migration and rollback commands for operators are documented in the [server guide](docs/server.md#unified-profile-migration-of-an-offline-copy).
+For a supported release transition, migration to the unified profile re-publishes a historical package instead of reinterpreting its bytes: the functions become canonical-AST rows under the new `ImplHash`, the version becomes a content-addressed `VERSIONS` row with stamped bindings, and `IMPORTS` is rebuilt from the legacy manifest dependencies and imports under a manifest whose `profile` member equals its `language_version`. The migration records the mapping from each old package version and snapshot to the new package selection, `VersionHash` and import pins, and it invalidates verification evidence that no longer applies to the migrated identities. Until a provider package is migrated, no unified importer can select it, because a unified `native_package` slot pins the provider's `VersionHash`. The deterministic algorithm and its refusal rules follow the migration implementation specification in Sources. Migration and rollback commands for operators are documented in the [server guide](docs/server.md#unified-profile-migration-of-an-offline-copy).
 
 In the offline rehearsal, the mapping retains source keys for rows
 that keep their identities, records both keys for restamped rows and
 identifies collapsed sources and discarded history. The determinism test compares
 the sixteen deterministic table dumps and their indexes byte for byte.
 Run timestamps remain real. Compare the obligations, verdicts and
-certificates in `verification_runs` and rederive each final Snapshot ID
-under DT-1 through DT-5. With the backup present, recovery checks the
+certificates in `verification_runs` under DT-1 through DT-5. Recheck
+version hashes, import pins, derived obligations and mapping entries. With the backup present, recovery checks the
 installed prefix and staged remainder against the journal before
 completing a swap. Before the first rename and after backup removal,
 recovery leaves the live generation in place and finishes cleanup.
@@ -1994,13 +2048,13 @@ dependency's selected binding version and processes dependencies before
 dependents. It reconstructs affected call obligations and snapshot IDs,
 regenerates managed packages, and returns the old-to-new snapshot ID
 map. The conversion preserves binding version strings and writes managed
-packages in the current repository profile.
+packages in the historical repository profile for that migration.
 
 Each table in that profile has one binary dump and one companion index, including empty tables. A dump stores the table's Protobuf records in independently compressed frames, initially using LZ4. The index maps each Content Hash to the zero-based byte offset of its frame. The companion dump identifies the data file, and the frame header supplies the compressed length. The loader can consult a validated cache by hash before reading the payload. On a miss, it checks the frame bounds, decodes the record, and verifies its hash. Scanning verified records can reconstruct the index. A fixed repository profile produces identical package bytes for identical logical content.
 
 The function signature table has its own dump and companion index. In repository profile v15, a source implementation stores its block in the Protobuf `string` field `FunctionRecord.canonical_body`. A C import stores its declaration in `c_import`. The corresponding ProtoJSON field is a JSON string. Scalar structured bodies stay in memory. Server state migration to canonical signature strings rebuilds function rows with verified references and checks the reconstructed signatures, implementation identities, and bindings before publishing regenerated packages.
 
-The persistence library accepts `write_text_dump` on save and load. It defaults to `false`. When enabled, save exports the same Protobuf messages used to write each binary table, and load exports the validated decoded messages. Both emit one additional ProtoJSON file per table in record order. Load writes the text files to a separate output location. Text exports leave canonical package bytes and semantic identities unchanged.
+The persistence library accepts `write_text_dump` on save and load. It defaults to `false`. When enabled, save exports the same Protobuf messages used to write each binary table, and load exports the validated decoded messages. Both emit one additional JSON file per table in record order. Use ProtoJSON for historical records. For unified records, expose the decoded `canonicalBody` and `selectedManifest` as logical values. Load writes the text files to a separate output location. Text exports leave canonical package bytes and semantic identities unchanged.
 
 ```mermaid
 flowchart LR
@@ -2008,15 +2062,15 @@ flowchart LR
     D["One framed Protobuf dump per table"] --> L
     I["One hash-to-offset index per table"] --> L
     L --> S["Typed SPG and relational projection"]
-    L -. "write_text_dump enabled" .-> J["Optional per-table ProtoJSON"]
+    L -. "write_text_dump enabled" .-> J["Optional per-table JSON view"]
 ```
 
 #### Implemented table profiles
 
-The native persistence library checks `manifest.json` before opening
+The native persistence library checks exactly one manifest before opening
 table files. The `profile` string selects a physical encoding. The
 `language_version` and `language_component_registry_digest` must also
-be supported by the reader. The table lists the named historical profiles.
+be supported by the reader. The table lists the named historical profiles with `manifest.json`.
 
 | Repository profile | Eligible language edition | Table layout |
 | --- | --- | --- |
@@ -2031,12 +2085,40 @@ has a required `import_hash` string primary key and a required
 `foreign` body references that key and names a `symbol`. Package pins
 remain in manifest `dependencies`.
 
-The unified reader instead selects its encoding when the manifest's
+The unified reader uses `manifest.pb` and selects its encoding when the manifest's
 `profile` equals its `language_version`. It uses `(library, type, version)`
 imports, canonical AST envelopes and the `static_variables` table. Reject
 manifest `dependencies` even when empty. Never infer this selection from
 table presence or an invented fourth wire name. Check the edition and
 component registry before admitting the package.
+
+The unified repository stores structured objects as Protobuf, including
+nested operands, declarations and version selections. It never wraps a
+serialized JSON object in a string or bytes field. Keep the canonical
+preimage rules for each hash. Reconstruct those bytes from validated
+logical values. JSON for MCP, optional readable table views and diagnostic
+reports remains independent of storage.
+
+| Unified file or field | Protobuf message and constraints |
+| --- | --- |
+| `manifest.pb` | `UnifiedPackageManifest` with required strings `profile` (1), `language_version` (2), `language_component_registry_digest` (3). Require the first two to be equal. |
+| `<table>.dump` | Independently framed and compressed Protobuf records in primary-key order, including an empty dump with its header for an empty table. Limit each complete raw record to 1 MiB in this implementation. |
+| `<table>.index.pb` | `UnifiedTableIndex.entries` (1), repeated `UnifiedIndexEntry` with strictly increasing 32-byte `content_hash` (1) and the matching frame's unsigned 64-bit byte `offset` (2). An empty table has a zero-byte index. |
+| `SemanticFunctionRecord.canonical_body` (3) | Required `SemanticAst` with `encoding_version` (1) equal to 1 and exactly one `StoredValue` object, local `body` (2) or `foreign` (3). Validate the closed AST before deriving BodyHash. |
+| `SelectedVersionRecord.selected_manifest` (2) | Required `SelectedManifestRecord` with profile (1), implementation and interface hashes (2–3), function and structure bindings (4–5), unversioned import keys (6), exports (7), constant, structure and static declaration hashes (8–10), contract requests (11) and explicit roots (12). Validate canonical ordering and reconstruct VersionHash (1) and the stamped rows. |
+| `package.pb` | Server descriptor with the owning `name` and `selection`, including optional label metadata and entry point. Validate against the admitted tables. |
+
+The [record schema](build/library/proto/spg.proto) and
+[storage schema](build/library/proto/storage.proto) specify the field
+types and numbers. `StoredValue` uses a typed scalar or a container with
+ordered children. Only object children carry keys. Require unique keys
+in ascending UTF-8 order, exact signed or unsigned integers, finite
+binary64 real values and a canonical round trip. Limit `StoredValue` to
+96 child edges from its root at depth zero. Apply the stricter semantic
+limits separately. Use Protobuf for durable unified state, journals,
+mappings and stored receipts. Reject mixed manifests, incompatible
+encodings and unknown fields. Historical packages retain their original
+manifest, index and record codecs.
 
 The three historical profiles store one `<table>.dump` and one `<table>.index.json`
 per table. The index is a compact JSON object mapping 64-digit lowercase
@@ -2234,7 +2316,7 @@ contract, respectively. Optional `rule_links` is a set of
 `{caller_rule_hash: Hash, derived_rule_hash: Hash}` pairs. Each hash
 must belong to the caller contract or the containing contract,
 respectively. Resolve all references exactly through the authorized
-candidate snapshot or pinned dependency closure. Canonicalize link
+candidate publication or pinned dependency closure. Canonicalize link
 pairs by the exact pair, and order distinct derivations by the
 lexicographic bytes of compact sorted-key UTF-8 JSON with optional empty
 collections omitted. Do not copy explanatory text into verbatim user
@@ -2245,9 +2327,8 @@ Keep all new metadata outside BodyHash, ImplHash, ContractHash,
 interface identity, and VersionHash. Preserve the existing VersionHash
 input for selected verbatim `user_request_texts`. For export projection,
 exclude the optional description column and retain the complete semantic
-declaration. Include authorized selected metadata in the immutable
-snapshot without importing unrelated catalog rows; changing it can
-change Snapshot ID. Keep historical wire profiles unchanged.
+declaration. Publish authorized metadata atomically without importing
+unrelated catalog rows. Keep historical wire profiles unchanged.
 
 In adopting authoring tools, link a description when authoring or
 reusing a function for a distinct purpose, populate a preferred
@@ -2677,8 +2758,8 @@ or generates `arg_N` from its zero-based position.
 
 The [current schema](build/library/proto/spg.proto) defines all field numbers and message types.
 The loader rejects an unsupported profile or edition combination before
-reading any tables. Text dumps use ProtoJSON. MCP and the SPG graph expose logical
-rows.
+reading any tables. Historical text dumps use ProtoJSON. For unified bodies and version selections,
+the text export and MCP inspector expose the decoded logical values.
 
 #### Package static variables
 
@@ -2717,11 +2798,14 @@ define how a static selects its exact type and layout.
 | `struct_impl_hash` | SHA-256 digest | Foreign key to an exact `STRUCTURES.struct_impl_hash` in the selected, validated package and dependency closure. Apply ordinary type visibility rules. |
 | `canonical_initializer` | ASCII string | One canonical structure literal expression in the selected initializer grammar. Reject non-ASCII input. The owning language definition fixes parsing and canonical spelling. The resolved type must equal `struct_impl_hash`, and the admission rules above apply to every occurrence. |
 
-Compute `static_variable_hash` using SHA-256 over the domain `llmlang-static-variable-v1`, a zero byte, and a canonical JSON object containing `name`, `struct_impl_hash`, `canonical_initializer`, the owning package name, and the manifest's `language_version` and `language_component_registry_digest`. Use lowercase hexadecimal digests in this payload and compare canonical content on hash reuse. Recompute the declaration identity with the owning package and manifest context at graph admission.
+The precise static declaration identity formula remains open under
+AG-1. The conformance candidate checks the declaration's name,
+structure, initializer, owner and language context. Validate canonical
+content on hash reuse and recheck identity at graph admission.
 
-Compute the record Content Hash separately using the repository profile's generic record hash over the storage key and complete logical row. The storage key is `static_variable_hash`. Use the record Content Hash for the frame and index. Changes in the table affect the Snapshot ID. In a repository profile supporting the table, emit one dump and one index per package, including an empty pair. The repository profile must assign versioned Protobuf encoding and physical names before implementation. Existing profiles remain readable, with no static declarations in their semantic model. The language component registry must identify the new syntax and semantics before use.
+Compute the record Content Hash separately using the repository profile's generic record hash over the storage key and complete logical row. The storage key is `static_variable_hash`. Use the record Content Hash for the frame and index. In a repository profile supporting the table, emit one dump and one index per package, including an empty pair. The repository profile must assign versioned Protobuf encoding and physical names before implementation. Existing profiles remain readable, with no static declarations in their semantic model. The language component registry must identify the new syntax and semantics before use.
 
-A reference to a static uses its local name. Resolve that name in the owning package and obtain the exact structure type from the current row. Check each use under the ordinary typing rules. At a call, the resolved callee's parameter supplies the expected argument type. The static reference itself carries no additional type hash. Reject a missing declaration or an ill-typed use. Record the resolved type and contract dependencies in the build and verification inputs that consume them. Changing only the initializer changes `static_variable_hash` and the package snapshot, and in the new profile also VersionHash, while preserving the function's `ImplHash`. Build inputs that consume the initializer include the current `static_variable_hash`. Verification inputs include the exact information consumed by each proof, including the current `static_variable_hash` for a proof that relies on the initial value and the applicable type and contract dependencies. Resolve the runtime slot within the loaded package instance. The canonical package dump records initial values. The loaded instance holds the current runtime state.
+A reference to a static uses its local name. Resolve that name in the owning package and obtain the exact structure type from the current row. Check each use under the ordinary typing rules. At a call, the resolved callee's parameter supplies the expected argument type. The static reference itself carries no additional type hash. Reject a missing declaration or an ill-typed use. Record the resolved type and contract dependencies in the build and verification inputs that consume them. Changing only the initializer changes `static_variable_hash` and, in the unified profile, the selected VersionHash, while preserving the function's `ImplHash`. Build inputs that consume the initializer include the current `static_variable_hash`. Verification inputs include the exact information consumed by each proof, including the current `static_variable_hash` for a proof that relies on the initial value and the applicable type and contract dependencies. Resolve the runtime slot within the loaded package instance. The canonical package dump records initial values. The loaded instance holds the current runtime state.
 
 #### Platform-specific bindings
 
@@ -2800,7 +2884,7 @@ version, architecture, and OS. An invalid selected row fails validation at
 its priority. Each provider must match the callable signature and refine the
 public contract on every supported target covered by the row.
 
-An interface call retains its required interface revision, signature and required contract until the build selects a binding. In the new profile the caller's snapshot selects the imported version, and a compatible candidate interface revision need not have the same hash as the required revision. The caller
+An interface call retains its required interface revision, signature and required contract until the build selects a binding. In the new profile the caller's import row selects the imported version, and a compatible candidate interface revision need not have the same hash as the required revision. The caller
 proves the public preconditions for its actual arguments and may rely on
 the public guarantees. Separately, the Toolchain checks that the selected
 provider has a compatible signature and refines the public contract in
@@ -2827,7 +2911,7 @@ The persistent logical SPG projection `FUNCTION_FEATURES` is Toolchain-written, 
 
 The primary key is `(impl_hash, analysis_context_digest)`. Store feature names as text in every codec; reject stale rows or rederive them from authoritative inputs. The canonical direct summary is derived and is not an input to ImplHash, VersionHash or ContractHash. The author-written `only_features` clause itself is contract semantics and does participate in ContractHash. Physical SPG encoding and edition/profile registration remain implementation work.
 
-The exact build profile pins `arch`, `os`, edition, toolchain, backend/ABI, board or execution environment, runtime, exact grants and the feature registry. Its `available_features` is a canonical textual set supported by checked admission evidence for that profile. A resolved closure receipt binds the root, selected interfaces and implementations, dependency versions/snapshots, exact imports, profile and toolchain digests, rule/registry revisions, and the final reachable features. Cache only that exact context. The catalog query returns eligible public interfaces after resolving the same profile and selected package versions, not just after inspecting a function's direct summary.
+The exact build profile pins `arch`, `os`, edition, toolchain, backend/ABI, board or execution environment, runtime, exact grants and the feature registry. Its `available_features` is a canonical textual set supported by checked admission evidence for that profile. A resolved closure receipt binds the root, selected interfaces and implementations, dependency names, versions and resolved bindings, exact imports, profile and toolchain digests, rule/registry revisions, and the final reachable features. Cache only that exact context. The catalog query returns eligible public interfaces after resolving the same profile and selected package versions, not just after inspecting a function's direct summary.
 
 ### Target profiles and source emission
 
@@ -2948,7 +3032,7 @@ is bytes field 2 (Base64 in ProtoJSON). The certificate is covered by the
 row's content hash but does not change the run ID formula. Existing rows
 without a certificate need no backfill. Protobuf field 6 formerly carried
 a report locator and is reserved. Packages using that record must be migrated or republished
-with regenerated run table indexes and snapshot identities. The
+with regenerated run table indexes and, in historical profiles, updated snapshot identities. The
 `--migrate-v11-copy` operation on offline JSON server state verifies
 the old snapshot identities, normalizes run records, and rebuilds
 package tables and snapshot metadata. A migrated run can retain its
@@ -3354,8 +3438,8 @@ version and the registry digest, which are verification-context inputs,
 so `BodyHash` and `ImplHash` of a wrapper do not move when the
 toolchain's runtime changes. Verification resolves the reference against
 the reader's registration, records the `primitive_contract_hash` in the
-run and reports the wrapper as `ASSUMED`; the run reaches the Snapshot
-ID and no package identity. The system-call number stays an argument of the one
+run and reports the wrapper as `ASSUMED`. The run stays outside
+VersionHash. The system-call number stays an argument of the one
 generic primitive: the name, number and result domain of a particular
 system call remain the `syscall_boundary` record of its wrapper, which
 calls `builtin.syscall` as an ordinary interface call. The node, its

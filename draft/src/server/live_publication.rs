@@ -3,16 +3,27 @@
 use super::*;
 
 impl State {
-    /// Preserve drafts, including authors' edits based on the previous
-    /// snapshot. They must pass the base check before publication.
+    /// Close the former publication without losing open edits. A draft
+    /// based on retired contents cannot overwrite their replacement, even
+    /// if a later publication restores exactly the same selection.
     pub(super) fn activate(&mut self, id: &str, program: Program) {
-        if program.unified {
-            self.snapshots
-                .retain(|old_id, old| old_id == id || !old.unified || old.name != program.name);
+        if program.unified
+            && self
+                .snapshots
+                .get(id)
+                .is_some_and(|current| !current.same_publication(&program))
+        {
             self.workspaces.retain(|_, workspace| {
-                workspace.committed.as_deref().is_none_or(|old| old == id)
-                    || !workspace.program.unified
-                    || workspace.program.name != program.name
+                if !workspace.program.unified || workspace.program.name != program.name {
+                    return true;
+                }
+                if workspace.committed.is_some() {
+                    return false;
+                }
+                if !workspace.base_snapshot.is_empty() {
+                    workspace.superseded = true;
+                }
+                true
             });
         }
         self.snapshots.insert(id.to_owned(), program);
@@ -24,7 +35,7 @@ impl State {
             Server::unified_version_hash(program)?;
             if !names.insert(&program.name) {
                 return Err(conflict(format!(
-                    "multiple active unified snapshots for {}",
+                    "multiple active unified publications for {}",
                     program.name
                 )));
             }
@@ -45,47 +56,58 @@ impl Server {
         let first = active.next();
         if let (Some((a, _)), Some((b, _))) = (first, active.next()) {
             return Err(validation(format!(
-                "ambiguous unified package import {name}: multiple active snapshots {a}, {b}"
+                "ambiguous unified package import {name}: multiple active publications {a}, {b}"
             )));
         }
         Ok(first)
     }
 
-    /// Opening a workspace at the live ID authorizes its replacement.
-    /// Imports must supply that ID explicitly. A fresh workspace or import
-    /// can only create an absent publication or reuse identical content.
+    /// Verify the caller's observed version and all declared pins under
+    /// the publication lock. Reusing identical contents needs no overwrite.
     pub(super) fn check_replacement(
         &self,
         program: &Program,
-        id: &str,
-        expected: Option<&str>,
+        expected: Option<&Value>,
     ) -> Result<()> {
         if !program.unified {
             return Ok(());
         }
-        self.check_version_hash_integrity(program, id)?;
-        let current = self
-            .active_unified(&program.name)?
-            .map(|(id, _)| id.as_str());
-        if current == expected || (expected.is_none() && current == Some(id)) {
-            return Ok(());
+        self.check_version_hash_integrity(program)?;
+        match (self.active_unified(&program.name)?, expected) {
+            (None, None) => Ok(()),
+            (Some((_, current)), None) if current.same_publication(program) => Ok(()),
+            (Some((_, current)), Some(inputs)) if current.publication_inputs()? == *inputs => {
+                Ok(())
+            }
+            _ => Err(conflict(format!(
+                "stale unified publication for {}",
+                program.name
+            ))),
         }
-        Err(conflict(format!(
-            "stale unified publication for {}: expected {}, current {}",
-            program.name,
-            expected.unwrap_or("no publication"),
-            current.unwrap_or("no publication")
-        )))
     }
 
     pub(super) fn check_workspace_base(&self, workspace: &Workspace) -> Result<()> {
         let program = &workspace.program;
-        if program.unified {
-            let expected =
-                (!workspace.base_snapshot.is_empty()).then_some(workspace.base_snapshot.as_str());
-            self.check_replacement(program, &snapshot_id(program)?, expected)?;
+        if !program.unified {
+            return Ok(());
         }
-        Ok(())
+        if workspace.superseded {
+            return Err(conflict(
+                "stale unified publication: workspace base was superseded",
+            ));
+        }
+        let observed = if workspace.base_snapshot.is_empty() {
+            None
+        } else {
+            let base = self
+                .state
+                .snapshots
+                .get(&workspace.base_snapshot)
+                .filter(|base| base.unified && base.name == program.name)
+                .ok_or_else(|| conflict("stale unified publication: missing workspace base"))?;
+            Some(base.publication_inputs()?)
+        };
+        self.check_replacement(program, observed.as_ref())
     }
 
     /// A shared write path for committed packages and unified imports. All
@@ -118,25 +140,17 @@ impl Server {
             }
             let (on_disk, old_id) = Self::load_snapshot(path)?;
             if let Some((current_id, current)) = self.active_unified(&program.name)? {
-                if current_id != &old_id
-                    || on_disk.name != program.name
-                    || on_disk.package() != current.package()
-                    || serde_json::to_value(&on_disk.selection)?
-                        != serde_json::to_value(&current.selection)?
-                {
-                    return Err(conflict("live package differs from the expected snapshot"));
+                if current_id != &old_id || !on_disk.same_stored_program(current) {
+                    return Err(conflict(
+                        "live package differs from the expected publication",
+                    ));
                 }
-            } else if old_id != id {
+            } else if !on_disk.same_publication(program) {
                 return Err(conflict("unregistered package destination already exists"));
             }
-            if old_id == id {
+            if on_disk.same_publication(program) {
                 publication::check_import(self, &on_disk)?;
-                if on_disk.name != program.name || on_disk.package() != program.package() {
-                    return Err(validation("published package differs from the candidate"));
-                }
-                // An alias lives outside the Snapshot ID. Reuse the
-                // published metadata too, so disk and catalog still agree
-                // after an identical reimport with a different alias.
+                // A label alone cannot overwrite the current alias.
                 next.snapshots.insert(id.to_owned(), on_disk);
                 run_timing::measure("mcp-stage", &phase("persist state"), || self.store(next))?;
                 self.body_index = index;
@@ -151,18 +165,13 @@ impl Server {
                     &staged,
                     &program.package(),
                     SaveOptions {
-                        write_text_dump: true,
+                        write_text_dump: !program.unified,
                     },
                 )
                 .map_err(validation)
             })?;
-            let metadata = PackageMetadata {
-                name: program.name.clone(),
-                selection: program.selection.clone(),
-                snapshot_id: id.to_owned(),
-            };
             run_timing::measure("mcp-stage", &phase("write package metadata"), || {
-                write_atomic(&staged.join("package.json"), &metadata)
+                write_package_metadata(&staged, program)
             })
         };
         if let Err(error) = prepare().and_then(|_| {
@@ -181,7 +190,7 @@ impl Server {
             run_timing::measure("mcp-stage", &phase("write pending journal"), || {
                 self.storage.save_pending(PendingCommit {
                     state: next.clone(),
-                    snapshot_id: id.to_owned(),
+                    catalog_key: id.to_owned(),
                 })
             })
         }) {
@@ -189,8 +198,8 @@ impl Server {
             return Err(error);
         }
 
-        // An exchange puts the predecessor at the staging path. Its ID
-        // distinguishes pre- and post-switch interruptions on recovery.
+        // After an exchange the staged predecessor and the live candidate
+        // can share a version. Recovery compares the complete objects.
         #[cfg(test)]
         crate::transaction_tests::exit_after("publication-journal");
         let switched = run_timing::measure("mcp-stage", &phase("publish package"), || {
@@ -218,15 +227,16 @@ impl Server {
             self.storage.save_state(&next)
         });
         if let Err(error) = persist {
-            // A directory sync can fail after the JSON state file was
+            // A directory sync can fail after the state file was
             // renamed. Restore that generation before undoing the package
             // switch. A failed restore leaves the journal and new live
             // directory together for recovery.
-            if self
-                .storage
-                .state()
-                .is_ok_and(|state| state.snapshots.contains_key(id))
-            {
+            if self.storage.state().is_ok_and(|state| {
+                state
+                    .snapshots
+                    .get(id)
+                    .is_some_and(|saved| saved.same_stored_program(program))
+            }) {
                 self.storage.save_state(&self.state)?;
             }
             if replacing {

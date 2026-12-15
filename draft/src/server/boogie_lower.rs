@@ -788,8 +788,16 @@ fn lower_with_public_declarations(
         callees.insert(name.as_str(), direct);
     }
     let mut proof_inputs = Map::new();
+    let mut contract_only = Map::new();
     for check in &checks {
         let name = text(&check["function"])?;
+        let platform = &functions[name]["platform_premises"];
+        if !callees[name].is_empty()
+            && callees[name].iter().all(|alias| required_declarations.contains_key(alias))
+            && (platform.is_null() || platform.as_array().is_some_and(Vec::is_empty))
+        {
+            contract_only.insert(name.into(), json!(true));
+        }
         let required = callees[name]
             .iter()
             .map(|callee| {
@@ -812,7 +820,9 @@ fn lower_with_public_declarations(
         );
     }
     let source = declarations.join("\n\n") + "\n";
-    Ok(json!({"source":source, "checks":checks, "proof_inputs":proof_inputs}))
+    Ok(json!({
+        "source":source, "checks":checks, "proof_inputs":proof_inputs, "contract_only":contract_only,
+    }))
 }
 
 pub(super) fn prepare_portable_call(
@@ -883,11 +893,13 @@ mod tests {
         let cache = Default::default();
 
         assert!(lower(&program, &contracts, &manifest, &cache).is_err());
+        let declarations = [declaration];
         let prepared = lower_with_public_declarations(
-            &program, &contracts, &manifest, &cache, &[declaration],
+            &program, &contracts, &manifest, &cache, &declarations,
         ).unwrap();
         let checks = prepared["checks"].as_array().unwrap();
         assert_eq!(checks.len(), 1);
+        assert_eq!(prepared["contract_only"]["caller"], true);
         assert_eq!(checks[0]["impl_hash"], "caller-implementation");
         let source = prepared["source"].as_str().unwrap();
         assert_eq!(source.matches(&format!("procedure required_body_{alias}(")).count(), 1);
@@ -900,5 +912,22 @@ mod tests {
         let premise = premises[0].as_str().unwrap();
         assert!(premise.contains(&format!("procedure required_body_{alias}(")));
         assert!(premise.contains("result_value >= 0"));
+
+        // Platform assumptions and direct implementation edges both require
+        // concrete evidence, even in a package with public declarations.
+        let mut program = program;
+        let mut contracts = contracts;
+        program["functions"]["caller"]["platform_premises"] = json!(["linux-x86_64"]);
+        program["functions"]["direct"] = json!({
+            "impl_hash": "direct-implementation", "provided_contract_hash": "caller-contract",
+            "params": params, "result": result,
+            "body": [["return", ["call", "caller", [], "caller-implementation"]]],
+        });
+        contracts["direct"] = contracts["caller"].clone();
+        let exact = lower_with_public_declarations(
+            &program, &contracts, &manifest, &cache, &declarations,
+        ).unwrap();
+        assert_eq!(exact["contract_only"], json!({}));
+        assert_ne!(prepared["proof_inputs"]["caller"], exact["proof_inputs"]["caller"]);
     }
 }

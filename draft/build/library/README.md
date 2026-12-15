@@ -28,8 +28,8 @@ fn round_trip(path: &Path) -> llmlang_spg::Result<Package> {
 
 `save` creates a new package directory under an existing parent.
 `load` takes the exact composite language versions supported by the caller. Both default to
-binary-only operation. Set `write_text_dump` to emit one JSON array of ProtoJSON
-messages per table. On load also set `text_dump_dir` to a new directory outside
+binary-only operation. Set `write_text_dump` to emit one JSON array per table. Historical rows use
+ProtoJSON. Unified ASTs and selected manifests appear as decoded logical values. On load also set `text_dump_dir` to a new directory outside
 the package. Load publishes that export only after validating the entire input.
 
 `load_record` reads one indexed frame by Content Hash. It can use a caller-supplied
@@ -43,8 +43,7 @@ was missing or invalid.
 The Rust crate root is [draft/src/library/spg.rs](../../src/library/spg.rs).
 Use `load_graph` to decode typed rows and resolve their references. Look up a
 node by its table and primary key with `Graph::get`. Follow `Node::outgoing`,
-`Node::incoming`, or `Node::calls` to traverse resolved nodes. Canonical IR is
-preserved as JSON. In that IR, `struct_impl_hash` is a structure pin and
+`Node::incoming`, or `Node::calls` to traverse resolved nodes. The in-memory graph exposes a JSON view of the canonical IR. In that IR, `struct_impl_hash` is a structure pin and
 `callee_impl_hash` with `required_contract_hash` is an exact call pin pair.
 For stored native source, `Node::calls` follows the call compatibility rows.
 
@@ -62,7 +61,7 @@ its own rows before building a linked graph. Resolve a package call or
 foreign declaration against the importing package's own slots. A linked
 graph may contain a structural key shared by several owners.
 
-Use `load` for raw package inspection, per-table ProtoJSON output, or full
+Use `load` for raw package inspection, per-table JSON output, or full
 validation of on-disk frames independently of the graph cache.
 
 ## Function signatures
@@ -101,7 +100,7 @@ with version key `v` and interface key `i` has storage key `v:i::`.
 
 ## Repository profile
 
-The reader checks `profile` and `language_version` in `manifest.json` before
+The historical reader checks `profile` and `language_version` in `manifest.json` before
 opening table files. The historical profile names are `llmlang.spg.tables.v15`
 for the 15 baseline tables, `llmlang.spg.tables.v16` for the exact-layout
 edition, and `llmlang.spg.tables.v17` for callable-effects packages with
@@ -109,9 +108,9 @@ typed function bodies and the additional `imports` table. Historical manifests
 also carry the language component registry digest and can declare a
 `dependencies` map of package names to exact versions.
 
-All profiles use the following physical format.
+The profiles share the dump framing. Each profile defines its own metadata.
 
-- Each physical table has a lowercase `<table>.dump` and
+- Each historical table has a lowercase `<table>.dump` and
   `<table>.index.json`, even when empty. The index is a JSON object mapping
   lowercase SHA-256 hex digests to zero-based offsets at the start of a frame.
   Index keys are sorted and the compact encoding ends in a newline.
@@ -127,7 +126,7 @@ All profiles use the following physical format.
   field numbers. Structured columns such as exports, state signatures, and
   layouts use declared messages and closed `oneof` variants. Logical value
   nesting is limited to 24 edges from the field root. The unified
-  `SemanticFunctionRecord.canonical_body` bytes have a separate limit of 36
+  `SemanticFunctionRecord.canonical_body` tree has a separate limit of 36
   edges from the AST envelope root. The Content Hash path allows the
   additional levels only after validating the complete semantic function,
   including its table key and both identities. Historical records retain
@@ -136,18 +135,24 @@ All profiles use the following physical format.
   compact UTF-8 JSON for the record's `content` and `key`, with object keys sorted
   recursively. It is independent of framing and compression. Textual
   SHA-256 digests use 64 lowercase hexadecimal digits.
-- Optional `<table>.json` files contain ProtoJSON messages in frame order.
+- Optional `<table>.json` files contain readable records in frame order.
   They are never read as package inputs.
 
 ## Unified profile candidate
 
-The on-disk manifest has exactly `profile`, `language_version` and
+The Protobuf manifest `manifest.pb` has exactly `profile`, `language_version` and
 `language_component_registry_digest`. The first two values are equal.
 Even an empty `dependencies` member is rejected. In memory, explicitly
 call `Package::as_unified_profile` on a package with no dependencies.
 Adding a table alone cannot select this format. The
 [server conformance build](../../docs/server.md#author-a-unified-profile-package)
 exercises edition `2.5.8.1.1`. Production activation still requires AG-3.
+
+The [storage schema](proto/storage.proto) defines the manifest, table
+indexes and nested values. A `<table>.index.pb` contains a strictly ordered
+sequence of 32-byte Content Hashes and unsigned 64-bit frame offsets.
+The empty index is zero bytes. Never mix historical and unified metadata.
+The server descriptor `package.pb` records the package name and selection.
 
 Full package reads check the closed set of 17 tables, including the dump
 and index for every empty table. These keys follow
@@ -183,20 +188,24 @@ A foreign body references its exact library and policy and carries its
 symbol and `callingConvention`. A package call retains its required
 interface, contract and signature. Provider selection happens separately.
 
-The wire fields `canonical_body` and `selected_manifest` hold canonical
-document bytes. The diagnostic JSON fields `canonicalBody` and
-`selectedManifest` expose the documents directly. Use
-`unified_record_proto_json` for a unified workspace row.
+The `canonical_body` field is a `SemanticAst` message with a version
+and either a local or a foreign object. `selected_manifest` is a
+`SelectedManifestRecord` with typed collections and roots. Reconstruct
+the canonical hash inputs from their validated values. Use
+`unified_record_proto_json` to inspect a unified workspace row.
+`canonicalBody` and `selectedManifest` expose readable logical values.
+The loader does not read these diagnostic projections. The generic
+`StoredValue` codec accepts finite binary64 reals and exact signed or
+unsigned integers. It permits 96 child edges from depth zero. The
+tighter logical record and AST limits still apply.
 
 ### Unified identities
 
 For each domain below, hash the UTF-8 domain, one zero byte and the
-specified input with SHA-256. Objects use canonical JSON. The
-[semantic identities](../../src/library/semantic_identity.rs),
-[publication projection](../../src/library/selected_manifest.rs) and
-[snapshot framing](../../src/library/record.rs) are separate calculations.
-The static variable and Snapshot ID inputs below describe the current
-proposal. AG-1 defers their acceptance for separate owner discussion.
+specified input with SHA-256. The [semantic identities](../../src/library/semantic_identity.rs)
+and [publication projection](../../src/library/selected_manifest.rs)
+use canonical JSON for their hash preimages. AG-1 leaves the static
+variable formula open for owner approval.
 
 | Identity | Domain | Input |
 | --- | --- | --- |
@@ -205,13 +214,13 @@ proposal. AG-1 defers their acceptance for separate owner discussion.
 | InterfaceHash | `llmlang-server-interface-v2` | Object with `name`, `public_contract_hash` and `function_signature_hash` |
 | Static variable hash (proposed inputs) | `llmlang-static-variable-v1` | Object with `package`, `language_version`, `language_component_registry_digest`, `name`, `struct_impl_hash` and `canonical_initializer` |
 | VersionHash | `llmlang-selected-publication/v1` | Canonical `SelectedManifest::projection()` bytes |
-| Snapshot ID (proposed framing) | `llmlang-spg-snapshot/v1` | Object with `package`, the three manifest fields and `tables`. Each table maps to an array of `{key, content_hash}` objects in ascending storage-key order. |
 
 The selected manifest includes the roots, member identities, binding tuples,
 exports, contract requests and import keys. It excludes import versions and
 verification history. Re-pinning a provider alone preserves the importing
-VersionHash and changes the Snapshot ID. Adding a verification run also
-changes the Snapshot ID. A binding label is optional server metadata.
+VersionHash. Replay compares the actual package and native selections.
+A verification run alone changes neither the version nor the build
+selection. A binding label is optional server metadata.
 The [profile tests](tests/unified_profile.rs) cover the wire round trip,
 identity substitutions, import pins and verification history.
 

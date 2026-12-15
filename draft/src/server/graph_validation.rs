@@ -191,13 +191,13 @@ pub(super) fn validate_call_membership(
             }
             // A provider may expose a new revision with a refined contract.
             // Its selected prototype must still match the immutable call pin.
-            if let Some((id, dependency)) = authorized
+            if let Some(dependency) = authorized
                 .dependencies
-                .iter()
-                .find(|(_, program)| program.name == reference.package_slot)
+                .values()
+                .find(|program| program.name == reference.package_slot)
             {
                 let reject = |reason: &str| super::dependency_upgrade::rejected_prototype(
-                    authorized.local, reference, id, dependency, rejected_package(reference, reason),
+                    authorized.local, reference, dependency, rejected_package(reference, reason),
                 );
                 match declared_interface_signatures(dependency, &reference.qualified_interface) {
                     DeclaredInterfaceSignature::Absent if dependency.unified => {
@@ -1793,9 +1793,9 @@ mod tests {
         })).unwrap();
         let program = author.state.workspaces[workspace["workspace_id"].as_str().unwrap()].program.clone();
         let version = Server::unified_version_hash(&program).unwrap().to_owned();
-        let previous = consumer.active_unified(slot).unwrap().map(|(id, _)| id.clone());
-        let id = snapshot_id(&program).unwrap();
-        consumer.import_snapshot_expected(program, id, previous.as_deref()).unwrap();
+        let previous = consumer.active_unified(slot).unwrap().map(|(_, p)| p.publication_inputs().unwrap());
+        let id = crate::catalog_key(&program).unwrap();
+        consumer.import_snapshot_expected(program, id, previous.as_ref()).unwrap();
         version
     }
 

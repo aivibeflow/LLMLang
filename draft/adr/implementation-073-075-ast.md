@@ -39,8 +39,9 @@ Parameter bindings use ordered signature positions. Local IDs are monotonically 
 ### AST nesting budget (014, 018)
 
 Ordinary logical record values retain the 24-edge implementation limit.
-The canonical body is encoded separately as bytes in a unified semantic
-function record. Count child edges from the envelope at depth zero,
+The unified semantic function record stores a nested `SemanticAst`
+message. The generic Protobuf `StoredValue` tree has a 96-edge ceiling.
+Apply the stricter semantic budget independently. Count child edges from the envelope at depth zero,
 including array elements and object members. The current reader and
 writer accept up to 36 edges for the envelope, subject to all syntactic
 and semantic checks. The Content Hash path requires a valid semantic
@@ -50,7 +51,7 @@ function and exact key before extending the budget. A field named
 The two frontend paths produced equal maximum depths of 27, 28, 32 and
 33 on four previously blocked libm bodies. The 36-edge limit leaves
 three levels beyond the observed maximum. It is an implementation bound.
-Existing canonical bytes and hash domains stay unchanged. Regression
+The canonical hash projection and its domain stay unchanged. Regression
 vectors exercise both identity and Protobuf round trips through depth 36
 and rejection at 37. The generic record tests retain the 24/25 boundary.
 
@@ -130,9 +131,9 @@ coerce arbitrary values or change the signature of a binding.
 
 ## External references (006–007)
 
-Canonical package call record: exact package slot, stable qualified interface name, required InterfaceHash, RequiredContractHash and FunctionSignatureHash. These are semantic inputs. Provider VersionHash, Snapshot ID, candidate interface revision and selected ImplHash are resolved separately in receipts; they are not fields in the canonical package call. Exact direct calls retain ImplHash and required contract hash and never resolve by name. Internal and intrinsic references are distinct.
+Canonical package call record: exact package slot, stable qualified interface name, required InterfaceHash, RequiredContractHash and FunctionSignatureHash. These are semantic inputs. Provider VersionHash, selected import pins, candidate interface revision and selected ImplHash are resolved separately in receipts; they are not fields in the canonical package call. Exact direct calls retain ImplHash and required contract hash and never resolve by name. Internal and intrinsic references are distinct.
 
-For authored paths, split both dot and double-colon separators into nonempty segments (single colon invalid); compare segments with explicit candidate package names and exact qualified interface names supplied by the caller's authorized catalog. A candidate is valid only when the package name is a declared exact native_package slot and a proper segment prefix of the full qualified interface name. Require one unique (slot, interface name) pair, not longest-prefix guessing; zero and multiple matches are errors. No aliases, no implicit latest selection. The helper is a name-resolution primitive, not a replacement for catalog authorization, edition validation or exact snapshot resolution. Existing source dialect may need an adapter for dotted authored names; do not extend historical grammar implicitly.
+For authored paths, split both dot and double-colon separators into nonempty segments (single colon invalid); compare segments with explicit candidate package names and exact qualified interface names supplied by the caller's authorized catalog. A candidate is valid only when the package name is a declared exact native_package slot and a proper segment prefix of the full qualified interface name. Require one unique (slot, interface name) pair, not longest-prefix guessing; zero and multiple matches are errors. No aliases, no implicit latest selection. The helper is a name-resolution primitive, not a replacement for catalog authorization, edition validation or exact package resolution. Existing source dialect may need an adapter for dotted authored names; do not extend historical grammar implicitly.
 
 ## SIMD and register assembly family (005)
 
@@ -232,10 +233,16 @@ The callable-source adapter projects the generic shapes its operation surface ad
 
 ## Audit of existing primitives (003)
 
+These observations describe the initial audit before typed AST and
+publication integration. The current [unified profile](implementation-073-075-unified-profile.md)
+requires a validated AST before deriving BodyHash, structured Protobuf
+storage and a typed manifest checked against the admitted graph.
+The [implementation plan](../../plan-adr.md) tracks remaining coverage.
+
 - unified_imports.rs: exact composite keys, published pins, strict round-trip and linkage matrix implemented; reachability is caller-supplied; migration takes caller-supplied evidence. No production authorization or resolution.
 - record.rs/spg.proto: separate canonical flat codec; re-encoding rejects unknown/duplicate fields. Historical wire unchanged.
 - semantic_identity.rs: domain separated hashes and collision checks exist, but body_hash accepts arbitrary JSON objects/arrays and FunctionIndex assumes admitted visible rows. Do not use for production admission before strict AST validation.
-- selected_manifest.rs: deterministic collections and pin exclusion exist; Value fields allow arbitrary nested payloads, and membership is not verified. pinned_selection_hash is not Snapshot ID.
+- selected_manifest.rs: deterministic collections and pin exclusion exist; Value fields allow arbitrary nested payloads, and membership is not verified.
 - Tests must run on actual HEAD; existing source tests are not proof of success. Full production coverage, type admission, strict codec and historical regression are outstanding.
 
 ## Implementation ordering and gates

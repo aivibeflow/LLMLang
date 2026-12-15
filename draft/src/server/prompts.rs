@@ -8,7 +8,7 @@ const WORKFLOWS: &[(&str, &str, &str)] = &[
     (
         "publish_package",
         "Prepare, verify and publish an exact workspace revision.",
-        "Check tools/list for the supported profile. Start with create_package or open_workspace at a snapshot_id. \
+        "Check tools/list for the supported profile. Start with create_package or use open_workspace with package_name for a unified publication. \
          Send apply_change_set with workspace_id, expected_revision and a fresh idempotency_key. Retry only an identical request with that key. \
          In a unified workspace use put_import with library and type. Set version to the provider's version_hash for every native_package before publication. \
          Stage the caller's qualified interface, required contract and signature before sending a second change set with a call such as provider::value(). \
@@ -16,15 +16,16 @@ const WORKFLOWS: &[(&str, &str, &str)] = &[
          Use the same library and type in the foreign declaration and specify callingConvention. \
          Run verify_workspace at the new revision. Inspect report.ok, failures, dependency_upgrade and any recorded assumptions. \
          Resolve failed obligations before commit_workspace, which verifies again. A unified publication needs no version label. \
-         Use version_hash to pin the publication and snapshot_id to open or build its exact contents.",
+         Select a unified build by package_name. For exact replay repeat the same build request with the complete build_inputs object as expected_build_inputs. \
+         Use expected_version_hash, expected_imports, expected_dependencies or expected_native_resolutions for individual checks.",
     ),
     (
         "upgrade_dependency",
         "Check a provider replacement against every affected caller and target.",
         "In a unified consumer, inspect the current native_package slot. Use put_import with the same library and type and the provider's exact version_hash. \
          Keep the caller's original interface and required contract. Run verify_workspace. Check changed_package_pins and dependency_upgrade.providers, checks and failures. \
-         Compare the previous and candidate snapshots, caller_impl_hash, call_site, target and contract hashes. Fix the failing obligation or restore the original inputs. \
-         Verify again if a provider snapshot changed. A matching VersionHash alone cannot authorize reuse of a proof. \
+         Compare the previous and candidate versions and import pins, caller_impl_hash, call_site, target and contract hashes. Fix the failing obligation or restore the original inputs. \
+         Recheck implementation conformance and the selected bindings. A caller proof based only on an unchanged contract survives a compatible replacement. \
          On a tool error inspect code, message and verification in the JSON text or the llmlang/toolError metadata.",
     ),
     (

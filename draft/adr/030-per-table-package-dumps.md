@@ -18,7 +18,7 @@ ADR-024 defines indexed, independently compressed Protobuf records and leaves th
 1. **Use one dump and one index per table in each package.** Each table declared by the selected dump profile has its own table-specific data file and separate index file, including an empty pair for a table with no rows. Each data file contains only that table's framed Protobuf records. The profile defines stable file names and record order. Record framing and independent compression follow ADR-024.
 2. **Store the exact LLMLang language version in a separate package manifest file.** The package has one manifest with a required `language_version` field. The loader reads it before loading table records and selects the supported language semantics for that version. Reject a missing, invalid, or unsupported version. Table indexes use the package-wide version from the manifest. The physical index and Protobuf encoding remain governed by the repository profile.
 3. **Index records by Content Hash and byte offset.** Each entry maps the record's Content Hash to its zero-based byte offset from the beginning of that table's data file. The offset points to the start of the record frame. The table file is determined by the index's companion file, and the compressed length is read from the frame header. A validated cache can be checked by hash before opening the data file. On a cache miss, validate the offset and frame bounds, decode the record, and verify its Content Hash. A frame scan must reproduce the index from the verified records and the profile selected from the package manifest.
-4. **Expose an opt-in JSON text dump on both save and load.** Both operations accept a Boolean option, `write_text_dump`, defaulting to `false`. When enabled on save, emit an additional JSON file per table from the same Protobuf messages used to write the binary dump. When enabled on load, emit the corresponding files from the successfully decoded and validated Protobuf messages. Use the Protobuf JSON mapping (ProtoJSON) and preserve table record order. Use a separate output destination on load so that a text export never edits the input package. With the option disabled, neither operation emits JSON. JSON text dumps are auxiliary outputs and do not affect canonical package bytes, indexes, semantic hashes, or binary loading.
+4. **Expose an opt-in JSON text dump on both save and load.** Both operations accept a Boolean option, `write_text_dump`, defaulting to `false`. When enabled on save, emit an additional JSON file per table from the same Protobuf messages used to write the binary dump. When enabled on load, emit the corresponding files from the successfully decoded and validated Protobuf messages. Preserve table record order. Use the Protobuf JSON mapping (ProtoJSON) for historical records. For unified records, expose the decoded `canonicalBody` and `selectedManifest` as logical values. Use a separate output destination on load so that a text export never edits the input package. With the option disabled, neither operation emits JSON. JSON text dumps are auxiliary outputs and do not affect canonical package bytes, indexes, semantic hashes, or binary loading.
 
 In repository profile v15, `FunctionRecord.canonical_body` is a Protobuf `string` containing the source block. Its ProtoJSON representation is a JSON string. Structured scalar workspace bodies stay outside the package format.
 
@@ -31,7 +31,7 @@ flowchart LR
     P["Package manifest with language version"] --> L
     D --> L["Validated binary load"]
     I --> L
-    M -. "Save flag enabled" .-> J["ProtoJSON text dump"]
+    M -. "Save flag enabled" .-> J["Optional JSON view"]
     L -. "Load flag enabled" .-> J
 ```
 
@@ -45,10 +45,10 @@ and indexes.
 
 ## Implemented table profiles
 
-The native persistence library checks `manifest.json` before opening
+The native persistence library checks exactly one manifest before opening
 table files. The `profile` string selects a physical encoding. The
 `language_version` and `language_component_registry_digest` must also
-be supported by the reader. The table lists the named historical profiles.
+be supported by the reader. The table lists the named historical profiles with `manifest.json`.
 
 | Repository profile | Eligible language edition | Table layout |
 | --- | --- | --- |
@@ -63,12 +63,40 @@ has a required `import_hash` string primary key and a required
 `foreign` body references that key and names a `symbol`. Package pins
 remain in manifest `dependencies`.
 
-The unified reader instead selects its encoding when the manifest's
+The unified reader uses `manifest.pb` and selects its encoding when the manifest's
 `profile` equals its `language_version`. It uses `(library, type, version)`
 imports, canonical AST envelopes and the `static_variables` table. Reject
 manifest `dependencies` even when empty. Never infer this selection from
 table presence or an invented fourth wire name. Check the edition and
 component registry before admitting the package.
+
+The unified repository stores structured objects as Protobuf, including
+nested operands, declarations and version selections. It never wraps a
+serialized JSON object in a string or bytes field. Keep the canonical
+preimage rules for each hash. Reconstruct those bytes from validated
+logical values. JSON for MCP, optional readable table views and diagnostic
+reports remains independent of storage.
+
+| Unified file or field | Protobuf message and constraints |
+| --- | --- |
+| `manifest.pb` | `UnifiedPackageManifest` with required strings `profile` (1), `language_version` (2), `language_component_registry_digest` (3). Require the first two to be equal. |
+| `<table>.dump` | Independently framed and compressed Protobuf records in primary-key order, including an empty dump with its header for an empty table. Limit each complete raw record to 1 MiB in this implementation. |
+| `<table>.index.pb` | `UnifiedTableIndex.entries` (1), repeated `UnifiedIndexEntry` with strictly increasing 32-byte `content_hash` (1) and the matching frame's unsigned 64-bit byte `offset` (2). An empty table has a zero-byte index. |
+| `SemanticFunctionRecord.canonical_body` (3) | Required `SemanticAst` with `encoding_version` (1) equal to 1 and exactly one `StoredValue` object, local `body` (2) or `foreign` (3). Validate the closed AST before deriving BodyHash. |
+| `SelectedVersionRecord.selected_manifest` (2) | Required `SelectedManifestRecord` with profile (1), implementation and interface hashes (2–3), function and structure bindings (4–5), unversioned import keys (6), exports (7), constant, structure and static declaration hashes (8–10), contract requests (11) and explicit roots (12). Validate canonical ordering and reconstruct VersionHash (1) and the stamped rows. |
+| `package.pb` | Server descriptor with the owning `name` and `selection`, including optional label metadata and entry point. Validate against the admitted tables. |
+
+The [record schema](../build/library/proto/spg.proto) and
+[storage schema](../build/library/proto/storage.proto) specify the field
+types and numbers. `StoredValue` uses a typed scalar or a container with
+ordered children. Only object children carry keys. Require unique keys
+in ascending UTF-8 order, exact signed or unsigned integers, finite
+binary64 real values and a canonical round trip. Limit `StoredValue` to
+96 child edges from its root at depth zero. Apply the stricter semantic
+limits separately. Use Protobuf for durable unified state, journals,
+mappings and stored receipts. Reject mixed manifests, incompatible
+encodings and unknown fields. Historical packages retain their original
+manifest, index and record codecs.
 
 The three historical profiles store one `<table>.dump` and one `<table>.index.json`
 per table. The index is a compact JSON object mapping 64-digit lowercase
@@ -166,8 +194,8 @@ or generates `arg_N` from its zero-based position.
 
 The [current schema](../build/library/proto/spg.proto) defines all field numbers and message types.
 Reject unsupported profile and edition combinations before reading
-any tables. Text dumps use ProtoJSON. MCP and the SPG graph expose logical
-rows.
+any tables. Historical text dumps use ProtoJSON. For unified bodies and version selections,
+the text export and MCP inspector expose the decoded logical values.
 
 ## Alternatives and consequences
 

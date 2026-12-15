@@ -4,7 +4,7 @@ const byId = (id) => document.getElementById(id);
 const form = byId("inspection-form");
 const token = byId("token");
 const source = byId("source");
-const snapshot = byId("snapshot");
+const publication = byId("publication");
 const workspace = byId("workspace");
 const prettify = byId("prettify");
 const submit = byId("submit");
@@ -54,7 +54,7 @@ function option(text, value) {
 function readSavedView() {
   try {
     const view = JSON.parse(sessionStorage.getItem(viewStorageKey));
-    if ((view?.source === "workspace_id" || view?.source === "snapshot_id") &&
+    if (["workspace_id", "package_name", "snapshot_id"].includes(view?.source) &&
         typeof view.id === "string" && view.id.trim()) return view;
   } catch {
     // The inspector remains usable if tab storage is unavailable.
@@ -63,7 +63,7 @@ function readSavedView() {
 
 function saveView() {
   if (!shownSelection || results.hidden) return;
-  const scope = shownSelection.workspace_id ? "workspace_id" : "snapshot_id";
+  const [scope] = Object.keys(shownSelection);
   try {
     sessionStorage.setItem(viewStorageKey, JSON.stringify({
       source: scope,
@@ -88,13 +88,13 @@ function status(message, isError = false) {
 }
 
 function showSource() {
-  const snapshots = source.value === "snapshot_id";
-  byId("snapshot-label").hidden = !snapshots;
-  byId("workspace-label").hidden = snapshots;
-  snapshot.disabled = busy || !catalogLoaded;
-  workspace.required = !snapshots;
-  submit.textContent = snapshots && !catalogLoaded ? "Load packages" : "Inspect";
-  submit.disabled = busy || (snapshots && catalogLoaded && !snapshot.value);
+  const published = source.value === "published";
+  byId("publication-label").hidden = !published;
+  byId("workspace-label").hidden = published;
+  publication.disabled = busy || !catalogLoaded;
+  workspace.required = !published;
+  submit.textContent = published && !catalogLoaded ? "Load packages" : "Inspect";
+  submit.disabled = busy || (published && catalogLoaded && !publication.value);
 }
 
 async function requestInspection(input, bearer) {
@@ -208,33 +208,40 @@ async function loadInspection() {
   }
   busy = true;
   showSource();
-  let id = (source.value === "snapshot_id" ? snapshot.value : workspace.value).trim();
-  const loadingCatalog = source.value === "snapshot_id" && !catalogLoaded;
+  const published = source.value === "published";
+  const loadingCatalog = published && !catalogLoaded;
   for (const control of [token, source, workspace]) control.disabled = true;
-  status(loadingCatalog ? "Loading package snapshots…" : "Loading SPG…");
+  status(loadingCatalog ? "Loading packages…" : "Loading SPG…");
   try {
     if (loadingCatalog) {
       const {packages} = await requestInspection({}, bearer);
-      const choices = packages.map((entry) => option(
-        `${entry.name}${entry.version ? ` ${entry.version}` : ""} · ${entry.snapshot_id.slice(0, 12)}`,
-        entry.snapshot_id,
-      ));
+      const choices = packages.map((entry) => {
+        // A name can itself look like a historical digest. Keep both
+        // selectors distinct in the dropdown and in saved views.
+        const historical = entry.snapshot_id !== undefined;
+        const scope = historical ? "snapshot_id" : "package_name";
+        const id = historical ? entry.snapshot_id : entry.name;
+        const detail = historical ? `snapshot ${id.slice(0, 12)}` : "current";
+        return option(`${entry.name}${entry.version ? ` ${entry.version}` : ""} · ${detail}`, `${scope}:${id}`);
+      });
       if (!choices.length) {
-        status("This server has no registered snapshots. Enter a workspace ID to inspect a workspace.");
+        status("No published packages. Enter a workspace ID to inspect a workspace.");
         return;
       }
-      snapshot.replaceChildren(option("Select a package snapshot", ""), ...choices);
+      publication.replaceChildren(option("Select a package", ""), ...choices);
       catalogLoaded = true;
-      if (savedView?.source !== "snapshot_id" ||
-          !packages.some((entry) => entry.snapshot_id === savedView.id)) {
-        status("Select a package snapshot to inspect.");
+      if (savedView) publication.value = `${savedView.source}:${savedView.id}`;
+      if (!publication.value) {
+        status("Select a package to inspect.");
         return;
       }
-      snapshot.value = id = savedView.id;
       status("Loading SPG…");
     }
-    const input = {[source.value]: id};
-    const restored = savedView?.source === source.value && savedView.id === id ? savedView : undefined;
+    const [scope, id] = published
+      ? publication.value.split(":", 2)
+      : ["workspace_id", workspace.value.trim()];
+    const input = {[scope]: id};
+    const restored = savedView?.source === scope && savedView.id === id ? savedView : undefined;
     inspection = await requestInspection({...input, include_record_graph: true}, bearer);
     shownSelection = input;
     renderInspection(restored);
@@ -269,7 +276,9 @@ function renderInspection(restored) {
   version.hidden = !inspection.version;
   byId("package-selection").textContent = shownSelection.workspace_id
     ? `Workspace ${shownSelection.workspace_id}${inspection.revision == null ? "" : ` · revision ${inspection.revision}`}`
-    : `Snapshot ${shownSelection.snapshot_id}`;
+    : shownSelection.package_name
+      ? `VersionHash ${inspection.version_hash}`
+      : `Snapshot ${shownSelection.snapshot_id}`;
   tableSelect.replaceChildren(option("Manifest", ""));
   for (const [table, rows] of Object.entries(inspection.tables)) {
     tableSelect.append(option(`${table} (${Object.keys(rows).length})`, table));
@@ -1378,7 +1387,7 @@ form.addEventListener("submit", (event) => {
 });
 source.addEventListener("change", showSource);
 token.addEventListener("input", () => token.removeAttribute("aria-invalid"));
-snapshot.addEventListener("change", showSource);
+publication.addEventListener("change", showSource);
 prettify.addEventListener("change", () => {
   if (!inspection) return;
   const contents = selectedKey === undefined || !tableSelect.value
@@ -1436,7 +1445,7 @@ byId("record-graph-table").addEventListener("change", (event) => focusGraphTable
 byId("graph-record-filter").addEventListener("input", renderGraphRows);
 window.addEventListener("pagehide", saveView);
 if (savedView) {
-  source.value = savedView.source;
+  source.value = savedView.source === "workspace_id" ? "workspace_id" : "published";
   if (savedView.source === "workspace_id") workspace.value = savedView.id;
 }
 showSource();

@@ -62,17 +62,15 @@ admitted but authorize nothing without a foreign declaration, which the
 profile rejects.
 
 An executable bundle that imports unified dependencies needs a Stage 0
-binary built with `--features unified-conformance`. The bundle keeps the
-`stage0-bundle.json` shape and the hosted and freestanding transport
-profile names. The executable declares `builtin`
-and `stdlib` through its IMPORTS `native_package` slots instead of the
-historical manifest member, and the bundle lists the provider snapshots
-instead of positionally named dependencies. Every listed snapshot is
-imported and authenticated, and the production resolver selects each
-slot's exact pinned VersionHash during validation, so a missing,
-ambiguous, or mismatched provider fails closed with the resolver's
-diagnostic. The historical bundle admission, including the positional
-`builtin`, `syscalls`, and `stdlib` closure check, is unchanged.
+binary built with `--features unified-conformance`. Use a Protobuf
+`stage0-bundle.pb` with the hosted or freestanding transport profile.
+For the root and each dependency, give the relative `path`,
+`package_name`, `version_hash` and complete `imports` map. Entries
+must agree with the loaded publications. The executable declares
+`builtin` and `stdlib` in its `native_package` slots. The resolver checks
+the selected versions and fails on a missing or mismatched provider.
+Historical bundles keep `stage0-bundle.json` and the original positional
+dependency and identity checks.
 
 Run the [unified-profile gate](../../../tools/bootstrap/README.md#qualify-the-unified-profile-publication-and-stage-0-path)
 to exercise a single library. The conformance server publishes the
@@ -93,7 +91,7 @@ It uses the normal native graph validation and verification gates.
 Provide Z3 4.13.3 through the `Z3` environment variable or on `PATH` for
 the native build's byte-sequence checks.
 
-For the [current compiler](../../packages/bootstrap_rust_compiller), copy
+For the [historical-profile compiler](../../packages/bootstrap_rust_compiller), copy
 that package and its dependency closure into a bundle directory. Write
 `stage0-bundle.json` using the copied packages' metadata. The Stage 0
 reader recomputes each snapshot ID and checks the exact versions declared

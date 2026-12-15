@@ -5,7 +5,7 @@ use std::fs::Permissions;
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Component, Path, PathBuf};
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 use crate::{
     native, read_json, scalar_source, unified_source, validation, Package, Program, Result, Server,
@@ -15,6 +15,7 @@ use crate::{
 use serde_json::Value;
 
 const BUNDLE_INDEX: &str = "stage0-bundle.json";
+const UNIFIED_BUNDLE: &str = "stage0-bundle.pb";
 const HOSTED_PROFILE: &str = "llmlang.stage0.linux-x86_64.v1";
 const FREESTANDING_PROFILE: &str = "llmlang.stage0.linux-x86_64.freestanding.v1";
 fn unsupported(message: impl Into<String>) -> ServerError {
@@ -152,19 +153,24 @@ fn check_unified_scalar(package: &Package, implementation: &str, row: &Value) ->
     Ok(())
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Bundle {
     profile: String,
-    package: SnapshotInput,
-    dependencies: Vec<SnapshotInput>,
+    package: BundleInput,
+    dependencies: Vec<BundleInput>,
 }
 
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct SnapshotInput {
-    path: PathBuf,
-    snapshot_id: String,
+#[derive(Deserialize, Serialize)]
+#[serde(untagged, deny_unknown_fields)]
+enum BundleInput {
+    Unified {
+        path: PathBuf,
+        package_name: String,
+        version_hash: String,
+        imports: std::collections::BTreeMap<String, Option<String>>,
+    },
+    Historical { path: PathBuf, snapshot_id: String },
 }
 
 #[derive(Deserialize)]
@@ -182,23 +188,35 @@ struct BindingInput {
     required_contract: String,
 }
 
-impl SnapshotInput {
-    fn load(&self, root: &Path) -> Result<(Program, String)> {
-        if self.path.as_os_str().is_empty()
-            || self.path.components().any(|component| !matches!(component, Component::Normal(_)))
+impl BundleInput {
+    fn load(&self, root: &Path, unified: bool) -> Result<(Program, String)> {
+        let relative = match self {
+            Self::Unified { path, .. } if unified => path,
+            Self::Historical { path, .. } if !unified => path,
+            _ => return Err(validation("bundle entry uses the wrong profile")),
+        };
+        if relative.as_os_str().is_empty()
+            || relative.components().any(|component| !matches!(component, Component::Normal(_)))
         {
             return Err(validation("bundle snapshot path must be relative to the bundle"));
         }
-        let path = root.join(&self.path).canonicalize()?;
+        let path = root.join(relative).canonicalize()?;
         if path == root || !path.starts_with(root) {
             return Err(validation("bundle snapshot path escapes the bundle"));
         }
         let (program, id) = Server::load_snapshot(&path)?;
-        if id != self.snapshot_id {
-            return Err(validation(format!(
-                "bundle snapshot pin mismatch for {}",
-                self.path.display()
-            )));
+        let matches = match self {
+            Self::Historical { snapshot_id, .. } => !program.unified && &id == snapshot_id,
+            Self::Unified { package_name, version_hash, imports, .. } => {
+                program.unified && &program.name == package_name
+                    && program.publication_inputs()? == serde_json::json!({
+                        "version_hash": version_hash, "imports": imports,
+                    })
+            }
+        };
+        if !matches {
+            return Err(validation(format!("bundle {} pin mismatch for {}",
+                if unified { "publication" } else { "snapshot" }, relative.display())));
         }
         Ok((program, id))
     }
@@ -324,6 +342,7 @@ fn emit_bundle(
     server: &mut Server,
     root: &Path,
     bundle: Bundle,
+    unified: bool,
     selection: Option<&BindingSelection>,
 ) -> Result<String> {
     let freestanding = match bundle.profile.as_str() {
@@ -334,7 +353,7 @@ fn emit_bundle(
     if freestanding && selection.is_some() {
         return Err(unsupported("Stage 0 binding selection requires a hosted executable bundle"));
     }
-    let (program, _) = bundle.package.load(root)?;
+    let (program, _) = bundle.package.load(root, unified)?;
     check_executable(&program, selection)?;
     if program.unified {
         // The bundle lists the provider snapshots of the executable's
@@ -345,7 +364,7 @@ fn emit_bundle(
         // missing, ambiguous or mismatched provider fails closed with the
         // resolver's diagnostic.
         for input in &bundle.dependencies {
-            let (dependency, id) = input.load(root)?;
+            let (dependency, id) = input.load(root, unified)?;
             server.import_snapshot(dependency, id)?;
         }
     } else {
@@ -355,7 +374,7 @@ fn emit_bundle(
             _ => return Err(unsupported("Stage 0 bundle requires the standard library dependency closure")),
         };
         for (input, name) in bundle.dependencies.iter().zip(dependency_names) {
-            let (dependency, id) = input.load(root)?;
+            let (dependency, id) = input.load(root, unified)?;
             if dependency.name != *name {
                 return Err(unsupported(format!(
                     "expected the Stage 0 {name} package at this position"
@@ -394,11 +413,17 @@ fn emit_rust_with_optional_selection(
         .tempdir()?;
     let mut server = Server::open_with_store(state.path(), StateStore::Memory)?;
     let index = package_dir.join(BUNDLE_INDEX);
-    if index.try_exists()? {
+    let protobuf = package_dir.join(UNIFIED_BUNDLE);
+    let unified = protobuf.try_exists()?;
+    if unified && index.try_exists()? {
+        return Err(validation("ambiguous Stage 0 bundle format"));
+    }
+    if unified || index.try_exists()? {
         return emit_bundle(
             &mut server,
             &package_dir.canonicalize()?,
-            read_json(&index)?,
+            if unified { crate::read_object(&protobuf)? } else { read_json(&index)? },
+            unified,
             selection,
         );
     }
@@ -724,15 +749,7 @@ fn main() {{
             }
             let package = temp.join(name);
             llmlang_spg::save(&package, &tampered.package(), SaveOptions::default()).map_err(validation)?;
-            write_atomic(
-                &package.join("package.json"),
-                &PackageMetadata {
-                    name: tampered.name.clone(),
-                    selection: tampered.selection.clone(),
-                    snapshot_id: snapshot_id(&tampered).unwrap(),
-                },
-            )
-            .unwrap();
+            crate::write_package_metadata(&package, &tampered)?;
             Ok(package)
         };
         let temp = tempfile::tempdir().unwrap();
@@ -877,7 +894,7 @@ fn main() {{
             ]),
         );
         (
-            committed["snapshot_id"].as_str().unwrap().to_owned(),
+            crate::unified_key(name),
             committed["version_hash"].as_str().unwrap().to_owned(),
         )
     }
@@ -889,9 +906,9 @@ fn main() {{
             let entry = entry.unwrap();
             fs::copy(entry.path(), destination.join(entry.file_name())).unwrap();
         }
-        let metadata = crate::read_json::<PackageMetadata>(&package.join("package.json")).unwrap();
-        assert_eq!(metadata.snapshot_id, snapshot);
-        eprintln!("bundle_fixture: {name} <- {} ({})", package.display(), metadata.snapshot_id);
+        let (program, key) = Server::load_snapshot(&destination).unwrap();
+        assert_eq!(program.name, name);
+        assert_eq!(key, snapshot);
     }
 
     #[test]
@@ -928,30 +945,19 @@ fn main() {{
         let bundle = temp.path().join("bundle");
         fs::create_dir_all(&bundle).unwrap();
         bundle_fixture(&bundle, &executable, "unified_stage0_exe",
-            committed["snapshot_id"].as_str().unwrap());
+            &crate::unified_key("unified_stage0_exe"));
         bundle_fixture(&bundle,
             &server.package_path(&server.state.snapshots[&builtin_snapshot]).unwrap(),
             "builtin", &builtin_snapshot);
-        let write_index = |snapshot: &str| {
-            let index = json!({
-                "profile": HOSTED_PROFILE,
-                "package": {"path": "unified_stage0_exe",
-                            "snapshot_id": committed["snapshot_id"]},
-                "dependencies": [
-                    {"path": "builtin", "snapshot_id": builtin_snapshot},
-                    {"path": "stdlib", "snapshot_id": snapshot},
-                ],
-            });
-            fs::write(bundle.join(BUNDLE_INDEX), json!(index).to_string()).unwrap();
-        };
-        fs::remove_file(bundle.join(BUNDLE_INDEX)).ok();
-        let index = json!({
+        let mut index = json!({
             "profile": HOSTED_PROFILE,
-            "package": {"path": "unified_stage0_exe",
-                        "snapshot_id": committed["snapshot_id"]},
-            "dependencies": [{"path": "builtin", "snapshot_id": builtin_snapshot}],
+            "package": {"path":"unified_stage0_exe", "package_name":"unified_stage0_exe",
+                "version_hash": committed["version_hash"], "imports":committed["imports"]},
+            "dependencies": [{"path":"builtin", "package_name":"builtin",
+                "version_hash":builtin_hash,"imports":{}}],
         });
-        fs::write(bundle.join(BUNDLE_INDEX), json!(index).to_string()).unwrap();
+        let file = bundle.join(UNIFIED_BUNDLE);
+        crate::write_object(&file, &index).unwrap();
         let error = emit_rust(&bundle).unwrap_err();
         assert_eq!(error.code, "MissingDependency", "{error}");
 
@@ -965,7 +971,10 @@ fn main() {{
         bundle_fixture(&bundle,
             &other.package_path(&other.state.snapshots[&second_snapshot]).unwrap(),
             "stdlib", &second_snapshot);
-        write_index(&second_snapshot);
+        index["dependencies"].as_array_mut().unwrap().push(json!({
+            "path":"stdlib", "package_name":"stdlib", "version_hash":second_hash,"imports":{},
+        }));
+        crate::write_object(&file, &index).unwrap();
         let error = emit_rust(&bundle).unwrap_err();
         assert_eq!(error.code, "MissingDependency", "{error}");
 
@@ -975,7 +984,13 @@ fn main() {{
         bundle_fixture(&bundle,
             &server.package_path(&server.state.snapshots[&stdlib_snapshot]).unwrap(),
             "stdlib", &stdlib_snapshot);
-        write_index(&stdlib_snapshot);
+        assert!(emit_rust(&bundle).unwrap_err().message.contains("publication pin mismatch"));
+        index["dependencies"][1]["version_hash"] = json!(stdlib_hash);
+        let mut bad_pins = index.clone();
+        bad_pins["package"]["imports"] = json!({});
+        crate::write_object(&file, &bad_pins).unwrap();
+        assert!(emit_rust(&bundle).unwrap_err().message.contains("publication pin mismatch"));
+        crate::write_object(&file, &index).unwrap();
         let source = emit_rust(&bundle).unwrap();
         assert_eq!(source, emit_rust(&bundle).unwrap());
         compile_and_run(temp.path(), &source, 7);

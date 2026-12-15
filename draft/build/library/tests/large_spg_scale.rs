@@ -17,9 +17,8 @@
 //!    projected N-member publication).
 //! 3. Dependency closure (graph admission, the worklist membership closure
 //!    and its validation).
-//! 4. Package snapshot save (`llmlang_spg::save`).
-//! 5. Package snapshot load and identity resolution (`llmlang_spg::load`
-//!    plus `unified_snapshot_id` re-derivation).
+//! 4. Package save (`llmlang_spg::save`).
+//! 5. Package load and comparison of every stored row (`llmlang_spg::load`).
 //!
 //! The migration surface (the remaining item-135 surface) is measured by the
 //! server-side companion suite `draft/build/server/tests/large_spg_migration.rs`
@@ -27,7 +26,7 @@
 //!
 //! Assertions never inspect time. Every assert checks correctness at scale
 //! (rebuild equality, closure completeness, VersionHash order independence,
-//! snapshot identity). The timing values are journal-only diagnostics: when
+//! complete package equality). The timing values are journal-only diagnostics: when
 //! `LLMLANG_LARGE_SPG_RESULTS` names a file, one JSON Lines record with the
 //! stage timings and the process peak RSS is appended per run; the Python
 //! harness `draft/build/server/tests/large_spg_scale.py` collects those
@@ -47,7 +46,7 @@ use llmlang_spg::structure::Declaration;
 use llmlang_spg::structure_layout::exact_declaration_row;
 use llmlang_spg::unified_imports::{to_rows, Import, ImportType};
 use llmlang_spg::{
-    load, save, unified_snapshot_id, LoadOptions, Manifest, Package, Rows, SaveOptions,
+    load, save, LoadOptions, Manifest, Package, Rows, SaveOptions,
     CALLABLE_EFFECTS_LANGUAGE_VERSION, LINUX_X86_64_C_ABI, SUPPORTED_LANGUAGE_VERSIONS,
 };
 use serde_json::json;
@@ -56,8 +55,7 @@ use std::fs::OpenOptions;
 use std::io::Write;
 use std::time::Instant;
 
-/// The owning package name of the scale fixture (U-SV-5). It binds the
-/// static-variable identity and the snapshot identity.
+/// The candidate static-variable identity uses the owning package name (U-SV-5).
 const PACKAGE_NAME: &str = "scale.pkg";
 
 fn peak_rss_kib() -> u64 {
@@ -264,7 +262,7 @@ fn stamp_export(fixture: &mut Fixture, symbol: &str) -> (SelectedManifest, Strin
 }
 
 /// The measured scale pipeline over the four library surfaces plus the
-/// snapshot save/load pair. Returns the journal record; asserts correctness
+/// package save/load pair. Returns the journal record; asserts correctness
 /// and never time.
 fn run_scale_surfaces(n: usize, seed: u64, revision: &str) -> serde_json::Value {
     let mut stages = BTreeMap::new();
@@ -346,7 +344,7 @@ fn run_scale_surfaces(n: usize, seed: u64, revision: &str) -> serde_json::Value 
         );
     }
 
-    // Surfaces 4 and 5: package snapshot save, load and identity resolution.
+    // Surfaces 4 and 5: package save, load and row comparison.
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("scale");
     timed(&mut stages, "package_save", || {
@@ -355,16 +353,9 @@ fn run_scale_surfaces(n: usize, seed: u64, revision: &str) -> serde_json::Value 
     let loaded = timed(&mut stages, "package_load", || {
         load(&path, &SUPPORTED_LANGUAGE_VERSIONS, LoadOptions::default()).unwrap()
     });
-    timed(&mut stages, "snapshot_identity", || {
-        unified_snapshot_id(PACKAGE_NAME, &fixture.package.manifest, &fixture.package.tables).unwrap()
+    timed(&mut stages, "package_equality", || {
+        assert_eq!(loaded, fixture.package, "manifest and every row survive the round trip");
     });
-    assert_eq!(loaded.tables, fixture.package.tables, "the loaded snapshot keeps every row");
-    assert!(loaded.is_unified_profile());
-    assert_eq!(
-        unified_snapshot_id(PACKAGE_NAME, &loaded.manifest, &loaded.tables).unwrap(),
-        unified_snapshot_id(PACKAGE_NAME, &fixture.package.manifest, &fixture.package.tables).unwrap(),
-        "the snapshot identity re-derives after the round trip",
-    );
     let reloaded_functions = loaded.tables["functions"].len();
     assert_eq!(reloaded_functions, n);
 
@@ -390,7 +381,7 @@ fn smoke_scale_pipeline_is_correct_at_small_n() {
         "fixture_authoring", "fixture_stamp_publication", "graph_admission",
         "closure_projection", "closure_validation", "version_hash",
         "body_index_build", "body_index_rebuild", "package_save", "package_load",
-        "snapshot_identity",
+        "package_equality",
     ] {
         assert!(stages.contains_key(stage), "the stage {stage} is journaled");
     }
@@ -428,18 +419,25 @@ fn fixture_generation_is_deterministic_per_seed() {
     assert_ne!(first.entry, changed.entry, "the seed moves the generated identities");
 }
 
-/// Compute the raw SelectedVersionRecord size independently of save. The
-/// manifest consists of sorted ASCII keys and values in this fixture.
+/// Independently count each nested length-delimited field of this fixture.
+/// The only repeated hashes are the implementations and contract requests.
 fn boundary_package(n: usize, contracts: usize, extra: usize, seed: u64) -> (Package, usize) {
     let mut fixture = chain_fixture(n, seed, contracts);
     let symbol = format!("llmlang_c_main{}", "x".repeat(extra));
     let (manifest, version) = stamp_export(&mut fixture, &symbol);
     assert_eq!(manifest.implementations.len(), n);
     assert_eq!(manifest.contract_requests.len(), contracts);
-    let bytes = serde_json::to_vec(&manifest.projection().unwrap()).unwrap();
-    let raw = prost::encoding::string::encoded_len(1, &version)
-        + prost::encoding::bytes::encoded_len(2, &bytes);
-    (fixture.package, raw)
+
+    // All tags in the selected manifest occupy one byte.
+    let field = |len: usize| 1 + prost::length_delimiter_len(len) + len;
+    let hash = field(version.len());
+    let binding = field(2 * hash + 2 * field(0));
+    let import = field(field("provider.pkg".len()) + field("native_package".len()));
+    let export = field(hash + field(field(LINUX_X86_64_C_ABI.len()) + field(symbol.len())));
+    let selection = field(manifest.profile.len()) + n * hash + hash + binding + import + export
+        + 2 * hash // structure and static
+        + contracts * field(hash) + field(hash); // requests and entry-point root
+    (fixture.package, hash + field(selection))
 }
 
 /// The function counts are specific to these chains. Varying only the
@@ -451,9 +449,9 @@ fn version_record_boundary() {
     let seed = std::env::var("LLMLANG_LARGE_SPG_SEED")
         .map_or(4, |value| value.parse::<u64>().expect("integer seed"));
     for (last, next) in [
-        ((5_952, 5_952, 0), (5_953, 5_953, 0)),
-        ((15_634, 1, 0), (15_635, 1, 0)),
-        ((5_952, 5_952, 61), (5_952, 5_952, 62)),
+        ((7_820, 7_820, 0), (7_821, 7_821, 0)),
+        ((15_877, 1, 0), (15_878, 1, 0)),
+        ((7_820, 7_820, 72), (7_820, 7_820, 73)),
     ] {
         let directory = tempfile::tempdir().unwrap();
         let path = directory.path().join("saved");
@@ -464,7 +462,7 @@ fn version_record_boundary() {
         // the uncompressed length field of the single VERSIONS frame.
         let dump = std::fs::read(path.join("versions.dump")).unwrap();
         assert_eq!(u32::from_le_bytes(dump[12..16].try_into().unwrap()) as usize, raw);
-        let id = unified_snapshot_id(PACKAGE_NAME, &good.manifest, &good.tables).unwrap();
+        let version = good.tables["versions"].keys().next().unwrap();
 
         let rejected = directory.path().join("rejected");
         let (bad, oversized) = boundary_package(next.0, next.1, next.2, seed);
@@ -478,10 +476,9 @@ fn version_record_boundary() {
         assert_eq!(std::fs::read_dir(directory.path()).unwrap().count(), 1, "no staging residue");
 
         let loaded = load(&path, &SUPPORTED_LANGUAGE_VERSIONS, LoadOptions::default()).unwrap();
-        assert_eq!(loaded.tables, good.tables);
-        assert_eq!(unified_snapshot_id(PACKAGE_NAME, &loaded.manifest, &loaded.tables).unwrap(), id);
+        assert_eq!(loaded, good);
         println!("{}", json!({
-            "seed": seed, "snapshot_id": id,
+            "seed": seed, "version_hash": version,
             "saved": {"functions": last.0, "contracts": last.1, "suffix_bytes": last.2, "raw_bytes": raw},
             "rejected": {"functions": next.0, "contracts": next.1, "suffix_bytes": next.2, "raw_bytes": oversized},
         }));

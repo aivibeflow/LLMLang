@@ -75,6 +75,20 @@ class SharedJournalTest(unittest.TestCase):
 
 
 class UpgradeRetryTest(unittest.TestCase):
+    def test_historical_upgrade_cannot_treat_unified_data_as_an_empty_catalog(self):
+        supervisor = mcp_supervisor.Supervisor.__new__(mcp_supervisor.Supervisor)
+        supervisor.command = Mock()
+        for filename in ("state.pb", "pending.pb"):
+            with self.subTest(filename=filename), TemporaryDirectory() as directory:
+                root = Path(directory)
+                mcp_supervisor.require_release_catalog(root)
+                (root / filename).write_bytes(b"unified")
+                for route in ((11, 12), (12, 12)):
+                    with self.assertRaises(mcp_supervisor.UpgradeError) as caught:
+                        supervisor.prepare_release("v12", root, route)
+                    self.assertEqual(caught.exception.code, "UnsupportedUpgrade")
+                supervisor.command.assert_not_called()
+
     def test_reuses_operation_committed_while_acquiring_lock(self):
         supervisor = mcp_supervisor.Supervisor.__new__(mcp_supervisor.Supervisor)
         supervisor.lock = threading.Lock()

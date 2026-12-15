@@ -39,7 +39,7 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
     Ok(bytes)
 }
 
-/// Admit canonical wire bytes. Alternate JSON spellings are rejected.
+/// Check a canonical BodyHash preimage. Alternate JSON spellings are rejected.
 pub fn decode_body(bytes: &[u8]) -> Result<Value> {
     let ast = serde_json::from_slice(bytes)?;
     if encode_body(&ast)? != bytes {
@@ -9632,7 +9632,7 @@ mod scalar_projection_tests {
         }
         let ast = serde_json::to_value(AstEnvelope { encoding_version: 1, body }).unwrap();
         assert_eq!(decode_body(&encode_body(&ast).unwrap()).unwrap(), ast);
-        for field in ["version", "snapshot_id", "selected_impl_hash"] {
+        for field in ["version", "selected_impl_hash"] {
             let mut bad = original.clone();
             bad[0][1]["package_call"][field] = json!("34".repeat(32));
             assert!(project(&bad).is_err());

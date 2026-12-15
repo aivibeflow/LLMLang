@@ -1,7 +1,9 @@
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    const SCHEMA: &str = "proto/spg.proto";
+    const SCHEMAS: [&str; 2] = ["proto/storage.proto", "proto/spg.proto"];
     const SPG: &str = ".llmlang.spg.storage.v7";
-    println!("cargo:rerun-if-changed={SCHEMA}");
+    for schema in SCHEMAS {
+        println!("cargo:rerun-if-changed={schema}");
+    }
     let mut config = prost_build::Config::new();
     config.protoc_executable(protoc_bin_vendored::protoc_bin_path()?);
     config.btree_map([
@@ -69,6 +71,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             r#"#[serde(skip_serializing_if = "Vec::is_empty")]"#,
         );
     }
-    config.compile_protos(&[SCHEMA], &["proto"])?;
+    config.compile_protos(&SCHEMAS, &["proto"])?;
     Ok(())
 }

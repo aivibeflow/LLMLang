@@ -11,8 +11,8 @@ from mcp_test_daemon import daemon
 
 
 @contextmanager
-def session(binary, state):
-    with daemon(binary, "--state-store", "json", "--state-dir", state) as (url, token):
+def session(binary, state, store="file"):
+    with daemon(binary, "--state-store", store, "--state-dir", state) as (url, token):
         with connect_http(url, token=token) as connected:
             yield TestSession(connected, state)
 
@@ -167,10 +167,10 @@ def check_direct_scope(client):
         assert call["obligationHash"] in runs
 
 
-def exercise(binary, state):
+def exercise(binary, state, store="file"):
     body = "{ let result = 7i32; return result; }"
     alternate = "{let value = (7i32); return (value);}"
-    with session(binary, state) as client:
+    with session(binary, state, store) as client:
         arch, os = {"arch": "x86_64"}, {"os": "linux"}
         check_suggested_scope(client, "case_scope", {**arch, **os}, {})
         check_suggested_scope(client, "case_arch", arch, os)
@@ -201,7 +201,7 @@ def exercise(binary, state):
         assert untouched["identities"]["f"] == identity and untouched["diagnostics"] == []
         commit = client.call("commit_workspace", scope(staged))
 
-    with session(binary, state) as client:
+    with session(binary, state, store) as client:
         reopened = create(client, "consumer")
         batch = request(reopened, "after-reopen", proposal("original", alternate))
         first = client.call("apply_change_set", batch)
@@ -234,6 +234,8 @@ def exercise(binary, state):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("binary", type=Path)
+    parser.add_argument("--state-store", choices=("file", "sqlite"), default="file")
+    args = parser.parse_args()
     with TemporaryDirectory() as directory:
-        exercise(parser.parse_args().binary.resolve(), Path(directory))
+        exercise(args.binary.resolve(), Path(directory), args.state_store)
     print("Unified duplicate discovery passed over MCP, including restart and rollback.")

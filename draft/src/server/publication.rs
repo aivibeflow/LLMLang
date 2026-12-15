@@ -308,8 +308,8 @@ pub(super) struct ClosureMembers {
     pub(super) foreign: BTreeMap<String, super::unified_native::ForeignSlot>,
     required: super::unified_resolution::RequiredPins,
     pub(super) links: BTreeMap<(String, PackageCall), String>,
-    receipts: BTreeMap<(String, String), String>,
-    owner_ids: BTreeMap<String, String>,
+    receipts: BTreeMap<(String, String), Value>,
+    bindings: BTreeSet<(String, String, String)>,
     implementations: BTreeMap<String, BTreeSet<String>>,
     slots: BTreeMap<String, BTreeSet<String>>,
     imports: BTreeMap<String, Vec<Import>>,
@@ -368,9 +368,18 @@ pub(super) fn build_closures(server: &Server, program: &Program) -> Value {
 }
 
 impl ClosureMembers {
+    /// Capture selections during the target walk, before the lowerer consumes
+    /// the owner-specific links. The same interface can have several targets.
+    pub(super) fn selected_bindings(&self) -> Value {
+        Value::Array(self.bindings.iter().map(|(package, interface, implementation)| {
+            json!({"package_name":package, "interface_hash":interface, "impl_hash":implementation})
+        }).collect())
+    }
+
     pub(super) fn receipt(&self) -> Value {
-        Value::Array(self.receipts.iter().map(|((owner, slot), id)| {
-            json!({"importer":owner, "library":slot, "snapshot_id":id})
+        Value::Array(self.receipts.iter().map(|((owner, slot), inputs)| {
+            json!({"importer":owner, "library":slot, "version_hash":inputs["version_hash"],
+                "imports":inputs["imports"]})
         }).collect())
     }
 }
@@ -394,9 +403,12 @@ pub(super) fn target_members(
                 continue;
             }
             match binding.select(target, &program.tables["functions"]) {
-                Ok((_, implementation)) => visit_implementation(
-                    server, program, &candidate_key, implementation, target, &mut walked, &mut members,
-                )?,
+                Ok((_, implementation)) => {
+                    members.bindings.insert((program.name.clone(),
+                        binding.pin.interface_hash.clone(), implementation.to_owned()));
+                    visit_implementation(server, program, &candidate_key, implementation,
+                        target, &mut walked, &mut members)?;
+                }
                 Err(error) if error.code == "MissingImplementation" && !shared => continue,
                 Err(error) => return Err(error),
             }
@@ -512,9 +524,6 @@ fn visit_implementation<'a>(
         let declaration = unified_imports::ForeignDeclaration::from_body(&function["canonical_body"])
             .map_err(validation)?;
         let slot = declaration.resolve(&members.imports[owner_key]).map_err(validation)?;
-        if !members.owner_ids.contains_key(owner_key) {
-            members.owner_ids.insert(owner_key.to_owned(), super::snapshot_id(owner)?);
-        }
         let bound = members.foreign.entry(impl_hash.to_owned()).or_insert_with(|| {
             super::unified_native::ForeignSlot { slot: slot.clone(), owners: BTreeMap::new() }
         });
@@ -524,7 +533,7 @@ fn visit_implementation<'a>(
                 slot.key(), bound.owners.keys().cloned().collect::<Vec<_>>().join(", "), owner.name,
             )));
         }
-        bound.owners.insert(owner.name.clone(), members.owner_ids[owner_key].clone());
+        bound.owners.insert(owner.name.clone(), Server::unified_version_hash(owner)?.to_owned());
     }
     if !members.lowered.contains_key(owner_key) {
         let pins = owner_pins(owner).map_err(validation)?;
@@ -568,7 +577,7 @@ fn visit_implementation<'a>(
         .unwrap_or_default();
     for reference in &references {
         // The slot resolves in the owner's own context (plan item 041):
-        // the owner's own declared slot selects the provider snapshot.
+        // the owner's own declared slot selects the provider publication.
         let Some((provider_id, provider)) =
             slot_provider(server, owner, reference, &mut members.required)?
         else {
@@ -576,14 +585,11 @@ fn visit_implementation<'a>(
             continue;
         };
         members.providers.insert(provider_id.clone());
-        // Snapshot hashing scans every row. Each owner is immutable within
-        // this walk, so compute it once even when many sites use one slot.
-        if !members.owner_ids.contains_key(owner_key) {
-            members.owner_ids.insert(owner_key.to_owned(), super::snapshot_id(owner)?);
+        if owner.unified {
+            members.receipts.insert(
+                (owner.name.clone(), reference.package_slot.clone()), provider.publication_inputs()?,
+            );
         }
-        members.receipts.insert(
-            (members.owner_ids[owner_key].clone(), reference.package_slot.clone()), provider_id.clone(),
-        );
         let provider_key = format!("{}[{provider_id}]", provider.name);
         // The existing BINDINGS selection picks the exact target
         // implementation before its dependencies are traversed (plan
@@ -619,6 +625,8 @@ fn visit_implementation<'a>(
             {
                 return Err(validation(format!("selected prototype differs for {name}")));
             }
+            members.bindings.insert((provider.name.clone(),
+                binding.pin.interface_hash.clone(), implementation.to_owned()));
             let key = (impl_hash.to_owned(), reference.clone());
             if members.links.insert(key, implementation.to_owned())
                 .is_some_and(|earlier| earlier != implementation)
@@ -696,7 +704,7 @@ pub(super) fn check_revision(server: &Server, program: &Program) -> Result<()> {
 /// collections — must re-project identically over the package's own
 /// publication view, so substituted stamped tuples, content that does not
 /// re-project to the claimed manifest and orphans fail closed before the
-/// snapshot is admitted.
+/// package is admitted.
 pub(super) fn check_import(server: &Server, program: &Program) -> Result<()> {
     if !program.unified {
         return Ok(());
@@ -712,7 +720,7 @@ pub(super) fn check_import(server: &Server, program: &Program) -> Result<()> {
     if claimed.version_hash().map_err(validation)? != version_hash {
         return Err(validation("the claimed VersionHash does not match the carried manifest"));
     }
-    // package.json is outside the unified Snapshot ID. Its executable
+    // The package.pb metadata is stored separately. Its executable
     // entry must still be the one selected by the hashed manifest.
     let entry = claimed.roots.iter().find_map(|root| match root {
         llmlang_spg::selected_manifest::SemanticRoot::EntryPoint { impl_hash } => {
@@ -1429,27 +1437,14 @@ mod tests {
         })).unwrap();
         let scope = json!({"workspace_id": id, "expected_revision": staged["revision"]});
         let committed = server.call("commit_workspace", scope).unwrap();
-        let snapshot_id = committed["snapshot_id"].as_str().unwrap().to_owned();
-        let version_hash = server.state.snapshots[&snapshot_id].tables["versions"]
-            .keys().next().unwrap().clone();
-
-        // The catalog surgery: the published snapshot imports its own
-        // package slot pinned to its own recorded VersionHash. A
-        // content-consistent self-pin cannot exist under content addressing
-        // — the VersionHash would cover its own preimage — so the mutated
-        // member carries the stale stamp exactly like the resolver's cycle
-        // test, joins the catalog under its own recomputed content identity,
-        // and the original snapshot leaves the catalog, so the self-slot has
-        // exactly one candidate.
-        let mut mutated = server.state.snapshots[&snapshot_id].clone();
+        let key = crate::unified_key(committed["package_name"].as_str().unwrap());
+        let version_hash = committed["version_hash"].clone();
+        // Inject a self edge under the only live name to test cycle rejection.
+        let mut mutated = server.state.snapshots[&key].clone();
         mutated.tables.get_mut("imports").unwrap()
             .insert("solo:native_package".to_owned(),
                 json!({"library": "solo", "type": "native_package", "version": version_hash}));
-        // The unified snapshot identity (plan item 063) keys the mutated
-        // member, exactly like the production commit and import paths.
-        let mutated_id = crate::snapshot_id(&mutated).unwrap();
-        server.state.snapshots.remove(&snapshot_id);
-        server.state.snapshots.insert(mutated_id.clone(), mutated);
+        server.state.snapshots.insert(key, mutated);
 
         // The consumer candidate triggers the transitive resolution.
         let consumer = server.call("create_package", json!({

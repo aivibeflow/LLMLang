@@ -3019,7 +3019,7 @@ mod tests {
         let first = server.call("commit_workspace", json!({
             "workspace_id": workspace["workspace_id"], "expected_revision": authored["revision"],
         })).unwrap();
-        let id = first["snapshot_id"].as_str().unwrap();
+        let id = &*crate::unified_key("statics");
         let program = server.state.snapshots[id].clone();
         let slot = authored["identities"]["slot"].as_str().unwrap();
         let row = &program.tables["static_variables"][slot];
@@ -3031,16 +3031,16 @@ mod tests {
         let other = private_state_directory();
         let mut fresh = Server::open(other.path()).unwrap();
         let imported = fresh.call("import_package", json!({"path": first["package_path"]})).unwrap();
-        assert_eq!(imported["snapshot_id"], first["snapshot_id"]);
-        fresh.call("inspect_spg", json!({"snapshot_id": id, "mode": "inline",
+        assert_eq!(imported["version_hash"], first["version_hash"]);
+        fresh.call("inspect_spg", json!({"package_name": "statics", "mode": "inline",
             "table": "static_variables", "key": slot})).unwrap();
         let mut renamed = program.clone();
         renamed.name = "renamed".into();
-        let renamed_id = crate::snapshot_id(&renamed).unwrap();
+        let renamed_id = crate::catalog_key(&renamed).unwrap();
         let error = fresh.import_snapshot(renamed, renamed_id).unwrap_err();
         assert!(error.message.contains("owning package renamed"), "{error}");
 
-        let next = server.call("open_workspace", json!({"snapshot_id": id})).unwrap();
+        let next = server.call("open_workspace", json!({"package_name": "statics"})).unwrap();
         let edited = server.call("apply_change_set", json!({
             "workspace_id": next["workspace_id"], "expected_revision": 0,
             "idempotency_key": "replace", "operations": [
@@ -3053,8 +3053,8 @@ mod tests {
         let second = server.call("commit_workspace", json!({
             "workspace_id": next["workspace_id"], "expected_revision": edited["revision"],
         })).unwrap();
-        let updated = &server.state.snapshots[second["snapshot_id"].as_str().unwrap()];
-        assert_ne!(first["snapshot_id"], second["snapshot_id"]);
+        let updated = &server.state.snapshots[id];
+        assert_eq!(first["package_name"], second["package_name"]);
         assert_ne!(first["version_hash"], second["version_hash"]);
         assert_ne!(edited["identities"]["replacement"], slot);
         assert_eq!(updated.tables["static_variables"].len(), 1);

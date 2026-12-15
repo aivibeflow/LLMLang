@@ -1,8 +1,10 @@
 """Exercise unified publication through two HTTP MCP daemons. Pass a conformance binary."""
 
 import argparse
+from contextlib import closing
 from pathlib import Path
 import re
+import sqlite3
 import subprocess
 from tempfile import TemporaryDirectory
 from urllib.parse import quote
@@ -37,8 +39,9 @@ def verify(client, workspace):
 
 def publish(client, workspace):
     committed = client.call("commit_workspace", scope(workspace))
-    for key in ("snapshot_id", "version_hash"):
-        assert re.fullmatch("[0-9a-f]{64}", committed[key]), committed
+    assert "snapshot_id" not in committed and committed["package_name"], committed
+    assert re.fullmatch("[0-9a-f]{64}", committed["version_hash"]), committed
+    assert isinstance(committed["imports"], dict), committed
     return committed
 
 
@@ -96,8 +99,13 @@ def author(client):
 
 
 def check_publication_links(client, package):
-    snapshot, version = package["snapshot_id"], package["version_hash"]
-    result = client.call("inspect_spg", {"snapshot_id": snapshot, "include_record_graph": True})
+    name, version = package["package_name"], package["version_hash"]
+    result = client.call("inspect_spg", {"package_name": name, "include_record_graph": True})
+    assert result["version_hash"] == version and result["imports"] == package["imports"]
+    assert all("snapshot_id" not in row for table in result["record_graph"]["dependency_records"].values()
+               for row in table.values())
+    levels = {row["package"]: row["package_level"] for row in result["call_graph"]["nodes"]}
+    assert levels[name] == 1, levels
     manifest = result["tables"]["versions"][version]["selectedManifest"]
     # The unbound target twin and the provider's implementation stay
     # outside this version even though they are available during linking.
@@ -111,7 +119,7 @@ def check_publication_links(client, package):
     assert all(edge["source"] == {"table": "versions", "key": version} for edge in links)
     assert sorted((e["target"]["table"], e["target"]["key"]) for e in links) == sorted(expected)
 
-    objects = f"llmlang://snapshot/{snapshot}/object"
+    objects = f"llmlang://package/{name}/object"
     uri = f"{objects}/versions/{version}"
     published = read_object(client, uri)
     uris = sorted(f"{objects}/{table}/{quote(key, safe='')}" for table, key in expected)
@@ -121,23 +129,49 @@ def check_publication_links(client, package):
         assert [e["uri"] for e in incoming if e["relation"] == "SelectedMember"] == [uri]
 
 
-def exercise(binary):
+def check_storage(state, store, *packages):
+    # StoredValue.object is field 9 with the boolean marker true.
+    marker = b"\x48\x01"
+    assert not (state / "state.json").exists()
+    if store == "file":
+        payload = (state / "state.pb").read_bytes()
+    else:
+        with closing(sqlite3.connect((state / "state.sqlite3").as_uri() + "?mode=ro", uri=True)) as db:
+            payload, = db.execute("SELECT payload FROM server_state WHERE key = 'state'").fetchone()
+    assert payload.startswith(marker)
+    for package in packages:
+        folder = Path(package["package_path"])
+        assert (folder / "package.pb").read_bytes().startswith(marker)
+        assert (folder / "manifest.pb").is_file() and len(list(folder.glob("*.index.pb"))) == 17
+        assert not list(folder.glob("*.json"))
+
+
+def exercise(binary, store="file"):
     with TemporaryDirectory() as source, TemporaryDirectory() as destination:
-        with session(binary, Path(source)) as client:
+        with session(binary, Path(source), store) as client:
             provider, consumer = author(client)
-        with session(binary, Path(destination)) as client:
+            request = {"package_name": consumer["package_name"], "target": "linux-x86_64"}
+            inputs = client.call("build_package", request)["build_inputs"]
+            assert {binding["package_name"] for binding in inputs["bindings"]} == {
+                consumer["package_name"], provider["package_name"],
+            }
+        check_storage(Path(source), store, provider, consumer)
+        with session(binary, Path(destination), store) as client:
             for package in (provider, consumer):
                 imported = client.call("import_package", {"path": package["package_path"]})
-                assert imported["snapshot_id"] == package["snapshot_id"], imported
-            snapshot = consumer["snapshot_id"]
+                assert "snapshot_id" not in imported
+                assert all(imported[key] == package[key] for key in ("package_name", "version_hash", "imports"))
+            name = consumer["package_name"]
             check_publication_links(client, consumer)
-            rows = client.call("inspect_spg", {"snapshot_id": snapshot, "table": "imports"})
+            rows = client.call("inspect_spg", {"package_name": name, "table": "imports"})
             assert rows["tables"]["imports"] == {"unified_provider:native_package": {
                 "library": "unified_provider", "type": "native_package", "version": provider["version_hash"],
             }}, rows
-            built = client.call("build_package", {"snapshot_id": snapshot, "target": "linux-x86_64"})
+            built = client.call("build_package", {**request, "expected_build_inputs": inputs})
+            assert built["build_inputs"] == inputs
             assert built["resolved_dependencies"] == [{
-                "importer": snapshot, "library": "unified_provider", "snapshot_id": provider["snapshot_id"],
+                "importer": name, "library": "unified_provider",
+                "version_hash": provider["version_hash"], "imports": provider["imports"],
             }], built
             run = subprocess.run([built["artifact"]], capture_output=True, timeout=10)
             assert run.returncode == 3 and not run.stdout, run
@@ -146,5 +180,7 @@ def exercise(binary):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("binary", type=Path)
-    exercise(parser.parse_args().binary.resolve())
+    parser.add_argument("--state-store", choices=("file", "sqlite"), default="file")
+    args = parser.parse_args()
+    exercise(args.binary.resolve(), args.state_store)
     print("Unified HTTP MCP cycle passed with exact provider resolution and exit status 3.")

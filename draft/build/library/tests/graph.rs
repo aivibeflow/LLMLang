@@ -1478,7 +1478,7 @@ mod unified_admission {
             package.tables.get_mut(stamp).unwrap().clear();
         }
         save(&draft, &package, Default::default()).unwrap();
-        for suffix in ["dump", "index.json"] {
+        for suffix in ["dump", "index.pb"] {
             let name = format!("{table}.{suffix}");
             fs::copy(draft.join(&name), path.join(&name)).unwrap();
         }
@@ -1805,28 +1805,48 @@ mod unified_admission {
         );
     }
 
-/// One canonical `SemanticFunctionRecord` Protobuf payload, field order 1-7,
-/// matching the storage codec byte-for-byte.
+/// Build a canonical Protobuf frame for a local function without running
+/// the semantic identity checks that would prevent crafting this fixture.
 fn semantic_function_record(function: &Value) -> Vec<u8> {
-    fn protobuf_field(field: u8, value: &[u8]) -> Vec<u8> {
-        let mut out = vec![field << 3 | 2];
-        let mut length = value.len();
-        while length >= 0x80 {
-            out.push((length as u8 & 0x7f) | 0x80);
-            length >>= 7;
-        }
-        out.push(length as u8);
-        out.extend_from_slice(value);
-        out
-    }
+    use prost::encoding::{bytes, string, uint32};
+    let ast = &function["canonical_body"];
+    let mut envelope = Vec::new();
+    uint32::encode(1, &(ast["encoding_version"].as_u64().unwrap() as u32), &mut envelope);
+    bytes::encode(2, &llmlang_spg::encode_object(&ast["body"]).unwrap(), &mut envelope);
+
     let mut out = Vec::new();
-    for (field, name) in [
-        (1u8, "impl_hash"), (2, "function_signature_hash"), (4, "body_hash"),
-        (5, "provided_contract_hash"), (6, "arch"), (7, "os"),
-    ] {
-        out.extend(protobuf_field(field, function[name].as_str().unwrap().as_bytes()));
+    for (i, name) in ["impl_hash", "function_signature_hash", "canonical_body", "body_hash",
+                      "provided_contract_hash", "arch", "os"].iter().enumerate() {
+        let tag = (i + 1) as u32;
+        if *name == "canonical_body" {
+            bytes::encode(tag, &envelope, &mut out);
+        } else {
+            string::encode(tag, &function[*name].as_str().unwrap().to_owned(), &mut out);
+        }
     }
-    out.extend(protobuf_field(3, &llmlang_spg::canonical_ast::encode_body(&function["canonical_body"]).unwrap()));
+    out
+}
+
+/// Rebuild the test index independently from the raw frame headers. The
+/// normal rebuild would reject the forged body before graph admission.
+fn index_from_frames(dump: &[u8]) -> Vec<u8> {
+    use prost::encoding::{bytes, uint64};
+    let mut index = BTreeMap::new();
+    let mut offset = b"LLSPG\x0b\r\n".len();
+    while offset < dump.len() {
+        let frame = &dump[offset..];
+        let compressed = u32::from_le_bytes(frame[..4].try_into().unwrap()) as usize;
+        assert!(index.insert(frame[8..40].to_vec(), offset as u64).is_none());
+        offset += 40 + compressed;
+    }
+    assert_eq!(offset, dump.len());
+    let mut out = Vec::new();
+    for (hash, offset) in index {
+        let mut entry = Vec::new();
+        bytes::encode(1, &hash, &mut entry);
+        uint64::encode(2, &offset, &mut entry);
+        bytes::encode(1, &entry, &mut out);
+    }
     out
 }
 
@@ -1857,15 +1877,9 @@ fn a_second_payload_under_one_impl_hash_fails_admission() {
     let mut tampered = callee_row.clone();
     tampered["canonical_body"]["body"]["statements"][0]["value"]["value"] = json!(9);
     let mut dump = fs::read(path.join("functions.dump")).unwrap();
-    let mut index: BTreeMap<String, u64> =
-        serde_json::from_slice(&fs::read(path.join("functions.index.json")).unwrap()).unwrap();
-    let offset = dump.len() as u64;
     dump.extend_from_slice(&unified_function_frame(&fixture.callee, &tampered));
-    index.insert(llmlang_spg::content_hash(&fixture.callee, &tampered).unwrap(), offset);
-    let mut index_bytes = serde_json::to_vec(&index).unwrap();
-    index_bytes.push(b'\n');
     fs::write(path.join("functions.dump"), &dump).unwrap();
-    fs::write(path.join("functions.index.json"), &index_bytes).unwrap();
+    fs::write(path.join("functions.index.pb"), index_from_frames(&dump)).unwrap();
 
     let error = load_graph(
         &path,

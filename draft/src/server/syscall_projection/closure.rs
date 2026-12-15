@@ -262,7 +262,8 @@ pub(super) fn replay(
 ) -> Result<(String, Value)> {
     let directory = tests::private_state_directory();
     let mut server = Server::open(directory.path())?;
-    let id = snapshot_id(converted)?;
+    let id = catalog_key(converted)?;
+    let inputs = converted.publication_inputs()?;
     server.state.snapshots.insert(id.clone(), converted.clone());
     let program = consumer(source, facts, functions, converted, provider)?;
     let version = Server::unified_version_hash(&program)?.to_owned();
@@ -287,7 +288,8 @@ pub(super) fn replay(
     }
     if members.providers != BTreeSet::from([id.clone()])
         || members.receipt()
-            != json!([{"importer":snapshot_id(&program)?, "library":BUILTIN, "snapshot_id":id}])
+            != json!([{"importer":program.name, "library":BUILTIN,
+                "version_hash": inputs["version_hash"], "imports": inputs["imports"]}])
     {
         return Err(validation(
             "adapter walk and dependency resolution disagree",
@@ -342,7 +344,8 @@ pub(super) fn replay(
             };
             assert_eq!(failure["call_site"], site);
             assert_eq!(failure["target"], json!({"arch":TARGET.0,"os":TARGET.1}));
-            assert_eq!(failure["candidate_snapshot_id"], id);
+            assert_eq!(failure["candidate_version"], inputs["version_hash"]);
+            assert_eq!(failure["candidate_imports"], inputs["imports"]);
             assert_eq!(failure["impl_hash"], selected);
             assert_eq!(
                 failure["function_signature_hash"],

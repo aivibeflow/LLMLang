@@ -24,7 +24,7 @@ Use a flat relational schema without importHash:
 | type | Enum | native_package, shared_library_only, shared_library_first, static_library_only, static_library_first |
 | version | Optional<String> | Exact selected binding VersionHash for native_package; optional native-library version otherwise |
 
-Primary key: (library, type). A native_package slot is exactly its library name, with no aliases. Native declarations reference the exact (library, type) tuple; this avoids ambiguity if the same name is used with different policies. No platform selector is stored in IMPORTS. The version column records the selected dependency version, but is not part of the import key, caller implementation identity, or importing package VersionHash (ADR-075). For native_package a selected version is required in a published snapshot; an unresolved workspace may omit it only until selection. For native libraries version remains optional and constrains provider resolution when present.
+Primary key: (library, type). A native_package slot is exactly its library name, with no aliases. Native declarations reference the exact (library, type) tuple; this avoids ambiguity if the same name is used with different policies. No platform selector is stored in IMPORTS. The version column records the selected dependency version, but is not part of the import key, caller implementation identity, or importing package VersionHash (ADR-075). For native_package a selected version is required in a publication; an unresolved workspace may omit it only until selection. For native libraries version remains optional and constrains provider resolution when present.
 
 | type | Both forms available | Shared only available | Static only available | Neither available |
 | --- | --- | --- | --- | --- |
@@ -51,21 +51,21 @@ Example darwin_io import:
 {"library":"System","type":"shared_library_only"}
 ```
 
-Remove manifest dependencies in the new profile. A snapshot commits to the complete import rows, including selected versions. Distinguish snapshot identity from VersionHash: updating only IMPORTS.version creates a new immutable snapshot but preserves the importing package VersionHash. Preserve exact historical pins for supported replay. Canonical serialization is deterministic.
+Remove manifest dependencies in the new profile. Store complete import rows, including selected versions, in Protobuf. The JSON examples above show logical values for authoring and inspection. Updating only IMPORTS.version preserves the importing package VersionHash. Preserve exact historical pins for supported replay.
 
 ### Package call references and resolution
 
-Preserve qualified source paths, e.g. syscalls::write and darwin_io::write. The package component is the exact package name, not an alias. Resolve the import in the caller's own snapshot. External calls retain the required interface/contract identity and signature; a stable qualified interface name identifies the candidate in a newly selected provider version. Do not require the provider's interface revision hash to remain identical when its public contract changes compatibly. The exact required interface revision remains immutable, and the resolved candidate revision and ImplHash are recorded separately. Direct ImplHash pins remain exact under ADR-020; do not silently substitute by name.
+Preserve qualified source paths, e.g. syscalls::write and darwin_io::write. The package component is the exact package name, not an alias. Resolve the import in the caller's own publication. External calls retain the required interface/contract identity and signature; a stable qualified interface name identifies the candidate in a newly selected provider version. Do not require the provider's interface revision hash to remain identical when its public contract changes compatibly. The exact required interface revision remains immutable, and the resolved candidate revision and ImplHash are recorded separately. Direct ImplHash pins remain exact under ADR-020; do not silently substitute by name.
 
 A `native_package` import checks an exact version against the server's
 only active version of that LLMLang package. At any time, each
 `llmlang-server` instance has at most one active version and one current
-snapshot for an exact package name, shared across clients, workspaces
-and targets. Read the required pin from the caller's snapshot. Look up
+publication for an exact package name, shared across clients, workspaces
+and targets. Read the required pin from the caller's publication. Look up
 the name and require equality with `IMPORTS.version`. A missing package
 or mismatched pin gives `MissingDependency`. If required paths disagree
 on the pin, reject the conflict with both paths and versions. Matching
-paths share one package instance. Never search retained snapshots, use
+paths share one package instance. Never search history, use
 an implicit latest version, or load a second active version to satisfy
 a different caller. These checks follow the reachability rules below.
 The four foreign-library linkage policies retain their own selection
@@ -74,7 +74,7 @@ rules.
 Update `IMPORTS.version` through an atomic workspace change. A compatible
 change to the dependency version alone preserves the importing package's
 `VersionHash` and the caller's `ImplHash`. Rebuild and revalidate affected
-graphs. For replay, record the selected package version, snapshot,
+graphs. For replay, record the selected package name, version, import pins,
 interface revision, contract and concrete implementation in the build
 and verification receipts.
 
@@ -113,9 +113,16 @@ are unchanged and the evidence remains applicable.
 
 For each affected call site across all supported target bindings of the importing package, resolve the candidate interface and implementation from the proposed dependency version. Check signature, type/layout and effect compatibility. Establish that the new public interface contract satisfies the caller's exact required contract, not merely that the new implementation satisfies its own contract or that the new and old interface hashes match. In a simple pre/post model, prove RequiredPre implies NewPublicPre and RequiredPre AND NewPublicPost implies RequiredPost, with the appropriate input, old/new state, outcome and effect quantification. Separately establish the selected implementation's conformance to its provided contract and refinement of the new public interface contract. Reuse applicable evidence only. A changed interface revision may be accepted if all caller-specific obligations hold. Do not silently replace or weaken caller requirements; explicit caller requirement changes remain separate semantic edits subject to normal verification.
 
-Compute the affected closure from the changed import, including internal callers, callbacks, type/contract references and transitively affected proof dependencies. Do not restrict the full workspace gate to the currently selected host or build target. Recheck affected obligations or establish applicability of existing evidence to the exact candidate resolution. Preserve direct ImplHash pins. Record exact provider snapshot, interface revision, implementation, target, required contract and verification assumptions so that commit admits precisely the verified selection. Scoped verification, if supported, must not claim full-workspace success or bypass this gate.
+Compute the affected closure from the changed import, including internal callers, callbacks, type/contract references and transitively affected proof dependencies. Do not restrict the full workspace gate to the currently selected host or build target. Recheck affected obligations or establish applicability of existing evidence to the exact candidate resolution. Preserve direct ImplHash pins. Record the exact provider package, version, transitive pins, interface revision, implementation, target, required contract and verification assumptions so that commit admits precisely the verified selection. Scoped verification, if supported, must not claim full-workspace success or bypass this gate.
 
-If an interface is missing, compatibility is disproved, a required proof is absent/inconclusive/unsupported, or verification fails, verify must report failure and workspace.commit must reject the candidate atomically without publishing a new snapshot. Return actionable diagnostics identifying the changed import, previous and candidate versions and snapshot IDs, affected caller and call site, target, required and candidate contract identities, and failed obligations. Preserve the workspace for correction and the previously committed snapshot unchanged. Both operations must use the same compatibility rules and proof acceptance policy.
+A caller proof that depends only on the unchanged public contract
+remains valid after a compatible implementation replacement when its
+other premises hold. Check the new implementation against that contract.
+Evidence for a direct pin or for the previously resolved execution must
+still match the exact inputs it consumed. A reusable caller proof alone
+cannot authorize a different binding or a replay with changed inputs.
+
+If an interface is missing, compatibility is disproved, a required proof is absent/inconclusive/unsupported, or verification fails, verify must report failure and workspace.commit must reject the candidate atomically without changing the active publication. Return actionable diagnostics identifying the changed import, previous and candidate versions, selections, affected caller and call site, target, required and candidate contract identities, and failed obligations. Preserve the workspace for correction and the previous publication unchanged. Both operations must use the same compatibility rules and proof acceptance policy.
 
 ### Reachability and target selection
 
@@ -155,25 +162,29 @@ Apply [ADR-079](079-release-only-package-migration.md) to these steps. Only rele
 require supported migration. Agents adapt active development packages to
 the current format for small unambiguous changes.
 
-1. Introduce a new SPG profile and canonical flat import encoding, including protobuf/table dumps, JSON projections, indexes and snapshot hashing. Keep the readers needed for supported release inputs.
-2. Convert manifest dependency pairs into native_package imports; migrate exact historical pins to IMPORTS.version using the old-to-new version mapping and retain historical replay metadata. Convert legacy native imports to static_library_only or shared_library_only according to proven linkage; resolve legacy system_library records using the target SDK and provider metadata, rejecting ambiguous mappings. Do not introduce fallback during migration unless explicitly requested as a new import policy. Update foreign declarations to explicit callingConvention only when the legacy ABI mapping is proven lossless for its target; reject ambiguous mappings. Recompute affected hashes, references, snapshots, obligations and receipts. Keep archived inputs immutable and emit identity mapping. Do not reuse stale proofs.
-3. Update Toolchain, MCP authoring, package publication, catalog validation and bootstrap readers/builders; preserve expected-revision and atomic ChangeSet validation. Replace manifest dependency mutation with snapshot-scoped import operations or compatibility adapters.
+1. Introduce a new SPG profile and canonical flat import encoding, including Protobuf table dumps and indexes, optional JSON projections and exact build receipts. Keep the readers needed for supported release inputs.
+2. Convert manifest dependency pairs into native_package imports; migrate exact historical pins to IMPORTS.version using the old-to-new version mapping and retain historical replay metadata. Convert legacy native imports to static_library_only or shared_library_only according to proven linkage; resolve legacy system_library records using the target SDK and provider metadata, rejecting ambiguous mappings. Do not introduce fallback during migration unless explicitly requested as a new import policy. Update foreign declarations to explicit callingConvention only when the legacy ABI mapping is proven lossless for its target; reject ambiguous mappings. Recompute affected hashes, references, obligations and receipts. Keep archived inputs immutable and emit identity mapping. Do not reuse stale proofs.
+3. Update Toolchain, MCP authoring, package publication, catalog validation and bootstrap readers/builders; preserve expected-revision and atomic ChangeSet validation. Replace manifest dependency mutation with package-scoped import operations or compatibility adapters.
 4. Regenerate shipped packages and fixtures after PR #1066 or adapt to its final merged version. Update RFC, schema, glossary, ADR index and affected ADRs; document profile migration and rollback.
 5. Implement and test target-reachable dependency closure and deterministic ABI resolution across supported targets.
 
 ## Acceptance tests
 
-- Round-trip all five import types, with the version column and without importHash; reject duplicate import keys, missing selected package versions in published snapshots, unknown types, invalid foreign import types, missing conventions and unresolved/ambiguous paths. Verify that system-provided static and shared libraries need no separate import type.
+- Round-trip all five import types, with the version column and without importHash; reject duplicate import keys, missing selected package versions in publications, unknown types, invalid foreign import types, missing conventions and unresolved/ambiguous paths. Verify that system-provided static and shared libraries need no separate import type.
 - Exercise every cell of the native linkage selection matrix, target/provider eligibility, deterministic selection among candidates, and rejection of fallback after post-selection verification failure. Confirm that receipts record actual linkage and artifact identity, import declaration tuples distinguish policies, and choosing a permitted alternative alone preserves foreign declaration identity.
 - Build the same stdlib consumer for Linux x86_64 and macOS aarch64; each build succeeds with the opposite backend absent and fails with its own required backend absent. Verify native System linkage only on the macOS path in this fixture.
 - Exercise open, read, write, close, cleanup and error handling; include type/contract-only imports and initialization roots.
-- Verify transitive closure, cycles, callbacks, automatic compatibility validation on selected version changes, immutable snapshot replay and deterministic dumps.
-- For A importing B, replace B's selected C while B retains its VersionHash. Verify A against the new resolved graph and reject a stale commit prepared against the earlier B snapshot. Keep the old snapshot available only as history. Check a diamond with two incompatible pins to C and require the same conflict in either traversal order.
-- Test verify and workspace.commit against the same candidate dependency upgrade: compatible changed interface accepted, strengthened precondition or weakened caller-required guarantee rejected, missing interface and inconclusive proof rejected, and an incompatible non-host target rejected. Verify is non-publishing; failed commit leaves the prior snapshot unchanged. Change the candidate or resolved dependency after successful verify and require revalidation before commit. Test reuse of unchanged applicable evidence and consistent diagnostics.
-- Change a resolved dependency version without changing semantic references; confirm snapshot and resolution receipt change while importing VersionHash and caller identity remain unchanged. Automatically revalidate affected compatibility and evidence; reject incompatible rebinding. Test compatible changed interface revisions, not just identical hashes.
+- Verify transitive closure, cycles, callbacks, automatic compatibility validation on selected version changes, exact input replay and deterministic dumps.
+- For A importing B, replace B's selected C while B retains its VersionHash. Verify A against the new resolved graph and reject a stale commit prepared against the earlier selection of C. Keep old inputs outside the live catalog. Check a diamond with two incompatible pins to C and require the same conflict in either traversal order.
+- Test verify and workspace.commit against the same candidate dependency upgrade: compatible changed interface accepted, strengthened precondition or weakened caller-required guarantee rejected, missing interface and inconclusive proof rejected, and an incompatible non-host target rejected. Verify is non-publishing; failed commit leaves the prior publication unchanged. Change the candidate or resolved dependency after successful verify and require revalidation before commit. Test reuse of unchanged applicable evidence and consistent diagnostics.
+- Change a resolved dependency version without changing semantic references; confirm the import row and affected resolution receipt change while importing VersionHash and caller identity remain unchanged. Automatically revalidate affected compatibility and evidence; reject incompatible rebinding. Test compatible changed interface revisions, not just identical hashes.
 - Use two foreign symbols with different supported conventions in one library import; check target ABI lowering and reject unsupported conventions. Cross-build rather than use host ABI.
 - Migrate released inputs and verify scoped replay, hash mapping, rollback, MCP transport and bootstrap regression suites.
 
-## Scope of this draft
+## Implementation status
 
-This is an accepted architectural decision; implementation is pending. No schema, production package, implementation or generated fixture has been modified. Implementation details, supported convention registry and canonical qualified-path grammar require follow-up specification and validation before implementation acceptance.
+The [unified profile](implementation-073-075-unified-profile.md) specifies
+the import rows and target walk. The conformance server checks publication,
+replay and selected ABI cases. Production adoption still requires the
+remaining convention, cross-target and migration evidence in the
+[implementation plan](../../plan-adr.md).

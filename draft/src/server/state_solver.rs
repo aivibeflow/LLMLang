@@ -8,11 +8,8 @@ use serde_json::{json, Map, Value};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
-use std::fs;
-use std::io::Write as _;
 use std::os::unix::ffi::OsStrExt;
-use std::os::unix::fs::DirBuilderExt;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
 const BATCH_LIMIT: Duration = Duration::from_secs(30);
@@ -1222,31 +1219,15 @@ impl Cache {
     }
 
     fn read(&self, key: &str) -> Option<Vec<Value>> {
-        let receipt: Value =
-            serde_json::from_slice(&fs::read(self.directory.join(key)).ok()?).ok()?;
-        let rows = receipt["rows"].as_array()?;
-        let intact = receipt["digest"] == digest(json!([key, rows])).ok()?;
-        (intact && verified_rows(rows)).then(|| rows.clone())
+        let Value::Array(rows) = super::proof_receipts::read_receipt(&self.directory, key, "rows")? else {
+            return None;
+        };
+        verified_rows(&rows).then_some(rows)
     }
 
     fn save(&self, key: &str, rows: &[Value]) {
-        fn write(directory: &Path, key: &str, proof: &Value) -> std::io::Result<()> {
-            let mut builder = fs::DirBuilder::new();
-            builder.mode(0o700).recursive(true).create(directory)?;
-            let mut pending = tempfile::NamedTempFile::new_in(directory)?;
-            serde_json::to_writer(&mut pending, proof)?;
-            pending.flush()?;
-            pending.persist(directory.join(key))?;
-            Ok(())
-        }
         if verified_rows(rows) {
-            if let Ok(integrity) = digest(json!([key, rows])) {
-                let _ = write(
-                    &self.directory,
-                    key,
-                    &json!({"digest": integrity, "rows": rows}),
-                );
-            }
+            super::proof_receipts::save_receipt(&self.directory, key, "rows", &json!(rows));
         }
     }
 }

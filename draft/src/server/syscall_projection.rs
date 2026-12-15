@@ -364,7 +364,7 @@ fn load_publication(name: &str) -> Result<(Program, String)> {
 /// provider is converted. RF-15 still blocks publication of the consumer.
 fn convert_provider(old_id: &str) -> Result<(Program, Value)> {
     let directory = tests::private_state_directory();
-    let mut server = Server::open_with_store(directory.path(), StateStore::Json)?;
+    let mut server = Server::open_with_store(directory.path(), StateStore::File)?;
     let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages/builtin");
     let receipt = server.import(&source)?;
     if receipt["snapshot_id"] != old_id {
@@ -377,15 +377,21 @@ fn convert_provider(old_id: &str) -> Result<(Program, Value)> {
     write_atomic(&directory.path().join("state.json"), &server.state)?;
     drop(server);
     let converted = Server::migrate_unified_copy(directory.path(), None, None)?;
-    let new_id = field(&converted["snapshot_ids"], old_id)?;
-    let reopened = Server::open_with_store(directory.path(), StateStore::Json)?;
+    let inputs = &converted["publications"][old_id];
+    let key = unified_key(field(inputs, "package")?);
+    let reopened = Server::open_with_store(directory.path(), StateStore::File)?;
     let provider = reopened
         .state
         .snapshots
-        .get(new_id)
+        .get(&key)
         .ok_or_else(|| validation("missing converted provider"))?
         .clone();
-    let mapping: Value = read_json(&directory.path().join("migration-mapping.json"))?;
+    let mapping: Value = read_object(&directory.path().join(migration::MAPPING_FILE))?;
+    if inputs["version_hash"] != Server::unified_version_hash(&provider)?
+        || inputs["imports"] != provider.publication_inputs()?["imports"]
+    {
+        return Err(validation("migration report differs from converted provider"));
+    }
     check_mapping(&mapping, old_id, &provider)?;
     publication::check_import(&reopened, &provider)?;
     Ok((provider, mapping))
@@ -397,11 +403,11 @@ fn check_mapping(mapping: &Value, previous: &str, provider: &Program) -> Result<
     };
     if record["package"] != BUILTIN
         || record["old_snapshot_id"] != previous
-        || record["new_snapshot_id"] != snapshot_id(provider)?
+        || record["import_pins"] != provider.publication_inputs()?["imports"]
         || record["new_version_hash"] != Server::unified_version_hash(provider)?
     {
         return Err(validation(
-            "provider mapping does not identify the selected snapshots",
+            "provider mapping differs from the selected inputs",
         ));
     }
     Ok(())
@@ -559,7 +565,7 @@ fn candidate_distinguishes_adapter_changes_and_rejects_noncanonical_transfers() 
     for field in [
         "package",
         "old_snapshot_id",
-        "new_snapshot_id",
+        "import_pins",
         "new_version_hash",
     ] {
         let mut stale = mapping.clone();

@@ -23,6 +23,8 @@ mod graph;
 pub use graph::*;
 mod language_version;
 mod record;
+mod storage;
+pub use storage::{decode_object, encode_object};
 pub use record::{SchedulingEffectEvidence, SchedulingExclusionCheck};
 use language_version::check_manifest;
 pub use language_version::{
@@ -43,7 +45,6 @@ pub use signature::{
 };
 
 pub use record::content_hash;
-pub use record::unified_snapshot_id;
 mod verification_certificate;
 pub use verification_certificate::VerificationCertificate;
 use record::{
@@ -77,7 +78,8 @@ pub const TABLES: [&str; 15] = [
     "versions",
 ];
 
-const MANIFEST: &str = "manifest.json";
+const HISTORICAL_MANIFEST: &str = "manifest.json";
+const UNIFIED_MANIFEST: &str = "manifest.pb";
 const MAGIC: &[u8; 8] = b"LLSPG\x0b\r\n";
 const HEADER: u64 = 40;
 const MAX_RECORD: usize = 1 << 20;
@@ -127,7 +129,9 @@ pub fn target_scope(row: &Value) -> Result<(&str, &str)> {
     }
     Ok((arch, os))
 }
-const MAX_METADATA: usize = 16 << 20;
+
+/// Per-file bound for package manifests, indexes and package metadata.
+pub const MAX_METADATA: usize = 16 << 20;
 
 pub type Rows = BTreeMap<String, Value>;
 pub type Tables = BTreeMap<String, Rows>;
@@ -307,36 +311,29 @@ struct PackageManifest {
     dependencies: BTreeMap<String, String>,
 }
 
-/// The exact on-disk manifest of a unified-profile package (specification
-/// section 5.2): exactly these three members, in this order, with the
-/// `profile` member equal to the `language_version` value (I-2). A
-/// `dependencies` member is prohibited, empty or not (R-1).
-#[derive(Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct UnifiedPackageManifest {
-    profile: String,
-    language_version: String,
-    language_component_registry_digest: String,
-}
-
+/// The manifest alone selects the profile. Require the matching encoding and
+/// reject ambiguous inputs before inspecting any table or derived index.
 fn read_manifest(path: &Path, supported_versions: &[&str]) -> Result<(Manifest, WireProfile)> {
-    let data = read_metadata(&path.join(MANIFEST))?;
-    let manifest: PackageManifest = serde_json::from_slice(&data)?;
-    let result = Manifest {
-        language_version: manifest.language_version,
-        language_component_registry_digest: manifest.language_component_registry_digest,
-        dependencies: manifest.dependencies,
+    let historical = path.join(HISTORICAL_MANIFEST);
+    let unified = path.join(UNIFIED_MANIFEST);
+    let (result, profile) = if unified.try_exists()? {
+        if historical.try_exists()? {
+            return Err(invalid("multiple package manifests"));
+        }
+        let manifest = storage::decode_manifest(&read_metadata(&unified)?)?;
+        (manifest, WireProfile::Unified)
+    } else {
+        let manifest: PackageManifest = serde_json::from_slice(&read_metadata(&historical)?)?;
+        let profile = WireProfile::identify(&manifest.profile, &manifest.language_version)?;
+        if profile == WireProfile::Unified {
+            return Err(invalid("a unified profile requires a Protobuf manifest"));
+        }
+        (Manifest {
+            language_version: manifest.language_version,
+            language_component_registry_digest: manifest.language_component_registry_digest,
+            dependencies: manifest.dependencies,
+        }, profile)
     };
-    let profile = WireProfile::identify(&manifest.profile, &result.language_version)?;
-    if profile == WireProfile::Unified {
-        // Rule R-1: a unified manifest carries exactly the three permitted
-        // members; a dependencies member, even an empty one, is rejected.
-        serde_json::from_slice::<UnifiedPackageManifest>(&data).map_err(|_| {
-            invalid(
-                "a unified profile manifest carries exactly the profile, language_version and language_component_registry_digest members",
-            )
-        })?;
-    }
     check_manifest(&result, supported_versions)?;
     Ok((result, profile))
 }
@@ -355,12 +352,16 @@ fn read_package_manifest(path: &Path, supported_versions: &[&str]) -> Result<(Ma
             let name = entry?.file_name().to_string_lossy().into_owned();
             if let Some(table) = name
                 .strip_suffix(".dump")
+                .or_else(|| name.strip_suffix(".index.pb"))
                 .or_else(|| name.strip_suffix(".index.json"))
             {
                 if !expected.contains(table) {
                     return Err(invalid(format!(
                         "unified profile package carries the unexpected table {table}"
                     )));
+                }
+                if name.ends_with(".index.json") {
+                    return Err(invalid(format!("unexpected JSON index for unified table {table}")));
                 }
             }
         }
@@ -426,15 +427,10 @@ pub fn save(path: &Path, package: &Package, options: SaveOptions) -> Result<()> 
         package_profile(&package.manifest, &package.tables)?
     };
     if unified {
-        let manifest = UnifiedPackageManifest {
-            profile: package.manifest.language_version.clone(),
-            language_version: package.manifest.language_version.clone(),
-            language_component_registry_digest: package
-                .manifest
-                .language_component_registry_digest
-                .clone(),
-        };
-        write_json(File::create(staging.path().join(MANIFEST))?, &manifest)?;
+        write_metadata(
+            File::create(staging.path().join(UNIFIED_MANIFEST))?,
+            &storage::encode_manifest(&package.manifest),
+        )?;
     } else {
         let manifest = PackageManifest {
             profile: profile.name().into(),
@@ -445,7 +441,10 @@ pub fn save(path: &Path, package: &Package, options: SaveOptions) -> Result<()> 
                 .clone(),
             dependencies: package.manifest.dependencies.clone(),
         };
-        write_json(File::create(staging.path().join(MANIFEST))?, &manifest)?;
+        write_metadata(
+            File::create(staging.path().join(HISTORICAL_MANIFEST))?,
+            &json_bytes(&manifest)?,
+        )?;
     }
     for table in profile_tables {
         let rows = &package.tables[table];
@@ -483,7 +482,7 @@ pub fn save(path: &Path, package: &Package, options: SaveOptions) -> Result<()> 
         }
         dump.flush()?;
         text.finish()?;
-        write_index(staging.path(), table, &index)?;
+        write_index(staging.path(), profile, table, &index)?;
     }
     publish(staging, path)
 }
@@ -507,7 +506,7 @@ pub fn load(path: &Path, supported_versions: &[&str], options: LoadOptions<'_>) 
     };
     let mut tables = Tables::new();
     for table in profile.tables() {
-        let expected = read_index(path, table)?;
+        let expected = read_index(path, profile, table)?;
         let mut rows = Rows::new();
         let mut output = TextDump::open(
             text.as_ref().map_or(path, |(stage, _)| stage.path()),
@@ -571,8 +570,8 @@ fn decode_unified_row(table: &str, raw: &[u8]) -> Result<(String, Value)> {
 
 /// The text projection of a unified row. IMPORTS keeps its canonical logical
 /// row, whose members equal the message's Protobuf JSON names; FUNCTIONS and
-/// VERSIONS render the Protobuf JSON members with the carried bytes embedded
-/// as their documents (specification section 5.9).
+/// VERSIONS render their nested Protobuf fields as logical documents
+/// (specification section 5.9).
 fn unified_row_text(table: &str, row: &Value) -> Result<Value> {
     match table {
         "imports" => Ok(row.clone()),
@@ -593,10 +592,10 @@ fn check_semantic_record(
     if profile == WireProfile::Unified {
         match table {
             "imports" => {
-                // The unified IMPORTS row is the canonical flat `Import` JSON
+                // The unified IMPORTS row is the canonical flat `Import`
                 // keyed by `(library, type)`; unknown or excluded columns fail
                 // the strict deserialization. The caller states the package
-                // state: a stored unified package is a published snapshot, so
+                // state. A stored unified package is published, so
                 // a native_package row must carry its selected version
                 // (U-IMP-3), while an in-memory workspace candidate may still
                 // be unresolved until selection.
@@ -642,7 +641,7 @@ fn check_semantic_record(
                 // The unified VERSIONS row is self-verifying: the strict
                 // two-column parse rejects the historical version and
                 // binding_hash columns (U-VER-1), the recomputation hashes
-                // the exact carried manifest bytes and rejects any
+                // the canonical logical projection and rejects any
                 // substitution (U-VER-2), and the document must be the
                 // canonical projection under the strict schema (U-VER-3).
                 // The selected profile equals the package manifest's
@@ -675,11 +674,9 @@ fn check_semantic_record(
                 // unknown or missing columns, the primary key and both hash
                 // columns carry the repository digest spelling (T-2, T-4),
                 // the name is an ASCII identifier and the initializer is
-                // nonempty ASCII. The U-SV-2 hash binding over the owning
-                // package name needs the explicit package name of admission
-                // (U-SV-5); graph admission binds it and fails closed for
-                // the unified profile until that increment (plan items
-                // 034+). The table carries no version stamp (U-SV-3).
+                // nonempty ASCII. Named graph admission separately checks
+                // the candidate owner binding. Its identity formula remains
+                // open. The table carries no version stamp (U-SV-3).
                 return record::validate_unified_static_variable(key, row);
             }
             _ => {}
@@ -772,7 +769,7 @@ pub fn rebuild_index(path: &Path, supported_versions: &[&str], table: &str) -> R
         }
         Ok(())
     })?;
-    write_index(path, table, &index)?;
+    write_index(path, profile, table, &index)?;
     Ok(index)
 }
 
@@ -788,7 +785,7 @@ pub fn load_record(
     let (manifest, profile) = read_manifest(path, supported_versions)?;
     check_table(profile, table)?;
     check_hash(hash)?;
-    let index = read_index(path, table)?;
+    let index = read_index(path, profile, table)?;
     let Some(&offset) = index.get(hash) else {
         return Ok(None);
     };
@@ -978,30 +975,36 @@ fn dump_path(path: &Path, table: &str) -> std::path::PathBuf {
     path.join(format!("{table}.dump"))
 }
 
-fn index_path(path: &Path, table: &str) -> std::path::PathBuf {
-    path.join(format!("{table}.index.json"))
+fn index_path(path: &Path, profile: WireProfile, table: &str) -> std::path::PathBuf {
+    let extension = if profile == WireProfile::Unified { "pb" } else { "json" };
+    path.join(format!("{table}.index.{extension}"))
 }
 
 fn json_bytes(value: &impl Serialize) -> Result<Vec<u8>> {
     let mut bytes = serde_json::to_vec(value)?;
     bytes.push(b'\n');
-    if bytes.len() > MAX_METADATA {
-        return Err(invalid("metadata exceeds byte limit"));
-    }
     Ok(bytes)
 }
 
-fn write_json(mut output: impl Write, value: &impl Serialize) -> Result<()> {
-    output.write_all(&json_bytes(value)?)?;
+fn write_metadata(mut output: impl Write, bytes: &[u8]) -> Result<()> {
+    if bytes.len() > MAX_METADATA {
+        return Err(invalid("metadata exceeds byte limit"));
+    }
+    output.write_all(bytes)?;
     Ok(())
 }
 
-fn read_index(path: &Path, table: &str) -> Result<Index> {
-    let data = read_metadata(&index_path(path, table))?;
-    let index: Index = serde_json::from_slice(&data)?;
-    if json_bytes(&index)? != data {
-        return Err(invalid(format!("{table}: noncanonical index")));
-    }
+fn read_index(path: &Path, profile: WireProfile, table: &str) -> Result<Index> {
+    let data = read_metadata(&index_path(path, profile, table))?;
+    let index = if profile == WireProfile::Unified {
+        storage::decode_index(&data)?
+    } else {
+        let index: Index = serde_json::from_slice(&data)?;
+        if json_bytes(&index)? != data {
+            return Err(invalid(format!("{table}: noncanonical index")));
+        }
+        index
+    };
     for (hash, &offset) in &index {
         check_hash(hash)?;
         if offset < MAGIC.len() as u64 {
@@ -1011,10 +1014,15 @@ fn read_index(path: &Path, table: &str) -> Result<Index> {
     Ok(index)
 }
 
-fn write_index(path: &Path, table: &str, index: &Index) -> Result<()> {
+fn write_index(path: &Path, profile: WireProfile, table: &str, index: &Index) -> Result<()> {
+    let bytes = if profile == WireProfile::Unified {
+        storage::encode_index(index)?
+    } else {
+        json_bytes(index)?
+    };
     let mut file = NamedTempFile::new_in(path)?;
-    write_json(&mut file, index)?;
-    file.persist(index_path(path, table))
+    write_metadata(&mut file, &bytes)?;
+    file.persist(index_path(path, profile, table))
         .map_err(|error| error.error)?;
     Ok(())
 }

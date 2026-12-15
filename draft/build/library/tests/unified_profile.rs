@@ -27,20 +27,43 @@ fn unified_tables() -> Vec<&'static str> {
 
 /// Write a minimal empty package directory with a handcrafted manifest, so a
 /// test can exercise any manifest shape without the writer's own spellings.
-fn write_empty_package(path: &Path, manifest: &str) {
+fn write_empty_package(path: &Path, manifest: &[u8]) {
     fs::create_dir_all(path).unwrap();
-    fs::write(path.join("manifest.json"), format!("{manifest}\n")).unwrap();
+    fs::write(path.join("manifest.pb"), manifest).unwrap();
     for table in unified_tables() {
         fs::write(path.join(format!("{table}.dump")), DUMP_MAGIC).unwrap();
-        fs::write(path.join(format!("{table}.index.json")), "{}\n").unwrap();
+        fs::write(path.join(format!("{table}.index.pb")), []).unwrap();
     }
 }
 
-fn unified_manifest(edition: &str) -> String {
-    format!(
-        r#"{{"profile":"{edition}","language_version":"{edition}","language_component_registry_digest":"{}"}}"#,
-        language_component_registry_digest()
-    )
+fn unified_manifest(edition: &str) -> Vec<u8> {
+    let mut bytes = Vec::new();
+    prost::encoding::string::encode(1, &edition.into(), &mut bytes);
+    prost::encoding::string::encode(2, &edition.into(), &mut bytes);
+    prost::encoding::string::encode(3, &language_component_registry_digest(), &mut bytes);
+    bytes
+}
+
+// Decode independently from the package reader to compare the writer's
+// actual index against the hashes and offsets of its frames.
+fn parse_index(bytes: &[u8]) -> llmlang_spg::Index {
+    use prost::Message;
+    #[derive(Message)]
+    struct IndexEntry {
+        #[prost(bytes, tag = "1")]
+        hash: Vec<u8>,
+        #[prost(uint64, tag = "2")]
+        offset: u64,
+    }
+    #[derive(Message)]
+    struct Index {
+        #[prost(message, repeated, tag = "1")]
+        entries: Vec<IndexEntry>,
+    }
+    let index = Index::decode(bytes).unwrap();
+    assert_eq!(index.encode_to_vec(), bytes);
+    assert!(index.entries.windows(2).all(|pair| pair[0].hash < pair[1].hash));
+    index.entries.into_iter().map(|e| (hex::encode(e.hash), e.offset)).collect()
 }
 
 fn historical_manifest(name: &str, edition: &str) -> String {
@@ -92,11 +115,6 @@ fn manifest_members_identify_the_registered_profiles() {
             "unsupported repository profile",
         ),
         (
-            // An unsupported edition never identifies a profile instance.
-            unified_manifest("3.0.0.0.0"),
-            "unsupported language_version",
-        ),
-        (
             historical_manifest("llmlang.spg.tables.v16", CALLABLE_EFFECTS_LANGUAGE_VERSION),
             "unsupported repository profile",
         ),
@@ -107,10 +125,15 @@ fn manifest_members_identify_the_registered_profiles() {
     ];
     for (index, (manifest, message)) in rejects.iter().enumerate() {
         let path = root.path().join(format!("reject-{index}"));
-        write_empty_package(&path, manifest);
+        fs::create_dir_all(&path).unwrap();
+        fs::write(path.join("manifest.json"), manifest).unwrap();
         let error = load(&path, &versions, LoadOptions::default()).unwrap_err();
         assert!(error.to_string().contains(message), "{error}");
     }
+    let path = root.path().join("unsupported-edition");
+    write_empty_package(&path, &unified_manifest("3.0.0.0.0"));
+    let error = load(&path, &versions, LoadOptions::default()).unwrap_err();
+    assert!(error.to_string().contains("unsupported language_version"), "{error}");
 }
 
 #[test]
@@ -182,11 +205,8 @@ fn complete_package_with_an_empty_imports_table_round_trips() {
             DUMP_MAGIC,
             "{table} dump"
         );
-        assert_eq!(
-            fs::read_to_string(path.join(format!("{table}.index.json"))).unwrap(),
-            "{}\n",
-            "{table} index"
-        );
+        assert!(fs::read(path.join(format!("{table}.index.pb"))).unwrap().is_empty());
+        assert!(!path.join(format!("{table}.index.json")).exists());
     }
     let versions = &[CALLABLE_EFFECTS_LANGUAGE_VERSION];
     let loaded = load(&path, versions, LoadOptions::default()).unwrap();
@@ -241,21 +261,44 @@ fn manifests_reject_members_that_no_profile_admits() {
     // back to a historical reading.
     let root = tempfile::tempdir().unwrap();
     let path = root.path().join("unified-unknown-member");
-    let manifest = format!(
-        r#"{{"profile":"{}","language_version":"{}","language_component_registry_digest":"{}","imports_hint":{{}}}}"#,
-        CALLABLE_EFFECTS_LANGUAGE_VERSION,
-        CALLABLE_EFFECTS_LANGUAGE_VERSION,
-        language_component_registry_digest()
-    );
+    let mut manifest = unified_manifest(CALLABLE_EFFECTS_LANGUAGE_VERSION);
+    prost::encoding::string::encode(5, &"imports_hint".into(), &mut manifest);
     write_empty_package(&path, &manifest);
-    let error = load(
-        &path,
-        &[CALLABLE_EFFECTS_LANGUAGE_VERSION],
-        LoadOptions::default(),
-    )
-    .unwrap_err()
-    .to_string();
-    assert!(error.contains("unknown field `imports_hint`"), "{error}");
+    let error = load(&path, SUPPORTED_LANGUAGE_VERSIONS, LoadOptions::default()).unwrap_err();
+    assert!(error.to_string().contains("noncanonical unified manifest"), "{error}");
+}
+
+#[test]
+fn unified_packages_refuse_missing_duplicate_or_mixed_manifest_fields() {
+    let root = tempfile::tempdir().unwrap();
+    let path = root.path().join("unified");
+    let edition = CALLABLE_EFFECTS_LANGUAGE_VERSION;
+    let valid = unified_manifest(edition);
+    let mut duplicate = valid.clone();
+    prost::encoding::string::encode(1, &edition.into(), &mut duplicate);
+    let mut wrong = valid.clone();
+    wrong[2] ^= 1; // Profile and edition disagree.
+    let invalid = || load(&path, SUPPORTED_LANGUAGE_VERSIONS, LoadOptions::default()).is_err();
+    for bytes in [duplicate, wrong, valid[edition.len() + 2..].to_vec(), b"{}".to_vec()] {
+        write_empty_package(&path, &bytes);
+        assert!(invalid());
+    }
+    write_empty_package(&path, &valid);
+    fs::write(path.join("manifest.json"), historical_manifest("llmlang.spg.tables.v15", edition)).unwrap();
+    assert!(invalid());
+    fs::remove_file(path.join("manifest.pb")).unwrap();
+    let obsolete = serde_json::json!({
+        "profile": edition,
+        "language_version": edition,
+        "language_component_registry_digest": language_component_registry_digest(),
+    });
+    fs::write(path.join("manifest.json"), obsolete.to_string()).unwrap();
+    let error = load(&path, SUPPORTED_LANGUAGE_VERSIONS, LoadOptions::default()).unwrap_err();
+    assert!(error.to_string().contains("requires a Protobuf manifest"), "{error}");
+    fs::remove_file(path.join("manifest.json")).unwrap();
+    write_empty_package(&path, &valid);
+    fs::write(path.join("functions.index.json"), b"{}\n").unwrap();
+    assert!(invalid());
 }
 
 fn unified_import_fixtures() -> Vec<llmlang_spg::unified_imports::Import> {
@@ -303,16 +346,11 @@ fn all_five_import_types_round_trip_through_the_unified_read_path() {
 
     // The stored manifest carries exactly the three members of the unified
     // shape, with the profile member equal to the language version.
-    let stored = fs::read_to_string(path.join("manifest.json")).unwrap();
     assert_eq!(
-        stored,
-        format!(
-            r#"{{"profile":"{}","language_version":"{}","language_component_registry_digest":"{}"}}"#,
-            CALLABLE_EFFECTS_LANGUAGE_VERSION,
-            CALLABLE_EFFECTS_LANGUAGE_VERSION,
-            language_component_registry_digest()
-        ) + "\n"
+        fs::read(path.join("manifest.pb")).unwrap(),
+        unified_manifest(CALLABLE_EFFECTS_LANGUAGE_VERSION)
     );
+    assert!(!path.join("manifest.json").exists());
 
     let versions = &[CALLABLE_EFFECTS_LANGUAGE_VERSION];
     let loaded = load(&path, versions, LoadOptions::default()).unwrap();
@@ -395,29 +433,15 @@ fn unified_manifests_reject_the_dependencies_member_even_when_empty() {
     // Rule R-1: a dependencies member, empty or not, is rejected before any
     // table is read.
     let root = tempfile::tempdir().unwrap();
-    for (name, dependencies) in [("empty", "{}"), ("filled", r#"{"builtin":"0.4.32"}"#)] {
+    for (name, dependencies) in [("empty", ""), ("filled", "builtin")] {
         let path = root.path().join(format!("deps-{name}"));
-        let manifest = format!(
-            r#"{{"profile":"{}","language_version":"{}","language_component_registry_digest":"{}","dependencies":{}}}"#,
-            CALLABLE_EFFECTS_LANGUAGE_VERSION,
-            CALLABLE_EFFECTS_LANGUAGE_VERSION,
-            language_component_registry_digest(),
-            dependencies
-        );
+        let mut manifest = unified_manifest(CALLABLE_EFFECTS_LANGUAGE_VERSION);
+        // Even a length-delimited empty field after the three required
+        // fields must fail instead of introducing a second source of pins.
+        prost::encoding::string::encode(4, &dependencies.into(), &mut manifest);
         write_empty_package(&path, &manifest);
-        let error = load(
-            &path,
-            &[CALLABLE_EFFECTS_LANGUAGE_VERSION],
-            LoadOptions::default(),
-        )
-        .unwrap_err()
-        .to_string();
-        assert!(
-            error.contains(
-                "carries exactly the profile, language_version and language_component_registry_digest"
-            ),
-            "{error}"
-        );
+        let error = load(&path, SUPPORTED_LANGUAGE_VERSIONS, LoadOptions::default()).unwrap_err();
+        assert!(error.to_string().contains("noncanonical unified manifest"), "{error}");
     }
 }
 
@@ -1110,8 +1134,7 @@ fn canonical_projection_envelope_round_trips_through_the_wire() {
     assert_eq!(stored["canonical_body"], envelope);
     assert_eq!(stored["body_hash"], serde_json::json!(function.body_hash));
 
-    // The wire envelope bytes decode back to the same document, and the
-    // typed projection reader reconstructs the projected body and identity.
+    // Reconstruct the canonical hash preimage from the decoded logical body.
     let bytes = encode_body(&stored["canonical_body"]).unwrap();
     assert_eq!(decode_body(&bytes).unwrap(), envelope);
     let decoded = AstEnvelope::decode(&bytes).unwrap();
@@ -1521,7 +1544,7 @@ fn complete_unified_package() -> llmlang_spg::Package {
             }),
         );
 
-    // Static variables with real U-SV-2 identities over the structure row.
+    // Static variables with candidate U-SV-2 identities over the structure row.
     let static_hash = |name: &str, initializer: &str| {
         llmlang_spg::semantic_identity::static_variable_hash(
             "example.pkg",
@@ -1833,16 +1856,11 @@ fn complete_unified_package_round_trips_through_every_table() {
     save(&path, &package, SaveOptions { write_text_dump: true }).unwrap();
 
     // The stored manifest carries exactly the three unified members.
-    let stored = fs::read_to_string(path.join("manifest.json")).unwrap();
     assert_eq!(
-        stored,
-        format!(
-            r#"{{"profile":"{}","language_version":"{}","language_component_registry_digest":"{}"}}"#,
-            CALLABLE_EFFECTS_LANGUAGE_VERSION,
-            CALLABLE_EFFECTS_LANGUAGE_VERSION,
-            language_component_registry_digest()
-        ) + "\n"
+        fs::read(path.join("manifest.pb")).unwrap(),
+        unified_manifest(CALLABLE_EFFECTS_LANGUAGE_VERSION)
     );
+    assert!(!path.join("manifest.json").exists());
 
     let versions = &[CALLABLE_EFFECTS_LANGUAGE_VERSION];
     let loaded = load(&path, versions, LoadOptions::default()).unwrap();
@@ -1945,7 +1963,7 @@ fn unified_dumps_are_deterministic_and_rejections_leave_no_directory() {
         .unwrap_err()
         .to_string();
     assert!(error.contains("unexpected table legacy"), "{error}");
-    for name in ["legacy.dump", "legacy.index.json"] {
+    for name in ["legacy.dump", "legacy.index.pb", "legacy.index.json"] {
         fs::write(extra.join(name), DUMP_MAGIC).unwrap();
         let error = llmlang_spg::load_graph(
             &extra, &[CALLABLE_EFFECTS_LANGUAGE_VERSION], Default::default(),
@@ -2011,7 +2029,7 @@ fn indexes_are_deterministic_across_saves() {
     save(&first, &package, SaveOptions { write_text_dump: true }).unwrap();
     save(&second, &package, SaveOptions { write_text_dump: true }).unwrap();
     for table in unified_tables() {
-        let name = format!("{table}.index.json");
+        let name = format!("{table}.index.pb");
         let first_bytes = fs::read(first.join(&name)).unwrap();
         let second_bytes = fs::read(second.join(&name)).unwrap();
         assert_eq!(
@@ -2022,7 +2040,7 @@ fn indexes_are_deterministic_across_saves() {
         // The index key set equals the storage Content Hash set of the
         // table's rows: an index digest matches exactly the row content it
         // addresses, once each (T-5, V-9, V-10).
-        let index: BTreeMap<String, u64> = serde_json::from_slice(&first_bytes).unwrap();
+        let index: BTreeMap<String, u64> = parse_index(&first_bytes);
         let keys: BTreeSet<String> = index.keys().cloned().collect();
         let expected: BTreeSet<String> = package.tables[table]
             .iter()
@@ -2038,6 +2056,54 @@ fn indexes_are_deterministic_across_saves() {
             fs::read(second.join(&text)).unwrap(),
             "{table}: text dump must be byte-identical across independent saves"
         );
+    }
+}
+
+#[test]
+fn malformed_unified_index_fails_before_cache_lookup() {
+    use llmlang_spg::load_record;
+    use prost::encoding::{bytes, uint64};
+
+    let root = tempfile::tempdir().unwrap();
+    let path = root.path().join("bad-index");
+    write_empty_package(&path, &unified_manifest(CALLABLE_EFFECTS_LANGUAGE_VERSION));
+    let file = path.join("functions.index.pb");
+    let entry = |hash: Vec<u8>, offset| {
+        let mut body = Vec::new();
+        bytes::encode(1, &hash, &mut body);
+        uint64::encode(2, &offset, &mut body);
+        let mut message = Vec::new();
+        bytes::encode(1, &body, &mut message);
+        message
+    };
+    let one = entry(vec![1; 32], 8);
+    let two = entry(vec![2; 32], 50);
+    for invalid in [
+        b"{}\n".to_vec(), // historical JSON
+        [one.clone(), one.clone()].concat(),
+        [two, one.clone()].concat(),
+        [one, vec![0x18, 1]].concat(), // unknown field
+        entry(vec![1; 31], 8),
+        entry(vec![1; 32], 7),
+    ] {
+        fs::write(&file, &invalid).unwrap();
+        // An absent hash returns Ok(None) only if the whole index is valid.
+        let result = load_record(&path, SUPPORTED_LANGUAGE_VERSIONS, "functions", &"ff".repeat(32), None);
+        assert!(result.is_err(), "accepted malformed index {}", hex::encode(invalid));
+    }
+}
+
+#[test]
+fn oversized_unified_metadata_fails_before_decoding() {
+    let root = tempfile::tempdir().unwrap();
+    let path = root.path().join("oversize");
+    write_empty_package(&path, &unified_manifest(CALLABLE_EFFECTS_LANGUAGE_VERSION));
+    for name in ["bindings.index.pb", "manifest.pb"] {
+        let file = fs::File::create(path.join(name)).unwrap();
+        file.set_len(llmlang_spg::MAX_METADATA as u64 + 1).unwrap();
+        let error = load(&path, SUPPORTED_LANGUAGE_VERSIONS, LoadOptions::default()).unwrap_err();
+        assert!(error.to_string().contains("metadata exceeds byte limit"), "{error}");
+        file.set_len(0).unwrap();
     }
 }
 
@@ -2061,7 +2127,7 @@ fn cache_hit_path_validates_profile_membership() {
     // A mutated dump byte under a preserved index: without the cache the
     // indexed offset no longer yields the record and the read fails.
     let index: BTreeMap<String, u64> =
-        serde_json::from_slice(&fs::read(path.join("functions.index.json")).unwrap()).unwrap();
+        parse_index(&fs::read(path.join("functions.index.pb")).unwrap());
     let offset = index[&function_hash] as usize;
     let mut dump = fs::read(path.join("functions.dump")).unwrap();
     dump[offset + 12] ^= 0xff; // a byte of the frame's stored Content Hash
@@ -2168,7 +2234,7 @@ fn rebuild_index_reproduces_the_index() {
     // written index byte-identically, including the empty tables.
     let mut originals = BTreeMap::new();
     for table in unified_tables() {
-        let file = path.join(format!("{table}.index.json"));
+        let file = path.join(format!("{table}.index.pb"));
         let original = fs::read(&file).unwrap();
         let rebuilt = rebuild_index(&path, versions, table).unwrap();
         assert_eq!(
@@ -2176,16 +2242,16 @@ fn rebuild_index_reproduces_the_index() {
             original,
             "{table}: rebuilt index must be byte-identical"
         );
-        let parsed: BTreeMap<String, u64> = serde_json::from_slice(&original).unwrap();
+        let parsed: BTreeMap<String, u64> = parse_index(&original);
         assert_eq!(rebuilt, parsed, "{table}: rebuilt index must equal the stored index");
         originals.insert(table, original);
     }
 
     // A damaged index fails the load and is restored byte-identically by
     // the rebuild; the whole package loads again afterwards.
-    let file = path.join("functions.index.json");
+    let file = path.join("functions.index.pb");
     let original = originals["functions"].clone();
-    fs::write(&file, "{}\n").unwrap();
+    fs::write(&file, []).unwrap();
     let error = load(&path, versions, LoadOptions::default()).unwrap_err().to_string();
     assert!(error.contains("index does not describe dump"), "{error}");
     rebuild_index(&path, versions, "functions").unwrap();
@@ -2200,180 +2266,39 @@ fn rebuild_index_reproduces_the_index() {
     assert!(rebuild_index(&path, versions, "functions").is_err());
 }
 
-/// The vector fixture of the unified Snapshot ID (plan item 063): a minimal
-/// in-memory package whose complete preimage is reproducible by hand. The
-/// rows are illustrative formula material, not an admitted publication;
-/// table admission belongs to the save, load and graph paths.
-fn snapshot_vector_package() -> Package {
-    let mut package = Package::empty(Manifest {
-        language_version: CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
-        language_component_registry_digest: language_component_registry_digest(),
-        dependencies: Default::default(),
-    })
-    .as_unified_profile()
-    .unwrap();
-    let contract = "11".repeat(32);
-    package.tables.get_mut("contracts").unwrap().insert(contract.clone(), serde_json::json!({
-        "contract_hash": contract, "contract_kind": "function",
-        "review_records": [], "user_request_texts": ["clean arithmetic"],
-    }));
-    package.tables.get_mut("imports").unwrap().insert(
-        "dep.pkg:native_package".to_owned(),
-        serde_json::json!({"library": "dep.pkg", "type": "native_package", "version": "22".repeat(32)}),
-    );
-    package.tables.get_mut("verification_runs").unwrap().insert(
-        "run-1".to_owned(),
-        serde_json::json!({
-            "run_id": "run-1", "obligation_hash": "33".repeat(32), "status": "VERIFIED",
-            "toolchain_digest": "44".repeat(32), "checked_at": "2026-12-14T00:00:00Z",
-        }),
-    );
-    package
-}
-
-/// The pinned vector of the unified Snapshot ID (plan item 063, proposed
-/// framing), cross-checked with an independent Python canonical-JSON SHA-256
-/// script over the same fixture:
-///
-/// ```python
-/// import hashlib, json
-/// def canon(v):
-///     if isinstance(v, dict):
-///         return "{" + ",".join(json.dumps(k) + ":" + canon(x)
-///                               for k, x in sorted(v.items())) + "}"
-///     if isinstance(v, list):
-///         return "[" + ",".join(canon(x) for x in v) + "]"
-///     return json.dumps(v, separators=(",", ":"))
-/// def ch(key, row):
-///     return hashlib.sha256(b"llmlang-spg-content/v1\x00"
-///         + canon({"key": key, "content": row}).encode()).hexdigest()
-/// def t(rows):
-///     return [{"content_hash": ch(k, r), "key": k} for k, r in sorted(rows.items())]
-/// contracts = {"11" * 32: {"contract_hash": "11" * 32,
-///     "contract_kind": "function", "review_records": [],
-///     "user_request_texts": ["clean arithmetic"]}}
-/// imports = {"dep.pkg:native_package": {"library": "dep.pkg",
-///     "type": "native_package", "version": "22" * 32}}
-/// runs = {"run-1": {"run_id": "run-1", "obligation_hash": "33" * 32,
-///     "status": "VERIFIED", "toolchain_digest": "44" * 32,
-///     "checked_at": "2026-12-14T00:00:00Z"}}
-/// empty = []
-/// tables = {"bindings": empty, "constants": empty, "contract_rules": empty,
-///     "contracts": t(contracts), "exports": empty,
-///     "function_signatures": empty, "functions": empty, "imports": t(imports),
-///     "interfaces": empty, "static_variables": empty,
-///     "structure_bindings": empty, "structure_layouts": empty,
-///     "structure_types": empty, "structures": empty,
-///     "verification_obligations": empty, "verification_runs": t(runs),
-///     "versions": empty}
-/// pre = canon({"package": "vector.pkg", "profile": "2.5.8.1.1",
-///     "language_version": "2.5.8.1.1",
-///     "language_component_registry_digest":
-///         "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
-///     "tables": tables})
-/// assert hashlib.sha256(b"llmlang-spg-snapshot/v1\x00" + pre.encode()).hexdigest()
-///     == "6e149f116d9cf35083ff7fb2615a004ef66620d5b496cad8c83307ec2c67cdee"
-/// ```
+/// Check a re-pinned package and a changed verification run through the dump
+/// reader. Their rows must remain distinguishable at an unchanged VersionHash.
 #[test]
-fn unified_snapshot_id_matches_the_independent_vector() {
-    use llmlang_spg::selected_manifest::SelectedManifest;
-    use llmlang_spg::unified_imports::{Import, ImportType};
-
-    let package = snapshot_vector_package();
-    let id = llmlang_spg::unified_snapshot_id("vector.pkg", &package.manifest, &package.tables)
-        .unwrap();
-    assert_eq!(id, "6e149f116d9cf35083ff7fb2615a004ef66620d5b496cad8c83307ec2c67cdee");
-
-    // The pinned selection hash is a projection identity over the selection
-    // plus the import pins (P021); it does not substitute for the Snapshot
-    // ID even over the same pin data.
-    let pinned = SelectedManifest {
-        profile: CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
-        implementations: vec![], interfaces: vec![], bindings: vec![],
-        structure_bindings: vec![],
-        imports: vec![Import {
-            library: "dep.pkg".into(),
-            kind: ImportType::NativePackage,
-            version: Some("22".repeat(32)),
-        }],
-        exports: vec![], constants: vec![], structures: vec![],
-        static_variables: vec![], contract_requests: vec![], roots: vec![],
-    }
-    .pinned_selection_hash()
-    .unwrap();
-    assert_ne!(pinned, id, "{pinned}");
-}
-
-/// The unified Snapshot ID is the content identity of the complete
-/// immutable snapshot (plan item 063): it re-derives from the saved
-/// package directory and the owning name alone, and every included table
-/// moves it while the VersionHash stays behind its own projection.
-#[test]
-fn unified_snapshot_identity_covers_the_immutable_snapshot() {
+fn exact_rows_survive_republication_at_the_same_version() {
+    use llmlang_spg::{content_hash, load_record};
     let root = tempfile::tempdir().unwrap();
     let package = complete_unified_package();
-    let id = |package: &Package| {
-        llmlang_spg::unified_snapshot_id("example.pkg", &package.manifest, &package.tables)
-            .unwrap()
-    };
-    let initial = id(&package);
-
-    // The identity re-derives from the saved directory: save and load the
-    // fixture and recompute over the loaded rows.
-    let path = root.path().join("unified");
-    save(&path, &package, SaveOptions::default()).unwrap();
-    let loaded = load(&path, &[CALLABLE_EFFECTS_LANGUAGE_VERSION], LoadOptions::default()).unwrap();
-    assert_eq!(id(&loaded), initial);
-
-    // The selected import version is Snapshot ID data (U-IMP-6): re-pinning
-    // the native-package slot changes the identity while the VersionHash,
-    // keyed by the untouched self-verifying VERSIONS row, stays the same
-    // (the criterion of plan item 063).
-    let version_hash = package.tables["versions"].keys().next().unwrap().clone();
-    let mut repinned = package.clone();
-    repinned.tables.get_mut("imports").unwrap()
-        .get_mut("exact.native_package:native_package").unwrap()["version"] =
-        serde_json::json!("55".repeat(32));
-    assert_ne!(id(&repinned), initial);
-    assert_eq!(repinned.tables["versions"].keys().next().unwrap(), &version_hash);
-
-    // Included verification history is Snapshot ID data (022): an equal
-    // version with different evidence remains a separate snapshot.
-    let mut rerun = package.clone();
-    rerun.tables.get_mut("verification_runs").unwrap()
-        .get_mut("run-1").unwrap()["status"] = serde_json::json!("REJECTED");
-    assert_ne!(id(&rerun), initial);
-
-    // Every version-stamped row is Snapshot ID data: moving a stamped
-    // binding changes the identity without touching the VERSIONS row.
-    let mut moved = package.clone();
-    let binding_key = moved.tables["bindings"].keys().next().unwrap().clone();
-    moved.tables.get_mut("bindings").unwrap()
-        .get_mut(&binding_key).unwrap()["os"] = serde_json::json!("macos");
-    assert_ne!(id(&moved), initial);
-
-    // An empty table is part of the closed set: inserting the first row of
-    // a previously empty table changes the identity too.
-    let mut seeded = package.clone();
-    let obligation = "ee".repeat(32);
-    seeded.tables.get_mut("verification_obligations").unwrap().insert(
-        obligation.clone(),
-        serde_json::json!({
-            "obligation_hash": obligation, "kind": "contract",
-            "caller_impl_hash": "aa".repeat(32),
-            "verification_context_hash": "ff".repeat(32),
-        }),
-    );
-    assert_ne!(id(&seeded), initial);
+    let versions = &[CALLABLE_EFFECTS_LANGUAGE_VERSION];
+    for (table, key, field, replacement) in [
+        ("imports", "exact.native_package:native_package", "version", "55".repeat(32)),
+        ("verification_runs", "run-1", "status", "REJECTED".into()),
+    ] {
+        let path = root.path().join(table);
+        let previous = content_hash(key, &package.tables[table][key]).unwrap();
+        let mut changed = package.clone();
+        changed.tables.get_mut(table).unwrap().get_mut(key).unwrap()[field] =
+            serde_json::json!(replacement);
+        let current = content_hash(key, &changed.tables[table][key]).unwrap();
+        assert_ne!(current, previous);
+        save(&path, &changed, SaveOptions::default()).unwrap();
+        let loaded = load(&path, versions, LoadOptions::default()).unwrap();
+        assert_eq!(loaded, changed);
+        assert_eq!(loaded.tables["versions"], package.tables["versions"]);
+        assert!(load_record(&path, versions, table, &previous, None).unwrap().is_none());
+        assert_eq!(
+            load_record(&path, versions, table, &current, None).unwrap().unwrap().1,
+            changed.tables[table][key]
+        );
+    }
 }
 
-// ---------------------------------------------------------------------------
-// Fixed identity vectors (plan item 069). Every pinned hash below is
-// cross-checked with an independent Python canonical-JSON SHA-256 script in
-// the accompanying comment (the 6e149f11 precedent above). The fixtures are
-// illustrative vector material, not admitted publications; table admission
-// belongs to the save, load and graph paths.
-// ---------------------------------------------------------------------------
+// Fixed identity vectors (plan item 069). The comments give independent
+// Python computations for the VersionHash and per-row Content Hashes.
 
 /// The typed identity-vector manifest: one member of every keyed selection
 /// collection over literal hash patterns, with the export row optional.
@@ -2445,11 +2370,6 @@ fn vector_package() -> Package {
     })
     .as_unified_profile()
     .unwrap()
-}
-
-/// The Snapshot ID of a vector package under the vector owning name.
-fn vector_snapshot_id(package: &Package) -> String {
-    llmlang_spg::unified_snapshot_id("vector.pkg", &package.manifest, &package.tables).unwrap()
 }
 
 /// Fixed VersionHash vectors for exports and record permutations (plan item
@@ -2553,7 +2473,7 @@ fn unified_version_hash_vectors_cover_exports_and_permutations() {
 }
 
 /// Fixed VersionHash vectors for static initializers (plan item 069). The
-/// static variable hash (U-SV-2) commits to the exact `canonical_initializer`
+/// candidate static variable hash (U-SV-2) commits to the exact `canonical_initializer`
 /// text, and the selected manifest carries it into the VersionHash:
 ///
 /// ```python
@@ -2643,8 +2563,8 @@ fn unified_version_hash_vectors_cover_static_initializers() {
 }
 
 /// One import pin state of the matrix: the two-slot selection and its
-/// package, with the IMPORTS rows built by the production writer.
-fn import_pin_state(sys_version: Option<&str>, native: &str) -> (String, String) {
+/// exact import rows built by the production writer.
+fn import_pin_state(sys_version: Option<&str>, native: &str) -> (String, llmlang_spg::Rows) {
     use llmlang_spg::selected_manifest::{SemanticRoot, SelectedManifest};
     use llmlang_spg::unified_imports::{Import, ImportType};
 
@@ -2673,22 +2593,14 @@ fn import_pin_state(sys_version: Option<&str>, native: &str) -> (String, String)
         contract_requests: vec![],
         roots: vec![SemanticRoot::EntryPoint { impl_hash: "ab".repeat(32) }],
     };
-    let mut package = vector_package();
-    package.tables.insert(
-        "imports".into(),
-        llmlang_spg::unified_imports::to_rows(&selected.imports, true).unwrap(),
-    );
-    (
-        selected.version_hash().unwrap(),
-        vector_snapshot_id(&package),
-    )
+    let rows = llmlang_spg::unified_imports::to_rows(&selected.imports, true).unwrap();
+    (selected.version_hash().unwrap(), rows)
 }
 
-/// The IMPORTS.version matrix (plan item 069): adding, changing and removing
-/// a version pin never moves the VersionHash (U-IMP-6, the projection carries
-/// the slot keys without versions) while every pin state is its own snapshot
-/// with a pinned Snapshot ID, and removing the pin re-derives the exact
-/// unpinned identity. Cross-checked with an independent Python script:
+/// IMPORTS.version changes only the affected row's Content Hash. The
+/// importing VersionHash covers both slot keys without their selected pins.
+///
+/// The following independent computation checks the fixed vectors.
 ///
 /// ```python
 /// import hashlib, json
@@ -2704,20 +2616,6 @@ fn import_pin_state(sys_version: Option<&str>, native: &str) -> (String, String)
 ///         + canon(value).encode()).hexdigest()
 /// def ch(key, row):
 ///     return ident("llmlang-spg-content/v1", {"key": key, "content": row})
-/// REG = "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6"
-/// TABLES = ["bindings", "constants", "contract_rules", "contracts", "exports",
-///     "function_signatures", "functions", "imports", "interfaces",
-///     "static_variables", "structure_bindings", "structure_layouts",
-///     "structure_types", "structures", "verification_obligations",
-///     "verification_runs", "versions"]
-/// def snap_id(imports):
-///     listed = {table: [] for table in TABLES}
-///     listed["imports"] = [{"content_hash": ch(k, r), "key": k}
-///                          for k, r in sorted(imports.items())]
-///     return ident("llmlang-spg-snapshot/v1", {
-///         "package": "vector.pkg", "profile": "2.5.8.1.1",
-///         "language_version": "2.5.8.1.1",
-///         "language_component_registry_digest": REG, "tables": listed})
 /// def slot(library, kind, version=None):
 ///     row = {"library": library, "type": kind}
 ///     if version is not None:
@@ -2739,55 +2637,28 @@ fn import_pin_state(sys_version: Option<&str>, native: &str) -> (String, String)
 ///     "roots": [{"impl_hash": "ab" * 32, "kind": "entry_point"}]})
 /// assert selection
 ///     == "5e7b021dab240c093aa19373a3d4ec995482d435a40883573edd93119e0ed8c3"
-/// assert snap_id(dict([dep, sys0]))
-///     == "cb36b10db5a78a2d673a04a2722ba943e7891b70d2b79d0e797929f153bf6f0b"
-/// assert snap_id(dict([dep, sys1]))
-///     == "3449cf8120b70bd87624c52bda8c4d8e8a6a572961459bd191f845b9afbd9f18"
-/// assert snap_id(dict([dep, sys2]))
-///     == "16bfd538b89c0622716888c1e655df2301f9127d89acbf2c4accbde130a39098"
-/// assert snap_id(dict([dep55, sys0]))
-///     == "a51b20dbba232b25138c47509feed630c0ad74b47b33d95e4db12d1440cc1bbc"
+/// print([ch(*slot) for slot in [dep, dep55, sys0, sys1, sys2]])
 /// ```
 #[test]
 fn unified_import_pin_matrix() {
-    let constant_version_hash =
-        "5e7b021dab240c093aa19373a3d4ec995482d435a40883573edd93119e0ed8c3";
-
-    // Unpinned: the shared-library slot carries no version member.
-    let (vh_unpinned, id_unpinned) = import_pin_state(None, &"22".repeat(32));
-    assert_eq!(vh_unpinned, constant_version_hash);
-    assert_eq!(
-        id_unpinned,
-        "cb36b10db5a78a2d673a04a2722ba943e7891b70d2b79d0e797929f153bf6f0b"
-    );
-    // Adding a pin moves only the Snapshot ID.
-    let (vh_added, id_added) = import_pin_state(Some("1.2"), &"22".repeat(32));
-    assert_eq!(vh_added, constant_version_hash);
-    assert_eq!(
-        id_added,
-        "3449cf8120b70bd87624c52bda8c4d8e8a6a572961459bd191f845b9afbd9f18"
-    );
-    // Changing the pin moves only the Snapshot ID.
-    let (vh_changed, id_changed) = import_pin_state(Some("2.0"), &"22".repeat(32));
-    assert_eq!(vh_changed, constant_version_hash);
-    assert_eq!(
-        id_changed,
-        "16bfd538b89c0622716888c1e655df2301f9127d89acbf2c4accbde130a39098"
-    );
-    // Re-pinning the native package slot moves only the Snapshot ID too (the
-    // plan item 063 criterion, pinned over the two-slot matrix).
-    let (vh_native, id_native) = import_pin_state(None, &"55".repeat(32));
-    assert_eq!(vh_native, constant_version_hash);
-    assert_eq!(
-        id_native,
-        "a51b20dbba232b25138c47509feed630c0ad74b47b33d95e4db12d1440cc1bbc"
-    );
-    // Removing the pin re-derives the exact unpinned identity.
-    let (_, removed) = import_pin_state(None, &"22".repeat(32));
-    assert_eq!(removed, id_unpinned);
-    assert_ne!(id_unpinned, id_added);
-    assert_ne!(id_added, id_changed);
-    assert_ne!(id_unpinned, id_native);
+    let version = "5e7b021dab240c093aa19373a3d4ec995482d435a40883573edd93119e0ed8c3";
+    let dep = "53bd5506f0e8661a3837e00eab2bb882c4b2ed92342b378390ab2f092966e72b";
+    let dep55 = "0ff1bf326ff04da4c2467610414fadc7ede8f386cb2c3d01db574277a2252d36";
+    let sys0 = "63a4c05af8a3c4b7ec1aeca3e9f6861fd4ba43b38ae3608185e76bb7d61fd00e";
+    let sys1 = "91bcf125c3df8711c916a2da94dc9ca8223a28daa279fd515669c4ae6bccda05";
+    let sys2 = "27cc8535fbef8d82e20447f62a3725c5061ad3c094c39f663d360f16289be5da";
+    for (library, native, native_hash, library_hash) in [
+        (None, "22", dep, sys0),
+        (Some("1.2"), "22", dep, sys1),
+        (Some("2.0"), "22", dep, sys2),
+        (None, "55", dep55, sys0),
+    ] {
+        let (selected, rows) = import_pin_state(library, &native.repeat(32));
+        assert_eq!(selected, version);
+        let hash = |k: &str| llmlang_spg::content_hash(k, &rows[k]).unwrap();
+        assert_eq!(hash("dep.pkg:native_package"), native_hash);
+        assert_eq!(hash("sys.lib:shared_library_only"), library_hash);
+    }
 }
 
 /// The illustrative verification run row of the history vectors (the logical
@@ -2803,161 +2674,35 @@ fn vector_run_row(id: &str, hour: &str, status: &str) -> (String, serde_json::Va
     )
 }
 
-/// The history-vector package: one selected contract row plus the given
-/// verification runs.
-fn history_vector_package(runs: llmlang_spg::Rows) -> Package {
-    let mut package = vector_package();
-    let contract = "aa".repeat(32);
-    package.tables.get_mut("contracts").unwrap().insert(
-        contract.clone(),
-        serde_json::json!({
-            "contract_hash": contract, "contract_kind": "function",
-            "review_records": [], "user_request_texts": ["clean arithmetic"],
-        }),
-    );
-    package.tables.insert("verification_runs".into(), runs);
-    package
-}
-
-/// Fixed Snapshot ID vectors for the verification history (plan item 069):
-/// 0, 1 and 2 included runs are three distinct pinned snapshots, and the
-/// same run set rebuilt in another insertion order re-derives the same
-/// identity. Cross-checked with an independent Python script:
-///
-/// ```python
-/// import hashlib, json
-/// def canon(v):
-///     if isinstance(v, dict):
-///         return "{" + ",".join(json.dumps(k) + ":" + canon(x)
-///                               for k, x in sorted(v.items())) + "}"
-///     if isinstance(v, list):
-///         return "[" + ",".join(canon(x) for x in v) + "]"
-///     return json.dumps(v, separators=(",", ":"))
-/// def ident(domain, value):
-///     return hashlib.sha256(domain.encode() + b"\x00"
-///         + canon(value).encode()).hexdigest()
-/// def ch(key, row):
-///     return ident("llmlang-spg-content/v1", {"key": key, "content": row})
-/// REG = "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6"
-/// TABLES = ["bindings", "constants", "contract_rules", "contracts", "exports",
-///     "function_signatures", "functions", "imports", "interfaces",
-///     "static_variables", "structure_bindings", "structure_layouts",
-///     "structure_types", "structures", "verification_obligations",
-///     "verification_runs", "versions"]
-/// def snap_id(contracts, runs):
-///     listed = {table: [] for table in TABLES}
-///     listed["contracts"] = [{"content_hash": ch(k, r), "key": k}
-///                            for k, r in sorted(contracts.items())]
-///     listed["verification_runs"] = [{"content_hash": ch(k, r), "key": k}
-///                                    for k, r in sorted(runs.items())]
-///     return ident("llmlang-spg-snapshot/v1", {
-///         "package": "vector.pkg", "profile": "2.5.8.1.1",
-///         "language_version": "2.5.8.1.1",
-///         "language_component_registry_digest": REG, "tables": listed})
-/// contract = {"aa" * 32: {"contract_hash": "aa" * 32,
-///     "contract_kind": "function", "review_records": [],
-///     "user_request_texts": ["clean arithmetic"]}}
-/// run1 = {"run-1": {"run_id": "run-1", "obligation_hash": "33" * 32,
-///     "status": "VERIFIED", "toolchain_digest": "44" * 32,
-///     "checked_at": "2026-12-14T00:00:00Z"}}
-/// run2 = {"run-2": {"run_id": "run-2", "obligation_hash": "33" * 32,
-///     "status": "PASSED", "toolchain_digest": "44" * 32,
-///     "checked_at": "2026-12-14T01:00:00Z"}}
-/// assert snap_id(contract, {})
-///     == "dba6f0b4b7aa71da19b7a2a285c568961f6776f92c4b3f9ab7fb377a46964642"
-/// assert snap_id(contract, run1)
-///     == "efda9d4f48adf01c0c7b6edbee1f4feefe44c9ea688d39e72849d563fcfe42b5"
-/// assert snap_id(contract, dict(run1, **run2))
-///     == "043bada4eb18c3d528aa5ac86aa6c3d1d9bea0f6485eb6bb1f2e23a88781c33d"
-/// assert snap_id(contract, dict(run2, **run1))
-///     == "043bada4eb18c3d528aa5ac86aa6c3d1d9bea0f6485eb6bb1f2e23a88781c33d"
-/// ```
+/// Verification history has row-local identities. The Python ch helper
+/// above applied separately to the two runs yields these fixed digests.
 #[test]
 fn unified_verification_history_vector() {
-    let none = history_vector_package(llmlang_spg::Rows::new());
-    assert_eq!(
-        vector_snapshot_id(&none),
-        "dba6f0b4b7aa71da19b7a2a285c568961f6776f92c4b3f9ab7fb377a46964642"
-    );
-
-    let mut one = llmlang_spg::Rows::new();
-    let (key, row) = vector_run_row("run-1", "00", "VERIFIED");
-    one.insert(key, row);
-    let one = history_vector_package(one);
-    assert_eq!(
-        vector_snapshot_id(&one),
-        "efda9d4f48adf01c0c7b6edbee1f4feefe44c9ea688d39e72849d563fcfe42b5"
-    );
-
-    let mut two = llmlang_spg::Rows::new();
-    let (key, row) = vector_run_row("run-1", "00", "VERIFIED");
-    two.insert(key, row);
-    let (key, row) = vector_run_row("run-2", "01", "PASSED");
-    two.insert(key, row);
-    let two = history_vector_package(two);
-    assert_eq!(
-        vector_snapshot_id(&two),
-        "043bada4eb18c3d528aa5ac86aa6c3d1d9bea0f6485eb6bb1f2e23a88781c33d"
-    );
-
-    // The same run set rebuilt in reverse insertion order is the same
-    // snapshot: run identity is the run content set, not its build order.
-    let mut reversed = llmlang_spg::Rows::new();
-    let (key, row) = vector_run_row("run-2", "01", "PASSED");
-    reversed.insert(key, row);
-    let (key, row) = vector_run_row("run-1", "00", "VERIFIED");
-    reversed.insert(key, row);
-    assert_eq!(vector_snapshot_id(&history_vector_package(reversed)), vector_snapshot_id(&two));
-
-    assert_ne!(vector_snapshot_id(&none), vector_snapshot_id(&one));
-    assert_ne!(vector_snapshot_id(&one), vector_snapshot_id(&two));
+    let run1 = vector_run_row("run-1", "00", "VERIFIED");
+    let run2 = vector_run_row("run-2", "01", "PASSED");
+    let expected = [
+        "be69e335350cc24c2314c6988e260cc59f4b78075887e86d21fdcff6fd561601",
+        "53105ad7cb89eb0fe11287427a8cd0bb58516cf93c4703a34e37050578a3c542",
+    ];
+    for runs in [[run1.clone(), run2.clone()], [run2, run1]] {
+        let mut package = vector_package();
+        let rows = llmlang_spg::Rows::from(runs);
+        package.tables.insert("verification_runs".into(), rows);
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("history");
+        save(&path, &package, SaveOptions::default()).unwrap();
+        let loaded = load(&path, &[CALLABLE_EFFECTS_LANGUAGE_VERSION], LoadOptions::default()).unwrap();
+        let hashes: Vec<_> = loaded.tables["verification_runs"].iter()
+            .map(|(key, row)| llmlang_spg::content_hash(key, row).unwrap())
+            .collect();
+        assert_eq!(hashes, expected);
+    }
 }
 
-/// Fixed Snapshot ID vectors for extraneous historical objects (plan item
-/// 069): an admissible but unselected row moves the Snapshot ID while the
-/// selection's VersionHash stays, a table outside the closed set never
-/// enters the preimage (T-1) and a historical-format row is rejected by the
-/// unified reader instead of joining any identity. Cross-checked with an
-/// independent Python script:
+/// Adding an unselected row leaves VersionHash intact. Use ident from the
+/// import pin vector above.
 ///
 /// ```python
-/// import hashlib, json
-/// def canon(v):
-///     if isinstance(v, dict):
-///         return "{" + ",".join(json.dumps(k) + ":" + canon(x)
-///                               for k, x in sorted(v.items())) + "}"
-///     if isinstance(v, list):
-///         return "[" + ",".join(canon(x) for x in v) + "]"
-///     return json.dumps(v, separators=(",", ":"))
-/// def ident(domain, value):
-///     return hashlib.sha256(domain.encode() + b"\x00"
-///         + canon(value).encode()).hexdigest()
-/// def ch(key, row):
-///     return ident("llmlang-spg-content/v1", {"key": key, "content": row})
-/// REG = "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6"
-/// TABLES = ["bindings", "constants", "contract_rules", "contracts", "exports",
-///     "function_signatures", "functions", "imports", "interfaces",
-///     "static_variables", "structure_bindings", "structure_layouts",
-///     "structure_types", "structures", "verification_obligations",
-///     "verification_runs", "versions"]
-/// def snap_id(contracts):
-///     listed = {table: [] for table in TABLES}
-///     listed["contracts"] = [{"content_hash": ch(k, r), "key": k}
-///                            for k, r in sorted(contracts.items())]
-///     return ident("llmlang-spg-snapshot/v1", {
-///         "package": "vector.pkg", "profile": "2.5.8.1.1",
-///         "language_version": "2.5.8.1.1",
-///         "language_component_registry_digest": REG, "tables": listed})
-/// selected = {"aa" * 32: {"contract_hash": "aa" * 32,
-///     "contract_kind": "function", "review_records": [],
-///     "user_request_texts": ["clean arithmetic"]}}
-/// extraneous = dict(selected, **{"bb" * 32: {"contract_hash": "bb" * 32,
-///     "contract_kind": "function", "review_records": [],
-///     "user_request_texts": []}})
-/// assert snap_id(selected)
-///     == "dba6f0b4b7aa71da19b7a2a285c568961f6776f92c4b3f9ab7fb377a46964642"
-/// assert snap_id(extraneous)
-///     == "968336751d6cdf8a8c0201b7951b297a9f6d190b417d3f9d3939b71d6ccf2bf5"
 /// # The selection projection of the same states: table rows are not members.
 /// assert ident("llmlang-selected-publication/v1", {
 ///     "profile": "2.5.8.1.1", "implementations": [], "interfaces": [],
@@ -3021,24 +2766,23 @@ fn unified_superfluous_rows_vector() {
     };
     let only = build(false);
     let with_extra = build(true);
-    assert_eq!(vector_snapshot_id(&only), vector_snapshot_id(&build(false)));
-    assert_eq!(
-        vector_snapshot_id(&only),
-        "dba6f0b4b7aa71da19b7a2a285c568961f6776f92c4b3f9ab7fb377a46964642"
-    );
-    assert_eq!(
-        vector_snapshot_id(&with_extra),
-        "968336751d6cdf8a8c0201b7951b297a9f6d190b417d3f9d3939b71d6ccf2bf5"
-    );
-    assert_ne!(vector_snapshot_id(&only), vector_snapshot_id(&with_extra));
+    let selected_key = "aa".repeat(32);
+    let extra_key = "bb".repeat(32);
+    let hash = |pkg: &Package, key: &str| {
+        llmlang_spg::content_hash(key, &pkg.tables["contracts"][key]).unwrap()
+    };
+    assert_eq!(hash(&only, &selected_key), hash(&with_extra, &selected_key));
+    assert_eq!(hash(&with_extra, &selected_key),
+        "ef76065aca02fc71ff6046d3607a855c465083a86ef7be28e2cbfa0e3ff7855e");
+    assert_eq!(hash(&with_extra, &extra_key),
+        "87ec01d23739083674974543355dfa659540991ee38cc6c472fa524b313d3b60");
     assert_eq!(selected.version_hash().unwrap(), constant_version_hash);
 
-    // The closed table set (T-1): a table outside the 17-table set never
-    // enters the preimage (and is rejected on load), so it cannot move the
-    // identity even in memory.
+    // An extra table cannot enter a unified publication.
     let mut foreign_table = only.clone();
     foreign_table.tables.insert("legacy".into(), llmlang_spg::Rows::new());
-    assert_eq!(vector_snapshot_id(&foreign_table), vector_snapshot_id(&only));
+    let root = tempfile::tempdir().unwrap();
+    assert!(save(&root.path().join("extra"), &foreign_table, SaveOptions::default()).is_err());
 
     // A historical-format row (the V17 import columns) fails the unified
     // reader: it can never join a unified identity.

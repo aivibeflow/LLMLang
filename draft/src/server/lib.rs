@@ -71,6 +71,8 @@ mod dependency_upgrade;
 mod proof_receipts;
 mod process_contract;
 mod publication;
+mod publication_storage;
+use publication_storage::*;
 mod run_timing;
 mod scalar_backend;
 mod scalar_frontend;
@@ -259,6 +261,8 @@ impl Program {
 #[derive(Clone, Serialize, Deserialize)]
 struct Workspace {
     base_snapshot: String,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    superseded: bool,
     revision: u64,
     committed: Option<String>,
     program: Program,
@@ -296,25 +300,8 @@ impl RevisionVerification {
             }
         } else {
             verification_runs::record(server, program, &mut response)?;
-            // Verification runs are part of the final Snapshot ID. When
-            // this candidate is itself an active provider, bind incoming
-            // proofs to the final staged bytes before any catalog update.
-            if program.unified && response["report"]["ok"] == true && response.get("run_ids").is_some()
-                && response["dependency_upgrade"]["checks"].as_array().is_some_and(|checks| {
-                    checks.iter().any(|row| row["package_slot"] == program.name)
-                })
-            {
-                let workspace = server.workspace(response["workspace_id"].as_str().unwrap_or_default())?;
-                if let Some(gate) = dependency_upgrade::check(server, program, &workspace.base_snapshot)? {
-                    if gate["ok"] != true {
-                        response["report"]["ok"] = json!(false);
-                        response["report"]["message"] = gate["message"].clone();
-                        response["report"]["report"]["status"] = json!("REJECTED");
-                        response["failures"] = gate["failures"].clone();
-                    }
-                    response["dependency_upgrade"] = gate;
-                }
-            }
+            // Run history cannot change the provider requirements that
+            // were just checked against this revision.
         }
         Ok(response)
     }
@@ -346,7 +333,8 @@ struct PackageMetadata {
 #[derive(Clone, Serialize, Deserialize)]
 struct PendingCommit {
     state: State,
-    snapshot_id: String,
+    #[serde(alias = "snapshot_id")]
+    catalog_key: String,
 }
 
 struct VerificationPlan {
@@ -412,11 +400,15 @@ impl Server {
     pub fn migrate(state_dir: &Path, format: u8) -> Result<Value> {
         if !state_dir.is_dir()
             || state_dir.join("pending.json").try_exists()?
+            || state_dir.join("pending.pb").try_exists()?
             || state_dir.join("pending-package").try_exists()?
         {
             return Err(conflict("state must be an offline copy with no pending commit"));
         }
-        let mut server = Self::open_state(state_dir, StateStore::Json)?;
+        let mut server = Self::open_state(state_dir, StateStore::File)?;
+        if server.root.join("state.pb").try_exists()? || server.storage.has_pending()? {
+            return Err(conflict("legacy migration requires an offline historical state"));
+        }
         let migrated = upgrade::migrate(&mut server, format)?;
         server.body_index = Self::rebuild_body_index(&server.state.snapshots)?;
         Ok(migrated)
@@ -439,15 +431,16 @@ impl Server {
     ) -> Result<Value> {
         if !state_dir.is_dir()
             || state_dir.join("pending.json").try_exists()?
+            || state_dir.join("pending.pb").try_exists()?
             || state_dir.join("pending-package").try_exists()?
         {
             return Err(conflict("state must be an offline copy with no pending commit"));
         }
-        // RF-02: the JSON store only.
+        // RF-02: the file store only.
         if state_dir.join("state.sqlite3").try_exists()? {
-            return Err(invalid("state migration requires the json state store"));
+            return Err(invalid("state migration requires the file state store (alias json)"));
         }
-        let mut server = Self::open_state_with_migration(state_dir, StateStore::Json, true)?;
+        let mut server = Self::open_state_with_migration(state_dir, StateStore::File, true)?;
         // RF-05: a state an earlier format migration has not reached refuses
         // with the message of the state check.
         check_current_state(&server.state)?;
@@ -497,10 +490,14 @@ impl Server {
         // AT-11 of the unified migration algorithm: a directory that still
         // carries a migration journal is not opened; re-running the migration
         // command replays the journal first.
+        if root.join("migration-journal.json").try_exists()? {
+            return Err(conflict("unfinished historical migration requires its original toolchain"));
+        }
         if migrate {
             // RF-04: neither journal replay nor the pending-commit check
             // may race a live writer.
-            if root.join("pending.json").try_exists()? || root.join("pending-package").try_exists()? {
+            if root.join("pending.json").try_exists()? || root.join("pending.pb").try_exists()?
+                || root.join("pending-package").try_exists()? {
                 return Err(conflict("state must be an offline copy with no pending commit"));
             }
             migration::replay_journal(&root)?;
@@ -588,7 +585,8 @@ impl Server {
             }
             "open_workspace" => {
                 let args: SnapshotInput = serde_json::from_value(args)?;
-                self.open_workspace(self.state.clone(), &args.snapshot_id)
+                let key = self.selection_key(args.package_name.as_deref(), args.snapshot_id.as_deref())?;
+                self.open_workspace(self.state.clone(), &key)
             }
             "inspect_workspace" => {
                 let args: WorkspaceInput = serde_json::from_value(args)?;
@@ -615,7 +613,7 @@ impl Server {
             "import_package" => {
                 let args: Import = serde_json::from_value(args)?;
                 let (program, id) = Self::load_snapshot(Path::new(&args.path))?;
-                self.import_snapshot_expected(program, id, args.expected_snapshot_id.as_deref())
+                self.import_snapshot_expected(program, id, args.expected_current.as_ref())
             }
             "build_package" => self.build(serde_json::from_value(args)?),
             _ => Err(invalid("unknown tool")),
@@ -662,6 +660,7 @@ impl Server {
         let workspace_id = format!("{prefix}-{}", next.sequence);
         let workspace = Workspace {
             base_snapshot: id.into(),
+            superseded: false,
             revision: 0,
             committed: None,
             program,
@@ -1815,6 +1814,13 @@ impl Server {
         }).collect::<BTreeMap<_, _>>();
         let calls = call_rows.map(|rows| rows.values()
             .filter(|row| row["kind"] == "call_compatibility").collect::<Vec<_>>());
+        if program.unified {
+            let providers = dependencies.values().map(|provider| {
+                Ok((&provider.name, provider.publication_inputs()?))
+            }).collect::<Result<BTreeMap<_, _>>>()?;
+            return hash(&(domain, &program.name, &program.manifest, &program.selection,
+                roots, tables, calls, providers));
+        }
         hash(&(domain, &program.name, &program.manifest, &program.selection, roots,
             tables, calls, dependencies.keys().collect::<Vec<_>>()))
     }
@@ -2828,8 +2834,8 @@ impl Server {
         }
         let unavailable = |reason: String| Some(json!({"available": false, "reason": reason}));
         let previous = self.state.snapshots.get(&workspace.base_snapshot);
-        if !workspace.base_snapshot.is_empty() && previous.is_none() {
-            return unavailable("the workspace base snapshot has been superseded".into());
+        if workspace.superseded || (!workspace.base_snapshot.is_empty() && previous.is_none()) {
+            return unavailable("the workspace base has been superseded".into());
         }
         let imports = |program: &Program| -> Result<Vec<llmlang_spg::unified_imports::Import>> {
             llmlang_spg::unified_imports::from_rows(&program.tables["imports"], false)
@@ -2987,10 +2993,8 @@ impl Server {
         })?;
         let program = &workspace.program;
         require_profile(program.unified, &program.manifest.language_version)?;
-        // Plan item 068: a unified publication is content-addressed — the
-        // Snapshot ID and VersionHash are computed from the selection
-        // itself, so the binding-version label is optional display data. The
-        // historical API keeps the manual label requirement.
+        // Unified publications use the selected content version. Only the
+        // historical API requires a manual binding label.
         match program.selection.binding_version.as_deref() {
             Some(label) => safe_name(label)?,
             None if program.unified => {}
@@ -3006,7 +3010,7 @@ impl Server {
             return Err(validation("package must select an export or entry point"));
         }
         run_timing::measure("mcp-stage", "commit_workspace/check provisional identity", || {
-            self.check_binding_version(program, &snapshot_id(program)?)
+            self.check_binding_version(program, &catalog_key(program)?)
         })?;
         let verification = run_timing::measure("mcp-stage", "commit_workspace/verify revision", || {
             self.verify_revision(&args)
@@ -3074,35 +3078,18 @@ impl Server {
         let publication = std::sync::Arc::clone(&self.publication);
         let _publication = publication.lock().unwrap();
         self.check_workspace_base(&workspace)?;
-        let id = snapshot_id(program)?;
+        let id = catalog_key(program)?;
         self.check_binding_version(program, &id)?;
         let path = self.package_path(program)?;
-        // Plan item 068: a unified publication computes its identifiers —
-        // the VersionHash is stamped into the VERSIONS row by authoring and
-        // re-derived here, so the response can carry it beside the Snapshot
-        // ID. A historical publication keeps the manual label as its
-        // binding version.
-        let version_hash = if program.unified {
-            Some(Self::unified_version_hash(program)?.to_owned())
-        } else {
-            None
-        };
-
         let mut next = self.state.clone();
         next.activate(&id, workspace.program.clone());
         workspace.committed = Some(id.clone());
         next.workspaces.insert(args.workspace_id, workspace);
         self.persist_publication(next, &id, &path, "commit_workspace")?;
-        // Plan item 068: the unified response carries both content-addressed
-        // identifiers — the Snapshot ID and the VersionHash stamped into the
-        // published VERSIONS row — so a client never derives or supplies
-        // them manually. The historical response shape is unchanged.
-        let version = &self.state.snapshots[&id].selection.binding_version;
-        let mut response = json!({"snapshot_id": id, "version": version, "package_path": path,
+        let published = &self.state.snapshots[&id];
+        let mut response = json!({"version": published.selection.binding_version, "package_path": path,
             "revision": args.expected_revision, "cache_stats": verification["cache_stats"]});
-        if let Some(version_hash) = version_hash {
-            response["version_hash"] = json!(version_hash);
-        }
+        published.describe_publication(&mut response)?;
         for field in ["changed_package_pins", "dependency_upgrade"] {
             if let Some(value) = verification.get(field) {
                 response[field] = value.clone();
@@ -3132,7 +3119,7 @@ impl Server {
                 && old.name == program.name
                 && old.selection.binding_version == program.selection.binding_version
                 // A unified label is an alias. Replacement authority is
-                // checked against the exact current Snapshot ID instead.
+                // checked against the current publication separately.
                 && !(old.unified && program.unified)
                 // The unified migration publishes its snapshots without a
                 // label beside the untouched historical ones (SC-4, SB-5).
@@ -3153,7 +3140,7 @@ impl Server {
     /// catalog insertion (022). The content-addressed invariant is that one
     /// `(package, VersionHash)` pair commits to exactly one canonical
     /// selected content: the candidate's claimed selected manifest must be
-    /// identical to the manifest of every authorized snapshot already
+    /// identical to the manifest of every authorized publication already
     /// carrying the same VersionHash for the same package. A difference
     /// under the equal hash is a hash collision or a tampering attempt and
     /// fails closed as an integrity error instead of publishing or reusing
@@ -3161,15 +3148,15 @@ impl Server {
     /// import pins (U-IMP-6) and the binding-version label (plan item 063)
     /// stay outside the hashed projection, so a candidate that differs only
     /// in them keeps the same VersionHash with the same projection and is a
-    /// separate snapshot of one version (plan item 064), never a collision.
-    fn check_version_hash_integrity(&self, program: &Program, id: &str) -> Result<()> {
+    /// replacement of the same version (plan item 064).
+    fn check_version_hash_integrity(&self, program: &Program) -> Result<()> {
         if !program.unified {
             return Ok(());
         }
         let version_hash = Self::unified_version_hash(program)?;
         let document = &program.tables["versions"][version_hash]["selected_manifest"];
         for (old_id, old) in &self.state.snapshots {
-            if !old.unified || old.name != program.name || old_id == id {
+            if !old.unified || old.name != program.name {
                 continue;
             }
             let Ok(old_hash) = Self::unified_version_hash(old) else { continue };
@@ -3179,7 +3166,7 @@ impl Server {
             if old.tables["versions"][old_hash]["selected_manifest"] != *document {
                 return Err(validation(format!(
                     "VersionHash integrity failure: package {} at {version_hash} already carries \
-                     a different canonical selected content in snapshot {old_id}",
+                     a different canonical selected content in catalog entry {old_id}",
                     program.name,
                 )));
             }
@@ -3188,12 +3175,23 @@ impl Server {
     }
 
     fn load_snapshot(path: &Path) -> Result<(Program, String)> {
-        let metadata: PackageMetadata = run_timing::measure("mcp-stage", "import_package/read metadata", || {
-            read_json(&path.join("package.json"))
-        })?;
+        let historical = path.join("package.json");
+        let unified = path.join("package.pb");
+        let (metadata, expected) = if unified.try_exists()? {
+            if historical.try_exists()? {
+                return Err(validation("ambiguous package metadata"));
+            }
+            (read_object::<UnifiedMetadata>(&unified)?, None)
+        } else {
+            let meta: PackageMetadata = read_json(&historical)?;
+            (UnifiedMetadata { name: meta.name, selection: meta.selection }, Some(meta.snapshot_id))
+        };
         let package = run_timing::measure("mcp-stage", "import_package/load package tables", || {
             llmlang_spg::load(path, VERSIONS, LoadOptions::default()).map_err(validation)
         })?;
+        if package.is_unified_profile() != expected.is_none() {
+            return Err(validation("metadata and package profiles differ"));
+        }
         let program = Program {
             unified: package.is_unified_profile(),
             name: metadata.name,
@@ -3201,13 +3199,17 @@ impl Server {
             manifest: package.manifest,
             tables: package.tables,
         };
-        let id = run_timing::measure("mcp-stage", "import_package/check snapshot identity", || {
-            let id = snapshot_id(&program)?;
-            if metadata.snapshot_id != id {
-                return Err(validation("package snapshot identity mismatch"));
-            }
-            Ok(id)
-        })?;
+        let id = if let Some(pin) = expected {
+            run_timing::measure("mcp-stage", "import_package/check snapshot identity", || {
+                let id = snapshot_id(&program)?;
+                if pin != id {
+                    return Err(validation("package snapshot identity mismatch"));
+                }
+                Ok(id)
+            })?
+        } else {
+            catalog_key(&program)?
+        };
         Ok((program, id))
     }
 
@@ -3221,7 +3223,7 @@ impl Server {
     }
 
     fn import_snapshot_expected(
-        &mut self, program: Program, id: String, expected: Option<&str>,
+        &mut self, program: Program, id: String, expected: Option<&Value>,
     ) -> Result<Value> {
         require_profile(program.unified, &program.manifest.language_version)?;
         // Plan item 067: the import joins the same publication gate, so a
@@ -3232,9 +3234,12 @@ impl Server {
         let path = self.package_path(&program)?;
         self.check_binding_version(&program, &id)?;
         if expected.is_some() && !program.unified {
-            return Err(invalid("expected_snapshot_id only applies to unified imports"));
+            return Err(invalid("expected_current only applies to unified imports"));
         }
-        self.check_replacement(&program, &id, expected)?;
+        if catalog_key(&program)? != id {
+            return Err(validation("package catalog key mismatch"));
+        }
+        self.check_replacement(&program, expected)?;
         run_timing::measure("mcp-stage", "import_package/validate loaded program", || {
             self.validate(&program)
         })?;
@@ -3270,8 +3275,10 @@ impl Server {
             .filter(|old| old.name == published.name)
             .filter_map(|old| old.selection.binding_version.as_ref())
             .collect();
-        Ok(json!({"snapshot_id": id, "version": version, "versions": versions,
-            "verification_status": "unchecked"}))
+        let mut response = json!({"version": version, "versions": versions,
+            "verification_status": "unchecked"});
+        published.describe_publication(&mut response)?;
+        Ok(response)
     }
 
     /// Index one program's FUNCTIONS rows for duplicate discovery (ADR-074).
@@ -3342,7 +3349,7 @@ impl Server {
     /// implementation (ADR-074, plan item 097): the committed unified
     /// snapshot that carries the ImplHash, reported as its package name,
     /// binding version and the interface name through which a BINDINGS row
-    /// publishes the implementation. The snapshot-ID iteration keeps the
+    /// publishes the implementation. The catalog iteration keeps the
     /// reported location deterministic when several published snapshots
     /// carry the same identity. Only names and versions are disclosed —
     /// never a canonical body or contract content (plan item 095); a
@@ -3382,7 +3389,7 @@ impl Server {
     }
 
     /// Rebuild the derived BodyHash → Set<ImplHash> duplicate index from the
-    /// committed snapshots in snapshot-ID order (ADR-074). The index is
+    /// committed snapshots in catalog order (ADR-074). The index is
     /// derived state and never persisted; the sorted snapshot iteration and
     /// the ImplHash-keyed FUNCTIONS tables make the result independent of the
     /// import and commit order.
@@ -3395,15 +3402,25 @@ impl Server {
     }
 
     fn build(&self, args: Build) -> Result<Value> {
-        let program = self
-            .state
-            .snapshots
-            .get(&args.snapshot_id)
-            // Plan item 068: a unified snapshot is addressed by its Snapshot
-            // ID and needs no binding-version label; the historical API
-            // still requires one.
+        let key = self.selection_key(args.package_name.as_deref(), args.snapshot_id.as_deref())?;
+        let program = self.state.snapshots.get(&key)
             .filter(|program| program.unified || program.selection.binding_version.is_some())
-            .ok_or_else(|| missing("unknown committed snapshot"))?;
+            .ok_or_else(|| missing("unknown committed package"))?;
+        if args.expected_build_inputs.is_some() && !program.unified {
+            return Err(invalid("expected_build_inputs requires a unified package"));
+        }
+        if args.expected_version_hash.is_some() || args.expected_imports.is_some() {
+            if !program.unified {
+                return Err(invalid("root version and import checks require a unified package"));
+            }
+            let inputs = program.publication_inputs()?;
+            if args.expected_version_hash.as_ref().is_some_and(|hash| inputs["version_hash"] != *hash)
+                || args.expected_imports.as_ref().is_some_and(|pins| inputs["imports"] != *pins)
+            {
+                return Err(ServerError::new("MissingDependency",
+                    "recorded build inputs no longer match the current unified package"));
+            }
+        }
         require_profile(program.unified, &program.manifest.language_version)?;
         if program.manifest.language_version == llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION
             && program.tables["bindings"].is_empty()
@@ -3444,12 +3461,14 @@ impl Server {
         // providers reached by the selected target, recursively.
         let dependencies;
         let mut receipt = json!([]);
+        let mut selected_bindings = json!([]);
         let (mut package, selected) = if program.unified {
             publication::check_revision(self, program)?;
             changes::check_identities(&program.name, &program.package(), &program.selection)?;
             let members = publication::target_members(self, program, target, c_shared)?;
             dependencies = self.selected_providers(&members)?;
             receipt = members.receipt();
+            selected_bindings = members.selected_bindings();
             (self.combine_selected(program, &dependencies)?, Some((&dependencies, members)))
         } else {
             (self.validate(program)?, None)
@@ -3470,6 +3489,17 @@ impl Server {
             None,
         )?;
         let native_receipt = unified_native::receipt(&output)?;
+        let build_inputs = if program.unified {
+            let inputs = args.build_inputs(program, &receipt, selected_bindings, &native_receipt,
+                &output.source, pinned_heavy_loop)?;
+            if args.expected_build_inputs.as_ref().is_some_and(|expected| *expected != inputs) {
+                return Err(ServerError::new("MissingDependency",
+                    "recorded build inputs differ from the resolved build"));
+            }
+            Some(inputs)
+        } else {
+            None
+        };
         let native_context = unified_native::verification_context(&output)?;
         let shared_providers = unified_native::stage_shared(&output, area.path())?;
         let runtime = native::compile(&output, &staged, target, c_shared, args.optimize, Some(&self.root))?;
@@ -3493,19 +3523,26 @@ impl Server {
             }
             variant
         }).unwrap_or_default();
-        let name = if c_shared {
-            format!("libllmlang_{}{optimization}.so", args.snapshot_id)
-        } else if executable {
-            format!("{}-{}{optimization}{heavy_variant}", args.snapshot_id, args.target)
-        } else if target == native::MACOS_AARCH64 {
-            format!("libllmlang_{}-macos-aarch64{optimization}.rlib", args.snapshot_id)
+        let artifact_base = if program.unified {
+            format!("{}-{}", program.name, Self::unified_version_hash(program)?)
         } else {
-            format!("libllmlang_{}{optimization}.rlib", args.snapshot_id)
+            key
+        };
+        let name = if c_shared {
+            format!("libllmlang_{}{optimization}.so", artifact_base)
+        } else if executable {
+            format!("{}-{}{optimization}{heavy_variant}", artifact_base, args.target)
+        } else if target == native::MACOS_AARCH64 {
+            format!("libllmlang_{}-macos-aarch64{optimization}.rlib", artifact_base)
+        } else {
+            format!("libllmlang_{}{optimization}.rlib", artifact_base)
         };
         let artifact = self.root.join("artifacts").join(&name);
-        let mut response = json!({"snapshot_id": args.snapshot_id, "target": args.target,
+        let mut response = json!({"target": args.target,
             "artifact": artifact, "exports": exports, "verification_status": "unchecked"});
-        if program.unified {
+        program.describe_publication(&mut response)?;
+        if let Some(inputs) = build_inputs {
+            response["build_inputs"] = inputs;
             response["resolved_dependencies"] = receipt;
         }
         if !output.imports.is_empty() {
@@ -3518,7 +3555,7 @@ impl Server {
         // the emitted call was admitted against. The record is derived report
         // data: it never enters the artifact, the wire identity or the
         // VersionHash projection, and the same resolution replays
-        // deterministically on every rebuild of the same snapshot.
+        // deterministically when the same inputs are rebuilt.
         if let Some(context) = native_context {
             response["native_resolutions"] = native_receipt;
             response["verification_context"] = context;
@@ -3570,22 +3607,21 @@ impl Server {
     fn revalidate_catalog(&self, state: &State) -> Result<()> {
         for (id, program) in &state.snapshots {
             let check = || -> Result<()> {
-                if snapshot_id(program)? != *id {
+                if catalog_key(program)? != *id {
                     return Err(validation("snapshot identity mismatch"));
                 }
                 if program.unified {
-                    self.check_version_hash_integrity(program, id)?;
+                    self.check_version_hash_integrity(program)?;
                     publication::check_import(self, program)?;
                     let (disk, stored_id) = Self::load_snapshot(&self.package_path(program)?)?;
-                    if stored_id != *id || disk.name != program.name || disk.package() != program.package()
-                        || serde_json::to_value(&disk.selection)? != serde_json::to_value(&program.selection)?
+                    if stored_id != *id || !disk.same_stored_program(program)
                     {
                         return Err(validation("active package differs from the restored catalog"));
                     }
                 }
                 Ok(())
             };
-            check().map_err(|error| validation(format!("catalog snapshot {id}: {error}")))?;
+            check().map_err(|error| validation(format!("catalog entry {id}: {error}")))?;
         }
         Ok(())
     }
@@ -3597,21 +3633,19 @@ impl Server {
             let program = pending
                 .state
                 .snapshots
-                .get(&pending.snapshot_id)
-                .ok_or_else(|| validation("journal snapshot missing"))?;
+                .get(&pending.catalog_key)
+                .ok_or_else(|| validation("journal catalog entry missing"))?;
             let path = self.package_path(program)?;
             if path.try_exists()? {
                 let (published, id) = Self::load_snapshot(&path)?;
-                if id == pending.snapshot_id {
-                    if published.package() != program.package() || published.name != program.name {
-                        return Err(validation("pending package differs from journal"));
-                    }
+                if id == pending.catalog_key && published.same_stored_program(program) {
                     self.revalidate_catalog(&pending.state)?;
                     let index = Self::rebuild_body_index(&pending.state.snapshots)?;
                     self.store(pending.state)?;
                     self.body_index = index;
                     self.invalidate_publication_caches();
-                } else if !program.unified || !self.state.snapshots.contains_key(&id)
+                } else if !program.unified || !self.state.snapshots.get(&id)
+                    .is_some_and(|old| published.same_stored_program(old))
                     || published.name != program.name || !published.unified
                 {
                     return Err(conflict("pending package publication conflicts with destination"));
@@ -3661,13 +3695,10 @@ impl Server {
                 let program = &self.workspace(id)?.program;
                 self.object_resource(program, "workspace", id, table, key)
             }
-            ["snapshot", id, "object", table, key] => {
-                let program = self
-                    .state
-                    .snapshots
-                    .get(*id)
-                    .ok_or_else(|| missing("unknown snapshot"))?;
-                self.object_resource(program, "snapshot", id, table, key)
+            [scope @ ("snapshot" | "package"), id, "object", table, key] => {
+                let selected = self.selection_key((*scope == "package").then_some(*id),
+                    (*scope == "snapshot").then_some(*id))?;
+                self.object_resource(&self.state.snapshots[&selected], scope, id, table, key)
             }
             _ => Err(invalid("unsupported resource URI")),
         }
@@ -3881,7 +3912,8 @@ fn check_state_layout(state: &State) -> Result<()> {
         let ok = if program.unified {
             // The explicit unified registration carries the closed 17-table
             // set (T-1); a historical layout stays historical (R-5).
-            llmlang_spg::unified_table_layout(&program.tables)
+            program.manifest.dependencies.is_empty()
+                && llmlang_spg::unified_table_layout(&program.tables)
         } else {
             llmlang_spg::valid_table_layout(&program.tables)
         };
@@ -3904,10 +3936,8 @@ fn view(id: &str, workspace: &Workspace) -> Value {
     }).collect();
     let mut result = json!({
         "workspace_id": id,
-        "base_snapshot": workspace.base_snapshot,
         "revision": workspace.revision,
         "state": if workspace.committed.is_some() { "committed" } else { "open" },
-        "snapshot_id": workspace.committed,
         "package": program.name,
         "version": program.selection.binding_version,
         "manifest": program.manifest,
@@ -3915,6 +3945,12 @@ fn view(id: &str, workspace: &Workspace) -> Value {
         "entry_point": program.selection.entry_point,
         "resource_uri": format!("llmlang://workspace/{id}"),
     });
+    if program.unified {
+        result["package_name"] = json!(program.name);
+    } else {
+        result["base_snapshot"] = json!(workspace.base_snapshot);
+        result["snapshot_id"] = json!(workspace.committed);
+    }
     if matches!(program.manifest.language_version.as_str(),
         llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION | llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION)
     {
@@ -3988,19 +4024,10 @@ fn hash(value: &impl Serialize) -> Result<String> {
     Ok(format!("{:x}", Sha256::digest(serde_json::to_vec(value)?)))
 }
 
-/// The catalog identity of a snapshot (plan item 063). Historical profiles
-/// keep the complete-program formula `llmlang-server-snapshot/v1` unchanged
-/// (item 021). A unified-profile program is keyed by the unified Snapshot
-/// ID (specification section 3.1, proposed framing): the content identity
-/// of the complete immutable snapshot, so re-pinning an import version or
-/// adding included verification evidence changes the catalog key while the
-/// caller's VersionHash stays the same (ADR-073, U-IMP-6).
+/// Historical wire identity, retained only for the original profile.
 fn snapshot_id(program: &Program) -> Result<String> {
     if program.unified {
-        return llmlang_spg::unified_snapshot_id(
-            &program.name, &program.manifest, &program.tables,
-        )
-        .map_err(validation);
+        return Err(invalid("unified packages are selected by name"));
     }
     hash(&("llmlang-server-snapshot/v1", program))
 }
@@ -4106,14 +4133,17 @@ struct Create {
 #[serde(deny_unknown_fields)]
 struct Import {
     path: String,
-    #[serde(default)]
-    expected_snapshot_id: Option<String>,
+    #[serde(default, deserialize_with = "present_build_option")]
+    expected_current: Option<Value>,
 }
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct SnapshotInput {
-    snapshot_id: String,
+    #[serde(default, deserialize_with = "present_build_option")]
+    package_name: Option<String>,
+    #[serde(default, deserialize_with = "present_build_option")]
+    snapshot_id: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -4143,7 +4173,16 @@ struct ChangeInput {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Build {
-    snapshot_id: String,
+    #[serde(default, deserialize_with = "present_build_option")]
+    package_name: Option<String>,
+    #[serde(default, deserialize_with = "present_build_option")]
+    snapshot_id: Option<String>,
+    #[serde(default, deserialize_with = "present_build_option")]
+    expected_version_hash: Option<String>,
+    #[serde(default, deserialize_with = "present_build_option")]
+    expected_imports: Option<Value>,
+    #[serde(default, deserialize_with = "present_build_option")]
+    expected_build_inputs: Option<Value>,
     #[serde(default, deserialize_with = "present_build_option")]
     expected_dependencies: Option<Vec<Value>>,
     #[serde(default, deserialize_with = "present_build_option")]
@@ -4171,7 +4210,7 @@ where
     T::deserialize(deserializer).map(Some)
 }
 
-#[derive(Default, Deserialize, PartialEq, Eq)]
+#[derive(Default, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 enum ArtifactKind {
     #[default]
@@ -4179,7 +4218,7 @@ enum ArtifactKind {
     CShared,
 }
 
-#[derive(Clone, Copy, Default, Deserialize, PartialEq, Eq)]
+#[derive(Clone, Copy, Default, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 enum RuntimeProfile {
     #[default]
@@ -4768,7 +4807,7 @@ mod tests {
         assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
         let committed = server.call("commit_workspace", scope).unwrap();
         let built = server.call("build_package", json!({
-            "snapshot_id": committed["snapshot_id"], "target": "linux-x86_64",
+            "package_name": committed["package_name"], "target": "linux-x86_64",
         })).unwrap();
         let artifact = built["artifact"].as_str().unwrap().to_owned();
         let outcome = std::process::Command::new(&artifact).output().unwrap();
@@ -5006,9 +5045,9 @@ mod tests {
         let mut builder = Server::open(fresh.path()).unwrap();
         let imported = builder.call("import_package",
             json!({"path": committed["package_path"]})).unwrap();
-        assert_eq!(imported["snapshot_id"], committed["snapshot_id"]);
+        assert_eq!(imported["version_hash"], committed["version_hash"]);
         let built = builder.call("build_package", json!({
-            "snapshot_id": imported["snapshot_id"], "target": "linux-x86_64",
+            "package_name": imported["package_name"], "target": "linux-x86_64",
         })).unwrap();
         let artifact = built["artifact"].as_str().unwrap().to_owned();
         let outcome = std::process::Command::new(&artifact).output().unwrap();
@@ -5027,7 +5066,7 @@ mod tests {
 
     #[test]
     fn reopens_only_matching_unified_catalogs() {
-        for store in [StateStore::Json, StateStore::Sqlite] {
+        for store in [StateStore::File, StateStore::Sqlite] {
             let state = private_state_directory();
             let id = {
                 let mut server = Server::open_with_store(state.path(), store).unwrap();
@@ -5044,9 +5083,17 @@ mod tests {
         }
     }
 
+    fn published_slot(response: &Value) -> String {
+        assert!(response.get("snapshot_id").is_none(), "{response}");
+        unified_key(response["package_name"].as_str().unwrap())
+    }
+
+    fn slot_name(key: &str) -> &str {
+        key.strip_prefix("unified:").unwrap()
+    }
+
     /// Publish a minimal unified-profile provider: one constant function
-    /// bound to its entry interface. The committed snapshot lands in the
-    /// server publication catalog; returns (snapshot ID, VersionHash).
+    /// bound to its entry interface. Returns the catalog slot and VersionHash.
     pub(super) fn publish_unified_provider(
         server: &mut Server, name: &str, label: &str, result: i64,
     ) -> (String, String) {
@@ -5077,14 +5124,14 @@ mod tests {
         let verified = server.call("verify_workspace", scope.clone()).unwrap();
         assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
         let committed = server.call("commit_workspace", scope).unwrap();
-        let snapshot = committed["snapshot_id"].as_str().unwrap().to_owned();
+        let snapshot = published_slot(&committed);
         let version_hash = server.state.snapshots[&snapshot].tables["versions"]
             .keys().next().unwrap().clone();
         (snapshot, version_hash)
     }
 
     /// Author the new contents on a separate server. Replacing a live
-    /// publication by import requires the exact ID observed by the caller.
+    /// publication by import requires the previously observed inputs.
     fn replace_unified_provider(
         server: &mut Server, name: &str, label: &str, result: i64,
     ) -> (String, String) {
@@ -5092,12 +5139,12 @@ mod tests {
         let mut source = Server::open(directory.path()).unwrap();
         let (id, version) = publish_unified_provider(&mut source, name, label, result);
         let path = source.package_path(&source.state.snapshots[&id]).unwrap();
-        let current = server.active_unified(name).unwrap().unwrap().0.clone();
+        let current = server.active_unified(name).unwrap().unwrap().1.publication_inputs().unwrap();
         let imported = server.call("import_package", json!({
-            "path": path, "expected_snapshot_id": current,
+            "path": path, "expected_current": current,
         })).unwrap();
-        assert_eq!(imported["snapshot_id"], id);
-        assert!(!server.state.snapshots.contains_key(&current));
+        assert_eq!(published_slot(&imported), id);
+        assert_eq!(imported["version_hash"], version);
         (id, version)
     }
 
@@ -5155,7 +5202,7 @@ mod tests {
     /// outside the caller's membership while the declared slot enters it
     /// without its selected version (U-IMP-6). Re-pinning the slot to another
     /// published snapshot of the same package resolves the new selection and
-    /// changes the consuming snapshot identity without changing its
+    /// changes the consumer’s import pins without changing its
     /// VersionHash (ADR-073).
     #[test]
     fn unified_import_slot_resolves_the_published_provider() {
@@ -5186,7 +5233,7 @@ mod tests {
         );
 
         let committed = server.call("commit_workspace", scope).unwrap();
-        let first_snapshot = committed["snapshot_id"].as_str().unwrap().to_owned();
+        let first_snapshot = published_slot(&committed);
         let consumer_version = server.state.snapshots[&first_snapshot].tables["versions"]
             .keys().next().unwrap().clone();
         assert_eq!(
@@ -5198,13 +5245,13 @@ mod tests {
         let (second_id, second_hash) =
             replace_unified_provider(&mut server, "unified_provider", "2", 8);
         assert_ne!(first_hash, second_hash, "distinct selections carry distinct VersionHashes");
-        assert_ne!(first_id, second_id);
+        assert_eq!(first_id, second_id);
 
         // Re-pin the same slot to the second published snapshot of the same
         // package: the exact new pin resolves (the first provider cannot
-        // satisfy it), the snapshot identity changes and the consumer's
+        // satisfy it), the resolved import changes and the consumer's
         // VersionHash stays the same (ADR-073, U-IMP-6).
-        let reopened = server.call("open_workspace", json!({"snapshot_id": first_snapshot})).unwrap();
+        let reopened = server.call("open_workspace", json!({"package_name": slot_name(&first_snapshot)})).unwrap();
         let reopened_id = reopened["workspace_id"].as_str().unwrap().to_owned();
         server.state.workspaces.get_mut(&reopened_id).unwrap().program.tables
             .get_mut("imports").unwrap()
@@ -5221,13 +5268,13 @@ mod tests {
         let verified = server.call("verify_workspace", scope.clone()).unwrap();
         assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
         let committed = server.call("commit_workspace", scope).unwrap();
-        let second_snapshot = committed["snapshot_id"].as_str().unwrap().to_owned();
-        assert_ne!(second_snapshot, first_snapshot);
+        let second_snapshot = published_slot(&committed);
+        assert_eq!(second_snapshot, first_snapshot);
         assert_eq!(
             server.state.snapshots[&second_snapshot].tables["versions"]
                 .keys().next().unwrap(),
             &consumer_version,
-            "re-pinning changes the snapshot identity, not the VersionHash",
+            "re-pinning preserves the caller VersionHash",
         );
         assert_eq!(
             server.state.snapshots[&second_snapshot].tables["imports"]
@@ -5236,88 +5283,34 @@ mod tests {
         );
     }
 
-    /// Plan item 063: the unified Snapshot ID (specification section 3.1,
-    /// proposed framing) is the catalog key of a unified snapshot. The
-    /// committed consumer joins the catalog under the unified formula rather
-    /// than the historical complete-program hash; re-pinning its import slot
-    /// to another published snapshot of the same package changes the
-    /// Snapshot ID while the VersionHash stays the same (the criterion);
-    /// included verification evidence changes the identity too (022); the
-    /// historical formula and its pinned shipped identities stay unchanged.
     #[test]
-    fn unified_snapshot_identity_keys_the_catalog() {
+    fn unified_catalog_uses_names_and_rejects_historical_selectors() {
         let state = private_state_directory();
         let mut server = Server::open(state.path()).unwrap();
-        let (first_id, first_hash) =
-            publish_unified_provider(&mut server, "identity_provider", "1", 1);
-        let consumer = stage_unified_consumer_slot(
-            &mut server, "identity_consumer", "identity_provider", Some(&first_hash));
-        let staged = author_unified_consumer(&mut server, &consumer, 0, "identity-consumer").unwrap();
-        let scope = json!({"workspace_id": consumer, "expected_revision": staged["revision"]});
-        let verified = server.call("verify_workspace", scope.clone()).unwrap();
-        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
-        let committed = server.call("commit_workspace", scope).unwrap();
-        let first_snapshot = committed["snapshot_id"].as_str().unwrap().to_owned();
-        let program = &server.state.snapshots[&first_snapshot];
-        assert_eq!(
-            first_snapshot,
-            llmlang_spg::unified_snapshot_id(
-                &program.name, &program.manifest, &program.tables,
-            ).unwrap(),
-            "the catalog key is the unified Snapshot ID",
-        );
-        assert_ne!(
-            first_snapshot,
-            hash(&("llmlang-server-snapshot/v1", program)).unwrap(),
-            "the historical complete-program hash is no longer the unified key",
-        );
-
-        let (second_id, second_hash) =
-            replace_unified_provider(&mut server, "identity_provider", "2", 2);
-        assert_ne!(first_id, second_id);
-        assert_ne!(first_hash, second_hash);
-
-        let first_version = Server::unified_version_hash(&server.state.snapshots[&first_snapshot]).unwrap().to_owned();
-        // Re-pin the slot to the second published snapshot of the same
-        // package (the criterion of plan item 063).
-        let reopened = server.call("open_workspace", json!({"snapshot_id": first_snapshot})).unwrap();
-        let reopened_id = reopened["workspace_id"].as_str().unwrap().to_owned();
-        server.state.workspaces.get_mut(&reopened_id).unwrap().program.tables
-            .get_mut("imports").unwrap()
-            .insert("identity_provider:native_package".to_owned(),
-                json!({"library": "identity_provider", "type": "native_package",
-                    "version": second_hash}));
-        let staged = server.call("apply_change_set", json!({
-            "workspace_id": reopened_id, "expected_revision": reopened["revision"],
-            "idempotency_key": "identity-consumer-repin",
-            "operations": [
-                {"op": "set_version", "version": "2", "expected_version": "1"},
-            ],
-        })).unwrap();
-        let scope = json!({"workspace_id": reopened_id, "expected_revision": staged["revision"]});
-        let verified = server.call("verify_workspace", scope.clone()).unwrap();
-        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
-        let committed = server.call("commit_workspace", scope).unwrap();
-        let second_snapshot = committed["snapshot_id"].as_str().unwrap().to_owned();
-        assert_ne!(second_snapshot, first_snapshot);
-        assert_eq!(
-            server.state.snapshots[&second_snapshot].tables["versions"]
-                .keys().next().unwrap(),
-            &first_version,
-            "re-pinning changes the Snapshot ID, not the VersionHash",
-        );
-
-        // An equal version with different included evidence remains a
-        // separate snapshot (022): adding a verification run to the
-        // committed content changes the identity.
-        let mut with_evidence = server.state.snapshots[&second_snapshot].clone();
-        with_evidence.tables.get_mut("verification_runs").unwrap()
-            .insert("run-extra".to_owned(), json!({
-                "run_id": "run-extra", "obligation_hash": "aa".repeat(32),
-                "status": "VERIFIED", "toolchain_digest": "bb".repeat(32),
-                "checked_at": "2026-12-14T00:00:00Z",
-            }));
-        assert_ne!(snapshot_id(&with_evidence).unwrap(), second_snapshot);
+        let (slot, version) = publish_unified_provider(&mut server, "identity_provider", "1", 1);
+        let path = server.package_path(&server.state.snapshots[&slot]).unwrap();
+        assert!(path.join("package.pb").is_file() && !path.join("package.json").exists());
+        let package = server.call("import_package", json!({"path": path})).unwrap();
+        assert_eq!(package["version_hash"], version);
+        assert_eq!(package["imports"], json!({}));
+        let workspace = server.call("open_workspace", json!({"package_name":"identity_provider"})).unwrap();
+        assert!(workspace.get("base_snapshot").is_none());
+        let (same, other) = replace_unified_provider(&mut server, "identity_provider", "2", 2);
+        assert_eq!(same, slot);
+        assert_ne!(version, other);
+        assert_eq!(server.state.snapshots.len(), 1);
+        assert!(server.call("build_package", json!({"package_name":"identity_provider",
+            "target":"linux-x86_64", "expected_version_hash": version})).is_err());
+        assert!(server.call("build_package", json!({"package_name":"identity_provider",
+            "target":"linux-x86_64", "expected_imports":{"invented":"bogus"}})).is_err());
+        for value in [package, workspace] {
+            assert!(value.get("snapshot_id").is_none());
+        }
+        for args in [json!({"snapshot_id":slot}), json!({"snapshot_id":other}),
+                     json!({"package_name":"identity_provider","snapshot_id":slot})] {
+            assert!(server.call("open_workspace", args).is_err());
+        }
+        assert!(server.call("import_package", json!({"path":path, "expected_snapshot_id":slot})).is_err());
 
         // The historical identities stay unchanged: the shipped builtin
         // package imports under its pinned historical Snapshot ID.
@@ -5329,10 +5322,28 @@ mod tests {
         );
     }
 
+    #[test]
+    fn unified_package_metadata_requires_a_named_protobuf_object() {
+        let directory = private_state_directory();
+        let mut server = Server::open(directory.path()).unwrap();
+        let (slot, _) = publish_unified_provider(&mut server, "metadata", "1", 1);
+        let program = &server.state.snapshots[&slot];
+        let path = server.package_path(program).unwrap();
+        let file = path.join("package.pb");
+        let fields = json!([program.name, program.selection]);
+        write_object(&file, &fields).unwrap();
+        let error = server.call("import_package", json!({"path":path})).unwrap_err();
+        assert!(error.message.contains("noncanonical Protobuf object"), "{error}");
+        write_package_metadata(&path, &server.state.snapshots[&slot]).unwrap();
+        fs::write(path.join("package.json"), b"{}").unwrap();
+        let error = server.call("import_package", json!({"path":path})).unwrap_err();
+        assert!(error.message.contains("ambiguous package metadata"), "{error}");
+    }
+
     /// Missing, wrong-pinned, ambiguous and edition-incompatible unified
     /// dependencies are rejected fail-closed (plan item 040): the resolver
     /// never substitutes a version for a missing selected one, ambiguity
-    /// reports the candidate snapshot IDs in sorted order (022) and the
+    /// reports the conflicting catalog slots in sorted order (022) and the
     /// ADR-061 edition compatibility is rechecked after selection without
     /// another search (C-4). Every rejection is an atomic ChangeSet refusal.
     #[test]
@@ -5359,18 +5370,14 @@ mod tests {
         assert_eq!(error.code, "MissingDependency", "{error}");
         assert!(error.message.contains(wrong_pin.as_str()), "{error}");
 
-        // Ambiguity: two authorized snapshots carry the same package name and
-        // VersionHash. The rejection lists every candidate snapshot ID in
-        // sorted order (022). The second snapshot is an equal version with a
-        // different included import pin — pin data is outside the VersionHash
-        // projection, so both snapshots keep the same VersionHash while their
-        // unified Snapshot IDs differ (022, plan item 063).
+        // Simulate a corrupt catalog with a duplicate name. Neither
+        // publication can be selected even when the version is identical.
         let mut replica = server.state.snapshots[&provider_id].clone();
         replica.tables.get_mut("imports").unwrap()
             .insert("libcrypto:shared_library_only".to_owned(),
                 json!({"library": "libcrypto", "type": "shared_library_only",
                     "version": "3.0"}));
-        let replica_id = snapshot_id(&replica).unwrap();
+        let replica_id = format!("invalid-duplicate-{provider_id}");
         assert_ne!(replica_id, provider_id);
         server.state.snapshots.insert(replica_id.clone(), replica);
         let id = stage_unified_consumer_slot(
@@ -5448,7 +5455,7 @@ mod tests {
             .insert("libcrypto:shared_library_only".to_owned(),
                 json!({"library": "libcrypto", "type": "shared_library_only",
                     "version": "3.0"}));
-        let replica_id = snapshot_id(&replica).unwrap();
+        let replica_id = format!("invalid-duplicate-{provider_id}");
         assert_ne!(replica_id, provider_id);
         server.state.snapshots.insert(replica_id.clone(), replica);
         let error = match server.resolve_unified_dependencies(&program) {
@@ -5521,7 +5528,7 @@ mod tests {
         );
 
         let committed = server.call("commit_workspace", scope).unwrap();
-        let snapshot = committed["snapshot_id"].as_str().unwrap().to_owned();
+        let snapshot = published_slot(&committed);
         assert_ne!(snapshot, provider_id);
         assert_eq!(
             server.state.snapshots[&snapshot].tables["imports"]
@@ -5620,7 +5627,7 @@ mod tests {
             "changed": [],
         }), "{verified}");
         let committed = server.call("commit_workspace", scope).unwrap();
-        let snapshot = committed["snapshot_id"].as_str().unwrap().to_owned();
+        let snapshot = published_slot(&committed);
         assert_ne!(snapshot, provider_id);
     }
 
@@ -5929,7 +5936,7 @@ mod tests {
         let verified = server.call("verify_workspace", scope.clone()).unwrap();
         assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
         let committed = server.call("commit_workspace", scope).unwrap();
-        assert!(committed["snapshot_id"].is_string(), "{committed}");
+        assert!(committed["package_name"].is_string(), "{committed}");
 
         // The negative surfaces, each through the production change-set
         // admission over one ruled declaration.
@@ -6038,7 +6045,7 @@ mod tests {
     /// fixture of plan item 053). The declaration is portable, so its exact
     /// `(library, type)` slot resolves per build target; the binding selects
     /// it for the Linux x86-64 target and the C export publishes it. Returns
-    /// the committed snapshot ID.
+    /// the catalog slot.
     fn commit_unified_foreign_export_fixture(
         server: &mut Server, name: &str, library: &str, symbol: &str, export_symbol: &str,
     ) -> String {
@@ -6080,7 +6087,7 @@ mod tests {
         let verified = server.call("verify_workspace", scope.clone()).unwrap();
         assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
         let committed = server.call("commit_workspace", scope).unwrap();
-        committed["snapshot_id"].as_str().unwrap().to_owned()
+        published_slot(&committed)
     }
 
     /// The native lowering of one unified foreign declaration links a real
@@ -6108,7 +6115,7 @@ mod tests {
         // Without the artifact the production resolver refuses the build with
         // its own diagnostic naming the exact slot and target.
         let failure = server.call("build_package", json!({
-            "snapshot_id": snapshot, "target": "linux-x86_64", "artifact_kind": "c_shared",
+            "package_name": slot_name(&snapshot), "target": "linux-x86_64", "artifact_kind": "c_shared",
         })).unwrap_err();
         assert_eq!(failure.code, "BuildFailed");
         assert!(failure.message.contains(
@@ -6120,7 +6127,7 @@ mod tests {
         // the foreign function's result.
         install_staged_archive(state.path(), "linux-x86_64", &archive);
         let built = server.call("build_package", json!({
-            "snapshot_id": snapshot, "target": "linux-x86_64", "artifact_kind": "c_shared",
+            "package_name": slot_name(&snapshot), "target": "linux-x86_64", "artifact_kind": "c_shared",
         })).unwrap();
         let imports = built["native_imports"].as_object().unwrap();
         assert_eq!(imports.len(), 1, "{built}");
@@ -6184,7 +6191,7 @@ mod tests {
             &mut server, "unified_ranked", library, &symbol, "llmlang_c_ranked",
         );
         let built = server.call("build_package", json!({
-            "snapshot_id": snapshot, "target": "linux-x86_64", "artifact_kind": "c_shared",
+            "package_name": slot_name(&snapshot), "target": "linux-x86_64", "artifact_kind": "c_shared",
         })).unwrap();
         let receipt = &built["native_resolutions"][0];
         assert_eq!(receipt["identity"], identity);
@@ -6211,7 +6218,7 @@ mod tests {
         let mut server = Server::open(state.path()).unwrap();
         let snapshot = commit_unified_foreign_export_with_policy(&mut server,
             "dynamic_fixture", library, symbol, "llmlang_c_multiply", "shared_library_first");
-        let args = json!({"snapshot_id": snapshot, "target": "linux-x86_64", "artifact_kind": "c_shared"});
+        let args = json!({"package_name": slot_name(&snapshot), "target": "linux-x86_64", "artifact_kind": "c_shared"});
         for bad in ["int other(int x) { return x; }", "int llmlang_dynamic_multiply = 7;"] {
             compile(bad);
             let error = server.call("build_package", args.clone()).unwrap_err();
@@ -6305,7 +6312,7 @@ mod tests {
         );
         assert_eq!(resolve(None).unwrap_err().code, "BuildFailed");
         let (_, receipt) = resolve(Some(slot)).unwrap();
-        assert_eq!(receipt.owners, BTreeMap::from([("vendor".into(), vendor)]));
+        assert_eq!(receipt.owners, BTreeMap::from([("vendor".into(), version)]));
         assert_eq!(receipt.identity, verification_runs::file_digest(&archive).unwrap());
         // Resolution does not prove a linked foreign implementation. Keep the
         // scalar dependency gate closed for this unsupported call boundary.
@@ -6332,7 +6339,7 @@ mod tests {
         let snapshot = commit_unified_foreign_export_fixture(&mut server, "unified_receipt",
             "llmlang_receipt_math", "llmlang_receipt_triple", "llmlang_c_triple");
         install_staged_archive(state.path(), "linux-x86_64", &archive);
-        let args = json!({"snapshot_id": snapshot, "target": "linux-x86_64",
+        let args = json!({"package_name": slot_name(&snapshot), "target": "linux-x86_64",
             "artifact_kind": "c_shared"});
         let first = server.call("build_package", args.clone()).unwrap();
         let mut replay = args.clone();
@@ -6346,7 +6353,7 @@ mod tests {
         assert_eq!(resolutions.len(), 1, "{first}");
         let resolution = &resolutions[0];
         assert_eq!(resolution["library"], "llmlang_receipt_math", "{first}");
-        assert_eq!(resolution["owners"], json!({"unified_receipt": snapshot}));
+        assert_eq!(resolution["owners"], json!({"unified_receipt": Server::unified_version_hash(&server.state.snapshots[&snapshot]).unwrap()}));
         let declaration = server.state.snapshots[&snapshot].tables["functions"].values().next().unwrap();
         assert_eq!(resolution["impl_hash"], declaration["impl_hash"]);
         assert_eq!(resolution["assumed_contract_hash"], declaration["provided_contract_hash"]);
@@ -6474,7 +6481,7 @@ mod tests {
         let verified = server.call("verify_workspace", scope.clone()).unwrap();
         assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
         let committed = server.call("commit_workspace", scope).unwrap();
-        let snapshot = committed["snapshot_id"].as_str().unwrap().to_owned();
+        let snapshot = published_slot(&committed);
 
         // The Linux build resolves and links its own static archive and never
         // probes the macOS backend: the missing macOS implementation of the
@@ -6482,7 +6489,7 @@ mod tests {
         // builds and runs.
         install_staged_archive(state.path(), "linux-x86_64", &archive);
         let built = server.call("build_package", json!({
-            "snapshot_id": snapshot, "target": "linux-x86_64",
+            "package_name": slot_name(&snapshot), "target": "linux-x86_64",
         })).unwrap();
         assert_eq!(built["target"], "linux-x86_64", "{built}");
         let imports = built["native_imports"].as_object().unwrap();
@@ -6496,7 +6503,7 @@ mod tests {
         // macOS target with its own missing-candidate diagnostic naming the
         // exact slot and the macOS ABI.
         let failure = server.call("build_package", json!({
-            "snapshot_id": snapshot, "target": "macos-aarch64",
+            "package_name": slot_name(&snapshot), "target": "macos-aarch64",
         })).unwrap_err();
         assert_eq!(failure.code, "BuildFailed");
         assert!(failure.message.contains(
@@ -6512,7 +6519,7 @@ mod tests {
         ).unwrap();
         install_staged_archive(state.path(), "aarch64-macos", &archive);
         let failure = server.call("build_package", json!({
-            "snapshot_id": snapshot, "target": "linux-x86_64",
+            "package_name": slot_name(&snapshot), "target": "linux-x86_64",
         })).unwrap_err();
         assert_eq!(failure.code, "BuildFailed");
         assert!(failure.message.contains(
@@ -6520,16 +6527,12 @@ mod tests {
             "{failure}");
     }
 
-    /// Re-publish a committed unified snapshot under its own binding-version
-    /// label with the selected import pin of one native-package slot changed
-    /// to `new_pin`. The pin data is outside the VersionHash projection
-    /// (U-IMP-6), so the new snapshot keeps the `(package, VersionHash)`
-    /// pair and changes only the Snapshot ID (022, plan item 063). Returns
-    /// the commit response.
+    /// Change the selected import pin while preserving the version
+    /// projection when the same slot was already declared.
     fn republish_with_changed_pin(
         server: &mut Server, snapshot: &str, slot: &str, new_pin: &str, key: &str,
     ) -> Value {
-        let reopened = server.call("open_workspace", json!({"snapshot_id": snapshot})).unwrap();
+        let reopened = server.call("open_workspace", json!({"package_name": slot_name(&snapshot)})).unwrap();
         let workspace_id = reopened["workspace_id"].as_str().unwrap().to_owned();
         let revision = reopened["revision"].as_u64().unwrap();
         let staged = server.call("apply_change_set", json!({
@@ -6547,7 +6550,7 @@ mod tests {
 
     #[test]
     fn unified_publication_replaces_one_live_directory_and_discards_retired_snapshots() {
-        for store in [StateStore::Json, StateStore::Sqlite] {
+        for store in [StateStore::File, StateStore::Sqlite] {
             let state = private_state_directory();
             let mut server = Server::open_with_store(state.path(), store).unwrap();
             let (old_helper, old_pin) = publish_unified_provider(&mut server, "helper", "1", 7);
@@ -6559,9 +6562,9 @@ mod tests {
             let published = server.call("commit_workspace", json!({
                 "workspace_id": workspace, "expected_revision": staged["revision"],
             })).unwrap();
-            let first_id = published["snapshot_id"].as_str().unwrap();
+            let first_id = &*published_slot(&published);
             let path = server.package_path(&server.state.snapshots[first_id]).unwrap();
-            let draft = server.call("open_workspace", json!({"snapshot_id": first_id})).unwrap();
+            let draft = server.call("open_workspace", json!({"package_name": slot_name(&first_id)})).unwrap();
             let draft_scope = json!({"workspace_id": draft["workspace_id"], "expected_revision": 0});
             server.call("verify_workspace", draft_scope.clone()).unwrap();
 
@@ -6570,8 +6573,9 @@ mod tests {
             let replacement = republish_with_changed_pin(
                 &mut server, first_id, "helper", &new_pin, "provider-repin",
             );
-            let second_id = replacement["snapshot_id"].as_str().unwrap();
-            assert_ne!(second_id, first_id);
+            let second_id = &*published_slot(&replacement);
+            assert_eq!(second_id, first_id);
+            assert_ne!(published["imports"], replacement["imports"]);
             assert_eq!(replacement["version_hash"], published["version_hash"]);
             assert_eq!(replacement["package_path"], published["package_path"]);
             assert_eq!(server.call("commit_workspace", draft_scope).unwrap_err().code, "Conflict");
@@ -6580,7 +6584,7 @@ mod tests {
             assert_eq!(server.state.snapshots.len(), 2);
             assert!(server.state.snapshots.contains_key(&helper));
             assert!(server.state.snapshots.contains_key(second_id));
-            assert!(server.call("open_workspace", json!({"snapshot_id": first_id})).is_err());
+            assert_eq!(server.state.snapshots[first_id].publication_inputs().unwrap()["imports"], replacement["imports"]);
             assert!(server.resolution_receipts.lock().unwrap().is_empty());
             drop(server);
 
@@ -6590,9 +6594,9 @@ mod tests {
             assert!(!state.path().join("pending-package").exists());
             assert!(!server.storage.has_pending().unwrap());
             assert!(server.body_index.candidates(&old_body).next().is_none());
-            assert!(server.call("open_workspace", json!({"snapshot_id": first_id})).is_err());
+            assert_eq!(server.state.snapshots[first_id].publication_inputs().unwrap()["imports"], replacement["imports"]);
             let imported = server.call("import_package", json!({"path": path})).unwrap();
-            assert_eq!(imported["snapshot_id"], second_id);
+            assert_eq!(imported["imports"], replacement["imports"]);
             assert_eq!(server.state.snapshots.len(), 2);
         }
     }
@@ -6600,7 +6604,7 @@ mod tests {
     #[test]
     fn unified_reuse_preserves_the_published_alias_across_restart() {
         let directory = private_state_directory();
-        let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+        let mut server = Server::open_with_store(directory.path(), StateStore::File).unwrap();
         let (current, _) = publish_unified_provider(&mut server, "same", "1", 7);
         let source_dir = private_state_directory();
         let mut source = Server::open(source_dir.path()).unwrap();
@@ -6610,7 +6614,7 @@ mod tests {
         let response = server.call("import_package", json!({"path": path})).unwrap();
         assert_eq!(response["version"], "1");
         drop(server);
-        let server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+        let server = Server::open_with_store(directory.path(), StateStore::File).unwrap();
         assert_eq!(server.state.snapshots[&same].selection.binding_version.as_deref(), Some("1"));
     }
 
@@ -6624,17 +6628,19 @@ mod tests {
         let (new, _) = publish_unified_provider(&mut source, "replace", "2", 8);
         let path = source.package_path(&source.state.snapshots[&new]).unwrap();
         let live = server.package_path(&server.state.snapshots[&current]).unwrap();
-        for args in [json!({"path": path}), json!({"path": path, "expected_snapshot_id": new})] {
+        let before = server.state.snapshots[&current].publication_inputs().unwrap();
+        let after = source.state.snapshots[&new].publication_inputs().unwrap();
+        for args in [json!({"path": path}), json!({"path": path, "expected_current": after})] {
             assert_eq!(server.call("import_package", args).unwrap_err().code, "Conflict");
             assert_eq!(Server::load_snapshot(&live).unwrap().1, current);
-            assert!(!server.state.snapshots.contains_key(&new));
+            assert_eq!(server.state.snapshots[&current].publication_inputs().unwrap(), before);
             assert!(!server.root.join("pending-package").exists());
         }
-        let args = json!({"path": path, "expected_snapshot_id": current});
+        let args = json!({"path": path, "expected_current": before});
         server.call("import_package", args.clone()).unwrap();
         assert_eq!(server.call("import_package", args).unwrap_err().code, "Conflict");
         assert_eq!(Server::load_snapshot(&live).unwrap().1, new);
-        assert!(!server.state.snapshots.contains_key(&current));
+        assert_eq!(server.state.snapshots[&current].publication_inputs().unwrap(), after);
     }
 
     #[test]
@@ -6651,25 +6657,26 @@ mod tests {
         };
         let middle = consumer("middle", "leaf", &first_pin);
         let caller = consumer("caller", "middle", middle["version_hash"].as_str().unwrap());
-        let root = caller["snapshot_id"].as_str().unwrap();
-        let workspace = server.call("open_workspace", json!({"snapshot_id": root})).unwrap();
+        let root = &*published_slot(&caller);
+        let workspace = server.call("open_workspace", json!({"package_name": slot_name(&root)})).unwrap();
         let scope = json!({"workspace_id": workspace["workspace_id"], "expected_revision": 0});
         let verified = server.call("verify_workspace", scope.clone()).unwrap();
         assert_eq!(verified["report"]["ok"], true);
+        server.resolve_unified_dependencies(&server.state.snapshots[root]).unwrap();
         let previous = server.resolution_receipts.lock().unwrap()[root].clone();
         assert_eq!(previous.len(), 2);
 
         let (_, second_pin) = replace_unified_provider(&mut server, "leaf", "2", 8);
         let replacement = republish_with_changed_pin(
-            &mut server, middle["snapshot_id"].as_str().unwrap(), "leaf", &second_pin, "repin",
+            &mut server, published_slot(&middle).as_str(), "leaf", &second_pin, "repin",
         );
         assert_eq!(middle["version_hash"], replacement["version_hash"]);
         let error = server.call("commit_workspace", scope.clone()).unwrap_err();
         assert_eq!(error.code, "Conflict");
-        assert!(error.message.contains("verified dependency snapshots changed"));
+        assert!(error.message.contains("verified dependency selections changed"));
         let refreshed = server.call("verify_workspace", scope).unwrap();
-        assert_eq!(refreshed["dependency_upgrade"]["providers"]["middle"]["snapshot_id"],
-            replacement["snapshot_id"]);
+        assert_eq!(refreshed["dependency_upgrade"]["providers"]["middle"]["imports"],
+            replacement["imports"]);
         server.resolution_receipts.lock().unwrap().insert(root.to_owned(), previous);
         let error = server.resolve_unified_dependencies(&server.state.snapshots[root]).err().unwrap();
         assert_eq!(error.code, "MissingDependency");
@@ -6681,7 +6688,7 @@ mod tests {
         let mut source = Server::open(source_dir.path()).unwrap();
         let (new, _) = publish_unified_provider(&mut source, "recovery", "2", 8);
         let candidate = &source.state.snapshots[&new];
-        for store in [StateStore::Json, StateStore::Sqlite] {
+        for store in [StateStore::File, StateStore::Sqlite] {
             for exchanged in [false, true] {
                 let directory = private_state_directory();
                 let mut server = Server::open_with_store(directory.path(), store).unwrap();
@@ -6689,14 +6696,12 @@ mod tests {
                 let live = server.package_path(candidate).unwrap();
                 let staged = server.root.join("pending-package");
                 llmlang_spg::save(&staged, &candidate.package(), SaveOptions::default()).unwrap();
-                write_atomic(&staged.join("package.json"), &PackageMetadata {
-                    name: candidate.name.clone(), selection: candidate.selection.clone(),
-                    snapshot_id: new.clone(),
-                }).unwrap();
+                write_package_metadata(&staged, candidate).unwrap();
+                let old_program = server.state.snapshots[&old].clone();
                 let mut next = server.state.clone();
                 next.activate(&new, candidate.clone());
                 server.storage.save_pending(PendingCommit {
-                    state: next, snapshot_id: new.clone(),
+                    state: next, catalog_key: new.clone(),
                 }).unwrap();
                 if exchanged {
                     live_publication::exchange(&staged, &live).unwrap();
@@ -6705,6 +6710,9 @@ mod tests {
 
                 let server = Server::open_with_store(directory.path(), store).unwrap();
                 let expected = if exchanged { &new } else { &old };
+                let expected_program = if exchanged { candidate } else { &old_program };
+                assert!(server.state.snapshots[expected].same_stored_program(expected_program));
+                assert!(Server::load_snapshot(&live).unwrap().0.same_stored_program(expected_program));
                 assert_eq!(&Server::load_snapshot(&live).unwrap().1, expected);
                 assert_eq!(server.state.snapshots.keys().collect::<Vec<_>>(), vec![expected]);
                 assert_snapshot_indexed(&server, expected);
@@ -6715,9 +6723,46 @@ mod tests {
     }
 
     #[test]
+    fn unified_exchange_recovery_distinguishes_exact_pins_at_one_version() {
+        let publish = |server: &mut Server, value| {
+            let (_, pin) = publish_unified_provider(server, "leaf", "1", value);
+            let (slot, _) = publish_unified_provider(server, "middle", "1", 1);
+            republish_with_changed_pin(server, &slot, "leaf", &pin, "initial")
+        };
+        let source_dir = private_state_directory();
+        let mut source = Server::open(source_dir.path()).unwrap();
+        let replacement = publish(&mut source, 8);
+        for store in [StateStore::File, StateStore::Sqlite] {
+            for (step, switched) in [("publication-journal", false), ("publication-switched", true)] {
+                let directory = private_state_directory();
+                let mut server = Server::open_with_store(directory.path(), store).unwrap();
+                let original = publish(&mut server, 7);
+                assert_eq!(original["version_hash"], replacement["version_hash"]);
+                assert_ne!(original["imports"], replacement["imports"]);
+                replace_unified_provider(&mut server, "leaf", "1", 8);
+                drop(server);
+                transaction_tests::interrupt(directory.path(), step, json!({
+                    "sqlite": store == StateStore::Sqlite, "tool": "import_package",
+                    "args": {"path": replacement["package_path"], "expected_current": {
+                        "version_hash": original["version_hash"], "imports": original["imports"],
+                    }},
+                }));
+                let server = Server::open_with_store(directory.path(), store).unwrap();
+                let expected = if switched { &replacement } else { &original };
+                let (_, active) = server.active_unified("middle").unwrap().unwrap();
+                assert_eq!(active.publication_inputs().unwrap()["imports"], expected["imports"]);
+                let (disk, _) = Server::load_snapshot(&server.package_path(active).unwrap()).unwrap();
+                assert!(disk.same_stored_program(active));
+                assert!(!server.storage.has_pending().unwrap());
+                assert!(!directory.path().join("pending-package").exists());
+            }
+        }
+    }
+
+    #[test]
     fn unified_state_write_failure_restores_the_live_package() {
         let directory = private_state_directory();
-        let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+        let mut server = Server::open_with_store(directory.path(), StateStore::File).unwrap();
         let (current, _) = publish_unified_provider(&mut server, "rollback", "1", 7);
         let source_dir = private_state_directory();
         let mut source = Server::open(source_dir.path()).unwrap();
@@ -6725,23 +6770,24 @@ mod tests {
         let path = source.package_path(&source.state.snapshots[&new]).unwrap();
         let live = server.package_path(&server.state.snapshots[&current]).unwrap();
         // Force only the state persist to fail after the directory exchange.
-        let state = server.root.join("state.json");
-        let saved = server.root.join("saved.json");
+        let before = server.state.snapshots[&current].publication_inputs().unwrap();
+        let state = server.root.join("state.pb");
+        let saved = server.root.join("saved.pb");
         fs::rename(&state, &saved).unwrap();
         fs::create_dir(&state).unwrap();
         let err = server.call("import_package", json!({
-            "path": path, "expected_snapshot_id": current,
+            "path": path, "expected_current": before,
         })).unwrap_err();
         assert_eq!(err.code, "IoError");
         fs::remove_dir(&state).unwrap();
         fs::rename(&saved, &state).unwrap();
         assert_eq!(Server::load_snapshot(&live).unwrap().1, current);
         assert!(server.state.snapshots.contains_key(&current));
-        assert!(!server.state.snapshots.contains_key(&new));
+        assert_eq!(Server::load_snapshot(&live).unwrap().0.publication_inputs().unwrap(), before);
         assert!(!server.storage.has_pending().unwrap());
         assert!(!server.root.join("pending-package").exists());
         drop(server);
-        let server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+        let server = Server::open_with_store(directory.path(), StateStore::File).unwrap();
         assert_snapshot_indexed(&server, &current);
     }
 
@@ -6763,7 +6809,7 @@ mod tests {
 
         // Open the workspace on the untampered snapshot before the surgery,
         // so the candidate itself stays the exact published content.
-        let reopened = server.call("open_workspace", json!({"snapshot_id": first_id})).unwrap();
+        let reopened = server.call("open_workspace", json!({"package_name": slot_name(&first_id)})).unwrap();
         let scope = json!({
             "workspace_id": reopened["workspace_id"], "expected_revision": reopened["revision"],
         });
@@ -6794,14 +6840,11 @@ mod tests {
 
         // The failed publication wrote nothing: the catalog keeps exactly
         // the snapshots it held before and the published package is
-        // untouched under its own Snapshot ID.
+        // unchanged in its live directory.
         let after: BTreeSet<_> = server.state.snapshots.keys().cloned().collect();
         assert_eq!(after, before, "{after:?}");
-        let metadata: PackageMetadata = read_json(
-            &server.package_path(&server.state.snapshots[&first_id]).unwrap()
-                .join("package.json"),
-        ).unwrap();
-        assert_eq!(metadata.snapshot_id, first_id);
+        let live = server.package_path(&server.state.snapshots[&first_id]).unwrap();
+        assert!(Server::load_snapshot(&live).unwrap().0.same_stored_program(&server.state.snapshots[&first_id]));
     }
 
     /// Concurrent identical writes are idempotent. Competing drafts
@@ -6873,12 +6916,12 @@ mod tests {
         let (identical, different) = scopes.split_at(4);
 
         // Identical selections: every concurrent commit succeeds with the
-        // same Snapshot ID and the catalog keeps exactly one snapshot.
+        // same version and the catalog keeps exactly one publication.
         let ids: BTreeSet<String> = commit_all(&server, identical.to_vec()).into_iter()
             .map(|result| {
                 let committed = result.unwrap();
                 assert_eq!(committed["version"], json!("1"), "{committed}");
-                committed["snapshot_id"].as_str().unwrap().to_owned()
+                published_slot(&committed)
             })
             .collect();
         assert_eq!(ids.len(), 1, "{ids:?}");
@@ -6900,7 +6943,7 @@ mod tests {
         let winner = writes.into_iter().find_map(Result::ok).unwrap();
         let catalog = server.lock().unwrap();
         let (id, program) = catalog.active_unified("atomic_different").unwrap().unwrap();
-        assert_eq!(winner["snapshot_id"], *id);
+        assert_eq!(winner["version_hash"], Server::unified_version_hash(program).unwrap());
         assert_eq!(Server::load_snapshot(&catalog.package_path(program).unwrap()).unwrap().1, *id);
     }
 
@@ -6908,7 +6951,7 @@ mod tests {
     /// identifiers of a unified package automatically. A unified candidate
     /// authors and publishes without any set_version operation or manual
     /// binding version: the commit response carries the content-addressed
-    /// Snapshot ID and the VersionHash stamped into the published VERSIONS
+    /// package name and VersionHash stamped into the published VERSIONS
     /// row, the optional label stays unset, the published package
     /// re-imports with the same identity and the identical republish
     /// reuses the snapshot. The historical API is unchanged: a historical
@@ -6947,7 +6990,7 @@ mod tests {
 
         // The response carries both content-addressed identifiers beside
         // the unset optional label.
-        let snapshot = committed["snapshot_id"].as_str().unwrap().to_owned();
+        let snapshot = published_slot(&committed);
         let version_hash = committed["version_hash"].as_str().unwrap().to_owned();
         assert_eq!(committed["version"], json!(null), "{committed}");
         assert_eq!(
@@ -6970,13 +7013,13 @@ mod tests {
         let fresh_state = private_state_directory();
         let mut fresh = Server::open(fresh_state.path()).unwrap();
         let imported = fresh.call("import_package", json!({"path": path})).unwrap();
-        assert_eq!(imported["snapshot_id"], json!(snapshot));
+        assert_eq!(published_slot(&imported), snapshot);
         assert_eq!(imported["version"], json!(null));
-        let reopened = server.call("open_workspace", json!({"snapshot_id": snapshot})).unwrap();
+        let reopened = server.call("open_workspace", json!({"package_name": slot_name(&snapshot)})).unwrap();
         let recommitted = server.call("commit_workspace", json!({
             "workspace_id": reopened["workspace_id"], "expected_revision": reopened["revision"],
         })).unwrap();
-        assert_eq!(recommitted["snapshot_id"], json!(snapshot));
+        assert_eq!(published_slot(&recommitted), snapshot);
         assert_eq!(recommitted["version_hash"], json!(version_hash));
 
         // The historical API is unchanged: a historical candidate still
@@ -7044,7 +7087,7 @@ mod tests {
         let verified = server.call("verify_workspace", scope.clone()).unwrap();
         assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
         let committed = server.call("commit_workspace", scope).unwrap();
-        committed["snapshot_id"].as_str().unwrap().to_owned()
+        published_slot(&committed)
     }
 
     #[test]
@@ -7087,11 +7130,11 @@ mod tests {
         })).unwrap();
         replace_unified_provider(&mut server, "maclib", "2", 8);
         let linux = server.call("build_package", json!({
-            "snapshot_id": published["snapshot_id"], "target": "linux-x86_64",
+            "package_name": published["package_name"], "target": "linux-x86_64",
         })).unwrap();
         assert_eq!(linux["resolved_dependencies"], json!([]));
         let mac = server.call("build_package", json!({
-            "snapshot_id": published["snapshot_id"], "target": "macos-aarch64",
+            "package_name": published["package_name"], "target": "macos-aarch64",
         })).unwrap_err();
         assert_eq!(mac.code, "MissingDependency", "{mac}");
         assert!(mac.message.contains("maclib") && mac.message.contains(&version));
@@ -7104,28 +7147,39 @@ mod tests {
         let (_, initial_pin) = publish_unified_provider(&mut server, "helper", "1", 42);
         let (base, _) = publish_unified_provider(&mut server, "receipt_provider", "1", 7);
         let first = republish_with_changed_pin(&mut server, &base, "helper", &initial_pin, "add");
-        let provider_id = first["snapshot_id"].as_str().unwrap();
+        let provider_id = &published_slot(&first);
         let consumer_id = commit_calling_consumer(
             &mut server, "receipt_consumer", "receipt_provider", first["version_hash"].as_str().unwrap(),
         );
 
-        // The first build resolves fresh and retains the exact selected
-        // snapshot per reached slot in the build receipt (022).
+        // The first build records every reached slot and its selected inputs (022).
         let built = server.call("build_package", json!({
-            "snapshot_id": consumer_id, "target": "linux-x86_64",
+            "package_name": slot_name(&consumer_id), "target": "linux-x86_64",
         })).unwrap();
         assert_eq!(built["resolved_dependencies"], json!([
-            {"importer": consumer_id, "library": "receipt_provider",
-             "snapshot_id": provider_id},
+            {"importer": "receipt_consumer", "library": "receipt_provider",
+             "version_hash": first["version_hash"], "imports": first["imports"]},
         ]), "{built}");
 
         let replay = json!({
-            "snapshot_id": consumer_id, "target": "linux-x86_64",
+            "package_name": slot_name(&consumer_id), "target": "linux-x86_64",
             "expected_dependencies": built["resolved_dependencies"],
         });
-        let rebuilt = server.call("build_package", replay.clone()).unwrap();
+        let exact = json!({
+            "package_name": "receipt_consumer", "target": "linux-x86_64",
+            "expected_build_inputs": built["build_inputs"],
+        });
+        let rebuilt = server.call("build_package", exact.clone()).unwrap();
+        assert_eq!(built["build_inputs"], rebuilt["build_inputs"]);
         assert_eq!(built["resolved_dependencies"], rebuilt["resolved_dependencies"]);
-        for key in ["snapshot_id", "library", "importer"] {
+        for field in ["rustc", "generated_source_sha256", "language_version",
+            "language_component_registry_digest", "target", "runtime_profile"]
+        {
+            let mut forged = exact.clone();
+            forged["expected_build_inputs"][field] = json!("changed");
+            assert_eq!(server.call("build_package", forged).unwrap_err().code, "MissingDependency");
+        }
+        for key in ["version_hash", "imports", "library", "importer"] {
             let mut forged = replay.clone();
             forged["expected_dependencies"][0][key] = json!("ab".repeat(32));
             assert_eq!(server.call("build_package", forged).unwrap_err().code, "MissingDependency");
@@ -7135,14 +7189,15 @@ mod tests {
         let (_, second_pin) = replace_unified_provider(&mut server, "helper", "2", 43);
         let second = republish_with_changed_pin(&mut server, provider_id, "helper", &second_pin, "edit");
         assert_eq!(first["version_hash"], second["version_hash"]);
-        assert_ne!(first["snapshot_id"], second["snapshot_id"]);
+        assert_ne!(first["imports"], second["imports"]);
         assert_eq!(server.call("build_package", replay).unwrap_err().code, "MissingDependency");
+        assert_eq!(server.call("build_package", exact).unwrap_err().code, "MissingDependency");
         let fresh = server.call("build_package", json!({
-            "snapshot_id": consumer_id, "target": "linux-x86_64",
+            "package_name": slot_name(&consumer_id), "target": "linux-x86_64",
         })).unwrap();
         assert_eq!(fresh["resolved_dependencies"], json!([
-            {"importer": consumer_id, "library": "receipt_provider",
-             "snapshot_id": second["snapshot_id"]},
+            {"importer": "receipt_consumer", "library": "receipt_provider",
+             "version_hash": second["version_hash"], "imports": second["imports"]},
         ]));
     }
 
@@ -7177,8 +7232,8 @@ mod tests {
 
         // The committed candidate against itself: no pin changes.
         let committed = server.call("commit_workspace", scope).unwrap();
-        let snapshot = committed["snapshot_id"].as_str().unwrap().to_owned();
-        let reopened = server.call("open_workspace", json!({"snapshot_id": snapshot})).unwrap();
+        let snapshot = published_slot(&committed);
+        let reopened = server.call("open_workspace", json!({"package_name": slot_name(&snapshot)})).unwrap();
         let verified = server.call("verify_workspace", json!({
             "workspace_id": reopened["workspace_id"],
             "expected_revision": reopened["revision"],
@@ -7193,12 +7248,12 @@ mod tests {
 
         let (second_id, second_hash) =
             replace_unified_provider(&mut server, "pins_provider", "2", 8);
-        assert_ne!(first_id, second_id);
+        assert_eq!(first_id, second_id);
         assert_ne!(first_hash, second_hash);
 
-        // Re-pin the slot to the second published snapshot: the changed pin
+        // Re-pin the slot to the second published version: the changed pin
         // is detected.
-        let reopened = server.call("open_workspace", json!({"snapshot_id": snapshot})).unwrap();
+        let reopened = server.call("open_workspace", json!({"package_name": slot_name(&snapshot)})).unwrap();
         let repinned = reopened["workspace_id"].as_str().unwrap().to_owned();
         server.state.workspaces.get_mut(&repinned).unwrap().program.tables
             .get_mut("imports").unwrap()
@@ -7220,7 +7275,7 @@ mod tests {
         // changes the publication closure, so the authoring re-stamp
         // (set_version) refreshes the stamped tables over the candidate
         // before the verify.
-        let reopened = server.call("open_workspace", json!({"snapshot_id": snapshot})).unwrap();
+        let reopened = server.call("open_workspace", json!({"package_name": slot_name(&snapshot)})).unwrap();
         let dropped = reopened["workspace_id"].as_str().unwrap().to_owned();
         server.state.workspaces.get_mut(&dropped).unwrap().program.tables
             .get_mut("imports").unwrap()
@@ -7275,7 +7330,7 @@ mod tests {
     fn unified_changed_pin_resolves_the_new_provider() {
         let state = private_state_directory();
         let mut server = Server::open(state.path()).unwrap();
-        let (provider1_id, first_hash) =
+        let (_provider1_id, first_hash) =
             publish_unified_provider(&mut server, "pins_provider", "1", 7);
         let consumer_id = commit_calling_consumer(
             &mut server, "pins_consumer", "pins_provider", &first_hash,
@@ -7284,24 +7339,24 @@ mod tests {
         // The build resolves fresh and records the receipt for the committed
         // consumer (022).
         let built = server.call("build_package", json!({
-            "snapshot_id": consumer_id, "target": "linux-x86_64",
+            "package_name": slot_name(&consumer_id), "target": "linux-x86_64",
         })).unwrap();
         assert_eq!(built["resolved_dependencies"], json!([
-            {"importer": consumer_id, "library": "pins_provider",
-             "snapshot_id": provider1_id},
+            {"importer": "pins_consumer", "library": "pins_provider",
+             "version_hash": first_hash, "imports": {}},
         ]), "{built}");
         #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
         assert_eq!(std::process::Command::new(built["artifact"].as_str().unwrap())
             .status().unwrap().code(), Some(7));
 
-        let (provider2_id, second_hash) =
+        let (_provider2_id, second_hash) =
             replace_unified_provider(&mut server, "pins_provider", "2", 8);
 
         // Re-pinning the slot makes the candidate a new resolved context:
         // the resolution is fresh (the recorded provider does not carry the
         // new pin), the verify diagnostic names the changed pin and the
         // commit response carries it.
-        let reopened = server.call("open_workspace", json!({"snapshot_id": consumer_id})).unwrap();
+        let reopened = server.call("open_workspace", json!({"package_name": slot_name(&consumer_id)})).unwrap();
         let repinned = reopened["workspace_id"].as_str().unwrap().to_owned();
         let staged = server.call("apply_change_set", json!({
             "workspace_id": repinned, "expected_revision": reopened["revision"],
@@ -7327,16 +7382,16 @@ mod tests {
             json!(["pins_provider"]),
             "{committed}",
         );
-        let republished = committed["snapshot_id"].as_str().unwrap().to_owned();
+        let republished = published_slot(&committed);
 
         // The re-pinned publication resolves fresh: its receipt selects the
         // newly pinned provider snapshot.
         let built = server.call("build_package", json!({
-            "snapshot_id": republished, "target": "linux-x86_64",
+            "package_name": slot_name(&republished), "target": "linux-x86_64",
         })).unwrap();
         assert_eq!(built["resolved_dependencies"], json!([
-            {"importer": republished, "library": "pins_provider",
-             "snapshot_id": provider2_id},
+            {"importer": "pins_consumer", "library": "pins_provider",
+             "version_hash": second_hash, "imports": {}},
         ]), "{built}");
         #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
         assert_eq!(std::process::Command::new(built["artifact"].as_str().unwrap())
@@ -7496,10 +7551,11 @@ mod tests {
             publish_unified_provider(&mut server, "unified_shared", "1", 1);
         let (second_id, second_hash) =
             replace_unified_provider(&mut server, "unified_shared", "2", 2);
-        assert_ne!(first_id, second_id);
+        assert_eq!(first_id, second_id);
+        assert_ne!(first_hash, second_hash);
 
         // The middle provider declares its own slot on the shared package,
-        // pinned to the second snapshot in its own context.
+        // pinned to the second version in its own context.
         let middle = stage_unified_consumer_slot(
             &mut server, "unified_middle", "unified_shared", Some(&second_hash));
         let staged = author_unified_consumer(&mut server, &middle, 0, "unified-middle").unwrap();
@@ -7507,12 +7563,12 @@ mod tests {
         let verified = server.call("verify_workspace", scope.clone()).unwrap();
         assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
         let committed = server.call("commit_workspace", scope).unwrap();
-        let middle_id = committed["snapshot_id"].as_str().unwrap().to_owned();
+        let middle_id = published_slot(&committed);
         let middle_hash = server.state.snapshots[&middle_id].tables["versions"]
             .keys().next().unwrap().clone();
 
         // The consumer declares the SAME library name pinned to the FIRST
-        // snapshot plus a slot on the middle provider.
+        // version plus a slot on the middle provider.
         let consumer = stage_unified_consumer_slot(
             &mut server, "unified_consumer", "unified_shared", Some(&first_hash));
         server.state.workspaces.get_mut(&consumer).unwrap().program.tables
@@ -7542,9 +7598,9 @@ mod tests {
     /// diagnostics consistent with the existing graph rules without
     /// legalizing package import cycles, so the resolver rejects every
     /// cycle it can observe. The cycle is built by re-pinning the committed
-    /// slot of the middle package to a rebuilt snapshot of the first one
+    /// slot of the middle package to a rebuilt version of the first one
     /// (the selected version is outside the VersionHash projection,
-    /// U-IMP-6), so both snapshots stay self-consistent.
+    /// U-IMP-6), so both publications stay self-consistent.
     #[test]
     fn unified_dependency_cycle_fails_closed_with_diagnostics() {
         let state = private_state_directory();
@@ -7558,7 +7614,7 @@ mod tests {
         let verified = server.call("verify_workspace", scope.clone()).unwrap();
         assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
         let committed = server.call("commit_workspace", scope).unwrap();
-        let second_id = committed["snapshot_id"].as_str().unwrap().to_owned();
+        let second_id = published_slot(&committed);
         let second_hash = server.state.snapshots[&second_id].tables["versions"]
             .keys().next().unwrap().clone();
 
@@ -7571,7 +7627,7 @@ mod tests {
                 json!({"library": "cyclic_b", "type": "native_package",
                     "version": second_hash}));
         restamp_unified(&mut cyclic, &BTreeMap::new());
-        let cyclic_id = snapshot_id(&cyclic).unwrap();
+        let cyclic_id = catalog_key(&cyclic).unwrap();
         let cyclic_hash = cyclic.tables["versions"].keys().next().unwrap().clone();
         server.state.activate(&cyclic_id, cyclic);
 
@@ -7708,14 +7764,7 @@ mod tests {
     ) -> Result<Value> {
         let path = state.join(name);
         llmlang_spg::save(&path, &program.package(), SaveOptions::default()).map_err(validation)?;
-        write_atomic(
-            &path.join("package.json"),
-            &PackageMetadata {
-                name: program.name.clone(),
-                selection: program.selection.clone(),
-                snapshot_id: snapshot_id(program)?,
-            },
-        )?;
+        write_package_metadata(&path, program)?;
         server.call("import_package", json!({"path": path}))
     }
 
@@ -7732,8 +7781,8 @@ mod tests {
         let (program, implementation, _structure) =
             stamped_unified_fixture(state.path(), "stamp_import");
         let imported = import_variant(&mut server, state.path(), &program, "clean").unwrap();
-        assert_eq!(imported["snapshot_id"], json!(snapshot_id(&program).unwrap()));
-        let snapshot = imported["snapshot_id"].as_str().unwrap().to_owned();
+        assert_eq!(imported["package_name"], program.name);
+        let snapshot = published_slot(&imported);
         let stored = &server.state.snapshots[&snapshot];
         let version_hash = stored.tables["versions"].keys().next().unwrap().clone();
         assert_eq!(stored.tables["bindings"].values().next().unwrap()["version_hash"], json!(version_hash));
@@ -7766,7 +7815,7 @@ mod tests {
         let error =
             import_variant(&mut server, state.path(), &tampered, "substituted_binding").unwrap_err();
         assert!(error.message.contains("is not stamped by a version-stamped"), "{error}");
-        assert!(!server.state.snapshots.contains_key(&snapshot_id(&tampered).unwrap()));
+        assert!(!server.state.snapshots.contains_key(&catalog_key(&tampered).unwrap()));
 
         // A substituted export declaration and a dropped structure binding
         // row are rejected the same way.
@@ -7819,7 +7868,7 @@ mod tests {
         // point while retaining exactly the original package identity.
         let mut redirected = program.clone();
         redirected.selection.entry_point = redirected.tables["functions"].keys().next().cloned();
-        assert_eq!(snapshot_id(&program).unwrap(), snapshot_id(&redirected).unwrap());
+        assert_eq!(program.publication_inputs().unwrap(), redirected.publication_inputs().unwrap());
         let error = publication::check_import(&server, &redirected).unwrap_err();
         assert!(error.message.contains("entry point"), "{error}");
 
@@ -7874,7 +7923,7 @@ mod tests {
         middle_key: String,
         leaf_key: String,
         /// The exact import pins of the consumer's slot and the middle
-        /// provider's own slot (the rebuilt and the leaf snapshot identity).
+        /// provider's own slot (the rebuilt and the leaf catalog slot).
         middle_hash: String,
         leaf_hash: String,
         main_impl: String,
@@ -7934,7 +7983,7 @@ mod tests {
         let verified = server.call("verify_workspace", scope.clone()).unwrap();
         assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
         let committed = server.call("commit_workspace", scope).unwrap();
-        let base_id = committed["snapshot_id"].as_str().unwrap().to_owned();
+        let base_id = published_slot(&committed);
 
         // Rebuild the middle snapshot with its own package call into the
         // leaf: the value function's body becomes one exact package call and
@@ -7976,7 +8025,7 @@ mod tests {
         let new_value = reproject_unified_package_call(&mut middle_program, &base_value, leaf_reference);
         restamp_unified(&mut middle_program,
             &BTreeMap::from([(base_value.clone(), new_value.clone())]));
-        let middle_id = snapshot_id(&middle_program).unwrap();
+        let middle_id = catalog_key(&middle_program).unwrap();
         let middle_hash = middle_program.tables["versions"].keys().next().unwrap().clone();
         server.state.activate(&middle_id, middle_program);
 
@@ -8382,12 +8431,12 @@ mod tests {
         write_atomic(&directory.path().join("state.json"), &server.state).unwrap();
         drop(server);
 
-        let error = Server::open_with_store(directory.path(), StateStore::Json).err().unwrap();
+        let error = Server::open_with_store(directory.path(), StateStore::File).err().unwrap();
         assert_eq!(error.code, "UnsupportedProfile");
         let migrated = Server::migrate(directory.path(), 11).unwrap();
         let migrated_id = migrated["snapshot_ids"][&legacy_id].as_str().unwrap();
         assert_ne!(migrated_id, legacy_id);
-        let reopened = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+        let reopened = Server::open_with_store(directory.path(), StateStore::File).unwrap();
         let program = &reopened.state.snapshots[migrated_id];
         assert_eq!(program.selection.binding_version, expected_version);
         assert_eq!(program.manifest.dependencies["builtin"], version);
@@ -8637,7 +8686,7 @@ mod tests {
         let verified = server.call("verify_workspace", scope.clone()).unwrap();
         assert_eq!(verified["report"]["ok"], true, "{verified}");
         let committed = server.call("commit_workspace", scope).unwrap();
-        let published = &server.state.snapshots[committed["snapshot_id"].as_str().unwrap()];
+        let published = &server.state.snapshots[&published_slot(&committed)];
         assert_eq!(published.tables["verification_obligations"].len(), 4);
         let runs = &published.tables["verification_runs"];
         assert!(runs.values().all(|run| run["status"] == "ASSUMED"));
@@ -8648,7 +8697,7 @@ mod tests {
         #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
         {
             let built = server.call("build_package", json!({
-                "snapshot_id":committed["snapshot_id"], "target":"linux-x86_64",
+                "package_name":committed["package_name"], "target":"linux-x86_64",
             })).unwrap();
             assert!(Path::new(built["artifact"].as_str().unwrap()).is_file());
         }
@@ -8812,7 +8861,7 @@ mod tests {
 
     #[test]
     fn json_recovers_published_package_after_interruption() {
-        check_published_package_recovery(StateStore::Json);
+        check_published_package_recovery(StateStore::File);
     }
 
     #[test]
@@ -8856,7 +8905,7 @@ mod tests {
             .storage
             .save_pending(PendingCommit {
                 state: successor,
-                snapshot_id: id.clone(),
+                catalog_key: id.clone(),
             })
             .unwrap();
         publish_new(&staged, &destination).unwrap();
@@ -8963,13 +9012,13 @@ mod tests {
         );
 
         let committed = publish_unified_functions(&mut server, "unified_index_track", "1", &[3, 5]);
-        let snapshot = committed["snapshot_id"].as_str().unwrap();
+        let snapshot = &*published_slot(&committed);
         assert_snapshot_indexed(&server, snapshot);
 
         let destination = private_state_directory();
         let mut fresh = Server::open(destination.path()).unwrap();
         let imported = fresh.call("import_package", json!({"path": committed["package_path"]})).unwrap();
-        assert_eq!(imported["snapshot_id"], committed["snapshot_id"]);
+        assert_eq!(imported["version_hash"], committed["version_hash"]);
         assert_snapshot_indexed(&fresh, snapshot);
         assert_eq!(fresh.body_index, server.body_index);
     }
@@ -8979,14 +9028,14 @@ mod tests {
     #[test]
     fn body_index_rebuilds_identically_after_reopen() {
         let directory = private_state_directory();
-        let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+        let mut server = Server::open_with_store(directory.path(), StateStore::File).unwrap();
         let committed = publish_unified_functions(&mut server, "unified_index_reopen", "1", &[7, 8]);
-        let snapshot = committed["snapshot_id"].as_str().unwrap().to_owned();
+        let snapshot = published_slot(&committed);
         assert_snapshot_indexed(&server, &snapshot);
         let expected = server.body_index.clone();
         drop(server);
 
-        let reopened = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+        let reopened = Server::open_with_store(directory.path(), StateStore::File).unwrap();
         assert_eq!(reopened.body_index, expected);
         assert_snapshot_indexed(&reopened, &snapshot);
     }
@@ -9110,7 +9159,7 @@ mod tests {
         let verified = server.call("verify_workspace", scope.clone()).unwrap();
         assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
         let committed = server.call("commit_workspace", scope).unwrap();
-        let snapshot = committed["snapshot_id"].as_str().unwrap();
+        let snapshot = &*published_slot(&committed);
         let program = &server.state.snapshots[snapshot];
         assert_eq!(program.tables["functions"].len(), 2);
         let body = program.tables["functions"][&first]["body_hash"].as_str().unwrap();
@@ -9164,7 +9213,7 @@ mod tests {
         let source = private_state_directory();
         let mut server = Server::open(source.path()).unwrap();
         let published = publish_unified_functions(&mut server, "unified_dupctx_published", "1", &[42]);
-        let snapshot = published["snapshot_id"].as_str().unwrap().to_owned();
+        let snapshot = published_slot(&published);
         let program = &server.state.snapshots[&snapshot];
         assert_eq!(program.tables["functions"].len(), 1, "the published package must carry one function");
         let identity = program.tables["functions"].keys().next().unwrap().to_owned();
@@ -9269,7 +9318,7 @@ mod tests {
         let committed = server.call("commit_workspace", json!({
             "workspace_id": id, "expected_revision": metadata["revision"],
         })).unwrap();
-        let published = &server.state.snapshots[committed["snapshot_id"].as_str().unwrap()];
+        let published = &server.state.snapshots[published_slot(&committed).as_str()];
         assert_eq!(published.tables["functions"].len(), 1);
         assert!(published.tables["functions"].contains_key(identity));
         assert_eq!(published.tables["bindings"].len(), 2);
@@ -9442,14 +9491,14 @@ mod tests {
         let verified = server.call("verify_workspace", scope.clone()).unwrap();
         assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
         let committed = server.call("commit_workspace", scope).unwrap();
-        let program = &server.state.snapshots[committed["snapshot_id"].as_str().unwrap()];
+        let program = &server.state.snapshots[published_slot(&committed).as_str()];
         assert_eq!(program.tables["functions"].len(), 2);
         assert!(program.tables["functions"].contains_key(&original));
         assert!(program.tables["functions"].contains_key(&twin));
     }
 
     /// Commit one portable unified function under the given provided
-    /// contract and return the committed snapshot ID with the function's
+    /// contract and return the catalog slot with the function's
     /// immutable identity and BodyHash (plan item 100: duplicate discovery
     /// over the committed catalog).
     fn commit_one_portable_function(
@@ -9483,7 +9532,7 @@ mod tests {
         let verified = server.call("verify_workspace", scope.clone()).unwrap();
         assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
         let committed = server.call("commit_workspace", scope).unwrap();
-        let snapshot = committed["snapshot_id"].as_str().unwrap().to_owned();
+        let snapshot = published_slot(&committed);
         let body = server.state.snapshots[&snapshot].tables["functions"][&identity]
             ["body_hash"].as_str().unwrap().to_owned();
         (snapshot, identity, body)
@@ -9556,7 +9605,7 @@ mod tests {
         let verified = server.call("verify_workspace", scope.clone()).unwrap();
         assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
         let committed = server.call("commit_workspace", scope).unwrap();
-        let twin_snapshot = committed["snapshot_id"].as_str().unwrap();
+        let twin_snapshot = &*published_slot(&committed);
         let twin_body = server.state.snapshots[twin_snapshot].tables["functions"][&twin]
             ["body_hash"].as_str().unwrap();
         assert_eq!(twin_body, body, "the variants must share one BodyHash");
@@ -9646,13 +9695,13 @@ mod tests {
     #[test]
     fn body_index_exact_reput_after_reopen_reuses_committed_identity() {
         let directory = private_state_directory();
-        let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+        let mut server = Server::open_with_store(directory.path(), StateStore::File).unwrap();
         let (_snapshot, identity, body) = commit_one_portable_function(
             &mut server, "unified_reput_reopen", "reput-reopen-original", "plain", json!([]),
         );
         drop(server);
 
-        let mut reopened = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+        let mut reopened = Server::open_with_store(directory.path(), StateStore::File).unwrap();
         assert_eq!(
             reopened.body_index.candidates(&body).collect::<Vec<_>>(),
             vec![identity.as_str()],
@@ -9698,7 +9747,7 @@ mod tests {
         let verified = reopened.call("verify_workspace", scope.clone()).unwrap();
         assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
         let committed = reopened.call("commit_workspace", scope).unwrap();
-        let twin_snapshot = committed["snapshot_id"].as_str().unwrap();
+        let twin_snapshot = &*published_slot(&committed);
         let functions = &reopened.state.snapshots[twin_snapshot].tables["functions"];
         assert_eq!(functions.len(), 1, "{functions:?}");
         assert!(functions.contains_key(&identity));
@@ -9726,7 +9775,7 @@ mod tests {
         let verified = server.call("verify_workspace", scope.clone()).unwrap();
         assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
         let committed = server.call("commit_workspace", scope).unwrap();
-        let snapshot = committed["snapshot_id"].as_str().unwrap().to_owned();
+        let snapshot = published_slot(&committed);
         assert_eq!(server.state.snapshots[&snapshot].tables["functions"].len(), 2);
         let expected = server.body_index.clone();
 
@@ -9950,8 +9999,8 @@ mod tests {
     /// DuplicateFunctionBody warning naming the workspace candidate under a
     /// separate ImplHash, the pinned candidate verifies VERIFIED with the
     /// publication projection of the declared slot beside the report, the
-    /// commit response carries both content-addressed identifiers (the
-    /// Snapshot ID and the VersionHash), and the re-imported publications
+    /// commit response carries the package name and exact pins alongside
+    /// the VersionHash, and the re-imported publications
     /// build and run in a fresh server.
     #[test]
     #[ignore = "requires Z3"]
@@ -9988,7 +10037,7 @@ mod tests {
         let provider_verified = server.call("verify_workspace", provider_scope.clone()).unwrap();
         assert_eq!(provider_verified["report"]["ok"], json!(true), "{provider_verified}");
         let provider_committed = server.call("commit_workspace", provider_scope).unwrap();
-        let provider_snapshot = provider_committed["snapshot_id"].as_str().unwrap().to_owned();
+        let provider_snapshot = published_slot(&provider_committed);
         let provider_hash = provider_committed["version_hash"].as_str().unwrap().to_owned();
 
         // Workspace creation, import declaration and function creation: the
@@ -10113,10 +10162,9 @@ mod tests {
             "{verified}",
         );
 
-        // Publication: the commit response carries both content-addressed
-        // identifiers, the Snapshot ID and the VersionHash.
+        // The commit response carries the package name and its VersionHash.
         let committed = server.call("commit_workspace", scope).unwrap();
-        let consumer_snapshot = committed["snapshot_id"].as_str().unwrap().to_owned();
+        let consumer_snapshot = published_slot(&committed);
         assert!(committed["version_hash"].as_str().is_some(), "{committed}");
         assert_ne!(consumer_snapshot, provider_snapshot);
 
@@ -10127,12 +10175,12 @@ mod tests {
         let mut fresh = Server::open(fresh_directory.path()).unwrap();
         let provider_import = fresh.call("import_package",
             json!({"path": provider_committed["package_path"]})).unwrap();
-        assert_eq!(provider_import["snapshot_id"], json!(provider_snapshot));
+        assert_eq!(published_slot(&provider_import), provider_snapshot);
         let consumer_import = fresh.call("import_package",
             json!({"path": committed["package_path"]})).unwrap();
-        assert_eq!(consumer_import["snapshot_id"], json!(consumer_snapshot));
+        assert_eq!(published_slot(&consumer_import), consumer_snapshot);
         let built = fresh.call("build_package", json!({
-            "snapshot_id": consumer_snapshot, "target": "linux-x86_64",
+            "package_name": slot_name(&consumer_snapshot), "target": "linux-x86_64",
         })).unwrap();
         // The build reaches local calls only. The declared provider is
         // part of publication and verification, but no target call uses it.

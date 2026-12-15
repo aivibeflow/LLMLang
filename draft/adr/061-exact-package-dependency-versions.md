@@ -21,7 +21,7 @@ changed when the record's representation changed during migration.
 ### One active version per package on a server
 
 At any instant, an `llmlang-server` instance has at most one active binding
-version and one current immutable snapshot for each exact LLMLang package
+version and one current publication for each exact LLMLang package
 name. The rule applies across clients, workspaces and targets on that
 server. A single version may contain multiple implementations and target
 bindings. A workspace candidate, archived package, or historical snapshot
@@ -115,21 +115,23 @@ historical `linux.syscalls` name for the whitelisted legacy pins
 After version resolution, qualified calls select an interface, its
 required contract, and an implementation binding for the build target.
 The Toolchain retains these resolved identities for compilation and
-verification. Internal snapshot IDs identify immutable program states
-for workspace and build requests. Exact implementation hashes continue
+verification. Historical profiles retain their original snapshot IDs for
+workspace and build requests. In the unified profile the package
+name selects the current publication. Check the exact version and
+resolved build inputs independently. Exact implementation hashes continue
 to identify implementations within the SPG.
 
 ```mermaid
 flowchart LR
     D["Manifest package name and binding version"] --> C{"Active name and exact version match?"}
-    C -->|Yes| V["Single active snapshot"]
+    C -->|Yes| V["Single active publication"]
     V --> B["Public interface and target binding"]
     B --> I["Exact implementation hash and required contract"]
     C -->|No| E["MissingDependency"]
 ```
 
 Only after the version check can the Toolchain select a target-specific
-implementation from that snapshot.
+implementation from that publication.
 
 ### MCP authoring
 
@@ -139,8 +141,8 @@ implementation from that snapshot.
 | `unpin_dependency` | `name` string, `expected_version` string | The entry must exist at the expected version. On success, remove it. |
 
 The expected workspace revision and atomic Change Set validation apply
-to both operations. Import and commit return the selected version
-alongside the snapshot ID.
+to both operations. This label-based workflow and its snapshot ID
+responses apply only to historical profiles.
 
 ### Legacy state conversion
 
@@ -156,7 +158,7 @@ regenerated dumps for this migration use `llmlang.spg.tables.v15`.
 ## Validation
 
 Check the server rule with two clients and a diamond dependency. Matching
-pins must share one snapshot and initialize each package static once.
+pins must share one publication and initialize each package static once.
 Conflicting pins must fail in both traversal orders. Keep the requested
 older version in history and confirm it cannot satisfy an ordinary
 dependency when another version is active. Race two replacements against

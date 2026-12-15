@@ -93,13 +93,14 @@ impl UnifiedInterface {
     }
 }
 
-/// Identity of a package-private static variable (U-SV-2, ADR-062). The
+/// Conformance candidate for a private static variable (U-SV-2, ADR-062).
+/// The exact framing remains subject to owner approval. The
 /// owning package name is an explicit input of admission (U-SV-5): it is
 /// not a manifest member and it is never inferred from a directory name,
 /// so the caller supplies it alongside the manifest's language version and
 /// registry digest. A change of the initializer changes this hash, the
 /// publication's VersionHash through the selected manifest's
-/// `static_variables` list, and the snapshot, and leaves every ImplHash
+/// `static_variables` list, and leaves every ImplHash
 /// unchanged (U-SV-4).
 pub fn static_variable_hash(
     package: &str,

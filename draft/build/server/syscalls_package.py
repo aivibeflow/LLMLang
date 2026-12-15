@@ -541,8 +541,8 @@ def unified_probe(client):
 
     Authors one ``syscalls.unified-probe`` candidate through the shared
     unified helper: the native-library IMPORTS slot and one scalar stand-in
-    wrapper, then verifies and commits it content-addressed — no version
-    label, with the response carrying ``snapshot_id`` and ``version_hash``
+    wrapper, then verifies and commits without a version label. The
+    response carries ``package_name``, ``version_hash`` and ``imports``
     (plan item 068). The historical publication modes stay unchanged.
     """
     def call(name, arguments):
@@ -569,7 +569,7 @@ def unified_probe(client):
         ],
         imports=[UNIFIED_PROBE_SLOT],
     )
-    summary = {"snapshot_id": committed["snapshot_id"],
+    summary = {"package_name": committed["package_name"], "imports": committed["imports"],
                "version_hash": committed["version_hash"],
                "package_path": committed.get("package_path")}
     print(json.dumps({"unified_probe": summary}, indent=2))

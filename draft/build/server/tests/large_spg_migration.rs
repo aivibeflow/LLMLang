@@ -5,14 +5,14 @@
 //! point [`llmlang_server::Server::migrate_unified_copy`]: a legacy-profile
 //! package with N functions is authored through the public workspace API,
 //! published with its binding version, and migrated to a content-addressed
-//! unified snapshot. The fixture is deterministic: every function body and
+//! unified publication. The fixture is deterministic: every function body and
 //! every contract derives from the index and the seed by exact formatting,
 //! no random source participates.
 //!
 //! Assertions check correctness at scale, never time: the migration must
-//! publish exactly one converted snapshot, the converted package must be a
-//! unified-profile package carrying all N functions, and its snapshot
-//! identity must re-derive from the stored tables. The timing values are
+//! publish exactly one converted package, the converted package must be a
+//! unified-profile package carrying all N functions, and its VersionHash
+//! must re-derive from the stored tables. The timing values are
 //! journal-only diagnostics appended as one JSON Lines record to the file
 //! named by `LLMLANG_LARGE_SPG_RESULTS`; the Python harness
 //! `draft/build/server/tests/large_spg_scale.py` collects them into the
@@ -26,7 +26,7 @@
 
 use llmlang_server::{Server, StateStore};
 use llmlang_spg::{
-    load, unified_snapshot_id, LoadOptions, CALLABLE_EFFECTS_LANGUAGE_VERSION,
+    load, selected_manifest::SelectedManifest, LoadOptions, CALLABLE_EFFECTS_LANGUAGE_VERSION,
     SUPPORTED_LANGUAGE_VERSIONS,
 };
 use serde_json::json;
@@ -76,7 +76,7 @@ fn author_legacy_package(
     n: usize,
     seed: u64,
     stages: &mut BTreeMap<String, u128>,
-) {
+) -> String {
     let workspace = timed(stages, "authoring_create", || {
         server
             .call("create_package", json!({
@@ -133,7 +133,7 @@ fn author_legacy_package(
             "workspace_id": id, "expected_revision": 1,
         }))
         .unwrap();
-    assert_eq!(report_ok["snapshot_id"].is_string(), true, "the legacy publication commits");
+    report_ok["snapshot_id"].as_str().expect("the legacy publication commits").to_owned()
 }
 
 #[test]
@@ -160,18 +160,17 @@ fn large_spg_migration_scale() {
     let mut server = timed(&mut stages, "server_open", || {
         Server::open_with_store(directory.path(), StateStore::Json).unwrap()
     });
-    author_legacy_package(&mut server, n, seed, &mut stages);
+    let old = author_legacy_package(&mut server, n, seed, &mut stages);
     drop(server);
 
     // The production offline migration over the sealed historical state.
     let migrated = timed(&mut stages, "migration", || {
         Server::migrate_unified_copy(directory.path(), None, None).unwrap()
     });
-    // The response reports exactly one converted snapshot beside the reused
-    // destinations; its key list is keyed by the historical snapshot ids.
-    let converted_ids = migrated["converted"].as_array().expect("the migration reports converted snapshots");
-    assert_eq!(converted_ids.len(), 1, "the run converts exactly the fixture package");
-    let new_snapshot = converted_ids[0].as_str().expect("a converted snapshot id").to_owned();
+    assert_eq!(migrated["converted"], json!([PACKAGE_NAME]));
+    let inputs = &migrated["publications"][&old];
+    assert_eq!(inputs["package"], PACKAGE_NAME);
+    assert_eq!(inputs["imports"], json!({}));
 
     // Correctness at scale: the converted package exists under its
     // live package directory, is a unified-profile publication, and
@@ -181,13 +180,14 @@ fn large_spg_migration_scale() {
     let converted = timed(&mut stages, "migrated_load", || {
         load(&destination, &SUPPORTED_LANGUAGE_VERSIONS, LoadOptions::default()).unwrap()
     });
-    assert!(converted.is_unified_profile(), "the migrated package is a unified snapshot");
+    assert!(converted.is_unified_profile(), "the migrated package is unified");
     assert_eq!(converted.tables["functions"].len(), n + 1, "every function migrates");
-    assert_eq!(
-        unified_snapshot_id(PACKAGE_NAME, &converted.manifest, &converted.tables).unwrap(),
-        new_snapshot,
-        "the converted snapshot identity re-derives from the stored tables",
-    );
+    assert!(converted.tables["imports"].is_empty());
+    let version = inputs["version_hash"].as_str().unwrap();
+    let manifest: SelectedManifest = serde_json::from_value(
+        converted.tables["versions"][version]["selected_manifest"].clone(),
+    ).unwrap();
+    assert_eq!(manifest.version_hash().unwrap(), version);
     // The conversion preserves the exact function bodies: the migrated row
     // set still returns the same seeded literals (the parameterless entry
     // over its own literal below the parameterized range).
@@ -211,6 +211,6 @@ fn large_spg_migration_scale() {
         "revision": revision,
         "stages_ns": stages,
         "peak_rss_kib_process": peak_rss_kib(),
-        "converted_snapshot_id": new_snapshot,
+        "converted_version_hash": version,
     }));
 }

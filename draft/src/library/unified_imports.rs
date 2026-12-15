@@ -124,7 +124,7 @@ pub fn validate_imports(imports: &[Import], published: bool) -> Result<()> {
     Ok(())
 }
 
-/// A deterministic migration projection, not a published snapshot. Keep the
+/// A deterministic migration projection for candidate validation. Keep the
 /// original package immutable until all references and obligations are rebuilt.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MigratedImports {
@@ -802,7 +802,7 @@ pub fn slot_prefixes_interface(slot: &str, interface: &str) -> Result<bool> {
 }
 
 /// Resolve against exact import slots and explicit (slot, qualified interface)
-/// pairs from an already authorized catalog. Does not select a snapshot or
+/// pairs from an already authorized catalog. Does not select a provider or
 /// infer ownership from a flattened name. Reject every ambiguous match.
 pub fn resolve_qualified_interface<'a>(
     authored: &str,

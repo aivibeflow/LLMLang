@@ -29,11 +29,13 @@ All previously hash-relevant semantic dependencies must remain represented by th
 | --- | --- |
 | implHash | Primary key, immutable implementation identity |
 | functionSignatureHash | Exact canonical signature |
-| canonicalBody | Deterministic canonical representation of the body |
+| canonicalBody | A nested Protobuf message for the canonical semantic AST |
 | bodyHash | Hash of canonical semantic AST |
 | providedContractHash | Exact provided contract |
 | arch | Registered architecture or empty wildcard (ADR-050) |
 | os | Registered operating system or empty wildcard (ADR-050) |
+
+Store the AST as structured Protobuf, including foreign declarations and nested operands. For hashing, reconstruct the specified canonical AST projection from the validated fields. Neither JSON text in a byte field nor a debug dump is a storage encoding.
 
 Retain arch and os in FUNCTIONS and in ImplHash according to ADR-050. Retain target selectors in BINDINGS. Same AST/signature/contract and target scope must map to a single implementation object, subject to collision checks. Different declared scopes yield different ImplHashes even when BodyHash is identical. If text representations differ only in ignored trivia or bound names, choose a deterministic canonical serialization for the immutable row; arbitrary source spellings may be separate non-semantic metadata. No conflicting payload may be stored under an existing identity. Retain historical profile encodings and identities.
 
@@ -93,6 +95,9 @@ The warning is non-blocking: no special approval, override marker or forced dedu
 - Verify ADR-050 scope rules, including portable and partial scopes, narrower bindings, incompatible targets, direct-call restrictions and target-specific proofs. Check that migration preserves declared scopes and that BodyHash does not include scope fields.
 - Update the schema, RFC, ADR index, MCP documentation, bootstrap readers and regression fixtures as part of implementation.
 
-## Scope of this draft
+## Implementation status
 
-Documentation only. No Toolchain, schema, generated packages or CI tests are modified. The precise AST codec, index implementation and diagnostic wire format remain implementation design items. Target-scope semantics remain governed by ADR-050.
+The [semantic AST specification](implementation-073-075-ast.md) defines
+the candidate encoding. The conformance server builds the duplicate index
+and exposes advisory MCP results. Full equivalence with existing programs
+remains open under [U018](../../plan-adr.md). ADR-050 governs target scope.

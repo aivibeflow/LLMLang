@@ -7,6 +7,7 @@ use std::collections::{BTreeMap, BTreeSet};
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Selection {
+    package_name: Option<String>,
     snapshot_id: Option<String>,
     workspace_id: Option<String>,
     table: Option<String>,
@@ -26,47 +27,53 @@ enum Mode {
 }
 
 impl Server {
-    /// Inspect a selected package or list the server's published snapshots.
+    /// Inspect a selected package or list the server's published packages.
     pub(super) fn inspect_spg(&self, input: Value) -> Result<Value> {
+        if ["package_name", "snapshot_id", "workspace_id"].iter()
+            .any(|key| input.get(key).is_some_and(Value::is_null))
+        {
+            return Err(invalid("package and workspace selectors cannot be null"));
+        }
         let selection: Selection = serde_json::from_value(input)?;
+        let published = selection.package_name.is_some() || selection.snapshot_id.is_some();
         if selection.include_record_graph
             && (!matches!(selection.mode, Mode::Raw)
                 || selection.table.is_some()
                 || selection.key.is_some()
-                || (selection.snapshot_id.is_none() && selection.workspace_id.is_none()))
+                || (!published && selection.workspace_id.is_none()))
         {
-            return Err(invalid("record graph requires a full raw snapshot or workspace"));
+            return Err(invalid("record graph requires a full raw publication or workspace"));
         }
-        let (program, revision) = match (
-            selection.snapshot_id.as_deref(),
-            selection.workspace_id.as_deref(),
-        ) {
-            (Some(id), None) => (
-                self.state
-                    .snapshots
-                    .get(id)
-                    .ok_or_else(|| missing("unknown snapshot"))?,
-                None,
-            ),
-            (None, Some(id)) => {
+        let (program, revision) = match (published, selection.workspace_id.as_deref()) {
+            (true, None) => {
+                let key = self.selection_key(selection.package_name.as_deref(), selection.snapshot_id.as_deref())?;
+                let program = self.state.snapshots.get(&key)
+                    .ok_or_else(|| missing("unknown publication"))?;
+                (program, None)
+            }
+            (false, Some(id)) => {
                 let workspace = self.workspace(id)?;
                 (&workspace.program, Some(workspace.revision))
             }
-            (None, None) if selection.table.is_none() && selection.key.is_none() => {
-                let mut packages: Vec<_> = self
-                    .state
-                    .snapshots
-                    .iter()
+            (false, None) if selection.table.is_none() && selection.key.is_none() => {
+                let mut entries: Vec<_> = self.state.snapshots.iter()
                     .filter(|(_, program)| program.unified || program.selection.binding_version.is_some())
-                    .map(|(id, program)| (&program.name, program.selection.binding_version.as_deref(), id))
                     .collect();
-                packages.sort_unstable();
-                let packages: Vec<_> = packages.into_iter()
-                    .map(|(name, version, id)| json!({"name": name, "version": version, "snapshot_id": id}))
-                    .collect();
+                entries.sort_unstable_by_key(|(id, program)| (&program.name, &program.selection.binding_version, id.as_str()));
+                let mut packages = Vec::with_capacity(entries.len());
+                for (id, program) in entries {
+                    let mut entry = if program.unified {
+                        program.publication_inputs()?
+                    } else {
+                        json!({"snapshot_id": id})
+                    };
+                    entry["name"] = json!(program.name);
+                    entry["version"] = json!(program.selection.binding_version);
+                    packages.push(entry);
+                }
                 return Ok(json!({"packages": packages}));
             }
-            _ => return Err(invalid("select exactly one snapshot_id or workspace_id")),
+            _ => return Err(invalid("select exactly one package_name, historical snapshot_id or workspace_id")),
         };
         let table = selection.table.as_deref();
         let key = selection.key.as_deref();
@@ -143,6 +150,10 @@ impl Server {
         }
         if let Some(revision) = revision {
             result["revision"] = json!(revision);
+        } else if program.unified {
+            let inputs = program.publication_inputs()?;
+            result["version_hash"] = inputs["version_hash"].clone();
+            result["imports"] = inputs["imports"].clone();
         }
         Ok(result)
     }
@@ -171,12 +182,17 @@ fn add_dependency_record(
             .find_map(|(id, dependency)| Some((id, dependency, dependency.tables.get(table)?.get(key)?)))
             .ok_or_else(|| validation("record graph target is missing from dependencies"))?;
         let row = raw_row(dependency, table, key, row)?;
-        entries.insert(key.into(), json!({
+        let mut record = json!({
             "package": dependency.name,
             "version": dependency.selection.binding_version,
-            "snapshot_id": id,
             "row": row,
-        }));
+        });
+        if dependency.unified {
+            record["version_hash"] = json!(Server::unified_version_hash(dependency)?);
+        } else {
+            record["snapshot_id"] = json!(id);
+        }
+        entries.insert(key.into(), record);
     }
     Ok(())
 }
@@ -302,23 +318,36 @@ fn inline_row(package: &Package, program: &Program, node: Node<'_>, row: &Value)
 }
 
 fn package_levels(packages: &[&Program]) -> Result<Vec<usize>> {
-    let by_pin: BTreeMap<_, _> = packages
-        .iter()
-        .enumerate()
-        .skip(1)
-        .filter_map(|(index, package)| {
-            Some(((package.name.as_str(), package.selection.binding_version.as_deref()?), index))
+    // dependency_packages already checks each native_package version and
+    // resolves even an unpinned draft slot to the one live provider.
+    // Historical catalogs can instead contain several labels per name.
+    let by_pin: BTreeMap<_, _> = packages.iter().enumerate().skip(1)
+        .map(|(index, program)| {
+            let label = if program.unified { None } else { program.selection.binding_version.as_deref() };
+            ((program.name.as_str(), label), index)
         })
         .collect();
     let mut dependents = vec![Vec::new(); packages.len()];
-    let mut remaining = Vec::with_capacity(packages.len());
+    let mut remaining = vec![0; packages.len()];
     for (index, package) in packages.iter().enumerate() {
-        remaining.push(package.manifest.dependencies.len());
-        for (name, version) in &package.manifest.dependencies {
-            let dependency = *by_pin
-                .get(&(name.as_str(), version.as_str()))
-                .ok_or_else(|| validation(format!("missing package dependency {name} at {version}")))?;
+        let mut link = |name: &str, label: Option<&str>| -> Result<()> {
+            let dependency = *by_pin.get(&(name, label))
+                .ok_or_else(|| validation(format!("missing package dependency {name}")))?;
             dependents[dependency].push(index);
+            remaining[index] += 1;
+            Ok(())
+        };
+        if package.unified {
+            use llmlang_spg::unified_imports::{from_rows, ImportType};
+            for import in from_rows(&package.tables["imports"], false).map_err(validation)? {
+                if import.kind == ImportType::NativePackage {
+                    link(&import.library, None)?;
+                }
+            }
+        } else {
+            for (name, version) in &package.manifest.dependencies {
+                link(name, Some(version))?;
+            }
         }
     }
     let mut levels = vec![0; packages.len()];

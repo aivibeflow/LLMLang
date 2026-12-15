@@ -8,7 +8,9 @@ catalog at the same time. Only the JSON state store is managed: the
 supervisor passes --state-store json to every daemon and migration
 it starts, and it refuses to adopt a live daemon whose endpoint does not
 identify the JSON store, because the upgrade journal and the
---migrate-vN-copy tooling are defined on JSON catalogs.
+--migrate-vN-copy tooling are defined on historical JSON catalogs. The
+same file store uses Protobuf for unified data. No release transition has
+been qualified for those catalogs.
 
 upgrade_server coordinates a multi-client upgrade.
 
@@ -205,6 +207,14 @@ def require_owner(path, *, mode, kind):
     info = path.lstat()
     if info.st_uid != os.geteuid() or info.st_mode & mode or not kind(info.st_mode):
         raise UpgradeError("AccessDenied", f"Invalid type, owner or permissions for {path}")
+
+
+def require_release_catalog(root):
+    # An older daemon could silently open an empty state.json beside the
+    # current unified state. Even same-format release metadata only covers
+    # the historical profile until a unified release route is qualified.
+    if any((root / name).exists() for name in ("state.pb", "pending.pb")):
+        raise UpgradeError("UnsupportedUpgrade", "No released upgrade route for a unified catalog")
 
 
 def prepare_copy(root, candidate):
@@ -620,6 +630,7 @@ class Supervisor:
                                "operations": {**operations, identifier: record}})
                     self.finish(identifier, "succeeded", snapshot_ids={})
                     return self.public_status(self.journal["operations"][identifier])
+                require_release_catalog(self.root)
                 if route[0] != route[1]:
                     if not self.endpoint_is_current():
                         self.stop_child()
@@ -714,6 +725,8 @@ class Supervisor:
                     self.worker = None
 
     def prepare_release(self, version, candidate, route):
+        # A direct HTTP client may have committed between preflight and stop.
+        require_release_catalog(candidate)
         command = self.command(version, candidate)
         if route[0] != route[1]:
             migration = subprocess.run([*command, *JSON_STORE_ARGS, f"--migrate-v{route[0]}-copy"], stdin=subprocess.DEVNULL,

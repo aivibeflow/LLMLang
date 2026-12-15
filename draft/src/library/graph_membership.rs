@@ -54,7 +54,7 @@
 //! publication once its local references resolve. Unstamped authoring views
 //! project the selection before its VersionHash exists. The projection uses
 //! the manifest language version as the profile and includes only import
-//! slots. Snapshot identity also includes their version pins.
+//! slots. The IMPORTS rows retain their selected versions for exact builds.
 //!
 //! [publication inventory]: ../../../plan-adr.md#publication-membership-inventory-019
 //! [selected manifest schema]: ../../../plan-adr.md#selected-manifest-schema-020
@@ -109,7 +109,8 @@ pub struct ContractRequestRoot {
 /// against the independent Python canonical-JSON SHA-256 script documented in
 /// that test (plan item 017 vector discipline applied to the ADR-075
 /// projection).
-pub(crate) const VERSION_HASH_SNAPSHOT_VECTOR: &str =
+#[cfg(test)]
+const VERSION_HASH_VECTOR: &str =
     "070c8d034217a6143b562cb867aee35543f8561c1a29650460865fc6ae4b2930";
 
 /// The explicit publication selection: the typed root set of plan item 019.
@@ -354,7 +355,7 @@ pub fn selected_manifest_from_graph(
     // Declared import slots (ADR-075, U-IMP-6). The sole source of import
     // declarations is the admitted unified IMPORTS table: the projection
     // retains the complete canonical rows, including the selected
-    // native-package versions, for snapshot identity, while VersionHash sees
+    // native-package versions, for exact builds, while VersionHash sees
     // the `(library, type)` slots only because the manifest projection strips
     // the versions. Legacy native-library provider records are not a source:
     // they are historical linkage rows, not selected ADR-073 import
@@ -841,8 +842,7 @@ mod tests {
             }),
         );
         // The admitted unified IMPORTS table: one native-package slot with
-        // its exact selected version. The version is part of snapshot
-        // identity and stays outside VersionHash (ADR-075).
+        // its exact selected version. This pin stays outside VersionHash (ADR-075).
         let imports = vec![Import {
             library: "provider.pkg".into(),
             kind: ImportType::NativePackage,
@@ -1010,19 +1010,13 @@ mod tests {
         assert_eq!(version_hash, reversed_hash);
         assert_eq!(projection, reversed_projection);
 
-        // Historical dependency pins stay outside VersionHash: relabeling
-        // the pin changes no digest input, and the pinned selection hash
-        // remains a distinct projection identity.
+        // Relabeling historical dependencies leaves unified import pins intact.
         let mut repinned = package.clone();
         repinned.manifest.dependencies.insert("provider".into(), "9.9.9".into());
         let (repinned_manifest, repinned_hash, _) =
             project(&repinned, &selection, &fixture.imports);
         assert_eq!(repinned_hash, version_hash);
-        assert_ne!(
-            repinned_manifest.version_hash().unwrap(),
-            repinned_manifest.pinned_selection_hash().unwrap(),
-            "the pinned selection hash is a different projection identity"
-        );
+        assert_eq!(repinned_manifest.imports, fixture.imports);
     }
 
     #[test]
@@ -1529,7 +1523,7 @@ mod tests {
         assert_eq!(manifest.implementations, vec![caller, callee]);
         assert_eq!(manifest.constants, vec![constant]);
         assert!(manifest.structures.is_empty());
-        assert_eq!(version, VERSION_HASH_SNAPSHOT_VECTOR);
+        assert_eq!(version, VERSION_HASH_VECTOR);
     }
 
     #[test]
@@ -2187,16 +2181,15 @@ mod tests {
     }
 
     #[test]
-    fn native_package_slots_drive_the_version_hash_while_versions_drive_snapshot_identity() {
+    fn native_package_slots_drive_version_hash_and_retain_exact_pins() {
         let (package, fixture) = callable_fixture(true);
         let selection = selection(&fixture);
         let (manifest, version_hash, projection) =
             project(&package, &selection, &fixture.imports);
-        let pinned = manifest.pinned_selection_hash().unwrap();
+        assert_eq!(manifest.imports, fixture.imports);
 
         // Changing only the selected version of the native-package slot
-        // preserves VersionHash and moves the snapshot-side identity that
-        // retains the complete rows with their exact pins.
+        // preserves VersionHash. The exact build still sees the new pin.
         let mut repinned = fixture.imports.clone();
         repinned[0].version = Some(hash('5'));
         let (repinned_manifest, repinned_hash, repinned_projection) =
@@ -2206,11 +2199,8 @@ mod tests {
             "the selected import version stays outside VersionHash"
         );
         assert_eq!(repinned_projection, projection);
-        assert_ne!(
-            repinned_manifest.pinned_selection_hash().unwrap(),
-            pinned,
-            "the complete rows, versions included, drive the snapshot-side identity"
-        );
+        assert_eq!(repinned_manifest.imports, repinned);
+        assert_ne!(repinned_manifest.imports, manifest.imports);
 
         // Changing the slot itself changes VersionHash.
         let mut other_slot = fixture.imports.clone();

@@ -155,9 +155,9 @@ impl SelectedManifest {
             return Err(invalid("missing semantic profile"));
         }
         // The manifest projection carries import slots without versions
-        // (U-IMP-6, U-VER-5): the rows of a published snapshot's IMPORTS
+        // (U-IMP-6, U-VER-5): the rows of a published package's IMPORTS
         // table carry the selected versions and enforce that requirement
-        // (U-IMP-3) where the snapshot is stored and read, never inside the
+        // (U-IMP-3) where the package is stored and read, never inside the
         // hashed manifest.
         validate_imports(&self.imports, false)?;
         let implementations = hashes(&self.implementations)?;
@@ -230,16 +230,6 @@ impl SelectedManifest {
     pub fn version_hash(&self) -> Result<String> {
         identity(VERSION_HASH_DOMAIN, &self.projection()?)
     }
-
-    /// Identity of the selected manifest plus exact import pins; not the
-    /// complete SPG snapshot identity (which also includes other state).
-    pub fn pinned_selection_hash(&self) -> Result<String> {
-        let imports = typed_rows(&self.imports, |row| Ok(json!([&row.library, &row.kind])))?;
-        identity("llmlang-pinned-selection/v1", &json!({
-            "selection": self.projection()?,
-            "imports": imports,
-        }))
-    }
 }
 
 #[cfg(test)]
@@ -273,10 +263,10 @@ mod tests {
     fn version_excludes_pins_but_includes_semantic_selection() {
         let mut m = manifest();
         let initial = m.version_hash().unwrap();
-        let pinned = m.pinned_selection_hash().unwrap();
+        let original_imports = m.imports.clone();
         m.imports[0].version = Some("34".repeat(32));
         assert_eq!(initial, m.version_hash().unwrap());
-        assert_ne!(pinned, m.pinned_selection_hash().unwrap());
+        assert_ne!(original_imports, m.imports);
         m.exports.push(typed_export(&"cd".repeat(32), "llmlang_c_f"));
         let exported = m.version_hash().unwrap();
         assert_ne!(initial, exported);

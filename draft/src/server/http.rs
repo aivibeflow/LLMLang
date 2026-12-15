@@ -173,7 +173,7 @@ fn darwin_process_start_us() -> io::Result<u64> {
 fn write_endpoint_file(path: &Path, url: &str, token: Option<&str>, store: StateStore) -> io::Result<()> {
     let store = match store {
         StateStore::Memory => "memory",
-        StateStore::Json => "json",
+        StateStore::File => "json",
         StateStore::Sqlite => "sqlite",
     };
     let payload = json!({
@@ -590,7 +590,7 @@ mod tests {
     fn endpoint_file_holds_json_with_owner_only_permissions() {
         let directory = tempfile::tempdir().unwrap();
         let path = directory.path().join(ENDPOINT_FILE);
-        write_endpoint_file(&path, "http://127.0.0.1:8765/mcp", Some("secret"), StateStore::Json)
+        write_endpoint_file(&path, "http://127.0.0.1:8765/mcp", Some("secret"), StateStore::File)
             .unwrap();
 
         let endpoint = read_endpoint(&path);
@@ -640,7 +640,7 @@ mod tests {
         let directory = tempfile::tempdir().unwrap();
         for (store, label) in [
             (StateStore::Memory, "memory"),
-            (StateStore::Json, "json"),
+            (StateStore::File, "json"),
             (StateStore::Sqlite, "sqlite"),
         ] {
             let path = directory.path().join(ENDPOINT_FILE);
@@ -662,7 +662,7 @@ mod tests {
         let directory = tempfile::tempdir().unwrap();
         let path = directory.path().join(ENDPOINT_FILE);
         // A leftover file from a previous run.
-        write_endpoint_file(&path, "http://127.0.0.1:1/mcp", Some("previous"), StateStore::Json)
+        write_endpoint_file(&path, "http://127.0.0.1:1/mcp", Some("previous"), StateStore::File)
             .unwrap();
 
         write_endpoint_file(&path, "http://127.0.0.1:2/mcp", None, StateStore::Memory).unwrap();

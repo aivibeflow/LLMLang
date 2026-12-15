@@ -434,7 +434,7 @@ pub fn load_graph(
     }
     let mut constants = BTreeSet::new();
     for table in profile.tables() {
-        let mut entries: Vec<_> = read_index(path, table)?.into_iter().collect();
+        let mut entries: Vec<_> = read_index(path, profile, table)?.into_iter().collect();
         entries.sort_unstable_by_key(|(_, offset)| *offset);
         if entries
             .first()
@@ -600,7 +600,7 @@ impl Graph {
     /// Register the admitted unified IMPORTS table (plan item 019). The
     /// projection consumes these rows as its sole source of import
     /// declarations; the complete canonical rows, including the selected
-    /// native-package versions, are retained for snapshot identity while
+    /// native-package versions, are retained for exact builds while
     /// VersionHash sees the `(library, type)` slots only (ADR-075, U-IMP-3
     /// and U-IMP-6). Admission reuses the unified table checks: canonical
     /// rows, unique keys and the published-version rule. A second admission
@@ -734,7 +734,7 @@ impl Graph {
             for (key, value) in rows {
                 // The in-memory view is a workspace state: an unpinned
                 // native_package import row stays admissible until selection
-                // (U-IMP-3); stored snapshots keep the published rule.
+                // (U-IMP-3); stored packages keep the published rule.
                 super::check_semantic_record(WireProfile::Unified, &package.manifest, table, key, value, false)?;
                 let row = Row::parse(WireProfile::Unified, table, value.clone())?;
                 if row.primary_key().join(":") != *key {
@@ -761,7 +761,7 @@ impl Graph {
         // between declaring the slot and selecting its version (U-IMP-3, plan
         // item 101). The published requirement stays enforced at the shared
         // record check and at the save and load paths
-        // (`check_semantic_record` and `check_local_rows`), and the snapshot
+        // (`check_semantic_record` and `check_local_rows`), and the package
         // read path below keeps admitting with `published = true`.
         graph.admit_unified_imports_workspace(&package.tables["imports"])?;
         graph.resolve()?;
@@ -1512,7 +1512,7 @@ impl Row {
             }
             Self::Import(_) => {}
             Self::UnifiedImport(_) => {
-                // The unified import row is scoped to the snapshot and
+                // The unified import row is scoped to the package and
                 // references nothing inside the package (U-IMP-8, section
                 // 4.2).
             }

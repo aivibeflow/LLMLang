@@ -43,7 +43,7 @@ fn run_child(input: &str) -> ! {
         let store = if request["sqlite"] == true {
             StateStore::Sqlite
         } else {
-            StateStore::Json
+            StateStore::File
         };
         let mut server = Server::open_with_store(root, store).unwrap();
         server
@@ -55,7 +55,7 @@ fn run_child(input: &str) -> ! {
 
 fn stage_entry_change(server: &mut Server, old: &str) -> Value {
     let workspace = server
-        .call("open_workspace", json!({"snapshot_id": old}))
+        .call("open_workspace", json!({"package_name": "current"}))
         .unwrap();
     let entry = server.state.snapshots[old]
         .selection
@@ -78,18 +78,18 @@ fn stage_entry_change(server: &mut Server, old: &str) -> Value {
 
 fn imported_candidate(root: &Path) -> (String, PathBuf) {
     let mut source = Server::open(root).unwrap();
-    let (id, _) = publish_unified_provider(&mut source, "current", "2", 28);
+    let (id, version) = publish_unified_provider(&mut source, "current", "2", 28);
     let path = source.package_path(&source.state.snapshots[&id]).unwrap();
-    (id, path)
+    (version, path)
 }
 
 fn check_generation(server: &Server, expected: &str) {
     let (id, program) = server.active_unified("current").unwrap().unwrap();
-    assert_eq!(id, expected);
+    assert_eq!(Server::unified_version_hash(program).unwrap(), expected);
     assert_eq!(server.state.snapshots.len(), 1);
     let live = server.package_path(program).unwrap();
     let (disk, disk_id) = Server::load_snapshot(&live).unwrap();
-    assert_eq!(disk_id, expected);
+    assert_eq!(&disk_id, id);
     assert_eq!(disk.package(), program.package());
     assert_eq!(fs::read_dir(live.parent().unwrap()).unwrap().count(), 1);
     assert_eq!(
@@ -98,7 +98,8 @@ fn check_generation(server: &Server, expected: &str) {
     );
     for workspace in server.state.workspaces.values() {
         if let Some(closed) = &workspace.committed {
-            assert_eq!(closed, expected);
+            assert_eq!(closed, id);
+            assert!(workspace.program.same_publication(program));
         }
     }
     assert!(!server.storage.has_pending().unwrap());
@@ -112,7 +113,7 @@ fn unified_replacements_recover_after_process_exit() {
     }
     let source = private_state_directory();
     let (imported, path) = imported_candidate(source.path());
-    for store in [StateStore::Json, StateStore::Sqlite] {
+    for store in [StateStore::File, StateStore::Sqlite] {
         for tool in ["commit_workspace", "import_package"] {
             for (step, switched) in [
                 ("publication-staged", false),
@@ -124,7 +125,7 @@ fn unified_replacements_recover_after_process_exit() {
                 let directory = private_state_directory();
                 let root = directory.path();
                 let mut server = Server::open_with_store(root, store).unwrap();
-                let (old, _) = publish_unified_provider(&mut server, "current", "1", 7);
+                let (old, old_version) = publish_unified_provider(&mut server, "current", "1", 7);
                 let commit = stage_entry_change(&mut server, &old);
                 let workspace = commit["workspace_id"].as_str().unwrap().to_owned();
                 let entry = server.state.workspaces[&workspace]
@@ -134,7 +135,7 @@ fn unified_replacements_recover_after_process_exit() {
                     .clone();
                 let importing = tool == "import_package";
                 let args = if importing {
-                    json!({"path": path, "expected_snapshot_id": old})
+                    json!({"path": path, "expected_current": {"version_hash": old_version, "imports":{}}})
                 } else {
                     commit
                 };
@@ -149,9 +150,10 @@ fn unified_replacements_recover_after_process_exit() {
 
                 let live = root.join("packages/current/@unified");
                 let (selected, id) = Server::load_snapshot(&live).unwrap();
-                assert_eq!(id != old, switched, "{tool} {step}");
+                let version = Server::unified_version_hash(&selected).unwrap();
+                assert_eq!(version != old_version, switched, "{tool} {step}");
                 if switched && importing {
-                    assert_eq!(id, imported);
+                    assert_eq!(version, imported);
                 } else if switched {
                     assert_eq!(selected.selection.entry_point, entry);
                 }
@@ -169,23 +171,27 @@ fn unified_replacements_recover_after_process_exit() {
                         .state_compositions
                         .save(old.clone(), std::sync::Arc::new(Value::Null));
                     retry.recover().unwrap();
-                    check_generation(&retry, &id);
+                    check_generation(&retry, version);
                     assert!(retry.resolution_receipts.lock().unwrap().is_empty());
                     assert!(retry.state_compositions.get(&old).is_none());
                 }
                 for _ in 0..2 {
                     let mut server = Server::open_with_store(root, store).unwrap();
-                    check_generation(&server, &id);
+                    check_generation(&server, version);
                     let draft = &server.state.workspaces[&workspace];
                     assert_eq!(draft.program.selection.entry_point, entry);
                     assert_eq!(
                         draft.committed.as_deref(),
                         (switched && !importing).then_some(id.as_str())
                     );
-                    if switched {
-                        assert!(server
-                            .call("open_workspace", json!({"snapshot_id": old}))
-                            .is_err());
+                    if switched && importing {
+                        assert!(draft.superseded);
+                        let stale =
+                            json!({"workspace_id":workspace, "expected_revision":draft.revision});
+                        assert_eq!(
+                            server.call("commit_workspace", stale).unwrap_err().code,
+                            "Conflict"
+                        );
                     }
                 }
             }
@@ -199,48 +205,47 @@ fn a_missing_live_directory_keeps_the_pending_replacement() {
     let (imported, path) = imported_candidate(source.path());
     let state = private_state_directory();
     let root = state.path();
-    let mut server = Server::open_with_store(root, StateStore::Json).unwrap();
-    let (old, _) = publish_unified_provider(&mut server, "current", "1", 7);
+    let mut server = Server::open_with_store(root, StateStore::File).unwrap();
+    let (old, old_version) = publish_unified_provider(&mut server, "current", "1", 7);
     let live = server.package_path(&server.state.snapshots[&old]).unwrap();
     drop(server);
     interrupt(
         root,
         "publication-journal",
         json!({
-            "tool": "import_package", "args": {"path": path, "expected_snapshot_id": old},
+            "tool": "import_package", "args": {"path": path, "expected_current": {"version_hash": old_version, "imports":{}}},
         }),
     );
     let saved = root.join("saved");
     fs::rename(&live, &saved).unwrap();
-    let error = Server::open_with_store(root, StateStore::Json)
+    let error = Server::open_with_store(root, StateStore::File)
         .err()
         .unwrap();
     assert!(
         error.message.contains("missing its live directory"),
         "{error}"
     );
-    assert!(root.join("pending.json").is_file());
-    assert_eq!(
-        Server::load_snapshot(&root.join("pending-package"))
-            .unwrap()
-            .1,
-        imported
-    );
+    assert!(root.join("pending.pb").is_file());
+    let pending = Server::load_snapshot(&root.join("pending-package"))
+        .unwrap()
+        .0;
+    assert_eq!(Server::unified_version_hash(&pending).unwrap(), imported);
     fs::rename(saved, live).unwrap();
-    let server = Server::open_with_store(root, StateStore::Json).unwrap();
-    check_generation(&server, &old);
+    let server = Server::open_with_store(root, StateStore::File).unwrap();
+    check_generation(&server, &old_version);
 }
 
 #[test]
 fn concurrent_import_and_commit_compare_the_same_predecessor() {
     let source = private_state_directory();
     let (id, path) = imported_candidate(source.path());
-    for store in [StateStore::Json, StateStore::Sqlite] {
+    for store in [StateStore::File, StateStore::Sqlite] {
         let state = private_state_directory();
         let mut server = Server::open_with_store(state.path(), store).unwrap();
-        let (old, _) = publish_unified_provider(&mut server, "current", "1", 7);
+        let (old, old_version) = publish_unified_provider(&mut server, "current", "1", 7);
         let commit = stage_entry_change(&mut server, &old);
-        let import = json!({"path": path, "expected_snapshot_id": old});
+        let import =
+            json!({"path": path, "expected_current": {"version_hash": old_version, "imports":{}}});
         let service = std::sync::Mutex::new(server);
         let start = std::sync::Barrier::new(2);
         let (commit, import) = std::thread::scope(|scope| {
@@ -254,18 +259,18 @@ fn concurrent_import_and_commit_compare_the_same_predecessor() {
         });
         let (winner, loser) = match (commit, import) {
             (Ok(committed), Err(failed)) => {
-                assert_ne!(committed["snapshot_id"], id);
+                assert_ne!(committed["version_hash"], id);
                 (committed, failed)
             }
             (Err(failed), Ok(imported)) => {
-                assert_eq!(imported["snapshot_id"], id);
+                assert_eq!(imported["version_hash"], id);
                 (imported, failed)
             }
             other => panic!("expected exactly one successful replacement: {other:?}"),
         };
         assert_eq!(loser.code, "Conflict", "{loser}");
-        let current = winner["snapshot_id"].as_str().unwrap();
-        assert_ne!(current, old);
+        let current = winner["version_hash"].as_str().unwrap();
+        assert_ne!(current, old_version);
         check_generation(&service.lock().unwrap(), current);
         drop(service);
         let reopened = Server::open_with_store(state.path(), store).unwrap();

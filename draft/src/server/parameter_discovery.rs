@@ -24,6 +24,7 @@ fn page_size() -> usize {
 #[derive(Deserialize, Serialize)]
 #[serde(untagged, deny_unknown_fields)]
 enum Scope {
+    Package { package_name: String },
     Snapshot { snapshot_id: String },
     Workspace { workspace_id: String, expected_revision: u64 },
 }
@@ -84,7 +85,11 @@ impl Server {
                 .ok_or_else(|| invalid("unregistered build target"))?,
         };
         let program = match &query.scope {
-            Scope::Snapshot { snapshot_id } => self.state.snapshots.get(snapshot_id)
+            Scope::Package { package_name } => self.state.snapshots
+                .get(&self.selection_key(Some(package_name), None)?)
+                .ok_or_else(|| missing("unknown package"))?,
+            Scope::Snapshot { snapshot_id } => self.state.snapshots
+                .get(&self.selection_key(None, Some(snapshot_id))?)
                 .ok_or_else(|| missing("unknown snapshot"))?,
             Scope::Workspace { workspace_id, expected_revision } => {
                 let workspace = self.workspace(workspace_id)?;
@@ -119,20 +124,6 @@ impl Server {
             selectors.push((descriptor.to_string(), parameter.passing));
         }
         selectors.sort_unstable();
-        let fingerprint = hash(&("llmlang-parameter-discovery/v1", &query.scope, target, &selectors))?;
-        let offset = match query.cursor {
-            None => 0,
-            Some(cursor) => {
-                let offset = cursor.split_once('.').and_then(|(offset, _)| offset.parse::<usize>().ok())
-                    .filter(|offset| *offset > 0)
-                    .ok_or_else(|| invalid("invalid discovery cursor"))?;
-                if cursor != page_cursor(&fingerprint, offset)? {
-                    return Err(invalid("cursor does not match this discovery query"));
-                }
-                offset
-            }
-        };
-
         let mut matches = Vec::new();
         for (implementation, function) in &program.tables["functions"] {
             if !llmlang_spg::target_matches(llmlang_spg::target_scope(function).map_err(validation)?, target)
@@ -154,12 +145,21 @@ impl Server {
         // Like the caller's public catalog, expose only the requester's and its
         // direct pinned dependencies' interfaces. The closure above resolves
         // the exact signature and type rows behind those interfaces.
-        let mut catalogs = Vec::new();
-        for owner in std::iter::once(Ok(program)).chain(program.manifest.dependencies.iter()
-            .map(|(name, version)| self.dependency(name, version).map(|(_, owner)| owner)))
-        {
-            let owner = owner?;
-            catalogs.push((owner, Self::native_catalog(owner)?));
+        let mut catalogs = vec![(program, Self::native_catalog(program)?)];
+        if program.unified {
+            use llmlang_spg::unified_imports::{from_rows, ImportType};
+            for import in from_rows(&program.tables["imports"], false).map_err(validation)? {
+                if import.kind == ImportType::NativePackage {
+                    let owner = *dependencies.get(&super::unified_key(&import.library))
+                        .ok_or_else(|| missing("missing direct package dependency"))?;
+                    catalogs.push((owner, Self::native_catalog(owner)?));
+                }
+            }
+        } else {
+            for (name, version) in &program.manifest.dependencies {
+                let (_, owner) = self.dependency(name, version)?;
+                catalogs.push((owner, Self::native_catalog(owner)?));
+            }
         }
         for (owner, catalog) in &catalogs {
             for binding in catalog.values() {
@@ -187,6 +187,25 @@ impl Server {
         }
 
         matches.sort_unstable();
+        // A live name may resolve to different rows between pages. Bind the
+        // cursor to the ordered matches, including unbound private functions.
+        let fingerprint = if program.unified {
+            hash(&("llmlang-parameter-discovery/v2", &query.scope, target, &selectors, &matches))?
+        } else {
+            hash(&("llmlang-parameter-discovery/v1", &query.scope, target, &selectors))?
+        };
+        let offset = match query.cursor {
+            None => 0,
+            Some(cursor) => {
+                let offset = cursor.split_once('.').and_then(|(offset, _)| offset.parse::<usize>().ok())
+                    .filter(|offset| *offset > 0)
+                    .ok_or_else(|| invalid("invalid discovery cursor"))?;
+                if cursor != page_cursor(&fingerprint, offset)? {
+                    return Err(invalid("cursor does not match this discovery query"));
+                }
+                offset
+            }
+        };
         if offset != 0 && offset >= matches.len() {
             return Err(invalid("discovery cursor is outside the result range"));
         }

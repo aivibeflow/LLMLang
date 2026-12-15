@@ -7,6 +7,7 @@ type Selections = BTreeMap<(String, String), String>;
 
 #[derive(Default)]
 struct Resolution<'a> {
+    replacement: Option<&'a Program>,
     dependencies: BTreeMap<String, &'a Program>,
     selected: Selections,
     pins: RequiredPins,
@@ -23,6 +24,51 @@ pub(super) struct RequiredPins {
 }
 
 impl Server {
+    /// Re-resolve each still-selected importer against the proposed replacement.
+    /// Another path from a caller can disagree with a transitive pin even when
+    /// the caller's own import of the modified package has a stable VersionHash.
+    /// These tentative selections must never populate the live receipt cache.
+    pub(super) fn check_replacement_paths(&self, candidate: &Program) -> Result<()> {
+        let mut incoming = BTreeMap::<String, Vec<(&Program, Option<String>)>>::new();
+        for owner in self
+            .state
+            .snapshots
+            .values()
+            .filter(|owner| owner.unified && owner.name != candidate.name)
+        {
+            for row in llmlang_spg::unified_imports::from_rows(&owner.tables["imports"], false)
+                .map_err(validation)?
+            {
+                if row.kind == llmlang_spg::unified_imports::ImportType::NativePackage {
+                    incoming
+                        .entry(row.library)
+                        .or_default()
+                        .push((owner, row.version));
+                }
+            }
+        }
+        let mut pending = vec![candidate];
+        let mut seen = BTreeSet::new();
+        while let Some(provider) = pending.pop() {
+            let version = Self::unified_version_hash(provider)?;
+            for (owner, pin) in incoming.remove(&provider.name).unwrap_or_default() {
+                if pin.as_deref().is_some_and(|pin| pin != version) || !seen.insert(&owner.name) {
+                    continue;
+                }
+                let mut resolution = Resolution {
+                    replacement: Some(candidate),
+                    ..Resolution::default()
+                };
+                resolution.visit(self, owner, &catalog_key(owner)?)?;
+                if let Some(error) = resolution.pins.missing {
+                    return Err(error);
+                }
+                pending.push(owner);
+            }
+        }
+        Ok(())
+    }
+
     pub(super) fn resolve_unified_dependencies<'a>(
         &'a self,
         program: &Program,
@@ -31,12 +77,14 @@ impl Server {
         if !program.unified {
             return Ok(resolution.dependencies);
         }
-        let root = snapshot_id(program)?;
+        let root = catalog_key(program)?;
         resolution.visit(self, program, &root)?;
         if let Some(error) = resolution.pins.missing {
             return Err(error);
         }
-        if self.state.snapshots.contains_key(&root) {
+        if self.state.snapshots.get(&root).is_some_and(|current| {
+            std::ptr::eq(current, program) || current.same_publication(program)
+        }) {
             let mut receipts = self.resolution_receipts.lock().expect("receipt lock");
             if let Some(previous) = receipts.get(&root) {
                 if previous != &resolution.selected {
@@ -61,7 +109,7 @@ impl<'a> Resolution<'a> {
             .filter(|row| row.kind == llmlang_spg::unified_imports::ImportType::NativePackage)
         {
             let first_missing = self.pins.missing.is_none();
-            let selection = self.pins.select(server, current, row);
+            let selection = self.pins.select_in(server, current, row, self.replacement);
             let describe = |error| {
                 dependency_upgrade::unresolved(server, current, row, &self.pins.path, error)
             };
@@ -73,8 +121,10 @@ impl<'a> Resolution<'a> {
                 }
                 continue;
             };
-            self.selected
-                .insert((current_id.to_owned(), row.library.clone()), id.clone());
+            self.selected.insert(
+                (current_id.to_owned(), row.library.clone()),
+                Server::unified_version_hash(provider)?.to_owned(),
+            );
             if self.dependencies.insert(id.clone(), provider).is_none() {
                 self.visit(server, provider, id)?;
             }
@@ -90,6 +140,16 @@ impl RequiredPins {
         server: &'a Server,
         current: &Program,
         row: &llmlang_spg::unified_imports::Import,
+    ) -> Result<Option<(&'a String, &'a Program)>> {
+        self.select_in(server, current, row, None)
+    }
+
+    fn select_in<'a>(
+        &mut self,
+        server: &'a Server,
+        current: &Program,
+        row: &llmlang_spg::unified_imports::Import,
+        replacement: Option<&'a Program>,
     ) -> Result<Option<(&'a String, &'a Program)>> {
         let path = format!("{} -> {}", self.path.join(" -> "), row.library);
         if self.path.contains(&row.library) {
@@ -107,7 +167,10 @@ impl RequiredPins {
                 return Err(ServerError::new("MissingDependency", diagnostic));
             }
         }
-        let active = server.active_unified(&row.library)?;
+        let active = server.active_unified(&row.library)?.map(|(id, provider)| {
+            let candidate = replacement.filter(|candidate| candidate.name == row.library);
+            (id, candidate.unwrap_or(provider))
+        });
         let version = active
             .map(|(_, provider)| Server::unified_version_hash(provider))
             .transpose()?;

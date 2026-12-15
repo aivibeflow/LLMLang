@@ -151,8 +151,7 @@ pub fn validate_discovery_name(abi: &str, library: &str) -> Result<()> {
 ///
 /// Eligibility, evaluated before any linkage selection:
 /// 1. the slot must be a native-library policy; native_package slots resolve
-///    through package snapshots, not artifact candidates (ADR-073; the 047
-///    resolver stops at the exact import row);
+///    through the package catalog (ADR-073);
 /// 2. target compatibility: the requested target must be an admitted ABI
 ///    identifier and the artifact must have been built for exactly that ABI;
 /// 3. the artifact must carry the slot's exact library name, never an alias;
@@ -180,7 +179,7 @@ pub fn eligible_candidates(
 ) -> Result<EligibleCandidates> {
     if slot.kind == ImportType::NativePackage {
         return Err(invalid(
-            "native_package slots resolve through package snapshots, not native artifact candidates",
+            "native_package slots resolve through the package catalog",
         ));
     }
     validate_imports(std::slice::from_ref(slot), false)?;
@@ -272,7 +271,7 @@ fn check_provider_constraints(artifact: &NativeArtifact) -> Result<()> {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ResolvedImport {
     /// The provider package of a native_package slot, resolved to its exact
-    /// selected version (ADR-073). The snapshot mechanism owns everything
+    /// selected version (ADR-073). The package resolver checks everything
     /// beyond the pin; artifact candidates and linkage never apply to a
     /// package slot.
     Package {
@@ -293,8 +292,8 @@ pub enum ResolvedImport {
 /// linkage selection over that availability alone.
 ///
 /// A native_package slot resolves through its provider package: the build
-/// requires the slot's exact selected version (ADR-073 — a published snapshot
-/// commits to the complete import rows, so an unresolved workspace must
+/// requires the slot's exact selected version (ADR-073 — a published package
+/// carries the complete import rows, so an unresolved workspace must
 /// select its package pins before building), and no artifact candidate ever
 /// applies. Every native-library policy derives its eligible candidates and
 /// then applies the linkage matrix: `*_only` policies require their form and
@@ -331,7 +330,7 @@ pub fn resolve_import_slot(
 /// target (plan item 049). The result is keyed by the version-independent
 /// composite import key (`Import::key`), so it is deterministic for a given
 /// import table and artifact environment. The build-time chain resolves every
-/// declared slot: ADR-073 commits a snapshot to the complete import rows.
+/// declared slot against the published import rows (ADR-073).
 pub fn resolve_imports(
     imports: &[Import],
     target_abi: &str,
@@ -596,7 +595,7 @@ mod tests {
         use ImportType::*;
         let error = eligible_candidates(&slot("builtin", NativePackage, Some(&"ab".repeat(32))), LINUX, &[])
             .unwrap_err().to_string();
-        assert!(error.contains("native_package slots resolve through package snapshots"), "{error}");
+        assert!(error.contains("native_package slots resolve through the package catalog"), "{error}");
 
         let error = eligible_candidates(&slot("libc", StaticLibraryOnly, None), "windows-x86_64-msvc", &[])
             .unwrap_err().to_string();

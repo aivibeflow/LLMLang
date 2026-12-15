@@ -8,8 +8,7 @@ pinned historical revisions:
 1. The shipped-package publisher's unified branch authors, verifies and
    commits one ``syscalls.unified-probe`` candidate through the shared
    unified publication helper (``unified_publishing.py``): unified IMPORTS
-   rows, no version label, content-addressed ``snapshot_id`` and
-   ``version_hash``.
+   rows, no version label, package name, import pins and ``version_hash``.
 2. A fresh server imports the committed publication with the same identity
    and no label.
 3. Stage 0 emits Rust from the committed unified package twice; the two
@@ -36,6 +35,7 @@ published identifiers, the emitted Rust hash, and the refusal diagnostics.
 """
 
 import argparse
+from contextlib import contextmanager
 from hashlib import sha256
 import json
 import os
@@ -97,7 +97,18 @@ def main():
     client_root = checkout / "draft/build/server"
     sys.path.insert(0, str(client_root))
     from mcp_client import connect_state_dir
+    from mcp_supervisor import stop_daemon
     from syscalls_package import unified_probe
+
+    @contextmanager
+    def probe_daemon(state_dir, executable, *, timeout):
+        # connect_state_dir intentionally leaves its daemon running. Stop each
+        # private instance while its endpoint and process record still exist.
+        try:
+            with connect_state_dir(state_dir, executable, timeout=timeout) as client:
+                yield client
+        finally:
+            stop_daemon(state_dir)
 
     receipt = {"scope": SCOPE, "commands": [], "controls": {}}
 
@@ -112,22 +123,27 @@ def main():
 
     with TemporaryDirectory() as scratch:
         state = Path(scratch) / "author-state"
-        with connect_state_dir(str(state), str(server), timeout=300) as client:
+        with probe_daemon(str(state), str(server), timeout=300) as client:
             committed = unified_probe(client)
         require(committed.get("version") is None,
                 "the unified publication must not carry a version label")
-        require(set(committed) >= {"snapshot_id", "version_hash", "package_path"},
-                "the unified publication must report its content-addressed identifiers")
+        require(committed.get("package_name") == "syscalls.unified-probe"
+                and re.fullmatch("[0-9a-f]{64}", committed["version_hash"])
+                and isinstance(committed.get("imports"), dict) and "snapshot_id" not in committed,
+                "the publication must report the package name, version and import pins")
         package = Path(committed["package_path"])
         require(package.is_dir(), f"the committed package directory is missing: {package}")
-        receipt["publication"] = {"name": "syscalls.unified-probe",
-                                  "snapshot_id": committed["snapshot_id"],
+        require((package / "package.pb").is_file() and (package / "manifest.pb").is_file()
+                and not (package / "package.json").exists() and not (package / "manifest.json").exists(),
+                "unified publication metadata must use Protobuf")
+        receipt["publication"] = {"name": committed["package_name"],
+                                  "imports": committed["imports"],
                                   "version_hash": committed["version_hash"],
                                   "package_path": str(package)}
 
         if args.production_server:
             production = args.production_server.resolve(strict=True)
-            with connect_state_dir(str(Path(scratch) / "production-state"),
+            with probe_daemon(str(Path(scratch) / "production-state"),
                                    str(production), timeout=300) as client:
                 # Replay a real conformance publication through the ordinary daemon.
                 for method, params in (
@@ -144,7 +160,7 @@ def main():
 
         # The same publication imports into a fresh server without a label.
         fresh_state = Path(scratch) / "import-state"
-        with connect_state_dir(str(fresh_state), str(server), timeout=300) as client:
+        with probe_daemon(str(fresh_state), str(server), timeout=300) as client:
             def call(name, arguments):
                 reply = client.call_tool(name, arguments)
                 result = json.loads(reply["content"][0]["text"])
@@ -153,8 +169,9 @@ def main():
                 return result
 
             imported = call("import_package", {"path": str(package)})
-            require(imported["snapshot_id"] == committed["snapshot_id"],
-                    "the imported publication must keep its snapshot identity")
+            require("snapshot_id" not in imported and all(imported[key] == committed[key]
+                    for key in ("package_name", "version_hash", "imports")),
+                    "the imported publication must preserve its exact version and import pins")
             require(imported.get("version") is None,
                     "the imported unified publication must not carry a version label")
 
@@ -194,7 +211,7 @@ def main():
         # Control: a unified library with a native-package slot is only
         # reachable through an executable bundle.
         state = Path(scratch) / "slot-state"
-        with connect_state_dir(str(state), str(server), timeout=300) as client:
+        with probe_daemon(str(state), str(server), timeout=300) as client:
             def call(name, arguments):
                 reply = client.call_tool(name, arguments)
                 result = json.loads(reply["content"][0]["text"])

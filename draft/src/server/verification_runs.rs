@@ -115,6 +115,16 @@ fn projection_input(program: &Program, dependencies: &BTreeMap<String, &Program>
         .iter()
         .filter(|(_, row)| row["kind"] == "call_compatibility")
         .collect();
+    if program.unified {
+        let selected = dependencies.values().map(|provider| {
+            Ok((&provider.name, provider.publication_inputs()?))
+        }).collect::<Result<BTreeMap<_, _>>>()?;
+        return hash(&(
+            "llmlang-unified-verification-input/v1",
+            &program.name, &program.manifest, &program.selection,
+            tables, calls, selected, "linux-x86_64",
+        ));
+    }
     hash(&(
         "llmlang-verification-input/v1",
         &program.name,
@@ -404,7 +414,14 @@ fn project<'a>(
         if let Some(proof) = check.evidence.get("provider_cleanup_proof_hash") {
             context["provider_cleanup_proof_hash"] = proof.clone();
         }
-        let id = obligation(&mut row, &context, &input)?;
+        // A scalar theorem about the retained public declaration has
+        // exactly the premises used to build its Boogie query. Its
+        // applicability to the selected providers is a separate check in
+        // dependency_upgrade. Other checks keep the full resolution input.
+        let premise = check.evidence["modular_query_hash"].as_str()
+            .filter(|_| program.unified && check.evidence["function"].is_string())
+            .unwrap_or(&input);
+        let id = obligation(&mut row, &context, premise)?;
         let certificate = if check.status == "VERIFIED"
             && (row["kind"] == "structure_contract_check" || context.get("certificate_query_digest").is_some()) {
             check.evidence.get("checked_certificate")

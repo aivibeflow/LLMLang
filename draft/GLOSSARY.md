@@ -185,7 +185,7 @@ RT-20 stores the caller-required Contract hash at each call site and resolves th
 
 The [unified imports decision](adr/073-unified-imports-and-foreign-calling-conventions.md), the [body identity decision](adr/074-bodyhash-and-duplicate-discovery.md), and the [content-addressed version decision](adr/075-content-addressed-binding-versions.md) introduce the terms below. The [implementation design](adr/implementation-073-075-unified-profile.md) records the adopted rules and outstanding proposals.
 
-**Unified profile.** The manifest's `profile` equals its
+**Unified profile.** The Protobuf manifest's `profile` equals its
 `language_version`. A flat `IMPORTS` table replaces the manifest's
 `dependencies` member. The historical V15, V16 and V17 formats retain
 their own read rules. The [adoption gates](ARCHITECTURE-DECISIONS.md#adoption-of-the-unified-spg-profile)
@@ -211,12 +211,12 @@ cannot override a pin.
 | `BodyHash` | The canonical AST body. A match triggers advisory [duplicate discovery](docs/server.md#duplicate-function-proposals) without establishing that either implementation can replace the other. |
 | `ImplHash` | The body hash, signature hash, provided contract hash and declared architecture and OS scope. |
 | `VersionHash` | The canonical selected publication manifest, including import slot keys. Selected provider versions and verification history are excluded. |
-| Snapshot ID | In the candidate encoding, the package name, profile, edition, registry digest and contents of all 17 tables, including import versions and recorded verification runs. |
 
-Changing only a compatible package pin changes the importing snapshot
-while preserving its `BodyHash`, `ImplHash` and `VersionHash` values.
-AG-1 still requires approval of the [Snapshot ID framing](adr/implementation-073-075-unified-profile.md#31-snapshot-id)
-and the [static-variable identity member names](adr/implementation-073-075-unified-profile.md#46-static_variables).
+Changing only a compatible package pin preserves the importer's
+`BodyHash`, `ImplHash` and `VersionHash`. It changes the exact inputs
+of builds reaching that import. A proof that relies only on an
+unchanged contract remains applicable when all its other premises hold.
+AG-1 still requires approval of the [static-variable identity formula](adr/implementation-073-075-unified-profile.md#46-static_variables).
 
 **Publication closure.** The package's own selected objects and all
 required local references across supported targets. The roots include
@@ -229,17 +229,19 @@ the selected roots for one build target. Each reached package resolves
 calls through its own slots. A build may use only part of the publication.
 
 **Content-addressed publication.** The catalog keeps one current unified
-snapshot per package name. Republication of identical contents reuses
-that snapshot. A different snapshot can have the same `VersionHash`.
-A human-readable version label is optional.
+publication per package name. Reimporting identical contents is idempotent.
+Different contents require atomic replacement even at the same
+`VersionHash`. A human-readable label is optional.
 
-**Build receipt.** The `resolved_dependencies` rows identify the exact
-provider snapshots. For native libraries, `native_resolutions` records
-the owning snapshots, foreign declarations, assumed contracts, artifact
-hashes and ABI choices. The [replay checks](docs/server.md#author-a-unified-profile-package)
-compare these records with a fresh resolution. The verification context
-includes the native receipt digest and marks foreign behavior `ASSUMED`
-even when the artifact matches.
+**Build receipt.** The `build_inputs` object records the root, reached
+dependencies, selected bindings, native providers, compiler and effective
+options and the digest of generated native source. Pass it as
+`expected_build_inputs` for replay. The `resolved_dependencies` rows
+identify selected providers, versions and their import maps. For native libraries, `native_resolutions` records
+the owners, foreign declarations, assumed contracts, artifact hashes
+and ABI choices. The [replay checks](docs/server.md#author-a-unified-profile-package)
+compare the actual inputs with fresh resolution. The verification context
+marks foreign behavior `ASSUMED` even when the artifact matches.
 
 **Package release.** A version the project explicitly designates as a
 release. A publication, label or `VersionHash` alone does not confer
@@ -248,7 +250,7 @@ release status. Only a transition between two releases qualifies for
 
 **Migration mapping.** The [offline converter's record](docs/server.md#the-identity-mapping)
 of each source snapshot, converted identities, storage keys, new
-`VersionHash` and Snapshot IDs before and after fresh verification.
+`VersionHash` and exact dependency pins.
 The historical source remains immutable.
 
 ## Open points

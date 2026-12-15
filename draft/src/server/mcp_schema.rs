@@ -13,8 +13,16 @@ fn dictionary(items: Value) -> Value {
     json!({"type": "object", "additionalProperties": items})
 }
 
-fn digest() -> Value {
+pub(super) fn digest() -> Value {
     json!({"type": "string", "pattern": "^[0-9a-f]{64}$"})
+}
+
+pub(super) fn imports() -> Value {
+    dictionary(nullable(string()))
+}
+
+pub(super) fn publication_inputs() -> Value {
+    record(&[("version_hash", digest()), ("imports", imports())], &[], false)
 }
 
 fn tool_versions() -> Value {
@@ -48,9 +56,9 @@ fn dependency_site(verified: bool) -> Value {
         &[
             ("package_slot", string()),
             ("previous_version", nullable(digest())),
-            ("previous_snapshot_id", nullable(json!({"type": "string"}))),
+            ("previous_imports", nullable(imports())),
             ("candidate_version", resolved(digest())),
-            ("candidate_snapshot_id", resolved(digest())),
+            ("candidate_imports", resolved(imports())),
             ("caller_package", string()),
             ("caller_impl_hash", resolved(digest())),
             ("call_site", resolved(string())),
@@ -107,7 +115,7 @@ fn dependency_site(verified: bool) -> Value {
         fields.insert("code".into(), string());
         fields.insert("message".into(), string());
         fields.insert("active_version".into(), nullable(digest()));
-        fields.insert("active_snapshot_id".into(), nullable(digest()));
+        fields.insert("active_imports".into(), nullable(imports()));
         fields.insert("dependency_path".into(), string());
         &["status", "code", "message"]
     };
@@ -122,14 +130,7 @@ pub(super) fn dependency_upgrade() -> Value {
     record(
         &[
             ("ok", json!({"type":"boolean"})),
-            (
-                "providers",
-                dictionary(record(
-                    &[("version_hash", digest()), ("snapshot_id", digest())],
-                    &[],
-                    false,
-                )),
-            ),
+            ("providers", dictionary(publication_inputs())),
             ("checks", array(json!({"$ref":"#/$defs/DependencyCheck"}))),
             (
                 "failures",
@@ -197,6 +198,8 @@ fn verifier_report() -> Value {
     let checks = array(json!({"type": "object", "properties":{
         "function":string(), "impl_hash":string(), "public_contract_hash":string(),
         "provided_contract_hash":string(), "body":string(), "refinement":string(),
+        "modular_query_hash":digest(), "reused_procedures":array(string()),
+        "body_procedure":string(), "refinement_procedure":string(),
         "body_counterexamples":array(json!({"type":"object"})),
         "refinement_counterexamples":array(json!({"type":"object"}))
     }}));
@@ -410,17 +413,55 @@ pub(super) fn build_verification_context() -> Value {
     )
 }
 
+pub(super) fn build_inputs() -> Value {
+    let binding = record(
+        &[
+            ("package_name", string()),
+            ("interface_hash", digest()),
+            ("impl_hash", digest()),
+        ],
+        &[],
+        false,
+    );
+    let mut inputs = record(
+        &[
+            ("package_name", string()),
+            ("version_hash", digest()),
+            ("imports", imports()),
+            ("resolved_dependencies", resolved_dependencies()),
+            ("native_resolutions", native_resolutions()),
+            ("bindings", array(binding)),
+            ("target", string()),
+            ("language_version", string()),
+            ("language_component_registry_digest", digest()),
+            ("rustc", string()),
+            ("generated_source_sha256", digest()),
+            ("artifact_kind", json!({"enum": ["native", "c_shared"]})),
+            ("runtime_profile", json!({"enum": ["auto", "independent"]})),
+            ("optimize", json!({"type": "boolean"})),
+            ("pinned_heavy_loop", nullable(string())),
+            ("pinned_heavy_quantum_ns", nullable(json!({"type": "integer"}))),
+            ("pinned_heavy_policy", nullable(string())),
+        ],
+        &[],
+        false,
+    );
+    inputs["description"] = json!("Repeat the same build request with the complete build_inputs object as expected_build_inputs to check all inputs for equality.");
+    inputs
+}
+
 pub(super) fn resolved_dependencies() -> Value {
     let mut receipt = array(record(
         &[
-            ("importer", digest()),
+            ("importer", string()),
             ("library", string()),
-            ("snapshot_id", digest()),
+            ("version_hash", digest()),
+            ("imports", imports()),
         ],
         &[],
         false,
     ));
-    receipt["description"] = json!("For exact replay pass resolved_dependencies from an earlier unified build as expected_dependencies.");
+    receipt["description"] = json!("To check only the package dependency selection, supply resolved_dependencies as expected_dependencies.");
     receipt
 }
 
@@ -444,6 +485,6 @@ pub(super) fn native_resolutions() -> Value {
         &["layouts"],
         true,
     ));
-    receipt["description"] = json!("For exact replay pass native_resolutions from an earlier unified build as expected_native_resolutions. Use [] to require no native artifacts.");
+    receipt["description"] = json!("To check only native resolutions, supply native_resolutions as expected_native_resolutions. Use [] to require no native artifacts.");
     receipt
 }
