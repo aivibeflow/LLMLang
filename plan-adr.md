@@ -187,7 +187,7 @@ do not block regeneration of current development packages.
 | 122 | Update the bootstrap Toolchain: readers, builders, package generation, publication, resolver, compiler and verification pipeline. Enable new-profile package creation without manual intervention. | Bootstrap reproducibly creates and verifies the new SPG profile. | PARTIAL | The conformance daemon publishes and reimports a scalar program with repeatable Stage 0 emission. The ordinary daemon and full toolchain closure remain outside this path. [unified_profile_gate.py](tools/bootstrap/unified_profile_gate.py) [lib.rs](draft/src/server/lib.rs) `unified_vertical_path_runs_a_minimal_package` | 023,039,068 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
 | 123 | Update builtin for the new profile with new identities and content-addressed publication. Use the supported migrator for release transitions. Agents regenerate development packages with the current tools. | The new-profile builtin builds, verifies and publishes. | PARTIAL | The registered wrappers lower and publish in the fixture with recorded primitive assumptions. The active builtin package still has its V15 manifest. [lib.rs](draft/src/server/lib.rs) `unified_builtin_wrappers_author_verify_publish_and_lower_without_scalar_substitution` [manifest.json](draft/packages/builtin/manifest.json) | 122 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
 | 124 | Migrate the syscalls package and required Linux-specific dependencies. Use the new IMPORTS and exact VersionHash values. | The new-profile Linux backend builds and verifies. | PARTIAL | All 358 projections and 359 obligations agree offline and 355 ordinary wrappers compile. Catalog admission and verification of the non-scalar sites still block publication. [closure.rs](draft/src/server/syscall_projection/closure.rs) [check_syscall_projections.py](tools/check_syscall_projections.py) | 123 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
-| 125 | Migrate the darwin_io package and required macOS-specific dependencies. Use foreign declarations with callingConvention and the new native resolver. | The new-profile macOS backend builds and verifies. | PARTIAL | The witnessed System conversion retains the foreign rules. The shipped package is V17 and native macOS build and verification remain outstanding. [tests.rs](draft/src/server/migration/tests.rs) `the_shipped_darwin_io_converts_with_its_foreign_contract_rules` [manifest.json](draft/packages/darwin_io/manifest.json) | 124 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
+| 125 | Migrate the darwin_io package and required macOS-specific dependencies. Use foreign declarations with callingConvention and the new native resolver. | The new-profile macOS backend builds and verifies. | PARTIAL | All ten [Darwin declaration checks](#darwin-declarations-and-simd-store-boundary-018-125) preserve their signatures and resolve to the exact System slot. Eight ABI model results agree with the reference. The two variadic tails and native macOS verification remain open. [tests.rs](draft/src/server/migration/tests.rs) `the_shipped_darwin_io_converts_with_its_foreign_contract_rules` [manifest.json](draft/packages/darwin_io/manifest.json) | 124 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
 | 126 | Migrate stdlib to the new profile. Preserve separate Linux and macOS target bindings. Remove manifest.dependencies from the new stdlib and use IMPORTS. | stdlib has a content-addressed version and correct target-reachable dependencies. | NOT VERIFIED | The active stdlib declares manifest dependencies. The historical clone checks do not establish unified publication or target closure on both platforms. [manifest.json](draft/packages/stdlib/manifest.json) [bootstrap_calls.rs](draft/src/server/bootstrap_calls.rs) | 125 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
 | 127 | Migrate the remaining active packages, fixtures, examples and programs in dependency-graph order. Leave historical archive packages unchanged. | All supported active packages are compatible with the new profile. | NOT VERIFIED | All ten active package and ten example manifests still use V15 or V17. No complete publication of this set under the new profile was demonstrated. [package_equivalence_snapshot.json](draft/build/server/tests/fixtures/package_equivalence_snapshot.json) [check_unified_coverage.py](tools/check_unified_coverage.py) | 126 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
 | 128 | Run a complete bootstrap from a clean environment, restoring SPG from Git without a prepopulated external KV store or stale cache. | All required data is restored from the repository. Bootstrap is reproducible. | NOT VERIFIED | Hosted reader and lowering checks pass separately. The complete unified toolchain has yet to bootstrap from a clean Git checkout without a preloaded store. [bootstrap_spg_framing_e2e.py](draft/build/server/tests/bootstrap_spg_framing_e2e.py) [bootstrap_lowering_e2e.py](draft/build/server/tests/bootstrap_lowering_e2e.py) | 127 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
@@ -723,6 +723,51 @@ remain open.
 python3 -B draft/build/server/tests/sockaddr_projection_reference.py --server draft/build/server/target/debug/llmlang-server
 cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml --lib -- layout_projection:: scalar_byte_literal_comparisons_keep_the_existing_u8_leaf every_shipped_row_has_an_explicit_equivalence_classification
 python3 -B tools/check_unified_coverage.py --bootstrap-gaps
+```
+
+### Darwin declarations and SIMD store boundary (018, 125)
+
+All ten declarations in the U018 inventory come from `darwin_io` and
+select the same `macos-aarch64-c` `System` import. The offline comparison
+uses the real checked-in V17 package and its converted copy. It checks all
+ten exact LLMLang signatures, the recorded effects and call options, and
+the canonical foreign envelope with the exact `System/shared_library_only`
+slot and C calling convention.
+
+| Declared argument rule | Declarations | Independent ABI model comparison |
+| --- | --- | --- |
+| Default scalar registers or pointer result | `close`, `lseek`, `__error` | Complete |
+| Default borrowed slice as pointer and length | `read`, `write` | Complete |
+| Explicit pointer-only slots | `stat`, `fstat` | Complete |
+| Fixed prefix and empty variadic tail | Two-argument `fcntl` | Complete |
+| Fixed prefix and one promoted variadic argument | `open`, three-argument `fcntl` | Fixed prefix and result agree. The model places the anonymous argument in `x2`. |
+
+Apple arm64 puts the anonymous argument on the stack. The comparison
+exposes the placement discrepancy without claiming a generated-code
+failure. The negative controls reject a wrong target, convention,
+unsupported type, unpromoted variadic argument and wrong import key.
+Widening the descriptor from I32 to I64 changes its ABI contract.
+[Apple arm64 variadic calling convention](https://developer.apple.com/documentation/apple-silicon/addressing-architectural-differences-in-your-macos-code)
+
+The Linux x86-64 run had no Apple Silicon host or macOS SDK. No declaration
+was upgraded to SDK-validated, natively built or called on Darwin.
+The existing `macos_stdlib_io.py` entry point refused this host before any
+SDK work. All ten rows remain declarations. They are outside the 684
+executable bodies.
+
+The three remaining `libm.simd_store_*` wrappers share the existing
+whole-block write operation on an exclusive destination. The Linux
+native MCP SIMD suite built and exercised the actual U8×16, I16×8 and
+I32×4 store calls inside consumers. A store node can appear as a discarded
+operation inside a body with a supported result. The canonical body
+validator rejects `Unit` as the result of a complete body, which all
+three standalone stores declare. Their full BodyHash comparisons remain
+open. U018 stays at 522 of 684, with 139 without comparisons and 23
+historical frontend refusals.
+
+```sh
+cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml --lib -- the_shipped_darwin_io_converts_with_its_foreign_contract_rules --nocapture
+python3 -B draft/build/server/tests/native_build_e2e.py draft/build/server/target/debug/llmlang-server --suite simd
 ```
 
 ## Publication membership inventory (019)
