@@ -1134,7 +1134,7 @@ fn unified_version_rows_round_trip_through_the_unified_read_path() {
     package.tables.insert("imports".into(), llmlang_spg::Rows::new());
     let selected = SelectedManifest {
         profile: CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
-        implementations: vec!["ab".repeat(32)],
+        implementations: vec![],
         interfaces: vec![],
         bindings: vec![], structure_bindings: vec![], imports: vec![],
         exports: vec![], constants: vec![], structures: vec![], static_variables: vec![],
@@ -1427,7 +1427,7 @@ fn unified_static_variable_rows_round_trip_through_the_unified_read_path() {
 }
 
 /// A unified package staged with rows in every one of the 17 tables of the
-/// closed profile set: the unified imports, functions, versions and static
+/// closed profile set: the unified imports, interfaces, functions, versions and static
 /// variables plus all historical tables through their unchanged encodings.
 fn complete_unified_package() -> llmlang_spg::Package {
     use llmlang_spg::constant::{self, Declaration};
@@ -1448,7 +1448,7 @@ fn complete_unified_package() -> llmlang_spg::Package {
         .stage_function_signature(&serde_json::json!({"parameters": [], "result": "I64"}))
         .unwrap();
     let contract = "aa".repeat(32);
-    let interface = "cd".repeat(32);
+    let interface = llmlang_spg::semantic_identity::interface_hash("example.I", &contract, &signature).unwrap();
     let scalar = SemanticFunction::new(
         &signature,
         serde_json::json!({"encoding_version":1,"body":{"parameters":[],"result":"i64",
@@ -1457,7 +1457,7 @@ fn complete_unified_package() -> llmlang_spg::Package {
     )
     .unwrap();
     let declaration = ForeignDeclaration {
-        library: "System".into(),
+        library: "exact.shared_library_only".into(),
         kind: ImportType::SharedLibraryOnly,
         symbol: "write".into(),
         calling_convention: "C".into(),
@@ -1595,7 +1595,7 @@ fn complete_unified_package() -> llmlang_spg::Package {
             interface.clone(),
             serde_json::json!({
                 "interface_hash": interface, "name": "example.I",
-                "public_contract_hash": contract,
+                "public_contract_hash": contract, "function_signature_hash": signature,
             }),
         );
     let obligation_hash = "ee".repeat(32);
@@ -1669,13 +1669,19 @@ fn complete_unified_package() -> llmlang_spg::Package {
                 signature: None,
             },
         }],
-        constants: vec![constant_hash],
+        constants: vec![constant_hash.clone()],
         structures: vec![structure],
         static_variables: static_hashes,
-        contract_requests: vec![],
-        roots: vec![llmlang_spg::selected_manifest::SemanticRoot::EntryPoint {
-            impl_hash: scalar.impl_hash.clone(),
+        contract_requests: vec![llmlang_spg::selected_manifest::ContractRequest {
+            contract_hash: contract,
+            user_request_texts: Default::default(),
         }],
+        roots: vec![
+            llmlang_spg::selected_manifest::SemanticRoot::EntryPoint {
+                impl_hash: scalar.impl_hash.clone(),
+            },
+            llmlang_spg::selected_manifest::SemanticRoot::Constant { constant_hash },
+        ],
     };
     let version_hash = selected.version_hash().unwrap();
     package
@@ -1726,6 +1732,25 @@ fn complete_unified_package() -> llmlang_spg::Package {
             }),
         );
     package
+}
+
+#[test]
+fn unified_interface_save_rejects_stale_hash_and_malformed_prototype() {
+    let root = tempfile::tempdir().unwrap();
+    let package = complete_unified_package();
+    for (field, value) in [
+        ("name", "example.changed".to_owned()),
+        ("public_contract_hash", "cc".repeat(32)),
+        ("function_signature_hash", "dd".repeat(32)),
+        ("function_signature_hash", "AA".repeat(32)),
+    ] {
+        let mut broken = package.clone();
+        let row = broken.tables.get_mut("interfaces").unwrap().values_mut().next().unwrap();
+        row[field] = serde_json::json!(value);
+        let path = root.path().join(field);
+        assert!(save(&path, &broken, SaveOptions::default()).is_err());
+        assert!(!path.exists());
+    }
 }
 
 #[test]
@@ -1817,10 +1842,8 @@ fn unified_dumps_are_deterministic_and_rejections_leave_no_directory() {
 
     // An interrupted publication leaves no partial directory: a broken row
     // in an early table fails the write inside the staging area, the
-    // destination is never created and no staging directory survives. The
-    // bindings row passes the pre-staging local checks and fails the
-    // per-record validation of the write loop, so the failure happens after
-    // earlier tables were already written into staging.
+    // destination is never created and no staging directory survives.
+    // The stamped selection is checked before any frames are written.
     let mut broken = package.clone();
     let binding_key = broken.tables["bindings"].keys().next().unwrap().clone();
     let row = broken
@@ -1853,7 +1876,14 @@ fn unified_dumps_are_deterministic_and_rejections_leave_no_directory() {
         .unwrap_err()
         .to_string();
     assert!(error.contains("unexpected table legacy"), "{error}");
-    fs::remove_file(extra.join("legacy.dump")).unwrap();
+    for name in ["legacy.dump", "legacy.index.json"] {
+        fs::write(extra.join(name), DUMP_MAGIC).unwrap();
+        let error = llmlang_spg::load_graph(
+            &extra, &[CALLABLE_EFFECTS_LANGUAGE_VERSION], Default::default(),
+        ).unwrap_err();
+        assert!(error.to_string().contains("unexpected table legacy"), "{error}");
+        fs::remove_file(extra.join(name)).unwrap();
+    }
     fs::write(extra.join("notes.txt"), "ignored").unwrap();
     load(&extra, &[CALLABLE_EFFECTS_LANGUAGE_VERSION], LoadOptions::default()).unwrap();
 }

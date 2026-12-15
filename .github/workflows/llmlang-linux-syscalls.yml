@@ -46,6 +46,10 @@ jobs:
       - name: Test the draft server
         run: |
           python -B draft/build/server/run_timing.py server-tests -- cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml
+      - name: Exercise solver-backed unified, migration and float controls
+        run: >-
+          cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml --lib --
+          --ignored unified_ migration::tests:: float_channels_tests::
       - name: Save native verification timings
         if: always()
         uses: actions/upload-artifact@v4

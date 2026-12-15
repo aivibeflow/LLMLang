@@ -174,10 +174,10 @@ fn large_spg_migration_scale() {
     let new_snapshot = converted_ids[0].as_str().expect("a converted snapshot id").to_owned();
 
     // Correctness at scale: the converted package exists under its
-    // content-derived destination, is a unified-profile publication, and
+    // live package directory, is a unified-profile publication, and
     // carries every migrated function with its identity re-deriving from the
     // stored tables.
-    let destination = directory.path().join("packages").join(PACKAGE_NAME).join(&new_snapshot);
+    let destination = directory.path().join("packages").join(PACKAGE_NAME).join("@unified");
     let converted = timed(&mut stages, "migrated_load", || {
         load(&destination, &SUPPORTED_LANGUAGE_VERSIONS, LoadOptions::default()).unwrap()
     });

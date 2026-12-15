@@ -19,7 +19,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          # The event base can lag the merge candidate after a concurrent
+          # update to main. Both the classifier and the ADR check need it.
+          fetch-depth: 0
           persist-credentials: false
       - name: Classify the checked-out merge candidate
         id: classify
@@ -46,6 +48,7 @@ jobs:
       - name: Check plan dependencies, evidence and ADR references
         run: |
           python3 -B tools/check_plans.py
+          python3 -B tools/check_unified_coverage.py
           python3 -B -m unittest discover -s tools -p 'test_check_*.py'
       - name: Test agent assignments, contract controls and trial accounting
         run: python3 -B -m unittest discover -s agent-test-tasks -p 'test_*.py'

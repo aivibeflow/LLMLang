@@ -1790,6 +1790,15 @@ and match them exactly.
 
 #### Unified imports and content-addressed versions (accepted new profile)
 
+Profile recognition, conformance testing and production adoption are
+separate. The first candidate edition is `2.5.8.1.1`. The server limits
+unified authoring, import, publication and native builds to its explicit
+conformance build while AG-2 and AG-3 remain open. The membership check
+reconstructs all five kinds of explicit root, including constants and
+contract requests. A required call prototype comes from the immutable
+caller reference and the interface's v2 record. It cannot be inferred
+from other functions sharing the same public contract.
+
 The new profile removes the manifest `dependencies` field (prohibited, empty or not) and represents package and native-library imports in one flat `IMPORTS` table. Read supported historical inputs under their own profiles and original labels. By the owner decision of 2026-12-12 the profile is identified by the manifest's `language_version` without a separate mark: a unified-profile manifest carries exactly `profile`, `language_version` and `language_component_registry_digest`, and its `profile` member equals its `language_version`; a registered historical profile name selects the historical reader, and anything else is rejected before any table is read. The tables, codec, validators and enablement gates of the profile follow the unified profile implementation specification in Sources. The registered v15–v17 encodings retain their historical rules.
 
 | Column | Meaning |
@@ -1808,6 +1817,13 @@ The primary key is `(library, type)`; no `importHash`, ABI or platform selector 
 | static_library_first | Static | Shared | Static | Error |
 
 Eligibility includes target, ABI and provider constraints; selection within an eligible class is deterministic. A first policy falls back only when the preferred eligible class is empty, never after mandatory post-selection validation or contract verification fails. Record actual linkage and artifact provenance in receipts.
+
+The current server links staged static archives and macOS AArch64 SDK
+shared libraries. It can discover staged shared libraries (`.so` and
+`.dylib`), but cannot link and deploy them yet. Selecting one fails the
+build, including when a `shared_library_first` import also has a static
+archive. The server never retries a different artifact after selection.
+This limits the current implementation of the policy matrix above.
 
 Select target bindings and structure bindings before traversing dependency edges. Starting from entry/export roots and required initialization, cleanup and verification roots, traverse selected functions, types, constants, contracts, layouts, foreign declarations, callbacks and conservative indirect targets to a fixed point. Resolve only reached package and native-library imports for that build; an unused opposite-platform backend need not be present. Publication validates the full declared import set and all supported target roots. Preserve edition, authorization, cycle and initialization rules. Reachability is not optimizer dead-code elimination.
 

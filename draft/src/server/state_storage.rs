@@ -105,7 +105,7 @@ impl Storage {
         match self {
             Self::Memory(slot) => *slot = None,
             Self::Json(root) => match fs::remove_file(root.join("pending.json")) {
-                Ok(()) => {}
+                Ok(()) => fs::File::open(root)?.sync_all()?,
                 Err(error) if error.kind() == io::ErrorKind::NotFound => {}
                 Err(error) => return Err(error.into()),
             },

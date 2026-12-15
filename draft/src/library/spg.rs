@@ -5,6 +5,7 @@ pub mod native_candidates;
 pub mod abi_contract;
 pub mod semantic_identity;
 pub mod canonical_ast;
+pub mod primitive;
 pub mod float_literal;
 pub mod float_conversion;
 pub mod selected_manifest;
@@ -148,6 +149,19 @@ pub fn package_record_proto_json(
 ) -> Result<Value> {
     let profile = package_profile(manifest, tables)?;
     Ok(Record::new_for(profile, table, key, row)?.proto_json())
+}
+
+/// Render a row from an explicitly identified unified workspace, including
+/// unpublished import slots. Use the same typed projection as a text dump.
+pub fn unified_record_proto_json(
+    manifest: &Manifest, table: &str, key: &str, row: &Value,
+) -> Result<Value> {
+    check_semantic_record(WireProfile::Unified, manifest, table, key, row, false)?;
+    if unified_row_table(table) {
+        unified_row_text(table, row)
+    } else {
+        Ok(Record::new_for(WireProfile::Unified, table, key, row)?.proto_json())
+    }
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -327,6 +341,33 @@ fn read_manifest(path: &Path, supported_versions: &[&str]) -> Result<(Manifest, 
     Ok((result, profile))
 }
 
+/// Check the closed table set on full-package reads. A single-record
+/// lookup or index rebuild only needs the manifest and its own table.
+fn read_package_manifest(path: &Path, supported_versions: &[&str]) -> Result<(Manifest, WireProfile)> {
+    let (result, profile) = read_manifest(path, supported_versions)?;
+    if profile == WireProfile::Unified {
+        // T-1: the unified table set is closed. A missing table fails when
+        // the scan reaches it; an extra table is rejected before any record
+        // is read. Non-table files, including the optional text dumps, stay
+        // outside the check.
+        let expected: std::collections::BTreeSet<&str> = profile.tables().collect();
+        for entry in fs::read_dir(path)? {
+            let name = entry?.file_name().to_string_lossy().into_owned();
+            if let Some(table) = name
+                .strip_suffix(".dump")
+                .or_else(|| name.strip_suffix(".index.json"))
+            {
+                if !expected.contains(table) {
+                    return Err(invalid(format!(
+                        "unified profile package carries the unexpected table {table}"
+                    )));
+                }
+            }
+        }
+    }
+    Ok((result, profile))
+}
+
 fn package_profile(manifest: &Manifest, tables: &Tables) -> Result<WireProfile> {
     // Historical in-memory inference only (rule R-4): the presence-based
     // selection stays confined to historical packages and never names the
@@ -373,6 +414,9 @@ pub fn save(path: &Path, package: &Package, options: SaveOptions) -> Result<()> 
         package.tables.keys().map(String::as_str).collect()
     };
     check_local_rows(package)?;
+    if unified {
+        Graph::check_stored_publication(package)?;
+    }
     let staging = stage(path)?;
     let profile = if unified {
         // The unified profile is explicit; it is never inferred from the
@@ -446,27 +490,7 @@ pub fn save(path: &Path, package: &Package, options: SaveOptions) -> Result<()> 
 
 /// Read all records and verify that every index describes its companion dump.
 pub fn load(path: &Path, supported_versions: &[&str], options: LoadOptions<'_>) -> Result<Package> {
-    let (manifest, profile) = read_manifest(path, supported_versions)?;
-    if profile == WireProfile::Unified {
-        // T-1: the unified table set is closed. A missing table fails when
-        // the scan reaches it; an extra table is rejected before any record
-        // is read. Non-table files, including the optional text dumps, stay
-        // outside the check.
-        let expected: std::collections::BTreeSet<&str> = profile.tables().collect();
-        for entry in fs::read_dir(path)? {
-            let name = entry?.file_name().to_string_lossy().into_owned();
-            if let Some(table) = name
-                .strip_suffix(".dump")
-                .or_else(|| name.strip_suffix(".index.json"))
-            {
-                if !expected.contains(table) {
-                    return Err(invalid(format!(
-                        "unified profile package carries the unexpected table {table}"
-                    )));
-                }
-            }
-        }
-    }
+    let (manifest, profile) = read_package_manifest(path, supported_versions)?;
     let text = if options.write_text_dump {
         let destination = options
             .text_dump_dir
@@ -503,13 +527,14 @@ pub fn load(path: &Path, supported_versions: &[&str], options: LoadOptions<'_>) 
     }
     let package = Package::with_tables(manifest, tables);
     let unified = profile == WireProfile::Unified;
-    let mut package = Package {
+    let package = Package {
         unified_profile: unified,
         ..package
     };
     check_local_rows(&package)?;
-    if !unified
-        && WireProfile::for_manifest(&package.manifest) == WireProfile::V16
+    if unified {
+        Graph::check_stored_publication(&package)?;
+    } else if WireProfile::for_manifest(&package.manifest) == WireProfile::V16
         && package.manifest.dependencies.is_empty()
     {
         Graph::from_package(&package)?;
@@ -584,6 +609,10 @@ fn check_semantic_record(
                     std::slice::from_ref(&import), published,
                 );
             }
+            "interfaces" => {
+                crate::semantic_identity::UnifiedInterface::from_row(key, row)?;
+                return Ok(());
+            }
             "functions" => {
                 // The unified FUNCTIONS row carries its full identity
                 // preimage: the strict row parse rejects unknown or excluded
@@ -599,7 +628,8 @@ fn check_semantic_record(
                 if function.impl_hash != key {
                     return Err(invalid("functions: row key does not match primary key columns"));
                 }
-                return function.validate();
+                function.validate()?;
+                return primitive::check_function(manifest, &function);
             }
             "versions" => {
                 // The unified VERSIONS row is self-verifying: the strict
@@ -609,9 +639,9 @@ fn check_semantic_record(
                 // substitution (U-VER-2), and the document must be the
                 // canonical projection under the strict schema (U-VER-3).
                 // The selected profile equals the package manifest's
-                // language_version (U-VER-4). Stamped-table equality and
-                // local membership stay with graph admission (U-VER-5,
-                // U-VER-6).
+                // language_version (U-VER-4). Once the local rows resolve,
+                // graph admission validates the full publication closure
+                // on both the package and graph read paths (U-VER-5..7).
                 let row: record::SelectedVersionRow = serde_json::from_value(row.clone())
                     .map_err(|error| invalid(format!("versions: {error}")))?;
                 if row.version_hash != key {
@@ -924,7 +954,9 @@ pub fn check_hash(hash: &str) -> Result<()> {
     Ok(())
 }
 
-fn read_metadata(path: &Path) -> Result<Vec<u8>> {
+/// Read one package metadata file under the current implementation budget.
+/// State journals and table payloads use separate readers.
+pub fn read_metadata(path: &Path) -> Result<Vec<u8>> {
     let mut data = Vec::new();
     File::open(path)?
         .take((MAX_METADATA + 1) as u64)

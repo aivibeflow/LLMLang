@@ -179,6 +179,11 @@ pub(super) fn matches_syscall(
 }
 
 pub(super) fn requires_platform(owner: &str, row: &Value) -> Result<bool> {
+    if owner == BUILTIN {
+        if let Some(name) = super::unified_source::primitive_name(row)? {
+            return Ok(name == builtin::SYSCALL || name.starts_with(errno::PREFIX));
+        }
+    }
     Ok(llmlang_spg::is_c_import(row) || is_syscall_wrapper(owner, row)
         || (owner == BUILTIN
             && builtin::find_builtin(row["canonical_body"].as_str().unwrap_or_default(), |name| {
@@ -447,6 +452,7 @@ fn collection_operation(name: &str) -> Option<(&'static str, usize)> {
 
 #[derive(Default)]
 pub(super) struct CallBindings {
+    pub package_links: BTreeMap<(String, llmlang_spg::canonical_ast::PackageCall), String>,
     pub interfaces: BTreeMap<String, std::sync::Arc<Catalog>>,
     pub syscall_contracts: super::syscall_contracts::Catalogs,
 }
@@ -3337,6 +3343,33 @@ impl Output {
     }
 }
 
+/// Resolve package calls only in the transient emission IR. The canonical
+/// caller and its exact required contract remain unchanged in storage.
+fn link_package_calls(ir: &mut Value, caller: &str, bindings: &CallBindings) -> Result<()> {
+    match ir {
+        Value::Object(node) => {
+            if let Some(reference) = node.remove("package_call") {
+                let call: llmlang_spg::canonical_ast::PackageCall = serde_json::from_value(reference)?;
+                let key = (caller.to_owned(), call);
+                let implementation = bindings.package_links.get(&key)
+                    .ok_or_else(|| validation("unresolved package call in target build"))?;
+                node.insert("callee_impl_hash".into(), Value::String(implementation.clone()));
+                node.insert("required_contract_hash".into(), Value::String(key.1.required_contract_hash));
+            }
+            for value in node.values_mut() {
+                link_package_calls(value, caller, bindings)?;
+            }
+        }
+        Value::Array(items) => {
+            for item in items {
+                link_package_calls(item, caller, bindings)?;
+            }
+        }
+        _ => {}
+    }
+    Ok(())
+}
+
 fn lower_body(
     package: &Package,
     row: &Value,
@@ -3372,16 +3405,51 @@ fn lower_body(
     }
 
     if super::unified_source::is_unified_row(package, row) {
+        if let Some(name) = super::unified_source::primitive_name(row)? {
+            // The registration fixes the arguments in declaration order.
+            // Only these exact wrapper bodies may bypass scalar lowering.
+            if target != LINUX_X86_64 {
+                return Err(validation(format!("no registered primitive {name} for target {target:?}")));
+            }
+            let call = if let Some(operation) = errno::primitive(package, row, target)? {
+                requirements.libc_errno = true;
+                operation.lower()
+            } else {
+                let signature = package.function_signature(row).map_err(validation)?;
+                let args = signature.typed["parameters"].as_array()
+                    .ok_or_else(|| validation("missing primitive wrapper parameters"))?
+                    .iter().map(|param| {
+                        let name = param["name"].as_str()
+                            .ok_or_else(|| validation("missing primitive parameter name"))?;
+                        let ident: syn::Ident = syn::parse_str(name).map_err(validation)?;
+                        Ok::<Expr, ServerError>(parse_quote!(#ident))
+                    }).collect::<Result<_>>()?;
+                requirements.builtins.insert(name.to_owned());
+                builtin::lower_core(name, &args)
+                    .ok_or_else(|| validation(format!("no native lowering for primitive {name}")))?
+            };
+            return Ok((parse_quote!({ #call }), BTreeSet::new()));
+        }
         // A unified-profile body comes from the canonical AST: the exact
         // converter output is compiled, never source text (plan item 037).
         // The pins replay the same callee target checks the scalar path
         // applies, so the exact-call admission stays profile-independent.
-        let ir = super::unified_source::scalar_ir(package, row)?;
+        let mut ir = super::unified_source::scalar_ir(package, row)?;
+        let caller = row["impl_hash"].as_str().ok_or_else(|| validation("missing caller identity"))?;
         let mut resolved = BTreeSet::new();
         super::obligations::collect_pins(&ir, &mut resolved);
         for call in &resolved {
-            let callee = &package.tables["functions"][&call.callee_impl_hash];
+            let callee = package.tables["functions"].get(&call.callee_impl_hash)
+                .ok_or_else(|| validation("unresolved direct implementation"))?;
             check_direct_target(callee)?;
+        }
+        // A selected package binding can be target-specific. The portable
+        // direct-pin rule above applies only to original direct references.
+        link_package_calls(&mut ir, caller, bindings)?;
+        super::obligations::collect_pins(&ir, &mut resolved);
+        for call in &resolved {
+            let callee = package.tables["functions"].get(&call.callee_impl_hash)
+                .ok_or_else(|| validation("unresolved selected implementation"))?;
             require_function_target(callee, target)?;
         }
         pending.extend(resolved.iter().map(|call| call.callee_impl_hash.clone()));
@@ -4229,6 +4297,7 @@ pub(super) fn lower(
             )?;
             let typed = package.function_signature(row).map_err(validation)?.typed;
             records.add_signature(&typed);
+            records.add_foreign_layouts(&resolution.layouts)?;
             // The same import prototype the historical C-import branch
             // records: the fixed prefix ends at the recorded variadic tail
             // and the explicit call ABI options ride into the conflict key,
@@ -4397,8 +4466,9 @@ pub(super) fn lower(
             })
             .collect::<Result<Vec<_>>>()?;
         let mut result = signature_rust_type(version, &signature["result"], false, &variables)?;
-        let unified = super::unified_source::is_unified_row(package, row);
-        let scalar = !unified && super::scalar_source::supported_signature(package, row);
+        let wrapper = super::unified_source::primitive_name(row)?.is_some();
+        let unified = !wrapper && super::unified_source::is_unified_row(package, row);
+        let scalar = !wrapper && !unified && super::scalar_source::supported_signature(package, row);
         // Every scalar-profile body and every unified body is compiled
         // inside the checked-error closure of `lower_body`, so the lowered
         // body names `LlmlangError` even when the callable's own result type

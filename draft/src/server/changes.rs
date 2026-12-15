@@ -22,11 +22,9 @@ pub(crate) struct Selection {
     #[serde(rename = "version")]
     pub binding_version: Option<String>,
     pub entry_point: Option<String>,
-    /// Experimental opt-in to the ADR-075 publication closure gate (plan
-    /// item 020, groundwork for 083/085). Historical candidates never set
-    /// it: they keep the historical publication path and are not gated by
-    /// the closure check. The field is omitted from serialized state and
-    /// package metadata while false, so existing snapshots stay unchanged.
+    /// Opt in to closure checks on historical candidates. Unified
+    /// publications always require closure. Omitting a false flag keeps
+    /// historical state and package metadata unchanged.
     #[serde(default, skip_serializing_if = "is_false")]
     pub publication_projection: bool,
 }
@@ -82,6 +80,7 @@ enum Table {
     Functions,
     Imports,
     Interfaces,
+    StaticVariables,
     Structures,
     StructureLayouts,
     StructureTypes,
@@ -95,6 +94,7 @@ impl Table {
             Self::Functions => "functions",
             Self::Imports => "imports",
             Self::Interfaces => "interfaces",
+            Self::StaticVariables => "static_variables",
             Self::Structures => "structures",
             Self::StructureLayouts => "structure_layouts",
             Self::StructureTypes => "structure_types",
@@ -199,6 +199,10 @@ enum Operation {
         id: String,
         name: String,
         public_contract: Reference,
+        /// A unified prototype can be declared independently of any
+        /// implementation, or pinned to a canonical signature already staged.
+        signature: Option<String>,
+        function_signature_hash: Option<String>,
         previous: Option<String>,
         expected_hash: Option<String>,
     },
@@ -221,6 +225,14 @@ enum Operation {
         name: String,
         copy_policy: llmlang_spg::structure::CopyPolicy,
         variants: Vec<llmlang_spg::structure::Variant>,
+    },
+    PutStaticVariable {
+        id: String,
+        name: String,
+        structure: Reference,
+        canonical_initializer: String,
+        previous: Option<String>,
+        expected_hash: Option<String>,
     },
     PutStructure {
         id: String,
@@ -690,6 +702,11 @@ fn exports(package: &Package) -> Result<Exports> {
 
 fn structure_selections(package: &Package) -> Result<StructureSelections> {
     let mut selections = StructureSelections::new();
+    if package.is_unified_profile() {
+        // Unified structure bindings already select exact layout types.
+        // Preserve them separately from historical declaration selections.
+        return Ok(selections);
+    }
     if structure_edition(package) {
         for binding in package.tables["structure_bindings"].values() {
             let name = string(binding, "name")?;
@@ -907,6 +924,7 @@ fn selected_structure<'a>(
 }
 
 fn write_selection(
+    owner: &str,
     package: &mut Package, selection: &Selection, exports: &Exports, structures: &StructureSelections,
 ) -> Result<()> {
     package
@@ -919,7 +937,7 @@ fn write_selection(
         .get_mut("bindings")
         .expect("binding table")
         .clear();
-    if structure_edition(package) {
+    if structure_edition(package) && !package.is_unified_profile() {
         package.tables.get_mut("structure_bindings").unwrap().clear();
     }
     if package.is_unified_profile() {
@@ -937,7 +955,7 @@ fn write_selection(
         let bindings = exports.iter().map(|((_, arch, os), (interface, implementation))| {
             (interface.clone(), arch.clone(), os.clone(), implementation.clone())
         });
-        return stamp_unified_selection(package, selection.entry_point.as_deref(), bindings);
+        return stamp_unified_selection(owner, package, selection.entry_point.as_deref(), bindings);
     }
     if let Some(version) = &selection.binding_version {
         let version_hash = version_identity(version)?;
@@ -1008,6 +1026,7 @@ fn write_selection(
 /// the self-verifying VERSIONS row — there is no self-reference and no
 /// iterative hashing.
 pub(crate) fn stamp_unified_selection(
+    owner: &str,
     package: &mut Package,
     entry_point: Option<&str>,
     bindings: impl IntoIterator<Item = (String, String, String, String)>,
@@ -1044,6 +1063,9 @@ pub(crate) fn stamp_unified_selection(
     if package.tables["functions"].is_empty() {
         selection.constants = package.tables["constants"].keys().cloned().collect();
     }
+    // Every declared slot belongs to the package lifecycle (U-SV-3),
+    // including slots that no function currently reads.
+    selection.static_variables = package.tables["static_variables"].keys().cloned().collect();
     let mut view = package.clone();
     view.tables.get_mut("versions").expect("version table").clear();
     view.tables.get_mut("bindings").expect("binding table").clear();
@@ -1052,7 +1074,8 @@ pub(crate) fn stamp_unified_selection(
         .get_mut("structure_bindings")
         .expect("structure binding table")
         .clear();
-    let graph = llmlang_spg::Graph::from_package(&view).map_err(crate::validation)?;
+    let graph = llmlang_spg::Graph::from_named_package(&view, Some(owner))
+        .map_err(crate::validation)?;
     let manifest = selected_manifest_from_graph(&graph, &selection).map_err(crate::validation)?;
     let version_hash = manifest.version_hash().map_err(crate::validation)?;
     let projection = manifest.projection().map_err(crate::validation)?;
@@ -1103,10 +1126,10 @@ pub(crate) fn stamp_unified_selection(
     Ok(())
 }
 
-pub(super) fn rebuild_selection(package: &mut Package, selection: &Selection) -> Result<()> {
+pub(super) fn rebuild_selection(owner: &str, package: &mut Package, selection: &Selection) -> Result<()> {
     let exports = exports(package)?;
     let structures = structure_selections(package)?;
-    write_selection(package, selection, &exports, &structures)
+    write_selection(owner, package, selection, &exports, &structures)
 }
 
 fn local_id(operation: &Operation) -> Option<(&str, Table)> {
@@ -1118,6 +1141,7 @@ fn local_id(operation: &Operation) -> Option<(&str, Table)> {
         // columns and mutate directly (plan item 101).
         Operation::PutImport(ImportPut::Provider { id, .. }) => Some((id, Table::Imports)),
         Operation::PutInterface { id, .. } => Some((id, Table::Interfaces)),
+        Operation::PutStaticVariable { id, .. } => Some((id, Table::StaticVariables)),
         Operation::PutStructure { id, .. } => Some((id, Table::Structures)),
         Operation::PutStructureLayout { id, .. } => Some((id, Table::StructureLayouts)),
         Operation::PutStructureType { id, .. } => Some((id, Table::StructureTypes)),
@@ -1193,6 +1217,8 @@ fn local_references<'a>(operation: &'a Operation, catalog: &'a AuthoringCatalog)
     let signature_scope = match operation {
         Operation::PutFunction { signature, arch, os, .. } =>
             Some((signature.as_str(), (arch.as_str(), os.as_str()))),
+        Operation::PutInterface { signature: Some(signature), .. } =>
+            Some((signature.as_str(), ("", ""))),
         _ => None,
     };
     let table = if catalog.exact_layouts { Table::StructureTypes } else { Table::Structures };
@@ -1233,6 +1259,7 @@ fn local_references<'a>(operation: &'a Operation, catalog: &'a AuthoringCatalog)
                 pins(entry, &mut refs)?;
             }
         }
+        Operation::PutStaticVariable { structure, .. } => push(structure, Table::Structures, &mut refs),
         Operation::PutStructureLayout { structure, fields, .. } => {
             push(structure, Table::Structures, &mut refs);
             for field in fields {
@@ -1406,6 +1433,9 @@ fn put_unified_function(
     let Some(source) = source.as_str() else {
         return Err(invalid("a unified-profile function requires a braced source body"));
     };
+    if let Some(ast) = super::unified_source::project_primitive(source, &parsed.typed, provided)? {
+        return stage_unified_function(package, parsed, ast, provided, (arch, os));
+    }
     if source.contains("total_scalar") || source.contains("try_arithmetic") {
         return Err(invalid(
             "total and overflow-option unified bodies are outside this increment",
@@ -1501,6 +1531,13 @@ fn put_unified_function(
     let ast = serde_json::to_value(llmlang_spg::canonical_ast::AstEnvelope {
         encoding_version: 1, body,
     })?;
+    stage_unified_function(package, parsed, ast, provided, (arch, os))
+}
+
+fn stage_unified_function(
+    package: &mut Package, parsed: &llmlang_spg::FunctionSignature,
+    ast: Value, provided: &str, (arch, os): native::Target<'_>,
+) -> Result<String> {
     let signature_hash = package
         .stage_function_signature(&parsed.typed)
         .map_err(|error| invalid(error.to_string()))?;
@@ -1565,25 +1602,7 @@ fn put_unified_foreign_declaration(
         .map_err(crate::validation)?;
     declaration.resolve(&imports).map_err(|error| invalid(error.to_string()))?;
     let ast = declaration.canonical_body().map_err(crate::validation)?;
-    let signature_hash = package
-        .stage_function_signature(&parsed.typed)
-        .map_err(|error| invalid(error.to_string()))?;
-    let function = llmlang_spg::semantic_identity::SemanticFunction::new(
-        &signature_hash, ast, provided, arch, os,
-    ).map_err(|error| invalid(error.to_string()))?;
-    let identity = function.impl_hash.clone();
-    let row = function.to_row().map_err(crate::validation)?;
-    // ADR-074 idempotent insertion (plan 096), identical to the source path:
-    // an existing FUNCTIONS row under the same immutable identity is reused
-    // only when its immutable content matches exactly.
-    if let Some(existing) = package.tables["functions"].get(&identity) {
-        if existing != &row {
-            return Err(invalid("conflicting immutable implementation"));
-        }
-        return Ok(identity);
-    }
-    insert_row(package, "functions", &identity, row)?;
-    Ok(identity)
+    stage_unified_function(package, parsed, ast, provided, (arch, os))
 }
 
 pub(crate) fn materialize_imports(package: &mut Package) -> Result<()> {
@@ -1611,6 +1630,7 @@ pub(crate) fn materialize_imports(package: &mut Package) -> Result<()> {
 }
 
 fn put(
+    owner: &str,
     package: &mut Package,
     baseline: &Package,
     operation: &Operation,
@@ -1861,6 +1881,8 @@ fn put(
         Operation::PutInterface {
             name,
             public_contract,
+            signature,
+            function_signature_hash,
             previous,
             expected_hash,
             ..
@@ -1868,10 +1890,28 @@ fn put(
             check_edit(baseline, Table::Interfaces, previous, expected_hash)?;
             require_text(name, "interface name")?;
             let public = locals.resolve(public_contract, Table::Contracts)?;
-            let identity = interface_identity(name, &public)?;
-            let object = json!({
-                "interface_hash": identity, "name": name, "public_contract_hash": public
-            });
+            let mut object = json!({"name": name, "public_contract_hash": public});
+            let identity = if package.is_unified_profile() {
+                let prototype = match (signature, function_signature_hash) {
+                    (Some(text), None) => {
+                        let parsed = authored_signature(package, text, ("", ""), locals, catalog)?;
+                        package.stage_function_signature(&parsed.typed).map_err(crate::validation)?
+                    }
+                    (None, Some(hash)) => hash.clone(),
+                    _ => return Err(invalid(
+                        "a unified interface requires exactly one of signature and function_signature_hash",
+                    )),
+                };
+                object["function_signature_hash"] = json!(prototype);
+                llmlang_spg::semantic_identity::interface_hash(name, &public, &prototype)
+                    .map_err(crate::validation)?
+            } else {
+                if signature.is_some() || function_signature_hash.is_some() {
+                    return Err(invalid("an explicit interface prototype requires the unified profile"));
+                }
+                interface_identity(name, &public)?
+            };
+            object["interface_hash"] = json!(identity);
             insert_row(
                 package,
                 "interfaces",
@@ -1886,6 +1926,31 @@ fn put(
         Operation::PutEnum { name, copy_policy, variants, .. } => package.stage_constant(
             name, &llmlang_spg::constant::Declaration::Enum { copy_policy: *copy_policy, variants: variants.clone() },
         ).map_err(crate::validation),
+        Operation::PutStaticVariable {
+            name, structure, canonical_initializer, previous, expected_hash, ..
+        } => {
+            if !package.is_unified_profile() {
+                return Err(invalid("static variables require a unified-profile candidate"));
+            }
+            let structure = locals.resolve(structure, Table::Structures)?;
+            row(package, Table::Structures, &structure)?;
+            let identity = llmlang_spg::semantic_identity::static_variable_hash(
+                owner, &package.manifest.language_version,
+                &package.manifest.language_component_registry_digest,
+                name, &structure, canonical_initializer,
+            ).map_err(crate::validation)?;
+            // A static name denotes a single storage location. Replacing
+            // the declaration retires its previous row in this candidate.
+            check_edit(package, Table::StaticVariables, previous, expected_hash)?;
+            if let Some(previous) = previous {
+                package.tables.get_mut("static_variables").unwrap().remove(previous);
+            }
+            insert_row(package, "static_variables", &identity, json!({
+                "static_variable_hash": identity, "name": name,
+                "struct_impl_hash": structure, "canonical_initializer": canonical_initializer,
+            }))?;
+            Ok(identity)
+        }
         Operation::PutStructure {
             name, fields, parents, copy_policy, contract_hash, cleanup, resource, ..
         } => {
@@ -1904,7 +1969,8 @@ fn put(
                 declaration["contract_hash"] = json!(locals.resolve(contract, Table::Contracts)?);
             }
             let declaration = serde_json::from_value(declaration)?;
-            if exact_layout_edition(package) {
+            // Unified STRUCTURES always carries exact declarations (§4.7).
+            if package.is_unified_profile() || exact_layout_edition(package) {
                 let structure = exact_declaration_row(&declaration, |pin| {
                     let identity = std::iter::once(&package.tables).chain(dependencies.iter().copied())
                         .find_map(|tables| tables["structures"].get(pin))
@@ -1966,6 +2032,7 @@ fn put(
 }
 
 fn create_objects(
+    owner: &str,
     package: &mut Package,
     baseline: &Package,
     operations: &[Operation],
@@ -2008,7 +2075,7 @@ fn create_objects(
     }
     while let Some(id) = ready.pop_first() {
         let (operation, _) = pending.remove(id).expect("pending local ID");
-        let identity = put(package, baseline, operation, &locals, &catalog, dependencies)?;
+        let identity = put(owner, package, baseline, operation, &locals, &catalog, dependencies)?;
         locals.identities.insert(id.to_owned(), identity);
         for dependent in dependents.get(id).into_iter().flatten() {
             let count = remaining
@@ -2054,7 +2121,7 @@ fn references_to(
             // bodies visible, exactly like the obligation derivation.
             // Unified-profile rows lower through the shared AST converter.
             let body = if super::unified_source::is_unified_row(package, function) {
-                std::borrow::Cow::Owned(super::unified_source::scalar_ir(package, function)?)
+                std::borrow::Cow::Owned(super::unified_source::reference_ir(package, function)?)
             } else {
                 scalar_source::obligation_body(package, function)?
             };
@@ -2110,7 +2177,7 @@ fn affected_functions(
             // bodies visible, exactly like the obligation derivation.
             // Unified-profile rows lower through the shared AST converter.
             let body = if super::unified_source::is_unified_row(graph, function) {
-                std::borrow::Cow::Owned(super::unified_source::scalar_ir(graph, function)?)
+                std::borrow::Cow::Owned(super::unified_source::reference_ir(graph, function)?)
             } else {
                 scalar_source::obligation_body(graph, function)?
             };
@@ -2137,6 +2204,7 @@ fn affected_functions(
 }
 
 pub(crate) fn apply<'a>(
+    owner: &str,
     package: &mut Package,
     selection: &mut Selection,
     operations: Value,
@@ -2195,8 +2263,8 @@ pub(crate) fn apply<'a>(
     }
     if exact {
         let linked = dependencies(&candidate.manifest)?;
-        let locals = create_objects(&mut candidate, baseline, &operations, &linked)?;
-        select_exact_structures(&mut candidate, &mut selected, &locals, &operations, &linked)?;
+        let locals = create_objects(owner, &mut candidate, baseline, &operations, &linked)?;
+        select_exact_structures(owner, &mut candidate, &mut selected, &locals, &operations, &linked)?;
         *package = candidate;
         *selection = selected;
         return Ok(ChangeResult { identities: locals.identities, affected_functions: Vec::new() });
@@ -2236,7 +2304,7 @@ pub(crate) fn apply<'a>(
     } else {
         Vec::new()
     };
-    let locals = create_objects(&mut candidate, baseline, &operations, &dependencies)?;
+    let locals = create_objects(owner, &mut candidate, baseline, &operations, &dependencies)?;
     let mut exports = exports(baseline)?;
     let mut structures = structure_selections(baseline)?;
     let mut removed = BTreeMap::new();
@@ -2438,6 +2506,7 @@ pub(crate) fn apply<'a>(
             | Operation::PutStateContract { .. }
             | Operation::PutInterface { .. }
             | Operation::PutStructure { .. }
+            | Operation::PutStaticVariable { .. }
             | Operation::PutConstant { .. }
             | Operation::PutEnum { .. } => {}
             Operation::PutStructureLayout { .. } | Operation::PutStructureType { .. }
@@ -2461,7 +2530,7 @@ pub(crate) fn apply<'a>(
             .expect("verification table")
             .clear();
     }
-    write_selection(&mut candidate, &selected, &exports, &structures)?;
+    write_selection(owner, &mut candidate, &selected, &exports, &structures)?;
     let affected_functions = affected_functions(baseline, &candidate, &seeds)?;
     materialize_imports(&mut candidate)?;
     if !candidate.is_unified_profile()
@@ -2481,6 +2550,7 @@ pub(crate) fn apply<'a>(
 }
 
 fn select_exact_structures(
+    owner: &str,
     package: &mut Package, selection: &mut Selection, locals: &Locals, operations: &[Operation],
     dependencies: &[&llmlang_spg::Tables],
 ) -> Result<()> {
@@ -2538,7 +2608,7 @@ fn select_exact_structures(
         if !bindings.is_empty() {
             return Err(invalid("select a version before binding a type"));
         }
-        return write_selection(package, selection, &function_bindings, &BTreeMap::new());
+        return write_selection(owner, package, selection, &function_bindings, &BTreeMap::new());
     };
     let version_hash = version_identity(version)?;
     let rows = package.tables.get_mut("structure_bindings").unwrap();
@@ -2550,7 +2620,7 @@ fn select_exact_structures(
             "target_abi_profile": target, "type_hash": selected,
         }));
     }
-    write_selection(package, selection, &function_bindings, &BTreeMap::new())
+    write_selection(owner, package, selection, &function_bindings, &BTreeMap::new())
 }
 
 /// Check the exact function contract and its complete rule membership without
@@ -2627,8 +2697,9 @@ pub(super) fn exact_direct_contract_admission<'a>(
 /// Contract: `authorized` is the explicit authorized snapshot input
 /// obligation; the returned callback receives one retained requirement and
 /// returns `Ok` only when that exact snapshot owns the required interface row
-/// and the exact signature row and commits their association. The historical
-/// interface identity commits only to the qualified name and public contract,
+/// and the exact signature row and commits their association. A unified row
+/// commits the prototype directly and its public contract must be complete.
+/// The historical identity commits only to the qualified name and public contract,
 /// so the callback additionally requires an admitted implementation row in
 /// the snapshot whose recomputed server identity commits to exactly this
 /// signature identity with the interface's public contract as its provided
@@ -2642,11 +2713,17 @@ pub(super) fn exact_package_requirement_admission<'a>(
     authorized: &'a Package,
 ) -> impl FnMut(&llmlang_spg::canonical_ast::PackageCall) -> llmlang_spg::Result<()> + 'a {
     move |reference| {
-        let expected = json!({
+        let mut expected = json!({
             "interface_hash": reference.required_interface_hash,
             "name": reference.qualified_interface,
             "public_contract_hash": reference.required_contract_hash,
         });
+        if authorized.is_unified_profile() {
+            expected["function_signature_hash"] = json!(reference.function_signature_hash);
+            llmlang_spg::semantic_identity::UnifiedInterface::from_row(
+                &reference.required_interface_hash, &expected,
+            )?;
+        }
         if authorized.tables["interfaces"].get(&reference.required_interface_hash) != Some(&expected) {
             return Err(llmlang_spg::Error::Invalid(format!(
                 "required interface {} is not owned by the authorized snapshot",
@@ -2666,7 +2743,11 @@ pub(super) fn exact_package_requirement_admission<'a>(
         llmlang_spg::resolve_function_signature(
             &authorized.manifest, &reference.function_signature_hash, text,
         ).map_err(|error| llmlang_spg::Error::Invalid(error.to_string()))?;
-        // The interface identity does not commit to a signature, so require an
+        if authorized.is_unified_profile() {
+            return check_exact_function_contract(authorized, &reference.required_contract_hash)
+                .map_err(admission_error);
+        }
+        // The historical interface identity does not commit to a signature, so require an
         // admitted implementation row whose recomputed identity commits to
         // exactly this signature with the interface's public contract.
         let mut admitted = false;
@@ -2674,16 +2755,6 @@ pub(super) fn exact_package_requirement_admission<'a>(
             if row["function_signature_hash"].as_str() != Some(reference.function_signature_hash.as_str())
                 || row["provided_contract_hash"].as_str() != Some(reference.required_contract_hash.as_str())
             {
-                continue;
-            }
-            // A unified-profile row (source or foreign declaration) re-derives
-            // its ADR-074 identity through the shared semantic function
-            // validation; the historical server formula never sees one.
-            if super::unified_source::is_unified_row(authorized, row)
-                || super::unified_source::is_foreign_row(authorized, row)
-            {
-                llmlang_spg::semantic_identity::SemanticFunction::from_row(key, row)?;
-                admitted = true;
                 continue;
             }
             let signature = authorized.function_signature(row)?;
@@ -2707,7 +2778,9 @@ pub(super) fn exact_package_requirement_admission<'a>(
     }
 }
 
-pub(crate) fn check_identities(package: &Package, selection: &Selection) -> Result<()> {
+/// Recompute the identities of contracts, rules and interfaces before
+/// processing any publication stamp, including during offline conversion.
+pub(super) fn check_definition_identities(package: &Package) -> Result<()> {
     let state_declarations = llmlang_spg::state_contract::supports_declarations(&package.manifest.language_version);
     let mut rules = BTreeMap::<String, BTreeSet<String>>::new();
     for (key, row) in &package.tables["contract_rules"] {
@@ -2751,6 +2824,11 @@ pub(crate) fn check_identities(package: &Package, selection: &Selection) -> Resu
         }
     }
     for (key, row) in &package.tables["interfaces"] {
+        if package.is_unified_profile() {
+            llmlang_spg::semantic_identity::UnifiedInterface::from_row(key, row)
+                .map_err(crate::validation)?;
+            continue;
+        }
         if string(row, "interface_hash")? != key
             || interface_identity(string(row, "name")?, string(row, "public_contract_hash")?)?
                 != *key
@@ -2758,6 +2836,11 @@ pub(crate) fn check_identities(package: &Package, selection: &Selection) -> Resu
             return Err(invalid(format!("invalid interface identity {key}")));
         }
     }
+    Ok(())
+}
+
+pub(crate) fn check_identities(owner: &str, package: &Package, selection: &Selection) -> Result<()> {
+    check_definition_identities(package)?;
     if exact_layout_edition(package) {
         let Some(version) = selection.binding_version.as_deref() else {
             return if package.tables["versions"].is_empty() && package.tables["structure_bindings"].is_empty() {
@@ -2794,7 +2877,7 @@ pub(crate) fn check_identities(package: &Package, selection: &Selection) -> Resu
             )))
             .collect::<Result<Vec<_>>>()?;
         let mut stamped = package.clone();
-        stamp_unified_selection(&mut stamped, selection.entry_point.as_deref(), bindings)?;
+        stamp_unified_selection(owner, &mut stamped, selection.entry_point.as_deref(), bindings)?;
         for table in ["versions", "bindings", "structure_bindings", "exports"] {
             if stamped.tables[table] != package.tables[table] {
                 return Err(invalid(format!("invalid identities in {table}")));
@@ -2805,7 +2888,7 @@ pub(crate) fn check_identities(package: &Package, selection: &Selection) -> Resu
     let exports = exports(package)?;
     let structures = structure_selections(package)?;
     let mut candidate = package.clone();
-    write_selection(&mut candidate, selection, &exports, &structures)?;
+    write_selection(owner, &mut candidate, selection, &exports, &structures)?;
     for table in ["versions", "bindings", "structure_bindings", "exports"] {
         if candidate.tables[table] != package.tables[table] {
             return Err(invalid(format!("invalid identities in {table}")));
@@ -2839,7 +2922,152 @@ mod tests {
 
     fn apply_imports(package: &mut Package, operations: Value) -> Result<ChangeResult> {
         let mut selection = Selection::default();
-        apply(package, &mut selection, operations, |_| Ok(Vec::new()))
+        apply("test", package, &mut selection, operations, |_| Ok(Vec::new()))
+    }
+
+    #[test]
+    fn unified_interface_requires_one_declared_prototype_and_can_pin_an_existing_signature() {
+        let mut package = unified_package();
+        let signature = package.stage_function_signature(&json!({"parameters":[],"result":"I32"})).unwrap();
+        let historical = json!({"op":"put_interface","id":"api","name":"example.run",
+            "public_contract":{"local":"plain"}});
+        let stage = |package: &mut Package, interface: Value| {
+            apply_imports(package, json!([{"op":"put_contract","id":"plain","rules":[]}, interface]))
+        };
+        assert!(stage(&mut package, historical.clone()).is_err());
+        let mut declaration = historical.clone();
+        declaration["function_signature_hash"] = json!(signature);
+        assert!(stage(&mut historical_package(), declaration.clone()).is_err());
+        let mut both = declaration.clone();
+        both["signature"] = json!("() -> I32");
+        assert!(stage(&mut package, both).is_err());
+        let mut missing = declaration.clone();
+        missing["function_signature_hash"] = json!("cc".repeat(32));
+        assert!(stage(&mut package, missing).is_err());
+        assert!(package.tables["interfaces"].is_empty());
+        let staged = stage(&mut package, declaration).unwrap();
+        let row = &package.tables["interfaces"][&staged.identities["api"]];
+        assert_eq!(row["function_signature_hash"], signature);
+        assert_eq!(row["public_contract_hash"], staged.identities["plain"]);
+    }
+
+    fn static_operations(initializer: &str) -> Value {
+        json!([
+            {"op": "put_static_variable", "id": "slot", "name": "counter",
+             "structure": {"local": "state"}, "canonical_initializer": initializer},
+            {"op": "put_structure", "id": "state", "name": "statics.State",
+             "parents": [], "copy_policy": "copyable",
+             "fields": [{"name": "ready", "type": "Bool"},
+                        {"name": "count", "type": {"struct_impl_hash": {"local": "count"}}}]},
+            {"op": "put_structure", "id": "count", "name": "statics.Count",
+             "parents": [], "copy_policy": "copyable", "fields": [{"name": "n", "type": "I8"}]},
+        ])
+    }
+
+    #[test]
+    fn static_variable_initializers_are_closed_typed_literals() {
+        let mut package = unified_package();
+        let mut selection = Selection::default();
+        let before = package.clone();
+        for bad in [
+            "Other { ready: true, count: Count { n: 1 } }",
+            "State { ready: 1, count: Count { n: 1 } }",
+            "State { ready: true }",
+            "State { ready: true, count: Count { n: 128 } }",
+            "State { ready: true, count: Count { n: 01 } }",
+            "State { ready: true, count: Count { n: read() } }",
+            "State { ready: true, count: Count { n: 0 } } extra",
+        ] {
+            let error = apply("statics", &mut package, &mut selection, static_operations(bad),
+                |_| Ok(vec![])).unwrap_err();
+            assert!(error.message.contains("static initializer"), "{bad}: {error}");
+            assert_eq!(package, before);
+        }
+        let operations = static_operations("State { ready: true, count: Count { n: -128 } }");
+        let mut historical = historical_package();
+        assert!(apply("statics", &mut historical, &mut selection, operations.clone(),
+            |_| Ok(vec![])).is_err());
+        let created = apply("statics", &mut package, &mut selection, operations,
+            |_| Ok(vec![])).unwrap();
+        let slot = &created.identities["slot"];
+        let expected = hash(slot, &package.tables["static_variables"][slot]).unwrap();
+        let mut remove = json!([{"op": "remove_object", "table": "static_variables",
+            "identity": slot, "expected_hash": "stale"}]);
+        assert!(apply("statics", &mut package, &mut selection, remove.clone(),
+            |_| Ok(vec![])).is_err());
+        remove[0]["expected_hash"] = json!(expected);
+        apply("statics", &mut package, &mut selection, remove, |_| Ok(vec![])).unwrap();
+        assert!(package.tables["static_variables"].is_empty());
+        let version = package.tables["versions"].values().next().unwrap();
+        assert_eq!(version["selected_manifest"]["static_variables"], json!([]));
+    }
+
+    #[test]
+    fn static_variable_publication_binds_the_owner_and_moves_only_selection_identities() {
+        use crate::{tests::private_state_directory, Server};
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let workspace = server.call("create_package", json!({
+            "name": "statics", "unified": true,
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+        })).unwrap();
+        let mut operations = static_operations("State { ready: true, count: Count { n: 0 } }");
+        operations.as_array_mut().unwrap().extend([
+            json!({"op": "put_contract", "id": "plain", "rules": []}),
+            json!({"op": "put_function", "id": "value", "signature": "() -> I32",
+                "canonical_body": "{ return 9i32; }", "provided_contract": {"local": "plain"}}),
+            json!({"op": "put_interface", "id": "entry", "name": "statics.value",
+                "signature": "() -> I32", "public_contract": {"local": "plain"}}),
+            json!({"op": "bind", "interface": {"local": "entry"}, "implementation": {"local": "value"},
+                "expected_implementation": null}),
+        ]);
+        let authored = server.call("apply_change_set", json!({
+            "workspace_id": workspace["workspace_id"], "expected_revision": 0,
+            "idempotency_key": "create", "operations": operations,
+        })).unwrap();
+        let first = server.call("commit_workspace", json!({
+            "workspace_id": workspace["workspace_id"], "expected_revision": authored["revision"],
+        })).unwrap();
+        let id = first["snapshot_id"].as_str().unwrap();
+        let program = server.state.snapshots[id].clone();
+        let slot = authored["identities"]["slot"].as_str().unwrap();
+        let row = &program.tables["static_variables"][slot];
+        assert!(row.get("version_hash").is_none());
+        let version = &program.tables["versions"][first["version_hash"].as_str().unwrap()];
+        assert_eq!(version["selected_manifest"]["static_variables"], json!([slot]));
+        assert_eq!(version["selected_manifest"]["structures"].as_array().unwrap().len(), 2);
+
+        let other = private_state_directory();
+        let mut fresh = Server::open(other.path()).unwrap();
+        let imported = fresh.call("import_package", json!({"path": first["package_path"]})).unwrap();
+        assert_eq!(imported["snapshot_id"], first["snapshot_id"]);
+        fresh.call("inspect_spg", json!({"snapshot_id": id, "mode": "inline",
+            "table": "static_variables", "key": slot})).unwrap();
+        let mut renamed = program.clone();
+        renamed.name = "renamed".into();
+        let renamed_id = crate::snapshot_id(&renamed).unwrap();
+        let error = fresh.import_snapshot(renamed, renamed_id).unwrap_err();
+        assert!(error.message.contains("owning package renamed"), "{error}");
+
+        let next = server.call("open_workspace", json!({"snapshot_id": id})).unwrap();
+        let edited = server.call("apply_change_set", json!({
+            "workspace_id": next["workspace_id"], "expected_revision": 0,
+            "idempotency_key": "replace", "operations": [
+                {"op": "put_static_variable", "id": "replacement", "name": "counter",
+                 "structure": authored["identities"]["state"],
+                 "canonical_initializer": "State { ready: true, count: Count { n: 1 } }",
+                 "previous": slot, "expected_hash": hash(slot, row).unwrap()},
+            ],
+        })).unwrap();
+        let second = server.call("commit_workspace", json!({
+            "workspace_id": next["workspace_id"], "expected_revision": edited["revision"],
+        })).unwrap();
+        let updated = &server.state.snapshots[second["snapshot_id"].as_str().unwrap()];
+        assert_ne!(first["snapshot_id"], second["snapshot_id"]);
+        assert_ne!(first["version_hash"], second["version_hash"]);
+        assert_ne!(edited["identities"]["replacement"], slot);
+        assert_eq!(updated.tables["static_variables"].len(), 1);
+        assert_eq!(updated.tables["functions"], program.tables["functions"]);
     }
 
     fn import_op(library: &str, kind: &str, version: Option<&str>) -> Value {
@@ -3066,7 +3294,7 @@ mod tests {
             dependencies: BTreeMap::new(),
         });
         let mut selection = Selection::default();
-        let result = apply(&mut package, &mut selection, json!([{
+        let result = apply("test", &mut package, &mut selection, json!([{
             "op":"put_contract","id":"c","rules":[
                 {"kind":"requires","predicate":"a >= 0"},
                 {"kind":"ensures","predicate":"result >= 0"}
@@ -3107,15 +3335,15 @@ mod tests {
         let mut selection = Selection::default();
         // The production admission path accepts a clean contract and an
         // idempotent re-put over the same staged rows unchanged.
-        let result = apply(&mut package, &mut selection, operations.clone(), |_| Ok(Vec::new())).unwrap();
+        let result = apply("test", &mut package, &mut selection, operations.clone(), |_| Ok(Vec::new())).unwrap();
         let identity = result.identities["c"].clone();
         let staged = package.clone();
-        apply(&mut package, &mut selection, operations.clone(), |_| Ok(Vec::new())).unwrap();
+        apply("test", &mut package, &mut selection, operations.clone(), |_| Ok(Vec::new())).unwrap();
         assert_eq!(package, staged);
 
         let re_put = |package: &mut Package| {
             let mut selection = Selection::default();
-            apply(package, &mut selection, operations.clone(), |_| Ok(Vec::new()))
+            apply("test", package, &mut selection, operations.clone(), |_| Ok(Vec::new()))
         };
 
         // A missing staged rule fails the re-put instead of being repaired.
@@ -3151,7 +3379,7 @@ mod tests {
         orphan.tables.get_mut("contract_rules").unwrap()
             .insert(format!("{identity}:forged"), forged);
         let mut orphan_selection = Selection::default();
-        assert!(apply(&mut orphan, &mut orphan_selection, operations, |_| Ok(Vec::new())).is_err());
+        assert!(apply("test", &mut orphan, &mut orphan_selection, operations, |_| Ok(Vec::new())).is_err());
         assert!(orphan.tables["contracts"].is_empty());
         assert_eq!(orphan.tables["contract_rules"].len(), 1);
     }
@@ -3165,7 +3393,7 @@ mod tests {
         };
         let mut package = Package::empty(manifest());
         let mut selection = Selection::default();
-        let result = apply(&mut package, &mut selection, json!([{
+        let result = apply("test", &mut package, &mut selection, json!([{
             "op":"put_contract","id":"c","rules":[
                 {"kind":"requires","predicate":"a >= 0"},
                 {"kind":"ensures","predicate":"result >= 0"}
@@ -3235,7 +3463,7 @@ mod tests {
         };
         let mut package = Package::empty(manifest());
         let mut selection = Selection::default();
-        let result = apply(&mut package, &mut selection, json!([
+        let result = apply("test", &mut package, &mut selection, json!([
             {"op":"put_contract","id":"public","rules":[
                 {"kind":"ensures","predicate":"result >= 0"}
             ]},
@@ -3328,7 +3556,7 @@ mod tests {
         };
         let previous = package.clone();
         let error = apply(
-            &mut package,
+            "test", &mut package,
             &mut selection,
             json!([
                 function("caller", call("callee")),
@@ -3342,7 +3570,7 @@ mod tests {
         assert_eq!(package, previous);
 
         let result = apply(
-            &mut package,
+            "test", &mut package,
             &mut selection,
             json!([
                 function("caller", call("callee")),
@@ -3357,7 +3585,7 @@ mod tests {
             scalar_source::body(&package, caller).unwrap()[0][1]["callee_impl_hash"],
             result.identities["callee"],
         );
-        check_identities(&package, &selection).unwrap();
+        check_identities("test", &package, &selection).unwrap();
     }
 
     /// Author a minimal unified-profile package through the production
@@ -3383,7 +3611,7 @@ mod tests {
             }));
         let mut selection = Selection::default();
         let result = apply(
-            &mut package,
+            "test", &mut package,
             &mut selection,
             json!([
                 {"op": "set_version", "version": "1", "expected_version": null},
@@ -3392,7 +3620,7 @@ mod tests {
                 {"op": "put_function", "id": "answer", "signature": "() -> I64",
                  "canonical_body": "{ return 42i64; }",
                  "provided_contract": {"local": "plain"}},
-                {"op": "put_interface", "id": "entry", "name": "stamp.I",
+                {"op": "put_interface", "signature": "() -> I64", "id": "entry", "name": "stamp.I",
                  "public_contract": {"local": "plain"}},
                 {"op": "put_export", "interface": {"local": "entry"},
                  "declaration": {"abi": llmlang_spg::LINUX_X86_64_C_ABI,
@@ -3424,7 +3652,7 @@ mod tests {
                 )
             })
             .collect();
-        stamp_unified_selection(package, None, bindings).unwrap();
+        stamp_unified_selection("test", package, None, bindings).unwrap();
     }
 
     /// Every publication-version field is absent from the hashed manifest
@@ -3617,8 +3845,8 @@ mod tests {
             .tables
             .get_mut("verification_obligations")
             .unwrap()
-            .insert("obligation-1".into(), json!({
-                "obligation_hash": "obligation-1", "kind": "body_conformance",
+            .insert("ab".repeat(32), json!({
+                "obligation_hash": "ab".repeat(32), "kind": "body_conformance",
                 "caller_impl_hash": answer, "verification_context_hash": "ee".repeat(32),
             }));
         package
@@ -3626,7 +3854,7 @@ mod tests {
             .get_mut("verification_runs")
             .unwrap()
             .insert("run-1".into(), json!({
-                "run_id": "run-1", "obligation_hash": "obligation-1", "status": "passed",
+                "run_id": "run-1", "obligation_hash": "ab".repeat(32), "status": "passed",
                 "toolchain_digest": "aa".repeat(32), "checked_at": "2026-12-14T00:00:00Z",
             }));
         restamp(&mut package);

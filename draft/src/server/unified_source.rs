@@ -14,15 +14,17 @@
 //! integer literals, bindings, integer conversions, comparisons, checked
 //! arithmetic and exact direct calls. Resolved package calls carry their
 //! exact required-reference object into the scalar IR for the obligation and
-//! admission views (plan item 102) while proof lowering and native emission
-//! keep rejecting them fail-closed. Every other canonical node fails
+//! admission views (plan item 102). The proof backend consumes a retained
+//! interface declaration. Native emission links the selected implementation
+//! in a transient copy of the IR. Every other canonical node fails
 //! closed with its exact spelling; the scalar IR has no node for it, so
 //! lowering it here would either lose semantics or invent a bridge the
 //! historical profile never admitted. A unified body therefore cannot carry
 //! matches, sums, records, floats, logical operators, word casts, SIMD,
 //! assembly, callbacks, closures or awaits in this increment. A unified
 //! foreign declaration is not lowered at all: it stays an opaque body in
-//! the historical foreign machinery (U-FN-10).
+//! the historical foreign machinery (U-FN-10). Registered primitive wrappers
+//! are checked and lowered directly against their typed registration.
 
 use super::{scalar_source, validation, Package, Result, ServerError};
 use llmlang_spg::canonical_ast::{
@@ -59,6 +61,55 @@ pub(super) fn is_foreign_row(package: &Package, row: &Value) -> bool {
         && row["c_import"].is_null()
         && row["canonical_body"].get("encoding_version").is_some()
         && row["canonical_body"].get("foreign").is_some()
+}
+
+/// Project the single tail call accepted for a registered primitive wrapper.
+/// Only direct references to the signature parameters, in declaration order,
+/// can be replaced by the corresponding binding IDs without changing behavior.
+pub(super) fn project_primitive(source: &str, signature: &Value, provided: &str) -> Result<Option<Value>> {
+    if !source.contains(super::builtin::PREFIX) {
+        return Ok(None);
+    }
+    let Some(name) = super::builtin::find_builtin(source, |name| matches!(name,
+        super::builtin::SYSCALL | "builtin__trap" |
+        "builtin__libc_task_errno_slot" | "builtin__libc_thread_errno_slot"
+    ))? else { return Ok(None) };
+    let invalid = || validation(format!("expected the exact registered tail call to {name}"));
+    let block: syn::Block = syn::parse_str(source).map_err(validation)?;
+    let [syn::Stmt::Expr(syn::Expr::Call(call), None)] = block.stmts.as_slice() else {
+        return Err(invalid());
+    };
+    let named = |expr: &syn::Expr, expected: &str| matches!(expr,
+        syn::Expr::Path(path) if path.attrs.is_empty() && path.qself.is_none() && path.path.is_ident(expected)
+    );
+    let params = signature["parameters"].as_array().ok_or_else(invalid)?;
+    if !call.attrs.is_empty() || !named(&call.func, &name) || call.args.len() != params.len()
+        || !call.args.iter().zip(params).all(|(arg, param)| {
+            param["name"].as_str().is_some_and(|expected| named(arg, expected))
+        })
+    {
+        return Err(invalid());
+    }
+    llmlang_spg::primitive::wrapper_body(&name, provided).map(Some).map_err(validation)
+}
+
+/// Resolve the registered primitive from a unified wrapper's immutable inputs.
+pub(super) fn primitive_name(row: &Value) -> Result<Option<&'static str>> {
+    if !row["canonical_body"].is_object() || row["canonical_body"].get("body").is_none() {
+        return Ok(None);
+    }
+    llmlang_spg::primitive::wrapper_name(
+        &row["canonical_body"], row["provided_contract_hash"].as_str().unwrap_or_default(),
+    ).map_err(validation)
+}
+
+/// Preserve primitive references for pin inspection without admitting the
+/// special result types to the ordinary scalar compiler or proof backend.
+pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
+    if primitive_name(row)?.is_some() {
+        return Ok(row["canonical_body"].clone());
+    }
+    scalar_ir(package, row)
 }
 
 /// Decode the strictly validated canonical AST envelope of one unified row.
@@ -177,8 +228,8 @@ fn expression(expr: &Expression, parameters: &[String]) -> Result<Value> {
         // reference carries the declared slot, the required interface and
         // contract identities and the pinned signature, so graph admission
         // and the obligation derivation see the same resolved reference the
-        // authoring catalog produced (plan item 102). Proof lowering and
-        // native emission keep rejecting the node fail-closed.
+        // authoring catalog produced (plan item 102). The proof declaration
+        // and native target link are derived outside this converter.
         Expression::PackageCall { reference, arguments, .. } => json!({
             "package_call": serde_json::to_value(reference)?,
             "arguments": arguments.iter().map(|argument| expression(argument, parameters))
@@ -316,13 +367,9 @@ pub(super) fn scalar_ir(package: &Package, row: &Value) -> Result<Value> {
     Ok(json!(statement_list(&envelope.body.statements, &parameters)?))
 }
 
-/// Whether the converted scalar IR still carries a resolved package call.
-/// The converter keeps the exact required-reference object for the
-/// obligation and admission views (plan item 102), while proof lowering and
-/// native emission reject the node fail-closed (`scalar_source::compile`);
-/// a consumer that admits bodies before the native lowering, such as the
-/// Stage 0 profile gate, reports the refusal with its own profile
-/// diagnostic instead of reaching the compiler error.
+/// Detect package references before lowering. The proof backend needs
+/// public declarations for these calls. Stage 0 refuses them because its
+/// standalone scalar compiler has no dependency resolver.
 pub(super) fn contains_package_call(body: &Value) -> bool {
     fn scan(value: &Value) -> bool {
         if value.get("package_call").is_some() {
@@ -356,6 +403,36 @@ mod tests {
         })
         .as_unified_profile()
         .unwrap()
+    }
+
+    #[test]
+    fn primitive_projection_preserves_the_registered_argument_order() {
+        let package = unified_package();
+        let signature = llmlang_spg::parse_function_signature(
+            &package.manifest,
+            "(number: Usize, arg0: Usize, arg1: Usize, arg2: Usize, arg3: Usize, arg4: Usize, arg5: Usize) -> AbiResult",
+        ).unwrap().typed;
+        let provided = crate::changes::contract_identity(
+            &package.manifest, "function", &Value::Null, std::iter::empty(),
+        ).unwrap();
+        let call = "builtin__syscall(number, arg0, arg1, arg2, arg3, arg4, arg5)";
+        let source = format!("{{ {call} }}");
+        let body = project_primitive(&source, &signature, &provided).unwrap().unwrap();
+        assert_eq!(body["body"]["statements"][0]["value"]["arguments"][6]["id"], 6);
+        for invalid in [
+            source.replace("arg0, arg1", "arg1, arg0"),
+            source.replace("arg5", "arg4"),
+            source.replace("number", "1"),
+            format!("{{ {call}; }}"),
+            format!("{{ unsafe {{ {call} }} }}"),
+            format!("{{ let ignored = 0; {call} }}"),
+            format!("{{ other::{call} }}"),
+        ] {
+            assert!(project_primitive(&invalid, &signature, &provided).is_err(), "{invalid}");
+        }
+        assert!(project_primitive(&source, &signature, &"00".repeat(32)).is_err());
+        assert!(project_primitive("{ builtin__fail(InvalidInput) }", &signature, &provided)
+            .unwrap().is_none());
     }
 
     fn row_with_body(

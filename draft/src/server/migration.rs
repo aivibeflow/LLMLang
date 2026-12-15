@@ -15,8 +15,8 @@
 //! into provider rows through IM-6 before the same conversion, with the
 //! proven system linkage accepted through both the V17 import identity and
 //! the V15 c_import identity. Foreign declarations convert at the FG-4
-//! ABI-compatibility proof of plan item 111: the proof derives from recorded
-//! data through the 051-052 Function ABI Contract model, and the converted
+//! ABI-compatibility proof of plan item 111. This requires an ABI witness
+//! and checks the 051-052 Function ABI Contract model. The converted
 //! row is the unified canonical foreign envelope under the re-derived
 //! ADR-074 identity. Local source bodies convert through the production
 //! unified authoring projection of plan item 112 (BD-1 to BD-8): the stored
@@ -44,22 +44,18 @@ const STAGING_DIR: &str = "migration-staging";
 const MAPPING_FILE: &str = "migration-mapping.json";
 /// The algorithm tag (specification section 9). A rule change that changes
 /// the output of an admitted input is a new tag.
-const ALGORITHM_TAG: &str = "llmlang-unified-migration/v1";
+const ALGORITHM_TAG: &str = "llmlang-unified-migration/v2";
 const MAPPING_KIND: &str = "llmlang-unified-migration-mapping/v1";
 const EVIDENCE_KIND: &str = "llmlang-unified-migration-evidence/v1";
-const JOURNAL_KIND: &str = "llmlang-unified-migration-journal/v1";
+const JOURNAL_KIND: &str = "llmlang-unified-migration-journal/v2";
+const ARTIFACTS: [&str; 3] = ["packages", "state.json", MAPPING_FILE];
 /// D-1 (owner gate, fail-closed): the editions the unified profile is
 /// enabled for at this baseline. Every other edition refuses its package at
 /// the preflight (PF-3, RF-13).
 const UNIFIED_EDITIONS: &[&str] = &[llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION];
 
-/// The evidence document of specification section 3.1, restricted to the
-/// facts the dependency family consumes: the proven linkage of a
-/// `system_library` provider. `abi_proofs` records are validated and
-/// scope-matched (EV-1 to EV-5); the FG-4 gate of plan item 111 derives its
-/// ABI compatibility proof from the recorded signature through the 051-052
-/// model instead, so the evidence records stay unconsumed pending the owner
-/// decision on their role beside the computed proof (D-4).
+/// The evidence document of specification section 3.1. A recorded witness
+/// and a successful ABI classification are both required for conversion.
 struct Evidence {
     /// `import_hash` to proven linkage (EV-2), keyed exactly as the baseline
     /// `migrate_v17_imports` primitive expects.
@@ -67,8 +63,8 @@ struct Evidence {
     /// The digest of each witness record (canonical JSON), recorded in the
     /// mapping as the source of every linkage-derived value (MP-3).
     witness_digests: BTreeMap<String, String>,
-    /// The ABIs named by `abi_proofs` records (EV-3, EV-5); not consumed.
-    abi_proofs: BTreeSet<String>,
+    /// ABI to proof-record digest (EV-3, EV-5, MP-3).
+    abi_proofs: BTreeMap<String, String>,
     /// The digest of the whole document (EV-6).
     digest: String,
 }
@@ -82,7 +78,7 @@ impl Evidence {
             return Ok(Self {
                 system_linkages: BTreeMap::new(),
                 witness_digests: BTreeMap::new(),
-                abi_proofs: BTreeSet::new(),
+                abi_proofs: BTreeMap::new(),
                 // EV-6 with no document: the digest of the empty input.
                 digest: format!("{:x}", Sha256::digest([])),
             });
@@ -146,9 +142,9 @@ impl Evidence {
                     "evidence record {index}: unsupported foreign calling convention"
                 )));
             }
-            abi_proofs.push(abi);
+            abi_proofs.push((abi, record_digest(record)?));
         }
-        if abi_proofs.windows(2).any(|pair| pair[0] >= pair[1]) {
+        if abi_proofs.windows(2).any(|pair| pair[0].0 >= pair[1].0) {
             return Err(invalid(
                 "evidence record 0: abi_proofs records are not sorted by abi",
             ));
@@ -208,7 +204,7 @@ impl Evidence {
                 )));
             }
         }
-        for (index, abi) in self.abi_proofs.iter().enumerate() {
+        for (index, abi) in self.abi_proofs.keys().enumerate() {
             if !foreign_abis.contains(abi) {
                 return Err(invalid(format!(
                     "evidence record {index}: the named foreign ABI is absent from the scope"
@@ -392,9 +388,16 @@ fn check_literal_registry(program: &Program, old_id: &str) -> Result<()> {
             program.name,
         )));
     }
+    if let Some(literal) = syscall_contracts::migration_literal(&program.tables["contract_rules"])? {
+        return Err(validation(format!(
+            "package {} is matched by toolchain literal {literal}", program.name,
+        )));
+    }
     for key in program.tables["functions"].keys() {
         let digest = key.strip_prefix("sha256:").unwrap_or(key);
-        if LITERAL_IMPLEMENTATIONS.contains(&digest) {
+        if LITERAL_IMPLEMENTATIONS.contains(&digest)
+            || upgrade::ARCHIVED_SYSCALL_COPIES.iter().any(|(id, _)| id.trim_start_matches("sha256:") == digest)
+        {
             return Err(validation(format!(
                 "package {} is matched by toolchain literal implementation {key}",
                 program.name,
@@ -419,6 +422,228 @@ fn ensure_exact_structure_family(tables: &Tables) -> Result<()> {
                 "legacy structure family has no exact projection for {table}"
             )));
         }
+    }
+    Ok(())
+}
+
+/// TB-1 checks even unselected rows. An unreferenced signature must never
+/// acquire a trusted identity merely by being copied into a new snapshot.
+fn check_carried_rows(program: &Program) -> Result<()> {
+    for (key, row) in &program.tables["function_signatures"] {
+        if row["function_signature_hash"] != *key
+            || !row["function_signature_content"].as_str().is_some_and(|text| {
+                llmlang_spg::resolve_function_signature(&program.manifest, key, text).is_ok()
+            })
+        {
+            return Err(validation(format!("invalid function_signatures identity {key}")));
+        }
+    }
+    for (key, row) in &program.tables["constants"] {
+        if row["constant_hash"] != *key
+            || !row["name"].as_str().is_some_and(|name| {
+                llmlang_spg::constant::validate_row(key, name, &row["canonical_declaration"]).is_ok()
+            })
+        {
+            return Err(validation(format!("invalid constants identity {key}")));
+        }
+    }
+    changes::check_definition_identities(&program.package())?;
+    llmlang_spg::structure_layout::admit_exact_structure_rows(&program.tables)
+        .map_err(validation)?;
+    Ok(())
+}
+
+type IdentityMap = BTreeMap<String, String>;
+
+/// ADR-073 requires one exact prototype across all target bindings. Neither
+/// the first binding nor the public contract alone can supply a default.
+fn convert_interfaces(program: &Program, tables: &mut Tables) -> Result<(IdentityMap, Vec<Value>)> {
+    let mut signatures: BTreeMap<&str, BTreeSet<&str>> = BTreeMap::new();
+    for row in program.tables["bindings"].values() {
+        let interface = row["interface_hash"].as_str()
+            .ok_or_else(|| validation("missing binding interface"))?;
+        let implementation = row["impl_hash"].as_str()
+            .ok_or_else(|| validation("missing binding implementation"))?;
+        let function = program.tables["functions"].get(implementation)
+            .ok_or_else(|| validation(format!("no migration mapping for identity {implementation}")))?;
+        let signature = function["function_signature_hash"].as_str()
+            .ok_or_else(|| validation("missing function signature hash"))?;
+        signatures.entry(interface).or_default().insert(signature);
+    }
+    let mut mapping = BTreeMap::new();
+    let mut records = Vec::new();
+    let interfaces = tables.get_mut("interfaces").expect("unified table set");
+    for (old, mut row) in std::mem::take(interfaces) {
+        let bindings = signatures.remove(old.as_str()).unwrap_or_default();
+        if bindings.len() != 1 {
+            return Err(validation(format!(
+                "interface {old} requires exactly one binding signature, found {bindings:?}"
+            )));
+        }
+        let signature = *bindings.first().expect("one binding signature");
+        let name = row["name"].as_str().ok_or_else(|| validation("missing interface name"))?;
+        let contract = row["public_contract_hash"].as_str()
+            .ok_or_else(|| validation("missing public contract"))?;
+        let new = llmlang_spg::semantic_identity::interface_hash(name, contract, signature)
+            .map_err(validation)?;
+        row["function_signature_hash"] = json!(signature);
+        row["interface_hash"] = json!(new);
+        if interfaces.insert(new.clone(), row).is_some() {
+            return Err(validation(format!("duplicate unified interface {new}")));
+        }
+        records.push(json!({
+            "old_interface_hash": old,
+            "new_interface_hash": new,
+            "function_signature_hash": signature,
+        }));
+        mapping.insert(old, new);
+    }
+    for row in tables.get_mut("exports").expect("unified table set").values_mut() {
+        let old = row["interface_hash"].as_str().ok_or_else(|| validation("missing export interface"))?;
+        row["interface_hash"] = json!(mapped_identity(&mapping, old)?);
+    }
+    Ok((mapping, records))
+}
+
+type Binding = (String, String, String, String);
+
+/// SB-1 and MG-2. Keep every input in the mapping even when several rows
+/// select the same implementation after normalization.
+fn convert_bindings(
+    rows: &Rows, interfaces: &IdentityMap, implementations: &IdentityMap,
+) -> Result<(Vec<Binding>, Vec<Value>)> {
+    let mut grouped = BTreeMap::new();
+    let mut records = Vec::new();
+    for row in rows.values() {
+        let field = |key: &str| row[key].as_str().ok_or_else(|| validation(format!("missing binding {key}")));
+        let old_interface = field("interface_hash")?;
+        let interface = mapped_identity(interfaces, old_interface)?;
+        let old = field("impl_hash")?;
+        let new = mapped_identity(implementations, old)?;
+        let (arch, os) = (field("arch")?, field("os")?);
+        let key = (interface.clone(), arch.to_owned(), os.to_owned());
+        if grouped.insert(key, new.clone()).is_some_and(|prior| prior != new) {
+            return Err(validation(format!(
+                "bindings {interface}:{arch}:{os} map to conflicting implementations"
+            )));
+        }
+        records.push(json!({
+            "old_interface_hash": old_interface, "interface_hash": interface,
+            "arch": arch, "os": os, "old_impl_hash": old, "new_impl_hash": new,
+        }));
+    }
+    Ok((grouped.into_iter()
+        .map(|((interface, arch, os), implementation)| (interface, arch, os, implementation))
+        .collect(), records))
+}
+
+/// MS-4. Build the expected roots independently from the historical
+/// publication, before reading any of the new stamp's selected tuples.
+fn check_mapped_selection(
+    program: &Program, graph: &llmlang_spg::Graph, claimed: &Value,
+    interfaces: &IdentityMap, implementations: &IdentityMap,
+) -> Result<()> {
+    let mut expected = publication::publication_selection(program)?;
+    if let Some(entry) = &mut expected.entry_point {
+        *entry = mapped_identity(implementations, entry)?;
+    }
+    for binding in &mut expected.bindings {
+        binding.interface_hash = mapped_identity(interfaces, &binding.interface_hash)?;
+        binding.impl_hash = mapped_identity(implementations, &binding.impl_hash)?;
+    }
+    for export in &mut expected.exports {
+        export.interface_hash = mapped_identity(interfaces, &export.interface_hash)?;
+    }
+    let expected = llmlang_spg::graph_membership::selected_manifest_from_graph(graph, &expected)
+        .map_err(validation)?.projection().map_err(validation)?;
+    for (collection, members) in expected.as_object().expect("manifest projection") {
+        if claimed.get(collection) != Some(members) {
+            return Err(validation(format!(
+                "selected manifest differs from the historical selection in {collection}"
+            )));
+        }
+    }
+    Ok(())
+}
+
+/// S12. Missing evidence for even one derived obligation fails closed.
+/// ASSUMED is acceptable only for exact primitive boundaries registered by
+/// this verifier. It never certifies a caller or a public refinement.
+fn check_migration_runs(program: &Program, assumptions: &BTreeSet<String>) -> Result<()> {
+    let mut wrappers = BTreeSet::new();
+    for (id, function) in &program.tables["functions"] {
+        if unified_source::primitive_name(function)?.is_some() {
+            wrappers.insert(id.as_str());
+        }
+    }
+    let mut statuses = BTreeMap::new();
+    for run in program.tables["verification_runs"].values() {
+        let id = run["obligation_hash"].as_str().ok_or_else(|| validation("missing obligation hash"))?;
+        if statuses.insert(id, run["status"].as_str().unwrap_or("UNKNOWN")).is_some() {
+            return Err(validation(format!("duplicate migration attempt for obligation {id}")));
+        }
+    }
+    for (id, obligation) in &program.tables["verification_obligations"] {
+        let caller = obligation["caller_impl_hash"].as_str().unwrap_or_default();
+        let status = statuses.get(id.as_str()).copied().unwrap_or("UNVERIFIED");
+        let primitive = status == "ASSUMED"
+            && obligation["kind"] == "body_conformance"
+            && assumptions.contains(id)
+            && wrappers.remove(caller);
+        if status != "VERIFIED" && !primitive {
+            return Err(validation(format!("mandatory obligation {id} of {caller} is {status}")));
+        }
+    }
+    if let Some(missing) = wrappers.first() {
+        return Err(validation(format!("missing primitive verification boundary for {missing}")));
+    }
+    Ok(())
+}
+
+fn reverify(server: &Server, candidate: &mut Program) -> Result<()> {
+    let package = server.validate(candidate)?;
+    let result = server.backend("verify", candidate, &package, None)?;
+    let report = &result["report"];
+    if report["status"] == "ERROR" {
+        return Err(ServerError::new("ToolError", report["diagnostic"].as_str()
+            .or_else(|| result["message"].as_str()).unwrap_or("verifier failed")));
+    }
+    let assumptions = verification_runs::record_migration(server, candidate, report)?;
+    check_migration_runs(candidate, &assumptions)?;
+    let complete = match report["status"].as_str() {
+        Some("VERIFIED" | "NO_OBLIGATIONS") => true,
+        Some("ASSUMPTIONS_RECORDED" | "PARTIALLY_VERIFIED") => !assumptions.is_empty(),
+        _ => false,
+    };
+    if result["ok"] != true || !complete {
+        return Err(validation(result["message"].as_str().unwrap_or("required verification failed")));
+    }
+    Ok(())
+}
+
+/// A fresh check records its actual time. Keep a current publication only
+/// if the new check independently established identical evidence under the
+/// same toolchain. This also coalesces identical selections in one run.
+fn reuse_current_runs(server: &Server, candidate: &mut Program) -> Result<()> {
+    let Some((id, current)) = server.state.snapshots.iter()
+        .find(|(_, prior)| prior.unified && prior.name == candidate.name)
+    else { return Ok(()); };
+    let normalized = |program: &Program| {
+        let mut records: Vec<_> = program.tables["verification_runs"].values()
+            .map(|row| json!([
+                row["obligation_hash"], row["status"], row["toolchain_digest"], row["certificate"],
+            ]).to_string())
+            .collect();
+        records.sort();
+        records
+    };
+    if normalized(current) != normalized(candidate) {
+        return Ok(());
+    }
+    let previous = current.tables["verification_runs"].clone();
+    let fresh = candidate.tables.insert("verification_runs".into(), previous).expect("run table");
+    if snapshot_id(candidate)? != *id || snapshot_id(current)? != *id {
+        candidate.tables.insert("verification_runs".into(), fresh);
     }
     Ok(())
 }
@@ -507,7 +732,7 @@ pub(super) fn run(
     // The required revision of the specification: at most one unified output
     // per package name across the closure; identical outputs coalesce, and
     // distinct outputs refuse the run.
-    let mut outputs: BTreeMap<String, String> = BTreeMap::new();
+    let mut outputs: BTreeMap<String, (String, String)> = BTreeMap::new();
     let mut records: Vec<Value> = Vec::new();
     // BD-4: the run catalog of the converted declarations and rows. A
     // provider is completely converted before any importer is converted
@@ -544,12 +769,12 @@ pub(super) fn run(
             &evidence,
             &run_catalog,
         )?;
-        if let Some(previous) =
-            outputs.insert(outcome.package_name.clone(), outcome.new_snapshot_id.clone())
-        {
+        if let Some((previous, source)) = outputs.insert(
+            outcome.package_name.clone(), (outcome.new_snapshot_id.clone(), ready.clone()),
+        ) {
             if previous != outcome.new_snapshot_id {
                 return Err(conflict(format!(
-                    "package {} converts to distinct unified outputs {previous} and {}",
+                    "package {} converts to distinct unified outputs {previous} from {source} and {} from {ready}",
                     outcome.package_name, outcome.new_snapshot_id,
                 )));
             }
@@ -585,7 +810,7 @@ pub(super) fn run(
     // the journaled swap. Every refusal before the journal removes the
     // staging and leaves the directory exactly as it was (AT-9).
     let staging = server.root.join(STAGING_DIR);
-    let (converted, reused) = match build_staging(server, &records, &evidence) {
+    let (converted, reused) = match build_staging(server, &original, &records, &evidence) {
         Ok(result) => result,
         Err(error) => {
             let _ = fs::remove_dir_all(&staging);
@@ -597,7 +822,11 @@ pub(super) fn run(
         return Err(error);
     }
     if let Err(error) = journal_and_swap(server) {
-        let _ = fs::remove_dir_all(&staging);
+        // An interrupted roll-forward still needs the staged state or
+        // mapping. Never discard it while a recovery journal exists.
+        if matches!(server.root.join(JOURNAL_FILE).try_exists(), Ok(false)) {
+            let _ = fs::remove_dir_all(&staging);
+        }
         return Err(error);
     }
     Ok(json!({
@@ -820,14 +1049,7 @@ fn convert_package(
         let provider = server.state.snapshots.get(provider_id).ok_or_else(|| {
             validation(format!("unavailable {dep_name} at {dep_label}"))
         })?;
-        if provider.manifest.language_version != program.manifest.language_version
-            && !llmlang_spg::supports_legacy_system_dependency(
-                &program.manifest,
-                &provider.manifest,
-                dep_name,
-                dep_label,
-            )
-        {
+        if provider.manifest.language_version != program.manifest.language_version {
             return Err(validation(format!(
                 "cross-edition provider {dep_name} at {dep_label}: the system-package exception is keyed by historical labels"
             )));
@@ -848,8 +1070,10 @@ fn convert_package(
     // each identity re-derives at admission (RF-25) and the legacy structure
     // family refuses (RF-24, D-3).
     ensure_exact_structure_family(&converted.tables)?;
+    check_carried_rows(program)?;
+    let (interface_map, interface_records) = convert_interfaces(program, &mut converted.tables)?;
 
-    // S7 (FG-1..FG-6, BD-1..BD-8): FUNCTIONS. Callees convert before callers
+    // S7 (FG-1..FG-6, BD-1..BD-9): FUNCTIONS. Callees convert before callers
     // in the direct-call pin order (OR-7). Foreign declarations convert at
     // the FG-4 ABI-compatibility proof (plan item 111); a local source body
     // converts through the production unified authoring projection (plan
@@ -861,6 +1085,7 @@ fn convert_package(
             &original_manifest,
             &legacy_rows,
             &migrated,
+            evidence,
             run_catalog,
             &projection_view,
             &mut converted.tables,
@@ -874,7 +1099,7 @@ fn convert_package(
     // package before anything reads it: the publication stamp (S9) is the
     // first reader, and the retained reference check (ID-4) must not see
     // them. The obligations are derived anew over the converted bodies at
-    // S12 (VF-2), and a derived obligation refuses fail-closed there.
+    // S12 (VF-2), where the production verifier must discharge them.
     for table in ["verification_obligations", "verification_runs"] {
         converted.tables.get_mut(table).expect("unified table set").clear();
     }
@@ -890,7 +1115,7 @@ fn convert_package(
         if row["canonical_body"].get("foreign").is_some() {
             continue;
         }
-        let ir = unified_source::scalar_ir(&converted, row)?;
+        let ir = unified_source::reference_ir(&converted, row)?;
         let mut pins = BTreeSet::new();
         obligations::collect_pins(&ir, &mut pins);
         for pin in &pins {
@@ -909,53 +1134,11 @@ fn convert_package(
     // further implementation, so any remaining reference is unmapped and
     // refuses (RF-39). Every replaced binding reference is recorded (MP-1).
     let entry_point = match &program.selection.entry_point {
-        Some(old) => Some(mapped_impl(&impl_map, old)?),
+        Some(old) => Some(mapped_identity(&impl_map, old)?),
         None => None,
     };
-    let mut binding_records = Vec::new();
-    for row in converted
-        .tables
-        .get_mut("bindings")
-        .expect("unified table set")
-        .values_mut()
-    {
-        let old = row["impl_hash"]
-            .as_str()
-            .ok_or_else(|| validation("missing binding implementation"))?
-            .to_owned();
-        let new = mapped_impl(&impl_map, &old)?;
-        row["impl_hash"] = json!(new.clone());
-        binding_records.push(json!({
-            "interface_hash": row["interface_hash"],
-            "arch": row["arch"],
-            "os": row["os"],
-            "old_impl_hash": old,
-            "new_impl_hash": new,
-        }));
-    }
-    let bindings = converted.tables["bindings"]
-        .values()
-        .map(|row| {
-            Ok((
-                row["interface_hash"]
-                    .as_str()
-                    .ok_or_else(|| validation("missing binding interface"))?
-                    .to_owned(),
-                row["arch"]
-                    .as_str()
-                    .ok_or_else(|| validation("missing binding target"))?
-                    .to_owned(),
-                row["os"]
-                    .as_str()
-                    .ok_or_else(|| validation("missing binding target"))?
-                    .to_owned(),
-                row["impl_hash"]
-                    .as_str()
-                    .ok_or_else(|| validation("missing binding implementation"))?
-                    .to_owned(),
-            ))
-        })
-        .collect::<Result<Vec<_>>>()?;
+    let (bindings, binding_records) =
+        convert_bindings(&program.tables["bindings"], &interface_map, &impl_map)?;
     // SB-5: the converted selection carries no label (6.5) and opts into the
     // publication projection, so verify and commit re-check the closure.
     let selection = Selection {
@@ -969,7 +1152,7 @@ fn convert_package(
     // self-verifying VERSIONS row, stamped BINDINGS, STRUCTURE_BINDINGS and
     // EXPORTS rows. The record limit (RF-47) is enforced by the same save
     // path at S14.
-    changes::stamp_unified_selection(&mut converted, selection.entry_point.as_deref(), bindings)?;
+    changes::stamp_unified_selection(&name, &mut converted, selection.entry_point.as_deref(), bindings)?;
 
     let mut candidate = Program {
         name: name.clone(),
@@ -979,23 +1162,10 @@ fn convert_package(
         unified: true,
     };
 
-    // S11 (VF-1) already dropped the historical obligations and runs from
-    // the converted tables above.
-
     // ID-4 (RF-42): after the mapping no unified table carries an old
     // ImplHash of the same package — no retained row, no retained
     // implementation reference.
-    for (table, rows) in &candidate.tables {
-        for old in program.tables["functions"].keys() {
-            if rows.contains_key(old)
-                || rows.values().any(|row| retained_impl_reference(row, old))
-            {
-                return Err(validation(format!(
-                    "historical identity {old} is retained in {table}"
-                )));
-            }
-        }
-    }
+    check_mapped_references(&candidate.tables, &impl_map)?;
 
     // MS-5 (RF-43): the publication closure validates over the candidate's
     // own publication view. The stamped tables stay in the view: the closure
@@ -1007,10 +1177,11 @@ fn convert_package(
         let version_hash = Server::unified_version_hash(&candidate)?;
         let document = candidate.tables["versions"][version_hash]["selected_manifest"].clone();
         let claimed: llmlang_spg::selected_manifest::SelectedManifest =
-            serde_json::from_value(document).map_err(validation)?;
+            serde_json::from_value(document.clone()).map_err(validation)?;
         let view = candidate.package();
         let graph =
             llmlang_spg::Graph::from_named_package(&view, Some(&name)).map_err(validation)?;
+        check_mapped_selection(program, &graph, &document, &interface_map, &impl_map)?;
         llmlang_spg::graph_membership::validate_membership_closure(&graph, &claimed).map_err(
             |error| validation(format!("publication closure: {error}")),
         )?;
@@ -1020,17 +1191,6 @@ fn convert_package(
     // over the converted bodies; S0 is computed with an empty run table
     // (VF-3, AT-10, DT-6).
     server.validate_edit(&mut candidate)?;
-    // S12 (VF-4, RF-48): a converted body without a direct-call pin derives
-    // no obligation and publishes; a converted call pin derives a mandatory
-    // call-compatibility obligation whose formal re-verification is the item
-    // 118 integration (VF-4). The migration runs no verifier and carries no
-    // proof status forward, so a derived obligation refuses fail-closed.
-    for (obligation, row) in &candidate.tables["verification_obligations"] {
-        let caller = row["caller_impl_hash"].as_str().unwrap_or_default();
-        return Err(validation(format!(
-            "mandatory obligation {obligation} of {caller} is UNVERIFIED"
-        )));
-    }
     let pre_verification = snapshot_id(&candidate)?;
 
     // AT-10 and RF-46: a re-run re-derives the same VersionHash and S0; a
@@ -1055,6 +1215,11 @@ fn convert_package(
         }
     }
 
+    // VF-4: verify against the staged catalog and record fresh evidence
+    // before computing the final identity. A backend failure is RF-49.
+    reverify(server, &mut candidate)?;
+    reuse_current_runs(server, &mut candidate)?;
+
     // S13 (VF-5): the Snapshot ID over the final tables; the converted
     // package is admitted exactly as an imported one — binding label,
     // VersionHash integrity, validation and reconstruction of the published
@@ -1071,7 +1236,6 @@ fn convert_package(
         "contracts",
         "contract_rules",
         "function_signatures",
-        "interfaces",
         "constants",
         "structures",
         "structure_types",
@@ -1141,10 +1305,12 @@ fn convert_package(
         "new_version_hash": new_version_hash,
         "pre_verification_snapshot_id": pre_verification,
         "new_snapshot_id": new_id,
-        "package_path": format!("packages/{name}/{new_id}"),
+        "package_path": server.package_path(&candidate)?.strip_prefix(&server.root)
+            .expect("package path below the state root"),
         "unchanged_tables": unchanged_tables,
         "imports": import_records,
         "functions": function_records,
+        "interfaces": interface_records,
         "bindings": binding_records,
     });
     if let Some(new_entry) = &candidate.selection.entry_point {
@@ -1154,7 +1320,7 @@ fn convert_package(
         });
     }
 
-    server.state.snapshots.insert(new_id.clone(), candidate);
+    server.state.activate(&new_id, candidate);
     Ok(PackageOutcome {
         package_name: name,
         old_version_label: label,
@@ -1164,8 +1330,8 @@ fn convert_package(
     })
 }
 
-/// The old-to-new ImplHash mapping lookup (ID-3, RF-39).
-fn mapped_impl(map: &BTreeMap<String, String>, old: &str) -> Result<String> {
+/// The old-to-new identity mapping lookup (ID-3, RF-39).
+fn mapped_identity(map: &BTreeMap<String, String>, old: &str) -> Result<String> {
     map.get(old)
         .cloned()
         .ok_or_else(|| validation(format!("no migration mapping for identity {old}")))
@@ -1183,6 +1349,7 @@ fn convert_functions(
     manifest: &Manifest,
     legacy_rows: &Rows,
     migrated: &llmlang_spg::unified_imports::MigratedImports,
+    evidence: &Evidence,
     run_catalog: &RunCatalog,
     projection_view: &Package,
     tables: &mut Tables,
@@ -1277,7 +1444,7 @@ fn convert_functions(
             }
             Shape::Foreign => {
                 let (new_impl, record) = convert_foreign_declaration(
-                    manifest, legacy_rows, migrated, tables, &ready, &row,
+                    manifest, legacy_rows, migrated, evidence, tables, &ready, &row,
                 )?;
                 impl_map.insert(ready, new_impl);
                 records.push(record);
@@ -1356,17 +1523,31 @@ fn unadmitted_ir_construct(value: &Value) -> Option<String> {
     }
 }
 
-/// Whether a row still references one old implementation identity: an
-/// `impl_hash`-named field carrying the exact hash (ID-4, RF-42).
-fn retained_impl_reference(value: &Value, old: &str) -> bool {
-    match value {
-        Value::Object(fields) => fields.iter().any(|(key, child)| {
-            (key.contains("impl_hash") && child.as_str() == Some(old))
-                || retained_impl_reference(child, old)
-        }),
-        Value::Array(items) => items.iter().any(|item| retained_impl_reference(item, old)),
-        _ => false,
+/// ID-4 and RF-42. Traverse each row once, including nested call pins.
+fn check_mapped_references(tables: &Tables, prior: &IdentityMap) -> Result<()> {
+    fn retained<'a>(value: &'a Value, prior: &IdentityMap) -> Option<&'a str> {
+        match value {
+            Value::Object(fields) => fields.iter().find_map(|(key, child)| {
+                if key.contains("impl_hash") {
+                    if let Some(old) = child.as_str().filter(|id| prior.contains_key(*id)) {
+                        return Some(old);
+                    }
+                }
+                retained(child, prior)
+            }),
+            Value::Array(items) => items.iter().find_map(|item| retained(item, prior)),
+            _ => None,
+        }
     }
+    for (table, rows) in tables {
+        for (key, row) in rows {
+            let old = if prior.contains_key(key) { Some(key.as_str()) } else { retained(row, prior) };
+            if let Some(old) = old {
+                return Err(validation(format!("historical identity {old} is retained in {table}")));
+            }
+        }
+    }
+    Ok(())
 }
 
 /// BD-1 to BD-8 for one historical source body (plan item 112). The stored
@@ -1423,11 +1604,16 @@ fn convert_local_source_body(
     }
     // BD-1: the stored impl_hash is recomputed from the stored row under the
     // historical formula before anything is converted.
-    let scope = llmlang_spg::target_scope(row).map_err(validation)?;
+    let scope = llmlang_spg::target_scope(row)
+        .map_err(|_| validation("invalid implementation target scope"))?;
     if changes::function_identity(&signature.typed, &row["canonical_body"], &provided, scope)?
         != old_impl
     {
         return Err(validation("legacy function implementation hash mismatch"));
+    }
+    if let Some(ast) = unified_source::project_primitive(&source, &signature.typed, &provided)
+        .map_err(|error| unadmitted(old_impl, error.message))? {
+        return finish_local_conversion(tables, old_impl, &signature_hash, provided, scope, ast);
     }
     // The callable-form boundary of the production authoring projection: the
     // total and overflow-option forms are outside the unified increment, so
@@ -1580,7 +1766,11 @@ fn convert_local_source_body(
         &BTreeMap::new(),
     )
     .map_err(|error| validation(error.to_string()))?;
-    finish_local_conversion(tables, old_impl, &signature_hash, provided, scope, body)
+    let ast = serde_json::to_value(llmlang_spg::canonical_ast::AstEnvelope {
+        encoding_version: 1,
+        body,
+    })?;
+    finish_local_conversion(tables, old_impl, &signature_hash, provided, scope, ast)
 }
 
 /// BD-8: the projected body becomes the canonical AST envelope, the row is
@@ -1594,12 +1784,8 @@ fn finish_local_conversion(
     signature_hash: &str,
     provided: String,
     scope: (&str, &str),
-    body: llmlang_spg::canonical_ast::ScalarBody,
+    ast: Value,
 ) -> Result<(String, Value)> {
-    let ast = serde_json::to_value(llmlang_spg::canonical_ast::AstEnvelope {
-        encoding_version: 1,
-        body,
-    })?;
     let function = llmlang_spg::semantic_identity::SemanticFunction::new(
         signature_hash,
         ast,
@@ -1650,6 +1836,7 @@ fn convert_foreign_declaration(
     manifest: &Manifest,
     legacy_rows: &Rows,
     migrated: &llmlang_spg::unified_imports::MigratedImports,
+    evidence: &Evidence,
     tables: &mut Tables,
     old_impl: &str,
     row: &Value,
@@ -1667,6 +1854,9 @@ fn convert_foreign_declaration(
         .as_str()
         .ok_or_else(|| validation("missing provided contract"))?
         .to_owned();
+    if !tables["contracts"].contains_key(&provided) {
+        return Err(validation(format!("provided_contract_hash {provided} resolves to no row")));
+    }
     let declaration = llmlang_spg::unified_imports::migrate_foreign_body(
         manifest, legacy_rows, migrated, row,
     )
@@ -1692,7 +1882,7 @@ fn convert_foreign_declaration(
         tables["function_signatures"]
             .get(&signature_hash)
             .and_then(|row| row["function_signature_content"].as_str())
-            .ok_or_else(|| validation(format!("unresolved function signature {signature_hash}")))?,
+            .ok_or_else(|| validation(format!("function_signature_hash {signature_hash} resolves to no row")))?,
     )
     .map_err(validation)?;
     let parameters: Vec<Value> = signature.typed["parameters"]
@@ -1701,7 +1891,10 @@ fn convert_foreign_declaration(
         .iter()
         .map(|parameter| parameter["type"].clone())
         .collect();
-    let scope = llmlang_spg::target_scope(row).map_err(validation)?;
+    let scope = llmlang_spg::target_scope(row)
+        .map_err(|_| validation("invalid implementation target scope"))?;
+    let no_proof = || validation(format!("no ABI proof for {abi}: callingConvention cannot be derived"));
+    let witness = evidence.abi_proofs.get(&abi).ok_or_else(no_proof)?;
     llmlang_spg::unified_imports::prove_foreign_abi_compatibility(
         &abi,
         scope,
@@ -1710,11 +1903,7 @@ fn convert_foreign_declaration(
         &signature.typed["result"],
         call_abi.as_ref(),
     )
-    .map_err(|error| {
-        validation(format!(
-            "no ABI proof for {abi}: callingConvention cannot be derived ({error})"
-        ))
-    })?;
+    .map_err(|_| no_proof())?;
     // The unified row. The declaration resolved its exact `(library, type)`
     // slot through `migrate_foreign_body`, so the envelope admission of the
     // candidate re-derives (FG-5).
@@ -1734,6 +1923,7 @@ fn convert_foreign_declaration(
         "new_impl_hash": new_impl,
         "new_body_hash": function.body_hash,
         "symbol": declaration.symbol,
+        "abi_proof": witness,
         "library": declaration.library,
         "type": declaration.kind.as_str(),
         "foreign_effect": serde_json::to_value(&effect).map_err(validation)?,
@@ -1745,9 +1935,7 @@ fn convert_foreign_declaration(
         if prior != new_row {
             // ID-5: rows mapping to one new identity carry identical
             // payloads by construction; anything else is a crafted archive.
-            return Err(validation(format!(
-                "historical row {old_impl} and an existing functions row collide on the unified identity {new_impl} with different payloads"
-            )));
+            return Err(validation("legacy implementations map to conflicting rows"));
         }
     }
     Ok((new_impl, record))
@@ -1831,6 +2019,7 @@ fn function_cycle_chain(pending: &BTreeMap<String, Vec<String>>) -> String {
 /// the one transaction (AT-1).
 fn build_staging(
     server: &Server,
+    original: &BTreeMap<String, Program>,
     records: &[Value],
     evidence: &Evidence,
 ) -> Result<(Vec<String>, Vec<String>)> {
@@ -1838,7 +2027,7 @@ fn build_staging(
     let staging = root.join(STAGING_DIR);
     // A leftover scratch tree from an interrupted pre-journal phase is
     // removed before staging (AT-8, AT-9).
-    if staging.exists() {
+    if staging.try_exists()? {
         fs::remove_dir_all(&staging)?;
     }
     // AT-2: the staging directory is owner-only, on the same filesystem as
@@ -1864,21 +2053,42 @@ fn build_staging(
             .expect("recorded mapping package")
             .to_owned();
         let program = &server.state.snapshots[&new_id];
-        let destination = packages.join(&name).join(&new_id);
-        fs::create_dir_all(destination.parent().expect("nested destination"))?;
-        if destination.exists() {
+        let destination = staging.join(record["package_path"].as_str().expect("mapped destination"));
+        let parent = destination.parent().expect("nested destination");
+        if parent.is_symlink() || destination.is_symlink() {
+            return Err(conflict("package destination already exists"));
+        }
+        fs::create_dir_all(parent)?;
+        if destination.try_exists()? {
+            let mismatch = || conflict("package destination already exists");
             let metadata: PackageMetadata = read_json(&destination.join("package.json"))
-                .map_err(|_| conflict("package destination already exists"))?;
+                .map_err(|_| mismatch())?;
             let loaded = llmlang_spg::load(&destination, VERSIONS, LoadOptions::default())
-                .map_err(validation)?;
-            if metadata.snapshot_id != new_id
-                || metadata.name != name
-                || loaded != program.package()
+                .map_err(|_| mismatch())?;
+            // Only a known current publication may be replaced. In-run
+            // collapses reuse the output already written to staging.
+            let prior = original.get(&metadata.snapshot_id)
+                .filter(|snapshot| snapshot.unified && snapshot.name == name)
+                .or_else(|| converted.contains(&metadata.snapshot_id).then_some(program))
+                .ok_or_else(mismatch)?;
+            if metadata.name != name || snapshot_id(prior)? != metadata.snapshot_id
+                || serde_json::to_value(&metadata.selection)? != serde_json::to_value(&prior.selection)?
+                || loaded != prior.package()
             {
-                return Err(conflict("package destination already exists"));
+                return Err(mismatch());
             }
-            reused.push(new_id);
-        } else {
+            if metadata.snapshot_id == new_id {
+                if loaded != program.package() {
+                    return Err(mismatch());
+                }
+                reused.push(new_id);
+                continue;
+            }
+            // Only the staged copy is removed. The prior live directory
+            // remains intact until the journaled generation swap.
+            fs::remove_dir_all(&destination)?;
+        }
+        {
             llmlang_spg::save(
                 &destination,
                 &program.package(),
@@ -1971,12 +2181,13 @@ fn verify_staging(
                 )));
             }
             if program.unified {
-                if let Some(current) = server.state.snapshots.get(&id) {
-                    if loaded != current.package() {
-                        return Err(validation(format!(
-                            "staged verification failed: {relative}: the staged unified package does not reload equal"
-                        )));
-                    }
+                let current = server.state.snapshots.get(&id).ok_or_else(|| validation(format!(
+                    "staged verification failed: {relative}: no current catalog entry"
+                )))?;
+                if loaded != current.package() || server.package_path(current)? != root.join(&relative) {
+                    return Err(validation(format!(
+                        "staged verification failed: {relative}: the staged unified package does not reload equal"
+                    )));
                 }
             }
         }
@@ -1987,6 +2198,9 @@ fn verify_staging(
     check_state_layout(&server.state)?;
     check_current_state(&server.state)?;
     for (id, program) in original {
+        if program.unified && records.iter().any(|row| row["package"] == program.name) {
+            continue;
+        }
         // Program carries no PartialEq; the identity comparison is the
         // serialized form.
         let stored = server.state.snapshots.get(id);
@@ -2024,7 +2238,7 @@ fn compare_trees(
 ) -> Result<()> {
     let list = |path: &Path| -> Result<BTreeMap<String, fs::DirEntry>> {
         let mut entries = BTreeMap::new();
-        if path.exists() {
+        if path.try_exists()? {
             for entry in fs::read_dir(path)? {
                 let entry = entry?;
                 entries.insert(entry.file_name().to_string_lossy().into_owned(), entry);
@@ -2040,6 +2254,11 @@ fn compare_trees(
                 "staged verification failed: {relative}/{name}: the staged copy is missing"
             ))
         })?;
+        // The current unified directory is checked by reload against its
+        // new catalog record, including when it replaced a prior version.
+        if allowed_new.contains(&format!("{relative}/{name}")) {
+            continue;
+        }
         compare_entry(
             &entry.path(),
             &staged_entry.path(),
@@ -2096,6 +2315,49 @@ fn digest_file(path: &Path) -> Result<String> {
     Ok(format!("{:x}", Sha256::digest(fs::read(path)?)))
 }
 
+/// Commit to the entry type, exact file bytes or symlink target, and the
+/// complete sorted directory inventory. Never follow links while hashing.
+fn tree_digest(path: &Path) -> Result<[u8; 32]> {
+    use std::os::unix::ffi::OsStrExt;
+    let metadata = fs::symlink_metadata(path)?;
+    let mut digest = Sha256::new();
+    if metadata.is_file() {
+        digest.update(b"file");
+        io::copy(&mut File::open(path)?, &mut digest)?;
+    } else if metadata.is_symlink() {
+        digest.update(b"link");
+        digest.update(fs::read_link(path)?.as_os_str().as_bytes());
+    } else if metadata.is_dir() {
+        digest.update(b"directory");
+        let mut names = fs::read_dir(path)?
+            .map(|entry| entry.map(|entry| entry.file_name()))
+            .collect::<io::Result<Vec<_>>>()?;
+        names.sort();
+        for name in names {
+            digest.update((name.as_bytes().len() as u64).to_be_bytes());
+            digest.update(name.as_bytes());
+            digest.update(tree_digest(&path.join(name))?);
+        }
+    } else {
+        return Err(validation("unexpected migration artifact type"));
+    }
+    Ok(digest.finalize().into())
+}
+
+/// Record independent digests because a crash may leave only a suffix of
+/// the three verified artifacts in staging. Replayed prefixes are checked
+/// at their installed paths before any further rename.
+fn migration_journal(staging: &Path) -> Result<Value> {
+    let mut digests = BTreeMap::new();
+    for artifact in ARTIFACTS {
+        digests.insert(artifact, tree_digest(&staging.join(artifact))?);
+    }
+    Ok(json!({
+        "kind": JOURNAL_KIND, "staging": STAGING_DIR,
+        "artifacts": ARTIFACTS, "digests": digests,
+    }))
+}
+
 /// S16 (AT-6..AT-9): write and sync the journal, run the fixed rename
 /// sequence, clean up. An I/O error during the swap recovers by the journal
 /// and reports the error (RF-52).
@@ -2103,22 +2365,20 @@ fn journal_and_swap(server: &Server) -> Result<()> {
     let root = server.root.clone();
     let staging = root.join(STAGING_DIR);
     let journal = root.join(JOURNAL_FILE);
+    if root.join("packages.previous").try_exists()? {
+        return Err(conflict("migration backup already exists without its journal"));
+    }
     // AT-6: the journal names the staging directory and the artifacts of the
     // swap; it is written and synced before the first swap rename.
-    write_atomic(
-        &journal,
-        &json!({
-            "kind": JOURNAL_KIND,
-            "staging": STAGING_DIR,
-            "artifacts": ["packages", "state.json", MAPPING_FILE],
-        }),
-    )?;
+    let document = migration_journal(&staging)?;
+    write_atomic(&journal, &document)?;
     let previous = root.join("packages.previous");
     let swapped = (|| -> Result<()> {
         fs::rename(root.join("packages"), &previous)?;
+        File::open(&root)?.sync_all()?;
         // The fixed sequence of AT-7. The staged tree was verified before the
         // journal was written, so an interruption rolls forward (AT-8).
-        swap_staged_tree(&staging, &root)
+        swap_staged_tree(&staging, &root, &document)
     })();
     if let Err(error) = swapped {
         // RF-52: recover by the journal — roll back or roll forward — and
@@ -2127,7 +2387,8 @@ fn journal_and_swap(server: &Server) -> Result<()> {
         return Err(error);
     }
     fs::remove_dir_all(&previous)?;
-    let _ = fs::remove_file(&journal);
+    fs::remove_file(&journal)?;
+    File::open(&root)?.sync_all()?;
     // The scratch tree is empty after the swap; a completed run leaves no
     // staging directory behind.
     let _ = fs::remove_dir(&staging);
@@ -2138,18 +2399,25 @@ fn journal_and_swap(server: &Server) -> Result<()> {
 /// staged packages, state file and mapping file replace their live
 /// counterparts. Every step is skipped when its staged artifact is already
 /// in place, so recovery is idempotent.
-fn swap_staged_tree(staging: &Path, root: &Path) -> Result<()> {
-    let staged_packages = staging.join("packages");
-    if staged_packages.exists() {
-        fs::rename(&staged_packages, root.join("packages"))?;
+fn swap_staged_tree(staging: &Path, root: &Path, document: &Value) -> Result<()> {
+    let mut pending = Vec::new();
+    for artifact in ARTIFACTS {
+        let staged = staging.join(artifact);
+        let installed = root.join(artifact);
+        let source = if staged.try_exists()? {
+            pending.push(artifact);
+            &staged
+        } else {
+            &installed
+        };
+        if document["digests"][artifact] != json!(tree_digest(source)?) {
+            return Err(validation(format!("migration artifact digest mismatch: {artifact}")));
+        }
     }
-    let staged_state = staging.join("state.json");
-    if staged_state.exists() {
-        fs::rename(&staged_state, root.join("state.json"))?;
-    }
-    let staged_mapping = staging.join(MAPPING_FILE);
-    if staged_mapping.exists() {
-        fs::rename(&staged_mapping, root.join(MAPPING_FILE))?;
+    for artifact in pending {
+        fs::rename(staging.join(artifact), root.join(artifact))?;
+        File::open(root)?.sync_all()?;
+        File::open(staging)?.sync_all()?;
     }
     Ok(())
 }
@@ -2162,25 +2430,27 @@ fn swap_staged_tree(staging: &Path, root: &Path) -> Result<()> {
 /// replayed refuses (RF-04).
 pub(super) fn replay_journal(root: &Path) -> Result<()> {
     let journal = root.join(JOURNAL_FILE);
-    if !journal.exists() {
+    if !journal.try_exists()? {
         return Ok(());
     }
     let replay = || -> Result<()> {
         let document: Value = read_json(&journal)?;
         if document["kind"].as_str() != Some(JOURNAL_KIND)
             || document["staging"].as_str() != Some(STAGING_DIR)
+            || document["artifacts"] != json!(ARTIFACTS)
         {
             return Err(validation("unrecognized migration journal"));
         }
         let previous = root.join("packages.previous");
         let staging = root.join(STAGING_DIR);
-        if previous.exists() {
-            swap_staged_tree(&staging, root)?;
+        if previous.try_exists()? {
+            swap_staged_tree(&staging, root, &document)?;
             fs::remove_dir_all(&previous)?;
-        } else if staging.exists() {
+        } else if staging.try_exists()? {
             fs::remove_dir_all(&staging)?;
         }
-        let _ = fs::remove_file(&journal);
+        fs::remove_file(&journal)?;
+        File::open(root)?.sync_all()?;
         Ok(())
     };
     replay()

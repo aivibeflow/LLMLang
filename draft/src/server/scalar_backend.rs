@@ -207,6 +207,11 @@ pub(super) fn clauses(rules: &[&Value], params: &[Pair<'_>], result: &str) -> Re
 fn call_pins<'a>(node: &'a Value, pins: &mut BTreeSet<Pair<'a>>) -> Result<()> {
     match node {
         Value::Object(object) => {
+            // Only direct calls add an implementation to the proof
+            // program. A package call has a separately typed declaration.
+            if object.contains_key("package_call") {
+                return call_pins(&node["arguments"], pins);
+            }
             if object.len() != 3 || !object.contains_key("arguments") {
                 return Err(invalid(
                     "a scalar call requires exact callee and contract pins and arguments",
@@ -410,7 +415,12 @@ fn project(tables: &Value, version: &Value, entry: &Value) -> Result<Projection>
             }),
         );
     }
-    let program = scalar_frontend::compile(&functions, &aliases, &provided_hashes)?;
+    let declarations = &tables["package_declarations"];
+    for declaration in declarations.as_object().into_iter().flat_map(|rows| rows.values()) {
+        let identity = string(&declaration["declaration_identity"])?;
+        boogie_contracts.insert(format!("interface_{identity}"), declaration.clone());
+    }
+    let program = scalar_frontend::compile(&functions, &aliases, &provided_hashes, declarations)?;
     let instances_json = |project: fn(&contract_frontend::Contract) -> &Value| {
         json!(instances
             .iter()
@@ -489,7 +499,7 @@ pub(super) fn handle(
         "llmlang-scalar-projection-input/v1", &package["manifest"]["language_version"],
         &package["manifest"]["language_component_registry_digest"],
         &request["version_hash"], &request["entry_impl_hash"],
-        ["functions", "interfaces", "contracts", "contract_rules", "bindings", "verification_obligations"]
+        ["functions", "interfaces", "contracts", "contract_rules", "bindings", "verification_obligations", "package_declarations"]
             .map(|table| &tables[table]),
     ))?;
     let projection = projections.get_or_generate(projection_key, || {

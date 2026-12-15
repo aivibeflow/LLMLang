@@ -20,9 +20,11 @@ jobs:
       - name: Build the shared server binary
         run: |
           rustup toolchain install 1.85.1 --profile minimal
+          cargo +1.85.1 build --locked --manifest-path draft/build/server/Cargo.toml --bin llmlang-server --features unified-conformance
+          cp draft/build/server/target/debug/llmlang-server draft/build/server/target/debug/llmlang-server-conformance
           python -B draft/build/server/run_timing.py server-build -- cargo +1.85.1 build --locked --manifest-path draft/build/server/Cargo.toml
       - name: Test mediated read accounting and delivery
-        run: cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml --test read_quota --test mediated_read
+        run: cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml --test read_quota --test mediated_read --test unified_readiness
       - name: Save the server and Stage 0 binaries for this workflow run
         uses: actions/upload-artifact@v4
         with:
@@ -30,6 +32,7 @@ jobs:
           path: |
             draft/build/server/target/debug/llmlang-server
             draft/build/server/target/debug/llmlang-stage0
+            draft/build/server/target/debug/llmlang-server-conformance
           if-no-files-found: error
           overwrite: true
           compression-level: 0

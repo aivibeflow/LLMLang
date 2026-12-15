@@ -1324,7 +1324,7 @@ mod canonical_projection_tests {
             [],
             ["primitive",
                 {"outcome": {"kind": "floating_square_root", "parameter": "x"},
-                 "contract_hash": reference, "platform_premise": "linux_x86_64_guarded_floating"},
+                 "primitive_reference": reference, "platform_premise": "linux_x86_64_guarded_floating"},
                 {"line": 1, "column": 1}],
         ]);
         let primitive = project_float_ir_with_calls(
@@ -1951,11 +1951,9 @@ pub(crate) mod sum_source_tests {
             let syntax: syn::Block = syn::parse_str(else_less).expect("fixture source parses");
             assert!(block(&syntax, Tail::Function, Reader::CanonicalProjection).is_none(), "{else_less}");
         }
-        // The proof fragment keeps reading the same lowering: the
-        // value-position ifs of the numeric-suite fixture lower identically
-        // for the proof reader and the proof expander accepts the body as
-        // before. Their ordered word comparisons stay outside the canonical
-        // fragment, so that source keeps failing closed at the projection.
+        // The numeric-suite fixture uses ordered word comparisons and
+        // checked subtraction before its conditional shifts. Both readers
+        // must agree with the independently authored oracle body.
         let lowered = lower(CHECKED_U64_SOURCE, Reader::ProofFragment);
         assert!(lowered[0].as_array().unwrap().iter().any(|statement| {
             matches!(statement.as_array().map(Vec::as_slice),
@@ -1964,13 +1962,14 @@ pub(crate) mod sum_source_tests {
                         Some([inner, ..]) if inner == "if"))
         }));
         assert!(expand("Option<U64>", &lowered).is_ok());
-        assert!(project(CHECKED_U64_SOURCE,
-            &[("value".into(), BodyType::Float(FloatType::F80))],
-            BodyType::Option(Box::new(BodyType::Scalar(ScalarType::U64))))
-            .expect_err("ordered word comparisons stay outside the canonical fragment")
-            .to_string()
-            .contains("float operations require float operands"));
-            // The counted-loop evaluation of the word estimator: a canonical
+        let parameters = [("value".into(), BodyType::Float(FloatType::F80))];
+        let result = BodyType::Option(Box::new(BodyType::Scalar(ScalarType::U64)));
+        let historical = project_float_ir(&parameters, result.clone(), &lowered).unwrap();
+        let canonical = project(CHECKED_U64_SOURCE, &parameters, result).unwrap();
+        let expected = crate::float_oracle::control_flow_tests::checked_u64_body().body_hash().unwrap();
+        assert_eq!(historical.body_hash().unwrap(), expected);
+        assert_eq!(canonical.body_hash().unwrap(), expected);
+        // The counted-loop evaluation of the word estimator: a canonical
         // body with a counted while and local accumulation evaluates under
         // the bounded unrolling and agrees with the arithmetic reference.
         {

@@ -43,6 +43,10 @@ use crate::c_abi::{
     LINUX_X86_64_C_ABI, MACOS_AARCH64_C_ABI,
 };
 use crate::invalid;
+use crate::structure::{CopyPolicy, Declaration, MemberType};
+use crate::structure_layout::{
+    admit_exact_structure_rows, check_layout_closure, ByteOrder, ExactLayout, TargetAbiProfile,
+};
 use crate::Result;
 use serde::Serialize;
 use serde_json::Value;
@@ -215,6 +219,126 @@ pub fn selected_layout(geometry: RecordLayout, members: Vec<SelectedMember>) -> 
         }
     }
     Ok(SelectedLayout { geometry, members })
+}
+
+/// Layouts selected for a unified foreign declaration. The native emitter
+/// needs the exact pins as well as the ABI classifier's member descriptions.
+#[derive(Default)]
+pub struct ForeignLayouts {
+    pub exact: BTreeMap<String, ExactLayout>,
+    pub classified: BTreeMap<String, SelectedLayout>,
+}
+
+/// Admit the structure rows and select layouts for a foreign signature.
+/// Scalar signatures need no structure tables. Exact record geometry is
+/// currently registered for Linux x86_64 only. A macOS declaration must
+/// fail selection until that target has its own admitted layouts.
+pub fn foreign_layouts<'a>(
+    tables: &crate::Tables, abi: &str, kinds: impl Iterator<Item = &'a Value>,
+) -> Result<ForeignLayouts> {
+    let mut records = kinds.filter_map(|kind| kind.get("struct_impl_hash")?.as_str()).peekable();
+    if records.peek().is_none() {
+        return Ok(ForeignLayouts::default());
+    }
+    admitted_foreign_layouts(tables, &admit_exact_structure_rows(tables)?, abi, records)
+}
+
+/// Resolve only records crossing this boundary. A selected structure
+/// binding disambiguates multiple stored layouts of the same declaration.
+/// Inline records follow the enclosing layout's exact member pins.
+pub(crate) fn admitted_foreign_layouts<'a>(
+    tables: &crate::Tables, layouts: &BTreeMap<String, ExactLayout>, abi: &str,
+    records: impl Iterator<Item = &'a str>,
+) -> Result<ForeignLayouts> {
+    let declaration_for = |pin: &str| -> Result<Declaration> {
+        let row = tables["structures"].get(pin)
+            .ok_or_else(|| invalid(format!("missing structure pin {pin}")))?;
+        Ok(serde_json::from_value(row["canonical_declaration"].clone())?)
+    };
+    let mut selected = ForeignLayouts::default();
+    let profile = TargetAbiProfile { abi: abi.into(), version: 1 };
+    let mut roots = Vec::new();
+    for pin in records {
+        let declaration = declaration_for(pin)?;
+        let mut candidates = layouts.values().filter(|layout| {
+            layout.declaration_hash() == pin && layout.target_abi_profile() == &profile
+        });
+        let binding = tables["structure_bindings"].values().find(|row| {
+            row["structure_name"] == declaration.name
+                && row["target_abi_profile"]["abi"] == profile.abi
+                && row["target_abi_profile"]["version"] == profile.version
+        });
+        let layout = if let Some(binding) = binding {
+            let type_hash = binding["type_hash"].as_str().ok_or_else(|| invalid("missing structure type"))?;
+            let hash = &tables["structure_types"][type_hash]["layout_hash"];
+            candidates.find(|layout| layout.layout_hash() == hash)
+        } else {
+            let first = candidates.next();
+            if candidates.next().is_some() {
+                return Err(invalid(format!("ambiguous selected layout for {} on {abi}", declaration.name)));
+            }
+            first
+        }.ok_or_else(|| invalid(format!("missing selected layout for structure {pin} on {abi}")))?;
+        roots.push((layout.layout_hash(), declaration.name));
+    }
+    check_layout_closure(roots.clone(), |hash| layouts.get(hash))?;
+
+    // Classify nested records before their containers. Admission has
+    // already proved that the exact declaration and layout graphs close.
+    let mut pending: Vec<_> = roots.into_iter().map(|(hash, _)| (hash, false)).collect();
+    while let Some((hash, expanded)) = pending.pop() {
+        let layout = &layouts[hash];
+        let pin = layout.declaration_hash();
+        if selected.classified.contains_key(pin) {
+            continue;
+        }
+        let declaration = declaration_for(pin)?;
+        if declaration.copy_policy != CopyPolicy::Copyable {
+            return Err(invalid(format!("C record {} requires copy policy copyable", declaration.name)));
+        }
+        if !expanded {
+            pending.push((hash, true));
+            for name in declaration.parents.iter().map(|parent| &parent.name)
+                .chain(declaration.fields.iter().map(|field| &field.name))
+            {
+                if let Some(nested) = layout.nested_layout_hash(name) {
+                    pending.push((nested, false));
+                }
+            }
+            continue;
+        }
+        let mut members = Vec::new();
+        let aggregate = |pin: &str| SelectedMemberKind::Aggregate {
+            layout: Box::new(selected.classified[pin].clone()),
+        };
+        for parent in declaration.parents {
+            members.push(SelectedMember { name: parent.name, kind: aggregate(&parent.struct_impl_hash) });
+        }
+        for field in declaration.fields {
+            if layout.field_byte_order(&field.name) != ByteOrder::Host {
+                return Err(invalid("unified C import lowering requires native byte order"));
+            }
+            let kind = match field.kind {
+                MemberType::Structure { struct_impl_hash } => aggregate(&struct_impl_hash),
+                MemberType::Scalar(name) => {
+                    let (_, byte_size, byte_alignment) = c_scalar_type(&name)
+                        .ok_or_else(|| invalid(format!("unsupported C member {name}")))?;
+                    let class = if matches!(name.as_str(), "F32" | "F64") {
+                        ValueClass::Floating
+                    } else {
+                        ValueClass::Integer
+                    };
+                    SelectedMemberKind::Scalar { class, byte_size, byte_alignment }
+                }
+                MemberType::Constant { .. } => return Err(invalid("unsupported C enum field")),
+            };
+            members.push(SelectedMember { name: field.name, kind });
+        }
+        let classified = selected_layout(layout.geometry().clone(), members)?;
+        selected.classified.insert(pin.into(), classified);
+        selected.exact.insert(pin.into(), layout.clone());
+    }
+    Ok(selected)
 }
 
 /// The Function ABI Contract of one callable crossing the native boundary:

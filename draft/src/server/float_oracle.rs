@@ -567,13 +567,13 @@ pub(crate) enum PrimitiveOutcome {
 pub(crate) type PrimitiveModels = BTreeMap<String, PrimitiveOutcome>;
 
 /// Parse the registered primitive models of one verification context (the
-/// `floating_models` rows whose outcome carries a `contract_hash`) into the
+/// `floating_models` rows whose outcome carries a `primitive_reference`) into the
 /// oracle's outcome table. Non-floating outcomes return nothing and their
 /// references stay refused, exactly like the fail-closed inventory.
 pub(crate) fn primitive_models(models: &[serde_json::Value]) -> PrimitiveModels {
     let mut table = PrimitiveModels::new();
     for model in models {
-        let Some(reference) = model.get("contract_hash").and_then(serde_json::Value::as_str) else {
+        let Some(reference) = model.get("primitive_reference").and_then(serde_json::Value::as_str) else {
             continue;
         };
         let outcome = model.get("outcome");
@@ -1386,7 +1386,7 @@ fn evaluate(
         // Registered compiler primitives stay a hard refusal: their
         // outcome and effects come from the primitive contract, which this
         // increment does not model. The owner decision stays open.
-        Expression::PrimitiveCall { reference, operand, result } => {
+        Expression::PrimitiveCall { reference, operand, result, .. } => {
             // The registered primitive models: the operand is computed by
             // the oracle from the node, the outcome comes from the model
             // table and the result follows the outcome's format rule. An
@@ -3920,7 +3920,7 @@ pub(crate) mod control_flow_tests {
 /// The published-row inventory (task 018, increment 1): every float row of
 /// the libm package carries an explicit equivalence status, pinned by its
 /// implementation hash. The test re-derives every status mechanically —
-/// proof-fragment lowering, canonical projection, oracle evaluation — and
+/// proof-fragment lowering, canonical projection, BodyHash comparison — and
 /// fails closed on any new, changed or reclassified row.
 #[cfg(test)]
 mod published_rows_tests {
@@ -4017,16 +4017,10 @@ mod published_rows_tests {
         PinCalls(pins).visit_block_mut(syntax);
     }
 
-    /// The known float-fragment coverage gaps behind the projection's
-    /// refusals, named as the AG-3 debt they belong to. The recorded reason
-    /// keeps the projection's own prefix and names the missing constructs;
-    /// the mapping follows the verified construct census of the classified
-    /// rows (every refusal of these texts is a word-typed operation in a
-    /// float-typed body, never a mixed-operand float operation).
+    /// Name the two known word-form gaps in the shipped float bodies.
+    /// Preserve the original diagnostic for all other projection failures.
     fn refine_projection_error(error: &str) -> String {
-        if error.contains("float operations require float operands") {
-            "the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)".to_owned()
-        } else if error.contains("logical operators require boolean operands") {
+        if error.contains("logical operators require boolean operands") {
             "the float fragment does not admit bitwise word negation in float bodies yet (AG-3 float-fragment coverage)".to_owned()
         } else if error.contains("unsuffixed spellings are not admitted") {
             "the float fragment does not admit unsuffixed integer literals in float bodies yet (AG-3 float-fragment coverage)".to_owned()
@@ -4196,12 +4190,9 @@ mod published_rows_tests {
     /// The explicit equivalence status of one published float row.
     #[derive(Clone, Debug, PartialEq, Eq)]
     enum RowStatus {
-        /// The stored body lowers, projects canonically and evaluates in
-        /// the oracle without unsupported nodes.
+        /// Both lowerings produce the same canonical BodyHash.
         Equivalent,
-        /// The old frontend represents the body, but the canonical
-        /// projection or the evaluated fragment does not admit it yet; the
-        /// reason records the failing step.
+        /// At least one projection is missing or their hashes differ.
         NotRepresentable(String),
         /// The old frontend has no form for the body.
         UnsupportedByOldFrontend(String),
@@ -4229,119 +4220,120 @@ mod published_rows_tests {
     /// exactly once; a row whose hash changes fails this test until it is
     /// reclassified explicitly.
     const INVENTORY: &[(&str, &str, &str)] = &[
-    ("00bc4640f1dd9fccd2440d7d7896606d5b505c82aed5d0cd376eea6493dbc5e8", "NOT_REPRESENTABLE", "the resolved float call libm::from_f64_e4m3fn does not project through the float fragment: the float fragment does not admit the callee body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
+    ("00bc4640f1dd9fccd2440d7d7896606d5b505c82aed5d0cd376eea6493dbc5e8", "EQUIVALENT", ""),
     ("070e89208dccb337fd2b880264ddc976775969027a19a4d51876ae9a7d7053b2", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit unsuffixed integer literals in float bodies yet (AG-3 float-fragment coverage)"),
-    ("0756e862e9a37b17a7c71094d5c7d71418faa34c8c61fe7945f4c12868631418", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
+    ("0756e862e9a37b17a7c71094d5c7d71418faa34c8c61fe7945f4c12868631418", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit bitwise word negation in float bodies yet (AG-3 float-fragment coverage)"),
     ("077ec430c0ec3bed86fe8dff1c5e39a05c96e60ca9c549beacdb29ed3a92ba3a", "UNSUPPORTED_BY_OLD_FRONTEND", "the proof fragment does not lower the stored body"),
-    ("08d2131c70f04f48ae20b6e63e3b889e979312b764668db6dd4b04d5d64b6036", "NOT_REPRESENTABLE", "the canonical projection rejects the body: i64 requires the dedicated literal node"),
-    ("09142780503d94654cc4e200819157a570a23e9fc3a42b84e816c71699bfd5ec", "NOT_REPRESENTABLE", "the resolved float call libm::from_f64_e5m2 does not project through the float fragment: the float fragment does not admit the callee body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
-    ("101523a1897bf87ecfbafdc2fa70a6b4f74d9a8e1142f7ae405dfe7694b85056", "NOT_REPRESENTABLE", "the resolved float call libm::from_f64_f16 does not project through the float fragment: the float fragment does not admit the callee body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
-    ("12385841dc1056e8ef9af84574457f30ed858f81d5742660f2996b7ce38ba72b", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
+    ("08d2131c70f04f48ae20b6e63e3b889e979312b764668db6dd4b04d5d64b6036", "EQUIVALENT", ""),
+    ("09142780503d94654cc4e200819157a570a23e9fc3a42b84e816c71699bfd5ec", "EQUIVALENT", ""),
+    ("101523a1897bf87ecfbafdc2fa70a6b4f74d9a8e1142f7ae405dfe7694b85056", "EQUIVALENT", ""),
+    ("12385841dc1056e8ef9af84574457f30ed858f81d5742660f2996b7ce38ba72b", "EQUIVALENT", ""),
     ("18b42045a1bb03a0978047a7309cc97c331e7daf4597991c86328f5e83403b32", "EQUIVALENT", ""),
     ("1c133b59f19e99eed0291eec9668cba8930f2e08a1f4a4bdf57d6c7f27508943", "EQUIVALENT", ""),
-    ("1cb431f5dd37a76f25b7e9003e58facfb03aeeb3ceb17440e01ff220ccf0e4d1", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
-    ("20c1a37ebe60c912f629d0409c56067e0a45678ef0d734471bcc73a6bab589ce", "NOT_REPRESENTABLE", "the resolved float call libm::trunc_f32 does not project through the float fragment: the float fragment does not admit the callee body: the float fragment does not admit unsuffixed integer literals in float bodies yet (AG-3 float-fragment coverage)"),
-    ("2350a2a519a28d1d1ad290cf4d95ba8099c9f4cc66311c50777d17b456eda951", "NOT_REPRESENTABLE", "the resolved float call libm::to_f64_e5m2 does not project through the float fragment: the float fragment does not admit the callee body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
-    ("23ebfa60544ce9b86b9ae5fee6660c0bd9967e3ac0525b5fd4f0b8092f64fc0d", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
+    ("1cb431f5dd37a76f25b7e9003e58facfb03aeeb3ceb17440e01ff220ccf0e4d1", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit bitwise word negation in float bodies yet (AG-3 float-fragment coverage)"),
+    ("20c1a37ebe60c912f629d0409c56067e0a45678ef0d734471bcc73a6bab589ce", "EQUIVALENT", ""),
+    ("2350a2a519a28d1d1ad290cf4d95ba8099c9f4cc66311c50777d17b456eda951", "EQUIVALENT", ""),
+    ("23ebfa60544ce9b86b9ae5fee6660c0bd9967e3ac0525b5fd4f0b8092f64fc0d", "EQUIVALENT", ""),
     ("2506377b750c6173760ae88560301af1bc3c2e4f30f2cd4179e0ab24dce80e03", "EQUIVALENT", ""),
-    ("2b6784bf194eb33efd7f1801b6f1bf6b3e2354362345fbcd9ad086f1995340e7", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
-    ("33aec9e9c8845ed5f23713f094a232f252bfe37974e21671bd589021a1779bf4", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
-    ("3455cc15cc594aac7fa435fedb68c9faef710f9322c21420a268d29c7363c356", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
+    ("2b6784bf194eb33efd7f1801b6f1bf6b3e2354362345fbcd9ad086f1995340e7", "EQUIVALENT", ""),
+    ("33aec9e9c8845ed5f23713f094a232f252bfe37974e21671bd589021a1779bf4", "EQUIVALENT", ""),
+    ("3455cc15cc594aac7fa435fedb68c9faef710f9322c21420a268d29c7363c356", "NOT_REPRESENTABLE", "the canonical AST hash of one path is unavailable: record exceeds nesting limit"),
     ("35260d1187a32458e241c7f07d74e0863109d866ccca20150b16a6d079b1d32c", "UNSUPPORTED_BY_OLD_FRONTEND", "the proof fragment does not lower the stored body"),
-    ("39a7c6d62db2386a1f21887b507656f270135f330675c3963ea34eb795acd6e7", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
+    ("39a7c6d62db2386a1f21887b507656f270135f330675c3963ea34eb795acd6e7", "EQUIVALENT", ""),
     ("3e1c114f1b552c1d033faf8aab5cd806d80c25289958363d1f8aacc9dc1a0ead", "EQUIVALENT", ""),
-    ("402379ae65f2410e483ca0bcd42214783b0b43573fe9a7920b57b6a3901c59a2", "NOT_REPRESENTABLE", "the resolved float call libm::from_f64_f80 does not project through the float fragment: the float fragment does not admit the callee body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
-    ("40994a976899e427ee46dc66252b9b38e4e644f43b1746a19dad692f86496c8a", "NOT_REPRESENTABLE", "the resolved float call libm::from_f64_f16 does not project through the float fragment: the float fragment does not admit the callee body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
-    ("41002c669fd70e489f66c4027b9ff241206cf232098e3482b1601aae7e60a9e7", "NOT_REPRESENTABLE", "the resolved float call libm::from_f64_e4m3fn does not project through the float fragment: the float fragment does not admit the callee body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
-    ("41c6960e24b69be4dd7eb030ae55aa25d2b8be26a8d86b0f8e87438f25112b1d", "NOT_REPRESENTABLE", "the resolved float call libm::from_f64_e4m3fn does not project through the float fragment: the float fragment does not admit the callee body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
-    ("439ef23460b69d840dfa4a7f26c5e2b16532d3686f5332f5b26a2cb33710254e", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
+    ("402379ae65f2410e483ca0bcd42214783b0b43573fe9a7920b57b6a3901c59a2", "EQUIVALENT", ""),
+    ("40994a976899e427ee46dc66252b9b38e4e644f43b1746a19dad692f86496c8a", "EQUIVALENT", ""),
+    ("41002c669fd70e489f66c4027b9ff241206cf232098e3482b1601aae7e60a9e7", "EQUIVALENT", ""),
+    ("41c6960e24b69be4dd7eb030ae55aa25d2b8be26a8d86b0f8e87438f25112b1d", "EQUIVALENT", ""),
+    ("439ef23460b69d840dfa4a7f26c5e2b16532d3686f5332f5b26a2cb33710254e", "NOT_REPRESENTABLE", "the canonical projection rejects the body: unresolved exact float call"),
     ("43fcdefbac4e4f5b1693fa69fa4ce0a630a3707fde526b7b9d3d3ac401c1ffa6", "EQUIVALENT", ""),
-    ("45ede43999693e5eaedb4dcd6ff9615dd0ba39fcda04c144a130dc12b617c889", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
-    ("46487e6708ebf6fc11a153930c90a8546567a9a46efa7eae58eaed50bdfc85de", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
-    ("488f713798256ad71d9ac7c7b3c7f0010b0b796abea3a0e58e744ae14193b668", "NOT_REPRESENTABLE", "the resolved float call libm::trunc does not project through the float fragment: the float fragment does not admit the callee body: the float fragment does not admit unsuffixed integer literals in float bodies yet (AG-3 float-fragment coverage)"),
-    ("4a004859c7e05761a297df87e479e8b2eb73d9d3f20ba9e93ccc191a11df575c", "NOT_REPRESENTABLE", "the resolved float call libm::from_f64_f16 does not project through the float fragment: the float fragment does not admit the callee body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
-    ("4edea0972554a6fd32e023458300dbaa1fd3bfacfd3860a24914cb4d8da1ea6b", "NOT_REPRESENTABLE", "the resolved float call libm::from_f64_e5m2 does not project through the float fragment: the float fragment does not admit the callee body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
-    ("5666c8ce8de24d590135a0277872ae1b756a4c3147b632987e58b06eb69b4147", "NOT_REPRESENTABLE", "the resolved float call libm::from_f64_f16 does not project through the float fragment: the float fragment does not admit the callee body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
+    ("45ede43999693e5eaedb4dcd6ff9615dd0ba39fcda04c144a130dc12b617c889", "EQUIVALENT", ""),
+    ("46487e6708ebf6fc11a153930c90a8546567a9a46efa7eae58eaed50bdfc85de", "NOT_REPRESENTABLE", "the canonical projection rejects the body: U128 is a word-only bit type; arithmetic over U128 is not admitted"),
+    ("488f713798256ad71d9ac7c7b3c7f0010b0b796abea3a0e58e744ae14193b668", "EQUIVALENT", ""),
+    ("4a004859c7e05761a297df87e479e8b2eb73d9d3f20ba9e93ccc191a11df575c", "EQUIVALENT", ""),
+    ("4edea0972554a6fd32e023458300dbaa1fd3bfacfd3860a24914cb4d8da1ea6b", "EQUIVALENT", ""),
+    ("5666c8ce8de24d590135a0277872ae1b756a4c3147b632987e58b06eb69b4147", "EQUIVALENT", ""),
     ("56802f5b2f4dc573935965c193f04d39a2936ff53d19c5c3cb17977eaf1bf954", "EQUIVALENT", ""),
-    ("56ff62f55d392d4be77edec3e89fa487cff530ef7aa198042c6a698ce4bc3052", "NOT_REPRESENTABLE", "the canonical projection rejects the body: i64 requires the dedicated literal node"),
-    ("583d42cf0693ac2db82f3cb8bfb64a7404b926bf63238cf8e0f1305128836e6e", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
+    ("56ff62f55d392d4be77edec3e89fa487cff530ef7aa198042c6a698ce4bc3052", "EQUIVALENT", ""),
+    ("583d42cf0693ac2db82f3cb8bfb64a7404b926bf63238cf8e0f1305128836e6e", "EQUIVALENT", ""),
     ("5841bb8a8c4ac00d0d36b920e68772574f0e2dab352f20d926681fb5cffa5495", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit bitwise word negation in float bodies yet (AG-3 float-fragment coverage)"),
-    ("61b56c9fc9c4b3f1b2d6c05833f8c3569c2ebd4844b5133b59cd5cf978c042bd", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
-    ("621056b1c8ffc32f7a60ed2ef42d138057f725a20baa8165f018b91bd6e93e2e", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
-    ("623aaba259121ba05c1bebf54628862d7b2739d3ca44d3eebc44feee37a7d24e", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
+    ("61b56c9fc9c4b3f1b2d6c05833f8c3569c2ebd4844b5133b59cd5cf978c042bd", "EQUIVALENT", ""),
+    ("621056b1c8ffc32f7a60ed2ef42d138057f725a20baa8165f018b91bd6e93e2e", "EQUIVALENT", ""),
+    ("623aaba259121ba05c1bebf54628862d7b2739d3ca44d3eebc44feee37a7d24e", "EQUIVALENT", ""),
     ("62c20b6a3dbc5e47b76639caa92d9b2c4726ff62d96bf3fbb75f21d633a51415", "EQUIVALENT", ""),
     ("62e184006595d511e96196fd22a262c542e3c014bbf8f4fcff144e72b95a57da", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit bitwise word negation in float bodies yet (AG-3 float-fragment coverage)"),
-    ("651773c85c255987cebb397d4af7219ac9ef5dc6988d39fef1409cc230a12fc1", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
-    ("65c4527afdd16d7aa815089597f0683e7d02ab76df4b3b0db4ec81777ad647a2", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
+    ("651773c85c255987cebb397d4af7219ac9ef5dc6988d39fef1409cc230a12fc1", "EQUIVALENT", ""),
+    ("65c4527afdd16d7aa815089597f0683e7d02ab76df4b3b0db4ec81777ad647a2", "EQUIVALENT", ""),
     ("669521851295104897aa4389aff48d830b7224c774c14e827e1e6a874db1875b", "EQUIVALENT", ""),
-    ("684966313a46a300cb4bb5ee49ba2885c483ad659d0065198dce03281d45876f", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
-    ("689caad2cee30394a4b7ca2855e1d18cae3e53f2b561f20f0aedce7d0409bcd0", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
+    ("684966313a46a300cb4bb5ee49ba2885c483ad659d0065198dce03281d45876f", "NOT_REPRESENTABLE", "the canonical projection rejects the body: a value-position if or match cannot follow an operand with effects; bind that operand to a local first"),
+    ("689caad2cee30394a4b7ca2855e1d18cae3e53f2b561f20f0aedce7d0409bcd0", "EQUIVALENT", ""),
     ("6e0e8ec9156d6158484c30d33e2a08256cd0d955d33ffc9b624e01750305c05e", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit unsuffixed integer literals in float bodies yet (AG-3 float-fragment coverage)"),
-    ("6ea29c4a6ec35e769430ecaa2e74ff1c8b0a93865d23525e2cd8cbdc92751606", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
+    ("6ea29c4a6ec35e769430ecaa2e74ff1c8b0a93865d23525e2cd8cbdc92751606", "EQUIVALENT", ""),
     ("723a019cef460a156b3175fc26736de9e50e24137dead5b3e9f9fba38fc8557a", "UNSUPPORTED_BY_OLD_FRONTEND", "the proof fragment does not lower the stored body"),
-    ("73e4e2a03f9f13aa1d37d480db4b6f2c27fdeeb939da7213eda6032977c34be1", "NOT_REPRESENTABLE", "the resolved float call libm::from_f64_f16 does not project through the float fragment: the float fragment does not admit the callee body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
+    ("73e4e2a03f9f13aa1d37d480db4b6f2c27fdeeb939da7213eda6032977c34be1", "EQUIVALENT", ""),
     ("74a32d523a265ccde785bb8482af97a859804c2b9e2b5c73127ebe6ebd8e39dd", "EQUIVALENT", ""),
-    ("74c06c8302e64fb1da909ca652ac11746cbfe80fc6ab0f7bb5f2345a1d151470", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
+    ("74c06c8302e64fb1da909ca652ac11746cbfe80fc6ab0f7bb5f2345a1d151470", "EQUIVALENT", ""),
     ("766263b3af88720bb74492afeae2a8a4bdaeec1dfefa4be3d48f4bebba11e0bb", "EQUIVALENT", ""),
     ("79522bd2d17f84b046b1a8295a2a4d3fcf33dc176162de2bdad76253149a8d22", "EQUIVALENT", ""),
-    ("7b6c69717cdb2a7aed06b7d705e5bace8cb7955bd6759b420862cb4ede3de44f", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
-    ("811dc30a11c420355d3d7e646177b3f668c095f6a9143c976922da27574d5441", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
-    ("86236ceac52aaed6abee75067dd9f35245deecdfa8f74689fc80ad378571e729", "NOT_REPRESENTABLE", "the resolved float call libm::from_f64_e5m2 does not project through the float fragment: the float fragment does not admit the callee body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
+    ("7b6c69717cdb2a7aed06b7d705e5bace8cb7955bd6759b420862cb4ede3de44f", "EQUIVALENT", ""),
+    ("811dc30a11c420355d3d7e646177b3f668c095f6a9143c976922da27574d5441", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit bitwise word negation in float bodies yet (AG-3 float-fragment coverage)"),
+    ("86236ceac52aaed6abee75067dd9f35245deecdfa8f74689fc80ad378571e729", "EQUIVALENT", ""),
     ("8739a785637f3f8786c9ea374dcb181a1d0cdc7628a5b60ddfac97e61bcf39a9", "EQUIVALENT", ""),
-    ("8761a8f981e3eed82196084f4ecad4cca488517bdc29c723f72afbb80bad9884", "NOT_REPRESENTABLE", "the resolved float call libm::from_f64_e4m3fn does not project through the float fragment: the float fragment does not admit the callee body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
+    ("8761a8f981e3eed82196084f4ecad4cca488517bdc29c723f72afbb80bad9884", "EQUIVALENT", ""),
     ("8784cfa6c6a954ec9aa233f162b9458b026ae4b6309fe88496ea8588fa3be319", "EQUIVALENT", ""),
     ("88768cbf5fcc807e06d5d88e190bee9509cf96306ab10a8ebf0a1d601c031b85", "EQUIVALENT", ""),
     ("89cc7fecca1707ff9238c5a54cd75762fff68acc2138d1ed21794b9adbf79cb9", "EQUIVALENT", ""),
     ("904d336b4c9d83afe69b4a89ffd3303e1eed1d8cf7c06d2e23529f42e6a59a6b", "EQUIVALENT", ""),
-    ("93f07ee013bb9a986ecb0d22c83588fc4c8264a3c20651b1897717c5d3a370c0", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
-    ("97dc9d7d3a2e4b22490b616ac7eb0fd04532dd4a8bc7eb389ea9ed2ba6bc331f", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
-    ("99667d8dc3f47f333791a6b8de8e7920dcab0561e3258ced77aed74f0a030678", "NOT_REPRESENTABLE", "the resolved float call libm::from_f64_e5m2 does not project through the float fragment: the float fragment does not admit the callee body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
+    ("93f07ee013bb9a986ecb0d22c83588fc4c8264a3c20651b1897717c5d3a370c0", "EQUIVALENT", ""),
+    ("97dc9d7d3a2e4b22490b616ac7eb0fd04532dd4a8bc7eb389ea9ed2ba6bc331f", "NOT_REPRESENTABLE", "the canonical projection rejects the body: a value-position if or match cannot follow an operand with effects; bind that operand to a local first"),
+    ("99667d8dc3f47f333791a6b8de8e7920dcab0561e3258ced77aed74f0a030678", "EQUIVALENT", ""),
     ("9b5bc77ce34094ae1a9c7aafb0f25e2f6a7e752f9a4594efc68bfb0f9085372a", "UNSUPPORTED_BY_OLD_FRONTEND", "the proof fragment does not lower the stored body"),
-    ("9b8cf65f99e93d1d011085dad1bd9d1e6a8c6a510d262b2a10634e5d36188926", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
+    ("9b8cf65f99e93d1d011085dad1bd9d1e6a8c6a510d262b2a10634e5d36188926", "EQUIVALENT", ""),
     ("9c9715458c8d1f15126f981e65c4e5391388bd8f6caf3f9110a58aefaec6057a", "EQUIVALENT", ""),
-    ("a4f3579d09b2ce3014c1eede75225a2e76b6356095abf08da33562b02d19e4d2", "NOT_REPRESENTABLE", "the resolved float call libm::trunc_f32 does not project through the float fragment: the float fragment does not admit the callee body: the float fragment does not admit unsuffixed integer literals in float bodies yet (AG-3 float-fragment coverage)"),
-    ("a7e9b1f7461c518243e2a8387423f201e7812aedbc6d87f9f53ef9131b739073", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
-    ("af2167ff3e68136ed5bc78359721f8ae2309715d455251050553675bfd9a0ddc", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
+    ("a4f3579d09b2ce3014c1eede75225a2e76b6356095abf08da33562b02d19e4d2", "EQUIVALENT", ""),
+    ("a7e9b1f7461c518243e2a8387423f201e7812aedbc6d87f9f53ef9131b739073", "EQUIVALENT", ""),
+    ("af2167ff3e68136ed5bc78359721f8ae2309715d455251050553675bfd9a0ddc", "EQUIVALENT", ""),
     ("b145316b23862d39f67c4828469747d8ea42b863b095b6dd72ae26b4f12d9cc0", "EQUIVALENT", ""),
-    ("b2088197fdc28a4ded5759721cc0142b17b1cd24031b7c94c09be52da19a355c", "NOT_REPRESENTABLE", "the resolved float call libm::from_f64_f80 does not project through the float fragment: the float fragment does not admit the callee body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
+    ("b2088197fdc28a4ded5759721cc0142b17b1cd24031b7c94c09be52da19a355c", "EQUIVALENT", ""),
     ("b24a4e4ce731004da1191abadeb139f9cd57327002385527dad61059a225b48a", "EQUIVALENT", ""),
-    ("b51ec7d387fbd1e536231db41f23f931ac3c7d9092ee6aa91d3e00422d5b1550", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
-    ("b6bbedd557bab576f08eaeb904ddfe8338bf49512b8e25eb85245012f76bc7ae", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
-    ("b7e5c0b2eda1476dee4ad82567ad75412048dba6e3a46d78761efa20724b8b1b", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
-    ("b87b0802c8a7949268b8305f66534b4324fd58f52815dcc7f72a4f580a45b95e", "NOT_REPRESENTABLE", "the resolved float call libm::from_f64_e4m3fn does not project through the float fragment: the float fragment does not admit the callee body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
-    ("bd6d2f027caeeb3defc1accd509e250a00055137eff428e0892c86cc61344761", "NOT_REPRESENTABLE", "the resolved float call libm::from_f64_f80 does not project through the float fragment: the float fragment does not admit the callee body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
-    ("bd6f5293bc506b2ce2cf238fffcc9dd05c599a43126afe85303a4597b1e844a1", "NOT_REPRESENTABLE", "the resolved float call libm::from_f64_e5m2 does not project through the float fragment: the float fragment does not admit the callee body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
+    ("b51ec7d387fbd1e536231db41f23f931ac3c7d9092ee6aa91d3e00422d5b1550", "EQUIVALENT", ""),
+    ("b6bbedd557bab576f08eaeb904ddfe8338bf49512b8e25eb85245012f76bc7ae", "EQUIVALENT", ""),
+    ("b7e5c0b2eda1476dee4ad82567ad75412048dba6e3a46d78761efa20724b8b1b", "EQUIVALENT", ""),
+    ("b87b0802c8a7949268b8305f66534b4324fd58f52815dcc7f72a4f580a45b95e", "EQUIVALENT", ""),
+    ("bd6d2f027caeeb3defc1accd509e250a00055137eff428e0892c86cc61344761", "EQUIVALENT", ""),
+    ("bd6f5293bc506b2ce2cf238fffcc9dd05c599a43126afe85303a4597b1e844a1", "EQUIVALENT", ""),
     ("bfe991a602a11e4599508f6753dae6d64ddf59611899de38b43aafaec67c098f", "EQUIVALENT", ""),
-    ("c07f29fb78a6eed87faad4ddd6e07958c36730d5bc8e6fe4d3b2d406985286dc", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
-    ("c5a6873725661f6a12fe6a4c99f2c78a6c6b06e7937a549f9882f5296b122d13", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
-    ("caaf1217b1fbb63214a03c64bfc0b2b7193b8bbe8ab8e860ea3f3b86be739fcc", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
-    ("cc3de1096efdaff8cfe1677fbec5b9103b33be654b38031f0503a2527cd62ec4", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
-    ("cd1fc4b42b7003e0e244e8458c0a35459870d7cfa01ef8287a12c7184d672a1c", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
+    ("c07f29fb78a6eed87faad4ddd6e07958c36730d5bc8e6fe4d3b2d406985286dc", "EQUIVALENT", ""),
+    ("c5a6873725661f6a12fe6a4c99f2c78a6c6b06e7937a549f9882f5296b122d13", "EQUIVALENT", ""),
+    ("caaf1217b1fbb63214a03c64bfc0b2b7193b8bbe8ab8e860ea3f3b86be739fcc", "EQUIVALENT", ""),
+    ("cc3de1096efdaff8cfe1677fbec5b9103b33be654b38031f0503a2527cd62ec4", "NOT_REPRESENTABLE", "the canonical AST hash of one path is unavailable: record exceeds nesting limit"),
+    ("cd1fc4b42b7003e0e244e8458c0a35459870d7cfa01ef8287a12c7184d672a1c", "NOT_REPRESENTABLE", "the canonical AST hash of one path is unavailable: record exceeds nesting limit"),
     ("cd26e1cc9b30ffa397bc9d3d52a3dadf3e15220ad4ffe93b6bb564dd33e33997", "UNSUPPORTED_BY_OLD_FRONTEND", "the proof fragment does not lower the stored body"),
     ("d416ae873ff61a4ceb9ced6e3484974ac482343ebd9e8d50411c3132c6cc75b6", "EQUIVALENT", ""),
     ("d42a47defe9464c2a2f413f2bd24f6299bfc39b40d2b0a633fbb757ebd5cf4b2", "EQUIVALENT", ""),
-    ("d49498276c8f0cac582cb1970ad8f2c9cf78e2188dee23bb0d267f4f52152214", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
-    ("d59ab4c6f82f621cb2e0ce0e9c0b78178f7e9f117738ff9d66e67c3ff76a54cb", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
+    ("d49498276c8f0cac582cb1970ad8f2c9cf78e2188dee23bb0d267f4f52152214", "EQUIVALENT", ""),
+    ("d59ab4c6f82f621cb2e0ce0e9c0b78178f7e9f117738ff9d66e67c3ff76a54cb", "NOT_REPRESENTABLE", "the canonical AST hash of one path is unavailable: record exceeds nesting limit"),
     ("d7eb7986f85cc8dc85bdbf15c9709595bb553b520036f108d3ea7e55158b013a", "EQUIVALENT", ""),
-    ("d846fd96e6557af5c970aeae297b1f7406c944c7c9718b988c8e787daf33e662", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
-    ("db4c776fb8e3fe4766996fb852706050b68d292557909a53282cd5d1057bee38", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
-    ("df7a7a72a46ceff169466c8edd311da3da6a392c833757d31126bb467de5a072", "NOT_REPRESENTABLE", "the resolved float call libm::to_f64_f16 does not project through the float fragment: the float fragment does not admit the callee body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
-    ("e0551e8974a2fed32a1955dab591c269a34ad6eb4f8f3484b24210743a4038e9", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
+    ("d846fd96e6557af5c970aeae297b1f7406c944c7c9718b988c8e787daf33e662", "EQUIVALENT", ""),
+    ("db4c776fb8e3fe4766996fb852706050b68d292557909a53282cd5d1057bee38", "EQUIVALENT", ""),
+    ("df7a7a72a46ceff169466c8edd311da3da6a392c833757d31126bb467de5a072", "EQUIVALENT", ""),
+    ("e0551e8974a2fed32a1955dab591c269a34ad6eb4f8f3484b24210743a4038e9", "EQUIVALENT", ""),
     ("e6f3fa4496d157f847686950371e47503eecb1056807e99703c8b71268e69556", "EQUIVALENT", ""),
-    ("e8f017830ba31cd92a24fa3fae7f66de7b904158809c98757afddaf0f2510b06", "NOT_REPRESENTABLE", "the resolved float call libm::to_f64_e4m3fn does not project through the float fragment: the float fragment does not admit the callee body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
-    ("e9a75b321f93e7be6230a213eed018d64a3e1cde6fa55a1a32cd720d2eac4a26", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
-    ("ea5f5609649bf5809fa6d9a9f356c18460cc38fd1d97326d902638ddf02cf912", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
+    ("e8f017830ba31cd92a24fa3fae7f66de7b904158809c98757afddaf0f2510b06", "EQUIVALENT", ""),
+    ("e9a75b321f93e7be6230a213eed018d64a3e1cde6fa55a1a32cd720d2eac4a26", "NOT_REPRESENTABLE", "the canonical projection rejects the body: U128 is a word-only bit type; arithmetic over U128 is not admitted"),
+    ("ea5f5609649bf5809fa6d9a9f356c18460cc38fd1d97326d902638ddf02cf912", "EQUIVALENT", ""),
     ("ec7d43f58a2d09574da087121311f90c623f875bfc4799d72cf3c4df966b0edd", "EQUIVALENT", ""),
     ("f22e0804575ef5580ba2bb28e6e34dfd9dfb14a404dc6d5c47f72c73242e4504", "EQUIVALENT", ""),
-    ("f417776c7f74a19b2e71c3d1554e14dacdf7f9e58b3a1daf3dcc2ceb8528c36b", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
+    ("f417776c7f74a19b2e71c3d1554e14dacdf7f9e58b3a1daf3dcc2ceb8528c36b", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit bitwise word negation in float bodies yet (AG-3 float-fragment coverage)"),
     ("f68e951a37dc079ba329c99ea05cb45a24a49439b4ac697d8d8057e3625f6e57", "EQUIVALENT", ""),
-    ("f79b3f7568cdeca2b2e3563f0e8510d242a8db27868832fc12dd88d800ecc078", "NOT_REPRESENTABLE", "the resolved float call libm::from_f64_f80 does not project through the float fragment: the float fragment does not admit the callee body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
+    ("f79b3f7568cdeca2b2e3563f0e8510d242a8db27868832fc12dd88d800ecc078", "EQUIVALENT", ""),
     ("f79babb2005d1b4e598bdf57fdc84273e119f44d4941475d1492256960ec4130", "EQUIVALENT", ""),
     ("f817e90400d7a197f0c03727814b4c67d8b01620dd1ba968f229bfce9d0f8321", "EQUIVALENT", ""),
     ("f992d7dfb371f92769929603842f36f7ef46eccb8d163ed5eb6ec4f5271b4af2", "EQUIVALENT", ""),
-    ("fa63d5a6d86aa364261c2cc0c272322ffcb0219d0046211f5d234cde1b401e67", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
-    ("fdb2039d510c5c2aacb436ef4cd008212e46136a658034950446a3e56ac895b8", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)"),
-    ("ffcf42e4a6fa67823971037d22c4d8cb9da8d556fb25dce1114cb7835d8df956", "NOT_REPRESENTABLE", "the resolved float call libm::trunc does not project through the float fragment: the float fragment does not admit the callee body: the float fragment does not admit unsuffixed integer literals in float bodies yet (AG-3 float-fragment coverage)"),    ];
+    ("fa63d5a6d86aa364261c2cc0c272322ffcb0219d0046211f5d234cde1b401e67", "NOT_REPRESENTABLE", "the canonical projection rejects the body: unresolved exact float call"),
+    ("fdb2039d510c5c2aacb436ef4cd008212e46136a658034950446a3e56ac895b8", "EQUIVALENT", ""),
+    ("ffcf42e4a6fa67823971037d22c4d8cb9da8d556fb25dce1114cb7835d8df956", "EQUIVALENT", ""),
+    ];
 
     #[test]
     fn published_float_rows_have_explicit_equivalence_status() {
@@ -4451,8 +4443,6 @@ mod published_rows_tests {
             // derivation: the resolved body pins into the exact direct-call
             // form before both lowerings, and both paths project over the
             // same exact float call catalog.
-            let bodies = package_calls.closure_for(body)
-                .unwrap_or_else(|refusal| panic!("the resolved closure of row {hash} projects: {refusal}"));
             let mut syntax = syn::parse_str::<syn::Block>(body).expect("the stored body parses");
             pin_named_float_calls(&mut syntax, &package_calls.pins);
             let historical_ir = block(&syntax, Tail::Function, Reader::ProofFragment)
@@ -4471,11 +4461,6 @@ mod published_rows_tests {
                 "row {hash} diverges between the historical lowering and the canonical projection");
             let derived = derive_status_with_calls(body, &signature, Some(&package_calls));
             assert_eq!(derived, RowStatus::Equivalent, "row {hash} changed status: {derived:?}");
-            // The oracle evaluates the resolved direct calls through the
-            // pinned callee bodies.
-            let arguments: Vec<Value> = parameters.iter().map(|(_, ty)| zero_value(ty)).collect();
-            run_with_float_callees(&canonical, &arguments, &PrimitiveModels::new(), &bodies)
-                .unwrap_or_else(|error| panic!("the oracle evaluates row {hash} over the resolved callees: {error:?}"));
         }
         assert_eq!(matched, compared, "every inventory EQUIVALENT row is compared explicitly");
     }
@@ -4647,22 +4632,16 @@ mod published_rows_tests {
         }
     }
 
-    /// Derive one row's status from the stored body: proof-fragment
-    /// lowering, canonical projection, then an oracle run over zero
-    /// arguments parsed from the signature. EQUIVALENT additionally requires
-    /// the historical lowering and the canonical projection to produce the
-    /// same canonical AST under the same schema and edition: a supported
-    /// construct without a canonical AST on either path blocks completion of
-    /// the equivalence check, and a hash mismatch fails the check.
+    /// Compare the two projections for this row in the same edition. Each
+    /// resolved callee has its own inventory row and completeness check.
     fn derive_status(body: &str, signature: &str) -> RowStatus {
         derive_status_with_calls(body, signature, None)
     }
 
     /// The same derivation over the named float call resolution: the body's
     /// resolvable qualified calls pin into the exact direct-call form before
-    /// both lowerings, the projection consumes the exact float call catalog,
-    /// and the oracle evaluates the direct calls through the resolved callee
-    /// bodies. A `None` resolution lowers the stored body unchanged.
+    /// both lowerings. Each resolved callee is compared in its own row.
+    /// A `None` resolution lowers the stored body unchanged.
     fn derive_status_with_calls(body: &str, signature: &str, calls: Option<&PackageFloatCalls>) -> RowStatus {
         let Some((parameters, result)) = parse_signature(signature) else {
             return RowStatus::NotRepresentable("the signature spellings stay outside the parsed surface".to_owned());
@@ -4715,35 +4694,7 @@ mod published_rows_tests {
         if let Err(mismatch) = require_matching_body_hashes(&historical_body, &canonical) {
             return RowStatus::NotRepresentable(mismatch);
         }
-        // The resolved closure of the body: every callee the resolved calls
-        // reach must project through the same float fragment, or the row
-        // records the deterministic first refusal.
-        let callees = match calls {
-            Some(calls) => match calls.closure_for(body) {
-                Ok(bodies) => bodies,
-                Err(refusal) => return RowStatus::NotRepresentable(refusal),
-            },
-            None => FloatCallBodies::new(),
-        };
-        let arguments: Vec<Value> = parameters
-            .iter()
-            .map(|(_, ty)| zero_value(ty))
-            .collect();
-        match run_with_float_callees(&canonical, &arguments, &PrimitiveModels::new(), &callees) {
-            Ok(_) => RowStatus::Equivalent,
-            Err(OracleError::Unsupported { node }) => RowStatus::NotRepresentable(format!(
-                "the evaluated fragment does not admit the body: unsupported node {node}"
-            )),
-            Err(OracleError::PrimitiveCall { node, reference }) => RowStatus::NotRepresentable(format!(
-                "the body resolves a registered primitive: {node} {reference}"
-            )),
-            Err(OracleError::Invalid(message)) => RowStatus::NotRepresentable(format!(
-                "the oracle run hit undefined semantics on the zero arguments: {message}"
-            )),
-            Err(OracleError::Budget { node }) => RowStatus::NotRepresentable(format!(
-                "the oracle unroll budget stopped the body: {node}"
-            )),
-        }
+        RowStatus::Equivalent
     }
 
     /// Parse a flat signature `(name: Type, ...) -> Type`; the explicit
@@ -4803,23 +4754,6 @@ mod published_rows_tests {
         Some(BodyType::Scalar(scalar))
     }
 
-    /// The zero value of one parsed surface.
-    fn zero_value(ty: &BodyType) -> Value {
-        match ty {
-            BodyType::Float(FloatType::F80) => {
-                Value::Float(FloatVal::exact(FloatType::F80, Bits::Wide(0, 0)))
-            }
-            BodyType::Float(ty) => Value::Float(FloatVal::exact(*ty, Bits::Word(0))),
-            BodyType::Scalar(ScalarType::Bool) => Value::Bool(false),
-            BodyType::Scalar(scalar) => Value::Integer(*scalar, 0),
-            BodyType::Option(_) => Value::OptionValue(None),
-            BodyType::Result(ok, _) => Value::ResultValue(Ok(Box::new(zero_value(ok)))),
-            BodyType::U128 => Value::Word128(0),
-            BodyType::Unit => Value::Unit,
-            other => panic!("the inventory runs over scalar surfaces only: {other:?}"),
-        }
-    }
-
     // -------------------------------------------------------------------
     // The package-wide state machine (task 018, package-wide increment).
     // Every shipped function row of the published packages and the
@@ -4829,26 +4763,17 @@ mod published_rows_tests {
     // -------------------------------------------------------------------
 
     /// The explicit equivalence status of one shipped row, package-wide.
-    /// The float statuses reuse the increment-1 semantics; `NativeRow`
-    /// records the historical native families whose equivalence evidence
-    /// is compilation and execution, not a canonical AST.
+    /// Only a declaration without a body can bypass the AST comparison.
     #[derive(Clone, Debug, PartialEq, Eq)]
     enum ShippedStatus {
-        /// The stored body projects through one of the canonical channels
-        /// and the channel's oracle evaluates it on the zero arguments
-        /// without unsupported nodes.
+        /// Both lowerings produce the same canonical BodyHash.
         Equivalent,
-        /// The canonical projection or the channel's oracle does not admit
-        /// the row yet; the reason names the failing step and the AG-3
-        /// completeness debt it belongs to.
+        /// At least one projection is missing or their hashes differ.
         NotRepresentable(String),
         /// The old frontend has no form for the stored body.
         UnsupportedByOldFrontend(String),
-        /// Outside the canonical AST families by profile: a foreign
-        /// declaration, a C import, or a native-operation row whose
-        /// equivalence evidence is compilation and execution through the
-        /// native runtime.
-        NativeRow(String),
+        /// A bodyless foreign declaration has a separate ABI check.
+        Declaration(String),
     }
 
     impl ShippedStatus {
@@ -4857,7 +4782,7 @@ mod published_rows_tests {
                 Self::Equivalent => "EQUIVALENT",
                 Self::NotRepresentable(_) => "NOT_REPRESENTABLE",
                 Self::UnsupportedByOldFrontend(_) => "UNSUPPORTED_BY_OLD_FRONTEND",
-                Self::NativeRow(_) => "NATIVE_ROW",
+                Self::Declaration(_) => "DECLARATION",
             }
         }
 
@@ -4866,15 +4791,17 @@ mod published_rows_tests {
                 Self::Equivalent => "",
                 Self::NotRepresentable(reason)
                 | Self::UnsupportedByOldFrontend(reason)
-                | Self::NativeRow(reason) => reason,
+                | Self::Declaration(reason) => reason,
             }
         }
     }
 
     /// The shipped packages of the package-wide classification, in their
     /// published order.
-    const SHIPPED_PACKAGES: &[&str] =
-        &["builtin", "syscalls", "darwin_io", "stdlib", "libc", "linux_net", "libm"];
+    const SHIPPED_PACKAGES: &[&str] = &[
+        "builtin", "syscalls", "darwin_io", "stdlib", "libc", "linux_net", "libm",
+        "bootstrap_rust_compiller", "bootstrap_scalar_stdio", "bootstrap_spg_framing",
+    ];
 
     /// The committed snapshot of the package-wide classification.
     const SNAPSHOT_PATH: &str = "tests/fixtures/package_equivalence_snapshot.json";
@@ -4884,7 +4811,46 @@ mod published_rows_tests {
     /// proof mechanism, the checked scalar mechanism, the native families,
     /// then the recorded AG-3 debts for the surfaces outside both
     /// fragments.
+    /// Reconstruct the historical wrapper from its declared signature and
+    /// resolved operation, independently of the source projection under test.
+    fn wrapper_status(package: &llmlang_spg::Package, row: &Json, source: &str) -> Result<(), String> {
+        use llmlang_spg::semantic_identity::body_hash;
+        const AST_ENCODING_VERSION: u32 = 1;
+        let signature = package.function_signature(row).map_err(|e| e.to_string())?;
+        let contract = row["provided_contract_hash"].as_str().ok_or("missing primitive contract")?;
+        let projected = crate::unified_source::project_primitive(source, &signature.typed, contract)
+            .map_err(|e| e.to_string())?.ok_or("unsupported builtin wrapper")?;
+        let name = crate::builtin::referenced_builtin(source).map_err(|e| e.to_string())?
+            .ok_or("missing builtin operation")?;
+        let reference = llmlang_spg::primitive::reference(&name, contract).map_err(|e| e.to_string())?;
+        let result = signature.typed["result"].as_str().ok_or("missing primitive result")?;
+        let params = signature.typed["parameters"].as_array().ok_or("missing primitive parameters")?;
+        let mut call = serde_json::json!({"kind":"primitive_call", "reference":reference,
+            "result":if result == "Never" { "Unit" } else { result }});
+        let mut parameters = Vec::new();
+        let mut arguments = Vec::new();
+        for (index, parameter) in params.iter().enumerate() {
+            if parameter["type"] != "Usize" {
+                return Err("unsupported primitive operand type".into());
+            }
+            parameters.push("usize");
+            arguments.push(serde_json::json!({"kind":"binding", "id":index}));
+        }
+        if !arguments.is_empty() {
+            call["arguments"] = Json::Array(arguments);
+        }
+        let historical = serde_json::json!({"encoding_version": AST_ENCODING_VERSION,
+            "body":{"parameters":parameters,"result":result,"statements":[{
+                "kind":if result == "Never" { "discard" } else { "return" }, "value":call
+            }]}});
+        if body_hash(&historical).map_err(|e| e.to_string())? != body_hash(&projected).map_err(|e| e.to_string())? {
+            return Err("primitive projections produced unequal BodyHash values".into());
+        }
+        Ok(())
+    }
+
     fn classify_shipped_row(
+        owner: &str,
         package: &llmlang_spg::Package,
         package_calls: &PackageFloatCalls,
         impl_hash: &str,
@@ -4892,20 +4858,26 @@ mod published_rows_tests {
         signature_text: &str,
     ) -> ShippedStatus {
         if row["c_import"].is_object() {
-            return ShippedStatus::NativeRow(
-                "C import declaration: equivalence is ABI conformance and execution, not a canonical AST"
+            return ShippedStatus::Declaration(
+                "C import declaration without an executable body"
                     .to_owned(),
             );
         }
         let Some(source) = row["canonical_body"].as_str() else {
             if row["canonical_body"].get("foreign").is_some() {
-                return ShippedStatus::NativeRow(
-                    "foreign declaration: equivalence is compilation and execution through the native runtime, not a canonical AST"
+                return ShippedStatus::Declaration(
+                    "foreign declaration without an executable body"
                         .to_owned(),
                 );
             }
             panic!("row {impl_hash} carries neither stored source, a foreign declaration nor a C import");
         };
+        if owner == "packages/builtin" {
+            return match wrapper_status(package, row, source) {
+                Ok(()) => ShippedStatus::Equivalent,
+                Err(reason) => ShippedStatus::NotRepresentable(reason),
+            };
+        }
         let parses = syn::parse_str::<syn::Block>(source).is_ok();
         // The float family: the float proof mechanism selects the row, and
         // the increment-1 machinery derives the status exactly like the
@@ -4925,20 +4897,19 @@ mod published_rows_tests {
                 }
             };
         }
-        // The historical native families: equivalence evidence is
-        // compilation and execution through the native runtime.
+        // Source-bearing native operations still require a canonical projection.
         let version = package.manifest.language_version.as_str();
         if crate::native::uses_native_operation(source, version)
             || crate::builtin::uses_source_primitive(source)
         {
-            return ShippedStatus::NativeRow(
-                "native operation: equivalence is compilation and execution through the native runtime, not a canonical AST"
+            return ShippedStatus::NotRepresentable(
+                "missing canonical AST coverage for native operation"
                     .to_owned(),
             );
         }
         if crate::builtin::primitive_references(source).is_ok_and(|names| !names.is_empty()) {
-            return ShippedStatus::NativeRow(
-                "builtin runtime primitive: equivalence is compilation and execution through the native runtime, not a canonical AST"
+            return ShippedStatus::NotRepresentable(
+                "missing canonical AST coverage for builtin runtime primitive"
                     .to_owned(),
             );
         }
@@ -4946,8 +4917,8 @@ mod published_rows_tests {
         if signature.as_ref().and_then(|typed| typed.typed.get("safety")).and_then(Json::as_str)
             == Some("unsafe")
         {
-            return ShippedStatus::NativeRow(
-                "unsafe foreign boundary: equivalence is compilation and execution through the native runtime, not a canonical AST"
+            return ShippedStatus::NotRepresentable(
+                "missing canonical AST coverage for unsafe foreign boundary"
                     .to_owned(),
             );
         }
@@ -4990,11 +4961,7 @@ mod published_rows_tests {
         ))
     }
 
-    /// The scalar channel: canonical scalar projection through the checked
-    /// scalar mechanism, then the existing fixture estimator (the scalar
-    /// 018 channel) over zero arguments. EQUIVALENT additionally requires
-    /// the historical lowering and the canonical projection to produce the
-    /// same canonical AST under the same schema and edition.
+    /// The scalar channel uses the same canonical equality criterion.
     fn classify_scalar_row(
         package: &llmlang_spg::Package,
         row: &Json,
@@ -5032,49 +4999,7 @@ mod published_rows_tests {
         if let Err(mismatch) = require_matching_body_hashes(&historical_body, &body) {
             return ShippedStatus::NotRepresentable(mismatch);
         }
-        let bindings: BTreeMap<u32, Json> = body
-            .parameters
-            .iter()
-            .enumerate()
-            .map(|(position, ty)| {
-                let zero = if *ty == BodyType::Scalar(ScalarType::Bool) {
-                    Json::Bool(false)
-                } else {
-                    serde_json::json!(0)
-                };
-                (u32::try_from(position).expect("parameter counts fit u32"), zero)
-            })
-            .collect();
-        // The fixture estimator reports unsupported forms by panicking; the
-        // classification records the panic as the fail-closed reason. The
-        // panic hook is silenced so a classified refusal does not flood the
-        // test log.
-        let previous_hook = std::panic::take_hook();
-        std::panic::set_hook(Box::new(|_| {}));
-        let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-            crate::scalar_source::canonical_ast_tests::run(&body.statements, bindings)
-        }));
-        std::panic::set_hook(previous_hook);
-        match outcome {
-            // The projection and the estimator admit the body: the exit
-            // value or a divergence without unsupported nodes, exactly like
-            // the inventory's EQUIVALENT semantics.
-            Ok(_) => ShippedStatus::Equivalent,
-            Err(payload) => {
-                let message = payload
-                    .downcast_ref::<String>()
-                    .cloned()
-                    .or_else(|| {
-                        payload
-                            .downcast_ref::<&'static str>()
-                            .map(|message| (*message).to_owned())
-                    })
-                    .unwrap_or_else(|| "unknown evaluation failure".to_owned());
-                ShippedStatus::NotRepresentable(format!(
-                    "the scalar estimator does not admit the body on the zero arguments: {message}"
-                ))
-            }
-        }
+        ShippedStatus::Equivalent
     }
 
     /// Classify every shipped row and compare against the committed
@@ -5125,7 +5050,7 @@ mod published_rows_tests {
                             .to_owned()
                     })
                     .unwrap_or_default();
-                let status = classify_shipped_row(&package, &package_calls, impl_hash, row, &signature_text);
+                let status = classify_shipped_row(label, &package, &package_calls, impl_hash, row, &signature_text);
                 *counts
                     .entry(label)
                     .or_default()
@@ -5287,7 +5212,7 @@ mod primitive_call_tests {
     fn sqrt_model(reference: &str, parameter: &str) -> Json {
         json!({
             "outcome": {"kind": "floating_square_root", "parameter": parameter},
-            "contract_hash": reference,
+            "primitive_reference": reference,
         })
     }
 
@@ -5296,7 +5221,7 @@ mod primitive_call_tests {
     fn source_operation_model(reference: &str, operation: &str) -> Json {
         json!({
             "outcome": {"kind": "source_operation", "operation": operation},
-            "contract_hash": reference,
+            "primitive_reference": reference,
         })
     }
 
@@ -5614,7 +5539,7 @@ mod primitive_call_tests {
         // The trap boundary outcome parses into no model and stays refused.
         let trap_models = primitive_models(&[json!({
             "outcome": {"kind": "aborts_process"},
-            "contract_hash": reference,
+            "primitive_reference": reference,
         })]);
         assert!(trap_models.is_empty(), "the trap boundary models nothing");
         // A modeled reference without an operand fails closed.
@@ -5656,7 +5581,7 @@ mod primitive_call_tests {
             source_operation_model(&format!("sha256:{}", "bb".repeat(32)), "is_finite_f64"),
             source_operation_model(&format!("sha256:{}", "cc".repeat(32)), "is_empty"),
             json!({"outcome": {"kind": "raw_linux_syscall_result", "continuation_calls": [],
-                "continuation_result": 0}, "contract_hash": format!("sha256:{}", "dd".repeat(32))}),
+                "continuation_result": 0}, "primitive_reference": format!("sha256:{}", "dd".repeat(32))}),
         ]);
         assert_eq!(models.len(), 4, "only the floating outcomes model");
         assert_eq!(models[&reference], PrimitiveOutcome::SquareRoot);

@@ -15,6 +15,21 @@ const SIMD: &str = llmlang_spg::SIMD_LANGUAGE_VERSION;
 const MACOS_ABI: &str = llmlang_spg::MACOS_AARCH64_C_ABI;
 const LINUX_ABI: &str = llmlang_spg::LINUX_X86_64_C_ABI;
 
+fn abi_proof(abi: &str) -> Value {
+    // Cite the actual historical ABI classifier in the fixture witness.
+    json!({
+        "abi": abi, "calling_convention": "C",
+        "source_digest": format!("{:x}", Sha256::digest(include_bytes!("../../library/c_abi.rs"))),
+        "witness": "Historical C provider conventions in draft/src/library/c_abi.rs",
+    })
+}
+
+fn linux_evidence() -> Value {
+    json!({
+        "kind": EVIDENCE_KIND, "system_linkages": [], "abi_proofs": [abi_proof(LINUX_ABI)],
+    })
+}
+
 /// Author a historical fixture package through the production workspace API:
 /// a label, optional dependency pins, one contract, and the supplied extra
 /// operations (constants, imports, functions).
@@ -262,6 +277,19 @@ fn migrates_the_dependency_chain_and_preserves_historical_identities() {
     let historical = historical_digests(directory.path());
     assert!(!historical.is_empty());
 
+    // SC-4: a pending historical workspace and artifacts are outside the
+    // conversion set, even when every published snapshot is in scope.
+    let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    server.call("create_package", json!({"name":"pending", "language_version":EDITION})).unwrap();
+    let pending = serde_json::to_value(&server.state.workspaces).unwrap();
+    let sequence = server.state.sequence;
+    let artifacts = directory.path().join("artifacts");
+    fs::create_dir_all(&artifacts).unwrap();
+    fs::write(artifacts.join("untouched"), b"original").unwrap();
+    let original = digest_tree(&artifacts);
+    seal_fixture(&server);
+    drop(server);
+
     let report = Server::migrate_unified_copy(directory.path(), None, None).unwrap();
     let converted = report["converted"].as_array().unwrap();
     assert_eq!(converted.len(), 3, "{report}");
@@ -273,6 +301,9 @@ fn migrates_the_dependency_chain_and_preserves_historical_identities() {
     assert_ne!(consumer_new, consumer_id);
 
     let reopened = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    assert_eq!(serde_json::to_value(&reopened.state.workspaces).unwrap(), pending);
+    assert_eq!(reopened.state.sequence, sequence);
+    assert_eq!(digest_tree(&artifacts), original);
     // The historical snapshots keep their identities and sit beside the
     // unified ones (additive coexistence).
     assert!(reopened.state.snapshots.contains_key(&builtin_id));
@@ -658,6 +689,14 @@ fn preconditions_refuse_the_offline_copy() {
     let error = Server::migrate_unified_copy(directory.path(), None, None).unwrap_err();
     assert_eq!(error.message, "state migration requires the json state store");
 
+    // RF-03 / AT-11: recovery must not touch the live writer's journal.
+    let directory = private_state_directory();
+    let _writer = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    write_atomic(&directory.path().join(JOURNAL_FILE), &json!({})).unwrap();
+    let error = Server::migrate_unified_copy(directory.path(), None, None).unwrap_err();
+    assert_eq!(error.message, "state directory is already in use");
+    assert!(directory.path().join(JOURNAL_FILE).exists());
+
     // RF-03: a directory that is not private to its owner.
     let directory = private_state_directory();
     fs::set_permissions(
@@ -681,7 +720,7 @@ fn an_interrupted_run_replays_its_journal() {
     fs::write(staging.join("packages/leftover"), b"junk").unwrap();
     write_atomic(
         &directory.path().join(JOURNAL_FILE),
-        &json!({"kind": JOURNAL_KIND, "staging": STAGING_DIR}),
+        &json!({"kind": JOURNAL_KIND, "staging": STAGING_DIR, "artifacts": ARTIFACTS}),
     )
     .unwrap();
     let report = Server::migrate_unified_copy(directory.path(), None, None).unwrap();
@@ -692,7 +731,7 @@ fn an_interrupted_run_replays_its_journal() {
     // AT-11: a directory that still carries a journal is not opened.
     write_atomic(
         &directory.path().join(JOURNAL_FILE),
-        &json!({"kind": JOURNAL_KIND, "staging": STAGING_DIR}),
+        &json!({"kind": JOURNAL_KIND, "staging": STAGING_DIR, "artifacts": ARTIFACTS}),
     )
     .unwrap();
     let error = Server::open_with_store(directory.path(), StateStore::Json)
@@ -741,11 +780,27 @@ fn an_interrupted_swap_rolls_forward() {
         directory.path().join("packages.previous"),
     )
     .unwrap();
-    write_atomic(
-        &directory.path().join(JOURNAL_FILE),
-        &json!({"kind": JOURNAL_KIND, "staging": STAGING_DIR}),
-    )
-    .unwrap();
+    write_atomic(&staging.join(MAPPING_FILE), &json!({
+        "kind": MAPPING_KIND, "algorithm": ALGORITHM_TAG, "packages": [],
+    })).unwrap();
+    let journal = migration_journal(&staging).unwrap();
+    write_atomic(&directory.path().join(JOURNAL_FILE), &journal).unwrap();
+
+    // Recovery must validate all artifacts before the first remaining
+    // rename, even when only the final mapping was changed after the crash.
+    let saved = fs::read(staging.join(MAPPING_FILE)).unwrap();
+    fs::write(staging.join(MAPPING_FILE), b"changed").unwrap();
+    let error = Server::migrate_unified_copy(directory.path(), None, None).unwrap_err();
+    assert!(error.message.contains("migration artifact digest mismatch"), "{error}");
+    assert!(staging.join("packages").exists());
+    assert!(directory.path().join("packages.previous").exists());
+    fs::write(staging.join(MAPPING_FILE), saved).unwrap();
+    let mut altered = journal.clone();
+    altered["artifacts"] = json!(["packages"]);
+    write_atomic(&directory.path().join(JOURNAL_FILE), &altered).unwrap();
+    assert!(Server::migrate_unified_copy(directory.path(), None, None).unwrap_err()
+        .message.contains("unrecognized migration journal"));
+    write_atomic(&directory.path().join(JOURNAL_FILE), &journal).unwrap();
 
     // The replay completes the remaining renames and the run proceeds on the
     // recovered generation.
@@ -811,7 +866,14 @@ fn a_cross_edition_stored_provider_refuses() {
     let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
     // A unified provider of another edition, published under the alias label
     // the historical consumer still pins.
-    let provider = author_unified_fixture(&mut server, "fixture_provider", SIMD, "1");
+    // The authoring API enables only the current candidate edition.
+    // Stage a stored foreign-edition publication directly for this control.
+    let mut provider = author_unified_fixture(&mut server, "fixture_provider", EDITION, "1");
+    let mut package = provider.package();
+    package.manifest.language_version = SIMD.into();
+    changes::stamp_unified_selection(&provider.name, &mut package, None, []).unwrap();
+    provider.manifest = package.manifest;
+    provider.tables = package.tables;
     let provider_hash = Server::unified_version_hash(&provider).unwrap().to_owned();
     publish_fixture(&mut server, provider);
     // The apply path rejects a cross-edition pin for an unregistered pair,
@@ -1237,15 +1299,14 @@ fn migrates_local_source_bodies_into_the_canonical_ast() {
     }
 
     // ID-4 (RF-42): no unified table carries an old ImplHash of the package.
-    for old in old_impls.values() {
-        for (table, rows) in &program.tables {
-            assert!(
-                !rows.contains_key(old)
-                    && !rows.values().any(|row| retained_impl_reference(row, old)),
-                "historical identity {old} retained in {table}"
-            );
-        }
-    }
+    let identities = old_impls.values()
+        .map(|old| (old.clone(), mapping_impl(directory.path(), old))).collect();
+    check_mapped_references(&program.tables, &identities).unwrap();
+    let mut stale = program.tables.clone();
+    stale.get_mut("functions").unwrap().values_mut().next().unwrap()["canonical_body"] =
+        json!({"body":[{"callee_impl_hash":double_old}]});
+    assert_eq!(check_mapped_references(&stale, &identities).unwrap_err().message,
+        format!("historical identity {double_old} is retained in functions"));
 
     // BD-6: the recorded target scope is copied verbatim; the scoped
     // function stays scoped.
@@ -1268,7 +1329,7 @@ fn migrates_local_source_bodies_into_the_canonical_ast() {
 
     // The re-derived selection carries the mapped identities transitively
     // (ID-3, ID-7, MS-4): the manifest roots name the converted
-    // implementations beside the kept interface identity, the export row
+    // implementations beside the mapped interface identity, the export row
     // carries the recomputed VersionHash, and these pin-free bodies derive
     // an empty obligation set.
     let version_hash = Server::unified_version_hash(program).unwrap().to_owned();
@@ -1500,7 +1561,13 @@ fn an_unregistered_target_scope_refuses_the_state() {
         "{ return a; }".to_owned(),
         ("mips", "bogus"),
     );
-    let _ = &old_impl;
+    let (key, row) = program.tables["functions"].iter().next().unwrap();
+    let view = program.package();
+    let error = convert_local_source_body(
+        &program.manifest, &view, &RunCatalog::default(), &IdentityMap::new(),
+        &view, &mut program.tables.clone(), key, row, &[],
+    ).unwrap_err();
+    assert_eq!(error.message, "invalid implementation target scope");
     publish_crafted_fixture(&mut server, program);
     seal_fixture(&server);
     let state = file_digest(&server.root.join("state.json"));
@@ -1593,9 +1660,8 @@ fn a_local_direct_call_pin_maps_to_the_converted_callee() {
     drop(server);
     // BD-4 (OR-7): the pin maps to the converted callee, the exact catalog
     // resolves the mapped pin against the converted row and the projected
-    // body derives its call obligation. The item 118 verification gate
-    // (RF-48) is the only remaining refusal: an unmapped pin would refuse
-    // earlier with its own diagnostic.
+    // body derives its call obligation. Empty contracts produce no formal
+    // check, so the recorder cannot discharge that obligation (RF-48).
     let error = Server::migrate_unified_copy(directory.path(), None, None).unwrap_err();
     assert!(
         error.message.starts_with("mandatory obligation ") && error.message.ends_with(" is UNVERIFIED"),
@@ -1730,7 +1796,7 @@ fn an_inline_c_import_materializes_into_a_unified_foreign_declaration() {
     // the recorded signature through the 051-052 model and the declaration
     // converts into the unified canonical foreign envelope under the
     // re-derived ADR-074 identity.
-    let report = Server::migrate_unified_copy(directory.path(), None, None).unwrap();
+    let report = Server::migrate_unified_copy(directory.path(), Some(&linux_evidence()), None).unwrap();
     let new_id = report["converted"].as_array().unwrap()[0].as_str().unwrap().to_owned();
     let reopened = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
     let program = &reopened.state.snapshots[&new_id];
@@ -1824,7 +1890,7 @@ fn v15_inline_c_import_maps_the_witness_policy_and_converts_its_recorded_abi() {
     let evidence = json!({
         "kind": EVIDENCE_KIND,
         "system_linkages": [witness],
-        "abi_proofs": [],
+        "abi_proofs": [abi_proof(MACOS_ABI)],
     });
     // The evidence is consumed through the materialized identity: the run
     // passes the RF-07 scope match and the RF-20 linkage gate, materializes
@@ -1873,11 +1939,15 @@ fn a_foreign_declaration_migrates_on_the_proved_abi_compatibility() {
     publish_fixture(&mut server, program);
     seal_fixture(&server);
     drop(server);
+    // A computed classification alone is not the required evidence.
+    let error = Server::migrate_unified_copy(directory.path(), None, None).unwrap_err();
+    assert_eq!(error.message, format!("no ABI proof for {LINUX_ABI}: callingConvention cannot be derived"));
+    assert!(!directory.path().join(MAPPING_FILE).exists());
     // FG-4 (D-4): the proof classifies the recorded signature on the
     // historical provider ABI with the exact inputs the unified build
     // re-derives, so callingConvention=C is lossless and the declaration
     // converts.
-    let report = Server::migrate_unified_copy(directory.path(), None, None).unwrap();
+    let report = Server::migrate_unified_copy(directory.path(), Some(&linux_evidence()), None).unwrap();
     let new_id = report["converted"].as_array().unwrap()[0].as_str().unwrap().to_owned();
     let reopened = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
     let program = &reopened.state.snapshots[&new_id];
@@ -1922,7 +1992,7 @@ fn a_system_foreign_declaration_migrates_through_its_witness_policy() {
     let evidence = json!({
         "kind": EVIDENCE_KIND,
         "system_linkages": [witness],
-        "abi_proofs": [],
+        "abi_proofs": [abi_proof(MACOS_ABI)],
     });
     // The proven shared linkage maps the slot policy (IM-5) and the FG-4
     // proof classifies the signature on macos-aarch64-c, so the declaration
@@ -1976,7 +2046,7 @@ fn a_foreign_ownership_effect_migrates_with_its_recorded_rules() {
                 "source_digest": "ab".repeat(32),
                 "witness": "the macOS SDK ships libSystem as a shared library",
             }],
-            "abi_proofs": [],
+            "abi_proofs": [abi_proof(MACOS_ABI)],
         })),
         None,
     )
@@ -2057,7 +2127,7 @@ fn an_unresolvable_foreign_signature_refuses_the_conversion() {
     let error = Server::migrate_unified_copy(directory.path(), None, None).unwrap_err();
     assert_eq!(
         error.message,
-        format!("unresolved function signature {signature_hash}"),
+        format!("function_signature_hash {signature_hash} resolves to no row"),
         "{error}"
     );
     assert_nothing_written(directory.path(), &state);
@@ -2105,7 +2175,7 @@ fn a_signature_without_a_c_abi_representation_refuses_the_conversion() {
     // The signature classifies for the historical admission but carries no C
     // ABI representation under the 051-052 model, so the convention cannot
     // be derived and the conversion refuses (RF-30).
-    let error = Server::migrate_unified_copy(directory.path(), None, None).unwrap_err();
+    let error = Server::migrate_unified_copy(directory.path(), Some(&linux_evidence()), None).unwrap_err();
     assert!(
         error.message.starts_with(
             &format!("no ABI proof for {LINUX_ABI}: callingConvention cannot be derived")
@@ -2127,7 +2197,6 @@ fn a_missing_provider_refuses_the_foreign_declaration() {
                "canonical_body": {"foreign": {"import": {"local": "imp"}, "symbol": "work"}},
                "provided_contract": {"local": "plain"}}),
     ]);
-    let old_impl = package.tables["functions"].keys().next().unwrap().clone();
     // The archive shape a truncated provider table carries: the declaration
     // survives but its provider row does not. The provider slot cannot be
     // migrated first (OR-2, OR-4), so the ABI the proof needs is unavailable
@@ -2194,7 +2263,7 @@ fn a_migrated_foreign_declaration_builds_through_the_production_resolver() {
     publish_fixture(&mut server, package);
     seal_fixture(&server);
     drop(server);
-    let report = Server::migrate_unified_copy(directory.path(), None, None).unwrap();
+    let report = Server::migrate_unified_copy(directory.path(), Some(&linux_evidence()), None).unwrap();
     let new_id = report["converted"].as_array().unwrap()[0].as_str().unwrap().to_owned();
     let mapping: Value = read_json(&directory.path().join(MAPPING_FILE)).unwrap();
     let record = mapping["packages"][0]["functions"][0].clone();
@@ -2437,7 +2506,7 @@ fn a_binding_without_a_conversion_mapping_refuses() {
 /// roots (MS-1) and the closure over the package's own publication view
 /// (MS-2) — reproduces the stamped SelectedManifest exactly, which is the
 /// MS-4 comparison on the unified projection machinery. The stamped BINDINGS
-/// row keeps its `(interface_hash, arch, os)` key and carries the recomputed
+/// row retains its target and rewrites its interface and carries the recomputed
 /// VersionHash beside the mapped implementation (SB-1), and the
 /// STATIC_VARIABLES table stays empty (SB-4): no historical profile carries
 /// the table, the migration invents no static variable and no member carries
@@ -2460,15 +2529,30 @@ fn migrated_publication_projection_matches_the_stamped_manifest() {
         )
         .unwrap();
 
-    // SB-1: the stamped BINDINGS row keeps its key columns and carries the
-    // new VersionHash beside the mapped implementation.
-    let interface = historical.tables["bindings"]
+    // The target stays fixed while both interface and implementation map.
+    let old_interface = historical.tables["bindings"]
         .values()
         .next()
         .unwrap()["interface_hash"]
         .as_str()
         .unwrap()
         .to_owned();
+    let signature = &historical.tables["functions"][&double_old]["function_signature_hash"];
+    let old_row = &historical.tables["interfaces"][&old_interface];
+    let interface = llmlang_spg::semantic_identity::interface_hash(
+        old_row["name"].as_str().unwrap(), old_row["public_contract_hash"].as_str().unwrap(),
+        signature.as_str().unwrap(),
+    ).unwrap();
+    assert_ne!(interface, old_interface);
+    assert!(!program.tables["interfaces"].contains_key(&old_interface));
+    assert_eq!(program.tables["interfaces"][&interface]["function_signature_hash"], *signature);
+    let mapping: Value = read_json(&directory.path().join(MAPPING_FILE)).unwrap();
+    let record = &mapping["packages"][0];
+    assert_eq!(record["interfaces"], json!([{
+        "old_interface_hash": old_interface, "new_interface_hash": interface,
+        "function_signature_hash": signature,
+    }]));
+    assert_eq!(record["bindings"][0]["old_interface_hash"], old_interface);
     assert_eq!(program.tables["bindings"].len(), 1);
     let binding = program.tables["bindings"].values().next().unwrap();
     assert_eq!(binding["version_hash"], json!(version_hash), "{binding}");
@@ -2497,7 +2581,7 @@ fn migrated_publication_projection_matches_the_stamped_manifest() {
     );
 
     // MS-4 modulo the mapping: the keyed manifest collections equal the
-    // historical publication selection — the binding tuple with its kept
+    // historical publication selection — the binding tuple with its mapped
     // interface, the kept export declaration, the mapped entry-point and
     // bound implementations, and no structure, import or constant member.
     assert_eq!(manifest.bindings.len(), 1, "{manifest:?}");
@@ -2710,26 +2794,10 @@ fn an_exact_layouts_structure_package_refuses_at_the_preflight() {
     assert_nothing_written(directory.path(), &state);
 }
 
-/// The shipped builtin package (plan item 123): the offline JSON store is
-/// synthesized by the reproducible production procedure — a fresh JSON-store
-/// server imports the checked-in package, stages its saved package directory
-/// beside the sealed state the way an offline copy holds it, and
-/// `migrate_unified_copy` runs over the copy (the same conversion the
-/// `llmlang-server --migrate-unified-copy` command performs). All four
-/// stored bodies are raw compiler-primitive wrappers (`builtin__syscall`,
-/// `builtin__trap`, the two libc errno slots) outside the canonical AST
-/// families by profile: the syscall signature carries the non-scalar
-/// `AbiResult` result surface, the trap carries `Never`, the errno slots
-/// carry `CMutPtr<I32>`, and the bodies are tail calls to raw primitives
-/// for which the admitted projection has no form — the registered
-/// `primitive_call` node admits float and Boolean outcomes only, and the
-/// scalar statement surface admits let, return and if (BD-5, RF-32). The
-/// refusal aborts the run with nothing written (INV-3) and the historical
-/// snapshot stays beside the empty mapping (INV-1). The primitive-call
-/// surface of the canonical AST is plan item 122 and the profile
-/// specification boundary, not a migration decision.
+/// Rehearse the four registered primitive wrappers on the archived fixture.
+/// Each assumption must be attached to a newly derived body obligation.
 #[test]
-fn the_shipped_builtin_refuses_at_its_primitive_surface() {
+fn the_shipped_builtin_records_exact_primitive_assumptions() {
     let directory = private_state_directory();
     let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
     let draft = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
@@ -2755,24 +2823,35 @@ fn the_shipped_builtin_refuses_at_its_primitive_surface() {
     fs::create_dir_all(destination.parent().unwrap()).unwrap();
     upgrade::copy_package_entry(&draft.join("packages/builtin"), &destination).unwrap();
     seal_fixture(&server);
-    let state = file_digest(&server.root.join("state.json"));
     drop(server);
-
-    // RF-32 (BD-5): the syscall wrapper converts first in the OR-7 order and
-    // refuses at its non-scalar `AbiResult` result surface — no partial
-    // conversion, no opaque fallback node and no lowering bridge.
-    let error = Server::migrate_unified_copy(directory.path(), None, None).unwrap_err();
-    assert_eq!(
-        error.message,
-        format!(
-            "function {syscall_old} uses the AbiResult type surface, which the canonical AST does not admit"
-        ),
-        "{error}"
-    );
-    assert_nothing_written(directory.path(), &state);
-    // INV-1: the historical snapshot is carried unchanged beside the state.
+    let report = Server::migrate_unified_copy(directory.path(), None, None).unwrap();
+    let new_id = report["snapshot_ids"][&old_id].as_str().unwrap();
     let reopened = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
     assert!(reopened.state.snapshots.contains_key(&old_id));
+    let converted = &reopened.state.snapshots[new_id];
+    let functions = &converted.tables["functions"];
+    assert_eq!(functions.len(), 4);
+    let syscall = mapping_impl(directory.path(), &syscall_old);
+    let row = &functions[&syscall];
+    assert_eq!(unified_source::primitive_name(row).unwrap(), Some("builtin__syscall"));
+    let obligations = &converted.tables["verification_obligations"];
+    let runs = &converted.tables["verification_runs"];
+    assert_eq!(runs.len(), 4);
+    assert_eq!(obligations.len(), 4);
+    let mut verified = BTreeSet::new();
+    for run in runs.values() {
+        assert_eq!(run["status"], "ASSUMED");
+        let obligation = &obligations[run["obligation_hash"].as_str().unwrap()];
+        assert_eq!(obligation["kind"], "body_conformance");
+        verified.insert(obligation["caller_impl_hash"].as_str().unwrap());
+    }
+    assert_eq!(verified, functions.keys().map(String::as_str).collect());
+    // An assumed status without the verifier's exact registration cannot pass.
+    assert!(check_migration_runs(converted, &BTreeSet::new()).is_err());
+    drop(reopened);
+    let repeated = Server::migrate_unified_copy(directory.path(), None, None).unwrap();
+    assert_eq!(repeated["reused"], json!([new_id]));
+    assert_eq!(repeated["snapshot_ids"], report["snapshot_ids"]);
 }
 
 /// The shipped darwin_io package (plan item 125): the offline JSON store is
@@ -2847,7 +2926,7 @@ fn the_shipped_darwin_io_converts_with_its_foreign_contract_rules() {
     let evidence = json!({
         "kind": EVIDENCE_KIND,
         "system_linkages": [witness],
-        "abi_proofs": [],
+        "abi_proofs": [abi_proof(MACOS_ABI)],
     });
 
     // The per-declaration FG-4 account over the recorded rows: every
@@ -2975,4 +3054,403 @@ fn the_shipped_darwin_io_converts_with_its_foreign_contract_rules() {
         .map(|record| record["symbol"].as_str().unwrap())
         .collect();
     assert_eq!(transferred.len(), 3, "the unruled declarations record no surface");
+}
+
+#[test]
+fn historical_interfaces_require_one_prototype_across_targets() {
+    let directory = private_state_directory();
+    let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    let mut package = author_fixture(&mut server, "fixture_prototype", &[], &[
+        json!({"op":"put_interface","id":"api","name":"fixture_prototype.api",
+            "public_contract":{"local":"plain"}}),
+        json!({"op":"put_function","id":"narrow","signature":"(a: I32) -> I32",
+            "canonical_body":"{ return a; }","provided_contract":{"local":"plain"}}),
+        json!({"op":"put_function","id":"wide","signature":"(a: I64) -> I64",
+            "canonical_body":"{ return a; }","provided_contract":{"local":"plain"}}),
+    ]);
+    let old = package.tables["interfaces"].keys().next().unwrap().clone();
+    let mut converted = package.tables.clone();
+    let error = convert_interfaces(&package, &mut converted).unwrap_err();
+    assert!(error.message.contains(&old) && error.message.contains("found {}"));
+    let targets = [("x86_64", "linux"), ("aarch64", "macos")];
+    let version = package.tables["versions"].keys().next().unwrap().clone();
+    let implementations: Vec<_> = package.tables["functions"].keys().cloned().collect();
+    for ((arch, os), implementation) in targets.into_iter().zip(&implementations) {
+        package.tables.get_mut("bindings").unwrap().insert(
+            format!("{version}:{old}:{arch}:{os}"),
+            json!({"version_hash":version, "interface_hash":old,
+                "impl_hash":implementation, "arch":arch, "os":os}),
+        );
+    }
+    publish_crafted_fixture(&mut server, package.clone());
+    seal_fixture(&server);
+    let state = file_digest(&server.root.join("state.json"));
+    drop(server);
+    let error = Server::migrate_unified_copy(directory.path(), None, None).unwrap_err();
+    assert!(error.message.contains(&old), "{error}");
+    for row in package.tables["functions"].values() {
+        assert!(error.message.contains(row["function_signature_hash"].as_str().unwrap()), "{error}");
+    }
+    assert_nothing_written(directory.path(), &state);
+}
+
+#[test]
+fn binding_merge_detects_conflicting_mapped_implementations() {
+    let rows = BTreeMap::from([
+        ("1".into(), json!({"interface_hash":"old","impl_hash":"a","arch":"","os":""})),
+        ("2".into(), json!({"interface_hash":"old","impl_hash":"b","arch":"","os":""})),
+    ]);
+    let interfaces = BTreeMap::from([("old".into(), "new".into())]);
+    let mut implementations = BTreeMap::from([
+        ("a".into(), "first".into()), ("b".into(), "second".into()),
+    ]);
+    let error = convert_bindings(&rows, &interfaces, &implementations).unwrap_err();
+    assert_eq!(error.message, "bindings new:: map to conflicting implementations");
+    implementations.insert("b".into(), "first".into());
+    let (bindings, records) = convert_bindings(&rows, &interfaces, &implementations).unwrap();
+    assert_eq!(bindings.len(), 1);
+    assert_eq!(records.len(), 2);
+}
+
+#[test]
+fn a_migration_replaces_only_the_prior_live_publication() {
+    let directory = private_state_directory();
+    let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    let historical = author_fixture(&mut server, "fixture_live", &[], &[
+        json!({"op":"put_constant","id":"answer","name":"fixture_live.answer",
+            "type":"I64","value":"42"}),
+    ]);
+    let old = publish_fixture(&mut server, historical.clone());
+    let prior = author_unified_fixture(&mut server, "fixture_live", EDITION, "candidate");
+    let destination = server.package_path(&prior).unwrap();
+    let prior = publish_fixture(&mut server, prior);
+    seal_fixture(&server);
+    drop(server);
+    let report = Server::migrate_unified_copy(directory.path(), None, None).unwrap();
+    let current = report["snapshot_ids"][&old].as_str().unwrap();
+    assert_ne!(prior, current);
+    let server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    let program = &server.state.snapshots[current];
+    assert_eq!(server.package_path(program).unwrap(), destination);
+    assert!(!server.state.snapshots.contains_key(&prior));
+    assert!(server.state.snapshots.contains_key(&old));
+    assert_eq!(fs::read_dir(destination.parent().unwrap()).unwrap().count(), 2);
+    let metadata: PackageMetadata = read_json(&destination.join("package.json")).unwrap();
+    assert_eq!(metadata.snapshot_id, current);
+
+    let graph = llmlang_spg::Graph::from_named_package(&program.package(), Some(&program.name)).unwrap();
+    let mut claimed = program.tables["versions"].values().next().unwrap()["selected_manifest"].clone();
+    claimed["constants"] = json!([]);
+    let error = check_mapped_selection(&historical, &graph, &claimed, &IdentityMap::new(), &IdentityMap::new()).unwrap_err();
+    assert_eq!(error.message, "selected manifest differs from the historical selection in constants");
+
+    // A selected hash absent from the candidate fails closure independently
+    // of the comparison against the historical roots.
+    claimed["constants"] = json!(["f".repeat(64)]);
+    let selection = serde_json::from_value(claimed.clone()).unwrap();
+    assert!(llmlang_spg::graph_membership::validate_membership_closure(&graph, &selection).is_err());
+    let mut conflicting = program.clone();
+    conflicting.tables.get_mut("versions").unwrap().values_mut().next().unwrap()["selected_manifest"] = claimed;
+    let error = server.check_version_hash_integrity(&conflicting, "different").unwrap_err();
+    assert!(error.message.starts_with("VersionHash integrity failure"), "{error}");
+}
+
+#[test]
+fn abi_evidence_is_canonical_and_scoped() {
+    let document = linux_evidence();
+    let evidence = Evidence::validate(Some(&document)).unwrap();
+    assert_eq!(evidence.digest, witness_digest(&document));
+    assert_eq!(evidence.abi_proofs[LINUX_ABI], witness_digest(&abi_proof(LINUX_ABI)));
+    assert!(evidence.check_scope(&BTreeMap::new()).unwrap_err().message.contains("absent from the scope"));
+    for (field, invalid) in [
+        ("abi", "unknown"), ("calling_convention", "Rust"), ("witness", ""), ("source_digest", "x"),
+    ] {
+        let mut malformed = document.clone();
+        malformed["abi_proofs"][0][field] = json!(invalid);
+        assert!(Evidence::validate(Some(&malformed)).is_err(), "{field}");
+    }
+    let mut duplicate = document;
+    duplicate["abi_proofs"] = json!([abi_proof(LINUX_ABI), abi_proof(LINUX_ABI)]);
+    assert!(Evidence::validate(Some(&duplicate)).is_err());
+}
+
+#[test]
+fn unselected_rows_and_toolchain_literals_are_checked_before_conversion() {
+    let directory = private_state_directory();
+    let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    let mut program = author_fixture(&mut server, "fixture_literal", &[], &[
+        json!({"op":"put_function","id":"unused","signature":"(a: I32) -> I32",
+            "canonical_body":"{ return a; }","provided_contract":{"local":"plain"}}),
+    ]);
+    program.tables.get_mut("functions").unwrap().clear();
+    let (id, signature) = program.tables.get_mut("function_signatures").unwrap().iter_mut().next().unwrap();
+    let id = id.clone();
+    signature["function_signature_content"] = json!("() -> I64");
+    assert_eq!(check_carried_rows(&program).unwrap_err().message, format!("invalid function_signatures identity {id}"));
+    for &(legacy, _) in upgrade::ARCHIVED_SYSCALL_COPIES {
+        program.tables.get_mut("functions").unwrap().insert(legacy.into(), json!({}));
+        let error = check_literal_registry(&program, "fixture").unwrap_err();
+        assert!(error.message.ends_with(legacy), "{error}");
+        program.tables.get_mut("functions").unwrap().clear();
+    }
+}
+
+fn verification_fixture(directory: &Path, valid: bool) -> String {
+    let mut server = Server::open_with_store(directory, StateStore::Json).unwrap();
+    let package = author_fixture(&mut server, "fixture_proof", &[], &[
+        json!({"op":"put_contract","id":"identity","rules":[
+            {"kind":"ensures","predicate":"result == a"}
+        ]}),
+        json!({"op":"put_function","id":"callee","signature":"(a: I32) -> I32",
+            "canonical_body":"{ return a; }","provided_contract":{"local":"identity"}}),
+        json!({"op":"put_contract","id":"zero","rules":[
+            {"kind":"ensures","predicate":"result == 0"}
+        ]}),
+        json!({"op":"put_function","id":"caller","signature":"() -> I32",
+            "canonical_body":"{ return 0i32; }","provided_contract":{"local":"zero"}}),
+    ]);
+    let (callee, row) = package.tables["functions"].iter()
+        .find(|(_, row)| row["canonical_body"] == "{ return a; }").unwrap();
+    let caller = package.tables["functions"].keys().find(|id| *id != callee).unwrap().clone();
+    let contract = row["provided_contract_hash"].as_str().unwrap();
+    let argument = if valid { "0i32" } else { "1i32" };
+    let body = format!(r#"{{ return call("{callee}", "{contract}", {argument}); }}"#);
+    let (mut program, caller) = rebody_fixture(package, &caller, body, ("", ""));
+    program.selection.entry_point = Some(caller);
+    let old = publish_fixture(&mut server, program);
+    seal_fixture(&server);
+    old
+}
+
+#[test]
+#[ignore = "requires Boogie and Z3"]
+fn migration_records_a_proved_call_and_refuses_a_counterexample() {
+    let directory = private_state_directory();
+    let old = verification_fixture(directory.path(), true);
+    let report = Server::migrate_unified_copy(directory.path(), None, None).unwrap();
+    let id = report["snapshot_ids"][&old].as_str().unwrap();
+    let server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    let program = &server.state.snapshots[id];
+    let obligations = &program.tables["verification_obligations"];
+    assert!(obligations.values().any(|row| row["kind"] == "call_compatibility"));
+    assert!(obligations.values().any(|row| row["kind"] == "body_conformance"));
+    assert_eq!(program.tables["verification_runs"].len(), obligations.len());
+    for run in program.tables["verification_runs"].values() {
+        assert_eq!(run["status"], "VERIFIED");
+        assert!(obligations.contains_key(run["obligation_hash"].as_str().unwrap()));
+    }
+    let mapping: Value = read_json(&server.root.join(MAPPING_FILE)).unwrap();
+    assert_ne!(mapping["packages"][0]["pre_verification_snapshot_id"], id);
+    drop(server);
+
+    let directory = private_state_directory();
+    verification_fixture(directory.path(), false);
+    let state = file_digest(&directory.path().join("state.json"));
+    let error = Server::migrate_unified_copy(directory.path(), None, None).unwrap_err();
+    assert!(error.message.starts_with("mandatory obligation ") && error.message.ends_with(" is REJECTED"), "{error}");
+    assert_nothing_written(directory.path(), &state);
+}
+
+#[test]
+fn unavailable_verifier_aborts_the_whole_run() {
+    // Configure the verifier in an isolated process so parallel tests keep
+    // their own toolchain and environment.
+    const CHILD: &str = "LLMLANG_MIGRATION_MISSING_VERIFIER_TEST";
+    if std::env::var_os(CHILD).is_none() {
+        let output = std::process::Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", "migration::tests::unavailable_verifier_aborts_the_whole_run"])
+            .env(CHILD, "1").env("BOOGIE", "/nonexistent/boogie")
+            .env("Z3", "/nonexistent/z3").env("PATH", "")
+            .output().unwrap();
+        assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stdout));
+        return;
+    }
+    let directory = private_state_directory();
+    verification_fixture(directory.path(), true);
+    let state = file_digest(&directory.path().join("state.json"));
+    let error = Server::migrate_unified_copy(directory.path(), None, None).unwrap_err();
+    assert_eq!(error.code, "ToolError", "{error}");
+    assert!(error.message.contains("Boogie"), "{error}");
+    assert_nothing_written(directory.path(), &state);
+}
+
+#[test]
+fn failed_reproducibility_and_destination_checks_leave_the_catalog_intact() {
+    let directory = private_state_directory();
+    let (_, _, _, _, state) = chain_fixture(directory.path());
+    let unexpected = directory.path().join("packages/fixture_provider/@unified");
+    fs::create_dir(&unexpected).unwrap();
+    let error = Server::migrate_unified_copy(directory.path(), None, None).unwrap_err();
+    assert_eq!(error.message, "package destination already exists");
+    assert_nothing_written(directory.path(), &state);
+    fs::remove_dir(unexpected).unwrap();
+    Server::migrate_unified_copy(directory.path(), None, None).unwrap();
+    let state = file_digest(&directory.path().join("state.json"));
+    let path = directory.path().join(MAPPING_FILE);
+    let mapping: Value = read_json(&path).unwrap();
+    for field in ["new_version_hash", "pre_verification_snapshot_id"] {
+        let mut tampered = mapping.clone();
+        tampered["packages"][0][field] = json!("f".repeat(64));
+        write_atomic(&path, &tampered).unwrap();
+        let error = Server::migrate_unified_copy(directory.path(), None, None).unwrap_err();
+        assert!(error.message.starts_with("migration is not reproducible for snapshot "), "{error}");
+        assert_eq!(file_digest(&directory.path().join("state.json")), state);
+        assert_eq!(read_json::<Value>(&path).unwrap(), tampered);
+    }
+}
+
+#[test]
+fn staged_mismatch_and_interrupted_swap_preserve_recovery_inputs() {
+    let directory = private_state_directory();
+    let (_, _, _, _, state) = chain_fixture(directory.path());
+    let root = directory.path();
+    let server = Server::open_with_store(root, StateStore::Json).unwrap();
+    let staging = root.join(STAGING_DIR);
+    build_staging(&server, &server.state.snapshots, &[], &Evidence::validate(None).unwrap()).unwrap();
+    let file = staging.join("packages/fixture_provider/1/package.json");
+    fs::write(&file, b"wrong bytes").unwrap();
+    let error = verify_staging(&server, &server.state.snapshots, &[]).unwrap_err();
+    assert!(error.message.contains("staged file differs from its source"), "{error}");
+    assert_eq!(file_digest(&root.join("state.json")), state);
+
+    build_staging(&server, &server.state.snapshots, &[], &Evidence::validate(None).unwrap()).unwrap();
+    // Prevent only the final mapping rename, after the old generation has
+    // moved. The journal and mapping must remain intact for roll-forward.
+    fs::create_dir(root.join(MAPPING_FILE)).unwrap();
+    assert_eq!(journal_and_swap(&server).unwrap_err().code, "IoError");
+    assert!(root.join(JOURNAL_FILE).exists());
+    assert!(staging.join(MAPPING_FILE).is_file());
+    fs::remove_dir(root.join(MAPPING_FILE)).unwrap();
+    replay_journal(root).unwrap();
+    assert!(!root.join(JOURNAL_FILE).exists());
+    assert!(root.join(MAPPING_FILE).is_file());
+    assert_eq!(file_digest(&root.join("state.json")), state);
+}
+
+#[test]
+fn damaged_preflight_inputs_never_publish() {
+    for (case, expected) in [
+        ("oversize", "record exceeds byte limit"),
+        ("layout", "server state uses another package table layout"),
+        ("missing", "server state has an unresolved binding version"),
+        ("ambiguous", "ambiguous dependency duplicate@1"),
+        ("identity", "failed its identity check"),
+        ("metadata", "saved package metadata disagrees with its snapshot"),
+        ("versions", "holds 0 publications"),
+        ("unsafe_name", "package names and binding versions must be safe path components"),
+        ("import", "legacy import row key mismatch"),
+        ("body", "missing legacy function body"),
+    ] {
+        let directory = private_state_directory();
+        let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+        let mut program = author_fixture(&mut server, "fixture_preflight", &[], &[
+            json!({"op":"put_function","id":"f","signature":"(a: I32) -> I32",
+                "canonical_body":"{ return a; }","provided_contract":{"local":"plain"}}),
+        ]);
+        match case {
+            "layout" => { program.tables.insert("not_a_table".into(), Rows::new()); }
+            "oversize" => {
+                let row = program.tables.get_mut("contracts").unwrap().values_mut().next().unwrap();
+                row["user_request_texts"] = json!(["z".repeat(1 << 20)]);
+            }
+            "missing" => {
+                program.manifest.dependencies.insert("gone".into(), "1".into());
+                let catalog = BTreeMap::from([(snapshot_id(&program).unwrap(), program.clone())]);
+                let err = scope_closure(&catalog, catalog.iter().collect(), None).unwrap_err();
+                assert_eq!(err.message, "unavailable gone at 1");
+            }
+            "ambiguous" => {
+                let provider = author_fixture(&mut server, "duplicate", &[], &[]);
+                server.state.snapshots.insert("a".repeat(64), provider.clone());
+                server.state.snapshots.insert("b".repeat(64), provider);
+                program.manifest.dependencies.insert("duplicate".into(), "1".into());
+            }
+            "versions" => program.tables.get_mut("versions").unwrap().clear(),
+            "unsafe_name" => program.name = "bad@name".into(),
+            "import" => {
+                program.tables.entry("imports".into()).or_default()
+                    .insert("a".repeat(64), json!({"import_hash":"wrong"}));
+            }
+            "body" => {
+                program.tables.get_mut("functions").unwrap().values_mut().next().unwrap()
+                    .as_object_mut().unwrap().remove("canonical_body");
+            }
+            "metadata" | "identity" => {}
+            _ => unreachable!(),
+        }
+        let id = snapshot_id(&program).unwrap();
+        match case {
+            "identity" => { server.state.snapshots.insert("f".repeat(64), program); }
+            "metadata" | "unsafe_name" => { server.state.snapshots.insert(id, program); }
+            _ => { publish_crafted_fixture(&mut server, program); }
+        }
+        seal_fixture(&server);
+        let state = file_digest(&server.root.join("state.json"));
+        drop(server);
+        let error = Server::migrate_unified_copy(directory.path(), None, None).unwrap_err();
+        assert!(error.message.contains(expected), "{case}: {error}");
+        assert_nothing_written(directory.path(), &state);
+    }
+}
+
+#[test]
+fn merged_imports_preserve_both_providers_and_validate_the_exact_foreign_mapping() {
+    use llmlang_spg::unified_imports::{migrate_foreign_body, migrate_v17_imports};
+    let directory = private_state_directory();
+    let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    let program = author_fixture(&mut server, "fixture_collapse", &[], &[
+        json!({"op":"put_import","id":"linux","provider":{
+            "abi":LINUX_ABI,"library":"support","linkage":"static_archive"}}),
+        json!({"op":"put_import","id":"mac","provider":{
+            "abi":MACOS_ABI,"library":"support","linkage":"static_archive"}}),
+        json!({"op":"put_function","id":"f","signature":"(a: I32) -> I32",
+            "canonical_body":{"foreign":{"import":{"local":"linux"},"symbol":"worker"}},
+            "arch":"x86_64","os":"linux","provided_contract":{"local":"plain"}}),
+    ]);
+    let providers = &program.tables["imports"];
+    let mut migrated = migrate_v17_imports(
+        &program.manifest, providers, &BTreeMap::new(), &BTreeMap::new(),
+    ).unwrap();
+    assert_eq!(migrated.imports.len(), 1);
+    assert_eq!(migrated.legacy_native_keys.len(), 2);
+    let row = program.tables["functions"].values().next().unwrap();
+    let mut wrong = row.clone();
+    wrong["arch"] = json!("aarch64");
+    wrong["os"] = json!("macos");
+    let error = migrate_foreign_body(&program.manifest, providers, &migrated, &wrong).unwrap_err();
+    assert!(error.to_string().contains("historical foreign ABI does not match exact function target"));
+    let key = row["canonical_body"]["foreign"]["import_hash"].as_str().unwrap();
+    migrated.legacy_native_keys.get_mut(key).unwrap().0 = "other".into();
+    let error = migrate_foreign_body(&program.manifest, providers, &migrated, row).unwrap_err();
+    assert!(error.to_string().contains("incompatible historical native import mapping"));
+    let mut manifest = program.manifest.clone();
+    manifest.dependencies.insert("provider".into(), "1".into());
+    let versions = BTreeMap::from([(("provider".into(), "1".into()), String::new())]);
+    assert!(migrate_v17_imports(&manifest, providers, &versions, &BTreeMap::new()).is_err());
+    publish_fixture(&mut server, program);
+    seal_fixture(&server);
+    drop(server);
+    Server::migrate_unified_copy(directory.path(), Some(&linux_evidence()), None).unwrap();
+    let mapping: Value = read_json(&directory.path().join(MAPPING_FILE)).unwrap();
+    let slots = mapping["packages"][0]["imports"].as_array().unwrap();
+    assert_eq!(slots.len(), 2);
+    assert_eq!(slots[0]["new_key"], slots[1]["new_key"]);
+    assert_ne!(slots[0]["old_key"], slots[1]["old_key"]);
+}
+
+#[test]
+fn an_invalid_export_refuses_before_publication() {
+    let directory = private_state_directory();
+    let (old_id, _, _) = bodies_fixture(directory.path());
+    let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    let mut package = server.state.snapshots.remove(&old_id).unwrap();
+    let export = package.tables.get_mut("exports").unwrap().values_mut().next().unwrap();
+    export["declaration"]["abi"] = json!("invalid");
+    publish_crafted_fixture(&mut server, package);
+    seal_fixture(&server);
+    let digest = file_digest(&server.root.join("state.json"));
+    drop(server);
+    let error = Server::migrate_unified_copy(directory.path(), None, None).unwrap_err();
+    assert!(error.message.contains("unsupported C export ABI"), "{error}");
+    assert_nothing_written(directory.path(), &digest);
 }

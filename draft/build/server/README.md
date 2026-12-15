@@ -706,6 +706,28 @@ Every package includes `constants.dump` and `constants.index.json` in
 repository profile v15. Constants are stored as typed Protobuf rows. MCP
 exposes their logical declarations and exact identities.
 
+### Unified interface declarations
+
+On a unified workspace, `put_interface` requires a qualified name, a public
+contract and exactly one prototype. Pass `signature` in the same syntax as
+`put_function`, or pin a stored signature with `function_signature_hash`.
+The interface identity commits to the resulting signature hash. Different
+interfaces may share a contract and declare different prototypes. Every
+target binding must implement its interface's exact prototype.
+
+```json
+{
+  "op": "put_interface",
+  "id": "twice_interface",
+  "name": "example.twice",
+  "signature": "(value: I32) -> I32",
+  "public_contract": {"local": "plain"}
+}
+```
+
+An importer can retain a provider's prototype this way without declaring
+a local implementation. Historical workspaces omit both prototype fields.
+
 ### Hosted C export
 
 In edition `2.5.8.1.1`, declare an interface with `put_interface`,

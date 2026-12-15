@@ -217,156 +217,54 @@ recorded under unresolved questions.
 
 ### The published-row inventory
 
-`published_float_rows_have_explicit_equivalence_status` joins
-`draft/packages/libm/functions.json` with `function_signatures.json`,
-selects the 113 float rows, re-derives every status mechanically and
-compares it against the committed inventory pinned by implementation hash:
-
-| Status | Count | Re-derivation | Meaning |
-| --- | --- | --- | --- |
-| EQUIVALENT | 30 | proof fragment lowers, both the historical lowering and the canonical projection produce canonical ASTs with matching BodyHash values, the oracle evaluates the body on parsed zero arguments without unsupported nodes — for the resolved named float calls, through the pinned callee bodies | the row participates in the oracle channels; primitive agreement comes from the vector suite |
-| NOT_REPRESENTABLE | 78 | lowers, but the canonical projection rejects the body, a resolved callee does not project, or the evaluated fragment fails closed | the reason names the failing step (word ordered comparisons, word subtraction or bitwise word negation in float bodies, unsuffixed integer literals, the failing callee of a resolved call, registered primitives, CPU queries) |
-| UNSUPPORTED_BY_OLD_FRONTEND | 5 | the proof fragment does not lower the stored body | the old frontend has no form for the row |
-
-A new, removed or changed row (any implHash drift) fails the test until it
-is reclassified explicitly: the inventory is the fail-closed gate for
-published float semantics.
+`published_float_rows_have_explicit_equivalence_status` resolves the
+113 selected libm functions by their immutable implementation hashes. The
+historical lowering and the canonical projection use the same schema,
+edition and resolved call catalog. Compare both BodyHash values on each
+row. The separate runtime tests still exercise the reachable callees on
+concrete vectors. A zero input can lie outside the function's domain.
+It has no role in this classification.
 
 ### The package-wide state machine (implemented)
 
-Increment 3 extends the explicit classification from the 113 libm float
-rows to every shipped function row: the seven published packages
-(`builtin`, `syscalls`, `darwin_io`, `stdlib`, `libc`, `linux_net`, `libm`)
-and every example package under `draft/examples/`. The test
-`every_shipped_row_has_an_explicit_equivalence_classification` classifies
-each row through a fixed state machine, compares the whole classification
-against a committed snapshot
-(`fixtures/package_equivalence_snapshot.json`, one entry per implementation
-hash with the status and the reason), and fails on any new, removed,
-re-hashed or reclassified row. The test does not require 100% EQUIVALENT —
-that is the AG-2 acceptance program — it requires that no shipped row is
-left without an explicit classification (uncategorized = 0) and that no
-classification drifts silently. Regeneration is deliberate: the test
-rewrites the snapshot only under
-`LLMLANG_EQUIVALENCE_SNAPSHOT_REGENERATE=1`, the same review precedent as
-the pinned libm inventory.
+The [snapshot](../build/server/tests/fixtures/package_equivalence_snapshot.json)
+records every shipped implementation exactly once. The server tests
+regenerate the classifications in memory and compare row identity, package,
+status and reason. A provider with an unchanged pinned reference can be
+checked independently of its callers. Every uncovered provider remains
+visible as a separate gap.
 
-The decision order follows the existing admission mechanisms, not a new
-taxonomy: a row is classified by the mechanism that historically admits it.
+| Classification | Evidence | Effect on completeness |
+| --- | --- | --- |
+| `EQUIVALENT` | Both paths produce the same validated BodyHash in one schema and edition | That body passes |
+| `NOT_REPRESENTABLE` | A projection is missing, invalid or produces a different hash | Blocks adoption |
+| `UNSUPPORTED_BY_OLD_FRONTEND` | No historical lowering exists for the selected body | Blocks adoption pending independent evidence |
+| `DECLARATION` | The row is a foreign declaration without executable code | Its ABI and linkage checks remain separate |
 
-```mermaid
-flowchart TD
-    ROW["One shipped function row<br/>(implHash, canonicalBody, signature)"] --> CI{"c_import?"}
-    CI -->|yes| NR["NATIVE_ROW<br/>(ABI conformance)"]
-    CI -->|no| FB{"canonicalBody is a<br/>foreign declaration?"}
-    FB -->|yes| NR
-    FB -->|no| FV{"float_verification::signature<br/>selects the row?"}
-    FV -->|yes| FCH["Float channel: proof fragment,<br/>canonical projection, oracle<br/>(derive_status, increment 1)"]
-    FV -->|no| NATV{"native operation, builtin<br/>source primitive or builtin<br/>runtime primitive?"}
-    NATV -->|yes| NB["NATIVE_ROW<br/>(compilation and execution)"]
-    NATV -->|no| UNS{"unsafe callable<br/>safety?"}
-    UNS -->|yes| NB
-    UNS -->|no| P{"The stored body parses<br/>as a function block?"}
-    P -->|no| UOF["UNSUPPORTED_BY_OLD_FRONTEND"]
-    P -->|yes| SC{"scalar_source::supported_signature<br/>selects the row?"}
-    SC -->|yes| SCH["Scalar channel: canonical scalar<br/>projection + the fixture estimator<br/>over zero arguments"]
-    SC -->|no| GEN{"Generic type parameters?"}
-    GEN -->|yes| AG3["NOT_REPRESENTABLE<br/>(reason names the AG-3 debt)"]
-    GEN -->|no| REC{"size_of layout query or<br/>record-typed result?"}
-    REC -->|yes| AG3
-    REC -->|no| AG3
+For registered builtin wrappers, the historical path reconstructs the
+node from the operation, immutable contract and declared parameters. The
+authoring path parses the tail expression and checks argument order. Both
+paths validate and hash the resulting envelopes. Native operations with
+source bodies still require this comparison, even if an example compiled
+and ran successfully.
+
+Run the inventory and the independent completeness check from the repository root.
+
+```sh
+cargo test --locked --manifest-path draft/build/server/Cargo.toml --lib published_rows_tests
+python3 -B tools/check_unified_coverage.py --require-complete
 ```
 
-Figure: the per-row decision order. The declaration boundaries (C imports
-and foreign declarations) come first; the float family, the native
-families and the parse gate follow in admission order; then the scalar
-channel; and the final block records the AG-3 completeness debts with
-named reasons. Every leaf is an explicit status: the machine has no
-fallthrough to an empty classification.
+A green inventory test establishes accurate accounting. The second command
+fails while any executable body has insufficient evidence. Use the
+`LLMLANG_EQUIVALENCE_SNAPSHOT_REGENERATE=1` environment variable only when
+deliberately updating the reviewed inventory, then repeat the test without it.
 
-Class semantics:
+The following increment notes preserve the earlier observations, counts and
+runtime experiments. The current decision rule and inventory above supersede
+their original row classifications.
 
-| Status | Meaning | Equivalence evidence | Channel |
-| --- | --- | --- | --- |
-| EQUIVALENT | The stored body projects through a canonical channel, the historical lowering produces the same canonical AST under the same schema and edition (matching BodyHash values), and the channel's oracle evaluates it on parsed zero arguments without unsupported nodes | two-path canonical AST agreement plus oracle evaluation | float machinery (increment 1) or the scalar channel |
-| NOT_REPRESENTABLE | The canonical projection, the historical path's canonical AST, the channel oracle or the signature surface does not admit the row yet; the reason names the failing step and the AG-3 debt. A supported construct without a canonical AST on the historical path records the missing AST coverage and blocks EQUIVALENT, and a BodyHash mismatch between the two paths fails the check | recorded refusal, fail closed | the channel that refused |
-| UNSUPPORTED_BY_OLD_FRONTEND | The old frontend has no form for the stored body (the proof fragment does not lower it, or the body is not a parseable function block) | recorded refusal, fail closed | the float channel for selected rows; the parse gate otherwise |
-| NATIVE_ROW | Outside the canonical AST families by profile: foreign declarations, C imports, native-operation rows, builtin runtime primitives, unsafe ABI boundaries. The historical native rows stay authored spelling; their equivalence evidence is compilation and execution through the native runtime, not a canonical AST | build and execution on target | the native package path |
-
-The float family gate is `float_verification::signature` itself: a row
-whose typed signature surface parses (floats, plain integers, `Bool`,
-`ExitStatus`) and that either carries a float type or uses a native
-operation is processed by the increment-1 machinery exactly like the
-inventory rows. This is why some non-libm rows (a scalar `Bool` predicate
-with short-circuit operators, the libc `unsafe` wrappers with plain
-integer surfaces, the zero-argument `() -> ExitStatus` example mains) are
-float-selected and carry the float channel's verdict — including
-UNSUPPORTED_BY_OLD_FRONTEND when the proof fragment has no form for their
-bodies. The scalar family gate is `scalar_source::supported_signature`:
-the row's surface converts through `into_scalar`, and the body uses no
-native operation or source primitive. Its channel projects with
-`project_canonical_source` (the total-scalar and overflow-option forms
-included) and evaluates the projected statements with the existing scalar
-fixture estimator — the scalar 018 channel — over zero arguments; the
-estimator reports unsupported forms by panicking, and the classification
-records the panic payload as the fail-closed reason. Like the float
-channel, the scalar channel projects the historical lowering through
-`project_historical_scalar_source` and requires the two BodyHash values to
-match before EQUIVALENT: missing AST coverage on the historical path or a
-hash mismatch is recorded as NOT_REPRESENTABLE. The scalar channel
-supplies no call, layout or record catalogs, so a scalar-admissible row
-whose body calls another function or queries a layout records the
-unresolved reference as NOT_REPRESENTABLE, exactly like the float
-channel's named-call refusals.
-
-Snapshot verification numbers (originally committed with this increment at
-HEAD `872ba352`; updated by the named float call closure below):
-
-| Package | Rows | EQUIVALENT | NOT_REPRESENTABLE | UNSUPPORTED_BY_OLD_FRONTEND | NATIVE_ROW |
-| --- | --- | --- | --- | --- | --- |
-| builtin | 4 | — | — | — | 4 |
-| syscalls | 358 | — | — | — | 358 |
-| darwin_io | 10 | — | — | — | 10 |
-| stdlib | 53 | — | 10 | — | 43 |
-| libc | 23 | 3 | — | 8 | 12 |
-| linux_net | 2 | — | 2 | — | — |
-| libm | 134 | 30 | 78 | 7 | 19 |
-| examples (10 packages) | 18 | 6 | 2 | 7 | 3 |
-| **Total** | **602** | **39** | **92** | **22** | **449** |
-
-The libm cross-check is asserted inside the test: the 113 float-marker
-rows keep their inventory statuses exactly (30 EQUIVALENT, 78
-NOT_REPRESENTABLE, 5 UNSUPPORTED_BY_OLD_FRONTEND), so the package-wide
-classifier agrees with the increment-1 inventory. The 21 non-float libm
-rows split into 19 NATIVE_ROW (the SIMD register-asm and vector-conversion
-wrappers) and 2 UNSUPPORTED_BY_OLD_FRONTEND (the SSE-accelerated scalar
-rows — dynamic bit extraction and CRC32 — whose `cpu_supports` dispatch
-the float proof fragment does not lower; their portable fallback bodies
-ride the same proof fragment refusal).
-
-AG-2 accounting for this snapshot: mismatch = 0 (the committed snapshot
-equals the re-derived classification), oracle_gap = 0 (every row a
-canonical channel admits received that channel's verdict) and
-uncategorized = 0 (the state machine is total; the test asserts a
-non-empty status with a reason for every non-EQUIVALENT row). The 92
-NOT_REPRESENTABLE rows and the 22 UNSUPPORTED_BY_OLD_FRONTEND rows are
-attributed to AG-3 (AST family completeness) with named reasons. The
-NOT_REPRESENTABLE reasons after the named float call closure are: 47 word
-ordered comparisons or word subtraction refusals in float bodies, 26
-resolved float calls whose callee does not project through the float
-fragment, 2 unsuffixed integer literals in float bodies, 2 bitwise word
-negation refusals in float bodies, 7 generic bodies (type variables and
-the owner hash-to-body decision are not introduced), 2 dedicated `i64`
-literal nodes, 2 record surfaces, 2 unresolved scalar calls or layout
-queries, 1 scalar-estimator conversion gap and 1 scalar-estimator
-checked-arithmetic refusal on the zero arguments —
-47+26+2+2+7+2+2+2+1+1 = 92. The 22 UNSUPPORTED_BY_OLD_FRONTEND rows are
-unchanged: the 5 inventory libm float rows, the 2 SSE-dispatched libm
-scalar rows, the 8 libc `unsafe` integer wrappers and the 7 zero-argument
-example mains. Closing any of these reasons is an AG-3 increment, not a
-silent snapshot edit.
-
-### Named float calls and mixed operands (AG-3 closure)
+### Named float calls and mixed operands (historical increment)
 
 The original snapshot's two dominant NOT_REPRESENTABLE reason groups — 41
 rows with "named float calls outside the libm F80 conversion projections"
@@ -576,7 +474,7 @@ NOT_REPRESENTABLE classification.
 - **Inventory statuses recorded without re-derivation**: rejected — recorded
   claims rot; the test re-derives every status and pins the hash.
 
-## What is verified and what is not
+## Evidence from the earlier increments
 
 Verified locally (awaiting Required CI): 1091/1091 oracle-vector
 agreements across all six formats including every rounding tie and NaN
@@ -632,7 +530,7 @@ bodies, the remaining float rows carry the refined per-row refusal
 reasons, and both the inventory and the snapshot were regenerated from
 the same derivation.
 
-## Unresolved questions
+## Questions recorded at the earlier increments
 
 - The float proof-IR reader rejects ordered word comparisons in float
   bodies, so bodies like the published checked conversions project only

@@ -402,8 +402,21 @@ pub(super) fn validate_rule(predicate: &Value) -> Result<()> {
     Ok(())
 }
 
+/// PF-5: a trusted catalog commits to exact wrapper identities. Legacy
+/// builtin pin translations also cannot be carried across an ImplHash change.
+pub(super) fn migration_literal(rules: &llmlang_spg::Rows) -> Result<Option<String>> {
+    let Some(value) = Registry::catalog(rules)? else { return Ok(None); };
+    let digest = hash(&value)?;
+    if TRUSTED_CATALOGS.contains(&digest.as_str()) {
+        return Ok(Some(format!("syscall catalog {digest}")));
+    }
+    Ok(value["legacy_builtin_implementations"].as_object()
+        .and_then(|pins| pins.iter().next())
+        .map(|(current, legacy)| format!("legacy builtin {current} to {legacy}")))
+}
+
 impl Registry {
-    fn from_rules(rules: &llmlang_spg::Rows) -> Result<Option<Self>> {
+    fn catalog(rules: &llmlang_spg::Rows) -> Result<Option<Value>> {
         let mut header = None;
         let mut wrappers = BTreeMap::new();
         for row in rules.values().filter(|row| row["kind"] == "syscall_boundary") {
@@ -423,7 +436,11 @@ impl Registry {
         let Some(mut fields) = header else { return Ok(None); };
         fields.insert("schema".into(), json!(SCHEMA));
         fields.insert("wrappers".into(), json!(wrappers));
-        let value = Value::Object(fields);
+        Ok(Some(Value::Object(fields)))
+    }
+
+    fn from_rules(rules: &llmlang_spg::Rows) -> Result<Option<Self>> {
+        let Some(value) = Self::catalog(rules)? else { return Ok(None); };
         if !TRUSTED_CATALOGS.contains(&hash(&value)?.as_str()) {
             return Err(validation("untrusted package syscall contracts"));
         }

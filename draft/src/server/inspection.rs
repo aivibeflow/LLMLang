@@ -88,7 +88,7 @@ impl Server {
             Mode::Raw => None,
             Mode::Inline => {
                 let mut package = self.combined_package(program)?;
-                let graph = resolved_graph(&mut package)?;
+                let graph = resolved_graph(&program.name, &mut package)?;
                 Some((package, graph))
             }
         };
@@ -103,8 +103,7 @@ impl Server {
                     continue;
                 }
                 let row = match &inline {
-                    None => llmlang_spg::package_record_proto_json(&program.manifest, &program.tables, name, id, row)
-                        .map_err(validation)?,
+                    None => raw_row(program, name, id, row)?,
                     Some((package, graph)) => {
                         let node = graph
                             .get(name, &[id])
@@ -132,7 +131,7 @@ impl Server {
             "call_graph": call_graph(program, dependencies.values().copied())?,
         });
         if selection.include_record_graph {
-            let graph = match self.combined_package(program).and_then(|mut package| resolved_graph(&mut package)) {
+            let graph = match self.combined_package(program).and_then(|mut package| resolved_graph(&program.name, &mut package)) {
                 Ok(graph) => Some(graph),
                 Err(error) if revision.is_some() => {
                     result["record_graph_error"] = json!(error.message);
@@ -152,6 +151,14 @@ impl Server {
 
 type DependencyRecords = BTreeMap<&'static str, BTreeMap<String, Value>>;
 
+fn raw_row(program: &Program, table: &str, key: &str, row: &Value) -> Result<Value> {
+    if program.unified {
+        llmlang_spg::unified_record_proto_json(&program.manifest, table, key, row)
+    } else {
+        llmlang_spg::package_record_proto_json(&program.manifest, &program.tables, table, key, row)
+    }.map_err(validation)
+}
+
 fn add_dependency_record(
     records: &mut DependencyRecords,
     dependencies: &BTreeMap<String, &Program>,
@@ -164,8 +171,7 @@ fn add_dependency_record(
             .iter()
             .find_map(|(id, dependency)| Some((id, dependency, dependency.tables.get(table)?.get(key)?)))
             .ok_or_else(|| validation("record graph target is missing from dependencies"))?;
-        let row = llmlang_spg::package_record_proto_json(&dependency.manifest, &dependency.tables, table, key, row)
-            .map_err(validation)?;
+        let row = raw_row(dependency, table, key, row)?;
         entries.insert(key.into(), json!({
             "package": dependency.name,
             "version": dependency.selection.binding_version,
@@ -217,9 +223,9 @@ fn record_graph(
 }
 
 /// The combined package already includes the exact pinned dependency rows.
-pub(super) fn resolved_graph(package: &mut Package) -> Result<Graph> {
+pub(super) fn resolved_graph(owner: &str, package: &mut Package) -> Result<Graph> {
     let dependencies = std::mem::take(&mut package.manifest.dependencies);
-    let graph = Graph::from_package(package).map_err(validation);
+    let graph = Graph::from_linked_package(package, Some(owner)).map_err(validation);
     package.manifest.dependencies = dependencies;
     graph
 }
@@ -248,6 +254,11 @@ fn inline_row(package: &Package, program: &Program, node: Node<'_>, row: &Value)
     for (relation, target) in node.outgoing() {
         let field = match relation {
             Relation::Signature => {
+                // A package caller also has edges to required signatures.
+                // Only inline the prototype declared on this row.
+                if row["function_signature_hash"] != target.object().storage_key {
+                    continue;
+                }
                 row["function_signature"] = json!({
                     "text": logical_row(package, target)["function_signature_content"],
                     "typed": package.function_signature(&row).map_err(validation)?.typed,

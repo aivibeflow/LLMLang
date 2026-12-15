@@ -49,6 +49,7 @@ jobs:
         run: |
           chmod +x draft/build/server/target/debug/llmlang-server
           chmod +x draft/build/server/target/debug/llmlang-stage0
+          chmod +x draft/build/server/target/debug/llmlang-server-conformance
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "8.0.x"
@@ -89,7 +90,8 @@ jobs:
           python -B draft/build/server/run_timing.py stage0-unified-gate --
           python -B tools/bootstrap/unified_profile_gate.py
           --checkout "$PWD" --output "$RUNNER_TEMP/unified-profile-gate"
-          --server draft/build/server/target/debug/llmlang-server
+          --server draft/build/server/target/debug/llmlang-server-conformance
+          --production-server draft/build/server/target/debug/llmlang-server
           --stage0 draft/build/server/target/debug/llmlang-stage0
       - name: Replay the Stage 0 compiler kernel regression
         if: matrix.group == 'authoring'

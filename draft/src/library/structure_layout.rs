@@ -228,6 +228,10 @@ impl ExactLayout {
         &self.struct_impl_hash
     }
 
+    pub fn target_abi_profile(&self) -> &TargetAbiProfile {
+        &self.target_abi_profile
+    }
+
     pub fn geometry(&self) -> &RecordLayout {
         &self.layout_descriptor.geometry
     }
@@ -291,6 +295,72 @@ pub fn exact_declaration_row(
     Ok(row)
 }
 
+/// Match an ADR-062 initializer against the exact declaration, following
+/// each nested pin rather than looking up potentially ambiguous type names.
+/// Consume the canonical spelling directly, so no expression parser can
+/// accept a call, omitted field, alternate spelling or trailing expression.
+fn validate_static_initializer(
+    declarations: &BTreeMap<&str, Declaration>,
+    structure: &str,
+    mut input: &str,
+) -> Result<()> {
+    fn consume(input: &mut &str, expected: &str) -> Result<()> {
+        *input = input.strip_prefix(expected).ok_or_else(|| {
+            invalid(format!("static initializer expected {expected:?}"))
+        })?;
+        Ok(())
+    }
+
+    // One frame per nested literal, independent of the host call stack.
+    let mut pending = vec![(structure, 0)];
+    while let Some((pin, index)) = pending.pop() {
+        let declaration = declarations.get(pin)
+            .ok_or_else(|| invalid(format!("missing static structure declaration {pin}")))?;
+        if index == 0 {
+            if declaration.contract_hash.is_some() || declaration.cleanup.is_some() {
+                return Err(invalid("static initializer requires unsupported contract or cleanup obligations"));
+            }
+            consume(&mut input, declaration.name.rsplit('.').next().unwrap())?;
+            consume(&mut input, " { ")?;
+        } else if index == declaration.parents.len() + declaration.fields.len() {
+            consume(&mut input, " }")?;
+            continue;
+        } else {
+            consume(&mut input, ", ")?;
+        }
+        pending.push((pin, index + 1));
+        if let Some(parent) = declaration.parents.get(index) {
+            consume(&mut input, &parent.name)?;
+            consume(&mut input, ": ")?;
+            pending.push((&parent.struct_impl_hash, 0));
+            continue;
+        }
+        let field = &declaration.fields[index - declaration.parents.len()];
+        consume(&mut input, &field.name)?;
+        consume(&mut input, ": ")?;
+        match &field.kind {
+            MemberType::Structure { struct_impl_hash } => pending.push((struct_impl_hash, 0)),
+            MemberType::Constant { .. } => return Err(invalid("unsupported static initializer field")),
+            MemberType::Scalar(kind) => {
+                let end = input.find([',', ' ']).unwrap_or(input.len());
+                let (literal, rest) = input.split_at(end);
+                let value = match literal {
+                    "true" => Value::Bool(true),
+                    "false" => Value::Bool(false),
+                    _ => Value::String(literal.into()),
+                };
+                super::constant::validate_literal(kind, &value)
+                    .map_err(|error| invalid(format!("static initializer for {}: {error}", field.name)))?;
+                input = rest;
+            }
+        }
+    }
+    if !input.is_empty() {
+        return Err(invalid("trailing text in static initializer"));
+    }
+    Ok(())
+}
+
 /// Validate the structural rows in a decoded exact-layout dependency graph.
 ///
 /// The caller supplies the linked tables, including pinned declarations,
@@ -350,6 +420,16 @@ pub fn admit_exact_structure_rows(tables: &Tables) -> Result<BTreeMap<String, Ex
                 .to_owned())
         },
     )?;
+
+    if let Some(variables) = tables.get("static_variables") {
+        for row in variables.values() {
+            validate_static_initializer(
+                &declarations,
+                row["struct_impl_hash"].as_str().ok_or_else(|| invalid("missing static structure pin"))?,
+                row["canonical_initializer"].as_str().ok_or_else(|| invalid("missing static initializer"))?,
+            )?;
+        }
+    }
 
     let layout_rows = table("structure_layouts")?;
     let options = layout_rows

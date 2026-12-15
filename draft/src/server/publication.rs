@@ -1,4 +1,4 @@
-//! Experimental ADR-075 publication projection over the admitted graph.
+//! ADR-075 publication projection over the admitted graph.
 //!
 //! The projection answers, for every workspace revision, what the
 //! content-addressed publication membership of the candidate would be under
@@ -17,17 +17,11 @@
 //! build's closure. The per-target build closures remain an independent
 //! diagnostic ([`build_closures`]).
 //!
-//! Status: diagnostic only (plan item 019 evidence, AG-4 groundwork). The
-//! report is attached to the verify response and is never written to the
-//! wire, to the VERSIONS table or to any publication path; no identity or
-//! admission decision consumes it yet. The publication view is a derived
-//! in-memory projection: the candidate's own tables with verification
-//! obligations that reference dependency rows (provider callees,
-//! provider-staged contracts) removed together with their runs, because
-//! ADR-075 excludes a provider selection from the caller's publication
-//! membership and excludes obligations and runs from VersionHash. The
-//! candidate itself is never mutated, and a projection failure never fails
-//! the revision: it degrades to an unavailable diagnostic.
+//! The verify report includes a diagnostic projection. Unified verification,
+//! commit and import also require closure independently of that report.
+//! The publication view removes obligations that reference dependency rows
+//! together with their runs. ADR-075 excludes provider selections from the
+//! caller's membership and excludes obligations and runs from VersionHash.
 
 use super::{obligations, scalar_source, unified_source, validation, Program, Result, Server};
 use llmlang_spg::canonical_ast::PackageCall;
@@ -52,9 +46,12 @@ fn string<'a>(row: &'a Value, field: &str) -> Result<&'a str> {
 /// and links legacy system signatures exactly like the combined package, so
 /// the graph resolves signatures of imported system rows under their own
 /// edition.
-fn publication_view(server: &Server, program: &Program) -> Result<Graph> {
+pub(super) fn publication_view(server: &Server, program: &Program) -> Result<Graph> {
     let mut view = program.package();
-    for dependency in server.dependency_packages(program)?.values() {
+    // Only the historical bridge needs cross-edition signatures. A unified
+    // publication is closed over its own rows, even during a target build.
+    let legacy = if program.unified { BTreeMap::new() } else { server.dependency_packages(program)? };
+    for dependency in legacy.values() {
         if dependency.manifest.language_version != view.manifest.language_version {
             view.link_legacy_system_signatures(
                 &dependency.manifest,
@@ -116,12 +113,7 @@ fn publication_view(server: &Server, program: &Program) -> Result<Graph> {
 /// Independent structure type or layout roots and per-contract request
 /// selections have no authoring surface yet, so they stay empty here; the
 /// schema keeps them for the adopting profile.
-    /// The declared static variables are the lifecycle selection (plan
-    /// item 045); independent structure type or layout roots and
-    /// per-contract request selections have no authoring surface yet, so
-    /// they stay empty here; the schema keeps them for the adopting
-    /// profile.
-fn publication_selection(program: &Program) -> Result<PublicationSelection> {
+pub(super) fn publication_selection(program: &Program) -> Result<PublicationSelection> {
     let mut selection = PublicationSelection::default();
     selection.entry_point = program.selection.entry_point.clone();
     for row in program.tables["bindings"].values() {
@@ -177,11 +169,6 @@ fn publication_selection(program: &Program) -> Result<PublicationSelection> {
     if program.tables["functions"].is_empty() {
         selection.constants = program.tables["constants"].keys().cloned().collect();
     }
-    // The candidate's own STATIC_VARIABLES rows are its selection state
-    // (U-SV-3); the table exists only on unified packages.
-    if let Some(rows) = program.tables.get("static_variables") {
-        selection.static_variables = rows.keys().cloned().collect();
-    }
     Ok(selection)
 }
 
@@ -220,9 +207,7 @@ pub(super) fn diagnostic(server: &Server, program: &Program) -> Value {
 /// The call pins of one FUNCTIONS row for the build-closure walk: the exact
 /// direct call pins plus the retained package-call references. Unified rows
 /// walk their validated canonical AST envelope with the same node spellings
-/// the graph admission consumes (the scalar converter of this increment
-/// rejects package-call nodes, so the lowered-body derivation is not
-/// available for them); historical rows lower through the obligation body
+/// the graph admission consumes. Historical rows lower through the obligation body
 /// exactly like [`obligations::from_ir`].
 fn row_call_pins(
     package: &llmlang_spg::Package, row: &Value,
@@ -255,7 +240,7 @@ fn unified_ast_pins(
     match value {
         Value::Object(fields) => {
             match fields.get("kind").and_then(Value::as_str) {
-                Some("direct_call" | "method_call" | "float_direct_call") => {
+                Some("direct_call" | "method_call" | "float_direct_call" | "interface_call") => {
                     let reference = fields.get("reference")
                         .ok_or_else(|| validation("the call node carries no reference"))?;
                     let callee = reference["impl_hash"].as_str()
@@ -313,7 +298,11 @@ fn owner_pins(owner: &Program) -> Result<OwnerPins> {
 /// The members one target's build closure collected, keyed for deterministic
 /// output by the owning package's display key.
 #[derive(Default)]
-struct ClosureMembers {
+pub(super) struct ClosureMembers {
+    pub(super) providers: BTreeSet<String>,
+    required: super::unified_resolution::RequiredPins,
+    pub(super) links: BTreeMap<(String, PackageCall), String>,
+    receipts: BTreeMap<(String, String), String>,
     implementations: BTreeMap<String, BTreeSet<String>>,
     slots: BTreeMap<String, BTreeSet<String>>,
     imports: BTreeMap<String, Vec<Import>>,
@@ -371,61 +360,62 @@ pub(super) fn build_closures(server: &Server, program: &Program) -> Value {
     json!({"available": true, "targets": views})
 }
 
-/// Compute one target's build closure report.
+impl ClosureMembers {
+    pub(super) fn receipt(&self) -> Value {
+        Value::Array(self.receipts.iter().map(|((owner, slot), id)| {
+            json!({"importer":owner, "library":slot, "snapshot_id":id})
+        }).collect())
+    }
+}
+
+/// Compute the exact target graph once for both the diagnostic and the emitter.
+pub(super) fn target_members(
+    server: &Server, program: &Program, target: (&str, &str), shared: bool,
+) -> Result<ClosureMembers> {
+    let candidate_key = format!("{}[candidate]", program.name);
+    let mut members = ClosureMembers::default();
+    members.required.path.push(program.name.clone());
+    let mut walked = BTreeSet::new();
+    if let Some(entry) = program.selection.entry_point.as_ref().filter(|_| !shared) {
+        if program.tables["functions"].contains_key(entry) {
+            visit_implementation(server, program, &candidate_key, entry, target, &mut walked, &mut members)?;
+        }
+    }
+    if program.unified && !program.tables["versions"].is_empty() {
+        for binding in Server::native_catalog(program)?.values() {
+            if shared && program.native_export(&binding.pin.interface_hash).is_none() {
+                continue;
+            }
+            match binding.select(target, &program.tables["functions"]) {
+                Ok((_, implementation)) => visit_implementation(
+                    server, program, &candidate_key, implementation, target, &mut walked, &mut members,
+                )?,
+                Err(error) if error.code == "MissingImplementation" && !shared => continue,
+                Err(error) => return Err(error),
+            }
+        }
+    } else {
+        for row in program.tables["bindings"].values() {
+            let scope = (string(row, "arch")?, string(row, "os")?);
+            let implementation = string(row, "impl_hash")?;
+            if llmlang_spg::target_matches(scope, target)
+                && program.tables["functions"].contains_key(implementation)
+            {
+                visit_implementation(server, program, &candidate_key, implementation, target,
+                    &mut walked, &mut members)?;
+            }
+        }
+    }
+    if let Some(error) = members.required.missing.take() {
+        return Err(error);
+    }
+    Ok(members)
+}
+
 fn build_closure(
     server: &Server, program: &Program, target: (&str, &str),
 ) -> Result<Map<String, Value>> {
-    let candidate_key = format!("{}[candidate]", program.name);
-    let mut members = ClosureMembers::default();
-    let mut walked = BTreeSet::new();
-    // Required build roots: the entry point first, then the implementations
-    // the candidate's bindings select for the target, then the bound
-    // implementations behind the native exports. The selection happens
-    // before any dependency traversal (plan item 042).
-    if let Some(entry) = &program.selection.entry_point {
-        if program.tables["functions"].contains_key(entry) {
-            visit_implementation(
-                server, program, &candidate_key, entry, target,
-                &mut walked, &mut members,
-            )?;
-        }
-    }
-    for (_, row) in &program.tables["bindings"] {
-        let arch = string(row, "arch")?;
-        let os = string(row, "os")?;
-        let impl_hash = string(row, "impl_hash")?;
-        if !llmlang_spg::target_matches((arch, os), target) {
-            continue;
-        }
-        if program.tables["functions"].contains_key(impl_hash) {
-            visit_implementation(
-                server, program, &candidate_key, impl_hash, target,
-                &mut walked, &mut members,
-            )?;
-        }
-    }
-    for row in program.tables["exports"].values() {
-        let interface = string(row, "interface_hash")?;
-        for (_, binding) in &program.tables["bindings"] {
-            if binding["interface_hash"].as_str() != Some(interface)
-                || !llmlang_spg::target_matches(
-                    (string(binding, "arch")?, string(binding, "os")?), target,
-                )
-            {
-                continue;
-            }
-            let impl_hash = string(binding, "impl_hash")?;
-            if program.tables["functions"].contains_key(impl_hash) {
-                visit_implementation(
-                    server, program, &candidate_key, impl_hash, target,
-                    &mut walked, &mut members,
-                )?;
-            }
-        }
-    }
-    // The reached package slots become exact pins through the shared helper:
-    // the traversal owns slot discovery, the helper owns version lookup and
-    // never substitutes versions or resolves unused declarations.
+    let members = target_members(server, program, target, false)?;
     let mut package_pins = Map::new();
     let mut pin_errors = Map::new();
     for (owner, slots) in &members.slots {
@@ -500,6 +490,9 @@ fn visit_implementation<'a>(
             )?;
             continue;
         }
+        if owner.unified {
+            return Err(validation(format!("unresolved local direct call {callee}")));
+        }
         // A cross-package exact pin: the caller's own resolved context
         // owns the callee row (the admission gate searched the same
         // owners at authoring).
@@ -523,20 +516,34 @@ fn visit_implementation<'a>(
     for reference in &references {
         // The slot resolves in the owner's own context (plan item 041):
         // the owner's own declared slot selects the provider snapshot.
-        let dependencies = server.dependency_packages(owner)?;
-        let (provider_id, provider) = slot_provider(server, owner, reference, &dependencies)?;
+        let Some((provider_id, provider)) =
+            slot_provider(server, owner, reference, &mut members.required)?
+        else {
+            // Keep visiting other paths to detect conflicting requirements.
+            continue;
+        };
+        members.providers.insert(provider_id.clone());
+        members.receipts.insert(
+            (super::snapshot_id(owner)?, reference.package_slot.clone()), provider_id.clone(),
+        );
         let provider_key = format!("{}[{provider_id}]", provider.name);
         // The existing BINDINGS selection picks the exact target
         // implementation before its dependencies are traversed (plan
         // item 042); a target without a selected implementation fails
         // the closure view for that target only.
-        let interface = provider.tables["interfaces"]
-            .get(&reference.required_interface_hash)
-            .ok_or_else(|| validation(format!(
-                "the build closure does not resolve the required interface {}",
-                reference.required_interface_hash,
-            )))?;
-        let name = string(interface, "name")?;
+        // A unified call pins the caller's original requirement. The
+        // selected provider may publish a different, compatible revision.
+        let name = if provider.unified {
+            reference.qualified_interface.as_str()
+        } else {
+            let interface = provider.tables["interfaces"]
+                .get(&reference.required_interface_hash)
+                .ok_or_else(|| validation(format!(
+                    "the build closure does not resolve the required interface {}",
+                    reference.required_interface_hash,
+                )))?;
+            string(interface, "name")?
+        };
         let catalog = Server::native_catalog(provider)?;
         let Some(binding) = catalog.get(name) else {
             return Err(validation(format!(
@@ -546,37 +553,47 @@ fn visit_implementation<'a>(
         let (_, implementation) = binding
             .select(target, &provider.tables["functions"])
             .map_err(validation)?;
+        if provider.unified {
+            let interface = &provider.tables["interfaces"][&binding.pin.interface_hash];
+            let function = &provider.tables["functions"][implementation];
+            if interface["function_signature_hash"] != reference.function_signature_hash
+                || function["function_signature_hash"] != reference.function_signature_hash
+            {
+                return Err(validation(format!("selected prototype differs for {name}")));
+            }
+            let key = (impl_hash.to_owned(), reference.clone());
+            if members.links.insert(key, implementation.to_owned())
+                .is_some_and(|earlier| earlier != implementation)
+            {
+                return Err(validation("ambiguous owner-specific package call"));
+            }
+        }
         members.slots
             .entry(owner_key.to_owned())
             .or_default()
             .insert(reference.package_slot.clone());
+        members.required.path.push(provider.name.clone());
         visit_implementation(
             server, provider, &provider_key, implementation, target,
             walked, members,
         )?;
+        members.required.path.pop();
     }
     Ok(())
 }
 
-/// Resolve one package-call slot to the provider snapshot the OWNER's own
-/// declared slot selects. A unified owner resolves its IMPORTS slot pin
-/// against its own resolved dependency set exactly like the production
-/// resolver (040); a historical owner resolves its manifest pin through the
-/// historical label resolver. Unpinned unified slots stay exact: several
-/// same-name providers in the resolved set are ambiguous and fail closed.
-fn slot_provider<'a, 'b>(
-    server: &'a Server,
-    owner: &Program,
-    reference: &PackageCall,
-    dependencies: &'b BTreeMap<String, &'a Program>,
-) -> Result<(&'b String, &'b Program)> {
+/// Resolve only the slot of the reached caller in the owner's own scope.
+fn slot_provider<'a>(
+    server: &'a Server, owner: &Program, reference: &PackageCall,
+    required: &mut super::unified_resolution::RequiredPins,
+) -> Result<Option<(&'a String, &'a Program)>> {
     let slot = reference.package_slot.as_str();
     if !owner.unified {
         let pin = owner.manifest.dependencies.get(slot).ok_or_else(|| {
             validation(format!("the package call slot {slot} is not declared"))
         })?;
         let (id, provider) = server.dependency(slot, pin)?;
-        return Ok((id, provider));
+        return Ok(Some((id, provider)));
     }
     let imports = unified_imports::from_rows(&owner.tables["imports"], false)
         .map_err(validation)?;
@@ -584,48 +601,27 @@ fn slot_provider<'a, 'b>(
         .find(|row| row.library == slot
             && row.kind == unified_imports::ImportType::NativePackage)
         .ok_or_else(|| validation(format!("the package call slot {slot} is not declared")))?;
-    let matches: Vec<(&String, &Program)> = dependencies.iter()
-        .filter(|(_, provider)| {
-            provider.name == slot
-                && row.version.as_deref().is_none_or(|pin| {
-                    Server::unified_version_hash(provider).is_ok_and(|hash| hash == pin)
-                })
-        })
-        .map(|(id, provider)| (id, *provider))
-        .collect();
-    match matches.as_slice() {
-        [(id, provider)] => Ok((id, *provider)),
-        [] => Err(validation(format!(
-            "the build closure does not resolve a provider for the package slot {slot}"
-        ))),
-        _ => Err(validation(format!(
-            "the build closure resolves the package slot {slot} ambiguously"
-        ))),
-    }
+    required.select(server, owner, row)
 }
 
-/// The publication closure gate (plan item 020; one shared implementation
-/// for `verify_workspace` and `commit_workspace`, the 083/085 groundwork).
-///
-/// The gate applies only to candidates that opt in through the experimental
-/// `selection.publication_projection` flag; every other candidate — all
-/// historical candidates today — is skipped and keeps the historical
-/// publication path unchanged. For an opted-in candidate the gate recomputes
-/// the projection over the candidate's current publication view and requires
-/// it to close over its own declared roots: orphans, missing reachable
-/// slots, unadmitted roots and conflicting claims fail closed. Because the
-/// gate recomputes at both call sites, a candidate that changed between a
-/// successful verify and the commit is rejected at the commit gate instead
-/// of publishing stale membership. An opted-in candidate whose projection
-/// cannot even be computed fails the gate as well: requesting the
-/// experimental projection asserts that it is available.
+/// Validate every unified candidate. The historical projection remains
+/// optional because historical structure bindings cannot always be expressed.
 pub(super) fn check_revision(server: &Server, program: &Program) -> Result<()> {
-    if !program.selection.publication_projection {
+    if !program.unified && !program.selection.publication_projection {
         return Ok(());
     }
     let graph = publication_view(server, program)?;
     let selection = publication_selection(program)?;
     let manifest = selected_manifest_from_graph(&graph, &selection).map_err(validation)?;
+    if program.unified {
+        let version = Server::unified_version_hash(program)?;
+        if manifest.version_hash().map_err(validation)? != version
+            || manifest.projection().map_err(validation)?
+                != program.tables["versions"][version]["selected_manifest"]
+        {
+            return Err(validation("unified publication selection differs from the stamped manifest"));
+        }
+    }
     validate_membership_closure(&graph, &manifest).map_err(validation)?;
     Ok(())
 }
@@ -657,6 +653,17 @@ pub(super) fn check_import(server: &Server, program: &Program) -> Result<()> {
     }
     if claimed.version_hash().map_err(validation)? != version_hash {
         return Err(validation("the claimed VersionHash does not match the carried manifest"));
+    }
+    // package.json is outside the unified Snapshot ID. Its executable
+    // entry must still be the one selected by the hashed manifest.
+    let entry = claimed.roots.iter().find_map(|root| match root {
+        llmlang_spg::selected_manifest::SemanticRoot::EntryPoint { impl_hash } => {
+            Some(impl_hash.as_str())
+        }
+        _ => None,
+    });
+    if entry != program.selection.entry_point.as_deref() {
+        return Err(validation("package entry point differs from the selected manifest"));
     }
     let graph = publication_view(server, program)?;
     validate_membership_closure(&graph, &claimed).map_err(validation)?;
@@ -888,7 +895,7 @@ mod tests {
     }
 
     #[test]
-    fn gate_applies_only_to_flagged_candidates_and_rolls_back_atomically() {
+    fn historical_projection_opt_in_rolls_back_atomically() {
         let source = crate::tests::private_state_directory();
         let mut author = Server::open(source.path()).unwrap();
         let (workspace_id, revision) = gated_workspace(&mut author);
@@ -971,6 +978,40 @@ mod tests {
         let verified = author.call("verify_workspace", scope).unwrap();
         assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
         assert_eq!(verified["publication_projection"]["available"], json!(true));
+    }
+
+    #[test]
+    fn unflagged_unified_selection_is_mandatory_at_verify_and_commit() {
+        let directory = crate::tests::private_state_directory();
+        let mut server = Server::open(directory.path()).unwrap();
+        let workspace = server.call("create_package", json!({
+            "name": "mandatory", "unified": true,
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap();
+        let empty = build_closures(&server, &server.state.workspaces[id].program);
+        assert_eq!(empty["targets"]["portable"]["available"], true, "{empty}");
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0, "idempotency_key": "mandatory",
+            "operations": [
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "main", "signature": "() -> ExitStatus",
+                 "canonical_body": "{ return 1i32; }", "provided_contract": {"local": "plain"}},
+                {"op": "set_entry_point", "implementation": {"local": "main"},
+                 "expected_implementation": null},
+            ],
+        })).unwrap();
+        let scope = json!({"workspace_id": id, "expected_revision": staged["revision"]});
+        server.call("verify_workspace", scope.clone()).unwrap();
+        let program = &mut server.state.workspaces.get_mut(id).unwrap().program;
+        assert!(!program.selection.publication_projection);
+        program.tables.get_mut("versions").unwrap().clear();
+        assert!(check_revision(&server, &server.state.workspaces[id].program).is_err());
+        for operation in ["verify_workspace", "commit_workspace"] {
+            assert!(server.call(operation, scope.clone()).is_err());
+            assert!(server.state.snapshots.is_empty());
+            assert!(!server.root.join("pending-package").exists());
+        }
     }
 
     /// One unified candidate with static-variable storage (plan item 045):
@@ -1096,8 +1137,8 @@ mod tests {
     /// structure and the nested member reached through the declaration's
     /// structure references close into the membership and the VersionHash.
     /// The first profile's initializers are closed structure literals
-    /// (ADR-062), so no call-carrying lifecycle body exists; the flagged
-    /// gate closes the selection idempotently.
+    /// (ADR-062), so no call-carrying lifecycle body exists. The gate
+    /// closes the selection idempotently.
     #[test]
     fn static_variable_lifecycle_selection_closes_over_the_exact_chain() {
         let source = crate::tests::private_state_directory();
@@ -1116,7 +1157,7 @@ mod tests {
              the nested member through the declaration edges",
         );
         assert_eq!(report["version_hash"].as_str().unwrap().len(), 64);
-        // The flagged gate re-projects the claimed lifecycle selection and
+        // The gate re-projects the claimed lifecycle selection and
         // requires it to close: re-validating the validated manifest is the
         // same operation.
         check_revision(&server, &program).unwrap();
@@ -1210,7 +1251,7 @@ mod tests {
                  "canonical_body": format!(
                      r#"{{ let a = call("{left}", "{plain}"); let b = call("{right}", "{plain}"); return a + b; }}"#),
                  "provided_contract": plain},
-                {"op": "put_interface", "id": "entry", "name": "diamond.top",
+                {"op": "put_interface", "signature": "() -> I32", "id": "entry", "name": "diamond.top",
                  "public_contract": plain},
                 {"op": "bind", "interface": {"local": "entry"},
                  "implementation": {"local": "top"}, "expected_implementation": null},
@@ -1262,7 +1303,7 @@ mod tests {
                 {"op": "put_contract", "id": "plain", "rules": []},
                 {"op": "put_function", "id": "recur", "signature": "() -> I32",
                  "canonical_body": "{ return 1i32; }", "provided_contract": {"local": "plain"}},
-                {"op": "put_interface", "id": "entry", "name": "self_edge.recur",
+                {"op": "put_interface", "signature": "() -> I32", "id": "entry", "name": "self_edge.recur",
                  "public_contract": {"local": "plain"}},
                 {"op": "bind", "interface": {"local": "entry"},
                  "implementation": {"local": "recur"}, "expected_implementation": null},
@@ -1320,7 +1361,7 @@ mod tests {
                 {"op": "put_contract", "id": "plain", "rules": []},
                 {"op": "put_function", "id": "value", "signature": "() -> I32",
                  "canonical_body": "{ return 7i32; }", "provided_contract": {"local": "plain"}},
-                {"op": "put_interface", "id": "entry", "name": "solo.value",
+                {"op": "put_interface", "signature": "() -> I32", "id": "entry", "name": "solo.value",
                  "public_contract": {"local": "plain"}},
                 {"op": "bind", "interface": {"local": "entry"},
                  "implementation": {"local": "value"}, "expected_implementation": null},
@@ -1364,9 +1405,7 @@ mod tests {
             .insert("solo:native_package".to_owned(),
                 json!({"library": "solo", "type": "native_package", "version": version_hash}));
         let program = &server.state.workspaces[&consumer_id].program;
-        let expected = format!("unified dependency cycle: package solo_consumer \
-            -> package solo at {mutated_id} -> package solo \
-            -> package solo at {mutated_id}");
+        let expected = "unified dependency cycle: solo_consumer -> solo -> solo";
         let error = match server.dependency_packages(program) {
             Err(error) => error,
             Ok(_) => panic!("a package self-import cycle was accepted"),
@@ -1380,11 +1419,12 @@ mod tests {
             Ok(_) => panic!("a package self-import cycle was accepted twice"),
         };
         assert_eq!(error.message, expected);
+    }
 
     /// The unified STATIC_VARIABLES selection (plan item 057, U-SV-3): the
     /// candidate's own static-variable rows are its selection state, the
     /// projection carries them in its `static_variables` list, and the
-    /// flagged gate closes idempotently over the selection. The owning
+    /// gate closes idempotently over the selection. The owning
     /// package name of admission comes from the candidate (U-SV-5).
     #[test]
     fn unified_static_variables_project_as_the_explicit_selection() {
@@ -1414,6 +1454,7 @@ mod tests {
             "static_variable_hash": static_hash, "name": "counter",
             "struct_impl_hash": structure, "canonical_initializer": "Pair { v: 0 }",
         }));
+        changes::stamp_unified_selection("statics", &mut package, None, []).unwrap();
         let program = Program {
             name: "statics".into(),
             selection: Selection { binding_version: None, entry_point: None, publication_projection: true },
@@ -1433,9 +1474,8 @@ mod tests {
             report["projection"]["structures"].as_array().unwrap().len(), 1,
             "the static variable reaches its structure revision",
         );
-        // The flagged gate closes over the selection and is idempotent.
+        // The gate closes over the selection and is idempotent.
         check_revision(&server, &program).unwrap();
         check_revision(&server, &program).unwrap();
     }
-}
 }

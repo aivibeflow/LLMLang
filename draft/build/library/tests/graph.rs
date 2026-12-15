@@ -954,6 +954,7 @@ mod unified_admission {
         foreign: String,
         required: String,
         package_contract: String,
+        package_interface: String,
         interface: String,
         required_signature: String,
         structure: String,
@@ -989,8 +990,12 @@ mod unified_admission {
             )
             .unwrap();
 
-        let (public, entry, required, interface, package_contract) =
-            (hash('c'), hash('e'), hash('d'), hash('f'), hash('b'));
+        let (public, entry, required, package_contract) =
+            (hash('c'), hash('e'), hash('d'), hash('b'));
+        let interface = llmlang_spg::semantic_identity::interface_hash("example.API", &entry, &signature).unwrap();
+        let package_interface = llmlang_spg::semantic_identity::interface_hash(
+            QUALIFIED, &package_contract, &required_signature,
+        ).unwrap();
         {
             let contracts = package.tables.get_mut("contracts").unwrap();
             for hash_value in [&public, &entry, &required, &package_contract] {
@@ -1001,7 +1006,14 @@ mod unified_admission {
             interface.clone(),
             json!({
                 "interface_hash": interface, "name": "example.API",
-                "public_contract_hash": entry,
+                "public_contract_hash": entry, "function_signature_hash": signature,
+            }),
+        );
+        package.tables.get_mut("interfaces").unwrap().insert(
+            package_interface.clone(),
+            json!({
+                "interface_hash": package_interface, "name": QUALIFIED,
+                "public_contract_hash": package_contract, "function_signature_hash": required_signature,
             }),
         );
 
@@ -1061,7 +1073,7 @@ mod unified_admission {
         let package_body = body(json!([{"kind":"return","value":{"kind":"package_call",
             "reference":{
                 "package_slot": SLOT, "qualified_interface": QUALIFIED,
-                "required_interface_hash": interface, "required_contract_hash": package_contract,
+                "required_interface_hash": package_interface, "required_contract_hash": package_contract,
                 "function_signature_hash": required_signature,
             },
             "signature":{"parameters":["i64"], "result":"i64"},
@@ -1085,7 +1097,7 @@ mod unified_admission {
         // version row carrying the canonical selected manifest.
         let selected = SelectedManifest {
             profile: edition.into(),
-            implementations: vec![caller.impl_hash.clone()],
+            implementations: vec![caller.impl_hash.clone(), callee.impl_hash.clone()],
             interfaces: vec![interface.clone()],
             bindings: vec![llmlang_spg::selected_manifest::FunctionBinding {
                 interface_hash: interface.clone(),
@@ -1106,7 +1118,10 @@ mod unified_admission {
             constants: vec![],
             structures: vec![structure.clone()],
             static_variables: vec![static_hash.clone()],
-            contract_requests: vec![],
+            contract_requests: [entry, public, required.clone()].into_iter()
+                .map(|contract_hash| llmlang_spg::selected_manifest::ContractRequest {
+                    contract_hash, user_request_texts: Default::default(),
+                }).collect(),
             roots: vec![llmlang_spg::selected_manifest::SemanticRoot::EntryPoint {
                 impl_hash: caller.impl_hash.clone(),
             }],
@@ -1139,12 +1154,62 @@ mod unified_admission {
             foreign: foreign.impl_hash,
             required,
             package_contract,
+            package_interface,
             interface,
             required_signature,
             structure,
             static_hash,
             version,
         }
+    }
+
+    #[test]
+    fn unified_interfaces_resolve_their_declared_prototypes_and_enforce_binding_signatures() {
+        let fixture = fixture();
+        let graph = Graph::from_named_package(&fixture.package, Some(PACKAGE_NAME)).unwrap();
+        let interface = graph.get("interfaces", &[&fixture.package_interface]).unwrap();
+        assert!(interface.outgoing().any(|(relation, target)| {
+            relation == Relation::Signature && target.object().storage_key == fixture.required_signature
+        }));
+
+        // The extra revision has no caller or binding. Its own prototype is
+        // nevertheless a required foreign key.
+        let mut missing = fixture.package.clone();
+        let absent = hash('9');
+        let hash = llmlang_spg::semantic_identity::interface_hash(
+            "example.unbound", &fixture.package_contract, &absent,
+        ).unwrap();
+        missing.tables.get_mut("interfaces").unwrap().insert(hash.clone(), json!({
+            "interface_hash":hash, "name":"example.unbound",
+            "public_contract_hash":fixture.package_contract, "function_signature_hash":absent,
+        }));
+        let error = Graph::from_named_package(&missing, Some(PACKAGE_NAME)).unwrap_err().to_string();
+        assert!(error.contains("missing Signature target"), "{error}");
+
+        let mut mismatch = fixture.package.clone();
+        let bindings = mismatch.tables.get_mut("bindings").unwrap();
+        let mut binding = bindings.remove(&format!("{}:{}::", fixture.version, fixture.interface)).unwrap();
+        binding["interface_hash"] = json!(fixture.package_interface);
+        bindings.insert(format!("{}:{}::", fixture.version, fixture.package_interface), binding);
+        let error = Graph::from_named_package(&mismatch, Some(PACKAGE_NAME)).unwrap_err().to_string();
+        assert!(error.contains("requires signature"), "{error}");
+    }
+
+    #[test]
+    fn unified_package_call_cannot_mix_individually_valid_pins() {
+        let fixture = fixture();
+        let mut package = fixture.package;
+        let functions = package.tables.get_mut("functions").unwrap();
+        let row = functions.remove(&fixture.package_caller).unwrap();
+        let mut ast = row["canonical_body"].clone();
+        let signature = row["function_signature_hash"].as_str().unwrap();
+        ast["body"]["statements"][0]["value"]["reference"]["function_signature_hash"] = json!(signature);
+        let caller = SemanticFunction::new(
+            signature, ast, row["provided_contract_hash"].as_str().unwrap(), "", "",
+        ).unwrap();
+        functions.insert(caller.impl_hash.clone(), caller.to_row().unwrap());
+        let error = Graph::from_named_package(&package, Some(PACKAGE_NAME)).unwrap_err().to_string();
+        assert!(error.contains("required interface prototype"), "{error}");
     }
 
     #[test]
@@ -1180,7 +1245,7 @@ mod unified_admission {
         // and the declared package slot's import row (ADR-073).
         let package_caller = graph.get("functions", &[&fixture.package_caller]).unwrap();
         for (relation, key) in [
-            (Relation::Interface, fixture.interface.clone()),
+            (Relation::Interface, fixture.package_interface.clone()),
             (Relation::RequiredContract, fixture.package_contract.clone()),
             (Relation::Signature, fixture.required_signature.clone()),
         ] {
@@ -1222,6 +1287,196 @@ mod unified_admission {
         assert!(static_variable.outgoing().any(|(relation, target)| {
             relation == Relation::Structure && target.object().storage_key == fixture.structure
         }));
+    }
+
+    fn rejects_publication(package: &Package, diagnostic: &str) {
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("unified");
+        for error in [
+            Graph::from_named_package(package, Some(PACKAGE_NAME)).unwrap_err(),
+            save(&path, package, Default::default()).unwrap_err(),
+        ] {
+            assert!(error.to_string().contains(diagnostic), "expected {diagnostic}, got {error}");
+        }
+        assert!(!path.exists());
+    }
+
+    fn rejects_storage(path: &std::path::Path, diagnostic: &str) {
+        let editions = &[CALLABLE_EFFECTS_LANGUAGE_VERSION];
+        let options = GraphLoadOptions { package_name: Some(PACKAGE_NAME), ..Default::default() };
+        for error in [
+            load_graph(path, editions, options).unwrap_err(),
+            llmlang_spg::load(path, editions, Default::default()).unwrap_err(),
+        ] {
+            assert!(error.to_string().contains(diagnostic), "expected {diagnostic}, got {error}");
+        }
+    }
+
+    /// Assemble a mismatched publication from independently valid tables.
+    /// The reader must reject it even though every frame hash, index and
+    /// VersionHash still verifies.
+    fn rejects_substitution(mut package: Package, table: &str, diagnostic: &str) {
+        rejects_publication(&package, diagnostic);
+        let root = tempfile::tempdir().unwrap();
+        let path = root.path().join("complete");
+        let draft = root.path().join("draft");
+        save(&path, &fixture().package, Default::default()).unwrap();
+        for stamp in ["versions", "bindings", "structure_bindings", "exports"] {
+            package.tables.get_mut(stamp).unwrap().clear();
+        }
+        save(&draft, &package, Default::default()).unwrap();
+        for suffix in ["dump", "index.json"] {
+            let name = format!("{table}.{suffix}");
+            fs::copy(draft.join(&name), path.join(&name)).unwrap();
+        }
+        rejects_storage(&path, diagnostic);
+    }
+
+    #[test]
+    fn unified_readers_reject_inconsistent_publication_membership() {
+        let fixture = fixture();
+        let mut unstamped = fixture.package.clone();
+        unstamped.tables.get_mut("exports").unwrap().clear();
+        rejects_substitution(unstamped, "exports", "not stamped by a version-stamped export");
+
+        let mut missing = fixture.package.clone();
+        missing.tables.get_mut("static_variables").unwrap().clear();
+        rejects_substitution(missing, "static_variables", "selects a missing static_variables row");
+
+        let mut changed = fixture.package.clone();
+        changed.tables.get_mut("contracts").unwrap().get_mut(&fixture.required).unwrap()
+            ["user_request_texts"] = json!(["different request"]);
+        rejects_substitution(changed, "contracts", "membership does not close");
+
+        let mut imports = fixture.package.clone();
+        imports.tables.get_mut("imports").unwrap().insert(
+            "extra:static_library_only".into(),
+            json!({"library": "extra", "type": "static_library_only"}),
+        );
+        rejects_substitution(imports, "imports", "membership does not close");
+    }
+
+    #[test]
+    fn a_second_self_verifying_version_is_ambiguous() {
+        let mut package = fixture().package;
+        let mut other = Package::empty(package.manifest.clone()).as_unified_profile().unwrap();
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("unified");
+        let second_path = directory.path().join("second");
+        save(&path, &package, Default::default()).unwrap();
+        let selected = llmlang_spg::graph_membership::selected_manifest_from_graph(
+            &Graph::from_package(&other).unwrap(), &Default::default(),
+        ).unwrap();
+        let version = selected.version_hash().unwrap();
+        let row = json!({"version_hash": version, "selected_manifest": selected.projection().unwrap()});
+        other.tables.get_mut("versions").unwrap().insert(version.clone(), row.clone());
+        save(&second_path, &other, Default::default()).unwrap();
+        let versions = package.tables.get_mut("versions").unwrap();
+        let first = versions.keys().next().unwrap().clone();
+        versions.insert(version.clone(), row);
+        rejects_publication(&package, "exactly one version row");
+
+        let mut dump = fs::read(path.join("versions.dump")).unwrap();
+        let mut second = fs::read(second_path.join("versions.dump")).unwrap();
+        if first > version {
+            std::mem::swap(&mut dump, &mut second);
+        }
+        dump.extend_from_slice(&second[b"LLSPG\x0b\r\n".len()..]);
+        fs::write(path.join("versions.dump"), dump).unwrap();
+        llmlang_spg::rebuild_index(&path, &[CALLABLE_EFFECTS_LANGUAGE_VERSION], "versions").unwrap();
+        rejects_storage(&path, "exactly one version row");
+    }
+
+    #[test]
+    fn a_binding_cannot_widen_or_contradict_a_unified_function_scope() {
+        let fixture = fixture();
+        // The foreign implementation has the correct prototype but is
+        // restricted to x86_64/linux. Exercise both dimensions separately.
+        for (arch, os) in [("", "linux"), ("x86_64", ""), ("aarch64", "linux"), ("x86_64", "macos")] {
+            let mut package = fixture.package.clone();
+            let bindings = package.tables.get_mut("bindings").unwrap();
+            bindings.clear();
+            bindings.insert(
+                format!("{}:{}:{arch}:{os}", fixture.version, fixture.interface),
+                json!({"version_hash": fixture.version, "interface_hash": fixture.interface,
+                    "impl_hash": fixture.foreign, "arch": arch, "os": os}),
+            );
+            rejects_publication(&package, "must preserve function");
+        }
+    }
+
+    #[test]
+    fn interface_calls_admit_exact_edges_and_close_over_both_targets() {
+        use llmlang_spg::graph_membership::{selected_manifest_from_graph, PublicationSelection};
+        let fixture = fixture();
+        let mut package = fixture.package;
+        // A pre-stamp authoring view has no binding to the old caller.
+        for table in ["versions", "bindings", "exports"] {
+            package.tables.get_mut(table).unwrap().clear();
+        }
+        let functions = package.tables.get_mut("functions").unwrap();
+        let original = functions.remove(&fixture.caller).unwrap();
+        let mut body = original["canonical_body"].clone();
+        body["body"]["statements"][0]["value"]["kind"] = json!("interface_call");
+        let caller = SemanticFunction::new(
+            original["function_signature_hash"].as_str().unwrap(), body,
+            original["provided_contract_hash"].as_str().unwrap(), "", "",
+        ).unwrap();
+        functions.insert(caller.impl_hash.clone(), caller.to_row().unwrap());
+        let graph = Graph::from_named_package(&package, Some(PACKAGE_NAME)).unwrap();
+        let node = graph.get("functions", &[&caller.impl_hash]).unwrap();
+        let (callee, contract) = node.call_references().next().unwrap();
+        assert_eq!(callee.object().storage_key, fixture.callee);
+        assert_eq!(contract.object().storage_key, fixture.required);
+        let manifest = selected_manifest_from_graph(&graph, &PublicationSelection {
+            entry_point: Some(caller.impl_hash), ..Default::default()
+        }).unwrap();
+        assert!(manifest.implementations.contains(&fixture.callee));
+        assert!(manifest.contract_requests.iter().any(|r| r.contract_hash == fixture.required));
+        for (table, key, relation) in [
+            ("functions", fixture.callee, "Callee"),
+            ("contracts", fixture.required, "RequiredContract"),
+        ] {
+            let mut dangling = package.clone();
+            dangling.tables.get_mut(table).unwrap().remove(&key);
+            let error = Graph::from_named_package(&dangling, Some(PACKAGE_NAME)).unwrap_err();
+            assert!(error.to_string().contains(&format!("missing {relation} target {table}[{key}]")), "{error}");
+        }
+    }
+
+    #[test]
+    fn in_memory_admission_checks_hash_spelling_and_provided_contracts() {
+        let fixture = fixture();
+        let mut malformed = fixture.package.clone();
+        malformed.tables.get_mut("contracts").unwrap().insert(hash('A'), contract_row(&hash('A')));
+        let error = Graph::from_named_package(&malformed, Some(PACKAGE_NAME)).unwrap_err();
+        assert!(error.to_string().contains("contracts: invalid contract_hash"), "{error}");
+
+        let mut package = fixture.package;
+        let row = &package.tables["functions"][&fixture.callee];
+        let missing = SemanticFunction::new(
+            row["function_signature_hash"].as_str().unwrap(),
+            row["canonical_body"].clone(), &hash('8'), "", "",
+        ).unwrap();
+        package.tables.get_mut("functions").unwrap().insert(missing.impl_hash.clone(), missing.to_row().unwrap());
+        rejects_publication(&package, "missing ProvidedContract target");
+    }
+
+    #[test]
+    fn static_names_are_unique_even_for_unselected_rows() {
+        let fixture = fixture();
+        let mut package = fixture.package;
+        let initializer = "Pair { first: 1, second: 0 }";
+        let hash = static_variable_hash(
+            PACKAGE_NAME, CALLABLE_EFFECTS_LANGUAGE_VERSION, &language_component_registry_digest(),
+            "counter", &fixture.structure, initializer,
+        ).unwrap();
+        package.tables.get_mut("static_variables").unwrap().insert(hash.clone(), json!({
+            "static_variable_hash": hash, "name": "counter",
+            "struct_impl_hash": fixture.structure, "canonical_initializer": initializer,
+        }));
+        let error = Graph::from_named_package(&package, Some(PACKAGE_NAME)).unwrap_err();
+        assert!(error.to_string().contains("duplicate static variable name counter"), "{error}");
     }
 
     #[test]

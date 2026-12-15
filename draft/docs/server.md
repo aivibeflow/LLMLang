@@ -539,7 +539,7 @@ VersionHash or S₀ refuses — `migration is not reproducible for snapshot
 - **After a completed run.** The historical snapshots, labels and package
   directories are byte for byte what they were (INV-1, re-checked by the
   staged verification); the unified publications live beside them in
-  their own `packages/<name>/<Snapshot ID>` directories. To undo a
+  their own `packages/<name>/@unified` directories. To undo a
   completed migration, discard the offline copy and re-copy from the
   live state: the migration never writes to the live directory, and no
   command removes a completed run's output.
@@ -659,15 +659,15 @@ Read successful values from `result.structuredContent`. The result also includes
 
 | Tool | Arguments | Use |
 | --- | --- | --- |
-| `create_package` | `name`, `language_version`; optional `unified` | Create a package and open an empty workspace. Pass `unified: true` to register a unified-profile package; see [Author a unified-profile package](#author-a-unified-profile-package). |
-| `import_package` | `path` | Load and validate a source package and register its snapshot. |
+| `create_package` | `name`, `language_version` | Create a package and open an empty workspace. The [conformance build](#author-a-unified-profile-package) additionally accepts `unified` on edition `2.5.8.1.1`. |
+| `import_package` | `path`, optional `expected_snapshot_id` | Load and validate a source package. To replace a unified publication, supply its current Snapshot ID. |
 | `open_workspace` | `snapshot_id` | Open an isolated working revision from a known snapshot. |
 | `inspect_workspace` | `workspace_id` | Read the revision, binding version, manifest, exports, and entry point. |
 | `inspect_spg` | Optional `snapshot_id` or `workspace_id`, `mode`, `table`, and `key` | List published package snapshots or inspect the SPG tables and call graph for a selected snapshot or workspace. |
 | `apply_change_set` | `workspace_id`, `expected_revision`, `idempotency_key`, `operations` | Resolve the batch and derive call compatibility obligations. Validate the complete candidate SPG before advancing the workspace revision. Returns the new revision, local-to-canonical identity mappings, affected function identities, and non-blocking `diagnostics` — currently `DuplicateFunctionBody` recommendations for staged duplicate bodies, with candidate hashes and a compatibility status (`proven`, `incompatible`, or `not_checked`) established from immutable identities only; they never reject the change set and require no waiver. On a unified candidate the same operations author unified IMPORTS rows (`put_import`, `remove_import`) and lower braced `put_function` source bodies into stored canonical-AST bodies. |
-| `verify_workspace` | `workspace_id`, `expected_revision`; optional `run_process_cases` | Verify the exact open revision. The outer `report` has `ok` and a nested verifier `report` with proof, native assumption and process evidence. When the report produces package rows, `run_ids` lists their keys. A unified candidate also carries the diagnostic-only `publication_projection` and `changed_package_pins` fields. |
+| `verify_workspace` | `workspace_id`, `expected_revision`; optional `run_process_cases` | Verify the exact open revision. The outer `report` has `ok` and a nested verifier `report` with proof, native assumption and process evidence. When the report produces package rows, `run_ids` lists their keys. Unified verification checks publication membership and dependency compatibility. Its response includes `publication_projection`, `dependency_upgrade` and `changed_package_pins`. |
 | `commit_workspace` | `workspace_id`, `expected_revision`; optional `run_process_cases` | Recheck the exact revision. Publish the source-backed package with its verification records when it meets the evidence policy. A unified publication is content-addressed: no manual binding-version label is required, the response carries the content-derived `version_hash` beside the `snapshot_id`, republishing identical content reuses the published package, and the response reports `changed_package_pins` for a unified candidate. |
-| `build_package` | `snapshot_id`, `target` | Build a committed or imported snapshot for `linux-x86_64`. Returns an `artifact` path, `verification_status`, and an `exports` map of public names to Rust symbols. Executables also return `debug_artifact`, an adjacent file with the extracted debug information. |
+| `build_package` | `snapshot_id`, `target`, optional `expected_dependencies` | Build a committed or imported snapshot for `linux-x86_64`. Returns an `artifact` path, `verification_status`, and an `exports` map of public names to Rust symbols. Executables also return `debug_artifact`, an adjacent file with the extracted debug information. |
 | `upgrade_server` | `version` and `idempotency_key`, or `operation_id` | Start or poll an approved upgrade through the MCP supervisor. |
 
 Call `resources/read` with a URI. Parse the JSON in `result.contents[0].text`.
@@ -726,6 +726,21 @@ leaves the workspace revision and graph intact. Contract proofs run in `verify_w
 
 ### Author a unified-profile package
 
+This section describes the **conformance build**. The production server
+keeps unified creation, editing, import, commit and build disabled until
+the first edition passes AG-3. It returns `UnsupportedProfile` for these
+requests. The library reader and offline-copy rehearsal remain available.
+Historical workspaces keep their existing admission rules.
+
+Build an isolated qualification binary with the following command.
+
+```sh
+cargo build --locked --manifest-path draft/build/server/Cargo.toml --features unified-conformance
+```
+
+Use a dedicated state directory for this binary. The feature is off by
+default. Enabling it does not qualify an edition for release.
+
 Pass `unified: true` to `create_package` with the language version
 `2.5.8.1.1`. A unified-profile package declares no manifest dependency map:
 dependencies are IMPORTS rows authored through the Change Set, and the
@@ -760,22 +775,61 @@ with the canonical foreign body
 the declaration resolves its exact `(library, type)` IMPORTS row, and
 `c_import` is not available on a unified candidate.
 
-A unified publication is content-addressed. `set_version` is optional: it
-records an alias label for the historical resolver and human-readable
-listings and never enters the identity. `commit_workspace` computes the
-Snapshot ID and VersionHash from the selection itself, publishes under the
-Snapshot ID, and reuses the published package when identical content is
-republished. The response carries `version_hash` beside `snapshot_id`.
+Declare the prototype of a unified interface with `put_interface`. Supply
+exactly one of `signature` or `function_signature_hash`. The latter selects
+a staged signature. Two interfaces may share their public contract and
+declare different prototypes. Each binding must match its own prototype.
 
-To upgrade a dependency, import the new provider snapshot, re-put its
-`put_import` row with the new exact VersionHash pin, and verify. The verify
-and commit responses report `changed_package_pins` — the sorted `added`,
-`removed`, and `changed` `native_package` slots relative to the workspace's
-base snapshot. An unpinned slot resolves to the single authorized snapshot;
-several candidate snapshots make the resolution fail with the candidate
-snapshot IDs listed. Every published snapshot of one
-`(package, VersionHash)` pair is retained, so an older exact pin keeps
-replaying.
+Use `put_static_variable` with `id`, `name`, `structure` and
+`canonical_initializer` to select an owner-bound static declaration.
+The conformance path accepts closed Boolean, fixed-width integer and
+nested structure initializers. A required cleanup or contract obligation
+outside this subset blocks publication.
+
+A unified publication is content-addressed. The optional `set_version`
+label is for display. The response from `commit_workspace` includes the
+computed `version_hash` and `snapshot_id`. The current snapshot occupies
+one live directory at `packages/<name>/@unified`. Republishing identical
+content reuses that snapshot.
+
+To replace a publication, use `open_workspace` with its current Snapshot
+ID and commit the edited workspace. For an import, send
+`{"path":"<package directory>","expected_snapshot_id":"<current Snapshot ID>"}`.
+The server rejects stale replacements, including a commit whose verified
+provider snapshots changed after a successful preview. Verify the revised
+inputs before retrying. Replacement discards the old publication and its
+closed workspaces. Open drafts keep their edits and their original base.
+
+To upgrade a dependency, replace the provider, update the import with
+`put_import` using its exact VersionHash, then verify the consumer. Missing
+or mismatched pins fail with `MissingDependency`. Conflicting pins identify
+both paths. The verify and commit responses report `changed_package_pins`
+relative to the workspace base. A slot may be unpinned during editing and
+must be pinned at publication.
+
+For unified package calls, `dependency_upgrade.providers` records the
+direct and transitive Snapshot IDs and VersionHashes. The server checks
+each call site against the selected binding on every applicable registered
+target. Its `checks` and `failures` identify the caller, target, required
+interface and contract, candidate revision and implementation. A previous
+Snapshot ID is available when the base has a local verification report.
+
+A compatible revision may change the provider's public contract. The
+caller keeps its exact required contract and prototype. For synchronous
+fixed-width integer and Boolean providers, the verifier checks that the
+new public contract accepts every required input and permits only
+outcomes the caller allows, including declared errors. It separately
+checks the selected implementation against its provided and public
+contracts. Unsupported contract properties, missing target bindings and
+inconclusive proofs block publication. A failed upgrade leaves the
+workspace open for correction. Re-run `verify_workspace` after correcting
+the pin or provider.
+
+For exact replay, pass the previous unified build's `resolved_dependencies`
+array unchanged as `expected_dependencies` to `build_package` for the
+same snapshot and target. The build rejects a different provider snapshot
+even if its VersionHash is unchanged. To replay retired inputs, restore
+the exact packages on an isolated server first.
 
 Reuse an existing implementation instead of staging a duplicate body. The
 non-blocking `DuplicateFunctionBody` advisory in the `apply_change_set`

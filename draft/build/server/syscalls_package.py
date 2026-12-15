@@ -561,6 +561,7 @@ def unified_probe(client):
              "canonical_body": "{ return value; }",
              "provided_contract": {"local": "plain"}},
             {"op": "put_interface", "id": "identity_api",
+             "signature": "(value: I32) -> I32",
              "name": f"{UNIFIED_PROBE_NAME}.identity",
              "public_contract": {"local": "plain"}},
             {"op": "bind", "interface": {"local": "identity_api"},

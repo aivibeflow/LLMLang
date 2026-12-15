@@ -31,14 +31,15 @@ pub(super) fn archived_syscall_copy_uses_storage(version: &str, body: &str) -> b
     ) && (body == ARCHIVED_SYSCALL_COPY.trim_end() || body == archived_syscall_copy_with_errno())
 }
 
+pub(super) const ARCHIVED_SYSCALL_COPIES: &[(&str, &str)] = &[
+    ("sha256:8442149bb4e8bd39550e33fda538939f41e525c0c8765982efa2dfaec1aa71db",
+     "8178733d692d7ada23cbb8f0a9206110200f7e61e4fdae0ff44d04e4b968c14a"),
+    ("860c60eba591de6867b15a6f828664453b5779ae10ae234d08ab09254d6ef5bf",
+     "89d9acdc33d1e9821e4aa693d76966208533f3b9e9bdfe5fbd4df6a339919f17"),
+];
+
 fn restore_archived_syscall_copy(implementation: &str, body: &str) -> Option<&'static str> {
-    let digest = match implementation {
-        "sha256:8442149bb4e8bd39550e33fda538939f41e525c0c8765982efa2dfaec1aa71db" =>
-            "8178733d692d7ada23cbb8f0a9206110200f7e61e4fdae0ff44d04e4b968c14a",
-        "860c60eba591de6867b15a6f828664453b5779ae10ae234d08ab09254d6ef5bf" =>
-            "89d9acdc33d1e9821e4aa693d76966208533f3b9e9bdfe5fbd4df6a339919f17",
-        _ => return None,
-    };
+    let &(_, digest) = ARCHIVED_SYSCALL_COPIES.iter().find(|(id, _)| *id == implementation)?;
     (format!("{:x}", Sha256::digest(body.as_bytes())) == digest)
         .then(archived_syscall_copy_with_errno)
 }
@@ -605,7 +606,7 @@ fn convert_contracts(server: &Server, program: &mut Program) -> Result<()> {
     for table in ["verification_obligations", "verification_runs"] {
         package.tables.get_mut(table).unwrap().clear();
     }
-    changes::rebuild_selection(&mut package, &program.selection)?;
+    changes::rebuild_selection(&program.name, &mut package, &program.selection)?;
     program.tables = package.tables;
     let combined = server.combined_package(program)?;
     let catalogs = server.native_catalogs(program)?;
@@ -645,7 +646,7 @@ fn convert_contracts(server: &Server, program: &mut Program) -> Result<()> {
         *old = mapped_id(&mapped, old)?.into();
     }
     let mut package = program.package();
-    changes::rebuild_selection(&mut package, &program.selection)?;
+    changes::rebuild_selection(&program.name, &mut package, &program.selection)?;
     program.tables = package.tables;
     Ok(())
 }
@@ -707,7 +708,7 @@ fn scope_v9_syscalls(server: &Server, program: &mut Program) -> Result<()> {
         program.selection.entry_point = Some(new.clone());
     }
     let mut package = program.package();
-    changes::rebuild_selection(&mut package, &program.selection)?;
+    changes::rebuild_selection(&program.name, &mut package, &program.selection)?;
     program.tables = package.tables;
     Ok(())
 }

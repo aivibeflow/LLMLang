@@ -245,24 +245,27 @@ fn z3_proof_model_agrees_with_the_oracle_on_float_fixtures() {
     // The registered square-root primitive: the Z3 model assumes the
     // guarded floating provider while the oracle re-derives the correctly
     // rounded root, and the two agree on every defined input.
-    let reference = format!("sha256:{}", "11".repeat(32));
+    let reference = llmlang_spg::primitive::guarded_reference(
+        "077ec430c0ec3bed86fe8dff1c5e39a05c96e60ca9c549beacdb29ed3a92ba3a",
+    ).expect("the square-root provider is registered");
     let model = json!({
-        "outcome": {"kind": "floating_square_root", "parameter": "x"},
-        "contract_hash": reference,
+        "outcome": {"kind": "floating_square_root", "parameter": "value"},
+        "primitive_reference": reference,
+        "contract_hash": format!("sha256:{}", "11".repeat(32)),
     });
     let lowered = json!([
         [],
         ["primitive", model.clone(), {"line": 1, "column": 1}],
     ]);
     let canonical = project_float_ir(
-        &[("x".into(), BodyType::Float(FloatType::F64))],
+        &[("value".into(), BodyType::Float(FloatType::F64))],
         BodyType::Float(FloatType::F64),
         &lowered,
     ).expect("the square-root body projects");
     let models = primitive_models(&[model]);
     for spelling in ["4.0", "2.0", "0.25", "1e300", "0.0", "2e-300"] {
         let (output, nan, _) = concretize(
-            &[("x", "F64")], "F64", &lowered, &[("x", spelling)],
+            &[("value", "F64")], "F64", &lowered, &[("value", spelling)],
         );
         let oracle = run(
             &canonical,

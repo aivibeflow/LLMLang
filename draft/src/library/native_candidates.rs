@@ -136,6 +136,15 @@ impl EligibleCandidates {
     }
 }
 
+/// Check a logical slot before turning it into provider filenames or
+/// compiler arguments. The wire allows logical names that no native
+/// provider can supply. Discovery must enforce the filename constraints
+/// before it accesses the filesystem, then check each candidate's provenance.
+pub fn validate_discovery_name(abi: &str, library: &str) -> Result<()> {
+    crate::c_abi::validate_staged_provider_library(library)
+        .or_else(|_| crate::c_abi::validate_system_provider_library(abi, library))
+}
+
 /// Compute the eligible native artifact candidates for one exact import slot
 /// on one build target. `available` is the artifact environment supplied by
 /// the caller: this model performs no filesystem or catalog discovery.

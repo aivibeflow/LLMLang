@@ -671,9 +671,8 @@ fn requirement_context(package: &Package) -> Result<Option<RequirementContext>> 
 /// The unified candidate's resolver context (plan item 102): the declared
 /// `native_package` slots come from the candidate's own IMPORTS table, the
 /// sole source of import declarations in the profile (ADR-073) — a unified
-/// manifest prohibits dependencies (R-1), so the historical manifest-driven
-/// catalog never sees a unified candidate. The retained requirements and the
-/// exact catalog rules are those of [`requirement_context`].
+/// manifest prohibits dependencies (R-1). The retained interface commits to
+/// the prototype independently of the caller's own implementations.
 pub(super) fn unified_requirement_context(package: &Package) -> Result<Option<RequirementContext>> {
     let imports = llmlang_spg::unified_imports::from_rows(&package.tables["imports"], false)
         .map_err(validation)?;
@@ -691,32 +690,29 @@ pub(super) fn unified_requirement_context(package: &Package) -> Result<Option<Re
 fn requirement_context_over(
     package: &Package, imports: Vec<Import>, slots: &[String],
 ) -> Result<Option<RequirementContext>> {
-    let mut requirements = retained_requirements(package, slots)?;
+    let requirements = retained_requirements(package, slots)?;
     if requirements.is_empty() {
         // No retained requirements: qualified spellings cannot be exact package
         // calls, so the historical lowering keeps handling the source.
         return Ok(None);
     }
     let requirements: Vec<_> = requirements.into_iter().collect();
-    let packages = llmlang_spg::canonical_ast::build_exact_scalar_package_catalog(
-        &package.manifest, &imports, &package.tables["interfaces"],
-        &package.tables["function_signatures"], &requirements,
-        super::changes::exact_package_requirement_admission(package),
-    ).map_err(|error| validation(error.to_string()))?;
+    let admit = super::changes::exact_package_requirement_admission(package);
+    let packages = if package.is_unified_profile() {
+        llmlang_spg::canonical_ast::build_unified_scalar_package_catalog(
+            package, &imports, &requirements, admit,
+        )
+    } else {
+        llmlang_spg::canonical_ast::build_exact_scalar_package_catalog(
+            &package.manifest, &imports, &package.tables["interfaces"],
+            &package.tables["function_signatures"], &requirements, admit,
+        )
+    }.map_err(|error| validation(error.to_string()))?;
     Ok(Some(RequirementContext { imports, packages }))
 }
 
-/// Collect the candidate's exact retained package requirements over the given
-/// declared native package slots: every interface row whose qualified name one
-/// slot prefixes, pinned to the one signature identity the
-/// candidate's implementation rows commit through the interface's public
-/// contract.
-/// The contract carries no signature, so the join must yield exactly one
-/// signature for the interface: the caller's immutable call reference pins that
-/// signature exactly, and distinct signature identities through one shared
-/// public contract leave no exact pin — the requirement fails closed instead of
-/// manufacturing an ambiguous or unrelated signature. Provider versions and
-/// selected implementations stay outside the catalog (ADR-073).
+/// Resolve the exact prototype on each retained interface. Only historical
+/// interfaces need an implementation witness for their undeclared prototype.
 fn retained_requirements(package: &Package, slots: &[String]) -> Result<BTreeSet<PackageCall>> {
     let mut requirements = BTreeSet::new();
     for slot in slots {
@@ -727,6 +723,18 @@ fn retained_requirements(package: &Package, slots: &[String]) -> Result<BTreeSet
             }
             let public = row["public_contract_hash"].as_str()
                 .ok_or_else(|| validation("missing interface contract"))?;
+            if package.is_unified_profile() {
+                let revision = llmlang_spg::semantic_identity::UnifiedInterface::from_row(hash, row)
+                    .map_err(validation)?;
+                requirements.insert(PackageCall {
+                    package_slot: slot.clone(),
+                    qualified_interface: revision.name,
+                    required_interface_hash: revision.interface_hash,
+                    required_contract_hash: revision.public_contract_hash,
+                    function_signature_hash: revision.function_signature_hash,
+                });
+                continue;
+            }
             let mut signatures = BTreeSet::new();
             for function in package.tables["functions"].values() {
                 if function["provided_contract_hash"].as_str() != Some(public) {

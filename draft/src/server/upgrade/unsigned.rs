@@ -1029,7 +1029,7 @@ fn convert_functions(
         *entry = mapped_id(&ids.functions, entry)?.into();
     }
     let mut package = program.package();
-    changes::rebuild_selection(&mut package, &program.selection)?;
+    changes::rebuild_selection(&program.name, &mut package, &program.selection)?;
     program.tables = package.tables;
     Ok(())
 }

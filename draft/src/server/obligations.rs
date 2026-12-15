@@ -24,8 +24,8 @@ pub(super) struct ResolvedBinding {
 pub(super) type CallsByCaller = BTreeMap<String, BTreeSet<ResolvedCall>>;
 
 /// Exact retained package requirements per caller, projected from lowered
-/// scalar bodies. Provider resolution obligations stay separate (ADR-073
-/// provider compatibility is a later implementation step).
+/// scalar bodies. The ADR-073 dependency upgrade gate checks the selected
+/// providers separately, retaining the original interface pins.
 pub(super) type PackageCallsByCaller = BTreeMap<String, BTreeSet<llmlang_spg::canonical_ast::PackageCall>>;
 
 /// Derive the direct call pins and the retained package call references from
@@ -44,7 +44,7 @@ pub(super) fn from_ir(package: &Package) -> Result<(CallsByCaller, PackageCallsB
         // derive from the same AST→scalar-IR converter the compiler
         // consumes, never from source text (plan item 037).
         let body = if super::unified_source::is_unified_row(package, row) {
-            std::borrow::Cow::Owned(super::unified_source::scalar_ir(package, row)?)
+            std::borrow::Cow::Owned(super::unified_source::reference_ir(package, row)?)
         } else {
             scalar_source::obligation_body(package, row)?
         };

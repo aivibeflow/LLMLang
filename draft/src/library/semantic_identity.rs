@@ -46,6 +46,53 @@ pub fn implementation_hash(signature: &str, body: &str, contract: &str, arch: &s
     identity("llmlang-implementation/v2", &input)
 }
 
+/// ADR-073 public prototype. Independent of implementations, target bindings
+/// and the selected provider version, including for a retained requirement.
+pub fn interface_hash(name: &str, public_contract_hash: &str, function_signature_hash: &str) -> Result<String> {
+    if crate::unified_imports::qualified_segments(name)?.len() < 2 {
+        return Err(invalid("interfaces: expected a qualified interface name"));
+    }
+    crate::check_hash(public_contract_hash)?;
+    crate::check_hash(function_signature_hash)?;
+    identity("llmlang-server-interface-v2", &json!({
+        "name": name,
+        "public_contract_hash": public_contract_hash,
+        "function_signature_hash": function_signature_hash,
+    }))
+}
+
+#[derive(Debug, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct UnifiedInterface {
+    pub interface_hash: String,
+    pub name: String,
+    pub public_contract_hash: String,
+    pub function_signature_hash: String,
+}
+
+impl UnifiedInterface {
+    pub fn from_row(key: &str, row: &Value) -> Result<Self> {
+        let interface: Self = serde_json::from_value(row.clone())
+            .map_err(|error| invalid(format!("interfaces: {error}")))?;
+        if interface.interface_hash != key || interface_hash(
+            &interface.name, &interface.public_contract_hash, &interface.function_signature_hash,
+        )? != key {
+            return Err(invalid(format!("invalid interface identity {key}")));
+        }
+        Ok(interface)
+    }
+
+    pub(crate) fn check_implementation(&self, function: &SemanticFunction) -> Result<()> {
+        if self.function_signature_hash != function.function_signature_hash {
+            return Err(invalid(format!(
+                "binding for {} requires signature {}, implementation {} has {}",
+                self.name, self.function_signature_hash, function.impl_hash, function.function_signature_hash,
+            )));
+        }
+        Ok(())
+    }
+}
+
 /// Identity of a package-private static variable (U-SV-2, ADR-062). The
 /// owning package name is an explicit input of admission (U-SV-5): it is
 /// not a manifest member and it is never inferred from a directory name,

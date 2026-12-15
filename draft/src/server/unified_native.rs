@@ -16,7 +16,8 @@
 //! target, and every resolution is recorded for the build receipt (054).
 
 use super::{native, validation, Package, Result, ServerError};
-use llmlang_spg::abi_contract::{function_abi_contract, FunctionAbiContract};
+use llmlang_spg::abi_contract::{foreign_layouts, function_abi_contract, FunctionAbiContract};
+use llmlang_spg::structure_layout::ExactLayout;
 use llmlang_spg::native_candidates::{ArtifactForm, ArtifactProvenance, NativeCandidate};
 use llmlang_spg::unified_imports::{self, ForeignDeclaration, ImportType};
 use llmlang_spg::{CImport, CImportLinkage, CImportProvider, LINUX_X86_64_C_ABI, MACOS_AARCH64_C_ABI};
@@ -59,6 +60,9 @@ pub(super) struct ResolvedNativeImport {
     /// target profile's argument and result passing rules the lowering was
     /// admitted against.
     pub contract: FunctionAbiContract,
+    /// The exact pins used for aggregate classification and native emission.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub layouts: BTreeMap<String, ExactLayout>,
 }
 
 /// The canonical ABI identifier of one native build target.
@@ -136,16 +140,21 @@ pub(super) fn resolve_foreign_declaration(
         .iter()
         .map(|parameter| parameter["type"].clone())
         .collect();
+    let layouts = foreign_layouts(
+        &package.tables, abi, parameters.iter().chain([&signature.typed["result"]]),
+    ).map_err(validation)?;
     let contract = function_abi_contract(
         abi,
         &declaration.calling_convention,
         &package.manifest.language_version,
         &parameters,
         &signature.typed["result"],
-        &BTreeMap::new(),
+        &layouts.classified,
         &call_abi.clone().unwrap_or_default(),
     )
     .map_err(validation)?;
+    llmlang_spg::native_candidates::validate_discovery_name(abi, &slot.library)
+        .map_err(|error| resolution_failure(&declaration, abi, error))?;
     let (available, paths) = discover_artifacts(state_root, target, &slot.library);
     let candidates = llmlang_spg::native_candidates::eligible_candidates(slot, abi, &available)
         .map_err(|error| resolution_failure(&declaration, abi, error))?;
@@ -196,6 +205,7 @@ pub(super) fn resolve_foreign_declaration(
         provenance: resolved.artifact.provenance,
         version: resolved.artifact.version.clone(),
         contract,
+        layouts: layouts.exact,
     };
     Ok((import, receipt))
 }
@@ -384,6 +394,212 @@ fn validate_artifact(
 mod tests {
     use super::*;
     use crate::tests::private_state_directory;
+    use llmlang_spg::abi_contract::SelectedMemberKind;
+    use llmlang_spg::structure_layout::TargetAbiProfile;
+
+    fn linux_declaration(package: &mut Package, policy: &str, ty: Value) -> Value {
+        use serde_json::json;
+        package.tables.get_mut("imports").unwrap().insert(
+            format!("llmlang_probe:{policy}"), json!({"library": "llmlang_probe", "type": policy}),
+        );
+        let signature = package.stage_function_signature(&json!({
+            "safety": "unsafe", "parameters": [{"name": "x", "type": ty}], "result": ty,
+        })).unwrap();
+        json!({
+            "impl_hash": "21".repeat(32), "function_signature_hash": signature,
+            "canonical_body": {"encoding_version": 1, "foreign": {
+                "library": "llmlang_probe", "type": policy,
+                "symbol": "probe", "callingConvention": "C"}},
+            "provided_contract_hash": "ab".repeat(32), "arch": "x86_64", "os": "linux",
+        })
+    }
+
+    fn linux_package(root: &Path) -> Package {
+        let directory = root.join("native-libraries/linux-x86_64");
+        fs::create_dir_all(&directory).unwrap();
+        fs::write(directory.join("libllmlang_probe.a"), b"!<arch>\n").unwrap();
+        Package::empty(llmlang_spg::Manifest {
+            language_version: llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+            dependencies: Default::default(),
+        }).as_unified_profile().unwrap()
+    }
+
+    #[test]
+    fn native_discovery_checks_provider_names_before_constructing_paths() {
+        let state = private_state_directory();
+        let mut package = linux_package(state.path());
+        let policy = "static_library_only";
+        let mut row = linux_declaration(&mut package, policy, serde_json::json!("I32"));
+        for name in ["dir/provider", r"dir\provider", "external:provider", "lib name"] {
+            row["canonical_body"]["foreign"]["library"] = serde_json::json!(name);
+            let slot = llmlang_spg::unified_imports::Import {
+                library: name.into(), kind: ImportType::StaticLibraryOnly, version: None,
+            };
+            package.tables.insert("imports".into(), unified_imports::to_rows(&[slot], true).unwrap());
+            let error = resolve_foreign_declaration(
+                &package, &row, native::LINUX_X86_64, Some(state.path()),
+            ).unwrap_err();
+            assert_eq!(error.code, "BuildFailed");
+            assert!(error.message.contains("library name compatible"), "{error}");
+        }
+    }
+
+    #[test]
+    fn selected_staged_shared_library_fails_without_retrying_the_archive() {
+        let state = private_state_directory();
+        let mut package = linux_package(state.path());
+        fs::write(state.path().join("native-libraries/linux-x86_64/libllmlang_probe.so"),
+            b"\x7fELF").unwrap();
+        for policy in ["shared_library_first", "shared_library_only"] {
+            let row = linux_declaration(&mut package, policy, serde_json::json!("I32"));
+            let error = resolve_foreign_declaration(
+                &package, &row, native::LINUX_X86_64, Some(state.path()),
+            ).unwrap_err();
+            assert_eq!(error.code, "BuildFailed");
+            assert!(error.message.contains("staged shared native artifact"), "{error}");
+        }
+        let row = linux_declaration(&mut package, "static_library_first", serde_json::json!("I32"));
+        let (_, receipt) = resolve_foreign_declaration(
+            &package, &row, native::LINUX_X86_64, Some(state.path()),
+        ).unwrap();
+        assert_eq!(receipt.linkage, "static");
+    }
+
+    #[test]
+    fn aggregate_import_classifies_the_selected_nested_layout_and_emits_it() {
+        use llmlang_spg::structure::Declaration;
+        use llmlang_spg::structure_layout::exact_declaration_row;
+        use serde_json::json;
+        let state = private_state_directory();
+        let mut package = linux_package(state.path());
+        let target = TargetAbiProfile { abi: LINUX_X86_64_C_ABI.into(), version: 1 };
+        let inner: Declaration = serde_json::from_value(json!({
+            "name": "api.Inner", "parents": [], "copy_policy": "copyable",
+            "fields": [{"name": "x", "type": "F64"}],
+        })).unwrap();
+        let inner_row = exact_declaration_row(&inner, |_| unreachable!()).unwrap();
+        let inner_pin = inner_row["struct_impl_hash"].as_str().unwrap();
+        let inner_layout = ExactLayout::derive_record(
+            inner_pin, &inner, target.clone(), Default::default(), |_| None,
+        ).unwrap();
+        let pair: Declaration = serde_json::from_value(json!({
+            "name": "api.Pair", "parents": [], "copy_policy": "copyable",
+            "fields": [{"name": "first", "type": {"struct_impl_hash": inner_pin}},
+                       {"name": "second", "type": "U16"}],
+        })).unwrap();
+        let pair_row = exact_declaration_row(&pair, |_| {
+            Ok(inner_row["identity_hash"].as_str().unwrap().into())
+        }).unwrap();
+        let pin = pair_row["struct_impl_hash"].as_str().unwrap();
+        let pair_layout = ExactLayout::derive_record(
+            pin, &pair, target.clone(),
+            serde_json::from_value(json!({"first": {"layout_hash": inner_layout.layout_hash()}})).unwrap(),
+            |_| Some(&inner_layout),
+        ).unwrap();
+        let tables = &mut package.tables;
+        tables.get_mut("structures").unwrap().insert(inner_pin.into(), inner_row.clone());
+        tables.get_mut("structures").unwrap().insert(pin.into(), pair_row.clone());
+        let row = linux_declaration(&mut package, "static_library_only", json!({"struct_impl_hash": pin}));
+        let resolve = |package: &Package| {
+            resolve_foreign_declaration(package, &row, native::LINUX_X86_64, Some(state.path()))
+        };
+        assert!(resolve(&package).unwrap_err().message.contains("missing selected layout"));
+        for layout in [&inner_layout, &pair_layout] {
+            package.tables.get_mut("structure_layouts").unwrap()
+                .insert(layout.layout_hash().into(), json!(layout));
+        }
+        let (import, receipt) = resolve(&package).unwrap();
+        let parameter = &receipt.contract.parameters[0];
+        let layout = parameter.layout.as_ref().unwrap();
+        assert_eq!(layout.geometry, *pair_layout.geometry());
+        assert_eq!(receipt.contract.result.as_ref().unwrap().layout.as_ref(), Some(layout));
+        assert_eq!(receipt.layouts[inner_pin], inner_layout);
+        assert!(matches!(layout.members[0].kind, SelectedMemberKind::Aggregate { .. }));
+        let mut records = crate::native_record::Reachable::default();
+        records.add_signature(&package.function_signature(&row).unwrap().typed);
+        records.add_foreign_layouts(&receipt.layouts).unwrap();
+        let (definitions, _) = crate::native_record::emit(&package, records, Vec::new(), &BTreeMap::new()).unwrap();
+        assert!(definitions.contains(pin) && definitions.contains(inner_pin));
+        crate::c_abi::emit_import(&package, &row, &import, false).unwrap();
+
+        // A stored alternative cannot silently replace a bound selection.
+        let alternate = ExactLayout::derive_record(pin, &pair, target.clone(),
+            serde_json::from_value(json!({"first": {"layout_hash": inner_layout.layout_hash()},
+                "second": {"byte_order": "net"}})).unwrap(), |_| Some(&inner_layout),
+        ).unwrap();
+        package.tables.get_mut("structure_layouts").unwrap()
+            .insert(alternate.layout_hash().into(), json!(alternate));
+        assert!(resolve(&package).unwrap_err().message.contains("ambiguous selected layout"));
+        let version = "ac".repeat(32);
+        let ty = pair_layout.type_hash().unwrap();
+        package.tables.get_mut("versions").unwrap().insert(version.clone(), json!({}));
+        package.tables.get_mut("structure_types").unwrap().insert(ty.clone(), json!({
+            "type_hash": ty, "layout_hash": pair_layout.layout_hash(),
+        }));
+        package.tables.get_mut("structure_bindings").unwrap()
+            .insert(target.binding_key(&version, "api.Pair").unwrap(), json!({
+                "structure_name": "api.Pair", "type_hash": ty, "version_hash": version,
+                "target_abi_profile": target,
+            }));
+        assert_eq!(resolve(&package).unwrap().1.layouts[pin], pair_layout);
+        let error = resolve_foreign_declaration(&package, &row, native::MACOS_AARCH64, Some(state.path()))
+            .unwrap_err();
+        assert!(error.message.contains("missing selected layout"), "{error}");
+    }
+
+    #[test]
+    fn ruled_macos_aggregate_refuses_a_linux_layout_in_graph_and_build() {
+        use llmlang_spg::semantic_identity::SemanticFunction;
+        use llmlang_spg::structure::Declaration;
+        use llmlang_spg::structure_layout::exact_declaration_row;
+        use serde_json::json;
+        let state = private_state_directory();
+        let mut package = linux_package(state.path());
+        crate::changes::apply("api", &mut package, &mut Default::default(), json!([
+            {"op": "put_import", "library": "support", "type": "static_library_only"},
+            {"op": "put_contract", "id": "surface", "rules": [
+                {"kind": "foreign_abi", "predicate": {"pointer_only": [0]}}
+            ]}
+        ]), |_| Ok(vec![])).unwrap();
+        let declaration: Declaration = serde_json::from_value(json!({
+            "name": "api.Value", "parents": [], "copy_policy": "copyable",
+            "fields": [{"name": "x", "type": "F64"}],
+        })).unwrap();
+        let record = exact_declaration_row(&declaration, |_| unreachable!()).unwrap();
+        let pin = record["struct_impl_hash"].as_str().unwrap().to_owned();
+        package.tables.get_mut("structures").unwrap().insert(pin.clone(), record);
+        let signature = package.stage_function_signature(&json!({
+            "safety": "unsafe", "parameters": [
+                {"name": "data", "type": "ByteSlice"},
+                {"name": "item", "type": {"struct_impl_hash": pin}},
+            ], "result": {"struct_impl_hash": pin},
+        })).unwrap();
+        let function = SemanticFunction::new(&signature, json!({
+            "encoding_version": 1, "foreign": {
+                "library": "support", "type": "static_library_only",
+                "symbol": "probe", "callingConvention": "C"
+            }
+        }), package.tables["contracts"].keys().next().unwrap(), "aarch64", "macos").unwrap();
+        let row = function.to_row().unwrap();
+        package.tables.get_mut("functions").unwrap().insert(function.impl_hash, row.clone());
+        // The exact record model currently registers only Linux x86_64.
+        // A ruled macOS declaration cannot substitute that layout.
+        let linux = ExactLayout::derive_record(
+            &pin, &declaration, TargetAbiProfile { abi: LINUX_X86_64_C_ABI.into(), version: 1 },
+            Default::default(), |_| None,
+        ).unwrap();
+        package.tables.get_mut("structure_layouts").unwrap()
+            .insert(linux.layout_hash().into(), json!(linux));
+        let graph_error = llmlang_spg::Graph::from_package(&package).err().unwrap();
+        let build_error = resolve_foreign_declaration(
+            &package, &row, native::MACOS_AARCH64, Some(state.path()),
+        ).unwrap_err();
+        for error in [graph_error.to_string(), build_error.to_string()] {
+            assert!(error.contains("missing selected layout"), "{error}");
+            assert!(error.contains(MACOS_AARCH64_C_ABI), "{error}");
+        }
+    }
 
     #[test]
     fn target_abi_identifies_the_registered_targets() {

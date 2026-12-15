@@ -189,20 +189,17 @@ pub(super) fn validate_call_membership(
                     "the combined graph does not resolve the required interface, contract and signature rows",
                 ));
             }
-            // Loading the selected dependency: resolve the referenced interface
-            // by its qualified name in the dependency that owns the declared
-            // slot and require the signature the dependency commits through
-            // that interface's public contract to match the caller's pinned
-            // signature. The contract carries no signature, so the comparison
-            // is on exact signature identities; a mismatch rejects the change
-            // set and keeps the caller's pin intact for the next dependency
-            // upgrade.
+            // A provider may expose a new revision with a refined contract.
+            // Its selected prototype must still match the immutable call pin.
             if let Some(dependency) = authorized
                 .dependencies
                 .values()
                 .find(|program| program.name == reference.package_slot)
             {
                 match declared_interface_signatures(dependency, &reference.qualified_interface) {
+                    DeclaredInterfaceSignature::Absent if dependency.unified => {
+                        return Err(rejected_package(reference, "the selected dependency has no matching interface prototype"));
+                    }
                     DeclaredInterfaceSignature::Absent => {}
                     DeclaredInterfaceSignature::Exact(signature) if signature == reference.function_signature_hash => {}
                     DeclaredInterfaceSignature::Exact(signature) => {
@@ -217,7 +214,7 @@ pub(super) fn validate_call_membership(
                     DeclaredInterfaceSignature::Ambiguous => {
                         return Err(rejected_package(
                             reference,
-                            "the selected dependency commits distinct signature identities through the referenced interface's public contract, which carries no signature",
+                            "the selected dependency commits distinct signature identities for the referenced interface",
                         ));
                     }
                 }
@@ -250,25 +247,30 @@ pub(super) fn validate_call_membership(
     validate_native_resolved_pins(authorized, combined, &local_package, &owners, &mut snapshots, &package_calls)
 }
 
-/// The signature identities one dependency commits for an interface qualified
-/// name: the signatures of its implementation rows through every interface row
-/// with that name and the interface's public contract. The contract carries no
-/// signature, so this is the only declared-signature source the dependency
-/// rows commit. `Absent` when the dependency declares no such interface or
-/// commits no signature through it (provider resolution itself stays a later
-/// ADR-073 step), `Exact` for one committed signature identity and `Ambiguous`
-/// when distinct signatures commit through the shared contract.
+/// Read the selected public prototype. Ignore unselected historical revisions
+/// and unrelated implementations that happen to share the public contract.
+/// Historical providers have no declared prototype, so keep their witness check.
 fn declared_interface_signatures(dependency: &Program, name: &str) -> DeclaredInterfaceSignature {
     let mut signatures = BTreeSet::new();
-    let mut declared = false;
-    for row in dependency.tables["interfaces"].values() {
+    for (identity, row) in &dependency.tables["interfaces"] {
         if row["name"].as_str() != Some(name) {
+            continue;
+        }
+        if dependency.unified {
+            if !dependency.tables["bindings"].values().any(|binding| binding["interface_hash"] == *identity) {
+                continue;
+            }
+            let Ok(interface) = llmlang_spg::semantic_identity::UnifiedInterface::from_row(identity, row)
+                else { return DeclaredInterfaceSignature::Absent };
+            if !dependency.tables["function_signatures"].contains_key(&interface.function_signature_hash) {
+                return DeclaredInterfaceSignature::Absent;
+            }
+            signatures.insert(interface.function_signature_hash);
             continue;
         }
         let Some(contract) = row["public_contract_hash"].as_str() else {
             continue;
         };
-        declared = true;
         for function in dependency.tables["functions"].values() {
             if function["provided_contract_hash"].as_str() == Some(contract) {
                 if let Some(signature) = function["function_signature_hash"].as_str() {
@@ -277,7 +279,7 @@ fn declared_interface_signatures(dependency: &Program, name: &str) -> DeclaredIn
             }
         }
     }
-    if !declared || signatures.is_empty() {
+    if signatures.is_empty() {
         return DeclaredInterfaceSignature::Absent;
     }
     let mut committed = signatures.into_iter();
@@ -1967,14 +1969,14 @@ mod tests {
         assert_eq!(public, public2);
     }
 
-    /// Two interfaces sharing one public contract cannot each pin an exact
+    /// Two historical interfaces sharing one public contract cannot each pin an exact
     /// signature when the caller rows sharing that contract commit distinct
     /// signature identities: the contract carries no signature, so the join
     /// has no exact pin for either interface and both qualified spellings
     /// fail closed instead of manufacturing an ambiguous or unrelated
     /// signature.
     #[test]
-    fn shared_contract_distinct_signatures_fail() {
+    fn historical_requirements_still_need_an_unambiguous_signature_witness() {
         let dir = state_directory();
         let mut consumer = Server::open(dir.path()).unwrap();
         let provider_dir = state_directory();
@@ -2019,6 +2021,43 @@ mod tests {
             assert_eq!(consumer.state.workspaces[&workspace_id].revision,
                 scope["expected_revision"].as_u64().unwrap());
         }
+    }
+
+    #[test]
+    fn unified_shared_contract_distinct_signatures_resolve_and_reject_swapped_pins() {
+        let mut package = Package::empty(llmlang_spg::Manifest {
+            language_version: llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+            dependencies: Default::default(),
+        }).as_unified_profile().unwrap();
+        let staged = changes::apply("consumer", &mut package, &mut changes::Selection::default(), json!([
+            {"op":"put_import","type":"native_package","library":"org.pkg","version":"01".repeat(32)},
+            {"op":"put_contract","id":"plain","rules":[]},
+            {"op":"put_interface","id":"read","name":"org.pkg.io.read",
+                "signature":"(a: I64) -> I64","public_contract":{"local":"plain"}},
+            {"op":"put_interface","id":"write","name":"org.pkg.io.write",
+                "signature":"(a: Bool) -> Bool","public_contract":{"local":"plain"}},
+            {"op":"put_function","id":"one","signature":"(a: I64) -> I64",
+                "canonical_body":"{ return a; }","provided_contract":{"local":"plain"}},
+            {"op":"put_function","id":"two","signature":"(a: Bool) -> Bool",
+                "canonical_body":"{ return a; }","provided_contract":{"local":"plain"}},
+        ]), |_| Ok(vec![])).unwrap();
+        let context = crate::scalar_source::unified_requirement_context(&package).unwrap().unwrap();
+        let catalog = context.packages();
+        assert_eq!(catalog.len(), 2);
+        let pin = |id: &str| catalog.keys().find(|call| {
+            call.required_interface_hash == staged.identities[id]
+        }).unwrap().clone();
+        let mut read = pin("read");
+        let write = pin("write");
+        assert_eq!(read.required_contract_hash, write.required_contract_hash);
+        assert_eq!(read.function_signature_hash, package.tables["functions"][&staged.identities["one"]]["function_signature_hash"]);
+        assert_eq!(write.function_signature_hash, package.tables["functions"][&staged.identities["two"]]["function_signature_hash"]);
+        let mut admit = changes::exact_package_requirement_admission(&package);
+        admit(&read).unwrap();
+        admit(&write).unwrap();
+        read.function_signature_hash = write.function_signature_hash;
+        assert!(admit(&read).is_err());
     }
 
     /// Loading the selected dependency resolves the referenced interface and

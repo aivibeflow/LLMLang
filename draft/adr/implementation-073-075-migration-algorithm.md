@@ -2,11 +2,10 @@
 
 Status: implementation specification candidate for item 108 of the [implementation plan](../../plan-adr.md), not a new accepted ADR. Baseline: 15f78aea (branch `implement/adr-073-075-migration-algo`). Normative decisions: [073](073-unified-imports-and-foreign-calling-conventions.md), [074](074-bodyhash-and-duplicate-discovery.md), [075](075-content-addressed-binding-versions.md), [061](061-exact-package-dependency-versions.md), [069](069-package-verification-run-history.md). Target profile: the [unified profile specification](implementation-073-075-unified-profile.md), cited below as "the profile specification". Precedent: the offline state conversion in [upgrade.rs](../src/server/upgrade.rs). Item 108 depends on the inventory of item 107; `draft/adr/implementation-073-075-migration-inventory.md` is not part of the baseline, so the entity list of section 5 was derived here from the historical readers, the server state layout and the profile specification, and it must be reconciled with that inventory when it lands. Nothing in this document changes code, a schema, a package, a snapshot or a tool. Every rule carries its basis in brackets: `A073`–`A075`, `A061` and `A069` for accepted decisions, `P109`–`P121` for plan items, `U-…`, `C-…`, `I-…`, `R-…`, `O-…` and `AG-…` for rules, open boundaries and gates of the profile specification, `baseline` for existing code reused unchanged, and `proposed` for a rule that is new here and needs adoption. The open owner decisions of section 11 are gates that decide which packages can migrate; none leaves the algorithm incomplete. By the owner decision of 2026-12-15 the profile admits the primitive-call family (profile specification 5.11); BD-9, RF-32, VF-4 and RF-48 carry the corresponding amendment, with the basis `Owner decision, 2026-12-15`.
 
-**Revision required before implementation.** This candidate records the
-15f78aea baseline. Its output layout (§1.5 and §6.5), coexistence and merge
-rules (§2 and MG-5), publication and reuse rules (§8), and interface
-preservation rules (§5) require the following changes to satisfy ADR-073
-and ADR-075.
+**Algorithm v2.** The following amendments implement ADR-073 and ADR-075
+for the offline conversion tool. The validation notes in section 14 retain
+the earlier design baseline. ADR-079 limits migration support to released
+endpoints, as detailed in section 1.4.
 
 - Stage at most one unified output per package name across the migration
   dependency closure. Coalesce only outputs with the same canonical
@@ -53,7 +52,7 @@ creates no obligation to retain a builder or migration path. For a small
 development change, agents adapt the current package and revalidate it.
 
 - The migration runs on a private offline copy of a state directory, as the precedent does (`Server::migrate`, [lib.rs](../src/server/lib.rs)).
-- Historical snapshots stay in the catalog. The migration is additive: it publishes unified snapshots beside the historical ones and removes nothing.
+- Historical snapshots stay in the catalog. Each name has one live unified publication. A successful migration replaces any earlier unified publication of the same name.
 - The body projection, the identity primitives, the membership projection and the verification pipeline of the unified profile exist and are deterministic. The migration composes them and defines none of them.
 - The formal verification toolchain is available whenever publication is requested.
 - A stored mapping of an earlier run is trusted only after its entries have been re-derived and compared (AT-10, RF-46).
@@ -70,7 +69,7 @@ development change, agents adapt the current package and revalidate it.
 
 | Output | Content |
 |---|---|
-| Unified snapshots | One new catalog entry and one package directory `packages/<name>/<Snapshot ID>` for each migrated historical snapshot |
+| Unified snapshots | One active catalog entry and one live package directory `packages/<name>/@unified` per converted package name |
 | Historical snapshots | The same catalog entries and package directories as before, byte for byte |
 | Mapping | `migration-mapping.json`, section 9 |
 | Report | On success: the converted and reused snapshot lists. On refusal: the refusal code and diagnostic; nothing is written |
@@ -101,7 +100,7 @@ Regenerating the shipped packages and fixtures (P122); MCP authoring (P101–P10
 | INV-3 | The algorithm fails closed on ambiguity. A refusal never yields a partially converted package, and one refusal aborts the whole run. | Section 6.1 | Every refusal in section 6.2 has a test that asserts that nothing was written |
 | INV-4 | Determinism: equal inputs produce byte-identical outputs, with the single boundary of the verification-run table. | Section 7 | Automated repeat migration in independent environments (P120) |
 
-Two consequences of INV-1 and the additive design:
+Historical immutability has two consequences.
 
 - **Coexistence.** After a migration run the catalog holds the historical snapshot and the unified snapshot of one package side by side. A historical importer keeps resolving its provider by name and label through `dependency` (lib.rs), and a unified importer resolves by `VersionHash` through the unified resolver. The converted snapshot carries no label (6.5), so it is invisible to historical importers, and a historical snapshot is invisible to unified importers (C-5). Each profile resolves within itself.
 - **Old evidence is never re-keyed.** Verification obligations and runs of a historical snapshot certify historical identities and are dropped, never rewritten to new identities (A073, P117; A069 for the run table).
@@ -133,8 +132,8 @@ The algorithm needs two facts that no snapshot records: the linkage of a `system
 |---|---|---|
 | SC-1 | Without an explicit scope, every historical snapshot of the prepared catalog is in scope. For a supported migration, use a copy limited to the source release inputs. | proposed |
 | SC-2 | An explicit scope names `(package, label)` pairs. The scope includes the full historical dependency closure. Apply section 1.4 to that closure as well as the named roots. A name that resolves to no historical snapshot refuses the run (RF-06). | proposed |
-| SC-3 | Unified snapshots already in the catalog are never converted and never written. A provider that was migrated by an earlier run is reused (AT-10). | proposed |
-| SC-4 | Workspaces, `sequence`, `artifacts/` and the request receipts are carried unchanged. A workspace is an authoring candidate in the historical profile; converting uncommitted authoring state is not part of a re-publication. | proposed; differs from the precedent, section 13 |
+| SC-3 | The tool converts only historical inputs. A current unified publication may be reused (AT-10) or replaced (MG-5). | proposed |
+| SC-4 | Preserve uncommitted workspaces, historical workspaces, `sequence` and `artifacts/`. Remove committed workspace copies of superseded unified publications. Receipts cannot restore them. | proposed; differs from the precedent, section 13 |
 
 Scope selection exists so that one package blocked by an open gate of section 11 does not block unrelated packages: the operator migrates the closure of what can migrate and repeats the run when a gate is resolved.
 
@@ -173,7 +172,8 @@ The table summarizes what changes; the subsections give the rules.
 | Dependencies and legacy imports | `manifest.dependencies`; V17 `imports` rows `{import_hash, provider}`; V15 inline `c_import` | Flat `IMPORTS` rows keyed by `(library, type)` | `import_hash` disappears |
 | Function bodies | Source text, proof IR, or `{"foreign": …}` | Canonical AST envelope v1 | `BodyHash` new, `ImplHash` under `llmlang-implementation/v2` |
 | References to implementations | `impl_hash` in pins, `BINDINGS`, entry point | Mapped `ImplHash` values | follows the row |
-| Contracts, rules, interfaces, signatures, constants, structure tables, export declarations | Historical rows | The same rows | none |
+| Interfaces | Historical name and public contract | Common signature across all bindings, new interface key and remapped references | `InterfaceHash` new |
+| Contracts, rules, signatures, constants, structure tables, export declarations | Historical rows | The same rows | none |
 | Selection | Label, entry point, `versions` row `{version_hash, version, binding_hash}` | No label; `VERSIONS` row `{version_hash, selected_manifest}`; stamped tables | `VersionHash` new |
 | Obligations and runs | Historical evidence | Derived anew; runs start empty | all new |
 | Catalog entry | Historical Snapshot ID | Unified Snapshot ID | new |
@@ -230,7 +230,7 @@ The table summarizes what changes; the subsections give the rules.
 | FG-1 | A foreign function is a row whose `canonical_body` is `{"foreign": {"import_hash", "symbol"}}` (V17) or a row that carries `c_import` (V15, after IM-6). A row with both is refused (RF-26). | baseline `migrate_foreign_body` |
 | FG-2 | The provider row is validated under the historical rules and its target must equal the exact `(arch, os)` of the function (RF-27, RF-28). | baseline |
 | FG-3 | The native mapping must agree with the provider's library and linkage (RF-29). | baseline |
-| FG-4 | `callingConvention` is `C` only when the evidence document holds an ABI proof for the provider's ABI (RF-30). | A073 step 2, P111 |
+| FG-4 | `callingConvention` is `C` only when the evidence document holds an ABI proof for the provider's ABI and the recorded signature and ABI attributes pass the Function ABI Contract model for that exact target (RF-30). | A073 step 2, P111 |
 | FG-5 | The converted body is the foreign envelope of the profile specification (5.5), and the declaration must resolve against the package's own `IMPORTS` rows. | U-FN-10, baseline `ForeignDeclaration::resolve` |
 | FG-6 | The converted row is a `SemanticFunction` with the foreign envelope as its body: its `BodyHash` and `ImplHash` follow the same formulas as a local function. | A074 |
 
@@ -243,7 +243,7 @@ The primitive at the baseline already checks FG-2 and FG-3 and writes `C` uncond
 | BD-1 | The stored `impl_hash` is recomputed from the stored row under the historical formula before anything is converted; a mismatch refuses the package (RF-35). | baseline |
 | BD-2 | The projection family is selected by the stored body shape alone: source text, or proof IR of its kind. Package name, label and literal identities never select a rewrite. | proposed; differs from the precedent, section 13 |
 | BD-3 | The projection is the production projection that authors unified functions (`put_unified_function`, the callable-source adapter, the record and float projections). It is a pure function of the body, the signature, the edition, the exact call catalog and the declared scope. | baseline, P112 |
-| BD-4 | Every direct-call pin names a callee that is local and already converted (OR-7), or a function of a provider converted earlier in this run. The callee identity in the node is replaced by the mapped `ImplHash`; the required contract hash is unchanged because contracts keep their identities. An unresolved pin is refused (RF-34). | A020, A074, baseline |
+| BD-4 | Every direct-call pin names a callee that is local and already converted (OR-7), or a function of a provider converted earlier in this run. The callee identity in the node is replaced by the mapped `ImplHash`; the required contract hash is unchanged because contracts keep their identities. An unresolved pin is refused (RF-34). A mapped pin that requires an external implementation is also refused at publication. MS-2 admits the package’s own rows only, so a provider implementation cannot satisfy the local closure. This preserves the exact pin without implicitly importing its implementation. | A020, A074, baseline |
 | BD-5 | A construct that the projection does not admit refuses the whole package (RF-32). There is no partial conversion, no opaque fallback node and no lowering bridge. The admitted families are those of the profile specification; the primitive-call family (profile specification 5.11, owner decision of 2026-12-15) is one of them and converts through BD-9. | A074, profile specification 4.9 |
 | BD-6 | `arch` and `os` are copied verbatim. A scope is never widened to make two functions collapse. | A074 |
 | BD-7 | The signature hash and the provided contract hash are kept and must resolve (RF-36). | U-FN-8 |
@@ -259,10 +259,11 @@ flowchart TD
     subgraph kept["Unchanged identities"]
         SIG["FunctionSignatureHash"]
         PC["ProvidedContractHash<br/>CONTRACTS, CONTRACT_RULES"]
-        IF["InterfaceHash"]
         CST["ConstantHash, StructImplHash,<br/>TypeHash, LayoutHash"]
     end
     SRC["Historical FUNCTIONS row<br/>source text, proof IR or foreign body"] --> AST["Canonical AST envelope v1"]
+    SIG --> IF["InterfaceHash"]
+    PUBLIC["Name and public contract"] --> IF
     SIG --> AST
     CST --> AST
     PIN["Direct-call pins rewritten to<br/>the new callee ImplHash values"] --> AST
@@ -286,7 +287,7 @@ flowchart TD
     RUNS --> SID["Snapshot ID<br/>llmlang-spg-snapshot/v1"]
 ```
 
-*Figure 1. Identity re-derivation of one package. Only three identities change: `ImplHash`, `VersionHash` and the Snapshot ID, with `BodyHash` as the new intermediate. The group at the top keeps its historical values. The pin rewrite precedes the caller's hash, which is why callees and providers are converted first.*
+*Figure 1. Identity re-derivation of one package. The changed identities are `InterfaceHash`, `ImplHash`, `VersionHash` and the Snapshot ID, with `BodyHash` as the new intermediate. The group at the top keeps its historical values. The pin rewrite precedes the caller's hash, which is why callees and providers are converted first.*
 
 | Rule | Statement | Basis |
 |---|---|---|
@@ -295,11 +296,20 @@ flowchart TD
 | ID-3 | Every reference to an old `ImplHash` is replaced through the mapping: pins in bodies, `BINDINGS.impl_hash` and the entry point. Obligations, which also name implementations, are not rewritten but derived anew (VF-2). | P113 |
 | ID-4 | After conversion no unified table contains an old `ImplHash` of the same package (RF-42). | P113 |
 | ID-5 | Two historical rows that map to one new `ImplHash` must have identical payloads; otherwise the package is refused (RF-38). By construction the payloads are identical, because the payload is a function of the identity inputs; the check is kept as an assertion. | baseline, U-FN-5 |
-| ID-6 | `CONTRACTS`, `CONTRACT_RULES`, `INTERFACES`, `FUNCTION_SIGNATURES`, `CONSTANTS`, `STRUCTURES`, `STRUCTURE_TYPES`, `STRUCTURE_LAYOUTS` and export declarations keep their identities and their rows. | profile specification 4.7 |
+| ID-6 | `CONTRACTS`, `CONTRACT_RULES`, `FUNCTION_SIGNATURES`, `CONSTANTS`, `STRUCTURES`, `STRUCTURE_TYPES`, `STRUCTURE_LAYOUTS` and export declarations keep their identities and their rows. | profile specification 4.7 |
 | ID-7 | `VersionHash` is computed from the re-derived identities before any row carries it. | A075, W-5, W-6 |
 | ID-8 | No obligation, run or certificate is re-keyed to a new identity. | P117, A073 |
 
-### 5.7 Tables with unchanged identities
+### 5.7 Interface conversion and tables with unchanged identities
+
+For each historical interface, resolve every bound implementation and
+collect its exact `function_signature_hash`. An empty set or a set with
+multiple members refuses the package and reports the old interface and
+the sorted set of signatures. Recompute the unified interface identity
+from the name, public contract and single signature using the codec in
+the [profile specification](implementation-073-075-unified-profile.md).
+Map each binding and export before deriving membership. Check all
+carried signatures, including those unreachable from the selection.
 
 | Rule | Statement | Basis |
 |---|---|---|
@@ -312,8 +322,8 @@ flowchart TD
 
 | Rule | Statement | Basis |
 |---|---|---|
-| SB-1 | A `BINDINGS` row keeps its key `(interface_hash, arch, os)`; only `impl_hash` and `version_hash` change. | U-BND-1 |
-| SB-2 | An `EXPORTS` row keeps `interface_hash` and `declaration`; only `version_hash` changes. | U-EXP-3 |
+| SB-1 | A `BINDINGS` row keeps its target scope. Map both `interface_hash` and `impl_hash`, group by the remapped key (MG-2), then stamp `version_hash`. | U-BND-1 |
+| SB-2 | An `EXPORTS` row keeps the exact `declaration`. Map `interface_hash` and stamp `version_hash`. | U-EXP-3 |
 | SB-3 | A `STRUCTURE_BINDINGS` row is an exact row (TB-2); only `version_hash` changes. | U-SB-3 |
 | SB-4 | `STATIC_VARIABLES` is empty. No historical profile has the table, and the migration invents no static variable. | A062, U-SV-3 |
 | SB-5 | The converted selection is `binding_version: None`, the mapped `entry_point`, and `publication_projection: true`, so that verify and commit re-check the closure of the converted package. | proposed, P115 |
@@ -369,14 +379,14 @@ Codes are stable identifiers for tests and reports. "Effect" is `run` for a refu
 | RF-15 | S4 | A historical identity of the package appears in the embedded literal registry | `package {name} is matched by toolchain literal {kind} {value}` | package |
 | RF-16 | S4 | The package name or label is not a safe path component | `package names and binding versions must be safe path components` | package |
 | RF-17 | S5 | A dependency has no entry in the version mapping | `missing version migration for {name}@{label}` | package |
-| RF-18 | S5 | A provider has another edition and no registered exception applies | `cross-edition provider {name} at {label}: the system-package exception is keyed by historical labels` | package |
+| RF-18 | S5 | A provider has another edition | `cross-edition provider {name} at {label}: the system-package exception is keyed by historical labels` | package |
 | RF-19 | S5 | A legacy import row is malformed or noncanonical | `legacy import row key mismatch`, `C import provider or identity is not canonical`, `unknown C import ABI` | package |
 | RF-20 | S5 | A `system_library` provider has no linkage witness | `missing proven system linkage for {import_hash}` | package |
 | RF-21 | S5 | Linkage evidence is attached to a `static_archive` provider | `unexpected system linkage evidence for a static archive` | package |
 | RF-22 | S5 | An inline `c_import` carries a signature or an effect | `legacy inline C import carries a signature or an effect` | package |
 | RF-23 | S5 | The converted `IMPORTS` table fails validation | the message of `validate_imports` | package |
 | RF-24 | S6 | The package owns legacy-family structure rows | `legacy structure family has no exact projection for {table}` | package |
-| RF-25 | S6 | An identity of an unchanged table does not re-derive | `invalid {table} identity {key}` | package |
+| RF-25 | S6 | An identity of an unchanged table does not re-derive | `invalid {table} identity {key}` for constants and signatures, the shared identity diagnostic for rules, contracts, interfaces or exact structures | package |
 | RF-26 | S7 | A row is both a foreign body and an inline import | `ambiguous historical foreign declaration` | package |
 | RF-27 | S7 | A foreign body names no provider row | `missing historical provider` | package |
 | RF-28 | S7 | The provider ABI differs from the exact target of the function | `historical foreign ABI does not match exact function target` | package |
@@ -401,7 +411,7 @@ Codes are stable identifiers for tests and reports. "Effect" is `run` for a refu
 | RF-47 | S11 | A converted record exceeds the record limit | `record exceeds byte limit` | package |
 | RF-48 | S12 | A mandatory obligation ends in a status other than `VERIFIED`. The recorded assumption `ASSUMED` of a registered primitive boundary is not such a status (VF-4). | `mandatory obligation {hash} of {impl} is {status}` | package |
 | RF-49 | S12 | The verifier cannot run | the verifier error | package |
-| RF-50 | S14 | The destination directory of a converted package already exists in the package tree and is not the reused snapshot of AT-10 | `package destination already exists` | run |
+| RF-50 | S14 | The live directory cannot be verified against its current catalog entry or a coalesced output in this run | `package destination already exists` | run |
 | RF-51 | S15 | A copied historical file differs from its source, or a staged unified package does not reload equal | `staged verification failed: {path}: {reason}` | run |
 | RF-52 | S16 | An I/O error occurs during the swap | the I/O error, after the journal rollback or roll-forward | run |
 
@@ -417,7 +427,7 @@ Normalization can map several historical identities to one unified identity. Eve
 | MG-2 | Bindings: rows are grouped by `(interface_hash, arch, os)`. A group whose rows map to one new `ImplHash` becomes one row. A group that maps to two different implementations is refused (RF-40). Within one publication the historical key is unique, so this cannot arise at the baseline; the rule is stated for completeness. | U-BND-1 |
 | MG-3 | Pins: callers that pinned different old identities which collapsed may themselves collapse. This follows from MG-1 through the identity rules; the migration gives it no special handling. | ID-1 |
 | MG-4 | Imports: several `import_hash` values that resolve to one `(library, type)` key become one row (IM-7). | A073 |
-| MG-5 | Snapshots: two historical snapshots of one package may map to one `VersionHash` when their selections coincide after normalization. Each is converted and published on its own; if their converted tables are identical they are one snapshot, and the mapping lists both historical identities for it. Two snapshots with one `VersionHash` and different tables, for example different selected provider versions, both remain in the catalog, also when the difference lies only in the verification runs. | A075, P022 |
+| MG-5 | Stage at most one output per package name. Coalesce identical snapshots and record every source ID. If canonical contents differ, report both source and output IDs and refuse the run even when the VersionHash agrees. Replace an earlier unified publication in the live directory and remove its catalog entry on success. | A075, P022 |
 | MG-6 | Nothing merges across scopes: `(arch, os)` is part of `ImplHash`, so two functions with different declared scopes never collapse. | A074, A050 |
 | MG-7 | The entry point is one implementation before and after the mapping. | P114 |
 
@@ -429,10 +439,10 @@ A record is at most 1 MiB before compression (`MAX_RECORD`, spg.rs). Two convert
 
 The migration carries no label, and a label conflict between profiles is therefore impossible by construction:
 
-- A unified publication needs no label. `Selection.binding_version` is optional for a unified program, and its package directory is `packages/<name>/<Snapshot ID>` (baseline `package_path`).
+- A unified publication needs no label. `Selection.binding_version` is optional for a unified program, and its package directory is `packages/<name>/@unified` (baseline `package_path`).
 - A label is unique across profiles. `check_binding_version` rejects a snapshot whose label another snapshot of the same package already carries, unless both are unified, because the historical resolver matches a name and a label only (lib.rs).
 - The migration sets `binding_version` to `None` (SB-5) and records the historical label in the mapping only. Had it kept the label, every converted snapshot would collide with its own historical snapshot, which stays in the catalog.
-- The historical labels stay reserved. A later unified publication may use an alias label through `set_version`, but an alias equal to a historical label of the same package is rejected by the same rule. Two unified snapshots may share an alias.
+- The historical labels stay reserved. A later unified publication may use an alias label through `set_version`, but an alias equal to a historical label of the same package is rejected by the same rule. A replacement may reuse its predecessor’s alias.
 
 This settles plan item 115 ("historical labels are preserved in replay metadata") without an owner decision on labels themselves. Releasing historical labels, for example after retiring the historical snapshots, remains an open decision outside this algorithm.
 
@@ -458,12 +468,19 @@ The precedent converts one state directory by regenerating its whole `packages` 
 | AT-3 | Every entry of `<root>/packages/` is copied into staging byte for byte, including regular files, directories and symbolic links. A historical package is never re-saved. | baseline `copy_package_entry`, INV-1 |
 | AT-4 | Each converted package is written into staging by the unified save path with text dumps, with a `package.json` that carries the name, the selection without a label and the new Snapshot ID. | baseline `commit` |
 | AT-5 | Before the swap the staged tree is verified: the digest of every copied file equals its source; every staged unified package reloads through `llmlang_spg::load` to a package equal to the in-memory program; every Snapshot ID re-derives; the staged state holds exactly the historical snapshots of the original state under their original identities and passes the state checks. Any difference aborts before anything is renamed (RF-51). | proposed |
-| AT-6 | The journal `migration-journal.json` is written and synced before the first swap rename. It names the staging directory and the artifacts of the swap. | baseline `pending.json` |
+| AT-6 | The journal `migration-journal.json` is written and synced before the first swap rename. The `llmlang-unified-migration-journal/v2` record names the staging directory, the ordered artifacts `packages`, `state.json`, `migration-mapping.json` and their SHA-256 tree digests. | baseline `pending.json` |
 | AT-7 | The swap is a fixed sequence of renames: `packages` to `packages.previous`; `migration-staging/packages` to `packages`; `migration-staging/state.json` to `state.json`; `migration-staging/migration-mapping.json` to `migration-mapping.json`; then removal of `packages.previous` and of the journal. | proposed |
-| AT-8 | Recovery follows one rule. A journal without `packages.previous` means the package tree was not swapped: the previous generation is intact, so the staging and the journal are removed. A journal with `packages.previous` means the package tree was swapped: the staged tree was verified before the journal was written, so the remaining renames of AT-7 are completed. | proposed |
+| AT-8 | Recovery follows one rule. A journal without `packages.previous` means the package tree was not swapped: the previous generation is intact, so the staging and the journal are removed. A journal with `packages.previous` means the package tree was swapped: validate the fixed artifact list and every recorded digest before completing any remaining rename. Check already installed artifacts in the live directory and remaining artifacts in staging. On a mismatch preserve the journal, staging and previous generation and report RF-04. | proposed |
 | AT-9 | A refusal or an error before the journal exists removes the staging and leaves the directory exactly as it was. | P119 |
-| AT-10 | A completed run is idempotent under repetition. A re-run converts every snapshot of its scope again through S11, which is pure. For a snapshot whose stored mapping agrees with the re-derived `VersionHash` and S₀, the existing unified snapshot is kept, S12 and S13 are not repeated and the snapshot feeds its importers as a provider. A disagreement is RF-46. | proposed |
+| AT-10 | Recompute the selection and S₀. A disagreement with the stored mapping is RF-46. Verify again against the staged catalog. A prior publication may keep its run records only if the new check independently produces the same obligations, statuses, certificates and toolchain digests and reinstating the current runs reproduces the exact current Snapshot ID. Preserve the actual time of each retained run. | proposed |
 | AT-11 | The exclusive directory lock is held for the whole run, as in the precedent. The daemon refuses to open a directory that still carries a migration journal; re-running the migration command replays it first (RF-04 when that fails). | proposed |
+
+Each digest covers the type tag (`file`, `link` or `directory`) followed
+by raw file bytes, the exact symbolic-link target, or the directory's
+entries in byte order. Each directory entry contributes its eight-byte
+big-endian name length, name bytes and 32-byte child digest. The journal
+encodes digests as arrays of byte values. This permits replay to check
+partially installed generations without relying on timestamps.
 
 The state machine is the journal's view of the directory. Each transition is one rename or one removal; a crash between two transitions leaves the state on the left of that transition.
 
@@ -496,7 +513,7 @@ The mapping is the complete old-to-new identity record of plan item 116. It is s
 | Member | Content |
 |---|---|
 | `kind` | `llmlang-unified-migration-mapping/v1` |
-| `algorithm` | The algorithm tag `llmlang-unified-migration/v1`. A change to a rule of section 5 that changes the output of an admitted input is a new tag. |
+| `algorithm` | The algorithm tag `llmlang-unified-migration/v2`. A change to a rule of section 5 that changes the output of an admitted input is a new tag. |
 | `evidence_digest` | The Hash of the evidence document (EV-6) |
 | `packages` | One record per converted historical snapshot, in conversion order (OR-2): providers before importers, ties by ascending old Snapshot ID in byte order |
 
@@ -507,18 +524,19 @@ The mapping is the complete old-to-new identity record of plan item 116. It is s
 | `old_version_label`, `old_version_hash`, `old_binding_hash` | The label and the two identities of the historical `versions` row |
 | `new_version_hash` | The `VersionHash` of the converted selection |
 | `pre_verification_snapshot_id`, `new_snapshot_id` | S₀ and the final Snapshot ID |
-| `package_path` | `packages/<name>/<new_snapshot_id>` |
-| `unchanged_tables` | The nonempty tables copied under unchanged identities (ID-6), in this order: `contracts`, `contract_rules`, `function_signatures`, `interfaces`, `constants`, `structures`, `structure_types`, `structure_layouts` |
+| `package_path` | `packages/<name>/@unified` |
+| `unchanged_tables` | The nonempty tables copied under unchanged identities (ID-6), in this order: `contracts`, `contract_rules`, `function_signatures`, `constants`, `structures`, `structure_types`, `structure_layouts` |
 | `imports` | One record per `manifest.dependencies` entry and one per legacy `import_hash` (IM-7): the dependency records in manifest order (ascending dependency name), then the native records by ascending `import_hash`. Every record is `{old_kind, old_key, new_key, source}`: `old_kind` is `dependency`, `import_hash` or `c_import`; `old_key` is `name@label` for a dependency and the `import_hash` for a native record; `new_key` is `library:type`. A dependency record also carries `version`, the `VersionHash` of the provider, and its `source` is `run` or `stored-mapping` (MP-3). A native record carries no `version` (IM-8); its `source` is the digest of the witness record that proved the linkage, or the digest of the historical provider row for a `static_archive` provider (IM-4) |
-| `functions` | One record per historical `FUNCTIONS` row, in conversion order (OR-7): `{old_impl_hash, new_impl_hash, new_body_hash}`. A foreign declaration adds `symbol`, `library` and `type`: the symbol and the `(library, type)` slot of its converted envelope (FG-5) |
-| `bindings` | One record per historical `BINDINGS` row, in storage-key order: `{interface_hash, arch, os, old_impl_hash, new_impl_hash}` |
+| `functions` | One record per historical `FUNCTIONS` row, in conversion order (OR-7): `{old_impl_hash, new_impl_hash, new_body_hash}`. A foreign declaration adds `symbol`, `library`, `type`, `foreign_effect`, `foreign_abi` and `abi_proof` (the evidence record digest) |
+| `interfaces` | One record per historical interface with `old_interface_hash`, `new_interface_hash` and `function_signature_hash` |
+| `bindings` | One record per historical `BINDINGS` row, in storage-key order: `{old_interface_hash, interface_hash, arch, os, old_impl_hash, new_impl_hash}` |
 | `entry_point` | `{old_impl_hash, new_impl_hash}`, or absent when the historical selection had no entry point |
 
 A collapse is listed through separate records, never through a field of one record. Every historical identity keeps its own record, and the records of one collapse share the new identity: two historical function rows that map to one `ImplHash` (MG-1) are two `functions` records with equal `new_impl_hash` and `new_body_hash`, and two historical snapshots that convert to one unified snapshot (MG-5) are two package records with equal `new_snapshot_id`. No old identity is dropped; a reader recovers a collapse by grouping the records by the new identity (MP-4). The `BINDINGS` storage key is `version_hash:interface_hash:arch:os` and a converted snapshot holds one publication (PF-4), so a group of MG-2 is one row and the `old_impl_hash` of its record is the complete group of old identities. The kind of a function is read from its record: one that carries `symbol`, `library` and `type` is foreign, any other is local.
 
 | Rule | Statement | Basis |
 |---|---|---|
-| MP-1 | Completeness. Every identity that changed has its old and new value: `ImplHash`, the version identities, the Snapshot ID. `BodyHash` is recorded as new. | P116 |
+| MP-1 | Completeness. Every identity that changed has its old and new value, including `InterfaceHash`, `ImplHash`, the version identities, the Snapshot ID. `BodyHash` is recorded as new. | P116 |
 | MP-2 | Traceability. Every converted object is reached from its historical row through `(old_snapshot_id, table, key)`. | P116 |
 | MP-3 | Provenance. Every value that came from a witness names the witness record; every version states whether it was computed in the run or taken from the stored mapping. | A073 step 2, A075 |
 | MP-4 | Collapses. Every many-to-one collapse of 6.3 is listed with all its old identities. | P116 |
@@ -552,7 +570,7 @@ flowchart TD
     Q -- "no" --> S14["S14 Stage the whole state directory:<br/>packages tree, state file, mapping"]
     S14 --> S15["S15 Verify the staged tree<br/>historical copies bit-exact,<br/>unified packages reload equal"]
     S15 --> S16["S16 Journal, swap, cleanup"]
-    S16 --> OUT["Published: additive unified snapshots,<br/>historical snapshots unchanged"]
+    S16 --> OUT["Published: one live unified snapshot per name,<br/>historical snapshots unchanged"]
     PKG -- "any package refusal" --> RB["Refuse the package and abort the run:<br/>staging discarded, nothing written"]
     S14 -- "RF-50" --> RB
     S15 -- "RF-51" --> RB
@@ -612,12 +630,12 @@ The steps in table form:
 | S3 | Order the closure topologically. | OR-1 to OR-4 |
 | S4 | Preflight the next snapshot. | PF-1 to PF-6 |
 | S5 | Build the manifest and `IMPORTS`. | MF-1 to MF-4, IM-1 to IM-10 |
-| S6 | Copy the unchanged-identity tables after re-deriving each identity. | TB-1 to TB-4 |
+| S6 | Validate the carried tables and convert interfaces as in section 5.7. | TB-1 to TB-4 |
 | S7 | Convert the functions, callees first. | FG-1 to FG-6, BD-1 to BD-9, ID-1 to ID-5 |
 | S8 | Map the stamped tables and the selection. | SB-1 to SB-5, ID-3, ID-4, MG-2 |
 | S9 | Project the membership and build the `SelectedManifest`. | MS-1 to MS-5 |
 | S10 | Compute the `VersionHash`, write the `VERSIONS` row, stamp, check integrity. | MS-6, MS-7, RF-45 |
-| S11 | Derive obligations, leave runs empty, compute S₀, check the record limit, compare with the stored mapping; reuse or mark for verification. | VF-1 to VF-3, AT-10, RF-46, RF-47 |
+| S11 | Derive obligations, leave runs empty, compute S₀, check the record limit, compare with the stored mapping. | VF-1 to VF-3, AT-10, RF-46, RF-47 |
 | S12 | Re-verify formally and record runs. | VF-4 |
 | S13 | Compute the Snapshot ID; admit the converted package; add it to the staged catalog and the mapping. | VF-5, MP-1 to MP-6 |
 | S14 | Build the staging tree. | AT-2 to AT-4, RF-50 |
@@ -634,11 +652,14 @@ migrate_unified(root, evidence, scope):
     for old in order:                                  # S4 to S13
         p := H[old]; preflight(p)
         imports := convert_imports(p, version_map(next, map), evidence)
-        tables := unchanged tables; functions := convert functions, callees first
+        tables := checked carried tables and remapped interfaces
+        functions := convert functions, callees first
         tables := stamp(tables, membership(tables, imports, p.selection))
         tables := derive obligations(tables); S0 := snapshot_id(tables with empty runs)
-        if old is recorded in map with equal VersionHash and S0: keep the recorded snapshot
-        else: tables := with recorded verify(next, tables); insert snapshot_id(tables) into next
+        check stored VersionHash and S0 when present
+        tables := with recorded verify(next, tables)
+        reuse current runs only on exact evidence and content agreement
+        activate snapshot_id(tables) in next
         record old, identities, S0 and the final Snapshot ID in map
     S14 stage root/migration-staging with the package tree, next and map
     S15 verify the staged tree
@@ -691,7 +712,18 @@ Neither increment changes a production path until both are complete: the flag is
 | Reproducible run timestamps | Let the migration supply `checked_at` so that the final Snapshot ID is reproducible | Not adopted. It would record a time that is not the time of the check; the decision belongs to the owner (D-9). S₀ gives a deterministic anchor without it. |
 | Smoke build of one snapshot | Keep the precedent's native smoke build of one executable snapshot | Not retained. Every converted package passes the mandatory verification gate instead; a build of converted packages belongs to the bootstrap regression of P122. |
 
-## 14. Validation performed and not performed
+## 14. Validation history
+
+### Current implementation
+
+The [offline converter](../src/server/migration.rs) and
+[server regression suite](../src/server/migration/tests.rs) exercise
+interface remapping, evidence consumption, recorded verification,
+private staging and replacement. The solver-backed test
+`migration_records_a_proved_call_and_refuses_a_counterexample` requires
+Boogie and Z3. These tests are conformance exercises under ADR-079.
+
+### Original design baseline
 
 Performed:
 
@@ -709,7 +741,7 @@ Not performed:
 - The mapping format, the evidence document, the journal file names and the flag name are proposals; no owner has reviewed them.
 - No rendering on GitHub was checked.
 - No historical package was converted; no count of packages blocked by each gate of section 11 was measured. The statement at the end of section 11 follows from the editions and structure families of the baseline, not from a run.
-- BD-9 is not implemented: at 0975fccd the conversion still refuses the four `builtin` wrappers with the RF-32 diagnostic, and `migration/tests.rs` (`the_shipped_builtin_refuses_at_its_primitive_surface`) pins that refusal. The rule becomes observable when the item 122 integration lands.
+- BD-9 was unimplemented at the baseline. At 0975fccd the conversion still refuses the four `builtin` wrappers with the RF-32 diagnostic, and `migration/tests.rs` (`the_shipped_builtin_refuses_at_its_primitive_surface`) pins that refusal. The rule becomes observable when the item 122 integration lands.
 
 ## Sources
 

@@ -25,6 +25,30 @@ static TOOL_FAILURE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"(?i)prover (?:error|warning)|fatal error|internal error").unwrap()
 });
 
+/// Run the single contract-only VC without reusing body proofs. Require
+/// an unambiguous successful result, including the procedure count.
+pub(super) fn dependency_refinement(source: &str) -> super::Result<()> {
+    let result = boogie_process::run(&json!({"action":"prove", "source":source, "procedures":[]}));
+    let output = format!("{}\n{}", result["stdout"].as_str().unwrap_or_default(),
+        result["stderr"].as_str().unwrap_or_default());
+    let mut summaries = SUMMARY.captures_iter(&output);
+    if result["status"] == "complete" && result["returncode"] == 0
+        && !TOOL_FAILURE.is_match(&output) && !INDETERMINATE.is_match(&output)
+        && summaries.next().is_some_and(|summary| &summary[1] == "1" && &summary[2] == "0")
+        && summaries.next().is_none()
+    {
+        return Ok(());
+    }
+    let reason = if output.contains(boogie_lower::PROVIDER_REQUIREMENT) {
+        "candidate public precondition may be stronger than required"
+    } else if output.contains(boogie_lower::PROVIDER_GUARANTEE) {
+        "candidate public guarantees may be weaker than required"
+    } else {
+        "missing or inconclusive dependency refinement proof"
+    };
+    Err(super::ServerError::new("VerificationFailed", reason))
+}
+
 fn proof_cache(request: &Value, toolchain: &Value) -> Option<ProofReceipts> {
     let settings = &request["proof_cache"];
     let directory = PathBuf::from(settings["directory"].as_str()?);

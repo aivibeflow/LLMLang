@@ -762,6 +762,43 @@ mod unified_version_wire_tests {
 }
 
 #[cfg(test)]
+mod unified_interface_wire_tests {
+    use super::*;
+
+    #[test]
+    fn unified_interface_commits_to_the_prototype_and_preserves_historical_bytes() {
+        let name = "org.example.read";
+        let contract = "ab".repeat(32);
+        let prototype = "cd".repeat(32);
+        // Independently computed SHA-256 over domain, NUL and sorted compact JSON.
+        let key = "3c0595e6d4dd13e82c1ed0e506a2bc58d8dfa29be8f34fd25f1353237b62c2f4";
+        let old_key = "7935cca620d6f9056bff53f4174939e3393aa9e89bcfd31c8982cca28221ea4c";
+        assert_eq!(crate::semantic_identity::interface_hash(name, &contract, &prototype).unwrap(), key);
+        let row = json!({
+            "interface_hash":key, "name":name, "public_contract_hash":contract,
+            "function_signature_hash":prototype,
+        });
+        let record = TableRecord::new_for(WireProfile::Unified, "interfaces", key, &row).unwrap();
+        let bytes = record.encode_to_vec();
+        // Fields 2, 3, 4 and 5, length-delimited. Field 1 remains reserved.
+        let prefix = |hash: &str| format!("\x12@{hash}\x1a\x10{name}\x22@{contract}");
+        assert_eq!(bytes, format!("{}\x2a@{prototype}", prefix(key)).into_bytes());
+        assert_eq!(record.proto_json()["functionSignatureHash"], prototype);
+        let (_, actual_key, actual) = TableRecord::parse_for(WireProfile::Unified, "interfaces", &bytes).unwrap();
+        assert_eq!(actual_key, key);
+        assert_eq!(actual, row);
+        let historical = prefix(old_key).into_bytes();
+        for profile in [WireProfile::V15, WireProfile::V16, WireProfile::V17] {
+            let (old, _, _) = TableRecord::parse_for(profile, "interfaces", &historical).unwrap();
+            assert_eq!(old.encode_to_vec(), historical);
+            assert!(TableRecord::parse_for(profile, "interfaces", &bytes).is_err());
+            assert!(TableRecord::new_for(profile, "interfaces", key, &row).is_err());
+        }
+        assert!(TableRecord::parse_for(WireProfile::Unified, "interfaces", &historical).is_err());
+    }
+}
+
+#[cfg(test)]
 mod unified_static_variable_wire_tests {
     use super::*;
 
@@ -1307,9 +1344,9 @@ impl WireProfile {
             Self::Unified => match table {
                 // The unified IMPORTS and VERSIONS rows are decoded by the
                 // dedicated row codecs in spg.rs and never reach the
-                // historical match arms below; FUNCTIONS and STATIC_VARIABLES
+                // historical match arms below. INTERFACES and STATIC_VARIABLES
                 // carry their own unified messages through the match arms.
-                "imports" | "versions" | "static_variables" => Ok(Self::Unified),
+                "imports" | "versions" | "interfaces" | "static_variables" => Ok(Self::Unified),
                 // The exact structure family is reused unchanged
                 // (specification section 4.1).
                 "structures" | "structure_types" | "structure_layouts"
@@ -1365,6 +1402,20 @@ pub(crate) fn validate_function_storage(profile: WireProfile, row: &Value) -> Re
 macro_rules! profile_pattern {
     () => { _ };
     ($profile:ident) => { WireProfile::$profile };
+}
+
+/// T-4 applies equally to rows staged in memory and rows read from a frame.
+pub(crate) fn validate_hash_columns(
+    table: &str,
+    fields: &serde_json::Map<String, Value>,
+) -> Result<()> {
+    for (name, value) in fields {
+        if name.ends_with("_hash") || name.ends_with("_digest") {
+            super::check_hash(value.as_str().unwrap_or_default())
+                .map_err(|_| invalid(format!("{table}: invalid {name}")))?;
+        }
+    }
+    Ok(())
 }
 
 macro_rules! table_records {
@@ -1435,12 +1486,7 @@ macro_rules! table_records {
                         if matches!(table, "functions" | "bindings") {
                             super::target_scope(row).map_err(|error| invalid(format!("{table}: {error}")))?;
                         }
-                        for (name, value) in fields {
-                            if name.ends_with("_hash") || name.ends_with("_digest") {
-                                super::check_hash(value.as_str().unwrap_or_default())
-                                    .map_err(|_| invalid(format!("{table}: invalid {name}")))?;
-                            }
-                        }
+                        validate_hash_columns(table, fields)?;
                         if table == "functions" {
                             validate_function_storage(profile, row)?;
                         }
@@ -1530,6 +1576,12 @@ table_records! {
         name: (true, "name"),
         struct_impl_hash: (true, "structImplHash"),
         canonical_initializer: (true, "canonicalInitializer"),
+    },
+    "interfaces" / Unified => UnifiedInterface(UnifiedInterfaceRecord) [interface_hash] {
+        interface_hash: (true, "interfaceHash"),
+        name: (true, "name"),
+        public_contract_hash: (true, "publicContractHash"),
+        function_signature_hash: (true, "functionSignatureHash"),
     },
     "interfaces" => Interface(InterfaceRecord) [interface_hash] {
         interface_hash: (true, "interfaceHash"),

@@ -507,6 +507,7 @@ pub(super) struct Reachable {
     constants: BTreeSet<String>,
     exact_types: BTreeMap<String, String>,
     ordinary_exact_types: BTreeSet<String>,
+    foreign_layouts: BTreeMap<String, ExactLayout>,
 }
 
 type Definitions = BTreeMap<String, Vec<(Ident, TokenStream)>>;
@@ -514,6 +515,18 @@ type Definitions = BTreeMap<String, Vec<(Ident, TokenStream)>>;
 impl Reachable {
     pub fn into_pins(self) -> BTreeSet<String> {
         self.pins
+    }
+
+    pub fn add_foreign_layouts(&mut self, layouts: &BTreeMap<String, ExactLayout>) -> Result<()> {
+        for (pin, layout) in layouts {
+            if let Some(previous) = self.foreign_layouts.insert(pin.clone(), layout.clone()) {
+                if previous != *layout {
+                    return Err(validation(format!("conflicting foreign layouts for {pin}: {} and {}",
+                        previous.layout_hash(), layout.layout_hash())));
+                }
+            }
+        }
+        Ok(())
     }
 
     pub fn add_signature(&mut self, signature: &Value) {
@@ -634,9 +647,13 @@ impl Reachable {
         if self.pins.is_empty() {
             return Ok((BTreeMap::new(), self.constants, false));
         }
-        let mut combined = package.clone();
-        combined.manifest.dependencies.clear();
-        let graph = llmlang_spg::Graph::from_package(&combined).map_err(validation)?;
+        let graph = if package.is_unified_profile() {
+            None
+        } else {
+            let mut combined = package.clone();
+            combined.manifest.dependencies.clear();
+            Some(llmlang_spg::Graph::from_package(&combined).map_err(validation)?)
+        };
         let mut pending = self.pins;
         let mut resolved = BTreeSet::new();
         let mut ordered = Vec::new();
@@ -672,8 +689,6 @@ impl Reachable {
                 .rsplit_once('.')
                 .expect("admitted qualified declaration")
                 .0;
-            let row = &package.tables["structures"][&hash];
-            let type_hash = row["type_hash"].as_str().expect("admitted structure type");
             if let Some(variants) = &declaration.variants {
                 let name = symbol(&hash);
                 let definition = native_constant::enum_definition(
@@ -718,9 +733,12 @@ impl Reachable {
             let derive = (declaration.copy_policy == CopyPolicy::Copyable)
                 .then(|| quote!(#[derive(Clone, Copy)]));
             let name = symbol(&hash);
-            let layout = graph
-                .c_structure_layout(type_hash)
-                .ok_or_else(|| validation("missing target layout for record"))?;
+            let layout = if let Some(graph) = &graph {
+                package.tables["structures"][&hash]["type_hash"].as_str()
+                    .and_then(|pin| graph.c_structure_layout(pin))
+            } else {
+                self.foreign_layouts.get(&hash).map(ExactLayout::geometry)
+            }.ok_or_else(|| validation("missing target layout for record"))?;
             let geometry = check_geometry(&name, members.iter().map(|(name, _)| name), layout);
             let cleanup = cleanups.get(&hash).map(|implementation| {
                 let function = native::source_symbol(implementation);

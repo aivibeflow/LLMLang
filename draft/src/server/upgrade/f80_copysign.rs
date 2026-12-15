@@ -117,7 +117,7 @@ pub(super) fn convert_v11(program: &mut Program) -> Result<()> {
         !row["obligation_hash"].as_str().is_some_and(|id| invalidated.contains(id))
     });
     let mut package = program.package();
-    changes::rebuild_selection(&mut package, &program.selection)?;
+    changes::rebuild_selection(&program.name, &mut package, &program.selection)?;
     program.tables = package.tables;
     Ok(())
 }

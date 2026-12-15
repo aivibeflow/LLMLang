@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 
-pub(crate) const AST_ENCODING_VERSION: u32 = 1;
+pub const AST_ENCODING_VERSION: u32 = 1;
 
 pub(crate) fn check_encoding_version(version: u32) -> Result<()> {
     if version != AST_ENCODING_VERSION {
@@ -181,6 +181,11 @@ pub enum BodyType {
     /// fails closed, and the `ok` constructor cannot produce it because no
     /// value exists to carry; only the push operation produces a unit ok.
     Unit,
+    /// Outcome surfaces confined to the registered primitive wrappers
+    /// (PC-8..10). None is a general-purpose scalar or sum payload.
+    AbiResult,
+    Never,
+    CMutPtrI32,
     /// One type variable of the enclosing generic function (owner decision,
     /// 2026-12-12: the body canonicalizes once and commits to the variable's
     /// declaration position, never to its authored spelling). The wire
@@ -301,7 +306,8 @@ impl BodyType {
             Self::Float(_) | Self::U128 | Self::Option(_) | Self::Result(_, _)
             | Self::Sequence { .. } | Self::Array { .. } | Self::Vector { .. }
             | Self::Owner { .. } | Self::Record(_) | Self::Callable { .. }
-            | Self::Unit | Self::Iterator { .. } | Self::TypeVar { .. } => None,
+            | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
+            | Self::Iterator { .. } | Self::TypeVar { .. } => None,
         }
     }
 
@@ -311,7 +317,8 @@ impl BodyType {
             Self::Scalar(_) | Self::U128 | Self::Option(_) | Self::Result(_, _)
             | Self::Sequence { .. } | Self::Array { .. } | Self::Vector { .. }
             | Self::Owner { .. } | Self::Record(_) | Self::Callable { .. }
-            | Self::Unit | Self::Iterator { .. } | Self::TypeVar { .. } => None,
+            | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
+            | Self::Iterator { .. } | Self::TypeVar { .. } => None,
         }
     }
 
@@ -333,7 +340,8 @@ impl BodyType {
             Self::Scalar(_) | Self::Float(_) | Self::U128 | Self::Option(_)
             | Self::Result(_, _) | Self::Array { .. } | Self::Vector { .. }
             | Self::Owner { .. } | Self::Record(_) | Self::Callable { .. }
-            | Self::Unit | Self::Iterator { .. } | Self::TypeVar { .. } => None,
+            | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
+            | Self::Iterator { .. } | Self::TypeVar { .. } => None,
         }
     }
 
@@ -374,7 +382,8 @@ impl BodyType {
             Self::Float(_) | Self::Option(_) | Self::Result(_, _)
             | Self::Sequence { .. } | Self::Array { .. } | Self::Vector { .. }
             | Self::Owner { .. } | Self::Record(_) | Self::Callable { .. }
-            | Self::Unit | Self::Iterator { .. } | Self::TypeVar { .. } => None,
+            | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
+            | Self::Iterator { .. } | Self::TypeVar { .. } => None,
         }
     }
 
@@ -414,6 +423,9 @@ impl BodyType {
             // payload and the trap primitive's result; binding, parameter
             // and result surfaces reject it in validation.
             "Unit" => return Ok(Self::Unit),
+            "AbiResult" => return Ok(Self::AbiResult),
+            "Never" => return Ok(Self::Never),
+            "CMutPtr<I32>" => return Ok(Self::CMutPtrI32),
             _ => {
                 if name.starts_with("Option<") || name.starts_with("Result<") {
                     return parse_sum(name, &variables);
@@ -484,6 +496,9 @@ impl BodyType {
             "U64" => ScalarType::U64,
             "Usize" => ScalarType::Usize,
             "U128" => return Ok(Self::U128),
+            "AbiResult" => return Ok(Self::AbiResult),
+            "Never" => return Ok(Self::Never),
+            "CMutPtr<I32>" => return Ok(Self::CMutPtrI32),
             _ => {
                 if name.starts_with("Option<") || name.starts_with("Result<") {
                     return parse_sum(name, variables);
@@ -531,6 +546,9 @@ impl BodyType {
                 element.annotation_name(),
             ),
             Self::Unit => "Unit".to_owned(),
+            Self::AbiResult => "AbiResult".to_owned(),
+            Self::Never => "Never".to_owned(),
+            Self::CMutPtrI32 => "CMutPtr<I32>".to_owned(),
             Self::TypeVar { name } => name.clone(),
             Self::Sequence { element, role } => format!(
                 "{}<{}>",
@@ -569,7 +587,7 @@ impl BodyType {
         Self::Scalar(_) | Self::Float(_) | Self::U128 | Self::Sequence { .. }
         | Self::Array { .. } | Self::Vector { .. } | Self::Owner { .. } | Self::Record(_)
         | Self::Callable { .. } | Self::Unit | Self::Iterator { .. }
-        | Self::TypeVar { .. } => None,
+        | Self::AbiResult | Self::Never | Self::CMutPtrI32 | Self::TypeVar { .. } => None,
     }
     }
 
@@ -1126,6 +1144,7 @@ impl Serialize for BodyType {
             )),
             // The unit payload carries no value; its spelling is exact.
             Self::Unit => serializer.serialize_str("Unit"),
+            Self::AbiResult | Self::Never | Self::CMutPtrI32 => serializer.serialize_str(&self.annotation_name()),
             // The type variable serializes under its canonical spelling:
             // the canonical sequence name of its declaration position. The
             // authored spelling never reaches the wire, so the decode-side
@@ -1577,19 +1596,16 @@ pub enum Expression {
     /// exact registered primitive contract reference; that reference commits
     /// the outcome and the effects of the call, so the node never duplicates
     /// them as fields. Platform premises stay in the verification context and
-    /// never enter the node. The operand is the primitive's single evaluated
-    /// input, carried so an evaluator reads it from the node itself: a
-    /// parameterless registered primitive keeps `None` (the field is omitted
-    /// on the wire, so historical parameterless encodings stay byte-exact),
-    /// and a primitive whose registry contract declares a parameter carries
-    /// `Some` — admission keeps the two shapes in correspondence with the
-    /// registry, so a parameter-bearing model with no operand and a
-    /// parameterless model with one both fail closed.
+    /// never enter the node. Zero inputs omit both fields, the historical
+    /// one-input encoding keeps `operand`, and multiple inputs use the
+    /// ordered `arguments` array (PC-1..3).
     #[serde(rename = "primitive_call")]
     PrimitiveCall {
         reference: String,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         operand: Option<Box<Expression>>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        arguments: Vec<Expression>,
         result: BodyType,
     },
     /// Word shift by a literal count (`<<`/`>>` over a word operand): left
@@ -2724,7 +2740,9 @@ fn normalize_expr(
                 Some(operand) => Some(Box::new(normalize_expr(operand, scopes, next, hoisted)?)),
                 None => None,
             };
-            Expression::PrimitiveCall { reference: reference.clone(), operand, result: result.clone() }
+            Expression::PrimitiveCall {
+                reference: reference.clone(), operand, arguments: Vec::new(), result: result.clone(),
+            }
         }
         AuthoredExpression::WordShift { left_shift, operand, count } => Expression::WordShift {
             left_shift: *left_shift,
@@ -4150,8 +4168,11 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
             }
             Ok(signature.result.clone())
         }
-        Expression::PrimitiveCall { reference, operand, result } => {
+        Expression::PrimitiveCall { reference, operand, arguments, result } => {
             check_primitive_reference(reference)?;
+            if !arguments.is_empty() {
+                return Err(invalid("primitive arguments require a registered multi-input wrapper"));
+            }
             // Every parameterized registered primitive carries one float
             // operand (the square-root provider model and the floating
             // source operations); a carried operand therefore types as a
@@ -5216,6 +5237,9 @@ impl BoundaryFacts {
 /// BodyHash for it would be a hash over an unrepresentable body.
 fn check_type_variable_tree(ty: &BodyType) -> Result<()> {
     match ty {
+        BodyType::AbiResult | BodyType::Never | BodyType::CMutPtrI32 => {
+            Err(invalid("primitive result types are restricted to their registered wrapper"))
+        }
         BodyType::TypeVar { name } => {
             if !CANONICAL_TYPE_VARIABLES.contains(&name.as_str()) {
                 return Err(invalid(format!(
@@ -5345,7 +5369,10 @@ fn check_expression_type_variables(expr: &Expression) -> Result<()> {
             }
             Ok(())
         }
-        Expression::PrimitiveCall { operand, result, .. } => {
+        Expression::PrimitiveCall { operand, arguments, result, .. } => {
+            if !arguments.is_empty() {
+                return Err(invalid("primitive arguments require a registered multi-input wrapper"));
+            }
             check_type_variable_tree(result)?;
             if let Some(operand) = operand {
                 check_expression_type_variables(operand)?;
@@ -6754,6 +6781,12 @@ impl ScalarBody {
     }
 
     pub fn validate(&self) -> Result<()> {
+        // Only these exact tail wrappers can carry the three PC-9 types.
+        // The normal type-tree walk below rejects them in every other
+        // position, including parameters, bindings and nested signatures.
+        if matches!(self.result, BodyType::AbiResult | BodyType::Never | BodyType::CMutPtrI32) {
+            return self.validate_primitive_wrapper();
+        }
         // Sum values carry no callable-boundary semantics: total and
         // overflow-option forms keep their existing proof/result shapes and
         // fail closed on every sum-form node (constructors, match, try).
@@ -6860,6 +6893,35 @@ impl ScalarBody {
             return Err(invalid("scalar body must exit on every path"));
         }
         Ok(())
+    }
+
+    /// PC-9/10. The sole multi-argument primitive takes the seven wrapper
+    /// bindings in signature order. A discard exits only in the Never case.
+    /// The graph checks the registered outcome and owning declaration.
+    fn validate_primitive_wrapper(&self) -> Result<()> {
+        if self.callable_form != ScalarCallableForm::Ordinary
+            || self.callable_kind != ScalarCallableKind::Synchronous
+        {
+            return Err(invalid("primitive wrapper must be ordinary and synchronous"));
+        }
+        let (call, result, arity) = match (&self.result, self.statements.as_slice()) {
+            (BodyType::AbiResult, [Statement::Return { value }]) => (value, BodyType::AbiResult, 7),
+            (BodyType::Never, [Statement::Discard { value }]) => (value, BodyType::Unit, 0),
+            (BodyType::CMutPtrI32, [Statement::Return { value }]) => (value, BodyType::CMutPtrI32, 0),
+            _ => return Err(invalid("expected one primitive wrapper statement")),
+        };
+        let Expression::PrimitiveCall { reference, operand: None, arguments, result: actual } = call else {
+            return Err(invalid("expected a primitive wrapper call without a single operand"));
+        };
+        if actual != &result || self.parameters.len() != arity || arguments.len() != arity
+            || self.parameters.iter().any(|ty| *ty != BodyType::Scalar(ScalarType::Usize))
+            || arguments.iter().enumerate().any(|(index, argument)| {
+                !matches!(argument, Expression::Binding { id } if *id as usize == index)
+            })
+        {
+            return Err(invalid("primitive wrapper signature, result or argument order mismatch"));
+        }
+        check_primitive_reference(reference)
     }
 
     /// Hash through the shared, strictly validated versioned identity path.
@@ -7138,6 +7200,35 @@ pub fn build_exact_scalar_package_catalog(
     interfaces: &crate::Rows,
     signatures: &crate::Rows,
     requirements: &[PackageCall],
+    admitted_requirement: impl FnMut(&PackageCall) -> Result<()>,
+) -> Result<ScalarPackageCallCatalog> {
+    package_catalog(manifest, imports, interfaces, signatures, requirements, false, admitted_requirement)
+}
+
+/// Build the unified catalog from the caller's retained interface revisions.
+/// The immutable pin identifies the prototype even with no local implementation.
+pub fn build_unified_scalar_package_catalog(
+    package: &crate::Package,
+    imports: &[crate::unified_imports::Import],
+    requirements: &[PackageCall],
+    admitted_requirement: impl FnMut(&PackageCall) -> Result<()>,
+) -> Result<ScalarPackageCallCatalog> {
+    if !package.is_unified_profile() {
+        return Err(invalid("a unified requirement catalog requires a unified package"));
+    }
+    package_catalog(
+        &package.manifest, imports, &package.tables["interfaces"],
+        &package.tables["function_signatures"], requirements, true, admitted_requirement,
+    )
+}
+
+fn package_catalog(
+    manifest: &crate::Manifest,
+    imports: &[crate::unified_imports::Import],
+    interfaces: &crate::Rows,
+    signatures: &crate::Rows,
+    requirements: &[PackageCall],
+    unified: bool,
     mut admitted_requirement: impl FnMut(&PackageCall) -> Result<()>,
 ) -> Result<ScalarPackageCallCatalog> {
     crate::unified_imports::validate_imports(imports, false)?;
@@ -7151,16 +7242,23 @@ pub fn build_exact_scalar_package_catalog(
         }
         let row = interfaces.get(&reference.required_interface_hash)
             .ok_or_else(|| invalid("missing exact required interface row"))?;
-        if row.as_object().map(|fields| fields.len()) != Some(3)
+        if row.as_object().map(|fields| fields.len()) != Some(if unified { 4 } else { 3 })
+            || (unified && row["function_signature_hash"].as_str() != Some(&reference.function_signature_hash))
             || row["interface_hash"].as_str() != Some(reference.required_interface_hash.as_str())
             || row["name"].as_str() != Some(reference.qualified_interface.as_str())
             || row["public_contract_hash"].as_str() != Some(reference.required_contract_hash.as_str())
         {
             return Err(invalid("required interface row does not match exact requirement"));
         }
-        let computed = crate::content_hash("llmlang-server-interface-v1",
-            &serde_json::json!({"name": reference.qualified_interface,
-                "public_contract_hash": reference.required_contract_hash}))?;
+        let computed = if unified {
+            crate::semantic_identity::interface_hash(
+                &reference.qualified_interface, &reference.required_contract_hash, &reference.function_signature_hash,
+            )?
+        } else {
+            crate::content_hash("llmlang-server-interface-v1",
+                &serde_json::json!({"name": reference.qualified_interface,
+                    "public_contract_hash": reference.required_contract_hash}))?
+        };
         if computed != reference.required_interface_hash {
             return Err(invalid("required interface identity mismatch"));
         }
@@ -7913,9 +8011,10 @@ pub fn project_record_ir(
 /// integer-option forms (`some_integer`, `None`) of checked F80-to-integer
 /// conversions, the general sum constructors (`some`, `None` over
 /// non-integer option payloads, `ok`/`err` against a result-typed
-/// annotation or result), typed non-U128 integer literals with word `+` and
-/// `==`, literal and dynamic word shifts, bitwise and/or/xor over matching
-/// words, the observable `discard` statement, exact direct calls resolved
+/// annotation or result), typed non-U128 integer literals, word comparisons,
+/// word addition, checked unsigned subtraction, literal and dynamic word
+/// shifts, bitwise and/or/xor over matching words, the observable
+/// `discard` statement, exact direct calls resolved
 /// through a float call catalog, the registered primitive call node, error
 /// propagation (`try`) over a closed sum operand, and the four `libm::` F80
 /// conversion spellings that project onto the conversion nodes.
@@ -7927,9 +8026,8 @@ pub fn project_record_ir(
 /// over a temporary binding: every branch ends with the same `temp_let`
 /// and the expression reads that temporary.
 /// Observe sites are diagnostic coordinates excluded from identity, exactly
-/// like conversion coordinates. Other named calls, word `-`/`*`/`/` and
-/// ordered word comparisons and unsuffixed integer literals are later
-/// increments and fail closed here.
+/// like conversion coordinates. Other named calls, signed word subtraction, word
+/// multiplication and division, and unsuffixed integer literals fail closed.
 pub fn project_float_ir(
     parameters: &[(String, BodyType)],
     result: BodyType,
@@ -8225,6 +8323,16 @@ fn float_expr(
                     AuthoredExpression::U128 { value: digits.to_owned() },
                     BodyType::U128,
                 ))
+            } else if kind == "I64" {
+                // I64 has its own scalar literal node. Keep the same
+                // canonical decimal spelling rule as the other words.
+                let value = digits.parse::<i64>()
+                    .ok().filter(|value| value.to_string() == digits)
+                    .ok_or_else(|| invalid("noncanonical or out-of-range integer literal"))?;
+                Ok(FloatDraft::Typed(
+                    AuthoredExpression::I64(value),
+                    BodyType::Scalar(ScalarType::I64),
+                ))
             } else {
                 let ty = integer_kind(kind).ok_or_else(|| invalid(
                     "unsupported integer literal type (unsuffixed spellings are not admitted)",
@@ -8509,46 +8617,39 @@ fn float_expr(
                     };
                     Ok(FloatDraft::Typed(expr, left_type))
                 }
-                "+" | "==" => {
+                "+" | "-" | "*" | "/" | "==" | "!=" | "<" | "<=" | ">" | ">=" => {
                     let left = float_expr(left, types, result, None, calls)?;
                     let right = float_expr(right, types, result, None, calls)?;
-                    // Word addition and equality reuse the canonical checked
-                    // arithmetic and comparison nodes; both operands must be
-                    // typed words (the word-only U128 stays rejected by the
-                    // node typing).
-                    if let (FloatDraft::Typed(left_expr, left_type),
-                            FloatDraft::Typed(right_expr, right_type)) = (&left, &right) {
-                        if left_type.clone().word().is_some() && right_type.clone().word().is_some() {
-                            return if operator == "+" {
+                    // Keep word operations distinct from IEEE operations.
+                    // The proof fragment checks unsigned subtraction for
+                    // underflow. Its word comparisons use the operands'
+                    // signedness. The canonical nodes check matching types
+                    // and exclude the bit-only U128.
+                    let (left, right) = match (left, right) {
+                        (FloatDraft::Typed(lhs, lhs_type), FloatDraft::Typed(rhs, rhs_type))
+                            if lhs_type == rhs_type && lhs_type.clone().word().is_some() => {
+                            let left = Box::new(lhs);
+                            let right = Box::new(rhs);
+                            let arithmetic = match operator {
+                                "+" => Some(CheckedArithmetic::Add),
+                                "-" if rhs_type.word().is_some_and(|word| !word.signed()) => {
+                                    Some(CheckedArithmetic::Subtract)
+                                }
+                                "-" | "*" | "/" => return Err(invalid("unsupported word arithmetic in the float fragment")),
+                                _ => None,
+                            };
+                            return if let Some(operator) = arithmetic {
                                 Ok(FloatDraft::Typed(AuthoredExpression::CheckedArithmetic {
-                                    operator: CheckedArithmetic::Add,
-                                    left: Box::new(left_expr.clone()),
-                                    right: Box::new(right_expr.clone()),
-                                }, left_type.clone()))
+                                    operator, left, right,
+                                }, lhs_type))
                             } else {
                                 Ok(FloatDraft::Typed(AuthoredExpression::Compare {
-                                    operator: Comparison::Equal,
-                                    left: Box::new(left_expr.clone()),
-                                    right: Box::new(right_expr.clone()),
+                                    operator: Comparison::from_symbol(operator)?, left, right,
                                 }, BodyType::boolean()))
                             };
                         }
-                    }
-                    let (left, left_type, right, _) = settle_float_pair(left, right, expected.and_then(BodyType::float))?;
-                    if operator == "+" {
-                        return Ok(FloatDraft::Typed(AuthoredExpression::FloatArithmetic {
-                            operator: FloatOperator::Add,
-                            left: Box::new(left), right: Box::new(right),
-                        }, BodyType::Float(left_type)));
-                    }
-                    Ok(FloatDraft::Typed(AuthoredExpression::FloatCompare {
-                        operator: Comparison::Equal,
-                        left: Box::new(left), right: Box::new(right),
-                    }, BodyType::boolean()))
-                }
-                "-" | "*" | "/" | "!=" | "<" | "<=" | ">" | ">=" => {
-                    let left = float_expr(left, types, result, None, calls)?;
-                    let right = float_expr(right, types, result, None, calls)?;
+                        pair => pair,
+                    };
                     let (left, left_type, right, _) = settle_float_pair(left, right, expected.and_then(BodyType::float))?;
                     if let Some(operator) = FloatOperator::from_symbol(operator) {
                         return Ok(FloatDraft::Typed(AuthoredExpression::FloatArithmetic {
@@ -8715,8 +8816,10 @@ fn float_expr(
             if !matches!(expected, BodyType::Float(_) | BodyType::Scalar(ScalarType::Bool)) {
                 return Err(invalid("primitive calls return float or Boolean results"));
             }
-            let reference = model.get("contract_hash").and_then(Value::as_str)
-                .ok_or_else(|| invalid("primitive call model carries no contract reference"))?;
+            // The verification model also carries an ADR-040 contract_hash.
+            // Only the registration identity may enter a stored body (PC-7).
+            let reference = model.get("primitive_reference").and_then(Value::as_str)
+                .ok_or_else(|| invalid("primitive call model carries no registration reference"))?;
             check_primitive_reference(reference)?;
             let outcome = model.get("outcome").ok_or_else(|| invalid("primitive call model carries no outcome"))?;
             let kind = outcome.get("kind").and_then(Value::as_str);
@@ -10535,7 +10638,7 @@ mod float_call_primitive_word_tests {
         let model = |premise: bool, parameter: &str| {
             let mut value = json!({
                 "outcome": {"kind": "floating_square_root", "parameter": parameter},
-                "contract_hash": reference,
+                "primitive_reference": reference,
             });
             if premise {
                 value["platform_premise"] = json!("linux_x86_64_guarded_floating");
@@ -10548,8 +10651,18 @@ mod float_call_primitive_word_tests {
             json!(["primitive", model(premise, "x"), {"line": 4, "column": 9}]), &BTreeMap::new(),
         ).unwrap();
         let call = body(false);
+        // A runtime-dependent digest is never a fallback for the registration.
+        let mut verification = model(false, "x");
+        verification["contract_hash"] = json!(format!("sha256:{}", "aa".repeat(32)));
+        let projected = |model: Value| project_with(
+            &parameters, BodyType::Float(FloatType::F64), json!([]),
+            json!(["primitive", model, {}]), &BTreeMap::new(),
+        );
+        assert_eq!(projected(verification.clone()).unwrap().body_hash().unwrap(), call.body_hash().unwrap());
+        verification.as_object_mut().unwrap().remove("primitive_reference");
+        assert!(projected(verification).unwrap_err().to_string().contains("registration reference"));
         match call.statements.as_slice() {
-            [Statement::Return { value: Expression::PrimitiveCall { reference, operand, result } }] => {
+            [Statement::Return { value: Expression::PrimitiveCall { reference, operand, result, .. } }] => {
                 assert_eq!(reference, &format!("sha256:{}", "11".repeat(32)));
                 assert_eq!(operand.as_deref(), Some(&Expression::Binding { id: 0 }));
                 assert_eq!(*result, BodyType::Float(FloatType::F64));
@@ -10563,7 +10676,7 @@ mod float_call_primitive_word_tests {
         let other_reference = format!("sha256:{}", "22".repeat(32));
         let other = project_with(&parameters, BodyType::Float(FloatType::F64), json!([]),
             json!(["primitive", {"outcome": {"kind": "floating_square_root", "parameter": "x"},
-                "contract_hash": other_reference}, {"line": 4, "column": 9}]), &BTreeMap::new()).unwrap();
+                "primitive_reference": other_reference}, {"line": 4, "column": 9}]), &BTreeMap::new()).unwrap();
         assert_ne!(call.body_hash().unwrap(), other.body_hash().unwrap());
         let moved = project_with(&parameters, BodyType::Float(FloatType::F64), json!([]),
             json!(["primitive", model(false, "x"), {"line": 90, "column": 2}]), &BTreeMap::new()).unwrap();
@@ -10581,16 +10694,16 @@ mod float_call_primitive_word_tests {
             json!(["primitive", model(false, "w"), {"line": 1, "column": 1}]), &BTreeMap::new()).is_err());
         assert!(project_with(&parameters, BodyType::Float(FloatType::F64), json!([]),
             json!(["primitive", {"outcome": {"kind": "floating_square_root"},
-                "contract_hash": reference}, {"line": 1, "column": 1}]), &BTreeMap::new()).is_err());
+                "primitive_reference": reference}, {"line": 1, "column": 1}]), &BTreeMap::new()).is_err());
         assert!(project_with(&parameters, BodyType::Float(FloatType::F64), json!([]),
             json!(["primitive", {"outcome": {"kind": "source_operation", "operation": "abs_f64"},
-                "contract_hash": reference}, {"line": 1, "column": 1}]), &BTreeMap::new()).is_err());
+                "primitive_reference": reference}, {"line": 1, "column": 1}]), &BTreeMap::new()).is_err());
         // A malformed reference, a missing reference and an unmodeled result
         // type fail closed.
         for bad_reference in ["11".repeat(32), format!("sha256:{}", "zz".repeat(32)),
             format!("md5:{}", "11".repeat(32))] {
             assert!(project_with(&parameters, BodyType::Float(FloatType::F64), json!([]),
-                json!(["primitive", {"contract_hash": bad_reference}, {"line": 1, "column": 1}]),
+                json!(["primitive", {"primitive_reference": bad_reference}, {"line": 1, "column": 1}]),
                 &BTreeMap::new()).is_err(), "{bad_reference}");
         }
         assert!(project_with(&parameters, BodyType::Float(FloatType::F64), json!([]),
@@ -10683,7 +10796,7 @@ mod float_call_primitive_word_tests {
         assert!(encode_body(&bad).is_err());
     }
 
-    /// Typed integer literals and word addition and equality in float bodies
+    /// Typed integer literals and word operations in float bodies
     /// reuse the canonical scalar nodes; mixed and untyped forms fail closed.
     #[test]
     fn integer_literals_and_word_arithmetic_reuse_the_scalar_nodes() {
@@ -10707,16 +10820,16 @@ mod float_call_primitive_word_tests {
             other => panic!("expected a word equality return: {other:?}"),
         }
         assert_ne!(addition.body_hash().unwrap(), equality.body_hash().unwrap());
-        // Every fixed-width kind projects with exact boundary values.
-        for (kind, ty, value) in [
+        // Signed and unsigned words preserve exact boundary values.
+        for (kind, ty, digits) in [
             ("I8", ScalarType::I8, "-128"), ("U64", ScalarType::U64, "18446744073709551615"),
         ] {
             let literal = project_with(&[], BodyType::Scalar(ty), json!([]),
-                json!(["integer", kind, value.clone()]), &BTreeMap::new()).unwrap();
+                json!(["integer", kind, digits]), &BTreeMap::new()).unwrap();
             match literal.statements.as_slice() {
                 [Statement::Return { value: Expression::Integer { ty: node_ty, value } }] => {
                     assert_eq!(*node_ty, ty);
-                    assert_eq!(value, value);
+                    assert_eq!(value, digits);
                 }
                 other => panic!("expected an integer literal return: {other:?}"),
             }
@@ -10728,10 +10841,21 @@ mod float_call_primitive_word_tests {
             json!(["integer", "U8", "01"]), &BTreeMap::new()).is_err());
         assert!(project_with(&words, BodyType::Scalar(ScalarType::U64), json!([]),
             json!(["binary", "+", ["name", "s"], ["integer", "", "1"]]), &BTreeMap::new()).is_err());
-        // Word subtraction and U128 arithmetic stay rejected; mixed float and
-        // integer operands fail closed.
-        assert!(project_with(&words, BodyType::Scalar(ScalarType::U64), json!([]),
-            json!(["binary", "-", ["name", "s"], ["integer", "U64", "1"]]), &BTreeMap::new()).is_err());
+        let subtraction = project_with(&words, BodyType::Scalar(ScalarType::U64), json!([]),
+            json!(["binary", "-", ["name", "s"], ["integer", "U64", "1"]]), &BTreeMap::new()).unwrap();
+        assert!(matches!(subtraction.statements.as_slice(), [Statement::Return {
+            value: Expression::CheckedArithmetic { operator: CheckedArithmetic::Subtract, left, right },
+        }] if **left == (Expression::Binding { id: 0 })
+            && **right == (Expression::Integer { ty: ScalarType::U64, value: "1".into() })));
+        assert_ne!(addition.body_hash().unwrap(), subtraction.body_hash().unwrap());
+        // The proof fragment has no checked signed subtraction or word
+        // multiplication/division. Preserve each refusal.
+        for (kind, ty, op) in [
+            ("I64", ScalarType::I64, "-"), ("U64", ScalarType::U64, "*"), ("U64", ScalarType::U64, "/"),
+        ] {
+            assert!(project_with(&[], BodyType::Scalar(ty), json!([]),
+                json!(["binary", op, ["integer", kind, "1"], ["integer", kind, "1"]]), &BTreeMap::new()).is_err());
+        }
         let wide = [("w".into(), BodyType::U128)];
         assert!(project_with(&wide, BodyType::U128, json!([]),
             json!(["binary", "+", ["integer", "U128", "1"], ["integer", "U128", "1"]]), &BTreeMap::new()).is_err());
@@ -10744,6 +10868,41 @@ mod float_call_primitive_word_tests {
             "kind": "checked_arithmetic", "left": {"id": 0, "kind": "binding"},
             "operator": "add", "right": {"kind": "integer", "ty": "u64", "value": "1"}}));
         assert_eq!(decode_body(&encode_body(&ast).unwrap()).unwrap(), ast);
+    }
+
+    #[test]
+    fn word_comparisons_preserve_signedness_operator_and_order() {
+        let compare = |op: &str, lhs: Value, rhs: Value| {
+            project_with(&[], BodyType::boolean(), json!([]),
+                json!(["binary", op, lhs, rhs]), &BTreeMap::new())
+        };
+        let low = json!(["integer", "I64", i64::MIN.to_string()]);
+        let high = json!(["integer", "I64", i64::MAX.to_string()]);
+        for (symbol, expected) in [
+            ("==", Comparison::Equal), ("!=", Comparison::NotEqual),
+            ("<", Comparison::Less), ("<=", Comparison::LessOrEqual),
+            (">", Comparison::Greater), (">=", Comparison::GreaterOrEqual),
+        ] {
+            let body = compare(symbol, low.clone(), high.clone()).unwrap();
+            assert!(matches!(body.statements.as_slice(), [Statement::Return {
+                value: Expression::Compare { operator, left, right },
+            }] if *operator == expected
+                && **left == (Expression::I64 { value: i64::MIN })
+                && **right == (Expression::I64 { value: i64::MAX })));
+            let reversed = compare(symbol, high.clone(), low.clone()).unwrap();
+            assert_ne!(body.body_hash().unwrap(), reversed.body_hash().unwrap());
+            let ast = serde_json::to_value(AstEnvelope { encoding_version: 1, body }).unwrap();
+            assert_eq!(decode_body(&encode_body(&ast).unwrap()).unwrap(), ast);
+        }
+        for invalid in ["01", "+1", "-0", "9223372036854775808", "-9223372036854775809"] {
+            assert!(compare("<", low.clone(), json!(["integer", "I64", invalid])).is_err());
+        }
+        for rhs in [json!(["integer", "U64", "1"]), json!(["integer", "I32", "1"]),
+                    json!(["integer", "", "1"]), json!(["float", "F64", "1"])] {
+            assert!(compare("<", low.clone(), rhs).is_err());
+        }
+        let wide = json!(["integer", "U128", "1"]);
+        assert!(compare("<", wide.clone(), wide).is_err());
     }
 
     /// Literal and dynamic word shifts and the bitwise word operations: the
@@ -10900,7 +11059,7 @@ mod float_call_primitive_word_tests {
             json!([
                 [["let", "root", "F64", ["primitive",
                     {"outcome": {"kind": "floating_square_root", "parameter": "x"},
-                     "contract_hash": format!("sha256:{}", "33".repeat(32))},
+                     "primitive_reference": format!("sha256:{}", "33".repeat(32))},
                     {"line": 2, "column": 3}]],
                  ["let", "widened", "F80",
                      ["call", "libm::from_i64_f80", [["name", "n"]], {"line": 3, "column": 5}]]],

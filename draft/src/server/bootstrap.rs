@@ -592,7 +592,7 @@ fn main() {{
                  "signature": "(add: Bool, left: I32, right: I32) -> I32",
                  "canonical_body": "{ if add { return left + right; } return left / right; }",
                  "provided_contract": {"local": "plain"}},
-                {"op": "put_interface", "id": "api", "name": "unified_stage0.calculate",
+                {"op": "put_interface", "signature": "(add: Bool, left: I32, right: I32) -> I32", "id": "api", "name": "unified_stage0.calculate",
                  "public_contract": {"local": "plain"}},
                 {"op": "bind", "interface": {"local": "api"},
                  "implementation": {"local": "calculate"}, "expected_implementation": null},
@@ -651,7 +651,7 @@ fn main() {{
                      "signature": "(value: I64) -> I32",
                      "canonical_body": "{ let narrow: I32 = narrow_i32(value, disable); return narrow; }",
                      "provided_contract": {"local": "plain"}},
-                    {"op": "put_interface", "id": "api", "name": "unified_refusals.narrowing",
+                    {"op": "put_interface", "signature": "(value: I64) -> I32", "id": "api", "name": "unified_refusals.narrowing",
                      "public_contract": {"local": "plain"}},
                     {"op": "bind", "interface": {"local": "api"},
                      "implementation": {"local": "narrowing"}, "expected_implementation": null},
@@ -661,10 +661,9 @@ fn main() {{
         let program = &server.state.workspaces[id].program;
         let implementation = program.tables["functions"].keys().next().unwrap().clone();
 
-        // Each mutation re-derives the ADR-074 identity of the mutated body,
-        // so Stage 0 sees a well-formed unified publication whose body is
-        // outside the checked scalar profile.
-        let mutate = |temp: &Path, name: &str, mutate_row: &dyn Fn(&mut Value)| {
+        // Recompute the ADR-074 identity of each mutated body and
+        // re-stamp each selection that is valid at graph admission.
+        let mutate = |temp: &Path, name: &str, mutate_row: &dyn Fn(&mut Value)| -> Result<PathBuf> {
             let mut tampered = program.clone();
             let row = tampered
                 .tables
@@ -700,8 +699,31 @@ fn main() {{
                 .next()
                 .unwrap();
             binding["impl_hash"] = json!(rebuilt.impl_hash);
+            if name == "foreign" {
+                tampered.tables.get_mut("imports").unwrap().insert(
+                    "libc:shared_library_only".into(),
+                    json!({"library": "libc", "type": "shared_library_only"}),
+                );
+            }
+            if name == "package-call" {
+                // The forged reference cannot enter a package graph. Check
+                // the independent Stage 0 scalar boundary on the body too.
+                let error = check_unified_scalar(&tampered.package(), &rebuilt.impl_hash,
+                    &tampered.tables["functions"][&rebuilt.impl_hash]).unwrap_err();
+                assert!(error.message.contains("locally resolved calls"), "{error}");
+            } else {
+                let mut package = tampered.package();
+                let bindings = package.tables["bindings"].values().map(|row| (
+                    row["interface_hash"].as_str().unwrap().to_owned(),
+                    String::new(), String::new(), rebuilt.impl_hash.clone(),
+                )).collect::<Vec<_>>();
+                crate::changes::stamp_unified_selection(
+                    &tampered.name, &mut package, None, bindings,
+                ).unwrap();
+                tampered.tables = package.tables;
+            }
             let package = temp.join(name);
-            llmlang_spg::save(&package, &tampered.package(), SaveOptions::default()).unwrap();
+            llmlang_spg::save(&package, &tampered.package(), SaveOptions::default()).map_err(validation)?;
             write_atomic(
                 &package.join("package.json"),
                 &PackageMetadata {
@@ -711,7 +733,7 @@ fn main() {{
                 },
             )
             .unwrap();
-            package
+            Ok(package)
         };
         let temp = tempfile::tempdir().unwrap();
 
@@ -720,7 +742,7 @@ fn main() {{
         let package = mutate(temp.path(), "total", &|row| {
             row["canonical_body"]["body"]["callable_form"] = json!("total");
         });
-        let error = emit_rust(&package).unwrap_err();
+        let error = emit_rust(&package.unwrap()).unwrap_err();
         assert_eq!(error.code, "UnsupportedProfile");
         assert!(error.message.contains("requires a checked scalar function"), "{error}");
 
@@ -742,7 +764,7 @@ fn main() {{
             }
             switch_to_proof(&mut row["canonical_body"]);
         });
-        let error = emit_rust(&package).unwrap_err();
+        let error = emit_rust(&package.unwrap()).unwrap_err();
         assert_eq!(error.code, "UnsupportedProfile");
         assert!(
             error.message.contains("does not support proof-dependent lowering"),
@@ -760,15 +782,13 @@ fn main() {{
                 },
             });
         });
-        let error = emit_rust(&package).unwrap_err();
+        let error = emit_rust(&package.unwrap()).unwrap_err();
         assert_eq!(error.code, "UnsupportedProfile");
         assert!(error.message.contains("foreign declarations"), "{error}");
 
-        // A resolved package call is carried for the obligation and
-        // admission views (plan item 102) and rejected before the native
-        // lowering, so Stage 0 reports its own profile diagnostic. The
-        // spliced reference replaces one conversion node with a resolved
-        // package call of the canonical AST shape.
+        // Replace a conversion with a canonical package-call reference
+        // to an undeclared package. Both graph admission and the independent
+        // Stage 0 profile check must reject it.
         let package = mutate(temp.path(), "package-call", &|row| {
             fn splice_package_call(value: &mut Value) {
                 if value.get("kind").and_then(Value::as_str) == Some("integer_conversion") {
@@ -794,9 +814,8 @@ fn main() {{
             }
             splice_package_call(&mut row["canonical_body"]);
         });
-        let error = emit_rust(&package).unwrap_err();
-        assert_eq!(error.code, "UnsupportedProfile");
-        assert!(error.message.contains("locally resolved calls"), "{error}");
+        let error = package.unwrap_err();
+        assert_eq!(error.code, "ValidationFailed", "{error}");
     }
 
     #[test]
@@ -810,7 +829,7 @@ fn main() {{
                 {"op": "put_contract", "id": "plain", "rules": []},
                 {"op": "put_function", "id": "value", "signature": "() -> I32",
                  "canonical_body": "{ return 7i32; }", "provided_contract": {"local": "plain"}},
-                {"op": "put_interface", "id": "api", "name": "stage0_slot_provider.value",
+                {"op": "put_interface", "signature": "() -> I32", "id": "api", "name": "stage0_slot_provider.value",
                  "public_contract": {"local": "plain"}},
                 {"op": "bind", "interface": {"local": "api"},
                  "implementation": {"local": "value"}, "expected_implementation": null},
@@ -827,7 +846,7 @@ fn main() {{
                 {"op": "put_contract", "id": "plain", "rules": []},
                 {"op": "put_function", "id": "local", "signature": "() -> I32",
                  "canonical_body": "{ return 1i32; }", "provided_contract": {"local": "plain"}},
-                {"op": "put_interface", "id": "api", "name": "stage0_slot_library.local",
+                {"op": "put_interface", "signature": "() -> I32", "id": "api", "name": "stage0_slot_library.local",
                  "public_contract": {"local": "plain"}},
                 {"op": "bind", "interface": {"local": "api"},
                  "implementation": {"local": "local"}, "expected_implementation": null},
@@ -851,7 +870,7 @@ fn main() {{
                 {"op": "put_contract", "id": "plain", "rules": []},
                 {"op": "put_function", "id": "value", "signature": "(value: I32) -> I32",
                  "canonical_body": body, "provided_contract": {"local": "plain"}},
-                {"op": "put_interface", "id": "api", "name": format!("{name}.value"),
+                {"op": "put_interface", "signature": "(value: I32) -> I32", "id": "api", "name": format!("{name}.value"),
                  "public_contract": {"local": "plain"}},
                 {"op": "bind", "interface": {"local": "api"},
                  "implementation": {"local": "value"}, "expected_implementation": null},
@@ -896,7 +915,7 @@ fn main() {{
                 {"op": "put_contract", "id": "plain", "rules": []},
                 {"op": "put_function", "id": "main", "signature": "() -> ExitStatus",
                  "canonical_body": "{ return 7i32; }", "provided_contract": {"local": "plain"}},
-                {"op": "put_interface", "id": "entry", "name": "unified_stage0_exe.main",
+                {"op": "put_interface", "signature": "() -> ExitStatus", "id": "entry", "name": "unified_stage0_exe.main",
                  "public_contract": {"local": "plain"}},
                 {"op": "bind", "interface": {"local": "entry"},
                  "implementation": {"local": "main"}, "expected_implementation": null},
@@ -938,11 +957,13 @@ fn main() {{
 
         // A second stdlib publication carries a different VersionHash, so a
         // bundle that supplies it instead of the pinned provider refuses.
+        let other_state = crate::tests::private_state_directory();
+        let mut other = Server::open(other_state.path()).unwrap();
         let (second_snapshot, second_hash) =
-            unified_provider(&mut server, "stdlib", "{ return value + 2i32; }");
+            unified_provider(&mut other, "stdlib", "{ return value + 2i32; }");
         assert_ne!(second_hash, stdlib_hash);
         bundle_fixture(&bundle,
-            &server.package_path(&server.state.snapshots[&second_snapshot]).unwrap(),
+            &other.package_path(&other.state.snapshots[&second_snapshot]).unwrap(),
             "stdlib", &second_snapshot);
         write_index(&second_snapshot);
         let error = emit_rust(&bundle).unwrap_err();

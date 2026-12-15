@@ -129,6 +129,14 @@ The profile is independent of the edition: every edition in `SUPPORTED_LANGUAGE_
 | C-5 | A provider selected through `IMPORTS.version` is selected by `VersionHash`, which only the unified profile defines. A historical provider is reachable only after migration (section 8.4). | A073, A075 |
 | C-6 | Enabling the profile for an edition requires that every construct the edition admits is representable and admitted (gate AG-3) and that the edition admission of AST families is written down (open boundary O-2). Until then the combination is defined but not enabled. By owner decision of 2026-12-12 the initially enabled edition is `2.5.8.1.1`; the edition-family admission matrix (O-2 to O-4) is deferred to a separate owner decision. | proposed; initial scope: Owner decision, 2026-12-12 |
 
+**Adoption scope.** Recognition of a registered format permits inspection
+and the offline-copy rehearsal. The dedicated conformance build exercises
+`2.5.8.1.1` under C-6. Production adoption remains blocked until AG-2 and
+AG-3 pass and the edition matrix is approved. ADR-076 continues to govern
+target capabilities where applicable. The expanded target capability bitset,
+the callback contract pin of ADR-077 and the function descriptions and
+caller derivations of ADR-078 require separate wire adoption work.
+
 ### 2.6 Alternatives considered
 
 | Option | Description | Assessment |
@@ -679,7 +687,7 @@ The projection is the schema of plan item 020, restated for self-containment. It
 | `imports` | Records `library`, `type`, keyed by the exact pair; no version |
 | `exports` | Records `interface_hash`, `declaration`, keyed by interface hash |
 | `contract_requests` | Records `contract_hash`, `user_request_texts`, keyed by contract hash; the texts are the sorted set of their occurrences, preserved exactly |
-| `roots` | Tagged records `entry_point` with `impl_hash`, `structure_type` with `type_hash`, `structure_layout` with `layout_hash`, keyed by the full record; at most one entry point, and it selects a hash of `implementations` |
+| `roots` | Tagged records `entry_point` with `impl_hash`, `structure_type` with `type_hash`, `structure_layout` with `layout_hash`, `constant` with `constant_hash`, and `contract_request` with `contract_hash`, keyed by the full record, at most one entry point, and it selects a hash of `implementations` |
 
 Each keyed collection is ordered by its canonical encoded key, identical records collapse, and two records with one key and different content are rejected. Bindings, structure bindings, exports and imports are projected without their version fields.
 

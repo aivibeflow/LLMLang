@@ -487,6 +487,8 @@ mod tests {
             assert_eq!(ImportType::parse(row.kind.as_str()).unwrap(), row.kind);
             assert_eq!(serde_json::to_value(row).unwrap()["type"], row.kind.as_str());
         }
+        let duplicate = [rows[0].clone(), rows[0].clone()];
+        assert!(validate_imports(&duplicate, true).unwrap_err().to_string().contains("duplicate import key"));
         let table = to_rows(&rows, true).unwrap();
         let mut reordered = rows.clone();
         reordered.reverse();
@@ -558,6 +560,11 @@ mod tests {
         assert_eq!(body["foreign"]["callingConvention"], "C");
         assert!(body["foreign"].get("import_hash").is_none());
         assert_eq!(ForeignDeclaration::from_body(&body).unwrap(), declaration);
+        for (field, invalid) in [("library", ""), ("symbol", ""), ("symbol", "9work"), ("symbol", "bad-name")] {
+            let mut wrong = body.clone();
+            wrong["foreign"][field] = serde_json::json!(invalid);
+            assert!(ForeignDeclaration::from_body(&wrong).is_err(), "{field}={invalid:?}");
+        }
         let mut wrong = body.clone();
         wrong["foreign"]["type"] = serde_json::json!("native_package");
         assert!(ForeignDeclaration::from_body(&wrong).is_err());
@@ -727,7 +734,7 @@ mod tests {
 /// Split authored package/interface paths without losing segment boundaries.
 /// Both dotted names and source namespace separators are accepted; a lone
 /// colon or empty segment is invalid. The catalog retains exact names.
-fn qualified_segments(path: &str) -> Result<Vec<&str>> {
+pub(crate) fn qualified_segments(path: &str) -> Result<Vec<&str>> {
     let mut parts = Vec::new();
     let mut rest = path;
     loop {

@@ -1788,15 +1788,8 @@ pub(super) mod errno {
         }
 
         pub fn evidence(self) -> Value {
-            let (origin, nullable, lifetime) = match self {
-                Self::TaskSlot => ("task", true, "active task execution interval"),
-                Self::ThreadSlot => ("thread", false, "current OS thread"),
-            };
-            json!({
-                "operation": self.name(), "slot_type": "C int",
-                "origin": origin, "nullable": nullable, "lifetime": lifetime,
-                "storage": "initialized and address-stable",
-            })
+            llmlang_spg::primitive::errno_evidence(&format!("{BUILTIN_PREFIX}{}", self.name()))
+                .expect("both errno primitives have a scoped registration")
         }
     }
 
@@ -1805,6 +1798,24 @@ pub(super) mod errno {
         row: &Value,
         target: native::Target<'_>,
     ) -> Result<Option<Primitive>> {
+        if crate::unified_source::is_unified_row(package, row) {
+            let Some(name) = crate::unified_source::primitive_name(row)?
+                .filter(|name| name.starts_with(PREFIX)) else { return Ok(None) };
+            let primitive = Primitive::named(&name[BUILTIN_PREFIX.len()..])
+                .ok_or_else(|| validation(format!("unsupported libc primitive {name}")))?;
+            let signature = llmlang_spg::parse_function_signature(&package.manifest, "() -> CMutPtr<I32>")
+                .map_err(validation)?;
+            if package.manifest.language_version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+                || llmlang_spg::target_scope(row).map_err(validation)? != native::LINUX_X86_64
+                || package.function_signature(row).map_err(validation)?.typed != signature.typed
+            {
+                return Err(validation(format!("libc primitive {name} requires its exact registered Linux x86-64 declaration")));
+            }
+            if target != native::LINUX_X86_64 {
+                return Err(validation("libc primitives require Linux x86-64"));
+            }
+            return Ok(Some(primitive));
+        }
         let source = row["canonical_body"].as_str().unwrap_or_default();
         if !source.contains(PREFIX) {
             return Ok(None);

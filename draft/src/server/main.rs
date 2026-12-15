@@ -739,7 +739,8 @@ fn operation_schema() -> Value {
         remove_unified_import,
         put("put_interface", &[
             ("name", string()), ("public_contract", object_ref()),
-        ], &[]),
+            ("signature", string()), ("function_signature_hash", string()),
+        ], &["signature", "function_signature_hash"]),
         operation("put_export", &[
             ("interface", object_ref()),
             ("declaration", record(&[
@@ -763,6 +764,12 @@ fn operation_schema() -> Value {
             ("variants", json!({"type": "array", "minItems": 1, "items": record(&[
                 ("name", string()), ("payload", json!({"type": "array", "items": string()})),
             ], &[], false)})),
+        ], &[]),
+        put("put_static_variable", &[
+            ("name", json!({"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"})),
+            ("structure", object_ref()),
+            ("canonical_initializer", json!({"type": "string", "minLength": 1,
+                "description": "Unified packages only. Supply a closed literal in declaration order, such as Pair { first: 0, second: 1 }. To replace a declaration supply previous and expected_hash."})),
         ], &[]),
         operation("put_structure", &[
             ("id", string()), ("name", string()),
@@ -808,7 +815,7 @@ fn operation_schema() -> Value {
             ("implementation", nullable(object_ref())), ("expected_implementation", nullable(string())),
         ], &[]),
         operation("remove_object", &[
-            ("table", json!({"enum": ["contracts", "functions", "imports", "interfaces"]})),
+            ("table", json!({"enum": ["contracts", "functions", "imports", "interfaces", "static_variables"]})),
             ("identity", string()), ("expected_hash", string()),
         ], &[]),
     ]})
@@ -992,26 +999,23 @@ fn tools() -> Vec<Value> {
     vec![
         tool(
             "create_package",
-            "Open an empty in-memory scalar workspace. Pass `unified: true` to register a unified-profile package instead: it authors unified IMPORTS rows through `put_import`/`remove_import`, stores canonical-AST function bodies, and publishes content-addressed snapshots without a binding-version label. See llmlang://doc/server.md.",
-            record(
-                &[
-                    ("name", string()),
-                    ("language_version", string()),
-                    (
-                        "unified",
-                        json!({"type": "boolean", "description":
-                            "Register the workspace as a unified-profile package: unified `put_import`/`remove_import` authoring, canonical-AST bodies, and content-addressed publication without a manual binding-version label. The unified scalar authoring surface is currently scoped to language version 2.5.8.1.1."}),
-                    ),
-                ],
-                &["unified"],
-                false,
-            ),
+            "Open an empty in-memory scalar workspace. See llmlang://doc/server.md.",
+            {
+                let mut fields = vec![("name", string()), ("language_version", string())];
+                if cfg!(feature = "unified-conformance") {
+                    fields.push(("unified", json!({"type": "boolean", "description":
+                        "Exercise unified profile conformance on 2.5.8.1.1."})));
+                }
+                record(&fields, &["unified"], false)
+            },
             workspace(),
         ),
         tool(
             "import_package",
             "Read and validate a committed package and its selected binding version.",
-            record(&[("path", string())], &[], false),
+            record(&[("path", string()), ("expected_snapshot_id", json!({
+                "type": "string", "description": "Current snapshot ID required to replace a unified publication."
+            }))], &["expected_snapshot_id"], false),
             record(
                 &[
                     ("snapshot_id", string()),
@@ -1138,6 +1142,8 @@ fn tools() -> Vec<Value> {
             "Build a selected snapshot for a supported target.",
             record(
                 &[("snapshot_id", string()), ("target", string()),
+                  ("expected_dependencies", json!({"type": "array", "description":
+                      "Use the resolved_dependencies receipt from an earlier unified build for exact replay."})),
                   ("artifact_kind", json!({"enum": ["native", "c_shared"]})),
                   ("runtime_profile", json!({"enum": ["auto", "independent"]})),
                   ("optimize", json!({"type": "boolean"})),
@@ -1147,7 +1153,7 @@ fn tools() -> Vec<Value> {
                       "description": "CPU nanoseconds for a rotating pinned countdown, default 200000."})),
                   ("pinned_heavy_policy", json!({"enum": ["fifo", "uniform", "fair-share"],
                       "description": "Explicit one-worker policy for an opted-in pinned countdown."}))],
-                &["artifact_kind", "runtime_profile", "optimize",
+                &["expected_dependencies", "artifact_kind", "runtime_profile", "optimize",
                   "pinned_heavy_loop", "pinned_heavy_quantum_ns", "pinned_heavy_policy"],
                 false,
             ),

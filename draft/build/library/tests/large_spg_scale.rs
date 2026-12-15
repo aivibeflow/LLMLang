@@ -136,7 +136,7 @@ fn large_unified_fixture(n: usize, seed: u64) -> Fixture {
     // carries the same one-contract-per-function shape a real publication
     // has and the projection stays within the per-record byte limit.
     let provided = |index: usize| format!("{:064x}", 1_000 + seed + index as u64);
-    let interface = format!("{:064x}", 5_000 + seed);
+    let interface = llmlang_spg::semantic_identity::interface_hash("scale.API", &provided(0), &signature).unwrap();
     {
         let contracts = package.tables.get_mut("contracts").unwrap();
         for index in 0..n {
@@ -148,7 +148,7 @@ fn large_unified_fixture(n: usize, seed: u64) -> Fixture {
     }
     package.tables.get_mut("interfaces").unwrap().insert(interface.clone(), json!({
         "interface_hash": interface, "name": "scale.API",
-        "public_contract_hash": provided(0),
+        "public_contract_hash": provided(0), "function_signature_hash": signature,
     }));
 
     let imports = vec![Import {

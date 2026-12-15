@@ -19,6 +19,16 @@ message InterfaceRecord {
   optional string public_contract_hash = 4;
 }
 
+// ADR-073. The public prototype is part of the interface revision.
+message UnifiedInterfaceRecord {
+  reserved 1;
+  reserved "key";
+  optional string interface_hash = 2;
+  optional string name = 3;
+  optional string public_contract_hash = 4;
+  optional string function_signature_hash = 5;
+}
+
 message FunctionSignatureRecord {
   optional string function_signature_hash = 1;
   optional string function_signature_content = 2;

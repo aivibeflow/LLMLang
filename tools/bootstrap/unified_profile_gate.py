@@ -26,7 +26,8 @@ client's daemon manager and stops them when it ends. Run it with the built
 ```sh
 python3 -B tools/bootstrap/unified_profile_gate.py \
   --checkout "$PWD" --output /absolute/path/to/new-output \
-  --server draft/build/server/target/debug/llmlang-server \
+  --server draft/build/server/target/debug/llmlang-server-conformance \
+  --production-server draft/build/server/target/debug/llmlang-server \
   --stage0 draft/build/server/target/debug/llmlang-stage0
 ```
 
@@ -75,6 +76,8 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--server", type=Path, required=True,
                         help="llmlang-server executable used for the gate daemons")
+    parser.add_argument("--production-server", type=Path,
+                        help="also check that the ordinary daemon refuses the candidate profile")
     parser.add_argument("--stage0", type=Path, required=True,
                         help="llmlang-stage0 executable used for the emission")
     parser.add_argument("--rustc",
@@ -121,6 +124,23 @@ def main():
                                   "snapshot_id": committed["snapshot_id"],
                                   "version_hash": committed["version_hash"],
                                   "package_path": str(package)}
+
+        if args.production_server:
+            production = args.production_server.resolve(strict=True)
+            with connect_state_dir(str(Path(scratch) / "production-state"),
+                                   str(production), timeout=300) as client:
+                # Replay a real conformance publication through the ordinary daemon.
+                for method, params in (
+                    ("create_package", {"name": "early", "language_version": "2.5.8.1.1",
+                                        "unified": True}),
+                    ("import_package", {"path": str(package)}),
+                ):
+                    reply = client.call_tool(method, params)
+                    result = json.loads(reply["content"][0]["text"])
+                    require(reply.get("isError") and "UnsupportedProfile" in str(result)
+                            and "AG-3" in str(result),
+                            f"unexpected production response to {method}: {result}")
+                    receipt["controls"][f"production_refuses_{method}"] = True
 
         # The same publication imports into a fresh server without a label.
         fresh_state = Path(scratch) / "import-state"
@@ -199,7 +219,7 @@ def main():
                     {"op": "put_function", "id": "local", "signature": "() -> I32",
                      "canonical_body": "{ return 1i32; }",
                      "provided_contract": {"local": "plain"}},
-                    {"op": "put_interface", "id": "api",
+                    {"op": "put_interface", "id": "api", "signature": "() -> I32",
                      "name": "syscalls.unified-probe-consumer.local",
                      "public_contract": {"local": "plain"}},
                     {"op": "bind", "interface": {"local": "api"},

@@ -50,19 +50,11 @@
 //! provider's rows to the caller's local publication membership). The server
 //! builds that view in `server/publication.rs`.
 //!
-//! Status: experimental diagnostic projection pending the unified wire
-//! profile (plan items 023/024). The earlier owner decision that deferred the
-//! production projection, closure validation and VersionHash computation
-//! until the unified profile was accepted is superseded by the finalized
-//! profile design: the profile is identified by the manifest language version
-//! (I-4), so `SelectedManifest.profile` equals the manifest's
-//! `language_version`, and declared imports enter the projection as
-//! `(library, type)` slots. Import version pins stay outside VersionHash;
-//! the complete admitted unified IMPORTS rows, including the selected
-//! versions, are retained for snapshot identity. Unified packages do not
-//! flow through graph admission yet, so the admitted unified IMPORTS table
-//! reaches the projection through [`Graph::admit_unified_imports`]; the
-//! remaining unified wire integration is AG-4.
+//! Unified graph admission checks the claimed projection of a stamped
+//! publication once its local references resolve. Unstamped authoring views
+//! project the selection before its VersionHash exists. The projection uses
+//! the manifest language version as the profile and includes only import
+//! slots. Snapshot identity also includes their version pins.
 //!
 //! [publication inventory]: ../../../plan-adr.md#publication-membership-inventory-019
 //! [selected manifest schema]: ../../../plan-adr.md#selected-manifest-schema-020
@@ -215,8 +207,17 @@ pub fn selected_manifest_from_graph(
         seed(graph, &mut visited, &mut queue, "functions", entry, "entry point")?;
     }
     for binding in &selection.bindings {
-        seed(graph, &mut visited, &mut queue, "functions", &binding.impl_hash, "selected binding")?;
-        seed(graph, &mut visited, &mut queue, "interfaces", &binding.interface_hash, "selected binding")?;
+        let implementation = resolve(graph, "functions", &binding.impl_hash, "selected binding")?;
+        let interface = resolve(graph, "interfaces", &binding.interface_hash, "selected binding")?;
+        // A pre-stamp projection has no BINDINGS rows to check during graph
+        // admission. Apply the same prototype rule to the selected pair.
+        if let (Row::UnifiedInterface(revision), Row::UnifiedFunction(function)) =
+            (&interface.object().row, &implementation.object().row)
+        {
+            revision.check_implementation(function)?;
+        }
+        visit(&mut visited, &mut queue, implementation);
+        visit(&mut visited, &mut queue, interface);
     }
     for export in &selection.exports {
         seed(graph, &mut visited, &mut queue, "interfaces", &export.interface_hash, "selected export")?;
@@ -283,8 +284,8 @@ pub fn selected_manifest_from_graph(
                     visit(&mut visited, &mut queue, target);
                 }
             }
-            Row::Interface(row) => {
-                members.interfaces.insert(row.interface_hash.clone());
+            Row::Interface(_) | Row::UnifiedInterface(_) => {
+                members.interfaces.insert(node.object().storage_key.clone());
                 for (_, target) in node.outgoing() {
                     visit(&mut visited, &mut queue, target);
                 }
@@ -638,8 +639,9 @@ fn check_claimed_member_resolvability(graph: &Graph, manifest: &SelectedManifest
 }
 
 /// Validate the publication closure of a projected manifest against the
-/// admitted graph (plan item 020; the U-VER-6 local membership and U-VER-5
-/// stamped-table checks belong to profile admission on import).
+/// admitted graph. Both graph admission and the publication gate use this
+/// check for stamped-table equality, local members and request texts
+/// (U-VER-5..7).
 ///
 /// The check re-projects the manifest's own selection — its persisted
 /// explicit root roles and its keyed tuple collections — over the same graph
@@ -2225,7 +2227,8 @@ mod tests {
         let signature = package
             .stage_function_signature(&json!({"parameters": [], "result": "I64"}))
             .unwrap();
-        let (entry, public, required, interface) = (hash('e'), hash('c'), hash('d'), hash('f'));
+        let (entry, public, required) = (hash('e'), hash('c'), hash('d'));
+        let interface = crate::semantic_identity::interface_hash("example.API", &entry, &signature).unwrap();
         {
             let contracts = package.tables.get_mut("contracts").unwrap();
             for contract in [&entry, &public, &required] {
@@ -2237,6 +2240,7 @@ mod tests {
         }
         package.tables.get_mut("interfaces").unwrap().insert(interface.clone(), json!({
             "interface_hash": interface, "name": "example.API", "public_contract_hash": entry,
+            "function_signature_hash": signature,
         }));
         let imports = vec![Import {
             library: "provider.pkg".into(),
@@ -2293,7 +2297,7 @@ mod tests {
         // so the carried manifest is the real canonical projection.
         let selected = crate::selected_manifest::SelectedManifest {
             profile: edition.into(),
-            implementations: vec![caller.impl_hash.clone()],
+            implementations: vec![caller.impl_hash.clone(), callee.impl_hash.clone()],
             interfaces: vec![interface.clone()],
             bindings: vec![crate::selected_manifest::FunctionBinding {
                 interface_hash: interface.clone(),
@@ -2314,7 +2318,10 @@ mod tests {
             constants: vec![],
             structures: vec![structure.clone()],
             static_variables: vec![static_hash.clone()],
-            contract_requests: vec![],
+            contract_requests: [entry, public, required.clone()].into_iter()
+                .map(|contract_hash| crate::selected_manifest::ContractRequest {
+                    contract_hash, user_request_texts: Default::default(),
+                }).collect(),
             roots: vec![crate::selected_manifest::SemanticRoot::EntryPoint {
                 impl_hash: caller.impl_hash.clone(),
             }],
