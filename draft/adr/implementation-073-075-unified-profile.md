@@ -1,6 +1,6 @@
 # ADR-073/074/075 implementation design — the unified SPG profile
 
-Status: implementation specification candidate for item 023 of the [implementation plan](../../plan-adr.md) (joint integration), not a new accepted ADR. Baseline: 85fc2742 (branch `implement/adr-073-075-wire-spec`). Normative decisions: [073](073-unified-imports-and-foreign-calling-conventions.md), [074](074-bodyhash-and-duplicate-discovery.md), [075](075-content-addressed-binding-versions.md), [062](062-package-private-static-variables.md), [061](061-exact-package-dependency-versions.md), [050](050-function-target-scopes.md), [020](020-immutable-objects-and-implhash-calls.md), [036](036-canonical-platform-identifiers.md). Historical profiles are unchanged. By owner decision of 2026-12-10 no unified profile exists until item 023 is accepted: the new Protobuf messages and every framing marked *proposed* below take effect only through owner acceptance. By owner decisions of 2026-12-12 the profile is identified by the manifest's `language_version` without a separate mark (section 2), foreign declarations stay encoded in the canonical AST envelope with no separate Protobuf message (section 5.5), and the manifest `dependencies` member is prohibited, including empty (sections 5.2 and 8.2). By owner decision of 2026-12-15 the profile admits the primitive-call family of the canonical AST with typed outcomes: the raw system-call, trap and errno-slot wrappers of `builtin` are representable as registered `primitive_call` nodes (section 5.11). The later owner decision of 2026-12-15 requires Protobuf storage for all unified objects, removes whole-package identity, and keeps the static-variable identity formula open. Section 3 distinguishes build inputs from proof premises. Historical observations below refer to their stated baselines.
+Status: implementation specification candidate for item 023 of the [implementation plan](../../plan-adr.md) (joint integration), not a new accepted ADR. Baseline: 85fc2742 (branch `implement/adr-073-075-wire-spec`). Normative decisions: [073](073-unified-imports-and-foreign-calling-conventions.md), [074](074-bodyhash-and-duplicate-discovery.md), [075](075-content-addressed-binding-versions.md), [062](062-package-private-static-variables.md), [061](061-exact-package-dependency-versions.md), [050](050-function-target-scopes.md), [020](020-immutable-objects-and-implhash-calls.md), [036](036-canonical-platform-identifiers.md). Historical profiles are unchanged. By owner decision of 2026-12-10 no unified profile exists until item 023 is accepted: the new Protobuf messages and every framing marked *proposed* below take effect only through owner acceptance. By owner decisions of 2026-12-12 the profile is identified by the manifest's `language_version` without a separate mark (section 2), the manifest `dependencies` member is prohibited, including empty (sections 5.2 and 8.2). By owner decision of 2026-12-15 the profile admits the primitive-call family of the canonical AST with typed outcomes: the raw system-call, trap and errno-slot wrappers of `builtin` are representable as registered `primitive_call` nodes (section 5.11). The later owner decision of 2026-12-15 requires Protobuf storage for all unified objects, removes whole-package identity, and keeps the static-variable identity formula open. The owner decision of 2026-12-16 supersedes experimental AST storage: unified function rows carry versioned canonical LLMLang text, and restore reconstructs the existing AST for semantic identity (section 5.5). Section 3 distinguishes build inputs from proof premises. Historical observations below refer to their stated baselines.
 
 ## 1. Problem, objective and scope
 
@@ -344,25 +344,25 @@ Excluded: `importHash`, the historical `provider` object, and `manifest.dependen
 |---|---|---|---|
 | `impl_hash` | Hash | `optional string impl_hash = 1` | Primary key. Equals the `ImplHash` of the other identity inputs of the row |
 | `function_signature_hash` | Hash | `optional string function_signature_hash = 2` | Foreign key to `FUNCTION_SIGNATURES` |
-| `canonical_body` | Semantic AST | `SemanticAst canonical_body = 3` | Required nested message with a supported encoding version and one implementation |
-| `body_hash` | Hash | `optional string body_hash = 4` | Equals the `BodyHash` of `canonical_body` |
+| `canonical_body` | Canonical LLMLang text | Protobuf UTF-8 string or message with an explicit text encoding version (section 5.5) | Required, reversible representation of one local or foreign implementation |
+| `body_hash` | Hash | `optional string body_hash = 4` | Equals the `BodyHash` of the validated AST reconstructed from `canonical_body` |
 | `provided_contract_hash` | Hash | `optional string provided_contract_hash = 5` | Foreign key to `CONTRACTS` |
 | `arch` | String | `optional string arch = 6` | Registered architecture, or the empty wildcard |
 | `os` | String | `optional string os = 7` | Registered operating system, or the empty wildcard |
 
-Primary key: `impl_hash`. The member set equals the existing `SemanticFunction` row, so its validator applies to unified rows unchanged.
+Primary key: `impl_hash`. Logical AST validation and both identity formulas remain the same. The reader first reconstructs the AST from the canonical text.
 
 | Rule | Statement | Basis |
 |---|---|---|
-| U-FN-1 | `canonical_body` is either the local envelope `{"encoding_version": 1, "body": {...}}` or the foreign envelope `{"encoding_version": 1, "foreign": {...}}`. These examples show logical values. Store a nested Protobuf message (section 5.5). | A074, AST design |
+| U-FN-1 | Generate the versioned UTF-8 canonical LLMLang body from the AST retaining source parameter and variable names. Restore the same name-preserving AST semantics and canonical hash projection from the text and its exact references. Local bodies and foreign declarations use reversible canonical forms (section 5.5). | A074 |
 | U-FN-2 | `body_hash` equals `SHA-256("llmlang-semantic-ast/v1" ‖ 0x00 ‖ encode_body(validated AST))`. A reader recomputes it. | A074, baseline `body_hash` |
 | U-FN-3 | `impl_hash` is computed under `llmlang-implementation/v2`. The portable form hashes the three hashes only; the restricted form adds `arch` and `os` together. Neither `arch` nor `os` enters `body_hash`. | A074, A050, baseline `implementation_hash` |
 | U-FN-4 | `(arch, os)` matches at least one registered build target. Both columns are present even when empty. | A050, A036, baseline `target_scope` |
-| U-FN-5 | The same signature, body, provided contract and declared scope yield one row. Different declared scopes yield different `impl_hash` values with the same `body_hash`. A different payload under an existing `impl_hash` is rejected. | A074 |
-| U-FN-6 | The row stores no `c_import`, no source text, no import hash and no selected provider or version field. | A073, A074 |
+| U-FN-5 | The same signature, semantic projection, provided contract and scope yield one identity. Different scopes yield different `impl_hash` values with the same `body_hash`. A rename with the same identity cannot overwrite an existing row. See section 5.5 for the still-open handling of separately produced texts. | A074 |
+| U-FN-6 | The row carries generated canonical text. Authored formatting, a second serialized AST, legacy `c_import` or `import_hash`, and the selected provider version or artifact are excluded. Exact semantic references remain in canonical syntax or explicitly accompany the body. | A073, A074 |
 | U-FN-7 | Duplicate bodies are permitted. `BodyHash → Set<ImplHash>` is a derived index, rebuilt from this table; it is not stored and is not part of any identity. | A074 |
 | U-FN-8 | The signature hash and the provided contract hash must resolve to rows of the package or of an authorized merged dependency. | A020 |
-| U-FN-9 | A wire body whose carried measure, type or reference does not re-derive is rejected. The codec alone does not establish semantics. | A074, loop family design |
+| U-FN-9 | Parse, validate and regenerate the text before accepting it. Reject mismatched text, carried types, measures, references and identities. Restore from durable records without a stored AST cache. | A074, loop family design |
 | U-FN-10 | A foreign declaration carries `library`, `type`, `symbol` and `callingConvention`. `library` is nonempty, `type` is one of the four native-library types, `symbol` is an identifier, and `callingConvention` is `C`, the only supported value. A missing or unsupported convention is rejected, with no fallback. | A073, baseline `ForeignDeclaration::validate` |
 | U-FN-11 | A `primitive_call` node is admitted only under the rules of section 5.11: its `reference` is the content hash of a registration the reader holds and re-derives at admission, it carries no verification-context input (no runtime digest, language version, registry digest or build target), its owning package is `builtin`, and its result surface is one the family admits for the entry's outcome class. | Owner decision, 2026-12-15; A034, A040; details proposed |
 
@@ -507,7 +507,7 @@ erDiagram
     FUNCTIONS {
         string impl_hash PK
         string function_signature_hash FK
-        SemanticAst canonical_body
+        string canonical_body
         string body_hash
         string provided_contract_hash FK
         string arch
@@ -595,7 +595,7 @@ Under the unified profile references are extracted from the typed AST, never fro
 | `manifest.dependencies` | `IMPORTS` is the only source of dependencies; two sources of truth are not allowed | A073 |
 | Version labels and `binding_hash` | Superseded by the content-addressed `VersionHash` | A075 |
 | `importHash`, import ABI, calling convention, platform selector | Not properties of an import | A073 |
-| Source-text bodies, `c_import`, `CanonicalFunctionBody` | The body is the canonical AST | A074 |
+| Original author text, serialized AST body, legacy `c_import` and `CanonicalFunctionBody` | The stored body is generated canonical LLMLang text. The validated AST is reconstructed on read. | A074 |
 | A stored `BodyHash` index | Derived and rebuildable | A074 |
 | An additional whole-package identity | Resolve by name and check exact versions and inputs (section 3.1) | P022 |
 | An opaque or unknown-node fallback | A node the codec does not represent is unsupported, not erased | A074 |
@@ -605,10 +605,10 @@ Under the unified profile references are extracted from the typed AST, never fro
 
 ### 5.1 Principles
 
-- Deterministic: equal logical content produces equal bytes, in every table, dump, index and identity.
+- Deterministic: the same stored record produces equal table, dump and index bytes. Canonical semantic identity is derived separately and can ignore local names that the body text retains.
 - Strict: unknown fields, unknown spellings, missing required fields and noncanonical bytes are rejected on both write and read.
 - Persist every structured object in Protobuf. Reject JSON stored in a string or bytes field in place of a structured object. Recompute each identity from its validated logical projection.
-- The canonical AST schema defines one logical representation of a body. Its nested Protobuf encoding, canonical hash projection and readable inspector view serve different purposes.
+- The canonical AST schema defines the logical body and its hash projection. Function records store generated canonical LLMLang text in Protobuf. The inspector may project the validated record for display.
 
 Where a hash calls for canonical JSON, that preimage is produced by `canonical_json` and has these properties:
 
@@ -670,71 +670,49 @@ The logical row is `{"library": ..., "type": ...}` with `version` added when pre
 
 ### 5.5 FUNCTIONS wire
 
-The [schema](../build/library/proto/spg.proto) stores a versioned
-envelope and exactly one local or foreign object.
+The adopted storage model carries versioned canonical LLMLang text in a
+Protobuf field. The exact text syntax, encoding version value and Protobuf
+layout are implementation work. The current [experimental schema](../build/library/proto/spg.proto)
+in this draft carries a nested AST. Its fixtures and Content Hashes are
+evidence for that earlier experiment and do not define a released
+unified codec. Published historical profiles retain their own schemas
+and exact bytes.
 
-```proto
-message SemanticFunctionRecord {
-  optional string impl_hash = 1;
-  optional string function_signature_hash = 2;
-  SemanticAst canonical_body = 3;
-  optional string body_hash = 4;
-  optional string provided_contract_hash = 5;
-  optional string arch = 6;
-  optional string os = 7;
-}
+Render the validated AST with its parameter and variable names intact.
+The same named AST and text version produce byte-identical formatting.
+The separate canonical AST projection normalizes binding references for
+BodyHash. Renaming a local may change the rendered text while preserving
+both identity hashes. An existing row at the same ImplHash stays
+immutable. Cross-catalog handling and display selection for differing
+same-identity texts remain open.
 
-message SemanticAst {
-  optional uint32 encoding_version = 1;
-  oneof implementation {
-    StoredValue body = 2;
-    StoredValue foreign = 3;
-  }
-}
-```
+Preserve exact types and literals, ordered operands, borrow roles and
+callable forms in the text and reconstructed semantics. The text or accompanying fields carry exact direct implementation
+and required contract references, plus the package slot and its required
+interface, signature and contract. The selected provider stays in the
+publication's imports and the build receipt. Text restoration must
+recover these references without resolution by spelling against the
+current catalog.
 
-The [storage schema](../build/library/proto/storage.proto) defines the
-tree used by each `SemanticAst` arm and by persisted logical values.
-
-```proto
-message StoredValue {
-  optional string key = 1;
-  oneof kind {
-    bool null = 2;
-    bool boolean = 3;
-    sint64 negative = 4;
-    uint64 unsigned = 5;
-    double real = 6;
-    string text = 7;
-    bool array = 8;
-    bool object = 9;
-  }
-  repeated StoredValue children = 10;
-}
-```
-
-Object children carry unique string keys in strictly
-increasing UTF-8 order. Only object children carry keys. Array children
-retain their order. A container or null marker must be true. Negative
-integers use `sint64` and nonnegative integers use `uint64`. Real values
-must be finite binary64 numbers. Scalars have no children. Count one
-edge per child from the `StoredValue` root at depth zero. Accept a leaf
-at depth 96 and reject depth 97 on both read and write. Apply tighter
-logical limits independently, including the 36-edge semantic AST limit
-from the envelope. Validate the closed AST schema after decoding. The generic value
-vocabulary cannot authorize an unknown node, a field of the wrong type or an unsupported
-encoding version. Round-trip the Protobuf bytes under T-6. Independently
-use `encode_body` on the validated value to recompute `body_hash`.
-
-A foreign function is the same record with the foreign envelope in `canonical_body`:
+The foreign form carries the same exact `library`, `type`, `symbol` and
+`callingConvention` fields as U-FN-10. Validate the existing C convention
+and the native-library import pair. Preserve the existing semantic JSON
+projection below for BodyHash. This is a logical projection before
+hashing. The stored foreign text syntax remains part of the codec work.
 
 ```json
 {"encoding_version":1,"foreign":{"callingConvention":"C","library":"System","symbol":"write","type":"shared_library_only"}}
 ```
 
-A foreign declaration remains inside the same AST envelope under
-U-FN-10. The example shows its readable projection. Store the
-declaration's fields as the children of the `foreign` object.
+On read, select the supported text encoding explicitly. Resolve the
+exact signature and validate the parsed typed AST, including carried
+references and derived invariants. Require a byte-for-byte match after
+regenerating the text then use the existing `encode_body` to recompute the canonical preimage.
+Check both row identities
+and the usual graph dependencies before enabling a build or proof.
+Round-trip the Protobuf bytes under T-6. A store restored from clean Git
+cannot rely on the writer's AST cache. Truncation, wrong reference,
+unsupported encoding and mismatched identity fail closed.
 
 ### 5.6 VERSIONS wire and the SelectedManifest v1 projection
 
@@ -844,18 +822,18 @@ The storage key is `static_variable_hash`. The dump follows the container's ordi
 
 The optional debug dump and the inspector use lower camelCase names
 (`implHash`, `canonicalBody`, `bodyHash`, `selectedManifest`). Render the
-decoded AST and selection as logical objects. The readable `functions.json`
+canonical body text and the decoded selection for inspection. AST views
+may be derived for diagnostics. The readable `functions.json`
 view is generated from the validated records. No reader relies on the
 debug view to load a package or compute an identity.
 
 ### 5.10 Extension slots
 
-The nested `SemanticAst` message fixes the encoding version and the
-local or foreign arm. Within each arm, `StoredValue` carries typed
-operands. Adding a node kind requires changes to the closed AST codec,
-validation and hash vectors. A new kind expressible in that tree can
-preserve the Protobuf schema. The following table records the extension
-points identified at the baseline.
+An extension must define a canonical text form and a reversible mapping
+to the validated AST where a new construct is admitted. Add hash vectors
+for new semantic nodes. An implementation may change the storage codec
+independently when it preserves the logical AST and both identity formulas.
+The following table records AST extension points from the baseline.
 
 | Family of the AST coverage contract | Slot | Precedent at the baseline |
 |---|---|---|
@@ -1197,7 +1175,7 @@ sequenceDiagram
 
 | Step | Action | Basis |
 |---|---|---|
-| W-1 | Project each function body to the canonical AST, compute `BodyHash` and `ImplHash`, and store the `FUNCTIONS` row with a validated identity. | A074 |
+| W-1 | Compute both identities from the canonical projection and render the original named AST as canonical text. Store the text in the Protobuf `FUNCTIONS` row. Require the reader to recover the same AST and verify the identities. | A074 |
 | W-2 | Stage the other immutable objects under their existing identities. | A020 |
 | W-3 | Determine the selected membership: explicitly published objects, bound implementations, the internal dependencies they reach, and lifecycle edges, across all targets. | P019, A075 |
 | W-4 | Build the SelectedManifest v1 with unversioned tuples, imports as `(library, type)` and `profile` equal to the manifest's `language_version`. | P020, Owner decision, 2026-12-12 |
@@ -1362,7 +1340,7 @@ current completion and test results.
 | 024 | Profile identification by the manifest language version (2.2), rules I-1 to I-6, dispatch rules R-1 to R-5 | Registration in the Toolchain and its tests |
 | 025 | `IMPORTS` table and U-IMP-1 to U-IMP-8; the message exists | Wiring the codec into the profile |
 | 026 | `FUNCTIONS` table, U-FN-1 to U-FN-11, `SemanticFunctionRecord` | The Protobuf message and validators |
-| 027 | The foreign envelope and U-FN-10 | Validation wiring; a convention registry when a second convention is admitted |
+| 027 | The foreign semantic fields and U-FN-10 | Reversible canonical text and validation wiring. Any future convention requires its own admission. |
 | 028 | `VERSIONS` table, U-VER-1 to U-VER-10, `SelectedVersionRecord` | The Protobuf message and the stamped-table check |
 | 029 | The three stamped tables, `STATIC_VARIABLES` and its message | Foreign-key validators; the Protobuf message for static variables |
 | 030 | Rules T-1 to T-8, V-1 to V-13 and PC-1 to PC-12 | Implementation |
@@ -1383,11 +1361,11 @@ The values below come from the Rust primitives of the baseline, called through `
 
 | Quantity | Value |
 |---|---|
-| `canonical_body` hash projection | `{"body":{"parameters":[],"result":"i64","statements":[{"kind":"return","value":{"kind":"i64","value":42}}]},"encoding_version":1}` |
+| Logical AST hash projection | `{"body":{"parameters":[],"result":"i64","statements":[{"kind":"return","value":{"kind":"i64","value":42}}]},"encoding_version":1}` |
 | `body_hash` | `2c0a7ef6763beb63dfe827c99f26b2b257e5f45a54622321ffd69cca890b1acb` |
 | `impl_hash`, portable | `c1565afcaadf2bb3c353cc500849fea78855a68496ae5952b463ab77f68c0bf1` |
 | `impl_hash`, scope `x86_64` and `linux`, same `body_hash` | `881cd6a48fe4cf73f7943d0f1880803bf3b8c1c962413dd84cf6a1bbef701459` |
-| Storage Content Hash of the portable row | `b56608139dea01be156500b98ceb1bfd11a8b1fee6127d038d6c3c0d7970a5a7` |
+| Experimental AST record Storage Content Hash | `b56608139dea01be156500b98ceb1bfd11a8b1fee6127d038d6c3c0d7970a5a7` |
 
 **A foreign function.** The body of section 5.5 has `body_hash` `d66a25a3d30b7567c4eb5b31b1d5766da2eefa4aa2105406d2720c280f38b0ae`.
 

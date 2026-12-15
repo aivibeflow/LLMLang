@@ -2086,24 +2086,36 @@ remain in manifest `dependencies`.
 
 The unified reader uses `manifest.pb` and selects its encoding when the manifest's
 `profile` equals its `language_version`. It uses `(library, type, version)`
-imports, canonical AST envelopes and the `static_variables` table. Reject
+imports, canonical LLMLang function text and the `static_variables` table. Reject
 manifest `dependencies` even when empty. Never infer this selection from
 table presence or an invented fourth wire name. Check the edition and
 component registry before admitting the package.
 
 The unified repository stores structured objects as Protobuf, including
-nested operands, declarations and version selections. It never wraps a
-serialized JSON object in a string or bytes field. Keep the canonical
-preimage rules for each hash. Reconstruct those bytes from validated
-logical values. JSON for MCP, optional readable table views and diagnostic
-reports remains independent of storage.
+declarations and version selections. Function records carry versioned UTF-8
+LLMLang text generated from the AST with its original parameter and variable
+names. Format that AST deterministically. Separately project it to the
+canonical semantic AST for hashing, including the existing normalization
+of binding references. Keep the AST encoding and hash preimages unchanged.
+Parse the text using the exact signature and carried references,
+reconstruct and validate the AST, then regenerate the
+text byte for byte and recompute BodyHash and ImplHash. Clean restore must
+work without a persisted AST cache. Reject mismatches and unsupported
+encodings. Foreign declarations preserve the exact library policy, symbol
+and convention in a reversible form. Exact semantic call requirements are
+carried explicitly and recorded separately from the provider selected for
+a build. A local rename may change the stored text without changing the
+semantic identity. Preserve an existing immutable row in that case.
+Handling independently generated same-identity texts and selecting
+display names remains open under ADR-074. JSON for MCP, table views and
+diagnostic reports remains independent of storage.
 
 | Unified file or field | Protobuf message and constraints |
 | --- | --- |
 | `manifest.pb` | `UnifiedPackageManifest` with required strings `profile` (1), `language_version` (2), `language_component_registry_digest` (3). Require the first two to be equal. |
 | `<table>.dump` | Independently framed and compressed Protobuf records in primary-key order, including an empty dump with its header for an empty table. Limit each complete raw record to 1 MiB in this implementation. |
 | `<table>.index.pb` | `UnifiedTableIndex.entries` (1), repeated `UnifiedIndexEntry` with strictly increasing 32-byte `content_hash` (1) and the matching frame's unsigned 64-bit byte `offset` (2). An empty table has a zero-byte index. |
-| `SemanticFunctionRecord.canonical_body` (3) | Required `SemanticAst` with `encoding_version` (1) equal to 1 and exactly one `StoredValue` object, local `body` (2) or `foreign` (3). Validate the closed AST before deriving BodyHash. |
+| `SemanticFunctionRecord.canonical_body` | Required versioned canonical LLMLang text carried in Protobuf, with an exact parse back to the typed AST. The draft nested-AST schema is experimental. Section 5.5 of the unified profile implementation specification tracks the codec work. |
 | `SelectedVersionRecord.selected_manifest` (2) | Required `SelectedManifestRecord` with profile (1), implementation and interface hashes (2–3), function and structure bindings (4–5), unversioned import keys (6), exports (7), constant, structure and static declaration hashes (8–10), contract requests (11) and explicit roots (12). Validate canonical ordering and reconstruct VersionHash (1) and the stamped rows. |
 | `package.pb` | Server descriptor with the owning `name` and `selection`, including optional label metadata and entry point. Validate against the admitted tables. |
 

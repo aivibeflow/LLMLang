@@ -34,19 +34,20 @@ A closed versioned AST must distinguish ordered statements/expressions, exact ty
 | foreign | exact library/type, symbol, callingConvention; not artifact or selected ABI |
 | proof/lifecycle | semantically significant proof references, initialization/destruction and cleanup edges |
 
-Parameter bindings use ordered signature positions. Local IDs are monotonically assigned in deterministic lexical traversal, initializer before declaration. A lexical environment stack maps source names to IDs; innermost matching binding wins. Exiting scope removes its bindings; never recycle IDs within a function. Captures must preserve the identity of the outer binding and mode; closures and pattern binding need their own validated traversal before admission. Source spelling and spans are diagnostic metadata only. Branch bodies are ordered, not sets. Never reorder operands or infer equivalence. Types are validated using the existing edition registry and exact type pins. Do not equate name normalization with changing historical FunctionSignatureHash rules.
+Parameter bindings use ordered signature positions. Local IDs are monotonically assigned in deterministic lexical traversal, initializer before declaration. A lexical environment stack maps source names to IDs; innermost matching binding wins. Exiting scope removes its bindings; never recycle IDs within a function. Captures must preserve the identity of the outer binding and mode; closures and pattern binding need their own validated traversal before admission. Binding spellings are absent from this semantic hash projection. The storage renderer instead receives the name-preserving AST and keeps its spellings. Branch bodies are ordered, not sets. Never reorder operands or infer equivalence. Types are validated using the existing edition registry and exact type pins. Do not equate name normalization with changing historical FunctionSignatureHash rules.
 
 ### AST nesting budget (014, 018)
 
 Ordinary logical record values retain the 24-edge implementation limit.
-The unified semantic function record stores a nested `SemanticAst`
-message. The generic Protobuf `StoredValue` tree has a 96-edge ceiling.
-Apply the stricter semantic budget independently. Count child edges from the envelope at depth zero,
-including array elements and object members. The current reader and
-writer accept up to 36 edges for the envelope, subject to all syntactic
-and semantic checks. The Content Hash path requires a valid semantic
-function and exact key before extending the budget. A field named
-`canonical_body` or `body_hash` alone cannot opt a row in.
+The experimental unified record stored a nested `SemanticAst` message.
+The accepted storage amendment replaces that encoding with generated
+canonical LLMLang text from the name-preserving AST. Canonical binding IDs
+remain in the hash projection. Apply the semantic budget to the validated AST
+reconstructed from that text. Count child edges from the AST envelope at
+depth zero, including array elements and object members. The 36-edge
+budget and the canonical hash projection do not depend on the storage
+encoding. Text round trips, signature resolution and row identity checks
+belong to the [function wire profile](implementation-073-075-unified-profile.md#55-functions-wire).
 
 The two frontend paths produced equal maximum depths of 27, 28, 32 and
 33 on four previously blocked libm bodies. The 36-edge limit leaves

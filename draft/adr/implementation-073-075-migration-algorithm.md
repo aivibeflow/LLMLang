@@ -252,8 +252,8 @@ immutable provider mapping for applicable release endpoints under ADR-079.
 | FG-2 | The provider row is validated under the historical rules and its target must equal the exact `(arch, os)` of the function (RF-27, RF-28). | baseline |
 | FG-3 | The native mapping must agree with the provider's library and linkage (RF-29). | baseline |
 | FG-4 | `callingConvention` is `C` only when the evidence document holds an ABI proof for the provider's ABI and the recorded signature and ABI attributes pass the Function ABI Contract model for that exact target (RF-30). | A073 step 2, P111 |
-| FG-5 | The converted body is the foreign envelope of the profile specification (5.5), and the declaration must resolve against the package's own `IMPORTS` rows. | U-FN-10, baseline `ForeignDeclaration::resolve` |
-| FG-6 | The converted row is a `SemanticFunction` with the foreign envelope as its body: its `BodyHash` and `ImplHash` follow the same formulas as a local function. | A074 |
+| FG-5 | Generate the canonical foreign text from the validated declaration in the profile specification (5.5), and the declaration must resolve against the package's own `IMPORTS` rows. | U-FN-10, baseline `ForeignDeclaration::resolve` |
+| FG-6 | The stored row carries the canonical foreign declaration text. The restored foreign AST uses the same `BodyHash` and `ImplHash` formulas as a local function. | A074 |
 
 The primitive at the baseline already checks FG-2 and FG-3 and writes `C` unconditionally. This specification adds the gate FG-4; without it the conversion asserts a convention that nothing in the catalog proves.
 
@@ -457,7 +457,7 @@ Normalization can map several historical identities to one unified identity. Eve
 
 ### 6.4 The record limit
 
-A record is at most 1 MiB before compression (`MAX_RECORD`, spg.rs). Two converted records can reach it: a `FUNCTIONS` row, whose canonical AST is usually larger than the source text it replaces, and the `VERSIONS` row, whose `selected_manifest` grows with the selection (O-9). A converted record over the limit refuses the package (RF-47). The migration splits nothing, truncates nothing and changes no limit.
+A record is at most 1 MiB before compression (`MAX_RECORD`, spg.rs). Two converted records can reach it: a `FUNCTIONS` row with generated canonical text and its record fields, and the `VERSIONS` row, whose `selected_manifest` grows with the selection (O-9). A converted record over the limit refuses the package (RF-47). The migration splits nothing, truncates nothing and changes no limit.
 
 ### 6.5 The label space, verified at the baseline
 
@@ -707,7 +707,7 @@ Each row is a gate: without the decision the algorithm refuses the affected pack
 | D-4 | **ABI proof** (A073 step 2, P111). The witness that the historical lowering of an ABI used its C convention, so that `callingConvention: C` is lossless. | The primitive writes `C` unconditionally; this specification gates it. Without an evidence record every foreign function refuses its package. | RF-30 |
 | D-5 | **Embedded literal pins**. Whether the toolchain keeps matching historical identities against literals, or is re-pinned through the mapping or keyed by content. | Literals found at the baseline: archived builtin Snapshot IDs and SIMD `ImplHash` values in lib.rs, the `(name, label, Snapshot ID)` table in `dependencies_for_manifest`, `TRUSTED_CATALOGS` and `legacy_builtin_implementations` in `syscall_contracts.rs`, the `(name, label)` whitelist in `supports_legacy_system_dependency`, and the implementation digests in `restore_archived_syscall_copy`. A converted identity matches none of them. | RF-15 |
 | D-6 | **Cross-edition system packages** (O-10). The rule that replaces the label-keyed exception of ADR-061 for content-addressed versions. | An importer whose provider has another edition is refused. | RF-18 |
-| D-7 | **Historical source text** (U-FN-6). Whether a readable copy of the historical source of a converted function is kept beside the unified package. | The unified row stores no source text and the migration adds none; the historical snapshot keeps it and the mapping points to the row. No transformation depends on the decision. | none |
+| D-7 | **Historical source text** (U-FN-6). Whether a readable copy of the historical source of a converted function is kept beside the unified package. | The unified row stores generated canonical text with parameter and variable names preserved. The migration does not copy the original formatted source into that row; the historical snapshot keeps it and the mapping points to the row. No transformation depends on the decision. | none |
 | D-8 | **Label space** (P109, P115). Whether converted packages keep their historical labels. | Settled by construction in 6.5: no label, the label in the mapping, historical labels stay reserved. The owner may confirm or reopen it. | none |
 | D-10 | **Record size** (O-9). Whether the 1 MiB record limit stays. | A converted record over the limit refuses its package. | RF-47 |
 

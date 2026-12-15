@@ -3,6 +3,7 @@
 - **Status** — Accepted
 - **Accepted** — 2026-12-10
 - **Date** — 2026-12-10
+- **Storage amendment accepted** — 2026-12-16
 - **Scope** — Function identity, canonical AST, target applicability, secondary indexes and MCP authoring diagnostics
 - **Related decisions** — [ADR-020](020-immutable-objects-and-implhash-calls.md), [ADR-035](035-platform-specific-bindings.md), [ADR-050](050-function-target-scopes.md)
 - **Related draft** — [ADR-073](073-unified-imports-and-foreign-calling-conventions.md) (same acceptance PR #1067), unified imports and foreign calling conventions
@@ -29,15 +30,49 @@ All previously hash-relevant semantic dependencies must remain represented by th
 | --- | --- |
 | implHash | Primary key, immutable implementation identity |
 | functionSignatureHash | Exact canonical signature |
-| canonicalBody | A nested Protobuf message for the canonical semantic AST |
+| canonicalBody | Versioned canonical LLMLang text generated from the name-preserving AST and carried in a Protobuf string or message |
 | bodyHash | Hash of canonical semantic AST |
 | providedContractHash | Exact provided contract |
 | arch | Registered architecture or empty wildcard (ADR-050) |
 | os | Registered operating system or empty wildcard (ADR-050) |
 
-Store the AST as structured Protobuf, including foreign declarations and nested operands. For hashing, reconstruct the specified canonical AST projection from the validated fields. Neither JSON text in a byte field nor a debug dump is a storage encoding.
+Generate the stored UTF-8 LLMLang text from the AST that retains source
+parameter and variable names. Separately project that AST into the
+canonical semantic AST for identity. The text covers local implementations and a reversible representation of foreign
+declarations. The foreign form preserves the exact library policy, symbol and
+calling convention used by the semantic AST. The selected native library
+version, target-derived ABI and artifact address do not enter the declaration.
+Structured package records use Protobuf. The canonical text is the value of
+the body's Protobuf field. The logical AST encoding remains the BodyHash
+preimage and is reconstructed from the text on read.
 
-Retain arch and os in FUNCTIONS and in ImplHash according to ADR-050. Retain target selectors in BINDINGS. Same AST/signature/contract and target scope must map to a single implementation object, subject to collision checks. Different declared scopes yield different ImplHashes even when BodyHash is identical. If text representations differ only in ignored trivia or bound names, choose a deterministic canonical serialization for the immutable row; arbitrary source spellings may be separate non-semantic metadata. No conflicting payload may be stored under an existing identity. Retain historical profile encodings and identities.
+The renderer generates deterministic formatting and preserves variable and
+parameter names. Input trivia does not determine the output. The semantic
+projection normalizes bound names for BodyHash as before. Both paths
+preserve types, operands and their order, capture, effects and exact
+semantic references. Encode each exact direct reference and each required
+package interface, signature and contract in unambiguous canonical syntax
+or preserve them explicitly with the body. A package call's semantic
+requirement stays distinct from the version and implementation selected by
+the build. Recovery may validate a carried reference against the catalog
+but must never select it from a name alone.
+
+Read the record using its declared profile and supported text encoding.
+Parse and validate the body with its exact signature and references, verify
+that regenerating it yields the original text byte for byte, and recompute
+BodyHash and ImplHash before admission. This must succeed from clean Git
+without a persisted AST cache. A malformed body, noncanonical spelling,
+unsupported version, unresolved pin or mismatched identity fails closed.
+
+Retain arch and os in FUNCTIONS and in ImplHash according to ADR-050.
+Retain target selectors in BINDINGS. The same semantic identity must retain any
+already stored immutable row. A local rename can produce different text
+with the same ImplHash. It cannot replace that row's text. The storage and
+display policy for independently generated records with equal ImplHash and
+different names is open. Equal semantic projections alone do not guarantee
+equal formatted text across those records. Different declared scopes yield
+different ImplHashes even when BodyHash is identical. Preserve
+published historical codecs, identities and bytes.
 
 Equal BodyHash does not imply equal ImplHash: signatures, provided contracts, target scopes or other hash-relevant references may differ. Equal AST is not a proof of behavioral equivalence under different environments.
 
@@ -83,7 +118,7 @@ Example logical MCP response (illustrative, not final wire schema):
 }
 ```
 
-The warning is non-blocking: no special approval, override marker or forced deduplication is required to proceed. Functions with equal BodyHash but different ImplHash may coexist. For an exact ImplHash match, return/reuse the existing immutable object identity (idempotent insertion), still reporting the duplicate/reuse advisory when a new function is proposed; distinct public interfaces or bindings may reference that object. Do not create two physical objects with the same primary key. This distinction preserves the permission to author duplicates without compromising content-addressed storage. Normal verification and ChangeSet acceptance gates remain mandatory; warnings alone do not reject a ChangeSet.
+The warning is non-blocking: no special approval, override marker or forced deduplication is required to proceed. Functions with equal BodyHash but different ImplHash may coexist. For an exact ImplHash match, return/reuse the existing immutable object identity (idempotent insertion) when the stored record is unchanged, still reporting the duplicate/reuse advisory when a new function is proposed; distinct public interfaces or bindings may reference that object. Do not create two physical objects with the same primary key. This distinction preserves the permission to author duplicates without compromising content-addressed storage. Normal verification and ChangeSet acceptance gates remain mandatory; warnings alone do not reject a ChangeSet.
 
 ### Implementation and acceptance
 
