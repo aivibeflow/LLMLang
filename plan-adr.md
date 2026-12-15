@@ -20,7 +20,7 @@ for historical implementation details and measurements.
 A successful conformance test does not enable production adoption.
 Recheck U140 and U145 on every intended final candidate.
 
-Task totals by recorded status — 73 DONE, 70 PARTIAL, 4 NOT VERIFIED.
+Task totals by recorded status — 74 DONE, 69 PARTIAL, 4 NOT VERIFIED.
 
 ## Release and development scope
 
@@ -63,7 +63,7 @@ do not block regeneration of current development packages.
 | 016 | Integrate the new ImplHash formula using FunctionSignatureHash, BodyHash, ProvidedContractHash and target scope. Preserve the ADR-050 rules for portable, partially restricted and target-specific functions. | Identical bodies with different target scopes have the same BodyHash but different ImplHash values. | DONE | Portable, architecture-only, OS-only and fully restricted scopes share one BodyHash and produce distinct ImplHash values with fixed signature and contract. [semantic_identity.rs](draft/src/library/semantic_identity.rs) `canonical_scalar_and_target_scope_vectors` [graph.rs](draft/build/library/tests/graph.rs) `a_binding_cannot_widen_or_contradict_a_unified_function_scope` | 015 | library/canonical_ast.rs, semantic_identity.rs, unified_imports.rs; frontend and identity tests |
 | 017 | Create fixed canonical hash test vectors for ASTs, BodyHash and ImplHash. Cover name normalization, scope, shadowing, capture, semantic references, foreign declarations, ownership and target scopes. | The hash vectors are reproducible across platforms, field orders and Toolchain runs. | PARTIAL | Independent SHA-256 vectors cover capture and target scopes, but AG-7 still requires cross-toolchain checks for function, version and stamped records. [canonical_ast.rs](draft/src/library/canonical_ast.rs) `await_and_capture_hash_vectors_match_independent_sha256` [semantic_identity.rs](draft/src/library/semantic_identity.rs) [implementation-073-075-unified-profile.md](draft/adr/implementation-073-075-unified-profile.md) | 016 | library/canonical_ast.rs, semantic_identity.rs, unified_imports.rs; frontend and identity tests |
 | 018 | Check semantic equivalence between the old frontend representation and the new canonical AST on existing programs. | All supported programs pass without any detected change in semantics. | PARTIAL | Shared SIMD loads and two generic tail matches agree with the historical emitter. Of 684 bodies, 503 agree, 158 lack a comparison and 23 are unsupported by the historical frontend. Ten declarations require separate ABI evidence. [simd_projection.rs](draft/src/server/simd_projection.rs) [stdlib_projection.rs](draft/src/server/stdlib_projection.rs) [package_equivalence_snapshot.json](draft/build/server/tests/fixtures/package_equivalence_snapshot.json) | 017 | library/canonical_ast.rs, semantic_identity.rs, unified_imports.rs; frontend and identity tests |
-| 019 | **ADR-075.** Inventory every existing SPG object type involved in package publication. Define the complete set of semantic roots and the rules for selected object membership. Account separately for internal functions, structures, constants, static variables, contracts, exports and lifecycle roots. | The membership specification omits no semantically significant objects. | PARTIAL | Selection follows internal calls, contracts, structures, constants and static roots across targets, but callback and lifecycle dependencies remain incomplete. [graph_membership.rs](draft/src/library/graph_membership.rs) `selected_manifest_from_graph` [graph.rs](draft/build/library/tests/graph.rs) `callback_references_fail_closed_until_ag3` | 005,006 | library/selected_manifest.rs, graph.rs, graph_membership.rs; server/publication.rs; catalog/publication design |
+| 019 | **ADR-075.** Inventory every existing SPG object type involved in package publication. Define the complete set of semantic roots and the rules for selected object membership. Account separately for internal functions, structures, constants, static variables, contracts, exports and lifecycle roots. | The membership specification omits no semantically significant objects. | DONE | The [membership inventory](plan-adr.md#publication-membership-inventory-019) covers all 17 tables, five explicit root kinds, callback and lifecycle roles and exclusions. U035, U045 and U057 track implementation gaps. [selected_manifest.rs](draft/src/library/selected_manifest.rs) [graph_membership.rs](draft/src/library/graph_membership.rs) [publication.rs](draft/src/server/publication.rs) | 005,006 | library/selected_manifest.rs, graph.rs, graph_membership.rs; server/publication.rs; catalog/publication design |
 | 020 | Specify the canonical representation of SelectedManifest. Define the exact fields and keys for each record type, sorting, identical-duplicate removal, conflict handling and exclusion of derived fields. | SelectedManifest has a strict versioned schema and does not rely on arbitrary JSON objects. | DONE | The typed v1 schema sorts entries, collapses identical duplicates, rejects conflicting keys and excludes provider pins and the enclosing version from the digest. [selected_manifest.rs](draft/src/library/selected_manifest.rs) `SelectedManifest` [graph_membership.rs](draft/src/library/graph_membership.rs) `validate_membership_closure` | 019 | library/selected_manifest.rs, graph_membership.rs, graph.rs; server/publication.rs; catalog/publication design |
 | 021 | Specify the distinction between VersionHash, Snapshot ID, Content Hash, BodyHash, ImplHash and verification context identity. Define which changes affect each identity. Do not change historical formulas. | A table of identity dependencies is saved. Cycles and self-reference are excluded. | DONE | The identity table separates all six dependency sets and excludes the final snapshot identifier from the proof preimage to avoid self-reference. [plan-adr.md](plan-adr.md) [implementation-073-075-unified-profile.md](draft/adr/implementation-073-075-unified-profile.md) | 020 | library/selected_manifest.rs, graph.rs; catalog/publication design |
 | 022 | Specify exact resolution against the current unified snapshot and explicit restoration for supported replay. | Version pins check against active contents. A receipt alone cannot replay a superseded snapshot. Restoring all exact inputs permits replay within the supported profile. | DONE | The exact resolution policy checks current contents against pins and requires restoration of all superseded inputs for replay, including the provider closure. [plan-adr.md](plan-adr.md) [publication.rs](draft/src/server/publication.rs) | 021 | library/selected_manifest.rs, graph.rs; catalog/publication design |
@@ -282,19 +282,20 @@ also requires exact U64 literals, subtraction and ordered early exits.
 
 ## Publication membership inventory (019)
 
-The current publication path writes the program metadata and the tables defined by the
-[SPG library](draft/src/library/spg.rs), [logical graph rows](draft/src/library/graph.rs)
-and [physical records](draft/src/library/record.rs). The
-[server](draft/src/server/lib.rs) hashes the complete program for its historical Snapshot
-ID. The [authoring selection](draft/src/server/changes.rs) stores a version label, an
-optional entry implementation and version-scoped bindings. This inventory maps those
-inputs to the planned ADR-075 projection. Graph-based membership and validation still
-need implementation.
+The [unified profile](draft/adr/implementation-073-075-unified-profile.md)
+has 17 tables. The [server](draft/src/server/publication.rs) collects the
+candidate's own publication selection across targets. The
+[library](draft/src/library/graph_membership.rs) follows typed dependencies
+to a fixed point and checks the result against the stored manifest. The
+[graph](draft/src/library/graph.rs) exposes the resulting direct membership
+links. Historical labels and binding digests remain inputs only to their
+original readers and applicable migrations.
 
 | Current table or input | Admission to the selected manifest |
 | --- | --- |
-| FUNCTIONS and INTERFACES | Include exact selected local implementation and interface hashes. Include internal implementations reached through exact calls, callbacks and required lifecycle edges, plus explicitly published implementations and interfaces. Validate the immutable rows and every semantic edge. |
-| FUNCTION_SIGNATURES | Follow the exact signature hash of each selected implementation. Validate referenced signature content before publication. The selected implementation identity already commits to its signature hash. |
+| FUNCTIONS | Start with the entry and all bound implementations. Include internal callees reached through admitted call references with their exact required contracts. For each implementation follow its provided contract, signature and typed body references. A verification obligation alone cannot select a callee. |
+| INTERFACES | Include each bound or exported interface and local interface requirements reached through package calls, including the calls in a `syscall_adapter`. Follow the exact public contract and signature. Keep the resolved provider's implementation in its own package. |
+| FUNCTION_SIGNATURES | Validate and follow the signature of every selected function and interface, including referenced type revisions. The referring identity already commits to the signature hash. |
 | BINDINGS | Include every selected target tuple of interface hash, architecture, OS and implementation hash. Both referenced objects use exact admitted identities. The enclosing version is stamped after hashing. |
 | STRUCTURES, STRUCTURE_TYPES and STRUCTURE_LAYOUTS | Include selected exact structure implementation hashes, including internal types and types selected for publication. For exact layouts, follow each selected type hash to its exact layout hash and structure implementation. A selected type or layout used through another semantic reference must have an exact committing path in the manifest, or be recorded as its own typed root. |
 | STRUCTURE_BINDINGS | Include the selected structure name, target ABI profile and exact type hash in the adopting profile. Resolve historical profile-specific structure selections before projecting them. |
@@ -304,16 +305,51 @@ need implementation.
 | EXPORTS | Include each selected native export's exact interface hash and full semantic declaration. Follow its corresponding binding and ABI/type dependencies. |
 | VERSIONS | Reconstruct the unversioned manifest first. The resulting digest keys VERSIONS and supplies the foreign key for bindings, structure bindings and exports. Historical version labels and binding digests are migration inputs. |
 | VERIFICATION_OBLIGATIONS and VERIFICATION_RUNS | Preserve required verification and evidence independently of the selected manifest. Contract requirements and exact references stay in the committed semantic objects. Proof runs, certificates and review history do not enter VersionHash. |
-| Language profile and entry selection | Preserve semantic language/profile identity, including the language component registry identity when relevant. Commit the selected entry as a typed root declaring its role and exact implementation hash. Unbound published functions, constants or types must be explicit selections. |
-| Static and lifecycle inputs | STATIC_VARIABLES is specified by ADR-062 and has no current production table in this branch. When admitted, include selected static variable hashes and their exact initializer/type dependencies. Follow semantic startup, cleanup, drop and callback selections. Any independently selected lifecycle role must be a typed root if its identity is not committed through a selected definition. |
+| STATIC_VARIABLES | The server selects every declared row explicitly. Its static variable hash commits to the name, exact structure implementation, canonical initializer, owning package and language profile. Follow nested structure dependencies. Runtime writes stay outside VersionHash. |
+| Language profile and entry selection | Use the manifest's language version for `profile`. Record at most one entry as a typed root with an exact selected implementation. An unbound, unreachable function carries no independent root role. |
 
-Take the union of selected members across all target bindings. Each selected member must
-exist under its exact identity and satisfy visibility and profile constraints. Traverse
-semantic dependencies to closure, including role-specific edges such as cleanup and
-initialization. Reuse an existing committing path when a validated selected object
-already commits to a dependency. Record independent roots explicitly so an importer can
-reconstruct the same unversioned selection. Historical or unreachable catalog objects
-outside the selection do not contribute to VersionHash.
+Primitive calls resolve against the toolchain registry. Follow the
+operands and contract references in the admitted definition. Registry
+entries and resolved native artifacts are external verification inputs.
+They do not create local publication rows. Under
+[ADR-075](draft/adr/075-content-addressed-binding-versions.md),
+description metadata and caller derivations stay outside VersionHash.
+Verbatim user requests remain part of the selected contract records.
+
+### Recovering the selection
+
+1. Recover the five possible [root kinds](draft/src/library/selected_manifest.rs)
+   from `roots`. The server supplies the entry when present and selects
+   every constant when the functions table is empty. The library can also
+   recover independent structure type, structure layout and contract
+   request roots. Those three roles have no independent server authoring
+   operation yet.
+2. Read the selected static hashes and all three stamped tuple collections.
+   Check equality against the binding, structure binding and export rows
+   in both directions. Include every declared import slot, even if a
+   particular build never reaches it.
+3. Traverse local semantic edges. Require each reference to resolve under
+   its exact identity, visibility rules and profile. When following a contract backwards,
+   include only its owning rules. Ignore incoming calls, publication
+   navigation links and verification evidence. Never promote a claimed
+   implementation, interface or structure to a root to make the check pass.
+4. Require the exact canonical projection to match the claim. A missing
+   member, a changed request text or a surplus unreachable member fails
+   validation. Additional unselected rows may change Snapshot ID while
+   leaving VersionHash unchanged.
+
+### Lifecycle and callback dependencies
+
+| Role | Required membership | Current boundary |
+| --- | --- | --- |
+| Startup | Select the entry and every declared static. Trace its exact structure and all nested fields needed for initialization. | The [initializer checker](draft/src/library/structure_layout.rs) admits closed literals and rejects unsupported contract and cleanup obligations. No initializer function is implied by a literal. |
+| Callback or indirect target | Preserve the callable's signature, required contract, captures and referenced objects. Follow statically resolved local targets and their contracts. Keep external targets behind their caller-owned requirements and import slots. A parameter position alone cannot select an implementation. Reject publication when the required local dependencies cannot be determined. | [Graph admission](draft/build/library/tests/graph.rs) rejects `callback_call` pending U035. The [ADR-077](draft/adr/077-checked-callback-contract-syntax.md) type pin needs separate wire support. Equality of a projected body in U018 does not admit it for publication. |
+| Cleanup, destructor or shutdown | Follow dependencies from each reached owner, including nested resources, through the selected operation, target binding, implementing function and required contract. Include cleanup paths even when ordinary execution never calls them. A local operation name alone cannot identify the implementation. | The [native emitter](draft/src/server/native_record.rs) uses resolved cleanup providers. Full unified closure through those providers remains open under U045 and U057. |
+| Independent lifecycle operation | A role outside any selected definition requires an explicit typed root recording the role and exact subject. | The five current tags do not encode a separate shutdown or registration hook. A new role requires a schema extension and admission checks before use. |
+
+The [profile tests](draft/build/library/tests/unified_profile.rs) exercise
+all 17 tables. The [server lifecycle tests](draft/src/server/publication.rs)
+check exact nested structure membership and insertion-order independence.
 
 
 ## Selected manifest schema (020)

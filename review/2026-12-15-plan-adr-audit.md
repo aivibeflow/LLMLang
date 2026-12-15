@@ -5,6 +5,11 @@ on [PR #1069](https://github.com/aivibeflow/LLMLang/pull/1069).
 Keep the PR in draft. Required CI passed, but the active packages,
 equivalence checks and clean bootstrap still block adoption.
 
+After the [implementation follow-up](#implementation-follow-up) and
+[membership inventory](#membership-inventory), the plan records **74 DONE,
+69 PARTIAL and 4 NOT VERIFIED**. The baseline counts below describe the
+audited revision. U140 and U145 remain specific to the tested revision.
+
 ## Method and result
 
 For each row of [the plan](../plan-adr.md) we checked the stated outcome
@@ -167,6 +172,25 @@ suite passed all 578 tests including ignored cases. Its syscall report
 matched the [prior CI artifact](https://github.com/aivibeflow/LLMLang/actions/runs/49496508808/artifacts/16858272261)
 byte for byte. The Stage 0 probe reproduced the output and checked the
 default daemon's refusal. The conformance profile remains opt-in.
+
+### Membership inventory
+
+The [U019 inventory](../plan-adr.md#publication-membership-inventory-019)
+now covers the 15 common tables, IMPORTS and STATIC_VARIABLES. The
+[registered table set](../draft/build/library/tests/unified_profile.rs)
+matches those 17 names exactly. The five
+[SemanticRoot variants](../draft/src/library/selected_manifest.rs) agree
+with the manifest schema. Selected static hashes and stamped tuples are
+separate inputs. An internal callee enters through a typed reference.
+An unreachable implementation cannot become a root merely by appearing
+in the claimed list.
+
+U019 is complete as an inventory and membership specification. The
+independent review and 12 focused tests covered the table set, explicit
+roots, repeated stamps, both directions of membership, nested static
+initialization, order independence and rejection of unsupported callbacks.
+U035, U045 and U057 remain partial. General callback targets and cleanup
+providers still need implementation and end-to-end coverage.
 
 ### Version record boundary
 
