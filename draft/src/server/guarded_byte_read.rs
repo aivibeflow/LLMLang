@@ -16,6 +16,7 @@ pub(super) fn covers(signature: &Value) -> bool {
             match types.as_slice() {
                 [Some("ByteSlice"), Some("I32")] => signature["result"] == "I32",
                 [Some("ByteSlice")] | [Some("ByteSlice"), Some("Bool")]
+                | [Some("ByteSlice"), Some("USize")]
                 | [Some("ByteSlice"), Some("USize"), Some("USize")] => {
                     signature["result"] == "Bool"
                 }
@@ -78,6 +79,15 @@ fn bounded_range(signature: &Value, range: GuardedByteRange<'_>) -> Result<syn::
                 let __width = __prefix.len();
                 if __bytes.len() <= __width { return Ok(false); }
                 Ok(&__bytes[..__width] == __prefix)
+            }))
+        }
+        (GuardedByteRange::OpenSuffix(bytes), Some(2)) => {
+            let literal = syn::LitByteStr::new(bytes, proc_macro2::Span::call_site());
+            let start = parameter(signature, 1)?;
+            Ok(syn::parse_quote!({
+                let (__bytes, __start) = (#input, #start);
+                if __start > __bytes.len() as u64 { return Ok(false); }
+                Ok(&__bytes[__start as usize..] == #literal)
             }))
         }
         (GuardedByteRange::Bounded(bytes), Some(3)) => {

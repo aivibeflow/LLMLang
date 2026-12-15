@@ -128,12 +128,23 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
     if primitive_name(row)?.is_some() {
         return Ok(row["canonical_body"].clone());
     }
+    if super::unit_simd_store::checked_row(package, row)?.is_some() {
+        return Ok(row["canonical_body"].clone());
+    }
     if checked_byte_read(package, row)?.is_some() || checked_owned_byte_vec(package, row)?.is_some() {
         // The structural check discharges the range and ownership obligations.
         // These bodies have no call references and stay outside scalar IR.
         return Ok(row["canonical_body"].clone());
     }
     let signature = package.function_signature(row).map_err(validation)?.typed;
+    if super::byte_search::covers(&signature) {
+        super::byte_search::check_row(package, row, &signature)?;
+        return Ok(row["canonical_body"].clone());
+    }
+    if super::byte_update::covers(&signature) {
+        super::byte_update::check_row(package, row, &signature)?;
+        return Ok(row["canonical_body"].clone());
+    }
     if super::bounded_byte_append::covers(&signature) {
         super::bounded_byte_append::row_byte(package, row, &signature)?;
         return Ok(row["canonical_body"].clone());

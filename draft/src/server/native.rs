@@ -3444,6 +3444,9 @@ fn lower_body(
         // converter output is compiled, never source text (plan item 037).
         // The pins replay the same callee target checks the scalar path
         // applies, so the exact-call admission stays profile-independent.
+        if let Some([destination, value]) = super::unit_simd_store::checked_row(package, row)? {
+            return Ok((parse_quote!({ *#destination = #value.to_array(); Ok(()) }), BTreeSet::new()));
+        }
         if let Some(body) = super::unified_source::checked_byte_read(package, row)? {
             return Ok((body, BTreeSet::new()));
         }
@@ -3460,6 +3463,23 @@ fn lower_body(
             return Ok((body, BTreeSet::new()));
         }
         let signature = package.function_signature(row).map_err(validation)?.typed;
+        let byte_search = super::byte_search::covers(&signature);
+        if byte_search || super::byte_update::covers(&signature) {
+            let implementation = row["impl_hash"].as_str().expect("admitted implementation");
+            if !bindings.interfaces.get(implementation).is_some_and(|catalog| {
+                slice_len_is_intrinsic(&package.manifest.language_version, catalog)
+            }) {
+                return Err(validation("the byte operation requires intrinsic slice length in its exact call catalog"));
+            }
+            let body = if byte_search {
+                super::byte_search::check_row(package, row, &signature)?;
+                super::byte_search::lower(&signature)?
+            } else {
+                super::byte_update::check_row(package, row, &signature)?;
+                super::byte_update::lower(&signature)?
+            };
+            return Ok((body, BTreeSet::new()));
+        }
         if super::bounded_byte_append::covers(&signature) {
             let implementation = row["impl_hash"].as_str().expect("admitted implementation");
             if !bindings.interfaces.get(implementation).is_some_and(|catalog| {
@@ -4546,10 +4566,13 @@ pub(super) fn lower(
         let primitive = super::unified_source::primitive_name(row)?;
         let wrapper = primitive.is_some();
         let unified = !wrapper && super::unified_source::is_unified_row(package, row);
-        let native_type = |kind: &Value, parameter| {
+        let native_type = |kind: &Value, parameter: bool| {
             if unified && kind == "USize" {
                 // The source size type has a fixed width independent of the host.
                 return Ok(parse_quote!(u64));
+            }
+            if unified && !parameter && kind == "Option<USize>" {
+                return Ok(parse_quote!(Option<u64>));
             }
             signature_rust_type(version, kind, parameter, &variables)
         };

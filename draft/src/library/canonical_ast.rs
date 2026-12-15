@@ -185,11 +185,9 @@ pub enum BodyType {
     /// the body surface has no historical iterator spellings, so no collapse
     /// form exists.
     Iterator { element: Box<BodyType>, role: Option<BorrowRole> },
-    /// The no-value payload: the ok payload of the allocation push result
-    /// (`Result<Unit, U8>` in the hosted profile). The unit surface is
-    /// admitted only as a sum payload — a unit binding, parameter or result
-    /// fails closed, and the `ok` constructor cannot produce it because no
-    /// value exists to carry; only the push operation produces a unit ok.
+    /// The no-value payload of allocation push and the result of a store.
+    /// An admitted standalone store completes with Unit. Bindings,
+    /// parameters and explicit construction of a Unit value fail closed.
     Unit,
     /// Outcome surfaces confined to the registered primitive wrappers
     /// (PC-8..10). None is a general-purpose scalar or sum payload.
@@ -2013,11 +2011,11 @@ pub struct LoopMeasure {
     pub direction: LoopDirection,
 }
 
-/// How the counter moves toward the bound. Increment 1 admits exactly the
-/// increment-to-bound direction; other directions are later increments.
+/// The existing counted loop or a midpoint loop measured by upper minus
+/// lower. For the latter, counter and bound identify those two endpoints.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
-pub enum LoopDirection { IncrementToBound }
+pub enum LoopDirection { IncrementToBound, ShrinkMidpointInterval }
 
 /// One arm pattern of a statement match. Constructor payloads are nested
 /// patterns; the payload spelling is mandatory for `some`, `ok` and `err`.
@@ -3197,11 +3195,10 @@ fn normalize_statement(
             }
             let condition = normalize_expr(condition, scopes, next, &mut hoisted)?;
             let body = normalize_block(body, scopes, next)?;
-            let (counter, bound) = loop_measure(&condition, &body)?;
             Statement::While {
+                measure: loop_measure(&condition, &body)?,
                 condition,
                 body,
-                measure: LoopMeasure { counter, bound, direction: LoopDirection::IncrementToBound },
             }
         }
         AuthoredStatement::For { iterator, pattern, body } => {
@@ -3323,10 +3320,12 @@ fn authored_statements_contain_loops(statements: &[AuthoredStatement]) -> bool {
 /// level of the body, the condition contains exactly one comparison of the
 /// counter with the bound under an operator a growing counter eventually
 /// falsifies, the counter is assigned nowhere else, and no binding the bound
-/// references is assigned anywhere in the body. Every other shape fails
-/// closed with the precise reason. Returns the counter identifier and the
-/// bound expression.
-fn loop_measure(condition: &Expression, body: &[Statement]) -> Result<(u32, Expression)> {
+/// references is assigned anywhere in the body. The separate midpoint
+/// shape carries the two endpoints of a decreasing interval.
+fn loop_measure(condition: &Expression, body: &[Statement]) -> Result<LoopMeasure> {
+    if let Some(measure) = midpoint_interval(condition, body) {
+        return Ok(measure);
+    }
     // The increment candidates: every top-level `counter = counter + 1`
     // (either operand order; the type match is the expression typing's job).
     let mut candidates = BTreeSet::new();
@@ -3375,7 +3374,63 @@ fn loop_measure(condition: &Expression, body: &[Statement]) -> Result<(u32, Expr
             "a counted while bound must not be assigned in its body",
         ));
     }
-    Ok((*counter, bound.clone()))
+    Ok(LoopMeasure { counter: *counter, bound: bound.clone(), direction: LoopDirection::IncrementToBound })
+}
+
+fn midpoint_interval(condition: &Expression, body: &[Statement]) -> Option<LoopMeasure> {
+    let Expression::Compare { operator: Comparison::Less, left, right } = condition else {
+        return None;
+    };
+    let (Expression::Binding { id: low }, Expression::Binding { id: high }) =
+        (left.as_ref(), right.as_ref())
+    else {
+        return None;
+    };
+    let [
+        Statement::Let { id: midpoint, ty: BodyType::Scalar(ScalarType::Usize), initializer },
+        prelude @ ..,
+        Statement::If { then_branch: increase, else_branch, .. },
+    ] = body
+    else {
+        return None;
+    };
+    let [Statement::If { then_branch: decrease, else_branch: found, .. }] = else_branch.as_slice()
+    else {
+        return None;
+    };
+    let binding = |id| Box::new(Expression::Binding { id });
+    let integer = |value: &str| Box::new(Expression::Integer {
+        ty: ScalarType::Usize,
+        value: value.into(),
+    });
+    let arithmetic = |operator, left, right| {
+        Box::new(Expression::CheckedArithmetic { operator, left, right })
+    };
+    let width = arithmetic(CheckedArithmetic::Subtract, binding(*high), binding(*low));
+    let half = arithmetic(CheckedArithmetic::Divide, width, integer("2"));
+    let middle = arithmetic(CheckedArithmetic::Add, binding(*low), half);
+    let update = |id, value| Statement::Assign { place: Place::Local { id }, value };
+    let advance = arithmetic(CheckedArithmetic::Add, binding(*midpoint), integer("1"));
+    if low == high
+        || initializer != middle.as_ref()
+        || !prelude.iter().all(|item| matches!(item, Statement::Let { .. }))
+        || increase.as_slice() != &[update(*low, *advance)]
+        || decrease.as_slice() != &[update(*high, *binding(*midpoint))]
+        || !matches!(found.last(), Some(Statement::Return { .. } | Statement::Fail { .. }))
+        || loop_body_reaches(found, |item| matches!(item, Statement::Continue))
+        || local_assign_count(body, *low) != 1
+        || local_assign_count(body, *high) != 1
+        || local_assign_count(body, *midpoint) != 0
+    {
+        return None;
+    }
+    // At low < high, low <= midpoint < high. Each continuing edge
+    // therefore preserves endpoint order and strictly decreases high-low.
+    Some(LoopMeasure {
+        counter: *low,
+        bound: right.as_ref().clone(),
+        direction: LoopDirection::ShrinkMidpointInterval,
+    })
 }
 
 /// Whether one expression is the increment-by-one form of the counter: the
@@ -3571,17 +3626,20 @@ fn exits_unconditionally(items: &[Statement]) -> bool {
 /// `break` outside a loop fails closed, so no break can cross a closure
 /// boundary either.
 fn loop_body_reaches_break(statements: &[Statement]) -> bool {
+    loop_body_reaches(statements, |statement| matches!(statement, Statement::Break))
+}
+
+fn loop_body_reaches(statements: &[Statement], is_control: fn(&Statement) -> bool) -> bool {
     statements.iter().any(|statement| match statement {
-        Statement::Break => true,
-        Statement::Block { statements } => loop_body_reaches_break(statements),
+        Statement::Block { statements } => loop_body_reaches(statements, is_control),
         Statement::If { then_branch, else_branch, .. } => {
-            loop_body_reaches_break(then_branch) || loop_body_reaches_break(else_branch)
+            loop_body_reaches(then_branch, is_control) || loop_body_reaches(else_branch, is_control)
         }
         Statement::Match { arms, .. } => arms.iter()
-            .any(|arm| loop_body_reaches_break(&arm.statements)),
-        // A break inside a nested loop binds to that nested loop.
+            .any(|arm| loop_body_reaches(&arm.statements, is_control)),
+        // Control flow inside a nested loop binds to that loop.
         Statement::While { .. } | Statement::For { .. } | Statement::Loop { .. } => false,
-        _ => false,
+        _ => is_control(statement),
     })
 }
 
@@ -4068,7 +4126,7 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
         }
         Expression::Compare { operator, left, right } => {
             let range_equality = matches!(operator, Comparison::Equal | Comparison::NotEqual)
-                && matches!(left.as_ref(), Expression::RangeSlice { end: Some(_), .. })
+                && matches!(left.as_ref(), Expression::RangeSlice { .. })
                 && matches!(right.as_ref(), Expression::Binding { .. });
             let left = expr_type(left, active, next)?;
             let right = expr_type(right, active, next)?;
@@ -6782,9 +6840,7 @@ fn validate_block(
                 // and must match the stored measure exactly: the counter,
                 // the bound and the direction are identity fields the wire
                 // cannot disconnect from the shape they commit to.
-                let (counter, bound) = loop_measure(condition, body)?;
-                if counter != measure.counter || bound != measure.bound
-                    || measure.direction != LoopDirection::IncrementToBound
+                if &loop_measure(condition, body)? != measure
                 {
                     return Err(invalid("loop measure does not match its condition and body"));
                 }
@@ -6898,6 +6954,27 @@ fn validate_block(
 }
 
 impl ScalarBody {
+    /// An ordinary standalone SIMD store falls through after the one
+    /// effect. The enclosing signature must supply the exclusive borrow.
+    pub fn unit_simd_store(&self) -> Option<(ScalarType, u64)> {
+        if self.result != BodyType::Unit
+            || self.callable_form != ScalarCallableForm::Ordinary
+            || self.callable_kind != ScalarCallableKind::Synchronous
+        {
+            return None;
+        }
+        let [Statement::Discard { value: Expression::SimdStore { ty, destination, value } }] =
+            self.statements.as_slice()
+        else { return None };
+        let [BodyType::Array { element, length }, vector] = self.parameters.as_slice()
+        else { return None };
+        let (lane, lanes) = ty.simd_vector()?;
+        (*vector == *ty && **element == BodyType::Scalar(lane) && *length == lanes
+            && matches!(destination.as_ref(), Expression::Binding { id: 0 })
+            && matches!(value.as_ref(), Expression::Binding { id: 1 }))
+        .then_some((lane, lanes))
+    }
+
     pub fn normalize(parameters: &[(String, BodyType)], result: BodyType, statements: &[AuthoredStatement]) -> Result<Self> {
         Self::normalize_with_callable_kind(parameters, result, statements, ScalarCallableKind::Synchronous)
     }
@@ -7025,8 +7102,11 @@ impl ScalarBody {
         if matches!(self.result, BodyType::Callable { .. }) {
             return Err(invalid("callback types are not admitted as body results"));
         }
-        if self.parameters.iter().any(|ty| *ty == BodyType::Unit) || self.result == BodyType::Unit {
-            return Err(invalid("the unit surface carries no value and stays off binding, parameter and result surfaces"));
+        let unit_store = self.unit_simd_store().is_some();
+        if self.parameters.iter().any(|ty| *ty == BodyType::Unit)
+            || (self.result == BodyType::Unit && !unit_store)
+        {
+            return Err(invalid("Unit results require a complete standalone SIMD store"));
         }
         if self.callable_form == ScalarCallableForm::OverflowOption {
             fn arithmetic_operand(expr: &Expression) -> bool {
@@ -7056,7 +7136,9 @@ impl ScalarBody {
         let mut next = BindingIds::default();
         let mut active = BTreeMap::new();
         for ty in &self.parameters { active.insert(next_id(&mut next)?, ty.clone()); }
-        if !validate_block(&self.statements, &mut active, &mut next, &self.result, None, &mut 0, false)? {
+        if !validate_block(&self.statements, &mut active, &mut next, &self.result, None, &mut 0, false)?
+            && !unit_store
+        {
             return Err(invalid("scalar body must exit on every path"));
         }
         Ok(())
@@ -15871,6 +15953,66 @@ mod guard_let_else_tests {
                 failure.to_string().contains("assignment to an undeclared binding"),
                 "{failure}"
             );
+        }
+
+        #[test]
+        fn midpoint_measure_requires_progress_on_both_continuing_edges() {
+            let comparison = |operator, left, right| AuthoredExpression::Compare {
+                operator, left: Box::new(left), right: Box::new(right),
+            };
+            let arithmetic = |operator, left, right| AuthoredExpression::CheckedArithmetic {
+                operator, left: Box::new(left), right: Box::new(right),
+            };
+            let assign = |local: &str, value| AuthoredStatement::Assign {
+                place: AuthoredPlace::Local(local.into()), compound: None, value,
+            };
+            let program = |advance, exit| vec![
+                let_binding("low", usize_type(), usize_literal(0)),
+                let_binding("high", usize_type(), name("n")),
+                AuthoredStatement::While {
+                    condition: comparison(Comparison::Less, name("low"), name("high")),
+                    body: vec![
+                        let_binding("mid", usize_type(), arithmetic(
+                            CheckedArithmetic::Add, name("low"), arithmetic(
+                                CheckedArithmetic::Divide, arithmetic(
+                                    CheckedArithmetic::Subtract, name("high"), name("low"),
+                                ), usize_literal(2),
+                            ),
+                        )),
+                        AuthoredStatement::If {
+                            condition: comparison(Comparison::Less, name("mid"), name("target")),
+                            then_branch: vec![assign("low", advance)],
+                            else_branch: vec![AuthoredStatement::If {
+                                condition: comparison(Comparison::Less, name("target"), name("mid")),
+                                then_branch: vec![assign("high", name("mid"))],
+                                else_branch: exit,
+                            }],
+                        },
+                    ],
+                },
+                ret(name("low")),
+            ];
+            let normalize = |source: &[AuthoredStatement]| ScalarBody::normalize(
+                &[("n".into(), usize_type()), ("target".into(), usize_type())],
+                usize_type(), source,
+            );
+            let step = || arithmetic(CheckedArithmetic::Add, name("mid"), usize_literal(1));
+            let mut checked = normalize(&program(step(), vec![ret(name("mid"))])).unwrap();
+            let Statement::While { measure, .. } = &mut checked.statements[2] else {
+                panic!("expected the measured loop");
+            };
+            assert_eq!(measure.counter, 2);
+            assert_eq!(measure.bound, Expression::Binding { id: 3 });
+            assert_eq!(measure.direction, LoopDirection::ShrinkMidpointInterval);
+            measure.direction = LoopDirection::IncrementToBound;
+            assert!(checked.validate().is_err());
+            assert!(normalize(&program(name("mid"), vec![ret(name("mid"))])).is_err());
+            let nested_continue = AuthoredStatement::If {
+                condition: comparison(Comparison::Equal, name("target"), name("mid")),
+                then_branch: vec![AuthoredStatement::Continue],
+                else_branch: vec![],
+            };
+            assert!(normalize(&program(step(), vec![nested_continue, ret(name("mid"))])).is_err());
         }
 
         /// Every structural measure rule fails closed with its precise

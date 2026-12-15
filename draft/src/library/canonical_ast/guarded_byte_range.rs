@@ -8,6 +8,7 @@ use super::{
 pub enum GuardedByteRange<'a> {
     ProperPrefix(&'a [u8]),
     Bounded(&'a [u8]),
+    OpenSuffix(&'a [u8]),
 }
 
 impl<'a> GuardedByteRange<'a> {
@@ -59,7 +60,12 @@ impl<'a> GuardedByteRange<'a> {
                     });
                     // A zero lower bound is ordered even for an empty literal.
                     let guard = compare(Comparison::LessOrEqual, length(0), end.clone());
-                    ((1, prefix), zero, end, guard, rest)
+                    ((1, prefix), zero, Some(end), guard, rest)
+                }
+                ([start], [prefix, rest @ ..]) if *start == word => {
+                    let start = binding(1);
+                    let guard = compare(Comparison::Greater, start.clone(), length(0));
+                    ((2, prefix), start, None, guard, rest)
                 }
                 ([start, end], [prefix, rest @ ..]) if *start == word && *end == word => {
                     let start = binding(1);
@@ -68,7 +74,7 @@ impl<'a> GuardedByteRange<'a> {
                         compare(Comparison::Greater, start.clone(), end.clone()),
                         compare(Comparison::Greater, end.clone(), length(0)),
                     );
-                    ((3, prefix), start, end, guard, rest)
+                    ((3, prefix), start, Some(end), guard, rest)
                 }
                 _ => return None,
             };
@@ -99,7 +105,7 @@ impl<'a> GuardedByteRange<'a> {
             Box::new(Expression::RangeSlice {
                 base: binding(0),
                 start: range_start,
-                end: Some(range_end),
+                end: range_end,
             }),
             binding(literal_id),
         );
@@ -124,11 +130,12 @@ impl<'a> GuardedByteRange<'a> {
         if rest != expected {
             return None;
         }
-        Some(if literal_id == 1 {
-            Self::ProperPrefix(bytes)
-        } else {
-            Self::Bounded(bytes)
-        })
+        match body.parameters.len() {
+            1 => Some(Self::ProperPrefix(bytes)),
+            2 => Some(Self::OpenSuffix(bytes)),
+            3 => Some(Self::Bounded(bytes)),
+            _ => None,
+        }
     }
 }
 

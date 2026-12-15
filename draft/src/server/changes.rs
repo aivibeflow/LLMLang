@@ -1448,6 +1448,27 @@ fn put_unified_function(
     if let Some(ast) = super::unified_source::project_primitive(source, &parsed.typed, provided)? {
         return stage_unified_function(package, parsed, ast, provided, (arch, os));
     }
+    if parsed.typed["result"] == "Unit" {
+        let body = super::unit_simd_store::project(package, &parsed.typed, source)?;
+        super::unit_simd_store::check(package, &parsed.typed, &body, provided, (arch, os))?;
+        let ast = serde_json::to_value(llmlang_spg::canonical_ast::AstEnvelope {
+            encoding_version: 1, body,
+        })?;
+        return stage_unified_function(package, parsed, ast, provided, (arch, os));
+    }
+    let byte_search = super::byte_search::covers(&parsed.typed);
+    if byte_search || super::byte_update::covers(&parsed.typed) {
+        let body = super::callable_source::project_guarded_byte_read(package, parsed.clone(), source)?;
+        if byte_search {
+            super::byte_search::check(package, &parsed.typed, &body, provided)?;
+        } else {
+            super::byte_update::check(package, &parsed.typed, &body, provided)?;
+        }
+        let ast = serde_json::to_value(llmlang_spg::canonical_ast::AstEnvelope {
+            encoding_version: 1, body,
+        })?;
+        return stage_unified_function(package, parsed, ast, provided, (arch, os));
+    }
     if super::guarded_byte_read::covers(&parsed.typed) {
         let body = super::callable_source::project_guarded_byte_read(package, parsed.clone(), source)?;
         super::guarded_byte_read::checked_lowering(package, provided, &parsed.typed, &body)?;

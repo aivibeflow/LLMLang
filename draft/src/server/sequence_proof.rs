@@ -1612,6 +1612,8 @@ pub(super) fn buffer_proof_requirements<'a>(
                         || predicate.starts_with("copies_sequence(")
                         || predicate.starts_with("appends_clones_in_order(")
                         || predicate.starts_with("moves_to_vector_tail(")
+                        || ((predicate.starts_with("first_byte(") || predicate.starts_with("append_initialized_byte("))
+                            && super::unified_source::is_unified_row(package, &package.tables["functions"][implementation]))
                         || predicate.starts_with("owns_utf8_copy(")
                         || predicate.starts_with("appends_utf8(")
                         || predicate.starts_with("appends_utf8_scalar(")
@@ -2440,6 +2442,43 @@ pub(super) fn job(
         return Ok(None);
     }
     if let [rule] = rules {
+        if super::unified_source::is_unified_row(package, row)
+            && super::byte_search::covers(&signature)
+            && super::byte_search::matches_rule(&signature, rule)
+            && catalog.is_some_and(|catalog| super::native::slice_len_is_intrinsic(
+                &package.manifest.language_version, catalog,
+            ))
+        {
+            super::byte_search::check_row(package, row, &signature)?;
+            // Translate the checked reference-free AST to the exact
+            // traversal understood by the existing sequence proof.
+            let traversal = r#"{
+                let mut index: Usize = 0;
+                let length = slice::len(bytes);
+                while index < length {
+                    if bytes[index] == needle { return Some(index); }
+                    index = index + 1;
+                }
+                None
+            }"#;
+            let conditions = first_observation_conditions(traversal, "bytes", Observation::ByteEquals("needle"))?;
+            return Ok(Some(sequence_job(check, implementation, rule, conditions)));
+        }
+        if super::unified_source::is_unified_row(package, row)
+            && super::byte_update::covers(&signature)
+            && super::byte_update::matches_rule(&signature, rule)
+            && catalog.is_some_and(|catalog| super::native::slice_len_is_intrinsic(
+                &package.manifest.language_version, catalog,
+            ))
+        {
+            super::byte_update::check_row(package, row, &signature)?;
+            let update = r#"{
+                let capacity = slice::len(bytes);
+                if index < capacity { bytes[index] = value; index + 1 } else { index }
+            }"#;
+            let conditions = byte_update_conditions(update, "bytes", "index", "value")?;
+            return Ok(Some(sequence_job(check, implementation, rule, conditions)));
+        }
         if super::unified_source::is_unified_row(package, row)
             && super::bounded_byte_append::covers(&signature)
             && super::bounded_byte_append::matches_rule(&signature, rule)

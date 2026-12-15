@@ -69,6 +69,43 @@ encoding rules. Historical inputs retain their own profile and bytes.
    Publication and native linkage still apply their full guards.
 
 
+### Implementation batches
+
+Complete batch 1 through authoring, verification, publication, cold restore
+and native build. Its two integration witnesses are the actual row projector
+and a cold Stage 2 build, and the Linux syscall → stdlib → shipped consumer
+chain. Run positive and negative controls and repeat from cold storage. The
+five rows below track the gap between component evidence and those witnesses.
+
+| Batch 1 | Component evidence | Remaining integration gate |
+| --- | --- | --- |
+| 1. Generic bodies, exact calls, `Vector<T>` and `Unit` | Linux whole-block stores `libm.simd_store_u8x16`, `simd_store_i16x8` and `simd_store_i32x4` use the shipped signatures, providers and contracts. Each body has one exclusive store and normal Unit completion. | Generic `to_vec` still needs the original `Vector<T>` body and verified U8 specialization. `extend_from_slice` still needs reserve and clone semantics, the exclusive append proof and exact specialization admission. The general specialized-call guard remains. |
+| 2. Arrays, byte literals, ranges, indexed reads and exclusive writes | Bounded shared slices and open suffixes have a dominating bounds check. The shipped shared `stdlib.first_byte` read and exclusive `stdlib.append_byte` write have separate sequence proofs. The write preserves every other byte and leaves an exhausted buffer unchanged. | The original projector's suffix reaches the exact generic append pin. Its remaining view, indexed exclusive writes and array forms must be verified in the owning bodies. |
+| 3. Matches, destructuring, assignment and loops | The canonical while validator can rederive `high - low` for the midpoint update on both continuing edges. Raw measure and nonprogress mutations fail closed. | The two full `bootstrap_spg_framing` searches still require the pinned comparator and the exclusive status write. The previously recorded range-match identity gap remains. Standalone measure evidence gives no full-body comparison credit. |
+| 4. Linux read/write | I64 and the target-scoped raw primitive remain the existing accepted pieces. The shipped consumer and dependent buffer checks have separate historical evidence. | The ordinary unified frontend still refuses `WriteBuffer<count>` and `ReadBuffer<count>`. The exact rekeyed adapter facts and buffer proof must precede authoritative publication and restore. See [the admission alternatives](#linux-io-admission-decision-and-remaining-criteria-124-126-127). |
+| 5. Structures, layout, resources, Option/Result, `?` and exact nonscalar calls | The shipped `stdlib.first_byte` publishes with its existing contract, the active `Option<USize>` spelling and proof of first match or absence. | Record layout, resource transfers, remaining sum forms and proof refinements across exact nonscalar package calls remain open where the projector and shipped I/O consumers need them. |
+
+The [stdlib byte-sequence replay](draft/build/server/tests/unified_stdlib_byte_sequence_e2e.py)
+selects the exact two source bindings from `stdlib@0.9.42`, keeps their
+contracts and derives new signature and implementation identities for
+`USize`. The two-function publication is
+`d00f172936924f724c67c38db150a7d8dff3fe1e78e6a4a240f1290fabacc65a`.
+The [Unit store replay](draft/build/server/tests/unified_simd_store_e2e.py)
+uses three exact source bindings from libm and checks all three full ASTs.
+The [range replay](draft/build/server/tests/unified_guarded_byte_range_e2e.py)
+includes empty and nonempty open suffixes at the endpoint and rejects an
+unguarded read. Each replay restores a component publication into cold
+storage and checks matching O0/O3 receipts. These are isolated component
+publications and supply no new entries in the full shipped-body inventory.
+
+Batch 2 follows batch 1. It covers (6) general memory and ownership,
+(7) numeric, bit and SIMD families, (8) callbacks, indirect calls and FFI,
+and (9) effects, coroutines and lifecycle. Batch 1 uses only the pieces of
+these families required by its witnesses. The native Darwin review deferral
+above applies to both batches. Publication and linkage continue to check
+their normal requirements.
+
+
 ## Release and development scope
 
 Apply [ADR-079](draft/adr/079-release-only-package-migration.md) before choosing migration or build inputs.

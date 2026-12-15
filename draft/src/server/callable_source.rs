@@ -226,11 +226,16 @@ fn project_body(
         parameters.push((name.to_owned(), ty.clone()));
         slots.insert(name.to_owned(), Slot { ty, mutable: false, callback });
     }
-    let result = match signature.typed["result"].as_str() {
-        Some(spelling) => parse_body_type_annotation_in(spelling, &type_parameters)
-            .map_err(validation)?,
-        None => return Err(validation("unsupported result type in the callable-source projection")),
+    let spelling = signature.typed["result"].as_str()
+        .ok_or_else(|| validation("unsupported result type in the callable-source projection"))?;
+    let spelling = match (package.is_unified_profile(), size_cast, spelling) {
+        (true, "USize", "USize") => "Usize",
+        (true, "USize", "Option<USize>") => "Option<Usize>",
+        (true, "USize", "Usize" | "Option<Usize>") =>
+            return Err(validation("active result types require USize")),
+        _ => spelling,
     };
+    let result = parse_body_type_annotation_in(spelling, &type_parameters).map_err(validation)?;
     let syntax: Block = syn::parse_str(source).map_err(|error| diagnostic(error.span(), error))?;
     let mut lower = Lower {
         package, imports, bootstrap_comparison, size_cast, callable_kind: kind, closure_depth: 0, owner_context: None,
