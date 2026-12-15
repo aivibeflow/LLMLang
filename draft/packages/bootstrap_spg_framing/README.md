@@ -91,8 +91,14 @@ reader package /path/to/bootstrap_scalar REQUESTED_SNAPSHOT_ID
 ```
 
 This profile checks the exact canonical `manifest.json` bytes for
-`llmlang.spg.tables.v15`, edition `2.5.8.1.1`, the repository registry digest,
-and the compiler kernel's direct pins `builtin` `0.4.32` and `stdlib` `0.9.41`.
+`llmlang.spg.tables.v15`, edition `2.5.8.1.1` and the repository registry
+digest. Reader version `2` uses the current `builtin` `0.4.32` and
+`stdlib` `0.9.42` pins. The existing read-only fixture profile recognizes
+the exact `0.9.41` manifest used by the archived kernel. Snapshot mode
+reconstructs the identity with the pins of the validated input. Changing
+that pin invalidates the declared snapshot even when every table is
+unchanged. Neither metadata check installs a dependency or authorizes
+a build or migration of an earlier development revision.
 It reads the canonical package declaration with a safe package name and
 selected binding-version label, a null entry-point selection, and a
 64-digit lowercase hexadecimal snapshot ID. Each declaration is limited

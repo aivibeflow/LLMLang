@@ -437,7 +437,9 @@ def check_package_edges(artifact, work):
         "malformed snapshot spelling": {**declaration, "snapshot_id": "A" * 64},
         "invalid selected binding version": {**declaration, "selection": {"version": "..", "entry_point": None}},
         "missing selected binding version": {**declaration, "selection": {"version": None, "entry_point": None}},
-        "unsupported entry point selection": {**declaration, "selection": {"version": "1", "entry_point": "0" * 64}},
+        "unsupported entry point selection": {
+            **declaration, "selection": {**declaration["selection"], "entry_point": "0" * 64},
+        },
         "invalid package name": {**declaration, "name": "not/a/name"},
     }.items():
         write_metadata(package_path, candidate)
@@ -703,6 +705,21 @@ def check_snapshot(artifact, client, imported, package, work):
 
     modified = work / (package.name + "-snapshot")
     shutil.copytree(package, modified)
+    if package == PACKAGE:
+        # A known historical manifest is still valid metadata in isolation.
+        # It cannot authenticate the active snapshot, even with identical rows.
+        manifest_path = modified / "manifest.json"
+        active = manifest_path.read_bytes()
+        assert json.loads(active)["dependencies"] == {"builtin": "0.4.32", "stdlib": "0.9.42"}
+        archived = active.replace(b'"stdlib":"0.9.42"', b'"stdlib":"0.9.41"')
+        assert archived != active
+        manifest_path.write_bytes(archived)
+        run_case(artifact, "archived metadata syntax", b"", 0, args=("package", modified))
+        run_case(artifact, "changed dependency with current snapshot", b"", 1,
+                 args=("snapshot", modified, expected))
+        manifest_path.write_bytes(active)
+        run_case(artifact, "restored current dependency", b"", 0,
+                 args=("snapshot", modified, expected))
     declaration = modified / "package.json"
     original = declaration.read_bytes()
     metadata = json.loads(original)

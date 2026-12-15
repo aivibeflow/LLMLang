@@ -99,6 +99,12 @@ jobs:
           python -B draft/build/server/run_timing.py stage0-kernel-regression --
           python -B draft/build/server/tests/stage0_kernel_e2e.py
           draft/build/server/target/debug/llmlang-stage0
+      - name: Verify the current SPG reader against its own package and snapshot
+        if: matrix.group == 'authoring'
+        run: >-
+          python -B draft/build/server/run_timing.py bootstrap-spg-framing --
+          python -B draft/build/server/tests/bootstrap_spg_framing_e2e.py
+          draft/build/server/target/debug/llmlang-server
 
       - name: Save verification timings
         if: always()
