@@ -832,6 +832,23 @@ For each research cycle, freeze the source editions and record the comparison be
 
 For each system, record the problem it solves, its model, reuse limits, assumptions and the LLMLang experiment needed to validate applicability.
 
+## 4.1 Model-assisted authoring
+
+The [SGLang source review](research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md) separates generation from verification. The open question for RT-01, RT-14, RT-19 and RT-31 is which tools help an agent produce independently accepted edits at lower cost. The following comparisons are planned.
+
+Start with the [scalar workspace](draft/docs/server.md#verify-a-scalar-workspace). Keep `result == 42` fixed. Check a correct body, a malformed reply, a well-formed body returning `41`, and a fresh request against a stale revision. Then use [staged edits](research/language-design/RT-31/RT-31-AUTHORING-CORPUS-AND-PROTOCOL-2026-11-25.md) with held-out variants to test binding, scope and ordered effects. The scalar controls alone cannot measure agent performance.
+
+- [ ] [SGLang](https://github.com/sgl-project/sglang) — Compare free generation plus local validation with schema-constrained replies. Separately compare independent requests with DSL branches at equal attempt budgets. Count malformed replies, distinct candidates, stale submissions and verified edits.
+- [ ] [LMQL](https://github.com/eth-sri/lmql) — Constrain intermediate operation choices with a `where` clause versus checking the completed proposal. Count invalid operations prevented and valid alternatives excluded.
+- [ ] [BAML](https://github.com/BoundaryML/baml) — Generate typed client results for the same edits as a direct JSON client. Compare parsed values with raw replies. Separate call, parsing and verification failures.
+- [ ] [Guidance](https://github.com/guidance-ai/guidance) — Select an operation first, then generate its dependent fields. Compare with generating the entire operation at once. Measure inconsistent field combinations and extra model calls.
+- [ ] [Outlines](https://github.com/dottxt-ai/outlines) — Derive output constraints from typed models and compare them with a hand-written schema for the same edit subset. Check missing fields, extra fields and enum choices against an independent parser.
+- [ ] [XGrammar](https://github.com/mlc-ai/xgrammar) — Compare grammar acceptance with the reference parser on valid, truncated and mutated replies in a bounded corpus. Record false acceptance and rejection, grammar compilation time and per-token overhead.
+- [ ] [DSPy](https://github.com/stanfordnlp/dspy) — Optimize instructions on development tasks only. Compare the frozen result with the original prompt on unseen edits. Report first-pass and repaired success separately, including optimization cost and regressions.
+- [ ] [vLLM](https://github.com/vllm-project/vllm) — Replay the same request traces on vLLM and SGLang with cold and warm prefixes. Fix hardware, concurrency, model, tokenizer and decoding settings. Measure time to first token, throughput and cache reuse. Identify shared grammar engines and unsupported configurations.
+
+Follow [§7.5](#75-developer-experience-and-adoption) for live trials. Pin project revisions, prompts, model settings, Toolchain and verifier inputs. Vary one factor at a time and record shared dependencies. For each study publish the fixtures, raw outcomes, unsupported cases and replay instructions. Report paired uncertainty and total cost per independently accepted edit, including retries and failed attempts. If none pass, report total spend and zero successes. Keep parser conformance, serving speed and semantic success separate.
+
 ---
 
 # 6. Research vectors and integrated specification synthesis
