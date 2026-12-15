@@ -1,0 +1,336 @@
+//! Check and lower the bootstrap's guarded byte read and framing scans.
+use super::{changes, validation, Package, Result};
+use llmlang_spg::canonical_ast::{
+    BodyType, BorrowRole, CheckedArithmetic, Comparison, ConversionMode, Expression, LoopDirection,
+    LoopMeasure, Place, ScalarBody, ScalarCallableForm, ScalarCallableKind, ScalarType, Statement,
+};
+use quote::quote;
+use serde_json::Value;
+
+pub(super) fn covers(signature: &Value) -> bool {
+    signature["parameters"]
+        .as_array()
+        .is_some_and(|parameters| {
+            let types: Vec<_> = parameters.iter().map(|p| p["type"].as_str()).collect();
+            match types.as_slice() {
+                [Some("ByteSlice"), Some("I32")] => signature["result"] == "I32",
+                [Some("ByteSlice")] | [Some("ByteSlice"), Some("Bool")] => {
+                    signature["result"] == "Bool"
+                }
+                _ => false,
+            }
+        })
+}
+
+pub(super) fn checked_lowering(
+    package: &Package,
+    provided: &str,
+    signature: &Value,
+    body: &ScalarBody,
+) -> Result<syn::Block> {
+    let empty = changes::contract_identity(
+        &package.manifest,
+        "function",
+        &Value::Null,
+        std::iter::empty(),
+    )?;
+    if provided != empty {
+        return Err(validation(
+            "the guarded byte read requires the exact empty provided contract",
+        ));
+    }
+
+    if body.callable_form != ScalarCallableForm::Ordinary
+        || body.callable_kind != ScalarCallableKind::Synchronous
+    {
+        return Err(validation(
+            "guarded byte reads require an ordinary synchronous body",
+        ));
+    }
+    if signature["result"] == "Bool" {
+        framing(signature, body)
+    } else {
+        signed_offset(signature, body)
+    }
+}
+
+fn sequence() -> BodyType {
+    BodyType::Sequence {
+        element: Box::new(BodyType::Scalar(ScalarType::U8)),
+        role: BorrowRole::Shared,
+    }
+}
+
+fn binding(id: u32) -> Box<Expression> {
+    Box::new(Expression::Binding { id })
+}
+
+fn signed_offset(signature: &Value, body: &ScalarBody) -> Result<syn::Block> {
+    use ScalarType::{Usize, I32, U8};
+    let convert = |source, target, operand| Expression::IntegerConversion {
+        source,
+        target,
+        mode: ConversionMode::Proof,
+        operand,
+    };
+    let integer = |value: &str| Expression::Integer {
+        ty: I32,
+        value: value.into(),
+    };
+    let guard = |operator, left, right| Statement::If {
+        condition: Expression::Compare {
+            operator,
+            left,
+            right,
+        },
+        then_branch: vec![Statement::Return {
+            value: integer("-1"),
+        }],
+        else_branch: Vec::new(),
+    };
+    let expected = [
+        guard(Comparison::Less, binding(1), Box::new(integer("0"))),
+        Statement::Let {
+            id: 2,
+            ty: BodyType::Scalar(Usize),
+            initializer: convert(I32, Usize, binding(1)),
+        },
+        guard(
+            Comparison::GreaterOrEqual,
+            binding(2),
+            Box::new(Expression::SliceLen {
+                operand: binding(0),
+            }),
+        ),
+        Statement::Return {
+            value: convert(
+                U8,
+                I32,
+                Box::new(Expression::Index {
+                    base: binding(0),
+                    index: binding(2),
+                }),
+            ),
+        },
+    ];
+    if body.parameters != [sequence(), BodyType::Scalar(I32)]
+        || body.result != BodyType::Scalar(I32)
+        || body.statements != expected
+    {
+        return Err(validation(
+            "the guarded byte read requires a nonnegative offset check and a strict length bound on the same slice and index",
+        ));
+    }
+    let input = parameter(signature, 0)?;
+    let offset = parameter(signature, 1)?;
+    // The first branch proves the I32 -> USize conversion. After the second
+    // branch the U64 index is strictly below this very slice's native length,
+    // so conversion to the native index and subsequent indexing are exact.
+    Ok(syn::parse_quote!({
+        if #offset < 0i32 { return Ok(-1i32); }
+        if (#offset as u64) >= #input.len() as u64 { return Ok(-1i32); }
+        Ok(i32::from(#input[#offset as usize]))
+    }))
+}
+
+fn parameter(signature: &Value, id: usize) -> Result<syn::Ident> {
+    syn::parse_str(
+        signature["parameters"][id]["name"]
+            .as_str()
+            .ok_or_else(|| validation("missing guarded byte read parameter"))?,
+    )
+    .map_err(validation)
+}
+
+fn framing(signature: &Value, body: &ScalarBody) -> Result<syn::Block> {
+    use ScalarType::{Bool, Usize, U8};
+    let invalid = || {
+        validation(
+        "the byte scan requires a zero-based unit-step counter strictly below this slice's length",
+    )
+    };
+    let input = parameter(signature, 0)?;
+    let word = |n: &str| Expression::Integer {
+        ty: Usize,
+        value: n.into(),
+    };
+    let length = Expression::SliceLen {
+        operand: binding(0),
+    };
+    let cmp = |operator, left, right| Expression::Compare {
+        operator,
+        left: Box::new(left),
+        right: Box::new(right),
+    };
+    let reject = |condition| Statement::If {
+        condition,
+        then_branch: vec![Statement::Return {
+            value: Expression::Bool { value: false },
+        }],
+        else_branch: vec![],
+    };
+
+    let (counter, bound, setup, rest) = match body.statements.as_slice() {
+        [guard, rest @ ..]
+            if body.parameters == [sequence()]
+                && guard == &reject(cmp(Comparison::NotEqual, length.clone(), word("64"))) =>
+        {
+            (
+                1,
+                word("64"),
+                quote! {
+                    let __slice = #input;
+                    let __mixed = false;
+                    if __slice.len() != 64 { return Ok(false); }
+                },
+                rest,
+            )
+        }
+        [let_length, guard, rest @ ..]
+            if body.parameters == [sequence(), BodyType::Scalar(Bool)]
+                && let_length
+                    == &(Statement::Let {
+                        id: 2,
+                        ty: BodyType::Scalar(Usize),
+                        initializer: length,
+                    })
+                && guard
+                    == &reject(Expression::LogicalOr {
+                        left: Box::new(cmp(Comparison::Equal, *binding(2), word("0"))),
+                        right: Box::new(cmp(Comparison::Greater, *binding(2), word("64"))),
+                    }) =>
+        {
+            let mixed = parameter(signature, 1)?;
+            (
+                3,
+                *binding(2),
+                quote! {
+                    let (__slice, __mixed) = (#input, #mixed);
+                    if __slice.is_empty() || __slice.len() > 64 { return Ok(false); }
+                },
+                rest,
+            )
+        }
+        _ => return Err(invalid()),
+    };
+    let [Statement::Let {
+        id,
+        ty: BodyType::Scalar(Usize),
+        initializer,
+    }, Statement::While {
+        condition,
+        body: loop_body,
+        measure,
+    }, Statement::Return {
+        value: Expression::Bool { value: true },
+    }] = rest
+    else {
+        return Err(invalid());
+    };
+    let [read, Statement::If {
+        condition: predicate,
+        ..
+    }, step] = loop_body.as_slice()
+    else {
+        return Err(invalid());
+    };
+    if body.result != BodyType::Scalar(Bool)
+        || *id != counter
+        || initializer != &word("0")
+        || condition != &cmp(Comparison::Less, *binding(counter), bound.clone())
+        || measure
+            != &(LoopMeasure {
+                counter,
+                bound,
+                direction: LoopDirection::IncrementToBound,
+            })
+        || read
+            != &(Statement::Let {
+                id: counter + 1,
+                ty: BodyType::Scalar(U8),
+                initializer: Expression::Index {
+                    base: binding(0),
+                    index: binding(counter),
+                },
+            })
+        || loop_body[1] != reject(predicate.clone())
+        || step
+            != &(Statement::Assign {
+                place: Place::Local { id: counter },
+                value: Expression::CheckedArithmetic {
+                    operator: CheckedArithmetic::Add,
+                    left: binding(counter),
+                    right: Box::new(word("1")),
+                },
+            })
+    {
+        return Err(invalid());
+    }
+
+    let predicate = lower_predicate(predicate, counter)?;
+    // On either accepted prefix, the immutable bound is the slice length,
+    // at most 64. Each visit is in bounds and the unit step fits USize.
+    // Enumerating the same slice preserves read and early-return order.
+    Ok(syn::parse_quote!({
+        #setup
+        for (__index, &__byte) in __slice.iter().enumerate() {
+            let __index = __index as u64;
+            if #predicate { return Ok(false); }
+        }
+        Ok(true)
+    }))
+}
+
+fn lower_predicate(expression: &Expression, counter: u32) -> Result<proc_macro2::TokenStream> {
+    let lower = |operand| lower_predicate(operand, counter);
+    match expression {
+        Expression::Binding { id } if *id == counter => Ok(quote!(__index)),
+        Expression::Binding { id } if *id == counter + 1 => Ok(quote!(__byte)),
+        Expression::Binding { id: 1 } if counter == 3 => Ok(quote!(__mixed)),
+        Expression::Integer {
+            ty: ScalarType::U8,
+            value,
+        } => {
+            let value = value.parse::<u8>().map_err(validation)?;
+            Ok(quote!(#value))
+        }
+        Expression::Integer {
+            ty: ScalarType::Usize,
+            value,
+        } => {
+            let value = value.parse::<u64>().map_err(validation)?;
+            Ok(quote!(#value))
+        }
+        Expression::Compare {
+            operator,
+            left,
+            right,
+        } => {
+            let operator = match operator {
+                Comparison::Equal => quote!(==),
+                Comparison::NotEqual => quote!(!=),
+                Comparison::Less => quote!(<),
+                Comparison::LessOrEqual => quote!(<=),
+                Comparison::Greater => quote!(>),
+                Comparison::GreaterOrEqual => quote!(>=),
+            };
+            let (left, right) = (lower(left)?, lower(right)?);
+            Ok(quote!((#left #operator #right)))
+        }
+        Expression::LogicalAnd { left, right } => {
+            let (left, right) = (lower(left)?, lower(right)?);
+            Ok(quote!((#left && #right)))
+        }
+        Expression::LogicalOr { left, right } => {
+            let (left, right) = (lower(left)?, lower(right)?);
+            Ok(quote!((#left || #right)))
+        }
+        Expression::LogicalNot { operand } => {
+            let operand = lower(operand)?;
+            Ok(quote!(!#operand))
+        }
+        _ => Err(validation(
+            "the byte scan predicate is outside pure boolean and scalar comparisons",
+        )),
+    }
+}

@@ -27,6 +27,7 @@ mod floating_predicate;
 mod floating_terms;
 mod generic_arithmetic;
 mod graph_validation;
+mod guarded_byte_read;
 mod inspection;
 mod live_publication;
 #[cfg(test)]

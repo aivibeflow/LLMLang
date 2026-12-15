@@ -3,10 +3,11 @@
 //!
 //! A unified-profile FUNCTIONS row carries the canonical AST envelope
 //! (ADR-074) and no source text (U-FN-6). Every compiler and verification
-//! lowering for a unified row decodes that envelope and converts it into the
-//! historical scalar IR form through this module's one converter, so the
-//! compiled body and the verified body are derived from the same semantic
-//! representation (plan items 037 and 038). The envelope bytes were strictly
+//! lowering for a unified row decodes that envelope. Scalar bodies use the
+//! shared converter into historical scalar IR. The closed guarded byte-read
+//! fragment checks its range and loop invariants directly on the AST before
+//! native lowering. Both paths use the same body for verification and code
+//! generation (plan items 037 and 038). The envelope bytes were strictly
 //! validated at admission; this module never inspects source text.
 //!
 //! Supported subset of this increment: the statements `let`, `return`,
@@ -16,10 +17,9 @@
 //! exact required-reference object into the scalar IR for the obligation and
 //! admission views (plan item 102). The proof backend consumes a retained
 //! interface declaration. Native emission links the selected implementation
-//! in a transient copy of the IR. Every other canonical node fails
-//! closed with its exact spelling; the scalar IR has no node for it, so
-//! lowering it here would either lose semantics or invent a bridge the
-//! historical profile never admitted. A unified body therefore cannot carry
+//! in a transient copy of the IR. Unsupported nodes fail closed. The byte
+//! scan recognizes two length guards, unit iteration and pure scalar
+//! predicates over the current byte. The scalar IR does not cover
 //! matches, sums, records, floats, logical operators, truncating word casts, SIMD,
 //! assembly, callbacks, closures or awaits in this increment. A unified
 //! foreign declaration is not lowered at all: it stays an opaque body in
@@ -127,7 +127,23 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
     if primitive_name(row)?.is_some() {
         return Ok(row["canonical_body"].clone());
     }
+    if checked_byte_read(package, row)?.is_some() {
+        // The structural check discharges both range obligations. This body
+        // has no call references and is outside the scalar solver's IR.
+        return Ok(row["canonical_body"].clone());
+    }
     scalar_ir(package, row)
+}
+
+pub(super) fn checked_byte_read(package: &Package, row: &Value) -> Result<Option<syn::Block>> {
+    let signature = package.function_signature(row).map_err(validation)?.typed;
+    if !super::guarded_byte_read::covers(&signature) {
+        return Ok(None);
+    }
+    let provided = row["provided_contract_hash"].as_str()
+        .ok_or_else(|| validation("missing guarded byte read contract"))?;
+    super::guarded_byte_read::checked_lowering(package, provided, &signature, &decode_row(package, row)?.body)
+        .map(Some)
 }
 
 /// Decode the strictly validated canonical AST envelope of one unified row.

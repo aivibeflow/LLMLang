@@ -99,6 +99,14 @@ pub(super) fn project_with_usize_index(
     project_body(package, signature, source, &BTreeMap::new(), false, "USize")
 }
 
+pub(super) fn project_guarded_byte_read(
+    package: &Package,
+    signature: llmlang_spg::FunctionSignature,
+    source: &str,
+) -> Result<canonical::ScalarBody> {
+    project_body(package, signature, source, &BTreeMap::new(), true, "USize")
+}
+
 fn project_body(
     package: &Package,
     signature: llmlang_spg::FunctionSignature,
@@ -1083,7 +1091,7 @@ impl Lower<'_> {
         let (Expr::Path(operand), syn::Type::Path(target), Expr::Binary(test)) =
             (unparenthesized(&cast.expr), cast.ty.as_ref(), unparenthesized(&guard.cond))
         else { return Ok(None) };
-        if !cast.attrs.is_empty() || target.qself.is_some() || !target.path.is_ident("Usize")
+        if !cast.attrs.is_empty() || target.qself.is_some() || !target.path.is_ident(self.size_cast)
             || !guard.attrs.is_empty() || guard.else_branch.is_some() || !test.attrs.is_empty()
             || !matches!(test.op, BinOp::Lt(_))
         {
@@ -1126,7 +1134,12 @@ impl Lower<'_> {
             .replace(" ,", ",")
             .replace(" ;", ";")
             .replace("& mut", "&mut");
-        parse_body_type_annotation_in(&spelling, &self.type_parameters).map_err(validation)
+        let spelling = match (self.bootstrap_comparison, self.size_cast, spelling.as_str()) {
+            (true, "USize", "USize") => "Usize",
+            (true, "USize", "Usize") => return Err(validation("active local annotations require USize")),
+            _ => &spelling,
+        };
+        parse_body_type_annotation_in(spelling, &self.type_parameters).map_err(validation)
     }
 
     fn expr(&mut self, expr: &Expr) -> Result<(AuthoredExpression, BodyType)> {

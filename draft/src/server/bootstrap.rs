@@ -102,7 +102,7 @@ fn check_library(program: &Program) -> Result<()> {
                     "Stage 0 requires a checked scalar function: {implementation}"
                 )));
             }
-            check_unified_scalar(&package, implementation, row)?;
+            check_unified_library_body(&package, implementation, row)?;
             continue;
         }
         if !scalar_source::supported_signature(&package, row)
@@ -122,15 +122,30 @@ fn check_library(program: &Program) -> Result<()> {
     Ok(())
 }
 
-/// The Stage 0 admission of one unified-profile body. The historical profile
-/// admits only portable checked scalar source bodies, and the unified profile
-/// keeps the same restriction: the canonical AST must project through the one
-/// AST → scalar-IR converter the native build lowers with (plan item 037) to
-/// an ordinary checked scalar body. A total callable form, an unsupported
-/// node, a resolved package call or a proof-dependent narrowing each fails
-/// closed with the Stage 0 profile diagnostic, so the emitter never lowers a
-/// unified body twice: the exact converter output is the compiled body.
-fn check_unified_scalar(package: &Package, implementation: &str, row: &Value) -> Result<()> {
+/// The Rust seed emits checked scalar bodies and the closed guarded reads
+/// whose range and termination checks are complete on the canonical AST.
+/// Stage 0 has no solver to establish a stronger public contract on a read.
+fn check_unified_library_body(package: &Package, implementation: &str, row: &Value) -> Result<()> {
+    if unified_source::checked_byte_read(package, row)
+        .map_err(|error| unsupported(error.message))?
+        .is_some()
+    {
+        for binding in package.tables["bindings"]
+            .values()
+            .filter(|binding| binding["impl_hash"] == implementation)
+        {
+            let interface = binding["interface_hash"]
+                .as_str()
+                .and_then(|hash| package.tables["interfaces"].get(hash))
+                .ok_or_else(|| validation("missing Stage 0 guarded byte read interface"))?;
+            if interface["public_contract_hash"] != row["provided_contract_hash"] {
+                return Err(unsupported(
+                    "Stage 0 guarded byte reads require the exact empty public contract",
+                ));
+            }
+        }
+        return Ok(());
+    }
     if scalar_source::proof_signature(package, row).is_err()
         || unified_source::is_total_row(package, row)?
     {
@@ -642,6 +657,39 @@ fn main() {{
     }
 
     #[test]
+    fn stage0_rechecks_canonical_byte_bounds_and_contract() {
+        let state = crate::tests::private_state_directory();
+        let mut server = Server::open_with_store(state.path(), StateStore::Memory).unwrap();
+        let (_, committed) = unified_commit(&mut server, "guarded_seed", json!([
+            {"op": "put_contract", "id": "plain", "rules": []},
+            {"op": "put_function", "id": "read",
+             "signature": "(input: ByteSlice, offset: I32) -> I32",
+             "canonical_body": "{ if offset < 0_i32 { return -1_i32; } let index = offset as USize; if index >= slice::len(input) { return -1_i32; } return input[index] as I32; }",
+             "provided_contract": {"local": "plain"}},
+            {"op": "put_interface", "id": "api", "name": "guarded_seed.read",
+             "signature": "(input: ByteSlice, offset: I32) -> I32", "public_contract": {"local": "plain"}},
+            {"op": "bind", "interface": {"local": "api"}, "implementation": {"local": "read"},
+             "expected_implementation": null},
+        ]));
+        let directory = Path::new(committed["package_path"].as_str().unwrap());
+        let mut package = Server::load_snapshot(directory).unwrap().0.package();
+        let (implementation, row) = package.tables["functions"].iter().next().unwrap();
+        let implementation = implementation.clone();
+        check_unified_library_body(&package, &implementation, row).unwrap();
+        let mut unguarded = row.clone();
+        unguarded["canonical_body"]["body"]["statements"][2]["condition"]["operator"] = json!("greater");
+        // Exercise the Stage 0 semantic check without relying on hash admission.
+        let error = check_unified_library_body(&package, &implementation, &unguarded).unwrap_err();
+        assert!(error.message.contains("strict length bound"), "{error}");
+
+        let interface = package.tables.get_mut("interfaces").unwrap().values_mut().next().unwrap();
+        interface["public_contract_hash"] = json!("f".repeat(64));
+        let error = check_unified_library_body(&package, &implementation,
+            &package.tables["functions"][&implementation]).unwrap_err();
+        assert!(error.message.contains("exact empty public contract"), "{error}");
+    }
+
+    #[test]
     fn rejects_unified_bodies_outside_the_checked_scalar_profile() {
         let state = crate::tests::private_state_directory();
         let mut server = Server::open_with_store(state.path(), StateStore::Memory).unwrap();
@@ -733,7 +781,7 @@ fn main() {{
             if name == "package-call" {
                 // The forged reference cannot enter a package graph. Check
                 // the independent Stage 0 scalar boundary on the body too.
-                let error = check_unified_scalar(&tampered.package(), &rebuilt.impl_hash,
+                let error = check_unified_library_body(&tampered.package(), &rebuilt.impl_hash,
                     &tampered.tables["functions"][&rebuilt.impl_hash]).unwrap_err();
                 assert!(error.message.contains("locally resolved calls"), "{error}");
             } else {

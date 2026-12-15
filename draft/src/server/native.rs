@@ -3444,6 +3444,9 @@ fn lower_body(
         // converter output is compiled, never source text (plan item 037).
         // The pins replay the same callee target checks the scalar path
         // applies, so the exact-call admission stays profile-independent.
+        if let Some(body) = super::unified_source::checked_byte_read(package, row)? {
+            return Ok((body, BTreeSet::new()));
+        }
         let mut ir = super::unified_source::scalar_ir(package, row)?;
         let caller = row["impl_hash"].as_str().ok_or_else(|| validation("missing caller identity"))?;
         let mut resolved = BTreeSet::new();

@@ -1096,6 +1096,14 @@ EOF, errno, rejection of success 9 for count 8, exact operand and
 provider pin refusal, and receipt replay from a cold catalog. The
 general route remains necessary for other structured I/O providers.
 
+A provider that returns `9_i64` for an eight-byte request satisfies
+the scalar result type and violates the successful transfer bound.
+A provider returning 6 may still violate the read contract by writing
+byte 6 of an eight-byte buffer. The exact syscall pin, operand mapping and
+independent extent and prefix facts all matter. The ordinary MCP path still
+refuses the two dependent-buffer bodies, and the raw primitive result
+does not establish either property for a replacement adapter.
+
 The shipped Linux `syscalls.write` signature is
 `(fd: U32, buf: ReadBuffer<count>, count: Usize) -> AbiResult`. Its source
 passes syscall number 1 to `builtin.syscall`. PC-9 confines the raw Linux
@@ -1302,6 +1310,47 @@ counterexample. The Linux receipt matches the emitted `u64` source and
 the native checks pass at O0 and O3. The actual bootstrap projector and
 token scanner still need `ByteVec` and `ByteSlice` admission and exact
 regeneration. This leaves the bootstrap publication pending under U149.
+
+The [guarded byte-read MCP test](draft/build/server/tests/unified_guarded_byte_read_e2e.py)
+projects the shipped compiler's signed-offset reader `c9a88278` and the
+framing scans `a4a69c6c` and `d16444f4`. Their active source uses
+`USize` and retains the historical canonical BodyHash in each case.
+Verification and native build check the complete AST of the signed
+read before lowering. A negative offset returns before conversion.
+The surviving offset is below the same slice's length before indexing.
+The scan counter starts at zero, increases by one and stays below
+the slice length on the read path. The length is at most 64.
+The scan preserves the kind, order and short circuit behavior of each
+byte predicate. Empty provided contracts are checked by exact identity.
+MCP rejects an unsupported provided contract and fails verification if the
+interface claims a false postcondition.
+
+The three source rows have two, three and three incoming historical
+exact calls respectively. MCP verified and committed an isolated unified
+package at VersionHash
+`94885765f535d330b0bfe8b70834a411d3afb88e12aded0dfe5699bd7a04eca3`.
+The Linux O0 and O3 builds import that publication into an empty catalog
+and compare 1,813 cases for both the unified artifact and the original
+implementations against independently computed results. The Rust seed
+checks the same AST fragment and exact empty public contracts in standalone
+library mode. It emits byte-identical Rust twice and the compiled output
+passes the same 1,813 cases. This produces 9,065 observations per clean
+run across the MCP and Stage 0 checks. Controls refuse old spelling, unsafe bounds or changed index,
+wrong step, a historical implementation pin and both a missing
+VersionHash and a historical SnapshotId as active build pins.
+These bodies already counted under U018. The isolated unified
+publication leaves the shipped compiler's caller pins pending.
+The full `3f6971a5` row projector and the smaller `747fc026` prefix
+rewriter each first fail on the `ByteVec` result during unified MCP
+authoring. The rewriter also needs its shared range view, exact
+`stdlib.to_vec` and `stdlib.extend_from_slice` selections and their
+owned buffer effects. Cold O0 and O3 still reach the row projector's
+metadata refusal with the current stdlib pin.
+
+```sh
+cargo +1.85.1 build --locked --features unified-conformance --manifest-path draft/build/server/Cargo.toml --bin llmlang-server --bin llmlang-stage0
+RUSTUP_TOOLCHAIN=1.85.1 python3 -B draft/build/server/tests/unified_guarded_byte_read_e2e.py draft/build/server/target/debug/llmlang-server --stage0 draft/build/server/target/debug/llmlang-stage0
+```
 
 ### Exact F80 call with distinct contracts (018, 130)
 

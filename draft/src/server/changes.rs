@@ -1448,6 +1448,14 @@ fn put_unified_function(
     if let Some(ast) = super::unified_source::project_primitive(source, &parsed.typed, provided)? {
         return stage_unified_function(package, parsed, ast, provided, (arch, os));
     }
+    if super::guarded_byte_read::covers(&parsed.typed) {
+        let body = super::callable_source::project_guarded_byte_read(package, parsed.clone(), source)?;
+        super::guarded_byte_read::checked_lowering(package, provided, &parsed.typed, &body)?;
+        let ast = serde_json::to_value(llmlang_spg::canonical_ast::AstEnvelope {
+            encoding_version: 1, body,
+        })?;
+        return stage_unified_function(package, parsed, ast, provided, (arch, os));
+    }
     if source.contains("total_scalar") || source.contains("try_arithmetic") {
         return Err(invalid(
             "total and overflow-option unified bodies are outside this increment",
