@@ -2989,6 +2989,35 @@ The primary key is `(impl_hash, analysis_context_digest)`. Store feature names a
 
 The exact build profile pins `arch`, `os`, edition, toolchain, backend/ABI, board or execution environment, runtime, exact grants and the feature registry. Its `available_features` is a canonical textual set supported by checked admission evidence for that profile. A resolved closure receipt binds the root, selected interfaces and implementations, dependency names, versions and resolved bindings, exact imports, profile and toolchain digests, rule/registry revisions, and the final reachable features. Cache only that exact context. The catalog query returns eligible public interfaces after resolving the same profile and selected package versions, not just after inspecting a function's direct summary.
 
+### Target ABI word integers
+
+`IWord` and `UWord` are ordinary signed and unsigned integers whose common
+machine-word width is explicitly defined by the selected target ABI profile.
+Width-dependent operations reject a missing or unsupported width. The host
+and the name of the target CPU supply no default. For illustration, a
+64-bit x86-64 Linux ABI and a 32-bit i686 Linux ABI resolve the same named
+types to those respective widths.
+
+The two named types have distinct canonical identities independent of the
+host. An equal layout does not identify them with each other or with a
+fixed-width integer. Transitions use explicit conversions under the existing
+integer conversion rules. LLMLang source uses `USize` for the existing
+fixed 64-bit unsigned size type. `ISize` is the spelling for a possible
+signed size type and currently names no type. Existing editions and
+publications that use `Usize` keep their exact signature text and
+identity. A source spelling change requires an explicit edition
+boundary. The lowercase canonical body tag `usize` and Rust
+`isize` and `usize` remain separate from LLMLang source spellings.
+The target ABI supplies word layouts and numeric limits during
+native and cross-target builds. Target-dependent artifacts and verification
+inputs record the target ABI and the resolved width so replay can check both.
+
+The machine word describes an integer. Pointer layout and behavior follow
+the selected pointer ABI rules. The active Linux x86-64 syscall result is
+`I64`. The meaning of negative errno and the success count bounded by the
+request are part of exact syscall contract facts. Word types do not alter
+these boundaries.
+
 ### Target profiles and source emission
 
 The OS-column values are `linux`, `windows`, `macos`, `android`, `ios`, `ios-simulator`, `bare-metal`, `browser`, `wasi`, `js-lang`, `c-lang` and `rust-lang`. `browser` and `wasi` identify WebAssembly environments. Values classify the binding environment; they need not name a physical operating system. Only pairs in the target matrix are registered by this design. Registration does not admit a specific implementation or execution profile.
@@ -3127,7 +3156,7 @@ values, macros, nested items, and unrestricted indirect calls. Ordinary
 generic bodies can invoke unary callable parameters by name.
 
 Generic builtin signatures quantify distinct, ordered type variables in
-an angle-bracket prefix, for example `<T>(value: Sequence<T>) -> Usize`.
+an angle-bracket prefix, for example `<T>(value: Sequence<T>) -> USize`.
 The prefix separates binder names with commas and spaces. Nested type
 arguments use commas without spaces. Preserve the complete canonical
 text in the signature hash and include the ordered binders in the typed
@@ -3181,10 +3210,10 @@ single calls at indices zero through `i`, with false results before `i`
 and a true result at `i`. `None` requires one false result per slice
 element. The checker derives bounds, loop and result obligations from
 source. In LLMLang `2.5.8.1.1`, `slice::len(value)` evaluates the operand
-once and reads the element count as `Usize` through a shared slice of an
+once and reads the element count as `USize` through a shared slice of an
 array, slice, vector, or launch argument list. An explicitly bound `slice.len` interface
 retains call resolution priority. `slice::split_at_mut(view, index)`
-takes an exclusive slice view and a `Usize` index and returns the two
+takes an exclusive slice view and a `USize` index and returns the two
 disjoint mutable subviews in an option, returning `None` outside
 `0..=len`. `slice::split_first_mut(view)` returns the first element's
 mutable reference and the remaining mutable slice in an option, returning
@@ -3588,7 +3617,7 @@ and a nonempty `reason`. Unknown fields are invalid.
 
 | Outcome `kind` | Additional fields and interpretation |
 | --- | --- |
-| `byte_count` | `max_success` is a U32 cap. A normal return is an errno word or a byte count from zero through the smaller of the requested count and the cap. `count_parameter` and `buffer_parameter` name a `Usize` count and its dependent buffer. `buffer_access` is `writable` for `WriteBuffer<count>` or `readable_initialized` for `ReadBuffer<count>`, with the recorded parameter name substituted for `count`. The caller supplies the corresponding memory extent for the duration of the call. |
+| `byte_count` | `max_success` is a U32 cap. A normal return is an errno word or a byte count from zero through the smaller of the requested count and the cap. `count_parameter` and `buffer_parameter` name a fixed 64-bit `USize` count and its dependent buffer. Historical signatures spell that type `Usize`. `buffer_access` is `writable` for `WriteBuffer<count>` or `readable_initialized` for `ReadBuffer<count>`, with the recorded parameter name substituted for `count`. The caller supplies the corresponding memory extent for the duration of the call. |
 | `value_range` | `min_success` and `max_success` are ordered signed I64 endpoints. The Boolean `can_fail` adds the ordinary errno interval when true. String `meaning` classifies the successful word. A value encoding or interpretation can have additional qualifications. |
 | `no_normal_return` | No additional fields. The declared operation does not produce a normal return to the caller under the stated assumptions. |
 | `replace_process_image` | No additional fields. `execve` and `execveat` replace the image on success; an ordinary return carries an error. The declaration may also describe fatal failure after teardown. |
@@ -4309,6 +4338,7 @@ enabled edition waits for the edition matrix.
 - [ADR-077 — Pin the required contract in a callback type](adr/077-checked-callback-contract-syntax.md) — Accepted on 2026-12-10.
 - [ADR-078 — Function descriptions and caller contract derivations](adr/078-function-descriptions-and-caller-derivations.md) — Accepted on 2026-12-10.
 - [ADR-079 — Support package migration only between releases](adr/079-release-only-package-migration.md) — Accepted on 2026-12-15.
+- [ADR-080 — Target ABI word integers](adr/080-target-abi-word-integers.md) — Accepted on 2026-12-15.
 <!-- end ADR list -->
 
 - [ADR-073/074/075 implementation design — the unified SPG profile](adr/implementation-073-075-unified-profile.md) — the profile's tables, codec, identification and gates; the specification of the accepted new profile section and of its primitive-call family.

@@ -67,6 +67,7 @@
 - [ADR-077 — Pin the required contract in a callback type](adr/077-checked-callback-contract-syntax.md) — Accepted on 2026-12-10.
 - [ADR-078 — Function descriptions and caller contract derivations](adr/078-function-descriptions-and-caller-derivations.md) — Accepted on 2026-12-10.
 - [ADR-079 — Support package migration only between releases](adr/079-release-only-package-migration.md) — Accepted on 2026-12-15.
+- [ADR-080 — Target ABI word integers](adr/080-target-abi-word-integers.md) — Accepted on 2026-12-15.
 <!-- end ADR list -->
 
 ## Adoption of the unified SPG profile

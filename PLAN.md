@@ -22,7 +22,7 @@ fixtures do not extend support.
 
 | Work | Scope and handoff |
 | --- | --- |
-| [Unified imports and identity](plan-adr.md) | U001–U147 track the adoption of ADR-073/074/075. Check the profile before using a new identity or replay rule. |
+| [Unified imports and identity](plan-adr.md) | U001–U149 track the adoption of ADR-073/074/075 and the separate ADR-080 word types and size spelling. Check the profile before using a new identity or replay rule. |
 | [Structures](plan-classes.md) | C01–C08 cover types, ordinary functions and invariants. C11 checks the integrated examples. |
 | [Threads](plan-threads.md) and [libc](plan-libc.md) | T06 and T11 supply the in-process runtime. L04 and L06 consume it before cross-library checks. L07 feeds T15. T16a–c are optional. |
 | [Synchronous I/O and cleanup](plan-stdlib-io.md) | IO01–IO06 check file behavior, IO07–IO08 check cleanup and IO09 adds coroutine constraints. |
