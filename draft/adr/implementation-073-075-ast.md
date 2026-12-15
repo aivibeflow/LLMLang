@@ -249,6 +249,17 @@ comparison folds only the historical `[0 as Usize; 8]` and
 zero elements. The converted initializer is a pure constant. Other
 repeat operand rules and production admission are unchanged.
 
+The linked compiler reader also compares the direct call to the
+historical length-field implementation `d74cc35d`. It requires the
+exact implementation and contract, preserves the ordered
+`[Sequence<U8>, usize]` inputs with `[shared, value]` roles, and
+returns `usize`. This call comparison does not project the callee's
+target-sized shifts. The framing header reader uses the existing
+word nodes on U64. It widens each input byte, applies constant left
+shifts below 64, and combines the fields with bitwise OR in source
+order. The guards on header size and on both decoded lengths remain
+ahead of the packed return. Its unsuffixed zero return is typed U64.
+
 The comparison supplies no new callee proof.
 
 ## SIMD and register assembly family (005)

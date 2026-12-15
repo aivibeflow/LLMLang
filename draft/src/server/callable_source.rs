@@ -1029,6 +1029,14 @@ impl Lower<'_> {
         &mut self, expr: &Expr, expected: Option<&BodyType>,
     ) -> Result<(AuthoredExpression, BodyType)> {
         match unparenthesized(expr) {
+            Expr::Lit(literal) if self.bootstrap_comparison
+                && expected == Some(&BodyType::Scalar(ScalarType::U64))
+                && literal.attrs.is_empty()
+                && matches!(&literal.lit, Lit::Int(n) if n.suffix().is_empty() && n.base10_digits() == "0") =>
+            {
+                Ok((AuthoredExpression::Integer { ty: ScalarType::U64, value: "0".into() },
+                    BodyType::Scalar(ScalarType::U64)))
+            }
             Expr::Lit(literal) => self.literal(literal),
             // The SIMD lane selector uses a lossless U8 -> Usize widening.
             // Keep the index type distinct from U64 and reject other casts.
@@ -2160,7 +2168,7 @@ impl Lower<'_> {
         let (left, left_type) = self.expr(&binary.left)?;
         let (right, right_type) = self.expr(&binary.right)?;
         if self.bootstrap_comparison && left_type == BodyType::Scalar(ScalarType::U64)
-            && matches!(binary.op, BinOp::Shr(_)) && binary.attrs.is_empty()
+            && matches!(binary.op, BinOp::Shl(_) | BinOp::Shr(_)) && binary.attrs.is_empty()
         {
             let Expr::Lit(syn::ExprLit { attrs, lit: Lit::Int(n) }) = unparenthesized(&binary.right)
             else { return Err(diagnostic(binary.right.span(), "expected a literal shift count")); };
@@ -2169,8 +2177,14 @@ impl Lower<'_> {
                 return Err(diagnostic(n.span(), "expected a literal shift count below 64"));
             }
             return Ok((AuthoredExpression::WordShift {
-                left_shift: false, operand: Box::new(left), count,
+                left_shift: matches!(binary.op, BinOp::Shl(_)), operand: Box::new(left), count,
             }, left_type));
+        }
+        if self.bootstrap_comparison && left_type == BodyType::Scalar(ScalarType::U64)
+            && right_type == left_type && matches!(binary.op, BinOp::BitOr(_)) && binary.attrs.is_empty()
+        {
+            return Ok((AuthoredExpression::BitwiseOr { left: Box::new(left), right: Box::new(right) },
+                left_type));
         }
         // Check the typed control byte before contextual literal adaptation.
         // A static shift retains the count but cannot represent evaluation

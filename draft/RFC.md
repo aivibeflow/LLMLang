@@ -2282,6 +2282,15 @@ initializers repeat the pure constant `0 as Usize` with length 8 or
 14. The comparison encodes each element as a typed Usize zero in the
 existing array literal node.
 
+For the historical compiler length-field call, the linked comparison
+preserves a shared byte input and a Usize offset passed by value. It
+requires the exact implementation and contract and retains the Usize
+result. The callee's Usize shifts remain outside this comparison. The
+framing header reader widens bytes to U64, preserves the ordered
+logical left shifts and bitwise OR in the existing word nodes, and
+checks the header size and both decoded lengths before returning the
+packed word. On rejection it returns U64 zero.
+
 The current unified canonical AST codec limits the envelope to 36
 child edges from its root. The ordinary logical column budget remains
 24 edges. The extended budget in Content Hash calculation requires an

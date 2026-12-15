@@ -80,7 +80,11 @@ impl Lower<'_> {
             declaration.typed["parameters"].as_array().ok_or_else(|| validation("missing callee parameters"))?;
         let kinds: Vec<_> = inputs.iter().map(|p| p["type"].as_str().unwrap_or_default()).collect();
         let result = declaration.typed["result"].as_str().unwrap_or_default();
-        if !matches!(
+        // This signature is supported only for the observed portable length-field pin.
+        let length_field = implementation == canonical::BOOTSTRAP_LENGTH_FIELD
+            && required == canonical::BOOTSTRAP_LENGTH_CONTRACT
+            && (kinds.as_slice(), result) == (&["ByteSlice", "Usize"][..], "Usize");
+        if !length_field && !matches!(
             (kinds.as_slice(), result),
             (["ByteSlice", "ByteSlice"], "Bool" | "ByteVec")
                 | (["ByteSlice", "Usize", "ByteSlice"], "Usize")

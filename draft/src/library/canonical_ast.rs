@@ -10,7 +10,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 pub mod syscall_adapter;
 pub(crate) mod direct_call;
-pub use direct_call::DirectCallSignature;
+pub use direct_call::{DirectCallSignature, BOOTSTRAP_LENGTH_CONTRACT, BOOTSTRAP_LENGTH_FIELD};
 pub(crate) mod package_call;
 pub use package_call::PackageCallSignature;
 
@@ -3972,7 +3972,7 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
         Expression::DirectCall { reference, signature, arguments } => {
             reference.validate()?;
             let DirectCallSignature::Scalar(signature) = signature else {
-                return signature.check_borrows(arguments, active, next);
+                return signature.check_borrows(reference, arguments, active, next);
             };
             if arguments.len() != signature.parameters.len() {
                 return Err(invalid("direct call argument count mismatch"));

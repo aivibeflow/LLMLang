@@ -60,6 +60,7 @@ fn decimal_parser_controls_preserve_width_order_and_bounds() -> Result<()> {
     for (old, new) in [
         (">> 24", ">> 0"),
         (">> 24", ">> 63"),
+        (">> 24", "<< 24"),
         ("result[0] =", "result[3] ="),
         ("2_147_483_647", "2_147_483_648"),
         ("(byte - b'0')", "(byte - b'1')"),
@@ -71,7 +72,6 @@ fn decimal_parser_controls_preserve_width_order_and_bounds() -> Result<()> {
     for (old, new) in [
         (">> 24", ">> 64"),
         (">> 24", ">> at"),
-        (">> 24", "<< 24"),
         (" as U64", " as I64"),
         (" as U8", " as I8"),
         ("0_u64", "0_i64"),

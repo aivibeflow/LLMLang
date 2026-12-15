@@ -2,12 +2,18 @@
 //! and implementation identify the callee. The signature describes how
 //! this caller supplies each operand, including reborrows of byte storage.
 use super::{
-    invalid, role_compatible, ArgumentRole, BindingIds, BodyType, BorrowRole, Expression, OwnerBorrow, OwnerKind,
+    invalid, role_compatible, ArgumentRole, BindingIds, BodyType, BorrowRole, DirectCall, Expression, OwnerBorrow, OwnerKind,
     Result, ScalarCallSignature, ScalarType,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::BTreeMap;
+
+/// The historical length-field call accepted by the linked U018 reader.
+pub const BOOTSTRAP_LENGTH_FIELD: &str =
+    "d74cc35d3f9fd456f7b22395c5c273a73a082250aef8b1162da4ff2199bb75bc";
+pub const BOOTSTRAP_LENGTH_CONTRACT: &str =
+    "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(untagged, deny_unknown_fields)]
@@ -47,7 +53,7 @@ impl DirectCallSignature {
                 vec![Shared, Shared]
             }
             [a, BodyType::Scalar(ScalarType::Usize)]
-                if shared_bytes(a) && result == BodyType::Scalar(ScalarType::U8) =>
+                if shared_bytes(a) && matches!(result, BodyType::Scalar(ScalarType::U8 | ScalarType::Usize)) =>
             {
                 vec![Shared, Value]
             }
@@ -63,6 +69,7 @@ impl DirectCallSignature {
 
     pub(super) fn check_borrows(
         &self,
+        reference: &DirectCall,
         arguments: &[Expression],
         active: &BTreeMap<u32, BodyType>,
         ids: &BindingIds,
@@ -72,6 +79,12 @@ impl DirectCallSignature {
         };
         if *self != Self::borrowed(parameters.clone(), result.clone())? || parameters.len() != arguments.len() {
             return Err(invalid("invalid direct argument roles or arity"));
+        }
+        if parameters.len() == 2 && *result == BodyType::Scalar(ScalarType::Usize)
+            && (reference.impl_hash != BOOTSTRAP_LENGTH_FIELD
+                || reference.required_contract_hash != BOOTSTRAP_LENGTH_CONTRACT)
+        {
+            return Err(invalid("unsupported borrowed length-field pin"));
         }
         for ((argument, ty), role) in arguments.iter().zip(parameters).zip(argument_roles) {
             let valid = match argument {
@@ -159,6 +172,28 @@ mod tests {
             .unwrap_err();
             assert!(error.to_string().contains("comparison-only"), "{error}");
         }
+    }
+
+    #[test]
+    fn the_length_field_signature_accepts_only_its_exact_pin() {
+        let mut ast = call_body();
+        ast["body"]["parameters"][1] = json!("usize");
+        ast["body"]["result"] = json!("usize");
+        let call = &mut ast["body"]["statements"][0]["value"];
+        call["reference"] = json!({
+            "impl_hash": BOOTSTRAP_LENGTH_FIELD, "required_contract_hash": BOOTSTRAP_LENGTH_CONTRACT
+        });
+        call["signature"] = json!({
+            "parameters": ["Sequence<U8>", "usize"], "argument_roles": ["shared", "value"], "result": "usize"
+        });
+        assert_eq!(body_hash(&ast).unwrap(),
+                   "7f861cc056e508575dcc919f9042f834de9cfb71c958c39063d75045b5177548");
+        for key in ["impl_hash", "required_contract_hash"] {
+            let mut changed = ast.clone();
+            changed["body"]["statements"][0]["value"]["reference"][key] = json!("ab".repeat(32));
+            assert!(body_hash(&changed).is_err());
+        }
+        check_blocked(ast);
     }
 
     #[test]
