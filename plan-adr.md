@@ -929,6 +929,54 @@ stdlib function dump and 1 for the truncated dump, with empty output.
 The reader checks cover existing inputs. A full unified bootstrap
 remains open under U128.
 
+### Current compiler cold self-projection boundary (128, 149)
+
+Stage 0 was built offline from `git archive 74af9266 draft` into an
+empty Cargo target directory with locked Rust 1.85.1. The
+[cold compiler test](draft/build/server/tests/bootstrap_current_cold_boundary_e2e.py)
+restored two separate authenticated bundles from those Git bytes.
+Reversing the binding selection order produced the same Rust
+translation unit with SHA-256
+`c17c045497153c94a63bd86e3123687d35a43034f676a11b161b80303058cb93`.
+The Stage 0 CLI rejects a stale implementation selector before emission.
+Both resulting Linux binaries, O0 and O3, compile the LS1 value 7,
+and the emitted Rust returns `Some(7)`. Both reject a truncated frame.
+
+With the actual builtin and stdlib pins, the same two binaries fail
+their first exact `row_projector` self-projection with exit 1 and empty
+output. The test supplies the exact source row and signature from Git.
+The historical pin is an input to a negative metadata diagnostic. It
+reaches the old equality guard and emits the previously observed Rust
+digest `7411ad28…`. This output is observed only. There is no resulting
+Stage 2 compiler or unified bootstrap receipt. The next gate needs the
+active byte signatures and regenerated authenticated source templates.
+
+The conformance server built offline from the same Git archive also
+ran the active scalar `USize` MCP suite twice in distinct empty stores.
+Both runs produced VersionHash
+`90ed28d4fc21bc7e765452d509f4639ed5f2181de84b14477d488ee7a4c1e01a`,
+six identical BodyHash values, the same exact-pin controls and matching
+O0/O3 observations. This replay covers the scalar forms, including the
+separate U64 control.
+
+```sh
+cold_root=$(mktemp -d)
+git archive 74af926628c49f284f524249b743d9d42500f6c8 draft | tar -x -C "$cold_root"
+CARGO_TARGET_DIR="$cold_root/target" CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0 \
+  cargo +1.85.1 build --offline --locked \
+  --manifest-path "$cold_root/draft/build/server/Cargo.toml" --bin llmlang-stage0
+RUSTUP_TOOLCHAIN=1.85.1 python3 -B draft/build/server/tests/bootstrap_current_cold_boundary_e2e.py \
+  "$cold_root/target/debug/llmlang-stage0" --packages "$cold_root/draft/packages"
+CARGO_TARGET_DIR="$cold_root/target" CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0 \
+  cargo +1.85.1 build --offline --locked --features unified-conformance \
+  --manifest-path "$cold_root/draft/build/server/Cargo.toml" --bin llmlang-server
+for pass in 1 2; do
+  RUSTUP_TOOLCHAIN=1.85.1 python3 -B "$cold_root/draft/build/server/tests/unified_size_spelling_e2e.py" \
+    "$cold_root/target/debug/llmlang-server" > "$cold_root/size-$pass.log"
+done
+cmp "$cold_root/size-1.log" "$cold_root/size-2.log"
+```
+
 ### Active stdlib digit leaf on Linux (126)
 
 The [cold-store test](draft/build/server/tests/unified_stdlib_digit_e2e.py)
@@ -1337,6 +1385,35 @@ RUSTUP_TOOLCHAIN=1.85.1 python3 -B draft/build/server/tests/generic_checked_arit
   --dependency draft/packages/builtin --dependency draft/packages/syscalls \
   --dependency draft/packages/darwin_io --evidence-out /tmp/stdlib-checked-arithmetic.json
 ```
+
+### Binary-search interval and borrowed comparator (018)
+
+Two framing rows, `39f16c96…` and `9e616d92…`, use the independently
+compared `9923e5d4…` byte comparator. Its exact signature takes two shared
+byte slices and returns I32. Both callers currently refuse at the direct
+callee signature. The existing borrowed comparison family does not
+admit this signature. The source loops also move both ends of their
+search interval, so the existing increment-to-bound measure cannot
+record their termination argument.
+
+The [interval witness](draft/build/server/tests/bootstrap_interval_measure_reference.py)
+checks both exact source digests and their comparator and contract pins.
+For a stride of 64 or 41 it discharges five integer obligations under the
+source loop invariant `0 ≤ low < high ≤ length / stride`. The midpoint
+and both access ranges stay inside the current record, and both continuing
+branches strictly decrease `high - low`. Removing the upper-bound
+assumption gives an out-of-buffer counterexample for each stride. The
+test covers these arithmetic obligations. The full canonical bodies
+and their equivalence entries remain pending.
+
+An interval measure would preserve the existing `while` condition,
+both mutations and early exit. It needs an accepted canonical identity
+and verification rule. A lowering to an existing counted loop would
+also need an approved identity choice and evidence that it preserves
+the comparator call, offset check and single status-byte write. The
+interval form follows the original control flow and the checked
+decrease. Either choice still requires the exact borrowed comparator
+signature and, for `9e616d92…`, its exclusive byte update.
 
 ## Publication membership inventory (019)
 
