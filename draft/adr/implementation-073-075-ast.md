@@ -269,6 +269,15 @@ lengths. Bare signed literals in I32 return positions retain their
 exact I32 value when it fits. Byte range patterns and alternatives in
 statement `match` remain outside the admitted pattern set.
 
+The historical guarded byte index compares the conversion after the
+negative-offset guard. An immediately preceding same-block `if` tests
+the same immutable I32 binding against `0_i32` and returns `-1_i32`
+on the negative path. Every offset reaching the cast fits Usize. The
+existing proof-mode integer conversion preserves that exact offset.
+The length check remains before the byte read. The indexed U8 result
+converts exactly to I32 without sign extension. These rules apply to
+the linked comparison. They add no word or pattern encodings.
+
 The comparison supplies no new callee proof.
 
 ## SIMD and register assembly family (005)

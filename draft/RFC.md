@@ -2298,6 +2298,13 @@ that return before the final length comparison. The return literals
 have type I32, including the negative ordering result. Statement
 `match` with byte-range patterns remains outside the canonical surface.
 
+The linked bootstrap byte index retains the negative-offset return
+before converting the immutable I32 offset to Usize. The conversion
+has an immediately preceding same-block guard that proves it can
+preserve the value. The existing proof-mode integer conversion
+represents the cast on that path. The length guard precedes the read,
+and the byte widens exactly from U8 to I32.
+
 The current unified canonical AST codec limits the envelope to 36
 child edges from its root. The ordinary logical column budget remains
 24 edges. The extended budget in Content Hash calculation requires an

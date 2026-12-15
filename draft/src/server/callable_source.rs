@@ -421,8 +421,9 @@ impl Lower<'_> {
         &mut self, items: &[Stmt], tail: bool, returns: &mut Vec<BodyType>,
     ) -> Result<Vec<AuthoredStatement>> {
         let mut statements = Vec::new();
-        let mut items = items.iter().peekable();
-        while let Some(item) = items.next() {
+        let source_items = items;
+        let mut items = items.iter().enumerate().peekable();
+        while let Some((position, item)) = items.next() {
             let is_last = items.peek().is_none();
             match item {
                 Stmt::Local(local) => {
@@ -474,6 +475,12 @@ impl Lower<'_> {
                                 None => self.borrowed_byte_choice(choice),
                             }
                         }
+                        Expr::Cast(cast) if self.bootstrap_comparison =>
+                            match self.bootstrap_guarded_offset(cast, position.checked_sub(1)
+                                .and_then(|previous| source_items.get(previous)))? {
+                                Some(offset) => Ok(offset),
+                                None => self.expr(&init.expr),
+                            },
                         _ => self.expr(&init.expr),
                     };
                     self.owner_context = None;
@@ -1047,6 +1054,48 @@ impl Lower<'_> {
         Ok(AuthoredStatement::If { condition, then_branch, else_branch })
     }
 
+    /// Admit the historical I32 offset cast only on the fallthrough from
+    /// an immediately preceding negative-offset return in the same block.
+    /// The same immutable binding is read by the test and the conversion.
+    fn bootstrap_guarded_offset(
+        &self, cast: &syn::ExprCast, previous: Option<&Stmt>,
+    ) -> Result<Option<(AuthoredExpression, BodyType)>> {
+        use ScalarType::{I32, Usize};
+        let Some(Stmt::Expr(Expr::If(guard), None)) = previous else { return Ok(None) };
+        let (Expr::Path(operand), syn::Type::Path(target), Expr::Binary(test)) =
+            (unparenthesized(&cast.expr), cast.ty.as_ref(), unparenthesized(&guard.cond))
+        else { return Ok(None) };
+        if !cast.attrs.is_empty() || target.qself.is_some() || !target.path.is_ident("Usize")
+            || !guard.attrs.is_empty() || guard.else_branch.is_some() || !test.attrs.is_empty()
+            || !matches!(test.op, BinOp::Lt(_))
+        {
+            return Ok(None);
+        }
+        let (Expr::Path(tested), Expr::Lit(syn::ExprLit { attrs, lit: Lit::Int(zero) })) =
+            (unparenthesized(&test.left), unparenthesized(&test.right))
+        else { return Ok(None) };
+        let [Stmt::Expr(Expr::Return(ret), Some(_))] = guard.then_branch.stmts.as_slice()
+        else { return Ok(None) };
+        if !attrs.is_empty() || zero.suffix() != "i32" || zero.base10_digits() != "0"
+            || !ret.attrs.is_empty()
+            || ret.expr.as_deref().and_then(|expr| bootstrap_i32_return_literal(unparenthesized(expr)))
+                .as_deref() != Some("-1")
+            || self.result != BodyType::Scalar(I32)
+        {
+            return Ok(None);
+        }
+        let name = self.binding_path(operand)?;
+        if name != self.binding_path(tested)?
+            || !self.slot(&name).is_some_and(|slot| !slot.mutable && slot.ty == BodyType::Scalar(I32))
+        {
+            return Ok(None);
+        }
+        Ok(Some((AuthoredExpression::IntegerConversion {
+            source: I32, target: Usize, mode: canonical::ConversionMode::Proof,
+            operand: Box::new(AuthoredExpression::Name(name)),
+        }, BodyType::Scalar(Usize))))
+    }
+
     fn annotation(&self, kind: &syn::Type) -> Result<BodyType> {
         // The token-stream spelling keeps sum annotations intact with their
         // canonical `, ` payload separator and the `&mut` owner-borrow
@@ -1090,6 +1139,21 @@ impl Lower<'_> {
                     BodyType::Scalar(ScalarType::U64)))
             }
             Expr::Lit(literal) => self.literal(literal),
+            Expr::Cast(cast) if self.bootstrap_comparison && cast.attrs.is_empty()
+                && expected == Some(&BodyType::Scalar(ScalarType::I32))
+                && matches!(unparenthesized(&cast.expr), Expr::Index(_))
+                && matches!(cast.ty.as_ref(), syn::Type::Path(p)
+                    if p.qself.is_none() && p.path.is_ident("I32")) =>
+            {
+                let (operand, ty) = self.expr(&cast.expr)?;
+                if ty != BodyType::Scalar(ScalarType::U8) {
+                    return Err(diagnostic(cast.span(), "indexed I32 return requires a U8 value"));
+                }
+                Ok((AuthoredExpression::IntegerConversion {
+                    source: ScalarType::U8, target: ScalarType::I32,
+                    mode: canonical::ConversionMode::Proof, operand: Box::new(operand),
+                }, BodyType::Scalar(ScalarType::I32)))
+            }
             // The SIMD lane selector uses a lossless U8 -> Usize widening.
             // Keep the index type distinct from U64 and reject other casts.
             Expr::Cast(cast) if cast.attrs.is_empty()

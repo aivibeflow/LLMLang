@@ -226,3 +226,44 @@ fn historical_byte_range_matches_still_fail_closed() -> Result<()> {
     }
     Ok(())
 }
+
+#[test]
+fn proposed_range_if_preserves_single_read_and_fallback_in_the_byte_domain() {
+    use std::cell::Cell;
+
+    // A comparison experiment only. The canonical source reader still
+    // rejects the historical match syntax.
+    fn run(byte: u8, use_if: bool) -> (bool, u8, u8) {
+        let reads = Cell::new(0_u8);
+        let rejects = Cell::new(0_u8);
+        let read = || {
+            reads.set(reads.get() + 1);
+            byte
+        };
+        let fallback = || {
+            rejects.set(rejects.get() + 1);
+            false
+        };
+        let result = if use_if {
+            let value: u8 = read();
+            if (value >= b'0' && value <= b'9') || (value >= b'a' && value <= b'f') {
+                true
+            } else {
+                fallback()
+            }
+        } else {
+            match read() {
+                b'0'..=b'9' | b'a'..=b'f' => true,
+                _ => fallback(),
+            }
+        };
+        (result, reads.get(), rejects.get())
+    }
+
+    for byte in 0..=u8::MAX {
+        let allowed = b"0123456789abcdef".contains(&byte);
+        let expected = (allowed, 1, u8::from(!allowed));
+        assert_eq!(run(byte, false), expected, "historical byte {byte}");
+        assert_eq!(run(byte, true), expected, "proposed byte {byte}");
+    }
+}
