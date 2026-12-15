@@ -278,6 +278,16 @@ The length check remains before the byte read. The indexed U8 result
 converts exactly to I32 without sign extension. These rules apply to
 the linked comparison. They add no word or pattern encodings.
 
+In the linked prefix rewrite, an immutable local keeps the full
+byte literal as a shared U8 sequence. The omitted start of the bounded
+shared prefix view means Usize zero. The prefix-length guard remains
+before the slice comparison. The suffix gives the exact width binding
+as the start and retains the open end. The byte-vector append accepts
+this shared suffix beside its mutable owned vector receiver. The
+clone and append signatures, ordered operand sequence, and early
+empty-vector return remain part of the comparison. Literal locals
+and the specialized calls remain comparison-only.
+
 The comparison supplies no new callee proof.
 
 ## SIMD and register assembly family (005)

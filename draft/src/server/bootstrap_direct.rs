@@ -227,6 +227,8 @@ pub(super) fn compiler(package: &Package) -> Result<BTreeMap<String, (String, St
     let mut pairs = compare(package, &bootstrap, &file, &[EXPECTED, OPERATOR, BINARY, DELTA, GUARD, DECIMAL])?;
     let index = super::bootstrap_index::compare_index(package, &bootstrap, &file)?;
     pairs.insert(super::bootstrap_index::INDEX.into(), index);
+    let prefix = super::bootstrap_prefix::compare_prefix(package, &bootstrap, &file)?;
+    pairs.insert(super::bootstrap_prefix::PREFIX_REWRITE.into(), prefix);
     Ok(pairs)
 }
 

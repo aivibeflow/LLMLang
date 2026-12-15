@@ -67,6 +67,8 @@ mod bootstrap_order;
 #[cfg(test)]
 mod bootstrap_index;
 #[cfg(test)]
+mod bootstrap_prefix;
+#[cfg(test)]
 mod bootstrap_delimiters;
 #[cfg(test)]
 mod bootstrap_direct;

@@ -481,6 +481,11 @@ impl Lower<'_> {
                                 Some(offset) => Ok(offset),
                                 None => self.expr(&init.expr),
                             },
+                        Expr::Lit(syn::ExprLit { attrs, lit: Lit::ByteStr(literal) })
+                            if self.bootstrap_comparison && attrs.is_empty() && literal.suffix().is_empty()
+                            && matches!(&local.pat, Pat::Ident(binding) if binding.mutability.is_none()) =>
+                            Ok((AuthoredExpression::ByteString(literal.value()),
+                                canonical::parse_body_type_annotation("ByteSlice").map_err(validation)?)),
                         _ => self.expr(&init.expr),
                     };
                     self.owner_context = None;
@@ -1869,7 +1874,7 @@ impl Lower<'_> {
     }
 
     fn byte_vector_call(
-        &self, call: &ExprCall, reference: &canonical::PackageCall,
+        &mut self, call: &ExprCall, reference: &canonical::PackageCall,
     ) -> Result<(AuthoredExpression, BodyType)> {
         let signature = canonical::PackageCallSignature::byte_vector(reference).map_err(validation)?;
         let canonical::PackageCallSignature::Specialized { parameters, argument_roles, result, .. } =
@@ -1885,6 +1890,23 @@ impl Lower<'_> {
                     arguments.push(AuthoredExpression::ByteString(bytes));
                     continue;
                 }
+            }
+            if self.bootstrap_comparison && *role == ArgumentRole::Shared
+                && reference.qualified_interface == "stdlib.extend_from_slice"
+                && matches!(argument, Expr::Reference(view)
+                    if view.attrs.is_empty() && view.mutability.is_none()
+                    && matches!(unparenthesized(&view.expr), Expr::Index(index)
+                        if matches!(unparenthesized(&index.expr), Expr::Path(_))
+                        && matches!(unparenthesized(&index.index), Expr::Range(range)
+                            if range.start.as_ref().is_some_and(|start| matches!(unparenthesized(start), Expr::Path(_)))
+                            && range.end.is_none())))
+            {
+                let (view, ty) = self.expr(argument)?;
+                if ty != *parameter {
+                    return Err(diagnostic(argument.span(), "expected a shared byte suffix"));
+                }
+                arguments.push(view);
+                continue;
             }
             let Expr::Path(path) = argument else {
                 return Err(diagnostic(argument.span(), format!(
@@ -1924,7 +1946,7 @@ impl Lower<'_> {
             {
                 return Err(diagnostic(call.span(), "invalid or ambiguous imported byte vector operation"));
             }
-            return self.byte_vector_call(call, reference);
+            return self.byte_vector_call(call, &reference.clone());
         }
         let (interface_hash, row) = interfaces.next().ok_or_else(|| diagnostic(call.span(), format!(
             "resolved interface {qualified} is outside the candidate package")))?;
@@ -2468,20 +2490,25 @@ impl Lower<'_> {
             return Err(diagnostic(range.span(),
                 "inclusive range bounds are outside this projection"));
         }
-        let Some(start_expr) = &range.start else {
-            return Err(diagnostic(range.span(),
-                "a range view requires a start bound"));
-        };
+        if range.start.is_none() && !(self.bootstrap_comparison && referenced && range.end.is_some()) {
+            return Err(diagnostic(range.span(), "a range view requires a start bound"));
+        }
         let (base, base_type) = self.expr(&indexed.expr)?;
         let usize_type = BodyType::Scalar(ScalarType::Usize);
-        let (mut start, mut start_type) = self.expr(start_expr)?;
-        if start_type != usize_type {
-            (start, start_type) = adapt_integer_literal(start, start_type, &usize_type);
-        }
-        if start_type != usize_type {
-            return Err(diagnostic(start_expr.span(),
-                "a range view start requires a Usize bound"));
-        }
+        let start = if let Some(start_expr) = &range.start {
+            let (start, start_type) = self.expr(start_expr)?;
+            let (start, start_type) = adapt_integer_literal(start, start_type, &usize_type);
+            if start_type != usize_type {
+                return Err(diagnostic(start_expr.span(), "a range view start requires a Usize bound"));
+            }
+            start
+        } else if self.bootstrap_comparison && referenced && range.end.is_some()
+            && base_type == canonical::parse_body_type_annotation("ByteSlice").map_err(validation)?
+        {
+            AuthoredExpression::Integer { ty: ScalarType::Usize, value: "0".into() }
+        } else {
+            return Err(diagnostic(range.span(), "a range view requires a start bound"));
+        };
         let mut end = None;
         if let Some(end_expr) = &range.end {
             let (bound, end_type) = self.expr(end_expr)?;

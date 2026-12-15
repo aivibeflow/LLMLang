@@ -3944,6 +3944,17 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
                 // check_instance checks each role, including the receiver.
                 let actual = arguments.iter().map(|arg| match arg {
                     Expression::Binding { .. } => expr_type(arg, active, next),
+                    Expression::RangeSlice { base, start, end: None }
+                        if reference.qualified_interface == "stdlib.extend_from_slice"
+                        && matches!(base.as_ref(), Expression::Binding { .. })
+                        && matches!(start.as_ref(), Expression::Binding { .. }) =>
+                    {
+                        let ty = expr_type(arg, active, next)?;
+                        if !direct_call::shared_bytes(&ty) {
+                            return Err(invalid("expected a shared byte suffix"));
+                        }
+                        Ok(ty)
+                    }
                     Expression::ByteString { length, bytes } if *length == bytes.len() as u64 =>
                         Ok(BodyType::Sequence {
                             element: Box::new(BodyType::Scalar(ScalarType::U8)),
@@ -6549,7 +6560,12 @@ fn validate_block(
                 if *ty == BodyType::Unit {
                     return Err(invalid("the unit surface carries no value and is not admitted as a binding type"));
                 }
-                if expr_type_checked(initializer, active, next, ty)? != *ty || *id != next_id(next)? {
+                let initializer_type = match initializer {
+                    Expression::ByteString { length, bytes }
+                        if direct_call::shared_bytes(ty) && *length == bytes.len() as u64 => ty.clone(),
+                    _ => expr_type_checked(initializer, active, next, ty)?,
+                };
+                if initializer_type != *ty || *id != next_id(next)? {
                     return Err(invalid("noncanonical or mistyped local binding"));
                 }
                 check_try_context(initializer, active, next, result)?;

@@ -2305,6 +2305,14 @@ preserve the value. The existing proof-mode integer conversion
 represents the cast on that path. The length guard precedes the read,
 and the byte widens exactly from U8 to I32.
 
+The linked prefix rewrite keeps an immutable byte-literal local.
+Its bounded shared prefix view encodes an omitted lower bound as
+Usize zero. Its open-ended suffix view keeps the original width
+binding. The size guard precedes the prefix comparison, and the
+path on rejection returns an empty vector. The four append sites
+preserve their order and the explicit shared suffix with its owned
+vector receiver.
+
 The current unified canonical AST codec limits the envelope to 36
 child edges from its root. The ordinary logical column budget remains
 24 edges. The extended budget in Content Hash calculation requires an

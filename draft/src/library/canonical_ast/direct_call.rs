@@ -125,7 +125,8 @@ pub(crate) fn comparison_only(value: &Value) -> bool {
         Value::Object(fields) => {
             (value["kind"] == "direct_call" && value["signature"].get("argument_roles").is_some())
                 || (value["kind"] == "compare" && value["left"]["kind"] == "range_slice")
-                || (value["kind"] == "temp_let" && value["initializer"]["kind"] == "byte_string")
+                || ((value["kind"] == "let" || value["kind"] == "temp_let")
+                    && value["initializer"]["kind"] == "byte_string")
                 || fields.values().any(comparison_only)
         }
         Value::Array(items) => items.iter().any(comparison_only),
@@ -193,6 +194,27 @@ mod tests {
             changed["body"]["statements"][0]["value"]["reference"][key] = json!("ab".repeat(32));
             assert!(body_hash(&changed).is_err());
         }
+        check_blocked(ast);
+    }
+
+    #[test]
+    fn byte_literal_locals_require_exact_length_and_remain_comparison_only() {
+        let ast = json!({"encoding_version":1,"body":{
+            "parameters":[],"result":"usize","statements":[
+                {"kind":"let","id":0,"ty":"Sequence<U8>",
+                 "initializer":{"kind":"byte_string","length":2,"bytes":[0,255]}},
+                {"kind":"return","value":{"kind":"slice_len","operand":{"kind":"binding","id":0}}},
+            ]
+        }});
+        body_hash(&ast).unwrap();
+        for (key, value) in [("length", json!(3)), ("bytes", json!([256, 255]))] {
+            let mut changed = ast.clone();
+            changed["body"]["statements"][0]["initializer"][key] = value;
+            assert!(body_hash(&changed).is_err());
+        }
+        let mut wrong_type = ast.clone();
+        wrong_type["body"]["statements"][0]["ty"] = json!("MutSequence<U8>");
+        assert!(body_hash(&wrong_type).is_err());
         check_blocked(ast);
     }
 
