@@ -986,7 +986,7 @@ The registrations the `builtin` wrappers use at the baseline:
 | PC-9 | The exact raw syscall wrapper and the two errno-slot wrappers each have one statement returning the registered `primitive_call`; the trap wrapper discards its registered call. The special `Never` and pointer surfaces have no general expression or operand admission here. Section 5.13 describes the separate comparison codec for ordinary calls into this family. | proposed |
 | PC-10 | A function whose declared result is `Never` exits on every path through the `discard` of PC-9: that discard is an exit for that function and for no other. Elsewhere a `discard` of a `Unit`-result primitive call is an ordinary observable discard whose result is dropped, which is the pinned shape of the trap inside any function. | proposed; baseline `primitive_calls_carry_the_exact_registered_reference` |
 | PC-11 | The family is admitted for the enabled edition `2.5.8.1.1` (C-6). At the baseline the errno-slot scoped models are keyed to that edition and to the Linux x86-64 target; enabling another edition is gated by O-2 to O-4. | Owner decision, 2026-12-12; baseline `errno::primitive` |
-| PC-12 | The registration target is not part of the reference. Whether a reached implementation's primitive is available on a build target is checked where ADR-050 checks it — at build and verification, against the registration target — and never at package admission. | A050, A040 |
+| PC-12 | The registration target stays outside the reference. Admission of the active raw Linux syscall wrapper requires its declared scope to be `arch = "x86_64"` and `os = "linux"`. Build and verification check a reached primitive's availability for the selected target under ADR-050. | A050, A040 |
 
 #### Verification
 

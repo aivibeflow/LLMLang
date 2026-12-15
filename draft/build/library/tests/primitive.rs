@@ -8,12 +8,12 @@ use llmlang_spg::{
 use serde_json::{json, Value};
 
 const CONTRACT: &str = "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509";
-const SYSCALL: &str = "(number: Usize, arg0: Usize, arg1: Usize, arg2: Usize, arg3: Usize, arg4: Usize, arg5: Usize) -> AbiResult";
+const SYSCALL: &str = "(number: USize, arg0: USize, arg1: USize, arg2: USize, arg3: USize, arg4: USize, arg5: USize) -> I64";
 const WRAPPERS: [(&str, &str, &str); 4] = [
     (
         "builtin__syscall",
         SYSCALL,
-        "sha256:40df6df1fc736bb80e32fc1830a008e21531450ccf2d072af9528c5f5f37b3f2",
+        "sha256:21897e1982b774950870dddc43d15732340ad77b0f85287ff59062d0210690b7",
     ),
     (
         "builtin__trap",
@@ -43,9 +43,19 @@ fn package() -> Package {
 }
 
 fn stage(package: &mut Package, signature: &str, body: Value, contract: &str) {
+    stage_on(package, signature, body, contract, ("", ""));
+}
+
+fn stage_on(
+    package: &mut Package,
+    signature: &str,
+    body: Value,
+    contract: &str,
+    (arch, os): (&str, &str),
+) {
     let signature = llmlang_spg::parse_function_signature(&package.manifest, signature).unwrap();
     let hash = package.stage_function_signature(&signature.typed).unwrap();
-    let function = SemanticFunction::new(&hash, body, contract, "", "").unwrap();
+    let function = SemanticFunction::new(&hash, body, contract, arch, os).unwrap();
     package.tables.get_mut("contracts").unwrap().insert(
         contract.into(),
         json!({
@@ -72,7 +82,12 @@ fn registered_wrapper_vectors_round_trip_and_require_the_owner() {
         assert_eq!(decode_body(&bytes).unwrap(), body);
         let typed = AstEnvelope::decode(&bytes).unwrap();
         assert_eq!(serde_json::to_value(typed).unwrap(), body);
-        stage(&mut package, signature, body, CONTRACT);
+        let target = if name == "builtin__syscall" {
+            ("x86_64", "linux")
+        } else {
+            ("", "")
+        };
+        stage_on(&mut package, signature, body, CONTRACT, target);
     }
     Graph::from_named_package(&package, Some("builtin")).unwrap();
     for owner in [None, Some("app")] {
@@ -146,6 +161,43 @@ fn references_must_bind_the_registered_contract_outcome_and_prototype() {
         let error = Graph::from_named_package(&package, Some("builtin")).unwrap_err();
         assert!(error.to_string().contains(diagnostic), "{error}");
     }
+}
+
+#[test]
+fn historical_syscall_body_remains_decodable_and_cannot_bind_the_active_registration() {
+    const HISTORICAL: &str = "(number: Usize, arg0: Usize, arg1: Usize, arg2: Usize, arg3: Usize, arg4: Usize, arg5: Usize) -> AbiResult";
+    const REFERENCE: &str =
+        "sha256:40df6df1fc736bb80e32fc1830a008e21531450ccf2d072af9528c5f5f37b3f2";
+    let active = wrapper_body("builtin__syscall", CONTRACT).unwrap();
+    assert_eq!(
+        llmlang_spg::semantic_identity::body_hash(&active).unwrap(),
+        "c529afadfe2b2a3ef29b3ddc6d942192c74f802d9c3394d9ef701a800b235abd",
+    );
+    let mut historical = active;
+    historical["body"]["result"] = json!("AbiResult");
+    let call = &mut historical["body"]["statements"][0]["value"];
+    call["result"] = json!("AbiResult");
+    call["reference"] = json!(REFERENCE);
+    let bytes = encode_body(&historical).unwrap();
+    assert_eq!(decode_body(&bytes).unwrap(), historical);
+    assert_eq!(
+        llmlang_spg::semantic_identity::body_hash(&historical).unwrap(),
+        "96dab0f3871b5adc18c7ee81aa16428574fd9c7e311fd0c3458fd5bca7fd0fc1",
+    );
+    assert!(resolve(REFERENCE, CONTRACT).is_err());
+    let mut archived = package();
+    stage_on(
+        &mut archived,
+        HISTORICAL,
+        historical,
+        CONTRACT,
+        ("x86_64", "linux"),
+    );
+    let error = Graph::from_named_package(&archived, Some("builtin")).unwrap_err();
+    assert!(
+        error.to_string().contains("registered primitive"),
+        "{error}"
+    );
 }
 
 #[test]
@@ -233,12 +285,28 @@ fn guarded_float_references_admit_only_their_typed_operand_and_outcome() {
 
 #[test]
 fn primitive_availability_is_separate_from_language_admission() {
-    // The syscall registration is target-specific, but package admission
-    // permits a portable row (PC-12). The language edition is mandatory.
+    // The active Linux I64 registration requires the exact target scope.
+    // Edition admission is still an independent check.
     let mut valid = package();
     let body = wrapper_body("builtin__syscall", CONTRACT).unwrap();
-    stage(&mut valid, SYSCALL, body.clone(), CONTRACT);
+    stage_on(
+        &mut valid,
+        SYSCALL,
+        body.clone(),
+        CONTRACT,
+        ("x86_64", "linux"),
+    );
     Graph::from_named_package(&valid, Some("builtin")).unwrap();
+
+    for target in [("", ""), ("aarch64", "linux"), ("aarch64", "macos")] {
+        let mut incompatible = package();
+        stage_on(&mut incompatible, SYSCALL, body.clone(), CONTRACT, target);
+        let error = Graph::from_named_package(&incompatible, Some("builtin")).unwrap_err();
+        assert!(
+            error.to_string().contains("requires Linux x86-64 scope"),
+            "{error}"
+        );
+    }
 
     let mut other = package();
     other.manifest.language_version = llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION.into();
