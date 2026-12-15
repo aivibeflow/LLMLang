@@ -57,11 +57,10 @@ use std::collections::BTreeMap;
 /// registers their precise semantics; nothing falls back to C.
 pub const C_CALLING_CONVENTION: &str = "C";
 
-/// Formula version of the classification and register assignment rules in
-/// this module. A changed rule bumps the version, and every contract
-/// records the version it was computed with, so recorded contracts stay
-/// interpretable across rule revisions.
+/// Formula revisions are scoped to the target ABI. Version 1 remains the
+/// active Linux formula and the recorded historical Darwin formula.
 pub const FORMULA_VERSION: u64 = 1;
+const DARWIN_FORMULA_VERSION: u64 = 2;
 
 /// A registered target ABI profile. The set follows the historical C
 /// import ABI registry (`import_target`); both registered profiles are
@@ -84,13 +83,13 @@ pub struct TargetProfile {
 /// identifier. The profile is selected purely by the requested target: an
 /// unregistered identifier fails closed and no host detection exists.
 pub fn target_profile(abi: &str) -> Result<TargetProfile> {
-    let abi = match abi {
-        LINUX_X86_64_C_ABI => LINUX_X86_64_C_ABI,
-        MACOS_AARCH64_C_ABI => MACOS_AARCH64_C_ABI,
+    let (abi, formula_version) = match abi {
+        LINUX_X86_64_C_ABI => (LINUX_X86_64_C_ABI, FORMULA_VERSION),
+        MACOS_AARCH64_C_ABI => (MACOS_AARCH64_C_ABI, DARWIN_FORMULA_VERSION),
         other => return Err(invalid(format!("unsupported target ABI profile {other}"))),
     };
     let (arch, os) = crate::c_abi::import_target(abi)?;
-    Ok(TargetProfile { abi, formula_version: FORMULA_VERSION, data_model: "LP64", arch, os })
+    Ok(TargetProfile { abi, formula_version, data_model: "LP64", arch, os })
 }
 
 /// Target classification of one value crossing the boundary.
@@ -118,6 +117,9 @@ pub enum Placement {
     /// The value is copied to the argument stack area: register
     /// exhaustion, or a System V MEMORY-class aggregate argument.
     Stack,
+    /// A Darwin anonymous argument reserves an aligned eight-byte slot.
+    /// The offset is relative to the start of the outgoing argument area.
+    StackSlot { byte_offset: u64, byte_size: u64 },
     /// The caller passes the value's location through a pointer in the
     /// named register: a by-reference aggregate argument, the System V
     /// hidden return pointer or the AAPCS64 indirect result register x8.
@@ -411,7 +413,8 @@ pub fn function_abi_contract(
         _ => darwin_result(parsed_result.as_ref(), layouts)?,
     };
 
-    let variadic_call = attributes.variadic_after.is_some();
+    let variadic_after = attributes.variadic_after.filter(|&after| after < parameters.len());
+    let mut stack_bytes = 0;
     let mut parameter_values = Vec::new();
     for (index, kind) in parameters.iter().enumerate() {
         let parsed = parse_kind(profile.abi, language_version, kind, true)?;
@@ -420,7 +423,23 @@ pub fn function_abi_contract(
             LINUX_X86_64_C_ABI => {
                 sysv_argument(parsed.as_ref(), pointer_only, &mut pools, layouts)?
             }
-            _ => darwin_argument(parsed.as_ref(), pointer_only, variadic_call, &mut pools, layouts)?,
+            _ if variadic_after.is_some_and(|after| index >= after) => {
+                darwin_variadic_argument(parsed.as_ref(), &mut stack_bytes)?
+            }
+            _ => {
+                let value = darwin_argument(parsed.as_ref(), pointer_only, &mut pools, layouts)?;
+                if variadic_after.is_some() && value.placement == Placement::Stack {
+                    // A large indirect aggregate spills its pointer. Other
+                    // named values occupy their naturally packed stack space.
+                    let (size, alignment) = if value.class == ValueClass::Memory {
+                        (8, 8)
+                    } else {
+                        (value.byte_size, value.byte_alignment)
+                    };
+                    reserve_stack(&mut stack_bytes, size, alignment)?;
+                }
+                value
+            }
         };
         parameter_values.push(value);
     }
@@ -849,13 +868,11 @@ const DARWIN_INDIRECT_RESULT_REGISTER: &str = "x8";
 /// floating register; homogeneous floating aggregates of up to four
 /// members pass in consecutive floating registers; other composites of at
 /// most sixteen bytes pass in integer registers and larger composites pass
-/// by reference. During a variadic call every floating argument is placed
-/// in an integer register and the homogeneous-aggregate treatment is
-/// suppressed.
+/// by reference. Named parameters of variadic declarations follow the
+/// same rules as ordinary parameters.
 fn darwin_argument(
     parsed: Option<&ParsedKind>,
     pointer_only: bool,
-    variadic_call: bool,
     pools: &mut Pools,
     layouts: &BTreeMap<String, SelectedLayout>,
 ) -> Result<AbiValue> {
@@ -894,26 +911,16 @@ fn darwin_argument(
     };
     Ok(match parsed {
         ParsedKind::Scalar { byte_size, byte_alignment, class: ValueClass::Floating } => {
-            // A variadic call places every floating argument in an integer
-            // register (AAPCS64 B.4); the register slots still come from
-            // the integer pool, while the value keeps its size.
-            if variadic_call {
-                let mut value = integer_words(pools, 1);
-                value.byte_size = *byte_size;
-                value.byte_alignment = *byte_alignment;
-                value
-            } else {
-                let placement = match floating_register(pools, *byte_size) {
-                    Some(register) => Placement::Registers(vec![register]),
-                    None => Placement::Stack,
-                };
-                AbiValue {
-                    byte_size: *byte_size,
-                    byte_alignment: *byte_alignment,
-                    class: ValueClass::Floating,
-                    placement,
-                    layout: None,
-                }
+            let placement = match floating_register(pools, *byte_size) {
+                Some(register) => Placement::Registers(vec![register]),
+                None => Placement::Stack,
+            };
+            AbiValue {
+                byte_size: *byte_size,
+                byte_alignment: *byte_alignment,
+                class: ValueClass::Floating,
+                placement,
+                layout: None,
             }
         }
         ParsedKind::Scalar { byte_size, byte_alignment, class: ValueClass::Integer } => {
@@ -938,7 +945,7 @@ fn darwin_argument(
                 && fields.iter().all(|(_, _, class)| *class == ValueClass::Floating)
                 && fields.iter().all(|(_, size, _)| *size == fields[0].1)
                 && fields.len() <= 4;
-            if homogeneous && !variadic_call {
+            if homogeneous {
                 let registers = (0..fields.len()).filter_map(|_| floating_register(pools, fields[0].1)).collect::<Vec<_>>();
                 let placement = if registers.len() == fields.len() {
                     Placement::Registers(registers)
@@ -977,6 +984,30 @@ fn darwin_argument(
             value.layout = Some(layout);
             value
         }
+    })
+}
+
+fn reserve_stack(used: &mut u64, size: u64, alignment: u64) -> Result<u64> {
+    let overflow = || invalid("Darwin argument stack size overflow");
+    let offset = used.checked_next_multiple_of(alignment).ok_or_else(overflow)?;
+    *used = offset.checked_add(size).ok_or_else(overflow)?;
+    Ok(offset)
+}
+
+/// The foreign ABI attribute validator admits only promoted scalar and
+/// pointer kinds in the anonymous tail. Apple places each in an eight-byte
+/// slot, after the fixed argument spills, regardless of free registers.
+fn darwin_variadic_argument(parsed: Option<&ParsedKind>, stack_bytes: &mut u64) -> Result<AbiValue> {
+    let (byte_size, byte_alignment, class) = match parsed {
+        Some(ParsedKind::Scalar { byte_size, byte_alignment, class }) => (*byte_size, *byte_alignment, *class),
+        Some(ParsedKind::Pointer) => (8, 8, ValueClass::Integer),
+        _ => return Err(invalid("unsupported Darwin anonymous argument")),
+    };
+    let byte_offset = reserve_stack(stack_bytes, 8, 8)?;
+    Ok(AbiValue {
+        byte_size, byte_alignment, class,
+        placement: Placement::StackSlot { byte_offset, byte_size: 8 },
+        layout: None,
     })
 }
 
@@ -1520,36 +1551,47 @@ mod tests {
     }
 
     #[test]
-    fn darwin_variadic_calls_reclassify_floating_arguments() {
+    fn darwin_variadic_arguments_follow_the_named_prefix_on_the_stack() {
         let layouts = BTreeMap::new();
-        // During a variadic call every floating argument is placed in an
-        // integer register (AAPCS64 B.4); a float never appears in the
-        // tail itself, because C promotes it to double.
-        let attributes = CImportCallAbi { variadic_after: Some(1), pointer_only: vec![] };
-        let parameters = scalar_kinds(&["I32", "F64", "I64"]);
+        let attributes = CImportCallAbi { variadic_after: Some(2), pointer_only: vec![] };
+        let parameters = scalar_kinds(&["I32", "F32", "F64", "I32", "CMutPtr<I32>"]);
         let darwin = contract(MACOS, &parameters, &json!("Unit"), &layouts, &attributes).unwrap();
         assert_eq!(registers(&darwin.parameters[0]), ["x0"]);
-        assert_eq!(registers(&darwin.parameters[1]), ["x1"]);
-        assert_eq!(darwin.parameters[1].class, ValueClass::Integer);
-        assert_eq!(registers(&darwin.parameters[2]), ["x2"]);
+        assert_eq!(registers(&darwin.parameters[1]), ["s0"]);
+        assert_eq!(darwin.parameters[1].class, ValueClass::Floating);
+        assert_eq!(darwin.parameters[2].class, ValueClass::Floating);
+        assert_eq!(darwin.parameters[3].byte_size, 4);
+        for (value, byte_offset) in darwin.parameters[2..].iter().zip([0, 8, 16]) {
+            assert_eq!(value.placement, Placement::StackSlot { byte_offset, byte_size: 8 });
+        }
+        let no_tail = contract(MACOS, &parameters[..2], &json!("Unit"), &layouts, &attributes).unwrap();
+        let fixed = contract(MACOS, &parameters[..2], &json!("Unit"), &layouts, &Default::default()).unwrap();
+        assert_eq!(no_tail.parameters, fixed.parameters);
 
-        // The homogeneous floating-aggregate treatment is suppressed during
-        // a variadic call: the composite passes in integer registers.
-        let mut layouts = BTreeMap::new();
-        layouts.insert(
-            "two_doubles".into(),
-            layout(
-                16,
-                8,
-                &[0, 8],
-                vec![member("x", ValueClass::Floating, 8), member("y", ValueClass::Floating, 8)],
-            ),
-        );
-        let darwin = contract(MACOS, &[record_kind("two_doubles")], &json!("Unit"), &layouts, &attributes).unwrap();
-        assert_eq!(registers(&darwin.parameters[0]), ["x0", "x1"]);
-        let attributes = CImportCallAbi::default();
-        let darwin = contract(MACOS, &[record_kind("two_doubles")], &json!("Unit"), &layouts, &attributes).unwrap();
+        // Ten named ints leave two packed four-byte spills. An eleventh
+        // leaves twelve bytes, so the first anonymous slot starts at 16.
+        for (prefix, start) in [(9, 8), (10, 8), (11, 16)] {
+            let attributes = CImportCallAbi { variadic_after: Some(prefix), pointer_only: vec![] };
+            let parameters = vec![json!("I32"); prefix + 2];
+            let darwin = contract(MACOS, &parameters, &json!("Unit"), &layouts, &attributes).unwrap();
+            for value in &darwin.parameters[8..prefix] {
+                assert_eq!(value.placement, Placement::Stack);
+            }
+            assert_eq!(darwin.parameters[prefix].placement, Placement::StackSlot { byte_offset: start, byte_size: 8 });
+            assert_eq!(darwin.parameters[prefix + 1].placement, Placement::StackSlot { byte_offset: start + 8, byte_size: 8 });
+        }
+    }
+
+    #[test]
+    fn darwin_named_homogeneous_aggregate_keeps_float_registers() {
+        let layouts = BTreeMap::from([("two_doubles".into(), layout(
+            16, 8, &[0, 8],
+            vec![member("x", ValueClass::Floating, 8), member("y", ValueClass::Floating, 8)],
+        ))]);
+        let attributes = CImportCallAbi { variadic_after: Some(1), pointer_only: vec![] };
+        let darwin = contract(MACOS, &[record_kind("two_doubles"), json!("I32")], &json!("Unit"), &layouts, &attributes).unwrap();
         assert_eq!(registers(&darwin.parameters[0]), ["d0", "d1"]);
+        assert_eq!(darwin.parameters[1].placement, Placement::StackSlot { byte_offset: 0, byte_size: 8 });
     }
 
     #[test]
@@ -1665,11 +1707,11 @@ mod tests {
             error.contains("explicitly promoted scalar or pointer types"),
             "{error}"
         );
-        // The promoted tail computes against the reclassification rules.
+        // Promoted arguments are admitted in distinct stack slots.
         let parameters = scalar_kinds(&["I64", "F64", "I32"]);
         let darwin = contract(MACOS, &parameters, &json!("Unit"), &layouts, &attributes).unwrap();
-        assert_eq!(registers(&darwin.parameters[1]), ["x1"]);
-        assert_eq!(registers(&darwin.parameters[2]), ["x2"]);
+        assert_eq!(darwin.parameters[1].placement, Placement::StackSlot { byte_offset: 0, byte_size: 8 });
+        assert_eq!(darwin.parameters[2].placement, Placement::StackSlot { byte_offset: 8, byte_size: 8 });
     }
 
     #[test]
@@ -1689,7 +1731,7 @@ mod tests {
         assert_eq!(first.formula_version, FORMULA_VERSION);
         assert_eq!(first.target_abi, LINUX);
         let darwin = contract(MACOS, &parameters, &result, &layouts, &attributes).unwrap();
-        assert_eq!(darwin.formula_version, FORMULA_VERSION);
+        assert_eq!(darwin.formula_version, DARWIN_FORMULA_VERSION);
         assert_ne!(first, darwin);
     }
 

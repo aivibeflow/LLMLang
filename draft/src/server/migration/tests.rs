@@ -3062,7 +3062,7 @@ fn darwin_integer(byte_size: u64, registers: &[&str]) -> llmlang_spg::abi_contra
         byte_alignment: byte_size.min(8),
         class: ValueClass::Integer,
         placement: if registers.is_empty() {
-            Placement::Stack
+            Placement::StackSlot { byte_offset: 0, byte_size: 8 }
         } else {
             Placement::Registers(registers.iter().map(ToString::to_string).collect())
         },
@@ -3104,29 +3104,14 @@ fn check_darwin_declaration_abi(
         arch: "aarch64",
         os: "macos",
         calling_convention: "C",
-        formula_version: 1,
+        formula_version: 2,
         data_model: "LP64",
         attributes: expected_attributes,
         parameters: expected.arguments.iter().map(|(width, slots)| darwin_integer(*width, slots)).collect(),
         result: Some(darwin_integer(expected.result_bytes, &["x0"])),
     };
     let fixed = expected.variadic_after.unwrap_or(parameters.len());
-    // Apple places the anonymous arguments on the stack. The current model
-    // returns x2 in both cases. Check the rest of the complete contract,
-    // and report the independent tail comparison without treating it as
-    // native verification or requiring the mismatch to persist.
-    assert_eq!(actual.parameters.len(), reference.parameters.len());
-    let mut comparable = actual.clone();
-    for (modeled, declared) in comparable.parameters[fixed..].iter_mut()
-        .zip(&reference.parameters[fixed..])
-    {
-        if package.is_unified_profile() && modeled.placement != declared.placement {
-            eprintln!("{}: modeled variadic placement {:?}, Apple reference {:?}",
-                expected.signature, modeled.placement, declared.placement);
-        }
-        modeled.placement = declared.placement.clone();
-    }
-    assert_eq!(comparable, reference, "{}", expected.signature);
+    assert_eq!(actual, reference, "{}", expected.signature);
 
     let error = prove(MACOS_ABI, ("x86_64", "linux"), &parameters, attributes.as_ref()).unwrap_err();
     assert!(error.to_string().contains("does not match the exact target binding"), "{error}");

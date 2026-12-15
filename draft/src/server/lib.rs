@@ -6429,6 +6429,89 @@ mod tests {
         assert_eq!(server.proof_directory(None).unwrap(), state.path().join("proof-cache"));
     }
 
+    #[test]
+    fn active_darwin_build_rejects_version_one_native_receipts_before_linking() {
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let workspace = server.call("create_package", json!({
+            "name": "darwin_receipt", "unified": true,
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+        })).unwrap();
+        let signature = "unsafe (fd: I32, command: I32, minimum: I32) -> I32";
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": workspace["workspace_id"], "expected_revision": 0,
+            "idempotency_key": "darwin-variadic-receipt",
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_import", "library": "darwin_receipt_probe", "type": "static_library_only"},
+                {"op": "put_contract", "id": "variadic", "rules": [
+                    {"kind": "foreign_abi", "predicate": {"variadic_after": 2}}
+                ]},
+                {"op": "put_function", "id": "foreign", "signature": signature,
+                 "canonical_body": {"foreign": {"library": "darwin_receipt_probe",
+                     "type": "static_library_only", "symbol": "fcntl", "callingConvention": "C"}},
+                 "provided_contract": {"local": "variadic"}, "arch": "aarch64", "os": "macos"},
+                {"op": "put_interface", "id": "api", "name": "darwin_receipt.foreign",
+                 "signature": signature, "public_contract": {"local": "variadic"}},
+                {"op": "bind", "interface": {"local": "api"}, "implementation": {"local": "foreign"},
+                 "arch": "aarch64", "os": "macos", "expected_implementation": null},
+            ],
+        })).unwrap();
+        let committed = server.call("commit_workspace", json!({
+            "workspace_id": workspace["workspace_id"], "expected_revision": staged["revision"],
+        })).unwrap();
+
+        // Discovery reads the archive header and hashes the contents. This
+        // empty archive isolates that pre-link path without claiming an SDK
+        // provider, a linkable fcntl implementation or a Darwin execution.
+        let directory = state.path().join("native-libraries/macos-aarch64");
+        fs::create_dir_all(&directory).unwrap();
+        fs::write(directory.join("libdarwin_receipt_probe.a"), b"!<arch>\n").unwrap();
+        let snapshot = published_slot(&committed);
+        let program = &server.state.snapshots[&snapshot];
+        let target = native::MACOS_AARCH64;
+        let members = publication::target_members(&server, program, target, false).unwrap();
+        let dependencies = server.selected_providers(&members).unwrap();
+        let dependency_receipt = members.receipt();
+        let bindings = members.selected_bindings();
+        let mut package = server.combine_selected(program, &dependencies).unwrap();
+        let (output, _) = server.native_output_selected(
+            program, &mut package, target, false, RuntimeProfile::Auto, None,
+            Some((&dependencies, members)), None, None,
+        ).unwrap();
+        let receipt = unified_native::receipt(&output).unwrap();
+        assert_eq!(receipt.as_array().unwrap().len(), 1);
+        assert_eq!(receipt[0]["contract"]["formula_version"], 2);
+        assert_eq!(receipt[0]["contract"]["parameters"][2]["placement"],
+            json!({"stack_slot": {"byte_offset": 0, "byte_size": 8}}));
+
+        // Version 1 recorded x2. Write the old receipt as historical data,
+        // then read it back through the existing JSON request reader.
+        let args = json!({"package_name": "darwin_receipt", "target": "macos-aarch64"});
+        let build: Build = serde_json::from_value(args.clone()).unwrap();
+        let active = build.build_inputs(program, &dependency_receipt, bindings, &receipt, &output.source, None).unwrap();
+        let mut historical = active.clone();
+        historical["native_resolutions"][0]["contract"]["formula_version"] = json!(1);
+        historical["native_resolutions"][0]["contract"]["parameters"][2]["placement"] = json!({"registers": ["x2"]});
+        let path = state.path().join("historical-build-inputs.json");
+        let bytes = serde_json::to_vec(&historical).unwrap();
+        fs::write(&path, &bytes).unwrap();
+        let saved: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+
+        let mut native_replay = args.clone();
+        native_replay["expected_native_resolutions"] = saved["native_resolutions"].clone();
+        let error = server.call("build_package", native_replay).unwrap_err();
+        assert_eq!(error.code, "MissingDependency");
+        assert!(error.message.contains("recorded native resolution does not match"), "{error}");
+
+        let mut full_replay = args;
+        full_replay["expected_build_inputs"] = saved;
+        let error = server.call("build_package", full_replay).unwrap_err();
+        assert_eq!(error.code, "MissingDependency");
+        assert!(error.message.contains("recorded build inputs differ"), "{error}");
+        assert_eq!(fs::read(path).unwrap(), bytes);
+    }
+
     /// The two-target vertical (plan item 055): one unified package carries
     /// two target bindings of two foreign declarations with different
     /// external dependencies — a staged static archive for Linux x86-64 and
