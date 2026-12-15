@@ -2,13 +2,11 @@
 
 ## 1. Plan scope
 
-This plan tracks the remaining research, engineering, decisions and validation gates in dependency order. See the [research register](RESEARCH.md) for results and the [design questions](#open-design-questions) below for stable LL identifiers.
+Agents can complete the research programme through the final compatibility audit and recommendations without recruiting participants, requesting decisions or waiting for approval. Start with the [research index](research/README.md), check the [research register](RESEARCH.md) and current [architecture decisions](draft/ARCHITECTURE-DECISIONS.md), then pick the remaining question in the relevant stage. An open issue can describe work already covered by an accepted decision or an experiment.
 
-See the [accepted ADR research crosswalk](research/research-management/ACCEPTED-ADR-RESEARCH-BASELINE.md) for scoped decisions and outstanding validation.
+Use the [ADR crosswalk](research/research-management/ACCEPTED-ADR-RESEARCH-BASELINE.md) as a dated guide. Respect each accepted decision within its stated scope. Investigate gaps and record any proposed change as a question for the project. This plan gives agents no authority to adopt a design, edit the specification to implement a recommendation, approve evidence on behalf of someone else or authorize a release.
 
-Only explicitly accepted project decisions enter the candidate specification in `draft/`.
-
-The stages are ordered. Work inside a stage may proceed in parallel when its dependencies are satisfied. A later stage may be explored early, but it must not be treated as architecturally settled before its prerequisites pass their exit criteria.
+The stages express dependencies. Work in parallel on independent questions. When another study needs a choice that has no accepted answer yet, run the relevant alternatives under explicit assumptions and carry the differences into synthesis. Use [§2](#autonomous-research) for research completion even where an older issue, study or linked implementation plan calls for a decision or a participant.
 
 The [synchronous file I/O migration plan](plan-stdlib-io.md) tracks the language and package changes needed for the hosted Linux implementation.
 
@@ -22,33 +20,42 @@ The following proposed plans connect contribution checks to broad distribution. 
 
 ## 2. Status vocabulary
 
-Use these statuses for each item:
+Track the investigation, strength of its evidence and decision status separately. Preserve the status of historical runs.
 
-- **Researched** — a research document or substantial analysis exists. This does not mean the question is conclusively resolved.
-- **Prototyped** — an executable prototype or focused experiment exists.
-- **Partially validated** — some claims have supporting evidence, but acceptance criteria remain unmet.
-- **In progress** — active work or an explicit next experiment exists.
-- **[WIP human]** — pending an independent human review, participation, an explicit project decision, or a specifically required input or authorization from a person. Keep the item open and skip that step during autonomous research. Continue separable technical work and retain the dependency in any affected exit criteria.
-- **Not started** — no substantial research has been recorded yet.
-- **Decision pending** — alternatives have been investigated, but an explicit design decision remains open.
-- **Accepted** — an explicit project decision has been recorded in a durable design document. A recommendation alone is not acceptance.
+- **Not started** or **In progress** — an investigation has no substantial results yet or still has executable work.
+- **Researched**, **Prototyped** or **Partially validated** — analysis, a working experiment or limited validation exists. Report the exact scope.
+- **[Completed for current scope](research/research-management/RESEARCH-TAXONOMY.md#3-required-research-artifact)** — the report meets the checklist below for the declared scope. Include the outcome, even when it is negative, conditional or inconclusive.
+- **Decision pending** — [§9.1](#open-design-questions) carries an unanswered architecture question. This can coexist with completed research.
+- **Accepted** — cite the separate, explicit decision and the scope it covers. A completed study or a merged report cannot confer this status.
 
-Status applies to the current evidence, not to how important the topic is. Where the repository contains related research but not a direct answer to the exact question, mark the item as partially researched rather than complete.
+### Autonomous research
+
+For each question, use the [report template](research/templates/REPORT-TEMPLATE.md) or an equivalent section in the relevant study. A research task is complete when an agent can check every item below.
+
+1. **Define the test.** Pin the source revision, RT or LL identifier, applicable decisions, scope, alternatives, comparison criteria and a result that could disprove the hypothesis. State what earlier work already establishes.
+2. **Do the work.** Run the feasible comparisons and negative controls. Preserve commands, inputs, versions, raw results, failures, bounds and assumptions. For source or proof studies supply the exact references and checkable reasoning. Fix recoverable setup problems and retry.
+3. **Check the result.** Have a separate agent reconstruct the claim from the pinned inputs, or use an independently derived oracle, proof or counterexample. Record the method, shared dependencies, disagreements and resolution. A repeat with the same code checks reproducibility only. If a disagreement survives a targeted check, report both outcomes and narrow the conclusion.
+4. **Account for every criterion.** Link evidence for each finding. Where an external input is unavailable, perform the alternative in [§8.3](#external-evidence-and-approval-dependencies), record the failed or unavailable check, and supply a runnable follow-up with expected observations. Leave the unsupported claim explicitly unmeasured or conditional. Missing data alone cannot close an investigation while a relevant technical check is feasible.
+5. **Publish the result in the repository.** Report the strongest supported conclusion, alternatives, costs, risks, confidence and what would change the recommendation. Link the report from the relevant index and [RESEARCH.md](RESEARCH.md). Update affected dependencies and leave any architecture questions in [§9.1](#open-design-questions). Continue to the next task.
+
+Use all stage criteria to test the relevant claims. Record each result as met, failed, conditional or unmeasured with a reason and evidence. A negative finding can finish the study while the corresponding implementation fails its acceptance test. A participant study without observations supplies no human outcome. Keep product approval, operational authorization, physical conformance and release qualification separate even after every study is complete.
 
 ## 3. Stage overview
 
-| Stage | Name | Main outcome | Gate |
-|---|---|---|---|
-| 0 | Research inventory and evidence hygiene | A reconciled map of existing work, claims, prototypes, gaps, and decisions | Every existing research area is mapped; evidence and decision status are explicit |
-| 1 | Semantic foundation and identity | A coherent model of SPG, semantic objects, contracts, and immutable identities | Canonical semantic objects, identity boundaries, and contract relations are sufficiently defined |
-| 2 | Formal semantics and verification foundation | A small formal core with independently checkable claims and explicit proof boundaries | A reference semantics and a sound, reproducible verification slice exist |
-| 3 | Dependency graph, incremental computation, and cache | Sound impact analysis and cache reuse/invalidation model | Dependency completeness and cache-key soundness are demonstrated on representative changes |
-| 4 | Semantic storage, versioning, and Git integration | Durable repository representation and semantic merge workflow | Clone, history, diff, merge, conflict handling, and recovery are demonstrated |
-| 5 | Types, execution model, runtime, and POSIX | A small executable language/runtime slice with explicit platform boundaries | A vertical slice preserves its declared semantics on a selected target |
-| 6 | Translation, backends, and optimization | Multiple target realizations and evidence-backed implementation selection | Two backends agree with reference semantics for the selected subset |
-| 5–6 (cross-cutting) | RT-37 embedded firmware and RT-38 OS kernels | Freestanding profile and bootable bounded pilots | Explicit runtime closure, independent target evidence and trust boundaries; firmware precedes kernel |
-| 5–7 (cross-cutting) | Cross-platform native interoperability and bidirectional FFI | Target profiles, native library import/export and ABI/contract evidence | Per-target bidirectional conformance and explicit support/assumption matrix (§6.6) |
-| 7 | Scale, ecosystem, collaboration, and adoption | Measured feasibility and operational model for real projects | Performance, storage, collaboration, trust, and usability criteria are measured |
+The last column describes what goes into synthesis. Use the detailed tests in each stage to establish which claims hold. Keep unmet implementation and release conditions visible in the report.
+
+| Stage | Name | Evidence for synthesis |
+|---|---|---|
+| 0 | Research inventory and evidence hygiene | Indexed corpus, technical review outcomes, claim provenance and reproduction gaps |
+| 1 | Semantic foundation and identity | Compared SPG representations, identity boundaries and contract relations, with consequences for callers |
+| 2 | Formal semantics and verification foundation | Reference semantics, replayable proof attempts, counterexamples and exact trust boundaries |
+| 3 | Dependency graph, incremental computation and cache | Change tests for dependency completeness, invalidation and unsafe reuse |
+| 4 | Semantic storage, versioning and Git integration | Identity and conflict comparisons on recorded histories, reconstruction and recovery tests, deferred integration work |
+| 5 | Types, execution model, runtime and POSIX | Reference and target traces for a typed subset, including errors and unsupported cases |
+| 6 | Translation, backends and optimization | Two backend paths compared against the same reference, with discrepancies and coverage limits |
+| 5–6 | RT-37 firmware and RT-38 kernels | Firmware before kernel, with separate model, emulator and hardware findings |
+| 5–7 | Native interoperability and bidirectional FFI | Import and export results, assumptions and missing evidence for each target in §6.6 |
+| 7 | Scale, ecosystem, collaboration and adoption | Workload measurements, recovery and trust tests, agent results and limits on adoption claims |
 
 ---
 
@@ -63,25 +70,20 @@ Status applies to the current evidence, not to how important the topic is. Where
 
 **Estimated research complexity:** **2/10** — repository-wide inventory, duplicate/orphan audit, traceability, and reproducibility checks.
 
-- [ ] [WIP human] Obtain an author attestation or an authoritative archival record for Scenario 16 and resolve only the historical claim supported by that source. The archival crosswalk already records the observed gap.
-
-Complete the semantic duplicate, supersession, orphan and contradiction review. Verify translation parity, external URLs, upstream snapshot completeness, and outstanding historical run provenance. Obtain independent claim review.
+- [ ] Rebuild the inventory from a pinned Git tree. Check duplicate and superseded material, missing links, contradictions, translation parity, external URLs and upstream snapshot completeness. Identify the revision and the claims affected by each discrepancy or inaccessible source.
+- [ ] Follow the [Scenario 16 crosswalk](research/research-management/RT-00/RT-00-A-SCENARIO-CROSSWALK-RECONCILIATION-2026-11-23.md) through available history, references and archives. Record the search scope and any authoritative match. If none establishes the intended subject, preserve the gap and report it as unknown.
+- [ ] Audit the [eight historical runs](research/quality-audit/2026-11-23-publication-provenance.json) and other missing provenance. Separate publication snapshots, original execution records and fresh reruns. Assign each rerun a new identity and mark missing original-run evidence explicitly.
 
 ### 0.2 Establish research quality and decision rules
 
 **Estimated research complexity:** **3/10** — mostly methodological analysis and consistency checks.
 
-  - Remaining external dependencies: corpus-wide audit of older reports/prototypes, claim-level IDs and falsifier/impact records, independent human review, and maintainer approval.
-  - Remaining external dependencies: independent human adjudication of the quality-review queue, maintainer approval of the proposed evidence vocabulary/gates, and corpus-wide claim provenance/reproduction/source-correspondence review.
-  - Remaining external dependencies: allocator replays on representative workloads and additional targets; Lean 4.36.0 and LLVM tools for RT-32/RT-13 reproductions; persistent RT-19 publication/coordinator implementations for design-level recovery and concurrency tests; corpus-wide claim reproduction.
-  - Remaining external dependencies: independent reproduction of the RT-19 crash/publication design, fresh allocator runs on representative parallel workloads, and tool/source compatibility validation beyond the RT-32 fixture.
-  - Remaining external dependencies: uniform claim-level result labels and independent review/reproduction across the corpus; maintainer adoption of the Stage 0.2 quality vocabulary.
-  - Remaining external dependencies: corpus-wide application of the boundary check; independent review of the claim cohort and proposed quality protocol; maintainer adoption; and exact source-bound claim links for any future draft change.
+- [ ] Map each material claim in the pinned corpus to its source, evidence class, reproduction result, limits, falsifiers and affected decisions. Include reports without structural warnings. Check that the source actually supports the claim and that proposed designs remain distinct from accepted decisions.
+- [ ] Review the [24-document queue](research/quality-audit/2026-11-23-root-census-observations.json) and [eight-claim handoff](research/quality-audit/2026-11-23-independent-review-handoff.md) as two separate technical audits. Have another agent or an independently implemented check assess the underlying evidence against Q1–Q5 of the [proposed protocol](research/research-management/QUALITY-REVIEW-PROTOCOL.md#5-quality-gates-and-authority). Record per-item findings, disagreements and shared assumptions. Preserve the historical human review fields unchanged.
+- [ ] Replay representative parallel allocator workloads on available targets, RT-32 with Lean 4.36.0, RT-13 with the pinned LLVM tools and RT-19 crash recovery and concurrent publication. Where a persistent implementation is unavailable, exercise failure schedules on the model and identify which implementation claims remain untested.
+- [ ] Compare the proposed evidence labels and review rules against the audit findings. Report false alarms, missed issues and a recommendation on linking proposed specification changes to exact claims. Leave policy adoption separate.
 
-- [ ] [WIP human] Record the two independent review dispositions for the 24-document quality queue and the separate eight-claim handoff.
-- [ ] [WIP human] Record maintainer approval of the proposed research quality vocabulary, review protocol and draft-transfer gates.
-
-**Exit criteria:** every existing research artifact is discoverable from an index; every major claim has an explicit evidence level; unresolved questions are linked to [open design questions](PLAN.md#open-design-questions) or a clearly identified research item. See the [external evidence and approval dependencies](#external-evidence-and-approval-dependencies).
+**Exit criteria:** index every research artifact at the audit revision, classify each major claim and publish the two audit records. Link each unresolved question to [open design questions](PLAN.md#open-design-questions) or a research item and document [evidence limits](#external-evidence-and-approval-dependencies).
 
 ---
 
@@ -89,8 +91,9 @@ Complete the semantic duplicate, supersession, orphan and contradiction review. 
 
 [Research results](RESEARCH.md#stage-1--semantic-foundation-and-identity)
 
-**Order:** after Stage 0 inventory; foundational for all later stages.  
-**Purpose:** define what a LLMLang program is and what exactly its identities commit to.
+**Order:** after the Stage 0 inventory. Later stages depend on these results.
+
+**Purpose:** compare models of a LLMLang program and the inputs that determine its identities.
 
 ### 0.3 Research taxonomy and cross-aspect dependency map
 
@@ -100,27 +103,22 @@ Continue validating and revising dependency edges as research produces evidence.
 
 ## 1.0 Intent, requirements, and human-validated formalization (RT-02)
 
-**Estimated research complexity:** **7/10** — the core workflow is represented in Scenarios 15, 17, and 18, but faithful reconstruction, semantic-difference detection, human review effectiveness, and end-to-end evidence remain to be researched.
+**Estimated research complexity:** **7/10** — Scenarios 15, 17 and 18 cover the core workflow. Test whether a reconstructed explanation preserves the formal model and whether that model preserves the source requirement.
 
-Research the complete path from a user's request to an accepted, traceable business contract and then to implementation evidence. The reconstructed explanation must be generated from the typed/formal model, not simply paraphrased from the original prompt.
+- [ ] Freeze source requirements, clarifications, expected behaviors and seeded errors before reconstruction. Use the [order-confirmation pilot](research/language-design/RT-02/RT-02-CLAUSE-ROUNDTRIP-AND-MUTATION-2026-11-25.md) and another requirement class from the contract corpus. Trace each clause to its source and flag missing or conflicting evidence.
+- [ ] Give the reconstruction runner only the typed model. Keep the original request and independent expected outcomes with the evaluator. Run deterministic reconstruction and compare independent passes, LLM-assisted and hybrid variants where available. Pin the runner, model version and settings for every live run. Record unavailable comparisons separately.
+- [ ] Replay the four views in the [controlled review protocol](research/language-design/RT-02/RT-02-CONTROLLED-REVIEW-PROTOCOL-2026-11-25.md) on identical cases. Predeclare metrics and denominators for the automated comparison separately from the human protocol. Compare which discrepancies are detectable from the prompt, formal clauses, reconstructed text, or text with scenarios and provenance. Use isolated agent trials or deterministic checks of the information in each view. Label those results by method and leave human performance unmeasured.
+- [ ] Test approval binding with synthetic records. Change the semantic revision, evidence, scope, review round or reviewer grant individually and check that stale records cannot authorize a change. Keep source agreement, approval and implementation verification separate.
 
-- [ ] [WIP human] Compare deterministic, LLM-assisted, independent-pass, and hybrid reconstruction strategies. In primary fidelity experiments, prevent the reconstruction generator from seeing the original prompt; use the source separately for semantic-difference analysis.
-  - [ ] [WIP human] Provide a pinned, stand-alone reconstruction model and runner that receives only the typed requirement model for live comparisons. The source stays with the comparison oracle.
-Resolve backend adoption and source correspondence, and obtain human approval.
-Review the exact approval binding and decide production authorization. Bind each decision to the semantic and evidence revision, scope, review round, and reviewer grant. Keep formal admission as a separate disposition.
-- [ ] [WIP human] Run controlled human-review studies comparing prompt-only, formal-only, reconstruction-only, and reconstruction-plus-scenarios/provenance; include domain stakeholders and predeclare thresholds.
-
-Validate human-review effectiveness and extend the evaluation to broader requirement classes.
-
-**Exit criteria:** every accepted normative clause is traceable to source/decision evidence; reconstruction faithfully exposes the supported formal semantics and marks unknowns; seeded semantic mutations are detected; human reviewers can identify seeded interpretation defects at predeclared thresholds; approval is bound to the exact semantic revision; implementation verification remains separate.
+**Exit criteria:** publish a clause-by-clause comparison, detection and miss counts, unsupported cases, distinguishing examples and results of the revision tests. Recommend a reconstruction and review process with evidence for its limits. Document which claims would require actual participant observations.
 
 ## 1.1 Semantic Program Graph and program representation
 
 **Estimated research complexity:** **10/10** — the complete SPG model must reconcile graph structure, object lifecycle, identity, evolution, and downstream consumers.
 
-- [ ] [WIP human] Decide artifact granularity: operations, interfaces, contracts, types, implementation components, tests, models, and proofs. [ADR-020](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/020-immutable-objects-and-implhash-calls.md), [ADR-027](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/027-scalar-spg-relational-projection.md), [ADR-028](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/028-structure-relational-projection.md), [ADR-069](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/069-package-verification-run-history.md) settle the scoped profiles; the general artifact model remains open.
+- [ ] Compare storing operations, interfaces, contracts, types, implementation components, tests, models and proofs separately or in groups. Measure the effect on reuse and invalidation under common edits. [ADR-020](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/020-immutable-objects-and-implhash-calls.md), [ADR-027](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/027-scalar-spg-relational-projection.md), [ADR-028](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/028-structure-relational-projection.md), [ADR-069](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/069-package-verification-run-history.md) settle the scoped profiles. The general artifact model remains open.
 
-Define the canonical schema and identity rules. Validate wider language and repository correspondence.
+Propose a canonical schema and identity rules. Test mapping to the language and repository by reconstructing the same typed graph after export and import.
 
 ## 1.2 Semantic identity, hashes, and canonical encoding
 
@@ -128,24 +126,21 @@ Define the canonical schema and identity rules. Validate wider language and repo
 
 **Terminology prerequisite:** Review [`draft/GLOSSARY.md`](draft/GLOSSARY.md) before changing this section or related RT-20/RT-24/package identity work. Use the glossary spelling `ImplHash` and preserve the distinct proposed identities `OpHash`, `ImplHash`, `CCHash`, optional `CandidateSetHash`, and conformance-evidence identity. The glossary is a proposal, not an accepted schema or hash-envelope decision.
 
-- [ ] [WIP human] Select the production wire format and approved digest suites under LL-004. [ADR-030](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/030-per-table-package-dumps.md) settles the repository dump profile only.
-- [ ] [WIP human] Approve production allocation authority, namespace, and historical execution or retention policy under LL-002.
-
-Decide canonical envelopes, dependency boundaries, stable-ID lifecycle, and exact `OpHash` and `ImplHash` payloads after cross-aspect synthesis.
-
-- [ ] [WIP human] Approve the production identity envelopes after cross-aspect synthesis and record the decision under LL-001 and related open decisions. [ADR-020](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/020-immutable-objects-and-implhash-calls.md) fixes the scoped concrete implementation identity, not the general OpHash envelope or Stable ID lifecycle.
+- [ ] LL-004. Compare candidate wire formats and digest suites with independent encoders. Publish test vectors for exact bytes, digests and migration from earlier revisions. [ADR-030](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/030-per-table-package-dumps.md) settles the repository dump profile only.
+- [ ] LL-002. Compare identifier allocation, namespace and retention policies under rename, split, merge and replay of historical versions. Document who would issue identifiers and which executions each policy can reproduce.
+- [ ] LL-001 and related questions. Specify candidate `OpHash` and `ImplHash` payloads and dependency boundaries. Compare their behavior on recursive groups, equivalent renames and provider changes. Report trade-offs and a conditional recommendation for synthesis. [ADR-020](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/020-immutable-objects-and-implhash-calls.md) fixes the scoped concrete implementation identity. The general `OpHash` envelope and Stable ID lifecycle remain open.
 
 ## 1.3 Contracts and compatible implementations
 
 **Estimated research complexity:** **6/10** — requires formal compatibility/refinement criteria and evidence rules, integrated with identity and call binding.
 
-Define canonical contract and operation semantics, establish general native correspondence, and resolve authority and production implementation-selection policy.
+Compare contract and operation semantics against native behavior. Report which authorities and compatibility evidence each proposed implementation-selection policy would require.
 
 ### 1.3.1 Public interfaces and verified provider binding (RT-05/20; proposed)
 
-- [ ] [WIP human] Obtain independent review of the public-interface evidence and approve any normative semantics for the selected profiles. [ADR-020](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/020-immutable-objects-and-implhash-calls.md) already adopts exact binding and separate body/refinement checks; the remaining gate is independent review and any broader normative rules.
+- [ ] Replay bindings with matching and mismatched signatures, strengthened preconditions, changed effects and stale conformance records. Compare the public contract and the actual provider behavior independently. [ADR-020](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/020-immutable-objects-and-implhash-calls.md) already adopts exact binding and separate body/refinement checks.
 
-**Status:** proposed; [public-interface research](research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md). **Exit gate:** independent review and positive/negative evidence across relevant semantic profiles; no change to accepted single-toolchain compatibility decision.
+**Research output:** extend the [public-interface research](research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md) with positive and negative outcomes for each profile, a separate technical check, and recommendations on unresolved identity and compatibility rules. Preserve the accepted single-Toolchain compatibility decision.
 
 <a name="contract-ir-and-controlled-natural-language-rendering"></a>
 
@@ -153,23 +148,24 @@ Define canonical contract and operation semantics, establish general native corr
 
 **Goal.** Build a versioned, backend-independent Contract IR that can express the contract families in the verification coverage matrix. For every supported clause, produce controlled natural language (CNL) suitable for review. CNL is a human-readable syntax with a formal grammar, typed vocabulary, and defined interpretation. FRETISH provides a model for scoped temporal clauses. Function contracts, state changes, resource ownership, and proof assumptions need additional clause forms. [Verification coverage](research/formal-verification/VERIFICATION-COVERAGE.ru.md) · [FRETISH comparison](research/language-design/RT-02/RT-02-FRETISH-REQUIREMENT-BACKEND-COMPARISON-2026-11-25.md)
 
-**Completion boundary.** Publish a supported profile for every contract family below, with explicit applicability limits, a reference semantics, a checked rendering path, and at least one verification or evidence route for the supported slice. Track expressibility, renderability, and verification coverage separately. A clause can be expressible and renderable even when the Toolchain cannot discharge its proof obligations. An unsupported clause or unresolved premise must remain visible and must block unconditional admission wherever policy requires it.
+**Product coverage target.** Publish a validated profile for every contract family below, with explicit applicability limits, a reference semantics, a checked rendering path, and at least one verification or evidence route for the supported slice. Track expressibility, renderability, and verification coverage separately. A clause can be expressible and renderable even when the Toolchain cannot discharge its proof obligations. An unsupported clause or unresolved premise must remain visible and must block unconditional admission wherever policy requires it.
 
 ```mermaid
 flowchart LR
-    A["Source requirements and approved clarifications"] --> B["Typed Contract IR"]
+    A["Fixture requirements and clarifications"] --> B["Typed Contract IR"]
     B --> C["Render controlled natural language"]
     C --> D["Parse and elaborate"]
     D --> E["Compare normalized Contract IR"]
     B --> E
-    E --> H["Human review of exact revision"]
+    E --> H["Check exact revision against source scenarios"]
+    A --> H
     B --> F["Generate typed proof obligations"]
     F --> G["Check body and contract refinement"]
-    H --> I["Admission policy"]
+    H --> I["Test admission policy with fixture records"]
     G --> I
 ```
 
-The CNL round trip checks that the review text preserves the formal contract. Human review assesses whether that contract reflects the requirements. Machine verification checks the implementation and binding under stated assumptions. Track all three outcomes separately and bind them to the exact revision before applying admission policy. [RT-02 reconstruction and human validation](research/language-design/RT-02/RT-02-REQUIREMENT-RECONSTRUCTION-AND-HUMAN-VALIDATION.md) · [ADR-020](draft/adr/020-immutable-objects-and-implhash-calls.md)
+The CNL round trip checks that the review text preserves the formal contract. Independent source scenarios test whether the contract matches the modeled requirements. Machine verification checks the implementation and binding under stated assumptions. Track the three outcomes separately at the exact revision. The simulation cannot grant approval or establish human understanding. [RT-02 reconstruction and human validation](research/language-design/RT-02/RT-02-REQUIREMENT-RECONSTRUCTION-AND-HUMAN-VALIDATION.md) · [ADR-020](draft/adr/020-immutable-objects-and-implhash-calls.md)
 
 <a name="work-packages-and-exit-criteria"></a>
 
@@ -182,8 +178,8 @@ The CNL round trip checks that the review text preserves the formal contract. Hu
 | 3 | Deliver a scalar end-to-end slice | Implement typed preconditions, outcome-specific postconditions, explicit arithmetic and overflow semantics, and a pure function with success and error cases. Generate separate obligations for implementation-to-provided-Contract conformance and provided-to-public refinement. Use Boogie + Z3 first and cross-check a shared family in Lean. Reject a matching signature with a strengthened public precondition and reject a body that violates its own contract. [ADR-018](draft/adr/018-formal-verification-backends.md) |
 | 4 | Build a formal CNL frontend and renderer | Specify the grammar, clause templates, operator precedence, quantifier scope, controlled terminology and presentation version. Render every supported node deterministically. Parse and type-check emitted text independently. Use a clause identifier and explicit scope for each clause. Require `elaborate(parse(render(contract))) = normalize(contract)` for the supported profile under the same vocabulary and revision context. Treat this as structural agreement under specified normalization. Provide a grammar-directed argument or mechanized result where feasible, backed by positive fixtures and negative mutations. |
 | 5 | Expand by contract family | Add state and frames, modular calls and loops first. Then add supported slices for effects, ownership and lifetimes, temporal protocols, foreign assumptions and resource models. Every addition supplies semantics, IR nodes, CNL syntax and rendering, positive and negative cases, a verification route or explicit evidence policy, and documented exclusions. |
-| 6 | Build review and exact-revision admission | Produce a review packet with controlled prose, clause-to-source traceability, explicitly resolved and unresolved assumptions, scenario tables, counterexamples and a semantic diff between revisions. Preserve approval of meaning separately from proof outcomes. Pin the delivered packet and approval to the exact contract, source and relevant profile revisions. Re-evaluate approvals after relevant changes. Run the controlled human study before claiming reviewer benefit. |
-| 7 | Integrate and publish support | Integrate parsing, rendering, verification and binding in the Toolchain. Check independent consumer use, reproducible runs with pinned versions, retained evidence, incompatible schemas, partial translations and stale approvals. Publish the supported coverage matrix and the limits of any human study. |
+| 6 | Build review and exact-revision admission | Produce a review packet with controlled prose, clause-to-source traceability, resolved and unresolved assumptions, scenario tables, counterexamples and a semantic diff. Apply the §1.0 approval tests to the packet, contract, source and profile revisions. Preserve the distinction between approval of meaning and proof outcomes. |
+| 7 | Integrate and publish support | Integrate parsing, rendering, verification and binding in the Toolchain. Test an independent consumer, reproducible runs with pinned versions, retained evidence, incompatible schemas, partial translations and stale approvals. Publish the coverage matrix and state the limits of each review method. |
 
 <a name="contract-family-coverage"></a>
 
@@ -211,7 +207,7 @@ The [MVP release record](https://github.com/aivibeflow/LLMLang/blob/138ba12f7549
 | Modular and foreign contracts | Represent public, required and provided Contracts, exact callee identity, conditional caller reasoning, separate body conformance, and environment or foreign assumptions. Present ABI applicability separately. | Check against the exact binding and discharge premises before reporting unconditional guarantees. Require separate evidence for the native ABI boundary. |
 | Evidence applicability and assumption closure | Record how a result applies to the exact clause, profile, subjects, dependencies, assumptions, translator, backend and evidence artifact. Render open premises and case scope in the review packet. | Keep this in linked evidence and admission records. Verify dependency closure, invalidate stale evidence and prevent evidence metadata from changing `ContractHash`. |
 
-For each family, publish exact versioned coverage entries for the constructs, observation model, translation grammar, test corpus and verification route. Include positive fixtures, boundary cases, counterexamples and unsupported cases. Track each family through semantics, typed IR, lossless CNL rendering and evidence admission. Completion requires a validated profile for every family and an explicit coverage decision for extensions beyond each profile.
+For each family, publish exact versioned coverage entries for the constructs, observation model, translation grammar, test corpus and verification route. Include positive fixtures, boundary cases, counterexamples and unsupported cases. Track each family through semantics, typed IR, lossless CNL rendering and evidence admission. For research, report the tested coverage and gaps for every family and recommend which extensions merit inclusion. Claim support only for validated profiles.
 
 <a name="review-and-verification-gates"></a>
 
@@ -221,7 +217,7 @@ For each family, publish exact versioned coverage entries for the constructs, ob
 - [ ] For every supported clause form, test omitted and inserted clauses, changed quantifiers or polarity, shifted deadlines, wrong pre-state or post-state references, swapped assumptions and guarantees, and silently weakened effects. Reject partial or lossy rendering as a complete review packet. A correct rendering of a wrong contract must still fail any applicable comparison with approved requirements or scenario oracles.
 - [ ] Verify implementation conformance and refinement separately. Check that the provider accepts all inputs and states admitted by the public contract, preserves its guarantees, and carries applicable assumptions. Bind evidence to both Contracts, the interface revision, the selected `ImplHash`, the semantic profile and relevant tool versions.
 - [ ] Keep `UNKNOWN`, `UNSUPPORTED`, tool errors, conditional evidence and source-confirmed counterexamples distinguishable. Require a checked correspondence between each backend translation and the source claim. Test invalidation after changes to the contract, binding, assumptions and applicable renderer or verifier versions.
-- [ ] [WIP human] Compare controlled prose alone with prose plus scenarios and provenance using the pinned review protocol. Record false approvals, missed defects and review time. Confirm results across more than one class of requirements before generalizing. [Controlled review protocol](research/language-design/RT-02/RT-02-CONTROLLED-REVIEW-PROTOCOL-2026-11-25.md)
+- [ ] Use the §1.0 comparison to isolate the effect of adding scenarios and provenance to controlled prose. Report false acceptance, missed defects, abstentions and elapsed time by requirement class and method. Reserve claims of human benefit for participant data gathered under the [controlled review protocol](research/language-design/RT-02/RT-02-CONTROLLED-REVIEW-PROTOCOL-2026-11-25.md).
 
 **Design choice to evaluate.** Compare a single extensible CNL grammar with a shared clause grammar plus typed tables or traces for effects and temporal protocols. Both candidates must cover every formal clause in their declared profiles. Free-form summaries may aid navigation. Approval applies to the exact checked review packet and its formal revision. Use failures from the [round-trip mutation pilot](research/language-design/RT-02/RT-02-CLAUSE-ROUNDTRIP-AND-MUTATION-2026-11-25.md) to test the distinction between rendering fidelity and agreement with requirements.
 
@@ -229,25 +225,23 @@ For each family, publish exact versioned coverage entries for the constructs, ob
 
 **Estimated research complexity:** **7/10** — substantial remaining work on source correspondence, effects, paths, calls, cancellation, resources, and independent review.
 
-- [ ] [WIP human] Independently review the cross-aspect profile, approve any selected semantics, and authorize transfer into `draft/`.
-
-Select a semantic profile, evaluation strategy and effect model after establishing source correspondence.
-
-**Next work:** integrate the typed-call, owned-result return, cleanup-disposition/composition, bounded-recursion/fuel, actor-progress, and AST-path probes into a grammar-bound source-to-model account. Compare varied satisfiable/unsatisfiable formula families and timeout/unknown behavior; model mutation/version boundaries; bind a parser/IR extractor to branch-node coverage; make effect order/payload observable in cross-profile summaries; and obtain independent human/formal review. Cover call-boundary unwinding, ownership transfer/return, asynchronous cancellation, cleanup divergence, and termination-budget exhaustion before expanding the expression fragment. Keep profile A–D alternatives open.
+- [ ] Compare profiles A–D on identical programs. For each profile, connect typed calls, resource returns, cleanup, bounded recursion, actor progress and branch conditions to the parsed source. Check branch coverage against the extracted control flow and expose effect order and payloads.
+- [ ] Vary satisfiable and unsatisfiable formulas. Preserve timeouts and unknown outcomes. Model mutation and version boundaries. Cover unwinding across calls, transfer and return of ownership, asynchronous cancellation, divergent cleanup and exhausted termination budgets before extending the expression fragment.
+- [ ] Cross-check observations with an independent interpreter or formal model. Report disagreements and recommend an evaluation strategy and effect model under explicit assumptions. Keep the alternatives open for synthesis.
 
 ### 1.4.1 Type, effect, ownership, and capability alternatives (RT-04)
 
 **Estimated research complexity:** **8/10** — several mutually constraining systems must form one coherent static and runtime model.
 
-- [ ] [WIP human] Approve a production capability issuer and trust policy after platform and concurrency evidence is available.
-- [ ] [WIP human] Independently review the comparative report and validate RT-03↔RT-04 dependency assumptions.
-- [ ] [WIP human] Approve the hash-bearing field registry and the admissible proof-transfer policy after cross-aspect review.
-
-Validate source- and snapshot-bound call-graph completeness, source-to-CFG and path-condition completeness, ordered effect summaries, row unification and handler coverage, capability evidence, and concurrent revocation. Obtain independent review and reconcile RT-05 identity and RT-07 proof boundaries before fixing hash boundaries or selecting an architecture.
+- [ ] Compare candidate capability issuers and trust policies on platform-specific grant, transfer and concurrent revocation scenarios. Identify operations each policy would admit or reject.
+- [ ] Test RT-03 and RT-04 together. Check the completeness of call graphs, control flow and path conditions against the pinned source and snapshot. Validate ordered effects, row unification and handler coverage. Inject cancellation between related writes and check what observers see before and after rollback.
+- [ ] Vary candidate hash-bearing fields one at a time. Compare proof reuse against fresh checks and report unsafe reuse or unnecessary invalidation. Reconcile the findings with RT-05 identity and RT-07 proof boundaries, then recommend which fields and proof-transfer rules to retain.
 
 ## 1.5 Prior-art study for semantic representation and identity
 
-**Exit criteria:** a reviewed semantic object model; explicit identity table and canonicalization proposal; contract compatibility vocabulary and evidence model; remaining foundational decisions registered in [open design questions](PLAN.md#open-design-questions).
+Compare the candidate models to published alternatives on the same rename, recursive-call and replacement cases. Identify the assumptions needed to transfer a result.
+
+**Exit criteria:** publish the cross-checked semantic object model, identity table, canonicalization proposal, contract compatibility vocabulary and evidence model. Link remaining choices and recommendations to [open design questions](PLAN.md#open-design-questions).
 
 ---
 
@@ -255,7 +249,7 @@ Validate source- and snapshot-bound call-graph completeness, source-to-CFG and p
 
 [Research results](RESEARCH.md#stage-2--formal-semantics-and-verification-foundation)
 
-**RT-36 — Formal verification assumptions, trust boundaries and conditional proof management (P0; research proposed).** [RT-36 — Formal Verification Assumptions, Trust Boundaries and Conditional Proof Management](research/formal-verification/RT-36/RT-36-FORMAL-VERIFICATION-ASSUMPTIONS-AND-TRUST.md); [Issue #436](https://github.com/aivibeflow/LLMLang/issues/436). Exit: typed premise and authorization model, status/closure semantics, independently checked conditional/discharge pilot, exact binding and revocation tests, adversarial benchmark, reproducible evidence and independent review. Keep local theorem checks, system closure and policy admission distinct.
+**RT-36 — Formal verification assumptions, trust boundaries and conditional proof management (P0; research proposed).** [RT-36 — Formal Verification Assumptions, Trust Boundaries and Conditional Proof Management](research/formal-verification/RT-36/RT-36-FORMAL-VERIFICATION-ASSUMPTIONS-AND-TRUST.md); [Issue #436](https://github.com/aivibeflow/LLMLang/issues/436). Exit: typed premise and authorization model, status/closure semantics, independently checked conditional/discharge pilot, exact binding and revocation tests, adversarial benchmark, reproducible evidence and a separate technical review under [§2](#autonomous-research). Keep local theorem checks, system closure and policy admission distinct.
 
 **RT-33 — Proof backend selection and verification orchestration (P0; comparative experiments in progress).** Investigate a backend-independent Contract IR / proof-obligation pipeline that classifies obligations and selects or combines Lean, SMT, TLA+, or other engines using explicit capability profiles. Define conservative abstention, translation correspondence, trust boundaries, cross-backend evidence composition, result states, provenance, and incremental invalidation. Evaluate using the contract formalization corpus plus state-transition/concurrency cases. This generalizes RT-32; it does not make Lean the universal verifier or select any backend as normative. See [RT-33](research/formal-verification/RT-33/RT-33-PROOF-BACKEND-SELECTION-AND-ORCHESTRATION.md) and [issue #390](https://github.com/aivibeflow/LLMLang/issues/390). The [kernel-checked symbolic correspondence](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/SYMBOLIC-TRANSITION-CORRESPONDENCE.md) covers every register-state boundary in the Lean transition model for arbitrary integer inputs. The [Lean-owned SMT query experiment](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/SYMBOLIC-SMT-QUERY.md) emitted the proved typed mismatch predicate as SMT-LIB for three controls and replayed the solver model. Source representation, general SMT-LIB denotation, and checked certificates remain open.
 
@@ -266,30 +260,32 @@ Validate source- and snapshot-bound call-graph completeness, source-to-CFG and p
 
 ## 2.0 Automatic complexity inference and resource verification (RT-34)
 
-**Priority:** P0 foundations and pilot, P1 advanced domains. Obtain independent benchmark adjudication, define production cost semantics, and establish broad implementation correspondence. [RT-34](research/formal-verification/RT-34/RT-34-AUTOMATIC-COMPLEXITY-INFERENCE.md) · [Benchmark plan](research/formal-verification/RT-34/RT-34-COMPLEXITY-BENCHMARK.md) · [Issue #412](https://github.com/aivibeflow/LLMLang/issues/412).
+**Priority:** P0 foundations and pilot, P1 advanced domains. Compare candidate cost models and check how closely they describe the implementation. [RT-34](research/formal-verification/RT-34/RT-34-AUTOMATIC-COMPLEXITY-INFERENCE.md) · [Benchmark plan](research/formal-verification/RT-34/RT-34-COMPLEXITY-BENCHMARK.md) · [Issue #412](https://github.com/aivibeflow/LLMLang/issues/412).
 
-- [ ] [WIP human] Compare inference vectors using benchmark cases with explicit adjudication status (CX-19).
-  - [ ] [WIP human] Independently adjudicate benchmark cases and record the accepted labels.
+- [ ] For CX-19, start with the [14 provisional cases](research/formal-verification/RT-34/RT-34-INFERENCE-VECTORS-2026-11-25.md). Independently derive expected labels from the cost rules, assumptions, proofs and counterexamples before comparing analyzer outputs. Record disagreements, unresolved labels and shared assumptions.
+- [ ] Compare inference methods on cases with independently supported labels. Report exclusions, precision, false proofs, missed violations and abstentions separately. Include a violation outside the sampled range. Keep finite measurements distinct from asymptotic proofs.
 
-Dependencies: RT-03/04 semantics/types, RT-07/08 evidence, RT-05/11 identities/cache, RT-26 resource enforcement, RT-32/33 proof generation and orchestration. Exit: reproducible scoped experiment, checked cost proofs and source correspondence, explicit assumptions and abstention, comparative evidence and no normative selection without review.
+**Dependencies:** RT-03/04 semantics and types, RT-07/08 evidence, RT-05/11 identities and caching, RT-26 enforcement and RT-32/33 proof generation and orchestration.
+
+**Exit criteria:** publish reproducible comparisons, the outcome of cost proof checks with explicit bounds and assumptions, evidence of source correspondence and recommendations for each supported cost model. Identify where correspondence remains unproved.
 
 ## 2.1 Formal semantics of the language
 
 **Estimated research complexity:** **8/10** — requires a precise executable semantics and correspondence with source programs.
 
-Define canonical language rules and composition across fragments. Establish general source and backend correspondence.
+Specify candidate rules for composing language fragments. Compare the source, reference semantics and backend observations for the same programs and isolate mismatches.
 
 ## 2.2 Proof architecture and proof boundary
 
 **Estimated research complexity:** **8/10** — includes trusted computing base, assumptions, evidence scope, and compositional proof boundaries.
 
-Establish general frontend correspondence and production proof policy. Obtain an explicit decision on the Logos trust basis.
+Check frontend correspondence and enumerate trusted dependencies for each proof route. Reproduce the [Logos verdict audit](research/formal-verification/RT-07/RT-07-LOGOS-VERDICT-PROOF-2026-11-25.md). Compare a proof that relies on native computation with a restricted set of independently checked rules. Report affected claims, unsupported cases and a recommendation on trust.
 
 ## 2.3 Lean, Logos, SMT, and solver integration
 
 **Estimated research complexity:** **8/10** — solver behavior, proof evidence, timeout/UNKNOWN handling, and source binding must be validated.
 
-Extend source correspondence and certificate-profile admission. Resolve upstream trust disposition.
+Extend source correspondence and exercise each certificate profile with valid, mismatched and malformed proofs. Record exactly which upstream assumptions each verdict requires and how the verdict changes when trust is withheld.
 
 ## 2.4 Verified SPG-to-Lean pipeline (RT-32)
 
@@ -297,9 +293,9 @@ Extend source correspondence and certificate-profile admission. Resolve upstream
 
 **Research brief:** [RT-32 — Verified SPG-to-Lean Pipeline](research/formal-verification/RT-32/RT-32-VERIFIED-SPG-TO-LEAN-PIPELINE.md). Coordinate with RT-03/05/07/08/09/11/24. This is a Toolchain/formal-verification research goal, not a new LLMLang surface-language feature or a decision to make Lean the runtime.
 
-Define production decoding, establish source correspondence across profiles, and resolve issuer governance and deployment.
+Test candidate decoders for production inputs, check source correspondence across profiles and compare issuer and deployment options under rotation, revocation and replay.
 
-**Exit criteria:** a non-trivial function is translated from SPG without a separately authored Lean implementation; generated obligations cover its declared contract and termination; the Lean kernel checks the proof; source-to-Lean correspondence covers the admitted subset; adversarial fixtures reject incorrect or stale evidence; provenance binds proofs to exact semantic and toolchain identities; conditional caller proofs remain visibly unproven until every dependency is discharged through compatible checked evidence.
+**Criteria for a verified translation.** A non-trivial function is translated from SPG without a separately authored Lean implementation; generated obligations cover its declared contract and termination; the Lean kernel checks the proof; source-to-Lean correspondence covers the admitted subset; adversarial fixtures reject incorrect or stale evidence; provenance binds proofs to exact semantic and toolchain identities; conditional caller proofs remain visibly unproven until every dependency is discharged through compatible checked evidence.
 
 ## 2.5 Correctness of optimization and translation
 
@@ -307,9 +303,9 @@ Define production decoding, establish source correspondence across profiles, and
 
 **Prior art:** Lean, SMT solvers, TLAPS, Dafny, K Framework, Vellvm, Alive2.
 
-Extend source, graph and backend correspondence, integrated CI coverage and production proof policy.
+Extend source, graph and backend correspondence and integrated CI coverage. Compare proof policies on preserved cases and on transformations that change observable effects.
 
-**Exit criteria:** a small, executable reference semantics; at least one end-to-end, independently checked proof path with explicit assumptions; a documented trusted computing base; reproducible CI validation.
+**Criteria for a preservation claim.** A small, executable reference semantics; at least one end-to-end, independently checked proof path with explicit assumptions; a documented trusted computing base; reproducible CI validation.
 
 ---
 
@@ -317,11 +313,9 @@ Extend source, graph and backend correspondence, integrated CI coverage and prod
 
 ## 2.6 Dafny language and verification transfer study (cross-cutting; Stage 2)
 
-- [ ] [WIP human] Run controlled human and pinned-model readability and proof-guidance trials on the Dafny/LLMLang examples.
+- [ ] Use [P01–P05](plan-dafny.md#3-shared-acceptance-corpus) to compare equivalent obligations and proof guidance. Run matched agent trials with pinned settings where available. Always compare the required annotations, diagnostics and ability to reject the supplied mutations. Record unsupported cases. Report agent performance separately. Leave human readability unmeasured.
 
-**Deliverable:** construct-by-construct transfer matrix, candidate contract/syntax proposal, reproducible example corpus, and recommendation on Dafny reuse versus an independent LLMLang verifier.
-
-Broaden the construct mapping, propose candidate source syntax, validate general translation, and decide which Dafny ideas to transfer.
+**Deliverable:** construct-by-construct transfer matrix, candidate contract and syntax proposal, reproducible example corpus, and recommendation on Dafny reuse versus an independent LLMLang verifier. Show which translations preserve the properties of each example and identify the assumptions behind each recommended transfer.
 
 # Stage 3 — Dependency graph, incremental computation, and cache
 
@@ -334,31 +328,29 @@ Broaden the construct mapping, propose candidate source syntax, validate general
 
 **Estimated research complexity:** **8/10** — completeness across static, dynamic, external, generated, aliased, and recursive dependencies is foundational.
 
-- [ ] [WIP human] Reconcile the candidate subset with the canonical SPG schema and formal semantics before normative adoption. Requires accepted SPG identity envelopes and a selected formal observation profile.
-
-Reconcile the dependency model with the accepted SPG schema and formal semantics. Establish general source soundness and Toolchain integration.
+- [ ] Pin the applicable accepted SPG rules and version each candidate identity envelope and observation profile for unresolved cases. Compare dependencies extracted from source and graph for static, indirect, recursive and external calls. Test missing and stale edges against a separate enumeration and report incomplete coverage explicitly.
+- [ ] Check the Toolchain integration against full recomputation. Document the soundness argument and its limits for each profile, then recommend a dependency policy.
 
 ## 3.2 Incremental analysis and invalidation
 
 **Estimated research complexity:** **5/10** — focused binding/invalidation experiments are tractable, though production completeness remains difficult.
 
-Integrate with the compiler, validate performance on representative workloads, and define canonical invalidation policies.
+Integrate candidate invalidation policies with the compiler. Compare the results and costs of partial and full recomputation on representative changes.
 
 ## 3.3 Semantic build and cache graph
 
 **Estimated research complexity:** **6/10** — requires sound action keys, dependency closure, and demonstrated invalidation/reuse.
 
-Classify determinism and define production formats, dependency discovery, registry authority and remote operation. Keep the append-only `language-components.toml` registry, LanguageVersion and ToolchainIdentity distinct.
+Classify determinism and compare action formats, dependency discovery, registry authority and remote reuse policies. Keep the append-only `language-components.toml` registry, LanguageVersion and ToolchainIdentity distinct.
 
 ## 3.4 Quantify compilation speedup
 
 **Estimated research complexity:** **5/10** — controlled benchmark design and measurement; conclusions depend on representative workloads and hardware.
 
-- [ ] [WIP human] Provide representative LLMLang build/edit workloads and controlled hardware before calibrating production costs and wall time.
+- [ ] Run the LLMLang pipeline on pinned repository workloads and scripted edits covering clean builds, warm rebuilds, local body changes and shared contract changes. Include generated workloads for scale and label them separately.
+- [ ] Compare incremental and full builds under the same recorded machine, toolchain and concurrency settings. Repeat each case, report timing spread, calibrate stage weights from measured costs and check output agreement. On shared hosts report contention and use work counts to cross-check timing. Restrict conclusions to measured conditions.
 
-Extend workload coverage, benchmark on controlled hardware, integrate with the LLMLang pipeline, and calibrate its stage weights.
-
-**Exit criteria:** a dependency-completeness policy; sound action-key model; tests showing that relevant changes invalidate all affected results and irrelevant changes preserve valid results; reproducible benchmark data.
+**Exit criteria:** publish a proposed dependency-completeness policy, a soundness argument for action keys and reproducible benchmarks. Check that relevant changes invalidate every affected result and that irrelevant edits preserve valid results. Identify false reuse, missed reuse and any workloads or environments needed to generalize the results.
 
 ---
 
@@ -366,13 +358,14 @@ Extend workload coverage, benchmark on controlled hardware, integrate with the L
 
 **Priority:** P0 (exact local reuse and sound admission), P1 (advanced and distributed reuse). [Execution brief](research/formal-verification/RT-33/VERIFICATION-BACKEND-INTEGRATION-AND-ARTIFACT-CACHE.md) · [Persistent modular/closed cache](research/formal-verification/RT-32/RT-32-PERSISTENT-PROOF-CACHE-2026-11-25.md) · [8,192-profile invalidation comparison](research/formal-verification/RT-32/RT-32-INCREMENTAL-PROOF-INVALIDATION-2026-11-25.md).
 
-**Exit criteria:** independently replayable real proof artifacts from at least Lean and SMT, explicit scope for temporal checking, no unexplained false admissions in the adversarial corpus, soundness argument with declared TCB, reproducible comparative performance evidence. No target speedup, backend, physical format or normative semantics is selected. Keep RT-32 modular/closed receipt evidence and historical results intact.
+**Criteria for sound reuse.** Independently replayable real proof artifacts from at least Lean and SMT, explicit scope for temporal checking, no unexplained false admissions in the adversarial corpus, soundness argument with declared TCB, reproducible comparative performance evidence. No target speedup, backend, physical format or normative semantics is selected. Keep RT-32 modular/closed receipt evidence and historical results intact.
 
 # Stage 4 — Semantic storage, versioning, and Git integration
 
 [Research results](RESEARCH.md#stage-4--semantic-storage-versioning-and-git-integration)
 
-**Order:** after identity and dependency boundaries are stable enough to persist.  
+Use a fixed set of Stage 1 and 3 identity and dependency assumptions for each comparison.
+
 **Purpose:** make semantic programs durable, portable, reviewable, and mergeable in ordinary repositories.
 
 Defer semantic merge implementation and benchmarking until cross-aspect synthesis. [ADR-014](draft/adr/014-git-semantic-merge.md).
@@ -381,7 +374,7 @@ Defer semantic merge implementation and benchmarking until cross-aspect synthesi
 
 **Estimated research complexity:** **6/10** — storage, immutable snapshots, recovery, and identity integration.
 
-Define canonical SPG object envelopes and authority. Validate distributed recovery and power-loss durability.
+Compare candidate SPG object envelopes and rules for rebuilding derived stores from Git. Exercise distributed recovery and interrupted writes in isolated replicas. Record which failures were injected and which power-loss guarantees still lack device evidence.
 
 ## 4.2 Git representation and repository model
 
@@ -389,11 +382,11 @@ Define canonical SPG object envelopes and authority. Validate distributed recove
 
 [ADR-024](draft/adr/024-package-directory-and-protobuf-dumps.md) selects package directories with separately indexed, independently compressed Protobuf records and LZ4 as the initial codec.
 
-- [ ] Specify the versioned wire schema, record framing, index encoding, canonical profile, and file partitioning policy. Validate reconstruction, deterministic export, and independent range reads against the SPG identity and lineage model. [ADR-024](draft/adr/024-package-directory-and-protobuf-dumps.md) and [ADR-030](draft/adr/030-per-table-package-dumps.md) select the repository profile; the full versioned policy and validation gate remain open.
+- [ ] Document the versioned wire schema, record framing, index encoding, canonical profile and file partitioning for each candidate. Distinguish the existing codecs from the proposed rollout of `index-v1`. Validate reconstruction, deterministic export, and independent range reads against the SPG identity and lineage model. [ADR-024](draft/adr/024-package-directory-and-protobuf-dumps.md) and [ADR-030](draft/adr/030-per-table-package-dumps.md) define the repository profile. Report which versions pass each check and which policy questions remain.
 
 ## 4.4 Git integration workflow
 
-- [ ] [WIP human] Provide selected native operating systems and filesystems for platform-specific Git merge and checkout validation.
+- [ ] Replay [RT-24 path histories](research/toolchain-and-collaboration/RT-24/RT-24-PROFILE-BOUND-GIT-PATHS-2026-11-25.md) in disposable repositories. Record Git, OS and filesystem versions, checkout results and conflicts. For unavailable filesystems, evaluate case and Unicode collisions against declared naming rules and supply native replay cases. Report modeled and native observations separately.
 
 ### 4.5 End-to-end semantic merge and synchronized commit lifecycle
 
@@ -411,18 +404,19 @@ The documents have explicit ownership boundaries and reciprocal links. Re-read t
 
 **Detailed candidate contract:** [RT-24 — Canonical Semantic Representation, Diff, and Three-Way Merge](research/toolchain-and-collaboration/RT-24/RT-24-CANONICAL-SEMANTIC-REPRESENTATION-DIFF-AND-MERGE.md). RT-24 is a research proposal, not an accepted format or merge decision. Its identity/SPG reconciliation is recorded in [RT-24 Identity and SPG Reconciliation](research/toolchain-and-collaboration/RT-24/RT-24-IDENTITY-AND-SPG-RECONCILIATION.md), with the scenario comparison in [RT-24 Identity Architecture Decision Matrix](research/toolchain-and-collaboration/RT-24/RT-24-IDENTITY-DECISION-MATRIX.md). There is no standalone RT-05 specification in the current repository; the relevant evidence is distributed across Studies 05–08, RT-03, Semantic Dependency Index research, and the executable prototypes.
 
-**Refined execution order:**
-- [ ] [WIP human] Decide Stable Entity ID + Content Hash versus content-addressed values with explicit lineage/selection after completing RT-03/RT-04 semantic reconciliation and the decision gates recorded in the matrix. [ADR-014](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/014-git-semantic-merge.md), [ADR-020](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/020-immutable-objects-and-implhash-calls.md) settle separate Git/semantic identities and immutable implementation pins, not the general lineage model.
-- [ ] [WIP human] Reconcile the selected identity model with RT-03 language semantics and RT-04 type/effect research before freezing hash-relevant fields and canonical SPG object/edge schemas.
+**Research sequence**
 
-**Required sequence:**
-- [ ] [WIP human] Provide representative LLMLang repositories and a controlled target platform for assessing production lifecycle performance.
+- [ ] Compare stable entity IDs plus content hashes with content-addressed values using explicit lineage or scoped slots. Use the same rename, duplicate, split, merge and divergent-edit histories for each alternative in the matrix. [ADR-014](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/014-git-semantic-merge.md) and [ADR-020](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/020-immutable-objects-and-implhash-calls.md) separate Git and semantic identities and require immutable implementation pins. The general lineage model remains open.
+- [ ] Derive candidate hash inputs and SPG object and edge schemas under the RT-03/04 profiles. Trace how changes in types, effects and ownership affect identity, caller checks and conflict classification. Report the cases that distinguish the alternatives and recommend a lineage model or explain what prevents a ranking.
+- [ ] Assemble versioned repository examples and generated histories with expected snapshots, conflicts and recovery states. Record the platform, workload sizes and measurement procedure for the deferred benchmarks.
 
-Reconcile canonical representation, identity and schemas. Implement general semantic diff and merge, multi-commit replay and conflict handling, and concurrent Git publication after synthesis. [ADR-014](draft/adr/014-git-semantic-merge.md).
+**Research exit.** Reconcile each candidate with the RT-19 API, RT-20 impact plan, RT-22 worktree operations and RT-23 synchronized commits. Run and document repeatable checks for reconstruction, mapping and interrupted updates. Flag unresolved conflicts. Feed the comparison and test corpus into synthesis.
 
-**Dependency:** canonical SPG/identity and import/export decisions from Stages 1 and 3; RT-20 impact-plan correctness; RT-19 semantic API; RT-22 repository/worktree contract; RT-23 shared-state and synchronized-commit runtime.
+**Engineering after synthesis.** Implement and benchmark general semantic diff and merge, multi-commit replay, conflict handling and concurrent Git publication under [ADR-014](draft/adr/014-git-semantic-merge.md).
 
-**Exit criteria:** clean clone reconstructs the exact declared semantic state; commits map deterministically to semantic snapshots and mapping revisions; repository-level semantic merge works for independent and conflicting changes; merged graphs pass RT-20 impact/hash/caller checks; the exact validated semantic state and selected regular files are synchronized into one recoverable Git commit; merge/rebase/cherry-pick, fallback, interactive resolution, and crash recovery are tested.
+**Dependencies for integration.** Canonical SPG identity and import/export rules from Stages 1 and 3, RT-20 impact-plan correctness, the RT-19 semantic API, the RT-22 repository/worktree contract and the RT-23 shared-state runtime.
+
+**Integration acceptance.** A clean clone reconstructs the exact declared semantic state. Commits map deterministically to semantic snapshots and mapping revisions. Repository-level semantic merge handles independent and conflicting changes. Merged graphs pass RT-20 impact, hash and caller checks. One recoverable Git commit contains the exact validated semantic state and selected regular files. Test merge, rebase, cherry-pick, fallback, interactive resolution and crash recovery.
 
 ---
 
@@ -430,14 +424,15 @@ Reconcile canonical representation, identity and schemas. Implement general sema
 
 [Research results](RESEARCH.md#stage-5--types-execution-model-runtime-and-posix)
 
-**Order:** after the semantic core and initial proof boundary; a small vertical slice should be chosen early.  
+Start with a small executable example that exercises the semantic core and initial proof boundary.
+
 **Purpose:** define what programs mean when executed and how LLMLang interacts with systems.
 
 ## 5.1 Type system and data model
 
 **Estimated research complexity:** **8/10** — overlaps the unresolved RT-04 type, ownership, effect, and capability architecture.
 
-Design and review a cohesive type system covering primitive, algebraic and dependent representations, polymorphism, native ownership and typestate, effects, inference and provider compatibility.
+Compare extensions of the accepted type and ownership rules covering primitive, algebraic and dependent representations, polymorphism, native ownership and typestate, effects, inference and provider compatibility.
 
 Start with ownership, borrowing, transfer and synchronization semantics shared by all three implementation plans. Develop canonical structure references and MCP authoring alongside that work. The first object slice builds an owned record, resolves a method with an explicit receiver and verifies an invariant. Add composition and managed publication after the effect and synchronization checks are available. Validate inheritance and dynamic protocols on their own acceptance cases. [Decision index](draft/ARCHITECTURE-DECISIONS.md) · [Structure and object plan](plan-classes.md)
 
@@ -445,28 +440,30 @@ Start with ownership, borrowing, transfer and synchronization semantics shared b
 
 **Estimated research complexity:** **9/10** — combines execution, resource lifecycle, cancellation, scheduling, concurrency, and observable behavior.
 
-Extend mixed-order semantics, source correspondence and backend validation. Review the ownership and memory model before the runtime proposal. Implement native threads and TLS on that foundation, then validate the common executor, stackless tasks, cancellation and pinned stackful fibers. Both coroutine kinds share one executor and one task lifecycle. Add worker pools and validate stackless migration before enabling stackful stack transfer on a supported target. The C ABI integration consumes this runtime. [Decision index](draft/ARCHITECTURE-DECISIONS.md) · [Threads and coroutine plan](plan-threads.md)
+Extend mixed-order semantics, source correspondence and backend validation. Test the accepted ownership and memory rules against task migration, cancellation during a state update and cleanup failures. For missing runtime paths, compare model traces with an independent reference and record the native checks still needed.
+
+For runtime integration, implement native threads and TLS, then validate the common executor, stackless tasks, cancellation and pinned stackful fibers. Both coroutine kinds share one executor and one task lifecycle. Add worker pools and validate stackless migration before enabling stackful stack transfer on a supported target. The C ABI integration consumes this runtime. [Decision index](draft/ARCHITECTURE-DECISIONS.md) · [Threads and coroutine plan](plan-threads.md)
 
 ### 5.2.1 Hierarchical resource accounting and limits (RT-26)
 
-**Status** — Proposed semantics with bounded research evidence. Runtime integration starts with stable task and scope identity at dispatch and cleanup, and exact invocation identity through foreign settlement and delegated blocking work. These boundaries are owned by T08, T10 and T13 in the threads plan. They can be tested independently of the budget API. [Threads and coroutine plan](plan-threads.md) · [Accounting proposal](draft/adr/056-resource-accounting-and-attribution.md) · [Limits proposal](draft/adr/057-resource-limits-and-policy.md)
+**Status** — ADR-056 and ADR-057 establish the accounting and limit policies. The experiments have bounded coverage. Runtime integration starts with stable task and scope identity at dispatch and cleanup, and exact invocation identity through foreign settlement and delegated blocking work. These boundaries are owned by T08, T10 and T13 in the threads plan. They can be tested independently of the budget API. [Threads and coroutine plan](plan-threads.md) · [Accounting decision](draft/adr/056-resource-accounting-and-attribution.md) · [Limits decision](draft/adr/057-resource-limits-and-policy.md)
 
-1. **Exercise a shared logical-read budget after basic executor and cancellation support.** Reserve capacity in the task and ancestors before mediated I/O. For a shared limit of five bytes, grant an initial three-byte reservation and refuse a competing request for three. A two-byte terminal result releases one byte of the reservation and makes three available for a new request. A cancellation acknowledgment keeps the hold pending until the matching invocation settles. [Reservation study](research/runtime-and-systems/RT-26/RT-26-COOPERATIVE-BUDGET-RESERVATION.md) · [Cancellation study](research/runtime-and-systems/RT-26/RT-26-CANCELLATION-ACCOUNTING.md)
-2. **Extend attribution as executors and providers become available.** Account for CPU per execution interval on its worker, sum intervals by stable task identity, and verify delegated attribution and cleanup after migration. Report separate logical, virtual and resident memory metrics, and distinguish delivered data from device or transport traffic. Expose missing coverage in the observation. [Task-switch study](research/runtime-and-systems/RT-26/RT-26-TASK-SWITCH-ACCOUNTING-2026-11-25.md) · [Native I/O study](research/runtime-and-systems/RT-26/RT-26-NATIVE-READ-ADMISSION-AND-RESOURCE-SYNTHESIS-2026-11-25.md)
+1. **Test a shared logical-read budget.** Compare a model with the available executor and cancellation paths. Reserve capacity in the task and ancestors before mediated I/O. For a shared limit of five bytes, grant an initial three-byte reservation and refuse a competing request for three. A two-byte terminal result releases one byte of the reservation and makes three available for a new request. A cancellation acknowledgment keeps the hold pending until the matching invocation settles. [Reservation study](research/runtime-and-systems/RT-26/RT-26-COOPERATIVE-BUDGET-RESERVATION.md) · [Cancellation study](research/runtime-and-systems/RT-26/RT-26-CANCELLATION-ACCOUNTING.md)
+2. **Compare modeled attribution with observations from available executors and providers.** Account for CPU per execution interval on its worker, sum intervals by stable task identity, and verify delegated attribution and cleanup after migration. Report separate logical, virtual and resident memory metrics, and distinguish delivered data from device or transport traffic. Expose missing coverage in the observation. [Task-switch study](research/runtime-and-systems/RT-26/RT-26-TASK-SWITCH-ACCOUNTING-2026-11-25.md) · [Native I/O study](research/runtime-and-systems/RT-26/RT-26-NATIVE-READ-ADMISSION-AND-RESOURCE-SYNTHESIS-2026-11-25.md)
 3. **Add limits and policy per supported provider.** Validate live leases, duration and rate controls, delegation, settlement, handler authorization and idempotency. Claim strict enforcement only for the covered effects and scope. Dispatch-time CPU checks are cooperative. A native process limit has process scope. Record units, coverage, enforcement point and any supported overshoot bound. [Provider authority](research/runtime-and-systems/RT-26/RT-26-RESOURCE-AUTHORITY-BOUNDARY-2026-11-25.md)
 
 ## 5.3 POSIX architecture and conformance
 
 **Estimated research complexity:** **9/10** — platform profiles, API semantics, conformance evidence, and runtime boundaries.
 
-- [ ] [WIP human] Select initial POSIX edition and explicit conformance profile. The scoped Linux syscall and synchronous regular-file decisions in [ADR-059](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/059-linux-syscall-result-domains.md), [ADR-060](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/060-stdlib-io-sync-files.md) do not select a POSIX edition.
+- [ ] Compare candidate POSIX editions and profiles under LL-013–019. Map each requirement to a contract, a test or a documented gap. Recommend an initial subset and explain its portability limits. The scoped Linux syscall and synchronous regular-file decisions in [ADR-059](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/059-linux-syscall-result-domains.md) and [ADR-060](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/060-stdlib-io-sync-files.md) do not select a POSIX edition.
 - [x] Select Linux x86-64 as the first native Linux architecture. The [first delivery milestone](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/PLAN.md#L949) names Linux x86-64; [ADR-040](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/040-native-primitive-contracts.md), [ADR-059](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/059-linux-syscall-result-domains.md) establish its native primitive and exact syscall ABI boundaries. This does not claim support for AArch64 or RV64.
 
-Select the POSIX profile, broaden conformance testing, and integrate it with the runtime.
+Exercise the same file operations on the portable and native paths. Compare return values, error mapping, partial I/O and cleanup against a pinned reference.
 
 The [§8.2 Linux syscall package implementation plan](#82-linux-syscall-package-implementation-plan) covers the native x86-64 syscall ABI and its public LLMLang contracts.
 
-**Exit criteria:** a small typed executable subset; reference execution; one POSIX vertical slice with explicit contracts and conformance scope; tests for observable behavior and error cases.
+**Research exit.** Report the typed executable subset, reference execution, contracts and observable differences for one end-to-end POSIX example, including errors. Mark unverified behaviors and retain counterexamples. A conformance claim requires passing evidence for every claimed requirement.
 
 ### 5.3.1 Implement glibc in LLMLang
 
@@ -500,12 +497,14 @@ flowchart LR
 
 #### Milestones and acceptance criteria
 
-1. **Pin the target profile and reference.** Select the glibc release, minimum Linux version and configuration, compiler versions, linking modes, and environment settings. Build a versioned API and ABI inventory from the reference headers and artifacts. Track source compatibility, observable behavior, and binary compatibility separately.
+1. **Pin the target profile and reference.** Record the glibc release, minimum Linux version and configuration, compiler versions, linking modes, and environment settings. Build a versioned API and ABI inventory from the reference headers and artifacts. Track source compatibility, observable behavior, and binary compatibility separately.
 2. **Validate the first static and shared-library slices.** Implement minimal program startup and termination, `errno`, `memmove`, `strlen`, `read`, `write`, and `_exit` for the independent native slice. Separately, use the shared-library build and generated header for the initial C ABI subset. Run independently compiled C clients and check output, errors, exit status and artifact dependencies. Exercise the shared runtime's thread-local `errno` before testing its task-local slot with the executor, both coroutine kinds and migration. [libc integration gates](plan-libc.md)
 3. **Expand the API and behavioral tests.** Add allocation, file I/O, stdio and variadic calls, processes, signals, and time, then networking and threads. Cover resource ownership, errors, partial I/O, `EINTR`, thread-local `errno`, cancellation, and cleanup. Expand coverage to DNS and NSS, locales, encodings, `libm`, and GNU extensions. Compare defined behavior against the reference in a pinned environment and add dedicated boundary tests.
 4. **Validate binary compatibility separately.** Build shared artifacts and check ELF symbols and symbol versions, calling conventions, public structure layouts, thread-local storage, and startup objects. Then check the loader, relocations, dynamic loading, and required modules. Run representative C binaries linked against the reference release in an isolated test environment without recompiling them. Publish results for each claimed configuration and set of symbol versions.
 
-**Exit criteria** — map the entire declared profile to the inventory and cover it with contracts, behavioral tests, and applicable ABI checks. For each release, publish a CI coverage matrix, limitations, and reproducible results. Claim a full replacement for the selected profile once all required coverage is complete and independently built consumers pass.
+**Research exit.** Compare coverage with the pinned glibc inventory, report the tested examples and identify missing contracts, behavior and ABI evidence for each group. Recommend which profiles warrant further implementation.
+
+**Release criteria.** Map the entire declared profile to the inventory and cover it with contracts, behavioral tests, and applicable ABI checks. For each release, publish a CI coverage matrix, limitations, and reproducible results. Claim a full replacement for the selected profile only when all required coverage is complete and independently built consumers pass.
 
 ## 5.4 Freestanding embedded and real-time firmware (RT-37)
 
@@ -520,11 +519,11 @@ flowchart LR
 | ESP32 (original) | 32-bit Xtensa LX6, single/dual core by SoC | ESP32 DevKit-class board; ESP-IDF and FreeRTOS; separately investigate minimal bare-metal closure |
 | ESP32 family extension candidates | Xtensa LX7 (S2/S3), RV32 RISC-V (C3/C6) | Pin exact SoCs and SDKs; evaluate independently, including ABI, radio/ROM dependencies and runtime restrictions |
 
-- [ ] [WIP human] Select and provide exact physical boards for each MCU family for calibrated timing, peripheral and deployment validation.
+- [ ] Pin a device, ABI and SDK profile per required family. Compare startup dependencies, link maps and peripheral contracts against vendor sources. Run the Cortex-M3 timer/GPIO firmware pilot on a pinned emulator and check traces against an independent model. If the emulator is unavailable, recheck [recorded emulator traces](research/runtime-and-systems/RT-37/MCU-GPIO-TIMER-UART-01/arm-emulator-evidence.json) against the model and identify missing observations. Separate generic Cortex-M results from device-specific results. Use available board observations only within their documented scope. For unavailable boards, supply a replay procedure with calibration inputs and expected observations for timing, DMA, peripherals and deployment.
 
 Vendor references: [STM32F1](https://www.st.com/en/microcontrollers-microprocessors/stm32f1-series.html), [STM32F4](https://www.st.com/en/microcontrollers-microprocessors/stm32f4-series.html), [ESP32 family comparison](https://docs.espressif.com/projects/esp-idf/en/v5.0/esp32/hw-reference/chip-series-comparison.html), [Espressif board selection](https://docs.espressif.com/projects/esp-techpedia/en/latest/esp-friends/get-started/board-selection.html). See [RT-37 target details](research/runtime-and-systems/RT-37/README.md#target-families-and-device-profiles).
 
-**Dependencies:** RT-03/04/07/08/09/10/13/16/32/33/34/36; Stage 6 native lowering. **Exit:** reproducible profile comparison and firmware execution evidence, explicit unsupported operations and trust boundaries. No language rule selected.
+**Dependencies:** RT-03/04/07/08/09/10/13/16/32/33/34/36 and Stage 6 native lowering. **Research exit.** Report the profile comparison, firmware execution evidence, negative controls, unsupported operations and trust boundaries. Identify where missing lowering limits the experiment to reference firmware. Require board-specific observations before claiming physical behavior. Hardware timing bounds also need a justified timing model and calibrated evidence.
 
 ---
 
@@ -532,7 +531,8 @@ Vendor references: [STM32F1](https://www.st.com/en/microcontrollers-microprocess
 
 [Research results](RESEARCH.md#stage-6--translation-backends-implementation-selection-and-optimization)
 
-**Order:** after a reference semantics and a stable semantic subset exist.  
+Start with an explicit reference semantics for the subset shared by the backends under test.
+
 **Purpose:** realize the same source semantics on multiple targets without making any target language the source of truth.
 
 [Bootstrap implementation plan for C11 and direct LLVM IR](plan-bootstrap.md)
@@ -541,9 +541,9 @@ Vendor references: [STM32F1](https://www.st.com/en/microcontrollers-microprocess
 
 **Estimated research complexity:** **9/10** — source semantics and preservation obligations must survive multiple translation stages.
 
-- [ ] [WIP human] Decide whether backends consume typed SPG directly or a normalized target-independent semantic IR. [ADR-039](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/039-unified-compilation-and-contract-verification.md) adopts shared resolved typed SPG semantics but leaves the internal layout of the lowering boundary open.
+- [ ] Compare direct lowering from typed SPG with lowering through a normalized target-independent IR. Track source locations, errors, ordered effects and proof obligations on identical inputs. Report divergences and the cost of each translation step. [ADR-039](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/039-unified-compilation-and-contract-verification.md) adopts shared resolved typed SPG semantics but leaves the internal layout of the lowering boundary open.
 
-Select the canonical IR and establish general preservation across lowering. [ADR-076](draft/adr/076-target-profile-capability-bitset.md) accepts textual feature sets, `only_features` over the exact reachable closure, and the composite C11/Rust bootstrap profile. Still implement the adopting rule and metadata encodings, target-aware analysis, profile admission, and backend conformance. Accepted selectors do not imply target support.
+Recommend an IR boundary and document the preservation argument, assumptions and unresolved cases for each route. [ADR-076](draft/adr/076-target-profile-capability-bitset.md) accepts textual feature sets, `only_features` over the exact reachable closure, and the composite C11/Rust bootstrap profile. Track implementation of the adopting rule and metadata encodings, target-aware analysis, profile admission and backend conformance separately. Accepted selectors do not imply target support.
 
 <a name="required-bidirectional-translation-study-rt-30"></a>
 
@@ -555,37 +555,37 @@ Select the canonical IR and establish general preservation across lowering. [ADR
 
 **Estimated research complexity:** **9/10** — requires at least two independently validated realizations of a shared semantic subset.
 
-Broaden platform and effect coverage and select initial targets.
+Broaden platform and effect coverage using the same reference programs on at least two backends. If a target is unavailable, compare generated code and fixed reference traces and identify missing execution evidence. Record disagreements and rejected inputs by target and recommend where to extend coverage first.
 
 ## 6.3 LLVM backend
 
 **Estimated research complexity:** **9/10** — lowering, UB/poison, target behavior, and source-to-IR preservation.
 
-- [ ] [WIP human] Supply and approve representative application workloads and a controlled measurement environment for production-facing backend comparisons.
-- [ ] [WIP human] Decide whether one backend or mode-specific backends (Debug/Release/JIT) are justified by the combined correctness, performance, portability, and maintenance evidence.
-- [ ] [WIP human] Record the selected initial configuration, explicit non-goals, unsupported target combinations, fallback behavior, and criteria for revisiting the decision. [ADR-016](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/016-compiler-bootstrap.md) selects the Rust bootstrap route and fallback investigation, not production backend configuration.
+- [ ] Build a reproducible workload set from repository examples and generated boundary cases. Pin compiler versions, flags, target and machine details. Measure compile time, runtime and artifact size over repeated runs and report variability and limits on generalization.
+- [ ] Compare a shared backend with mode-specific alternatives for Debug, Release and JIT. Report correctness against the reference before comparing performance, portability and maintenance costs. For unavailable modes, document the missing capabilities and reproducible test inputs.
+- [ ] Recommend an initial configuration and fallback behavior. List non-goals, unsupported target combinations and evidence that would change the recommendation. [ADR-016](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/016-compiler-bootstrap.md) establishes the Rust bootstrap route and calls for fallback investigation. The production backend configuration remains open.
 
-Select backend candidates, compare measurements, and extend the target matrix, lowering validation and target-specific correctness evidence.
+Extend the target matrix and check target-specific preservation under optimization, including overflow, pointer bounds and ordered effects.
 
 ## 6.4 Implementation discovery, selection, and optimization
 
-Evaluate production selection policy on broader workloads and compose it with concurrent lifecycle handling.
+Compare implementation selection policies under concurrent updates. Include stale candidates, ambiguous matches and changed provider contracts.
 
-**Exit criteria:** two backends preserve the same reference semantics for a defined subset; target limitations are explicit; implementation selection never bypasses operation identity or compatibility evidence.
+**Research exit.** Report comparisons with the reference by backend, target limits, counterexamples and recommendations. Report which inputs preserve the reference behavior and where evidence is incomplete. Claim cross-backend agreement only for a defined subset validated on both routes. Implementation selection must always enforce operation identity and compatibility checks.
 
 ## 6.5 OS kernels and verified microkernel feasibility (RT-38)
 
 **Priority:** P1. [Research brief](research/runtime-and-systems/RT-38/README.md) · [Issue #441](https://github.com/aivibeflow/LLMLang/issues/441).
 
-- [ ] [WIP human] Provide the selected physical platform and measurement environment for hardware timing, SMP and DMA validation.
+- [ ] Document which RT-37 assumptions transfer and run the pinned single-core RV64 emulator pilot. If the emulator is unavailable, audit the build inputs and recheck [archived traces](research/runtime-and-systems/RT-38/RV64-LIVE-FRAME-IPC-01/evidence.json). Compare frame allocation, isolation and IPC traces with an independent model. Analyze ordering under symmetric multiprocessing (SMP) and DMA in separate bounded models. Supply hardware replay cases for timing, cross-core visibility and device effects where native measurements are unavailable.
 
-**Dependencies:** RT-37 profile/pilot, RT-03/04/07/08/09/10/13/16/32/33/34/36 and Stage 6 lowering. **Exit:** reproducible feasible or falsified kernel profile and bounded pilot evidence, explicit proof/TCB gaps. No full-kernel verification or production readiness claim.
+**Dependencies:** RT-37 profile/pilot, RT-03/04/07/08/09/10/13/16/32/33/34/36 and Stage 6 lowering. **Research exit.** Report which kernel properties the bounded pilot supports, falsifies or leaves unresolved. Document reproduction steps and gaps in proof or trusted components. Reserve physical timing, SMP and DMA claims for matching hardware evidence. The pilot cannot establish full-kernel verification or production readiness.
 
 ## 6.6 Cross-platform native interoperability and bidirectional FFI (cross-cutting)
 
 [ADR-019 — Bidirectional native library interoperability](draft/adr/019-bidirectional-native-library-abi.md) records the accepted architecture for this requirement.
 
-Obtain explicit human decisions on native platform support and releases. **Priority:** P0 for the shared target/ABI model and first three hosted OS families. P1/P2 for additional target profiles as listed below.
+Recommend native profiles for further validation. Record support and release questions separately from the research results. **Priority:** P0 for the shared target/ABI model and first three hosted OS families. P1/P2 for additional target profiles as listed below.
 
 **Goal:** LLMLang programs must be able to consume operating-system APIs and third-party native libraries, and LLMLang must be able to produce native libraries consumable by programs written in other languages. Preserve public semantic contracts across implementations and platforms; check binary compatibility independently. POSIX is an optional system-library facade, not a requirement of the language or every target.
 
@@ -631,18 +631,20 @@ The diagram describes proposed import and export paths, not an implemented pipel
 
 - Compare a portable C ABI baseline with platform-native adapters (e.g. POSIX/libc, Windows API, Apple SDK, Android NDK); assess direct LLVM/native emission versus generated Rust/C shims and embedded runtimes. C ABI maximizes reach but cannot directly represent all semantic types or ownership; generated adapters add translation and runtime dependencies that must be explicit. Investigate language-specific bridges only where justified, without conflating C ABI compatibility with C++ ABI, JNI or other managed-runtime conventions.
 - Compare static linking, load-time shared linking and runtime symbol resolution where supported. Record symbol visibility, versions, loader/search policy, dependency closure, relocation and code-signing/package constraints. A platform restriction may make a particular mode unsupported without eliminating the entire OS target.
-- Compare header-driven binding generation with manually reviewed contracts: headers describe representation and declarations but do not by themselves establish behavioral guarantees. Keep externally supplied contracts, assumptions, provider identity and ABI descriptors separately versioned and auditable.
+- Compare header-driven binding generation with independently specified contracts. Headers describe representation and declarations but do not by themselves establish behavioral guarantees. Keep externally supplied contracts, assumptions, provider identity and ABI descriptors separately versioned and auditable.
 
 <a name="work-packages-and-acceptance-gates"></a>
 
 ### 6.6.3 Work packages and acceptance gates
 
-- [ ] [WIP human] Supply the selected hosted OS SDKs, native runtime profiles and approval for the platform conformance scope outside the confirmed Linux x86-64 route.
-- [ ] [WIP human] Review the resulting support matrix and select production profiles, availability of native runners/devices and required SDK access; record any platform restriction or unresolved target rather than silently dropping it.
+- [ ] Inventory SDKs, compilers and runners by target and mode. Exercise imports and exports on available systems with independently compiled callers and negative ABI checks. Where native execution is unavailable, inspect cross-compiled artifacts, run emulated cases or compare versioned ABI specifications. Record the strongest evidence obtained for each direction.
+- [ ] Audit the matrix against all 16 hosted pairs and the separate freestanding profiles. For every unavailable or restricted mode, record the reason, required SDK or device and a concrete validation procedure. Recommend priorities for production evaluation.
 
 **Dependencies:** RT-03/04 (source semantics, effects, ownership), RT-05/20 (public interface identity and provider binding), RT-09 (C ABI/layout), RT-10 (OS/runtime boundary), RT-11 (cache identity/invalidation), RT-12 (libraries/packages), RT-13/29/30 (translation and backend alternatives), RT-16 (security), RT-18 (versioning), RT-32/33/36 (proof/evidence and foreign assumptions), RT-37/38 (freestanding profiles).
 
-**Exit:** a reproducible, versioned support/evidence matrix covering every listed target pair and applicable interoperability mode; a bounded bidirectional native pilot on each admitted profile; explicit unsupported, unresolved and conditional cases; verified source/adapter obligations and audited artifact/ABI correspondence; independently reviewable reports with counterexamples and linked evidence. Before marking the research complete, update the taxonomy, dependency map and option matrix and include the results in the final compatibility audit. No production support or normative ABI is implied by this plan.
+**Research exit.** Publish a reproducible, versioned matrix for every listed pair and applicable mode. Link reports, counterexamples and evidence for source, adapter, artifact and ABI checks. Distinguish native results, conditional evidence, unsupported modes and unresolved cases. Update the taxonomy, dependency map and option matrix and pass the results to the final compatibility audit.
+
+**Support criteria.** Each admitted profile still requires the bounded bidirectional native pilot and applicable checks in [ADR-019](draft/adr/019-bidirectional-native-library-abi.md), verified source and adapter obligations, and audited artifact and ABI correspondence. The research report cannot authorize support or a release.
 
 ---
 
@@ -650,17 +652,17 @@ The diagram describes proposed import and export paths, not an implemented pipel
 
 [Research results](RESEARCH.md#stage-7--scale-ecosystem-collaboration-and-adoption)
 
-**Order:** after the core vertical slice; some prior-art research can start earlier.  
+**Order:** Start comparisons with fixed fixtures and prior art. Repeat supported cases against the core vertical slice as it becomes available.
+
 **Purpose:** determine whether LLMLang remains practical for large codebases and real teams.
+
+Follow the [autonomous research procedure](#autonomous-research) using pinned project revisions, disposable repositories and isolated clients. [§8.3](#external-evidence-and-approval-dependencies) covers unavailable targets and participants. For each acceptance test below, report the observed outcome, counterexamples and limits. A failed test can rule out a candidate for the tested scope. It cannot satisfy a product requirement.
 
 ## 7.1 Performance and scalability
 
-- [ ] [WIP human] Compare with Rust, Go, and C++ workflows on representative projects.
-  - [ ] [WIP human] Provide or approve the representative projects and comparison workloads for the three toolchains.
-- [ ] [WIP human] Approve representative package, cache and concurrent Toolchain workloads and provide the controlled allocator measurement environment.
-  - [ ] [WIP human] Select the supported allocator and integration policy after the compatibility and workload gates.
-  - Select target and link modes before production approval.
-- [ ] [WIP human] Approve participation of representative upstream maintainers and any live submission, collaboration or migration cutover. Continue independent studies with synthetic repositories and approved evidence.
+- [ ] Derive matched build, edit and migration tasks from [RT-01 workloads](research/language-design/RT-01/RT-01-REFERENCE-WORKLOADS.md) and available project histories. State why each project fits. Compare LLMLang with Rust, Go and C++ under the same behavior checks. Record unsupported comparisons.
+- [ ] Extend the [scalability measurements](research/research-management/SCALABILITY-METRICS-2026-11-25.md) to package operations, cold and warm caches and concurrent Toolchain requests. Control the workload and run order. Record hardware, limits, repetitions, peak memory, throughput, latency distributions and uncertainty. Separate generated scale tests from project measurements.
+- [ ] Compare [allocator candidates](research/runtime-and-systems/RT-25/RT-25-WORKLOAD-FIT-RECHECK-2026-11-24.md) by target and link mode. Check allocation and release across component boundaries before comparing performance. Recommend integration options for the measured workloads and identify results that would change the ranking.
 
 ## 7.2 Libraries, packages, templates, and artifact ecosystem
 
@@ -670,47 +672,39 @@ The diagram describes proposed import and export paths, not an implemented pipel
 
 ### 7.2.1 Package indexes and dynamic package delivery
 
-- [ ] [WIP human] Accept the stable manifest schema, canonical hash encoding and digest algorithm after independent validation. The accepted repository manifest and exact binding-version pins ([ADR-030](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/030-per-table-package-dumps.md), [ADR-061](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/061-exact-package-dependency-versions.md)) do not adopt the distribution manifest.
-- [ ] [WIP human] Select the production interpretation for independent target dependency edges and associated compatibility policy. [ADR-036](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/036-canonical-platform-identifiers.md), [ADR-050](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/050-function-target-scopes.md), [ADR-061](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/061-exact-package-dependency-versions.md) settle build bindings and exact package dependency versions, not conditional dependency edges in distribution packages.
-- [ ] [WIP human] Run and retain representative small/medium/large benchmark baselines on controlled hardware; CI measurements are exploratory and are not acceptance thresholds.
-  - [ ] [WIP human] Provide the controlled measurement environment and representative Store workloads for package baseline acceptance.
-
-Measure controlled-hardware baselines and define large-scale acceptance criteria. Define a persistent immutable-object backend and public snapshot read contract for enumeration, dependency edges and streaming payloads. Decide the wire format, codec, provider protocol, cache index, manifest schema, canonical encoding and digest algorithm.
-
-- [ ] [WIP human] Approve the real publisher and rights authorities, license interpretation and production retention or release policy.
-
-Define operational policy, benchmarks and trust implementation for packages, indexes and providers.
+- [ ] Compare distribution manifest schemas, canonical encodings and digest algorithms with independently generated byte and hash vectors. Keep the accepted repository format and exact version pins ([ADR-030](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/030-per-table-package-dumps.md), [ADR-061](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/061-exact-package-dependency-versions.md)) as constraints.
+- [ ] Compare conditional dependency rules for distribution packages on targets with shared, missing and conflicting dependencies. Check build bindings and exact package versions against [ADR-036](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/036-canonical-platform-identifiers.md), [ADR-050](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/050-function-target-scopes.md) and [ADR-061](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/061-exact-package-dependency-versions.md).
+- [ ] Prototype a persistent immutable-object store and a public snapshot contract for enumeration, dependency edges and streaming payloads. Benchmark wire formats, codecs, provider protocols and cache indexes on small, medium and large workloads under §7.1. Retain raw results and propose thresholds. Label CI timings exploratory.
+- [ ] Use fixture publishers, licensing metadata and retention schedules to compare rights and distribution policies. Report unresolved authority and licensing questions before any real publication.
 
 ## 7.3 Parallel development and collaboration
 
-- [ ] [WIP human] Approve the production reviewer and publisher roles and supply real reviewer participation for effectiveness checks.
-- [ ] [WIP human] Supply an approved representative multi-contributor workload and real team participation for collaboration acceptance.
-
-Validate the end-to-end team workflow.
+- [ ] Assign separate author, reviewer and publisher roles to isolated clients. Replay concurrent changes, conflicts, review, rejection, publication to a local repository and recovery after interruption. Compare final snapshots and recorded actions against the expected history.
+- [ ] Rehearse upstream submission and migration locally. Measure detected conflicts, lost edits and recovery steps. Reserve claims about real team effectiveness for observations of actual participants.
 
 ## 7.4 Security, trust, and reproducibility
 
 **Estimated research complexity:** **5/10** — current threat model and fixture prototype narrow the next experiments, but full operational security remains larger.
 
-- [ ] [WIP human] Approve production trust roots, authorized evidence issuers and signing or transparency policy.
-
-Design and evaluate persistent multi-client authorization, concurrency and crash injection, sandbox testing, signed or authenticated evidence, and operational approval policy.
+- [ ] Compare candidate trust roots, evidence issuers, signing and transparency policies using local test identities. Exercise persistent multi-client authorization, concurrent updates, revocation, sandbox isolation and recovery after interruption. Report which approval rules each design enforces and which assumptions require separate operational validation.
 
 ## 7.5 Developer experience and adoption
 
-- [ ] Run the [agent pilot](agent-test-tasks/README.md) on the first
-  independently preflighted tasks. Freeze the model, reasoning level,
-  budgets, baselines, tool and instruction revisions, checks and splits.
-  Compare semantic and text workflows separately from language differences.
-  Publish sanitized traces, failure counts, cost per independently accepted
-  change and paired uncertainty. Re-test a single tool or instruction
-  intervention on held-out variants before adopting it.
+Use the [trial protocol](agent-test-tasks/PROTOCOL.md) for live comparisons in §§7.5, 7.8 and 7.9. Pin available authorized model and provider versions, settings, budgets and tasks. An isolated evaluator checks frozen outputs against independent references. Keep private cases outside the participant workspace.
 
-- [ ] Qualify contract authors and auditors separately on [existing projects](agent-test-tasks/CONTRACT-ONLY.md).
-  Keep implementations frozen. Measure coverage of independently approved rules,
+If a live comparison cannot run, exercise its scoring, failure attribution and accounting with reference solutions, seeded defects and synthetic traces. Report the missing observations and exact replay procedure. These checks evaluate the harness only. Withhold estimates of agent performance, cost and relative rankings for the missing trials.
+
+- [ ] Run the [agent pilot](agent-test-tasks/README.md) on the first
+  independently preflighted tasks. Freeze the reasoning level, baselines,
+  tool and instruction revisions, checks and splits.
+  Compare semantic and text workflows separately from language differences.
+  Record sanitized traces, failure counts, cost per independently accepted
+  change and paired uncertainty. Re-test a single tool or instruction
+  intervention on held-out variants before recommending it.
+
+- [ ] Evaluate contract authors and auditors separately on [existing projects](agent-test-tasks/CONTRACT-ONLY.md).
+  Keep implementations frozen. Measure coverage of independently reconstructed and checked rules,
   false alarms, missed defects and accurate identification of faulty bodies.
-- [ ] Before broad distribution, require the [independently checked compiler and server](plan-trusted-toolchain.md)
-  and complete the [adoption decision](plan-adoption.md#a09-authorize-broad-distribution-and-production-support).
 - [ ] Calibrate the [69 assignments](agent-test-tasks/examples/README.md#workload-map)
   on disjoint development cases. Prepare [10–20 sealed variants per task](agent-test-tasks/VARIANTS.md),
   review starter projects and independently test reference solutions and negative controls.
@@ -725,23 +719,20 @@ Design and evaluate persistent multi-client authorization, concurrency and crash
   costs, regressions and mutation scores. Replicate the [T04 control](agent-test-tasks/T04-MUTATIONS.md)
   via the real verifier before claiming automated detection.
 
-**Estimated research complexity:** **10/10** — controlled comparative evaluation with real users/agents, correctness, repair effort, cost, and performance.
+**Estimated research complexity:** **10/10** — controlled comparisons of correctness, repair effort, cost and performance.
 
-- [ ] [WIP human] Evaluate learning curve and review quality for human developers.
-- [ ] [WIP human] Evaluate LLM authoring workflows without treating generated output as trusted. Supply a pinned live model runner and controlled workload for the comparative workflow. [Independent validation pilot](research/security/RT-16/RT-16-INDEPENDENT-VALIDATION-2026-11-25.md)
-- [ ] [WIP human] Supply representative adoption workloads and approve operational thresholds and any actual canary or cutover.
+- [ ] Replay setup, first edit, diagnostic repair and review from a clean checkout. Count required steps, failed checks and seeded defects exposed by diagnostics. Prepare a study protocol for learning time and review accuracy. Report human outcomes only from documented participant data.
+- [ ] Check that [independent validation](research/security/RT-16/RT-16-INDEPENDENT-VALIDATION-2026-11-25.md) rejects unsupported success claims and evidence for another candidate. Rehearse staged deployment and rollback in an isolated environment. Propose thresholds and list the evidence needed before rollout.
 
-Implement and evaluate LLMLang behavior, human and agent usability, review quality, context and token use, repair effort, scope violations and adoption criteria in a controlled study.
-
-**Exit criteria:** representative large-project benchmarks; working collaboration and recovery workflows; documented trust/security model; practical developer workflow evaluated with real tasks.
+**Research exit criteria for §§7.1–7.5.** Report benchmark results by workload and environment, observed collaboration and recovery outcomes, trust assumptions, and workflow comparisons with their coverage limits. Identify unsupported claims and recommend follow-up checks. Broad distribution still requires the [independently checked compiler and server](plan-trusted-toolchain.md), external evaluation and the separate [adoption decision](plan-adoption.md#a09-authorize-broad-distribution-and-production-support). No live rollout is part of the research.
 
 ## 7.6 Toolchain Server and semantic development API (RT-19)
 
 **Estimated research complexity:** **5/10** — bounded API, persistence, synchronization, MCP, and recovery experiments.
 
-Select the API contract, persistent storage backend, multi-file synchronization algorithm and MCP surface. Validate the implementation against ADR-015.
+Compare candidate API contracts, persistent storage backends, multi-file synchronization algorithms and MCP operations against ADR-015. Report the trade-offs and recommend options for the tested workloads.
 
-**Exit criteria:** deterministic round-trip identity; stale/conflicting mutations rejected; accepted snapshots immutable; multiple workspaces isolated; crash/restart and export interruption recover safely; external edits are detected; MCP adapter independently tested; authorization and benchmark results documented.
+**Acceptance tests.** Check round-trip identity, rejection of stale or conflicting mutations, immutability of accepted snapshots and workspace isolation. Exercise crashes, restart, interrupted export and external edits. Test the MCP adapter independently and report authorization and benchmark results.
 
 ---
 
@@ -749,9 +740,9 @@ Select the API contract, persistent storage backend, multi-file synchronization 
 
 **Estimated research complexity:** **6/10** — significant multi-step validation and identity/dependency integration.
 
-Validate action kinds, prerequisites and evidence sufficiency, dynamic dependency completeness and behavioral compatibility. Integrate validation-gated Git commits with the Toolchain Server.
+Validate action kinds, prerequisites and evidence sufficiency, dynamic dependency completeness and behavioral compatibility. Exercise validation-gated Git commits with the Toolchain Server in a disposable repository.
 
-**Exit criteria:** a complete server-validated plan precedes all mutations; every relevant call site has an evidence-backed compatibility decision; contract and hash propagation are independently correct; old/new behavior and shared-caller version splits work; every planned change is enforced and unplanned changes are rejected; commit is created only for the exact candidate that passed all mandatory checks.
+**Acceptance tests.** Check that the server validates the complete plan before any mutation and records evidence for compatibility at every relevant call site. Independently recompute contract and hash propagation. Exercise old and new behavior and shared-caller version splits. Verify that every planned change is enforced, unplanned changes are rejected and only the exact candidate that passed all mandatory checks can be committed.
 
 ## 7.8 Knowledge Context and Task Context (RT-14)
 
@@ -765,7 +756,7 @@ These are two separate research requirements. Do not collapse them into one gene
 
 Research a bounded, versioned, provenance-preserving description of the information available to an LLM agent for a task.
 
-- [ ] [WIP human] Supply representative tasks and approved live agent access to measure context precision, recall and task outcomes.
+- [ ] Derive required facts and permitted sources for each task independently of the context generator. Measure precision and recall on pinned snapshots. Include stale, irrelevant and missing facts.
 
 <a name="task-context--ll-027"></a>
 
@@ -773,13 +764,14 @@ Research a bounded, versioned, provenance-preserving description of the informat
 
 Research a typed, versioned object describing the task an agent is expected to perform and the obligations that govern completion.
 
+- [ ] Replay task delegation, revisions and cancellation. Check that outdated scopes and incomplete evidence cannot satisfy the current task.
+
 <a name="joint-integration-and-exit-criteria"></a>
 
 ### 7.8.3 Joint integration and exit criteria
 
-- [ ] [WIP human] Compare agent performance with full-context, bounded-context, and deliberately incomplete-context conditions; measure task success, missed constraints, scope violations, token/context cost, review effort, and recovery behavior.
-
-Resolve the schema, syntax, lifecycle and architecture for LL-026 and LL-027.
+- [ ] Compare full, bounded and deliberately incomplete contexts on the same task revisions. Check which constraints each context exposes and whether missing facts trigger recovery. For live trials under §7.5, measure task success, missed constraints, scope violations, token usage, cost and recovery. Attribute review effort to the actual evaluator.
+- [ ] Report schema, syntax and lifecycle alternatives for LL-026 and LL-027, their joint failure cases and the architectural questions that affect the recommendation.
 
 ## 7.9 AI-oriented syntax experimentation and MCP session observability (RT-31)
 
@@ -787,24 +779,21 @@ Resolve the schema, syntax, lifecycle and architecture for LL-026 and LL-027.
 
 **Estimated research complexity:** **9/10** — requires a stable semantic oracle, multiple equivalent syntax frontends, controlled model evaluations, reliable error attribution, and privacy-aware session recording.
 
-- [ ] [WIP human] Provide access to the approved model and provider profiles for live runs and record the exact authorized configuration.
-- [ ] [WIP human] Approve promotion of any tested change to the production syntax, instruction or Toolchain profile.
-- [ ] [WIP human] Obtain approved live model and representative task observations and independent human review before reporting live success, uncertainty, token/cost, latency or review effort.
+- [ ] Compare profiles on matched tasks under §7.5. Change one syntax, instruction or Toolchain variable per comparison. Use the same independent semantic checks across profiles and record unsupported tasks.
+- [ ] Test metadata-only and redacted MCP logs with synthetic sessions. Check that failures can be attributed to the model, tools or environment, retaining unknown causes explicitly. Compare capture limits and retention options.
 
 **Research brief:** [RT-31 — AI-Oriented Syntax, Semantic Separation, and Toolchain Optimization](research/language-design/RT-31/RT-31-AI-ORIENTED-SYNTAX-AND-TOOLCHAIN-OPTIMIZATION.md).
 
 **Coordination:** RT-03/05/07/08/09 establish semantic meaning, identity, compiler boundaries, and correctness oracles; RT-14/19/22 establish agent context, MCP/Toolchain and repository session provenance; RT-16 governs privacy and trust; RT-18 governs evolution; RT-24 and RT-30 inform canonical representation and cross-language preservation.
 
-Decide the IR/AST boundary, profile design, logging schema, retention policy and optimization process. Evaluate concrete syntax and define the scope of session-content capture.
-
-**Exit criteria:** at least three syntax profiles cover a common semantic subset; profile transformations pass independent semantic-equivalence checks; controlled model evaluations produce reproducible, uncertainty-aware comparisons; session recording supports privacy controls and reliable error attribution; improvement proposals are checked against held-out regression tasks.
+**Research exit criteria.** Compare at least three syntax profiles on a common semantic subset. Record independent equivalence tests, counterexamples, privacy checks, failure attribution and held-out regressions. Report uncertainty for measured model effects and withhold comparative claims where observations are missing. Recommend options for the IR/AST boundary, syntax, logging and evaluation process. Production promotion is a separate decision.
 
 ## 7.10 Semantic Function Discovery and Retrieval (RT-35)
 
 **Estimated research complexity:** **8/10** — requires a canonical semantic description, retrieval-quality benchmarks, sound compatibility checks, snapshot-consistent indexes, and safe ambiguity handling.
 
-- [ ] [WIP human] Measure selected production tenant policy and runtime isolation against an authorized representative deployment.
-- [ ] [WIP human] Approve representative quality, workload coverage and performance thresholds for a selected production model/index before release.
+- [ ] Replay [scoped retrieval](research/semantic-representation/RT-35/RT-35-SCOPED-RETRIEVAL-2026-11-25.md) in isolated local tenants. Compare shortlist decisions with exhaustive selection over each authorized snapshot. Include ambiguous, missing and stale candidates and record any isolation failures.
+- [ ] Measure recall, false unique selections, latency and index update costs across catalog sizes and held-out query families. Recommend quality and coverage thresholds with deployment assumptions and unresolved trade-offs.
 
 **Research brief:** [RT-35 — Semantic Function Discovery and Retrieval](research/semantic-representation/RT-35/RT-35-SEMANTIC-FUNCTION-DISCOVERY-AND-RETRIEVAL.md).
 
@@ -812,13 +801,13 @@ Decide the IR/AST boundary, profile design, logging schema, retention policy and
 
 Evaluate semantic fingerprints and KNN/ANN for discovery. Keep exact function hashes authoritative for calls.
 
-**Exit criteria:** a canonical description/fingerprint proposal and benchmark corpus exist; structured, vector, and hybrid baselines are compared; compatibility and ambiguity handling pass negative controls; a bounded prototype resolves candidates to exact hashes against a pinned snapshot; index lifecycle, security, and stale-result behavior are tested.
+**Research exit criteria.** Deliver a candidate fingerprint definition and benchmark corpus. Compare structured, vector and hybrid baselines. Test compatibility and ambiguity with negative controls. Check resolution to exact hashes in a bounded prototype against a pinned snapshot. Report index lifecycle, isolation and stale-result outcomes.
 
 ---
 
 # 4. Cross-cutting prior-art research
 
-This is a continuous comparative track. It informs the stages above but does not replace LLMLang-specific experiments.
+For each research cycle, freeze the source editions and record the comparison below alongside LLMLang-specific experiments. Revisit affected entries when a relevant source or assumption changes.
 
 | System / technology | Research focus | Relevant stages |
 |---|---|---|
@@ -841,7 +830,7 @@ This is a continuous comparative track. It informs the stages above but does not
 | C / C++ ABIs | Interoperability, memory layout, calling conventions, platform boundary | 5, 6 |
 | Package and artifact registries | Distribution, trust, provenance, licensing, retention | 7 |
 
-For each system, record: the specific problem it solves, its model, what can be reused, what cannot be reused, the assumptions it makes, and the LLMLang experiment needed to validate applicability.
+For each system, record the problem it solves, its model, reuse limits, assumptions and the LLMLang experiment needed to validate applicability.
 
 ---
 
@@ -851,16 +840,16 @@ The project must not treat an individual research report as producing one mandat
 
 ## 6.1 Required output of each research
 
-Each research report should, where applicable, provide:
+Apply the [completion checklist](#autonomous-research) and include these fields in each [study report](research/templates/REPORT-TEMPLATE.md). Explain any inapplicable field.
 
 - A clearly scoped aspect of LLMLang and the questions investigated.
-- Multiple viable development vectors rather than only one preferred recommendation. Do not manufacture alternatives when only one viable vector is known.
+- Viable alternatives, including the current baseline. Explain when the evidence leaves only one option.
 - For each vector: principles, assumptions, benefits, costs, risks, limitations, and evidence.
 - Compatibility requirements, constraints, and known incompatibilities with other aspects.
 - Upstream dependencies and downstream impact, linked to the dependency map.
 - Open questions and confidence/evidence level; distinguish facts from hypotheses and recommendations.
 
-For each new report, update the research taxonomy and affected dependency-map edges before marking the research complete.
+For each new report, update the research taxonomy and affected dependency-map edges before marking the research complete. Include a short decision brief when findings affect architecture. State the question, current ADR scope, alternatives, relevant claim IDs, trade-offs, conditional recommendation and a test or observation that would reverse it. Preserve the existing LL identifier where applicable. If the evidence cannot rank alternatives, explain the tie and propose the smallest test that could resolve it.
 
 ## 6.2 Cross-aspect dependency model
 
@@ -911,8 +900,8 @@ See the [research register](RESEARCH.md#results-reconciled-from-main) for comple
 | Conduct and complete aspect research | **In progress** | Resolve gaps in semantic validation, reference semantics, types, effects, ownership and security. |
 | Normalize vectors and validate compatibility | **In progress** | Extend normalization and validate constraints across workstreams. |
 | Generate candidate specification space | **In progress** | Enumerate compatible integrated candidates or document constraints and representative sampling. |
-| Compare complete candidate specifications | **In progress** | Evaluate common integrated workloads, obtain approved inputs and complete independent review. |
-| Select and baseline a specification direction | **Not started** | A coherent candidate is selected with rationale and unresolved risks recorded |
+| Compare complete candidate specifications | **In progress** | Compare the same pinned workloads, record independent technical checks and show how unknowns and weights affect the ranking. |
+| Report architecture questions and recommendations | **Not started** | Link the final compatibility audit and compare viable options, conditional recommendations and unresolved risks. Project adoption remains separate. |
 
 # 7. Cross-stage invariants
 
@@ -954,30 +943,30 @@ The [Research State 2026-11-19](research/research-management/RESEARCH-STATE-2026
 3. **Complete the evidence and backend-preservation gate.** Continue Scenario 34's source-to-query proof from explicit wire-envelope assumptions through the supported encoder and program fragment. For LL-020 / Scenario 96, extend the version-pinned source-to-LLVM corpus from integer overflow and partial operations to memory bounds, provenance, and optimization-sensitive facts. Run a narrow shared workload against reference semantics and a second implementation/backend, comparing results, ordered effects, errors, resources, diagnostics, and rejected constructs. Keep the QF_LIA profile restricted and fail closed.
 
    **Integrated Rust foundation study (RT-29):** map Rust's language capabilities, compiler/runtime techniques, libraries, package/build ecosystem, and interoperability to LLMLang's capability model. Separate Rust as semantic prior art from Rust as an implementation substrate; classify every capability by layer (language, compiler/Toolchain, runtime/library, external service), record mismatches and non-transferable guarantees, and validate high-impact candidates with pinned reproducible probes. Consume existing Rust scenarios and generated-Rust evidence rather than repeating them. No Rust semantics or component is adopted by this study.
-4. **Run representative workloads and human/agent evaluations.** Use RT-01's shared acceptance criteria and CLI corpus with C/Python host references when LLMLang candidates can execute it. Define workload weights before aggregate scoring; measure task success, repair attempts, diagnostics, context/token use, review quality, and scope violations separately from correctness.
-5. **Extend security and operational-lifecycle evidence.** Build on RT-16's threat model and policy fixtures with persistent multi-client authorization, concurrent reservation, crash recovery around apply/accept/commit/push/publication, hostile build-worker sandbox cases, and authenticated evidence/provenance. Specify which lifecycle actions require human or policy approval.
+4. **Evaluate agent workflows and prepare reproducible usability studies.** Use RT-01's shared acceptance criteria and CLI corpus with C/Python host references when LLMLang candidates can execute it. Define workload weights before aggregate scoring; measure task success, repair attempts, diagnostics, context/token use, review quality, and scope violations separately from correctness.
+5. **Extend security and operational-lifecycle evidence.** Build on RT-16's threat model and policy fixtures with persistent multi-client authorization, concurrent reservation, crash recovery around apply/accept/commit/push/publication, hostile build-worker sandbox cases, and authenticated evidence/provenance. Model the applicable approvals with test identities in isolated fixtures. Report which actions would need authorization in production.
 6. **Continue package/cache validation without fixing speculative wire formats.** For RT-11/12/19/23, measure controlled cold/warm and scoped-change cases, implement a public immutable snapshot adapter and canonical dependency extraction against the SPG, and extend manifest/cache-index validation. Keep ZIP, binary index, codec, and provider choices provisional until the contracts and resource bounds are validated.
-7. **Refresh the option matrix and synthesis gates from results.** Record evidence class, assumptions, confidence, unknowns, compatibility constraints, and falsifiers for each surviving vector. Compare complete candidate specifications only after major criteria have evidence; publish workload-weight sensitivity and preserve failed or unknown cases.
+7. **Refresh the option matrix and synthesis gates from results.** Record evidence class, assumptions, confidence, unknowns, compatibility constraints, and falsifiers for each surviving vector. Compare complete candidates using the [shared criteria](research/research-management/RESEARCH-OPTION-MATRIX-01.md#6-shared-evaluation-criteria). Pin provisional weights before scoring and vary them in a sensitivity analysis. Mark missing measurements unknown and preserve failures.
    **Freestanding feasibility:** start RT-37 profile constraints alongside the shared semantics and backend gates, then run the embedded firmware pilot before RT-38 microkernel experiments; both contribute evidence to the final compatibility audit. [RT-37](research/runtime-and-systems/RT-37/README.md) · [RT-38](research/runtime-and-systems/RT-38/README.md).
 
-   **Native interoperability:** develop the shared target/ABI model and first Linux, macOS and Windows import/export pilots in parallel with Stage 6; extend to all 16 hosted OS/CPU pairs and the applicable freestanding profiles under [§6.6](#66-cross-platform-native-interoperability-and-bidirectional-ffi-cross-cutting) before the final compatibility audit.
+   **Native interoperability:** develop the shared target/ABI model and first Linux, macOS and Windows import/export pilots in parallel with Stage 6; report coverage for all 16 hosted OS/CPU pairs and applicable freestanding profiles under [§6.6](#66-cross-platform-native-interoperability-and-bidirectional-ffi-cross-cutting). Use §8.3 for unavailable targets.
 
-8. **[Run the final feature compatibility and feasibility audit after all other research is complete](https://github.com/aivibeflow/LLMLang/issues/370).** This is the final cross-cutting research activity, not an early filter for individual research proposals. Start it only after all other registered aspect research, required follow-up experiments, evidence reviews, and candidate-vector synthesis have reached their documented completion gates. Re-read the then-current feature registry and the relevant research, option-matrix, and dependency-map evidence; do not rely on earlier preliminary estimates or assume the registry's current feature count will remain unchanged.
+8. **[Audit feature compatibility and feasibility](https://github.com/aivibeflow/LLMLang/issues/370).** Pin the current [feature registry](FEATURE-REGISTRY.md), research register, option matrix and dependency map. Run the final audit after the aspect studies and integrated comparisons for that revision reach [completion for their scopes](#autonomous-research).
 
-   - [ ] [WIP human] Clear the final audit's documented prerequisites. Record the outstanding independent review and applicable TODO decision dispositions, then verify completion of the required evidence and integrated candidate gates in #370 before starting the audit. The baseline RFC in #371 depends on this audit and candidate selection.
-
+   - [ ] Reconcile the planned work with its reports. List the evidence, technical review, unresolved premises and relevant LL questions for each item. Finish any missing feasible work first. Evaluate each unresolved design alternative conditionally. Keep implementation, external validation and adoption outside this prerequisite.
    - Assess every registered feature and every materially relevant feature pair or group for compatibility and feasibility. Distinguish direct contradictions from conditional tensions, dependencies, scope limitations, unresolved evidence, and ordinary implementation difficulty.
    - Use explicit classifications: **Compatible**, **Conditional**, **Conflict**, **Impossible**, **Unresolved**, and **Not Selected**. A **Conflict** or **Impossible** finding must identify the exact assumptions and requirements that cannot jointly be satisfied; complexity, cost, or lack of a current prototype is not by itself proof of impossibility.
    - For each conditional relationship, state the conditions, required architectural mechanisms, and guarantees or scope restrictions. For each conflict, document the evidence, affected feature vectors, possible resolutions, and which guarantees or capabilities each resolution would weaken or remove.
    - Check both pairwise relationships and higher-order interactions; pairwise compatibility alone must not be treated as proof that a complete feature set is coherent. Include determinism/concurrency, verification/completeness, dependency-analysis soundness/completeness, cross-language translation, SPG identity/versioning, merge behavior, ownership/FFI/resource lifetimes, and any additional interactions exposed by the completed research.
    - Produce a traceable compatibility/feasibility matrix covering the full registry, a conflict-and-limitation register, and a concise executive assessment. Every finding must link to the relevant feature IDs, research evidence, assumptions, and dependency-map edges. Explicitly mark unreviewed or insufficiently evidenced relationships rather than silently treating them as compatible.
-   - Update the research taxonomy, dependency map, option matrix, and this plan with the audit results and resulting follow-up decisions. The audit must not silently delete or rewrite feature requests; proposed changes require explicit rationale and traceability.
+   - Update the research taxonomy, dependency map, option matrix, and this plan with the audit results and resulting decision questions. The audit must not silently delete or rewrite feature requests; proposed changes require explicit rationale and traceability.
 
-   **Expected output:** `research/FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md` (or a successor path recorded in the plan), with supporting machine-readable matrix if useful. **Exit condition:** every current registry feature has an explicit assessment; all material pairwise and higher-order interactions are classified or explicitly marked unresolved; every claimed conflict/impossibility is evidence-backed; and remaining limitations and decisions are recorded for specification synthesis.
+   **Expected output:** `research/research-management/planning-and-synthesis/FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md`, with supporting machine-readable matrix if useful. **Exit condition:** every current registry feature has an explicit assessment; all material pairwise and higher-order interactions are classified or explicitly marked unresolved; every claimed conflict/impossibility is evidence-backed; and remaining limitations and decision questions are recorded for synthesis.
 
-9. **[Draft the RFC after the final audit and candidate comparison](https://github.com/aivibeflow/LLMLang/issues/371).** Select and baseline only a coherent candidate with explicit rationale, compatibility evidence, and unresolved risks. A narrower RFC may proceed earlier only if it clearly scopes and labels unresolved design choices. Under ADR-014, defer end-to-end semantic-merge implementation/benchmarks until synthesis narrows the representation and merge policy.
+9. **[Report recommendations for a future RFC](https://github.com/aivibeflow/LLMLang/issues/371).** After the audit, write `research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md`. A project decision on an RFC is separate from this research output.
 
-   - [ ] [WIP human] Approve the selected RFC baseline or record a decision to revise it. Keep the final compatibility audit as a separate prerequisite.
+   - [ ] Summarize the findings by feature and LL question. Link the evidence and counterexamples, alternatives, recommendation, confidence, consequences for connected decisions, and conditions that would change the advice. Where no coherent candidate survives, explain the minimal conflicts and possible relaxations.
+   - [ ] Cross-check the report against the audit and current ADRs, link it from the research register and leave pending choices in §9.1. Preserve [ADR-014](draft/adr/014-git-semantic-merge.md) deferrals. Finish the programme for this revision without selecting a baseline, issuing an ADR or changing `draft/RFC.md`.
 
 <a name="mvp-implementation-plan"></a>
 
@@ -1003,7 +992,7 @@ The MVP workstream includes the Contract IR language, its formal semantics, type
 1. **Freeze the executable subset and observations.** Specify the syntax and semantics needed by Calculator, including `Bool`, `I64`, typed functions, locals, branches, explicit errors, signed division, overflow, and evaluation order. Separate the scalar core from CLI parsing and I/O behind a small runtime boundary. Fix the input record and token-separator policy for the selected reference cases.
 2. **Implement the frontend and typed SPG.** Parse and type-check candidate source, lower it to canonical SPG, and retain source spans for diagnostics. Resolve a public name in a pinned catalog, record the selected `ImplHash`, and preserve separate required, public and provided Contract references. Reject missing, ambiguous or stale bindings. Demonstrate deterministic reconstruction from the checkout. [ADR-014](draft/adr/014-git-semantic-merge.md) · [ADR-020](draft/adr/020-immutable-objects-and-implhash-calls.md)
 3. **Implement the interpreter and native backend.** Execute the same typed SPG in a reference interpreter and in a native artifact generated through the Stage 0 Rust route. Pin the target, compiler and runtime inputs. Compare values, errors and CLI observations with the existing reference workloads. [ADR-016](draft/adr/016-compiler-bootstrap.md)
-4. **Integrate verification and human review.** Translate scalar obligations to Boogie + Z3. Check body conformance and public-contract refinement separately, and validate counterexamples against source semantics. Use the Contract IR schema to render the supported clauses in controlled natural language and independently reparse and compare the normalized IR. Present text, source references and assumptions at the exact revision. Keep human approval separate from machine evidence and reject stale or insufficient evidence at the binding gate. Cross-check one shared claim family in Lean as specified by ADR-018. [ADR-018](draft/adr/018-formal-verification-backends.md)
+4. **Integrate verification and prepare review material.** Translate scalar obligations to Boogie + Z3. Check body conformance and public-contract refinement separately, and validate counterexamples against source semantics. Use the Contract IR schema to render the supported clauses in controlled natural language and independently reparse and compare the normalized IR. Present text, source references and assumptions at the exact revision. Keep human approval separate from machine evidence and reject stale or insufficient evidence at the binding gate. Cross-check one shared claim family in Lean as specified by ADR-018. [ADR-018](draft/adr/018-formal-verification-backends.md)
 5. **Wire the CLI and CI.** Document reproducible commands for checking, reviewing, building and running the application from a clean checkout. Run the same fixture suite through both execution paths on the pinned target. Report byte-exact stdout and stderr, exit status, exact inputs and tool versions. Exercise verification failures in CI as well as successful runs.
 
 <a name="mvp-acceptance"></a>
@@ -1104,35 +1093,28 @@ The archived provider completed all eight milestones. The strict catalog check a
 
 ## 8.3 External evidence and approval dependencies
 
-For production recovery, bind source, SPG, dependencies and authorization to Git and filesystem recovery. Integrate persistent storage with an authenticated multi-client environment and record the maintainer decision on production backend selection under ADR-015.
+Use the best available evidence in each row. When a stronger check is feasible, run it. Otherwise document what was tried, carry out the bounded investigation and record what the missing input could change. This lets the agent finish the report while leaving the broader claim open. Treat approval as a subject of study or a separate project action. Do not recruit people, grant authority or initiate a deployment to finish research.
 
-The open inputs below affect implementation selection. Record the result in the linked study at its exact scope and revision when the input becomes available. Continue evidence collection for eligible work while each input is pending.
-
-| External input | Release condition |
-| --- | --- |
-| [human wip] Independent review of research claims and evidence quality | Stage 0.2 and [#285](https://github.com/aivibeflow/LLMLang/issues/285) have two pending review artifacts. A reviewer records adjudication against the archive-pinned [24-document queue](research/quality-audit/2026-11-23-root-census-observations.json) and the separate [eight-claim handoff](research/quality-audit/2026-11-23-independent-review-handoff.md). Independent reviews are unavailable. Keep the review gate pending until the two artifacts have independent dispositions. |
-| [WIP human] Maintainer approval of the review method and candidate decisions | The [quality review protocol](research/research-management/QUALITY-REVIEW-PROTOCOL.md) and case-specific evidence gates remain proposed. Record explicit approval for §0.2 conventions and use the applicable [decision records](PLAN.md#open-design-questions) for architecture adoption. Baseline RFC selection follows [#370](https://github.com/aivibeflow/LLMLang/issues/370) and [#371](https://github.com/aivibeflow/LLMLang/issues/371). |
-| [WIP human] Production Toolchain API and storage adoption | Maintainers approve the detailed acceptance semantics and production storage selection under [ADR-015](draft/adr/015-toolchain-server-semantic-api.md) for [#337](https://github.com/aivibeflow/LLMLang/issues/337). Existing scoped prototype checks remain eligible. |
-| [WIP human] Original author or archival execution records | The [eight original-run provenance gaps](research/research-management/RT-00/RT-00-QUALITY-RULES-PROVENANCE-RECHECK-2026-11-23.md) need attested original source state and execution data where recoverable. If recovery fails, record the missing information and retain independent reruns under their own identities. Historical provenance affects §0.1 and §0.2 evidence claims. |
-| [WIP human] Scenario 16 archival or author record | The [scenario crosswalk](research/research-management/RT-00/RT-00-A-SCENARIO-CROSSWALK-RECONCILIATION-2026-11-23.md) and [history recheck](research/research-management/RT-00/RT-00-B-12-TEXT-OVERLAP-2026-11-24.md#scenario-16-boundary) preserve the numbering gap. An author or archive record can establish the intended scope or location. |
-| Upstream reference scope and foreign-contract evidence | Verify hosted rendering of the MCP `#meta` fragment. Claims that depend on omitted references or foreign providers still require authoritative contract evidence. [RT-36](research/formal-verification/RT-36/RT-36-FORMAL-VERIFICATION-ASSUMPTIONS-AND-TRUST.md) and [CF-008](research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/cases/CF-008-linux-pipe-transfer.md) identify how undischarged assumptions constrain the claim. |
-| [WIP human] Logos native computation and upstream rule trust decision | Record an explicit trust disposition or adopt a restricted proof; audit the upstream rule build before treating the runtime verdict as a checked source refutation. |
-| [WIP human] Production solver backend and protocol decision | Production selection still needs representative formula/workload coverage, CPU/memory/descendant/concurrency limits, target-platform runners, Lean/JSON/Logos/CPC integration, and either an explicit trusted-backend decision or independently checked UNSAT certificates. Persistent-worker lifecycle remains unmeasured if retained as a candidate. |
-| [WIP human] Stakeholder, developer and reviewer participation | The controlled human-review comparison in [RT-02 / #287](https://github.com/aivibeflow/LLMLang/issues/287) has a [pinned packet and scoring protocol](research/language-design/RT-02/RT-02-CONTROLLED-REVIEW-PROTOCOL-2026-11-25.md). Recruitment and responses from domain stakeholders and engineering reviewers remain [WIP human]. Adoption evaluation in [#336](https://github.com/aivibeflow/LLMLang/issues/336) needs representative human-developer and reviewer observations. |
-| [WIP human] Access to a source-blind RT-02 reconstruction runner | The live [RT-02 / #287](https://github.com/aivibeflow/LLMLang/issues/287) comparison requires a pinned provider and model version, invocation settings, and a stand-alone runner that accepts the typed model without the original prompt. The deterministic routing pilot remains separate evidence. |
-| [WIP human] Access to selected model and provider versions for controlled experiments | [RT-31 / #342](https://github.com/aivibeflow/LLMLang/issues/342) needs the selected provider and model profile together with exact toolchain, task, configuration and environment records. Record unavailable profiles as coverage gaps in the comparative result. |
-| [WIP human] Representative workloads and controlled measurement hardware | Compile-speedup [#318](https://github.com/aivibeflow/LLMLang/issues/318), scalability [#332](https://github.com/aivibeflow/LLMLang/issues/332), and package delivery [#333](https://github.com/aivibeflow/LLMLang/issues/333) need the representative workloads and environment required by their measurement gates. Pin target hardware or emulator/toolchain revisions for [RT-37 / #440](https://github.com/aivibeflow/LLMLang/issues/440) and [RT-38 / #441](https://github.com/aivibeflow/LLMLang/issues/441) and record when timing evidence applies only to an emulator. Applying the [checked seL4 design correspondence](research/runtime-and-systems/RT-38/RT-38-SEL4-REFINED-LOOKUP-2026-11-24.md) to LLMLang needs a checked source model and separate native implementation evidence. |
-| [WIP human] Physical Cortex-M3 register, DMA and timing evidence | An authoritative target register contract and board observations are needed before transferring emulator MMIO or timing results to physical devices. The [DMA lease model](research/runtime-and-systems/RT-37/RT-37-DMA-LEASE-OWNERSHIP-2026-11-24.md) needs a concrete controller contract for descriptor identity, quiescence, queue drain, cache visibility and device address ranges. |
-| [WIP human] Authorized native performance-counter measurement | Selection of cycle- or instruction-based resource contracts requires a measurement environment with usable events and explicit target and scheduling scope. |
-| [WIP human] Native checkout on selected filesystem profiles | Cross-platform exit evidence needs native checkouts on the selected case-insensitive or normalization-sensitive filesystems with pinned OS, filesystem and Git versions. |
-
-Complete Stage 0 technical claim and experiment review under [#284](https://github.com/aivibeflow/LLMLang/issues/284) and [#285](https://github.com/aivibeflow/LLMLang/issues/285).
+| Input or question | Work the agent can complete | Limit to record |
+| --- | --- | --- |
+| [§0.2 quality review](https://github.com/aivibeflow/LLMLang/issues/285) | Assess the [24 documents](research/quality-audit/2026-11-23-root-census-observations.json) and the separate [eight claims](research/quality-audit/2026-11-23-independent-review-handoff.md) against their pinned sources. Keep separate findings for each set, including disagreements and failures. | Identify the reviewer or automated check and its independence. Preserve original review records. |
+| Review method and architecture | Apply the [quality protocol](research/research-management/QUALITY-REVIEW-PROTOCOL.md) as a pilot, compare its judgments with concrete counterexamples, and report recommended changes. Link questions to [§9.1](#open-design-questions). | Adoption of a method or design stays outside the study. |
+| [Toolchain storage and recovery](https://github.com/aivibeflow/LLMLang/issues/337) | Compare candidate stores against [ADR-015](draft/adr/015-toolchain-server-semantic-api.md) with isolated clients. Interrupt publication and replay recovery. Compare source, SPG, dependencies, permissions, Git and filesystem state. | List untested deployment, durability and authentication conditions. |
+| Original records and Scenario 16 | Search recorded Git history, [eight provenance gaps](research/research-management/RT-00/RT-00-QUALITY-RULES-PROVENANCE-RECHECK-2026-11-23.md), [scenario crosswalk](research/research-management/RT-00/RT-00-A-SCENARIO-CROSSWALK-RECONCILIATION-2026-11-23.md) and [history recheck](research/research-management/RT-00/RT-00-B-12-TEXT-OVERLAP-2026-11-24.md#scenario-16-boundary). List searched revisions, sources found and new replay identities. | Report unrecovered facts as unknown. Leave numbering intact and avoid inferring author intent. |
+| External references and contracts | Check the MCP `#meta` fragment against available sources. Compare pinned contracts and vary missing premises in [RT-36](research/formal-verification/RT-36/RT-36-FORMAL-VERIFICATION-ASSUMPTIONS-AND-TRUST.md) and [CF-008](research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/cases/CF-008-linux-pipe-transfer.md). | Identify unverified hosted rendering and conditional foreign behavior. |
+| Logos and solver trust | Inventory native computation axioms and upstream rule builds. Compare restricted proofs and independently checked certificates against trusted verdicts. Exercise formula families, resource limits, failure, cancellation, concurrency and worker lifetime across available adapters. | Identify unproved source correspondence, unavailable platforms, unsupported certificates and any trust each option requires. Leave production trust policy open. |
+| [Requirements](https://github.com/aivibeflow/LLMLang/issues/287) and [developer studies](https://github.com/aivibeflow/LLMLang/issues/336) | Validate [review packets and scoring](research/language-design/RT-02/RT-02-CONTROLLED-REVIEW-PROTOCOL-2026-11-25.md) against seeded defects and independent expected outcomes. Run separate agent trials where available. Analyze existing observations only within their recorded scope. | Record participant counts and unmeasured human outcomes. Agent trials and synthetic responses cannot estimate human performance. |
+| Source-blind reconstruction and [model comparisons](https://github.com/aivibeflow/LLMLang/issues/342) | Pin the model, settings, task, budget and toolchain. Isolate the typed model from the original prompt and use the source only for evaluation. If isolation or live access is unavailable, exercise the runner and scorer with deterministic cases and leakage controls. | Identify excluded models and contaminated trials. Report harness checks separately from live results. |
+| [Build](https://github.com/aivibeflow/LLMLang/issues/318), [scale](https://github.com/aivibeflow/LLMLang/issues/332) and [delivery](https://github.com/aivibeflow/LLMLang/issues/333) | Pin actual project edits and generated workloads. Measure cold and warm runs with recorded hardware and noise. Vary workload size and mix, and publish the commands for missing targets. | Restrict timing and speedup claims to measured environments and loads. |
+| [Firmware](https://github.com/aivibeflow/LLMLang/issues/440) and [kernels](https://github.com/aivibeflow/LLMLang/issues/441) | Compare pinned model, emulator and available device traces. Check register assumptions and [DMA leases](research/runtime-and-systems/RT-37/RT-37-DMA-LEASE-OWNERSHIP-2026-11-24.md), including descriptor identity, drain, visibility and address ranges. Map [seL4 findings](research/runtime-and-systems/RT-38/RT-38-SEL4-REFINED-LOOKUP-2026-11-24.md) to explicit LLMLang obligations. | Physical timing, device behavior and native isolation require independent target evidence. |
+| Native performance counters | Record event availability and scheduler scope. Where events are unavailable, compare instrumented operation counts against a cost model and retain the counter replay recipe. | No inferred cycle or instruction measurements from elapsed time or abstract costs. |
+| Git and filesystem profiles | Test available native filesystems. Replay case and Unicode normalization conflicts through explicit path models, with OS, Git and filesystem details for native checks. | Report model coverage separately from native checkout conformance. |
 
 <a name="github-issue-index"></a>
 
 ## 8.4 GitHub issue index
 
-The issue numbers below are navigation links, not execution priorities. Execute the research work packages in the dependency-aware stage/order defined by this plan and the predecessor gates in each issue. Complexity estimates and detailed checklists are maintained in the issue bodies. Research 18 has one canonical active issue (#318); the duplicate #301 is closed.
+Use these issue numbers for navigation. The [research completion criteria](#autonomous-research) govern the technical work, including where an issue also describes approvals or delivery. Follow the technical dependencies in this plan. Where older issue prerequisites require human participation, product delivery or a project decision, apply §8 instead, including for #370 and #371. Complexity estimates and detailed checklists are maintained in the issue bodies. Research 18 has one canonical active issue (#318); the duplicate #301 is closed.
 
 | Research order | Work package | GitHub issue |
 |---:|---|---:|
@@ -1179,7 +1161,7 @@ The issue numbers below are navigation links, not execution priorities. Execute 
 | 41 | Joint integration and exit criteria | [#341](https://github.com/aivibeflow/LLMLang/issues/341) |
 | 42 | AI-oriented syntax experimentation and MCP session observability (RT-31) | [#342](https://github.com/aivibeflow/LLMLang/issues/342) |
 | 43 | Final feature compatibility and feasibility audit | [#370](https://github.com/aivibeflow/LLMLang/issues/370) |
-| 44 | Draft the LLMLang RFC after final audit and candidate comparison | [#371](https://github.com/aivibeflow/LLMLang/issues/371) |
+| 44 | Report research recommendations for a future RFC after the audit | [#371](https://github.com/aivibeflow/LLMLang/issues/371) |
 
 The package work has separate implementation details in Stage 7.2 and the semantic storage work in Stage 4. Do not skip a gate because a document or prototype exists: each artifact is evidence for only the claims and inputs it actually covers, not proof that its design is correct or complete.
 
@@ -1192,7 +1174,7 @@ The package work has separate implementation details in Stage 7.2 and the semant
 - Keep stable item names and links where possible so other documents can refer to them.
 - Add new work to the appropriate stage rather than appending an unprioritized backlog.
 - Record cross-stage dependencies explicitly.
-- When a design question is resolved, move its decision record to [RESEARCH.md](RESEARCH.md#accepted-decisions) and link the authoritative project document.
+- When a separate project decision resolves a design question, move its decision record to [RESEARCH.md](RESEARCH.md#accepted-decisions) and link the authoritative project document.
 - Keep implementation bugs and short-lived tasks in the appropriate issue/task tracker; this document is the ordered research and development programme.
 - Review this plan whenever the research corpus or architecture changes materially.
 
@@ -1202,13 +1184,15 @@ The package work has separate implementation details in Stage 7.2 and the semant
 
 Keep the LL identifier, tracking issue, status and priority with each question. The priorities below apply to design choices. The stage sequence and exit criteria above govern research execution.
 
-Open items still require investigation, Discussion items are being explored, and Decision needed items await a project decision. Record accepted decisions in the [research register](RESEARCH.md#accepted-decisions).
+The status on an LL item describes the design question. For each research result, attach the report and scope to the corresponding LL item or its entry in [RESEARCH.md](RESEARCH.md). Leave the question open after a recommendation. Treat requests to choose, define or approve a design below as questions to investigate. A separate project decision can later resolve them.
 
 <a name="stage-02-review-follow-up"></a>
 
 ### 9.1.1 Stage 0.2 review follow-up
 
-Complete the independent [24-document review queue](research/quality-audit/2026-11-23-root-census-observations.json) and separate [eight-claim review](research/quality-audit/2026-11-23-independent-review-handoff.md). Have reviewers assess actual claims, including reports without structural warnings. Resolve the eight original-run provenance/host gaps where archival evidence is available, and obtain explicit maintainer approval before adopting the proposed protocol. Track this work in [§0.2](#02-establish-research-quality-and-decision-rules) and [#285](https://github.com/aivibeflow/LLMLang/issues/285).
+Produce separate technical audits for the [24-document review queue](research/quality-audit/2026-11-23-root-census-observations.json) and the [eight-claim review](research/quality-audit/2026-11-23-independent-review-handoff.md). Use each audit's pinned revision and check substantive claims even in documents without structural warnings. For each item, record its evidence class, Q1–Q5 findings, independent checks and unresolved disagreements. Preserve the historical review forms.
+
+Use the §0.1 provenance findings to distinguish each of the eight original runs from later reruns. Mark missing source and host details as unverified. Report whether to recommend the proposed protocol and what evidence would change that recommendation. Protocol adoption and human review remain outside this research task. Link the audits and recommendation from [§0.2](#02-establish-research-quality-and-decision-rules) and reference [#285](https://github.com/aivibeflow/LLMLang/issues/285).
 
 <a name="operation-identity-and-calls"></a>
 
@@ -1360,7 +1344,7 @@ Complete the independent [24-document review queue](research/quality-audit/2026-
 - **Priority:** P2
 - **Question:** How are artifacts published, signed, mirrored, licensed, revoked, cached, and garbage-collected across registries?
 - **Context:** Content addressing establishes integrity, not trust, ownership, or redistribution rights.
-- **Recommendation:** Keep artifact identity separate from attestations and policy. Defer registry topology and advanced trust policy until the semantic artifact model is stable.
+- **Recommendation:** Keep artifact identity separate from attestations and policy. Compare registry topologies and trust policies against versioned candidate artifact models. Identify which conclusions depend on the model.
 - **Related:** [Global Semantic Artifact Store](research/packages-and-ecosystem/RT-12/GLOBAL-SEMANTIC-ARTIFACT-STORE.md), section 10.
 
 ---
@@ -1415,7 +1399,7 @@ Complete the independent [24-document review queue](research/quality-audit/2026-
   - Provider operations for metadata query, index retrieval, dependency resolution, package construction, and exact object retrieval.
 - **Recommendation:** Use a human-readable text manifest, with TOML as the current candidate; do not encode the manifest as a binary index. Reserve compact binary encoding for canonical machine indexes (and object payloads whose own formats require it). Keep the package index compact and sorted by explicitly specified keys; support binary search and deterministic streaming merge. Investigate independently compressed blocks as the scalable representation and make sparse lookup optional/derived, not mandatory for every package. A generated `INDEX.md` may aid browsing but is not authoritative. Treat dynamic packaging as materialization of exact requested roots plus an explicit required-dependency closure against one consistent content-store snapshot. Never silently substitute a different dependency hash. Compute logical package identity from a canonical typed projection, not raw manifest text or archive bytes; separate it from provider metadata, timestamps, signatures, compression, and transport. An exploratory executable prototype now exercises the candidate PMI invariants; its algorithm, table shapes, and current test coverage are not normative. A first logical schema for Objects, Dependencies, Exports, and Modules plus a deterministic in-memory merge prototype has also been added; it is not a streaming or binary index implementation. See [Package Manifest and Content Identity](research/packages-and-ecosystem/RT-12/PACKAGE-MANIFEST-AND-IDENTITY.md) and [Package Identity Prototype 01](research/packages-and-ecosystem/PROTOTYPES/PACKAGE-IDENTITY-01/README.md).
 
-- **Next gaps:** finalize dependency-kind and condition semantics; decide empty-module and Stable ID rules; determine whether further identity-bearing tables are required; measure disk-backed traversal and ZIP central-directory memory; implement and test a real Content Store snapshot adapter; investigate multi-provider composition; extend manifest-to-index checks to cache-index payloads and any future identity-bearing tables; evaluate archive container alternatives and measure ZIP central-directory memory overhead before selecting a scalable archive design. Binary index block representation, compression, sparse lookup, provenance, and trust remain subsequent work.
+- **Next gaps:** Compare candidate rules for dependency kinds, conditions, empty modules and Stable IDs. Test which tables affect identity. Implement and test a Content Store snapshot adapter, investigate multi-provider composition and extend manifest-to-index checks to cache payloads and any additional identity-bearing tables. Measure disk-backed traversal and ZIP central-directory memory alongside alternative archive formats. Report the trade-offs and recommend a design for the tested workloads. Binary index blocks, compression, sparse lookup, provenance and trust remain subsequent work.
 - **Related:** [Package System: Static and Dynamic Packages](research/packages-and-ecosystem/RT-12/PACKAGE-SYSTEM.md), [Package Manifest and Content Identity](research/packages-and-ecosystem/RT-12/PACKAGE-MANIFEST-AND-IDENTITY.md), [illustrative manifest.toml](research/packages-and-ecosystem/examples/package/manifest.toml), [Libraries and Templates](research/packages-and-ecosystem/RT-12/LIBRARIES-AND-TEMPLATES.md), [Global Semantic Artifact Store](research/packages-and-ecosystem/RT-12/GLOBAL-SEMANTIC-ARTIFACT-STORE.md), and research area RT-12.
 
 <a name="ll-012--define-template-instantiation-and-migration-semantics"></a>
@@ -1448,7 +1432,7 @@ Complete the independent [24-document review queue](research/quality-audit/2026-
 - **Priority:** P1
 - **Question:** Which POSIX edition and which mandatory/optional/implementation-defined feature profile should the first LLMLang POSIX library target?
 - **Context:** Conformance claims are meaningless without a precisely scoped edition and profile.
-- **Recommendation:** Choose a small, explicit POSIX Core profile first; record optional and implementation-defined behavior separately.
+- **Recommendation:** Evaluate a small, explicit POSIX Core profile first. Record optional and implementation-defined behavior separately.
 - **Related:** [POSIX Runtime Architecture](research/runtime-and-systems/RT-10/POSIX-RUNTIME-ARCHITECTURE.md), section 13.
 
 <a name="ll-014--choose-the-llmlang-facing-posix-api-shape"></a>
@@ -1514,7 +1498,7 @@ Complete the independent [24-document review queue](research/quality-audit/2026-
 - **Priority:** P2
 - **Question:** How should LLMLang's memory/concurrency model relate to POSIX threads, signals, blocking I/O, scheduling, and Linux kernel ordering guarantees?
 - **Context:** These behaviors are observable and cannot be treated as incidental implementation details.
-- **Recommendation:** Define the language memory model independently, then specify explicit refinement/compatibility mappings for POSIX and kernel behavior.
+- **Recommendation:** Use the accepted memory model in ADR-052 as the baseline. Test candidate mappings to POSIX and kernel behavior and report where refinement or compatibility remains unproven.
 - **Related:** [POSIX Runtime Architecture](research/runtime-and-systems/RT-10/POSIX-RUNTIME-ARCHITECTURE.md), section 13.
 
 <a name="ll-019--scope-posix-conformance-and-formal-verification-claims"></a>
@@ -1550,8 +1534,8 @@ Complete the independent [24-document review queue](research/quality-audit/2026-
   - WebAssembly through LLVM or a dedicated toolchain, evaluated as a target/runtime profile rather than assumed to be a separate compiler architecture.
   - A mode-specific strategy (for example, different backends for Debug, Release, and JIT) only if the same semantic conformance requirements can be demonstrated.
   - A target support matrix covering architecture, operating system, ABI, object format, linker, sysroot/system libraries, runtime, and required tooling.
-- **Recommendation:** Keep every backend behind a replaceable boundary and preserve SPG/LLMLang semantics as the source of truth. Treat LLVM as the leading existing native-code candidate, not as an irrevocably selected or mandatory backend. Establish a small semantic subset and conservative lowering contract before implementation claims. Select the initial backend and any Debug/Release/JIT split only after reproducible, same-workload comparisons of compile latency/throughput, runtime behavior, output size, memory use, target coverage, diagnostics/debug information, toolchain burden, and semantic-conformance evidence. Do not build a custom backend merely for architectural purity. Treat LLVM verification/compilation as distinct from proof of source-contract correctness.
-- **Decision gate:** Resolve this item only when the target support matrix, benchmark protocol and workload corpus, semantic-conformance gates, candidate results, maintenance costs, and explicit rationale for the initial backend configuration are recorded. Unknown or unsupported target/semantic combinations must remain explicit; a favorable benchmark cannot compensate for missing correctness evidence.
+- **Recommendation:** Keep every backend behind a replaceable boundary and preserve SPG/LLMLang semantics as the source of truth. Evaluate LLVM as the leading native-code candidate. Establish a small semantic subset and conservative lowering contract before implementation claims. Compare candidates on the same reproducible workloads for compilation latency and throughput, runtime behavior, output size, memory use, target coverage, diagnostics, debug information, toolchain burden and semantic conformance. Do not build a custom backend merely for architectural purity. Treat LLVM verification and compilation as distinct from proof of source-contract correctness.
+- **Research output:** Report the target support matrix, benchmark protocol, workload corpus, semantic-conformance checks, candidate results and maintenance costs. Explain which initial configuration and Debug/Release/JIT split the evidence supports, or why the choice remains open. Label unknown and unsupported combinations explicitly. A favorable benchmark cannot compensate for missing correctness evidence.
 - **Related** — [LLVM Backend Architecture](research/compiler-and-translation/RT-13/LLVM-BACKEND-ARCHITECTURE.md) · [Translation and Target Backends](research/compiler-and-translation/RT-13/TRANSLATION-AND-TARGET-BACKENDS.md) · [LLVM integer preservation evidence](research/compiler-and-translation/RT-13/RESEARCH-SCENARIO-96A-LLVM-INTEGER-PRESERVATION.md)
 
 <a name="ll-021--define-semantic-action-caching-and-incremental-compilation"></a>
@@ -1619,7 +1603,7 @@ Complete the independent [24-document review queue](research/quality-audit/2026-
 - **Question:** Can the Toolchain reliably generate a complete and sound obligation set, classify heterogeneous obligations, select eligible verification backends, validate translations, and aggregate evidence without hiding uncertainty?
 - **Context:** The CF corpus (CF-001–CF-005) tests semantic fidelity of natural-language-to-contract formalization, not the downstream proof pipeline. RT-33 requires representative obligations beyond simple array algorithms and explicit tests for unsupported or incomplete evidence.
 - **Scope:** Instantiate the multi-label taxonomy in [the Proof Obligation Benchmark](research/formal-verification/RT-33/PROOF-OBLIGATION-BENCHMARK.md): six obligation forms and ten semantic domains. Cover boundary, negative, conditional, and composed cases; include multi-backend scenarios and explicit abstention tests. Evaluate contract formalization, obligation generation, and backend verification as separate layers.
-- **Recommendation:** Start with a small seed set spanning structurally different domains and at least one multi-backend case. Expand toward the proposed 80-case coverage matrix only where cases add distinct semantic or planner coverage; do not treat 80 as a quota.
+- **Recommendation:** Exercise the public seed set across structurally different domains and at least one multi-backend case. Expand toward the proposed 80-case coverage matrix only where cases add distinct semantic or planner coverage. Cross-check expected obligations against independently derived witnesses or a separate oracle. Report disputed labels and their effect on scoring. Keep public development results separate from any evaluation on unseen cases.
 - **Related:** [RT-33](research/formal-verification/RT-33/RT-33-PROOF-BACKEND-SELECTION-AND-ORCHESTRATION.md), [Proof Obligation Benchmark](research/formal-verification/RT-33/PROOF-OBLIGATION-BENCHMARK.md), [CF corpus](research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/README.md), [Issue #390](https://github.com/aivibeflow/LLMLang/issues/390).
 
 <a name="ai-authoring-contexts"></a>
@@ -1691,6 +1675,6 @@ Complete the independent [24-document review queue](research/quality-audit/2026-
 - Add a new item when a discussion exposes a durable unresolved design question, not for every implementation task or transient note.
 - Search this register before adding an item; extend an existing ID when the question is the same.
 - Use the stage sections for research tasks and milestones, and link implementation bugs to their issues.
-- When discussion resolves a question, move the record with its stable ID and decision summary to [RESEARCH.md](RESEARCH.md#accepted-decisions). Link the durable decision document.
+- When a durable project decision resolves a question, move the record with its stable ID and decision summary to [RESEARCH.md](RESEARCH.md#accepted-decisions). Link the durable decision document.
 - If a decision is later reopened, preserve its history and explain why the prior decision is being reconsidered.
 - Review this file when changing foundational documents so that resolved or newly discovered questions do not drift out of sync.
