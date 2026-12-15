@@ -39,6 +39,35 @@ transactions containing unified data. The logical hash projections, MCP
 transport and optional human-readable inspection output have independent
 encoding rules. Historical inputs retain their own profile and bytes.
 
+## Critical path to review readiness
+
+1. Recheck Required CI against the exact synthetic merge head and its
+   `main` parent. Integrate current `main` into the draft branch with a
+   normal merge when a fresh candidate needs it. Keep one coherent,
+   locally verified change per push. U140, U145 and U147 use the resulting
+   candidate and its own CI evidence.
+2. Advance U018 and U149 by shared failure class. Compare complete
+   canonical bodies and preserve exact contracts, signatures, imports and
+   implementation pins. Record measured equivalence and regeneration
+   separately from the 23 historical reader refusals and the ten
+   declarations. Retain the first unresolved gate and work on an
+   independent group when a language or catalog decision is required.
+3. Regenerate Linux syscalls, stdlib and active consumers in dependency
+   order. Resolve the actual byte-vector, structure, borrow and dependent
+   buffer boundaries on selected inputs. Verify buffer extent, access
+   and result bounds, then exercise the real I/O path from a clean
+   catalog with exact and rejected pins. Reuse accepted rules and keep
+   unapproved catalog facts out of publication. U124, U126 and U127
+   require the active packages and their receipts.
+4. Restore the active compiler from clean Git into cold storage under
+   U128. Reproduce in two clean runs the dependency closure, selected
+   identities, regenerated pins and outputs, and verify the resulting
+   compiler through its normal bootstrap entry points. Complete the
+   audits and evidence gates through U147 on the exact candidate.
+   The maintainer tracks native Darwin validation separately under the
+   [Darwin review scope](#darwin-native-evidence-deferred-for-pr-1069-055-125-126-129-147-149).
+   Publication and native linkage still apply their full guards.
+
 
 ## Release and development scope
 
@@ -202,12 +231,12 @@ do not block regeneration of current development packages.
 | 137 | Update the RFC, ARCHITECTURE-DECISIONS, SPG documentation, table descriptions, hash formulas, glossary, publication, dependency resolution, verification and migration documentation. | Documentation matches the implemented semantics. | DONE | The RFC, ADR index, glossary, 17 table descriptions, identity inputs and operator guides separate conformance from adoption. They document owner resolution, scoped verification, recovery and release eligibility. [RFC.md](draft/RFC.md) [ARCHITECTURE-DECISIONS.md](draft/ARCHITECTURE-DECISIONS.md) [GLOSSARY.md](draft/GLOSSARY.md) [library guide](draft/build/library/README.md) [server guide](draft/docs/server.md) [bootstrap guide](tools/bootstrap/README.md) | 129–136 | RFC, ADR index, glossary, migration documentation, Required CI |
 | 138 | Document release migration and rollback, and the separate agent procedure for minor format changes. Include prerequisites, commands, identity mapping and tests. | An agent can distinguish a release pair from either mixed direction and two development versions, then update active packages without invoking an old development toolchain. | DONE | The guide separates all four release and development combinations. It documents prerequisites, evidence, replay, identity mapping and rollback. The guide separates ordinary cases from the solver-backed proof and determinism checks. [server.md](draft/docs/server.md) [tests.rs](draft/src/server/migration/tests.rs) `migration_records_a_proved_call_and_refuses_a_counterexample` | 137 | RFC, ADR index, glossary, migration documentation, Required CI |
 | 139 | Run current unit, integration, MCP, cross-target, verification and replay controls in Required CI. Include migration and rollback for applicable release cases. | Current packages pass without an old development build. Record release results separately from fixture tests and rehearsals. | PARTIAL | The [server workflow](.github/workflows/llmlang-server.yml) exercises HTTP MCP with the file and SQLite stores, exact build replay and proof reuse. Required CI also covers the migration proof and counterexample. Full adoption still lacks both target lifecycles and clean bootstrap. Solver and process workflows are separate. [ci-required.yml](.github/workflows/ci-required.yml) [llmlang-linux-syscalls.yml](.github/workflows/llmlang-linux-syscalls.yml) | 129–138 | RFC, ADR index, glossary, migration documentation, Required CI |
-| 140 | Run the complete mandatory test suite and CI on the current HEAD. Fix all compilation, test and formal verification failures and any detected regressions. Do not weaken tests to make CI pass. | Every mandatory check passes on the current HEAD. | PARTIAL | All nine workflows passed on the preceding `d8a412f7` revision, including [Required CI 49581221544](https://github.com/aivibeflow/LLMLang/actions/runs/49581221544). Recheck all mandatory workflows on the exact new candidate. [ci-required.yml](.github/workflows/ci-required.yml) | 139 | RFC, ADR index, glossary, migration documentation, Required CI |
+| 140 | Run the complete mandatory test suite and CI on the current HEAD. Fix all compilation, test and formal verification failures and any detected regressions. Do not weaken tests to make CI pass. | Every mandatory check passes on the current HEAD. | PARTIAL | [Required CI 49630346991](https://github.com/aivibeflow/LLMLang/actions/runs/49630346991) passed on synthetic commit `362b0ec0` for `af327831` against main `3030a53f`. The checkout log records the exact candidate. Every subsequent candidate needs its own result. [ci-required.yml](.github/workflows/ci-required.yml) | 139 | RFC, ADR index, glossary, migration documentation, Required CI |
 | 141 | Conduct an independent semantic audit of the ADR-073/074/075 implementation. Use a separate auditing agent. Map every normative requirement and acceptance criterion to specific production code and a test. | A complete `ADR requirement → implementation → test → evidence` traceability table is saved. | PARTIAL | The original review maps 295 statements at 9e34bcd4. The follow-up rechecks all nine P1 findings and selected changed rules, leaving the full final mapping open. [follow-up](review/2026-12-15-unified-trace-follow-up.md) [2026-12-15-adr-073-075-semantic-audit.md](review/2026-12-15-adr-073-075-semantic-audit.md) | 140 | independent audit, traceability, remediation, rebase, final report and review |
 | 142 | Conduct an independent security and integrity audit covering identity validation, immutable objects, authorization, duplicate diagnostics, native artifact resolution, concurrent publication and verification admission. | No significant security or integrity findings remain open. | PARTIAL | The independent baseline report and follow-up cover recovery and catalog checks. Final independent confirmation and the documented process isolation boundary remain open. [2026-12-15-adr-073-075-security-audit.md](review/2026-12-15-adr-073-075-security-audit.md) [2026-12-15-pr-1069-follow-up.md](review/2026-12-15-pr-1069-follow-up.md) | 140 | independent audit, traceability, remediation, rebase, final report and review |
 | 143 | Address all independent audit findings. Rerun the relevant checks and update the traceability table. Do not mark requirements complete on the strength of library primitives alone. | Every mandatory requirement has a production implementation and confirmed tests. | PARTIAL | The follow-up records corrections to publication and dependency checks. Generic bodies, non-scalar verification and full target coverage remain unresolved. [2026-12-15-pr-1069-follow-up.md](review/2026-12-15-pr-1069-follow-up.md) [dependency_upgrade.rs](draft/src/server/dependency_upgrade.rs) | 141,142 | independent audit, traceability, remediation, rebase, final report and review |
 | 144 | Perform the final completeness check for every ADR-073/074/075 item. Check for TODOs, stubs, mandatory capabilities not wired in, incomplete migration paths and verification bypasses within these ADRs' scope. | No mandatory components remain unfinished. Any remaining limitations are documented explicitly and do not conflict with the ADRs. | PARTIAL | The strict gate rejects 163 of 684 bodies, including 140 missing comparisons and 23 unsupported by the historical frontend. The ten declarations remain separate. [check_unified_coverage.py](tools/check_unified_coverage.py) [package_equivalence_snapshot.json](draft/build/server/tests/fixtures/package_equivalence_snapshot.json) | 143 | independent audit, traceability, remediation, rebase, final report and review |
-| 145 | Integrate current main into the PR branch without rewriting published commits. Rerun Required CI on the resulting revision. | The PR is based on current main, has no conflicts and passes every mandatory check on the new HEAD. | PARTIAL | At the prefix rewrite follow-up, `d8a412f7` contained main `be347c58` with 214 additional commits and passed [Required CI](https://github.com/aivibeflow/LLMLang/actions/runs/49581221544). Recheck ancestry and the candidate CI result before acceptance. | 144 | independent audit, traceability, remediation, rebase, final report and review |
+| 145 | Integrate current main into the PR branch without rewriting published commits. Rerun Required CI on the resulting revision. | The PR is based on current main, has no conflicts and passes every mandatory check on the new HEAD. | PARTIAL | The normal merge `daa814d5` integrated main `aaab501b` and restored Required CI. The next synthetic merge `362b0ec0` against main `3030a53f` passed [Required CI](https://github.com/aivibeflow/LLMLang/actions/runs/49630346991). Recheck ancestry and candidate CI before acceptance. | 144 | independent audit, traceability, remediation, rebase, final report and review |
 | 146 | Prepare the final implementation report. List implemented capabilities, migrated packages, test, formal verification, independent audit and performance test results, and links to evidence. Update the full implementation plan and the PR #1069 description. | Every stage is backed by verifiable results. Documentation status matches the actual state. | PARTIAL | The review and plan identify current results and remaining work. Final publication, proof, target and audit evidence is incomplete. [2026-12-15-pr-1069-follow-up.md](review/2026-12-15-pr-1069-follow-up.md) [plan-adr.md](plan-adr.md) | 145 | independent audit, traceability, remediation, rebase, final report and review |
 | 147 | Perform the final readiness check for PR #1069. Mark the PR ready for review only after full implementation of ADR-073/074/075, successful Required CI, updated active packages, applicable release migrations and resolution of blocking findings. Do not merge the PR yourself outside the project's prescribed process. | The PR is ready for review and subsequent merge under repository rules. | NOT VERIFIED | Keep PR 1069 in draft until canonical equivalence, proof coverage, active package regeneration, clean bootstrap and final audits are complete. Native Darwin validation is separately deferred under the [Darwin review scope](#darwin-native-evidence-deferred-for-pr-1069-055-125-126-129-147-149). [plan-adr.md](plan-adr.md) [2026-12-15-pr-1069-follow-up.md](review/2026-12-15-pr-1069-follow-up.md) | 146 | independent audit, traceability, remediation, rebase, final report and review |
 | 148 | Implement the target ABI word integers `IWord` and `UWord` from ADR-080. | Every supporting ABI profile explicitly defines word width. Target layout and numeric limits agree on 32-bit and 64-bit profiles including cross-builds. Canonical names keep distinct host-independent identities. Target-dependent receipts and proof inputs retain the ABI and resolved width. Unknown targets or widths and implicit conversions fail closed. Tests cover explicit conversions and fixed 64-bit `USize`. | NOT VERIFIED | The [accepted decision](draft/adr/080-target-abi-word-integers.md) records the design. Runtime and conformance work is pending. | 048,051 | type identity, ABI profiles, layout, code generation, build receipts, verification and conversion tests |
@@ -993,6 +1022,32 @@ record the historical source and the earlier comparison. The raw builtin
 implementation is covered separately below. The stdlib public resource
 types and any consumer catalog approval remain open.
 
+The [dependent-buffer MCP controls](draft/build/server/tests/active_linux_io_boundary_e2e.py)
+read the exact bindings and original source of Linux `syscalls.read` and
+`syscalls.write` from version 39. Unified authoring stages the
+`WriteBuffer<count>` and `ReadBuffer<count>` interface prototypes with
+`count: USize` and `I64` result under the original ordinary contract.
+Their FunctionSignatureHash values are `68b526b5…` and `ac9e1949…`.
+Restamping the spelling alone still stops at the historical result type.
+Restamping both reaches the dependent-buffer refusal at body authoring.
+The wrong-count bodies also refuse and the earlier builtin VersionHash
+cannot resolve in the unified catalog. These results qualify prototype
+identity and the refusal boundary. The transfer facts and a bound
+provider are still required for publication.
+
+Two routes require an explicit admission decision. The narrow route
+authorizes exactly Linux x86-64 read and write against the exact raw
+`builtin.syscall` provider. A checked rule would bind the buffer slot to
+the `USize` count, preserve its access mode and prove the result and
+write extent from those two facts. The general route admits dependent
+borrows in ordinary unified AST bodies and derives the same obligations
+at raw syscall call sites. That route also needs the full non-scalar
+proof and native lowering surfaces. Start with the two exact transfer
+facts if approved. Require the observed short read with untouched bytes,
+EOF, errno, rejection of success 9 for count 8, exact operand and
+provider pin refusal, and receipt replay from a cold catalog. The
+general route remains necessary for other structured I/O providers.
+
 The shipped Linux `syscalls.write` signature is
 `(fd: U32, buf: ReadBuffer<count>, count: Usize) -> AbiResult`. Its source
 passes syscall number 1 to `builtin.syscall`. PC-9 confines the raw Linux
@@ -1244,6 +1299,43 @@ refusals. The ten ABI declarations remain separate.
 ```sh
 cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml --lib -- float_oracle::published_rows_tests
 python3 -B tools/check_unified_coverage.py --bootstrap-gaps
+```
+
+## Checked integer arithmetic specializations (018)
+
+The exact published `stdlib@0.9.42` binds `checked_add`, `checked_sub`
+and `checked_mul` to `6c62e86f…`, `b2e22a1b…` and `c0440759…`. The
+[canonical comparison](draft/src/server/stdlib_projection.rs) checks
+the complete concrete OverflowOption body at each of eight integer
+types for each binding. Each of the 24 bodies agrees with a separately
+constructed full AST and BodyHash. Reversing the operand positions
+changes the hash. The public and provided contract references still
+resolve to the exact selected rows.
+
+The [Linux and Boogie witness](draft/build/server/tests/generic_checked_arithmetic.py)
+verifies the 24 specializations against independent bounds and math.
+Their body conformance and public refinement checks all pass. The O0
+native library built from the real publication agrees with Python
+integer arithmetic and representability on 780 inputs across the three
+operations. The cases use both extrema, their neighbors, zero and one,
+and negative one for signed types. The selected provider remains
+`eee98608ddb8b3ee84c2617287605ecc103c93b2fb2907688598dc752a1e1b2f`.
+
+The whole generic declarations still need a canonical representation of
+the `FixedInteger<T>` domain and the generic `Option<T>` boundary.
+The specialization evidence leaves the three generic U018 inventory
+entries open. The unrelated generic iterator rows are outside this
+check. The executable inventory remains 523 equivalent of 684, with
+138 open comparisons, 23 historical reader refusals and ten separate
+ABI declarations.
+
+```sh
+cargo +1.85.1 test --locked --features unified-conformance \
+  --manifest-path draft/build/server/Cargo.toml --lib shipped_checked_arithmetic_specializations
+RUSTUP_TOOLCHAIN=1.85.1 python3 -B draft/build/server/tests/generic_checked_arithmetic.py \
+  draft/build/server/target/debug/llmlang-server --provider draft/packages/stdlib \
+  --dependency draft/packages/builtin --dependency draft/packages/syscalls \
+  --dependency draft/packages/darwin_io --evidence-out /tmp/stdlib-checked-arithmetic.json
 ```
 
 ## Publication membership inventory (019)

@@ -23,6 +23,7 @@ HELLO = DRAFT / "examples" / "0001-hello-world"
 HELLO_SNAPSHOT = "f4bc8826897d71c6dd6c8a14d2278a97eb1158052af500e57162b76c381deaa7"
 ENTRY = "d410c6577582f3ae3d005fe518b1a0a328fb5c84887350d0f61c04b7b06026e3"
 WRITE = "964206d68d5b014cbed8f8e84a1e256e89f3202e777b22cabbf7836c662edc88"
+READ = "3c031b9d4aeaeabca997a31c3b7210f6c4631d06176e3a1ed3ca1d73007ee04e"
 
 
 def restore(client):
@@ -61,6 +62,60 @@ def expect_authoring_boundary(client, archive, implementation, dependency, diagn
     print(f"{archive[:8]} via {dependency}: {refused['message']}")
 
 
+def check_current_buffer_prototypes(client):
+    syscalls = inspect(client, PINS["syscalls"][1])["tables"]
+    builtin = inspect(client, PINS["builtin"][1])["tables"]
+    version, = builtin["versions"]
+    workspace = create(client, "syscalls")
+    missing = client.call("apply_change_set", {
+        **scope(workspace), "idempotency_key": "historical-builtin-pin",
+        "operations": [{"op": "put_import", "library": "builtin", "type": "native_package", "version": version}],
+    }, succeeds=False)
+    assert missing["code"] == "MissingDependency" and version in missing["message"], missing
+    staged = client.call("apply_change_set", {
+        **scope(workspace), "idempotency_key": "retained-contract",
+        "operations": [{"op": "put_contract", "id": "plain", "rules": []}],
+    })
+    plain = staged["identities"]["plain"]
+    for name, implementation, kind in (("read", READ, "WriteBuffer"), ("write", WRITE, "ReadBuffer")):
+        exact, = (item for item in syscalls["interfaces"].values() if item["name"] == f"syscalls.{name}")
+        selected, = (item for item in syscalls["bindings"].values()
+                     if item["interfaceHash"] == exact["interfaceHash"])
+        row = syscalls["functions"][implementation]
+        assert selected["implHash"] == implementation and (row["arch"], row["os"]) == ("x86_64", "linux")
+        assert exact["publicContractHash"] == row["providedContractHash"] == plain
+        historical = syscalls["function_signatures"][row["functionSignatureHash"]]["functionSignatureContent"]
+        assert historical == f"(fd: U32, buf: {kind}<count>, count: Usize) -> AbiResult"
+        signature = f"(fd: U32, buf: {kind}<count>, count: USize) -> I64"
+        staged = client.call("apply_change_set", {
+            **scope(staged), "idempotency_key": f"{name}-prototype",
+            "operations": [{"op": "put_interface", "id": name, "name": f"syscalls.{name}",
+                            "signature": signature, "public_contract": plain}],
+        })
+        draft = client.call("inspect_spg", {"workspace_id": workspace["workspace_id"], "mode": "raw"})["tables"]
+        interface = draft["interfaces"][staged["identities"][name]]
+        stored = draft["function_signatures"][interface["functionSignatureHash"]]
+        assert stored["functionSignatureContent"] == signature
+        assert stored["functionSignatureHash"] != row["functionSignatureHash"]
+        refusals = (
+            ("historical-result", historical.replace("Usize", "USize"), "AbiResult"),
+            ("exact-count", signature, f"{kind}<count>"),
+            ("wrong-count", signature.replace("<count>", "<fd>"), f"{kind}<fd>"),
+        )
+        for label, candidate, unsupported in refusals:
+            error = client.call("apply_change_set", {
+                **scope(staged), "idempotency_key": f"{name}-{label}",
+                "operations": [{"op": "put_function", "id": name, "signature": candidate,
+                                "canonical_body": row["canonicalBody"], "provided_contract": plain,
+                                "arch": row["arch"], "os": row["os"]}],
+            }, succeeds=False)
+            assert error["code"] == "InvalidArguments", error
+            assert error["message"] == f"the unified profile does not admit the {unsupported} type", error
+        current = client.call("inspect_workspace", {"workspace_id": workspace["workspace_id"]})
+        assert current["revision"] == staged["revision"] and not current["exports"], current
+        print(f"syscalls.{name}: retained {stored['functionSignatureHash']}, body rejected at {kind}<count>")
+
+
 def observe(artifact):
     compiled = subprocess.run([artifact], capture_output=True, timeout=10)
     assert (compiled.returncode, compiled.stdout, compiled.stderr) == (0, b"Hello, world!\n", b""), compiled
@@ -92,7 +147,8 @@ def exercise(binary):
             observe(built["artifact"])
             expect_authoring_boundary(client, HELLO_SNAPSHOT, ENTRY, "stdlib", "retained package requirements")
             expect_authoring_boundary(client, PINS["syscalls"][1], WRITE, "builtin",
-                                      "unified profile does not admit the AbiResult type")
+                                      "unified scalar signatures require USize")
+            check_current_buffer_prototypes(client)
     print("Shipped Linux hello-world wrote exact bytes and returned 1 on full stdout")
 
 

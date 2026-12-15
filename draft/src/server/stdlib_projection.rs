@@ -760,6 +760,64 @@ fn shipped_traversals_agree_and_require_the_snapshot() -> Result<()> {
 }
 
 #[test]
+fn shipped_checked_arithmetic_specializations_match_complete_canonical_bodies() -> Result<()> {
+    use llmlang_spg::{canonical_ast::AstEnvelope, parse_function_signature, semantic_identity::body_hash};
+    use serde_json::json;
+    use std::collections::BTreeSet;
+
+    let (provider, snapshot) = Server::load_snapshot(&Path::new(PACKAGES).join("stdlib"))?;
+    assert_eq!(snapshot, "eee98608ddb8b3ee84c2617287605ecc103c93b2fb2907688598dc752a1e1b2f");
+    let package = provider.package();
+    let mut hashes = BTreeSet::new();
+    for (name, operator, symbol) in [
+        ("stdlib.checked_add", "add", "+"),
+        ("stdlib.checked_sub", "subtract", "-"),
+        ("stdlib.checked_mul", "multiply", "*"),
+    ] {
+        let (interface, declaration) = package.tables["interfaces"].iter()
+            .find(|(_, row)| row["name"] == name).expect("selected generic interface");
+        let binding = package.tables["bindings"].values()
+            .find(|row| row["interface_hash"] == *interface).expect("selected generic binding");
+        let implementation = binding["impl_hash"].as_str().unwrap();
+        let row = &package.tables["functions"][implementation];
+        let generic = &package.tables["function_signatures"][row["function_signature_hash"].as_str().unwrap()];
+        assert_eq!(generic["function_signature_content"], "<T>(value: FixedInteger<T>, other: T) -> Option<T>");
+        assert_eq!((&binding["arch"], &binding["os"]), (&json!(""), &json!("")));
+        let provided = row["provided_contract_hash"].as_str().unwrap();
+        changes::check_exact_function_contract(&package, provided)?;
+        changes::check_exact_function_contract(&package, declaration["public_contract_hash"].as_str().unwrap())?;
+        let source = row["canonical_body"].as_str().expect("selected generic source");
+        let reversed = source.replace(&format!("value {symbol} other"), &format!("other {symbol} value"));
+        assert_ne!(source, reversed);
+
+        for kind in ["I8", "I16", "I32", "I64", "U8", "U16", "U32", "U64"] {
+            let signature = parse_function_signature(&package.manifest,
+                &format!("(value: {kind}, other: {kind}) -> Option<{kind}>"))
+                .map_err(validation)?;
+            let project = |source| super::scalar_source::project_historical_scalar_source(
+                signature.clone(), source, &package.manifest.language_version,
+            );
+            let projected = serde_json::to_value(AstEnvelope { encoding_version: 1, body: project(source)? })?;
+            let tag = kind.to_ascii_lowercase();
+            let independent = json!({"encoding_version": 1, "body": {
+                "parameters": [tag, tag], "result": tag, "callable_form": "overflow_option",
+                "statements": [{"kind": "return", "value": {
+                    "kind": "checked_arithmetic", "operator": operator,
+                    "left": {"kind": "binding", "id": 0}, "right": {"kind": "binding", "id": 1},
+                }}],
+            }});
+            assert_eq!(projected, independent, "{name}<{kind}>");
+            let hash = body_hash(&independent).map_err(validation)?;
+            assert_eq!(body_hash(&projected).map_err(validation)?, hash);
+            assert!(hashes.insert(hash.clone()));
+            assert_ne!(project(&reversed)?.body_hash().map_err(validation)?, hash);
+        }
+    }
+    assert_eq!(hashes.len(), 24);
+    Ok(())
+}
+
+#[test]
 fn changed_runtime_record_or_traversal_is_rejected() -> Result<()> {
     let package = Server::load_snapshot(&Path::new(PACKAGES).join("stdlib"))?
         .0
