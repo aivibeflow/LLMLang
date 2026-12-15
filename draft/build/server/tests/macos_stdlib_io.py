@@ -214,9 +214,21 @@ def check_shipped_hello(executable, state):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("server", type=Path)
+    parser.add_argument("--unified-variadic", action="store_true",
+                        help="run only the System ABI smoke with the unified-conformance server")
     args = parser.parse_args()
     if (platform.system(), platform.machine()) != ("Darwin", "arm64"):
         parser.error("this test requires Apple Silicon macOS")
+
+    if args.unified_variadic:
+        from macos_unified_variadic import check_unified_variadic
+
+        with tempfile.TemporaryDirectory(prefix="llmlang-macos-unified-") as directory:
+            try:
+                check_unified_variadic(args.server.resolve(), Path(directory))
+            finally:
+                shutdown_suite_daemons()
+        return
 
     check_sdk_layout()
     with tempfile.TemporaryDirectory(prefix="llmlang-macos-io-") as directory:

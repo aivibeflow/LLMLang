@@ -168,6 +168,20 @@ python3 draft/build/server/tests/macos_stdlib_io.py \
   draft/build/server/target/debug/llmlang-server
 ```
 
+On Apple Silicon, run the separate unified receipt and variadic call
+check with the conformance binary built from the same checkout. This
+checks the exact SDK System provider, replay and changed-pin refusal,
+then observes the created file mode and the minimum descriptor returned
+by `fcntl`. The default command above exercises the shipped historical
+stdlib path.
+
+```sh
+cargo +1.85.1 build --locked --manifest-path draft/build/server/Cargo.toml \
+  --features unified-conformance --bin llmlang-server --target-dir /tmp/llmlang-darwin-conformance
+RUSTUP_TOOLCHAIN=1.85.1 python3 -B draft/build/server/tests/macos_stdlib_io.py --unified-variadic \
+  /tmp/llmlang-darwin-conformance/debug/llmlang-server
+```
+
 ### Contract verification tests
 
 For properties stated in a checked contract, verify the correct implementation
