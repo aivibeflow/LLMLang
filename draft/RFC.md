@@ -3011,6 +3011,10 @@ separately. The current native server supports C export artifacts.
 The portable embedding and final-artifact validation path remain
 conformance work.
 
+### LLVM optimization policy
+
+[ADR-081](adr/081-size-aware-llvm-optimization.md) defines a size-first default profile for the future LLVM backend, measured against a pinned `-Oz` baseline. It distinguishes transformations enabled by default, transformations disabled by default, and transformations selected by target-specific heuristics. Explicit per-function flags select individual transformations; they do not supply missing proof premises or override the function contract. Inlining considers the number of static call sites, and automatic vectorization accounts for total machine-code growth and expected work. Code-size and runtime acceptance are measured on linked artifacts. This decision does not change current bootstrap behavior.
+
 ### Native compiler primitive contracts
 
 The toolchain embeds a registry for the Linux x86-64 primitives implemented
@@ -3904,6 +3908,7 @@ heavy stacks remain separate capabilities.
 - [ADR-076 — Textual target capabilities and feature-restricted contracts](adr/076-target-profile-capability-bitset.md) — Accepted on 2026-12-10.
 - [ADR-077 — Pin the required contract in a callback type](adr/077-checked-callback-contract-syntax.md) — Accepted on 2026-12-10.
 - [ADR-078 — Function descriptions and caller contract derivations](adr/078-function-descriptions-and-caller-derivations.md) — Accepted on 2026-12-10.
+- [ADR-081 — Size-aware optimization policy for the LLMLang LLVM backend](adr/081-size-aware-llvm-optimization.md) — Accepted on 2026-12-15.
 <!-- end ADR list -->
 - [IEEE Std 754-2019](https://standards.ieee.org/ieee/754/6210/)
 - [OCP 8-bit Floating Point Specification, revision 1.1](https://www.opencompute.org/documents/ocp-8-bit-floating-point-specification-ofp8-revision-1-1-final-pdf/)
