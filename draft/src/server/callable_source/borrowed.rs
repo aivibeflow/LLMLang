@@ -6,9 +6,52 @@ use super::{
 };
 use crate::{changes, native};
 use canonical::DirectCallSignature;
-use syn::{spanned::Spanned, ExprCall};
+use syn::{spanned::Spanned, Block, ExprCall, ExprIf, Stmt};
 
 impl Lower<'_> {
+    pub(super) fn borrowed_byte_choice(&mut self, choice: &ExprIf) -> Result<(AuthoredExpression, BodyType)> {
+        let unsupported = || diagnostic(choice.span(), "expression outside the callable-source fragment");
+        let Some((_, otherwise)) = &choice.else_branch else { return Err(unsupported()) };
+        let Expr::Block(otherwise) = unparenthesized(otherwise) else { return Err(unsupported()) };
+        if !choice.attrs.is_empty() || !otherwise.attrs.is_empty() || otherwise.label.is_some() {
+            return Err(unsupported());
+        }
+        let literal = |block: &Block| {
+            let [Stmt::Expr(value, None)] = block.stmts.as_slice() else { return Err(unsupported()) };
+            let Some(Expr::Lit(syn::ExprLit { attrs, lit: syn::Lit::ByteStr(bytes) })) =
+                super::full_shared_view(unparenthesized(value))
+            else { return Err(unsupported()) };
+            if !attrs.is_empty() || !bytes.suffix().is_empty() {
+                return Err(unsupported());
+            }
+            Ok(Box::new(AuthoredExpression::ByteString(bytes.value())))
+        };
+        let then_value = literal(&choice.then_branch)?;
+        let else_value = literal(&otherwise.block)?;
+        let Expr::Binary(test) = unparenthesized(&choice.cond) else { return Err(unsupported()) };
+        if !test.attrs.is_empty()
+            || !matches!(unparenthesized(&test.left), Expr::Path(_))
+            || !matches!(unparenthesized(&test.right), Expr::Lit(syn::ExprLit {
+                attrs, lit: syn::Lit::Int(number)
+            }) if attrs.is_empty() && matches!(number.suffix(), "" | "usize"))
+        {
+            return Err(unsupported());
+        }
+        let (condition, test_type) = self.expr(&choice.cond)?;
+        if test_type != BodyType::Scalar(ScalarType::Bool) {
+            return Err(diagnostic(choice.cond.span(), "a shared byte literal choice requires a boolean condition"));
+        }
+        let ty = canonical::parse_body_type_annotation("ByteSlice").map_err(validation)?;
+        Ok((AuthoredExpression::ValueIf {
+            ty: ty.clone(),
+            condition: Box::new(condition),
+            then_statements: Vec::new(),
+            then_value,
+            else_statements: Vec::new(),
+            else_value,
+        }, ty))
+    }
+
     pub(super) fn borrowed_direct_call(
         &self,
         call: &ExprCall,

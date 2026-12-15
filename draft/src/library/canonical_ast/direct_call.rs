@@ -112,6 +112,7 @@ pub(crate) fn comparison_only(value: &Value) -> bool {
         Value::Object(fields) => {
             (value["kind"] == "direct_call" && value["signature"].get("argument_roles").is_some())
                 || (value["kind"] == "compare" && value["left"]["kind"] == "range_slice")
+                || (value["kind"] == "temp_let" && value["initializer"]["kind"] == "byte_string")
                 || fields.values().any(comparison_only)
         }
         Value::Array(items) => items.iter().any(comparison_only),
@@ -158,6 +159,44 @@ mod tests {
             .unwrap_err();
             assert!(error.to_string().contains("comparison-only"), "{error}");
         }
+    }
+
+    #[test]
+    fn conditional_byte_literal_joins_keep_both_bytes_and_shared_type() {
+        let temporary = super::super::TEMPORARY_ID_BASE;
+        let arm = |bytes: &[u8]| json!({
+            "kind":"temp_let","id":temporary,"ty":"Sequence<U8>",
+            "initializer":{"kind":"byte_string","length":bytes.len(),"bytes":bytes}
+        });
+        let body = json!({"encoding_version":1,"body":{
+            "parameters":["bool"],"result":"usize",
+            "statements":[
+                {"kind":"if","condition":{"kind":"binding","id":0},
+                 "then_branch":[arm(&[0, 255])],"else_branch":[arm(&[])]},
+                {"kind":"return","value":{"kind":"slice_len","operand":{"kind":"binding","id":temporary}}}
+            ]
+        }});
+        let hash = body_hash(&body).unwrap();
+        let mut swapped = body.clone();
+        let choice = &mut swapped["body"]["statements"][0];
+        let then_branch = choice["then_branch"].take();
+        let else_branch = choice["else_branch"].take();
+        choice["then_branch"] = else_branch;
+        choice["else_branch"] = then_branch;
+        assert_ne!(body_hash(&swapped).unwrap(), hash);
+        for (key, new) in [("length", json!(3)), ("bytes", json!([0, 256]))] {
+            let mut changed = body.clone();
+            changed["body"]["statements"][0]["then_branch"][0]["initializer"][key] = new;
+            assert!(body_hash(&changed).is_err());
+        }
+        for ty in ["Sequence<U16>", "MutSequence<U8>"] {
+            let mut changed = body.clone();
+            for arm in ["then_branch", "else_branch"] {
+                changed["body"]["statements"][0][arm][0]["ty"] = json!(ty);
+            }
+            assert!(body_hash(&changed).is_err());
+        }
+        check_blocked(body);
     }
 
     #[test]

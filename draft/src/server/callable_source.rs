@@ -467,7 +467,10 @@ impl Lower<'_> {
                     // The reservation operations type by their binding
                     // context; the declared annotation supplies it.
                     self.owner_context = declared.clone();
-                    let lowered = self.expr(&init.expr);
+                    let lowered = match unparenthesized(&init.expr) {
+                        Expr::If(choice) if self.bootstrap_comparison => self.borrowed_byte_choice(choice),
+                        _ => self.expr(&init.expr),
+                    };
                     self.owner_context = None;
                     let (value, ty) = lowered?;
                     let (value, ty) = if let Some(declared) = declared {
@@ -902,8 +905,22 @@ impl Lower<'_> {
                         "an element assignment requires a binding base"));
                 };
                 let name = self.binding_path(path)?;
-                let (index, index_type) = self.expr(&indexed.index)?;
+                let (mut index, mut index_type) = self.expr(&indexed.index)?;
                 let expected = self.element_write_surface(&name, expr.span())?;
+                // In this bootstrap comparison the exclusive slice supplies
+                // the index context for the unsuffixed result[2] write.
+                if self.bootstrap_comparison
+                    && expected == BodyType::Scalar(ScalarType::U8)
+                    && matches!(self.slot(&name), Some(Slot {
+                        ty: BodyType::Sequence { role: BorrowRole::Exclusive, .. }, ..
+                    }))
+                    && matches!(unparenthesized(&indexed.index), Expr::Lit(syn::ExprLit {
+                        attrs, lit: Lit::Int(number)
+                    }) if attrs.is_empty() && number.suffix().is_empty())
+                {
+                    (index, index_type) =
+                        adapt_integer_literal(index, index_type, &BodyType::Scalar(ScalarType::Usize));
+                }
                 if index_type != BodyType::Scalar(ScalarType::Usize) {
                     return Err(diagnostic(indexed.index.span(),
                         "an indexed assignment requires a Usize index"));

@@ -2,6 +2,7 @@
 //! the caller from the emitted Rust, before inspecting the candidate hash.
 use super::{
     bootstrap_calls,
+    bootstrap_delimiters::{self, DELTA, GUARD},
     bootstrap_path::{
         byte_vectors, check_private, direct, literal, slice, vector, CONTENT, CONTENT_CALLER, CONTRACT, EXTEND,
         TO_VEC,
@@ -67,6 +68,14 @@ fn check_edges(package: &Package, bootstrap: &Bootstrap, id: &str) -> Result<()>
         ),
         OPERATOR => (bootstrap_tokens::OWNER, "(input: ByteSlice, start: Usize) -> U8", 2, 1, &[TOKEN]),
         BINARY => (bootstrap_tokens::OWNER, "(input: ByteSlice) -> U8", 1, 2, &[TOKEN, OPERATOR]),
+        DELTA => (
+            bootstrap_tokens::OWNER,
+            "(input: ByteSlice, implementation: ByteSlice, contract: ByteSlice, result: \"&mut [U8]\") -> Bool",
+            1,
+            3,
+            &[TOKEN, EXPECTED, OPERATOR],
+        ),
+        GUARD => (bootstrap_tokens::OWNER, "(input: ByteSlice, result: \"&mut [U8]\") -> Bool", 1, 1, &[TOKEN]),
         _ => return Err(validation("unknown bootstrap direct caller")),
     };
     check_private(package, bootstrap, owner, id, signature, incoming, outgoing)?;
@@ -79,6 +88,7 @@ fn check_edges(package: &Package, bootstrap: &Bootstrap, id: &str) -> Result<()>
             CHECK => "(key: ByteSlice, material: ByteSlice) -> Bool",
             CONTENT => "(key: ByteSlice, content: ByteSlice) -> ByteVec",
             TOKEN => "(input: ByteSlice, start: Usize, token: ByteSlice) -> Usize",
+            EXPECTED => "(input: ByteSlice, start: Usize, expected: ByteSlice) -> Usize",
             OPERATOR => "(input: ByteSlice, start: Usize) -> U8",
             _ => return Err(validation("unknown byte callee")),
         };
@@ -171,7 +181,9 @@ pub(super) fn compare(
         let item = framing_projection::emitted(file, native::source_symbol(id))?;
         let historical = match id {
             SIGNATURE | DIGEST => framing_body(id, bootstrap, item)?,
-            _ => bootstrap_tokens::historical(id, item)?,
+            DELTA | GUARD => bootstrap_delimiters::historical(id, item)?,
+            EXPECTED | OPERATOR | BINARY => bootstrap_tokens::historical(id, item)?,
+            _ => unreachable!(),
         };
         let row = &package.tables["functions"][id];
         let candidate = callable_source::project_with_imports(
@@ -188,6 +200,8 @@ pub(super) fn compare(
             EXPECTED => "f1edac8ed5bd1bf12abea6d23a41c6ebf6d4682a9f638f65f410b11735063cfb",
             OPERATOR => "aa3aa53a9d4c7bd7d56bc90d8f9607c43d3148308adc4a6fb9ec2b0143335c65",
             BINARY => "2635bdd106da5b73f0c18f7d7dab11e250cebba864e8266460211fec15de59c5",
+            DELTA => "1ec27f59f18c0186b85f55ceec5b292e00b95b2b3ed1f39f46f77ce493c2570f",
+            GUARD => "73838ffaa0ee83adb4d4775e273ee5d5b9c840cf88e2de35ed755b62c1035a94",
             _ => unreachable!(),
         };
         assert_eq!(old, fixed, "{id}: independently encoded body");
@@ -200,7 +214,7 @@ pub(super) fn compare(
 pub(super) fn compiler(package: &Package) -> Result<BTreeMap<String, (String, String)>> {
     let bootstrap = framing_projection::lower_entry(bootstrap_tokens::OWNER, package)?;
     let file = syn::parse_file(&bootstrap.output.source).map_err(validation)?;
-    compare(package, &bootstrap, &file, &[EXPECTED, OPERATOR, BINARY])
+    compare(package, &bootstrap, &file, &[EXPECTED, OPERATOR, BINARY, DELTA, GUARD])
 }
 
 #[test]

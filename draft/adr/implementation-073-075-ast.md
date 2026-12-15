@@ -225,8 +225,19 @@ The quoted-token check uses `compare` with `equal` or `not_equal`
 between a bounded shared U8 `range_slice` on the left and a shared
 U8 binding on the right. Compare lengths and ordered bytes. Preserve
 the short-circuit guards before subtraction, indexing and slicing.
-Neither borrowed direct calls nor this comparison can enter a candidate
-or published unified record. Scalar lowering also rejects both forms.
+In the counted scanner bodies, a conditional initializer can choose
+between two complete immutable U8 literal views. Each source arm contains
+one view as its tail expression. The existing `if` and `temp_let` nodes
+bind the same `Sequence<U8>` temporary, keeping each arm's exact bytes
+and length. The local reads that temporary within its loop iteration,
+before the scanner reads it through its shared parameter. The result
+slice remains exclusive. An unsuffixed literal index on its write adopts
+Usize. Preserve the ordered writes, including writes before a later scan
+fails. The counted loop measure and call reference keep their existing
+encodings.
+
+Borrowed direct calls, the byte-range comparison and literal view joins
+are outside candidate and published unified records and scalar lowering.
 The comparison supplies no new callee proof.
 
 ## SIMD and register assembly family (005)

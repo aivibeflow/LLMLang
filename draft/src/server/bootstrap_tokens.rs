@@ -76,27 +76,27 @@ pub(super) fn historical(id: &str, item: &syn::ItemFn) -> Result<ScalarBody> {
     Ok(body())
 }
 
-fn slice() -> BodyType {
+pub(super) fn slice() -> BodyType {
     BodyType::Sequence { element: Box::new(BodyType::Scalar(U8)), role: BorrowRole::Shared }
 }
 
-fn var(id: u32) -> E {
+pub(super) fn var(id: u32) -> E {
     E::Binding { id }
 }
 
-fn byte(value: u8) -> E {
+pub(super) fn byte(value: u8) -> E {
     E::Integer { ty: U8, value: value.to_string() }
 }
 
-fn compare(operator: Comparison, left: E, right: E) -> E {
+pub(super) fn compare(operator: Comparison, left: E, right: E) -> E {
     E::Compare { operator, left: Box::new(left), right: Box::new(right) }
 }
 
-fn length(id: u32) -> S {
+pub(super) fn length(id: u32) -> S {
     S::Let { id, ty: BodyType::Scalar(Usize), initializer: E::SliceLen { operand: Box::new(var(0)) } }
 }
 
-fn scan(start: E, token: E) -> E {
+pub(super) fn scan(start: E, token: E) -> E {
     E::DirectCall {
         reference: DirectCall { impl_hash: TOKEN.into(), required_contract_hash: CONTRACT.into() },
         signature: DirectCallSignature::Borrowed {

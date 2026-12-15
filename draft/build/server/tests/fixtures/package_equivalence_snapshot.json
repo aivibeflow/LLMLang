@@ -1001,13 +1001,10 @@
       "status": "EQUIVALENT"
     },
     {
-      "callable_probe": {
-        "diagnostic": "callable body line 27, column 25: expression outside the callable-source fragment"
-      },
       "impl_hash": "407de3000b6f5a0a1e18bc79a6453c7e61b51da63f3b01ddefb746bebfcc6690",
       "package": "packages/bootstrap_rust_compiller",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "40994a976899e427ee46dc66252b9b38e4e644f43b1746a19dad692f86496c8a",
@@ -3791,13 +3788,10 @@
       "status": "EQUIVALENT"
     },
     {
-      "callable_probe": {
-        "diagnostic": "callable body line 19, column 25: expression outside the callable-source fragment"
-      },
       "impl_hash": "dbde2abec20c3207e4e4362d71770c61f1497a5f84acae86f177f03a94e839e9",
       "package": "packages/bootstrap_rust_compiller",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "dc88686d0615f351374c85b5f95153896d207605eb6e34d6885305572a942d24",

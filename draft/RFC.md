@@ -1851,9 +1851,8 @@ The bootstrap comparison reaches private validators from the published
 reader entry point and checks their incoming obligations without adding
 exports. It compares each emitted call site separately from the distinct
 obligations per caller. For the generic `stdlib.to_vec` it checks the
-historical slice borrow and owned result. The canonical package call
-still requires scalar parameters and a scalar result. For the balance
-example the comparison retains the exact scalar helper
+historical slice borrow and owned result against the specialized
+comparison signature. For the balance example the comparison retains the exact scalar helper
 reference and checks that decoding the canonical body recovers the
 historical proof input. A diagnostic or single candidate hash for a
 remaining bootstrap row cannot establish equivalence.
@@ -2265,7 +2264,14 @@ ordered `argument_roles` to the parameter and result types. Keep the
 scalar encoding unchanged. Preserve every site in evaluation order
 when several calls share an obligation. The linked comparison checks
 the guarded equality of a bounded shared byte range and a shared slice.
-Unified publication and scalar lowering reject these comparison forms.
+For a scanner's conditional initializer, two complete immutable U8
+literal views bind a shared sequence temporary through the existing
+`if` and `temp_let` nodes. Keep the exact bytes and length in each arm
+and the scanner call in the same iteration, after the choice. Result
+writes retain the exclusive U8 sequence, ordered index and value, even
+when a later scan fails. An unsuffixed literal index on such a write
+adopts Usize in the comparison. Candidate and published unified
+admission and scalar lowering reject these comparison forms.
 
 The current unified canonical AST codec limits the envelope to 36
 child edges from its root. The ordinary logical column budget remains

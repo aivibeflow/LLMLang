@@ -6584,7 +6584,14 @@ fn validate_block(
                 if *id != *expected || ty != expected_type {
                     return Err(invalid("temporary binding does not match the joined temporary"));
                 }
-                if expr_type_checked(initializer, active, next, ty)? != *ty {
+                // The bootstrap comparison also joins full immutable U8
+                // literal views. Keep bytes and lengths on each branch.
+                let initializer_type = match initializer {
+                    Expression::ByteString { length, bytes }
+                        if direct_call::shared_bytes(ty) && *length == bytes.len() as u64 => ty.clone(),
+                    _ => expr_type_checked(initializer, active, next, ty)?,
+                };
+                if initializer_type != *ty {
                     return Err(invalid("noncanonical or mistyped temporary binding"));
                 }
                 check_try_context(initializer, active, next, result)?;
