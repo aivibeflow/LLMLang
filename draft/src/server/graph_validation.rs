@@ -1505,24 +1505,15 @@ mod tests {
         assert_eq!(obligations, [changed["identities"]["probe"].as_str().unwrap()], "the resolved native pin");
     }
 
-    /// The iteration-2 corner divergence: a package-call caller row with a
-    /// non-scalar body (a package call beside a constant pin) is admitted by
-    /// authoring on the authored source identity alone, so the membership
-    /// gate must check the same formula for the same row when a native
-    /// caller reaches it through its binding — never the linked native
-    /// identity, whose derivation cannot resolve the provider-unresolved
-    /// qualified spelling. A tampered body still fails closed on the
-    /// authored comparison.
+    /// A historical native callee can combine a qualified interface call
+    /// with a constant pin. A direct caller checks its identity in the
+    /// owning catalog, rejecting a tampered body before updating the edit.
     #[test]
-    fn package_call_caller_admits_authored_identity_only() {
+    fn historical_native_callee_checks_qualified_call_and_constant_identity() {
         let dir = state_directory();
         let mut consumer = Server::open(dir.path()).unwrap();
-        // The retained requirement the callee's package call resolves against.
-        // Its public contract carries a rule, so the rule-less boundary
-        // contracts below stay distinct identities and never enter the
-        // requirement catalog with non-scalar signatures.
         let provider_dir = state_directory();
-        let provider = publish_requirement_provider(provider_dir.path(), "org.pkg", "01".repeat(32).as_str());
+        let provider = publish_requirement_provider(provider_dir.path(), true);
         let workspace = consumer.call("create_package", json!({
             "name": "requirement_consumer",
             "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
@@ -1538,7 +1529,7 @@ mod tests {
                  "version": imported["version"], "expected_version": null},
                 {"op": "put_contract", "id": "requirement_public",
                  "rules": [{"kind": "ensures", "predicate": "result >= 0"}]},
-                {"op": "put_interface", "id": "api", "name": "org.pkg.io.read",
+                {"op": "put_interface", "id": "api", "name": "org.pkg.read",
                  "public_contract": {"local": "requirement_public"}},
                 {"op": "put_function", "id": "requirement", "signature": "(a: I64) -> I64",
                  "canonical_body": "{ return a; }",
@@ -1546,12 +1537,7 @@ mod tests {
             ],
         })).unwrap();
 
-        // The callee: a package call beside a constant pin, so the body is
-        // outside the scalar proof fragment and the linked identity
-        // derivation cannot resolve the qualified spelling. The interface
-        // binding is what a native caller resolves the row through, and the
-        // rule-less boundary contract keeps behavioral proof jobs away from
-        // the package-call body.
+        // A constant pin keeps this bound call outside the scalar profile.
         let staged = consumer.call("apply_change_set", json!({
             "workspace_id": workspace_id, "expected_revision": staged["revision"],
             "idempotency_key": "package-call-gate-callee",
@@ -1561,7 +1547,7 @@ mod tests {
                  "type": "I64", "value": "7"},
                 {"op": "put_function", "id": "callee", "signature": "(a: I64) -> I64",
                  "canonical_body":
-                     "{ let limit = constant::requirement_consumer::LIMIT; return org::pkg::io::read(a); }",
+                     "{ let limit = constant::requirement_consumer::LIMIT; return org::pkg::read(a); }",
                  "provided_contract": {"local": "callee_boundary"}},
                 {"op": "put_interface", "id": "callee_api", "name": "requirement_consumer.callee",
                  "public_contract": {"local": "callee_boundary"}},
@@ -1576,11 +1562,7 @@ mod tests {
         assert!(row["canonical_body"].as_str().unwrap().contains("Constant_"));
         assert!(!scalar_source::supported_signature(&program.package(), row));
 
-        // A native caller (outside the scalar proof fragment through its own
-        // constant pin) direct-pins the package-call row: the gate admits the
-        // change set on the authored identity, the same formula authoring
-        // committed. Staged rows from an earlier change set are referenced by
-        // their resolved identity, never by their authoring local ID.
+        // The next edit references the native callee by its immutable pin.
         let caller = |id: &str, boundary: &str| json!({
             "op": "put_function", "id": id, "signature": "(a: I64) -> I64",
             "canonical_body": format!(
@@ -1598,8 +1580,7 @@ mod tests {
             row["kind"] == "call_compatibility" && row["callee_impl_hash"] == callee
         }), "the resolved binding pin targets the package-call row");
 
-        // Fail-closed: a tampered callee body still refuses on the authored
-        // comparison, without ever deriving a linked identity.
+        // Neither the authored nor the linked identity permits changing the body.
         {
             let workspace = consumer.state.workspaces.get_mut(&workspace_id).unwrap();
             let body = workspace.program.tables.get_mut("functions")
@@ -1614,7 +1595,7 @@ mod tests {
         })).err().expect("a tampered package-call caller row must fail the gate");
         assert!(refused.message.contains("call membership rejected"), "{refused}");
         assert!(refused.message.contains("does not re-derive the callee identity"), "{refused}");
-        assert!(refused.message.contains("function source identity mismatch"), "{refused}");
+        assert!(refused.message.contains("function source or interface identity mismatch"), "{refused}");
         assert_eq!(workspace_revision(&mut consumer, &workspace_id), changed["revision"]);
     }
 
@@ -1761,103 +1742,86 @@ mod tests {
         assert_eq!(accepted["revision"], scope["expected_revision"].as_u64().unwrap() + 1);
     }
 
-    /// Publish a minimal empty provider snapshot under an exact name and
-    /// version so the consumer can declare the slot and import it. The
-    /// requirement rows live in the caller; provider resolution itself stays a
-    /// later ADR-073 step.
-    fn publish_requirement_provider(dir: &Path, name: &str, version: &str) -> String {
+    /// A historical provider with or without a native binding.
+    fn publish_requirement_provider(dir: &Path, bound: bool) -> String {
         let mut server = Server::open(dir).unwrap();
         let workspace = server.call("create_package", json!({
-            "name": name,
+            "name": "org.pkg",
             "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
         })).unwrap();
+        let mut operations = vec![json!({"op":"set_version","version":"1","expected_version":null})];
+        if bound {
+            operations.extend([
+                json!({"op":"put_contract","id":"public","rules":[{"kind":"ensures","predicate":"result >= 0"}]}),
+                json!({"op":"put_interface","id":"api","name":"org.pkg.read","public_contract":{"local":"public"}}),
+                json!({"op":"put_function","id":"read","signature":"(a: I64) -> I64",
+                       "canonical_body":"{ return 7; }","provided_contract":{"local":"public"}}),
+                json!({"op":"bind","interface":{"local":"api"},"implementation":{"local":"read"},
+                       "expected_implementation":null}),
+            ]);
+        }
         server.call("apply_change_set", json!({
             "workspace_id": workspace["workspace_id"], "expected_revision": 0,
-            "idempotency_key": format!("requirement-provider-{name}-{version}"),
-            "operations": [
-                {"op": "set_version", "version": version, "expected_version": null},
-            ],
+            "idempotency_key": "requirement-provider",
+            "operations": operations,
         })).unwrap();
-        let workspace_id = workspace["workspace_id"].as_str().unwrap().to_owned();
-        let program = server.state.workspaces[&workspace_id].program.clone();
-        let path = dir.join("packages").join(name).join(version);
-        std::fs::create_dir_all(path.parent().expect("package parent directory")).unwrap();
-        llmlang_spg::save(&path, &program.package(), llmlang_spg::SaveOptions::default()).unwrap();
-        write_atomic(&path.join("package.json"), &PackageMetadata {
-            name: program.name.clone(),
-            selection: program.selection.clone(),
-            snapshot_id: snapshot_id(&program).unwrap(),
-        }).unwrap();
-        path.to_string_lossy().into_owned()
+        save_published(dir, &server, workspace["workspace_id"].as_str().unwrap(), "org.pkg", "1")
     }
 
-    /// Publish a provider snapshot that declares the referenced interface and
-    /// commits one implementation row through its public contract, so loading
-    /// the selected dependency resolves the interface's declared signature.
-    fn publish_declaring_provider(
-        dir: &Path, name: &str, version: &str, interface_name: &str, signature: &str,
-        body: &str,
+    /// Publish an actual unified prototype and binding. A different body
+    /// produces a fresh version without changing the retained interface.
+    fn replace_requirement_provider(
+        consumer: &mut Server, slot: &str, name: &str, signature: &str, body: &str,
     ) -> String {
-        let mut server = Server::open(dir).unwrap();
-        let workspace = server.call("create_package", json!({
-            "name": name,
+        let dir = state_directory();
+        let mut author = Server::open(dir.path()).unwrap();
+        let workspace = author.call("create_package", json!({
+            "name": slot, "unified": true,
             "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
         })).unwrap();
-        server.call("apply_change_set", json!({
+        author.call("apply_change_set", json!({
             "workspace_id": workspace["workspace_id"], "expected_revision": 0,
-            "idempotency_key": format!("declaring-provider-{name}-{version}-{signature}"),
+            "idempotency_key": "requirement-provider",
             "operations": [
-                {"op": "set_version", "version": version, "expected_version": null},
                 {"op": "put_contract", "id": "public", "rules": []},
-                {"op": "put_interface", "id": "api", "name": interface_name,
+                {"op": "put_interface", "id": "api", "name": name, "signature": signature,
                  "public_contract": {"local": "public"}},
                 {"op": "put_function", "id": "read", "signature": signature,
                  "canonical_body": body, "provided_contract": {"local": "public"}},
+                {"op": "bind", "interface": {"local": "api"}, "implementation": {"local": "read"},
+                 "expected_implementation": null},
             ],
         })).unwrap();
-        let workspace_id = workspace["workspace_id"].as_str().unwrap().to_owned();
-        let program = server.state.workspaces[&workspace_id].program.clone();
-        let path = dir.join("packages").join(name).join(version);
-        std::fs::create_dir_all(path.parent().expect("package parent directory")).unwrap();
-        llmlang_spg::save(&path, &program.package(), llmlang_spg::SaveOptions::default()).unwrap();
-        write_atomic(&path.join("package.json"), &PackageMetadata {
-            name: program.name.clone(),
-            selection: program.selection.clone(),
-            snapshot_id: snapshot_id(&program).unwrap(),
-        }).unwrap();
-        path.to_string_lossy().into_owned()
+        let program = author.state.workspaces[workspace["workspace_id"].as_str().unwrap()].program.clone();
+        let version = Server::unified_version_hash(&program).unwrap().to_owned();
+        let previous = consumer.active_unified(slot).unwrap().map(|(id, _)| id.clone());
+        let id = snapshot_id(&program).unwrap();
+        consumer.import_snapshot_expected(program, id, previous.as_deref()).unwrap();
+        version
     }
 
-    /// Stage the caller-owned retained requirement rows (an exact function
-    /// contract, a qualified interface naming the required revision, and a
-    /// requirement anchor implementation committing the signature/contract
-    /// association) plus the declared native package slots backed by imported
-    /// provider snapshots.
+    /// The caller retains its own prototype with no implementation witness.
     fn stage_requirement_consumer(
         consumer: &mut Server, slots: &[(&str, &str)], interface_name: &str, keys: &str,
     ) -> (Value, String, String, String) {
         let workspace = consumer.call("create_package", json!({
-            "name": "requirement_consumer",
+            "name": "requirement_consumer", "unified": true,
             "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
         })).unwrap();
         let workspace_id = workspace["workspace_id"].as_str().unwrap().to_owned();
-        let mut operations = vec![json!({
-            "op": "set_version", "version": "1", "expected_version": null,
-        })];
-        for (slot, version) in slots {
-            let provider_dir = state_directory();
-            let path = publish_requirement_provider(provider_dir.path(), slot, version);
-            consumer.call("import_package", json!({"path": path})).unwrap();
+        let mut operations = Vec::new();
+        for (slot, body) in slots {
+            let version = replace_requirement_provider(
+                consumer, slot, &format!("{slot}.read"), "(a: I64) -> I64", body,
+            );
             operations.push(json!({
-                "op": "pin_dependency", "name": slot, "version": version, "expected_version": null,
+                "op": "put_import", "type": "native_package", "library": slot, "version": version,
             }));
         }
         operations.extend([
             json!({"op": "put_contract", "id": "public", "rules": []}),
             json!({"op": "put_interface", "id": "api", "name": interface_name,
-                   "public_contract": {"local": "public"}}),
-            json!({"op": "put_function", "id": "requirement", "signature": "(a: I64) -> I64",
-                   "canonical_body": "{ return a; }", "provided_contract": {"local": "public"}}),
+                   "signature": "(a: I64) -> I64", "public_contract": {"local": "public"}}),
         ]);
         let changed = consumer.call("apply_change_set", json!({
             "workspace_id": workspace_id, "expected_revision": 0,
@@ -1886,32 +1850,62 @@ mod tests {
 
     /// The ADR-073 production authoring path: a qualified package call resolves
     /// against the declared slot and the caller-owned retained requirement, the
-    /// source spelling stays the stored body and the identity, and the same
+    /// stored AST keeps the exact reference, and the same
     /// operations reproduce the identity in an independent server.
     #[test]
     fn qualified_call_authors_against_declared_pin() {
         let dir = state_directory();
         let mut consumer = Server::open(dir.path()).unwrap();
         let (scope, workspace_id, interface, public) = stage_requirement_consumer(
-            &mut consumer, &[("org.pkg", "01".repeat(32).as_str())], "org.pkg.io.read", "author",
+            &mut consumer, &[("org.pkg", "{ return a; }")], "org.pkg.read", "author",
         );
         let changed = caller_apply(&mut consumer, &scope, "author",
-            "{ return org::pkg::io::read(a); }", &public).unwrap();
+            "{ return org::pkg::read(a); }", &public).unwrap();
         let caller = changed["identities"]["caller"].as_str().unwrap().to_owned();
         assert_eq!(changed["revision"], scope["expected_revision"].as_u64().unwrap() + 1);
         let row = &consumer.state.workspaces[&workspace_id].program.tables["functions"][&caller];
-        assert_eq!(row["canonical_body"], json!("{ return org::pkg::io::read(a); }"));
+        assert!(row["canonical_body"].is_object());
+        let package = consumer.state.workspaces[&workspace_id].program.package();
+        let (_, calls) = obligations::from_ir(&package).unwrap();
+        assert_eq!(calls[&caller].len(), 1);
+        let reference = calls[&caller].first().unwrap();
+        assert_eq!(reference.required_interface_hash, interface);
+        assert_eq!(reference.required_contract_hash, public);
+        assert_eq!(reference.qualified_interface, "org.pkg.read");
         assert_eq!(row["provided_contract_hash"], json!(public));
 
         let other_dir = state_directory();
         let mut other = Server::open(other_dir.path()).unwrap();
         let (other_scope, _, other_interface, other_public) = stage_requirement_consumer(
-            &mut other, &[("org.pkg", "01".repeat(32).as_str())], "org.pkg.io.read", "replay",
+            &mut other, &[("org.pkg", "{ return a; }")], "org.pkg.read", "replay",
         );
         let replayed = caller_apply(&mut other, &other_scope, "replay",
-            "{ return org::pkg::io::read(a); }", &other_public).unwrap();
+            "{ return org::pkg::read(a); }", &other_public).unwrap();
         assert_eq!(replayed["identities"]["caller"].as_str().unwrap(), caller.as_str());
         assert_eq!(other_interface, interface);
+    }
+
+    #[test]
+    fn unified_direct_and_imported_calls_keep_distinct_pins() {
+        let dir = state_directory();
+        let mut consumer = Server::open(dir.path()).unwrap();
+        let (scope, workspace_id, interface, public) = stage_requirement_consumer(
+            &mut consumer, &[("org.pkg", "{ return a; }")], "org.pkg.read", "mixed",
+        );
+        let local = caller_apply(&mut consumer, &scope, "local",
+            "{ return org::pkg::read(a); }", &public).unwrap();
+        let callee = local["identities"]["caller"].as_str().unwrap();
+        let scope = json!({"workspace_id": workspace_id, "expected_revision": local["revision"]});
+        let source = format!(r#"{{ return call("{callee}", "{public}", org::pkg::read(a)); }}"#);
+        let mixed = caller_apply(&mut consumer, &scope, "mixed", &source, &public).unwrap();
+        let caller = mixed["identities"]["caller"].as_str().unwrap();
+        let package = consumer.state.workspaces[&workspace_id].program.package();
+        let (direct, imported) = obligations::from_ir(&package).unwrap();
+        assert_eq!(direct[caller].len(), 1);
+        assert_eq!(direct[caller].first().unwrap().callee_impl_hash, callee);
+        assert_eq!(imported[caller].len(), 1);
+        assert_eq!(imported[caller].first().unwrap().required_interface_hash, interface);
+        assert_eq!(imported[callee], imported[caller]);
     }
 
     /// Qualified spellings that no retained requirement covers, and overlapping
@@ -1922,10 +1916,10 @@ mod tests {
         let dir = state_directory();
         let mut consumer = Server::open(dir.path()).unwrap();
         let (scope, workspace_id, _, public) = stage_requirement_consumer(
-            &mut consumer, &[("org.pkg", "01".repeat(32).as_str())], "org.pkg.io.read", "alias",
+            &mut consumer, &[("org.pkg", "{ return a; }")], "org.pkg.read", "alias",
         );
         let refused = caller_apply(&mut consumer, &scope, "alias",
-            "{ return alias::io::read(a); }", &public).unwrap_err();
+            "{ return alias::read(a); }", &public).unwrap_err();
         assert!(refused.message.contains("missing qualified package interface"), "{refused}");
         assert_eq!(consumer.state.workspaces[&workspace_id].revision,
             scope["expected_revision"].as_u64().unwrap());
@@ -1934,11 +1928,11 @@ mod tests {
         let mut ambiguous = Server::open(ambiguous_dir.path()).unwrap();
         let (scope, workspace_id, _, public) = stage_requirement_consumer(
             &mut ambiguous,
-            &[("org", "01".repeat(32).as_str()), ("org.pkg", "01".repeat(32).as_str())],
-            "org.pkg.io.read", "overlap",
+            &[("org", "{ return a; }"), ("org.pkg", "{ return a; }")],
+            "org.pkg.read", "overlap",
         );
         let refused = caller_apply(&mut ambiguous, &scope, "ambiguous",
-            "{ return org::pkg::io::read(a); }", &public).unwrap_err();
+            "{ return org::pkg::read(a); }", &public).unwrap_err();
         assert!(refused.message.contains("ambiguous qualified package interface"), "{refused}");
         assert_eq!(ambiguous.state.workspaces[&workspace_id].revision,
             scope["expected_revision"].as_u64().unwrap());
@@ -1948,22 +1942,25 @@ mod tests {
     /// requirement identities and the caller identity (ADR-073).
     #[test]
     fn provider_pin_change_preserves_requirement_and_identity() {
-        let project = |version: String, keys: String| {
+        let project = |body: &str, keys: &str| {
             let dir = state_directory();
             let mut consumer = Server::open(dir.path()).unwrap();
-            let (scope, _, interface, public) = stage_requirement_consumer(
-                &mut consumer, &[("org.pkg", &version)], "org.pkg.io.read", &keys,
+            let (scope, workspace, interface, public) = stage_requirement_consumer(
+                &mut consumer, &[("org.pkg", body)], "org.pkg.read", keys,
             );
-            let changed = caller_apply(&mut consumer, &scope, &keys,
-                "{ return org::pkg::io::read(a); }", &public).unwrap();
+            let changed = caller_apply(&mut consumer, &scope, keys,
+                "{ return org::pkg::read(a); }", &public).unwrap();
             (
                 changed["identities"]["caller"].as_str().unwrap().to_owned(),
                 interface,
                 public,
+                consumer.state.workspaces[&workspace].program.tables["imports"]
+                    .values().next().unwrap()["version"].clone(),
             )
         };
-        let (first, interface, public) = project("01".repeat(32), "pin-v1".into());
-        let (second, interface2, public2) = project("02".repeat(32), "pin-v2".into());
+        let (first, interface, public, pin) = project("{ return a; }", "pin-v1");
+        let (second, interface2, public2, pin2) = project("{ return a + 1; }", "pin-v2");
+        assert_ne!(pin, pin2);
         assert_eq!(first, second);
         assert_eq!(interface, interface2);
         assert_eq!(public, public2);
@@ -1980,7 +1977,7 @@ mod tests {
         let dir = state_directory();
         let mut consumer = Server::open(dir.path()).unwrap();
         let provider_dir = state_directory();
-        let provider = publish_requirement_provider(provider_dir.path(), "org.pkg", "01".repeat(32).as_str());
+        let provider = publish_requirement_provider(provider_dir.path(), false);
         let workspace = consumer.call("create_package", json!({
             "name": "requirement_consumer",
             "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
@@ -2013,11 +2010,12 @@ mod tests {
             ("write", "{ return org::pkg::io::write(a); }"),
         ] {
             let refused = caller_apply(&mut consumer, &scope, key, spelling, &public).unwrap_err();
-            // The catalog build fails at the first interface whose shared
-            // contract commits distinct signatures, so the diagnostic names
-            // one of the shared-contract interfaces.
-            assert!(refused.message.contains("pins no exact signature")
-                && refused.message.contains("org.pkg.io."), "{refused}");
+            // The explicit historical witness query remains ambiguous. The
+            // source itself cannot call an unbound interface.
+            let program = &consumer.state.workspaces[&workspace_id].program;
+            assert!(matches!(declared_interface_signatures(program, &format!("org.pkg.io.{key}")),
+                DeclaredInterfaceSignature::Ambiguous));
+            assert!(refused.message.contains("call is outside the native profile"), "{refused}");
             assert_eq!(consumer.state.workspaces[&workspace_id].revision,
                 scope["expected_revision"].as_u64().unwrap());
         }
@@ -2070,48 +2068,25 @@ mod tests {
     fn dependency_declared_signature_mismatch_rejects_and_upgrade_keeps_pin() {
         let dir = state_directory();
         let mut consumer = Server::open(dir.path()).unwrap();
-        let provider_dir = state_directory();
-        let first = publish_declaring_provider(provider_dir.path(), "org.pkg", "01".repeat(32).as_str(),
-            "org.pkg.io.read", "(a: I64) -> I64", "{ return a; }");
-        let workspace = consumer.call("create_package", json!({
-            "name": "requirement_consumer",
-            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
-        })).unwrap();
-        let workspace_id = workspace["workspace_id"].as_str().unwrap().to_owned();
-        let imported = consumer.call("import_package", json!({"path": first})).unwrap();
-        let staged = consumer.call("apply_change_set", json!({
-            "workspace_id": workspace_id, "expected_revision": 0,
-            "idempotency_key": "declared-signature-stage",
-            "operations": [
-                {"op": "set_version", "version": "1", "expected_version": null},
-                {"op": "pin_dependency", "name": "org.pkg",
-                 "version": imported["version"], "expected_version": null},
-                {"op": "put_contract", "id": "public", "rules": []},
-                {"op": "put_interface", "id": "api", "name": "org.pkg.io.read",
-                 "public_contract": {"local": "public"}},
-                {"op": "put_function", "id": "requirement", "signature": "(a: I64) -> I64",
-                 "canonical_body": "{ return a; }", "provided_contract": {"local": "public"}},
-            ],
-        })).unwrap();
-        let scope = json!({"workspace_id": workspace_id, "expected_revision": staged["revision"]});
-        let public = staged["identities"]["public"].as_str().unwrap().to_owned();
+        let (scope, workspace_id, interface, public) = stage_requirement_consumer(
+            &mut consumer, &[("org.pkg", "{ return a; }")], "org.pkg.read", "declared-signature",
+        );
         let changed = caller_apply(&mut consumer, &scope, "author",
-            "{ return org::pkg::io::read(a); }", &public).unwrap();
+            "{ return org::pkg::read(a); }", &public).unwrap();
         let caller = changed["identities"]["caller"].as_str().unwrap().to_owned();
-        let interface = staged["identities"]["api"].as_str().unwrap().to_owned();
         let scope = json!({"workspace_id": workspace_id, "expected_revision": changed["revision"]});
 
         // The same declared signature under a new version keeps the pin and
         // every identity intact across the upgrade.
-        let same = publish_declaring_provider(provider_dir.path(), "org.pkg", "02".repeat(32).as_str(),
-            "org.pkg.io.read", "(a: I64) -> I64", "{ return a; }");
-        let same_version = consumer.call("import_package", json!({"path": same})).unwrap();
+        let same_version = replace_requirement_provider(
+            &mut consumer, "org.pkg", "org.pkg.read", "(a: I64) -> I64", "{ return a + 1; }",
+        );
         let upgraded = consumer.call("apply_change_set", json!({
             "workspace_id": workspace_id, "expected_revision": scope["expected_revision"],
             "idempotency_key": "declared-signature-upgrade-same",
             "operations": [
-                {"op": "pin_dependency", "name": "org.pkg",
-                 "version": same_version["version"], "expected_version": imported["version"]},
+                {"op": "put_import", "library": "org.pkg", "type": "native_package",
+                 "version": same_version},
             ],
         })).unwrap();
         assert_eq!(upgraded["revision"], scope["expected_revision"].as_u64().unwrap() + 1);
@@ -2123,15 +2098,15 @@ mod tests {
         // A dependency whose interface declares a different signature is
         // rejected atomically: the caller's pinned signature stays intact and
         // the workspace keeps its revision and rows.
-        let other = publish_declaring_provider(provider_dir.path(), "org.pkg", "03".repeat(32).as_str(),
-            "org.pkg.io.read", "(a: I64) -> Bool", "{ return a == 0; }");
-        let other_version = consumer.call("import_package", json!({"path": other})).unwrap();
+        let other_version = replace_requirement_provider(
+            &mut consumer, "org.pkg", "org.pkg.read", "(a: I64) -> Bool", "{ return a == 0; }",
+        );
         let refused = consumer.call("apply_change_set", json!({
             "workspace_id": workspace_id, "expected_revision": upgraded["revision"],
             "idempotency_key": "declared-signature-upgrade-mismatch",
             "operations": [
-                {"op": "pin_dependency", "name": "org.pkg",
-                 "version": other_version["version"], "expected_version": same_version["version"]},
+                {"op": "put_import", "library": "org.pkg", "type": "native_package",
+                 "version": other_version},
             ],
         })).unwrap_err();
         assert!(
@@ -2145,6 +2120,49 @@ mod tests {
             .contains_key(&caller));
         assert!(consumer.state.workspaces[&workspace_id].program.tables["interfaces"]
             .contains_key(&interface));
+    }
+
+    /// A retained imported interface and a matching signature witness in
+    /// the callable-effects edition must not opt historical source into
+    /// ADR-073. Both qualified calls resolve through their native bindings.
+    #[test]
+    fn historical_mcp_mixes_qualified_local_and_imported_calls() {
+        let provider = state_directory();
+        let (path, (external, required)) = publish_provider(provider.path(), "1", false);
+        let dir = state_directory();
+        let mut consumer = Server::open(dir.path()).unwrap();
+        let (scope, workspace_id, public) = stage_consumer(&mut consumer, &path,
+            json!({"kind":"ensures","predicate":"result >= 0"}));
+        assert_eq!(public, required);
+        let source = "{ return membership_consumer::local() + membership_providers::bounded(); }";
+        let changed = consumer.call("apply_change_set", json!({
+            "workspace_id": workspace_id, "expected_revision": scope["expected_revision"],
+            "idempotency_key": "historical-mixed-qualified-calls",
+            "operations": [
+                {"op":"put_interface","id":"retained","name":"membership_providers.bounded",
+                 "public_contract":public},
+                {"op":"put_function","id":"local","signature":"() -> I32",
+                 "canonical_body":"{ return 5i32; }","provided_contract":public},
+                {"op":"put_interface","id":"api","name":"membership_consumer.local",
+                 "public_contract":public},
+                {"op":"bind","interface":{"local":"api"},"implementation":{"local":"local"},
+                 "expected_implementation":null},
+                {"op":"put_function","id":"caller","signature":"() -> I32",
+                 "canonical_body":source,"provided_contract":public},
+            ],
+        })).unwrap();
+        let program = &consumer.state.workspaces[&workspace_id].program;
+        let caller = changed["identities"]["caller"].as_str().unwrap();
+        assert_eq!(program.tables["functions"][caller]["canonical_body"], source);
+        let package = program.package();
+        assert!(scalar_source::unified_requirement_context(&package).unwrap().is_none());
+        assert!(obligations::from_ir(&package).unwrap().1.is_empty());
+        for target in [changed["identities"]["local"].as_str().unwrap(), &external] {
+            assert!(program.tables["verification_obligations"].values().any(|row|
+                row["kind"] == "call_compatibility" && row["caller_impl_hash"] == caller
+                    && row["callee_impl_hash"] == target && row["caller_required_contract_hash"] == public),
+                "missing binding pin to {target}");
+        }
     }
 
     /// A scalar body calling its own interface keeps verifying in a workspace
@@ -2195,71 +2213,66 @@ mod tests {
         assert_eq!(verified["report"]["ok"], true, "{verified}");
     }
 
-    /// Verification and compilation of package-call bodies stay fail-closed:
-    /// neither surface holds the requirement resolver, so a total package-call
-    /// body refuses the proof plan and an entry package-call body refuses the
-    /// native source generation instead of being lowered or compiled.
+    /// Historical authoring refuses missing bindings before a revision is
+    /// installed. Stage the same source through the row builder alone to
+    /// exercise verification and native emission on an invalid snapshot too.
     #[test]
     fn package_call_body_stays_rejected_for_verify_and_compile() {
-        // Verification: a total package-call body enters the proof scope, and
-        // the proof machinery refuses the workspace instead of proving the
-        // unlowered body.
-        let dir = state_directory();
-        let mut consumer = Server::open(dir.path()).unwrap();
-        let (scope, workspace_id, _, public) = stage_requirement_consumer(
-            &mut consumer, &[("org.pkg", "01".repeat(32).as_str())], "org.pkg.io.read",
-            "package-call-verify",
-        );
-        let changed = consumer.call("apply_change_set", json!({
-            "workspace_id": workspace_id,
-            "expected_revision": scope["expected_revision"],
-            "idempotency_key": "package-call-verify-rejection",
-            "operations": [
-                {"op": "put_function", "id": "probe", "signature": "(a: I64) -> I64",
-                 "canonical_body": "{ total_scalar({ return org::pkg::io::read(a); }) }",
-                 "provided_contract": public},
-            ],
-        })).unwrap();
-        let refused = consumer.call("verify_workspace", json!({
-            "workspace_id": workspace_id, "expected_revision": changed["revision"],
-        })).err().expect("a package-call proof body must stay rejected");
-        assert!(refused.message.contains("package contains no functions"), "{refused}");
-
-        // Compilation: the entry package-call body must lower for the emitted
-        // native source, and the native lowering rejects the unresolved
-        // qualified call.
-        let dir = state_directory();
-        let mut consumer = Server::open(dir.path()).unwrap();
-        let (scope, workspace_id, _, public) = stage_requirement_consumer(
-            &mut consumer, &[("org.pkg", "01".repeat(32).as_str())], "org.pkg.io.read",
-            "package-call-compile",
-        );
-        let changed = consumer.call("apply_change_set", json!({
-            "workspace_id": workspace_id,
-            "expected_revision": scope["expected_revision"],
-            "idempotency_key": "package-call-compile-rejection",
-            "operations": [
-                {"op": "put_function", "id": "probe", "signature": "(a: I64) -> I64",
-                 "canonical_body": "{ return org::pkg::io::read(a); }",
-                 "provided_contract": public},
-                {"op": "put_interface", "id": "probe_api", "name": "requirement_consumer.probe",
-                 "public_contract": public},
-                {"op": "bind", "interface": {"local": "probe_api"},
-                 "implementation": {"local": "probe"}, "expected_implementation": null},
-            ],
-        })).unwrap();
-        let caller = changed["identities"]["probe"].as_str().unwrap().to_owned();
-        {
-            let workspace = consumer.state.workspaces.get_mut(&workspace_id).unwrap();
-            workspace.program.selection.entry_point = Some(caller.clone());
+        for proof in [true, false] {
+            let dir = state_directory();
+            let mut consumer = Server::open(dir.path()).unwrap();
+            let provider_dir = state_directory();
+            let path = publish_requirement_provider(provider_dir.path(), false);
+            let imported = consumer.call("import_package", json!({"path": path})).unwrap();
+            let workspace = consumer.call("create_package", json!({
+                "name":"requirement_consumer",
+                "language_version":llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            })).unwrap();
+            let id = workspace["workspace_id"].as_str().unwrap();
+            let source = if proof {
+                "{ total_scalar({ return org::pkg::io::read(a); }) }"
+            } else {
+                "{ return org::pkg::io::read(a); }"
+            };
+            let operations = json!([
+                {"op":"set_version","version":"1","expected_version":null},
+                {"op":"pin_dependency","name":"org.pkg","version":imported["version"],"expected_version":null},
+                {"op":"put_contract","id":"public","rules":[]},
+                {"op":"put_interface","id":"retained","name":"org.pkg.io.read",
+                 "public_contract":{"local":"public"}},
+                {"op":"put_function","id":"anchor","signature":"(a: I64) -> I64",
+                 "canonical_body":"{ return a; }","provided_contract":{"local":"public"}},
+                {"op":"put_function","id":"probe","signature":"(a: I64) -> I64",
+                 "canonical_body":source,"provided_contract":{"local":"public"}},
+                {"op":"put_interface","id":"api","name":"requirement_consumer.probe",
+                 "public_contract":{"local":"public"}},
+                {"op":"bind","interface":{"local":"api"},"implementation":{"local":"probe"},
+                 "expected_implementation":null},
+            ]);
+            let rejected = consumer.call("apply_change_set", json!({
+                "workspace_id":id,"expected_revision":0,"idempotency_key":"unbound-historical",
+                "operations":operations,
+            })).unwrap_err();
+            assert!(rejected.message.contains("call is outside the native profile"), "{rejected}");
+            let mut program = consumer.state.workspaces[id].program.clone();
+            let mut package = program.package();
+            let staged = changes::apply(&program.name, &mut package, &mut program.selection,
+                operations, |_| Ok(vec![])).unwrap();
+            program.tables = package.tables;
+            program.manifest = package.manifest;
+            let error = if proof {
+                consumer.state.workspaces.get_mut(id).unwrap().program = program;
+                consumer.call("verify_workspace", json!({"workspace_id":id,"expected_revision":0})).unwrap_err()
+            } else {
+                program.selection.entry_point = Some(staged.identities["probe"].clone());
+                let mut package = consumer.combined_package(&program).unwrap();
+                consumer.native_output_for(
+                    &program, &mut package, native::LINUX_X86_64, false, crate::RuntimeProfile::Auto,
+                    None, None,
+                ).err().expect("an unbound call must not compile")
+            };
+            assert!(error.message.contains("call is outside the native profile"), "{error}");
         }
-        let program = consumer.state.workspaces[&workspace_id].program.clone();
-        let mut package = consumer.validate(&program).unwrap();
-        let error = consumer.native_output_for(
-            &program, &mut package, native::LINUX_X86_64, false, crate::RuntimeProfile::Auto,
-            None, None,
-        ).err().expect("a package-call body must stay rejected by compilation");
-        assert!(error.message.contains("call is outside the native profile"), "{error}");
     }
 
     /// Graph admission of package call references: a reference inside a

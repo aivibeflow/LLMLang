@@ -28,13 +28,10 @@ pub(super) type CallsByCaller = BTreeMap<String, BTreeSet<ResolvedCall>>;
 /// providers separately, retaining the original interface pins.
 pub(super) type PackageCallsByCaller = BTreeMap<String, BTreeSet<llmlang_spg::canonical_ast::PackageCall>>;
 
-/// Derive the direct call pins and the retained package call references from
-/// the lowered bodies of one candidate. `package` must be that candidate's
-/// own package view: the bodies lower through
-/// [`scalar_source::obligation_body`], whose requirement catalog is rebuilt
-/// from exactly these rows. Deriving from a merged graph would classify
-/// provider rows as the caller's retained requirements and fail closed on
-/// their non-scalar anchor signatures.
+/// Derive direct pins and retained package references from one candidate.
+/// Use its own view so provider rows never contribute caller requirements.
+/// Unified references are in the stored AST. Historical qualified source
+/// calls continue through native resolution in the owning snapshot.
 pub(super) fn from_ir(package: &Package) -> Result<(CallsByCaller, PackageCallsByCaller)> {
     let mut result = BTreeMap::new();
     let mut packages: PackageCallsByCaller = BTreeMap::new();

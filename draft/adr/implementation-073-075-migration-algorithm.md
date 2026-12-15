@@ -200,6 +200,21 @@ The table summarizes what changes; the subsections give the rules.
 
 ### 5.3 Dependencies and legacy imports to IMPORTS
 
+**Historical system packages (C-4, C-5, O-10).** ADR-061 permits a
+callable-effects consumer to link a registered historical system package
+only for the specified edition pair, equal registry digests and the exact
+registered package name, binding label and Snapshot ID. The linked view
+retains the provider edition for its signature hashes. A matching name
+and label alone cannot grant the exception.
+
+A unified consumer requires a unified provider under C-5. A scoped
+conversion visits a historical provider first and refuses an edition
+without unified adoption at RF-13. If a prior conversion record supplies
+a VersionHash for an already unified provider of another edition, RF-18
+still applies. That record identifies content but does not authorize a
+new cross-edition pairing. D-6 remains open pending adoption of an exact
+immutable provider mapping for applicable release endpoints under ADR-079.
+
 | Historical row | Unified row | Rule |
 |---|---|---|
 | `manifest.dependencies` entry `(name, label)` | `{library: name, type: native_package, version: VersionHash of the provider}` | IM-1, IM-2 |

@@ -2,7 +2,7 @@
 
 use super::{validation, Package, Result};
 use llmlang_spg::canonical_ast::PackageCall;
-use llmlang_spg::unified_imports::{slot_prefixes_interface, Import, ImportType};
+use llmlang_spg::unified_imports::{slot_prefixes_interface, ImportType};
 use proc_macro2::Span;
 use serde_json::{json, Value};
 use std::{borrow::Cow, collections::{BTreeMap, BTreeSet}};
@@ -355,46 +355,17 @@ fn return_scalar_tail(block: &mut Block) {
     }
 }
 
-/// The historical body lowering: proof lowering without the platform
-/// premises. Qualified package calls are never resolved here — the
-/// requirement catalog is not consulted and a package-call body fails with
-/// the scalar-fragment diagnostic. Use [`obligation_body`] when lowered
-/// package call references must stay visible to obligation and reference
-/// derivation.
+/// Historical scalar proof lowering without platform premises. Native
+/// source bodies stay intact for the owning snapshot's binding catalog.
 pub(super) fn body<'a>(package: &Package, row: &'a Value) -> Result<Cow<'a, Value>> {
     proof_body(package, row).map(|(body, _)| body)
 }
 
-/// The body view for obligation and reference derivation: identical to
-/// [`body`] except that a scalar source body containing qualified package
-/// calls lowers through the exact requirement resolver, so the resolved
-/// `package_call` references stay visible to graph admission, obligation
-/// derivation and reference computation. `package` must be one candidate's
-/// own package view: the retained requirement catalog is rebuilt from exactly
-/// these rows, so classifying from a merged graph would attribute provider
-/// rows to the caller and fail closed on their non-scalar anchor signatures.
-/// Unknown spellings, ambiguous slots and ambiguous requirement revisions
-/// fail closed; the proof lowering in [`proof_body`] still rejects the nodes.
-pub(super) fn obligation_body<'a>(package: &Package, row: &'a Value) -> Result<Cow<'a, Value>> {
-    if let Some(text) = row["canonical_body"].as_str() {
-        if let Some(scalar) = package.function_signature(row).ok()
-            .and_then(|signature| signature.into_scalar().ok())
-        {
-            if let Ok(parameters) = scalar_parameter_tags(&scalar) {
-                if let Some(context) = package_call_context(package, text)? {
-                    return Ok(Cow::Owned(lower_with_requirements(
-                        text, &package.manifest.language_version, &parameters, &context)?));
-                }
-            }
-        }
-    }
-    body(package, row)
-}
+/// Source rows use historical lowering for obligation derivation too.
+/// Unified callers derive their references directly from stored AST nodes.
+pub(super) use body as obligation_body;
 
 /// Proof lowering of a function body together with its platform premises.
-/// Package-call bodies are not lowered here: the historical lowering rejects
-/// their qualified spellings, which keeps verification and compilation
-/// fail-closed until package-call proof lowering is defined.
 pub(super) fn proof_body<'a>(package: &Package, row: &'a Value) -> Result<(Cow<'a, Value>, Vec<Value>)> {
     let mut platform_premises = Vec::new();
     let source = &row["canonical_body"];
@@ -588,10 +559,8 @@ struct QualifiedCalls<'a> {
     packages: &'a llmlang_spg::canonical_ast::ScalarPackageCallCatalog,
 }
 
-/// The production ADR-073 resolver context for qualified package calls: the
-/// caller's declared native package slots and the exact retained requirement
-/// catalog rebuilt from candidate-owned interface, signature and association
-/// rows. Provider versions and selected implementations never enter it.
+/// The caller's declared slots and retained prototypes. Provider versions
+/// and selected implementations stay outside the package-call identity.
 pub(super) struct RequirementContext {
     imports: Vec<llmlang_spg::unified_imports::Import>,
     packages: llmlang_spg::canonical_ast::ScalarPackageCallCatalog,
@@ -627,179 +596,41 @@ pub(super) fn has_qualified_calls(source: &str) -> bool {
     visit.0
 }
 
-fn qualified_spellings(source: &str) -> Vec<String> {
-    use syn::visit_mut::VisitMut;
-    struct Spellings(Vec<String>);
-    impl VisitMut for Spellings {
-        fn visit_expr_call_mut(&mut self, call: &mut ExprCall) {
-            if let Expr::Path(path) = call.func.as_ref() {
-                if path.qself.is_none() && path.path.segments.len() >= 2 {
-                    self.0.push(super::native::call_spelling(&path.path));
-                }
-            }
-            visit_mut::visit_expr_call_mut(self, call);
-        }
-    }
-    let Ok(mut block) = syn::parse_str::<Block>(source) else {
-        return Vec::new();
-    };
-    let mut visit = Spellings(Vec::new());
-    visit.visit_block_mut(&mut block);
-    visit.0
-}
-
-/// Rebuild the caller's exact retained requirement catalog from candidate-owned
-/// rows: every declared native package slot and every interface row whose
-/// qualified name that slot prefixes, pinned to the one signature identity the
-/// caller's implementation rows commit through the interface's public contract.
-/// The contract carries no signature, so the join must yield exactly one
-/// signature for the interface: the caller's immutable call reference pins that
-/// signature exactly, and distinct signature identities through one shared
-/// public contract leave no exact pin — the requirement fails closed instead of
-/// manufacturing an ambiguous or unrelated signature. The mandatory admission
-/// callback re-checks ownership and the exact signature/contract association in
-/// the candidate package itself. Provider versions and selected implementations
-/// stay outside the catalog (ADR-073).
-fn requirement_context(package: &Package) -> Result<Option<RequirementContext>> {
-    let imports: Vec<_> = package.manifest.dependencies.keys()
-        .map(|library| Import { library: library.clone(), kind: ImportType::NativePackage, version: None })
-        .collect();
-    let slots: Vec<_> = package.manifest.dependencies.keys().cloned().collect();
-    requirement_context_over(package, imports, &slots)
-}
-
-/// The unified candidate's resolver context (plan item 102): the declared
-/// `native_package` slots come from the candidate's own IMPORTS table, the
-/// sole source of import declarations in the profile (ADR-073) — a unified
-/// manifest prohibits dependencies (R-1). The retained interface commits to
-/// the prototype independently of the caller's own implementations.
+/// Build the retained requirement catalog from the adopting profile's own
+/// native-package imports and declared interface prototypes. Neither an
+/// edition nor the spelling of a historical source call opts into ADR-073.
 pub(super) fn unified_requirement_context(package: &Package) -> Result<Option<RequirementContext>> {
-    let imports = llmlang_spg::unified_imports::from_rows(&package.tables["imports"], false)
-        .map_err(validation)?;
-    let slots: Vec<_> = imports.iter()
-        .filter(|row| row.kind == ImportType::NativePackage)
-        .map(|row| row.library.clone())
-        .collect();
-    requirement_context_over(package, imports, &slots)
-}
-
-/// Build the resolver context over the given declared native-package slots
-/// and their exact import rows. `None` when the candidate retains no package
-/// requirement: qualified spellings cannot be exact package calls then, and
-/// the caller keeps its own fail-closed handling.
-fn requirement_context_over(
-    package: &Package, imports: Vec<Import>, slots: &[String],
-) -> Result<Option<RequirementContext>> {
-    let requirements = retained_requirements(package, slots)?;
-    if requirements.is_empty() {
-        // No retained requirements: qualified spellings cannot be exact package
-        // calls, so the historical lowering keeps handling the source.
+    if !package.is_unified_profile() {
         return Ok(None);
     }
-    let requirements: Vec<_> = requirements.into_iter().collect();
-    let admit = super::changes::exact_package_requirement_admission(package);
-    let packages = if package.is_unified_profile() {
-        llmlang_spg::canonical_ast::build_unified_scalar_package_catalog(
-            package, &imports, &requirements, admit,
-        )
-    } else {
-        llmlang_spg::canonical_ast::build_exact_scalar_package_catalog(
-            &package.manifest, &imports, &package.tables["interfaces"],
-            &package.tables["function_signatures"], &requirements, admit,
-        )
-    }.map_err(|error| validation(error.to_string()))?;
-    Ok(Some(RequirementContext { imports, packages }))
-}
-
-/// Resolve the exact prototype on each retained interface. Only historical
-/// interfaces need an implementation witness for their undeclared prototype.
-fn retained_requirements(package: &Package, slots: &[String]) -> Result<BTreeSet<PackageCall>> {
+    let imports = llmlang_spg::unified_imports::from_rows(&package.tables["imports"], false)
+        .map_err(validation)?;
     let mut requirements = BTreeSet::new();
-    for slot in slots {
+    for import in imports.iter().filter(|row| row.kind == ImportType::NativePackage) {
         for (hash, row) in &package.tables["interfaces"] {
             let name = row["name"].as_str().ok_or_else(|| validation("missing interface name"))?;
-            if !slot_prefixes_interface(slot, name).map_err(validation)? {
+            if !slot_prefixes_interface(&import.library, name).map_err(validation)? {
                 continue;
             }
-            let public = row["public_contract_hash"].as_str()
-                .ok_or_else(|| validation("missing interface contract"))?;
-            if package.is_unified_profile() {
-                let revision = llmlang_spg::semantic_identity::UnifiedInterface::from_row(hash, row)
-                    .map_err(validation)?;
-                requirements.insert(PackageCall {
-                    package_slot: slot.clone(),
-                    qualified_interface: revision.name,
-                    required_interface_hash: revision.interface_hash,
-                    required_contract_hash: revision.public_contract_hash,
-                    function_signature_hash: revision.function_signature_hash,
-                });
-                continue;
-            }
-            let mut signatures = BTreeSet::new();
-            for function in package.tables["functions"].values() {
-                if function["provided_contract_hash"].as_str() != Some(public) {
-                    continue;
-                }
-                let signature = function["function_signature_hash"].as_str()
-                    .ok_or_else(|| validation("missing function signature identity"))?;
-                signatures.insert(signature.to_owned());
-            }
-            if signatures.is_empty() {
-                // No retained signature commits through this interface's
-                // public contract: no exact requirement exists for it and a
-                // qualified spelling against it stays unresolvable.
-                continue;
-            }
-            if signatures.len() > 1 {
-                return Err(validation(format!(
-                    "interface {name} pins no exact signature: the public contract carries no signature and the caller rows sharing it commit {} distinct signature identities",
-                    signatures.len()
-                )));
-            }
-            let signature = signatures.into_iter().next().expect("nonempty");
+            let revision = llmlang_spg::semantic_identity::UnifiedInterface::from_row(hash, row)
+                .map_err(validation)?;
             requirements.insert(PackageCall {
-                package_slot: slot.clone(),
-                qualified_interface: name.to_owned(),
-                required_interface_hash: hash.clone(),
-                required_contract_hash: public.to_owned(),
-                function_signature_hash: signature.to_owned(),
+                package_slot: import.library.clone(),
+                qualified_interface: revision.name,
+                required_interface_hash: revision.interface_hash,
+                required_contract_hash: revision.public_contract_hash,
+                function_signature_hash: revision.function_signature_hash,
             });
         }
     }
-    Ok(requirements)
-}
-
-/// The resolver context for a scalar source body: `Some` only in the
-/// callable-effects edition when the source contains qualified call paths and
-/// the candidate retains package requirements that resolve every one of them.
-/// Unknown spellings, ambiguous slots and requirement revisions fail closed,
-/// so an adopted caller cannot silently fall back to the historical native
-/// resolution. Everything else keeps the historical lowering unchanged.
-pub(super) fn package_call_context(package: &Package, source: &str) -> Result<Option<RequirementContext>> {
-    if package.manifest.language_version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
-        || !has_qualified_calls(source)
-    {
+    if requirements.is_empty() {
         return Ok(None);
     }
-    let requirements = match requirement_context(package)? {
-        Some(context) => context,
-        None => return Ok(None),
-    };
-    for spelling in qualified_spellings(source) {
-        llmlang_spg::canonical_ast::resolve_scalar_package_call(
-            &spelling, &requirements.imports, &requirements.packages,
-        ).map_err(|error| validation(error.to_string()))?;
-    }
-    Ok(Some(requirements))
-}
-
-/// Scalar parameters of a resolved signature as IR type tags.
-pub(super) fn scalar_parameter_tags(signature: &llmlang_spg::FunctionSignature) -> Result<Vec<(String, String)>> {
-    signature.typed["params"].as_array().ok_or_else(|| validation("missing scalar parameters"))?
-        .iter().map(|param| Ok((
-            param[0].as_str().ok_or_else(|| validation("missing scalar parameter name"))?.to_owned(),
-            param[1].as_str().ok_or_else(|| validation("missing scalar parameter type"))?.to_lowercase(),
-        ))).collect()
+    let packages = llmlang_spg::canonical_ast::build_unified_scalar_package_catalog(
+        package, &imports, &requirements.into_iter().collect::<Vec<_>>(),
+        super::changes::exact_package_requirement_admission(package),
+    ).map_err(|error| validation(error.to_string()))?;
+    Ok(Some(RequirementContext { imports, packages }))
 }
 
 /// Lowering with the exact requirement resolver: identical mechanics to

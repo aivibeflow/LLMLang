@@ -39,11 +39,22 @@ fn author_fixture(
     dependencies: &[(&str, &str)],
     operations: &[Value],
 ) -> Program {
+    author_historical_fixture(server, name, EDITION, "1", dependencies, operations)
+}
+
+fn author_historical_fixture(
+    server: &mut Server,
+    name: &str,
+    edition: &str,
+    version: &str,
+    dependencies: &[(&str, &str)],
+    operations: &[Value],
+) -> Program {
     let workspace = server
-        .call("create_package", json!({"name": name, "language_version": EDITION}))
+        .call("create_package", json!({"name": name, "language_version": edition}))
         .unwrap();
     let id = workspace["workspace_id"].as_str().unwrap().to_owned();
-    let mut ops = vec![json!({"op": "set_version", "version": "1", "expected_version": null})];
+    let mut ops = vec![json!({"op": "set_version", "version": version, "expected_version": null})];
     for (dep, version) in dependencies {
         ops.push(json!({
             "op": "pin_dependency", "name": dep, "version": version, "expected_version": null,
@@ -861,14 +872,94 @@ fn a_scope_without_a_version_migration_refuses() {
 }
 
 #[test]
+fn registered_system_signatures_replay_only_in_the_historical_profile() {
+    let directory = private_state_directory();
+    let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    // Catalog projection of draft/packages/builtin at 0d2596a2ee3d49086db4740da5824fc49e6e3e54.
+    // Recompute the immutable registration before admitting any historical
+    // dependency. This test never runs a development-era reader or compiler.
+    let provider: Program = serde_json::from_slice(include_bytes!(
+        "../../../build/server/tests/fixtures/archived_builtin_0_3_4.json"
+    )).unwrap();
+    assert_eq!(snapshot_id(&provider).unwrap(), ARCHIVED_BUILTIN_0_3_4);
+    assert_eq!(provider.manifest.language_version, SIMD);
+    let mut consumer = author_fixture(&mut server, "fixture_consumer", &[], &[]);
+    consumer.manifest.dependencies.insert(BUILTIN.into(), "0.3.4".into());
+    // A real snapshot with a different digest cannot acquire the exception
+    // by copying the name, label and edition.
+    // Overlay the differing rows from 0226a91a2610656f6136555cd311a8b1453ef477.
+    let mut replacement = provider.clone();
+    let delta: Tables = serde_json::from_slice(include_bytes!(
+        "../../../build/server/tests/fixtures/archived_builtin_0_3_4_other_rows.json"
+    )).unwrap();
+    for (name, rows) in delta {
+        replacement.tables.get_mut(&name).unwrap().extend(rows);
+    }
+    let other_id = snapshot_id(&replacement).unwrap();
+    assert_eq!(other_id, "dfda566ba6e5739afaee3354e02c9f5112b954a70e73c92d28b703f26ebfa3ee");
+    server.state.snapshots.insert(other_id.clone(), replacement);
+    let error = server.dependency_packages(&consumer).err().unwrap();
+    assert_eq!(error.code, "UnsupportedProfile");
+    server.state.snapshots.remove(&other_id);
+
+    // Check linked signatures independently of native code generation for
+    // retired SIMD operations. ADR-079 does not promise a development build.
+    let check_link = |server: &Server, consumer: &Program| {
+        let dependencies = server.dependency_packages(consumer).unwrap();
+        let selected = dependencies[ARCHIVED_BUILTIN_0_3_4];
+        assert_eq!(snapshot_id(selected).unwrap(), ARCHIVED_BUILTIN_0_3_4);
+        let mut linked = consumer.package();
+        linked.link_legacy_system_signatures(
+            &selected.manifest, &selected.name,
+            selected.selection.binding_version.as_deref().unwrap(), &selected.tables,
+        ).unwrap();
+        linked.tables.get_mut("function_signatures").unwrap()
+            .extend(selected.tables["function_signatures"].clone());
+        assert_eq!(linked.manifest.language_version, EDITION);
+        let original = provider.package();
+        assert_eq!(provider.tables["functions"].len(), 113);
+        for function in provider.tables["functions"].values() {
+            let hash = function["function_signature_hash"].as_str().unwrap();
+            assert!(linked.is_legacy_signature(hash));
+            assert_eq!(linked.function_signature(function).unwrap(), original.function_signature(function).unwrap());
+        }
+    };
+    assert_eq!(publish_fixture(&mut server, provider.clone()), ARCHIVED_BUILTIN_0_3_4);
+    check_link(&server, &consumer);
+    let caller_id = publish_fixture(&mut server, consumer);
+    seal_fixture(&server);
+    let state = file_digest(&server.root.join("state.json"));
+    let packages = digest_tree(&server.root.join("packages"));
+    drop(server);
+
+    // The scoped run visits the historical provider first. It has no
+    // adopted unified edition (RF-13), so neither package is published.
+    let error = Server::migrate_unified_copy(
+        directory.path(), None, Some(&[("fixture_consumer".into(), "1".into())]),
+    ).unwrap_err();
+    assert_eq!(error.message, format!("language version {SIMD} is not enabled for the unified profile"));
+    assert_nothing_written(directory.path(), &state);
+    assert_eq!(digest_tree(&directory.path().join("packages")), packages);
+    let reopened = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    check_link(&reopened, &reopened.state.snapshots[&caller_id]);
+}
+
+#[test]
 fn a_cross_edition_stored_provider_refuses() {
+    assert_cross_edition_refused("fixture_provider", "1");
+    // O-10: even a matching registered name and historical label do not
+    // authorize a content-addressed cross-edition provider.
+    assert_cross_edition_refused(BUILTIN, "0.3.4");
+}
+
+fn assert_cross_edition_refused(name: &str, label: &str) {
     let directory = private_state_directory();
     let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
     // A unified provider of another edition, published under the alias label
     // the historical consumer still pins.
     // The authoring API enables only the current candidate edition.
     // Stage a stored foreign-edition publication directly for this control.
-    let mut provider = author_unified_fixture(&mut server, "fixture_provider", EDITION, "1");
+    let mut provider = author_unified_fixture(&mut server, name, EDITION, label);
     let mut package = provider.package();
     package.manifest.language_version = SIMD.into();
     changes::stamp_unified_selection(&provider.name, &mut package, None, []).unwrap();
@@ -876,19 +967,20 @@ fn a_cross_edition_stored_provider_refuses() {
     provider.tables = package.tables;
     let provider_hash = Server::unified_version_hash(&provider).unwrap().to_owned();
     publish_fixture(&mut server, provider);
-    // The apply path rejects a cross-edition pin for an unregistered pair,
-    // so the archived manifest gains it after authoring.
+    // The historical authoring API cannot pin a unified provider.
+    // Model the archived consumer's exact dependency directly.
     let mut consumer = author_fixture(&mut server, "fixture_consumer", &[], &[]);
     consumer
         .manifest
         .dependencies
-        .insert("fixture_provider".into(), "1".into());
+        .insert(name.into(), label.into());
     publish_fixture(&mut server, consumer);
     seal_fixture(&server);
     let state = file_digest(&server.root.join("state.json"));
     drop(server);
 
-    // The stored mapping of the earlier run supplies the verified version.
+    // Supply the fixture's own VersionHash to exercise RF-18 after RF-17.
+    // This synthetic record has no authority to adopt a system provider.
     write_atomic(
         &directory.path().join(MAPPING_FILE),
         &json!({
@@ -896,17 +988,17 @@ fn a_cross_edition_stored_provider_refuses() {
             "algorithm": ALGORITHM_TAG,
             "evidence_digest": format!("{:x}", Sha256::digest([])),
             "packages": [{
-                "package": "fixture_provider",
+                "package": name,
                 "language_version": SIMD,
-                "old_version_label": "1",
+                "old_version_label": label,
                 "new_version_hash": provider_hash,
                 "old_snapshot_id": "0".repeat(64),
             }],
         }),
     )
     .unwrap();
-    // D-6 (RF-18): the provider's edition differs and the registered
-    // system-package exception does not cover the pair.
+    let mapping = file_digest(&directory.path().join(MAPPING_FILE));
+    // D-6 (RF-18) gates every cross-edition unified provider.
     let error = Server::migrate_unified_copy(
         directory.path(),
         None,
@@ -915,10 +1007,10 @@ fn a_cross_edition_stored_provider_refuses() {
     .unwrap_err();
     assert_eq!(
         error.message,
-        "cross-edition provider fixture_provider at 1: the system-package exception is keyed by historical labels"
+        format!("cross-edition provider {name} at {label}: the system-package exception is keyed by historical labels")
     );
-    // The stored mapping is this run's input, not its output: the state file
-    // is the only thing a refusal must leave untouched.
+    // A refusal preserves the original state and input mapping.
+    assert_eq!(file_digest(&directory.path().join(MAPPING_FILE)), mapping);
     let current = file_digest(&directory.path().join("state.json"));
     assert_eq!(current, state, "the state file changed");
     assert!(!directory.path().join(STAGING_DIR).exists(), "the staging survived");

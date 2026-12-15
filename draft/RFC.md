@@ -1799,6 +1799,18 @@ contract requests. A required call prototype comes from the immutable
 caller reference and the interface's v2 record. It cannot be inferred
 from other functions sharing the same public contract.
 
+In historical profiles, a qualified source call continues to use the
+owning snapshot's native bindings. A single body may call a local
+interface and an imported one. Sharing the candidate edition does not
+switch a historical caller to unified reference resolution.
+
+The ADR-061 exception for historical system dependencies requires the
+registered Snapshot ID as well as the package name, binding label,
+edition pair and registry digest. It grants no cross-edition mapping to
+a unified provider. An offline rehearsal refuses such a conversion even
+when a previous run recorded a VersionHash. See the
+provider conversion rules in section 5.3 of the unified profile migration algorithm under Sources.
+
 The new profile removes the manifest `dependencies` field (prohibited, empty or not) and represents package and native-library imports in one flat `IMPORTS` table. Read supported historical inputs under their own profiles and original labels. By the owner decision of 2026-12-12 the profile is identified by the manifest's `language_version` without a separate mark: a unified-profile manifest carries exactly `profile`, `language_version` and `language_component_registry_digest`, and its `profile` member equals its `language_version`; a registered historical profile name selects the historical reader, and anything else is rejected before any table is read. The tables, codec, validators and enablement gates of the profile follow the unified profile implementation specification in Sources. The registered v15–v17 encodings retain their historical rules.
 
 | Column | Meaning |

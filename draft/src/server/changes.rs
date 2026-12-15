@@ -1831,29 +1831,15 @@ fn put(
                 }
             }
             if let Some(source) = body.as_str() {
+                // Historical source calls keep the owning native interface
+                // catalog, even in the callable-effects edition. Unified
+                // functions were projected into their ASTs above.
                 if !exact && parsed.clone().into_scalar().is_ok()
                     && !super::builtin::uses_source_primitive(source)
+                    && !native::uses_native_operation(source, &package.manifest.language_version)
                     && !native_record::uses_source(&package.manifest.language_version, source)
                 {
-                    // ADR-073 production authoring: qualified call paths resolve
-                    // against the candidate's declared package slots and its
-                    // exact retained requirement catalog. Unknown spellings,
-                    // ambiguous slots or revisions fail closed here; every other
-                    // body keeps the historical lowering unchanged.
-                    match scalar_source::package_call_context(package, source)? {
-                        Some(context) => {
-                            let scalar = parsed.clone().into_scalar()
-                                .map_err(|error| invalid(error.to_string()))?;
-                            let parameters = scalar_source::scalar_parameter_tags(&scalar)?;
-                            scalar_source::lower_with_requirements(
-                                source, &package.manifest.language_version, &parameters, &context,
-                            )?;
-                        }
-                        None if !native::uses_native_operation(source, &package.manifest.language_version) => {
-                            scalar_source::lower(source, &package.manifest.language_version)?;
-                        }
-                        None => {}
-                    }
+                    scalar_source::lower(source, &package.manifest.language_version)?;
                 }
             } else {
                 parsed
@@ -2117,9 +2103,7 @@ fn references_to(
         };
         let mut found_in_ir = false;
         if let Some(pin) = pin {
-            // The obligation body view keeps direct pins inside package-call
-            // bodies visible, exactly like the obligation derivation.
-            // Unified-profile rows lower through the shared AST converter.
+            // Use the same profile-specific body view as obligation derivation.
             let body = if super::unified_source::is_unified_row(package, function) {
                 std::borrow::Cow::Owned(super::unified_source::reference_ir(package, function)?)
             } else {
@@ -2173,9 +2157,7 @@ fn affected_functions(
     let mut dependents = BTreeMap::<String, BTreeSet<String>>::new();
     for graph in [baseline, candidate] {
         for (caller, function) in &graph.tables["functions"] {
-            // The obligation body view keeps direct pins inside package-call
-            // bodies visible, exactly like the obligation derivation.
-            // Unified-profile rows lower through the shared AST converter.
+            // Use the same profile-specific body view as obligation derivation.
             let body = if super::unified_source::is_unified_row(graph, function) {
                 std::borrow::Cow::Owned(super::unified_source::reference_ir(graph, function)?)
             } else {

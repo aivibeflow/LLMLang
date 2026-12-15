@@ -7135,10 +7135,9 @@ mod tests {
     /// Rewrite one unified workspace function into a body whose single
     /// statement returns one exact package-call reference. The construction
     /// mirrors the production authoring path (`put_unified_function`) with
-    /// the retained requirement catalog supplied explicitly, because the
-    /// unified authoring surface of this increment does not lower qualified
-    /// spellings yet; the identity recomputes through the same
-    /// `SemanticFunction` formulas the authoring path uses. Returns the new
+    /// the retained requirement catalog supplied explicitly so tests can
+    /// control the exact pin independently of qualified source resolution.
+    /// The identity uses the same `SemanticFunction` formulas. Returns the new
     /// implementation identity.
     fn reproject_unified_package_call(
         program: &mut Program, impl_hash: &str,
