@@ -85,6 +85,7 @@ mod migration;
 #[cfg(test)]
 mod size_spelling;
 mod obligations;
+mod owned_byte_vec;
 mod primitive_contracts;
 mod proof_certificates;
 mod proof_derivations;

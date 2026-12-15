@@ -2195,7 +2195,14 @@ fn vector_copy_job(
     // The source shape admits one clone inside each push, no clones on
     // reservation failure, and no further calls after an unwinding clone.
     // Each successful push preserves all earlier cells of both projections.
-    let query = format!(
+    let query = ordered_copy_conditions(index, model);
+    let mut job = sequence_job(check, implementation, rule, query);
+    job["primitive_assumptions"] = json!([trap["primitive_contract_hash"]]);
+    Ok(Some(job))
+}
+
+fn ordered_copy_conditions(index: &str, model: &str) -> String {
+    format!(
         "(declare-sort Element 0)
          (declare-const count Int)
          (declare-const processed Int)
@@ -2217,10 +2224,7 @@ fn vector_copy_job(
                            (and (= (after probe) (model probe probe)) (= (after_trace probe) probe))))))
            (and (= processed count) (<= 0 probe) (< probe count)
              (not (and (= (prefix probe) (model probe probe)) (= (trace probe) probe))))))"
-    );
-    let mut job = sequence_job(check, implementation, rule, query);
-    job["primitive_assumptions"] = json!([trap["primitive_contract_hash"]]);
-    Ok(Some(job))
+    )
 }
 
 fn vector_extend_job(
@@ -2430,6 +2434,22 @@ pub(super) fn job(
         .typed;
     if signature.get("callable_kind").is_some() || signature.get("safety").is_some() {
         return Ok(None);
+    }
+    if let [rule] = rules {
+        if super::unified_source::is_unified_row(package, row)
+            && super::owned_byte_vec::covers(&signature)
+            && signature["parameters"][0]["type"] == "ByteSlice"
+            && super::owned_byte_vec::is_copy_rule(&signature, rule)
+            && catalog.is_some_and(|catalog| super::owned_byte_vec::copy_operations_are_intrinsic(
+                &package.manifest.language_version, catalog,
+            ))
+            && super::unified_source::checked_owned_byte_vec(package, row)?.is_some()
+        {
+            // The checked AST fixes the reservation, traversal, single push
+            // and consuming return. The element is copied without a clone call.
+            let query = ordered_copy_conditions("processed", "(input source_index)");
+            return Ok(Some(sequence_job(check, implementation, rule, query)));
+        }
     }
     if let ([rule], Some(source)) = (rules, row["canonical_body"].as_str()) {
         if signature.get("type_parameters").is_none() {

@@ -1361,9 +1361,54 @@ check. Publication needs exact active providers, verification of those
 contracts and support for the guarded prefix comparison in the same body.
 Stage 2 depends on that closure and the row projector.
 
+MCP verification of the exact historical stdlib snapshot
+`eee98608ddb8b3ee84c2617287605ecc103c93b2fb2907688598dc752a1e1b2f`
+replayed body conformance and public refinement for both provider rules.
+All four checks were `VERIFIED`. These proofs bind the historical
+implementations, signatures and native context. The sequence verifier's
+generic clone and append jobs read historical source bodies. The
+unified graph still needs a proof path for the exact specialized AST
+requirements and their resolved implementations.
+
 ```sh
 cargo +1.85.1 build --locked --features unified-conformance --manifest-path draft/build/server/Cargo.toml --bin llmlang-server --bin llmlang-stage0
 RUSTUP_TOOLCHAIN=1.85.1 python3 -B draft/build/server/tests/unified_guarded_byte_read_e2e.py draft/build/server/target/debug/llmlang-server --stage0 draft/build/server/target/debug/llmlang-stage0
+```
+
+### Local owned byte-vector publication (038, 128, 149)
+
+The [local ByteVec test](draft/build/server/tests/unified_owned_byte_vec_e2e.py)
+publishes a shared-slice copy and an owned-vector move through unified MCP.
+The canonical result is `Vector<U8>`. The copy reserves the exact
+length of its shared input, appends each visited byte through an exclusive
+borrow of its local allocation, and consumes the allocation at return.
+The AST check establishes the loop's reserve and push shape, and the
+sequence verifier proves the exact `copies_sequence(bytes)` rule for body
+conformance and public refinement. Linux build replay requires that
+sequence evidence. The proof and native paths resolve the allocation
+operations as intrinsics in the exact call catalog.
+
+The move accepts a single live owned `ByteVec`, follows consuming aliases
+and returns the owner once. The native artifact preserves the buffer
+address. Incorrect reservations, additional pushes, a borrowed return,
+use after move and duplicate ownership refuse. A copy with an empty
+provided contract, false contract claims and stale build pins also refuse.
+
+Two clean file and SQLite publications agree on VersionHash
+`2cd4f8c450111c14c3b253ec66c7c62ab33662ccc7a59b2a9c9e81007af114e8`
+and the independently encoded BodyHash of each body. Restoring to the
+opposite empty catalog reproduces the exact native receipts at O0 and O3.
+Each restored artifact checks the copy length, contents, separate storage
+and ownership transfer on 267 inputs. The test publication contains the
+two local functions. The compiler's `747fc026` still needs its exact
+specialized imports and guarded byte ranges. The `3f6971a5` projector and
+Stage 2 are pending.
+
+```sh
+cargo +1.85.1 build --locked --features unified-conformance --manifest-path draft/build/server/Cargo.toml --bin llmlang-server
+for store in file sqlite; do
+  RUSTUP_TOOLCHAIN=1.85.1 python3 -B draft/build/server/tests/unified_owned_byte_vec_e2e.py draft/build/server/target/debug/llmlang-server --state-store "$store"
+done
 ```
 
 ### Balance-transfer provider replacement (127, 130)

@@ -107,6 +107,14 @@ pub(super) fn project_guarded_byte_read(
     project_body(package, signature, source, &BTreeMap::new(), true, "USize")
 }
 
+pub(super) fn project_owned_byte_vec(
+    package: &Package,
+    signature: llmlang_spg::FunctionSignature,
+    source: &str,
+) -> Result<canonical::ScalarBody> {
+    project_body(package, signature, source, &BTreeMap::new(), false, "USize")
+}
+
 fn project_body(
     package: &Package,
     signature: llmlang_spg::FunctionSignature,

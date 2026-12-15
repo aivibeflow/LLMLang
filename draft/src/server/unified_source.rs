@@ -4,11 +4,12 @@
 //! A unified-profile FUNCTIONS row carries the canonical AST envelope
 //! (ADR-074) and no source text (U-FN-6). Every compiler and verification
 //! lowering for a unified row decodes that envelope. Scalar bodies use the
-//! shared converter into historical scalar IR. The closed guarded byte-read
-//! fragment checks its range and loop invariants directly on the AST before
-//! native lowering. Both paths use the same body for verification and code
-//! generation (plan items 037 and 038). The envelope bytes were strictly
-//! validated at admission; this module never inspects source text.
+//! shared converter into historical scalar IR. The guarded byte reads and
+//! local byte-vector bodies check their closed AST shapes before native
+//! lowering. Byte-vector copies also prove the retained sequence contract
+//! through the sequence verifier. All paths use the same canonical body for
+//! verification and code generation (plan items 037 and 038). Admission
+//! strictly validates the envelope, and lowering uses its canonical AST.
 //!
 //! Supported subset of this increment: the statements `let`, `return`,
 //! `fail`, `if` and `block`, and the expressions `bool`, `i64`, fixed-width
@@ -127,9 +128,9 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
     if primitive_name(row)?.is_some() {
         return Ok(row["canonical_body"].clone());
     }
-    if checked_byte_read(package, row)?.is_some() {
-        // The structural check discharges both range obligations. This body
-        // has no call references and is outside the scalar solver's IR.
+    if checked_byte_read(package, row)?.is_some() || checked_owned_byte_vec(package, row)?.is_some() {
+        // The structural check discharges the range and ownership obligations.
+        // These bodies have no call references and stay outside scalar IR.
         return Ok(row["canonical_body"].clone());
     }
     scalar_ir(package, row)
@@ -143,6 +144,17 @@ pub(super) fn checked_byte_read(package: &Package, row: &Value) -> Result<Option
     let provided = row["provided_contract_hash"].as_str()
         .ok_or_else(|| validation("missing guarded byte read contract"))?;
     super::guarded_byte_read::checked_lowering(package, provided, &signature, &decode_row(package, row)?.body)
+        .map(Some)
+}
+
+pub(super) fn checked_owned_byte_vec(package: &Package, row: &Value) -> Result<Option<syn::Block>> {
+    let signature = package.function_signature(row).map_err(validation)?.typed;
+    if !super::owned_byte_vec::covers(&signature) {
+        return Ok(None);
+    }
+    let provided = row["provided_contract_hash"].as_str()
+        .ok_or_else(|| validation("missing local ByteVec contract"))?;
+    super::owned_byte_vec::checked_lowering(package, provided, &signature, &decode_row(package, row)?.body)
         .map(Some)
 }
 

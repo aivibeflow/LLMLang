@@ -3447,6 +3447,18 @@ fn lower_body(
         if let Some(body) = super::unified_source::checked_byte_read(package, row)? {
             return Ok((body, BTreeSet::new()));
         }
+        if let Some(body) = super::unified_source::checked_owned_byte_vec(package, row)? {
+            let signature = package.function_signature(row).map_err(validation)?;
+            if signature.typed["parameters"][0]["type"] == "ByteSlice" {
+                let implementation = row["impl_hash"].as_str().expect("admitted implementation");
+                if !bindings.interfaces.get(implementation).is_some_and(|catalog| {
+                    super::owned_byte_vec::copy_operations_are_intrinsic(&package.manifest.language_version, catalog)
+                }) {
+                    return Err(validation("ByteVec copy requires the intrinsic allocation operations in its exact call catalog"));
+                }
+            }
+            return Ok((body, BTreeSet::new()));
+        }
         let mut ir = super::unified_source::scalar_ir(package, row)?;
         let caller = row["impl_hash"].as_str().ok_or_else(|| validation("missing caller identity"))?;
         let mut resolved = BTreeSet::new();
@@ -4536,6 +4548,8 @@ pub(super) fn lower(
                 let kind = match (slice_item, index) {
                     (Some(item), 0) => parse_quote!(&'slice [#item]),
                     (Some(item), 1) => parse_quote!(impl FnMut(&#item) -> bool + 'slice),
+                    _ if unified && super::owned_byte_vec::covers(&signature)
+                        && parameter["type"] == "ByteVec" => parse_quote!(Vec<u8>),
                     _ if primitive == Some(builtin::SYSCALL) && parameter["type"] == "USize" => {
                         // The fixed 64-bit source type maps to the native
                         // word of this exact Linux x86-64 registration.
