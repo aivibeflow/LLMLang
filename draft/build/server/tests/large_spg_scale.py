@@ -117,6 +117,9 @@ def run_suite(manifest: Path, test: str, scale_point: int, seed: int, revision: 
         "--manifest-path", str(manifest.relative_to(REPO)),
         "--test", test, "--", "--ignored",
     ]
+    if test == "large_spg_scale":
+        # The independent storage boundary check has no timing journal.
+        command.extend(["--exact", "large_spg_scale_surfaces"])
     completed = subprocess.run(command, env=environment, capture_output=True, text=True)
     output = completed.stdout + completed.stderr
     if completed.returncode != 0 or "test result: ok" not in output:

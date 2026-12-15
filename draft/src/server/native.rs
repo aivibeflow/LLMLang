@@ -4853,7 +4853,7 @@ pub(super) fn compile(
     state_root: Option<&Path>,
 ) -> Result<Option<PathBuf>> {
     let directory = tempfile::tempdir()?;
-    let link_inputs = c_abi::stage_archives(&output.imports, state_root, directory.path(), target)?;
+    let link_inputs = c_abi::stage_archives(output, state_root, directory.path(), target)?;
     let source = directory.path().join("package.rs");
     fs::write(&source, &output.source)?;
     let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());

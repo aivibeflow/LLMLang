@@ -33,7 +33,9 @@
 //! harness `draft/build/server/tests/large_spg_scale.py` collects those
 //! records into the machine-readable research data. `cargo test` runs the
 //! small `smoke` test by default; the measurement runs are `#[ignore]`d and
-//! driven by the harness with `LLMLANG_LARGE_SPG_N` set.
+//! driven by the harness with `LLMLANG_LARGE_SPG_N` set. The separate
+//! storage boundary test can be run with
+//! `cargo test --locked --manifest-path draft/build/library/Cargo.toml --test large_spg_scale -- --ignored --exact version_record_boundary --nocapture`.
 
 use llmlang_spg::graph_membership::{
     selected_manifest_from_graph, validate_membership_closure, ExportRoot, FunctionBindingRoot,
@@ -116,6 +118,11 @@ struct Fixture {
 }
 
 fn large_unified_fixture(n: usize, seed: u64) -> Fixture {
+    chain_fixture(n, seed, n)
+}
+
+fn chain_fixture(n: usize, seed: u64, contracts: usize) -> Fixture {
+    assert!((1..=n).contains(&contracts));
     assert!(n >= 2, "the call-chain fixture needs at least two functions");
     let edition = CALLABLE_EFFECTS_LANGUAGE_VERSION;
     let manifest = Manifest {
@@ -131,16 +138,14 @@ fn large_unified_fixture(n: usize, seed: u64) -> Fixture {
         .stage_function_signature(&json!({"parameters": [], "result": "I64"}))
         .unwrap();
 
-    // Contracts: one provided contract per function. Each call pins the
-    // callee's provided contract as its required contract, so the closure
-    // carries the same one-contract-per-function shape a real publication
-    // has and the projection stays within the per-record byte limit.
-    let provided = |index: usize| format!("{:064x}", 1_000 + seed + index as u64);
+    // Each call pins the successor's contract. The timing fixture uses
+    // one per function and the boundary control shares a single contract.
+    let provided = |index: usize| format!("{:064x}", 1_000 + seed + (index % contracts) as u64);
     let interface = llmlang_spg::semantic_identity::interface_hash("scale.API", &provided(0), &signature).unwrap();
     {
-        let contracts = package.tables.get_mut("contracts").unwrap();
-        for index in 0..n {
-            contracts.insert(provided(index), json!({
+        let rows = package.tables.get_mut("contracts").unwrap();
+        for index in 0..contracts {
+            rows.insert(provided(index), json!({
                 "contract_hash": provided(index), "contract_kind": "function",
                 "user_request_texts": [], "review_records": [],
             }));
@@ -215,6 +220,10 @@ fn large_unified_fixture(n: usize, seed: u64) -> Fixture {
 /// rows the stored package carries. The version row is self-verifying, so it
 /// carries the exact canonical projection the closure produced.
 fn stamp_publication(fixture: &mut Fixture) -> (SelectedManifest, String) {
+    stamp_export(fixture, "llmlang_c_main")
+}
+
+fn stamp_export(fixture: &mut Fixture, symbol: &str) -> (SelectedManifest, String) {
     let graph = llmlang_spg::Graph::from_named_package(&fixture.package, Some(PACKAGE_NAME)).unwrap();
     let selection = PublicationSelection {
         entry_point: Some(fixture.entry.clone()),
@@ -226,7 +235,7 @@ fn stamp_publication(fixture: &mut Fixture) -> (SelectedManifest, String) {
         }],
         exports: vec![ExportRoot {
             interface_hash: fixture.interface.clone(),
-            declaration: json!({"abi": LINUX_X86_64_C_ABI, "symbol": "llmlang_c_main"}),
+            declaration: json!({"abi": LINUX_X86_64_C_ABI, "symbol": symbol}),
         }],
         static_variables: vec![fixture.static_hash.clone()],
         ..PublicationSelection::default()
@@ -248,7 +257,7 @@ fn stamp_publication(fixture: &mut Fixture) -> (SelectedManifest, String) {
         format!("{version}:{}", fixture.interface),
         json!({
             "version_hash": version, "interface_hash": fixture.interface,
-            "declaration": {"abi": LINUX_X86_64_C_ABI, "symbol": "llmlang_c_main"},
+            "declaration": {"abi": LINUX_X86_64_C_ABI, "symbol": symbol},
         }),
     );
     (manifest, version)
@@ -417,4 +426,64 @@ fn fixture_generation_is_deterministic_per_seed() {
     assert_eq!(first.entry, second.entry);
     let changed = large_unified_fixture(16, 4);
     assert_ne!(first.entry, changed.entry, "the seed moves the generated identities");
+}
+
+/// Compute the raw SelectedVersionRecord size independently of save. The
+/// manifest consists of sorted ASCII keys and values in this fixture.
+fn boundary_package(n: usize, contracts: usize, extra: usize, seed: u64) -> (Package, usize) {
+    let mut fixture = chain_fixture(n, seed, contracts);
+    let symbol = format!("llmlang_c_main{}", "x".repeat(extra));
+    let (manifest, version) = stamp_export(&mut fixture, &symbol);
+    assert_eq!(manifest.implementations.len(), n);
+    assert_eq!(manifest.contract_requests.len(), contracts);
+    let bytes = serde_json::to_vec(&manifest.projection().unwrap()).unwrap();
+    let raw = prost::encoding::string::encoded_len(1, &version)
+        + prost::encoding::bytes::encoded_len(2, &bytes);
+    (fixture.package, raw)
+}
+
+/// The function counts are specific to these chains. Varying only the
+/// export name also tests the last accepted byte and the first rejected byte.
+#[test]
+#[ignore = "U135 full-size storage checks, independent of the timing harness"]
+fn version_record_boundary() {
+    const LIMIT: usize = 1 << 20;
+    let seed = std::env::var("LLMLANG_LARGE_SPG_SEED")
+        .map_or(4, |value| value.parse::<u64>().expect("integer seed"));
+    for (last, next) in [
+        ((5_952, 5_952, 0), (5_953, 5_953, 0)),
+        ((15_634, 1, 0), (15_635, 1, 0)),
+        ((5_952, 5_952, 61), (5_952, 5_952, 62)),
+    ] {
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("saved");
+        let (good, raw) = boundary_package(last.0, last.1, last.2, seed);
+        assert!(raw <= LIMIT);
+        save(&path, &good, SaveOptions { write_text_dump: false }).unwrap();
+        // Eight bytes of magic and a four-byte compressed length precede
+        // the uncompressed length field of the single VERSIONS frame.
+        let dump = std::fs::read(path.join("versions.dump")).unwrap();
+        assert_eq!(u32::from_le_bytes(dump[12..16].try_into().unwrap()) as usize, raw);
+        let id = unified_snapshot_id(PACKAGE_NAME, &good.manifest, &good.tables).unwrap();
+
+        let rejected = directory.path().join("rejected");
+        let (bad, oversized) = boundary_package(next.0, next.1, next.2, seed);
+        assert!(oversized > LIMIT);
+        if last.0 == next.0 {
+            assert_eq!((raw, oversized), (LIMIT, LIMIT + 1));
+        }
+        let error = save(&rejected, &bad, SaveOptions { write_text_dump: false }).unwrap_err();
+        assert_eq!(error.to_string(), "record exceeds byte limit");
+        assert!(!rejected.exists());
+        assert_eq!(std::fs::read_dir(directory.path()).unwrap().count(), 1, "no staging residue");
+
+        let loaded = load(&path, &SUPPORTED_LANGUAGE_VERSIONS, LoadOptions::default()).unwrap();
+        assert_eq!(loaded.tables, good.tables);
+        assert_eq!(unified_snapshot_id(PACKAGE_NAME, &loaded.manifest, &loaded.tables).unwrap(), id);
+        println!("{}", json!({
+            "seed": seed, "snapshot_id": id,
+            "saved": {"functions": last.0, "contracts": last.1, "suffix_bytes": last.2, "raw_bytes": raw},
+            "rejected": {"functions": next.0, "contracts": next.1, "suffix_bytes": next.2, "raw_bytes": oversized},
+        }));
+    }
 }

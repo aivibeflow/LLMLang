@@ -1,4 +1,4 @@
-//! U018 evidence for the published ADR-049 integer additions and splats.
+//! U018 evidence for the published ADR-049 integer additions, splats and shared loads.
 //! Match the complete function emitted for the selected export before
 //! constructing its reference tree. The other reader parses shipped source.
 use super::{
@@ -14,12 +14,13 @@ use std::{collections::BTreeMap, path::Path};
 enum Operation {
     Add(&'static str),
     Splat,
+    Load,
 }
 
-use Operation::{Add, Splat};
+use Operation::{Add, Load, Splat};
 use ScalarType::{I16, I32, U8};
 
-const OPERATIONS: [(&str, Operation, ScalarType, usize); 8] = [
+const OPERATIONS: [(&str, Operation, ScalarType, usize); 11] = [
     ("libm.simd_add_wrap_u8x16", Add("paddb"), U8, 16),
     ("libm.simd_add_sat_u8x16", Add("paddusb"), U8, 16),
     ("libm.simd_add_wrap_i16x8", Add("paddw"), I16, 8),
@@ -28,6 +29,9 @@ const OPERATIONS: [(&str, Operation, ScalarType, usize); 8] = [
     ("libm.simd_splat_u8x16", Splat, U8, 16),
     ("libm.simd_splat_i16x8", Splat, I16, 8),
     ("libm.simd_splat_i32x4", Splat, I32, 4),
+    ("libm.simd_load_u8x16", Load, U8, 16),
+    ("libm.simd_load_i16x8", Load, I16, 8),
+    ("libm.simd_load_i32x4", Load, I32, 4),
 ];
 
 fn historical(
@@ -78,6 +82,31 @@ fn historical(
                 src: Box::new(Expression::Binding { id: 1 }),
             };
             (expected, vec![ty.clone(), ty.clone()], value)
+        }
+        Load => {
+            // Read the binding once and require the very same identifier
+            // in the dereference. The canonical operand is always slot 0.
+            let Some(syn::FnArg::Typed(argument)) = function.sig.inputs.first() else {
+                return Err(validation("missing shared SIMD block parameter"));
+            };
+            let syn::Pat::Ident(binding) = argument.pat.as_ref() else {
+                return Err(validation("expected a named shared SIMD block"));
+            };
+            let source = &binding.ident;
+            let expected = quote! {
+                #[inline]
+                pub fn #symbol(#source: &[#scalar; #length]) -> #vector {
+                    Vector::from_array(*#source)
+                }
+            };
+            let block = BodyType::Array {
+                element: Box::new(BodyType::Scalar(lane)),
+                length: length as u64,
+            };
+            let value = Expression::SimdLoad {
+                ty: ty.clone(), operand: Box::new(Expression::Binding { id: 0 }),
+            };
+            (expected, vec![block], value)
         }
         Splat => {
             // The native signature spells a scalar I32 using its runtime
@@ -165,7 +194,7 @@ fn emitted_simd_leaves_preserve_shapes_instructions_and_operand_slots() -> Resul
         .0
         .package();
     let pairs = compare(&package)?;
-    assert_eq!(pairs.len(), 8);
+    assert_eq!(pairs.len(), OPERATIONS.len());
     for (id, (old, new)) in &pairs {
         assert_eq!(old, new, "{id}");
     }
@@ -178,6 +207,11 @@ fn emitted_simd_leaves_preserve_shapes_instructions_and_operand_slots() -> Resul
         (0, "paddb", "paddw"),
         (5, "value ; 16", "value ; 8"),
         (5, "value ; 16", "0 ; 16"),
+        (8, "& [u8", "& mut [u8"),
+        (8, "& [u8", "[u8"),
+        (9, "i16 ; 8usize", "i16 ; 7usize"),
+        (10, "* source", "source"),
+        (10, "* source", "* other"),
     ] {
         let (name, op, lane, length) = OPERATIONS[index];
         let symbol = native::source_symbol(&exports[name]);
@@ -187,6 +221,13 @@ fn emitted_simd_leaves_preserve_shapes_instructions_and_operand_slots() -> Resul
             .find(|item| matches!(item, syn::Item::Fn(f) if f.sig.ident == symbol))
             .unwrap();
         let text = original.to_token_stream().to_string();
+        if matches!(op, Load) {
+            let renamed = text.replace("source", "renamed_block");
+            assert_ne!(renamed, text);
+            let item = syn::parse_str(&renamed).map_err(validation)?;
+            let projection = historical(&item, op, lane, length)?;
+            assert_eq!(projection.body_hash().map_err(validation)?, pairs[&exports[name]].0);
+        }
         let changed = text.replace(before, after);
         assert_ne!(text, changed);
         let item = syn::parse_str(&changed).map_err(validation)?;

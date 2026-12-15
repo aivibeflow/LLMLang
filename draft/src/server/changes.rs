@@ -37,6 +37,10 @@ fn is_false(value: &bool) -> bool {
 pub(crate) struct ChangeResult {
     pub identities: BTreeMap<String, String>,
     pub affected_functions: Vec<String>,
+    /// Validated put_function requests in author order, including repeated
+    /// identities. Only the diagnostic pass needs this transient list.
+    #[serde(skip)]
+    pub proposed_functions: Vec<String>,
 }
 
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
@@ -2249,7 +2253,11 @@ pub(crate) fn apply<'a>(
         select_exact_structures(owner, &mut candidate, &mut selected, &locals, &operations, &linked)?;
         *package = candidate;
         *selection = selected;
-        return Ok(ChangeResult { identities: locals.identities, affected_functions: Vec::new() });
+        return Ok(ChangeResult {
+            identities: locals.identities,
+            affected_functions: Vec::new(),
+            proposed_functions: Vec::new(),
+        });
     }
     let named_structure_types = operations.iter().any(|op| matches!(op,
         Operation::PutFunction { signature, .. } if signature.contains("Structure<")
@@ -2291,6 +2299,7 @@ pub(crate) fn apply<'a>(
     let mut structures = structure_selections(baseline)?;
     let mut removed = BTreeMap::new();
     let mut seeds = BTreeSet::new();
+    let mut proposed_functions = Vec::new();
     for operation in operations {
         match operation {
             Operation::SetVersion {
@@ -2451,11 +2460,11 @@ pub(crate) fn apply<'a>(
                 }
                 removed.insert((table.table(), identity), table);
             }
-            Operation::PutFunction {
-                previous: Some(previous),
-                ..
-            } => {
-                seeds.insert(previous);
+            Operation::PutFunction { id, previous, .. } => {
+                if candidate.is_unified_profile() {
+                    proposed_functions.push(locals.identities[&id].clone());
+                }
+                seeds.extend(previous);
             }
             Operation::PutContract {
                 previous: Some(previous),
@@ -2483,8 +2492,7 @@ pub(crate) fn apply<'a>(
                         .map(|(_, implementation)| implementation.clone()),
                 );
             }
-            Operation::PutFunction { .. }
-            | Operation::PutContract { .. }
+            Operation::PutContract { .. }
             | Operation::PutStateContract { .. }
             | Operation::PutInterface { .. }
             | Operation::PutStructure { .. }
@@ -2528,6 +2536,7 @@ pub(crate) fn apply<'a>(
     Ok(ChangeResult {
         identities: locals.identities,
         affected_functions,
+        proposed_functions,
     })
 }
 

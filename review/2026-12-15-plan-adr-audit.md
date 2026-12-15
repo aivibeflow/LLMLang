@@ -85,7 +85,7 @@ V15 packages, one V17 package and ten V15 examples.
    its recorded response. Separate servers cover only part of U095.
 3. **U138 and U135.** The offline guide conflicts with the verifier path
    and existing solver test. Correct its prerequisites and commands.
-   Preserve the [observed version record boundary](2026-12-15-pr-1069-follow-up.md)
+   Preserve the [observed version record boundary](#version-record-boundary)
    as a reproducible regression and keep the format limit unchanged.
 4. **U018 and U144.** Compare additional canonical bodies, retaining
    independent identity vectors and rejection cases. Regenerate the
@@ -95,3 +95,59 @@ V15 packages, one V17 package and ten V15 examples.
    then restore from Git and bootstrap in a clean environment. Keep the
    release checks conditional on actual release inputs. Reassess
    readiness after all mandatory capabilities and checks are complete.
+
+## Implementation follow-up
+
+The [audit commit](https://github.com/aivibeflow/LLMLang/commit/1ff79e233bd488aaed58e854770b21e0893860e2)
+preserves the original 64/79/4 assessment. Its
+[Required CI](https://github.com/aivibeflow/LLMLang/actions/runs/49494214427)
+and eight other workflows passed. The changes below are subsequent work.
+The [live plan](../plan-adr.md) records the current result for each task.
+
+| Tasks | Verified change | Limit |
+| --- | --- | --- |
+| U050, U054 | The chosen archive now reaches the linker staging step. The regression with two real archives puts the winning digest second in lookup order. A changed file fails before symbol rewriting. The macOS probe checks the selected SDK file and copies it outside the static library search path. | The SDK file tests ran on Linux. Native macOS execution, general shared linkage and verification-context replay remain separate. Discovery paths stay out of receipts. |
+| U093, U095, U099, U100 | Retaining proposals in request order fixes missing warnings both within one batch and on a fresh proposal for an existing ImplHash. Replaying a request returns the saved result. Two public bindings share one immutable function. | The service has one principal. Equal-body tests isolate two servers and unpublished workspaces on the same server. They do not establish multi-principal authorization. |
+| U106, U132 | Independent clients exercise duplicate discovery over HTTP, including a restart, rollback, renamed locals, scope and contract variants. A second test rejects an unpinned publication, commits the pinned consumer, imports both packages in a fresh daemon, checks the exact resolved provider and runs the binary. The provider returns 2 and the consumer adds 1. | The dedicated conformance build enables these tests. The default daemon still rejects unified authoring. Target-specific proof coverage is incomplete. |
+| U018, U144 | The source and emitted Rust paths agree on three shared block loads in `libm`, with 16 U8 lanes, 8 I16 lanes and 4 I32 lanes. Negative controls cover value and mutable parameters, incorrect lengths, wrong bindings and constructor shadowing. | Only those three fixture rows changed. The strict check now reports 501 of 684 bodies confirmed, 160 missing comparisons and 23 unsupported by the old frontend. The 183 outstanding bodies still block adoption. |
+| U137, U138 | The [server guide](../draft/docs/server.md#unified-profile-migration-of-an-offline-copy) now covers the verifier, ABI witnesses, publication replacement, mappings, recovery and release eligibility. Its commands cover 58 ordinary tests and the solver-backed proof and counterexample. | No pair of releases was designated. |
+
+The locked suites including ignored tests passed on Linux with 332 library
+and 577 server tests. The regenerated syscall report still matches the
+baseline artifact byte for byte. The Stage 0 probe preserved publication
+identity, produced identical emissions, executed the scalar oracle and
+confirmed the normal daemon's refusal. Reproduce the additional HTTP
+checks with the verifier and native build tools described in the
+[toolchain guide](../draft/docs/toolchain-environment.md).
+
+```sh
+cargo build --locked --manifest-path draft/build/server/Cargo.toml --bin llmlang-server --features unified-conformance
+server="${CARGO_TARGET_DIR:-draft/build/server/target}/debug/llmlang-server"
+python3 -B draft/build/server/tests/unified_duplicates_e2e.py "$server"
+python3 -B draft/build/server/tests/unified_cycle_e2e.py "$server"
+```
+
+### Version record boundary
+
+The [opt-in U135 regression](../draft/build/library/tests/large_spg_scale.rs)
+checks the uncompressed Protobuf record size, stored header, reloaded
+tables and Snapshot ID. Refusal must leave neither a destination nor a
+staging directory. Seeds 0 and 4 gave the same sizes and different
+snapshot identities. The counts apply to these fixture shapes only.
+
+| Fixture | Last saved input | Bytes | First refused input | Bytes |
+| --- | ---: | ---: | ---: | ---: |
+| Distinct contracts | 5,952 functions | 1,048,515 | 5,953 functions | 1,048,691 |
+| One shared contract | 15,634 functions | 1,048,550 | 15,635 functions | 1,048,617 |
+| 5,952 distinct contracts | 61 extra symbol bytes | 1,048,576 | 62 extra symbol bytes | 1,048,577 |
+
+```sh
+for seed in 0 4
+do
+  LLMLANG_LARGE_SPG_SEED=$seed cargo test --locked --release --manifest-path draft/build/library/Cargo.toml --test large_spg_scale -- --ignored --exact version_record_boundary --nocapture
+done
+```
+
+The timing harness selects only `large_spg_scale_surfaces`, keeping one
+sample per point. The format and size limit are unchanged. More timings
+and workload shapes are needed to characterize rescans.

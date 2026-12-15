@@ -50,6 +50,9 @@ pub(super) struct ResolvedNativeImport {
     /// Stable identity of the selected artifact: the SHA-256 content hash
     /// of the discovered file.
     pub identity: String,
+    /// Discovery location for this build only. A receipt identifies bytes, independent of path.
+    #[serde(skip)]
+    pub path: PathBuf,
     /// Where the build environment obtained the selected artifact.
     pub provenance: ArtifactProvenance,
     /// The artifact version when the environment reported one. Production
@@ -202,6 +205,7 @@ pub(super) fn resolve_foreign_declaration(
             CImportLinkage::SystemLibrary => "shared",
         },
         identity: resolved.artifact.identity.clone(),
+        path: paths[&resolved.artifact.identity].clone(),
         provenance: resolved.artifact.provenance,
         version: resolved.artifact.version.clone(),
         contract,

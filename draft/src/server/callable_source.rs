@@ -101,6 +101,21 @@ pub(super) fn project_callable_source(
         llmlang_spg::CallableKind::Async => ScalarCallableKind::Async,
         llmlang_spg::CallableKind::Suspending => ScalarCallableKind::Suspending,
     };
+    let inputs = signature.typed["parameters"].as_array()
+        .ok_or_else(|| validation("missing signature parameters"))?;
+    if let [parameter] = inputs.as_slice() {
+        let simd = |ty: &Value| ty.as_str()
+            .and_then(|name| llmlang_spg::simd_type(&package.manifest.language_version, name));
+        if let Some((llmlang_spg::SimdType::ReadBlock, lane, n)) = simd(&parameter["type"]) {
+            if signature.typed.get("callable_kind").is_some()
+                || signature.typed.get("type_parameters").is_some()
+                || simd(&signature.typed["result"]) != Some((llmlang_spg::SimdType::Vector, lane, n))
+            {
+                return Err(validation("a shared SIMD load needs a matching concrete synchronous result"));
+            }
+            return shared_block_load(parameter, &signature.typed["result"], source);
+        }
+    }
     let callbacks = native::callable_parameters(&signature.typed);
     let mut parameters: Vec<(String, BodyType)> = Vec::new();
     let mut slots: BTreeMap<String, Slot> = BTreeMap::new();
@@ -108,9 +123,7 @@ pub(super) fn project_callable_source(
     // structure rows, exactly like the direct-call resolution through its
     // function rows. The experimental adapter stages from the candidate; the
     // owning graph keeps the authorization obligation.
-    let record_pins: Vec<String> = signature.typed["parameters"].as_array()
-        .ok_or_else(|| validation("missing signature parameters"))?
-        .iter()
+    let record_pins: Vec<String> = inputs.iter()
         .filter_map(|parameter| parameter["type"].get("struct_impl_hash").and_then(Value::as_str))
         .map(str::to_owned)
         .collect();
@@ -121,9 +134,7 @@ pub(super) fn project_callable_source(
     for revision in record_catalog.values() {
         records.insert(revision.type_hash.clone(), revision.clone());
     }
-    for parameter in signature.typed["parameters"].as_array()
-        .ok_or_else(|| validation("missing signature parameters"))?
-    {
+    for parameter in inputs {
         let name = parameter["name"].as_str()
             .ok_or_else(|| validation("missing signature parameter name"))?;
         let (ty, callback) = if callbacks.contains(name) {
@@ -168,6 +179,38 @@ pub(super) fn project_callable_source(
     }
     canonical::ScalarBody::normalize_with_callable_kind(&parameters, result, &statements, kind)
         .map_err(validation)
+}
+
+/// A ReadBlock is a shared borrow. Only project a complete read of its
+/// sole parameter into the matching concrete vector. The canonical
+/// SimdLoad node carries the borrow role over the fixed array payload.
+/// Keep the reference out of the ordinary by-value array environment.
+fn shared_block_load(parameter: &Value, result: &Value, source: &str) -> Result<canonical::ScalarBody> {
+    let name = parameter["name"].as_str().ok_or_else(|| validation("missing SIMD block name"))?;
+    let binding = syn::parse_str::<syn::Ident>(name).map_err(validation)?;
+    if binding == "vector_from_array" {
+        return Err(validation("SIMD block name shadows the vector constructor"));
+    }
+    let syntax = syn::parse_str::<Block>(source).map_err(|error| diagnostic(error.span(), error))?;
+    let body = syntax.to_token_stream().to_string();
+    if body != quote::quote!({ vector_from_array(*#binding) }).to_string()
+        && body != quote::quote!({ return vector_from_array(*#binding); }).to_string()
+    {
+        return Err(diagnostic(syntax.span(), "expected a direct copy from the shared SIMD block"));
+    }
+    let spelling = result.as_str().ok_or_else(|| validation("missing SIMD vector result"))?;
+    let vector = canonical::parse_body_type_annotation(spelling).map_err(validation)?;
+    let BodyType::Vector { element, length } = &vector else {
+        return Err(validation("expected a SIMD vector result"));
+    };
+    let block = BodyType::Array { element: element.clone(), length: *length };
+    let load = AuthoredExpression::SimdLoad {
+        ty: vector.clone(),
+        operand: Box::new(AuthoredExpression::Name(name.into())),
+    };
+    canonical::ScalarBody::normalize(
+        &[(name.into(), block)], vector, &[AuthoredStatement::Return(load)],
+    ).map_err(validation)
 }
 
 /// Parse one callback parameter's signature spelling: `Callable<input,
@@ -4090,6 +4133,58 @@ mod simd_fragment_tests {
         let bare = project(&blocks,
             "{ return libm::simd_load_u8x16(block); }").unwrap();
         assert_eq!(marked.body_hash().unwrap(), bare.body_hash().unwrap());
+    }
+
+    #[test]
+    fn shared_block_loads_preserve_shape_and_reject_other_borrow_roles() {
+        // Independently computed from compact sorted JSON with the semantic
+        // AST v1 domain, returning simd_load(binding 0) over the fixed array.
+        for (lane, n, digest) in [
+            ("U8", 16, "290a48e0b71f3eaafca15e186a4c3c63ea708fc5124abb2c523ca6748998c0b1"),
+            ("I16", 8, "1bb065115d5a51e65e60b32143516c0372ae099300f473f50d6e6e2f807311f1"),
+            ("I32", 4, "11443474700489c7e1ab36b52a8549ba2570df08dddc528630289b33a836b901"),
+        ] {
+            let signature = |name: &str, ty: &str| json!({
+                "parameters": [{"name": name, "type": ty}], "result": format!("Vector<{lane},{n}>"),
+            });
+            let borrowed = format!("ReadBlock<{lane},{n}>");
+            let input = signature("block", &borrowed);
+            let source = "{ vector_from_array(*block) }";
+            let load = project(&input, source).unwrap();
+            assert_eq!(load.body_hash().unwrap(), digest);
+            assert_eq!(load, project(&signature("src", &borrowed),
+                "{ return vector_from_array(*src); }").unwrap());
+            let array = signature("block", &format!("[{lane}; {n}]"));
+            assert!(project(&array, source).is_err());
+            assert_ne!(load, project(&array, "{ vector_from_array(block) }").unwrap());
+            let write = signature("block", &format!("WriteBlock<{lane},{n}>"));
+            assert!(project(&write, source).is_err());
+            for bad in [
+                "{ vector_from_array(block) }", "{ vector_from_array(*other) }",
+                "{ vector_from_array(**block) }", "{ vector_from_array(*block, *block) }",
+                "{ let copy = *block; vector_from_array(copy) }",
+                "{ *block = *block; vector_from_array(*block) }",
+            ] {
+                assert!(project(&input, bad).is_err(), "{bad}");
+            }
+        }
+        let source = "{ vector_from_array(*s) }";
+        let input = json!({"parameters":[{"name":"s","type":"ReadBlock<U8,16>"}], "result":"Vector<U8,16>"});
+        for (field, value) in [
+            ("callable_kind", json!("async")), ("type_parameters", json!(["T"])),
+            ("safety", json!("unsafe")),
+        ] {
+            let mut wrong = input.clone();
+            wrong[field] = value;
+            assert!(project_raw(&wrong, source).is_err());
+        }
+        let mut shadowed = input;
+        shadowed["parameters"][0]["name"] = json!("vector_from_array");
+        assert!(project_raw(&shadowed, "{ vector_from_array(*vector_from_array) }").is_err());
+        for parameter in ["ReadBlock<I16,8>", "ReadBlock<U8,15>", "ReadBlock<T,16>"] {
+            let wrong = json!({"parameters":[{"name":"s","type": parameter}], "result":"Vector<U8,16>"});
+            assert!(project_raw(&wrong, source).is_err());
+        }
     }
 
     #[test]

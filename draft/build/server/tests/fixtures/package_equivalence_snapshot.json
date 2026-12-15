@@ -559,8 +559,8 @@
     {
       "impl_hash": "23eba764b8cc11f46e7b414b8c196aca9ce2aa414426d126c2e809d551c80f68",
       "package": "packages/libm",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "23ebfa60544ce9b86b9ae5fee6660c0bd9967e3ac0525b5fd4f0b8092f64fc0d",
@@ -1252,8 +1252,8 @@
     {
       "impl_hash": "4af07ed55d3ef3ecb17ade7f5ef91d0496f9decd06bd65a9f63ce1e444f11b9b",
       "package": "packages/libm",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "4b11c8386e68bb6fb0f7a53fb830632eed901d61612110de7735d9179e6c31d1",
@@ -4048,8 +4048,8 @@
     {
       "impl_hash": "e95e48cf7854db96ad95138f03c057a6ad7a9941c6c2494616bf687adf6fc28e",
       "package": "packages/libm",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "e9a75b321f93e7be6230a213eed018d64a3e1cde6fa55a1a32cd720d2eac4a26",
