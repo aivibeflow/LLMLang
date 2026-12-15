@@ -6,6 +6,7 @@ mod boogie_report;
 mod boogie_verify;
 mod boolean_certificates;
 mod bootstrap_scalar;
+mod bounded_byte_append;
 pub use bootstrap_scalar::emit_bootstrap_scalar;
 mod cache_stats;
 mod c_abi;

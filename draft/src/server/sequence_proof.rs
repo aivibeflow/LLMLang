@@ -1529,9 +1529,13 @@ fn allocation_copy_conditions(source: &str, owner: &str, input: &str) -> Result<
         }
         _ => return Err(unsupported()),
     };
+    Ok(allocation_append_conditions(&value))
+}
+
+fn allocation_append_conditions(value: &str) -> String {
     // Preflight rejects before mutation. For a successful prefix, each
     // iteration has room for one more item and preserves every earlier item.
-    Ok(format!(
+    format!(
         "(declare-const capacity Int)
          (declare-const initial Int)
          (declare-const count Int)
@@ -1553,7 +1557,7 @@ fn allocation_copy_conditions(source: &str, owner: &str, input: &str) -> Result<
                        (=> (<= 0 probe (- initial 1)) (= (after probe) (before probe)))
                        (=> (<= initial probe (- len 1)) (= (after probe) (source (- probe initial)))))))
            (and (= processed count) (not (= len (+ initial count))))))"
-    ))
+    )
 }
 
 pub(super) fn proof_provider<'a>(
@@ -2436,6 +2440,17 @@ pub(super) fn job(
         return Ok(None);
     }
     if let [rule] = rules {
+        if super::unified_source::is_unified_row(package, row)
+            && super::bounded_byte_append::covers(&signature)
+            && super::bounded_byte_append::matches_rule(&signature, rule)
+            && catalog.is_some_and(|catalog| super::bounded_byte_append::operations_are_intrinsic(
+                &package.manifest.language_version, catalog,
+            ))
+        {
+            let byte = super::bounded_byte_append::row_byte(package, row, &signature)?;
+            let value = byte.map_or_else(|| "(source processed)".to_owned(), |value| value.to_string());
+            return Ok(Some(sequence_job(check, implementation, rule, allocation_append_conditions(&value))));
+        }
         if super::unified_source::is_unified_row(package, row)
             && super::owned_byte_vec::covers(&signature)
             && signature["parameters"][0]["type"] == "ByteSlice"

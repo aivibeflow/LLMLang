@@ -1457,8 +1457,17 @@ fn put_unified_function(
         return stage_unified_function(package, parsed, ast, provided, (arch, os));
     }
     if super::owned_byte_vec::covers(&parsed.typed) {
-        let body = super::callable_source::project_owned_byte_vec(package, parsed.clone(), source)?;
+        let body = super::callable_source::project_byte_collection(package, parsed.clone(), source)?;
         super::owned_byte_vec::checked_lowering(package, provided, &parsed.typed, &body)?;
+        let ast = serde_json::to_value(llmlang_spg::canonical_ast::AstEnvelope {
+            encoding_version: 1, body,
+        })?;
+        return stage_unified_function(package, parsed, ast, provided, (arch, os));
+    }
+    if super::bounded_byte_append::covers(&parsed.typed) {
+        let body = super::callable_source::project_byte_collection(package, parsed.clone(), source)?;
+        super::bounded_byte_append::check_contract(package, provided, &parsed.typed)?;
+        super::bounded_byte_append::byte(&body)?;
         let ast = serde_json::to_value(llmlang_spg::canonical_ast::AstEnvelope {
             encoding_version: 1, body,
         })?;

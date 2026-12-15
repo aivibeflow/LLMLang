@@ -133,6 +133,11 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
         // These bodies have no call references and stay outside scalar IR.
         return Ok(row["canonical_body"].clone());
     }
+    let signature = package.function_signature(row).map_err(validation)?.typed;
+    if super::bounded_byte_append::covers(&signature) {
+        super::bounded_byte_append::row_byte(package, row, &signature)?;
+        return Ok(row["canonical_body"].clone());
+    }
     scalar_ir(package, row)
 }
 

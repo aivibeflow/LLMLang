@@ -118,8 +118,8 @@ impl DirectCallSignature {
     }
 }
 
-// The comparison accepts shared byte-range equality and direct
-// reborrows. Neither operation is admitted into the published profile.
+// Mark constructs needing a separate admission check. The closed guarded
+// byte-range fragment can prove bounds without admitting direct reborrows.
 pub(crate) fn comparison_only(value: &Value) -> bool {
     match value {
         Value::Object(fields) => {

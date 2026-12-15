@@ -107,7 +107,7 @@ pub(super) fn project_guarded_byte_read(
     project_body(package, signature, source, &BTreeMap::new(), true, "USize")
 }
 
-pub(super) fn project_owned_byte_vec(
+pub(super) fn project_byte_collection(
     package: &Package,
     signature: llmlang_spg::FunctionSignature,
     source: &str,
@@ -216,6 +216,11 @@ fn project_body(
                 _ => None,
             };
             let spelling = expanded.as_deref().unwrap_or(spelling);
+            let spelling = match (package.is_unified_profile(), size_cast, spelling) {
+                (true, "USize", "USize") => "Usize",
+                (true, "USize", "Usize") => return Err(validation("active parameters require USize")),
+                _ => spelling,
+            };
             (parse_body_type_annotation_in(spelling, &type_parameters).map_err(validation)?, None)
         };
         parameters.push((name.to_owned(), ty.clone()));

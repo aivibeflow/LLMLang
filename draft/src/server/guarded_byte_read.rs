@@ -1,8 +1,9 @@
 //! Check and lower the bootstrap's guarded byte read and framing scans.
 use super::{changes, validation, Package, Result};
 use llmlang_spg::canonical_ast::{
-    BodyType, BorrowRole, CheckedArithmetic, Comparison, ConversionMode, Expression, LoopDirection,
-    LoopMeasure, Place, ScalarBody, ScalarCallableForm, ScalarCallableKind, ScalarType, Statement,
+    BodyType, BorrowRole, CheckedArithmetic, Comparison, ConversionMode, Expression, GuardedByteRange,
+    LoopDirection, LoopMeasure, Place, ScalarBody, ScalarCallableForm, ScalarCallableKind, ScalarType,
+    Statement,
 };
 use quote::quote;
 use serde_json::Value;
@@ -14,7 +15,8 @@ pub(super) fn covers(signature: &Value) -> bool {
             let types: Vec<_> = parameters.iter().map(|p| p["type"].as_str()).collect();
             match types.as_slice() {
                 [Some("ByteSlice"), Some("I32")] => signature["result"] == "I32",
-                [Some("ByteSlice")] | [Some("ByteSlice"), Some("Bool")] => {
+                [Some("ByteSlice")] | [Some("ByteSlice"), Some("Bool")]
+                | [Some("ByteSlice"), Some("USize"), Some("USize")] => {
                     signature["result"] == "Bool"
                 }
                 _ => false,
@@ -48,9 +50,47 @@ pub(super) fn checked_lowering(
         ));
     }
     if signature["result"] == "Bool" {
+        if let Some(range) = GuardedByteRange::check(body) {
+            return bounded_range(signature, range);
+        }
+        if signature["parameters"][2]["type"] == "USize"
+            || matches!(body.statements.first(), Some(Statement::Let {
+                initializer: Expression::ByteString { .. }, ..
+            }))
+        {
+            return Err(validation("byte range comparison needs dominating bounds on the exact shared slice"));
+        }
         framing(signature, body)
     } else {
         signed_offset(signature, body)
+    }
+}
+
+fn bounded_range(signature: &Value, range: GuardedByteRange<'_>) -> Result<syn::Block> {
+    let input = parameter(signature, 0)?;
+    let parameter_count = signature["parameters"].as_array().map(Vec::len);
+    match (range, parameter_count) {
+        (GuardedByteRange::ProperPrefix(bytes), Some(1)) => {
+            let prefix = syn::LitByteStr::new(bytes, proc_macro2::Span::call_site());
+            Ok(syn::parse_quote!({
+                let __bytes = #input;
+                let __prefix = #prefix;
+                let __width = __prefix.len();
+                if __bytes.len() <= __width { return Ok(false); }
+                Ok(&__bytes[..__width] == __prefix)
+            }))
+        }
+        (GuardedByteRange::Bounded(bytes), Some(3)) => {
+            let prefix = syn::LitByteStr::new(bytes, proc_macro2::Span::call_site());
+            let start = parameter(signature, 1)?;
+            let end = parameter(signature, 2)?;
+            Ok(syn::parse_quote!({
+                let (__bytes, __start, __end) = (#input, #start, #end);
+                if __start > __end || __end > __bytes.len() as u64 { return Ok(false); }
+                Ok(&__bytes[__start as usize..__end as usize] == #prefix)
+            }))
+        }
+        _ => Err(validation("byte range body does not match the exact signature")),
     }
 }
 

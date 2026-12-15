@@ -13,6 +13,8 @@ pub(crate) mod direct_call;
 pub use direct_call::{DirectCallSignature, BOOTSTRAP_LENGTH_CONTRACT, BOOTSTRAP_LENGTH_FIELD};
 pub(crate) mod package_call;
 pub use package_call::PackageCallSignature;
+mod guarded_byte_range;
+pub use guarded_byte_range::GuardedByteRange;
 
 pub const AST_ENCODING_VERSION: u32 = 1;
 

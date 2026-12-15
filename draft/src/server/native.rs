@@ -3459,6 +3459,18 @@ fn lower_body(
             }
             return Ok((body, BTreeSet::new()));
         }
+        let signature = package.function_signature(row).map_err(validation)?.typed;
+        if super::bounded_byte_append::covers(&signature) {
+            let implementation = row["impl_hash"].as_str().expect("admitted implementation");
+            if !bindings.interfaces.get(implementation).is_some_and(|catalog| {
+                super::bounded_byte_append::operations_are_intrinsic(&package.manifest.language_version, catalog)
+            }) {
+                return Err(validation("bounded byte append requires intrinsic allocation operations in its exact call catalog"));
+            }
+            let byte = super::bounded_byte_append::row_byte(package, row, &signature)?;
+            requirements.requires_std = true;
+            return Ok((super::bounded_byte_append::lower(&signature, byte)?, BTreeSet::new()));
+        }
         let mut ir = super::unified_source::scalar_ir(package, row)?;
         let caller = row["impl_hash"].as_str().ok_or_else(|| validation("missing caller identity"))?;
         let mut resolved = BTreeSet::new();
@@ -4548,6 +4560,8 @@ pub(super) fn lower(
                 let kind = match (slice_item, index) {
                     (Some(item), 0) => parse_quote!(&'slice [#item]),
                     (Some(item), 1) => parse_quote!(impl FnMut(&#item) -> bool + 'slice),
+                    _ if unified && super::bounded_byte_append::covers(&signature)
+                        && parameter["type"] == "Sequence<U8>" => parse_quote!(&[u8]),
                     _ if unified && super::owned_byte_vec::covers(&signature)
                         && parameter["type"] == "ByteVec" => parse_quote!(Vec<u8>),
                     _ if primitive == Some(builtin::SYSCALL) && parameter["type"] == "USize" => {

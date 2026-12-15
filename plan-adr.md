@@ -240,7 +240,7 @@ do not block regeneration of current development packages.
 | 146 | Prepare the final implementation report. List implemented capabilities, migrated packages, test, formal verification, independent audit and performance test results, and links to evidence. Update the full implementation plan and the PR #1069 description. | Every stage is backed by verifiable results. Documentation status matches the actual state. | PARTIAL | The review and plan identify current results and remaining work. Final publication, proof, target and audit evidence is incomplete. [2026-12-15-pr-1069-follow-up.md](review/2026-12-15-pr-1069-follow-up.md) [plan-adr.md](plan-adr.md) | 145 | independent audit, traceability, remediation, rebase, final report and review |
 | 147 | Perform the final readiness check for PR #1069. Mark the PR ready for review only after full implementation of ADR-073/074/075, successful Required CI, updated active packages, applicable release migrations and resolution of blocking findings. Do not merge the PR yourself outside the project's prescribed process. | The PR is ready for review and subsequent merge under repository rules. | NOT VERIFIED | Keep PR 1069 in draft until canonical equivalence, proof coverage, active package regeneration, clean bootstrap and final audits are complete. Native Darwin validation is separately deferred under the [Darwin review scope](#darwin-native-evidence-deferred-for-pr-1069-055-125-126-129-147-149). [plan-adr.md](plan-adr.md) [2026-12-15-pr-1069-follow-up.md](review/2026-12-15-pr-1069-follow-up.md) | 146 | independent audit, traceability, remediation, rebase, final report and review |
 | 148 | Implement the target ABI word integers `IWord` and `UWord` from ADR-080. | Every supporting ABI profile explicitly defines word width. Target layout and numeric limits agree on 32-bit and 64-bit profiles including cross-builds. Canonical names keep distinct host-independent identities. Target-dependent receipts and proof inputs retain the ABI and resolved width. Unknown targets or widths and implicit conversions fail closed. Tests cover explicit conversions and fixed 64-bit `USize`. | NOT VERIFIED | The [accepted decision](draft/adr/080-target-abi-word-integers.md) records the design. Runtime and conformance work is pending. | 048,051 | type identity, ABI profiles, layout, code generation, build receipts, verification and conversion tests |
-| 149 | Migrate active LLMLang source, publishers, packages, examples and tests to `USize` and any established signed size spelling to `ISize`. | Authoring and rendering use the canonical source spelling. Regenerate changed preimages and the full exact import and publication closure twice from clean inputs. Replay builds, proofs and receipts under new identities, and reject stale pins without fallback. Historical archives retain exact readability, scalar wire `usize` and fixed 64-bit size semantics. `ISize` remains reserved pending its own type design. | PARTIAL | The active Linux raw builtin and its exact comparison closure use the [accepted spelling](draft/adr/080-target-abi-word-integers.md). The source spelling remains in other signatures and some composite canonical descriptors. Package publishers and examples require dependency-ordered replay with exact edition handling. The full-graph guard still applies under the [Darwin review scope](#darwin-native-evidence-deferred-for-pr-1069-055-125-126-129-147-149). | 023 | source parser, signature rendering, identity preimages, exact imports, package publishers and replay |
+| 149 | Migrate active LLMLang source, publishers, packages, examples and tests to `USize` and any established signed size spelling to `ISize`. | Authoring and rendering use the canonical source spelling. Regenerate changed preimages and the full exact import and publication closure twice from clean inputs. Replay builds, proofs and receipts under new identities, and reject stale pins without fallback. Historical archives retain exact readability, scalar wire `usize` and fixed 64-bit size semantics. `ISize` remains reserved pending its own type design. | PARTIAL | The active Linux raw builtin and its exact comparison closure use the [accepted spelling](draft/adr/080-target-abi-word-integers.md). The source spelling remains in other signatures and some composite canonical descriptors. The [guarded range](#bounded-shared-byte-comparison-in-unified-builds-038-149) and [bounded append](#active-bounded-append-from-stdlib-126-149) have exact cold receipts. Package publishers and examples require dependency-ordered replay with exact edition handling. The full-graph guard still applies under the [Darwin review scope](#darwin-native-evidence-deferred-for-pr-1069-055-125-126-129-147-149). | 023 | source parser, signature rendering, identity preimages, exact imports, package publishers and replay |
 
 ## Frontend inventory (004)
 
@@ -1401,13 +1401,80 @@ opposite empty catalog reproduces the exact native receipts at O0 and O3.
 Each restored artifact checks the copy length, contents, separate storage
 and ownership transfer on 267 inputs. The test publication contains the
 two local functions. The compiler's `747fc026` still needs its exact
-specialized imports and guarded byte ranges. The `3f6971a5` projector and
-Stage 2 are pending.
+specialized imports and verification of the full owned result path.
+The `3f6971a5` projector and Stage 2 are pending.
 
 ```sh
 cargo +1.85.1 build --locked --features unified-conformance --manifest-path draft/build/server/Cargo.toml --bin llmlang-server
 for store in file sqlite; do
   RUSTUP_TOOLCHAIN=1.85.1 python3 -B draft/build/server/tests/unified_owned_byte_vec_e2e.py draft/build/server/target/debug/llmlang-server --state-store "$store"
+done
+```
+
+### Bounded shared-byte comparison in unified builds (038, 149)
+
+The [range comparison test](draft/build/server/tests/unified_guarded_byte_range_e2e.py)
+projects the guard from `747fc026` with its exact `pub fn scalar` literal.
+The canonical AST retains the literal's length and bytes, the zero lower
+bound, the upper bound derived from that literal, and the short-circuit
+length test before the read. The proper-prefix check returns false when
+the input length equals the literal length, as in the compiler. A second
+form checks explicit `USize` bounds in order. It reads a half-open range
+only after proving `start <= end <= length`, including an empty range.
+
+The same structural check gates SPG row admission, verification and
+Rust lowering. Its test rehashes typed rows with a missing lower or
+upper check and with the read moved before the checks. Both the
+candidate and published graph paths refuse these rows. The MCP test also
+rejects a false public contract and a wrong VersionHash. Two clean
+file and SQLite publications agree on
+`2a704d276b667b3135e9ffac1d4a82085f1000d13d1f6f096f2a35f6e94a6cd9`
+and all three independently encoded BodyHash values. The cold O0 and O3
+builds each check 3,829 outcomes, including every possible replacement
+byte at each prefix position, exact-length rejection, embedded zeroes,
+empty input, reversed bounds and the maximum `USize` value.
+
+The exception covers the complete reference-free Boolean fragment.
+The compiler's vector-producing body still needs its exact specialized
+imports and proof of the complete owned path.
+
+### Active bounded append from stdlib (126, 149)
+
+The [bounded append publication](draft/build/server/tests/unified_stdlib_bounded_append_e2e.py)
+uses the source and exact public rule of shipped `stdlib.append_bytes`
+(`b2328050`). Its canonical AST selects an exclusive
+`&mut Allocation<U8>`, a shared `Sequence<U8>`, an exact capacity
+preflight and one push per visited byte. The sequence prover retains
+the original prefix, proves the exact appended suffix and checks each
+length transition against capacity. The native body uses the same
+allocation intrinsics and returns before mutation if capacity is
+insufficient. Body conformance and public refinement each verify.
+An implementation replacing each visited byte with zero gives a
+solver countermodel. A nonexclusive owner, a weakened preflight and a
+historical binding pin also refuse.
+
+Two clean publications and opposite-store restores agree on VersionHash
+`fb55460ee3404deecb1f17dfc2d42ee0695956bd1f82e488738e5396013abd35`
+and independently encoded BodyHash
+`06e724c4360757768d041dba50ee530a6d77c3cd279865dae9ad3c928b53535f`.
+The restored O0 and O3 builds reproduce the exact receipts. A runner
+links the checked generated Rust in the same unit to construct the
+private allocation and exercises 1,166 cases per build, including full
+buffers, observable preservation on refusal and every byte value.
+
+For the original `stdlib.to_vec` and `stdlib.extend_from_slice` providers,
+MCP stages both original generic prototypes and contracts. Authoring the
+actual bodies refuses at `Vector<T>` and `Unit`, respectively. The
+specialized call requires the generic signature hash. The bounded append
+uses the already specified allocation operations. The generic vector
+append still needs native and proof lowering of its reservation and
+clone operations before specialized call admission.
+
+```sh
+for test in unified_guarded_byte_range_e2e unified_stdlib_bounded_append_e2e; do
+  for store in file sqlite; do
+    RUSTUP_TOOLCHAIN=1.85.1 python3 -B "draft/build/server/tests/$test.py" draft/build/server/target/debug/llmlang-server --state-store "$store"
+  done
 done
 ```
 
