@@ -360,9 +360,16 @@ fn load_publication(name: &str) -> Result<(Program, String)> {
     Ok((program, id))
 }
 
+struct ConvertedProvider {
+    program: Program,
+    mapping: Value,
+    archive: PathBuf,
+    _state: tempfile::TempDir,
+}
+
 /// Exercise the real offline conversion and load its result. Only the
 /// provider is converted. RF-15 still blocks publication of the consumer.
-fn convert_provider(old_id: &str) -> Result<(Program, Value)> {
+fn convert_provider(old_id: &str) -> Result<ConvertedProvider> {
     let directory = tests::private_state_directory();
     let mut server = Server::open_with_store(directory.path(), StateStore::File)?;
     let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages/builtin");
@@ -394,7 +401,13 @@ fn convert_provider(old_id: &str) -> Result<(Program, Value)> {
     }
     check_mapping(&mapping, old_id, &provider)?;
     publication::check_import(&reopened, &provider)?;
-    Ok((provider, mapping))
+    let archive = reopened.package_path(&provider)?;
+    Ok(ConvertedProvider {
+        program: provider,
+        mapping,
+        archive,
+        _state: directory,
+    })
 }
 
 fn check_mapping(mapping: &Value, previous: &str, provider: &Program) -> Result<()> {
@@ -451,8 +464,8 @@ fn evaluate_inner(package: &Package, controls: bool) -> Result<Evidence> {
     let mut identities = BTreeMap::new();
     let mut functions = BTreeMap::new();
     let mut hashes = BTreeMap::new();
-    let (converted, mapping) = convert_provider(&builtin_id)?;
-    let provider = Provider::from_program(&converted)?;
+    let converted = convert_provider(&builtin_id)?;
+    let provider = Provider::from_program(&converted.program)?;
     let mut rows = BTreeMap::new();
     let mut modes = BTreeMap::new();
     let mut numbers = BTreeSet::new();
@@ -483,9 +496,9 @@ fn evaluate_inner(package: &Package, controls: bool) -> Result<Evidence> {
             }),
         );
         functions.insert(id.clone(), function);
-        check_selection(&provider, &mapping, "builtin.syscall", &witness.primitive)?;
+        check_selection(&provider, &converted.mapping, "builtin.syscall", &witness.primitive)?;
         if let Some(trap) = &witness.trap {
-            check_selection(&provider, &mapping, "builtin.trap", trap)?;
+            check_selection(&provider, &converted.mapping, "builtin.trap", trap)?;
         }
         assert!(
             numbers.insert(witness.number),
@@ -535,7 +548,7 @@ fn evaluate_inner(package: &Package, controls: bool) -> Result<Evidence> {
         "canonical_identities": identities, "candidate_catalog_digest": candidate,
         "schema": SCHEMA, "historical_catalog": catalog, "modes": modes,
         "package_snapshot": syscalls_id, "historical_provider_snapshot": builtin_id,
-        "provider_version": Server::unified_version_hash(&converted)?,
+        "provider_version": Server::unified_version_hash(&converted.program)?,
         "selected_implementations": provider.selected, "rows": rows,
     });
     Ok(Evidence { hashes, report })
@@ -561,7 +574,11 @@ fn all_shipped_syscall_consumers_agree_with_the_registered_boundaries() -> Resul
 #[test]
 fn candidate_distinguishes_adapter_changes_and_rejects_noncanonical_transfers() -> Result<()> {
     let (_, builtin_id) = load_publication(BUILTIN)?;
-    let (mut converted, mapping) = convert_provider(&builtin_id)?;
+    let ConvertedProvider {
+        program: mut converted,
+        mapping,
+        ..
+    } = convert_provider(&builtin_id)?;
     for field in [
         "package",
         "old_snapshot_id",

@@ -256,10 +256,11 @@ pub(super) fn replay(
     source: &Program,
     facts: Package,
     functions: &BTreeMap<String, SemanticFunction>,
-    converted: &Program,
+    conversion: &ConvertedProvider,
     provider: &Provider,
     controls: bool,
 ) -> Result<(String, Value)> {
+    let converted = &conversion.program;
     let directory = tests::private_state_directory();
     let mut server = Server::open(directory.path())?;
     let id = catalog_key(converted)?;
@@ -321,7 +322,9 @@ pub(super) fn replay(
                 && call.qualified_interface == "builtin.syscall"
                 && pin == &provider.selected["builtin.syscall"]));
         #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
-        native::adapter_probe::compile_bound(source, functions, converted, &ordinary.links)?;
+        native::adapter_probe::compile_bound(
+            source, functions, converted, &ordinary.links, &conversion.archive,
+        )?;
         // All sites reach the scalar gate, which cannot prove either
         // primitive. The separate assumption replay does not grant a proof.
         let gate = dependency_upgrade::check(&server, &program, "")?.unwrap();

@@ -44,6 +44,7 @@ pub(crate) fn compile_bound(
     functions: &BTreeMap<String, SemanticFunction>,
     converted: &Program,
     links: &Links,
+    provider_archive: &Path,
 ) -> Result<()> {
     let catalog = Server::native_catalog(converted)?;
     let binding = catalog
@@ -82,6 +83,7 @@ pub(crate) fn compile_bound(
     }
 
     let mut emitted = BTreeSet::new();
+    let mut io = BTreeMap::new();
     for (export, entry) in Server::native_catalog(source)? {
         let (_, old) = entry.select(LINUX_X86_64, &source.tables["functions"])?;
         let function = functions
@@ -115,6 +117,16 @@ pub(crate) fn compile_bound(
         assert_eq!(item.sig.inputs.len(), arity);
         assert!(matches!(item.vis, syn::Visibility::Public(_)) && item.sig.unsafety.is_some());
         output.source.push_str(&wrapper);
+        if matches!(name, "read" | "write") {
+            assert_eq!(number, u16::from(name == "write"));
+            assert_eq!(arity, 3);
+            io.insert(name.to_owned(), (symbol.clone(), wrapper));
+            let key = links.keys().find(|(id, _)| id == &function.impl_hash).unwrap();
+            let (_, trap) =
+                catalog["builtin.trap"].select(LINUX_X86_64, &converted.tables["functions"])?;
+            let swapped = Links::from([(key.clone(), trap.into())]);
+            assert!(ordinary(function, &swapped, &binding.pin, selected).is_err());
+        }
         if emitted.len() == 1 {
             assert!(ordinary(function, &Links::new(), &binding.pin, selected).is_err());
             let key = links.keys().find(|(id, _)| id == &function.impl_hash).unwrap();
@@ -147,5 +159,78 @@ pub(crate) fn compile_bound(
         compile(&output, &path, LINUX_X86_64, false, optimize, None)?;
         assert!(fs::metadata(path)?.len() > 0);
     }
+    exercise_io(provider_archive, &binding.pin.version_hash, &target, &io)
+}
+
+/// Restore the actual converted provider in a cold catalog. The consumer
+/// below is only a native observation harness for two canonical adapters.
+/// It does not publish them or take the dependent-buffer checks out of SPG.
+fn exercise_io(
+    archive: &Path,
+    version: &str,
+    target: &syn::Ident,
+    io: &BTreeMap<String, (syn::Ident, String)>,
+) -> Result<()> {
+    let directory = crate::tests::private_state_directory();
+    let mut server = Server::open(directory.path())?;
+    assert!(server.state.snapshots.is_empty());
+    let restored = server.call("import_package", json!({"path": archive}))?;
+    assert_eq!(restored["package_name"], BUILTIN);
+    assert_eq!(restored["version_hash"], version);
+    assert_eq!(restored["imports"], json!({}));
+
+    let wrong = server.call("build_package", json!({
+        "package_name": BUILTIN, "target": "linux-x86_64",
+        "expected_version_hash": "00".repeat(32), "expected_imports": {},
+    })).unwrap_err();
+    assert_eq!(wrong.code, "MissingDependency", "{wrong}");
+    let built = server.call("build_package", json!({
+        "package_name": BUILTIN, "target": "linux-x86_64",
+        "expected_version_hash": version, "expected_imports": {},
+    }))?;
+    assert_eq!(built["exports"]["builtin.syscall"], target.to_string());
+    assert_eq!(built["build_inputs"]["version_hash"], version);
+    let artifact = built["artifact"].as_str().ok_or_else(|| validation("missing builtin artifact"))?;
+    let (read, read_wrapper) = &io["read"];
+    let (write, write_wrapper) = &io["write"];
+    let source = directory.path().join("io-probe.rs");
+    let output = directory.path().join("io-probe");
+    let driver = quote! {
+        use std::io::{Read, Write};
+        use std::net::Shutdown;
+        use std::os::{fd::AsRawFd, unix::net::UnixStream};
+        use llmlang_native::#target;
+
+        fn main() {
+            let (adapter, mut peer) = UnixStream::pair().unwrap();
+            let deadline = Some(std::time::Duration::from_secs(2));
+            adapter.set_read_timeout(deadline).unwrap();
+            peer.set_read_timeout(deadline).unwrap();
+            let fd = adapter.as_raw_fd() as usize;
+            let sent = b"\x00LLMLang\xff";
+            assert_eq!(unsafe { #write(fd, sent.as_ptr() as usize, sent.len()) }, sent.len() as isize);
+            let mut received = [0; 9];
+            peer.read_exact(&mut received).unwrap();
+            assert_eq!(&received, sent);
+
+            peer.write_all(b"\xffread\x00").unwrap();
+            peer.shutdown(Shutdown::Write).unwrap();
+            let mut buffer = [0xcc; 9];
+            assert_eq!(unsafe { #read(fd, buffer.as_mut_ptr() as usize, 6) }, 6);
+            assert_eq!(&buffer, b"\xffread\x00\xcc\xcc\xcc");
+            assert_eq!(unsafe { #read(fd, buffer.as_mut_ptr() as usize, 6) }, 0);
+            assert_eq!(unsafe { #write(u32::MAX as usize, sent.as_ptr() as usize, sent.len()) }, -9);
+            assert_eq!(unsafe { #read(u32::MAX as usize, buffer.as_mut_ptr() as usize, 6) }, -9);
+            assert_eq!(&buffer, b"\xffread\x00\xcc\xcc\xcc");
+        }
+    };
+    fs::write(&source, format!("{read_wrapper}\n{write_wrapper}\n{driver}"))?;
+    let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
+    run_build_tool(Command::new(rustc).args([
+        "--edition=2021", "--target", "x86_64-unknown-linux-gnu",
+        "--extern", &format!("llmlang_native={artifact}"),
+    ]).arg(source).arg("-o").arg(&output))?;
+    let observed = Command::new(output).output()?;
+    assert!(observed.status.success(), "{}", String::from_utf8_lossy(&observed.stderr));
     Ok(())
 }

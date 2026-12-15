@@ -188,8 +188,8 @@ do not block regeneration of current development packages.
 | 123 | Update builtin for the new profile with new identities and content-addressed publication. Use the supported migrator for release transitions. Agents regenerate development packages with the current tools. | The new-profile builtin builds, verifies and publishes. | PARTIAL | The registered wrappers lower and publish in the fixture with recorded primitive assumptions. The active builtin package still has its V15 manifest. [lib.rs](draft/src/server/lib.rs) `unified_builtin_wrappers_author_verify_publish_and_lower_without_scalar_substitution` [manifest.json](draft/packages/builtin/manifest.json) | 122 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
 | 124 | Migrate the syscalls package and required Linux-specific dependencies. Use the new IMPORTS and exact VersionHash values. | The new-profile Linux backend builds and verifies. | PARTIAL | All 358 projections and 359 obligations agree offline and 355 ordinary wrappers compile. Catalog admission and verification of the non-scalar sites still block publication. [closure.rs](draft/src/server/syscall_projection/closure.rs) [check_syscall_projections.py](tools/check_syscall_projections.py) | 123 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
 | 125 | Migrate the darwin_io package and required macOS-specific dependencies. Use foreign declarations with callingConvention and the new native resolver. | The new-profile macOS backend builds and verifies. | PARTIAL | All ten [Darwin declaration checks](#darwin-declarations-and-simd-store-boundary-018-125) preserve their signatures and resolve to the exact System slot. All ten ABI model results agree with the reference under Darwin formula 2. The [separate unified System smoke](#unified-system-smoke-and-clean-git-stage-0-125-128) awaits Apple Silicon. [tests.rs](draft/src/server/migration/tests.rs) `the_shipped_darwin_io_converts_with_its_foreign_contract_rules` [manifest.json](draft/packages/darwin_io/manifest.json) | 124 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
-| 126 | Migrate stdlib to the new profile. Preserve separate Linux and macOS target bindings. Remove manifest.dependencies from the new stdlib and use IMPORTS. | stdlib has a content-addressed version and correct target-reachable dependencies. | PARTIAL | A [regenerated public stdlib leaf](#active-stdlib-digit-leaf-on-linux-126) builds through an exact unified package pin and agrees with the shipped Linux implementation on every byte. The full active stdlib and its target-specific dependency closures still require regeneration. [manifest.json](draft/packages/stdlib/manifest.json) | 125 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
-| 127 | Migrate the remaining active packages, fixtures, examples and programs in dependency-graph order. Leave historical archive packages unchanged. | All supported active packages are compatible with the new profile. | NOT VERIFIED | All ten active package and ten example manifests still use V15 or V17. No complete publication of this set under the new profile was demonstrated. [package_equivalence_snapshot.json](draft/build/server/tests/fixtures/package_equivalence_snapshot.json) [check_unified_coverage.py](tools/check_unified_coverage.py) | 126 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
+| 126 | Migrate stdlib to the new profile. Preserve separate Linux and macOS target bindings. Remove manifest.dependencies from the new stdlib and use IMPORTS. | stdlib has a content-addressed version and correct target-reachable dependencies. | PARTIAL | A [regenerated public stdlib leaf](#active-stdlib-digit-leaf-on-linux-126) builds through an exact unified package pin and agrees with the shipped Linux implementation on every byte. The [Linux I/O witness](#linux-read-and-write-dependency-boundary-126-127) reaches the exact unified builtin in the private comparison harness. The full active stdlib and its target-specific dependency closures still require regeneration. [manifest.json](draft/packages/stdlib/manifest.json) | 125 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
+| 127 | Migrate the remaining active packages, fixtures, examples and programs in dependency-graph order. Leave historical archive packages unchanged. | All supported active packages are compatible with the new profile. | NOT VERIFIED | All ten active package and ten example manifests still use V15 or V17. The [shipped Linux hello-world](#linux-read-and-write-dependency-boundary-126-127) runs from a cold catalog; its unchanged entry stops at retained stdlib package requirements in unified authoring. [package_equivalence_snapshot.json](draft/build/server/tests/fixtures/package_equivalence_snapshot.json) [check_unified_coverage.py](tools/check_unified_coverage.py) | 126 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
 | 128 | Run a complete bootstrap from a clean environment, restoring SPG from Git without a prepopulated external KV store or stale cache. | All required data is restored from the repository. Bootstrap is reproducible. | NOT VERIFIED | A [clean Git Stage 0 run](#unified-system-smoke-and-clean-git-stage-0-125-128) built the current kernels and reproduced the scalar conformance publication in new stores. The full unified toolchain bootstrap remains open. [bootstrap_spg_framing_e2e.py](draft/build/server/tests/bootstrap_spg_framing_e2e.py) [bootstrap_lowering_e2e.py](draft/build/server/tests/bootstrap_lowering_e2e.py) | 127 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
 | 129 | **Integration testing.** Add an end-to-end Linux/macOS test for one stdlib consumer. Check open, read, write, close, cleanup and error handling. Remove the other platform's backend from each test environment. | Each target build runs without dependencies from the other platform. | PARTIAL | Linux omits the unavailable macOS slot. Native execution of the same stdlib file lifecycle on both targets remains open. [lib.rs](draft/src/server/lib.rs) `unified_linux_build_ignores_an_unavailable_macos_only_dependency` | 055,106,128 | integration, adversarial, performance and historical regression tests |
 | 130 | Test compatible and incompatible dependency updates end to end. Check the caller ImplHash, importing VersionHash, exact build inputs, caller proof and provider evidence independently. | Compatible updates are accepted and incompatible ones are blocked. Identities change exactly as specified by the ADRs. | PARTIAL | The [HTTP replacement test](draft/build/server/tests/unified_rebind.py) and [scalar gate](draft/src/server/dependency_upgrade.rs) check reuse and rollback. Non-scalar checks remain open. | 129 | integration, adversarial, performance and historical regression tests |
@@ -885,6 +885,44 @@ cargo +1.85.1 build --locked --manifest-path draft/build/server/Cargo.toml --fea
 for store in file sqlite; do
   RUSTUP_TOOLCHAIN=1.85.1 python3 -B draft/build/server/tests/unified_stdlib_digit_e2e.py /tmp/llmlang-stdlib-conformance/debug/llmlang-server --state-store "$store"
 done
+```
+
+### Linux read and write dependency boundary (126, 127)
+
+The clean file-store [MCP test](draft/build/server/tests/active_linux_io_boundary_e2e.py)
+restores the checked-in builtin, syscalls, darwin_io and stdlib pins and
+then imports the shipped `0001-hello-world`. An empty store refuses the
+application with `MissingDependency`. The restored Linux executable calls
+`stdlib.io.stdout` and `stdlib.io.write_all`, writes the exact bytes
+`Hello, world!\n` and returns 0. Redirecting stdout to `/dev/full` produces
+exit 1. The test also checks that the kernel reports `ENOSPC` on that sink.
+
+Unified authoring of the unchanged application entry rejects its
+`stdlib.io` calls at retained package requirements. Unified authoring
+of the shipped `syscalls.write` signature and body with its exact
+builtin import rejects `AbiResult`. Both failures leave the workspace
+revision untouched. The ADR-059 comparison still rejects consumer
+publication and requires catalog approval.
+
+The [native comparison test](draft/src/server/native/adapter_probe.rs)
+restores the converted Protobuf builtin in a separate empty store and
+builds it through the active package endpoint at VersionHash
+`9f1f194d19b5acc849bc022326bd5ff6210c6e05c0633f99658793235d217264`.
+A wrong expected VersionHash fails with `MissingDependency`. The test
+links the existing canonical comparison wrappers for Linux `read` and
+`write` to that artifact using the selected `builtin.syscall` export.
+Substituting the trap implementation fails link validation for both.
+The private executable checks write count and exact peer bytes, read
+count and exact buffer bytes with untouched canaries, EOF returning
+zero, and raw `-EBADF` for each invalid-descriptor operation.
+
+This evidence leaves U126 partial and U127 open. The shipped application
+still uses the historical stdlib publication, and the native comparison
+wrappers remain private. No U018 body equivalence is added.
+
+```sh
+cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml --lib -- all_shipped_syscall_consumers_agree_with_the_registered_boundaries
+RUSTUP_TOOLCHAIN=1.85.1 python3 -B draft/build/server/tests/active_linux_io_boundary_e2e.py /tmp/llmlang-stdlib-conformance/debug/llmlang-server
 ```
 
 ## Publication membership inventory (019)
