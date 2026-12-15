@@ -16,9 +16,9 @@ use llmlang_spg::canonical_ast::{
 use quote::{quote, ToTokens};
 use std::{collections::BTreeMap, path::Path};
 
-const OWNER: &str = "bootstrap_spg_framing";
-const HEX: &str = "a4a69c6cb551d3c3675afeae00a15f7e6c730d00656da5b21c37ad2bcbbcbf2c";
-const IDENT: &str = "d16444f4ae7ba772dd8ad237363cf1e5efdeda15c902ee6164f9dbe9c275a852";
+pub(super) const OWNER: &str = "bootstrap_spg_framing";
+pub(super) const HEX: &str = "a4a69c6cb551d3c3675afeae00a15f7e6c730d00656da5b21c37ad2bcbbcbf2c";
+pub(super) const IDENT: &str = "d16444f4ae7ba772dd8ad237363cf1e5efdeda15c902ee6164f9dbe9c275a852";
 const CONTRACT: &str = "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509";
 
 fn check_edges(package: &Package, calls: &obligations::CallsByCaller) -> Result<()> {
@@ -49,16 +49,7 @@ fn check_edges(package: &Package, calls: &obligations::CallsByCaller) -> Result<
     Ok(())
 }
 
-fn lower(package: &Package) -> Result<native::Output> {
-    let program = shipped(OWNER, package)?;
-    let dir = super::tests::private_state_directory();
-    let mut server = Server::open(dir.path())?;
-    for name in ["builtin", "syscalls", "darwin_io", "stdlib"] {
-        let (dependency, id) = Server::load_snapshot(&Path::new(PACKAGES).join(name))?;
-        server.state.snapshots.insert(id, dependency);
-    }
-    let linked = server.combined_package(&program)?;
-    let bindings = server.native_catalogs(&program)?;
+fn check_validators(package: &Package, bindings: &native::CallBindings) -> Result<()> {
     for (id, expected) in [(HEX, "(value: ByteSlice) -> Bool"), (IDENT, "(name: ByteSlice, mixed_case: Bool) -> Bool")]
     {
         let row = package.tables["functions"].get(id).ok_or_else(|| validation("missing framing validator"))?;
@@ -69,19 +60,42 @@ fn lower(package: &Package) -> Result<native::Output> {
             || row["provided_contract_hash"] != CONTRACT
             || changes::function_identity(&signature.typed, &row["canonical_body"], CONTRACT, ("", ""))? != id
             || package.tables["bindings"].values().any(|row| row["impl_hash"] == id)
-            || !native::slice_len_is_intrinsic(&program.manifest.language_version, visible)
+            || !native::slice_len_is_intrinsic(&package.manifest.language_version, visible)
         {
             return Err(validation(format!("changed private validator {id}")));
         }
     }
-    let main = format!("{OWNER}.main");
+    Ok(())
+}
+
+pub(super) struct Bootstrap {
+    pub output: native::Output,
+    pub linked: Package,
+    pub root: String,
+    pub bindings: native::CallBindings,
+}
+
+pub(super) fn lower_entry(owner: &str, package: &Package) -> Result<Bootstrap> {
+    let program = shipped(owner, package)?;
+    let dir = super::tests::private_state_directory();
+    let mut server = Server::open(dir.path())?;
+    for name in ["builtin", "syscalls", "darwin_io", "stdlib"] {
+        let (dependency, id) = Server::load_snapshot(&Path::new(PACKAGES).join(name))?;
+        server.state.snapshots.insert(id, dependency);
+    }
+    let linked = server.combined_package(&program)?;
+    let bindings = server.native_catalogs(&program)?;
+    if owner == OWNER {
+        check_validators(package, &bindings)?;
+    }
+    let main = format!("{owner}.main");
     let catalog = Server::native_catalog(&program)?;
     let (_, root) = catalog
         .get(&main)
-        .ok_or_else(|| validation("missing framing entry"))?
+        .ok_or_else(|| validation("missing bootstrap entry"))?
         .select(native::LINUX_X86_64, &package.tables["functions"])?;
     let output = native::lower(
-        OWNER,
+        owner,
         &linked,
         &BTreeMap::from([(main, root.to_owned())]),
         &bindings,
@@ -92,21 +106,25 @@ fn lower(package: &Package) -> Result<native::Output> {
         None,
     )?;
     if !output.executable || !output.calls.contains_key(root) {
-        return Err(validation("missing framing entry point"));
+        return Err(validation("missing bootstrap entry point"));
     }
+    Ok(Bootstrap { output, linked, root: root.to_owned(), bindings })
+}
+
+fn lower(package: &Package) -> Result<native::Output> {
+    let output = lower_entry(OWNER, package)?.output;
     check_edges(package, &output.calls)?;
     Ok(output)
 }
 
-fn emitted<'a>(file: &'a syn::File, id: &str) -> Result<&'a syn::ItemFn> {
-    let symbol = native::source_symbol(id);
+pub(super) fn emitted(file: &syn::File, symbol: syn::Ident) -> Result<&syn::ItemFn> {
     let mut items = file.items.iter().filter_map(|item| match item {
         syn::Item::Fn(item) if item.sig.ident == symbol => Some(item),
         _ => None,
     });
     match (items.next(), items.next()) {
         (Some(item), None) => Ok(item),
-        _ => Err(validation(format!("missing or duplicated private validator {id}"))),
+        _ => Err(validation(format!("missing or duplicated source function {symbol}"))),
     }
 }
 
@@ -227,7 +245,7 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
     [HEX, IDENT]
         .into_iter()
         .map(|id| {
-            let old = historical(id, emitted(&file, id)?)?;
+            let old = historical(id, emitted(&file, native::source_symbol(id))?)?;
             Ok((id.to_owned(), hashes(package, id, &old)?))
         })
         .collect()
@@ -260,7 +278,7 @@ fn changed_bounds_alphabet_case_or_call_edges_are_rejected() -> Result<()> {
         (IDENT, quote!(i > 0), quote!(i >= 0)),
         (IDENT, quote!(name[i]), quote!(name[0])),
     ] {
-        let source = emitted(&file, id)?.to_token_stream().to_string();
+        let source = emitted(&file, native::source_symbol(id))?.to_token_stream().to_string();
         let changed = source.replace(&from.to_string(), &to.to_string());
         assert_ne!(source, changed, "{from}");
         let item = syn::parse_str(&changed).map_err(validation)?;

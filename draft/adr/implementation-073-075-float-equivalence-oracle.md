@@ -289,6 +289,17 @@ and reproduce the caller's verification context. The canonical body's
 decoded scalar IR must match the historical proof input, including
 the early return and the order of the four arguments.
 
+The [bootstrap call test](../src/server/bootstrap_calls.rs) checks
+site multiplicity independently of the resolved edge set. Match the
+operands and traversal order of the private validator calls and each
+reachable `stdlib.to_vec` call against the historical emitter. Check
+the shared slice adaptation, the generic clone loop, the owned vector
+result and the exact failure path. Reconstruct the stored obligations
+for every caller, including private code outside the emitted closure.
+An unreachable site has no emission evidence. The scalar package call
+cannot encode the generic signature or the change in ownership, so
+these checks alone cannot change a caller's classification.
+
 Each unresolved bootstrap row also records a `callable_probe`. It
 contains the first diagnostic from the callable projection, including
 the source location when available, or the candidate BodyHash if that

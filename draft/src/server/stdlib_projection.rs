@@ -24,7 +24,7 @@ const WRITE: &str = "stdlib.write_decimal_digits";
 const DIGITS: &str = "19118acf82c50d9d93ef61edfa7ff6214802e41a48c66f5e6b06f085856afc2a";
 const DIGIT_TYPE: &str = "0704a5da3b5c5109d302c5f627cef74c509602d4536b0fc7907f0bb7b396b63a";
 
-fn module<'a>(items: &'a [syn::Item], name: &str) -> Result<&'a [syn::Item]> {
+pub(super) fn module<'a>(items: &'a [syn::Item], name: &str) -> Result<&'a [syn::Item]> {
     let mut modules = items.iter().filter_map(|item| match item {
         syn::Item::Mod(m) if m.ident == name => Some(m),
         _ => None,
@@ -35,7 +35,7 @@ fn module<'a>(items: &'a [syn::Item], name: &str) -> Result<&'a [syn::Item]> {
     }
 }
 
-fn require_item(items: &[syn::Item], expected: proc_macro2::TokenStream) -> Result<()> {
+pub(super) fn require_item(items: &[syn::Item], expected: proc_macro2::TokenStream) -> Result<()> {
     let expected = expected.to_string();
     if items
         .iter()

@@ -1820,7 +1820,11 @@ admission unchanged.
 
 The bootstrap comparison reaches private validators from the published
 reader entry point and checks their incoming obligations without adding
-exports. For the balance example it retains the exact scalar helper
+exports. It compares each emitted call site separately from the distinct
+obligations per caller. For the generic `stdlib.to_vec` it checks the
+historical slice borrow and owned result. The canonical package call
+still requires scalar parameters and a scalar result. For the balance
+example the comparison retains the exact scalar helper
 reference and checks that decoding the canonical body recovers the
 historical proof input. A diagnostic or single candidate hash for a
 remaining bootstrap row cannot establish equivalence.

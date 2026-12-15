@@ -58,10 +58,12 @@ def bootstrap_gaps(inventory):
         probe = row.get("callable_probe")
         if isinstance(probe, dict) and len(probe) == 1:
             reason = probe.get("diagnostic")
-            if isinstance(reason, str) and reason.strip():
+            if isinstance(reason, str):
                 # The per-body record retains the source location.
-                diagnostics[re.sub(r"^callable body line \d+, column \d+: ", "", reason)] += 1
-                continue
+                message = re.sub(r"^callable body line \d+, column \d+:", "", reason).strip()
+                if message:
+                    diagnostics[message] += 1
+                    continue
             digest = probe.get("body_hash")
             if isinstance(digest, str) and re.fullmatch("[0-9a-f]{64}", digest):
                 candidates.append({"package": row["package"], "impl_hash": row["impl_hash"], "body_hash": digest})

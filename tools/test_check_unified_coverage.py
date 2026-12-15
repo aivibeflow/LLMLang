@@ -50,6 +50,7 @@ class CoverageTests(unittest.TestCase):
         for bad in [gap, dict(self.row, callable_probe={"diagnostic": "unexpected"}),
                     dict(gap, callable_probe={"body_hash": "bad"}),
                     dict(gap, callable_probe={"diagnostic": ""}),
+                    dict(gap, callable_probe={"diagnostic": "callable body line 1, column 2:  "}),
                     dict(gap, callable_probe={"diagnostic": "missing", "body_hash": "ad" * 32})]:
             with self.assertRaisesRegex(ValueError, "bootstrap probe"):
                 bootstrap_gaps([bad])

@@ -51,6 +51,8 @@ mod layout_projection;
 #[cfg(test)]
 mod framing_projection;
 #[cfg(test)]
+mod bootstrap_calls;
+#[cfg(test)]
 mod balance_projection;
 mod native_region;
 mod native_constant;
