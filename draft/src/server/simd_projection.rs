@@ -363,3 +363,75 @@ fn emitted_simd_leaves_preserve_shapes_instructions_and_operand_slots() -> Resul
     }
     Ok(())
 }
+
+#[test]
+fn libm_size_cast_restamp_preserves_bodies_and_leaves_unified_admission_closed() -> Result<()> {
+    let (shipped, _) = Server::load_snapshot(&Path::new(PACKAGES).join("libm"))?;
+    let package = shipped.package();
+    let (exports, emitted_source) = lower(&package)?;
+    let file = syn::parse_file(&emitted_source.source).map_err(validation)?;
+    vector_runtime(&file.items)?;
+    let store = super::tests::private_state_directory();
+    let mut server = Server::open(store.path())?;
+    let workspace = server.call("create_package", serde_json::json!({
+        "name": "libm",
+        "language_version": package.manifest.language_version,
+        "unified": true,
+    }))?;
+
+    let catalog = Server::native_catalog(&shipped)?;
+    for (name, op) in [
+        ("libm.simd_shuffle_i32x4", Shuffle),
+        ("libm.simd_shufps_bits_i32x4", Shufps),
+    ] {
+        let id = &exports[name];
+        let row = &package.tables["functions"][id];
+        let signature = package.function_signature(row).map_err(validation)?;
+        let original = row["canonical_body"].as_str().unwrap();
+        let restamped = super::size_spelling::restamp_source(original)?;
+        assert_eq!(restamped.matches("as USize").count(), 4);
+        assert!(!restamped.contains("Usize"));
+
+        let function = emitted(&file, native::source_symbol(id))?;
+        let reference = historical(function, op, I32, 4)?;
+        let projected = callable_source::project_with_usize_index(
+            &package, signature.clone(), &restamped,
+        )?;
+        assert_eq!(projected, reference, "{name}");
+        let body_hash = reference.body_hash().map_err(validation)?;
+        assert_eq!(projected.body_hash().map_err(validation)?, body_hash, "{name}");
+        assert!(callable_source::project_callable_source(
+            &package, signature.clone(), &restamped,
+        ).is_err(), "the historical reader must not switch source spelling");
+        for wrong in ["Usize", "U64", "ISize", "usize"] {
+            assert!(callable_source::project_with_usize_index(
+                &package, signature.clone(), &restamped.replacen("as USize", &format!("as {wrong}"), 1),
+            ).is_err(), "{name}: {wrong}");
+        }
+        let changed = restamped.replacen("control >> 2u8", "control >> 4u8", 1);
+        assert_ne!(changed, restamped);
+        let changed = callable_source::project_with_usize_index(&package, signature, &changed)?;
+        assert_ne!(changed.body_hash().map_err(validation)?, body_hash);
+
+        let binding = &catalog[name];
+        assert_eq!(binding.pin.required_contract_hash, row["provided_contract_hash"]);
+        let signature_hash = row["function_signature_hash"].as_str().unwrap();
+        let signature = &package.tables["function_signatures"][signature_hash]["function_signature_content"];
+        let refused = server.call("apply_change_set", serde_json::json!({
+            "workspace_id": workspace["workspace_id"], "expected_revision": 0, "idempotency_key": name,
+            "operations": [
+                {"op":"put_contract","id":"plain","rules":[]},
+                {"op":"put_function","id":"candidate","signature":signature,"canonical_body":restamped,
+                 "arch":row["arch"],"os":row["os"],"provided_contract":{"local":"plain"}},
+            ],
+        })).unwrap_err();
+        assert_eq!(refused.code, "InvalidArguments");
+        assert_eq!(refused.message, "the unified profile does not admit the Vector<I32,4> type");
+        println!("{name} {body_hash} {}", binding.pin.interface_hash);
+    }
+    let unchanged = server.call("inspect_workspace", serde_json::json!({
+        "workspace_id": workspace["workspace_id"],
+    }))?;
+    assert_eq!(unchanged["revision"], 0);
+    Ok(())
+}

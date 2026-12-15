@@ -73,7 +73,7 @@ pub(super) fn project_callable_source(
     signature: llmlang_spg::FunctionSignature,
     source: &str,
 ) -> Result<canonical::ScalarBody> {
-    project_body(package, signature, source, &BTreeMap::new(), false)
+    project_body(package, signature, source, &BTreeMap::new(), false, "Usize")
 }
 
 /// The caller supplies only exact requirements resolved for its dependency
@@ -85,7 +85,18 @@ pub(super) fn project_with_imports(
     source: &str,
     imports: &BTreeMap<String, canonical::PackageCall>,
 ) -> Result<canonical::ScalarBody> {
-    project_body(package, signature, source, imports, true)
+    project_body(package, signature, source, imports, true, "Usize")
+}
+
+/// Compare a restamped SIMD index cast. The ordinary source path continues
+/// to expect the spelling of its source edition.
+#[cfg(test)]
+pub(super) fn project_with_usize_index(
+    package: &Package,
+    signature: llmlang_spg::FunctionSignature,
+    source: &str,
+) -> Result<canonical::ScalarBody> {
+    project_body(package, signature, source, &BTreeMap::new(), false, "USize")
 }
 
 fn project_body(
@@ -94,6 +105,7 @@ fn project_body(
     source: &str,
     imports: &BTreeMap<String, canonical::PackageCall>,
     bootstrap_comparison: bool,
+    size_cast: &'static str,
 ) -> Result<canonical::ScalarBody> {
     if package.manifest.language_version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
         && !llmlang_spg::supports_simd(&package.manifest.language_version)
@@ -200,7 +212,7 @@ fn project_body(
     };
     let syntax: Block = syn::parse_str(source).map_err(|error| diagnostic(error.span(), error))?;
     let mut lower = Lower {
-        package, imports, bootstrap_comparison, callable_kind: kind, closure_depth: 0, owner_context: None,
+        package, imports, bootstrap_comparison, size_cast, callable_kind: kind, closure_depth: 0, owner_context: None,
         slots: vec![slots], records, result: result.clone(), error: None,
         callable_effects, type_parameters,
     };
@@ -363,6 +375,7 @@ fn direct_callee(package: &Package, implementation: &str, required: &str) -> Res
 
 struct Lower<'a> {
     bootstrap_comparison: bool,
+    size_cast: &'static str,
     package: &'a Package,
     imports: &'a BTreeMap<String, canonical::PackageCall>,
     callable_kind: ScalarCallableKind,
@@ -1163,7 +1176,7 @@ impl Lower<'_> {
             // Keep the index type distinct from U64 and reject other casts.
             Expr::Cast(cast) if cast.attrs.is_empty()
                 && matches!(cast.ty.as_ref(), syn::Type::Path(p)
-                    if p.qself.is_none() && p.path.is_ident("Usize")) => {
+                    if p.qself.is_none() && p.path.is_ident(self.size_cast)) => {
                 let (operand, ty) = self.expr(&cast.expr)?;
                 if ty != BodyType::Scalar(ScalarType::U8) {
                     let why = if self.bootstrap_comparison && ty == BodyType::Scalar(ScalarType::I32) {

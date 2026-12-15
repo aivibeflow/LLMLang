@@ -1150,7 +1150,12 @@ first failure for each closure. The blockers include proven Darwin
 system linkage, the trusted historical syscall catalog, the unadmitted
 `F8E4M3FN` type surface and the legacy structure projection. These
 failures leave the historical snapshots and copied package bytes
-untouched. U149 remains partial.
+untouched. The [libm follow-up](review/2026-12-15-u149.md#linux-build-reachability-and-libm-follow-up)
+checks the two restamped shuffle bodies against the historical Linux
+emitter and records their separate unified authoring refusal.
+ADR-073 allows omission of an unreachable backend during a target
+build of an admitted package. The offline publication path still
+requires the whole declared stdlib closure. U149 remains partial.
 
 ### Exact F80 call with distinct contracts (018, 130)
 

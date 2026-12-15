@@ -174,6 +174,15 @@ fn spelling_edits(source: &str) -> Result<(Vec<(Range<usize>, String)>, usize)> 
     Ok((edits, literals))
 }
 
+/// Apply the same type-token edit used by the closure map to a leaf witness.
+pub(super) fn restamp_source(source: &str) -> Result<String> {
+    let (edits, literals) = spelling_edits(source)?;
+    if literals != 0 {
+        return Err(validation("size spelling in a source literal requires review"));
+    }
+    Ok(apply_edits(source, edits))
+}
+
 fn signatures(package: &Package, staged: &mut Package) -> Result<BTreeMap<String, String>> {
     let mut mapping = BTreeMap::new();
     for (old, row) in &package.tables["function_signatures"] {
