@@ -267,3 +267,80 @@ fn proposed_range_if_preserves_single_read_and_fallback_in_the_byte_domain() {
         assert_eq!(run(byte, true), expected, "proposed byte {byte}");
     }
 }
+
+#[test]
+fn exact_framing_binary_search_projects_the_shared_window_and_loop_measure() -> Result<()> {
+    use super::{native_projection::PACKAGES, Server};
+    use llmlang_spg::canonical_ast::BOOTSTRAP_LENGTH_CONTRACT;
+    use serde_json::{json, Value};
+
+    const SEARCH: &str = "39f16c96899a3bc4e62b6244e69dcf4cc3a2b264e86d516ed3d883c6cb0c23fa";
+    let package = Server::load_snapshot(
+        &std::path::Path::new(PACKAGES).join(framing_projection::OWNER),
+    )?.0.package();
+    let row = &package.tables["functions"][SEARCH];
+    let signature = package.function_signature(row).map_err(validation)?;
+    let source = row["canonical_body"].as_str().expect("historical search source");
+    let project = |source: &str| callable_source::project_with_imports(
+        &package, signature.clone(), source, &Default::default(),
+    );
+    let projected = project(source)?;
+    let binding = |id| json!({"kind":"binding","id":id});
+    let word = |n: &str| json!({"kind":"integer","ty":"usize","value":n});
+    let arithmetic = |op: &str, left: Value, right: Value| {
+        json!({"kind":"checked_arithmetic","operator":op,"left":left,"right":right})
+    };
+    let compare = |op: &str, left: Value, right: Value| {
+        json!({"kind":"compare","operator":op,"left":left,"right":right})
+    };
+    let variable = |id, ty: &str, initializer: Value| {
+        json!({"kind":"let","id":id,"ty":ty,"initializer":initializer})
+    };
+    let assign = |id, value: Value| json!({"kind":"assign","place":{"kind":"local","id":id},"value":value});
+    let returning = |value| json!({"kind":"return","value":{"kind":"bool","value":value}});
+    let zero = json!({"kind":"integer","ty":"i32","value":"0"});
+    let expected = json!({"encoding_version":1,"body":{
+        "parameters":["Sequence<U8>","Sequence<U8>"], "result":"bool",
+        "statements":[
+            variable(2, "usize", word("0")),
+            variable(3, "usize", arithmetic("divide", json!({"kind":"slice_len","operand":binding(0)}), word("64"))),
+            {"kind":"while","condition":compare("less", binding(2), binding(3)),
+             "measure":{"counter":2,"bound":binding(3),"direction":"shrink_midpoint_interval"},
+             "body":[
+                variable(4, "usize", arithmetic("add", binding(2),
+                    arithmetic("divide", arithmetic("subtract", binding(3), binding(2)), word("2")))),
+                variable(5, "usize", arithmetic("multiply", binding(4), word("64"))),
+                variable(6, "i32", json!({"kind":"direct_call",
+                    "reference":{"impl_hash":ORDER,"required_contract_hash":BOOTSTRAP_LENGTH_CONTRACT},
+                    "signature":{"parameters":["Sequence<U8>","Sequence<U8>"],"argument_roles":["shared","shared"],"result":"i32"},
+                    "arguments":[{"kind":"range_slice","base":binding(0),"start":binding(5),
+                        "end":arithmetic("add", binding(5), word("64"))},binding(1)]
+                })),
+                {"kind":"if","condition":compare("less", binding(6), zero.clone()),
+                 "then_branch":[assign(2, arithmetic("add", binding(4), word("1")))],
+                 "else_branch":[{"kind":"if","condition":compare("greater", binding(6), zero),
+                    "then_branch":[assign(3, binding(4))],"else_branch":[returning(true)]}]}
+             ]},
+            returning(false)
+        ]
+    }});
+    let actual = serde_json::to_value(llmlang_spg::canonical_ast::AstEnvelope {
+        encoding_version: 1, body: projected.clone(),
+    })?;
+    assert_eq!(actual, expected);
+    assert_eq!(projected.body_hash().map_err(validation)?,
+        llmlang_spg::semantic_identity::body_hash(&expected).map_err(validation)?);
+    for changed in [
+        source.replace(BOOTSTRAP_LENGTH_CONTRACT, &"00".repeat(32)),
+        source.replace("start + 64", "start + 63"),
+        source.replace("low = middle + 1", "low = middle"),
+    ] {
+        assert!(project(&changed).is_err());
+    }
+    let changed = project(&source.replace("order < 0", "order <= 0"))?;
+    assert_ne!(changed.body_hash().map_err(validation)?, projected.body_hash().map_err(validation)?);
+
+    let bootstrap = framing_projection::lower_entry(framing_projection::OWNER, &package)?;
+    assert!(super::bootstrap_path::direct(&bootstrap, SEARCH, ORDER));
+    Ok(())
+}

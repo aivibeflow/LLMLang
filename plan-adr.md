@@ -109,6 +109,21 @@ unguarded read. Each replay restores a component publication into cold
 storage and checks matching O0/O3 receipts. These are isolated component
 publications and supply no new entries in the full shipped-body inventory.
 
+The framing binary search `39f16c96` has a complete candidate AST with
+the `high - low` measure and the exact borrowed call to `9923e5d4`. Its
+64-byte shared window, comparison order and branch updates match a
+separately built AST. Replacing the contract pin, changing the width, or
+omitting the increment on the low edge fails. The borrowed call remains
+comparison-only. The 41-byte status-update search also needs an exclusive
+reborrow and the status mutation in its full projection.
+
+Offline conversion of the actual historical builtin and foreign
+declarations now writes the named Protobuf body for the admitted syscall
+tail and foreign forms. The converted builtin retains its selected
+VersionHash and exact primitive reference. Its comparison harness resolves
+and exercises read/write against that restored provider. The dependent
+buffer and adapter publication guards still apply.
+
 Batch 2 follows batch 1. It covers (6) general memory and ownership,
 (7) numeric, bit and SIMD families, (8) callbacks, indirect calls and FFI,
 and (9) effects, coroutines and lifecycle. Batch 1 uses only the pieces of

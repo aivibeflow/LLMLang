@@ -53,7 +53,7 @@ impl Lower<'_> {
     }
 
     pub(super) fn borrowed_direct_call(
-        &self,
+        &mut self,
         call: &ExprCall,
         implementation: &str,
         required: &str,
@@ -84,7 +84,10 @@ impl Lower<'_> {
         let length_field = implementation == canonical::BOOTSTRAP_LENGTH_FIELD
             && required == canonical::BOOTSTRAP_LENGTH_CONTRACT
             && (kinds.as_slice(), result) == (&["ByteSlice", "Usize"][..], "Usize");
-        if !length_field && !matches!(
+        let framing_order = implementation == canonical::BOOTSTRAP_BYTE_ORDER
+            && required == canonical::BOOTSTRAP_LENGTH_CONTRACT
+            && (kinds.as_slice(), result) == (&["ByteSlice", "ByteSlice"][..], "I32");
+        if !length_field && !framing_order && !matches!(
             (kinds.as_slice(), result),
             (["ByteSlice", "ByteSlice"], "Bool" | "ByteVec")
                 | (["ByteSlice", "Usize", "ByteSlice"], "Usize")
@@ -106,8 +109,16 @@ impl Lower<'_> {
             return Err(diagnostic(call.span(), "direct call argument count mismatch"));
         }
         let mut arguments = Vec::new();
-        for ((operand, expected), role) in operands.iter().zip(parameters).zip(argument_roles) {
+        for (position, ((operand, expected), role)) in operands.iter().zip(parameters).zip(argument_roles).enumerate() {
             let operand = unparenthesized(operand);
+            if framing_order && position == 0 {
+                let (window, actual) = self.expr(operand)?;
+                if actual != *expected || !matches!(&window, AuthoredExpression::RangeSlice { end: Some(_), .. }) {
+                    return Err(diagnostic(operand.span(), "byte order requires a bounded shared signature window"));
+                }
+                arguments.push(window);
+                continue;
+            }
             if *role == ArgumentRole::Shared {
                 if let Some(bytes) = shared_byte_string(operand) {
                     arguments.push(AuthoredExpression::ByteString(bytes));

@@ -1792,11 +1792,16 @@ fn convert_local_source_body(
         }
         let body = unified_source::project_primitive(&source, &active.typed, &provided)?
             .ok_or_else(|| validation("missing registered Linux syscall body"))?;
-        return finish_local_conversion(tables, old_impl, &active_hash, provided, scope, body);
+        use quote::ToTokens;
+        let named: syn::Block = syn::parse_str(&source).map_err(validation)?;
+        let text = llmlang_spg::named_function_text::NamedFunctionText::from_syscall(
+            named.to_token_stream(), &provided,
+        ).map_err(validation)?;
+        return finish_local_conversion(tables, old_impl, &active_hash, provided, scope, body, Some(text));
     }
     if let Some(ast) = unified_source::project_primitive(&source, &signature.typed, &provided)
         .map_err(|error| unadmitted(old_impl, error.message))? {
-        return finish_local_conversion(tables, old_impl, &signature_hash, provided, scope, ast);
+        return finish_local_conversion(tables, old_impl, &signature_hash, provided, scope, ast, None);
     }
     // The callable-form boundary of the production authoring projection: the
     // total and overflow-option forms are outside the unified increment, so
@@ -1954,7 +1959,7 @@ fn convert_local_source_body(
         encoding_version: 1,
         body,
     })?;
-    finish_local_conversion(tables, old_impl, &signature_hash, provided, scope, ast)
+    finish_local_conversion(tables, old_impl, &signature_hash, provided, scope, ast, None)
 }
 
 /// BD-8: the projected body becomes the canonical AST envelope, the row is
@@ -1969,8 +1974,9 @@ fn finish_local_conversion(
     provided: String,
     scope: (&str, &str),
     ast: Value,
+    named_text: Option<llmlang_spg::named_function_text::NamedFunctionText>,
 ) -> Result<(String, Value)> {
-    let function = llmlang_spg::semantic_identity::SemanticFunction::new(
+    let mut function = llmlang_spg::semantic_identity::SemanticFunction::new(
         signature_hash,
         ast,
         &provided,
@@ -1978,6 +1984,7 @@ fn finish_local_conversion(
         scope.1,
     )
     .map_err(validation)?;
+    function.named_text = named_text;
     let new_impl = function.impl_hash.clone();
     let new_row = function.to_row().map_err(validation)?;
     let record = json!({
@@ -2092,7 +2099,7 @@ fn convert_foreign_declaration(
     // slot through `migrate_foreign_body`, so the envelope admission of the
     // candidate re-derives (FG-5).
     let ast = declaration.canonical_body().map_err(validation)?;
-    let function = llmlang_spg::semantic_identity::SemanticFunction::new(
+    let mut function = llmlang_spg::semantic_identity::SemanticFunction::new(
         &signature_hash,
         ast,
         &provided,
@@ -2100,6 +2107,10 @@ fn convert_foreign_declaration(
         scope.1,
     )
     .map_err(validation)?;
+    function.named_text = Some(
+        llmlang_spg::named_function_text::NamedFunctionText::from_foreign(&declaration)
+            .map_err(validation)?,
+    );
     let new_impl = function.impl_hash.clone();
     let new_row = function.to_row().map_err(validation)?;
     let record = json!({

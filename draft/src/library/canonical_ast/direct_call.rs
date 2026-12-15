@@ -14,6 +14,9 @@ pub const BOOTSTRAP_LENGTH_FIELD: &str =
     "d74cc35d3f9fd456f7b22395c5c273a73a082250aef8b1162da4ff2199bb75bc";
 pub const BOOTSTRAP_LENGTH_CONTRACT: &str =
     "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509";
+/// The exact signed lexicographic comparator used by the framing search.
+pub const BOOTSTRAP_BYTE_ORDER: &str =
+    "9923e5d411d550274da51ad6103e2cfb84d7798761e446739cbd85813401cdda";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(untagged, deny_unknown_fields)]
@@ -48,7 +51,7 @@ impl DirectCallSignature {
             [a, b]
                 if shared_bytes(a)
                     && shared_bytes(b)
-                    && (result == BodyType::Scalar(ScalarType::Bool) || byte_vector(&result)) =>
+                    && (matches!(result, BodyType::Scalar(ScalarType::Bool | ScalarType::I32)) || byte_vector(&result)) =>
             {
                 vec![Shared, Shared]
             }
@@ -85,6 +88,28 @@ impl DirectCallSignature {
                 || reference.required_contract_hash != BOOTSTRAP_LENGTH_CONTRACT)
         {
             return Err(invalid("unsupported borrowed length-field pin"));
+        }
+        if *result == BodyType::Scalar(ScalarType::I32) {
+            let [Expression::RangeSlice { base, start, end: Some(end) }, Expression::Binding { id: key }] = arguments else {
+                return Err(invalid("byte order requires a bounded shared window and shared key"));
+            };
+            let (Expression::Binding { id: base }, Expression::Binding { id: offset },
+                Expression::CheckedArithmetic { operator: super::CheckedArithmetic::Add, left, right }) =
+                (base.as_ref(), start.as_ref(), end.as_ref())
+            else {
+                return Err(invalid("byte order requires the exact 64-byte signature window"));
+            };
+            if reference.impl_hash != BOOTSTRAP_BYTE_ORDER
+                || reference.required_contract_hash != BOOTSTRAP_LENGTH_CONTRACT
+                || !active.get(base).is_some_and(shared_bytes)
+                || !active.get(key).is_some_and(shared_bytes)
+                || active.get(offset) != Some(&BodyType::Scalar(ScalarType::Usize))
+                || left.as_ref() != start.as_ref()
+                || !matches!(right.as_ref(), Expression::Integer { ty: ScalarType::Usize, value } if value == "64")
+            {
+                return Err(invalid("byte order requires the exact comparator pin and 64-byte shared window"));
+            }
+            return Ok(result.clone());
         }
         for ((argument, ty), role) in arguments.iter().zip(parameters).zip(argument_roles) {
             let valid = match argument {

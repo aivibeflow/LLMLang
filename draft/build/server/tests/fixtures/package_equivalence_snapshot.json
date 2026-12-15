@@ -873,7 +873,7 @@
     },
     {
       "callable_probe": {
-        "diagnostic": "callee signature is outside the scalar call surface"
+        "body_hash": "b4254ea14594d402eb962a4c89c44b1d289728bd0dd715c192499af85b9bfde5"
       },
       "impl_hash": "39f16c96899a3bc4e62b6244e69dcf4cc3a2b264e86d516ed3d883c6cb0c23fa",
       "package": "packages/bootstrap_spg_framing",
@@ -2739,7 +2739,7 @@
     },
     {
       "callable_probe": {
-        "diagnostic": "callee signature is outside the scalar call surface"
+        "diagnostic": "callable body line 8, column 174: a shared range view over an exclusive slice is outside this projection"
       },
       "impl_hash": "9e616d9252f2494f1b2561072b6d384566c9d45d00009c8f4485ffb5883c0eb8",
       "package": "packages/bootstrap_spg_framing",

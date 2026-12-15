@@ -10,7 +10,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 pub mod syscall_adapter;
 pub(crate) mod direct_call;
-pub use direct_call::{DirectCallSignature, BOOTSTRAP_LENGTH_CONTRACT, BOOTSTRAP_LENGTH_FIELD};
+pub use direct_call::{DirectCallSignature, BOOTSTRAP_BYTE_ORDER, BOOTSTRAP_LENGTH_CONTRACT, BOOTSTRAP_LENGTH_FIELD};
 pub(crate) mod package_call;
 pub use package_call::PackageCallSignature;
 mod guarded_byte_range;

@@ -1,7 +1,7 @@
 //! Compile the ordinary ADR-059 bindings from the comparison ASTs only.
 //! Neither the transient Rust libraries nor the consumer rows are published.
 use super::*;
-use crate::{Program, Server};
+use crate::{unified_key, Program, Server};
 use llmlang_spg::{
     canonical_ast::{syscall_adapter::call_sites, PackageCall},
     semantic_identity::SemanticFunction,
@@ -178,6 +178,18 @@ fn exercise_io(
     assert_eq!(restored["package_name"], BUILTIN);
     assert_eq!(restored["version_hash"], version);
     assert_eq!(restored["imports"], json!({}));
+    let restored_rows = &server.state.snapshots[&unified_key(BUILTIN)].tables["functions"];
+    let (_, syscall) = restored_rows.iter()
+        .find(|(_, row)| row["canonical_body"]["body"]["result"] == "i64")
+        .ok_or_else(|| validation("missing restored raw I64 wrapper"))?;
+    let named = &syscall["named_text"];
+    assert_eq!(named["version"], 1);
+    assert_eq!(named["text"], "{ builtin__syscall(number, arg0, arg1, arg2, arg3, arg4, arg5) }");
+    assert_eq!(
+        named["primitive_reference"],
+        syscall["canonical_body"]["body"]["statements"][0]["value"]["reference"],
+    );
+
 
     for stale in [
         // Previous AbiResult and first I64 conformance publications.
