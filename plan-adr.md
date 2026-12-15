@@ -854,11 +854,29 @@ restored the four dependency packages in fresh state, built the current
 and passed its typed framing, package and own-snapshot controls. Its
 snapshot check rejected the old stdlib dependency pinned against the
 current reader and accepted restoration of the original metadata.
-The separate freestanding Stage 0 reader fixture stopped at its
-expected rejection of the hosted profile. The active reader under that
-profile emitted Rust and returned 0. The checked-in active reader uses
-hosted stdlib I/O, and Required CI exercises it through the MCP test
-above.
+At `a0ff58ccbc5a5842293be9aa55409db3b0c5c09a`, Stage 0 built with
+locked Rust 1.85.1 from a clean Git archive accepted the active reader
+under the hosted profile and refused it under the freestanding profile.
+Two hosted emissions had Rust SHA-256
+`a1b6e03a4a381c33a9d7f43b51bbce228cecaa837f36ebbd9e9922d3e05ea0ce`.
+The linked hosted reader returned 0 for the complete dump and 1 for the
+truncated dump, with empty output.
+The archived reader
+`3125cb91d50793f9b008ee44d4ea0041827615794d0d331d29602dcb80ba3022`
+showed the opposite profile behavior with its exact archived system
+packages. Pairing that archived reader with the active package
+directory failed before emission at `unavailable stdlib at 0.9.41`.
+
+The [freestanding test](draft/build/server/tests/stage0_spg_reader_e2e.py)
+now defaults to the archived reader's sibling package directory and
+checks that it emits freestanding Rust before exercising the wrong
+profile and dependency pin. It passes with the Git inputs in the
+[Stage 0 guide](draft/build/server/STAGE0.md#translate-the-archived-freestanding-spg-reader).
+Both emissions are identical. The linked Linux executable has no
+ELF interpreter or dynamic dependencies and returns 0 for a complete
+stdlib function dump and 1 for the truncated dump, with empty output.
+The reader checks cover existing inputs. A full unified bootstrap
+remains open under U128.
 
 ### Active stdlib digit leaf on Linux (126)
 

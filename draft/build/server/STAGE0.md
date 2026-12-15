@@ -228,19 +228,33 @@ rustc +1.85.1 --edition=2021 --target x86_64-unknown-linux-gnu \
   -C target-cpu=x86-64 -C debuginfo=2 -C overflow-checks=yes \
   -C panic=abort -C relocation-model=static -C link-arg=-nostartfiles \
   -C link-arg=-static -C "linker=$bootstrap_linker" reader.rs -o reader
-./reader < draft/packages/stdlib/functions.dump
+./reader < /absolute/reader-inputs/draft/packages/stdlib/functions.dump
 ```
 
 To check the complete path, build the Stage 0 binary as above and run the
-smoke test with `readelf` available. Pass the canonical reader package
-from the reader checkout.
+smoke test with `readelf` available. Restore the reader and its system
+packages into the same package directory. The active reader uses hosted
+stdlib I/O and has a separate
+[MCP smoke test](tests/bootstrap_spg_framing_e2e.py).
 
 ```sh
+reader_inputs=$(mktemp -d)
+git archive 364c533136f1a452878f960ae376a8f65f02a316 \
+  draft/packages/builtin draft/packages/syscalls draft/packages/stdlib |
+  tar -xf - -C "$reader_inputs"
+git archive aae7e37715a2cf23c7a82fc8dbd32a8fa4637448 \
+  draft/packages/bootstrap_spg_framing |
+  tar -xf - -C "$reader_inputs"
 python3 -B draft/build/server/tests/stage0_spg_reader_e2e.py \
   draft/build/server/target/debug/llmlang-stage0 \
-  /absolute/reader-checkout/draft/packages/bootstrap_spg_framing \
+  "$reader_inputs/draft/packages/bootstrap_spg_framing" \
   --linker "$bootstrap_linker"
 ```
+
+The test defaults to dependency packages beside the supplied reader.
+Use `--packages` if the archived system packages are in a separate
+directory. The default dump is `stdlib/functions.dump` from those
+dependencies.
 
 The smoke test checks byte-for-byte repeat emission, profile and dependency
 pin rejection, and a binary with no ELF interpreter or shared library
