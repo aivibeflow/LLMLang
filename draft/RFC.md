@@ -2055,7 +2055,15 @@ can use a temporary before the statement when both operands are
 effect-free and total. The candidate admits a closed set of bit
 operations with fixed, in-range shifts and statement-free branches.
 This rule excludes calls, conversions, dynamic shifts and checked
-arithmetic. It preserves operand order in the resulting bit operation.
+arithmetic. Each later conditional must preserve all earlier reads,
+including the original read of a compound assignment. A conditional
+on the right of short-circuit AND or OR cannot run before the guard.
+
+A comparison of two float reader modes must preserve the caller's
+required contract. Check projected calls against the published
+caller, implementation and required contract obligations. An interface
+requirement that differs from the provided contract needs a binding-aware
+projection before the comparison can count toward adoption.
 
 The current unified canonical AST codec limits the envelope to 36
 child edges from its root. The ordinary logical column budget remains

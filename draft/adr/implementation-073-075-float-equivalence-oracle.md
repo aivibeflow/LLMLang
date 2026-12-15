@@ -297,10 +297,11 @@ of matching float rows to 102 before the following increment.
 
 ### Private callees and conditional word expressions
 
-The comparison now covers **106 of 113** selected float rows. Two
-private helpers use arithmetic on the bit-only U128 type. Five source
-bodies lack a historical lowering. Each of these seven rows remains
-a separate gap in the package-wide inventory.
+The comparison now covers **105 of 113** selected float rows. Two
+private helpers use arithmetic on the bit-only U128 type, one named
+call requires a distinct public contract and five source bodies lack
+a historical lowering. Each of these eight rows remains a separate
+gap in the package-wide inventory.
 
 The test catalog reads portable, synchronous, monomorphic functions
 from one validated package. A direct `call` retains both hashes exactly
@@ -309,6 +310,18 @@ and the required contract must match exactly. Named calls additionally
 need a portable interface binding. No target-only fallback or invented
 name for a private helper is allowed. Both readers project the caller
 against these signatures and compare its BodyHash.
+
+Both readers use the same name resolver. To prevent a shared mistake
+from counting as a match, every projected call must have a stored
+`call_compatibility` obligation with the exact caller, implementation
+and required contract. This checks identity, without granting proof
+credit for a stored obligation. In particular, `abs_f80` calls
+`copysign_f80` through the public requirement `64c40369…` while the
+definition provides `ddcedde4…`. The current direct-call catalog
+cannot express the binding proof for this pair. Keep the public
+requirement intact and classify the caller as `NOT_REPRESENTABLE`.
+The regression recreates the earlier substitution and requires the
+independent edge check to reject it even if both hashes agree.
 
 Runtime evaluation separately follows the exact pairs found in the
 lowered expressions, including nested arguments. The traversal rejects

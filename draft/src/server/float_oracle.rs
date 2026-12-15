@@ -4020,7 +4020,11 @@ mod published_rows_tests {
     /// exact identities but no public spelling. Keep the two namespaces
     /// separate, and never infer a required contract for an explicit call.
     struct PackageFloatCalls {
+        // A named caller retains the interface requirement. Projecting
+        // the body of that implementation uses its own provided contract.
         pins: BTreeMap<String, FloatPin>,
+        definitions: BTreeMap<String, FloatPin>,
+        edges: BTreeMap<String, BTreeSet<FloatPin>>,
         signatures: llmlang_spg::canonical_ast::FloatCallCatalog,
         surfaces: BTreeMap<FloatPin, (Vec<(String, BodyType)>, BodyType)>,
         sources: BTreeMap<FloatPin, String>,
@@ -4030,6 +4034,16 @@ mod published_rows_tests {
     impl PackageFloatCalls {
         fn build(package: &llmlang_spg::Package) -> Self {
             let mut pins = BTreeMap::new();
+            let mut definitions = BTreeMap::new();
+            let mut edges = BTreeMap::<String, BTreeSet<FloatPin>>::new();
+            for obligation in package.tables["verification_obligations"].values() {
+                if obligation["kind"] == "call_compatibility" {
+                    let caller = obligation["caller_impl_hash"].as_str().expect("validated caller");
+                    let callee = obligation["callee_impl_hash"].as_str().expect("validated callee");
+                    let required = obligation["caller_required_contract_hash"].as_str().expect("validated contract");
+                    edges.entry(caller.into()).or_default().insert((callee.into(), required.into()));
+                }
+            }
             let mut signatures = llmlang_spg::canonical_ast::FloatCallCatalog::new();
             let mut surfaces = BTreeMap::new();
             let mut sources = BTreeMap::new();
@@ -4040,8 +4054,8 @@ mod published_rows_tests {
                     continue;
                 }
                 let Some(source) = callee["canonical_body"].as_str() else { continue };
-                let Some(required) = callee["provided_contract_hash"].as_str() else { continue };
-                if !package.tables["contracts"].contains_key(required) {
+                let Some(provided) = callee["provided_contract_hash"].as_str() else { continue };
+                if !package.tables["contracts"].contains_key(provided) {
                     continue;
                 }
                 let Ok(signature) = package.function_signature(callee) else { continue };
@@ -4073,7 +4087,7 @@ mod published_rows_tests {
                 if !resolved {
                     continue;
                 }
-                let pin = (implementation.to_owned(), required.to_owned());
+                let pin = (implementation.to_owned(), provided.to_owned());
                 signatures.insert(
                     pin.clone(),
                     llmlang_spg::canonical_ast::FloatCallSignature { parameters, result: result.clone() },
@@ -4093,13 +4107,15 @@ mod published_rows_tests {
                 });
                 let Some(implementation) = binding.and_then(|binding| binding["impl_hash"].as_str()) else { continue };
                 let Some(callee) = package.tables["functions"].get(implementation) else { continue };
-                let Some(required) = callee["provided_contract_hash"].as_str() else { continue };
-                let pin = (implementation.to_owned(), required.to_owned());
-                if signatures.contains_key(&pin) {
-                    pins.insert(spelling, pin);
+                let Some(provided) = callee["provided_contract_hash"].as_str() else { continue };
+                let Some(required) = row["public_contract_hash"].as_str() else { continue };
+                let definition = (implementation.to_owned(), provided.to_owned());
+                if signatures.contains_key(&definition) && package.tables["contracts"].contains_key(required) {
+                    definitions.insert(spelling.clone(), definition);
+                    pins.insert(spelling, (implementation.to_owned(), required.to_owned()));
                 }
             }
-            Self { pins, signatures, surfaces, sources, bodies: std::cell::RefCell::new(BTreeMap::new()) }
+            Self { pins, definitions, edges, signatures, surfaces, sources, bodies: std::cell::RefCell::new(BTreeMap::new()) }
         }
 
         fn lower(&self, source: &str) -> Result<Json, String> {
@@ -4111,7 +4127,7 @@ mod published_rows_tests {
         }
 
         fn project_callee(&self, spelling: &str) -> Result<llmlang_spg::canonical_ast::ScalarBody, String> {
-            self.project_pin(&self.pins[spelling])
+            self.project_pin(&self.definitions[spelling])
         }
 
         fn project_pin(&self, pin: &FloatPin) -> Result<llmlang_spg::canonical_ast::ScalarBody, String> {
@@ -4295,7 +4311,7 @@ mod published_rows_tests {
     ("db4c776fb8e3fe4766996fb852706050b68d292557909a53282cd5d1057bee38", "EQUIVALENT", ""),
     ("df7a7a72a46ceff169466c8edd311da3da6a392c833757d31126bb467de5a072", "EQUIVALENT", ""),
     ("e0551e8974a2fed32a1955dab591c269a34ad6eb4f8f3484b24210743a4038e9", "EQUIVALENT", ""),
-    ("e6f3fa4496d157f847686950371e47503eecb1056807e99703c8b71268e69556", "EQUIVALENT", ""),
+    ("e6f3fa4496d157f847686950371e47503eecb1056807e99703c8b71268e69556", "NOT_REPRESENTABLE", "the canonical projection rejects the body: unresolved exact float call"),
     ("e8f017830ba31cd92a24fa3fae7f66de7b904158809c98757afddaf0f2510b06", "EQUIVALENT", ""),
     ("e9a75b321f93e7be6230a213eed018d64a3e1cde6fa55a1a32cd720d2eac4a26", "NOT_REPRESENTABLE", "the canonical projection rejects the body: U128 is a word-only bit type; arithmetic over U128 is not admitted"),
     ("ea5f5609649bf5809fa6d9a9f356c18460cc38fd1d97326d902638ddf02cf912", "EQUIVALENT", ""),
@@ -4359,7 +4375,7 @@ mod published_rows_tests {
             let hash = row["implHash"].as_str().expect("an implementation hash").to_owned();
             let body = row["canonicalBody"].as_str().expect("a canonical body").to_owned();
             let signature = signature_of(row["functionSignatureHash"].as_str().unwrap_or_default());
-            let derived = derive_status_with_calls(&body, &signature, Some(&package_calls));
+            let derived = derive_status_with_calls(&body, &signature, Some((&package_calls, &hash)));
             statuses.insert(hash, derived);
         }
         for (hash, status, reason) in INVENTORY {
@@ -4436,7 +4452,7 @@ mod published_rows_tests {
             let canonical_hash = canonical.body_hash().expect("the canonical hash");
             assert_eq!(historical_hash, canonical_hash,
                 "row {hash} diverges between the historical lowering and the canonical projection");
-            let derived = derive_status_with_calls(body, &signature, Some(&package_calls));
+            let derived = derive_status_with_calls(body, &signature, Some((&package_calls, hash)));
             assert_eq!(derived, RowStatus::Equivalent, "row {hash} changed status: {derived:?}");
         }
         assert_eq!(matched, compared, "every inventory EQUIVALENT row is compared explicitly");
@@ -4484,7 +4500,7 @@ mod published_rows_tests {
         let calls = PackageFloatCalls::build(&package);
         for (name, ty) in [("libm::trunc_f32", FloatType::F32), ("libm::trunc_f64", FloatType::F64)] {
             let body = calls.project_callee(name).unwrap();
-            let callees = calls.closure_for(&calls.sources[&calls.pins[name]]).unwrap();
+            let callees = calls.closure_for(&calls.sources[&calls.definitions[name]]).unwrap();
             let value = |bits| Value::Float(FloatVal::exact(ty, Bits::Word(bits)));
             for input in [-0.0_f64, -0.75, 1.0, -1.5, 127.75, 8388608.0, 4503599627370496.0] {
                 let (bits, expected) = if ty == FloatType::F32 {
@@ -4520,7 +4536,7 @@ mod published_rows_tests {
             let actual = calls.project_callee(&name).unwrap();
             // Derive the expected semantic tree directly from the two
             // published pins. This path uses neither reader nor float IR.
-            let (params, result) = &calls.surfaces[&calls.pins[&name]];
+            let (params, result) = &calls.surfaces[&calls.definitions[&name]];
             let direct = |operation: &str, argument| {
                 let key = &calls.pins[&format!("libm::{operation}_{format}")];
                 Expr::FloatDirectCall {
@@ -4545,7 +4561,7 @@ mod published_rows_tests {
                 })),
             ]).unwrap();
             assert_eq!(require_matching_body_hashes(&expected, &actual), RowStatus::Equivalent);
-            let callees = calls.closure_for(&calls.sources[&calls.pins[&name]]).unwrap();
+            let callees = calls.closure_for(&calls.sources[&calls.definitions[&name]]).unwrap();
             let float = |bits| Value::Float(FloatVal::exact(ty, Bits::Word(bits)));
             for (magnitude, sign, output) in [
                 (0, negative, negative), (negative, 0, 0),
@@ -4576,6 +4592,48 @@ mod published_rows_tests {
     }
 
     #[test]
+    fn published_binding_keeps_the_caller_requirement_even_when_both_readers_share_a_resolver() {
+        let package = llmlang_spg::load(
+            &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages/libm"),
+            llmlang_spg::SUPPORTED_LANGUAGE_VERSIONS,
+            llmlang_spg::LoadOptions::default(),
+        ).unwrap();
+        let mut calls = PackageFloatCalls::build(&package);
+        let caller = &calls.definitions["libm::abs_f80"];
+        let source = calls.sources[caller].clone();
+        let hash = caller.0.clone();
+        let named = "libm::copysign_f80";
+        let required = calls.pins[named].clone();
+        let provided = calls.definitions[named].clone();
+        assert_eq!(required.0, provided.0);
+        assert_ne!(required.1, provided.1);
+        assert_eq!(calls.edges[&hash], BTreeSet::from([required.clone()]));
+        let mut lowered = BTreeSet::new();
+        collect_float_pins(&calls.lower(&source).unwrap(), &mut lowered);
+        assert_eq!(lowered, calls.edges[&hash]);
+        assert!(!calls.signatures.contains_key(&required));
+        assert!(calls.project_callee("libm::abs_f80").unwrap_err().contains("unresolved exact float call"));
+        assert!(calls.closure_for(&source).is_err());
+
+        // Recreate the bad resolver. Even though the two readers now agree
+        // on a valid implementation, its contract is not the stored edge.
+        calls.pins.insert(named.into(), provided);
+        let status = derive_status_with_calls(&source, "(value: F80) -> F80", Some((&calls, &hash)));
+        assert!(matches!(status, RowStatus::NotRepresentable(ref reason)
+            if reason.contains("missing exact caller")), "{status:?}");
+
+        let sqrt = &calls.definitions["libm::sqrt_f64"];
+        let source = &calls.sources[sqrt];
+        let status = |calls: &PackageFloatCalls| {
+            derive_status_with_calls(source, "(value: F64) -> F64", Some((calls, &sqrt.0)))
+        };
+        assert_eq!(status(&calls), RowStatus::Equivalent);
+        calls.edges.get_mut(&sqrt.0).unwrap().pop_first().unwrap();
+        assert!(matches!(status(&calls), RowStatus::NotRepresentable(reason)
+            if reason.contains("missing exact caller")));
+    }
+
+    #[test]
     fn exact_private_float_calls_require_the_local_pair_and_an_acyclic_runtime_closure() {
         let mut package = llmlang_spg::load(
             &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages/libm"),
@@ -4583,16 +4641,16 @@ mod published_rows_tests {
             llmlang_spg::LoadOptions::default(),
         ).unwrap();
         let mut calls = PackageFloatCalls::build(&package);
-        let source = calls.sources[&calls.pins["libm::sqrt_f64"]].clone();
+        let source = calls.sources[&calls.definitions["libm::sqrt_f64"]].clone();
         let bodies = calls.closure_for(&source).unwrap();
         assert_eq!(bodies.len(), 4);
         for pin in bodies.keys() {
-            assert!(!calls.pins.values().any(|published| published == pin));
+            assert!(!calls.definitions.values().any(|published| published == pin));
         }
         let pin = bodies.keys().next().unwrap();
-        let wrong_contract = &calls.pins["libm::sqrt_f64"].1;
+        let wrong_contract = &calls.definitions["libm::sqrt_f64"].1;
         for forged in [source.replace(&pin.1, wrong_contract), source.replace(&pin.0, &"0".repeat(64))] {
-            let status = derive_status_with_calls(&forged, "(value: F64) -> F64", Some(&calls));
+            let status = derive_status_with_calls(&forged, "(value: F64) -> F64", Some((&calls, &calls.definitions["libm::sqrt_f64"].0)));
             assert!(matches!(status, RowStatus::NotRepresentable(ref reason)
                 if reason.contains("unresolved exact float call")), "{status:?}");
             assert!(calls.closure_for(&forged).unwrap_err().contains("unresolved exact float call"));
@@ -4601,7 +4659,7 @@ mod published_rows_tests {
         // arithmetic fragment. The runtime cannot substitute a host sqrt.
         let wide = "libm::sqrt_f80";
         calls.project_callee(wide).unwrap();
-        assert!(calls.closure_for(&calls.sources[&calls.pins[wide]]).unwrap_err().contains("U128"));
+        assert!(calls.closure_for(&calls.sources[&calls.definitions[wide]]).unwrap_err().contains("U128"));
         calls.sources.insert(pin.clone(), source.clone());
         assert!(calls.closure_for(&source).unwrap_err().contains("cyclic"));
 
@@ -4625,7 +4683,7 @@ mod published_rows_tests {
         let calls = PackageFloatCalls::build(&package);
         let evaluate = |name: &str| {
             let body = calls.project_callee(name).unwrap();
-            let callees = calls.closure_for(&calls.sources[&calls.pins[name]]).unwrap();
+            let callees = calls.closure_for(&calls.sources[&calls.definitions[name]]).unwrap();
             move |input: FloatVal| {
                 let result = run_with_float_callees(
                     &body, &[Value::Float(input)], &PrimitiveModels::new(), &callees,
@@ -4840,16 +4898,16 @@ mod published_rows_tests {
     /// resolvable qualified calls pin into the exact direct-call form before
     /// both lowerings. Each resolved callee is compared in its own row.
     /// A `None` resolution lowers the stored body unchanged.
-    fn derive_status_with_calls(body: &str, signature: &str, calls: Option<&PackageFloatCalls>) -> RowStatus {
+    fn derive_status_with_calls(body: &str, signature: &str, calls: Option<(&PackageFloatCalls, &str)>) -> RowStatus {
         let Some((parameters, result)) = parse_signature(signature) else {
             return RowStatus::NotRepresentable("the signature spellings stay outside the parsed surface".to_owned());
         };
         let mut syntax = syn::parse_str::<syn::Block>(body).expect("the stored body parses");
-        if let Some(calls) = calls {
+        if let Some((calls, _)) = calls {
             pin_named_float_calls(&mut syntax, &calls.pins);
         }
         let project = |ir: &Json| match calls {
-            Some(calls) => llmlang_spg::canonical_ast::project_float_ir_with_calls(
+            Some((calls, _)) => llmlang_spg::canonical_ast::project_float_ir_with_calls(
                 &parameters, result.clone(), ir, &calls.signatures,
             ),
             None => llmlang_spg::canonical_ast::project_float_ir(&parameters, result.clone(), ir),
@@ -4889,7 +4947,22 @@ mod published_rows_tests {
                 ));
             }
         };
-        require_matching_body_hashes(&historical_body, &canonical)
+        let status = require_matching_body_hashes(&historical_body, &canonical);
+        // Both readers share the name resolver. Independently check the
+        // resulting exact pins against the stored caller obligations.
+        if status != RowStatus::Equivalent {
+            return status;
+        }
+        if let Some((calls, caller)) = calls {
+            let mut pins = BTreeSet::new();
+            collect_float_pins(&historical_ir, &mut pins);
+            if pins.iter().any(|pin| !calls.edges.get(caller).is_some_and(|edges| edges.contains(pin))) {
+                return RowStatus::NotRepresentable(
+                    "missing exact caller, implementation and required contract obligation".into(),
+                );
+            }
+        }
+        status
     }
 
     /// Parse a flat signature `(name: Type, ...) -> Type`; the explicit
@@ -5089,7 +5162,7 @@ mod published_rows_tests {
                     "the stored body does not parse as a function block".to_owned(),
                 );
             }
-            return derive_status_with_calls(source, signature_text, Some(package_calls)).into();
+            return derive_status_with_calls(source, signature_text, Some((package_calls, impl_hash))).into();
         }
         // Source-bearing native operations still require a canonical projection.
         let version = package.manifest.language_version.as_str();

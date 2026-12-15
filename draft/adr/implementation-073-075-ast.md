@@ -78,25 +78,39 @@ word-operation family. Numeric oracle checks do not authorize deployment.
 
 ### Conditional words in bit expressions (018)
 
-A value-position conditional lowers to a statement and a temporary.
-Moving it ahead of an earlier call, mutation or potential failure
-could change observable behavior. Keep the ordinary restriction on
-preceding operands. The exception in `can_hoist_word_if` applies only
-when a word-valued `if` is the immediate right operand of bitwise
-AND, OR or XOR, and all of the following hold.
+A value-position `if` or `match` lowers to a statement and a temporary.
+The enclosing expression still reads the temporary. The normalizer
+checks every later conditional against the computations that remain
+in earlier operands. A completed temporary is stable. A reference to
+a local variable may still observe a write by a later branch.
 
-- Both branches have empty statement lists.
-- The left operand, condition and both branch values consist only of
-  names, Boolean and integer literals, comparisons, fixed shifts,
-  bitwise AND, OR, XOR and complement.
-- Normal type and word-width checks pass. The shift count must be a
-  literal strictly less than the operand width.
+The `value_form_order` pass walks the operands in order and records
+whether a subtree introduces a statement and whether it is total and
+free of writes. A later conditional can cross a pending name read
+only if the subtree is total. It can cross another pending computation
+only for the following bitwise case.
 
-The two pure reads can then occur in either order with identical
-results. Keep the bitwise operands in source order. The exception
-does not extend to assignments, calls, indexing, checked arithmetic,
-dynamic shifts, conversions or a second conditional in those expressions.
-It leaves the compound-assignment read check unchanged.
+- The operation is AND, OR or XOR on words, with a word-valued `if`
+  as its immediate right operand.
+- Both operands must be total. This permits names, literals, comparisons,
+  logical negation, fixed shifts, bitwise operations and nested total
+  conditionals. All branches must be statement-free and match arms must
+  be unguarded. Type and shift-width checks still apply.
+- Calls, conversions, indexing, dynamic shifts, checked arithmetic and
+  assignments do not satisfy that restriction.
+
+With `bits = 1` and `flag = true`, the expression below should produce 3.
+
+```text
+((bits << 1) | (if flag { 1 } else { 0 })) ^ (if flag { bits = 7; 0 } else { 0 })
+```
+
+Moving both conditionals ahead of the shift would produce 15. The
+normalizer rejects this case and retains support for chains of pure
+conditional masks. It also rejects lifting the right operand of
+short-circuit Boolean operations, moving effects before a compound
+local read and lifting the assigned value ahead of an element place.
+An index conditional can cross a plain base read only if it is total.
 
 ### Unsuffixed word literals in the float body projection (018)
 

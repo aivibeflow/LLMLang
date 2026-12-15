@@ -3742,8 +3742,8 @@
     {
       "impl_hash": "e6f3fa4496d157f847686950371e47503eecb1056807e99703c8b71268e69556",
       "package": "packages/libm",
-      "reason": "",
-      "status": "EQUIVALENT"
+      "reason": "the canonical projection rejects the body: unresolved exact float call",
+      "status": "NOT_REPRESENTABLE"
     },
     {
       "impl_hash": "e7002b3273044495471456707bd2b0692da6361bf6284343a45002ec838dca02",
