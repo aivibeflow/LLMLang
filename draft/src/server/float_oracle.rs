@@ -5299,6 +5299,13 @@ mod published_rows_tests {
             )
             .expect("the shipped package loads");
             let package_calls = PackageFloatCalls::build(&package);
+            // The ADR-059 historical channel uses native casts and registered
+            // facts, including the three unavailable generic continuations.
+            // Any missing fact or malformed call aborts even regeneration.
+            let mut syscall_hashes = (label == "packages/syscalls").then(|| {
+                crate::syscall_projection::evaluate(&package)
+                    .expect("typed comparison against the trusted syscall catalog").hashes
+            });
             for (impl_hash, row) in package
                 .tables
                 .get("functions")
@@ -5314,7 +5321,12 @@ mod published_rows_tests {
                             .to_owned()
                     })
                     .unwrap_or_default();
-                let status = classify_shipped_row(label, &package, &package_calls, impl_hash, row, &signature_text);
+                let status = if let Some(hashes) = &mut syscall_hashes {
+                    let (old, candidate) = hashes.remove(impl_hash).expect("missing syscall comparison");
+                    ShippedStatus::from(classify_hashes(Ok(old), Ok(candidate)))
+                } else {
+                    classify_shipped_row(label, &package, &package_calls, impl_hash, row, &signature_text)
+                };
                 *counts
                     .entry(label)
                     .or_default()
@@ -5334,6 +5346,7 @@ mod published_rows_tests {
                     libm_signature_texts.insert(impl_hash.clone(), signature_text);
                 }
             }
+            assert!(syscall_hashes.is_none_or(|hashes| hashes.is_empty()));
         }
         for (impl_hash, (_, code, reason)) in &classified {
             if *code != "EQUIVALENT" {

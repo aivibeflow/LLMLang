@@ -839,7 +839,7 @@ The registrations the `builtin` wrappers use at the baseline:
 | Rule | Statement | Basis |
 |---|---|---|
 | PC-8 | The `result` of a node is fixed by the outcome class of its registration: `raw_linux_syscall_result` gives `AbiResult`, `aborts_process` gives `Unit`, an errno-slot scoped model gives `CMutPtr<I32>`, and the floating-point and Boolean classes keep `Float(_)`, `Bool` and `Unit`. Any other outcome class, and any other result surface, fails closed. | Owner decision, 2026-12-15; classes proposed |
-| PC-9 | The three new surfaces are admitted only in the wrapper shape: the body is one statement, a `return` of the `primitive_call` for `AbiResult` and `CMutPtr<I32>` and a `discard` of it for `Never`. A binding, parameter, sum payload, argument or operand of these surfaces, and every operation over them, fails closed; those uses belong to the consumer families — the `syscalls`, `libc` and `stdlib` wrappers and the ADR-059 result domains — and are not specified here. | proposed |
+| PC-9 | The three new surfaces are admitted only in the wrapper shape: the body is one statement, a `return` of the `primitive_call` for `AbiResult` and `CMutPtr<I32>` and a `discard` of it for `Never`. A binding, parameter, sum payload, argument or operand of these surfaces, and every operation over them, fails closed; those uses belong to the consumer families — the `syscalls`, `libc` and `stdlib` wrappers and the ADR-059 result domains — and are not specified by PC-9. Section 5.13 describes the separate comparison codec for ordinary calls into this family. | proposed |
 | PC-10 | A function whose declared result is `Never` exits on every path through the `discard` of PC-9: that discard is an exit for that function and for no other. Elsewhere a `discard` of a `Unit`-result primitive call is an ordinary observable discard whose result is dropped, which is the pinned shape of the trap inside any function. | proposed; baseline `primitive_calls_carry_the_exact_registered_reference` |
 | PC-11 | The family is admitted for the enabled edition `2.5.8.1.1` (C-6). At the baseline the errno-slot scoped models are keyed to that edition and to the Linux x86-64 target; enabling another edition is gated by O-2 to O-4. | Owner decision, 2026-12-12; baseline `errno::primitive` |
 | PC-12 | The registration target is not part of the reference. Whether a reached implementation's primitive is available on a build target is checked where ADR-050 checks it — at build and verification, against the registration target — and never at package admission. | A050, A040 |
@@ -890,7 +890,7 @@ The following fail closed, at projection or at admission:
 - A historical primitive wrapper — a function of `builtin` whose stored body is one tail call to one registered `builtin__` primitive — converts to one `primitive_call` node under migration rule BD-9: the tail call of a value-producing primitive becomes a `return` of the node and the trap becomes a `discard`; the reference is computed from the registration that matches the primitive and the row's provided contract (PC-5); the signature and the scope are copied (BD-6, BD-7); the identity re-derivation is unchanged (ID-1 to ID-8). Anything else that references a primitive refuses the package (RF-32).
 - A body without a `primitive_call` is byte-identical before and after this section: the three spellings are new bare names, `arguments` is a new field name, and the two existing shapes keep their bytes (section 5.10). No unified function with a primitive was published before — the conversion refused — so no existing unified identity changes; a primitive wrapper receives its first unified `BodyHash` and `ImplHash` here.
 - The historical profiles are unchanged: the V15 `builtin` and `syscalls` directories, their identities, the `primitive_conformance` and `syscall_conformance` reports and the trusted catalog digests stay as they are.
-- Inputs to the plan items: 017 — vectors for the three spellings, `arguments` and the reference; 026 and 030 — the validators PC-1 to PC-12 in V-12; 035 — the reference extraction of section 4.8; 036 — admission under U-FN-11; 037 and 038 — the node lowers to the registered primitive call of the target; 122 — the registration exposes the reference and the scoped models' exact-declaration checks are re-expressed over the canonical row; 123 — `builtin` converts; 124 — the `syscalls` wrappers consume `AbiResult` and re-pin their `syscall_boundary` rules, which is the ADR-059 layer and is not specified here.
+- Inputs to the plan items: 017 — vectors for the three spellings, `arguments` and the reference; 026 and 030 — the validators PC-1 to PC-12 in V-12; 035 — the reference extraction of section 4.8; 036 — admission under U-FN-11; 037 and 038 — the node lowers to the registered primitive call of the target; 122 — the registration exposes the reference and the scoped models' exact-declaration checks are re-expressed over the canonical row; 123 — `builtin` converts; 124 — the `syscalls` wrappers consume `AbiResult` and re-pin their `syscall_boundary` rules, which is the ADR-059 layer. Section 5.13 covers comparison and catalog reconstruction for this layer.
 
 #### Alternatives considered
 
@@ -921,6 +921,87 @@ The list is the input to plan item 030. Every rule applies on write and on read.
 | V-11 | The embedded encoding versions are supported (T-8). |
 | V-12 | The table rules U-IMP, U-FN, U-VER, U-BND, U-SB, U-EXP and U-SV hold, the interface identity re-derives from its declared prototype, name and public contract, and a `primitive_call` satisfies PC-1 to PC-12 of section 5.11. |
 | V-13 | Graph admission accepts the result: primary keys, reference closure, target scopes and contract membership (section 7). |
+
+### 5.13 System-call adapters in canonical comparisons
+
+**Scope.** U018 and U124 can compare bodies and derive candidate identities
+before importing a package. The [codec](../src/library/canonical_ast/syscall_adapter.rs)
+adds one local body variant under section 5.10. It changes no earlier bytes.
+[ADR-059](059-linux-syscall-result-domains.md) already determines the
+ordinary bindings and the three unavailable continuations. The primitive
+in section 5.11 belongs to `builtin` alone. A consumer such as `syscalls.read`
+calls its public wrapper through an ordinary package reference. Encoding
+the consumer as another raw primitive would discard the caller's exact
+requirement and violate PC-6. A general rule allowing any `AbiResult`
+return would also misclassify `vfork`.
+
+**Wire shape for comparison.** The envelope contains only
+`encoding_version` equal to 1 and `body` with the following required
+fields. All objects are closed. Unknown fields, alternate spellings,
+missing operands and noncanonical bytes fail the ordinary U-FN-2 codec.
+
+| Field | Type and constraints |
+| --- | --- |
+| `kind` | Literal `syscall_adapter` |
+| `call` | The retained `PackageCall` for `builtin.syscall` |
+| `number_operand` | Unsigned 16-bit literal, widened to the first `Usize` argument |
+| `words` | Six word conversions in ABI order, followed by no further arguments |
+| `transfer` | Tagged control transfer as defined below |
+
+A `PackageCall` contains the strings `package_slot` equal to `builtin` and
+`qualified_interface` equal to the exact required name, plus the hashes
+`required_interface_hash`, `required_contract_hash` and
+`function_signature_hash`. The latter two and the name reproduce the
+v2 interface hash. The comparison resolves this prototype against the
+provider selected by exact VersionHash and checks its implementation,
+contract, scope and registration. The provider selection stays outside
+the body. A number is an argument of the one syscall interface.
+No per-number primitive or catalog entry enters the AST.
+
+Each word carries `kind`. A nonzero form also carries the unsigned
+8-bit `parameter` equal to its zero-based position. Thus an argument
+cannot be reordered or repeated. All slots following the last parameter
+have the zero form. Bound source names disappear before comparison.
+
+| Word kind | Other required fields and conversion |
+| --- | --- |
+| `zero` | No fields. Supply zero for an unused slot. |
+| `integer` | `source` is one of `i32`, `i64`, `u16`, `u32`, `u64`, `usize`. Preserve the source type and apply its native cast to 64-bit `Usize`. |
+| `c_string`, `c_string_array` | Boolean `nullable`. Pass the address of the string or null-terminated array of strings respectively. |
+| `pointer` | Booleans `nullable` and `mutable`, and `pointee` from the codec's closed ABI spelling set. The address conversion implies no dereference or layout inference. |
+| `buffer` | Boolean `writable` and unsigned 8-bit `length_parameter`. The latter names an integer slot of source `i32`, `u64` or `usize` on either side. The selected boundary may impose stricter constraints such as `Usize` for a byte count. |
+
+| Operand | Transfer kind | Result and availability |
+| --- | --- | --- |
+| 15 | `restore_signal_context` | `Never`. Requires the additional `on_return` field with the exact `builtin.trap` package reference. Unbound. |
+| 58 | `shared_stack_child` | `AbiResult`. Unbound. |
+| 335 | `return_probe_trampoline` | `NativeContinuation`. Unbound. |
+| Other | `return` | `AbiResult`. An ordinary binding still requires a matching recorded fact. |
+
+The three dedicated shapes require six zero words. The generic adapter
+retains its declared fallback and never dispatches these continuations.
+No other transfer has an additional field. Only a reviewed adapter with
+a corresponding availability model could enable a dedicated continuation.
+
+**Identity and trust.** The historical channel uses the recorded
+ADR-059 facts, native conversions and caller pins. The candidate parses
+the stored source against the converted provider. Both must produce
+the same canonical bytes and BodyHash. U-FN-3 uses the original
+signature, provided contract and target scope to derive each candidate
+ImplHash. The independent Python check recomputes both identities.
+
+Rebuild each boundary fact with the new wrapper and selected primitive
+pins, including the restorer's trap. Empty the historical builtin
+translation map. Preserve the outcome, declaration, effects, sources
+and ABI assumptions. Recompute the rule and boundary contract hashes
+and reconstruct the catalog in memory. The wrapper's provided contract
+is separate from this boundary contract. No candidate digest is added
+to the trusted list. RF-15 still excludes replay of historical literals.
+
+The unified FUNCTIONS check rejects these bodies on storage, local and
+linked graph paths until the exact catalog and the complete dependency
+and proof closure are verified. No comparison publishes a package,
+qualifies a release migration or authorizes a kernel call.
 
 ## 6. Publication, the write path
 

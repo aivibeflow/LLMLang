@@ -1804,14 +1804,24 @@ owning snapshot's native bindings. A single body may call a local
 interface and an imported one. Sharing the candidate edition does not
 switch a historical caller to unified reference resolution.
 
-The U124 conformance test compares historical Linux x86-64 wrappers
-with a candidate consumer of the converted `builtin.syscall` interface.
-The number is an operand. The 355 ordinary bindings and the three
-unbound continuation forms have different control requirements. In
-particular, `vfork` returns the same surface type as an ordinary wrapper
-but requires the shared-stack continuation. The comparison uses a
-separate digest. It does not enable consumer publication, replace a
-BodyHash, or authorize a new ADR-059 catalog.
+The U124 comparison applies the existing ADR-059 distinctions to
+Linux x86-64 consumers. Only `builtin` owns the raw primitive. A
+consumer retains the exact public package reference. Its v1 local
+`syscall_adapter` body encodes the number operand, six typed word slots
+and the transfer. The unbound `rt_sigreturn` retains its fallback trap,
+`vfork` preserves the shared-stack child continuation despite returning
+`AbiResult`, and `uretprobe` uses the return trampoline. The other 355
+current wrappers use the ordinary transfer. Section 5.13 of the unified
+profile implementation specification defines the closed codec.
+
+Compare the historical native and candidate projections by canonical
+bytes and BodyHash. Recompute each ImplHash using its own signature,
+provided contract and target scope. Rebuild the boundary contracts and
+catalog with the new pins in memory, without historical pin translations.
+The separate projection digest remains a regression check. The current
+unified FUNCTIONS validator rejects the adapters on storage and graph
+admission. Accepting a new catalog requires review of its exact facts
+and verification of the full closure. No dedicated adapter is enabled.
 
 The ADR-061 exception for historical system dependencies requires the
 registered Snapshot ID as well as the package name, binding label,

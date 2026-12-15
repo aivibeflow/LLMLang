@@ -3,12 +3,16 @@
 //! The historical channel starts at a trusted ADR-059 declaration and the
 //! native wrapper decoder. The candidate channel parses the input syntax and
 //! resolves ordinary package calls against the converted provider. Neither
-//! channel authorizes a new catalog or extends the PC-9 production grammar.
+//! channel authorizes a new catalog or an executable continuation.
 
 use super::*;
 use llmlang_spg::{
-    canonical_ast::PackageCall,
-    semantic_identity::{interface_hash, SemanticFunction, UnifiedInterface},
+    canonical_ast::{
+        decode_body, encode_body,
+        syscall_adapter::{SyscallAdapter, Transfer},
+        PackageCall,
+    },
+    semantic_identity::{body_hash, interface_hash, SemanticFunction, UnifiedInterface},
     unified_imports::{resolve_qualified_interface, Import, ImportType},
 };
 use syn::{
@@ -19,44 +23,8 @@ use syn::{
 use syscall_contracts::projection::{historical, Witness};
 
 mod words;
-use words::Word;
 
 const SCHEMA: &str = "llmlang-syscall-consumer-projection/v1";
-
-/// There is no operation named after an individual syscall. The first
-/// operand of the ordinary package call is an unsigned literal. The other
-/// six operands include the adapter's trailing zeroes.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-struct Projection {
-    call: PackageCall,
-    number_operand: u16,
-    words: Vec<Word>,
-    transfer: Transfer,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(tag = "kind", rename_all = "snake_case")]
-enum Transfer {
-    Return,
-    RestoreSignalContext { on_return: PackageCall },
-    SharedStackChild,
-    ReturnProbeTrampoline,
-}
-
-impl Projection {
-    fn digest(&self) -> Result<String> {
-        self.call.validate().map_err(validation)?;
-        if let Transfer::RestoreSignalContext { on_return } = &self.transfer {
-            on_return.validate().map_err(validation)?;
-        }
-        if self.words.len() != 6 {
-            return Err(validation("expected exactly six ABI word operands"));
-        }
-        // Separate from the adopted BodyHash domain. These bytes cannot
-        // admit a consumer in the production verifier or package reader.
-        hash(&json!([SCHEMA, self]))
-    }
-}
 
 fn field<'a>(row: &'a Value, key: &str) -> Result<&'a str> {
     row[key]
@@ -101,7 +69,7 @@ fn retained(builtin: &Package, implementation: &str) -> Result<PackageCall> {
     })
 }
 
-fn legacy(builtin: &Package, witness: &Witness) -> Result<Projection> {
+fn legacy(builtin: &Package, witness: &Witness) -> Result<SyscallAdapter> {
     let transfer = match (witness.mode, &witness.trap) {
         ("ordinary", None) => Transfer::Return,
         ("rt_sigreturn", Some(pin)) => Transfer::RestoreSignalContext {
@@ -111,7 +79,7 @@ fn legacy(builtin: &Package, witness: &Witness) -> Result<Projection> {
         ("uretprobe", None) => Transfer::ReturnProbeTrampoline,
         _ => return Err(validation("invalid historical transfer or trap pin")),
     };
-    Ok(Projection {
+    Ok(SyscallAdapter {
         call: retained(builtin, &witness.primitive)?,
         number_operand: witness.number,
         words: words::historical(&witness.parameters)?,
@@ -272,7 +240,7 @@ impl Parse for Calls {
     }
 }
 
-fn candidate(provider: &Provider, signature: &Value, source: &str) -> Result<Projection> {
+fn candidate(provider: &Provider, signature: &Value, source: &str) -> Result<SyscallAdapter> {
     let params = parameters(signature)?;
     let Calls {
         main,
@@ -312,7 +280,7 @@ fn candidate(provider: &Provider, signature: &Value, source: &str) -> Result<Pro
         (_, "AbiResult", _, None) => Transfer::Return,
         _ => return Err(validation("invalid response or unexpected fallback")),
     };
-    Ok(Projection {
+    Ok(SyscallAdapter {
         call,
         number_operand,
         words: words::project(&params)?,
@@ -320,15 +288,65 @@ fn candidate(provider: &Provider, signature: &Value, source: &str) -> Result<Pro
     })
 }
 
-fn compare(expected: &Projection, projected: &Projection) -> Result<String> {
-    let expected_hash = expected.digest()?;
-    let actual = projected.digest()?;
+fn compare(expected: &SyscallAdapter, projected: &SyscallAdapter) -> Result<String> {
+    let expected_hash = hash(&json!([SCHEMA, expected]))?;
+    let actual = hash(&json!([SCHEMA, projected]))?;
     if expected_hash != actual || expected != projected {
         return Err(validation(
             "the historical and candidate syscall projections differ",
         ));
     }
     Ok(actual)
+}
+
+/// Reconstruct the historical control transfer without using the candidate
+/// encoder. The old call pins and native operand casts are already resolved.
+fn historical_ast(expected: &SyscallAdapter) -> Value {
+    let transfer = match &expected.transfer {
+        Transfer::Return => json!({"kind": "return"}),
+        Transfer::RestoreSignalContext { on_return } => {
+            json!({"kind": "restore_signal_context", "on_return": on_return})
+        }
+        Transfer::SharedStackChild => json!({"kind": "shared_stack_child"}),
+        Transfer::ReturnProbeTrampoline => json!({"kind": "return_probe_trampoline"}),
+    };
+    json!({
+        "encoding_version": 1,
+        "body": {
+            "kind": "syscall_adapter", "call": expected.call,
+            "number_operand": expected.number_operand, "words": expected.words,
+            "transfer": transfer,
+        }
+    })
+}
+
+/// No unified package is created. Exact scope, signature and provided
+/// contract come from the verified historical row. The consumer references
+/// the public requirement, independently of the selected implementation.
+fn compare_identity(
+    row: &Value,
+    expected: &SyscallAdapter,
+    projected: &SyscallAdapter,
+) -> Result<(String, SemanticFunction)> {
+    let historical = historical_ast(expected);
+    let canonical = projected.canonical_body().map_err(validation)?;
+    let bytes = encode_body(&canonical).map_err(validation)?;
+    let reread = decode_body(&bytes).map_err(validation)?;
+    let old_hash = body_hash(&historical).map_err(validation)?;
+    let function = SemanticFunction::new(
+        field(row, "function_signature_hash")?,
+        reread,
+        field(row, "provided_contract_hash")?,
+        field(row, "arch")?,
+        field(row, "os")?,
+    )
+    .map_err(validation)?;
+    if historical != function.canonical_body || old_hash != function.body_hash {
+        return Err(validation(
+            "syscall adapter BodyHash or canonical bytes disagree",
+        ));
+    }
+    Ok((old_hash, function))
 }
 
 fn load_publication(name: &str) -> Result<(Program, String)> {
@@ -385,13 +403,23 @@ fn check_selection(provider: &Provider, mapping: &Value, name: &str, old: &str) 
     Ok(())
 }
 
-#[test]
-fn all_shipped_syscall_consumers_agree_with_the_registered_boundaries() -> Result<()> {
+pub(crate) struct Evidence {
+    pub hashes: BTreeMap<String, (String, String)>,
+    report: Value,
+}
+
+pub(crate) fn evaluate(package: &Package) -> Result<Evidence> {
     let (original, builtin_id) = load_publication(BUILTIN)?;
     let (program, syscalls_id) = load_publication("syscalls")?;
-    let package = program.package();
+    if package.tables != program.tables || package.manifest != program.manifest {
+        return Err(validation(
+            "classification must use the exact syscalls publication",
+        ));
+    }
     let builtin = original.package();
-    let witnesses = historical(&package, &builtin)?;
+    let witnesses = historical(package, &builtin)?;
+    let mut identities = BTreeMap::new();
+    let mut hashes = BTreeMap::new();
     let (converted, mapping) = convert_provider(&builtin_id)?;
     let provider = Provider::from_program(&converted)?;
     let mut rows = BTreeMap::new();
@@ -414,6 +442,15 @@ fn all_shipped_syscall_consumers_agree_with_the_registered_boundaries() -> Resul
             .map_err(|error| validation(format!("{} ({id}): {error}", witness.syscall)))?;
         let digest = compare(&expected, &projected)
             .map_err(|error| validation(format!("{} ({id}): {error}", witness.syscall)))?;
+        let (old_hash, function) = compare_identity(row, &expected, &projected)
+            .map_err(|error| validation(format!("{} ({id}): {error}", witness.syscall)))?;
+        hashes.insert(id.clone(), (old_hash, function.body_hash.clone()));
+        identities.insert(
+            id.clone(),
+            json!({
+                "body_hash": function.body_hash, "impl_hash": function.impl_hash,
+            }),
+        );
         check_selection(&provider, &mapping, "builtin.syscall", &witness.primitive)?;
         if let Some(trap) = &witness.trap {
             check_selection(&provider, &mapping, "builtin.trap", trap)?;
@@ -442,15 +479,27 @@ fn all_shipped_syscall_consumers_agree_with_the_registered_boundaries() -> Resul
             ("uretprobe", 1)
         ])
     );
+    let candidate =
+        syscall_contracts::projection::candidate_catalog(package, &identities, &provider.selected)?;
     let report = json!({
+        "canonical_identities": identities, "candidate_catalog_digest": candidate,
         "schema": SCHEMA, "historical_catalog": catalog, "modes": modes,
         "package_snapshot": syscalls_id, "historical_provider_snapshot": builtin_id,
         "provider_version": Server::unified_version_hash(&converted)?,
         "selected_implementations": provider.selected, "rows": rows,
     });
+    Ok(Evidence { hashes, report })
+}
+
+#[test]
+fn all_shipped_syscall_consumers_agree_with_the_registered_boundaries() -> Result<()> {
+    let (program, _) = load_publication("syscalls")?;
+    let evidence = evaluate(&program.package())?;
+    let report = evidence.report;
     eprintln!(
-        "U124 consumer projections: {} rows, digest {}",
-        rows.len(),
+        "U124 matching BodyHashes: {} rows, candidate catalog {}, report digest {}",
+        evidence.hashes.len(),
+        report["candidate_catalog_digest"],
         hash(&report)?
     );
     if let Some(path) = std::env::var_os("LLMLANG_SYSCALL_PROJECTION_REPORT") {

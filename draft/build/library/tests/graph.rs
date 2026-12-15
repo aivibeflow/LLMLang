@@ -1213,6 +1213,45 @@ mod unified_admission {
     }
 
     #[test]
+    fn valid_syscall_adapter_identity_cannot_authorize_a_unified_graph() {
+        use llmlang_spg::canonical_ast::{
+            syscall_adapter::{SyscallAdapter, Transfer, Word},
+            PackageCall,
+        };
+        let mut package = fixture().package;
+        let signature = "1".repeat(64);
+        let contract = "2".repeat(64);
+        let name = "builtin.syscall";
+        let interface = llmlang_spg::semantic_identity::interface_hash(name, &contract, &signature).unwrap();
+        let adapter = SyscallAdapter {
+            call: PackageCall {
+                package_slot: "builtin".into(),
+                qualified_interface: name.into(),
+                required_interface_hash: interface,
+                required_contract_hash: contract.clone(),
+                function_signature_hash: signature.clone(),
+            },
+            number_operand: 39,
+            words: vec![Word::Zero; 6],
+            transfer: Transfer::Return,
+        };
+        let function = SemanticFunction::new(
+            &signature, adapter.canonical_body().unwrap(), &contract, "x86_64", "linux",
+        ).unwrap();
+        package.tables.get_mut("functions").unwrap()
+            .insert(function.impl_hash.clone(), function.to_row().unwrap());
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("unreviewed");
+        for error in [
+            Graph::from_named_package(&package, Some(PACKAGE_NAME)).unwrap_err(),
+            Graph::from_linked_package(&package, Some(PACKAGE_NAME)).unwrap_err(),
+            save(&path, &package, SaveOptions::default()).unwrap_err(),
+        ] {
+            assert!(error.to_string().contains("approved unified ADR-059 catalog"), "{error}");
+        }
+    }
+
+    #[test]
     fn unified_package_builds_the_graph_from_unified_tables() {
         let fixture = fixture();
 

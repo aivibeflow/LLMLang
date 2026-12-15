@@ -629,6 +629,13 @@ fn check_semantic_record(
                     return Err(invalid("functions: row key does not match primary key columns"));
                 }
                 function.validate()?;
+                // U124 can compare both projections and re-key a candidate
+                // catalog. No unified catalog is approved yet. Apply this
+                // gate to storage, local and linked graphs alike, before a
+                // caller can rely on absent ADR-059 edges or assumptions.
+                if function.canonical_body["body"]["kind"] == "syscall_adapter" {
+                    return Err(invalid("functions: syscall adapter requires an approved unified ADR-059 catalog"));
+                }
                 return primitive::check_function(manifest, &function);
             }
             "versions" => {

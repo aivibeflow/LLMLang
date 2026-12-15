@@ -8,6 +8,8 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 
+pub mod syscall_adapter;
+
 pub const AST_ENCODING_VERSION: u32 = 1;
 
 pub(crate) fn check_encoding_version(version: u32) -> Result<()> {
@@ -22,6 +24,8 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
     crate::record::validate_ast_value(ast)?;
     let canonical = if ast.get("foreign").is_some() {
         crate::unified_imports::ForeignDeclaration::from_body(ast)?.canonical_body()?
+    } else if ast["body"]["kind"] == "syscall_adapter" {
+        syscall_adapter::canonical_body(ast)?
     } else {
         let envelope: AstEnvelope = serde_json::from_value(ast.clone())?;
         envelope.validate()?;
