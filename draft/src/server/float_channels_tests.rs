@@ -825,4 +825,3 @@ fn main() {
     assert!(computed_nan, "the computed division NaN keeps its class");
     assert_ne!(computed_bits, 0x7fc0_0000, "the computed F32 NaN payload is not pinned");
 }
-

@@ -3720,8 +3720,7 @@ fn check_value_forms(statements: &[AuthoredStatement]) -> Result<()> {
                 // per-iteration.
                 check_value_forms(body)?;
             }
-            
-AuthoredStatement::Assign { place, value, .. } => {
+            AuthoredStatement::Assign { place, value, .. } => {
                 // The place evaluates before the value, so its hoisted
                 // statements extend first; no cross-order rule applies.
                 if let AuthoredPlace::Element { base, index } = place {
@@ -15818,7 +15817,6 @@ mod guard_let_else_tests {
             ).unwrap();
             assert_eq!(
                 vector1.body_hash().unwrap(),
-                
                 "96b92200ad27ac6a06708ac0a91a45a1edf44c8bf7a55a342b423601b16af670",
             );
             let vector2 = ScalarBody::normalize(
@@ -15888,7 +15886,7 @@ mod guard_let_else_tests {
                     ret(name("sum")),
                 ],
             ).unwrap();
-            assert_eq!(vector3.body_hash().unwrap(), 
+            assert_eq!(vector3.body_hash().unwrap(),
                 "8b97ccfae2b9ac08c40c54312baf03ee47cfefe6a65dc5a04c7c7c13fc2270c0",
             );
         }
