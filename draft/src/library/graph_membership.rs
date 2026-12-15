@@ -508,6 +508,16 @@ impl PublicationSelection {
     }
 }
 
+/// Keep the original order of diagnostics and set semantics for repeated
+/// stamps. The index borrows tuple fields and never supplies output order.
+fn first_missing<T: Copy + Eq + std::hash::Hash>(required: &[T], available: &[T]) -> Option<T> {
+    if required.is_empty() {
+        return None;
+    }
+    let index: std::collections::HashSet<_> = available.iter().copied().collect();
+    required.iter().copied().find(|tuple| !index.contains(tuple))
+}
+
 /// Match the claimed binding, export and structure binding tuples against
 /// the version-stamped rows of the selected publication. A tuple that no
 /// stamped row carries — for example a binding substituted between two
@@ -517,85 +527,60 @@ fn check_version_stamped_tuples(graph: &Graph, selection: &PublicationSelection)
     let mut bindings = Vec::new();
     let mut exports = Vec::new();
     let mut structure_bindings = Vec::new();
-    for node in graph.objects() {
+    for node in graph.objects_in_tables(&["bindings", "exports", "structure_bindings"]) {
         match &node.object().row {
             Row::Binding(row) => bindings.push((
-                row.interface_hash.as_str(), row.arch.as_str(),
-                row.os.as_str(), row.impl_hash.as_str(),
+                &row.interface_hash, &row.arch, &row.os, &row.impl_hash,
             )),
-            Row::Export(row) => exports.push((row.interface_hash.as_str(), &row.declaration)),
+            Row::Export(row) => exports.push((&row.interface_hash, &row.declaration)),
             Row::ExactStructureBinding(row) => structure_bindings.push((
-                row.structure_name.as_str(), &row.target_abi_profile, row.type_hash.as_str(),
+                &row.structure_name, &row.target_abi_profile.abi,
+                row.target_abi_profile.version, &row.type_hash,
             )),
             _ => {}
         }
     }
-    for binding in &selection.bindings {
-        if !bindings.iter().any(|(interface, arch, os, implementation)| {
-            *interface == binding.interface_hash && *arch == binding.arch
-                && *os == binding.os && *implementation == binding.impl_hash
-        }) {
-            return Err(invalid(format!(
-                "selected binding {}:{}:{}:{} is not stamped by a version-stamped binding row",
-                binding.interface_hash, binding.arch, binding.os, binding.impl_hash,
-            )));
-        }
+    let claimed_bindings: Vec<_> = selection.bindings.iter().map(|b| (
+        &b.interface_hash, &b.arch, &b.os, &b.impl_hash,
+    )).collect();
+    let claimed_exports: Vec<_> = selection.exports.iter().map(|e| (
+        &e.interface_hash, &e.declaration,
+    )).collect();
+    let claimed_structures: Vec<_> = selection.structure_bindings.iter().map(|b| (
+        &b.structure_name, &b.target_abi_profile.abi, b.target_abi_profile.version, &b.type_hash,
+    )).collect();
+    if let Some((interface, arch, os, implementation)) = first_missing(&claimed_bindings, &bindings) {
+        return Err(invalid(format!(
+            "selected binding {interface}:{arch}:{os}:{implementation} is not stamped by a version-stamped binding row",
+        )));
     }
-    for export in &selection.exports {
-        if !exports.iter().any(|(interface, declaration)| {
-            *interface == export.interface_hash && **declaration == export.declaration
-        }) {
-            return Err(invalid(format!(
-                "selected export {} is not stamped by a version-stamped export row",
-                export.interface_hash,
-            )));
-        }
+    if let Some((interface, _)) = first_missing(&claimed_exports, &exports) {
+        return Err(invalid(format!(
+            "selected export {interface} is not stamped by a version-stamped export row",
+        )));
     }
-    for binding in &selection.structure_bindings {
-        if !structure_bindings.iter().any(|(name, profile, type_hash)| {
-            *name == binding.structure_name && *profile == &binding.target_abi_profile
-                && *type_hash == binding.type_hash
-        }) {
-            return Err(invalid(format!(
-                "selected structure binding {} is not stamped by a version-stamped structure binding row",
-                binding.structure_name,
-            )));
-        }
+    if let Some((name, ..)) = first_missing(&claimed_structures, &structure_bindings) {
+        return Err(invalid(format!(
+            "selected structure binding {name} is not stamped by a version-stamped structure binding row",
+        )));
     }
-    // The reverse direction of the match (plan item 058 completeness): a
-    // version-stamped tuple no claim carries is a dropped selected member,
-    // so a manifest that silently narrows the selection — for example one
-    // target binding of a multi-target publication — fails closed instead
-    // of re-projecting to the narrowed claim. Identical tuples stamped under
-    // several versions are covered by one claim.
-    for (interface, arch, os, implementation) in &bindings {
-        if !selection.bindings.iter().any(|binding| {
-            binding.interface_hash == *interface && binding.arch == *arch
-                && binding.os == *os && binding.impl_hash == *implementation
-        }) {
-            return Err(invalid(format!(
-                "version-stamped binding {interface}:{arch}:{os}:{implementation} is not claimed by the manifest",
-            )));
-        }
+
+    // U058 completeness also rejects a dropped target of a multi-target
+    // publication. Identical stamps under several versions need one claim.
+    if let Some((interface, arch, os, implementation)) = first_missing(&bindings, &claimed_bindings) {
+        return Err(invalid(format!(
+            "version-stamped binding {interface}:{arch}:{os}:{implementation} is not claimed by the manifest",
+        )));
     }
-    for (interface, declaration) in &exports {
-        if !selection.exports.iter().any(|export| {
-            export.interface_hash == *interface && export.declaration == **declaration
-        }) {
-            return Err(invalid(format!(
-                "version-stamped export {interface} is not claimed by the manifest",
-            )));
-        }
+    if let Some((interface, _)) = first_missing(&exports, &claimed_exports) {
+        return Err(invalid(format!(
+            "version-stamped export {interface} is not claimed by the manifest",
+        )));
     }
-    for (name, profile, type_hash) in &structure_bindings {
-        if !selection.structure_bindings.iter().any(|binding| {
-            binding.structure_name == *name && binding.target_abi_profile == **profile
-                && binding.type_hash == *type_hash
-        }) {
-            return Err(invalid(format!(
-                "version-stamped structure binding {name} is not claimed by the manifest",
-            )));
-        }
+    if let Some((name, ..)) = first_missing(&structure_bindings, &claimed_structures) {
+        return Err(invalid(format!(
+            "version-stamped structure binding {name} is not claimed by the manifest",
+        )));
     }
     Ok(())
 }
@@ -2033,6 +2018,46 @@ mod tests {
             );
         }
         (package, caller, callee, interface)
+    }
+
+    #[test]
+    fn repeated_stamps_preserve_one_claim_and_stable_diagnostics() {
+        let (mut package, caller, _, interface) = multi_target_fixture();
+        let version = hash('4');
+        package.tables.get_mut("versions").unwrap().insert(
+            version.clone(),
+            json!({"version_hash": version, "version": "2", "binding_hash": hash('5')}),
+        );
+        package.tables.get_mut("bindings").unwrap().insert(
+            format!("{version}:{interface}:aarch64:linux"),
+            json!({
+                "version_hash": version, "interface_hash": interface,
+                "arch": "aarch64", "os": "linux", "impl_hash": caller,
+            }),
+        );
+        let graph = Graph::from_package(&package).unwrap();
+        let mut selection = PublicationSelection {
+            bindings: ["x86_64", "aarch64"].map(|arch| FunctionBindingRoot {
+                interface_hash: interface.clone(), arch: arch.into(),
+                os: "linux".into(), impl_hash: caller.clone(),
+            }).into(),
+            ..PublicationSelection::default()
+        };
+        check_version_stamped_tuples(&graph, &selection).unwrap();
+        // The first missing claim follows the selection. The first
+        // unclaimed stamp follows graph admission order.
+        for binding in &mut selection.bindings {
+            binding.os = "macos".into();
+        }
+        let error = check_version_stamped_tuples(&graph, &selection).unwrap_err();
+        assert!(error.to_string().contains(":x86_64:macos:"), "{error}");
+        selection.bindings.clear();
+        let first = graph.objects().find_map(|node| match &node.object().row {
+            Row::Binding(row) => Some(&row.arch),
+            _ => None,
+        }).unwrap();
+        let error = check_version_stamped_tuples(&graph, &selection).unwrap_err();
+        assert!(error.to_string().contains(&format!(":{first}:linux:")), "{error}");
     }
 
     #[test]

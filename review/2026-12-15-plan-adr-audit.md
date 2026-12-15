@@ -219,3 +219,53 @@ do
   python3 -B draft/build/server/tests/large_spg_scale.py --library 100 1000 5000 --seed 4 --skip-migration --out "$out/run-$run.json"
 done
 ```
+
+### Wide publications
+
+The [U135 fixture](../draft/build/library/tests/large_spg_scale.rs)
+holds the implementation graph at two functions and varies the number
+of interfaces. Each has one binding and one C export. The
+[baseline](https://github.com/aivibeflow/LLMLang/commit/b1c8e7383fa243f085693523d83bdf595a7314a9)
+scanned every graph object and compared each claim against the entire
+corresponding table in both directions. The new
+[membership check](../draft/src/library/graph_membership.rs) reads the
+three relevant table indexes, restores graph order and checks full
+tuples by set membership. The sets never determine diagnostic order.
+The tests cover repeated stamps, omitted bindings, changed symbols,
+substituted type hashes and the first reported mismatch.
+
+The table gives medians of five release runs per revision on Linux
+x86-64 with Rust 1.85.1. The order alternated between revisions.
+Time covers only `validate_membership_closure` after graph admission.
+Peak RSS covers the whole test process, measured via Linux `wait4`.
+Other tests were running concurrently.
+
+| Interfaces | Baseline ms | Indexed ms | Baseline MiB | Indexed MiB | Shared VersionHash prefix |
+| ---: | ---: | ---: | ---: | ---: | --- |
+| 100 | 1.622 | 1.997 | 7.89 | 7.84 | `7b9038357c17` |
+| 1,000 | 24.730 | 23.437 | 30.50 | 30.50 | `73f55a41e458` |
+| 5,000 | 349.236 | 169.598 | 131.12 | 131.20 | `7571353fe325` |
+
+At 5,000 interfaces the median fell by 51%. At 100 interfaces the
+additional cost was 0.375 ms. The full VersionHash agreed for every
+run, including after reversing both tuple lists. These are in-memory
+results. The independent 1 MiB record limit still applies to persistence.
+U135 remains partial pending measurements of other graph passes and
+workloads with different proportions of bindings, exports and layouts.
+
+After indexing, the full locked suites passed 337 library and 578
+server tests, including ignored cases. The Stage 0 probe preserved
+the emitted Rust digest, snapshot and version. Both HTTP suites passed
+with JSON and SQLite storage. The strict U144 check still reports 181
+unconfirmed bodies.
+
+Run the same test on each revision. The test emits the count, full hash
+and elapsed nanoseconds. For memory measurements run the compiled test
+directly so that Cargo and compiler memory are excluded.
+
+```sh
+for n in 100 1000 5000
+do
+  LLMLANG_LARGE_SPG_N=$n cargo test --locked --release --manifest-path draft/build/library/Cargo.toml --test large_spg_scale -- --ignored --exact many_version_stamped_bindings --nocapture
+done
+```

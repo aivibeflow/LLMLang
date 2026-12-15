@@ -270,6 +270,15 @@ impl Graph {
         (0..self.objects.len()).map(|index| Node { graph: self, index })
     }
 
+    /// Visit just the requested tables in the same order as objects().
+    /// The table index itself orders records by content hash.
+    pub(super) fn objects_in_tables(&self, tables: &[&str]) -> impl Iterator<Item = Node<'_>> {
+        let mut indices: Vec<_> = tables.iter().filter_map(|table| self.by_table.get(table))
+            .flat_map(|rows| rows.values().copied()).collect();
+        indices.sort_unstable();
+        indices.into_iter().map(|index| Node { graph: self, index })
+    }
+
     /// Look up an object by its schema primary key, in declared column order.
     pub fn get(&self, table: &str, key: &[&str]) -> Option<Node<'_>> {
         let index = *self
