@@ -635,6 +635,9 @@ fn check_semantic_record(
                 if function.canonical_body["body"]["kind"] == "syscall_adapter" {
                     return Err(invalid("functions: syscall adapter requires an approved unified ADR-059 catalog"));
                 }
+                if canonical_ast::direct_call::comparison_only(&function.canonical_body) {
+                    return Err(invalid("functions: borrowed direct calls and byte range equality are comparison-only"));
+                }
                 if canonical_ast::package_call::contains_specialization(&function.canonical_body) {
                     return Err(invalid("functions: specialized package calls are comparison-only"));
                 }

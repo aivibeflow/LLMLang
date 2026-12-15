@@ -154,7 +154,7 @@ fn capture(parameter: &str, local: &str, mode: CaptureMode, callee: &str) -> Str
         signature: ScalarCallSignature {
             parameters: vec![ScalarType::I64],
             result: ScalarType::I64,
-        },
+        }.into(),
         arguments: vec![Name(parameter.into())],
     };
     ScalarBody::normalize(

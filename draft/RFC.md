@@ -2257,6 +2257,16 @@ in this comparison require the local bound to the original byte clone.
 Other element types, partial views and mutable views of literals
 remain outside this comparison.
 
+For bootstrap direct calls with byte inputs, resolve the exact
+portable synchronous callee and its required contract in the caller's
+own package. Preserve each shared role, including a reborrow of a
+complete owned byte vector. The borrowed `direct_call` signature adds
+ordered `argument_roles` to the parameter and result types. Keep the
+scalar encoding unchanged. Preserve every site in evaluation order
+when several calls share an obligation. The linked comparison checks
+the guarded equality of a bounded shared byte range and a shared slice.
+Unified publication and scalar lowering reject these comparison forms.
+
 The current unified canonical AST codec limits the envelope to 36
 child edges from its root. The ordinary logical column budget remains
 24 edges. The extended budget in Content Hash calculation requires an

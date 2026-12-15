@@ -1002,7 +1002,7 @@
     },
     {
       "callable_probe": {
-        "diagnostic": "callee signature is outside the scalar call surface"
+        "diagnostic": "callable body line 27, column 25: expression outside the callable-source fragment"
       },
       "impl_hash": "407de3000b6f5a0a1e18bc79a6453c7e61b51da63f3b01ddefb746bebfcc6690",
       "package": "packages/bootstrap_rust_compiller",
@@ -2105,13 +2105,10 @@
       "status": "EQUIVALENT"
     },
     {
-      "callable_probe": {
-        "diagnostic": "callee signature is outside the scalar call surface"
-      },
       "impl_hash": "78367bcb07de8607bcadef57bb8f639ed3b250b47852aac2d0dffc3ccf9d8ee0",
       "package": "packages/bootstrap_spg_framing",
-      "reason": "no admission mechanism selects the row: the signature surface (domain: ByteSlice, content: ByteSlice, expected: ByteSlice) -> Bool and the body \"\\n{\\n    let material = call(\\\"2746b7f7ab91c46b0a6514a5f98111844ca5bfc2fe04259bfdbf\" stay outside the scalar and float fragments (AG-3)",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "78bcf8b9bfb4b3e3922ebd9b7907846a9452dcf08a5e179cbc73fa14f6e14fc8",
@@ -2225,13 +2222,10 @@
       "status": "UNSUPPORTED_BY_OLD_FRONTEND"
     },
     {
-      "callable_probe": {
-        "diagnostic": "callee signature is outside the scalar call surface"
-      },
       "impl_hash": "80565129d28878a071d902b43ad30814d555b3afd30a5b5a74c242e6e23b7465",
       "package": "packages/bootstrap_rust_compiller",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "811dc30a11c420355d3d7e646177b3f668c095f6a9143c976922da27574d5441",
@@ -2432,13 +2426,10 @@
       "status": "EQUIVALENT"
     },
     {
-      "callable_probe": {
-        "diagnostic": "callee signature is outside the scalar call surface"
-      },
       "impl_hash": "8b99b6dbe6fb0ccaaf7d5271ec30c056cb8a42b4eb4ac134fec212b1266a94e4",
       "package": "packages/bootstrap_rust_compiller",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "8bc77cf4c4cfa63ba8fc5582bd932af5a8735c01dda2bb7deb803f7ed5da3854",
@@ -2807,13 +2798,10 @@
       "status": "EQUIVALENT"
     },
     {
-      "callable_probe": {
-        "diagnostic": "callee signature is outside the scalar call surface"
-      },
       "impl_hash": "a1109f16d71323ca0097f4150f6e8d7a6996835a260b3af8344a8ad4ae68e2d9",
       "package": "packages/bootstrap_rust_compiller",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "a246a01f3868551ab647f287e69881b4dd12cf93932ee1e103110a21cc68fac8",
@@ -2996,13 +2984,10 @@
       "status": "EQUIVALENT"
     },
     {
-      "callable_probe": {
-        "diagnostic": "callee signature is outside the scalar call surface"
-      },
       "impl_hash": "af32827c4a2dd1904dd9ac1543d6644323cd976dca46fa8792168c944b739bed",
       "package": "packages/bootstrap_spg_framing",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "af3ddeaa6dcd0cc7fc6c7b7a7ca75f3e45f21f64b1c84b17cdefb091da1f3f5a",
@@ -3618,7 +3603,7 @@
     },
     {
       "callable_probe": {
-        "diagnostic": "callee signature is outside the scalar call surface"
+        "diagnostic": "callable body line 15, column 30: expression outside the callable-source fragment"
       },
       "impl_hash": "cf609c00ca8770b2ad99ed9e0e00bbac91232ba58301ac35c69749160df75ce1",
       "package": "packages/bootstrap_rust_compiller",
@@ -3807,7 +3792,7 @@
     },
     {
       "callable_probe": {
-        "diagnostic": "callee signature is outside the scalar call surface"
+        "diagnostic": "callable body line 19, column 25: expression outside the callable-source fragment"
       },
       "impl_hash": "dbde2abec20c3207e4e4362d71770c61f1497a5f84acae86f177f03a94e839e9",
       "package": "packages/bootstrap_rust_compiller",

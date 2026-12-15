@@ -1426,7 +1426,7 @@ pub(crate) mod canonical_ast_tests {
         let body = project_scalar_ir_with_calls(&[("a".into(), ScalarType::I64)], ScalarType::I64, &ir, &catalog).unwrap();
         assert_eq!(body.statements, vec![Statement::Return { value: Expression::DirectCall {
             reference: DirectCall { impl_hash: implementation, required_contract_hash: contract },
-            signature,
+            signature: signature.into(),
             arguments: vec![Expression::Binding { id: 0 }, Expression::I64 { value: 2 }],
         }}]);
     }

@@ -9,6 +9,8 @@ use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 
 pub mod syscall_adapter;
+pub(crate) mod direct_call;
+pub use direct_call::DirectCallSignature;
 pub(crate) mod package_call;
 pub use package_call::PackageCallSignature;
 
@@ -1401,10 +1403,10 @@ pub enum Expression {
     /// noncanonical x87 word pair, so those patterns fail closed.
     FloatLiteral { ty: FloatType, bits: FloatLiteralBits },
     Binding { id: u32 },
-    /// The exact bytes of a complete shared U8 input to a byte vector
+    /// The exact bytes of a complete shared U8 input to a comparison
     /// call. Its element type is intrinsic even for an empty literal.
     ByteString { length: u64, bytes: Vec<u8> },
-    DirectCall { reference: DirectCall, signature: ScalarCallSignature, arguments: Vec<Expression> },
+    DirectCall { reference: DirectCall, signature: DirectCallSignature, arguments: Vec<Expression> },
     PackageCall { reference: PackageCall, signature: PackageCallSignature, arguments: Vec<Expression> },
     LayoutQuery { reference: ExactLayoutQuery },
     /// An exact record construction: the record revision's type hash and the
@@ -2222,7 +2224,7 @@ pub enum AuthoredExpression {
     FloatLiteral { ty: FloatType, value: String },
     Name(String),
     ByteString(Vec<u8>),
-    DirectCall { reference: DirectCall, signature: ScalarCallSignature, arguments: Vec<AuthoredExpression> },
+    DirectCall { reference: DirectCall, signature: DirectCallSignature, arguments: Vec<AuthoredExpression> },
     PackageCall { reference: PackageCall, signature: PackageCallSignature, arguments: Vec<AuthoredExpression> },
     LayoutQuery { reference: ExactLayoutQuery },
     RecordLiteral { type_hash: String, fields: Vec<AuthoredRecordField> },
@@ -2538,6 +2540,13 @@ struct BindingIds {
     // Validation only. IDs are never reused. A vector read also needs
     // the binding to be active and typed as an owned byte vector.
     cloned_vectors: BTreeSet<u32>,
+    direct_vectors: BTreeSet<u32>,
+}
+
+impl BindingIds {
+    fn original_vector(&self, id: &u32) -> bool {
+        self.cloned_vectors.contains(id) || self.direct_vectors.contains(id)
+    }
 }
 
 fn next_id(next: &mut BindingIds) -> Result<u32> {
@@ -3962,6 +3971,9 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
         }
         Expression::DirectCall { reference, signature, arguments } => {
             reference.validate()?;
+            let DirectCallSignature::Scalar(signature) = signature else {
+                return signature.check_borrows(arguments, active, next);
+            };
             if arguments.len() != signature.parameters.len() {
                 return Err(invalid("direct call argument count mismatch"));
             }
@@ -4042,8 +4054,14 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
             )?)
         }
         Expression::Compare { operator, left, right } => {
+            let range_equality = matches!(operator, Comparison::Equal | Comparison::NotEqual)
+                && matches!(left.as_ref(), Expression::RangeSlice { end: Some(_), .. })
+                && matches!(right.as_ref(), Expression::Binding { .. });
             let left = expr_type(left, active, next)?;
             let right = expr_type(right, active, next)?;
+            if range_equality && left == right && direct_call::shared_bytes(&left) {
+                return scalar(ScalarType::Bool);
+            }
             // U128 is a word-only type: comparisons over it fail closed.
             if left == BodyType::U128 || right == BodyType::U128 {
                 return Err(invalid(
@@ -4220,7 +4238,7 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
             // The awaited operand is the direct computation call the source
             // dialect admits; its result type is the awaited value's type.
             // The awaited callee's async kind is a resolver obligation.
-            let Expression::DirectCall { reference, signature, arguments } = operand.as_ref() else {
+            let Expression::DirectCall { reference, signature: DirectCallSignature::Scalar(signature), arguments } = operand.as_ref() else {
                 return Err(invalid("await requires a direct computation call operand"));
             };
             reference.validate()?;
@@ -6543,6 +6561,11 @@ fn validate_block(
                 } if reference.qualified_interface == "stdlib.to_vec") {
                     next.cloned_vectors.insert(*id);
                 }
+                if matches!(initializer, Expression::DirectCall {
+                    signature: DirectCallSignature::Borrowed { result: BodyType::Owner { .. }, .. }, ..
+                }) {
+                    next.direct_vectors.insert(*id);
+                }
                 active.insert(*id, ty.clone());
                 local.push(*id);
             }
@@ -6749,8 +6772,8 @@ fn validate_block(
             }
             Statement::Assign { place, value } => {
                 let place_type = match place {
-                    Place::Local { id } if next.cloned_vectors.contains(id) => {
-                        return Err(invalid("cannot replace a cloned byte vector in this projection"));
+                    Place::Local { id } if next.original_vector(id) => {
+                        return Err(invalid("cannot replace a byte vector in this projection"));
                     }
                     Place::Local { id } => active.get(id).cloned().ok_or_else(|| {
                         invalid("assignment to a local that is not in scope")
@@ -7775,7 +7798,7 @@ pub fn project_scalar_ir_with_references(
                 arguments.push(arg);
             }
             return Ok((AuthoredExpression::DirectCall {
-                reference, signature: signature.clone(), arguments,
+                reference, signature: signature.clone().into(), arguments,
             }, signature.result));
         }
         match value.as_array().map(Vec::as_slice) {
@@ -12240,7 +12263,7 @@ mod sum_type_tests {
                 reference: DirectCall {
                     impl_hash: "ab".repeat(32), required_contract_hash: "cd".repeat(32),
                 },
-                signature: scalar_signature,
+                signature: scalar_signature.into(),
                 arguments: vec![AuthoredExpression::None { payload: BodyType::boolean() }],
             })],
         ).is_err());
@@ -13374,7 +13397,7 @@ mod callable_ast_tests {
                 impl_hash: IMPL.into(),
                 required_contract_hash: CONTRACT.into(),
             },
-            signature: ScalarCallSignature { parameters: vec![ScalarType::I64], result: ScalarType::I64 },
+            signature: ScalarCallSignature { parameters: vec![ScalarType::I64], result: ScalarType::I64 }.into(),
             arguments: vec![value],
         }
     }

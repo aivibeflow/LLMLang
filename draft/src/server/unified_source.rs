@@ -28,7 +28,7 @@
 
 use super::{scalar_source, validation, Package, Result, ServerError};
 use llmlang_spg::canonical_ast::{
-    AstEnvelope, CheckedArithmetic, Comparison, Expression, PackageCallSignature, ScalarType, Statement,
+    AstEnvelope, CheckedArithmetic, Comparison, DirectCallSignature, Expression, PackageCallSignature, ScalarType, Statement,
 };
 use serde_json::{json, Value};
 
@@ -229,6 +229,8 @@ fn expression(expr: &Expression, parameters: &[String]) -> Result<Value> {
             json!(["bin", arithmetic(operator), expression(left, parameters)?,
                 expression(right, parameters)?])
         }
+        Expression::DirectCall { signature: DirectCallSignature::Borrowed { .. }, .. } =>
+            return Err(unsupported("borrowed direct_call")),
         Expression::DirectCall { reference, arguments, .. } => json!({
             "callee_impl_hash": reference.impl_hash,
             "required_contract_hash": reference.required_contract_hash,
@@ -681,6 +683,17 @@ mod tests {
                 "function_signature_hash": "ef".repeat(32),
             }, "arguments": [["i64", 1]]}),
         );
+    }
+
+    #[test]
+    fn borrowed_direct_roles_cannot_disappear_in_scalar_lowering() {
+        let call: Expression = serde_json::from_value(json!({
+            "kind":"direct_call", "reference":{"impl_hash":"ab".repeat(32),"required_contract_hash":"cd".repeat(32)},
+            "signature":{"parameters":["Sequence<U8>","Sequence<U8>"],"argument_roles":["shared","shared"],"result":"bool"},
+            "arguments":[{"kind":"binding","id":0},{"kind":"binding","id":1}],
+        })).unwrap();
+        let error = expression(&call, &["left".into(), "right".into()]).unwrap_err();
+        assert!(error.message.contains("borrowed direct_call"));
     }
 
     #[test]

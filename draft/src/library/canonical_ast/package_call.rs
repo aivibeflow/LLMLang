@@ -290,7 +290,7 @@ mod tests {
                 "kind":"assign","place":{"kind":"local","id":2}, "value":{"kind":"binding","id":1}
             }),
         );
-        assert!(body_hash(&ast).unwrap_err().to_string().contains("replace a cloned byte vector"));
+        assert!(body_hash(&ast).unwrap_err().to_string().contains("replace a byte vector"));
     }
 
     #[test]

@@ -169,8 +169,8 @@ uses of the same interface.
 The `byte_string` expression carries mandatory `length` (an unsigned
 64-bit byte count) and `bytes` (an ordered list of U8 values). The
 count must equal the list length. The node fixes the element type to
-U8 even for an empty list. Only a shared input of the two specialized
-calls can consume it. For example, `b"\0\xff"` and `&b"\x00\xff"[..]`
+U8 even for an empty list. Only a shared byte input of the specialized
+calls above or the borrowed direct calls below can consume it. For example, `b"\0\xff"` and `&b"\x00\xff"[..]`
 both yield `{"kind":"byte_string","length":2,"bytes":[0,255]}`.
 Decode ordinary escapes and raw byte strings according to the source
 grammar. Preserve embedded and trailing zeroes without text conversion,
@@ -187,6 +187,47 @@ Other elements, partial slices and implicit conversions remain outside
 this comparison. Both unified package admission and scalar lowering
 reject these specialized calls. Verification of the generic providers,
 allocator and runtime remains separate.
+
+### Borrowed direct calls in the bootstrap comparison (009, 012, 018)
+
+The comparison resolves a direct pin in the caller's own package.
+Validate the exact ImplHash, required function contract, stored
+declaration and body. Require a portable synchronous implementation
+with the same provided contract. The direct path has no interface or
+binding selection. Follow direct requirements from the emitted entry
+point and check the stored obligations touching each compared caller.
+A set of obligations can coalesce repeated calls. Check their number,
+order, operands and control flow against the emitted function as well.
+
+The v1 `direct_call` keeps its `reference` with `impl_hash` and
+`required_contract_hash`, its `signature` and its ordered `arguments`.
+Scalar signatures retain the original two fields. A borrowed signature
+requires `parameters`, `argument_roles` and `result`. Its complete set
+of supported combinations uses the following body type spellings.
+
+| Parameters in order | Argument roles in order | Result |
+| --- | --- | --- |
+| `Sequence<U8>`, `Sequence<U8>` | `shared`, `shared` | `bool` or owned `Vector<U8>` |
+| `Sequence<U8>`, `usize`, `Sequence<U8>` | `shared`, `value`, `shared` | `usize` |
+| `Sequence<U8>`, `usize` | `shared`, `value` | `u8` |
+
+A shared parameter always carries its role, including a shared slice
+binding passed directly. The reader accepts complete shared views.
+A vector requires an explicit `&owner[..]` over a live local initialized
+by the byte clone or an owned direct result. Reject replacement of that
+local. A complete byte string retains its length and bytes. The computed
+operator token `&[op][..]` uses the existing one-element `array_literal`
+over a U8 binding. Keep the read of that binding in the argument.
+The offset is a Usize binding or an in-range literal. A tail integer
+without a suffix may inherit the U8 result type in the comparison.
+
+The quoted-token check uses `compare` with `equal` or `not_equal`
+between a bounded shared U8 `range_slice` on the left and a shared
+U8 binding on the right. Compare lengths and ordered bytes. Preserve
+the short-circuit guards before subtraction, indexing and slicing.
+Neither borrowed direct calls nor this comparison can enter a candidate
+or published unified record. Scalar lowering also rejects both forms.
+The comparison supplies no new callee proof.
 
 ## SIMD and register assembly family (005)
 

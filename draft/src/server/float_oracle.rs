@@ -5334,6 +5334,8 @@ mod published_rows_tests {
                     .expect("published stdlib sequence operations"),
                 "packages/linux_net" => crate::layout_projection::compare(&package)
                     .expect("published exact layout query"),
+                "packages/bootstrap_rust_compiller" => crate::bootstrap_direct::compiler(&package)
+                    .expect("published bootstrap token consumers"),
                 "packages/bootstrap_spg_framing" => crate::framing_projection::compare(&package)
                     .expect("published bootstrap validators"),
                 "examples/0010-balance-transfer" => crate::balance_projection::compare(&package)

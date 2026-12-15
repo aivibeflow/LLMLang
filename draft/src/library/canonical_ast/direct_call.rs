@@ -1,0 +1,242 @@
+//! Exact direct calls in the bootstrap comparison. A required contract
+//! and implementation identify the callee. The signature describes how
+//! this caller supplies each operand, including reborrows of byte storage.
+use super::{
+    invalid, role_compatible, ArgumentRole, BindingIds, BodyType, BorrowRole, Expression, OwnerBorrow, OwnerKind,
+    Result, ScalarCallSignature, ScalarType,
+};
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use std::collections::BTreeMap;
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(untagged, deny_unknown_fields)]
+pub enum DirectCallSignature {
+    Scalar(ScalarCallSignature),
+    Borrowed { parameters: Vec<BodyType>, argument_roles: Vec<ArgumentRole>, result: BodyType },
+}
+
+impl From<ScalarCallSignature> for DirectCallSignature {
+    fn from(signature: ScalarCallSignature) -> Self {
+        Self::Scalar(signature)
+    }
+}
+
+pub(super) fn shared_bytes(ty: &BodyType) -> bool {
+    matches!(ty, BodyType::Sequence { element, role: BorrowRole::Shared }
+        if **element == BodyType::Scalar(ScalarType::U8))
+}
+
+fn byte_vector(ty: &BodyType) -> bool {
+    matches!(ty, BodyType::Owner { element, kind: OwnerKind::Vector, borrow: OwnerBorrow::Owned }
+        if **element == BodyType::Scalar(ScalarType::U8))
+}
+
+impl DirectCallSignature {
+    /// The caller must first resolve a concrete, synchronous declaration
+    /// in its own package. Roles follow the declaration, even for an
+    /// input whose binding already has the shared slice type.
+    pub fn borrowed(parameters: Vec<BodyType>, result: BodyType) -> Result<Self> {
+        use ArgumentRole::{Shared, Value};
+        let roles = match parameters.as_slice() {
+            [a, b]
+                if shared_bytes(a)
+                    && shared_bytes(b)
+                    && (result == BodyType::Scalar(ScalarType::Bool) || byte_vector(&result)) =>
+            {
+                vec![Shared, Shared]
+            }
+            [a, BodyType::Scalar(ScalarType::Usize)]
+                if shared_bytes(a) && result == BodyType::Scalar(ScalarType::U8) =>
+            {
+                vec![Shared, Value]
+            }
+            [a, BodyType::Scalar(ScalarType::Usize), b]
+                if shared_bytes(a) && shared_bytes(b) && result == BodyType::Scalar(ScalarType::Usize) =>
+            {
+                vec![Shared, Value, Shared]
+            }
+            _ => return Err(invalid("unsupported borrowed direct signature")),
+        };
+        Ok(Self::Borrowed { parameters, argument_roles: roles, result })
+    }
+
+    pub(super) fn check_borrows(
+        &self,
+        arguments: &[Expression],
+        active: &BTreeMap<u32, BodyType>,
+        ids: &BindingIds,
+    ) -> Result<BodyType> {
+        let Self::Borrowed { parameters, argument_roles, result } = self else {
+            return Err(invalid("expected a borrowed direct signature"));
+        };
+        if *self != Self::borrowed(parameters.clone(), result.clone())? || parameters.len() != arguments.len() {
+            return Err(invalid("invalid direct argument roles or arity"));
+        }
+        for ((argument, ty), role) in arguments.iter().zip(parameters).zip(argument_roles) {
+            let valid = match argument {
+                Expression::Binding { id } => active.get(id).is_some_and(|actual| {
+                    role_compatible(ty, actual, *role)
+                        && (*role == ArgumentRole::Value
+                            || shared_bytes(actual)
+                            || (byte_vector(actual) && ids.original_vector(id)))
+                }),
+                Expression::Integer { ty: ScalarType::Usize, value } => {
+                    ScalarType::Usize.validate_integer(value)?;
+                    *role == ArgumentRole::Value
+                }
+                // A one-byte token is built from the computed operator.
+                // Keep its binding read distinct from a constant byte string.
+                Expression::ArrayLiteral { length: 1, elements } => {
+                    *role == ArgumentRole::Shared
+                        && matches!(elements.as_slice(), [Expression::Binding { id }]
+                        if active.get(id) == Some(&BodyType::Scalar(ScalarType::U8)))
+                }
+                Expression::ByteString { length, bytes } => {
+                    *role == ArgumentRole::Shared && *length == bytes.len() as u64
+                }
+                _ => false,
+            };
+            if !valid {
+                return Err(invalid("invalid direct byte input or borrow"));
+            }
+        }
+        Ok(result.clone())
+    }
+}
+
+// The comparison accepts shared byte-range equality and direct
+// reborrows. Neither operation is admitted into the published profile.
+pub(crate) fn comparison_only(value: &Value) -> bool {
+    match value {
+        Value::Object(fields) => {
+            (value["kind"] == "direct_call" && value["signature"].get("argument_roles").is_some())
+                || (value["kind"] == "compare" && value["left"]["kind"] == "range_slice")
+                || fields.values().any(comparison_only)
+        }
+        Value::Array(items) => items.iter().any(comparison_only),
+        _ => false,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::semantic_identity::{body_hash, SemanticFunction};
+    use serde_json::json;
+
+    // No specialized package call is present. The direct call itself
+    // must be sufficient to stop both candidate and published admission.
+    fn call_body() -> Value {
+        json!({"encoding_version":1, "body":{
+            "parameters":["Sequence<U8>", "Sequence<U8>"], "result":"bool",
+            "statements":[{"kind":"return","value":{
+                "kind":"direct_call", "reference":{"impl_hash":"ab".repeat(32),"required_contract_hash":"cd".repeat(32)},
+                "signature":{"parameters":["Sequence<U8>","Sequence<U8>"],"argument_roles":["shared","shared"],"result":"bool"},
+                "arguments":[{"kind":"binding","id":0},{"kind":"binding","id":1}],
+            }}]
+        }})
+    }
+
+    fn check_blocked(body: Value) {
+        let manifest = crate::Manifest {
+            language_version: crate::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: crate::language_component_registry_digest(),
+            dependencies: Default::default(),
+        };
+        let f = SemanticFunction::new(&"ab".repeat(32), body, &"cd".repeat(32), "", "").unwrap();
+        let row = serde_json::to_value(&f).unwrap();
+        for published in [false, true] {
+            let error = crate::check_semantic_record(
+                crate::WireProfile::Unified,
+                &manifest,
+                "functions",
+                &f.impl_hash,
+                &row,
+                published,
+            )
+            .unwrap_err();
+            assert!(error.to_string().contains("comparison-only"), "{error}");
+        }
+    }
+
+    #[test]
+    fn borrowed_calls_require_both_shared_roles_and_keep_exact_pins() {
+        let ast = call_body();
+        let hash = body_hash(&ast).unwrap();
+        for field in ["impl_hash", "required_contract_hash"] {
+            let mut changed = ast.clone();
+            changed["body"]["statements"][0]["value"]["reference"][field] = json!("ef".repeat(32));
+            assert_ne!(body_hash(&changed).unwrap(), hash);
+        }
+        for roles in [
+            json!([]),
+            json!(["shared"]),
+            json!(["value", "shared"]),
+            json!(["shared", "value"]),
+            json!(["exclusive", "shared"]),
+            json!(["shared", "exclusive"]),
+        ] {
+            let mut changed = ast.clone();
+            changed["body"]["statements"][0]["value"]["signature"]["argument_roles"] = roles;
+            assert!(body_hash(&changed).is_err());
+        }
+        for ty in ["Sequence<U16>", "MutSequence<U8>", "Vector<U8>", "Allocation<U8>"] {
+            let mut changed = ast.clone();
+            changed["body"]["parameters"][1] = json!(ty);
+            assert!(body_hash(&changed).is_err(), "{ty}");
+        }
+        let mut missing = ast.clone();
+        missing["body"]["statements"][0]["value"]["signature"].as_object_mut().unwrap().remove("argument_roles");
+        assert!(body_hash(&missing).is_err());
+        let mut swapped = ast.clone();
+        swapped["body"]["statements"][0]["value"]["arguments"].as_array_mut().unwrap().swap(0, 1);
+        assert_ne!(body_hash(&swapped).unwrap(), hash);
+        check_blocked(ast);
+    }
+
+    #[test]
+    fn direct_token_arguments_keep_the_offset_and_single_byte_binding() {
+        let mut body = call_body();
+        body["body"]["parameters"] = json!(["Sequence<U8>", "u8"]);
+        body["body"]["result"] = json!("usize");
+        let call = &mut body["body"]["statements"][0]["value"];
+        call["signature"] = json!({"parameters":["Sequence<U8>", "usize", "Sequence<U8>"],
+            "argument_roles":["shared","value","shared"],"result":"usize"});
+        call["arguments"] = json!([{"kind":"binding","id":0},{"kind":"integer","ty":"usize","value":"0"},
+            {"kind":"array_literal","length":1,"elements":[{"kind":"binding","id":1}]}]);
+        let hash = body_hash(&body).unwrap();
+        for (slot, arg) in [
+            (1, json!({"kind":"integer","ty":"usize","value":"18446744073709551616"})),
+            (1, json!({"kind":"integer","ty":"u8","value":"0"})),
+            (1, json!({"kind":"byte_string","length":0,"bytes":[]})),
+            (2, json!({"kind":"array_literal","length":2,"elements":[{"kind":"binding","id":1}]})),
+            (2, json!({"kind":"array_literal","length":1,"elements":[{"kind":"binding","id":0}]})),
+            (2, json!({"kind":"byte_string","length":1,"bytes":[]})),
+        ] {
+            let mut changed = body.clone();
+            changed["body"]["statements"][0]["value"]["arguments"][slot] = arg;
+            assert!(body_hash(&changed).is_err());
+        }
+        body["body"]["statements"][0]["value"]["arguments"][2] =
+            json!({"kind":"byte_string","length":1,"bytes":[0]});
+        assert_ne!(hash, body_hash(&body).unwrap());
+        check_blocked(body);
+    }
+
+    #[test]
+    fn byte_range_equality_is_comparison_only() {
+        let mut body = call_body();
+        body["body"]["statements"][0]["value"] = json!({"kind":"compare","operator":"not_equal",
+            "left":{"kind":"range_slice","base":{"kind":"binding","id":0},
+                "start":{"kind":"integer","ty":"usize","value":"0"},
+                "end":{"kind":"integer","ty":"usize","value":"64"}},
+            "right":{"kind":"binding","id":1}});
+        check_blocked(body.clone());
+        let mut changed = body.clone();
+        changed["body"]["statements"][0]["value"]["operator"] = json!("less");
+        assert!(body_hash(&changed).is_err());
+        body["body"]["parameters"] = json!(["Sequence<U16>", "Sequence<U16>"]);
+        assert!(body_hash(&body).is_err());
+    }
+}

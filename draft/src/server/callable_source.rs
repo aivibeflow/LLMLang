@@ -18,6 +18,8 @@
 //! projection is the experimental canonical view, not production authoring
 //! admission.
 
+mod borrowed;
+
 use super::{native, validation, Package, Result};
 use llmlang_spg::canonical_ast::{
     self as canonical, parse_body_type_annotation_in, role_compatible, ArgumentRole,
@@ -71,16 +73,27 @@ pub(super) fn project_callable_source(
     signature: llmlang_spg::FunctionSignature,
     source: &str,
 ) -> Result<canonical::ScalarBody> {
-    project_with_imports(package, signature, source, &BTreeMap::new())
+    project_body(package, signature, source, &BTreeMap::new(), false)
 }
 
 /// The caller supplies only exact requirements resolved for its dependency
 /// selection. No lookup by unqualified name or fallback to a local binding.
+#[cfg(test)]
 pub(super) fn project_with_imports(
     package: &Package,
     signature: llmlang_spg::FunctionSignature,
     source: &str,
     imports: &BTreeMap<String, canonical::PackageCall>,
+) -> Result<canonical::ScalarBody> {
+    project_body(package, signature, source, imports, true)
+}
+
+fn project_body(
+    package: &Package,
+    signature: llmlang_spg::FunctionSignature,
+    source: &str,
+    imports: &BTreeMap<String, canonical::PackageCall>,
+    bootstrap_comparison: bool,
 ) -> Result<canonical::ScalarBody> {
     if package.manifest.language_version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
         && !llmlang_spg::supports_simd(&package.manifest.language_version)
@@ -187,7 +200,7 @@ pub(super) fn project_with_imports(
     };
     let syntax: Block = syn::parse_str(source).map_err(|error| diagnostic(error.span(), error))?;
     let mut lower = Lower {
-        package, imports, callable_kind: kind, closure_depth: 0, owner_context: None,
+        package, imports, bootstrap_comparison, callable_kind: kind, closure_depth: 0, owner_context: None,
         slots: vec![slots], records, result: result.clone(), error: None,
         callable_effects, type_parameters,
     };
@@ -349,6 +362,7 @@ fn direct_callee(package: &Package, implementation: &str, required: &str) -> Res
 }
 
 struct Lower<'a> {
+    bootstrap_comparison: bool,
     package: &'a Package,
     imports: &'a BTreeMap<String, canonical::PackageCall>,
     callable_kind: ScalarCallableKind,
@@ -535,7 +549,15 @@ impl Lower<'_> {
                     _ if semi.is_none() => {
                         if is_last && tail {
                             // The trailing expression is the body's result.
-                            let (value, ty) = self.expr_in(expr, Some(&self.result.clone()))?;
+                            let (mut value, mut ty) = self.expr_in(expr, Some(&self.result.clone()))?;
+                            // Unsuffixed tail literals in byte-valued branches inherit the result type.
+                            if self.bootstrap_comparison && self.result == BodyType::Scalar(ScalarType::U8)
+                                && matches!(unparenthesized(expr), Expr::Lit(syn::ExprLit {
+                                    attrs, lit: Lit::Int(number)
+                                }) if attrs.is_empty() && number.suffix().is_empty())
+                            {
+                                (value, ty) = adapt_integer_literal(value, ty, &self.result);
+                            }
                             returns.push(ty);
                             statements.push(AuthoredStatement::Return(value));
                         } else {
@@ -1479,6 +1501,11 @@ impl Lower<'_> {
         let implementation = literal_hash(arguments.next(), call.span(), "implementation")?;
         let required = literal_hash(arguments.next(), call.span(), "contract")?;
         let remaining: Vec<_> = arguments.collect();
+        if self.bootstrap_comparison {
+            if let Some(call) = self.borrowed_direct_call(call, &implementation, &required, &remaining)? {
+                return Ok(call);
+            }
+        }
         let callee = direct_callee(self.package, &implementation, &required)?;
         if remaining.len() != callee.signature.parameters.len() {
             return Err(diagnostic(call.span(), "direct call argument count mismatch"));
@@ -1494,7 +1521,7 @@ impl Lower<'_> {
         let result = callee.signature.result;
         Ok((AuthoredExpression::DirectCall {
             reference: DirectCall { impl_hash: implementation, required_contract_hash: required },
-            signature: callee.signature,
+            signature: callee.signature.into(),
             arguments: projected,
         }, BodyType::Scalar(result)))
     }
@@ -2139,6 +2166,13 @@ impl Lower<'_> {
                 if left_type != right_type {
                     return Err(diagnostic(binary.span(), "comparison operands must have the same type"));
                 }
+                if matches!(left_type, BodyType::Sequence { .. })
+                    && (!self.bootstrap_comparison || !binary.attrs.is_empty()
+                        || !matches!(unparenthesized(&binary.left), Expr::Reference(r)
+                            if r.attrs.is_empty() && r.mutability.is_none()))
+                {
+                    return Err(diagnostic(binary.span(), "expected a shared byte range comparison"));
+                }
                 let node = if matches!(left_type, BodyType::Float(_)) {
                     AuthoredExpression::FloatCompare { operator, left: Box::new(left), right: Box::new(right) }
                 } else {
@@ -2233,6 +2267,9 @@ impl Lower<'_> {
         let Expr::Range(range) = unparenthesized(&indexed.index) else {
             unreachable!("range_view checks the range index");
         };
+        if !range.attrs.is_empty() {
+            return Err(diagnostic(range.span(), "attributes are outside the callable-source fragment"));
+        }
         if matches!(range.limits, syn::RangeLimits::Closed(_)) {
             return Err(diagnostic(range.span(),
                 "inclusive range bounds are outside this projection"));
@@ -2513,23 +2550,24 @@ fn arithmetic(operator: &BinOp) -> Result<FloatOperator> {
     })
 }
 
-/// The native call reborrows the full slice in either spelling. Decode
-/// the literal as bytes, without interpreting them as UTF-8 or C text.
+/// Only an immutable view of the complete input can be normalized
+/// to the shared argument role. Preserve all other range boundaries.
+fn full_shared_view(expr: &Expr) -> Option<&Expr> {
+    let Expr::Reference(r) = expr else { return None };
+    let Expr::Index(i) = unparenthesized(&r.expr) else { return None };
+    let Expr::Range(range) = unparenthesized(&i.index) else { return None };
+    if !r.attrs.is_empty() || r.mutability.is_some() || !i.attrs.is_empty() || !range.attrs.is_empty()
+        || range.start.is_some() || range.end.is_some()
+        || !matches!(range.limits, syn::RangeLimits::HalfOpen(_))
+    {
+        return None;
+    }
+    Some(unparenthesized(&i.expr))
+}
+
+/// Decode a full literal as bytes, without interpreting it as text.
 fn shared_byte_string(expr: &Expr) -> Option<Vec<u8>> {
-    let literal = match expr {
-        Expr::Reference(r) if r.attrs.is_empty() && r.mutability.is_none() => {
-            let Expr::Index(i) = unparenthesized(&r.expr) else { return None };
-            let Expr::Range(range) = unparenthesized(&i.index) else { return None };
-            if !i.attrs.is_empty() || !range.attrs.is_empty()
-                || range.start.is_some() || range.end.is_some()
-                || !matches!(range.limits, syn::RangeLimits::HalfOpen(_))
-            {
-                return None;
-            }
-            unparenthesized(&i.expr)
-        }
-        other => other,
-    };
+    let literal = full_shared_view(expr).unwrap_or(expr);
     match literal {
         Expr::Lit(syn::ExprLit { attrs, lit: Lit::ByteStr(bytes) })
             if attrs.is_empty() && bytes.suffix().is_empty() => Some(bytes.value()),
@@ -2689,6 +2727,9 @@ fn literal_hash(argument: Option<&Expr>, span: Span, what: &str) -> Result<Strin
     let Lit::Str(value) = &literal.lit else {
         return Err(diagnostic(span, format!("a direct call requires a {what} hash literal")));
     };
+    if !literal.attrs.is_empty() || !value.suffix().is_empty() {
+        return Err(diagnostic(span, format!("invalid {what} hash literal")));
+    }
     let hash = value.value();
     llmlang_spg::check_hash(&hash)
         .map(|_| hash)
@@ -3118,7 +3159,7 @@ mod tests {
                         impl_hash: fixture.async_callee.clone(),
                         required_contract_hash: CONTRACT.into(),
                     },
-                    signature: ScalarCallSignature { parameters: vec![ScalarType::I64], result: ScalarType::I64 },
+                    signature: ScalarCallSignature { parameters: vec![ScalarType::I64], result: ScalarType::I64 }.into(),
                     arguments: vec![AuthoredExpression::Name("x".into())],
                 }),
             })],

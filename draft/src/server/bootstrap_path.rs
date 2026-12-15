@@ -15,7 +15,7 @@ use llmlang_spg::canonical_ast::{
 use quote::{quote, ToTokens};
 
 pub(super) const PATH: &str = "987d54e8780cd92bda863e5242f2c2f41a9ceb6a8b067a516002976794a8dc0c";
-const CONTRACT: &str = "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509";
+pub(super) const CONTRACT: &str = "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509";
 pub(super) const TO_VEC: &str = "5e4ebcf68ee3c297ad5e16fd0fe6b421587212dedc598b04a1dc05a73925a832";
 pub(super) const EXTEND: &str = "729888786a26312b7a48f4f9b94054d1e15eb2d20ea743e8cc5ad5351acc4ea1";
 
@@ -37,7 +37,7 @@ fn check_emission(item: &syn::ItemFn) -> Result<()> {
 // The reference path uses independent byte constants. Native emission
 // preserves the literal spelling and adapts each full source separately.
 pub(super) const CONTENT: &str = "2746b7f7ab91c46b0a6514a5f98111844ca5bfc2fe04259bfdbf20932e7291bc";
-const CONTENT_CALLER: &str = "4ed2e20c22700e7f68553dc7c4360d8fc218a4fb8ff84046a30732d891db97bc";
+pub(super) const CONTENT_CALLER: &str = "4ed2e20c22700e7f68553dc7c4360d8fc218a4fb8ff84046a30732d891db97bc";
 
 fn check_content_emission(item: &syn::ItemFn) -> Result<()> {
     let [content, clone, extend] = [CONTENT, TO_VEC, EXTEND].map(native::source_symbol);
@@ -57,7 +57,7 @@ fn check_content_emission(item: &syn::ItemFn) -> Result<()> {
     Ok(())
 }
 
-fn direct(bootstrap: &Bootstrap, caller: &str, callee: &str) -> bool {
+pub(super) fn direct(bootstrap: &Bootstrap, caller: &str, callee: &str) -> bool {
     bootstrap.output.calls.get(caller).is_some_and(|edges| {
         edges.iter().any(|edge| {
             edge.callee_impl_hash == callee && edge.binding.is_none() && edge.required_contract_hash == CONTRACT
@@ -77,28 +77,45 @@ fn check_edges(package: &Package, bootstrap: &Bootstrap, id: &str) -> Result<()>
     } else {
         direct(bootstrap, &bootstrap.root, id)
     };
+    if !reachable {
+        return Err(validation("unreachable framing helper"));
+    }
+    check_private(package, bootstrap, OWNER, id, expected, incoming, 2)
+}
+
+// Check the full set of persisted obligations touching a reachable private
+// helper. Repeated occurrences of one edge are checked in the emitted body.
+pub(super) fn check_private(
+    package: &Package,
+    bootstrap: &Bootstrap,
+    owner: &str,
+    id: &str,
+    expected: &str,
+    incoming: usize,
+    outgoing: usize,
+) -> Result<()> {
     let calls = &bootstrap.output.calls;
     let row = package.tables["functions"].get(id).ok_or_else(|| validation("missing vector helper"))?;
     let signature = package.function_signature(row).map_err(validation)?;
     if !bootstrap.output.executable
-        || !reachable
+        || row["impl_hash"] != id
         || package.tables["bindings"].values().any(|binding| binding["impl_hash"] == id)
         || llmlang_spg::target_scope(row).map_err(validation)? != ("", "")
         || llmlang_spg::function_signature_text(&signature.typed).map_err(validation)? != expected
         || row["provided_contract_hash"] != CONTRACT
         || changes::function_identity(&signature.typed, &row["canonical_body"], CONTRACT, ("", ""))? != id
     {
-        return Err(validation("changed private framing vector helper"));
+        return Err(validation("changed private bootstrap helper"));
     }
-    let resolved = native::resolved_calls(OWNER, &bootstrap.linked, row, &bootstrap.bindings)?;
-    if resolved.len() != 2 || calls.get(id) != Some(&resolved) {
-        return Err(validation("changed framing vector provider selection"));
+    let resolved = native::resolved_calls(owner, &bootstrap.linked, row, &bootstrap.bindings)?;
+    if resolved.len() != outgoing || calls.get(id) != Some(&resolved) {
+        return Err(validation("changed bootstrap call selection"));
     }
     let mut touching = obligations::CallsByCaller::from([(id.into(), resolved)]);
     for (caller, edges) in calls {
         for edge in edges.iter().filter(|edge| edge.callee_impl_hash == id) {
             if edge.binding.is_some() || edge.required_contract_hash != CONTRACT {
-                return Err(validation("changed direct vector helper requirement"));
+                return Err(validation("changed direct bootstrap requirement"));
             }
             touching.entry(caller.clone()).or_default().insert(edge.clone());
         }
@@ -111,7 +128,7 @@ fn check_edges(package: &Package, bootstrap: &Bootstrap, id: &str) -> Result<()>
         .map(|(key, row)| (key.clone(), row.clone()))
         .collect();
     if touching.len() != incoming + 1 || obligations::rows(&bootstrap.linked, &touching)? != stored {
-        return Err(validation("changed incoming or outgoing framing vector helper obligations"));
+        return Err(validation("changed incoming or outgoing bootstrap obligations"));
     }
     Ok(())
 }
@@ -164,11 +181,11 @@ pub(super) struct ByteVectors {
     extend: PackageCall,
 }
 
-fn slice() -> BodyType {
+pub(super) fn slice() -> BodyType {
     BodyType::Sequence { element: Box::new(BodyType::Scalar(U8)), role: BorrowRole::Shared }
 }
 
-fn vector(borrow: OwnerBorrow) -> BodyType {
+pub(super) fn vector(borrow: OwnerBorrow) -> BodyType {
     BodyType::Owner { element: Box::new(BodyType::Scalar(U8)), kind: OwnerKind::Vector, borrow }
 }
 
@@ -206,14 +223,8 @@ impl ByteVectors {
     }
 }
 
-pub(super) fn historical(
-    package: &Package,
-    bootstrap: &Bootstrap,
-    id: &str,
-    item: &syn::ItemFn,
-) -> Result<ScalarBody> {
-    check_edges(package, bootstrap, id)?;
-    let calls = ByteVectors {
+pub(super) fn byte_vectors(bootstrap: &Bootstrap, id: &str) -> Result<ByteVectors> {
+    Ok(ByteVectors {
         clone: requirement(bootstrap, id, TO_VEC, "stdlib.to_vec", "<T>(value: CloneSequence<T>) -> Vector<T>")?,
         extend: requirement(
             bootstrap,
@@ -222,7 +233,17 @@ pub(super) fn historical(
             "stdlib.extend_from_slice",
             "<T>(output: MutVector<T>, source: CloneSequence<T>) -> Unit",
         )?,
-    };
+    })
+}
+
+pub(super) fn historical(
+    package: &Package,
+    bootstrap: &Bootstrap,
+    id: &str,
+    item: &syn::ItemFn,
+) -> Result<ScalarBody> {
+    check_edges(package, bootstrap, id)?;
+    let calls = byte_vectors(bootstrap, id)?;
     let (first, rest) = match id {
         PROFILE => return bootstrap_profile::historical(item, &calls),
         PATH => {
