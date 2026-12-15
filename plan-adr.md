@@ -1191,6 +1191,15 @@ a source cast restamped to `USize`, and unified authoring rejects the
 projector's `ByteVec` result. U149 still needs regeneration and native
 acceptance in the active profile.
 
+The [active unified scalar test](review/2026-12-15-u149.md#active-unified-scalar-source-and-linux-execution)
+authors `USize` signatures, local annotations, proof-mode casts and
+bounded literals through ordinary MCP. It checks independently computed
+AST identities, old-spelling refusals and a replayed negative conversion
+counterexample. The Linux receipt matches the emitted `u64` source and
+the native checks pass at O0 and O3. The actual bootstrap projector and
+token scanner still need `ByteVec` and `ByteSlice` admission and exact
+regeneration. This leaves the bootstrap publication pending under U149.
+
 ### Exact F80 call with distinct contracts (018, 130)
 
 The U130 HTTP MCP probe used the shipped `stdlib.first_byte`

@@ -801,7 +801,16 @@ impl FunctionSignature {
     }
 
     /// Convert the common typed signature to the scalar verifier's input shape.
-    pub fn into_scalar(mut self) -> Result<Self> {
+    pub fn into_scalar(self) -> Result<Self> {
+        self.scalar_signature(false)
+    }
+
+    /// Select the unified scalar verifier surface without changing the stored signature.
+    pub fn into_unified_scalar(self) -> Result<Self> {
+        self.scalar_signature(true)
+    }
+
+    fn scalar_signature(mut self, unified: bool) -> Result<Self> {
         if self.typed.get("safety").is_some() {
             return Err(invalid("explicit callable safety is outside the scalar fragment"));
         }
@@ -813,14 +822,15 @@ impl FunctionSignature {
                 "generic signatures are outside the scalar fragment",
             ));
         }
-        fn scalar_type(value: &Value) -> Result<&str> {
+        let scalar_type = |value: &Value| -> Result<&'static str> {
             match value.as_str() {
                 Some("Bool") => Ok("bool"),
+                Some("USize") if unified => Ok("usize"),
                 Some(name) => scalar_integer_kind(name)
                     .ok_or_else(|| invalid("unsupported scalar signature type")),
                 None => Err(invalid("unsupported scalar signature type")),
             }
-        }
+        };
         let parameters = self.typed["parameters"]
             .as_array()
             .ok_or_else(|| invalid("missing signature parameters"))?

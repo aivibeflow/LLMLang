@@ -118,9 +118,22 @@ def check_authoring(client, imports, graph):
     ], succeeds=False)
     assert unified_error == {"code": "InvalidArguments", "message": "the unified profile does not admit the ByteVec type"}
     assert client.call("inspect_workspace", {"workspace_id": unified["workspace_id"]})["revision"] == unified["revision"]
+
+    byte_view_signature = "(input: ByteSlice, start: Usize, token: ByteSlice) -> Usize"
+    signature_id, = (key for key, candidate in graph["tables"]["function_signatures"].items()
+                     if candidate["functionSignatureContent"] == byte_view_signature)
+    view_row, = (candidate for candidate in graph["tables"]["functions"].values()
+                 if candidate["functionSignatureHash"] == signature_id)
+    view_error = apply(client, unified, "current-byte-view-signature", [plain, {
+        **declaration, "id": "byte_view", "signature": byte_view_signature.replace("Usize", "USize"),
+        "canonical_body": view_row["canonicalBody"], "provided_contract": local("plain"),
+    }], succeeds=False)
+    assert view_error == {"code": "InvalidArguments", "message": "the unified profile does not admit the ByteSlice type"}
+    assert client.call("inspect_workspace", {"workspace_id": unified["workspace_id"]})["revision"] == unified["revision"]
     return {"historical_projector": implementation,
             "projector_with_current_metadata": metadata["identities"]["projector"],
-            "cast_refusal": error["message"], "unified_refusal": unified_error["message"]}
+            "cast_refusal": error["message"], "unified_refusal": unified_error["message"],
+            "byte_view_refusal": view_error["message"]}
 
 
 def rehearse_metadata_closure(client, imports, graph, closure):

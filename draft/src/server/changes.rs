@@ -1385,11 +1385,19 @@ fn authored_signature(
             let hash = locals.resolve(required_constant(&catalog.constants, &name)?, Table::Constants)?;
             Ok((name, hash))
         }).collect::<Result<BTreeMap<_, _>>>()?;
-    parse_authored_function_signature_with_constants(
+    let parsed = parse_authored_function_signature_with_constants(
         &package.manifest, signature,
         |name| Ok(structures[name].clone()),
         |name| Ok(constants[name].clone()),
-    ).map_err(|error| invalid(error.to_string()))
+    ).map_err(|error| invalid(error.to_string()))?;
+    if package.is_unified_profile()
+        && (parsed.typed["result"] == "Usize"
+            || parsed.typed["parameters"].as_array().into_iter().flatten()
+                .any(|parameter| parameter["type"] == "Usize"))
+    {
+        return Err(invalid("unified scalar signatures require USize"));
+    }
+    Ok(parsed)
 }
 
 fn put_foreign_function(
@@ -1502,10 +1510,10 @@ fn put_unified_function(
                 (name.clone(), serde_json::to_value(kind).unwrap().as_str().expect("scalar tag").to_owned())
             }).collect();
             super::scalar_source::lower_with_requirements(
-                source, &package.manifest.language_version, &tags, context,
+                source, &package.manifest.language_version, &tags, context, true,
             )?
         }
-        None => super::scalar_source::lower(source, &package.manifest.language_version)?,
+        None => super::scalar_source::lower_unified(source, &package.manifest.language_version)?,
     };
     let mut resolved = BTreeSet::new();
     super::obligations::collect_pins(&ir, &mut resolved);

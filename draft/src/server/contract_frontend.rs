@@ -25,7 +25,7 @@ impl Sort {
     fn from_type(kind: &str) -> Result<Self> {
         match kind {
             "Bool" => Ok(Self::Bool),
-            "I8" | "I16" | "I32" | "I64" | "U8" | "U16" | "U32" | "U64" => Ok(Self::Int),
+            "I8" | "I16" | "I32" | "I64" | "U8" | "U16" | "U32" | "U64" | "USize" => Ok(Self::Int),
             _ => Err(invalid(format!(
                 "unsupported scalar contract type {kind:?}"
             ))),

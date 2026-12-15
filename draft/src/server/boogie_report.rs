@@ -18,7 +18,7 @@ static DISPOSITION: LazyLock<Regex> =
 static BINDING: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^  ([a-zA-Z0-9_]+) ->[ \t]*(.*)$").unwrap());
 static NARROWING: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"^([0-9]+):([0-9]+):(tmp_[0-9]+):([ui0-9]+):([ui0-9]+)$").unwrap()
+    Regex::new(r"^([0-9]+):([0-9]+):(tmp_[0-9]+):([ui0-9]+|usize):([ui0-9]+|usize)$").unwrap()
 });
 
 fn state<'a>(model: &'a str, name: &str) -> WitnessResult<Model<'a>> {
@@ -254,8 +254,10 @@ impl Replayer<'_> {
             if !number(&value).is_some_and(|value| (low..=high).contains(&value)) {
                 row["status"] = json!("confirmed-contract");
                 row["value"] = value;
-                row["source_type"] = json!(source.to_ascii_uppercase());
-                row["target"] = json!(target.to_ascii_uppercase());
+                row["source_type"] = json!(super::scalar_backend::contract_type(source)
+                    .map_err(|error| error.to_string())?);
+                row["target"] = json!(super::scalar_backend::contract_type(target)
+                    .map_err(|error| error.to_string())?);
                 match scalar_replay::evaluate(self.program, name, &arguments, |_, _, _| Ok(())) {
                     Err(scalar_replay::ReplayError::Narrowing {
                         function,

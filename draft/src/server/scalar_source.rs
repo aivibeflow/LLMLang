@@ -51,6 +51,14 @@ pub(super) fn is_total_source(package: &Package, row: &Value) -> bool {
 }
 
 pub(super) fn lower(source: &str, language_version: &str) -> Result<Value> {
+    lower_source(source, language_version, SourceContext::default())
+}
+
+pub(super) fn lower_unified(source: &str, language_version: &str) -> Result<Value> {
+    lower_source(source, language_version, SourceContext { active_size: true, calls: None })
+}
+
+fn lower_source(source: &str, language_version: &str, context: SourceContext<'_>) -> Result<Value> {
     let syntax: Block = syn::parse_str(source).map_err(|error| diagnostic(error.span(), error))?;
     let block = if language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
         total_body(&syntax).unwrap_or(&syntax)
@@ -60,7 +68,7 @@ pub(super) fn lower(source: &str, language_version: &str) -> Result<Value> {
     if block.stmts.is_empty() {
         return Err(diagnostic(block.span(), "expected a nonempty function body"));
     }
-    Ok(json!(statements(block)?))
+    Ok(json!(statements_with_calls(block, context)?))
 }
 
 /// Experimental canonical projection of the resolved scalar source boundary.
@@ -146,8 +154,10 @@ pub(super) fn project_canonical_source_with_references(
             ScalarCallableForm::Ordinary
         };
         let block = if form == ScalarCallableForm::Total { total_body(&syntax).unwrap() } else { &syntax };
-        let context = QualifiedCalls { imports, packages };
-        (form, signature.into_scalar().map_err(validation)?, json!(statements_with_calls(block, Some(&context))?))
+        let context = SourceContext {
+            active_size: false, calls: Some(QualifiedCalls { imports, packages }),
+        };
+        (form, signature.into_scalar().map_err(validation)?, json!(statements_with_calls(block, context)?))
     };
     let scalar_type = |value: &Value| serde_json::from_value::<ScalarType>(value.clone()).map_err(validation);
     let params = signature.typed["params"].as_array().ok_or_else(|| validation("missing scalar parameters"))?
@@ -230,7 +240,11 @@ pub(super) fn proof_signature(
     package: &Package, row: &Value,
 ) -> llmlang_spg::Result<llmlang_spg::FunctionSignature> {
     let signature = package.function_signature(row)?;
-    if package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+    if super::unified_source::is_unified_row(package, row)
+        && matches!(super::unified_source::primitive_name(row), Ok(None))
+    {
+        signature.into_unified_scalar()
+    } else if package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
         project_signature(signature, row["canonical_body"].as_str().unwrap_or_default())
     } else {
         signature.into_scalar()
@@ -469,7 +483,7 @@ pub(super) fn render(value: &Value) -> Result<String> {
                 Ok(literal.to_string())
             }
             Some([tag, value])
-                if tag.as_str().and_then(rust_integer).is_some()
+                if tag.as_str().and_then(integer_suffix).is_some()
                     && (value.is_i64() || value.is_u64()) =>
             {
                 Ok(format!("{value}{}", tag.as_str().unwrap()))
@@ -554,6 +568,13 @@ pub(super) fn render(value: &Value) -> Result<String> {
     block(value, false)
 }
 
+#[derive(Clone, Copy, Default)]
+struct SourceContext<'a> {
+    active_size: bool,
+    calls: Option<QualifiedCalls<'a>>,
+}
+
+#[derive(Clone, Copy)]
 struct QualifiedCalls<'a> {
     imports: &'a [llmlang_spg::unified_imports::Import],
     packages: &'a llmlang_spg::canonical_ast::ScalarPackageCallCatalog,
@@ -639,18 +660,10 @@ pub(super) fn unified_requirement_context(package: &Package) -> Result<Option<Re
 /// signature (count and IR-inferable types) before the body is admitted.
 pub(super) fn lower_with_requirements(
     source: &str, language_version: &str, parameters: &[(String, String)], context: &RequirementContext,
+    active_size: bool,
 ) -> Result<Value> {
-    let syntax: Block = syn::parse_str(source).map_err(|error| diagnostic(error.span(), error))?;
-    let block = if language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
-        total_body(&syntax).unwrap_or(&syntax)
-    } else {
-        &syntax
-    };
-    if block.stmts.is_empty() {
-        return Err(diagnostic(block.span(), "expected a nonempty function body"));
-    }
-    let qualified = QualifiedCalls { imports: &context.imports, packages: &context.packages };
-    let ir = json!(statements_with_calls(block, Some(&qualified))?);
+    let calls = Some(QualifiedCalls { imports: &context.imports, packages: &context.packages });
+    let ir = lower_source(source, language_version, SourceContext { active_size, calls })?;
     check_package_call_arguments(&ir, parameters, context)?;
     Ok(ir)
 }
@@ -757,14 +770,14 @@ fn check_package_call_arguments(
 }
 
 fn statements(block: &Block) -> Result<Vec<Value>> {
-    statements_with_calls(block, None)
+    statements_with_calls(block, SourceContext::default())
 }
 
-fn statements_with_calls(block: &Block, context: Option<&QualifiedCalls<'_>>) -> Result<Vec<Value>> {
+fn statements_with_calls(block: &Block, context: SourceContext<'_>) -> Result<Vec<Value>> {
     block.stmts.iter().map(|stmt| statement(stmt, context)).collect()
 }
 
-fn statement(stmt: &Stmt, context: Option<&QualifiedCalls<'_>>) -> Result<Value> {
+fn statement(stmt: &Stmt, context: SourceContext<'_>) -> Result<Value> {
     match stmt {
         Stmt::Local(local) if local.attrs.is_empty() => {
             let (pattern, target) = if let Pat::Type(typed) = &local.pat {
@@ -772,7 +785,13 @@ fn statement(stmt: &Stmt, context: Option<&QualifiedCalls<'_>>) -> Result<Value>
                     syn::Type::Path(path) if path.qself.is_none() => path
                         .path
                         .get_ident()
-                        .and_then(|name| llmlang_spg::scalar_integer_kind(&name.to_string())),
+                        .and_then(|name| {
+                            if context.active_size && name == "USize" {
+                                Some("usize")
+                            } else {
+                                llmlang_spg::scalar_integer_kind(&name.to_string())
+                            }
+                        }),
                     _ => None,
                 }
                 .ok_or_else(|| {
@@ -837,7 +856,7 @@ fn statement(stmt: &Stmt, context: Option<&QualifiedCalls<'_>>) -> Result<Value>
     }
 }
 
-fn integer_initializer(expr: &Expr, target: &str, context: Option<&QualifiedCalls<'_>>) -> Result<Value> {
+fn integer_initializer(expr: &Expr, target: &str, context: SourceContext<'_>) -> Result<Value> {
     let expr = if let Expr::Paren(parens) = expr {
         if parens.attrs.is_empty() {
             return integer_initializer(&parens.expr, target, context);
@@ -885,7 +904,13 @@ fn integer_initializer(expr: &Expr, target: &str, context: Option<&QualifiedCall
         }
         _ => ("proof", expr),
     };
-    let start = expr.span().start();
+    integer_conversion(expr.span(), target, mode, value, context)
+}
+
+fn integer_conversion(
+    span: Span, target: &str, mode: &str, value: &Expr, context: SourceContext<'_>,
+) -> Result<Value> {
+    let start = span.start();
     Ok(json!([
         "integer_conversion",
         target,
@@ -904,7 +929,7 @@ pub(super) fn requires_narrowing_proof(body: &Value) -> bool {
     })
 }
 
-fn branch_statement(branch: &ExprIf, context: Option<&QualifiedCalls<'_>>) -> Result<Value> {
+fn branch_statement(branch: &ExprIf, context: SourceContext<'_>) -> Result<Value> {
     if !branch.attrs.is_empty() || branch.then_branch.stmts.is_empty() {
         return Err(diagnostic(
             branch.span(),
@@ -943,11 +968,13 @@ fn integer_suffix(suffix: &str) -> Option<(&'static str, u32)> {
 }
 
 pub(super) fn rust_integer(kind: &str) -> Option<syn::Ident> {
-    let (kind, _) = integer_suffix(kind)?;
-    Some(quote::format_ident!("{kind}"))
+    match kind {
+        "usize" => Some(quote::format_ident!("u64")),
+        other => integer_suffix(other).map(|(name, _)| quote::format_ident!("{name}")),
+    }
 }
 
-fn integer(lit: &LitInt, negated: bool) -> Result<Value> {
+fn integer(lit: &LitInt, negated: bool, active_size: bool) -> Result<Value> {
     let spelling = lit.to_string();
     let digits = spelling.strip_suffix(lit.suffix()).unwrap();
     if !digits
@@ -961,8 +988,12 @@ fn integer(lit: &LitInt, negated: bool) -> Result<Value> {
     } else {
         lit.suffix()
     };
-    let (kind, width) = integer_suffix(suffix)
-        .ok_or_else(|| diagnostic(lit.span(), "unsupported fixed-width integer suffix"))?;
+    let (kind, width) = if active_size && suffix == "usize" {
+        ("usize", 64)
+    } else {
+        integer_suffix(suffix)
+            .ok_or_else(|| diagnostic(lit.span(), "unsupported fixed-width integer suffix"))?
+    };
     let magnitude = lit
         .base10_parse::<u64>()
         .map_err(|_| diagnostic(lit.span(), "integer literal out of range"))?;
@@ -998,13 +1029,13 @@ fn integer(lit: &LitInt, negated: bool) -> Result<Value> {
 }
 
 fn expression(expr: &Expr) -> Result<Value> {
-    expression_with_calls(expr, None)
+    expression_with_calls(expr, SourceContext::default())
 }
 
-fn expression_with_calls(expr: &Expr, context: Option<&QualifiedCalls<'_>>) -> Result<Value> {
+fn expression_with_calls(expr: &Expr, context: SourceContext<'_>) -> Result<Value> {
     match expr {
         Expr::Lit(literal) if literal.attrs.is_empty() => match &literal.lit {
-            Lit::Int(lit) => integer(lit, false),
+            Lit::Int(lit) => integer(lit, false, context.active_size),
             Lit::Bool(lit) => Ok(json!(["bool", lit.value])),
             _ => Err(diagnostic(expr.span(), "expected a scalar literal")),
         },
@@ -1012,7 +1043,7 @@ fn expression_with_calls(expr: &Expr, context: Option<&QualifiedCalls<'_>>) -> R
             if let Expr::Lit(literal) = unary.expr.as_ref() {
                 if let Lit::Int(lit) = &literal.lit {
                     if literal.attrs.is_empty() {
-                        return integer(lit, true);
+                        return integer(lit, true, context.active_size);
                     }
                 }
             }
@@ -1020,6 +1051,12 @@ fn expression_with_calls(expr: &Expr, context: Option<&QualifiedCalls<'_>>) -> R
                 expr.span(),
                 "unary minus requires an integer literal",
             ))
+        }
+        Expr::Cast(cast) if context.active_size && cast.attrs.is_empty()
+            && matches!(cast.ty.as_ref(), syn::Type::Path(path)
+                if path.qself.is_none() && path.path.is_ident("USize")) =>
+        {
+            integer_conversion(cast.span(), "usize", "proof", &cast.expr, context)
         }
         Expr::Paren(parens) if parens.attrs.is_empty() => expression_with_calls(&parens.expr, context),
         Expr::Path(path) if path.qself.is_none() && path.attrs.is_empty() => {
@@ -1067,8 +1104,8 @@ fn expression_with_calls(expr: &Expr, context: Option<&QualifiedCalls<'_>>) -> R
                 json!({"callee_impl_hash": callee, "required_contract_hash": required, "arguments": arguments}),
             )
         }
-        Expr::Call(call) if context.is_some() && call.attrs.is_empty() => {
-            let context = context.unwrap();
+        Expr::Call(call) if context.calls.is_some() && call.attrs.is_empty() => {
+            let qualified = context.calls.unwrap();
             let Expr::Path(path) = call.func.as_ref() else {
                 return Err(diagnostic(call.span(), "expected qualified interface path"));
             };
@@ -1079,9 +1116,9 @@ fn expression_with_calls(expr: &Expr, context: Option<&QualifiedCalls<'_>>) -> R
                 return Err(diagnostic(path.span(), "expected explicit qualified interface path"));
             }
             let authored = path.path.segments.iter().map(|segment| segment.ident.to_string()).collect::<Vec<_>>().join("::");
-            let reference = llmlang_spg::canonical_ast::resolve_scalar_package_call(&authored, context.imports, context.packages)
+            let reference = llmlang_spg::canonical_ast::resolve_scalar_package_call(&authored, qualified.imports, qualified.packages)
                 .map_err(|error| diagnostic(path.span(), error))?;
-            let arguments = call.args.iter().map(|arg| expression_with_calls(arg, Some(context))).collect::<Result<Vec<_>>>()?;
+            let arguments = call.args.iter().map(|arg| expression_with_calls(arg, context)).collect::<Result<Vec<_>>>()?;
             Ok(json!({"package_call": reference, "arguments": arguments}))
         }
         _ => Err(diagnostic(expr.span(), "unsupported scalar expression")),

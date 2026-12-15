@@ -20,7 +20,7 @@
 //! closed with its exact spelling; the scalar IR has no node for it, so
 //! lowering it here would either lose semantics or invent a bridge the
 //! historical profile never admitted. A unified body therefore cannot carry
-//! matches, sums, records, floats, logical operators, word casts, SIMD,
+//! matches, sums, records, floats, logical operators, truncating word casts, SIMD,
 //! assembly, callbacks, closures or awaits in this increment. A unified
 //! foreign declaration is not lowered at all: it stays an opaque body in
 //! the historical foreign machinery (U-FN-10). Registered primitive wrappers
@@ -148,10 +148,8 @@ pub(super) fn is_total_row(package: &Package, row: &Value) -> Result<bool> {
         == llmlang_spg::canonical_ast::ScalarCallableForm::Total)
 }
 
-/// The scalar IR type tag of one admitted body scalar. Usize is its own
-/// surface in the canonical AST, but the scalar IR and both lowering
-/// backends admit only fixed-width integers; a usize body fails closed
-/// instead of collapsing into U64.
+/// Keep USize distinct in the scalar IR and canonical AST. Its native
+/// representation and proof range are fixed at 64 bits.
 fn tag(kind: ScalarType) -> Result<&'static str> {
     match kind {
         ScalarType::Bool => Ok("bool"),
@@ -163,7 +161,7 @@ fn tag(kind: ScalarType) -> Result<&'static str> {
         ScalarType::U16 => Ok("u16"),
         ScalarType::U32 => Ok("u32"),
         ScalarType::U64 => Ok("u64"),
-        ScalarType::Usize => Err(unsupported("usize")),
+        ScalarType::Usize => Ok("usize"),
     }
 }
 
@@ -659,7 +657,6 @@ mod tests {
                 left: Box::new(Expression::Bool { value: true }),
                 right: Box::new(Expression::Bool { value: false }),
             },
-            Expression::Integer { ty: ScalarType::Usize, value: "3".into() },
             Expression::U128 { value: "3".into() },
             Expression::SomeInteger {
                 payload: ScalarType::I64,

@@ -102,7 +102,7 @@ pub(super) fn integer_type(kind: &str) -> Option<(i128, i128)> {
         "i8" | "u8" => 8,
         "i16" | "u16" => 16,
         "i32" | "u32" => 32,
-        "i64" | "u64" => 64,
+        "i64" | "u64" | "usize" => 64,
         _ => return None,
     };
     if kind.starts_with('i') {
@@ -113,9 +113,11 @@ pub(super) fn integer_type(kind: &str) -> Option<(i128, i128)> {
     }
 }
 
-fn contract_type(kind: &str) -> Result<String> {
+pub(super) fn contract_type(kind: &str) -> Result<String> {
     if kind == "bool" {
         Ok("Bool".into())
+    } else if kind == "usize" {
+        Ok("USize".into())
     } else {
         integer_type(kind)
             .map(|_| kind.to_ascii_uppercase())

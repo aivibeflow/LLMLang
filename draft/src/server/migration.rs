@@ -1879,6 +1879,7 @@ fn convert_local_source_body(
                 &manifest.language_version,
                 &tags,
                 context,
+                false,
             )
             .map_err(lowering)?
         }

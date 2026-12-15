@@ -4517,6 +4517,15 @@ pub(super) fn lower(
         }
         requirements.requires_std |= requirements.managed_regions;
         let primitive = super::unified_source::primitive_name(row)?;
+        let wrapper = primitive.is_some();
+        let unified = !wrapper && super::unified_source::is_unified_row(package, row);
+        let native_type = |kind: &Value, parameter| {
+            if unified && kind == "USize" {
+                // The source size type has a fixed width independent of the host.
+                return Ok(parse_quote!(u64));
+            }
+            signature_rust_type(version, kind, parameter, &variables)
+        };
         let parameters = parameters
             .iter()
             .enumerate()
@@ -4529,7 +4538,7 @@ pub(super) fn lower(
                         // word of this exact Linux x86-64 registration.
                         parse_quote!(Usize)
                     }
-                    _ => signature_rust_type(version, &parameter["type"], true, &variables)?,
+                    _ => native_type(&parameter["type"], true)?,
                 };
                 let name = parameter["name"].as_str().unwrap_or("");
                 if name == "self" {
@@ -4546,9 +4555,7 @@ pub(super) fn lower(
                 Ok(quote!(#mutable #name: #kind))
             })
             .collect::<Result<Vec<_>>>()?;
-        let mut result = signature_rust_type(version, &signature["result"], false, &variables)?;
-        let wrapper = primitive.is_some();
-        let unified = !wrapper && super::unified_source::is_unified_row(package, row);
+        let mut result = native_type(&signature["result"], false)?;
         let scalar = !wrapper && !unified && super::scalar_source::supported_signature(package, row);
         // Every scalar-profile body and every unified body is compiled
         // inside the checked-error closure of `lower_body`, so the lowered
