@@ -630,14 +630,34 @@ fn check_semantic_record(
                 }
                 function.validate()?;
                 canonical_ast::syscall_adapter::check_admission(&function.canonical_body)?;
-                if canonical_ast::direct_call::comparison_only(&function.canonical_body)
+                let specialized = canonical_ast::package_call::contains_specialization(&function.canonical_body);
+                let prefix_rewrite = specialized && manifest.language_version == CALLABLE_EFFECTS_LANGUAGE_VERSION
+                    && (function.arch.as_str(), function.os.as_str()) == ("x86_64", "linux")
+                    && serde_json::from_value::<canonical_ast::AstEnvelope>(function.canonical_body.clone())
+                        .is_ok_and(|ast| canonical_ast::prefix_rewrite::requirements(&ast.body).is_some());
+                if !prefix_rewrite && canonical_ast::direct_call::comparison_only(&function.canonical_body)
                     && !serde_json::from_value::<canonical_ast::AstEnvelope>(function.canonical_body.clone())
                         .is_ok_and(|ast| canonical_ast::GuardedByteRange::check(&ast.body).is_some())
                 {
                     return Err(invalid("functions: borrowed direct calls and byte range equality are comparison-only"));
                 }
-                if canonical_ast::package_call::contains_specialization(&function.canonical_body) {
+                if prefix_rewrite {
+                    resolve_function_signature(
+                        manifest, &function.function_signature_hash, canonical_ast::prefix_rewrite::SIGNATURE,
+                    )?;
+                }
+                if specialized && !prefix_rewrite {
                     return Err(invalid("functions: specialized package calls are comparison-only"));
+                }
+                if matches!(function.canonical_body["body"]["kind"].as_str(), Some("generic_vector_extend" | "generic_vector_clone"))
+                    && (manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION || function.named_text.is_none())
+                {
+                    return Err(invalid("generic vector operations require their named callable-effects bodies"));
+                }
+                if function.canonical_body["body"]["kind"] == "generic_vector_clone"
+                    && (function.arch.as_str(), function.os.as_str()) != ("x86_64", "linux")
+                {
+                    return Err(invalid("generic vector clone requires Linux x86-64 scope for its exact trap"));
                 }
                 return primitive::check_function(manifest, &function);
             }

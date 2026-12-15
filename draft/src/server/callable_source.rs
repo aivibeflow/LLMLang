@@ -116,6 +116,15 @@ pub(super) fn project_byte_collection(
     project_body(package, signature, source, &BTreeMap::new(), false, "USize")
 }
 
+pub(super) fn project_prefix_rewrite(
+    package: &Package,
+    signature: llmlang_spg::FunctionSignature,
+    source: &str,
+    imports: &BTreeMap<String, canonical::PackageCall>,
+) -> Result<canonical::ScalarBody> {
+    project_body(package, signature, source, imports, true, "USize")
+}
+
 fn project_body(
     package: &Package,
     signature: llmlang_spg::FunctionSignature,
@@ -2006,10 +2015,18 @@ impl Lower<'_> {
         let mut interfaces = self.package.tables["interfaces"].iter()
             .filter(|(_, row)| row["name"].as_str() == Some(qualified));
         if let Some(reference) = self.imports.get(qualified) {
-            if !self.callable_effects || reference.qualified_interface != qualified
-                || !self.package.manifest.dependencies.contains_key(&reference.package_slot)
-                || interfaces.next().is_some()
-            {
+            let declared = if self.package.is_unified_profile() {
+                matches!((interfaces.next(), interfaces.next()), (Some((key, _)), None)
+                    if key == &reference.required_interface_hash)
+                    && self.package.tables["imports"].values().any(|row| {
+                        row["library"] == reference.package_slot && row["type"] == "native_package"
+                            && row["version"].is_string()
+                    })
+            } else {
+                self.package.manifest.dependencies.contains_key(&reference.package_slot)
+                    && interfaces.next().is_none()
+            };
+            if !self.callable_effects || reference.qualified_interface != qualified || !declared {
                 return Err(diagnostic(call.span(), "invalid or ambiguous imported byte vector operation"));
             }
             return self.byte_vector_call(call, &reference.clone());

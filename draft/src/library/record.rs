@@ -125,6 +125,26 @@ fn logical_ast(ast: wire::SemanticAst) -> Result<Value> {
     Ok(json!({"encoding_version": version, (arm): from_wire(contents)?}))
 }
 
+fn wire_package_reference(reference: crate::canonical_ast::PackageCall) -> wire::FunctionPackageReference {
+    wire::FunctionPackageReference {
+        package_slot: reference.package_slot,
+        qualified_interface: reference.qualified_interface,
+        required_interface_hash: reference.required_interface_hash,
+        required_contract_hash: reference.required_contract_hash,
+        function_signature_hash: reference.function_signature_hash,
+    }
+}
+
+fn logical_package_reference(reference: wire::FunctionPackageReference) -> crate::canonical_ast::PackageCall {
+    crate::canonical_ast::PackageCall {
+        package_slot: reference.package_slot,
+        qualified_interface: reference.qualified_interface,
+        required_interface_hash: reference.required_interface_hash,
+        required_contract_hash: reference.required_contract_hash,
+        function_signature_hash: reference.function_signature_hash,
+    }
+}
+
 pub(crate) fn encode_unified_function_row(key: &str, row: &Value) -> Result<Vec<u8>> {
     let function: crate::semantic_identity::SemanticFunction = serde_json::from_value(row.clone())
         .map_err(|error| invalid(format!("functions: {error}")))?;
@@ -137,13 +157,8 @@ pub(crate) fn encode_unified_function_row(key: &str, row: &Value) -> Result<Vec<
             version: Some(text.version),
             text: Some(text.text),
             primitive_reference: text.primitive_reference,
-            adapter_reference: text.adapter_reference.map(|reference| wire::SyscallAdapterReference {
-                package_slot: reference.package_slot,
-                qualified_interface: reference.qualified_interface,
-                required_interface_hash: reference.required_interface_hash,
-                required_contract_hash: reference.required_contract_hash,
-                function_signature_hash: reference.function_signature_hash,
-            }),
+            adapter_reference: text.adapter_reference.map(wire_package_reference),
+            vector_clone_trap: text.vector_clone_trap.map(wire_package_reference),
         })),
         None => (Some(wire_ast(&function.canonical_body)?), None),
     };
@@ -174,13 +189,8 @@ pub(crate) fn decode_unified_function_row(raw: &[u8]) -> Result<(String, Value)>
                 version: text.version.ok_or_else(|| invalid("functions: missing text version"))?,
                 text: text.text.ok_or_else(|| invalid("functions: missing named text"))?,
                 primitive_reference: text.primitive_reference,
-                adapter_reference: text.adapter_reference.map(|reference| crate::canonical_ast::PackageCall {
-                    package_slot: reference.package_slot,
-                    qualified_interface: reference.qualified_interface,
-                    required_interface_hash: reference.required_interface_hash,
-                    required_contract_hash: reference.required_contract_hash,
-                    function_signature_hash: reference.function_signature_hash,
-                }),
+                adapter_reference: text.adapter_reference.map(logical_package_reference),
+                vector_clone_trap: text.vector_clone_trap.map(logical_package_reference),
             };
             (text.project(&provided_contract_hash)?, Some(text))
         }
@@ -221,6 +231,9 @@ pub(crate) fn unified_function_proto_json(row: &Value) -> Result<Value> {
         output["semanticBody"] = output["canonicalBody"].take();
         output["canonicalBody"] = json!(text.text);
         output["canonicalTextVersion"] = json!(text.version);
+        if let Some(reference) = text.vector_clone_trap {
+            output["vectorCloneTrap"] = json!(reference);
+        }
         if let Some(reference) = text.adapter_reference {
             output["adapterReference"] = json!(reference);
         }

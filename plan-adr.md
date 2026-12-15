@@ -90,7 +90,7 @@ five rows below track the gap between component evidence and those witnesses.
 
 | Batch 1 | Component evidence | Remaining integration gate |
 | --- | --- | --- |
-| 1. Generic bodies, exact calls, `Vector<T>` and `Unit` | Linux whole-block stores `libm.simd_store_u8x16`, `simd_store_i16x8` and `simd_store_i32x4` use the shipped signatures, providers and contracts. Each body has one exclusive store and normal Unit completion. | Generic `to_vec` still needs the original `Vector<T>` body and verified U8 specialization. `extend_from_slice` still needs reserve and clone semantics, the exclusive append proof and exact specialization admission. The general specialized-call guard remains. |
+| 1. Generic bodies, exact calls, `Vector<T>` and `Unit` | Both original vector providers and the complete Linux `747fc026` prefix rewrite pass unified publication, ordered sequence proof and native execution at O0/O3. The shipped three whole-block SIMD stores retain their exact Unit signatures and contracts. | Connect the remaining short-circuit, framing and generic sites of the actual row projector. The general specialized-call guard remains. |
 | 2. Arrays, byte literals, ranges, indexed reads and exclusive writes | Bounded shared slices and open suffixes have a dominating bounds check. The shipped shared `stdlib.first_byte` read and exclusive `stdlib.append_byte` write have separate sequence proofs. The write preserves every other byte and leaves an exhausted buffer unchanged. | The original projector's suffix reaches the exact generic append pin. Its remaining view, indexed exclusive writes and array forms must be verified in the owning bodies. |
 | 3. Matches, destructuring, assignment and loops | The canonical while validator can rederive `high - low` for the midpoint update on both continuing edges. Raw measure and nonprogress mutations fail closed. | The two full `bootstrap_spg_framing` searches still require the pinned comparator and the exclusive status write. The previously recorded range-match identity gap remains. Standalone measure evidence gives no full-body comparison credit. |
 | 4. Linux read/write | I64 and the target-scoped raw primitive remain the existing accepted pieces. The shipped consumer and dependent buffer checks have separate historical evidence. | The ordinary unified frontend projects both exact dependent bodies and reaches the ADR-059 catalog gate. The exact re-keyed adapter facts and buffer proof must precede authoritative publication and restore. See [the admission alternatives](#linux-io-admission-decision-and-remaining-criteria-124-126-127). |
@@ -1156,6 +1156,12 @@ refuses independently of the catalog gate. Both valid adapters still
 require an approved unified ADR-059 catalog. No adapter row is
 published and the released historical package bytes stay intact.
 
+The [two-transfer review packet](draft/reports/implementation-073-075-linux-transfer-review.md)
+records the exact historical rules and paired active identities. Its
+reproduction compares the complete canonical bodies and keeps the
+assumption about Linux kernel behavior separate from approval of the
+new profile. The packet carries no catalog admission.
+
 Two routes require an explicit admission decision. The narrow route
 authorizes exactly Linux x86-64 read and write against the exact raw
 `builtin.syscall` provider. A checked rule would bind the buffer slot to
@@ -1412,40 +1418,39 @@ wrong step, a historical implementation pin and both a missing
 VersionHash and a historical SnapshotId as active build pins.
 These bodies already counted under U018. The isolated unified
 publication leaves the shipped compiler's caller pins pending.
-The full `3f6971a5` row projector and the smaller `747fc026` prefix
-rewriter each first fail on the `ByteVec` result during unified MCP
-authoring. The rewriter also needs its shared range view, exact
-`stdlib.to_vec` and `stdlib.extend_from_slice` selections and their
-owned buffer effects. Cold O0 and O3 still reach the row projector's
-metadata refusal with the current stdlib pin.
+The complete historical `747fc026` prefix rewrite now passes normal
+Linux x86-64 MCP authoring, verification, publication, clean Git
+restore and native build. It uses the two exact generic stdlib
+requirements at U8. The whole BodyHash remains
+`874765e44454c4511e4cc4dfcc4caf51add974e4ff66a35830c25eec2bfa7f34`.
+The original early empty return, byte literals, guard order and open
+suffix are checked by the full typed body matcher.
 
-The historical `747fc026` clone and append edges both select stdlib 0.9.42
-at binding VersionHash
-`252c0f5bbba1e3932c75d8ec7c3ffbb1f323c39f7717bb759cb94b507824d1f1`.
-The selected clone `5e4ebcf6` provides contract `77536620`
-(`clones_sequence(value)`). The selected append `72988878` provides
-`c1a92bcb` (`appends_clones_in_order(output, source)`). The
-[canonical rules](draft/adr/implementation-073-075-ast.md#byte-vector-calls-in-the-bootstrap-comparison-009-012-018)
-specify the exact U8 specialization, shared input, exclusive append and
-owned result. They restrict these calls to comparison evidence. The
-unified graph validator rejects them independently of the MCP result-type
-check. Publication needs exact active providers, verification of those
-contracts and support for the guarded prefix comparison in the same body.
-Stage 2 depends on that closure and the row projector.
+The two original generic provider bodies retain names in formatted
+Protobuf text. Their original signature and public contract hashes
+stay pinned. The append provider consumes neither input owner. It
+derives an exact clone trace with an unchanged prefix and the
+appended suffix. The clone provider allocates before cloning,
+consumes its allocation at the return and keeps the failed push
+edge to the exact registered Linux `builtin.trap`. The abort
+registration remains a premise in its sequence proof. Both providers
+require verified body conformance and public refinement to admit the
+prefix rewrite's selected calls. The old released files remain the
+source of comparison.
 
-MCP verification of the exact historical stdlib snapshot
-`eee98608ddb8b3ee84c2617287605ecc103c93b2fb2907688598dc752a1e1b2f`
-replayed body conformance and public refinement for both provider rules.
-All four checks were `VERIFIED`. These proofs bind the historical
-implementations, signatures and native context. The sequence verifier's
-generic clone and append jobs read historical source bodies. The
-unified graph still needs a proof path for the exact specialized AST
-requirements and their resolved implementations.
+The [normal MCP test](draft/build/server/tests/unified_stdlib_vector_e2e.py)
+replays all three publications from clean Git and checks their native
+receipts at O0 and O3. It tests arbitrary U8 contents, separate clone
+storage, successful append, unchanged prefix and an observable generic
+`Clone` in both providers. The prefix rewrite is checked with exact and
+short prefixes, all byte values after the prefix and distinct binding
+and contract byte inputs.
 
-```sh
-cargo +1.85.1 build --locked --features unified-conformance --manifest-path draft/build/server/Cargo.toml --bin llmlang-server --bin llmlang-stage0
-RUSTUP_TOOLCHAIN=1.85.1 python3 -B draft/build/server/tests/unified_guarded_byte_read_e2e.py draft/build/server/target/debug/llmlang-server --stage0 draft/build/server/target/debug/llmlang-stage0
-```
+The full `3f6971a5` row projector still needs the exact `d74cc35d`
+field-end provider and the remaining structured match, array index and
+call forms. The recorded USize shift exclusion and U8 range-pattern
+identity gap apply to that closure. The cold compiler still stops at
+its current metadata or projector gate before Stage 2.
 
 ### Local owned byte-vector publication (038, 128, 149)
 

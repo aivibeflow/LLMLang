@@ -204,10 +204,11 @@ message CanonicalFunctionText {
   optional uint32 version = 1;
   optional string text = 2;
   optional string primitive_reference = 3;
-  SyscallAdapterReference adapter_reference = 4;
+  FunctionPackageReference adapter_reference = 4;
+  FunctionPackageReference vector_clone_trap = 5;
 }
 
-message SyscallAdapterReference {
+message FunctionPackageReference {
   string package_slot = 1;
   string qualified_interface = 2;
   string required_interface_hash = 3;

@@ -3444,6 +3444,111 @@ fn lower_body(
         // converter output is compiled, never source text (plan item 037).
         // The pins replay the same callee target checks the scalar path
         // applies, so the exact-call admission stays profile-independent.
+        if let Some([clone, append]) = super::unified_source::prefix_rewrite(package, row)? {
+            let caller = row["impl_hash"].as_str().expect("admitted implementation");
+            let mut selected = Vec::new();
+            for (reference, is_clone) in [(clone, true), (append, false)] {
+                let pin = bindings.package_links.get(&(caller.to_owned(), reference.clone()))
+                    .ok_or_else(|| validation("missing selected bootstrap byte-vector implementation"))?;
+                let provider = &package.tables["functions"][pin];
+                require_function_target(provider, target)?;
+                if (is_clone && !super::unified_source::is_vector_clone(provider))
+                    || (!is_clone && !super::unified_source::is_vector_extend(provider))
+                    || provider["function_signature_hash"] != reference.function_signature_hash
+                    || provider["provided_contract_hash"] != reference.required_contract_hash
+                {
+                    return Err(validation("bootstrap rewrite requires exact verified vector providers"));
+                }
+                selected.push(ResolvedCall {
+                    callee_impl_hash: pin.clone(), required_contract_hash: reference.required_contract_hash, binding: None,
+                });
+                pending.insert(pin.clone());
+            }
+            let clone = source_symbol(&selected[0].callee_impl_hash);
+            let append = source_symbol(&selected[1].callee_impl_hash);
+            requirements.requires_std = true;
+            return Ok((parse_quote!({
+                let prefix = b"pub fn scalar";
+                let width = prefix.len();
+                if source.len() <= width || &source[..width] != prefix {
+                    return #clone::<u8>(b"");
+                }
+                let mut output = #clone::<u8>(b"fn pinned_");
+                #append::<u8>(&mut output, implementation);
+                #append::<u8>(&mut output, b"_");
+                #append::<u8>(&mut output, contract);
+                #append::<u8>(&mut output, &source[width..]);
+                output
+            }), selected.into_iter().collect()));
+        }
+        if super::unified_source::is_vector_clone(row) {
+            let signature = package.function_signature(row).map_err(validation)?.typed;
+            let source = llmlang_spg::named_function_text::vector_clone_parameter(&signature)
+                .ok_or_else(|| validation("invalid generic vector clone signature"))?;
+            let contract = row["provided_contract_hash"].as_str().ok_or_else(|| validation("missing vector clone contract"))?;
+            super::unified_source::check_vector_contract(package, contract, &signature, true)?;
+            let implementation = row["impl_hash"].as_str().expect("admitted implementation");
+            if !bindings.interfaces.get(implementation).is_some_and(|catalog| {
+                super::unified_source::vector_clone_intrinsics(&package.manifest.language_version, catalog)
+            }) {
+                return Err(validation("generic vector clone requires the exact intrinsic operations"));
+            }
+            let trap = super::unified_source::vector_clone_trap(row)?;
+            let pin = bindings.package_links.get(&(implementation.to_owned(), trap.clone()))
+                .ok_or_else(|| validation("missing selected vector clone trap"))?;
+            let callee = &package.tables["functions"][pin];
+            require_function_target(callee, target)?;
+            if super::unified_source::primitive_name(callee)? != Some("builtin__trap")
+                || callee["function_signature_hash"] != trap.function_signature_hash
+                || callee["provided_contract_hash"] != trap.required_contract_hash
+            {
+                return Err(validation("vector clone requires the exact registered trap"));
+            }
+            let trap_symbol = source_symbol(pin);
+            let owner = if source == "__llmlang_owner" { format_ident!("__llmlang_output") } else { format_ident!("__llmlang_owner") };
+            let source: syn::Ident = syn::parse_str(source).map_err(validation)?;
+            requirements.requires_std = true;
+            pending.insert(pin.clone());
+            return Ok((parse_quote!({
+                let mut #owner = llmlang_allocate_values_or_abort(<[_]>::len(#source));
+                for __llmlang_item in #source {
+                    if let core::result::Result::Err(_) = llmlang_allocation_push(&mut #owner, core::clone::Clone::clone(__llmlang_item)) {
+                        #trap_symbol();
+                    }
+                }
+                llmlang_allocation_into_values(#owner)
+            }), BTreeSet::from([ResolvedCall {
+                callee_impl_hash: pin.clone(),
+                required_contract_hash: trap.required_contract_hash,
+                binding: None,
+            }])));
+        }
+        if super::unified_source::is_vector_extend(row) {
+            let signature = package.function_signature(row).map_err(validation)?.typed;
+            let (output, source) = llmlang_spg::named_function_text::vector_extend_parameters(&signature)
+                .ok_or_else(|| validation("invalid generic vector append signature"))?;
+            let contract = row["provided_contract_hash"].as_str().ok_or_else(|| validation("missing vector append contract"))?;
+            super::unified_source::check_vector_contract(package, contract, &signature, false)?;
+            let implementation = row["impl_hash"].as_str().expect("admitted implementation");
+            if !bindings.interfaces.get(implementation).is_some_and(|catalog| {
+                super::unified_source::vector_extend_intrinsics(&package.manifest.language_version, catalog)
+            }) {
+                return Err(validation("generic vector append requires the exact intrinsic operations"));
+            }
+            let output: syn::Ident = syn::parse_str(output).map_err(validation)?;
+            let source: syn::Ident = syn::parse_str(source).map_err(validation)?;
+            // Keep the reservation and individual clone effects in source order.
+            // A successful reservation also bounds every subsequent push.
+            let element = ["__llmlang_item", "__llmlang_value", "__llmlang_element"]
+                .into_iter().find(|name| output != *name && source != *name)
+                .map(|name| format_ident!("{name}")).expect("two parameter names");
+            return Ok((parse_quote!({
+                Vec::reserve(#output, <[_]>::len(#source));
+                for #element in #source {
+                    Vec::push(#output, core::clone::Clone::clone(#element));
+                }
+            }), BTreeSet::new()));
+        }
         if let Some([destination, value]) = super::unit_simd_store::checked_row(package, row)? {
             return Ok((parse_quote!({ *#destination = #value.to_array(); Ok(()) }), BTreeSet::new()));
         }
@@ -4629,6 +4734,9 @@ pub(super) fn lower(
             // checked-error channel as the scalar profile. Overflow-option
             // unified bodies are rejected at authoring in this increment.
             signature["result"] != "ExitStatus"
+                && !super::unified_source::is_vector_extend(row)
+                && !super::unified_source::is_vector_clone(row)
+                && super::unified_source::prefix_rewrite(package, row)?.is_none()
                 && !super::unified_source::is_total_row(package, row)?
         } else if scalar {
             !super::scalar_source::is_total_source(package, row)

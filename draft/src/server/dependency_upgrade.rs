@@ -200,6 +200,99 @@ fn prove(
     Ok(())
 }
 
+/// A Vec clone's sole abort branch uses the registered primitive boundary.
+/// Its proof premise is derived on the selected Linux implementation.
+fn prove_vector_clone_trap(
+    owner: &Program,
+    call: &PackageCall,
+    provider: &Program,
+    implementation: &str,
+    target: native::Target<'_>,
+    evidence: &mut Value,
+) -> Result<()> {
+    if target != native::LINUX_X86_64
+        || unified_source::registered_builtin_selection(provider, call, "builtin__trap", ("", ""))? != implementation
+    {
+        return Err(validation("vector clone requires the exact registered Linux trap selection"));
+    }
+    let package = provider.package();
+    changes::check_exact_function_contract(&owner.package(), &call.required_contract_hash)?;
+    changes::check_exact_function_contract(&package, &call.required_contract_hash)?;
+    if owner.tables["contract_rules"].values().any(|rule| rule["contract_hash"] == call.required_contract_hash)
+        || provider.tables["contract_rules"].values().any(|rule| rule["contract_hash"] == call.required_contract_hash)
+    {
+        return Err(validation("vector clone requires the trap's exact empty public contract"));
+    }
+    let boundaries = primitive_contracts::resolve(&package, &BTreeSet::from([implementation]), &BTreeMap::new(), target)?;
+    let [boundary] = boundaries.rows.as_slice() else {
+        return Err(validation("missing exact abort premise for vector clone"));
+    };
+    if !boundaries.missing.is_empty() || boundary["status"] != "ASSUMED"
+        || boundary["primitive"] != "builtin__trap"
+        || boundary["primitive_contract"]["requires"] != json!([])
+        || boundary["primitive_contract"]["outcomes"] != json!([{"kind": "aborts_process"}])
+    {
+        return Err(validation("selected trap lacks its registered abort premise"));
+    }
+    evidence["obligation"] = json!("dependency_compatibility");
+    evidence["refinement_proof"] = json!("identical_empty_contract");
+    evidence["implementation_proof"] = json!({
+        "backend": "primitive_registry",
+        "primitive_contract_hash": boundary["primitive_contract_hash"],
+    });
+    evidence["assumptions"] = json!([boundary["primitive_contract_hash"]]);
+    Ok(())
+}
+
+/// Admit the exact U8 instance through the proof of the selected generic
+/// provider and its identical public contract. No scalar proof is inferred.
+fn prove_prefix_vector_provider(
+    server: &Server, owner: &Program, call: &PackageCall, provider: &Program,
+    implementation: &str, public: &str, evidence: &mut Value,
+) -> Result<()> {
+    let row = &provider.tables["functions"][implementation];
+    let clone = call.qualified_interface == "stdlib.to_vec";
+    if public != call.required_contract_hash || row["provided_contract_hash"] != public
+        || (clone && !unified_source::is_vector_clone(row))
+        || (!clone && (call.qualified_interface != "stdlib.extend_from_slice"
+            || !unified_source::is_vector_extend(row)))
+    {
+        return Err(validation("bootstrap rewrite requires exact verified vector providers"));
+    }
+    changes::check_exact_function_contract(&owner.package(), &call.required_contract_hash)?;
+    let dependencies = server.dependency_packages(provider)?;
+    let package = server.combine_selected(provider, &dependencies)?;
+    let signature = package.function_signature(row).map_err(validation)?;
+    unified_source::check_vector_contract(&package, public, &signature.typed, clone)?;
+    let roots = BTreeSet::from([implementation]);
+    let plan = server.prepare_selected_backend(
+        "verify", provider, &package, Some(&roots), &dependencies, false,
+    )?;
+    let unsupported: Vec<_> = plan.unsupported.iter().collect();
+    let result = server.check_plan("verify", &plan, &package, None, &unsupported)?;
+    let checks = result["report"]["sequence_checks"].as_array()
+        .ok_or_else(|| validation("the selected generic provider lacks its ordered sequence proof"))?;
+    let rule = package.tables["contract_rules"].values().find(|rule| rule["contract_hash"] == public)
+        .ok_or_else(|| validation("missing selected vector provider contract rule"))?;
+    let proof = |kind| checks.iter().find(|check| {
+        check["status"] == "VERIFIED" && check["kind"] == kind
+            && check["implementation_hash"] == implementation && check["contract_hash"] == public
+            && check["rule_hash"] == rule["rule_hash"]
+    });
+    let matching = match (result["ok"].as_bool(), proof("body_conformance"), proof("public_refinement")) {
+        (Some(true), Some(body), Some(public)) => [body, public],
+        _ => return Err(validation("the selected generic provider lacks its ordered sequence proof")),
+    };
+    let assumptions = matching.iter().flat_map(|check| {
+        check["primitive_assumptions"].as_array().into_iter().flatten().filter_map(Value::as_str)
+    }).collect::<BTreeSet<_>>();
+    evidence["obligation"] = json!("dependency_compatibility");
+    evidence["refinement_proof"] = json!("identical_sequence_contract");
+    evidence["implementation_proof"] = json!({"backend": "Z3", "checks": matching});
+    evidence["assumptions"] = json!(assumptions);
+    Ok(())
+}
+
 fn native_pins(program: &Program) -> Result<BTreeMap<String, Option<String>>> {
     Ok(from_rows(&program.tables["imports"], false)
         .map_err(validation)?
@@ -528,6 +621,7 @@ impl Gate<'_> {
             .filter(|rule| rule["kind"] == "requires")
             .filter_map(|rule| rule["contract_hash"].as_str())
             .collect();
+        let owner_package = owner.package();
         let targets = caller_targets(owner)?;
         let mut catalogs = BTreeMap::new();
         for (caller, row) in &owner.tables["functions"] {
@@ -536,6 +630,7 @@ impl Gate<'_> {
             if calls.is_empty() {
                 continue;
             }
+            let prefix = unified_source::prefix_rewrite(&owner_package, row)?.is_some();
             let scope = llmlang_spg::target_scope(row).map_err(validation)?;
             for (path, call) in calls {
                 let slot = call.package_slot.as_str();
@@ -566,7 +661,7 @@ impl Gate<'_> {
                 // caller meeting RequiredPre. Never discharge a nontrivial
                 // application condition using a skipped caller proof.
                 let missing_caller_proof = guarded.contains(call.required_contract_hash.as_str())
-                    && !scalar_source::supported_signature(&owner.package(), row);
+                    && !scalar_source::supported_signature(&owner_package, row);
                 let binding = catalogs[slot].get(&call.qualified_interface);
                 for &target in llmlang_spg::BUILD_TARGETS {
                     if !llmlang_spg::target_matches(scope, target)
@@ -625,19 +720,24 @@ impl Gate<'_> {
                             return Err(ServerError::new("UnsupportedProfile",
                                 "the calling convention has no scalar proof of the required precondition"));
                         }
-                        let key = hash(&(slot, &inputs, implementation, &binding.pin, &call))?;
+                        if unified_source::is_vector_clone(row) && path == "/canonical_body/body/on_push_failure" {
+                            return prove_vector_clone_trap(owner, &call, provider, implementation, target, &mut check);
+                        }
+                        let key = hash(&(slot, &inputs, implementation, &binding.pin, &call, prefix))?;
                         let (evidence, result) = self.proofs.entry(key).or_insert_with(|| {
                             let mut evidence =
                                 json!({"obligation": "supported_contract_properties"});
-                            let result = prove(
-                                self.server,
-                                owner,
-                                &call,
-                                provider,
-                                implementation,
-                                &binding.pin.required_contract_hash,
-                                &mut evidence,
-                            );
+                            let result = if prefix {
+                                prove_prefix_vector_provider(
+                                    self.server, owner, &call, provider, implementation,
+                                    &binding.pin.required_contract_hash, &mut evidence,
+                                )
+                            } else {
+                                prove(
+                                    self.server, owner, &call, provider, implementation,
+                                    &binding.pin.required_contract_hash, &mut evidence,
+                                )
+                            };
                             (evidence, result)
                         });
                         check

@@ -291,10 +291,25 @@ before the slice comparison. The suffix gives the exact width binding
 as the start and retains the open end. The byte-vector append accepts
 this shared suffix beside its mutable owned vector receiver. The
 clone and append signatures, ordered operand sequence, and early
-empty-vector return remain part of the comparison. Literal locals
-and the specialized calls remain comparison-only.
+empty-vector return remain part of the comparison. The Linux x86-64 admission path accepts this one closed caller after
+checking its entire typed AST, implicit U8 arguments, empty provided
+contract and both exact generic provider requirements. Native lowering
+uses the selected implementations and requires their ordered sequence
+proofs. Other specialized-call and borrowed-range shapes still require
+their own admission and lowering.
 
-The comparison supplies no new callee proof.
+The generic providers store formatted named text. The logical
+`generic_vector_extend` node binds type slot 0 to the exclusive
+`MutVector<T>` in argument slot 0 and shared `CloneSequence<T>` in
+argument slot 1. Its closed operation reserves the full suffix and
+pushes one clone of each visited element in order. The
+`generic_vector_clone` node binds the shared input in argument slot 0,
+reserves a fresh allocation, clones each element once, pushes it and
+moves out the owned `Vector<T>`. Its failure edge pins the exact
+`builtin.trap` package requirement in the logical body and the named
+text companion. The target-specific proof uses the registration
+of the selected Linux trap as an explicit assumption. Neither node
+admits arbitrary generic loops or arbitrary foreign clone behavior.
 
 ## SIMD and register assembly family (005)
 

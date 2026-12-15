@@ -1715,6 +1715,9 @@ impl Server {
             {
                 llmlang_spg::semantic_identity::SemanticFunction::from_row(implementation, row)
                     .map_err(validation)?;
+                if unified_source::is_vector_clone(row) {
+                    unified_source::vector_clone_call(row, &self.dependency_packages(program)?)?;
+                }
                 continue;
             }
             let source = &row["canonical_body"];
@@ -1979,6 +1982,28 @@ impl Server {
         dependencies: &BTreeMap<String, &Program>,
         prove_provider_roots: bool,
     ) -> Result<VerificationPlan> {
+        // A named clone retains only the abort requirement. Resolve the
+        // selected wrapper in the linked proof view, where its implementation
+        // and its admission evidence are available together.
+        let mut clone_calls = obligations::CallsByCaller::new();
+        if action == "verify" {
+            for (identity, row) in &program.tables["functions"] {
+                if unified_source::is_vector_clone(row) && roots.is_none_or(|roots| roots.contains(identity.as_str())) {
+                    clone_calls.insert(identity.clone(), BTreeSet::from([
+                        unified_source::vector_clone_call(row, dependencies)?,
+                    ]));
+                }
+            }
+        }
+        let clone_proof_view = if clone_calls.is_empty() {
+            None
+        } else {
+            let mut view = package.clone();
+            view.tables.get_mut("verification_obligations").expect("obligation table")
+                .extend(obligations::rows(package, &clone_calls)?);
+            Some(view)
+        };
+        let package = clone_proof_view.as_ref().unwrap_or(package);
         let version_hash = program.tables["versions"]
             .values()
             .find(|row| row["version"].as_str() == program.selection.binding_version.as_deref())

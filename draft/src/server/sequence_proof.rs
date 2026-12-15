@@ -2305,11 +2305,16 @@ fn vector_extend_job(
     } else {
         return Ok(None);
     };
+    let query = vector_extend_conditions(input_index, overwrites_prefix);
+    Ok(Some(sequence_job(check, implementation, rule, query)))
+}
+
+fn vector_extend_conditions(input_index: &str, overwrites_prefix: bool) -> String {
     // A successful reservation preserves all existing elements and makes room
     // for the whole suffix. Each push moves exactly the one result obtained
     // from the observed clone, so earlier elements and calls stay unchanged.
     let (slot, written_length) = if overwrites_prefix { ("0", "used") } else { ("used", "(+ used 1)") };
-    let query = format!(
+    format!(
         "(declare-sort Element 0)
          (declare-const initial Int)
          (declare-const count Int)
@@ -2340,8 +2345,7 @@ fn vector_extend_job(
                           (=> (and (<= 0 probe) (< probe initial)) (= (contents probe) (before probe)))
                           (=> (and (<= initial probe) (< probe used)) (= (contents probe) (appended probe)))
                           (=> (and (<= 0 probe) (< probe count)) (= (trace probe) probe)))))))"
-    );
-    Ok(Some(sequence_job(check, implementation, rule, query)))
+    )
 }
 
 fn vector_push_job(
@@ -2442,6 +2446,30 @@ pub(super) fn job(
         return Ok(None);
     }
     if let [rule] = rules {
+        if super::unified_source::is_vector_clone(row)
+            && super::unified_source::vector_clone_rule(&signature, rule)
+            && catalog.is_some_and(|catalog| super::unified_source::vector_clone_intrinsics(
+                &package.manifest.language_version, catalog,
+            ))
+        {
+            if let Some(trap) = abort_assumption(implementation, boundaries) {
+                let query = ordered_copy_conditions("processed", "(clone_at ordinal (input source_index))");
+                let mut job = sequence_job(check, implementation, rule, query);
+                job["primitive_assumptions"] = json!([trap]);
+                return Ok(Some(job));
+            }
+        }
+        if super::unified_source::is_vector_extend(row)
+            && super::unified_source::vector_extend_rule(&signature, rule)
+            && !boundaries.dependencies.contains_key(implementation)
+            && catalog.is_some_and(|catalog| super::unified_source::vector_extend_intrinsics(
+                &package.manifest.language_version, catalog,
+            ))
+        {
+            return Ok(Some(sequence_job(
+                check, implementation, rule, vector_extend_conditions("processed", false),
+            )));
+        }
         if super::unified_source::is_unified_row(package, row)
             && super::byte_search::covers(&signature)
             && super::byte_search::matches_rule(&signature, rule)

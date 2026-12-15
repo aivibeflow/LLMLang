@@ -4399,6 +4399,8 @@ enabled edition waits for the edition matrix.
 
 - [ADR-073/074/075 implementation design — the unified SPG profile](adr/implementation-073-075-unified-profile.md) — the profile's tables, codec, identification and gates; the specification of the accepted new profile section and of its primitive-call family.
 - [Primitive-call family](adr/implementation-073-075-unified-profile.md#511-the-primitive-call-family)
+- [Bootstrap byte-vector specializations](adr/implementation-073-075-ast.md#byte-vector-calls-in-the-bootstrap-comparison-009-012-018)
+- [Linux read/write transfer review](reports/implementation-073-075-linux-transfer-review.md)
 - [Unified profile migration algorithm](adr/implementation-073-075-migration-algorithm.md)
 - [IEEE Std 754-2019](https://standards.ieee.org/ieee/754/6210/)
 - [OCP 8-bit Floating Point Specification, revision 1.1](https://www.opencompute.org/documents/ocp-8-bit-floating-point-specification-ofp8-revision-1-1-final-pdf/)

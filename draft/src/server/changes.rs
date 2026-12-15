@@ -1424,6 +1424,37 @@ fn put_foreign_function(
     Ok(identity)
 }
 
+fn pinned_package_requirement(
+    package: &Package, slot: &str, name: &str,
+) -> Result<llmlang_spg::canonical_ast::PackageCall> {
+    use llmlang_spg::unified_imports::{from_rows, ImportType};
+
+    let imports = from_rows(&package.tables["imports"], false).map_err(crate::validation)?;
+    if !imports.iter().any(|import| {
+        import.kind == ImportType::NativePackage && import.library == slot && import.version.is_some()
+    }) {
+        return Err(invalid(format!("operation requires an exact {slot} version pin")));
+    }
+    let mut interfaces = package.tables["interfaces"].iter()
+        .filter(|(_, row)| row["name"] == name);
+    let (key, row) = interfaces.next()
+        .ok_or_else(|| invalid(format!("operation requires the exact {name} prototype")))?;
+    if interfaces.next().is_some() {
+        return Err(invalid(format!("ambiguous {name} prototype")));
+    }
+    let interface = llmlang_spg::semantic_identity::UnifiedInterface::from_row(key, row)
+        .map_err(crate::validation)?;
+    let reference = llmlang_spg::canonical_ast::PackageCall {
+        package_slot: slot.into(),
+        qualified_interface: interface.name,
+        required_interface_hash: interface.interface_hash,
+        required_contract_hash: interface.public_contract_hash,
+        function_signature_hash: interface.function_signature_hash,
+    };
+    exact_package_requirement_admission(package)(&reference).map_err(crate::validation)?;
+    Ok(reference)
+}
+
 fn project_unified_byte_transfer(
     package: &Package,
     parsed: &llmlang_spg::FunctionSignature,
@@ -1431,36 +1462,13 @@ fn project_unified_byte_transfer(
     target: native::Target<'_>,
 ) -> Result<llmlang_spg::named_function_text::NamedFunctionText> {
     use llmlang_spg::canonical_ast::syscall_adapter::SyscallTail;
-    use llmlang_spg::unified_imports::{from_rows, ImportType};
 
     if target != ("x86_64", "linux") {
         return Err(invalid("dependent read/write requires Linux x86-64 scope"));
     }
     let tail: SyscallTail = syn::parse_str(source).map_err(crate::validation)?;
     tail.check_byte_transfer_signature(&parsed.typed).map_err(crate::validation)?;
-    let imports = from_rows(&package.tables["imports"], false).map_err(crate::validation)?;
-    if !imports.iter().any(|import| {
-        import.kind == ImportType::NativePackage && import.library == "builtin" && import.version.is_some()
-    }) {
-        return Err(invalid("dependent read/write requires an exact builtin version pin"));
-    }
-    let mut interfaces = package.tables["interfaces"].iter()
-        .filter(|(_, row)| row["name"] == "builtin.syscall");
-    let (key, row) = interfaces.next()
-        .ok_or_else(|| invalid("dependent read/write requires the exact builtin.syscall prototype"))?;
-    if interfaces.next().is_some() {
-        return Err(invalid("ambiguous builtin.syscall prototype"));
-    }
-    let interface = llmlang_spg::semantic_identity::UnifiedInterface::from_row(key, row)
-        .map_err(crate::validation)?;
-    let reference = llmlang_spg::canonical_ast::PackageCall {
-        package_slot: "builtin".into(),
-        qualified_interface: interface.name,
-        required_interface_hash: interface.interface_hash,
-        required_contract_hash: interface.public_contract_hash,
-        function_signature_hash: interface.function_signature_hash,
-    };
-    exact_package_requirement_admission(package)(&reference).map_err(crate::validation)?;
+    let reference = pinned_package_requirement(package, "builtin", "builtin.syscall")?;
     llmlang_spg::resolve_function_signature(
         &package.manifest, &reference.function_signature_hash, llmlang_spg::primitive::SYSCALL_I64_SIGNATURE,
     ).map_err(|_| invalid("dependent read/write requires the exact registered builtin.syscall signature"))?;
@@ -1504,6 +1512,30 @@ fn put_unified_function(
         let text = project_unified_byte_transfer(package, parsed, source, (arch, os))?;
         let ast = text.syscall_adapter_body().map_err(crate::validation)?;
         return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text));
+    }
+    if llmlang_spg::named_function_text::vector_clone_parameter(&parsed.typed).is_some() {
+        if (arch, os) != native::LINUX_X86_64 {
+            return Err(invalid("generic vector clone requires Linux x86-64 scope for its exact trap"));
+        }
+        let named: syn::Block = syn::parse_str(source).map_err(crate::validation)?;
+        let trap = pinned_package_requirement(package, "builtin", "builtin.trap")?;
+        let text = llmlang_spg::named_function_text::NamedFunctionText::from_vector_clone(
+            named.to_token_stream(), parsed, trap,
+        ).map_err(crate::validation)?;
+        super::unified_source::check_vector_contract(package, provided, &parsed.typed, true)?;
+        return stage_unified_function(
+            package, parsed, text.vector_clone_body().map_err(crate::validation)?, provided, (arch, os), Some(text),
+        );
+    }
+    if llmlang_spg::named_function_text::vector_extend_parameters(&parsed.typed).is_some() {
+        let named: syn::Block = syn::parse_str(source).map_err(crate::validation)?;
+        let text = llmlang_spg::named_function_text::NamedFunctionText::from_vector_extend(
+            named.to_token_stream(), parsed,
+        ).map_err(crate::validation)?;
+        super::unified_source::check_vector_contract(package, provided, &parsed.typed, false)?;
+        return stage_unified_function(
+            package, parsed, llmlang_spg::canonical_ast::vector_extend_body(), provided, (arch, os), Some(text),
+        );
     }
     if parsed.typed["result"] == "Unit" {
         let body = super::unit_simd_store::project(package, &parsed.typed, source)?;
@@ -1567,6 +1599,25 @@ fn put_unified_function(
         return Err(invalid(
             "total and overflow-option unified bodies are outside this increment",
         ));
+    }
+    if super::unified_source::prefix_rewrite_signature(&parsed.typed)
+        && package.tables["imports"].values().any(|row| row["library"] == "stdlib")
+    {
+        if (arch, os) != native::LINUX_X86_64 {
+            return Err(invalid("the exact bootstrap prefix rewrite requires Linux x86-64 scope"));
+        }
+        let imports = ["stdlib.to_vec", "stdlib.extend_from_slice"].into_iter().map(|name| {
+            Ok((name.into(), pinned_package_requirement(package, "stdlib", name)?))
+        }).collect::<Result<BTreeMap<_, _>>>()?;
+        let body = super::callable_source::project_prefix_rewrite(package, parsed.clone(), source, &imports)?;
+        if llmlang_spg::canonical_ast::prefix_rewrite::requirements(&body).is_none() {
+            return Err(invalid("expected the exact guarded bootstrap prefix rewrite"));
+        }
+        super::unified_source::check_prefix_rewrite_contract(package, provided)?;
+        let ast = serde_json::to_value(llmlang_spg::canonical_ast::AstEnvelope {
+            encoding_version: 1, body,
+        })?;
+        return stage_unified_function(package, parsed, ast, provided, (arch, os), None);
     }
     let scalar_type = |spelling: &str| {
         serde_json::from_value::<llmlang_spg::canonical_ast::ScalarType>(

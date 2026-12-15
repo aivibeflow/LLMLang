@@ -157,9 +157,114 @@ pub(super) fn adapter_calls(
         .collect()
 }
 
+pub(super) fn is_vector_extend(row: &Value) -> bool {
+    row["canonical_body"]["body"]["kind"] == "generic_vector_extend"
+}
+
+pub(super) fn is_vector_clone(row: &Value) -> bool {
+    row["canonical_body"]["body"]["kind"] == "generic_vector_clone"
+}
+
+pub(super) fn vector_clone_trap(row: &Value) -> Result<llmlang_spg::canonical_ast::PackageCall> {
+    Ok(serde_json::from_value(row["canonical_body"]["body"]["on_push_failure"]["reference"].clone())?)
+}
+
+pub(super) fn vector_clone_call(
+    row: &Value, dependencies: &std::collections::BTreeMap<String, &super::Program>,
+) -> Result<super::obligations::ResolvedCall> {
+    let trap = vector_clone_trap(row)?;
+    let provider = dependencies.values().find(|provider| provider.name == trap.package_slot)
+        .ok_or_else(|| validation("vector clone requires the selected builtin trap provider"))?;
+    let pin = registered_builtin_selection(provider, &trap, "builtin__trap", ("", ""))?;
+    Ok(super::obligations::ResolvedCall {
+        callee_impl_hash: pin,
+        required_contract_hash: trap.required_contract_hash,
+        binding: None,
+    })
+}
+
+pub(super) fn vector_clone_rule(signature: &Value, rule: &Value) -> bool {
+    llmlang_spg::named_function_text::vector_clone_parameter(signature).is_some_and(|source| {
+        rule["kind"] == "ensures" && rule["check_boundary"].is_null()
+            && rule["predicate"] == format!("clones_sequence({source})")
+    })
+}
+
+pub(super) fn vector_clone_intrinsics(version: &str, catalog: &super::native::Catalog) -> bool {
+    use super::native::{collection_operation_is_intrinsic, SLICE_LEN, VALUE_CLONE};
+    [SLICE_LEN, VALUE_CLONE, "allocation::values", "allocation::push", "allocation::into_values"]
+        .into_iter().all(|op| collection_operation_is_intrinsic(op, version, catalog))
+}
+
+pub(super) fn vector_extend_rule(signature: &Value, rule: &Value) -> bool {
+    llmlang_spg::named_function_text::vector_extend_parameters(signature)
+        .is_some_and(|(output, source)| {
+            rule["kind"] == "ensures" && rule["check_boundary"].is_null()
+                && rule["predicate"] == format!("appends_clones_in_order({output}, {source})")
+        })
+}
+
+pub(super) fn check_vector_contract(package: &Package, contract: &str, signature: &Value, clone: bool) -> Result<()> {
+    super::changes::check_exact_function_contract(package, contract)?;
+    let mut rules = package.tables["contract_rules"].values().filter(|rule| rule["contract_hash"] == contract);
+    let matches = if clone { vector_clone_rule } else { vector_extend_rule };
+    if matches!((rules.next(), rules.next()), (Some(rule), None) if matches(signature, rule)) {
+        return Ok(());
+    }
+    Err(validation("generic vector operation requires its exact ordered clone contract"))
+}
+
+pub(super) fn vector_extend_intrinsics(version: &str, catalog: &super::native::Catalog) -> bool {
+    use super::native::{collection_operation_is_intrinsic, SLICE_LEN, VALUE_CLONE, VECTOR_PUSH, VECTOR_RESERVE};
+    [SLICE_LEN, VECTOR_RESERVE, VECTOR_PUSH, VALUE_CLONE]
+        .into_iter().all(|op| collection_operation_is_intrinsic(op, version, catalog))
+}
+
+pub(super) fn prefix_rewrite_signature(typed: &Value) -> bool {
+    typed["result"] == "ByteVec" && llmlang_spg::function_signature_text(typed).is_ok_and(|text| {
+        text == llmlang_spg::canonical_ast::prefix_rewrite::SIGNATURE
+    })
+}
+
+pub(super) fn check_prefix_rewrite_contract(package: &Package, contract: &str) -> Result<()> {
+    super::changes::check_exact_function_contract(package, contract)?;
+    if package.tables["contract_rules"].values().any(|rule| rule["contract_hash"] == contract) {
+        return Err(validation("the bootstrap prefix rewrite requires its empty provided contract"));
+    }
+    Ok(())
+}
+
+pub(super) fn prefix_rewrite(
+    package: &Package, row: &Value,
+) -> Result<Option<[llmlang_spg::canonical_ast::PackageCall; 2]>> {
+    let signature = package.function_signature(row).map_err(validation)?.typed;
+    if !prefix_rewrite_signature(&signature) {
+        return Ok(None);
+    }
+    let body = decode_row(package, row)?.body;
+    let Some((clone, append)) = llmlang_spg::canonical_ast::prefix_rewrite::requirements(&body) else {
+        return Ok(None);
+    };
+    let contract = row["provided_contract_hash"].as_str().ok_or_else(|| validation("missing prefix rewrite contract"))?;
+    check_prefix_rewrite_contract(package, contract)?;
+    Ok(Some([clone.clone(), append.clone()]))
+}
+
 /// Preserve primitive references for pin inspection without admitting the
 /// special result types to the ordinary scalar compiler or proof backend.
 pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
+    if is_vector_clone(row) {
+        let signature = package.function_signature(row).map_err(validation)?;
+        let contract = row["provided_contract_hash"].as_str().ok_or_else(|| validation("missing vector clone contract"))?;
+        check_vector_contract(package, contract, &signature.typed, true)?;
+        return Ok(json!({"package_call": vector_clone_trap(row)?}));
+    }
+    if is_vector_extend(row) {
+        let signature = package.function_signature(row).map_err(validation)?;
+        let contract = row["provided_contract_hash"].as_str().ok_or_else(|| validation("missing vector append contract"))?;
+        check_vector_contract(package, contract, &signature.typed, false)?;
+        return Ok(row["canonical_body"].clone());
+    }
     if primitive_name(row)?.is_some() {
         return Ok(row["canonical_body"].clone());
     }
@@ -183,6 +288,9 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
     if super::bounded_byte_append::covers(&signature) {
         super::bounded_byte_append::row_byte(package, row, &signature)?;
         return Ok(row["canonical_body"].clone());
+    }
+    if let Some([clone, append]) = prefix_rewrite(package, row)? {
+        return Ok(json!([{"package_call": clone}, {"package_call": append}]));
     }
     scalar_ir(package, row)
 }
@@ -223,6 +331,7 @@ pub(super) fn decode_row(package: &Package, row: &Value) -> Result<AstEnvelope> 
 /// Whether the unified body is a total callable form (the scalar-IR
 /// counterpart of [`scalar_source::is_total_source`]).
 pub(super) fn is_total_row(package: &Package, row: &Value) -> Result<bool> {
+    if is_vector_extend(row) || is_vector_clone(row) { return Ok(false); }
     Ok(decode_row(package, row)?.body.callable_form
         == llmlang_spg::canonical_ast::ScalarCallableForm::Total)
 }

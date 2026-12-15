@@ -381,6 +381,7 @@ pub(crate) struct Evidence {
     pub hashes: BTreeMap<String, (String, String)>,
     pub(super) report: Value,
     pub(super) rule_keys: BTreeMap<String, String>,
+    pub(super) transfer_review: Value,
 }
 
 pub(crate) fn evaluate(package: &Package) -> Result<Evidence> {
@@ -398,6 +399,7 @@ fn evaluate_inner(package: &Package, controls: bool) -> Result<Evidence> {
     let builtin = original.package();
     let witnesses = historical(package, &builtin)?;
     let mut identities = BTreeMap::new();
+    let mut transfers = BTreeMap::new();
     let mut functions = BTreeMap::new();
     let mut hashes = BTreeMap::new();
     let converted = convert_provider(&builtin_id)?;
@@ -450,6 +452,29 @@ fn evaluate_inner(package: &Package, controls: bool) -> Result<Evidence> {
             active_function.named_text = Some(named);
             active_function.validate().map_err(validation)?;
             assert_ne!(active_function.impl_hash, *id);
+            let (rule_key, rule) = exactly_one(package.tables["contract_rules"].iter().filter(|(_, rule)| {
+                rule["predicate"]["syscall_boundary"]["implementation_hash"] == *id
+            }), "historical transfer declaration")?;
+            let old_fact = &rule["predicate"]["syscall_boundary"];
+            assert_eq!(old_fact["entry"]["outcome"], witness.outcome);
+            assert_eq!(old_fact["entry"]["number"], active_adapter.number_operand);
+            transfers.insert(witness.syscall.clone(), json!({
+                "historical": {
+                    "implementation_hash": id, "signature": llmlang_spg::function_signature_text(&typed).map_err(validation)?,
+                    "function_signature_hash": row["function_signature_hash"], "rule_key": rule_key,
+                    "rule": old_fact,
+                },
+                "unified_candidate": {
+                    "implementation_hash": active_function.impl_hash, "signature": llmlang_spg::function_signature_text(&active).map_err(validation)?,
+                    "function_signature_hash": active_function.function_signature_hash,
+                    "body_hash": active_function.body_hash, "canonical_ast": active_function.canonical_body,
+                    "formatted_body": active_function.named_text.as_ref().map(|text| &text.text),
+                    "provided_contract_hash": active_function.provided_contract_hash,
+                    "selected_builtin_implementation": provider.selected["builtin.syscall"],
+                    "selected_builtin_version": Server::unified_version_hash(&converted.program)?,
+                    "status": "review_required",
+                },
+            }));
             if controls {
                 eprintln!("{}: {id} -> {} (BodyHash {})",
                     witness.syscall, active_function.impl_hash, active_function.body_hash);
@@ -530,7 +555,15 @@ fn evaluate_inner(package: &Package, controls: bool) -> Result<Evidence> {
         "provider_version": Server::unified_version_hash(&converted.program)?,
         "selected_implementations": provider.selected, "rows": rows,
     });
-    Ok(Evidence { hashes, report, rule_keys })
+    let transfer_review = json!({
+        "schema": "llmlang-linux-transfer-review/v1",
+        "target": "linux-x86_64",
+        "historical_package_snapshot": syscalls_id,
+        "historical_catalog": catalog,
+        "transfers": transfers
+    });
+    assert_eq!(transfers.len(), 2);
+    Ok(Evidence { hashes, report, rule_keys, transfer_review })
 }
 
 #[test]
@@ -546,6 +579,9 @@ fn all_shipped_syscall_consumers_agree_with_the_registered_boundaries() -> Resul
     );
     if let Some(path) = std::env::var_os("LLMLANG_SYSCALL_PROJECTION_REPORT") {
         write_atomic(Path::new(&path), &report)?;
+    }
+    if let Some(path) = std::env::var_os("LLMLANG_LINUX_TRANSFER_REVIEW") {
+        write_atomic(Path::new(&path), &evidence.transfer_review)?;
     }
     Ok(())
 }

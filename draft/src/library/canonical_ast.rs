@@ -9,6 +9,7 @@ use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 
 pub mod syscall_adapter;
+pub mod prefix_rewrite;
 pub(crate) mod direct_call;
 pub use direct_call::{DirectCallSignature, BOOTSTRAP_BYTE_ORDER, BOOTSTRAP_LENGTH_CONTRACT, BOOTSTRAP_LENGTH_FIELD};
 pub(crate) mod package_call;
@@ -25,6 +26,44 @@ pub(crate) fn check_encoding_version(version: u32) -> Result<()> {
     Ok(())
 }
 
+/// A closed generic sequence operation. The sole type binder is shared by
+/// the exclusive vector and the shared input. Reservation precedes the
+/// traversal and each visited value is cloned exactly once, then pushed.
+pub fn vector_extend_body() -> Value {
+    serde_json::json!({
+        "encoding_version": AST_ENCODING_VERSION,
+        "body": {"kind":"generic_vector_extend",
+            "type_parameter":0, "exclusive_vector":0, "shared_clone_sequence":1}
+    })
+}
+
+/// Allocate one owner sized for the shared source, clone in order, and
+/// consume the owner into the result. The failed push calls the exact trap.
+pub fn vector_clone_body(trap: PackageCall) -> Result<Value> {
+    trap.validate()?;
+    let name = "builtin.trap";
+    let manifest = crate::Manifest {
+        language_version: crate::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+        language_component_registry_digest: crate::language_component_registry_digest(),
+        dependencies: Default::default(),
+    };
+    crate::resolve_function_signature(&manifest, &trap.function_signature_hash, "() -> Never")?;
+    if trap.package_slot != "builtin" || trap.qualified_interface != name
+        || trap.required_interface_hash != crate::semantic_identity::interface_hash(
+            name, &trap.required_contract_hash, &trap.function_signature_hash,
+        )?
+    {
+        return Err(invalid("expected the exact builtin.trap interface"));
+    }
+    crate::primitive::wrapper_body("builtin__trap", &trap.required_contract_hash)?;
+    Ok(serde_json::json!({
+        "encoding_version": AST_ENCODING_VERSION,
+        "body": {"kind":"generic_vector_clone",
+            "type_parameter":0, "shared_clone_sequence":0,
+            "on_push_failure":{"kind":"package_call", "reference":trap}}
+    }))
+}
+
 /// Validate the supported body shape and generate its identity bytes.
 pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
     crate::record::validate_ast_value(ast)?;
@@ -32,6 +71,10 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         crate::unified_imports::ForeignDeclaration::from_body(ast)?.canonical_body()?
     } else if ast["body"]["kind"] == "syscall_adapter" {
         syscall_adapter::canonical_body(ast)?
+    } else if ast["body"]["kind"] == "generic_vector_extend" {
+        vector_extend_body()
+    } else if ast["body"]["kind"] == "generic_vector_clone" {
+        vector_clone_body(serde_json::from_value(ast["body"]["on_push_failure"]["reference"].clone())?)?
     } else {
         let envelope: AstEnvelope = serde_json::from_value(ast.clone())?;
         envelope.validate()?;

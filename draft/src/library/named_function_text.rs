@@ -25,6 +25,8 @@ pub struct NamedFunctionText {
     pub primitive_reference: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub adapter_reference: Option<PackageCall>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub vector_clone_trap: Option<PackageCall>,
 }
 
 #[derive(Clone, Copy)]
@@ -32,11 +34,15 @@ enum Form {
     Search,
     Update,
     SignedRead,
+    VectorExtend,
+    VectorClone,
 }
 
 impl Form {
     fn source(self) -> &'static str {
         match self {
+            Self::VectorClone => "{ let mut __output = allocation::values(slice::len(__source)); for __element in __source { if let Err(_) = allocation::push(&mut __output, value::clone(__element)) { builtin::trap(); } } allocation::into_values(__output) }",
+            Self::VectorExtend => "{ vector::reserve(__output, slice::len(__source)); for __element in __source { vector::push(__output, value::clone(__element)); } }",
             Self::Search => "{ let mut __index: USize = 0; let __length = slice::len(__bytes); while __index < __length { if __bytes[__index] == __needle { return Some(__index); } __index = __index + 1; } None }",
             Self::SignedRead => "{ if __offset < 0_i32 { return -1_i32; } let __index = __offset as USize; if __index >= slice::len(__bytes) { return -1_i32; } return __bytes[__index] as I32; }",
             Self::Update => "{ let __length = slice::len(__bytes); if __index < __length { __bytes[__index] = __value; __index + 1 } else { __index } }",
@@ -44,10 +50,27 @@ impl Form {
     }
 
     fn render(self, names: &BTreeMap<String, String>) -> String {
+        if matches!(self, Self::VectorExtend) {
+            let output = &names["__output"];
+            let source = &names["__source"];
+            let element = &names["__element"];
+            return format!(
+                "{{\n    vector::reserve({output}, slice::len({source}));\n    for {element} in {source} {{\n        vector::push({output}, value::clone({element}));\n    }}\n}}"
+            );
+        }
+        if matches!(self, Self::VectorClone) {
+            let output = &names["__output"];
+            let source = &names["__source"];
+            let element = &names["__element"];
+            return format!(
+                "{{\n    let mut {output} = allocation::values(slice::len({source}));\n    for {element} in {source} {{\n        if let Err(_) = allocation::push(&mut {output}, value::clone({element})) {{ builtin::trap(); }}\n    }}\n    allocation::into_values({output})\n}}"
+            );
+        }
         let bytes = &names["__bytes"];
         let index = &names["__index"];
         let length = || &names["__length"];
         match self {
+            Self::VectorExtend | Self::VectorClone => unreachable!("rendered above"),
             Self::Search => {
                 let length = length();
                 let needle = &names["__needle"];
@@ -111,6 +134,7 @@ impl Form {
 
     fn prototype(self) -> (&'static [(&'static str, &'static str)], &'static str) {
         match self {
+            Self::VectorExtend | Self::VectorClone => unreachable!("generic signature checked separately"),
             Self::Search => (
                 &[("__bytes", "ByteSlice"), ("__needle", "U8")],
                 "Option<USize>",
@@ -129,6 +153,7 @@ impl Form {
 
     fn body(self) -> ScalarBody {
         match self {
+            Self::VectorExtend | Self::VectorClone => unreachable!("generic projection checked separately"),
             Self::Search => byte_search_body(),
             Self::Update => byte_update_body(),
             Self::SignedRead => signed_read_body(),
@@ -178,7 +203,37 @@ impl NamedFunctionText {
             text: form.render(&names),
             primitive_reference: None,
             adapter_reference: None,
+            vector_clone_trap: None,
         })
+    }
+
+    pub fn from_vector_extend(tokens: TokenStream, signature: &FunctionSignature) -> Result<Self> {
+        let text = Self::from_source_tokens(tokens)?;
+        if !matches!(text.parse()?.0, Form::VectorExtend) {
+            return Err(invalid("expected the generic vector reserve, clone and push body"));
+        }
+        text.check_signature(signature)?;
+        Ok(text)
+    }
+
+    pub fn from_vector_clone(
+        tokens: TokenStream, signature: &FunctionSignature, trap: PackageCall,
+    ) -> Result<Self> {
+        let mut text = Self::from_source_tokens(tokens)?;
+        text.vector_clone_trap = Some(trap);
+        text.vector_clone_body()?;
+        text.check_signature(signature)?;
+        Ok(text)
+    }
+
+    pub fn vector_clone_body(&self) -> Result<Value> {
+        let trap = self.vector_clone_trap.clone().filter(|_| {
+            self.primitive_reference.is_none() && self.adapter_reference.is_none()
+        }).ok_or_else(|| invalid("missing exact vector clone trap requirement"))?;
+        if !matches!(self.parse()?.0, Form::VectorClone) {
+            return Err(invalid("expected the generic vector reserve, clone and owned return body"));
+        }
+        crate::canonical_ast::vector_clone_body(trap)
     }
 
     fn parse(&self) -> Result<(Form, BTreeMap<String, String>)> {
@@ -197,7 +252,7 @@ impl NamedFunctionText {
     }
 
     fn parse_tokens(tokens: TokenStream) -> Result<(Form, BTreeMap<String, String>)> {
-        for form in [Form::Search, Form::Update, Form::SignedRead] {
+        for form in [Form::Search, Form::Update, Form::SignedRead, Form::VectorExtend, Form::VectorClone] {
             let mut names = BTreeMap::new();
             if match_tokens(
                 form.source().parse().expect("fixed byte sequence grammar"),
@@ -227,6 +282,7 @@ impl NamedFunctionText {
             text: SYSCALL_TAIL.to_owned(),
             primitive_reference: Some(reference.into()),
             adapter_reference: None,
+            vector_clone_trap: None,
         };
         text.project(contract)?;
         Ok(text)
@@ -252,6 +308,7 @@ impl NamedFunctionText {
             text: format!("extern \"C\" from {library} using {policy} symbol {symbol};"),
             primitive_reference: None,
             adapter_reference: None,
+            vector_clone_trap: None,
         })
     }
 
@@ -309,6 +366,7 @@ impl NamedFunctionText {
             text: tail.render_byte_transfer()?,
             primitive_reference: None,
             adapter_reference: Some(reference),
+            vector_clone_trap: None,
         })
     }
 
@@ -333,6 +391,9 @@ impl NamedFunctionText {
     }
 
     pub(crate) fn project(&self, contract: &str) -> Result<Value> {
+        if self.vector_clone_trap.is_some() {
+            return self.vector_clone_body();
+        }
         if self.adapter_reference.is_some() {
             return self.syscall_adapter_body();
         }
@@ -350,6 +411,12 @@ impl NamedFunctionText {
             return self.foreign()?.canonical_body();
         }
         let (form, _) = self.parse()?;
+        if matches!(form, Form::VectorExtend) {
+            return Ok(crate::canonical_ast::vector_extend_body());
+        }
+        if matches!(form, Form::VectorClone) {
+            return Err(invalid("missing exact vector clone trap requirement"));
+        }
         Ok(serde_json::to_value(AstEnvelope {
             encoding_version: crate::canonical_ast::AST_ENCODING_VERSION,
             body: form.body(),
@@ -357,6 +424,16 @@ impl NamedFunctionText {
     }
 
     pub(crate) fn check_signature(&self, signature: &FunctionSignature) -> Result<()> {
+        if self.vector_clone_trap.is_some() {
+            let (form, names) = self.parse()?;
+            return if matches!(form, Form::VectorClone)
+                && vector_clone_parameter(&signature.typed).is_some_and(|source| source == names["__source"])
+            {
+                Ok(())
+            } else {
+                Err(invalid("named vector clone disagrees with its generic signature"))
+            };
+        }
         if self.adapter_reference.is_some() {
             return self.syscall_adapter_tail()?.check_byte_transfer_signature(&signature.typed);
         }
@@ -376,6 +453,15 @@ impl NamedFunctionText {
             return Ok(());
         }
         let (form, names) = self.parse()?;
+        if matches!(form, Form::VectorExtend) {
+            return if vector_extend_parameters(&signature.typed).is_some_and(|(output, source)| {
+                output == names["__output"] && source == names["__source"]
+            }) {
+                Ok(())
+            } else {
+                Err(invalid("named vector append disagrees with its generic signature"))
+            };
+        }
         let (parameters, result) = form.prototype();
         let typed = &signature.typed;
         if typed["result"] != result
@@ -393,6 +479,35 @@ impl NamedFunctionText {
         }
         Ok(())
     }
+}
+
+/// A shared clone sequence yields an independent owned vector of its item type.
+pub fn vector_clone_parameter(typed: &Value) -> Option<&str> {
+    let [item] = typed["type_parameters"].as_array()?.as_slice() else { return None };
+    let item = item.as_str()?;
+    let [source] = typed["parameters"].as_array()?.as_slice() else { return None };
+    (source["type"] == format!("CloneSequence<{item}>")
+        && typed["result"] == format!("Vector<{item}>")
+        && typed.get("callable_kind").is_none()
+        && typed.get("safety").is_none())
+        .then_some(source["name"].as_str()?)
+}
+
+/// The same type variable binds both provider operands. The result is Unit
+/// and the exclusive vector owner remains with the caller.
+pub fn vector_extend_parameters(typed: &Value) -> Option<(&str, &str)> {
+    let [item] = typed["type_parameters"].as_array()?.as_slice() else { return None };
+    let item = item.as_str()?;
+    let [output, source] = typed["parameters"].as_array()?.as_slice() else { return None };
+    let output_name = output["name"].as_str()?;
+    let source_name = source["name"].as_str()?;
+    (output["type"] == format!("MutVector<{item}>")
+        && source["type"] == format!("CloneSequence<{item}>")
+        && typed["result"] == "Unit"
+        && typed.get("callable_kind").is_none()
+        && typed.get("safety").is_none()
+        && output_name != source_name)
+        .then_some((output_name, source_name))
 }
 
 pub fn byte_search_body() -> ScalarBody {
