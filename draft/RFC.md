@@ -1818,6 +1818,13 @@ premise must agree with the resolved layout. Equal byte counts alone
 do not establish identity. These conformance checks leave production
 admission unchanged.
 
+The bootstrap comparison reaches private validators from the published
+reader entry point and checks their incoming obligations without adding
+exports. For the balance example it retains the exact scalar helper
+reference and checks that decoding the canonical body recovers the
+historical proof input. A diagnostic or single candidate hash for a
+remaining bootstrap row cannot establish equivalence.
+
 The U124 comparison applies the existing ADR-059 distinctions to
 Linux x86-64 consumers. Only `builtin` owns the raw primitive. A
 consumer retains the exact public package reference. Its v1 local

@@ -48,6 +48,10 @@ mod simd_projection;
 mod stdlib_projection;
 #[cfg(test)]
 mod layout_projection;
+#[cfg(test)]
+mod framing_projection;
+#[cfg(test)]
+mod balance_projection;
 mod native_region;
 mod native_constant;
 mod native_resource;

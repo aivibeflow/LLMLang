@@ -8,6 +8,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 3, column 16: expression outside the callable-source fragment"
+      },
       "impl_hash": "01cca030fe351f004c417ec74325ed53c2699ad6b96271bff00ef171e908f30e",
       "package": "packages/bootstrap_spg_framing",
       "reason": "no admission mechanism selects the row: the signature surface (fields: ByteSlice, field: U8) -> U64 and the body \"\\n{\\n    let base = (field as Usize) * 8;\\n    let start = (fields[base] as Usize) \" stay outside the scalar and float fragments (AG-3)",
@@ -80,6 +83,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 4, column 15: a range view requires a start bound"
+      },
       "impl_hash": "085319a7ec07a29227c9e628076f0a42bd3e182910a1d9c4c562fb846b3ee7b6",
       "package": "packages/bootstrap_rust_compiller",
       "reason": "missing canonical AST coverage for native operation",
@@ -188,12 +194,18 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 3, column 22: expression outside the callable-source fragment"
+      },
       "impl_hash": "0f7252112d269092bf1a4dcbe2b567191ff43bab5187be817003af2d48e00fe8",
       "package": "packages/bootstrap_spg_framing",
       "reason": "missing canonical AST coverage for native operation",
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 3, column 22: resolved interface stdlib.to_vec is outside the candidate package"
+      },
       "impl_hash": "0fbbeeabeabd11017d2640e4bb32e29928d3ea0554ce2b1513a63c31b33b9f36",
       "package": "packages/bootstrap_spg_framing",
       "reason": "missing canonical AST coverage for native operation",
@@ -320,6 +332,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 3, column 18: expression outside the callable-source fragment"
+      },
       "impl_hash": "184ee0382ceda231744b3f3fe8e0b4f7876466bf3461b099bec057ba1a61acb9",
       "package": "packages/bootstrap_rust_compiller",
       "reason": "missing canonical AST coverage for native operation",
@@ -410,6 +425,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callee signature is outside the scalar call surface"
+      },
       "impl_hash": "1d23ce4385dd38b417f0e9eafba160795775a5b08b5d83d806a765d562a63ba7",
       "package": "packages/bootstrap_spg_framing",
       "reason": "missing canonical AST coverage for native operation",
@@ -452,6 +470,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 1, column 17: expression outside the callable-source fragment"
+      },
       "impl_hash": "1fad70e06a6e9a29ac81e9ebd7e6044105e3c5dd0485672a5e17121d897fdc82",
       "package": "packages/bootstrap_spg_framing",
       "reason": "missing canonical AST coverage for native operation",
@@ -488,6 +509,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "unsupported body type annotation"
+      },
       "impl_hash": "217293a4911d3d5bcfe8c4a41fb16c094b2bee96d389962f8b321f7a29d733ac",
       "package": "packages/bootstrap_rust_compiller",
       "reason": "missing canonical AST coverage for native operation",
@@ -506,6 +530,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "unsupported body type annotation"
+      },
       "impl_hash": "22859e6a9267a081c41faca9d6fa8d8fe66e7e8a5a9770a4d2cbf691f768f47d",
       "package": "packages/bootstrap_spg_framing",
       "reason": "missing canonical AST coverage for native operation",
@@ -578,6 +605,9 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "callable_probe": {
+        "diagnostic": "unsupported body type annotation"
+      },
       "impl_hash": "2746b7f7ab91c46b0a6514a5f98111844ca5bfc2fe04259bfdbf20932e7291bc",
       "package": "packages/bootstrap_spg_framing",
       "reason": "missing canonical AST coverage for native operation",
@@ -620,6 +650,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 6, column 22: expression outside the callable-source fragment"
+      },
       "impl_hash": "29f94a3a42a2441fc0587a5fc365f719cf00c968b373dfb19b6a7ac832d636e3",
       "package": "packages/bootstrap_spg_framing",
       "reason": "missing canonical AST coverage for native operation",
@@ -704,6 +737,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 3, column 24: resolved interface stdlib.to_vec is outside the candidate package"
+      },
       "impl_hash": "3043a4251fe920bc498ddd6bcf26ada5b64ddfbcca30211b767f190477c79d72",
       "package": "packages/bootstrap_spg_framing",
       "reason": "missing canonical AST coverage for native operation",
@@ -842,6 +878,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callee signature is outside the scalar call surface"
+      },
       "impl_hash": "39f16c96899a3bc4e62b6244e69dcf4cc3a2b264e86d516ed3d883c6cb0c23fa",
       "package": "packages/bootstrap_spg_framing",
       "reason": "missing canonical AST coverage for native operation",
@@ -884,6 +923,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 5, column 24: resolved interface stdlib.to_vec is outside the candidate package"
+      },
       "impl_hash": "3c7d8a242c587b1f459453af53ba31654cf4b4e4831f6639eb3ea019d4b92f1d",
       "package": "packages/bootstrap_spg_framing",
       "reason": "missing canonical AST coverage for native operation",
@@ -934,10 +976,13 @@
     {
       "impl_hash": "3f1cb476211d4d615cc7407fad48364c796fc0c7a4db50c03d2ca97fab13acd4",
       "package": "examples/0010-balance-transfer",
-      "reason": "the canonical scalar projection does not admit the body: ValidationFailed: unresolved exact scalar call",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 4, column 23: an array repeat operand must be a literal in this projection"
+      },
       "impl_hash": "3f6971a5ebc9e96b7cc94b585a44592ab9b6feea39e5c503915f3ecedaae50d5",
       "package": "packages/bootstrap_rust_compiller",
       "reason": "missing canonical AST coverage for native operation",
@@ -962,6 +1007,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callee signature is outside the scalar call surface"
+      },
       "impl_hash": "407de3000b6f5a0a1e18bc79a6453c7e61b51da63f3b01ddefb746bebfcc6690",
       "package": "packages/bootstrap_rust_compiller",
       "reason": "missing canonical AST coverage for native operation",
@@ -1058,6 +1106,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callee signature is outside the scalar call surface"
+      },
       "impl_hash": "445c65fec259ecd3a5462c03feea16d6ec79c700939a9114ef20a4c4f32eb36e",
       "package": "packages/bootstrap_spg_framing",
       "reason": "missing canonical AST coverage for native operation",
@@ -1088,6 +1139,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 4, column 16: resolved interface stdlib.to_vec is outside the candidate package"
+      },
       "impl_hash": "460809f3182e3456dfe3dacf05f6f75cfd3cdef5c69896a7bf492441d1a4c0db",
       "package": "packages/bootstrap_rust_compiller",
       "reason": "missing canonical AST coverage for native operation",
@@ -1112,6 +1166,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 22, column 26: expression outside the callable-source fragment"
+      },
       "impl_hash": "46bd0af2315651601fa0859970e3cbefad3990fede5eb1760cb040998c5d942f",
       "package": "packages/bootstrap_spg_framing",
       "reason": "missing canonical AST coverage for native operation",
@@ -1160,6 +1217,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 18, column 9: only calls, awaits and closures are admitted as discarded statements"
+      },
       "impl_hash": "49990f8e8880d104d1dbb6e0ab15953b4729c50f6143494ee2b44e049dd89c89",
       "package": "packages/bootstrap_spg_framing",
       "reason": "missing canonical AST coverage for native operation",
@@ -1208,6 +1268,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 3, column 22: resolved interface stdlib.to_vec is outside the candidate package"
+      },
       "impl_hash": "4c2f64de640216bbd3c57a0ecac833be1c9a451b5f44e930c5d116e0b6d36e5c",
       "package": "packages/bootstrap_spg_framing",
       "reason": "missing canonical AST coverage for native operation",
@@ -1256,12 +1319,18 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 3, column 44: resolved interface stdlib.to_vec is outside the candidate package"
+      },
       "impl_hash": "4e81c13c83189babc8eec09880990a1c84d7bca0e584f50cf8131cc56a1c3e9a",
       "package": "packages/bootstrap_spg_framing",
       "reason": "missing canonical AST coverage for native operation",
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 1, column 46: literal outside the callable-source fragment"
+      },
       "impl_hash": "4ed2e20c22700e7f68553dc7c4360d8fc218a4fb8ff84046a30732d891db97bc",
       "package": "packages/bootstrap_spg_framing",
       "reason": "missing canonical AST coverage for native operation",
@@ -1298,12 +1367,18 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 3, column 22: resolved interface stdlib.to_vec is outside the candidate package"
+      },
       "impl_hash": "511e67e98575eefc489ce9ea3fa2beeb8730faf80ee4dcd915c58c521a4567a7",
       "package": "packages/bootstrap_spg_framing",
       "reason": "missing canonical AST coverage for native operation",
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 7, column 38: a range view requires a start bound"
+      },
       "impl_hash": "51a0864a628730dcc647caf7cbecc8d2d4bebeaa67119b8557897ba8bb276812",
       "package": "packages/bootstrap_spg_framing",
       "reason": "missing canonical AST coverage for native operation",
@@ -1382,18 +1457,27 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 5, column 23: an array repeat operand must be a literal in this projection"
+      },
       "impl_hash": "557e374a4116e4ea642faab3c1331f35a464d8e485bd735aaa5701b08bcf66b0",
       "package": "packages/bootstrap_rust_compiller",
       "reason": "missing canonical AST coverage for native operation",
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 1, column 19: expression outside the callable-source fragment"
+      },
       "impl_hash": "55968948544817feadaeddee8153768c8cfa004bdd3e35ba8aefce0b8b4d9c45",
       "package": "packages/bootstrap_rust_compiller",
       "reason": "the proof fragment does not lower the stored body",
       "status": "UNSUPPORTED_BY_OLD_FRONTEND"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 7, column 9: only calls, awaits and closures are admitted as discarded statements"
+      },
       "impl_hash": "55e78dd951522e79c08aa5f8cffb519b20e67079b7346fd5585002f7c5ac5086",
       "package": "packages/bootstrap_spg_framing",
       "reason": "missing canonical AST coverage for native operation",
@@ -1442,6 +1526,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 7, column 22: expression outside the callable-source fragment"
+      },
       "impl_hash": "5719c493aed854c2dff5b4cdd11f541cdacd00f8639f7f709dac159558f0f274",
       "package": "packages/bootstrap_rust_compiller",
       "reason": "missing canonical AST coverage for native operation",
@@ -1484,6 +1571,9 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 3, column 22: resolved interface stdlib.to_vec is outside the candidate package"
+      },
       "impl_hash": "5afdaf521125f45334465401962548574ecb08fed2642580764b07f167987c37",
       "package": "packages/bootstrap_spg_framing",
       "reason": "missing canonical AST coverage for native operation",
@@ -1514,6 +1604,9 @@
       "status": "DECLARATION"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 14, column 24: expression outside the callable-source fragment"
+      },
       "impl_hash": "5dad93959202b6b098b93e5258a0e90de7b3e59100b7d8cface773361a6df48f",
       "package": "packages/bootstrap_rust_compiller",
       "reason": "missing canonical AST coverage for native operation",
@@ -1646,6 +1739,9 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 4, column 23: an array repeat operand must be a literal in this projection"
+      },
       "impl_hash": "64e3911b7d6c8311a51622eae824ff5afd55ba5dd795e55428dd510db9013bd0",
       "package": "packages/bootstrap_rust_compiller",
       "reason": "missing canonical AST coverage for native operation",
@@ -1754,6 +1850,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 8, column 22: expression outside the callable-source fragment"
+      },
       "impl_hash": "6a0fa31ef87dc43af8c98282f5bf61cbc9839223319c4bca5f3251a914a989b7",
       "package": "packages/bootstrap_spg_framing",
       "reason": "no admission mechanism selects the row: the signature surface (key: ByteSlice, material: ByteSlice) -> Bool and the body \"\\n{\\n    // This routine runs after the typed signature check has validated the ke\" stay outside the scalar and float fragments (AG-3)",
@@ -1802,6 +1901,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 3, column 22: resolved interface stdlib.to_vec is outside the candidate package"
+      },
       "impl_hash": "6ec7526b361df0cad58bdd6a350814334d4e02b98e0ff25e43afc42c69525b3d",
       "package": "packages/bootstrap_spg_framing",
       "reason": "missing canonical AST coverage for native operation",
@@ -1814,6 +1916,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 3, column 35: literal outside the callable-source fragment"
+      },
       "impl_hash": "6f7374deaa5abc549f743537e8cb9065d57a7415e146b1b8e21cf3709d45adf3",
       "package": "packages/bootstrap_rust_compiller",
       "reason": "missing canonical AST coverage for native operation",
@@ -1868,6 +1973,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callee signature is outside the scalar call surface"
+      },
       "impl_hash": "71620684a07e5aabc463499b09c4048c1665ab6b8ad08e82ab0d4312a60bf2e0",
       "package": "packages/bootstrap_rust_compiller",
       "reason": "missing canonical AST coverage for native operation",
@@ -1928,6 +2036,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 3, column 18: literal outside the callable-source fragment"
+      },
       "impl_hash": "747fc02618aa2c07932188f96f05a74bb17533af69db641c7905717361ace868",
       "package": "packages/bootstrap_rust_compiller",
       "reason": "missing canonical AST coverage for native operation",
@@ -2000,6 +2111,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callee signature is outside the scalar call surface"
+      },
       "impl_hash": "78367bcb07de8607bcadef57bb8f639ed3b250b47852aac2d0dffc3ccf9d8ee0",
       "package": "packages/bootstrap_spg_framing",
       "reason": "no admission mechanism selects the row: the signature surface (domain: ByteSlice, content: ByteSlice, expected: ByteSlice) -> Bool and the body \"\\n{\\n    let material = call(\\\"2746b7f7ab91c46b0a6514a5f98111844ca5bfc2fe04259bfdbf\" stay outside the scalar and float fragments (AG-3)",
@@ -2102,6 +2216,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 3, column 22: resolved interface stdlib.to_vec is outside the candidate package"
+      },
       "impl_hash": "8004ea00af9376696ddb97a1fee110d4542e400ea646e36dbc8674966e33e3f9",
       "package": "packages/bootstrap_spg_framing",
       "reason": "missing canonical AST coverage for native operation",
@@ -2114,6 +2231,9 @@
       "status": "UNSUPPORTED_BY_OLD_FRONTEND"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callee signature is outside the scalar call surface"
+      },
       "impl_hash": "80565129d28878a071d902b43ad30814d555b3afd30a5b5a74c242e6e23b7465",
       "package": "packages/bootstrap_rust_compiller",
       "reason": "missing canonical AST coverage for native operation",
@@ -2138,6 +2258,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 3, column 17: literal outside the callable-source fragment"
+      },
       "impl_hash": "820eee7cca8e10be85028b7f106b090f6c900b14d29be2d12de7c8e7875b72e1",
       "package": "packages/bootstrap_rust_compiller",
       "reason": "missing canonical AST coverage for native operation",
@@ -2174,6 +2297,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 3, column 22: resolved interface stdlib.to_vec is outside the candidate package"
+      },
       "impl_hash": "8506c4516fc1cd90a0cf6ff3eb0f69052d85a9aa742e18665dff440d52b5cbc4",
       "package": "packages/bootstrap_spg_framing",
       "reason": "missing canonical AST coverage for native operation",
@@ -2198,6 +2324,9 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 3, column 18: literal outside the callable-source fragment"
+      },
       "impl_hash": "8656ec60a7dd5418c57c4a3dcaa9036d859c79ea4b7ebf03d80442bdda9d42c9",
       "package": "packages/bootstrap_spg_framing",
       "reason": "missing canonical AST coverage for native operation",
@@ -2222,6 +2351,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 3, column 22: resolved interface stdlib.to_vec is outside the candidate package"
+      },
       "impl_hash": "877d265053498029f6b2e3b1a661ab31fc84e0d6576ade70ad894098e544b133",
       "package": "packages/bootstrap_spg_framing",
       "reason": "missing canonical AST coverage for native operation",
@@ -2306,6 +2438,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callee signature is outside the scalar call surface"
+      },
       "impl_hash": "8b99b6dbe6fb0ccaaf7d5271ec30c056cb8a42b4eb4ac134fec212b1266a94e4",
       "package": "packages/bootstrap_rust_compiller",
       "reason": "missing canonical AST coverage for native operation",
@@ -2324,6 +2459,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 3, column 23: expression outside the callable-source fragment"
+      },
       "impl_hash": "8c5b6bfe701a47abbd951de209b61b23dcd9de829aed91eaf9b18c5a3cef137b",
       "package": "packages/bootstrap_rust_compiller",
       "reason": "missing canonical AST coverage for native operation",
@@ -2336,6 +2474,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 3, column 18: literal outside the callable-source fragment"
+      },
       "impl_hash": "8d269e6f78db99a0ab44be60f9dbf9109d89313141019319ebf0268af0aced67",
       "package": "packages/bootstrap_spg_framing",
       "reason": "missing canonical AST coverage for native operation",
@@ -2354,6 +2495,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 7, column 16: expression outside the callable-source fragment"
+      },
       "impl_hash": "8dc9f7c8411264f3d20a5d692a51828960aa010e4a3bbbdc89606a0f9a10dda4",
       "package": "packages/bootstrap_rust_compiller",
       "reason": "missing canonical AST coverage for native operation",
@@ -2468,6 +2612,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "explicit callable safety is outside this projection"
+      },
       "impl_hash": "952aa0e3e7cd2d164265604fbc3c0bc423139a6b6c58670ab02021cd186dc6d4",
       "package": "packages/bootstrap_scalar_stdio",
       "reason": "missing canonical AST coverage for native operation",
@@ -2492,6 +2639,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 3, column 22: resolved interface stdlib.to_vec is outside the candidate package"
+      },
       "impl_hash": "970249afa0cc164d0e6f6d4d260c991fb473a52f76d3c1ec86bb5eaa5802bc2d",
       "package": "packages/bootstrap_spg_framing",
       "reason": "missing canonical AST coverage for native operation",
@@ -2510,12 +2660,18 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "unsupported body type annotation"
+      },
       "impl_hash": "987d54e8780cd92bda863e5242f2c2f41a9ceb6a8b067a516002976794a8dc0c",
       "package": "packages/bootstrap_spg_framing",
       "reason": "missing canonical AST coverage for native operation",
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 5, column 18: expression outside the callable-source fragment"
+      },
       "impl_hash": "9923e5d411d550274da51ad6103e2cfb84d7798761e446739cbd85813401cdda",
       "package": "packages/bootstrap_spg_framing",
       "reason": "missing canonical AST coverage for native operation",
@@ -2612,6 +2768,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callee signature is outside the scalar call surface"
+      },
       "impl_hash": "9e616d9252f2494f1b2561072b6d384566c9d45d00009c8f4485ffb5883c0eb8",
       "package": "packages/bootstrap_spg_framing",
       "reason": "missing canonical AST coverage for native operation",
@@ -2636,6 +2795,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "explicit callable safety is outside this projection"
+      },
       "impl_hash": "9f93e948a0a9092f4da954014ba1f279ad62f75cd3d7986e62d44a347b1a4781",
       "package": "packages/bootstrap_scalar_stdio",
       "reason": "missing canonical AST coverage for native operation",
@@ -2654,6 +2816,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callee signature is outside the scalar call surface"
+      },
       "impl_hash": "a1109f16d71323ca0097f4150f6e8d7a6996835a260b3af8344a8ad4ae68e2d9",
       "package": "packages/bootstrap_rust_compiller",
       "reason": "missing canonical AST coverage for native operation",
@@ -2680,8 +2845,8 @@
     {
       "impl_hash": "a4a69c6cb551d3c3675afeae00a15f7e6c730d00656da5b21c37ad2bcbbcbf2c",
       "package": "packages/bootstrap_spg_framing",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "a4f3579d09b2ce3014c1eede75225a2e76b6356095abf08da33562b02d19e4d2",
@@ -2726,12 +2891,18 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 11, column 28: expression outside the callable-source fragment"
+      },
       "impl_hash": "a80b34f9f6c5025beaeda5747b1e8a1006c609118f090df8f1067a322a09b10b",
       "package": "packages/bootstrap_spg_framing",
       "reason": "missing canonical AST coverage for native operation",
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 3, column 22: resolved interface stdlib.to_vec is outside the candidate package"
+      },
       "impl_hash": "a81e2688e986d4fb3f5e6231acfa386e11533b524aba594566cc6382cc368852",
       "package": "packages/bootstrap_spg_framing",
       "reason": "missing canonical AST coverage for native operation",
@@ -2780,12 +2951,18 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 5, column 17: literal outside the callable-source fragment"
+      },
       "impl_hash": "abb97c4ecefe44358fc5f26f6bf903e85df2e6f6b5afb24a6fe967e334e96338",
       "package": "packages/bootstrap_rust_compiller",
       "reason": "missing canonical AST coverage for native operation",
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 3, column 21: resolved interface stdlib.to_vec is outside the candidate package"
+      },
       "impl_hash": "ac8883388387438586d43ffdf1d6ab50231e77fefd8ca85e1fad7252c553d65c",
       "package": "packages/bootstrap_spg_framing",
       "reason": "missing canonical AST coverage for native operation",
@@ -2828,6 +3005,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "unsupported body type annotation"
+      },
       "impl_hash": "af32827c4a2dd1904dd9ac1543d6644323cd976dca46fa8792168c944b739bed",
       "package": "packages/bootstrap_spg_framing",
       "reason": "missing canonical AST coverage for native operation",
@@ -2840,6 +3020,9 @@
       "status": "DECLARATION"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 4, column 57: expression outside the callable-source fragment"
+      },
       "impl_hash": "af528ad2a9d1134944965f1a5040bfc6db6fd4438b9e45e8567ccc2b98d6d2fb",
       "package": "packages/bootstrap_spg_framing",
       "reason": "missing canonical AST coverage for native operation",
@@ -2858,6 +3041,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "explicit callable safety is outside this projection"
+      },
       "impl_hash": "b0f456692d30a2ed462096d23ec9088581f13741e661eb65270bc12e2dda3a5f",
       "package": "packages/bootstrap_scalar_stdio",
       "reason": "missing canonical AST coverage for native operation",
@@ -2888,6 +3074,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 9, column 25: array literal elements must share one type"
+      },
       "impl_hash": "b137446b62f21a9bb3cc3685db4ca68ac279238d0839abf611e5cf5e8ec929e9",
       "package": "packages/bootstrap_spg_framing",
       "reason": "missing canonical AST coverage for native operation",
@@ -2942,6 +3131,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callee signature is outside the scalar call surface"
+      },
       "impl_hash": "b287925062b745c4d4f740d8f0e40c9a8d2299cfa66fd24a1ceb0371e59851d8",
       "package": "packages/bootstrap_spg_framing",
       "reason": "missing canonical AST coverage for native operation",
@@ -2996,6 +3188,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 3, column 43: a range view requires a start bound"
+      },
       "impl_hash": "b4baed718adaec96b3344f867b57e544f51b92098e15b0d15fbf5e314ac0ad06",
       "package": "packages/bootstrap_rust_compiller",
       "reason": "missing canonical AST coverage for native operation",
@@ -3038,6 +3233,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 3, column 17: literal outside the callable-source fragment"
+      },
       "impl_hash": "b87a1e99ce4336b67880c8366f529f220cc03775eec60615f076523aff0448af",
       "package": "packages/bootstrap_rust_compiller",
       "reason": "missing canonical AST coverage for native operation",
@@ -3050,6 +3248,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 5, column 16: resolved interface stdlib.to_vec is outside the candidate package"
+      },
       "impl_hash": "b8c5dde532656b215296d3a723dc23e79da411f3a7c0120250274e8c43185498",
       "package": "packages/bootstrap_spg_framing",
       "reason": "missing canonical AST coverage for native operation",
@@ -3098,6 +3299,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 3, column 15: literal outside the callable-source fragment"
+      },
       "impl_hash": "bcf4453a3eca6a08e1cc5c336988377bc51d65a74c604afac9c72e1bb15a6ae3",
       "package": "packages/bootstrap_rust_compiller",
       "reason": "missing canonical AST coverage for native operation",
@@ -3140,6 +3344,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 3, column 5: callable bodies bind plain immutable names"
+      },
       "impl_hash": "bf5eb11befeeb583b339ca9c595fd57ad7851eee13d046fe5b1aa778f38e2238",
       "package": "packages/bootstrap_rust_compiller",
       "reason": "missing canonical AST coverage for native operation",
@@ -3164,6 +3371,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 14, column 93: literal outside the callable-source fragment"
+      },
       "impl_hash": "c0c639f3efcd51dac2606990ede210ead29a16dc080615443f2090f53537acd4",
       "package": "packages/bootstrap_spg_framing",
       "reason": "missing canonical AST coverage for native operation",
@@ -3194,12 +3404,18 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 15, column 28: expression outside the callable-source fragment"
+      },
       "impl_hash": "c1b40fe6f844ade82f62c61c2e140980cca551294bac051a9e42cea871e20491",
       "package": "packages/bootstrap_spg_framing",
       "reason": "missing canonical AST coverage for native operation",
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callee signature is outside the scalar call surface"
+      },
       "impl_hash": "c1d64056d7e173fa49d4275ebc24f629fff935c6f9061dcb77889281798ea72b",
       "package": "packages/bootstrap_spg_framing",
       "reason": "missing canonical AST coverage for native operation",
@@ -3302,6 +3518,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 3, column 32: unary negation is admitted for float operands; negative integers are spelled as signed literals"
+      },
       "impl_hash": "c9a88278ef7f90135613ec97fd04e9b72b4a1e0fa30ca75d4006778351fa150c",
       "package": "packages/bootstrap_rust_compiller",
       "reason": "missing canonical AST coverage for native operation",
@@ -3314,6 +3533,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 3, column 22: resolved interface stdlib.to_vec is outside the candidate package"
+      },
       "impl_hash": "c9fc831d7d10dcf0d454dabcf877c0cf2dd5d8a1fb6e5b1c7f8fb3cb9b492a7e",
       "package": "packages/bootstrap_spg_framing",
       "reason": "missing canonical AST coverage for native operation",
@@ -3404,6 +3626,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callee signature is outside the scalar call surface"
+      },
       "impl_hash": "cf609c00ca8770b2ad99ed9e0e00bbac91232ba58301ac35c69749160df75ce1",
       "package": "packages/bootstrap_rust_compiller",
       "reason": "missing canonical AST coverage for native operation",
@@ -3424,8 +3649,8 @@
     {
       "impl_hash": "d16444f4ae7ba772dd8ad237363cf1e5efdeda15c902ee6164f9dbe9c275a852",
       "package": "packages/bootstrap_spg_framing",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "d167e9a1140380ed3e91a66214d5f637aba6751ad26ef366fa3e24a4ec8e19a2",
@@ -3518,6 +3743,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 3, column 17: literal outside the callable-source fragment"
+      },
       "impl_hash": "d5f79482a5e0eacb22931e917090eef116215f2824d4f10325e92df0a180bd26",
       "package": "packages/bootstrap_rust_compiller",
       "reason": "missing canonical AST coverage for native operation",
@@ -3536,6 +3764,9 @@
       "status": "DECLARATION"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 7, column 17: expression outside the callable-source fragment"
+      },
       "impl_hash": "d74cc35d3f9fd456f7b22395c5c273a73a082250aef8b1162da4ff2199bb75bc",
       "package": "packages/bootstrap_rust_compiller",
       "reason": "missing canonical AST coverage for native operation",
@@ -3584,6 +3815,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callee signature is outside the scalar call surface"
+      },
       "impl_hash": "dbde2abec20c3207e4e4362d71770c61f1497a5f84acae86f177f03a94e839e9",
       "package": "packages/bootstrap_rust_compiller",
       "reason": "missing canonical AST coverage for native operation",
@@ -3596,12 +3830,18 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "explicit callable safety is outside this projection"
+      },
       "impl_hash": "dcb2aba0c52cf2cd4fae0f83e1f056e20952d0ea26afa2ed25508897cff58ccb",
       "package": "packages/bootstrap_scalar_stdio",
       "reason": "missing canonical AST coverage for native operation",
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 5, column 16: resolved interface stdlib.to_vec is outside the candidate package"
+      },
       "impl_hash": "dcba8f545356617dc53d8d631976fdd9ccb253e58e0bc81ba1e3c11504fd0e34",
       "package": "packages/bootstrap_spg_framing",
       "reason": "missing canonical AST coverage for native operation",
@@ -3638,6 +3878,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 14, column 65: literal outside the callable-source fragment"
+      },
       "impl_hash": "df1b3235ebfd7b06f50b28867d93dc3ac142669007a2ad3b43e78aa7f9987465",
       "package": "packages/bootstrap_spg_framing",
       "reason": "missing canonical AST coverage for native operation",
@@ -3686,6 +3929,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 3, column 22: resolved interface stdlib.to_vec is outside the candidate package"
+      },
       "impl_hash": "e2c7a5f268e8edd90d5ef82444f6c88853fee71124074b6cd5c3eeed6a3539ba",
       "package": "packages/bootstrap_spg_framing",
       "reason": "missing canonical AST coverage for native operation",
@@ -3812,6 +4058,9 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callee signature is outside the scalar call surface"
+      },
       "impl_hash": "e9b8e77253a3fb88ad473a107b201143a8002ed17975c9da3c55c677e59ff7de",
       "package": "packages/bootstrap_rust_compiller",
       "reason": "missing canonical AST coverage for native operation",
@@ -3860,6 +4109,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 12, column 9: only calls, awaits and closures are admitted as discarded statements"
+      },
       "impl_hash": "eb670e00848743aa4ecd7b6b6e7fa7f31833160097b7edbd0c6be3a8d5b88384",
       "package": "packages/bootstrap_spg_framing",
       "reason": "missing canonical AST coverage for native operation",
@@ -3944,6 +4196,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 3, column 22: resolved interface stdlib.to_vec is outside the candidate package"
+      },
       "impl_hash": "f3e694fc1aa6ad3ea887f2b4cec91a748f38460ad4edbe0246f1fed9909e4178",
       "package": "packages/bootstrap_spg_framing",
       "reason": "missing canonical AST coverage for native operation",
@@ -3980,6 +4235,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 3, column 20: resolved interface stdlib.to_vec is outside the candidate package"
+      },
       "impl_hash": "f6045add4c817073f1fa4da5e1ed56e5131d2efe516fb486d51604c821f3aa76",
       "package": "packages/bootstrap_spg_framing",
       "reason": "missing canonical AST coverage for native operation",
@@ -4034,6 +4292,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callable body line 3, column 22: resolved interface stdlib.to_vec is outside the candidate package"
+      },
       "impl_hash": "f899d4d0f546ef147a542a47e810b045afe3d1ac9988d143f0e9d284b5b8c26a",
       "package": "packages/bootstrap_spg_framing",
       "reason": "missing canonical AST coverage for native operation",
@@ -4148,6 +4409,9 @@
       "status": "EQUIVALENT"
     },
     {
+      "callable_probe": {
+        "diagnostic": "callee signature is outside the scalar call surface"
+      },
       "impl_hash": "fec6b6e4fc4d076f9e72daa5041ebb57e326df4a528ab3c55953ac160fcf7aef",
       "package": "packages/bootstrap_spg_framing",
       "reason": "missing canonical AST coverage for native operation",

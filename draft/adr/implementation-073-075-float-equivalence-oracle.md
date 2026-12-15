@@ -279,10 +279,29 @@ type hash in the reference body. A different type with the same size
 cannot satisfy the comparison. The callable and layout checks measure
 projection agreement only. Execution and proof remain separate.
 
+For the [private reader helpers](../src/server/framing_projection.rs),
+lower the published SPG reader entry point with its selected dependencies.
+Keep both validators private. Compare the complete emitted predicates,
+loop bounds and return paths, and reconstruct all six incoming call
+obligations. The [balance example](../src/server/balance_projection.rs)
+uses its own local scalar call catalog. Preserve the required contract
+and reproduce the caller's verification context. The canonical body's
+decoded scalar IR must match the historical proof input, including
+the early return and the order of the four arguments.
+
+Each unresolved bootstrap row also records a `callable_probe`. It
+contains the first diagnostic from the callable projection, including
+the source location when available, or the candidate BodyHash if that
+projection succeeds in isolation. Keep this evidence separate from the
+classification. A successful probe still needs a historical witness.
+The inventory test repeats the probe and checks its recorded value.
+The Python summary groups equal diagnostics across source locations.
+
 Run the inventory and the independent completeness check from the repository root.
 
 ```sh
 cargo test --locked --manifest-path draft/build/server/Cargo.toml --lib published_rows_tests
+python3 -B tools/check_unified_coverage.py --bootstrap-gaps
 python3 -B tools/check_unified_coverage.py --require-complete
 ```
 

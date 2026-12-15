@@ -5266,6 +5266,20 @@ mod published_rows_tests {
         require_matching_body_hashes(&historical_body, &body).into()
     }
 
+    // Keep the first observable callable-reader result separate from the
+    // historical classification. A one-sided hash is useful for finding
+    // the next comparison but cannot establish equality on its own.
+    fn bootstrap_probe(package: &llmlang_spg::Package, row: &Json) -> Json {
+        let source = row["canonical_body"].as_str().expect("bootstrap source");
+        let result = package.function_signature(row).map_err(crate::validation)
+            .and_then(|signature| crate::callable_source::project_callable_source(package, signature, source))
+            .and_then(|body| body.body_hash().map_err(crate::validation));
+        match result {
+            Ok(hash) => serde_json::json!({"body_hash":hash}),
+            Err(error) => serde_json::json!({"diagnostic":error.message}),
+        }
+    }
+
     /// Classify every shipped row and compare against the committed
     /// snapshot. The test does not require 100% EQUIVALENT (that is the
     /// AG-2/AG-3 program); it requires that no row is left without an
@@ -5291,6 +5305,7 @@ mod published_rows_tests {
         let mut classified: BTreeMap<String, (String, &'static str, String)> = BTreeMap::new();
         let mut counts: BTreeMap<&str, BTreeMap<&str, BTreeMap<String, usize>>> = BTreeMap::new();
         let mut libm_signature_texts: BTreeMap<String, String> = BTreeMap::new();
+        let mut probes = BTreeMap::new();
         for (label, path) in &directories {
             let package = llmlang_spg::load(
                 path,
@@ -5310,6 +5325,10 @@ mod published_rows_tests {
                     .expect("published stdlib sequence operations"),
                 "packages/linux_net" => crate::layout_projection::compare(&package)
                     .expect("published exact layout query"),
+                "packages/bootstrap_spg_framing" => crate::framing_projection::compare(&package)
+                    .expect("published bootstrap validators"),
+                "examples/0010-balance-transfer" => crate::balance_projection::compare(&package)
+                    .expect("published scalar balance caller"),
                 _ => BTreeMap::new(),
             };
             for (impl_hash, row) in package
@@ -5333,6 +5352,11 @@ mod published_rows_tests {
                     assert_ne!(label, "packages/syscalls", "missing syscall comparison");
                     classify_shipped_row(label, &package, &package_calls, impl_hash, row, &signature_text)
                 };
+                if label.starts_with("packages/bootstrap_")
+                    && matches!(status, ShippedStatus::NotRepresentable(_) | ShippedStatus::UnsupportedByOldFrontend(_))
+                {
+                    probes.insert(impl_hash.clone(), bootstrap_probe(&package, row));
+                }
                 *counts
                     .entry(label)
                     .or_default()
@@ -5399,12 +5423,16 @@ mod published_rows_tests {
         let snapshot_rows: Vec<Json> = classified
             .iter()
             .map(|(impl_hash, (label, code, reason))| {
-                serde_json::json!({
+                let mut row = serde_json::json!({
                     "package": label,
                     "impl_hash": impl_hash,
                     "status": code,
                     "reason": reason,
-                })
+                });
+                if let Some(probe) = probes.get(impl_hash) {
+                    row["callable_probe"] = probe.clone();
+                }
+                row
             })
             .collect();
         if std::env::var_os("LLMLANG_EQUIVALENCE_SNAPSHOT_REGENERATE").is_some() {
@@ -5432,6 +5460,8 @@ mod published_rows_tests {
         let mut pinned: BTreeMap<String, (String, String, String)> = BTreeMap::new();
         for row in snapshot["rows"].as_array().expect("snapshot rows") {
             let impl_hash = row["impl_hash"].as_str().expect("a snapshot impl hash");
+            assert_eq!(row.get("callable_probe"), probes.get(impl_hash),
+                "callable projection changed for {impl_hash}");
             let previous = pinned.insert(
                 impl_hash.to_owned(),
                 (

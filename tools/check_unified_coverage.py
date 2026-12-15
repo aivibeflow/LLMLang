@@ -3,6 +3,7 @@ import argparse
 from collections import Counter
 import json
 from pathlib import Path
+import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -44,8 +45,35 @@ def account(functions, inventory):
     return counts, gaps
 
 
+def bootstrap_gaps(inventory):
+    """Group first diagnostics without hiding the independent classification."""
+    diagnostics = Counter()
+    candidates = []
+    for row in inventory:
+        needed = row["package"].startswith("packages/bootstrap_") and row["status"] in GAPS
+        if not needed:
+            if "callable_probe" in row:
+                raise ValueError(f"unexpected bootstrap probe for {row['impl_hash']}")
+            continue
+        probe = row.get("callable_probe")
+        if isinstance(probe, dict) and len(probe) == 1:
+            reason = probe.get("diagnostic")
+            if isinstance(reason, str) and reason.strip():
+                # The per-body record retains the source location.
+                diagnostics[re.sub(r"^callable body line \d+, column \d+: ", "", reason)] += 1
+                continue
+            digest = probe.get("body_hash")
+            if isinstance(digest, str) and re.fullmatch("[0-9a-f]{64}", digest):
+                candidates.append({"package": row["package"], "impl_hash": row["impl_hash"], "body_hash": digest})
+                continue
+        raise ValueError(f"missing or invalid bootstrap probe for {row['impl_hash']}")
+    return {"first_diagnostics": diagnostics, "candidate_only": candidates}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--bootstrap-gaps", action="store_true",
+                        help="also report first callable diagnostics and candidate-only hashes for bootstrap gaps")
     parser.add_argument("--require-complete", action="store_true",
                         help="fail on any body without matching canonical projections")
     args = parser.parse_args()
@@ -57,10 +85,15 @@ def main():
         for row in json.loads(path.read_text(encoding="utf-8"))
     )
     try:
-        counts, gaps = account(sources, json.loads(SNAPSHOT.read_text(encoding="utf-8"))["rows"])
+        rows = json.loads(SNAPSHOT.read_text(encoding="utf-8"))["rows"]
+        counts, gaps = account(sources, rows)
+        probes = bootstrap_gaps(rows)
     except (ValueError, KeyError, TypeError, OSError) as exc:
         sys.exit(f"Invalid unified coverage evidence — {exc}")
-    print(json.dumps({"rows": sum(counts.values()), "status": counts, "gaps": gaps}, sort_keys=True))
+    summary = {"rows": sum(counts.values()), "status": counts, "gaps": gaps}
+    if args.bootstrap_gaps:
+        summary["bootstrap"] = probes
+    print(json.dumps(summary, sort_keys=True))
     if args.require_complete and gaps:
         sys.exit(f"AG-2/AG-3 blocked by {sum(gaps.values())} unconfirmed executable bodies")
 
