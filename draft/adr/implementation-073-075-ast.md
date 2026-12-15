@@ -36,6 +36,62 @@ A closed versioned AST must distinguish ordered statements/expressions, exact ty
 
 Parameter bindings use ordered signature positions. Local IDs are monotonically assigned in deterministic lexical traversal, initializer before declaration. A lexical environment stack maps source names to IDs; innermost matching binding wins. Exiting scope removes its bindings; never recycle IDs within a function. Captures must preserve the identity of the outer binding and mode; closures and pattern binding need their own validated traversal before admission. Source spelling and spans are diagnostic metadata only. Branch bodies are ordered, not sets. Never reorder operands or infer equivalence. Types are validated using the existing edition registry and exact type pins. Do not equate name normalization with changing historical FunctionSignatureHash rules.
 
+### AST nesting budget (014, 018)
+
+Ordinary logical record values retain the 24-edge implementation limit.
+The canonical body is encoded separately as bytes in a unified semantic
+function record. Count child edges from the envelope at depth zero,
+including array elements and object members. The current reader and
+writer accept up to 36 edges for the envelope, subject to all syntactic
+and semantic checks. The Content Hash path requires a valid semantic
+function and exact key before extending the budget. A field named
+`canonical_body` or `body_hash` alone cannot opt a row in.
+
+The two frontend paths produced equal maximum depths of 27, 28, 32 and
+33 on four previously blocked libm bodies. The 36-edge limit leaves
+three levels beyond the observed maximum. It is an implementation bound.
+Existing canonical bytes and hash domains stay unchanged. Regression
+vectors exercise both identity and Protobuf round trips through depth 36
+and rejection at 37. The generic record tests retain the 24/25 boundary.
+
+### Fixed-width complement in the float body projection (018)
+
+In the candidate v1 AST, the node `{"kind":"bitwise_not","operand":E}`
+has exactly one expression operand and no other fields. Evaluate `E`
+once. For a signed or unsigned integer of width 8, 16, 32 or 64, or the
+bit-only word `U128`, complement every bit of its representation. The
+result has the original width and signedness. The operation introduces
+no checked arithmetic or width conversion.
+
+The float proof IR spells Boolean negation and word complement as `not`.
+Projection selects `logical_not` for `Bool` and `bitwise_not` for a typed
+fixed-width word. Both nodes reject an operand of the other family.
+`Usize`, floats, unresolved literal types and all other operands fail
+admission. An explicit XOR against an all-ones literal retains its own
+operator and AST identity. The two forms evaluate to the same bits but
+have distinct BodyHash values.
+
+The historical proof backend already emits bit-vector complement for
+words. This candidate AST increment leaves its rules and all historical
+identities unchanged. The production scalar emitter still refuses this
+word-operation family. Numeric oracle checks do not authorize deployment.
+
+### Unsuffixed word literals in the float body projection (018)
+
+For comparisons and checked addition or subtraction, the historical
+floating proof frontend uses `Formula::operands` and `Formula::typed` to
+resolve a single bare integer from the other operand. The candidate
+projection covers that rule when the other operand already has type
+`U8`, `U16`, `U32` or `U64`. It validates the literal's canonical decimal
+digits against those bounds and emits the same typed integer node as
+the explicit suffix. Operand order is unchanged.
+
+Two bare literals cannot establish a word type. A result type alone
+cannot supply the missing operand type. An expression or a reference
+in the literal position, a noncanonical or overflowing value, or a
+different explicitly typed word fails admission. The rule does not
+coerce arbitrary values or change the signature of a binding.
+
 ## External references (006–007)
 
 Canonical package call record: exact package slot, stable qualified interface name, required InterfaceHash, RequiredContractHash and FunctionSignatureHash. These are semantic inputs. Provider VersionHash, Snapshot ID, candidate interface revision and selected ImplHash are resolved separately in receipts; they are not fields in the canonical package call. Exact direct calls retain ImplHash and required contract hash and never resolve by name. Internal and intrinsic references are distinct.

@@ -273,6 +273,7 @@ fn expression(expr: &Expression, parameters: &[String]) -> Result<Value> {
         Expression::BitwiseAnd { .. } => return Err(unsupported("bitwise_and")),
         Expression::BitwiseOr { .. } => return Err(unsupported("bitwise_or")),
         Expression::BitwiseXor { .. } => return Err(unsupported("bitwise_xor")),
+        Expression::BitwiseNot { .. } => return Err(unsupported("bitwise_not")),
         Expression::SliceLen { .. } => return Err(unsupported("slice_len")),
         Expression::Index { .. } => return Err(unsupported("index")),
         Expression::ArrayLiteral { .. } => return Err(unsupported("array_literal")),

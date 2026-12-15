@@ -4101,6 +4101,63 @@ fn local_cleanup_calls(
     Ok(calls)
 }
 
+/// Arguments following the syscall number at the raw six-word boundary.
+pub(super) fn syscall_slots(params: &[syn::Ident]) -> impl Iterator<Item = TokenStream> + '_ {
+    (0..6).map(|index| {
+        params
+            .get(index)
+            .map_or_else(|| quote!(0), |id| quote!(#id))
+    })
+}
+
+/// Run the native caller lowering on symbolic non-borrowing arguments.
+/// The test checks the actual word casts without executing a system call.
+#[cfg(test)]
+pub(super) fn probe_syscall_operands(
+    parameters: &[(String, String)], arguments: &[Expr],
+) -> Result<Vec<Expr>> {
+    let package = Package::empty(llmlang_spg::Manifest {
+        language_version: llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+        language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+        dependencies: BTreeMap::new(),
+    });
+    let call = Syscall {
+        name: "probe".into(),
+        owner: "syscalls".into(),
+        implementation: "probe".into(),
+        number: 0,
+        types: parameters.iter().map(|(_, kind)| kind.clone()).collect(),
+    };
+    let symbol = call.symbol();
+    let calls = BTreeMap::from([("syscalls::probe".into(), Call::Syscall(call))]);
+    let mut lower = Lower {
+        calls: &calls,
+        used: BTreeSet::new(),
+        requirements: &mut RuntimeRequirements::default(),
+        archived_copy_storage: false,
+        language_version: &package.manifest.language_version,
+        package: &package,
+        receiver: None,
+        callable_parameters: BTreeSet::new(),
+        suspending: false,
+        closure_depth: 0,
+        error: None,
+    };
+    let mut expr: Expr = parse_quote!(syscalls::probe(#(#arguments),*));
+    lower.visit_expr_mut(&mut expr);
+    if let Some(error) = lower.error {
+        return Err(error);
+    }
+    if let Expr::Unsafe(block) = expr {
+        if let [syn::Stmt::Expr(Expr::Call(call), None)] = block.block.stmts.as_slice() {
+            if matches!(call.func.as_ref(), Expr::Path(path) if path.path.is_ident(&symbol)) {
+                return Ok(call.args.iter().cloned().collect());
+            }
+        }
+    }
+    Err(invalid("unexpected syscall operand lowering"))
+}
+
 pub(super) fn lower(
     package_name: &str,
     package: &Package,
@@ -4262,11 +4319,7 @@ pub(super) fn lower(
             let params: Vec<_> = (0..call.types.len())
                 .map(|index| format_ident!("word_{index}"))
                 .collect();
-            let words = (0..6).map(|index| {
-                params
-                    .get(index)
-                    .map_or_else(|| quote!(0), |id| quote!(#id))
-            });
+            let words = syscall_slots(&params);
             source.push_str(
                 &quote! {
                     pub unsafe fn #name(#(#params: usize),*) -> isize {

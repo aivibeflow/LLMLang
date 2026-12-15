@@ -44,8 +44,18 @@ jobs:
       - name: Test the draft SPG library
         run: python -B draft/build/server/run_timing.py spg-library-tests -- cargo +1.85.1 test --locked --manifest-path draft/build/library/Cargo.toml
       - name: Test the draft server
+        env:
+          LLMLANG_SYSCALL_PROJECTION_REPORT: ${{ runner.temp }}/syscall-consumers.json
         run: |
           python -B draft/build/server/run_timing.py server-tests -- cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml
+      - name: Cross-check the syscall projections against the shipped package
+        run: python3 -B tools/check_syscall_projections.py "${{ runner.temp }}/syscall-consumers.json"
+      - name: Save syscall consumer conformance evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: llmlang-syscall-consumers
+          path: ${{ runner.temp }}/syscall-consumers.json
+          if-no-files-found: error
       - name: Exercise solver-backed unified, migration and float controls
         run: >-
           cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml --lib --

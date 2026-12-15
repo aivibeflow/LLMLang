@@ -58,14 +58,14 @@
     {
       "impl_hash": "070e89208dccb337fd2b880264ddc976775969027a19a4d51876ae9a7d7053b2",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: the float fragment does not admit unsuffixed integer literals in float bodies yet (AG-3 float-fragment coverage)",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "0756e862e9a37b17a7c71094d5c7d71418faa34c8c61fe7945f4c12868631418",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: the float fragment does not admit bitwise word negation in float bodies yet (AG-3 float-fragment coverage)",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "077ec430c0ec3bed86fe8dff1c5e39a05c96e60ca9c549beacdb29ed3a92ba3a",
@@ -400,8 +400,8 @@
     {
       "impl_hash": "1cb431f5dd37a76f25b7e9003e58facfb03aeeb3ceb17440e01ff220ccf0e4d1",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: the float fragment does not admit bitwise word negation in float bodies yet (AG-3 float-fragment coverage)",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "1d21a85e44130f0fb7b1f557d885cb1730fe0d9611692edeb042379be3afaa88",
@@ -748,8 +748,8 @@
     {
       "impl_hash": "3455cc15cc594aac7fa435fedb68c9faef710f9322c21420a268d29c7363c356",
       "package": "packages/libm",
-      "reason": "the canonical AST hash of one path is unavailable: record exceeds nesting limit",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "346677c003beb13d852a18e4e92b7f6cbe8b59a917ad96f9b9891f58d0262cca",
@@ -1450,8 +1450,8 @@
     {
       "impl_hash": "5841bb8a8c4ac00d0d36b920e68772574f0e2dab352f20d926681fb5cffa5495",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: the float fragment does not admit bitwise word negation in float bodies yet (AG-3 float-fragment coverage)",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "59cf0eff4d86cc9cd2f17e852b09ff70aa7dffbfc4b7192397ff3ab6ed92407e",
@@ -1576,8 +1576,8 @@
     {
       "impl_hash": "62e184006595d511e96196fd22a262c542e3c014bbf8f4fcff144e72b95a57da",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: the float fragment does not admit bitwise word negation in float bodies yet (AG-3 float-fragment coverage)",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "62e7e02f2c232422a2b97168223e1ad670473535f18efd570e72ebe7fcfaac17",
@@ -1792,8 +1792,8 @@
     {
       "impl_hash": "6e0e8ec9156d6158484c30d33e2a08256cd0d955d33ffc9b624e01750305c05e",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: the float fragment does not admit unsuffixed integer literals in float bodies yet (AG-3 float-fragment coverage)",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "6ea29c4a6ec35e769430ecaa2e74ff1c8b0a93865d23525e2cd8cbdc92751606",
@@ -2122,8 +2122,8 @@
     {
       "impl_hash": "811dc30a11c420355d3d7e646177b3f668c095f6a9143c976922da27574d5441",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: the float fragment does not admit bitwise word negation in float bodies yet (AG-3 float-fragment coverage)",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "813ce46e06bb9a15e5cc464eca65bd4456bd99b40791ff99204f78b2e3c8b7c2",
@@ -3370,14 +3370,14 @@
     {
       "impl_hash": "cc3de1096efdaff8cfe1677fbec5b9103b33be654b38031f0503a2527cd62ec4",
       "package": "packages/libm",
-      "reason": "the canonical AST hash of one path is unavailable: record exceeds nesting limit",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "cd1fc4b42b7003e0e244e8458c0a35459870d7cfa01ef8287a12c7184d672a1c",
       "package": "packages/libm",
-      "reason": "the canonical AST hash of one path is unavailable: record exceeds nesting limit",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "cd26e1cc9b30ffa397bc9d3d52a3dadf3e15220ad4ffe93b6bb564dd33e33997",
@@ -3502,8 +3502,8 @@
     {
       "impl_hash": "d59ab4c6f82f621cb2e0ce0e9c0b78178f7e9f117738ff9d66e67c3ff76a54cb",
       "package": "packages/libm",
-      "reason": "the canonical AST hash of one path is unavailable: record exceeds nesting limit",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "d5a2c46cdafa6452a767de8c072a6ec2c2f6684c320116c70f027cd20115efc7",
@@ -3952,8 +3952,8 @@
     {
       "impl_hash": "f417776c7f74a19b2e71c3d1554e14dacdf7f9e58b3a1daf3dcc2ceb8528c36b",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: the float fragment does not admit bitwise word negation in float bodies yet (AG-3 float-fragment coverage)",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "f42eeecaf6e328a63eef4519ef4ddb0691c0b914088c4e44d7ff8eedc17d5a09",

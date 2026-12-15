@@ -1679,7 +1679,7 @@ pub(crate) mod canonical_ast_tests {
             | Expression::FloatDirectCall { .. } | Expression::PrimitiveCall { .. }
             | Expression::WordShift { .. } | Expression::DynamicWordShift { .. }
             | Expression::BitwiseAnd { .. } | Expression::BitwiseOr { .. }
-            | Expression::BitwiseXor { .. }
+            | Expression::BitwiseXor { .. } | Expression::BitwiseNot { .. }
             | Expression::SimdLoad { .. } | Expression::SimdAddSat { .. }
             | Expression::SimdStore { .. } | Expression::VectorFromArray { .. }
             | Expression::VectorToArray { .. } | Expression::CpuSupports { .. }

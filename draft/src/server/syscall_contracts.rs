@@ -1,4 +1,6 @@
 //! Scoped result domains for exact Linux syscall wrappers.
+#[cfg(test)]
+pub(crate) mod projection;
 
 use super::{hash, native, primitive_contracts, validation, BTreeMap, BTreeSet, Package, Result};
 use serde::{Deserialize, Serialize};

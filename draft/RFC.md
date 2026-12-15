@@ -1804,6 +1804,15 @@ owning snapshot's native bindings. A single body may call a local
 interface and an imported one. Sharing the candidate edition does not
 switch a historical caller to unified reference resolution.
 
+The U124 conformance test compares historical Linux x86-64 wrappers
+with a candidate consumer of the converted `builtin.syscall` interface.
+The number is an operand. The 355 ordinary bindings and the three
+unbound continuation forms have different control requirements. In
+particular, `vfork` returns the same surface type as an ordinary wrapper
+but requires the shared-stack continuation. The comparison uses a
+separate digest. It does not enable consumer publication, replace a
+BodyHash, or authorize a new ADR-059 catalog.
+
 The ADR-061 exception for historical system dependencies requires the
 registered Snapshot ID as well as the package name, binding label,
 edition pair and registry digest. It grants no cross-edition mapping to
@@ -2026,6 +2035,26 @@ ImplHash = Hash(FunctionSignatureHash, BodyHash, ProvidedContractHash, arch, os)
 ```
 
 Preserve ADR-050 portable versus restricted encoding distinctions in the new versioned, domain-separated codec. Declared arch/os remain in FUNCTIONS and ImplHash, not BodyHash merely as scope fields. Canonicalization removes trivia and normalizes bound names without altering capture, scoping, evaluation order, types, constants, ownership/effects, control flow, exact direct callee pins, external interface references or foreign declaration fields. Preserve all hash-relevant dependencies. Verify hashes by recomputation and reject collisions or unsupported codecs. Equal BodyHash alone is neither proof of behavioral equivalence nor evidence of target compatibility. Equal complete implementation identity is an idempotent insertion; different scopes, signatures or contracts may yield distinct ImplHashes with the same BodyHash. Preserve historical identities and target restrictions during migration.
+
+The candidate float body projection distinguishes unary Boolean
+negation (`logical_not`) from fixed-width complement (`bitwise_not`).
+The latter evaluates its operand once, inverts the bits of a fixed-width
+integer or the bit-only `U128` word, and preserves width and signedness.
+It has its own identity even when a separately authored XOR expression
+would return identical bits. The projection rejects floats and `Usize`
+as complement operands.
+
+In comparisons and checked addition or subtraction in this projection,
+a single bare integer beside an already typed `U8`, `U16`, `U32` or
+`U64` operand follows the historical proof frontend's literal rule.
+Its value must fit that operand type. Two bare literals or a result
+annotation alone cannot determine a word type.
+
+The current unified canonical AST codec limits the envelope to 36
+child edges from its root. The ordinary logical column budget remains
+24 edges. The extended budget in Content Hash calculation requires an
+exact semantic function with validated key, BodyHash and ImplHash.
+These limits are implementation bounds and do not enter the identity.
 
 Maintain a derived, rebuildable `BodyHash -> Set<ImplHash>` index transactionally with Change Set application and rollback. Search authorized catalog and workspace objects, including staged candidates. MCP function authoring returns non-blocking structured duplicate warnings with candidate identities, signature/contract identities, arch/os and compatibility status; recommend compatible reuse without automatic substitution, scope widening, disclosure of inaccessible objects or special waiver requirements. Ordinary verification gates still apply. The canonical AST codec, index and diagnostic wire format require implementation specification.
 

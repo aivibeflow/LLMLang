@@ -19,7 +19,7 @@ pub(crate) fn check_encoding_version(version: u32) -> Result<()> {
 
 /// Validate the supported body shape and generate its identity bytes.
 pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
-    crate::record::validate_logical_value(ast, 0)?;
+    crate::record::validate_ast_value(ast)?;
     let canonical = if ast.get("foreign").is_some() {
         crate::unified_imports::ForeignDeclaration::from_body(ast)?.canonical_body()?
     } else {
@@ -1620,6 +1620,10 @@ pub enum Expression {
     /// identity field.
     #[serde(rename = "dynamic_word_shift")]
     DynamicWordShift { left_shift: bool, operand: Box<Expression>, count: Box<Expression> },
+    /// Complement exactly the fixed-width bits of the operand. Signedness
+    /// and width are preserved, including the bit-only U128 surface.
+    #[serde(rename = "bitwise_not")]
+    BitwiseNot { operand: Box<Expression> },
     /// Bitwise conjunction over matching word operands. The word-only U128
     /// participates: bit operations are its admitted word-only context.
     #[serde(rename = "bitwise_and")]
@@ -2112,7 +2116,7 @@ fn expr_contains_from_fn(expr: &Expression) -> bool {
         | Expression::FloatToBits { operand, .. } | Expression::FloatFromBits { operand, .. }
         | Expression::F80SignExponent { operand } | Expression::F80Significand { operand }
         | Expression::F80FromInteger { operand, .. } | Expression::F80ToInteger { operand, .. }
-        | Expression::SomeInteger { operand, .. } | Expression::LogicalNot { operand }
+        | Expression::SomeInteger { operand, .. } | Expression::BitwiseNot { operand } | Expression::LogicalNot { operand }
         | Expression::WordShift { operand, .. } | Expression::FloatCast { operand, .. }
         | Expression::WordCast { operand, .. } | Expression::SliceLen { operand }
         | Expression::Values { capacity: operand } | Expression::TryValues { capacity: operand }
@@ -2264,6 +2268,7 @@ pub enum AuthoredExpression {
     PrimitiveCall { reference: String, operand: Option<Box<AuthoredExpression>>, result: BodyType },
     WordShift { left_shift: bool, operand: Box<AuthoredExpression>, count: u32 },
     DynamicWordShift { left_shift: bool, operand: Box<AuthoredExpression>, count: Box<AuthoredExpression> },
+    BitwiseNot { operand: Box<AuthoredExpression> },
     BitwiseAnd { left: Box<AuthoredExpression>, right: Box<AuthoredExpression> },
     BitwiseOr { left: Box<AuthoredExpression>, right: Box<AuthoredExpression> },
     BitwiseXor { left: Box<AuthoredExpression>, right: Box<AuthoredExpression> },
@@ -2773,6 +2778,9 @@ fn normalize_expr(
         AuthoredExpression::LogicalOr { left, right } => Expression::LogicalOr {
             left: Box::new(normalize_expr(left, scopes, next, hoisted)?),
             right: Box::new(normalize_expr(right, scopes, next, hoisted)?),
+        },
+        AuthoredExpression::BitwiseNot { operand } => Expression::BitwiseNot {
+            operand: Box::new(normalize_expr(operand, scopes, next, hoisted)?),
         },
         AuthoredExpression::LogicalNot { operand } => Expression::LogicalNot {
             operand: Box::new(normalize_expr(operand, scopes, next, hoisted)?),
@@ -3623,6 +3631,7 @@ fn authored_operands(expr: &AuthoredExpression) -> Vec<&AuthoredExpression> {
         | AuthoredExpression::Try { operand }
         | AuthoredExpression::Await { operand }
         | AuthoredExpression::WordShift { operand, .. }
+        | AuthoredExpression::BitwiseNot { operand }
         | AuthoredExpression::LogicalNot { operand } => vec![operand],
         AuthoredExpression::CheckedArithmetic { left, right, .. }
         | AuthoredExpression::FloatArithmetic { left, right, .. }
@@ -3993,6 +4002,11 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
                 return Err(invalid("logical operators require boolean operands"));
             }
             scalar(ScalarType::Bool)
+        }
+        Expression::BitwiseNot { operand } => {
+            let word = expr_type(operand, active, next)?.word()
+                .ok_or_else(|| invalid("bitwise not requires a fixed-width word operand"))?;
+            Ok(word.body_type())
         }
         Expression::LogicalNot { operand } => {
             if expr_type(operand, active, next)? != BodyType::boolean() {
@@ -4845,7 +4859,7 @@ fn expr_contains_record_form(expr: &Expression) -> bool {
         | Expression::F80FromInteger { operand, .. }
         | Expression::F80ToInteger { operand, .. }
         | Expression::SomeInteger { operand, .. }
-        | Expression::LogicalNot { operand }
+        | Expression::BitwiseNot { operand } | Expression::LogicalNot { operand }
         | Expression::WordShift { operand, .. }
         | Expression::DynamicWordShift { operand, .. } => expr_contains_record_form(operand),
         Expression::Compare { operator: _, left, right }
@@ -4945,7 +4959,7 @@ fn expr_contains_sum_form(expr: &Expression) -> bool {
         | Expression::F80FromInteger { operand, .. }
         | Expression::F80ToInteger { operand, .. }
         | Expression::SomeInteger { operand, .. }
-        | Expression::LogicalNot { operand }
+        | Expression::BitwiseNot { operand } | Expression::LogicalNot { operand }
         | Expression::WordShift { operand, .. }
         | Expression::DynamicWordShift { operand, .. } => expr_contains_sum_form(operand),
         Expression::Compare { operator: _, left, right }
@@ -5161,7 +5175,7 @@ impl BoundaryFacts {
             | Expression::F80FromInteger { operand, .. }
             | Expression::F80ToInteger { operand, .. }
             | Expression::SomeInteger { operand, .. }
-            | Expression::LogicalNot { operand }
+            | Expression::BitwiseNot { operand } | Expression::LogicalNot { operand }
             | Expression::WordShift { operand, .. }
             | Expression::DynamicWordShift { operand, .. }
             | Expression::FloatCast { operand, .. }
@@ -5416,7 +5430,7 @@ fn check_expression_type_variables(expr: &Expression) -> Result<()> {
         | Expression::FloatToBits { operand, .. } | Expression::FloatFromBits { operand, .. }
         | Expression::F80SignExponent { operand } | Expression::F80Significand { operand }
         | Expression::F80FromInteger { operand, .. } | Expression::F80ToInteger { operand, .. }
-        | Expression::SomeInteger { operand, .. } | Expression::LogicalNot { operand }
+        | Expression::SomeInteger { operand, .. } | Expression::BitwiseNot { operand } | Expression::LogicalNot { operand }
         | Expression::WordShift { operand, .. } | Expression::FloatCast { operand, .. }
         | Expression::WordCast { operand, .. } | Expression::SliceLen { operand } => {
             check_expression_type_variables(operand)
@@ -5524,7 +5538,7 @@ fn check_try_context(
         | Expression::F80FromInteger { operand, .. }
         | Expression::F80ToInteger { operand, .. }
         | Expression::SomeInteger { operand, .. }
-        | Expression::LogicalNot { operand }
+        | Expression::BitwiseNot { operand } | Expression::LogicalNot { operand }
         | Expression::WordShift { operand, .. }
         | Expression::DynamicWordShift { operand, .. }
         | Expression::SliceLen { operand }
@@ -5858,7 +5872,7 @@ impl ClosureBindingScan {
             | Expression::F80FromInteger { operand, .. }
             | Expression::F80ToInteger { operand, .. }
             | Expression::SomeInteger { operand, .. }
-            | Expression::LogicalNot { operand }
+            | Expression::BitwiseNot { operand } | Expression::LogicalNot { operand }
             | Expression::WordShift { operand, .. }
             | Expression::DynamicWordShift { operand, .. }
             | Expression::FloatCast { operand, .. }
@@ -6052,7 +6066,7 @@ fn closure_position(expr: &Expression, discarded: bool) -> Result<()> {
         | Expression::F80FromInteger { operand, .. }
         | Expression::F80ToInteger { operand, .. }
         | Expression::SomeInteger { operand, .. }
-        | Expression::LogicalNot { operand }
+        | Expression::BitwiseNot { operand } | Expression::LogicalNot { operand }
         | Expression::WordShift { operand, .. }
         | Expression::DynamicWordShift { operand, .. }
         | Expression::FloatCast { operand, .. }
@@ -8026,7 +8040,9 @@ pub fn project_record_ir(
 /// and the expression reads that temporary.
 /// Observe sites are diagnostic coordinates excluded from identity, exactly
 /// like conversion coordinates. Other named calls, signed word subtraction, word
-/// multiplication and division, and unsuffixed integer literals fail closed.
+/// multiplication and division, and unsuffixed integers without an
+/// explicit unsigned operand in a comparison or checked sum/difference
+/// fail closed.
 pub fn project_float_ir(
     parameters: &[(String, BodyType)],
     result: BodyType,
@@ -8260,6 +8276,50 @@ fn f80_widening_spelling(name: &str) -> Option<ScalarType> {
     integer_kind(&kind.to_ascii_uppercase())
 }
 
+/// The historical proof frontend's operands/typed path accepts a bare
+/// integer beside a resolved unsigned word. Restrict this projection to
+/// exact integer tokens and one U8/U16/U32/U64 peer. The expected result
+/// never supplies a type. Preserve the author's left/right order.
+fn float_numeric_operands(
+    left: &Value,
+    right: &Value,
+    types: &BTreeMap<String, BodyType>,
+    result: &BodyType,
+    calls: &FloatCallCatalog,
+) -> Result<(FloatDraft, FloatDraft)> {
+    fn bare_integer(value: &Value) -> Option<&str> {
+        match value.as_array().map(Vec::as_slice) {
+            Some([tag, suffix, digits]) if tag == "integer" && suffix == "" => digits.as_str(),
+            _ => None,
+        }
+    }
+    let project = |value| float_expr(value, types, result, None, calls);
+    let literal = |digits: &str, peer: &FloatDraft| {
+        let FloatDraft::Typed(_, BodyType::Scalar(ty @ (
+            ScalarType::U8 | ScalarType::U16 | ScalarType::U32 | ScalarType::U64
+        ))) = peer else {
+            return Err(invalid("an unsuffixed integer requires a typed unsigned word operand"));
+        };
+        ty.validate_integer(digits)?;
+        Ok(FloatDraft::Typed(
+            AuthoredExpression::Integer { ty: *ty, value: digits.into() }, BodyType::Scalar(*ty),
+        ))
+    };
+    match (bare_integer(left), bare_integer(right)) {
+        (Some(_), Some(_)) => Err(invalid("two unsuffixed integers have no operand type")),
+        (Some(digits), None) => {
+            let right = project(right)?;
+            Ok((literal(digits, &right)?, right))
+        }
+        (None, Some(digits)) => {
+            let left = project(left)?;
+            let right = literal(digits, &left)?;
+            Ok((left, right))
+        }
+        (None, None) => Ok((project(left)?, project(right)?)),
+    }
+}
+
 fn float_expr(
     value: &Value,
     types: &BTreeMap<String, BodyType>,
@@ -8312,8 +8372,8 @@ fn float_expr(
         Some([tag, kind, digits]) if tag == "integer" => {
             // Typed fixed-width integer literals are admitted with their exact
             // type; the word-only U128 literal keeps its bit-context rule and
-            // unsuffixed spellings stay outside the fragment (a canonical
-            // integer literal carries its type).
+            // only float_numeric_operands may resolve a bare integer from
+            // the other operand before this expression is reached.
             let kind = kind.as_str().ok_or_else(unsupported)?;
             let digits = digits.as_str().ok_or_else(|| invalid("invalid integer literal spelling"))?;
             if kind == "U128" {
@@ -8334,7 +8394,7 @@ fn float_expr(
                 ))
             } else {
                 let ty = integer_kind(kind).ok_or_else(|| invalid(
-                    "unsupported integer literal type (unsuffixed spellings are not admitted)",
+                    "expected an explicit fixed-width integer literal type",
                 ))?;
                 ty.validate_integer(digits)?;
                 Ok(FloatDraft::Typed(
@@ -8617,8 +8677,7 @@ fn float_expr(
                     Ok(FloatDraft::Typed(expr, left_type))
                 }
                 "+" | "-" | "*" | "/" | "==" | "!=" | "<" | "<=" | ">" | ">=" => {
-                    let left = float_expr(left, types, result, None, calls)?;
-                    let right = float_expr(right, types, result, None, calls)?;
+                    let (left, right) = float_numeric_operands(left, right, types, result, calls)?;
                     // Keep word operations distinct from IEEE operations.
                     // The proof fragment checks unsigned subtraction for
                     // underflow. Its word comparisons use the operands'
@@ -8677,11 +8736,20 @@ fn float_expr(
             ))
         }
         Some([tag, operand]) if tag == "not" => {
-            let operand = float_bool_operand(operand, types, result, calls)?;
-            Ok(FloatDraft::Typed(
-                AuthoredExpression::LogicalNot { operand: Box::new(operand) },
-                BodyType::boolean(),
-            ))
+            // The proof IR uses a single tag for Boolean negation and
+            // fixed-width complement. Resolve the operand exactly once.
+            let FloatDraft::Typed(operand, ty) = float_expr(operand, types, result, None, calls)? else {
+                return Err(invalid("not requires a boolean or fixed-width word operand"));
+            };
+            let operand = Box::new(operand);
+            let expression = if ty == BodyType::boolean() {
+                AuthoredExpression::LogicalNot { operand }
+            } else if ty.clone().word().is_some() {
+                AuthoredExpression::BitwiseNot { operand }
+            } else {
+                return Err(invalid("not requires a boolean or fixed-width word operand"));
+            };
+            Ok(FloatDraft::Typed(expression, ty))
         }
         Some([tag, site, inner]) if tag == "observe" => {
             // Observe sites carry diagnostic operator and source coordinates
@@ -10833,13 +10901,14 @@ mod float_call_primitive_word_tests {
                 other => panic!("expected an integer literal return: {other:?}"),
             }
         }
-        // Out-of-range and unsuffixed literals fail closed.
+        // Out-of-range and noncanonical literals fail closed.
         assert!(project_with(&[], BodyType::Scalar(ScalarType::U8), json!([]),
             json!(["integer", "U8", "256"]), &BTreeMap::new()).is_err());
         assert!(project_with(&[], BodyType::Scalar(ScalarType::U8), json!([]),
             json!(["integer", "U8", "01"]), &BTreeMap::new()).is_err());
-        assert!(project_with(&words, BodyType::Scalar(ScalarType::U64), json!([]),
-            json!(["binary", "+", ["name", "s"], ["integer", "", "1"]]), &BTreeMap::new()).is_err());
+        let contextual = project_with(&words, BodyType::Scalar(ScalarType::U64), json!([]),
+            json!(["binary", "+", ["name", "s"], ["integer", "", "1"]]), &BTreeMap::new()).unwrap();
+        assert_eq!(contextual, addition);
         let subtraction = project_with(&words, BodyType::Scalar(ScalarType::U64), json!([]),
             json!(["binary", "-", ["name", "s"], ["integer", "U64", "1"]]), &BTreeMap::new()).unwrap();
         assert!(matches!(subtraction.statements.as_slice(), [Statement::Return {
@@ -10902,6 +10971,86 @@ mod float_call_primitive_word_tests {
         }
         let wide = json!(["integer", "U128", "1"]);
         assert!(compare("<", wide.clone(), wide).is_err());
+    }
+
+    #[test]
+    fn word_literal_needs_one_typed_unsigned_peer_and_a_canonical_value() {
+        let word = BodyType::Scalar(ScalarType::U8);
+        let x = json!(["name", "x"]);
+        let bare = |digits: &str| json!(["integer", "", digits]);
+        let typed = |digits: &str| json!(["integer", "U8", digits]);
+        let project = |op: &str, lhs: &Value, rhs: &Value| project_with(
+            &[("x".into(), word.clone())],
+            if op == "<" { BodyType::boolean() } else { word.clone() },
+            json!([]), json!(["binary", op, lhs, rhs]), &BTreeMap::new(),
+        );
+        for op in ["<", "-", "+"] {
+            let before = project(op, &bare("255"), &x).unwrap();
+            let after = project(op, &x, &bare("255")).unwrap();
+            assert_eq!(before, project(op, &typed("255"), &x).unwrap());
+            assert_eq!(after, project(op, &x, &typed("255")).unwrap());
+            assert_ne!(before.body_hash().unwrap(), after.body_hash().unwrap());
+            assert!(project(op, &bare("0"), &bare("1")).is_err());
+            for invalid in ["256", "-1", "01", "0x1", "1 + 1", "x", ""] {
+                assert!(project(op, &x, &bare(invalid)).is_err(), "{invalid:?}");
+            }
+            for bad in [json!(["integer", "", ["name", "x"]]), json!(["integer", "", 1]),
+                        json!(["integer", "U16", "1"]), json!(["name", "unknown"])] {
+                assert!(project(op, &bad, &x).is_err());
+            }
+        }
+        assert!(project_with(&[], word, json!([]), bare("1"), &BTreeMap::new()).is_err());
+    }
+
+    #[test]
+    fn word_complement_preserves_width_and_has_its_own_identity() {
+        let project = |ty: BodyType| project_with(
+            &[("x".into(), ty.clone())], ty, json!([]),
+            json!(["not", ["name", "x"]]), &BTreeMap::new(),
+        );
+        let mut hashes = std::collections::BTreeSet::new();
+        for word in [
+            WordType::I8, WordType::I16, WordType::I32, WordType::I64,
+            WordType::U8, WordType::U16, WordType::U32, WordType::U64, WordType::U128,
+        ] {
+            let ty = word.body_type();
+            let body = project(ty.clone()).unwrap();
+            let authored = ScalarBody::normalize(
+                &[("renamed".into(), ty.clone())], ty,
+                &[AuthoredStatement::Return(AuthoredExpression::BitwiseNot {
+                    operand: Box::new(AuthoredExpression::Name("renamed".into())),
+                })],
+            ).unwrap();
+            assert_eq!(body, authored);
+            assert!(hashes.insert(body.body_hash().unwrap()));
+            let envelope = serde_json::to_value(AstEnvelope {
+                encoding_version: AST_ENCODING_VERSION, body,
+            }).unwrap();
+            assert_eq!(envelope["body"]["statements"][0]["value"], json!({
+                "kind": "bitwise_not", "operand": {"kind": "binding", "id": 0}
+            }));
+            assert_eq!(decode_body(&encode_body(&envelope).unwrap()).unwrap(), envelope);
+        }
+        let u64_type = BodyType::Scalar(ScalarType::U64);
+        let complement = project(u64_type.clone()).unwrap();
+        // SHA-256 of the independently encoded v1 envelope with one u64
+        // parameter, u64 result and return(bitwise_not(binding(0))).
+        assert_eq!(complement.body_hash().unwrap(),
+            "c535b24bd05b416d4df2797038072523236de4f52314c72a2465cf4759ef0048");
+        let xor = project_with(
+            &[("x".into(), u64_type.clone())], u64_type, json!([]),
+            json!(["binary", "^", ["name", "x"], ["integer", "U64", u64::MAX.to_string()]]),
+            &BTreeMap::new(),
+        ).unwrap();
+        assert_ne!(complement.body_hash().unwrap(), xor.body_hash().unwrap());
+        assert!(matches!(project(BodyType::boolean()).unwrap().statements.as_slice(),
+            [Statement::Return { value: Expression::LogicalNot { .. } }]));
+        for ty in [BodyType::boolean(), BodyType::Float(FloatType::F32), BodyType::Scalar(ScalarType::Usize)] {
+            let mut forged = complement.clone();
+            forged.parameters[0] = ty.clone();
+            forged.result = ty;
+            assert!(forged.body_hash().is_err());
+        }
     }
 
     /// Literal and dynamic word shifts and the bitwise word operations: the

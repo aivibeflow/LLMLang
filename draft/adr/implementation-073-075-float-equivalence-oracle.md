@@ -237,9 +237,13 @@ visible as a separate gap.
 | Classification | Evidence | Effect on completeness |
 | --- | --- | --- |
 | `EQUIVALENT` | Both paths produce the same validated BodyHash in one schema and edition | That body passes |
-| `NOT_REPRESENTABLE` | A projection is missing, invalid or produces a different hash | Blocks adoption |
+| `NOT_REPRESENTABLE` | A projection is missing or cannot produce a validated hash | Blocks adoption |
 | `UNSUPPORTED_BY_OLD_FRONTEND` | No historical lowering exists for the selected body | Blocks adoption pending independent evidence |
 | `DECLARATION` | The row is a foreign declaration without executable code | Its ABI and linkage checks remain separate |
+
+Two valid but unequal hashes fail the classifier immediately. They have
+no inventory status. Even deliberate snapshot regeneration must stop
+before writing any classifications if the two projections disagree.
 
 For registered builtin wrappers, the historical path reconstructs the
 node from the operation, immutable contract and declared parameters. The
@@ -259,6 +263,39 @@ A green inventory test establishes accurate accounting. The second command
 fails while any executable body has insufficient evidence. Use the
 `LLMLANG_EQUIVALENCE_SNAPSHOT_REGENERATE=1` environment variable only when
 deliberately updating the reviewed inventory, then repeat the test without it.
+
+### Fixed-width complement coverage
+
+The proof IR dispatches `not` on the operand type. The canonical projection
+now keeps the distinction between `logical_not` and `bitwise_not`. Six
+additional published float bodies have matching BodyHash values across
+both readers. The two `copysign` bodies also match an independent authored
+tree constructed from the expected masks and exact callee pins without
+using either reader. Their runtime observations preserve signed zero and
+NaN payloads. The four F80 rounding bodies exercise the exponent carry
+boundary at both signs of 1.5. The standalone complement oracle checks
+all input bytes as both signed and unsigned words, plus wider boundary
+cases through U128. These observations supplement the hash comparison.
+
+Two more bodies, F32 and F64 truncation, use a single bare integer
+alongside a typed unsigned word in comparisons or checked subtraction.
+The projection preserves their resolved types and operand order.
+Independent native truncation vectors include signed zero and the
+mantissa-width boundaries. The solver test
+`z3_word_complement_and_contextual_literals_match_truncation_bits`
+compares the F32 word logic across the historical proof model, the
+canonical oracle and host results. The solver channel uses the
+existing opt-in float test configuration.
+
+### Deep typed bodies
+
+Four additional libm bodies reached depths 27, 28, 32 and 33. Both
+frontend paths produced the same depth and matching BodyHash for each
+body with the separate validated envelope budget. Together with the six
+complement and two contextual literal cases, 102 of 113 selected float
+rows have matching hashes. Six still lack a projection and five lack a
+historical lowering. The test re-derives each status before accepting
+the package-wide inventory.
 
 The following increment notes preserve the earlier observations, counts and
 runtime experiments. The current decision rule and inventory above supersede

@@ -368,6 +368,40 @@ mod unified_function_wire_tests {
     }
 
     #[test]
+    fn only_a_validated_semantic_body_has_the_extended_depth_budget() {
+        let envelope = |depth: usize| {
+            let mut value = json!({"kind":"bool","value":true});
+            // Five edges from the envelope root to the leaf Boolean.
+            for _ in 5..depth {
+                value = json!({"kind":"logical_not","operand":value});
+            }
+            json!({"encoding_version":1,"body":{"parameters":[],"result":"bool",
+                "statements":[{"kind":"return","value":value}]}})
+        };
+        let row = |depth| {
+            let function = new_function(&"ab".repeat(32), &envelope(depth), &"cd".repeat(32), "", "");
+            let key = function.impl_hash.clone();
+            (key, function.to_row().unwrap())
+        };
+        for depth in [24, 25, 27, 28, 32, 33, 36] {
+            let (key, logical) = row(depth);
+            let wire = encode_unified_function_row(&key, &logical).unwrap();
+            let (decoded_key, decoded) = decode_unified_function_row(&wire).unwrap();
+            assert_eq!(decoded_key, key);
+            assert_eq!(decoded, logical);
+            assert_eq!(content_hash(&key, &logical).unwrap(), content_hash(&key, &decoded).unwrap());
+            assert_eq!(content_hash("other", &json!({"entries":envelope(depth)})).is_ok(), depth <= 24);
+        }
+        let (key, mut forged) = row(33);
+        forged["body_hash"] = json!("01".repeat(32));
+        assert!(content_hash(&key, &forged).is_err());
+        assert!(content_hash("other", &json!({"canonical_body":envelope(25)})).is_err());
+        let too_deep = envelope(37);
+        assert!(crate::semantic_identity::body_hash(&too_deep).is_err());
+        assert!(crate::canonical_ast::decode_body(&serde_json::to_vec(&too_deep).unwrap()).is_err());
+    }
+
+    #[test]
     fn canonical_function_records_round_trip_byte_exact() {
         // Pinned canonical bytes were generated with an independent Python
         // Protobuf encoder over the canonical JSON envelope; the portable
@@ -922,15 +956,37 @@ pub fn content_hash(key: &str, row: &Value) -> Result<String> {
         return Err(invalid("record key is empty"));
     }
     let fields = row.as_object().ok_or_else(|| invalid("record content must be an object"))?;
-    for value in fields.values() {
-        validate_logical_value(value, 0)?;
+    let mut extended_body = false;
+    for (column, value) in fields {
+        if let Err(error) = validate_logical_value(value, 0) {
+            if column != "canonical_body" || !fields.contains_key("body_hash") {
+                return Err(error);
+            }
+            validate_ast_value(value)?;
+            extended_body = true;
+        }
+    }
+    // Only an actual canonical FUNCTIONS record may exceed the ordinary
+    // column depth. Check all fields before cloning the row for admission.
+    if extended_body {
+        crate::semantic_identity::SemanticFunction::from_row(key, row)?;
     }
     Ok(hex::encode(digest(key, row)?))
 }
 
-// Preserve the logical Content Hash domain independently of the Protobuf encoding.
-pub(crate) fn validate_logical_value(value: &Value, depth: usize) -> Result<()> {
-    if depth > 24 {
+// Keep the existing limit for ordinary logical values. Unified function
+// bodies travel in a single byte field, with their own closed AST grammar.
+// The deepest measured published libm projection uses 33 edges.
+pub(crate) fn validate_ast_value(value: &Value) -> Result<()> {
+    validate_bounded_value(value, 0, 36)
+}
+
+fn validate_logical_value(value: &Value, depth: usize) -> Result<()> {
+    validate_bounded_value(value, depth, 24)
+}
+
+fn validate_bounded_value(value: &Value, depth: usize, limit: usize) -> Result<()> {
+    if depth > limit {
         return Err(invalid("record exceeds nesting limit"));
     }
     match value {
@@ -942,12 +998,12 @@ pub(crate) fn validate_logical_value(value: &Value, depth: usize) -> Result<()> 
         }
         Value::Array(values) => {
             for child in values {
-                validate_logical_value(child, depth + 1)?;
+                validate_bounded_value(child, depth + 1, limit)?;
             }
         }
         Value::Object(fields) => {
             for child in fields.values() {
-                validate_logical_value(child, depth + 1)?;
+                validate_bounded_value(child, depth + 1, limit)?;
             }
         }
         _ => {}

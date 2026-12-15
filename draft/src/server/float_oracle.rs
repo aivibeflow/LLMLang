@@ -1274,6 +1274,17 @@ fn evaluate(
         Expression::BitwiseAnd { left, right } => return bitwise(left, right, bindings, coverage, env, |a, b| a & b),
         Expression::BitwiseOr { left, right } => return bitwise(left, right, bindings, coverage, env, |a, b| a | b),
         Expression::BitwiseXor { left, right } => return bitwise(left, right, bindings, coverage, env, |a, b| a ^ b),
+        Expression::BitwiseNot { operand } => {
+            let word = word_operand(value_of!(evaluate(operand, bindings, coverage, env)?))?;
+            if let Some(bits) = word.u128_bits {
+                Value::Word128(!bits)
+            } else if word.scalar == ScalarType::Usize {
+                return Err(OracleError::Invalid("bitwise not requires a fixed-width word".to_owned()));
+            } else {
+                let bits = !(word.value as u128);
+                Value::Integer(word.scalar, reinterpret_bits(word.scalar, word.width, bits))
+            }
+        }
         Expression::SliceLen { operand } => {
             let len = match value_of!(evaluate(operand, bindings, coverage, env)?) {
                 Value::Array(elements) => elements.len(),
@@ -4017,18 +4028,6 @@ mod published_rows_tests {
         PinCalls(pins).visit_block_mut(syntax);
     }
 
-    /// Name the two known word-form gaps in the shipped float bodies.
-    /// Preserve the original diagnostic for all other projection failures.
-    fn refine_projection_error(error: &str) -> String {
-        if error.contains("logical operators require boolean operands") {
-            "the float fragment does not admit bitwise word negation in float bodies yet (AG-3 float-fragment coverage)".to_owned()
-        } else if error.contains("unsuffixed spellings are not admitted") {
-            "the float fragment does not admit unsuffixed integer literals in float bodies yet (AG-3 float-fragment coverage)".to_owned()
-        } else {
-            error.to_owned()
-        }
-    }
-
     /// The per-package resolution of named float calls: every same-package
     /// qualified call spelling resolves through the package's own interface
     /// and binding rows to the exact (callee implementation, required
@@ -4127,7 +4126,7 @@ mod published_rows_tests {
                 parameters, result.clone(), &ir, &self.signatures,
             ).map_err(|error| format!(
                 "the float fragment does not admit the callee body: {}",
-                refine_projection_error(&error.to_string()),
+                error,
             ))
         }
 
@@ -4192,7 +4191,7 @@ mod published_rows_tests {
     enum RowStatus {
         /// Both lowerings produce the same canonical BodyHash.
         Equivalent,
-        /// At least one projection is missing or their hashes differ.
+        /// At least one projection cannot produce a validated hash.
         NotRepresentable(String),
         /// The old frontend has no form for the body.
         UnsupportedByOldFrontend(String),
@@ -4221,8 +4220,8 @@ mod published_rows_tests {
     /// reclassified explicitly.
     const INVENTORY: &[(&str, &str, &str)] = &[
     ("00bc4640f1dd9fccd2440d7d7896606d5b505c82aed5d0cd376eea6493dbc5e8", "EQUIVALENT", ""),
-    ("070e89208dccb337fd2b880264ddc976775969027a19a4d51876ae9a7d7053b2", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit unsuffixed integer literals in float bodies yet (AG-3 float-fragment coverage)"),
-    ("0756e862e9a37b17a7c71094d5c7d71418faa34c8c61fe7945f4c12868631418", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit bitwise word negation in float bodies yet (AG-3 float-fragment coverage)"),
+    ("070e89208dccb337fd2b880264ddc976775969027a19a4d51876ae9a7d7053b2", "EQUIVALENT", ""),
+    ("0756e862e9a37b17a7c71094d5c7d71418faa34c8c61fe7945f4c12868631418", "EQUIVALENT", ""),
     ("077ec430c0ec3bed86fe8dff1c5e39a05c96e60ca9c549beacdb29ed3a92ba3a", "UNSUPPORTED_BY_OLD_FRONTEND", "the proof fragment does not lower the stored body"),
     ("08d2131c70f04f48ae20b6e63e3b889e979312b764668db6dd4b04d5d64b6036", "EQUIVALENT", ""),
     ("09142780503d94654cc4e200819157a570a23e9fc3a42b84e816c71699bfd5ec", "EQUIVALENT", ""),
@@ -4230,14 +4229,14 @@ mod published_rows_tests {
     ("12385841dc1056e8ef9af84574457f30ed858f81d5742660f2996b7ce38ba72b", "EQUIVALENT", ""),
     ("18b42045a1bb03a0978047a7309cc97c331e7daf4597991c86328f5e83403b32", "EQUIVALENT", ""),
     ("1c133b59f19e99eed0291eec9668cba8930f2e08a1f4a4bdf57d6c7f27508943", "EQUIVALENT", ""),
-    ("1cb431f5dd37a76f25b7e9003e58facfb03aeeb3ceb17440e01ff220ccf0e4d1", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit bitwise word negation in float bodies yet (AG-3 float-fragment coverage)"),
+    ("1cb431f5dd37a76f25b7e9003e58facfb03aeeb3ceb17440e01ff220ccf0e4d1", "EQUIVALENT", ""),
     ("20c1a37ebe60c912f629d0409c56067e0a45678ef0d734471bcc73a6bab589ce", "EQUIVALENT", ""),
     ("2350a2a519a28d1d1ad290cf4d95ba8099c9f4cc66311c50777d17b456eda951", "EQUIVALENT", ""),
     ("23ebfa60544ce9b86b9ae5fee6660c0bd9967e3ac0525b5fd4f0b8092f64fc0d", "EQUIVALENT", ""),
     ("2506377b750c6173760ae88560301af1bc3c2e4f30f2cd4179e0ab24dce80e03", "EQUIVALENT", ""),
     ("2b6784bf194eb33efd7f1801b6f1bf6b3e2354362345fbcd9ad086f1995340e7", "EQUIVALENT", ""),
     ("33aec9e9c8845ed5f23713f094a232f252bfe37974e21671bd589021a1779bf4", "EQUIVALENT", ""),
-    ("3455cc15cc594aac7fa435fedb68c9faef710f9322c21420a268d29c7363c356", "NOT_REPRESENTABLE", "the canonical AST hash of one path is unavailable: record exceeds nesting limit"),
+    ("3455cc15cc594aac7fa435fedb68c9faef710f9322c21420a268d29c7363c356", "EQUIVALENT", ""),
     ("35260d1187a32458e241c7f07d74e0863109d866ccca20150b16a6d079b1d32c", "UNSUPPORTED_BY_OLD_FRONTEND", "the proof fragment does not lower the stored body"),
     ("39a7c6d62db2386a1f21887b507656f270135f330675c3963ea34eb795acd6e7", "EQUIVALENT", ""),
     ("3e1c114f1b552c1d033faf8aab5cd806d80c25289958363d1f8aacc9dc1a0ead", "EQUIVALENT", ""),
@@ -4256,18 +4255,18 @@ mod published_rows_tests {
     ("56802f5b2f4dc573935965c193f04d39a2936ff53d19c5c3cb17977eaf1bf954", "EQUIVALENT", ""),
     ("56ff62f55d392d4be77edec3e89fa487cff530ef7aa198042c6a698ce4bc3052", "EQUIVALENT", ""),
     ("583d42cf0693ac2db82f3cb8bfb64a7404b926bf63238cf8e0f1305128836e6e", "EQUIVALENT", ""),
-    ("5841bb8a8c4ac00d0d36b920e68772574f0e2dab352f20d926681fb5cffa5495", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit bitwise word negation in float bodies yet (AG-3 float-fragment coverage)"),
+    ("5841bb8a8c4ac00d0d36b920e68772574f0e2dab352f20d926681fb5cffa5495", "EQUIVALENT", ""),
     ("61b56c9fc9c4b3f1b2d6c05833f8c3569c2ebd4844b5133b59cd5cf978c042bd", "EQUIVALENT", ""),
     ("621056b1c8ffc32f7a60ed2ef42d138057f725a20baa8165f018b91bd6e93e2e", "EQUIVALENT", ""),
     ("623aaba259121ba05c1bebf54628862d7b2739d3ca44d3eebc44feee37a7d24e", "EQUIVALENT", ""),
     ("62c20b6a3dbc5e47b76639caa92d9b2c4726ff62d96bf3fbb75f21d633a51415", "EQUIVALENT", ""),
-    ("62e184006595d511e96196fd22a262c542e3c014bbf8f4fcff144e72b95a57da", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit bitwise word negation in float bodies yet (AG-3 float-fragment coverage)"),
+    ("62e184006595d511e96196fd22a262c542e3c014bbf8f4fcff144e72b95a57da", "EQUIVALENT", ""),
     ("651773c85c255987cebb397d4af7219ac9ef5dc6988d39fef1409cc230a12fc1", "EQUIVALENT", ""),
     ("65c4527afdd16d7aa815089597f0683e7d02ab76df4b3b0db4ec81777ad647a2", "EQUIVALENT", ""),
     ("669521851295104897aa4389aff48d830b7224c774c14e827e1e6a874db1875b", "EQUIVALENT", ""),
     ("684966313a46a300cb4bb5ee49ba2885c483ad659d0065198dce03281d45876f", "NOT_REPRESENTABLE", "the canonical projection rejects the body: a value-position if or match cannot follow an operand with effects; bind that operand to a local first"),
     ("689caad2cee30394a4b7ca2855e1d18cae3e53f2b561f20f0aedce7d0409bcd0", "EQUIVALENT", ""),
-    ("6e0e8ec9156d6158484c30d33e2a08256cd0d955d33ffc9b624e01750305c05e", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit unsuffixed integer literals in float bodies yet (AG-3 float-fragment coverage)"),
+    ("6e0e8ec9156d6158484c30d33e2a08256cd0d955d33ffc9b624e01750305c05e", "EQUIVALENT", ""),
     ("6ea29c4a6ec35e769430ecaa2e74ff1c8b0a93865d23525e2cd8cbdc92751606", "EQUIVALENT", ""),
     ("723a019cef460a156b3175fc26736de9e50e24137dead5b3e9f9fba38fc8557a", "UNSUPPORTED_BY_OLD_FRONTEND", "the proof fragment does not lower the stored body"),
     ("73e4e2a03f9f13aa1d37d480db4b6f2c27fdeeb939da7213eda6032977c34be1", "EQUIVALENT", ""),
@@ -4276,7 +4275,7 @@ mod published_rows_tests {
     ("766263b3af88720bb74492afeae2a8a4bdaeec1dfefa4be3d48f4bebba11e0bb", "EQUIVALENT", ""),
     ("79522bd2d17f84b046b1a8295a2a4d3fcf33dc176162de2bdad76253149a8d22", "EQUIVALENT", ""),
     ("7b6c69717cdb2a7aed06b7d705e5bace8cb7955bd6759b420862cb4ede3de44f", "EQUIVALENT", ""),
-    ("811dc30a11c420355d3d7e646177b3f668c095f6a9143c976922da27574d5441", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit bitwise word negation in float bodies yet (AG-3 float-fragment coverage)"),
+    ("811dc30a11c420355d3d7e646177b3f668c095f6a9143c976922da27574d5441", "EQUIVALENT", ""),
     ("86236ceac52aaed6abee75067dd9f35245deecdfa8f74689fc80ad378571e729", "EQUIVALENT", ""),
     ("8739a785637f3f8786c9ea374dcb181a1d0cdc7628a5b60ddfac97e61bcf39a9", "EQUIVALENT", ""),
     ("8761a8f981e3eed82196084f4ecad4cca488517bdc29c723f72afbb80bad9884", "EQUIVALENT", ""),
@@ -4306,13 +4305,13 @@ mod published_rows_tests {
     ("c07f29fb78a6eed87faad4ddd6e07958c36730d5bc8e6fe4d3b2d406985286dc", "EQUIVALENT", ""),
     ("c5a6873725661f6a12fe6a4c99f2c78a6c6b06e7937a549f9882f5296b122d13", "EQUIVALENT", ""),
     ("caaf1217b1fbb63214a03c64bfc0b2b7193b8bbe8ab8e860ea3f3b86be739fcc", "EQUIVALENT", ""),
-    ("cc3de1096efdaff8cfe1677fbec5b9103b33be654b38031f0503a2527cd62ec4", "NOT_REPRESENTABLE", "the canonical AST hash of one path is unavailable: record exceeds nesting limit"),
-    ("cd1fc4b42b7003e0e244e8458c0a35459870d7cfa01ef8287a12c7184d672a1c", "NOT_REPRESENTABLE", "the canonical AST hash of one path is unavailable: record exceeds nesting limit"),
+    ("cc3de1096efdaff8cfe1677fbec5b9103b33be654b38031f0503a2527cd62ec4", "EQUIVALENT", ""),
+    ("cd1fc4b42b7003e0e244e8458c0a35459870d7cfa01ef8287a12c7184d672a1c", "EQUIVALENT", ""),
     ("cd26e1cc9b30ffa397bc9d3d52a3dadf3e15220ad4ffe93b6bb564dd33e33997", "UNSUPPORTED_BY_OLD_FRONTEND", "the proof fragment does not lower the stored body"),
     ("d416ae873ff61a4ceb9ced6e3484974ac482343ebd9e8d50411c3132c6cc75b6", "EQUIVALENT", ""),
     ("d42a47defe9464c2a2f413f2bd24f6299bfc39b40d2b0a633fbb757ebd5cf4b2", "EQUIVALENT", ""),
     ("d49498276c8f0cac582cb1970ad8f2c9cf78e2188dee23bb0d267f4f52152214", "EQUIVALENT", ""),
-    ("d59ab4c6f82f621cb2e0ce0e9c0b78178f7e9f117738ff9d66e67c3ff76a54cb", "NOT_REPRESENTABLE", "the canonical AST hash of one path is unavailable: record exceeds nesting limit"),
+    ("d59ab4c6f82f621cb2e0ce0e9c0b78178f7e9f117738ff9d66e67c3ff76a54cb", "EQUIVALENT", ""),
     ("d7eb7986f85cc8dc85bdbf15c9709595bb553b520036f108d3ea7e55158b013a", "EQUIVALENT", ""),
     ("d846fd96e6557af5c970aeae297b1f7406c944c7c9718b988c8e787daf33e662", "EQUIVALENT", ""),
     ("db4c776fb8e3fe4766996fb852706050b68d292557909a53282cd5d1057bee38", "EQUIVALENT", ""),
@@ -4324,7 +4323,7 @@ mod published_rows_tests {
     ("ea5f5609649bf5809fa6d9a9f356c18460cc38fd1d97326d902638ddf02cf912", "EQUIVALENT", ""),
     ("ec7d43f58a2d09574da087121311f90c623f875bfc4799d72cf3c4df966b0edd", "EQUIVALENT", ""),
     ("f22e0804575ef5580ba2bb28e6e34dfd9dfb14a404dc6d5c47f72c73242e4504", "EQUIVALENT", ""),
-    ("f417776c7f74a19b2e71c3d1554e14dacdf7f9e58b3a1daf3dcc2ceb8528c36b", "NOT_REPRESENTABLE", "the canonical projection rejects the body: the float fragment does not admit bitwise word negation in float bodies yet (AG-3 float-fragment coverage)"),
+    ("f417776c7f74a19b2e71c3d1554e14dacdf7f9e58b3a1daf3dcc2ceb8528c36b", "EQUIVALENT", ""),
     ("f68e951a37dc079ba329c99ea05cb45a24a49439b4ac697d8d8057e3625f6e57", "EQUIVALENT", ""),
     ("f79b3f7568cdeca2b2e3563f0e8510d242a8db27868832fc12dd88d800ecc078", "EQUIVALENT", ""),
     ("f79babb2005d1b4e598bdf57fdc84273e119f44d4941475d1492256960ec4130", "EQUIVALENT", ""),
@@ -4465,6 +4464,139 @@ mod published_rows_tests {
         assert_eq!(matched, compared, "every inventory EQUIVALENT row is compared explicitly");
     }
 
+    #[test]
+    fn word_complement_matches_native_signed_unsigned_and_wide_words() {
+        use llmlang_spg::canonical_ast::project_float_ir;
+        let ir = serde_json::json!([[], ["not", ["name", "x"]]]);
+        let check = |ty: BodyType, input, expected| {
+            let body = project_float_ir(&[("x".into(), ty.clone())], ty, &ir).unwrap();
+            assert_eq!(run(&body, &[input], &PrimitiveModels::new()).unwrap(), Outcome::Returned(expected));
+        };
+        macro_rules! word {
+            ($kind:ident, $bits:expr) => {{
+                let ty = ScalarType::$kind;
+                check(BodyType::Scalar(ty), Value::Integer(ty, i128::from($bits)),
+                      Value::Integer(ty, i128::from(!$bits)));
+            }};
+        }
+        // Every possible byte, plus inputs that distinguish inversion within
+        // the operand's width from inversion in the host accumulator.
+        for byte in u8::MIN..=u8::MAX {
+            word!(U8, byte);
+            word!(I8, byte as i8);
+        }
+        word!(U16, 0x8001_u16);
+        word!(U32, 0_u32);
+        word!(U64, 0x8000_0000_0000_0000_u64);
+        word!(I16, i16::MIN);
+        word!(I32, i32::MAX);
+        word!(I64, -1_i64);
+        let wide = 1_u128 << 127;
+        check(BodyType::U128, Value::Word128(wide), Value::Word128(!wide));
+        check(BodyType::Scalar(ScalarType::Bool), Value::Bool(false), Value::Bool(true));
+    }
+
+    #[test]
+    fn published_truncations_match_native_bits_at_word_boundaries() {
+        let package = llmlang_spg::load(
+            &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages/libm"),
+            llmlang_spg::SUPPORTED_LANGUAGE_VERSIONS,
+            llmlang_spg::LoadOptions::default(),
+        ).unwrap();
+        let calls = PackageFloatCalls::build(&package);
+        for (name, ty) in [("libm::trunc_f32", FloatType::F32), ("libm::trunc_f64", FloatType::F64)] {
+            let body = calls.project_callee(name).unwrap();
+            let callees = calls.closure_for(&calls.sources[name]).unwrap();
+            let value = |bits| Value::Float(FloatVal::exact(ty, Bits::Word(bits)));
+            for input in [-0.0_f64, -0.75, 1.0, -1.5, 127.75, 8388608.0, 4503599627370496.0] {
+                let (bits, expected) = if ty == FloatType::F32 {
+                    let x = input as f32;
+                    (u64::from(x.to_bits()), u64::from(x.trunc().to_bits()))
+                } else {
+                    (input.to_bits(), input.trunc().to_bits())
+                };
+                let actual = run_with_float_callees(
+                    &body, &[value(bits)], &PrimitiveModels::new(), &callees,
+                ).unwrap();
+                assert_eq!(actual, Outcome::Returned(value(expected)), "{name}({input})");
+            }
+        }
+    }
+
+    #[test]
+    fn published_word_complements_preserve_sign_payloads_and_rounding() {
+        use llmlang_spg::canonical_ast::{
+            AuthoredExpression as Expr, AuthoredStatement as Stmt, DirectCall, ScalarBody,
+        };
+        let package = llmlang_spg::load(
+            &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages/libm"),
+            llmlang_spg::SUPPORTED_LANGUAGE_VERSIONS,
+            llmlang_spg::LoadOptions::default(),
+        ).unwrap();
+        let calls = PackageFloatCalls::build(&package);
+        for (format, ty, word, negative, nan) in [
+            ("f32", FloatType::F32, ScalarType::U32, 1_u64 << 31, 0x7fc0_1307),
+            ("f64", FloatType::F64, ScalarType::U64, 1_u64 << 63, 0x7ff8_0000_0000_1307),
+        ] {
+            let name = format!("libm::copysign_{format}");
+            let actual = calls.project_callee(&name).unwrap();
+            // Derive the expected semantic tree directly from the two
+            // published pins. This path uses neither reader nor float IR.
+            let (params, result) = &calls.surfaces[&name];
+            let direct = |operation: &str, argument| {
+                let key = &calls.pins[&format!("libm::{operation}_{format}")];
+                Expr::FloatDirectCall {
+                    reference: DirectCall { impl_hash: key.0.clone(), required_contract_hash: key.1.clone() },
+                    signature: calls.signatures[key].clone(),
+                    arguments: vec![argument],
+                }
+            };
+            let masked = |input: &str, mask| Box::new(Expr::BitwiseAnd {
+                left: Box::new(direct("to_bits", Expr::Name(input.into()))),
+                right: Box::new(mask),
+            });
+            let expected = ScalarBody::normalize(params, result.clone(), &[
+                Stmt::Let {
+                    name: "mask".into(),
+                    ty: BodyType::Scalar(word),
+                    initializer: Expr::Integer { ty: word, value: negative.to_string() },
+                },
+                Stmt::Return(direct("from_bits", Expr::BitwiseOr {
+                    left: masked("magnitude", Expr::BitwiseNot { operand: Box::new(Expr::Name("mask".into())) }),
+                    right: masked("sign", Expr::Name("mask".into())),
+                })),
+            ]).unwrap();
+            assert_eq!(require_matching_body_hashes(&expected, &actual), RowStatus::Equivalent);
+            let callees = calls.closure_for(&calls.sources[&name]).unwrap();
+            let float = |bits| Value::Float(FloatVal::exact(ty, Bits::Word(bits)));
+            for (magnitude, sign, output) in [
+                (0, negative, negative), (negative, 0, 0),
+                (nan, negative, nan | negative), (nan | negative, 1, nan),
+            ] {
+                let outcome = run_with_float_callees(
+                    &actual, &[float(magnitude), float(sign)], &PrimitiveModels::new(), &callees,
+                ).unwrap();
+                assert_eq!(outcome, Outcome::Returned(float(output)), "{name}");
+            }
+        }
+
+        // At +/-1.5 the complement clears fractional bits and the rounding
+        // carry crosses into the next exponent. All four modes exercise it.
+        for (mode, positive, negative) in [
+            ("round_ties_even", 0x4000, 0xc000),
+            ("floor", 0x3fff, 0xc000),
+            ("ceil", 0x4000, 0xbfff),
+            ("trunc", 0x3fff, 0xbfff),
+        ] {
+            let body = calls.project_callee(&format!("libm::{mode}_f80")).unwrap();
+            let wide = |head, significand| Value::Float(FloatVal::exact(FloatType::F80, Bits::Wide(head, significand)));
+            for (input, expected) in [(0x3fff, positive), (0xbfff, negative)] {
+                let outcome = run(&body, &[wide(input, 0xc000_0000_0000_0000)], &PrimitiveModels::new()).unwrap();
+                assert_eq!(outcome, Outcome::Returned(wide(expected, 1 << 63)), "{mode}, {input:x}");
+            }
+        }
+    }
+
     /// The named float call resolution of the closed group: a resolved
     /// qualified call pins into the exact direct-call node with the callee's
     /// float call signature, and the oracle evaluates the node through the
@@ -4557,6 +4689,7 @@ mod published_rows_tests {
     /// instead of assigning EQUIVALENT: two canonical ASTs from different
     /// bodies never pass the comparison, and identical ASTs do.
     #[test]
+    #[should_panic(expected = "BodyHash mismatch")]
     fn body_hash_mismatch_fails_the_equivalence_check() {
         let (parameters, result) = parse_signature("(x: F64) -> F64").expect("the signature parses");
         let project = |source: &str| {
@@ -4568,10 +4701,10 @@ mod published_rows_tests {
         };
         let base = project("{ return x; }");
         let mutant = project("{ return x + 1.0; }");
-        assert!(require_matching_body_hashes(&base, &base).is_ok());
-        let mismatch = require_matching_body_hashes(&base, &mutant)
-            .expect_err("the mutant must fail the hash comparison");
-        assert!(mismatch.contains("different canonical ASTs"), "{mismatch}");
+        assert_eq!(require_matching_body_hashes(&base, &base), RowStatus::Equivalent);
+        // The same classifier feeds snapshot regeneration. A mismatch
+        // must never return a status that could enter a new snapshot.
+        let _ = require_matching_body_hashes(&base, &mutant);
     }
 
     /// The scalar channel compares the canonical ASTs of both lowering
@@ -4590,7 +4723,7 @@ mod published_rows_tests {
         let historical = crate::scalar_source::project_historical_scalar_source(
             signature("I64"), ordinary, edition).unwrap();
         assert_eq!(canonical.body_hash().unwrap(), historical.body_hash().unwrap());
-        assert!(require_matching_body_hashes(&historical, &canonical).is_ok());
+        assert_eq!(require_matching_body_hashes(&historical, &canonical), RowStatus::Equivalent);
 
         let total_source = "{ total_scalar({ return a + 1; }) }";
         let canonical_total = crate::scalar_source::project_canonical_source(
@@ -4598,7 +4731,7 @@ mod published_rows_tests {
         let historical_total = crate::scalar_source::project_historical_scalar_source(
             signature("I64"), total_source, edition).unwrap();
         assert_eq!(canonical_total.body_hash().unwrap(), historical_total.body_hash().unwrap());
-        assert!(require_matching_body_hashes(&historical_total, &canonical_total).is_ok());
+        assert_eq!(require_matching_body_hashes(&historical_total, &canonical_total), RowStatus::Equivalent);
 
         let option_source = "{ return try_arithmetic(a + 1); }";
         let canonical_option = crate::scalar_source::project_canonical_source(
@@ -4606,30 +4739,33 @@ mod published_rows_tests {
         let historical_option = crate::scalar_source::project_historical_scalar_source(
             signature("Option<I64>"), option_source, edition).unwrap();
         assert_eq!(canonical_option.body_hash().unwrap(), historical_option.body_hash().unwrap());
-        assert!(require_matching_body_hashes(&historical_option, &canonical_option).is_ok());
+        assert_eq!(require_matching_body_hashes(&historical_option, &canonical_option), RowStatus::Equivalent);
     }
 
 
-    /// Require the canonical ASTs of both lowering paths to carry the same
-    /// BodyHash under the same schema and edition: the historical lowering
-    /// and the canonical projection must agree on the canonical
-    /// representation before a row is EQUIVALENT, and a hash mismatch fails
-    /// the check.
-    fn require_matching_body_hashes(
-        historical: &llmlang_spg::canonical_ast::ScalarBody,
-        canonical: &llmlang_spg::canonical_ast::ScalarBody,
-    ) -> Result<(), String> {
-        let historical = historical.body_hash();
-        let canonical = canonical.body_hash();
+    /// All executable families use this gate before any snapshot can be
+    /// compared or regenerated. Missing projections are coverage gaps.
+    /// Two valid but different hashes expose a semantic disagreement.
+    fn classify_hashes(
+        historical: llmlang_spg::Result<String>,
+        canonical: llmlang_spg::Result<String>,
+    ) -> RowStatus {
         match (historical, canonical) {
-            (Ok(left), Ok(right)) if left == right => Ok(()),
-            (Ok(left), Ok(right)) => Err(format!(
-                "the historical lowering and the canonical projection produce different canonical ASTs: {left} != {right}"
-            )),
-            (Err(error), _) | (_, Err(error)) => Err(format!(
+            (Ok(left), Ok(right)) => {
+                assert_eq!(left, right, "BodyHash mismatch between historical and canonical projections");
+                RowStatus::Equivalent
+            }
+            (Err(error), _) | (_, Err(error)) => RowStatus::NotRepresentable(format!(
                 "the canonical AST hash of one path is unavailable: {error}"
             )),
         }
+    }
+
+    fn require_matching_body_hashes(
+        historical: &llmlang_spg::canonical_ast::ScalarBody,
+        canonical: &llmlang_spg::canonical_ast::ScalarBody,
+    ) -> RowStatus {
+        classify_hashes(historical.body_hash(), canonical.body_hash())
     }
 
     /// Compare the two projections for this row in the same edition. Each
@@ -4672,7 +4808,7 @@ mod published_rows_tests {
                 Err(error) => {
                     return RowStatus::NotRepresentable(format!(
                         "the canonical projection rejects the body: {}",
-                        refine_projection_error(&error.to_string()),
+                        error,
                     ));
                 }
             },
@@ -4687,14 +4823,11 @@ mod published_rows_tests {
             Err(error) => {
                 return RowStatus::NotRepresentable(format!(
                     "missing AST coverage on the historical path: the historical lowering does not project into the canonical AST: {}",
-                    refine_projection_error(&error.to_string()),
+                    error,
                 ));
             }
         };
-        if let Err(mismatch) = require_matching_body_hashes(&historical_body, &canonical) {
-            return RowStatus::NotRepresentable(mismatch);
-        }
-        RowStatus::Equivalent
+        require_matching_body_hashes(&historical_body, &canonical)
     }
 
     /// Parse a flat signature `(name: Type, ...) -> Type`; the explicit
@@ -4768,12 +4901,22 @@ mod published_rows_tests {
     enum ShippedStatus {
         /// Both lowerings produce the same canonical BodyHash.
         Equivalent,
-        /// At least one projection is missing or their hashes differ.
+        /// At least one projection cannot produce a validated hash.
         NotRepresentable(String),
         /// The old frontend has no form for the stored body.
         UnsupportedByOldFrontend(String),
         /// A bodyless foreign declaration has a separate ABI check.
         Declaration(String),
+    }
+
+    impl From<RowStatus> for ShippedStatus {
+        fn from(status: RowStatus) -> Self {
+            match status {
+                RowStatus::Equivalent => Self::Equivalent,
+                RowStatus::NotRepresentable(reason) => Self::NotRepresentable(reason),
+                RowStatus::UnsupportedByOldFrontend(reason) => Self::UnsupportedByOldFrontend(reason),
+            }
+        }
     }
 
     impl ShippedStatus {
@@ -4806,14 +4949,9 @@ mod published_rows_tests {
     /// The committed snapshot of the package-wide classification.
     const SNAPSHOT_PATH: &str = "tests/fixtures/package_equivalence_snapshot.json";
 
-    /// Classify one shipped row through the package-wide state machine.
-    /// The decision order follows the admission mechanisms: the float
-    /// proof mechanism, the checked scalar mechanism, the native families,
-    /// then the recorded AG-3 debts for the surfaces outside both
-    /// fragments.
     /// Reconstruct the historical wrapper from its declared signature and
     /// resolved operation, independently of the source projection under test.
-    fn wrapper_status(package: &llmlang_spg::Package, row: &Json, source: &str) -> Result<(), String> {
+    fn wrapper_status(package: &llmlang_spg::Package, row: &Json, source: &str) -> Result<RowStatus, String> {
         use llmlang_spg::semantic_identity::body_hash;
         const AST_ENCODING_VERSION: u32 = 1;
         let signature = package.function_signature(row).map_err(|e| e.to_string())?;
@@ -4843,12 +4981,14 @@ mod published_rows_tests {
             "body":{"parameters":parameters,"result":result,"statements":[{
                 "kind":if result == "Never" { "discard" } else { "return" }, "value":call
             }]}});
-        if body_hash(&historical).map_err(|e| e.to_string())? != body_hash(&projected).map_err(|e| e.to_string())? {
-            return Err("primitive projections produced unequal BodyHash values".into());
-        }
-        Ok(())
+        Ok(classify_hashes(body_hash(&historical), body_hash(&projected)))
     }
 
+    /// Classify one shipped row through the package-wide state machine.
+    /// The decision order follows the admission mechanisms: the float
+    /// proof mechanism, the checked scalar mechanism, the native families,
+    /// then the recorded AG-3 debts for the surfaces outside both
+    /// fragments.
     fn classify_shipped_row(
         owner: &str,
         package: &llmlang_spg::Package,
@@ -4873,10 +5013,8 @@ mod published_rows_tests {
             panic!("row {impl_hash} carries neither stored source, a foreign declaration nor a C import");
         };
         if owner == "packages/builtin" {
-            return match wrapper_status(package, row, source) {
-                Ok(()) => ShippedStatus::Equivalent,
-                Err(reason) => ShippedStatus::NotRepresentable(reason),
-            };
+            return wrapper_status(package, row, source)
+                .unwrap_or_else(RowStatus::NotRepresentable).into();
         }
         let parses = syn::parse_str::<syn::Block>(source).is_ok();
         // The float family: the float proof mechanism selects the row, and
@@ -4889,13 +5027,7 @@ mod published_rows_tests {
                     "the stored body does not parse as a function block".to_owned(),
                 );
             }
-            return match derive_status_with_calls(source, signature_text, Some(package_calls)) {
-                RowStatus::Equivalent => ShippedStatus::Equivalent,
-                RowStatus::NotRepresentable(reason) => ShippedStatus::NotRepresentable(reason),
-                RowStatus::UnsupportedByOldFrontend(reason) => {
-                    ShippedStatus::UnsupportedByOldFrontend(reason)
-                }
-            };
+            return derive_status_with_calls(source, signature_text, Some(package_calls)).into();
         }
         // Source-bearing native operations still require a canonical projection.
         let version = package.manifest.language_version.as_str();
@@ -4996,10 +5128,7 @@ mod published_rows_tests {
                 ));
             }
         };
-        if let Err(mismatch) = require_matching_body_hashes(&historical_body, &body) {
-            return ShippedStatus::NotRepresentable(mismatch);
-        }
-        ShippedStatus::Equivalent
+        require_matching_body_hashes(&historical_body, &body).into()
     }
 
     /// Classify every shipped row and compare against the committed

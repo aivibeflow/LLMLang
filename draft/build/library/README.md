@@ -117,7 +117,12 @@ declared profile before opening table files.
   these Rust types with Prost and a bundled `protoc`. Columns have explicit
   field numbers. Structured columns such as exports, state signatures, and
   layouts use declared messages and closed `oneof` variants. Logical value
-  nesting is limited to 24.
+  nesting is limited to 24 edges from the field root. The unified
+  `SemanticFunctionRecord.canonical_body` bytes have a separate limit of 36
+  edges from the AST envelope root. The Content Hash path allows the
+  additional levels only after validating the complete semantic function,
+  including its table key and both identities. Historical records retain
+  their previous limit.
 - Content Hash is SHA-256 over the bytes `llmlang-spg-content/v1\0` followed by
   compact UTF-8 JSON for the record's `content` and `key`, with object keys sorted
   recursively. It is independent of framing and compression.

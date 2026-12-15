@@ -68,6 +68,8 @@ mod errno_framing_proof;
 mod suffix_proof;
 mod pointer_origin;
 mod syscall_contracts;
+#[cfg(test)]
+mod syscall_projection;
 mod read_prefix;
 mod record_result;
 mod record_source;

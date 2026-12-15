@@ -2576,6 +2576,7 @@ fn collect_outer_references_expr(
         | AuthoredExpression::F80ToInteger { operand, .. }
         | AuthoredExpression::SomeInteger { operand, .. }
         | AuthoredExpression::WordShift { operand, .. }
+        | AuthoredExpression::BitwiseNot { operand }
         | AuthoredExpression::LogicalNot { operand }
         | AuthoredExpression::SliceLen { operand }
         | AuthoredExpression::Values { capacity: operand }

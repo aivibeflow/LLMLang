@@ -186,6 +186,41 @@ fn concretize(
     )
 }
 
+/// The word part of the published F32 truncation. The proof reader
+/// retains untyped integer tokens until Formula::operands sees a typed
+/// peer. Check it against the projected tree and native truncation bits.
+#[test]
+#[ignore = "requires Z3"]
+fn z3_word_complement_and_contextual_literals_match_truncation_bits() {
+    use llmlang_spg::canonical_ast::{project_float_ir, BodyType, ScalarType};
+    let source = "{
+        let exponent = (bits >> 23) & 0xffu32;
+        if exponent < 127 { bits & 0x80000000u32 }
+        else if exponent >= 150 { bits }
+        else {
+            let mask = (1u32 << (150 - exponent)) - 1;
+            bits & !mask
+        }
+    }";
+    let word = BodyType::Scalar(ScalarType::U32);
+    let canonical = project_float_ir(
+        &[("bits".into(), word.clone())], word,
+        &lower(source, Reader::CanonicalProjection),
+    ).unwrap();
+    let proof = lower(source, Reader::ProofFragment);
+    for input in [-0.75_f32, 1.5, -63.75, 8388608.0] {
+        let bits = input.to_bits();
+        let expected = input.trunc().to_bits();
+        let (output, _, _) = concretize(
+            &[("bits", "U32")], "U32", &proof, &[("bits", &bits.to_string())],
+        );
+        assert_eq!(output["bits"], format!("0x{expected:08x}"));
+        let word = |n: u32| OracleValue::Integer(ScalarType::U32, i128::from(n));
+        let oracle = run(&canonical, &[word(bits)], &PrimitiveModels::new()).unwrap();
+        assert_eq!(oracle_return(&oracle), &word(expected));
+    }
+}
+
 /// The monomorphic float fixtures: a guarded F64 arithmetic body, an F32
 /// cast-and-negate body and the registered square-root primitive body.
 /// Each body evaluates in the Z3 proof model under exact input fixations
