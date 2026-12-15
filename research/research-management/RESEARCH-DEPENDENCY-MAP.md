@@ -409,7 +409,7 @@ Knowledge Context and Task Context are related but distinct candidate objects. K
 
 | Edge | From → to | Relation | Rationale / affected choices | Confidence |
 |---|---|---|---|---|
-| DEP-078 | RT-05 → RT-14 | Requires | Knowledge Context entries and Task Context baselines need stable references to exact semantic objects and snapshots; context identity must remain distinct from the identity of referenced objects. | Strong hypothesis |
+| DEP-078 | RT-05 → RT-14 | Requires | Knowledge Context entries and Task Context baselines need stable references to exact semantic objects and snapshots; context identity must remain distinct from the identity of referenced objects. The [SGLang comparison](../language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#implications-for-llmlang) illustrates why a cached token prefix cannot establish snapshot identity. | Strong hypothesis |
 | DEP-079 | RT-06 → RT-14 | Constrains | Context selection and any completeness claim depend on sound dependency discovery and explicit UNKNOWN/insufficient-context outcomes; relevance ranking alone cannot establish dependency completeness. | Strong hypothesis |
 | DEP-080 | RT-02 → RT-14 | Constrains | Task objectives, constraints, and acceptance obligations must retain traceability to human intent, typed requirements, and contracts rather than silently replacing their authoritative meaning. | Strong hypothesis |
 | DEP-081 | RT-16 → RT-14 | Requires | Knowledge retrieval, redaction, task delegation, and agent actions must obey independent authorization, data-minimization, and audit policy; context membership or task assignment must not itself grant capabilities. | Strong hypothesis |
