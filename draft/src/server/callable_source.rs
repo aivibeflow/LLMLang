@@ -3830,6 +3830,70 @@ mod tests {
         assert_eq!(projected.body_hash().unwrap(), renamed_projected.body_hash().unwrap());
     }
 
+    // A provisional renderer for checking the named syntax tree. This
+    // experiment does not select a durable text version or change storage.
+    fn render_for_text_round_trip(source: &str) -> String {
+        let named: Block = syn::parse_str(source).unwrap();
+        named.to_token_stream().to_string()
+    }
+
+    #[test]
+    fn named_body_text_round_trips_the_shipped_byte_search() {
+        let fresh = || fixture().package.as_unified_profile().unwrap();
+        let signature = signature(&json!({
+            "parameters": [{"name": "bytes", "type": "ByteSlice"}, {"name": "needle", "type": "U8"}],
+            "result": "Option<USize>",
+        }));
+        let signature_hash = fresh().stage_function_signature(&signature.typed).unwrap();
+        let original = published_body("let mut index: Usize = 0").replace(": Usize", ": USize");
+
+        let render = render_for_text_round_trip;
+        let project = |source| {
+            let body = project_guarded_byte_read(&fresh(), signature.clone(), source).unwrap();
+            let ast = serde_json::to_value(canonical::AstEnvelope { encoding_version: 1, body }).unwrap();
+            let bytes = canonical::encode_body(&ast).unwrap();
+            let identities = SemanticFunction::new(&signature_hash, ast, CONTRACT, "", "").unwrap();
+            (bytes, identities.body_hash, identities.impl_hash)
+        };
+
+        let rendered = render(&original);
+        assert!(rendered.contains("let mut index") && rendered.contains("bytes") && rendered.contains("needle"));
+        assert_eq!(render(&rendered), rendered);
+        let trivia = original.replace("let mut index", "/* source trivia */ let   mut   index");
+        assert_eq!(render(&trivia), rendered);
+        assert_eq!(project(&rendered), project(&original));
+
+        let renamed = render(&original.replace("index", "cursor"));
+        assert!(renamed.contains("let mut cursor"));
+        assert_ne!(renamed, rendered);
+        assert_eq!(project(&renamed), project(&rendered));
+
+        let changed = render(&original.replace("== needle", "!= needle"));
+        assert_ne!(project(&changed), project(&rendered));
+    }
+
+    #[test]
+    fn named_body_text_retains_exact_direct_call_requirements() {
+        let mut fixture = fixture();
+        let other_callee = stage_callee(&mut fixture.package, &json!({
+            "parameters": [{"name": "other", "type": "I64"}], "result": "I64",
+        }));
+        let signature = signature(&json!({
+            "parameters": [{"name": "input", "type": "I64"}], "result": "I64",
+        }));
+        let source = |pin| format!(r#"{{ return call("{pin}", "{CONTRACT}", input); }}"#);
+        let project = |source: &str| project_callable_source(&fixture.package, signature.clone(), source);
+        let original = source(fixture.sync_callee.as_str());
+        let rendered = render_for_text_round_trip(&original);
+        assert!(rendered.contains(&fixture.sync_callee) && rendered.contains(CONTRACT));
+        assert_eq!(render_for_text_round_trip(&rendered), rendered);
+        let restored = project(&rendered).unwrap();
+        assert_eq!(restored, project(&original).unwrap());
+        assert_ne!(restored.body_hash().unwrap(),
+            project(&render_for_text_round_trip(&source(&other_callee))).unwrap().body_hash().unwrap());
+        assert!(project(&render_for_text_round_trip(&source(&"a".repeat(64)))).is_err());
+    }
+
     /// The published decimal-digit writer projects: the exclusive sequence
     /// takes element writes, the record field reads resolve through the
     /// candidate's own structure rows, the leading-zero scan and the copy
