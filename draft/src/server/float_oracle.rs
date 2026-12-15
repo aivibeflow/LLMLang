@@ -4032,7 +4032,45 @@ mod published_rows_tests {
         bodies: std::cell::RefCell<BTreeMap<FloatPin, Result<llmlang_spg::canonical_ast::ScalarBody, String>>>,
     }
 
+    const ABS_F80: &str = "e6f3fa4496d157f847686950371e47503eecb1056807e99703c8b71268e69556";
+    const COPYSIGN_F80: &str = "d7eb7986f85cc8dc85bdbf15c9709595bb553b520036f108d3ea7e55158b013a";
+    const PUBLIC_F80: &str = "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509";
+    const PROVIDED_F80: &str = "ddcedde493c036497aeb51252c6e9b596cce8c8a4c7b6410064faa89dd46d7f9";
+    const ABS_CALL: &str = "b18a51757f6fe132d17cd34ea4dd3c9eb1fd969f93f1c41eb0f5d16ca29133ad";
+
     impl PackageFloatCalls {
+        // Replay the exact historical call edge for this comparison. The
+        // provided contract has only a postcondition and the public
+        // contract has no rules. The stored call stays pinned to the
+        // public contract even when the oracle executes the provider.
+        fn admit_abs_edge(&mut self, package: &llmlang_spg::Package) -> bool {
+            let required = (COPYSIGN_F80.into(), PUBLIC_F80.into());
+            let provided = (COPYSIGN_F80.into(), PROVIDED_F80.into());
+            let obligation = package.tables["verification_obligations"].get(ABS_CALL);
+            let rules = &package.tables["contract_rules"];
+            if self.pins.get("libm::copysign_f80") != Some(&required)
+                || self.definitions.get("libm::copysign_f80") != Some(&provided)
+                || !obligation.is_some_and(|edge| {
+                    edge["kind"] == "call_compatibility" && edge["caller_impl_hash"] == ABS_F80
+                        && edge["callee_impl_hash"] == COPYSIGN_F80
+                        && edge["caller_required_contract_hash"] == PUBLIC_F80
+                })
+                || !package.tables["verification_runs"].values().any(|run| {
+                    run["obligation_hash"] == ABS_CALL && run["status"] == "VERIFIED"
+                })
+                || rules.values().any(|rule| {
+                    rule["contract_hash"] == PUBLIC_F80
+                        || (rule["contract_hash"] == PROVIDED_F80 && rule["kind"] != "ensures")
+                })
+            {
+                return false;
+            }
+            self.signatures.insert(required.clone(), self.signatures[&provided].clone());
+            self.surfaces.insert(required.clone(), self.surfaces[&provided].clone());
+            self.sources.insert(required, self.sources[&provided].clone());
+            true
+        }
+
         fn build(package: &llmlang_spg::Package) -> Self {
             let mut pins = BTreeMap::new();
             let mut definitions = BTreeMap::new();
@@ -4312,7 +4350,7 @@ mod published_rows_tests {
     ("db4c776fb8e3fe4766996fb852706050b68d292557909a53282cd5d1057bee38", "EQUIVALENT", ""),
     ("df7a7a72a46ceff169466c8edd311da3da6a392c833757d31126bb467de5a072", "EQUIVALENT", ""),
     ("e0551e8974a2fed32a1955dab591c269a34ad6eb4f8f3484b24210743a4038e9", "EQUIVALENT", ""),
-    ("e6f3fa4496d157f847686950371e47503eecb1056807e99703c8b71268e69556", "NOT_REPRESENTABLE", "the canonical projection rejects the body: unresolved exact float call"),
+    (ABS_F80, "EQUIVALENT", ""),
     ("e8f017830ba31cd92a24fa3fae7f66de7b904158809c98757afddaf0f2510b06", "EQUIVALENT", ""),
     ("e9a75b321f93e7be6230a213eed018d64a3e1cde6fa55a1a32cd720d2eac4a26", "NOT_REPRESENTABLE", "the canonical projection rejects the body: U128 is a word-only bit type; arithmetic over U128 is not admitted"),
     ("ea5f5609649bf5809fa6d9a9f356c18460cc38fd1d97326d902638ddf02cf912", "EQUIVALENT", ""),
@@ -4370,7 +4408,8 @@ mod published_rows_tests {
             llmlang_spg::SUPPORTED_LANGUAGE_VERSIONS,
             llmlang_spg::LoadOptions::default(),
         ).expect("the libm package loads");
-        let package_calls = PackageFloatCalls::build(&package);
+        let mut package_calls = PackageFloatCalls::build(&package);
+        assert!(package_calls.admit_abs_edge(&package));
         let mut statuses = std::collections::BTreeMap::new();
         for row in &float_rows {
             let hash = row["implHash"].as_str().expect("an implementation hash").to_owned();
@@ -4417,7 +4456,8 @@ mod published_rows_tests {
             llmlang_spg::SUPPORTED_LANGUAGE_VERSIONS,
             llmlang_spg::LoadOptions::default(),
         ).expect("the libm package loads");
-        let package_calls = PackageFloatCalls::build(&package);
+        let mut package_calls = PackageFloatCalls::build(&package);
+        assert!(package_calls.admit_abs_edge(&package));
         let mut matched = 0;
         for row in &rows {
             let hash = row["implHash"].as_str().expect("an implementation hash");
@@ -4615,6 +4655,60 @@ mod published_rows_tests {
         assert!(!calls.signatures.contains_key(&required));
         assert!(calls.project_callee("libm::abs_f80").unwrap_err().contains("unresolved exact float call"));
         assert!(calls.closure_for(&source).is_err());
+
+        let mut no_proof = package.clone();
+        no_proof.tables.get_mut("verification_runs").unwrap().clear();
+        assert!(!PackageFloatCalls::build(&no_proof).admit_abs_edge(&no_proof));
+        let mut wrong_edge = package.clone();
+        wrong_edge.tables.get_mut("verification_obligations").unwrap()
+            .get_mut(ABS_CALL).unwrap()["caller_required_contract_hash"] = PROVIDED_F80.into();
+        assert!(!PackageFloatCalls::build(&wrong_edge).admit_abs_edge(&wrong_edge));
+        let mut precondition = package.clone();
+        let rule = precondition.tables.get_mut("contract_rules").unwrap().values_mut()
+            .find(|rule| rule["contract_hash"] == PROVIDED_F80).unwrap();
+        rule["kind"] = "requires".into();
+        assert!(!PackageFloatCalls::build(&precondition).admit_abs_edge(&precondition));
+
+        assert!(calls.admit_abs_edge(&package));
+        use llmlang_spg::canonical_ast::{DirectCall, FloatCallSignature, ScalarBody};
+        let f80 = BodyType::Float(FloatType::F80);
+        let historical = ScalarBody {
+            callable_form: Default::default(),
+            callable_kind: Default::default(),
+            parameters: vec![f80.clone()],
+            result: f80.clone(),
+            statements: vec![Statement::Return {
+                value: Expression::FloatDirectCall {
+                    reference: DirectCall { impl_hash: COPYSIGN_F80.into(), required_contract_hash: PUBLIC_F80.into() },
+                    signature: FloatCallSignature { parameters: vec![f80.clone(), f80.clone()], result: f80 },
+                    arguments: vec![
+                        Expression::Binding { id: 0 },
+                        Expression::FloatLiteral { ty: FloatType::F80,
+                            bits: FloatLiteralBits::F80 { sign_exponent: 0, significand: 0 } },
+                    ],
+                },
+            }],
+        };
+        let projected = calls.project_callee("libm::abs_f80").unwrap();
+        // Independent canonical JSON for the F80 binding, positive zero,
+        // and the retained public-contract reference.
+        let fingerprint = "df236b464de6c856e81d6c318164453869124b7968088a8421c261ae39542271";
+        assert_eq!(historical.body_hash().unwrap(), fingerprint);
+        assert_eq!(projected.body_hash().unwrap(), fingerprint);
+        let callees = calls.closure_for(&source).unwrap();
+        assert_eq!(callees.len(), 1);
+        let provider = &callees[&required];
+        assert_eq!(provider.body_hash().unwrap(), calls.project_pin(&provided).unwrap().body_hash().unwrap());
+        let wide = |se, sig| Value::Float(FloatVal::exact(FloatType::F80, Bits::Wide(se, sig)));
+        for (sign_exponent, significand) in [(0u16, 0), (0, 1), (0x3fff, 0xdead_beef_0000_0000),
+            (0x7ffe, u64::MAX), (0x7fff, 1 << 63)]
+        {
+            for sign in [0, 0x8000] {
+                let result = run_with_float_callees(&projected, &[wide(sign_exponent | sign, significand)],
+                    &PrimitiveModels::new(), &callees).unwrap();
+                assert_eq!(result, Outcome::Returned(wide(sign_exponent, significand)));
+            }
+        }
 
         // Recreate the bad resolver. Even though the two readers now agree
         // on a valid implementation, its contract is not the stored edge.
@@ -5317,7 +5411,10 @@ mod published_rows_tests {
                 llmlang_spg::LoadOptions::default(),
             )
             .expect("the shipped package loads");
-            let package_calls = PackageFloatCalls::build(&package);
+            let mut package_calls = PackageFloatCalls::build(&package);
+            if label == "packages/libm" {
+                assert!(package_calls.admit_abs_edge(&package));
+            }
             let imports = if label.starts_with("packages/bootstrap_") {
                 crate::bootstrap_calls::byte_vectors(&package).expect("exact bootstrap stdlib bindings")
             } else {
