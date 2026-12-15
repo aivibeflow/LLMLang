@@ -59,6 +59,8 @@ mod bootstrap_path;
 #[cfg(test)]
 mod bootstrap_profile;
 #[cfg(test)]
+mod bootstrap_decimal;
+#[cfg(test)]
 mod bootstrap_delimiters;
 #[cfg(test)]
 mod bootstrap_direct;

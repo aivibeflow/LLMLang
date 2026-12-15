@@ -238,6 +238,17 @@ encodings.
 
 Borrowed direct calls, the byte-range comparison and literal view joins
 are outside candidate and published unified records and scalar lowering.
+The bootstrap decimal comparison keeps the digit guards, U64 checked
+multiply and add, and the I32 maximum check in their original order.
+Existing `word_cast` nodes zero-extend the U8 digit into U64 and keep the
+low eight bits when writing U8. The U64 `word_shift` uses a logical right
+shift with an unsuffixed constant count below 64. Output stores keep
+the big-endian byte order and follow all rejection guards. The array
+comparison folds only the historical `[0 as Usize; 8]` and
+`[0 as Usize; 14]` spellings to `array_literal` with typed Usize
+zero elements. The converted initializer is a pure constant. Other
+repeat operand rules and production admission are unchanged.
+
 The comparison supplies no new callee proof.
 
 ## SIMD and register assembly family (005)

@@ -1044,6 +1044,20 @@ impl Lower<'_> {
                     mode: canonical::ConversionMode::Proof, operand: Box::new(operand),
                 }, BodyType::Scalar(ScalarType::Usize)))
             }
+            Expr::Cast(cast) if self.bootstrap_comparison && cast.attrs.is_empty()
+                && matches!(cast.ty.as_ref(), syn::Type::Path(p)
+                    if p.qself.is_none() && (p.path.is_ident("U64") || p.path.is_ident("U8"))) => {
+                use canonical::WordType::{U64, U8};
+                let (operand, ty) = self.expr(&cast.expr)?;
+                let to_u64 = matches!(cast.ty.as_ref(), syn::Type::Path(p) if p.path.is_ident("U64"));
+                let (source, target, result) = match (ty, to_u64) {
+                    (BodyType::Scalar(ScalarType::U8), true) => (U8, U64, ScalarType::U64),
+                    (BodyType::Scalar(ScalarType::U64), false) => (U64, U8, ScalarType::U8),
+                    _ => return Err(diagnostic(cast.span(), "expected U8 to U64 or U64 to U8")),
+                };
+                Ok((AuthoredExpression::WordCast { source, target, operand: Box::new(operand) },
+                    BodyType::Scalar(result)))
+            }
             Expr::Path(path) => {
                 let name = self.binding_path(path)?;
                 if name == "None" {
@@ -1329,7 +1343,7 @@ impl Lower<'_> {
     }
 
     /// One array repeat construction `[literal; count]`. The canonical node
-    /// lists every element, so the repeated operand must be a literal:
+    /// lists every element, so the operand must be a pure constant:
     /// expanding a non-literal operand would change how often it evaluates.
     fn array_repeat(&mut self, repeated: &syn::ExprRepeat) -> Result<(AuthoredExpression, BodyType)> {
         if !repeated.attrs.is_empty() {
@@ -1338,6 +1352,14 @@ impl Lower<'_> {
         }
         let (value, element_type) = match unparenthesized(&repeated.expr) {
             Expr::Lit(literal) => self.literal(literal)?,
+            Expr::Cast(cast) if self.bootstrap_comparison && cast.attrs.is_empty()
+                && matches!(cast.ty.as_ref(), syn::Type::Path(p)
+                    if p.qself.is_none() && p.path.is_ident("Usize"))
+                && matches!(unparenthesized(&cast.expr), Expr::Lit(syn::ExprLit {
+                    attrs, lit: Lit::Int(n)
+                }) if attrs.is_empty() && n.suffix().is_empty() && n.base10_digits() == "0") =>
+                (AuthoredExpression::Integer { ty: ScalarType::Usize, value: "0".into() },
+                    BodyType::Scalar(ScalarType::Usize)),
             _ => return Err(diagnostic(repeated.expr.span(),
                 "an array repeat operand must be a literal in this projection")),
         };
@@ -1354,6 +1376,13 @@ impl Lower<'_> {
         if length == 0 {
             return Err(diagnostic(repeated.span(),
                 "an array literal requires at least one element"));
+        }
+        // Only the two historical array sizes qualify for cast folding.
+        if matches!(unparenthesized(&repeated.expr), Expr::Cast(_))
+            && (!count_literal.attrs.is_empty() || !count_value.suffix().is_empty()
+                || !matches!(length, 8 | 14))
+        {
+            return Err(diagnostic(repeated.span(), "unsupported bootstrap zero-array shape"));
         }
         let elements = vec![value; length.try_into().unwrap_or(0)];
         let ty = BodyType::Array {
@@ -2130,6 +2159,19 @@ impl Lower<'_> {
     fn binary(&mut self, binary: &syn::ExprBinary) -> Result<(AuthoredExpression, BodyType)> {
         let (left, left_type) = self.expr(&binary.left)?;
         let (right, right_type) = self.expr(&binary.right)?;
+        if self.bootstrap_comparison && left_type == BodyType::Scalar(ScalarType::U64)
+            && matches!(binary.op, BinOp::Shr(_)) && binary.attrs.is_empty()
+        {
+            let Expr::Lit(syn::ExprLit { attrs, lit: Lit::Int(n) }) = unparenthesized(&binary.right)
+            else { return Err(diagnostic(binary.right.span(), "expected a literal shift count")); };
+            let count = n.base10_parse::<u32>().map_err(validation)?;
+            if !attrs.is_empty() || !n.suffix().is_empty() || count >= 64 {
+                return Err(diagnostic(n.span(), "expected a literal shift count below 64"));
+            }
+            return Ok((AuthoredExpression::WordShift {
+                left_shift: false, operand: Box::new(left), count,
+            }, left_type));
+        }
         // Check the typed control byte before contextual literal adaptation.
         // A static shift retains the count but cannot represent evaluation
         // of a count expression, so admit only an explicit in-range literal.

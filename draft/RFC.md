@@ -2273,6 +2273,15 @@ when a later scan fails. An unsuffixed literal index on such a write
 adopts Usize in the comparison. Candidate and published unified
 admission and scalar lowering reject these comparison forms.
 
+The bootstrap decimal comparison retains U64 checked arithmetic and
+the I32 upper bound. A U8 digit widens to U64 by zero extension. The
+U64 logical right shift keeps its constant count below 64, and the
+U8 conversion retains the low eight bits. Output writes remain in
+big-endian order after the rejection checks. Two historical array
+initializers repeat the pure constant `0 as Usize` with length 8 or
+14. The comparison encodes each element as a typed Usize zero in the
+existing array literal node.
+
 The current unified canonical AST codec limits the envelope to 36
 child edges from its root. The ordinary logical column budget remains
 24 edges. The extended budget in Content Hash calculation requires an

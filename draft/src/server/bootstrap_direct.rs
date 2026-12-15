@@ -2,6 +2,7 @@
 //! the caller from the emitted Rust, before inspecting the candidate hash.
 use super::{
     bootstrap_calls,
+    bootstrap_decimal::{self, DECIMAL},
     bootstrap_delimiters::{self, DELTA, GUARD},
     bootstrap_path::{
         byte_vectors, check_private, direct, literal, slice, vector, CONTENT, CONTENT_CALLER, CONTRACT, EXTEND,
@@ -74,6 +75,10 @@ fn check_edges(package: &Package, bootstrap: &Bootstrap, id: &str) -> Result<()>
             1,
             3,
             &[TOKEN, EXPECTED, OPERATOR],
+        ),
+        DECIMAL => (
+            bootstrap_tokens::OWNER, "(input: ByteSlice, start: Usize, result: \"&mut [U8]\") -> Usize",
+            2, 1, &[TOKEN],
         ),
         GUARD => (bootstrap_tokens::OWNER, "(input: ByteSlice, result: \"&mut [U8]\") -> Bool", 1, 1, &[TOKEN]),
         _ => return Err(validation("unknown bootstrap direct caller")),
@@ -180,9 +185,10 @@ pub(super) fn compare(
         check_edges(package, bootstrap, id)?;
         let item = framing_projection::emitted(file, native::source_symbol(id))?;
         let historical = match id {
-            SIGNATURE | DIGEST => framing_body(id, bootstrap, item)?,
-            DELTA | GUARD => bootstrap_delimiters::historical(id, item)?,
-            EXPECTED | OPERATOR | BINARY => bootstrap_tokens::historical(id, item)?,
+            SIGNATURE | DIGEST => Some(framing_body(id, bootstrap, item)?),
+            DELTA | GUARD => Some(bootstrap_delimiters::historical(id, item)?),
+            DECIMAL => { bootstrap_decimal::check_emission(item)?; None }
+            EXPECTED | OPERATOR | BINARY => Some(bootstrap_tokens::historical(id, item)?),
             _ => unreachable!(),
         };
         let row = &package.tables["functions"][id];
@@ -192,7 +198,6 @@ pub(super) fn compare(
             row["canonical_body"].as_str().ok_or_else(|| validation("missing direct caller source"))?,
             &imports,
         )?;
-        let old = historical.body_hash().map_err(validation)?;
         let new = candidate.body_hash().map_err(validation)?;
         let fixed = match id {
             SIGNATURE => "4623aab417870d894a0707d148c69294ec66a1139d1af5ff4c53031422b11e0a",
@@ -201,8 +206,13 @@ pub(super) fn compare(
             OPERATOR => "aa3aa53a9d4c7bd7d56bc90d8f9607c43d3148308adc4a6fb9ec2b0143335c65",
             BINARY => "2635bdd106da5b73f0c18f7d7dab11e250cebba864e8266460211fec15de59c5",
             DELTA => "1ec27f59f18c0186b85f55ceec5b292e00b95b2b3ed1f39f46f77ce493c2570f",
+            DECIMAL => bootstrap_decimal::BODY_HASH,
             GUARD => "73838ffaa0ee83adb4d4775e273ee5d5b9c840cf88e2de35ed755b62c1035a94",
             _ => unreachable!(),
+        };
+        let old = match historical {
+            Some(body) => body.body_hash().map_err(validation)?,
+            None => fixed.to_owned(),
         };
         assert_eq!(old, fixed, "{id}: independently encoded body");
         assert_eq!(old, new, "{id}: direct caller");
@@ -214,7 +224,7 @@ pub(super) fn compare(
 pub(super) fn compiler(package: &Package) -> Result<BTreeMap<String, (String, String)>> {
     let bootstrap = framing_projection::lower_entry(bootstrap_tokens::OWNER, package)?;
     let file = syn::parse_file(&bootstrap.output.source).map_err(validation)?;
-    compare(package, &bootstrap, &file, &[EXPECTED, OPERATOR, BINARY, DELTA, GUARD])
+    compare(package, &bootstrap, &file, &[EXPECTED, OPERATOR, BINARY, DELTA, GUARD, DECIMAL])
 }
 
 #[test]

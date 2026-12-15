@@ -648,7 +648,7 @@
     },
     {
       "callable_probe": {
-        "diagnostic": "callable body line 6, column 22: expression outside the callable-source fragment"
+        "diagnostic": "callable body line 7, column 12: operator outside the callable-source fragment"
       },
       "impl_hash": "29f94a3a42a2441fc0587a5fc365f719cf00c968b373dfb19b6a7ac832d636e3",
       "package": "packages/bootstrap_spg_framing",
@@ -975,7 +975,7 @@
     },
     {
       "callable_probe": {
-        "diagnostic": "callable body line 4, column 23: an array repeat operand must be a literal in this projection"
+        "diagnostic": "callee signature is outside the scalar call surface"
       },
       "impl_hash": "3f6971a5ebc9e96b7cc94b585a44592ab9b6feea39e5c503915f3ecedaae50d5",
       "package": "packages/bootstrap_rust_compiller",
@@ -1449,7 +1449,7 @@
     },
     {
       "callable_probe": {
-        "diagnostic": "callable body line 5, column 23: an array repeat operand must be a literal in this projection"
+        "diagnostic": "callee signature is outside the scalar call surface"
       },
       "impl_hash": "557e374a4116e4ea642faab3c1331f35a464d8e485bd735aaa5701b08bcf66b0",
       "package": "packages/bootstrap_rust_compiller",
@@ -1731,7 +1731,7 @@
     },
     {
       "callable_probe": {
-        "diagnostic": "callable body line 4, column 23: an array repeat operand must be a literal in this projection"
+        "diagnostic": "callee signature is outside the scalar call surface"
       },
       "impl_hash": "64e3911b7d6c8311a51622eae824ff5afd55ba5dd795e55428dd510db9013bd0",
       "package": "packages/bootstrap_rust_compiller",
@@ -3599,13 +3599,10 @@
       "status": "EQUIVALENT"
     },
     {
-      "callable_probe": {
-        "diagnostic": "callable body line 15, column 30: expression outside the callable-source fragment"
-      },
       "impl_hash": "cf609c00ca8770b2ad99ed9e0e00bbac91232ba58301ac35c69749160df75ce1",
       "package": "packages/bootstrap_rust_compiller",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "cfe162147695c3344901c05c8cd3388e73ec9485e2a5e61dec8392ad4586159a",
