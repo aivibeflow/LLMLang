@@ -111,7 +111,7 @@ pub(crate) fn compile_bound(
             return Err(validation("inconsistent syscall export"));
         }
         let symbol = format_ident!("llmlang_syscall_{}__{}", name, function.impl_hash);
-        let wrapper = emit_syscall_wrapper(&symbol, &target, number, arity);
+        let wrapper = emit_syscall_wrapper(&symbol, &target, number, arity, parse_quote!(i64));
         let item: syn::ItemFn = syn::parse_str(&wrapper).map_err(validation)?;
         assert_eq!(item.sig.ident, symbol);
         assert_eq!(item.sig.inputs.len(), arity);
@@ -181,7 +181,7 @@ fn exercise_io(
 
     let wrong = server.call("build_package", json!({
         "package_name": BUILTIN, "target": "linux-x86_64",
-        "expected_version_hash": "00".repeat(32), "expected_imports": {},
+        "expected_version_hash": "9f1f194d19b5acc849bc022326bd5ff6210c6e05c0633f99658793235d217264", "expected_imports": {},
     })).unwrap_err();
     assert_eq!(wrong.code, "MissingDependency", "{wrong}");
     let built = server.call("build_package", json!({
@@ -208,20 +208,21 @@ fn exercise_io(
             peer.set_read_timeout(deadline).unwrap();
             let fd = adapter.as_raw_fd() as usize;
             let sent = b"\x00LLMLang\xff";
-            assert_eq!(unsafe { #write(fd, sent.as_ptr() as usize, sent.len()) }, sent.len() as isize);
+            assert_eq!(unsafe { #write(fd, sent.as_ptr() as usize, sent.len()) }, sent.len() as i64);
             let mut received = [0; 9];
             peer.read_exact(&mut received).unwrap();
             assert_eq!(&received, sent);
 
             peer.write_all(b"\xffread\x00").unwrap();
             peer.shutdown(Shutdown::Write).unwrap();
-            let mut buffer = [0xcc; 9];
-            assert_eq!(unsafe { #read(fd, buffer.as_mut_ptr() as usize, 6) }, 6);
-            assert_eq!(&buffer, b"\xffread\x00\xcc\xcc\xcc");
-            assert_eq!(unsafe { #read(fd, buffer.as_mut_ptr() as usize, 6) }, 0);
+            let mut buffer = [0xcc; 8];
+            assert_eq!(unsafe { #read(fd, buffer.as_mut_ptr() as usize, buffer.len()) }, 6);
+            assert_eq!(&buffer, b"\xffread\x00\xcc\xcc");
+            assert_eq!(unsafe { #read(fd, buffer.as_mut_ptr() as usize, buffer.len()) }, 0);
+            assert_eq!(&buffer, b"\xffread\x00\xcc\xcc");
             assert_eq!(unsafe { #write(u32::MAX as usize, sent.as_ptr() as usize, sent.len()) }, -9);
-            assert_eq!(unsafe { #read(u32::MAX as usize, buffer.as_mut_ptr() as usize, 6) }, -9);
-            assert_eq!(&buffer, b"\xffread\x00\xcc\xcc\xcc");
+            assert_eq!(unsafe { #read(u32::MAX as usize, buffer.as_mut_ptr() as usize, buffer.len()) }, -9);
+            assert_eq!(&buffer, b"\xffread\x00\xcc\xcc");
         }
     };
     fs::write(&source, format!("{read_wrapper}\n{write_wrapper}\n{driver}"))?;

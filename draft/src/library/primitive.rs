@@ -13,6 +13,10 @@ use std::sync::OnceLock;
 const REGISTRY: &str = "llmlang-primitive-contracts/v1";
 const ERRNO: &str = "llmlang-libc-io-primitive/v1";
 const GUARDED: &str = "llmlang-guarded-floating-provider/v1";
+/// The active registration commits the signed LLMLang word in its own domain.
+pub const SYSCALL_I64_SCHEMA: &str = "llmlang-linux-syscall-i64/v1";
+pub const SYSCALL_I64_SIGNATURE: &str =
+    "(number: Usize, arg0: Usize, arg1: Usize, arg2: Usize, arg3: Usize, arg4: Usize, arg5: Usize) -> I64";
 
 struct Registration {
     primitive: String,
@@ -118,7 +122,13 @@ fn read_registry() -> Result<Vec<Registration>> {
         let contract = entry["provided_contract_hash"]
             .as_str()
             .ok_or_else(|| invalid("missing contract"))?;
-        entries.push(Registration::new(REGISTRY, primitive, contract, entry)?);
+        if primitive == "builtin__syscall" {
+            let mut active = entry.clone();
+            active["result"] = json!("I64");
+            entries.push(Registration::new(SYSCALL_I64_SCHEMA, primitive, contract, &active)?);
+        } else {
+            entries.push(Registration::new(REGISTRY, primitive, contract, entry)?);
+        }
     }
     // A guarded model describes the complete provider. Its key is only a
     // lookup key and its context-dependent proof digest never enters a body.
@@ -203,7 +213,7 @@ pub fn wrapper_body(primitive: &str, provided_contract_hash: &str) -> Result<Val
         "builtin__syscall"
             if row.outcome()?["kind"] == "raw_linux_syscall_result" && parameters.len() == 7 =>
         {
-            "AbiResult"
+            "i64"
         }
         "builtin__trap" if row.outcome()?["kind"] == "aborts_process" && parameters.is_empty() => {
             "Never"
@@ -232,10 +242,11 @@ pub fn wrapper_body(primitive: &str, provided_contract_hash: &str) -> Result<Val
 /// Return the primitive of a complete registered wrapper. Ordinary bodies
 /// are not wrappers, even if a nested expression calls a primitive.
 pub fn wrapper_name(body: &Value, provided_contract_hash: &str) -> Result<Option<&'static str>> {
-    if !matches!(
-        body["body"]["result"].as_str(),
-        Some("AbiResult" | "Never" | "CMutPtr<I32>")
-    ) {
+    let wrapper = &body["body"];
+    let tail = &wrapper["statements"][0]["value"];
+    if !matches!(wrapper["result"].as_str(), Some("AbiResult" | "Never" | "CMutPtr<I32>"))
+        && !(wrapper["result"] == "i64" && tail["kind"] == "primitive_call")
+    {
         return Ok(None);
     }
     let reference = body["body"]["statements"][0]["value"]["reference"]
@@ -292,8 +303,15 @@ pub(crate) fn check_function(manifest: &Manifest, function: &SemanticFunction) -
             .map(|name| format!("{name}: Usize"))
             .collect::<Vec<_>>()
             .join(", ");
-        let result = body["body"]["result"].as_str().expect("checked wrapper");
-        format!("({parameters}) -> {result}")
+        if name == "builtin__syscall" {
+            if function.arch != "x86_64" || function.os != "linux" {
+                return Err(invalid("the I64 syscall primitive wrapper requires Linux x86-64 scope"));
+            }
+            SYSCALL_I64_SIGNATURE.to_owned()
+        } else {
+            let result = body["body"]["result"].as_str().expect("checked wrapper");
+            format!("({parameters}) -> {result}")
+        }
     } else {
         // The remaining registered outcomes have one floating input. An
         // ordinary observable trap discard may also occur inside a body.

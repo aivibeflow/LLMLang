@@ -826,7 +826,7 @@ fn resolve_bodies<'a, 'r>(
                     row["syscall_contract_hash"] = json!(identity);
                     row["primitive_contract_hash"] = primitive["primitive_contract_hash"].clone();
                     row["status"] = json!("ASSUMED");
-                    let ranges = outcome.ranges();
+                    let ranges = outcome.ranges(None);
                     if !ranges.is_empty() {
                         result.models.insert(implementation, (ranges, identity));
                     }
@@ -922,9 +922,16 @@ impl Outcome {
         }
     }
 
-    fn ranges(&self) -> Vec<(i64, i64)> {
+    // Without a concrete request the safe overapproximation is the
+    // registered cap. A concrete byte request can only narrow success;
+    // errno is independent of the number of requested bytes.
+    fn ranges(&self, requested: Option<u64>) -> Vec<(i64, i64)> {
         match self {
-            Self::ByteCount { max_success, .. } => vec![ERRNO_WORDS, (0, i64::from(*max_success))],
+            Self::ByteCount { max_success, .. } => {
+                let cap = u64::from(*max_success);
+                let limit = requested.unwrap_or(cap).min(cap);
+                vec![ERRNO_WORDS, (0, limit as i64)]
+            }
             Self::ValueRange {
                 min_success,
                 max_success,

@@ -61,13 +61,24 @@ fn retained(builtin: &Package, implementation: &str) -> Result<PackageCall> {
         .ok_or_else(|| validation("historical binding lost its function"))?;
     let name = field(interface, "name")?;
     let contract = field(interface, "public_contract_hash")?;
-    let signature = field(function, "function_signature_hash")?;
+    let legacy_signature = field(function, "function_signature_hash")?;
+    let signature = if name == "builtin.syscall" {
+        let typed = builtin.function_signature(function).map_err(validation)?.typed;
+        if typed["result"] != "AbiResult" || llmlang_spg::target_scope(function).map_err(validation)? != native::LINUX_X86_64 {
+            return Err(validation("expected the historical Linux syscall signature"));
+        }
+        let mut typed = typed;
+        typed["result"] = json!("I64");
+        Package::empty(builtin.manifest.clone()).stage_function_signature(&typed).map_err(validation)?
+    } else {
+        legacy_signature.into()
+    };
     Ok(PackageCall {
         package_slot: BUILTIN.into(),
         qualified_interface: name.into(),
-        required_interface_hash: interface_hash(name, contract, signature).map_err(validation)?,
+        required_interface_hash: interface_hash(name, contract, &signature).map_err(validation)?,
         required_contract_hash: contract.into(),
-        function_signature_hash: signature.into(),
+        function_signature_hash: signature,
     })
 }
 

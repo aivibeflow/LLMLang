@@ -25,6 +25,28 @@ contract, raw primitive, and target ABI. A reachable wrapper without an
 approved matching fact reports `UNSUPPORTED`. Package publication
 preserves the contract rows.
 
+### Unified Linux x86-64 return type
+
+The active unified Linux x86-64 boundary returns ordinary LLMLang
+`I64`. The toolchain converts the signed native return word to that
+fixed-width type after the call. The legacy `AbiResult` shape remains
+readable in its historical publications, with its historical identities
+and rules. Darwin C signatures retain their platform ABI.
+
+An `I64` result alone proves no syscall property. The verifier checks
+the exact provider, target, syscall number, operand conversions, SPG
+contract and approved primitive and wrapper facts. An ordinary raw
+errno remains in `[-4095, -1]` where the operation reserves that
+interval. A successful byte transfer returns a count in
+`[0, min(requested, buffer_extent)]`. A read requires a writable buffer
+of the requested extent, initializes only the successfully read prefix
+and preserves the remaining bytes. A write requires an initialized
+read-only prefix of the requested extent. EOF and errno remain separate
+outcomes. Signal restoration, shared-stack child execution and the
+uretprobe trampoline retain their separate continuation rules.
+Admission of the raw builtin gives no approval to a re-keyed consumer
+catalog.
+
 ### Registry
 
 Contract facts are based on public Linux behavior declarations, primarily

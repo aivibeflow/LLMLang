@@ -6940,10 +6940,16 @@ impl ScalarBody {
     }
 
     pub fn validate(&self) -> Result<()> {
-        // Only these exact tail wrappers can carry the three PC-9 types.
+        // Historical special types remain decodable. An active I64 tail
+        // primitive must use the same exact wrapper mechanics.
         // The normal type-tree walk below rejects them in every other
         // position, including parameters, bindings and nested signatures.
-        if matches!(self.result, BodyType::AbiResult | BodyType::Never | BodyType::CMutPtrI32) {
+        if matches!(self.result, BodyType::AbiResult | BodyType::Never | BodyType::CMutPtrI32)
+            || (self.result == BodyType::Scalar(ScalarType::I64)
+                && matches!(self.statements.as_slice(), [Statement::Return {
+                    value: Expression::PrimitiveCall { .. }
+                }]))
+        {
             return self.validate_primitive_wrapper();
         }
         // Sum values carry no callable-boundary semantics: total and
@@ -7064,7 +7070,8 @@ impl ScalarBody {
             return Err(invalid("primitive wrapper must be ordinary and synchronous"));
         }
         let (call, result, arity) = match (&self.result, self.statements.as_slice()) {
-            (BodyType::AbiResult, [Statement::Return { value }]) => (value, BodyType::AbiResult, 7),
+            (BodyType::AbiResult | BodyType::Scalar(ScalarType::I64), [Statement::Return { value }]) =>
+                (value, self.result.clone(), 7),
             (BodyType::Never, [Statement::Discard { value }]) => (value, BodyType::Unit, 0),
             (BodyType::CMutPtrI32, [Statement::Return { value }]) => (value, BodyType::CMutPtrI32, 0),
             _ => return Err(invalid("expected one primitive wrapper statement")),

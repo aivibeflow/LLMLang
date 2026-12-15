@@ -2994,6 +2994,15 @@ fn the_shipped_builtin_records_exact_primitive_assumptions() {
     let syscall = mapping_impl(directory.path(), &syscall_old);
     let row = &functions[&syscall];
     assert_eq!(unified_source::primitive_name(row).unwrap(), Some("builtin__syscall"));
+    let old_signature = old_program.tables["functions"][&syscall_old]["function_signature_hash"]
+        .as_str().unwrap();
+    let signature = row["function_signature_hash"].as_str().unwrap();
+    assert_eq!(signature, "b4eff94437af0a90fa8d913bdca5eb1e106be96083b7481d7e5e8c58cfa0ab9f");
+    assert_ne!(syscall_old, syscall);
+    assert_eq!(reopened.state.snapshots[&old_id].tables["function_signatures"][old_signature],
+        old_program.tables["function_signatures"][old_signature]);
+    assert!(!converted.tables["function_signatures"].contains_key(old_signature));
+    assert_eq!(converted.package().function_signature(row).unwrap().typed["result"], "I64");
     let obligations = &converted.tables["verification_obligations"];
     let runs = &converted.tables["verification_runs"];
     assert_eq!(runs.len(), 4);
@@ -3287,7 +3296,7 @@ fn historical_interfaces_require_one_prototype_across_targets() {
     ]);
     let old = package.tables["interfaces"].keys().next().unwrap().clone();
     let mut converted = package.tables.clone();
-    let error = convert_interfaces(&package, &mut converted).unwrap_err();
+    let error = convert_interfaces(&package, &mut converted, &IdentityMap::new()).unwrap_err();
     assert!(error.message.contains(&old) && error.message.contains("found {}"));
     let targets = [("x86_64", "linux"), ("aarch64", "macos")];
     let version = package.tables["versions"].keys().next().unwrap().clone();

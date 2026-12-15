@@ -230,7 +230,7 @@ pub(crate) fn historical(
 // These are test vectors for the two exact sets of facts in U124.
 // Only the source belongs to the verifier's trusted registry.
 const SOURCE_DIGEST: &str = "83cc4698bcb6d70cb5e9d2392e4235a07fbb275f1e264e82de9470f0ff0fcb04";
-const CANDIDATE_DIGEST: &str = "3bb54600bf133b1388db4adf79ad79f8fbb4240a1bbb82d6be328fda79983da5";
+const CANDIDATE_DIGEST: &str = "3efd9baef5d72c4c1587f04bf3dd936474dc15667c85894fe7538ac1402ec1c8";
 
 fn source_catalog(
     package: &Package,
@@ -500,7 +500,7 @@ pub(crate) fn audit_catalog(
         Registry::catalog(rebuilt)?.ok_or_else(|| validation("empty candidate catalog"))?;
     let digest = crate::hash(&catalog)?;
     if digest != CANDIDATE_DIGEST {
-        return Err(validation("unexpected candidate syscall catalog"));
+        return Err(validation(format!("unexpected candidate syscall catalog {digest}")));
     }
     match Registry::from_rules(rebuilt) {
         Err(error) if error.message == "untrusted package syscall contracts" => Ok(digest),
@@ -782,6 +782,17 @@ mod tests {
         assert_eq!(read.syscall, "read");
         assert_eq!(read.parameters[1].1, "WriteBuffer<count>");
         assert_eq!(read.outcome["kind"], "byte_count");
+        let write = rows.values().find(|w| w.number == 1).unwrap();
+        assert_eq!(write.parameters[1].1, "ReadBuffer<count>");
+        for witness in [read, write] {
+            let fact: Outcome = serde_json::from_value(witness.outcome.clone()).unwrap();
+            let ranges = fact.ranges(Some(8));
+            assert_eq!(ranges, [(-4095, -1), (0, 8)]);
+            let admits = |result| ranges.iter().any(|(lower, upper)| (*lower..=*upper).contains(&result));
+            assert!(admits(-9) && admits(0) && admits(6) && admits(8));
+            assert!(!admits(9), "request 8 cannot succeed with 9 bytes");
+            assert_eq!(fact.ranges(Some(0)), [(-4095, -1), (0, 0)]);
+        }
     }
 
     #[test]

@@ -8751,7 +8751,7 @@ mod tests {
         })).unwrap();
         let id = workspace["workspace_id"].as_str().unwrap();
         let mut operations = vec![json!({"op":"put_contract","id":"plain","rules":[]})];
-        let syscall = "(number: Usize, arg0: Usize, arg1: Usize, arg2: Usize, arg3: Usize, arg4: Usize, arg5: Usize) -> AbiResult";
+        let syscall = "(number: Usize, arg0: Usize, arg1: Usize, arg2: Usize, arg3: Usize, arg4: Usize, arg5: Usize) -> I64";
         for (name, signature, args) in [
             ("syscall", syscall, "number, arg0, arg1, arg2, arg3, arg4, arg5"),
             ("trap", "() -> Never", ""),
@@ -8809,7 +8809,7 @@ mod tests {
         let tokens: String = source.split_whitespace().collect();
         assert!(tokens.contains("invoke_syscall(number,[arg0,arg1,arg2,arg3,arg4,arg5])"));
         assert!(tokens.contains("std::process::abort()"));
-        assert!(!tokens.contains("Result<AbiResult"));
+        assert!(!tokens.contains("Result<i64"));
     }
 
     fn exported_function(name: &str, signature: &str, body: &str) -> Value {

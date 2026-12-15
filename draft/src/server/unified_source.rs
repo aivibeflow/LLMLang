@@ -74,6 +74,9 @@ pub(super) fn project_primitive(source: &str, signature: &Value, provided: &str)
         super::builtin::SYSCALL | "builtin__trap" |
         "builtin__libc_task_errno_slot" | "builtin__libc_thread_errno_slot"
     ))? else { return Ok(None) };
+    if name == super::builtin::SYSCALL && signature["result"] != "I64" {
+        return Err(validation("the unified Linux syscall primitive requires an I64 result"));
+    }
     let invalid = || validation(format!("expected the exact registered tail call to {name}"));
     let block: syn::Block = syn::parse_str(source).map_err(validation)?;
     let [syn::Stmt::Expr(syn::Expr::Call(call), None)] = block.stmts.as_slice() else {
@@ -428,7 +431,7 @@ mod tests {
         let package = unified_package();
         let signature = llmlang_spg::parse_function_signature(
             &package.manifest,
-            "(number: Usize, arg0: Usize, arg1: Usize, arg2: Usize, arg3: Usize, arg4: Usize, arg5: Usize) -> AbiResult",
+            "(number: Usize, arg0: Usize, arg1: Usize, arg2: Usize, arg3: Usize, arg4: Usize, arg5: Usize) -> I64",
         ).unwrap().typed;
         let provided = crate::changes::contract_identity(
             &package.manifest, "function", &Value::Null, std::iter::empty(),
@@ -436,7 +439,23 @@ mod tests {
         let call = "builtin__syscall(number, arg0, arg1, arg2, arg3, arg4, arg5)";
         let source = format!("{{ {call} }}");
         let body = project_primitive(&source, &signature, &provided).unwrap().unwrap();
-        assert_eq!(body["body"]["statements"][0]["value"]["arguments"][6]["id"], 6);
+        let value = &body["body"]["statements"][0]["value"];
+        assert_eq!(value["arguments"][6]["id"], 6);
+        assert_eq!(value["result"], "i64");
+        assert_eq!(value["reference"], "sha256:21897e1982b774950870dddc43d15732340ad77b0f85287ff59062d0210690b7");
+        assert_eq!(llmlang_spg::semantic_identity::body_hash(&body).unwrap(),
+            "c529afadfe2b2a3ef29b3ddc6d942192c74f802d9c3394d9ef701a800b235abd");
+        let mut old = body.clone();
+        old["body"]["result"] = json!("AbiResult");
+        old["body"]["statements"][0]["value"]["result"] = json!("AbiResult");
+        old["body"]["statements"][0]["value"]["reference"] =
+            json!("sha256:40df6df1fc736bb80e32fc1830a008e21531450ccf2d072af9528c5f5f37b3f2");
+        assert_eq!(llmlang_spg::semantic_identity::body_hash(&old).unwrap(),
+            "96dab0f3871b5adc18c7ee81aa16428574fd9c7e311fd0c3458fd5bca7fd0fc1");
+        assert!(llmlang_spg::primitive::wrapper_name(&old, &provided).is_err());
+        let mut legacy_signature = signature.clone();
+        legacy_signature["result"] = json!("AbiResult");
+        assert!(project_primitive(&source, &legacy_signature, &provided).is_err());
         for invalid in [
             source.replace("arg0, arg1", "arg1, arg0"),
             source.replace("arg5", "arg4"),

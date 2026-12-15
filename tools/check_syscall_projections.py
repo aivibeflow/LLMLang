@@ -19,9 +19,9 @@ from draft.build.server.tests.syscall_coverage import load_registry
 
 PACKAGES = ROOT / "draft" / "packages"
 SCHEMA = "llmlang-syscall-consumer-projection/v1"
-REVIEWED = "c74d442af443ff1dd52372751fc0cd6741989ec0cc6ad833dec6fdbc61584aeb"
-REVIEWED_IDENTITIES = "6d9343fe24688797dbb9cb7a6b1e940d69e5f136f5c754fce3fa8650068e7679"
-REVIEWED_CLOSURE = "995a4d7ff3621662d5078336e5cfadd8e3ea0bf7c0c4bde0abf21922b061ece5"
+REVIEWED = "0e4655c9bd6c0810bea015cb9dc3781bac39523b527d7d6f72e0f8469944af8c"
+REVIEWED_IDENTITIES = "2647522b062b7972932b7d5745dd78b5c425f4c7240f578e87967c1e1504c226"
+REVIEWED_CLOSURE = "0bf4c455ac7ad0375252b559cf40a32ea6c44310b27325a4ec541b5941471dd2"
 
 
 def digest(value, *, domain=None):
@@ -215,6 +215,9 @@ def expected_closure(report, historical_calls):
     interfaces = unique((r["interfaceHash"], r) for r in read(builtin / "interfaces.json"))
     bindings = unique((interfaces[r["interfaceHash"]]["name"], r) for r in read(builtin / "bindings.json"))
     functions = unique((r["implHash"], r) for r in read(builtin / "functions.json"))
+    signatures = unique((r["functionSignatureHash"], r["functionSignatureContent"])
+                        for r in read(builtin / "function_signatures.json"))
+    builtin_manifest = read(builtin / "manifest.json")
     existing = unique(((r["callerImplHash"], r["calleeImplHash"]), r)
                       for r in historical_calls if r["kind"] == "call_compatibility")
     obligations = []
@@ -241,9 +244,19 @@ def expected_closure(report, historical_calls):
             }:
                 raise ValueError(f"{row['name']}: missing or stale historical call to {name}")
 
-            # The provider version changes in the context. The caller retains
-            # the prototype and its required contract, even for an unbound root.
+            # Preserve the required contract. Independently restamp the
+            # active Linux syscall prototype from the archived declaration.
             signature = function["functionSignatureHash"]
+            if name == "builtin.syscall":
+                prefix, separator, result = signatures[signature].rpartition(" -> ")
+                if result != "AbiResult" or (function["arch"], function["os"]) != ("x86_64", "linux"):
+                    raise ValueError("wrong historical Linux syscall declaration")
+                signature = hashlib.sha256("\0".join((
+                    "llmlang-function-signature/v2",
+                    builtin_manifest["language_version"],
+                    f"sha256:{builtin_manifest['language_component_registry_digest']}",
+                    f"{prefix}{separator}I64",
+                )).encode()).hexdigest()
             prototype = interface_hash(name, required, signature)
             if (ref["package_slot"] != "builtin" or ref["required_interface_hash"] != prototype
                     or ref["required_contract_hash"] != required or ref["function_signature_hash"] != signature):

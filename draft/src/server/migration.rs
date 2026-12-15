@@ -468,9 +468,32 @@ fn check_carried_rows(program: &Program) -> Result<()> {
 
 type IdentityMap = BTreeMap<String, String>;
 
+const LEGACY_LINUX_SYSCALL: &str =
+    "19658493cb4c10f2de01323bd32426b74f36e3e869b080e9de3f50b26b3fded7";
+
+/// Restamp only the selected historical generic Linux wrapper. An ordinary
+/// AbiResult spelling elsewhere grants no migration or native privilege.
+fn stage_syscall_signature(program: &Program, converted: &mut Package) -> Result<IdentityMap> {
+    let mut signatures = IdentityMap::new();
+    if program.name == BUILTIN {
+        if let Some(syscall) = program.tables["functions"].get(LEGACY_LINUX_SYSCALL) {
+            let old = syscall["function_signature_hash"].as_str()
+                .ok_or_else(|| validation("historical syscall signature is missing"))?;
+            let active = llmlang_spg::parse_function_signature(
+                &converted.manifest, llmlang_spg::primitive::SYSCALL_I64_SIGNATURE,
+            ).map_err(validation)?;
+            let signature = converted.stage_function_signature(&active.typed).map_err(validation)?;
+            signatures.insert(old.to_owned(), signature);
+        }
+    }
+    Ok(signatures)
+}
+
 /// ADR-073 requires one exact prototype across all target bindings. Neither
 /// the first binding nor the public contract alone can supply a default.
-fn convert_interfaces(program: &Program, tables: &mut Tables) -> Result<(IdentityMap, Vec<Value>)> {
+fn convert_interfaces(
+    program: &Program, tables: &mut Tables, restamped_signatures: &IdentityMap,
+) -> Result<(IdentityMap, Vec<Value>)> {
     let mut signatures: BTreeMap<&str, BTreeSet<&str>> = BTreeMap::new();
     for row in program.tables["bindings"].values() {
         let interface = row["interface_hash"].as_str()
@@ -493,7 +516,9 @@ fn convert_interfaces(program: &Program, tables: &mut Tables) -> Result<(Identit
                 "interface {old} requires exactly one binding signature, found {bindings:?}"
             )));
         }
-        let signature = *bindings.first().expect("one binding signature");
+        let original_signature = *bindings.first().expect("one binding signature");
+        let signature = restamped_signatures.get(original_signature).map(String::as_str)
+            .unwrap_or(original_signature);
         let name = row["name"].as_str().ok_or_else(|| validation("missing interface name"))?;
         let contract = row["public_contract_hash"].as_str()
             .ok_or_else(|| validation("missing public contract"))?;
@@ -1139,7 +1164,9 @@ fn convert_package(
     // family refuses (RF-24, D-3).
     ensure_exact_structure_family(&converted.tables)?;
     check_carried_rows(program)?;
-    let (interface_map, interface_records) = convert_interfaces(program, &mut converted.tables)?;
+    let signature_map = stage_syscall_signature(program, &mut converted)?;
+    let (interface_map, interface_records) =
+        convert_interfaces(program, &mut converted.tables, &signature_map)?;
 
     // S7 (FG-1..FG-6, BD-1..BD-9): FUNCTIONS. Callees convert before callers
     // in the direct-call pin order (OR-7). Foreign declarations convert at
@@ -1161,6 +1188,14 @@ fn convert_package(
     } else {
         (BTreeMap::new(), Vec::new())
     };
+    for old in signature_map.keys() {
+        if converted.tables["functions"].values().any(|row| row["function_signature_hash"] == *old)
+            || converted.tables["interfaces"].values().any(|row| row["function_signature_hash"] == *old)
+        {
+            return Err(validation("the historical syscall prototype still has a reference"));
+        }
+        converted.tables.get_mut("function_signatures").unwrap().remove(old);
+    }
     // S11 (VF-1): historical obligations and runs certify historical
     // identities — their caller and callee pins name the old ImplHash values
     // the conversion replaced — so they are dropped from the converted
@@ -1307,10 +1342,28 @@ fn convert_package(
     // and its timestamp-dependent key must stay outside the trace (MP-5).
     let mut preserved = Map::new();
     for &table in &unchanged_tables {
-        if program.tables[table] != candidate.tables[table] {
-            return Err(validation(format!("migration changed a preserved row in {table}")));
-        }
-        preserved.insert(table.to_owned(), json!(program.tables[table].keys().collect::<Vec<_>>()));
+        let destination = &candidate.tables[table];
+        let before = &program.tables[table];
+        let unaffected = if table == "function_signatures" && !signature_map.is_empty() {
+            for (old, new) in &signature_map {
+                if destination.contains_key(old) || !destination.contains_key(new) {
+                    return Err(validation("incomplete syscall signature restamping"));
+                }
+            }
+            let unaffected = before.iter().filter(|(key, _)| !signature_map.contains_key(*key));
+            let retained = destination.iter()
+                .filter(|(key, _)| !signature_map.values().any(|new| new == *key));
+            if !unaffected.clone().eq(retained) {
+                return Err(validation("migration changed a preserved function signature"));
+            }
+            unaffected.map(|(key, _)| key).collect::<Vec<_>>()
+        } else {
+            if before != destination {
+                return Err(validation(format!("migration changed a preserved row in {table}")));
+            }
+            before.keys().collect::<Vec<_>>()
+        };
+        preserved.insert(table.to_owned(), json!(unaffected));
     }
     let mut discarded = Map::new();
     for table in ["verification_obligations", "verification_runs"] {
@@ -1318,11 +1371,15 @@ fn convert_package(
             discarded.insert(table.to_owned(), json!(program.tables[table].keys().collect::<Vec<_>>()));
         }
     }
+    let mut restamped = restamped_keys(
+        &program.tables, &candidate.tables, &new_version_hash, &interface_map, &impl_map,
+    )?;
+    if !signature_map.is_empty() {
+        restamped["function_signatures"] = json!(signature_map);
+    }
     let row_keys = json!({
         "preserved": preserved,
-        "restamped": restamped_keys(
-            &program.tables, &candidate.tables, &new_version_hash, &interface_map, &impl_map,
-        )?,
+        "restamped": restamped,
         "inline_imports": c_import_identities,
         "discarded": discarded,
     });
@@ -1705,6 +1762,18 @@ fn convert_local_source_body(
         != old_impl
     {
         return Err(validation("legacy function implementation hash mismatch"));
+    }
+    if old_impl == LEGACY_LINUX_SYSCALL {
+        let active = llmlang_spg::parse_function_signature(
+            manifest, llmlang_spg::primitive::SYSCALL_I64_SIGNATURE,
+        ).map_err(validation)?;
+        let active_hash = Package::empty(manifest.clone()).stage_function_signature(&active.typed).map_err(validation)?;
+        if signature.typed["result"] != "AbiResult" || !tables["function_signatures"].contains_key(&active_hash) {
+            return Err(validation("unmapped historical Linux syscall signature"));
+        }
+        let body = unified_source::project_primitive(&source, &active.typed, &provided)?
+            .ok_or_else(|| validation("missing registered Linux syscall body"))?;
+        return finish_local_conversion(tables, old_impl, &active_hash, provided, scope, body);
     }
     if let Some(ast) = unified_source::project_primitive(&source, &signature.typed, &provided)
         .map_err(|error| unadmitted(old_impl, error.message))? {

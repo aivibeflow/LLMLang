@@ -312,6 +312,7 @@ pub(super) fn resolve<'a>(
                     ).map_err(super::validation)?;
                     let (schema, model) = match llmlang_spg::primitive::errno_evidence(name) {
                         Some(model) => ("llmlang-libc-io-primitive/v1", model),
+                        None if name == builtin::SYSCALL => (llmlang_spg::primitive::SYSCALL_I64_SCHEMA, entry),
                         None => (registry.schema.as_str(), entry),
                     };
                     let identity = hash(&(

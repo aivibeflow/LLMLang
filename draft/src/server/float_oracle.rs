@@ -5186,12 +5186,19 @@ mod published_rows_tests {
         const AST_ENCODING_VERSION: u32 = 1;
         let signature = package.function_signature(row).map_err(|e| e.to_string())?;
         let contract = row["provided_contract_hash"].as_str().ok_or("missing primitive contract")?;
-        let projected = crate::unified_source::project_primitive(source, &signature.typed, contract)
-            .map_err(|e| e.to_string())?.ok_or("unsupported builtin wrapper")?;
         let name = crate::builtin::referenced_builtin(source).map_err(|e| e.to_string())?
             .ok_or("missing builtin operation")?;
+        let mut typed = signature.typed.clone();
+        if name == crate::builtin::SYSCALL && typed["result"] == "AbiResult" {
+            typed["result"] = serde_json::json!("I64");
+        }
+        let projected = crate::unified_source::project_primitive(source, &typed, contract)
+            .map_err(|e| e.to_string())?.ok_or("unsupported builtin wrapper")?;
         let reference = llmlang_spg::primitive::reference(&name, contract).map_err(|e| e.to_string())?;
-        let result = signature.typed["result"].as_str().ok_or("missing primitive result")?;
+        let result = match typed["result"].as_str().ok_or("missing primitive result")? {
+            "I64" => "i64",
+            result => result,
+        };
         let params = signature.typed["parameters"].as_array().ok_or("missing primitive parameters")?;
         let mut call = serde_json::json!({"kind":"primitive_call", "reference":reference,
             "result":if result == "Never" { "Unit" } else { result }});

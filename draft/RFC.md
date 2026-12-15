@@ -3531,7 +3531,7 @@ In the unified profile a wrapper of a registered primitive is one
 `primitive_call` node of the canonical AST (owner decision, 2026-12-15).
 The node carries the primitive's registered contract reference, its
 ordered operands and its result surface; the family admits the raw
-system-call wrapper (`builtin__syscall`, result `AbiResult`), the trap
+Linux x86-64 system-call wrapper (`builtin__syscall`, result `I64`), the trap
 (`builtin__trap`, declared result `Never`) and the two errno slots
 (result `CMutPtr<I32>`) beside the floating-point and Boolean outcomes,
 and nothing else: an unregistered primitive, a reference outside the
@@ -3543,7 +3543,11 @@ implementation specification — and never the `primitive_contract_hash`
 above: that digest embeds the runtime source digest, the language
 version and the registry digest, which are verification-context inputs,
 so `BodyHash` and `ImplHash` of a wrapper do not move when the
-toolchain's runtime changes. Verification resolves the reference against
+toolchain's runtime changes. The active Linux syscall registration has
+its own schema and commits to the `I64` result. Exact ADR-059 wrapper
+facts still govern errno, byte counts, buffer obligations and continuation
+modes. Legacy `AbiResult` publications retain their exact stored identities.
+Verification resolves the reference against
 the reader's registration, records the `primitive_contract_hash` in the
 run and reports the wrapper as `ASSUMED`. The run stays outside
 VersionHash. The system-call number stays an argument of the one

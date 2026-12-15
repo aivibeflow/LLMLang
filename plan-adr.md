@@ -211,7 +211,7 @@ do not block regeneration of current development packages.
 | 146 | Prepare the final implementation report. List implemented capabilities, migrated packages, test, formal verification, independent audit and performance test results, and links to evidence. Update the full implementation plan and the PR #1069 description. | Every stage is backed by verifiable results. Documentation status matches the actual state. | PARTIAL | The review and plan identify current results and remaining work. Final publication, proof, target and audit evidence is incomplete. [2026-12-15-pr-1069-follow-up.md](review/2026-12-15-pr-1069-follow-up.md) [plan-adr.md](plan-adr.md) | 145 | independent audit, traceability, remediation, rebase, final report and review |
 | 147 | Perform the final readiness check for PR #1069. Mark the PR ready for review only after full implementation of ADR-073/074/075, successful Required CI, updated active packages, applicable release migrations and resolution of blocking findings. Do not merge the PR yourself outside the project's prescribed process. | The PR is ready for review and subsequent merge under repository rules. | NOT VERIFIED | Keep PR 1069 in draft until canonical equivalence, proof coverage, active package regeneration, clean bootstrap and final audits are complete. [plan-adr.md](plan-adr.md) [2026-12-15-pr-1069-follow-up.md](review/2026-12-15-pr-1069-follow-up.md) | 146 | independent audit, traceability, remediation, rebase, final report and review |
 | 148 | Implement the target ABI word integers `IWord` and `UWord` from ADR-080. | Every supporting ABI profile explicitly defines word width. Target layout and numeric limits agree on 32-bit and 64-bit profiles including cross-builds. Canonical names keep distinct host-independent identities. Target-dependent receipts and proof inputs retain the ABI and resolved width. Unknown targets or widths and implicit conversions fail closed. Tests cover explicit conversions and fixed 64-bit `USize`. | NOT VERIFIED | The [accepted decision](draft/adr/080-target-abi-word-integers.md) records the design. Runtime and conformance work is pending. | 048,051 | type identity, ABI profiles, layout, code generation, build receipts, verification and conversion tests |
-| 149 | Introduce the accepted `USize` source spelling at an explicit edition boundary. | Source authoring and rendering use the new spelling in its edition. Historical `Usize` signatures and hashes and the lowercase canonical `usize` tag reproduce. The type remains 64-bit, and `ISize` stays unavailable without a separate design. Legacy and new spelling controls cover authoring, canonical decode and build replay. | NOT VERIFIED | The [accepted spelling](draft/adr/080-target-abi-word-integers.md) is documented. The current reader still uses the historical spelling for exact signatures. | 023 | source parser, signature hashing, edition selection, canonical body tags and replay |
+| 149 | Migrate active LLMLang source, publishers, packages, examples and tests to `USize` and any established signed size spelling to `ISize`. | Authoring and rendering use the canonical source spelling. Regenerate changed preimages and the full exact import and publication closure twice from clean inputs. Replay builds, proofs and receipts under new identities, and reject stale pins without fallback. Historical archives retain exact readability, scalar wire `usize` and fixed 64-bit size semantics. `ISize` remains reserved pending its own type design. | NOT VERIFIED | The [accepted spelling](draft/adr/080-target-abi-word-integers.md) is documented. The source spelling remains in exact signatures and some composite canonical type descriptors. Package publishers and examples require an edition boundary and dependency-ordered replay. | 023 | source parser, signature rendering, identity preimages, exact imports, package publishers and replay |
 
 ## Frontend inventory (004)
 
@@ -965,7 +965,13 @@ cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml --lib 
 RUSTUP_TOOLCHAIN=1.85.1 python3 -B draft/build/server/tests/active_linux_io_boundary_e2e.py /tmp/llmlang-stdlib-conformance/debug/llmlang-server
 ```
 
-#### Linux I/O admission decision still needed (124, 126, 127)
+#### Linux I/O admission decision and remaining criteria (124, 126, 127)
+
+The owner selected ordinary LLMLang `I64` for the active unified
+Linux x86-64 syscall boundary. The following signatures and identities
+record the historical source and the earlier comparison. The raw builtin
+implementation is covered separately below. The stdlib public resource
+types and any consumer catalog approval remain open.
 
 The shipped Linux `syscalls.write` signature is
 `(fd: U32, buf: ReadBuffer<count>, count: Usize) -> AbiResult`. Its source
@@ -1025,8 +1031,7 @@ to acquire and check stdout and `syscalls.write` to transfer bytes.
 `stdlib.io.write` also needs the signed interpretation of `AbiResult`
 for the successful count, errno and a zero-write result.
 
-**Maintainer question. Which public ABI boundary should the unified
-Linux I/O path preserve?**
+**Historical alternatives before the owner selected `I64`.**
 
 1. **Retain the original raw syscall APIs.** Approve a reviewed,
    exact ADR-059 consumer catalog against the selected builtin and
@@ -1049,8 +1054,7 @@ Linux I/O path preserve?**
    and the unchanged hello-world test remains a historical witness
    until its caller can use the approved public prototypes.
 
-**Recommendation.** Choose 1 for the current source migration. First
-review the catalog and the dependency verifier for the ordinary
+The remaining public I/O path needs review of the catalog and the dependency verifier for the ordinary
 `read`/`write` adapters while the three dedicated continuations stay
 unbound. Then review the exact `fcntl`, resource cleanup and stdlib
 requirements reached by hello-world. Acceptance requires a cold
@@ -1061,6 +1065,37 @@ a changed provider pin or wrong interface/signature before producing an
 artifact. The read/write controls must keep the observed count, EOF
 and raw errno, and reject a changed buffer extent, syscall operand or
 primitive binding. Approval of the candidate digest alone is insufficient.
+
+#### Unified Linux builtin result restamp (123, 124, 126, 127)
+
+The raw unified `builtin.syscall` returns plain `I64` under
+`llmlang-linux-syscall-i64/v1`. Migration restamps the exact archived
+Linux wrapper signature to
+`b4eff94437af0a90fa8d913bdca5eb1e106be96083b7481d7e5e8c58cfa0ab9f`,
+and derives its new ImplHash
+`08fe555fd9b1f6b36612949173eabac8aff78abe0c2b525ca191d30cdb3799a7`
+under builtin VersionHash
+`4b12494b9878ad77abb56989314b1537063173777c535650a682b319d376eeb9`.
+The archived signature decodes under its original identity. The active
+reader rejects its reference and the cold native build rejects the
+previous builtin VersionHash. A fresh exact registration supplies the
+assumption in verification. Plain scalar calls gain no raw access.
+
+The Linux native comparison links to this exact provider restored in
+a clean Protobuf store. A socket pair observes the bytes written, a
+six-byte reply to an eight-byte read with two untouched canaries, EOF
+and raw `-EBADF`. The dependent byte-count comparison accepts counts
+0, 6 and 8 against an eight-byte request and rejects 9; it separately
+checks the recorded read and write buffer roles. This checks the
+fact and native witness on those inputs. The ordinary
+`syscalls.read/write` package and its stdlib consumers still require
+admission, migration and an end-to-end build.
+
+The independent projection compares 358 complete adapter bodies and
+359 exact obligations. Its re-keyed catalog is
+`3efd9baef5d72c4c1587f04bf3dd936474dc15667c85894fe7538ac1402ec1c8`.
+It is refused by the active registry. The three dedicated continuation
+modes remain separate and unbound.
 
 ### Exact F80 call with distinct contracts (018, 130)
 

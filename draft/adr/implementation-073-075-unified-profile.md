@@ -897,7 +897,7 @@ The three shapes, in canonical member order (`arguments` < `kind` < `operand` < 
 
 ```json
 {"kind":"primitive_call","reference":"sha256:aa2fc70f…","result":"Unit"}
-{"arguments":[{"id":0,"kind":"binding"},{"id":1,"kind":"binding"},{"id":2,"kind":"binding"},{"id":3,"kind":"binding"},{"id":4,"kind":"binding"},{"id":5,"kind":"binding"},{"id":6,"kind":"binding"}],"kind":"primitive_call","reference":"sha256:40df6df1…","result":"AbiResult"}
+{"arguments":[{"id":0,"kind":"binding"},{"id":1,"kind":"binding"},{"id":2,"kind":"binding"},{"id":3,"kind":"binding"},{"id":4,"kind":"binding"},{"id":5,"kind":"binding"},{"id":6,"kind":"binding"}],"kind":"primitive_call","reference":"sha256:21897e19…","result":"i64"}
 {"kind":"primitive_call","operand":{"id":0,"kind":"binding"},"reference":"sha256:…","result":"f64"}
 ```
 
@@ -924,7 +924,13 @@ PrimitiveContractHash = SHA-256(
         "entry": e }))      // the registered entry exactly as the toolchain registers it
 ```
 
-For a registry entry `e` has the five members `effects`, `outcomes`, `primitive`, `provided_contract_hash` and `requires`; for a scoped model `e` is its evidence object. The domain tag, the member names and the framing are proposed. No historical digest exists for this identity and no Rust code computes it yet; item 017 owns its vectors. Section 12 prints the values of the four registrations the `builtin` wrappers use.
+A historical registry entry has the five members `effects`, `outcomes`,
+`primitive`, `provided_contract_hash` and `requires`. For the exact
+active Linux x86-64 syscall wrapper, the reader derives a registration
+under `llmlang-linux-syscall-i64/v1` by adding `"result":"I64"` to its
+historical entry. For a scoped model `e` is its evidence object.
+The historical entry remains unchanged. Section 12 gives both syscall
+references.
 
 | Rule | Statement | Basis |
 |---|---|---|
@@ -949,11 +955,14 @@ The reference excludes the runtime source digest, the language registry digest a
 
 #### Typed outcomes
 
-Three body-surface spellings join the type surface. Each is spelled the same on the wire and in annotations, like `Unit` and `Record_<hash>`; none was used by a historical encoding.
+The active syscall result uses the existing scalar type `I64`, encoded
+as `i64` in the canonical body. `Never` and `CMutPtr<I32>` keep their
+wrapper-specific spellings. The old `AbiResult` body can still be read
+for historical inspection and cannot publish an active wrapper.
 
 | Surface | Meaning | Admitted in this section |
 |---|---|---|
-| `AbiResult` | The raw signed return word of a Linux x86-64 system call (ADR-059): non-negative on success, `-4095` to `-1` an errno | Only as the `result` of the `builtin__syscall` node and as the declared result of a function whose body is that node |
+| `I64` | The signed Linux x86-64 return word after conversion to fixed-width `I64` (ADR-059) | For the syscall primitive only as the result of the exact registered `builtin__syscall` wrapper on Linux x86-64; ordinary scalar uses are unchanged |
 | `Never` | The function never returns normally | Only as the declared result of a function whose body is one `discard` of an `aborts_process` primitive call |
 | `CMutPtr<I32>` | A C mutable pointer to a 32-bit `int`: the errno slot of the current thread or task | Only as the `result` of an errno-slot node and as the declared result of a function whose body is that node |
 
@@ -961,7 +970,7 @@ The registrations the `builtin` wrappers use at the baseline:
 
 | Primitive | Registration | Outcome fact | Effects | Operand parameters | Node result | Wrapper signature |
 |---|---|---|---|---|---|---|
-| `builtin__syscall` | registry entry | `raw_linux_syscall_result` | `selected_syscall` | `number`, `arg0` to `arg5` — seven `Usize` | `AbiResult` | `(number: Usize, arg0: Usize, …, arg5: Usize) -> AbiResult` |
+| `builtin__syscall` | `llmlang-linux-syscall-i64/v1` | `raw_linux_syscall_result` | `selected_syscall` | `number`, `arg0` to `arg5` — seven `Usize` in the current source edition | `I64` | `(number: Usize, arg0: Usize, …, arg5: Usize) -> I64` |
 | `builtin__trap` | registry entry | `aborts_process` | `terminate_process` | none | `Unit` | `() -> Never` |
 | `builtin__libc_thread_errno_slot` | scoped model `llmlang-libc-io-primitive/v1` | the errno slot of the current OS thread, not nullable | none | none | `CMutPtr<I32>` | `() -> CMutPtr<I32>` |
 | `builtin__libc_task_errno_slot` | scoped model `llmlang-libc-io-primitive/v1` | the errno slot of the active task, nullable | none | none | `CMutPtr<I32>` | `() -> CMutPtr<I32>` |
@@ -969,8 +978,8 @@ The registrations the `builtin` wrappers use at the baseline:
 
 | Rule | Statement | Basis |
 |---|---|---|
-| PC-8 | The `result` of a node is fixed by the outcome class of its registration: `raw_linux_syscall_result` gives `AbiResult`, `aborts_process` gives `Unit`, an errno-slot scoped model gives `CMutPtr<I32>`, and the floating-point and Boolean classes keep `Float(_)`, `Bool` and `Unit`. Any other outcome class, and any other result surface, fails closed. | Owner decision, 2026-12-15; classes proposed |
-| PC-9 | The three new surfaces are admitted only in the wrapper shape: the body is one statement, a `return` of the `primitive_call` for `AbiResult` and `CMutPtr<I32>` and a `discard` of it for `Never`. A binding, parameter, sum payload, argument or operand of these surfaces, and every operation over them, fails closed; those uses belong to the consumer families — the `syscalls`, `libc` and `stdlib` wrappers and the ADR-059 result domains — and are not specified by PC-9. Section 5.13 describes the separate comparison codec for ordinary calls into this family. | proposed |
+| PC-8 | The `result` of a node is fixed by the outcome class of its registration: the active `raw_linux_syscall_result` gives `I64`, `aborts_process` gives `Unit`, an errno-slot scoped model gives `CMutPtr<I32>`, and the floating-point and Boolean classes keep `Float(_)`, `Bool` and `Unit`. Any other outcome class, and any other result surface, fails closed. | Owner decision, 2026-12-15; classes proposed |
+| PC-9 | The exact raw syscall wrapper and the two errno-slot wrappers each have one statement returning the registered `primitive_call`; the trap wrapper discards its registered call. The special `Never` and pointer surfaces have no general expression or operand admission here. Section 5.13 describes the separate comparison codec for ordinary calls into this family. | proposed |
 | PC-10 | A function whose declared result is `Never` exits on every path through the `discard` of PC-9: that discard is an exit for that function and for no other. Elsewhere a `discard` of a `Unit`-result primitive call is an ordinary observable discard whose result is dropped, which is the pinned shape of the trap inside any function. | proposed; baseline `primitive_calls_carry_the_exact_registered_reference` |
 | PC-11 | The family is admitted for the enabled edition `2.5.8.1.1` (C-6). At the baseline the errno-slot scoped models are keyed to that edition and to the Linux x86-64 target; enabling another edition is gated by O-2 to O-4. | Owner decision, 2026-12-12; baseline `errno::primitive` |
 | PC-12 | The registration target is not part of the reference. Whether a reached implementation's primitive is available on a build target is checked where ADR-050 checks it — at build and verification, against the registration target — and never at package admission. | A050, A040 |
@@ -1011,7 +1020,7 @@ The following fail closed, at projection or at admission:
 - a registered primitive whose outcome class is outside PC-8, or a node whose `result` is not the surface of its class;
 - `operand` and `arguments` together, an argument count or type that disagrees with the registration, an operand parameter named in no fact of the registration (PC-1, PC-2);
 - a `primitive_call` in a body of any package other than `builtin` (PC-6);
-- the three new surfaces outside the wrapper shape: a binding, parameter, sum payload, argument or operand of `AbiResult`, `Never` or `CMutPtr<I32>`, and every operation over them (PC-9);
+- active authoring of the old `AbiResult` wrapper, other uses of the syscall primitive, and bindings, parameters, sum payloads, arguments, operands and operations of the wrapper-specific `Never` and errno-pointer surfaces (PC-9);
 - a system-call number or name carried as node identity, and a `syscall_boundary` fact inside a body;
 - a verification-context digest stored as a reference (PC-7);
 - inline assembly and register templates, `register_asm`, `cpu_supports`, C imports and unsafe source: these are the slots of section 5.10 and the foreign family, not this family.
@@ -1060,7 +1069,11 @@ before importing a package. The [codec](../src/library/canonical_ast/syscall_ada
 adds one local body variant under section 5.10. It changes no earlier bytes.
 [ADR-059](059-linux-syscall-result-domains.md) already determines the
 ordinary bindings and the three unavailable continuations. The primitive
-in section 5.11 belongs to `builtin` alone. A consumer such as `syscalls.read`
+in section 5.11 belongs to `builtin` alone. The comparison preserves the
+historical consumer declarations and re-derives the exact call prototype
+and interface of the converted `I64` builtin for its provider pin. This
+comparison does not admit the adapters, consumer signatures or re-keyed
+catalog for publication. The three dedicated continuations stay unbound. A consumer such as `syscalls.read`
 calls its public wrapper through an ordinary package reference. Encoding
 the consumer as another raw primitive would discard the caller's exact
 requirement and violate PC-6. A general rule allowing any `AbiResult`
@@ -1374,16 +1387,23 @@ The values below come from the Rust primitives of the baseline, called through `
 
 **A foreign function.** The body of section 5.5 has `body_hash` `d66a25a3d30b7567c4eb5b31b1d5766da2eefa4aa2105406d2720c280f38b0ae`.
 
-**Primitive references.** The PrimitiveContractHash values of section 5.11 for the four registrations the `builtin` wrappers use, computed with the `canonical` and `identity` helpers of section 2.3 from `primitive_contracts.json` and the evidence objects of `builtin.rs` at 0975fccd. They are computed values of a proposed identity: no Rust primitive computes them, and they are not the reference vectors of item 017.
+**Primitive references.** The table includes the independently derived active Linux syscall reference and the historical reference computed from the archived registration. See section 5.11 for the hash inputs.
 
 | Registration | `schema` | `primitive` | PrimitiveContractHash |
 |---|---|---|---|
-| registry entry keyed by the `builtin.syscall` wrapper | `llmlang-primitive-contracts/v1` | `builtin__syscall` | `sha256:40df6df1fc736bb80e32fc1830a008e21531450ccf2d072af9528c5f5f37b3f2` |
+| active Linux `I64` registration | `llmlang-linux-syscall-i64/v1` | `builtin__syscall` | `sha256:21897e1982b774950870dddc43d15732340ad77b0f85287ff59062d0210690b7` |
+| historical registry entry keyed by the `builtin.syscall` wrapper | `llmlang-primitive-contracts/v1` | `builtin__syscall` | `sha256:40df6df1fc736bb80e32fc1830a008e21531450ccf2d072af9528c5f5f37b3f2` |
 | registry entry keyed by the `builtin.trap` wrapper | `llmlang-primitive-contracts/v1` | `builtin__trap` | `sha256:aa2fc70fff084b0ba8b30076da91d2a0c5e56452771ca7f77901d129ccadc3d4` |
 | scoped model of the thread errno slot | `llmlang-libc-io-primitive/v1` | `builtin__libc_thread_errno_slot` | `sha256:8fbe33171c67a46861cbeef13525a0fdc69352d69715e96267eb771c73ed8536` |
 | scoped model of the task errno slot | `llmlang-libc-io-primitive/v1` | `builtin__libc_task_errno_slot` | `sha256:9b253554efa56ebe1d8ad5d52bf516972bf03c91bee08ee0f4fc89aa0e309909` |
 
-The canonical bodies of the trap and the system-call wrappers follow from the node shapes of section 5.11; they are illustrative, because no validator admits the `Never` and `AbiResult` surfaces yet and no `body_hash` is asserted for them:
+The active syscall body can be derived from the historical example below
+by replacing both result fields with `"i64"` and substituting the active
+reference. Its BodyHash is
+`c529afadfe2b2a3ef29b3ddc6d942192c74f802d9c3394d9ef701a800b235abd`.
+The historical syscall BodyHash is
+`96dab0f3871b5adc18c7ee81aa16428574fd9c7e311fd0c3458fd5bca7fd0fc1`.
+The trap body is unchanged.
 
 ```json
 {"body":{"parameters":[],"result":"Never","statements":[{"kind":"discard","value":{"kind":"primitive_call","reference":"sha256:aa2fc70fff084b0ba8b30076da91d2a0c5e56452771ca7f77901d129ccadc3d4","result":"Unit"}}]},"encoding_version":1}

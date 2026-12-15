@@ -3431,7 +3431,14 @@ fn lower_body(
                 builtin::lower_core(name, &args)
                     .ok_or_else(|| validation(format!("no native lowering for primitive {name}")))?
             };
-            return Ok((parse_quote!({ #call }), BTreeSet::new()));
+            let body = if name == builtin::SYSCALL {
+                // The supported kernel returns a signed machine word in
+                // RAX. The LLMLang wrapper exposes a fixed-width I64.
+                parse_quote!({ (#call) as i64 })
+            } else {
+                parse_quote!({ #call })
+            };
+            return Ok((body, BTreeSet::new()));
         }
         // A unified-profile body comes from the canonical AST: the exact
         // converter output is compiled, never source text (plan item 037).
@@ -3454,6 +3461,9 @@ fn lower_body(
             let callee = package.tables["functions"].get(&call.callee_impl_hash)
                 .ok_or_else(|| validation("unresolved selected implementation"))?;
             require_function_target(callee, target)?;
+            if super::unified_source::primitive_name(callee)? == Some(builtin::SYSCALL) {
+                return Err(validation("the Linux syscall primitive requires a registered adapter"));
+            }
         }
         pending.extend(resolved.iter().map(|call| call.callee_impl_hash.clone()));
         let body = super::scalar_source::compile(&ir)?;
@@ -4113,11 +4123,13 @@ pub(super) fn syscall_slots(params: &[syn::Ident]) -> impl Iterator<Item = Token
     })
 }
 
-fn emit_syscall_wrapper(name: &syn::Ident, target: &syn::Ident, number: u16, arity: usize) -> String {
+fn emit_syscall_wrapper(
+    name: &syn::Ident, target: &syn::Ident, number: u16, arity: usize, result: syn::Type,
+) -> String {
     let params: Vec<_> = (0..arity).map(|index| format_ident!("word_{index}")).collect();
     let words = syscall_slots(&params);
     quote! {
-        pub unsafe fn #name(#(#params: usize),*) -> isize {
+        pub unsafe fn #name(#(#params: usize),*) -> #result {
             unsafe { #target(#number as usize, #(#words),*) }
         }
     }.to_string()
@@ -4328,7 +4340,7 @@ pub(super) fn lower(
             let target = source_symbol(&implementation);
             pending.insert(implementation);
             resolved_calls.insert(call.implementation, resolved);
-            source.push_str(&emit_syscall_wrapper(&name, &target, call.number, call.types.len()));
+            source.push_str(&emit_syscall_wrapper(&name, &target, call.number, call.types.len(), parse_quote!(isize)));
             continue;
         }
         let implementation = pending.pop_first().unwrap();
@@ -4529,7 +4541,8 @@ pub(super) fn lower(
             })
             .collect::<Result<Vec<_>>>()?;
         let mut result = signature_rust_type(version, &signature["result"], false, &variables)?;
-        let wrapper = super::unified_source::primitive_name(row)?.is_some();
+        let primitive = super::unified_source::primitive_name(row)?;
+        let wrapper = primitive.is_some();
         let unified = !wrapper && super::unified_source::is_unified_row(package, row);
         let scalar = !wrapper && !unified && super::scalar_source::supported_signature(package, row);
         // Every scalar-profile body and every unified body is compiled
@@ -4570,7 +4583,8 @@ pub(super) fn lower(
             requirements.requires_std = true;
         }
         let unsafe_call = requires_unsafe_call(version, &signature, row);
-        let safety = (unsafe_call || signature["result"] == "AbiResult").then(|| quote!(unsafe));
+        let safety = (unsafe_call || signature["result"] == "AbiResult"
+            || primitive == Some(builtin::SYSCALL)).then(|| quote!(unsafe));
         let unsafe_lint = unsafe_call.then(|| quote!(#[deny(unsafe_op_in_unsafe_fn)]));
         let symbol = source_symbol(&implementation);
         let inline = (row["canonical_body"].as_str().is_some_and(|source| {
