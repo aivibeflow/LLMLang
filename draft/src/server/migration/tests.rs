@@ -3314,6 +3314,47 @@ fn verification_fixture(directory: &Path, valid: bool) -> String {
     old
 }
 
+/// The scalar backend records a verified verdict without an inline certificate.
+/// The historical stdlib iterator rule also produces a checked Boolean
+/// certificate, so this one revision exercises both forms of evidence.
+fn certified_historical_program(server: &mut Server) -> Program {
+    let mut program = author_fixture(server, "stdlib", &[], &[
+        json!({"op":"put_contract","id":"zero","rules":[
+            {"kind":"ensures","predicate":"result == 0"}
+        ]}),
+        json!({"op":"put_function","id":"main","signature":"() -> I32",
+            "canonical_body":"{ return 0i32; }","provided_contract":{"local":"zero"}}),
+        json!({"op":"put_contract","id":"first","rules":[
+            {"kind":"ensures","predicate":"first_iterator_event(value)"}
+        ]}),
+        json!({"op":"put_function","id":"event","signature":"<T>(value: MutIterator<T>) -> Option<T>",
+            "canonical_body":"{ for item in value { return Some(item); } None }",
+            "provided_contract":{"local":"first"}}),
+    ]);
+    let caller = program.tables["functions"].iter()
+        .find(|(_, row)| row["canonical_body"] == "{ return 0i32; }").unwrap().0.clone();
+    let event = program.tables["functions"].keys().find(|id| *id != &caller).unwrap().clone();
+    program.selection.entry_point = Some(caller.clone());
+    server.validate_edit(&mut program).unwrap();
+    let package = server.validate(&program).unwrap();
+    let reply = server.backend("verify", &program, &package, None).unwrap();
+    assert_eq!(reply["report"]["status"], "VERIFIED", "{reply}");
+    let mut verification = json!({"report":reply});
+    verification_runs::record(server, &mut program, &mut verification).unwrap();
+    let runs = &program.tables["verification_runs"];
+    let owner = |run: &Value| {
+        &program.tables["verification_obligations"][run["obligation_hash"].as_str().unwrap()]["caller_impl_hash"]
+    };
+    assert!(runs.values().any(|run| owner(run) == &caller && run["status"] == "VERIFIED"));
+    assert!(runs.values().any(|run| owner(run) == &event && run["status"] == "VERIFIED"
+        && run["certificate"]["format"] == boolean_certificates::FORMAT));
+
+    // Retire the helper but retain both historical runs and their obligations
+    // unchanged, just as a subsequent revision can retain an earlier history.
+    program.tables.get_mut("functions").unwrap().remove(&event).unwrap();
+    program
+}
+
 #[test]
 #[ignore = "requires Boogie and Z3"]
 fn migration_records_a_proved_call_and_refuses_a_counterexample() {
@@ -3337,6 +3378,52 @@ fn migration_records_a_proved_call_and_refuses_a_counterexample() {
 
     let directory = private_state_directory();
     verification_fixture(directory.path(), false);
+    let state = file_digest(&directory.path().join("state.json"));
+    let error = Server::migrate_unified_copy(directory.path(), None, None).unwrap_err();
+    assert!(error.message.starts_with("mandatory obligation ") && error.message.ends_with(" is REJECTED"), "{error}");
+    assert_nothing_written(directory.path(), &state);
+
+    // U117. Convert a revision with actual historical evidence. Only fresh
+    // runs may survive, and the retired iterator's certificate cannot migrate.
+    let directory = private_state_directory();
+    let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    let historical = certified_historical_program(&mut server);
+    let old = publish_fixture(&mut server, historical.clone());
+    seal_fixture(&server);
+    drop(server);
+    let report = Server::migrate_unified_copy(directory.path(), None, None).unwrap();
+    let id = report["snapshot_ids"][&old].as_str().unwrap();
+    let server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    let converted = &server.state.snapshots[id];
+    let runs = &converted.tables["verification_runs"];
+    assert!(!runs.is_empty());
+    let old_certificate = historical.tables["verification_runs"].values()
+        .find_map(|run| run.get("certificate")).unwrap();
+    for (key, run) in runs {
+        assert_eq!(run["status"], "VERIFIED");
+        assert!(!historical.tables["verification_runs"].contains_key(key));
+        assert_ne!(run.get("certificate"), Some(old_certificate));
+        let obligation = run["obligation_hash"].as_str().unwrap();
+        assert!(!historical.tables["verification_obligations"].contains_key(obligation));
+        assert!(converted.tables["verification_obligations"].contains_key(obligation));
+    }
+    drop(server);
+
+    // Keep that same proof history but violate the scalar postcondition.
+    let directory = private_state_directory();
+    let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    let caller = historical.selection.entry_point.clone().unwrap();
+    let (mut changed, new_entry) = rebody_fixture(
+        historical.clone(), &caller, "{ return 1i32; }".into(), ("", ""),
+    );
+    assert_ne!(new_entry, caller);
+    for table in ["verification_obligations", "verification_runs"] {
+        assert_eq!(changed.tables[table], historical.tables[table]);
+    }
+    changed.selection.entry_point = Some(new_entry);
+    publish_fixture(&mut server, changed);
+    seal_fixture(&server);
+    drop(server);
     let state = file_digest(&directory.path().join("state.json"));
     let error = Server::migrate_unified_copy(directory.path(), None, None).unwrap_err();
     assert!(error.message.starts_with("mandatory obligation ") && error.message.ends_with(" is REJECTED"), "{error}");

@@ -110,6 +110,7 @@ The [live plan](../plan-adr.md) records the current result for each task.
 | U093, U095, U099, U100 | Retaining proposals in request order fixes missing warnings both within one batch and on a fresh proposal for an existing ImplHash. Replaying a request returns the saved result. Two public bindings share one immutable function. | The service has one principal. Equal-body tests isolate two servers and unpublished workspaces on the same server. They do not establish multi-principal authorization. |
 | U106, U132 | Independent clients exercise duplicate discovery over HTTP, including a restart, rollback, renamed locals, scope and contract variants. A second test rejects an unpinned publication, commits the pinned consumer, imports both packages in a fresh daemon, checks the exact resolved provider and runs the binary. The provider returns 2 and the consumer adds 1. | The dedicated conformance build enables these tests. The default daemon still rejects unified authoring. Target-specific proof coverage is incomplete. |
 | U018, U144 | The source and emitted Rust paths agree on three shared block loads in `libm`, with 16 U8 lanes, 8 I16 lanes and 4 I32 lanes. Negative controls cover value and mutable parameters, incorrect lengths, wrong bindings and constructor shadowing. | Only those three fixture rows changed. The strict check now reports 501 of 684 bodies confirmed, 160 missing comparisons and 23 unsupported by the old frontend. The 183 outstanding bodies still block adoption. |
+| U117 | The [migration regression](../draft/src/server/migration/tests.rs) records a verified scalar postcondition and a checked iterator certificate. After the iterator is retired, conversion replaces the old obligations and runs. Changing the scalar result from 0 to 1 with the same historical evidence causes rejection without publication. All 59 migration tests passed with Boogie and Z3. | The positive and negative controls exercise the converter. Release eligibility is still governed by U107. |
 | U137, U138 | The [server guide](../draft/docs/server.md#unified-profile-migration-of-an-offline-copy) now covers the verifier, ABI witnesses, publication replacement, mappings, recovery and release eligibility. Its commands cover 58 ordinary tests and the solver-backed proof and counterexample. | No pair of releases was designated. |
 
 The locked suites including ignored tests passed on Linux with 332 library
@@ -151,3 +152,30 @@ done
 The timing harness selects only `large_spg_scale_surfaces`, keeping one
 sample per point. The format and size limit are unchanged. More timings
 and workload shapes are needed to characterize rescans.
+
+### Repeated library measurements
+
+The [implementation revision](https://github.com/aivibeflow/LLMLang/commit/1828917fbe4364e9e1eb2b7ccaf4e64737d42269)
+ran the release harness three times with seed 4 on Linux x86-64, Rust
+1.85.1. Each row gives the median of three observations. Times are in
+milliseconds. RSS is the median of the process peaks in MiB. Other test
+processes were active, so these numbers are diagnostic only.
+
+| Functions | Index build | Index rebuild | VersionHash | Closure projection | Closure validation | Save | Load | Peak RSS |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 100 | 5.49 | 7.33 | 0.31 | 0.21 | 0.76 | 15.82 | 13.18 | 10.3 |
+| 1000 | 54.54 | 86.31 | 2.25 | 3.25 | 7.04 | 135.12 | 146.53 | 51.2 |
+| 5000 | 206.82 | 288.42 | 12.66 | 10.67 | 42.35 | 899.31 | 1049.97 | 235.4 |
+
+For this chain the combined save and load time exceeded the two index
+passes at every size. The measurements do not identify how many graph
+traversals occur. Profile those operations separately before attributing
+the cost to rescans.
+
+```sh
+out=$(mktemp -d)
+for run in 1 2 3
+do
+  python3 -B draft/build/server/tests/large_spg_scale.py --library 100 1000 5000 --seed 4 --skip-migration --out "$out/run-$run.json"
+done
+```
