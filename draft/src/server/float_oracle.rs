@@ -1500,6 +1500,7 @@ fn evaluate(
         }
         Expression::DirectCall { .. } => return Err(OracleError::Unsupported { node: "direct_call" }),
         Expression::PackageCall { .. } => return Err(OracleError::Unsupported { node: "package_call" }),
+        Expression::ByteString { .. } => return Err(OracleError::Unsupported { node: "byte_string" }),
         Expression::InterfaceCall { .. } => return Err(OracleError::Unsupported { node: "interface_call" }),
         Expression::LayoutQuery { .. } => return Err(OracleError::Unsupported { node: "layout_query" }),
         Expression::RecordLiteral { .. } => return Err(OracleError::Unsupported { node: "record_literal" }),

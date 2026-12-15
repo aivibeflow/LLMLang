@@ -333,24 +333,91 @@ fn byte_vector_projection_keeps_the_selected_prototype_and_order() -> Result<()>
     let unannotated = source.replace(": Vec<u8>", "");
     assert_eq!(hash, project(&unannotated)?);
     assert!(callable_source::project_callable_source(&package, signature, &unannotated).is_err());
-    let mut changed = provider.clone();
-    changed.tables.get_mut("functions").unwrap().get_mut(TO_VEC).unwrap()["provided_contract_hash"] =
-        serde_json::json!("ab".repeat(32));
-    assert!(resolve(&package, &changed).is_err());
-    let mut changed = provider.clone();
-    let binding = changed
-        .tables
-        .get_mut("bindings")
-        .unwrap()
-        .values_mut()
-        .find(|row| row["impl_hash"] == TO_VEC)
-        .unwrap();
-    binding["impl_hash"] = serde_json::json!("ab".repeat(32));
-    assert!(resolve(&package, &changed).is_err());
+    for id in [TO_VEC, super::bootstrap_path::EXTEND] {
+        let mut changed = provider.clone();
+        changed.tables.get_mut("functions").unwrap().get_mut(id).unwrap()["provided_contract_hash"] =
+            serde_json::json!("ab".repeat(32));
+        assert!(resolve(&package, &changed).is_err());
+        let mut changed = provider.clone();
+        let binding =
+            changed.tables.get_mut("bindings").unwrap().values_mut().find(|row| row["impl_hash"] == id).unwrap();
+        binding["impl_hash"] = serde_json::json!("ab".repeat(32));
+        assert!(resolve(&package, &changed).is_err());
+    }
     provider.selection.binding_version = None;
     assert!(resolve(&package, &provider).is_err());
     package.manifest.dependencies.remove("stdlib");
     assert!(byte_vectors(&package).is_err());
     assert_eq!(hash, "348af19351d9cf143732446229531a80728a3571288b8ef7c953972f5f14d534");
+    Ok(())
+}
+
+#[test]
+fn full_literal_inputs_preserve_bytes_and_every_append_site() -> Result<()> {
+    use llmlang_spg::canonical_ast::{Expression, Statement};
+    let package = Server::load_snapshot(&Path::new(PACKAGES).join(OWNER))?.0.package();
+    let imports = byte_vectors(&package)?;
+    let row = &package.tables["functions"][super::bootstrap_path::CONTENT];
+    let signature = package.function_signature(row).map_err(validation)?;
+    let source = row["canonical_body"].as_str().unwrap();
+    let project = |text: &str| callable_source::project_with_imports(&package, signature.clone(), text, &imports);
+    let prefix = r#"&b"llmlang-spg-content/v1\0{\"content\":"[..]"#;
+    assert_eq!(source.matches(prefix).count(), 1);
+    let with = |input: &str| project(&source.replace(prefix, input));
+    let original = project(source)?;
+    assert_eq!(original, with(r#"b"llmlang-spg-content/v1\x00{\"content\":""#)?);
+    let all: Vec<u8> = (0..=255).collect();
+    let escaped: String = all.iter().map(|b| format!("\\x{b:02x}")).collect();
+    let whole = format!("b\"{escaped}\"");
+    for (input, expected) in [
+        (r#"b"""#, b"".as_slice()),
+        (r#"b"\0\xff\"\\\r\n\t\x00""#, b"\0\xff\"\\\r\n\t\0"),
+        (r##"br#"\0"#"##, br"\0"),
+        ("b\"ab\\\n   cd\"", b"abcd"),
+        (whole.as_str(), all.as_slice()),
+    ] {
+        let body = with(input)?;
+        assert_eq!(body, with(&format!("&({input})[..]"))?);
+        let Statement::Let { initializer: Expression::PackageCall { arguments, .. }, .. } = &body.statements[0]
+        else {
+            panic!("missing byte vector initializer");
+        };
+        assert_eq!(
+            arguments,
+            &[Expression::ByteString { bytes: expected.to_vec(), length: expected.len() as u64 }]
+        );
+    }
+    for invalid in [
+        r#""x""#,
+        r#"c"x""#,
+        "b'x'",
+        r#"b"x"u8"#,
+        r#"b"\xGG""#,
+        r#"#[cfg(test)] (b"x")"#,
+        r#"&mut b"x"[..]"#,
+        r#"&b"x"[..1]"#,
+        r#"&b"x"[0..]"#,
+        r#"&b"x"[..=0]"#,
+        r#"b"x"[..]"#,
+    ] {
+        assert!(with(invalid).is_err(), "{invalid}");
+    }
+    assert!(project(&source.replace("(material, content)", r#"(b"", content)"#)).is_err());
+    assert!(project(&source.replace("let mut material", "#[cfg(any())] let mut material")).is_err());
+    let hash = original.body_hash().map_err(validation)?;
+    let block: syn::Block = syn::parse_str(source).map_err(validation)?;
+    let hash_for =
+        |body: syn::Block| project(&body.to_token_stream().to_string())?.body_hash().map_err(validation);
+    assert_eq!(hash_for(block.clone())?, hash);
+    let mut swapped = block.clone();
+    swapped.stmts.swap(1, 3);
+    let mut fewer = block.clone();
+    fewer.stmts.remove(2);
+    let mut extra = block.clone();
+    extra.stmts.insert(2, block.stmts[2].clone());
+    for changed in [swapped, fewer, extra] {
+        assert_ne!(hash_for(changed)?, hash);
+    }
+    assert_ne!(with(&prefix.replace(r"\0", r"\x01"))?.body_hash().map_err(validation)?, hash);
     Ok(())
 }

@@ -1,6 +1,6 @@
-//! U018 evidence for two private ByteSlice validators and a path helper. Lower the published
-//! entry point with its real dependencies. No synthetic export or binding
-//! exposes either helper.
+//! U018 evidence for private ByteSlice validators and vector helpers.
+//! Lower the published entry point with its real dependencies. No
+//! synthetic export or binding exposes any helper.
 use super::{
     changes, native,
     native_projection::{hashes, shipped, PACKAGES},
@@ -250,15 +250,20 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
             Ok((id.to_owned(), hashes(package, id, &old)?))
         })
         .collect::<Result<BTreeMap<_, _>>>()?;
-    let id = super::bootstrap_path::PATH;
-    let old = super::bootstrap_path::historical(package, &bootstrap)?;
-    let row = &package.tables["functions"][id];
-    let candidate = super::callable_source::project_with_imports(
-        package, package.function_signature(row).map_err(validation)?,
-        row["canonical_body"].as_str().ok_or_else(|| validation("missing path source"))?,
-        &super::bootstrap_calls::byte_vectors(package)?,
-    )?;
-    pairs.insert(id.into(), (old.body_hash().map_err(validation)?, candidate.body_hash().map_err(validation)?));
+    let imports = super::bootstrap_calls::byte_vectors(package)?;
+    for id in [super::bootstrap_path::PATH, super::bootstrap_path::CONTENT, super::bootstrap_profile::PROFILE] {
+        let item = emitted(&file, native::source_symbol(id))?;
+        let old = super::bootstrap_path::historical(package, &bootstrap, id, item)?;
+        let row = &package.tables["functions"][id];
+        let candidate = super::callable_source::project_with_imports(
+            package,
+            package.function_signature(row).map_err(validation)?,
+            row["canonical_body"].as_str().ok_or_else(|| validation("missing vector helper source"))?,
+            &imports,
+        )?;
+        pairs
+            .insert(id.into(), (old.body_hash().map_err(validation)?, candidate.body_hash().map_err(validation)?));
+    }
     Ok(pairs)
 }
 
@@ -266,12 +271,18 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
 fn shipped_private_validators_agree() -> Result<()> {
     let package = Server::load_snapshot(&Path::new(PACKAGES).join(OWNER))?.0.package();
     let pairs = compare(&package)?;
-    assert_eq!(pairs.len(), 3);
+    assert_eq!(pairs.len(), 5);
+    assert_eq!(
+        pairs[super::bootstrap_profile::PROFILE].0,
+        "8db1894597ab92c895d80ac4c2d43d615e4a1d151e5f07a905a77d7c57d2568b"
+    );
+    assert_eq!(
+        pairs[super::bootstrap_path::CONTENT].0,
+        "8f948f5a36f751ca308de597fe10a099518cd11189ae01645269e1c76eb5a02e"
+    );
     for (id, (old, new)) in pairs {
         assert_eq!(old, new, "{id}");
-        if id == super::bootstrap_path::PATH {
-            println!("framing path {id} historical {old} candidate {new}");
-        }
+        println!("framing helper {id} historical {old} candidate {new}");
     }
     Ok(())
 }

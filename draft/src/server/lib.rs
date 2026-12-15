@@ -57,6 +57,8 @@ mod bootstrap_calls;
 #[cfg(test)]
 mod bootstrap_path;
 #[cfg(test)]
+mod bootstrap_profile;
+#[cfg(test)]
 mod balance_projection;
 mod native_region;
 mod native_constant;

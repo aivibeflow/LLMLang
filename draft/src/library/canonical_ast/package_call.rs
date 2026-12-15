@@ -215,6 +215,85 @@ mod tests {
     }
 
     #[test]
+    fn shared_byte_strings_keep_the_exact_bytes_type_and_length() {
+        let body = |bytes: &[u8]| {
+            let mut ast = clone_body();
+            ast["body"]["statements"][0]["value"]["arguments"][0] =
+                json!({"kind":"byte_string", "length":bytes.len(), "bytes":bytes});
+            ast
+        };
+        let all: Vec<u8> = (0..=255).collect();
+        let whole = body(&all);
+        let hash = body_hash(&whole).unwrap();
+        assert_ne!(hash, body_hash(&body(&all[..255])).unwrap());
+        assert_ne!(body_hash(&body(&all[..255])).unwrap(), body_hash(&body(&all[1..])).unwrap());
+        assert_ne!(body_hash(&body(&[])).unwrap(), body_hash(&body(&[0])).unwrap());
+        for (field, value) in [
+            ("length", json!(255)),
+            ("length", json!(257)),
+            ("length", json!(-1)),
+            ("bytes", json!(vec![256; 256])),
+            ("bytes", json!(vec![-1; 256])),
+            ("bytes", json!("00ff")),
+            ("element", json!("i8")),
+        ] {
+            let mut forged = whole.clone();
+            forged["body"]["statements"][0]["value"]["arguments"][0][field] = value;
+            assert!(body_hash(&forged).is_err(), "{field}");
+        }
+        // The special adaptation cannot supply a return or a mutable receiver.
+        let mut plain = whole.clone();
+        plain["body"]["result"] = json!("Sequence<U8>");
+        plain["body"]["statements"][0]["value"] = whole["body"]["statements"][0]["value"]["arguments"][0].clone();
+        assert!(body_hash(&plain).is_err());
+        let mut forged = whole.clone();
+        let call = &mut forged["body"]["statements"][0]["value"];
+        let pin = "1c868a1b9c782b1736a53640039707febbb1019c304390a71cac47c544fe0fb0";
+        let contract = "c1a92bcb814947fea9a792e3da58c59f46d457ea22f7cb3419f28fca68a4a08c";
+        let reference = PackageCall {
+            package_slot: "stdlib".into(),
+            qualified_interface: "stdlib.extend_from_slice".into(),
+            required_interface_hash: interface_hash("stdlib.extend_from_slice", contract, pin).unwrap(),
+            required_contract_hash: contract.into(),
+            function_signature_hash: pin.into(),
+        };
+        call["reference"] = json!(reference);
+        call["signature"] = json!(PackageCallSignature::byte_vector(&reference).unwrap());
+        call["arguments"] = json!([call["arguments"][0], {"kind":"binding","id":0}]);
+        forged["body"]["statements"][0]["kind"] = json!("discard");
+        forged["body"]["result"] = json!("Sequence<U8>");
+        forged["body"]["statements"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!({"kind":"return","value":{"kind":"binding","id":0}}));
+        assert!(body_hash(&forged).unwrap_err().to_string().contains("invalid byte vector argument or borrow"));
+    }
+
+    #[test]
+    fn indexed_vector_reads_require_the_original_clone() {
+        let clone = clone_body()["body"]["statements"][0]["value"].clone();
+        let mut ast = json!({"encoding_version":1, "body":{
+            "parameters":["Sequence<U8>", "Vector<U8>"], "result":"u8",
+            "statements":[
+                {"kind":"let", "id":2, "ty":"Vector<U8>", "initializer":clone},
+                {"kind":"return","value":{"kind":"index","base":{"kind":"binding","id":2},
+                    "index":{"kind":"integer","ty":"usize","value":"0"}}},
+            ]
+        }});
+        body_hash(&ast).unwrap();
+        let mut wrong = ast.clone();
+        wrong["body"]["statements"][1]["value"]["base"]["id"] = json!(1);
+        assert!(body_hash(&wrong).unwrap_err().to_string().contains("indexed read"));
+        ast["body"]["statements"].as_array_mut().unwrap().insert(
+            1,
+            json!({
+                "kind":"assign","place":{"kind":"local","id":2}, "value":{"kind":"binding","id":1}
+            }),
+        );
+        assert!(body_hash(&ast).unwrap_err().to_string().contains("replace a cloned byte vector"));
+    }
+
+    #[test]
     fn comparison_does_not_admit_specialization_into_a_unified_package() {
         let manifest = crate::Manifest {
             language_version: crate::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),

@@ -159,19 +159,34 @@ and their remaining fields are as follows.
 | `stdlib.to_vec` — `<T>(value: CloneSequence<T>) -> Vector<T>` | `Sequence<U8>` | `shared` | `Vector<U8>` |
 | `stdlib.extend_from_slice` — `<T>(output: MutVector<T>, source: CloneSequence<T>) -> Unit` | `&mut Vector<U8>`, `Sequence<U8>` | `exclusive`, `shared` | `Unit` |
 
-Arguments are lexical bindings. The shared argument reborrows the
-entire byte slice, including when the input already has a shared type.
-The first call creates an owned vector. The second temporarily borrows
-a mutable owned vector exclusively and reads the other slice through
-a shared borrow. The historical local annotation `Vec<u8>` is accepted
-only on the clone initializer in this projection. The caller returns
-the same owned vector after the append.
+A shared input may be a lexical binding or a complete byte string.
+The first call clones the full shared input into an owned vector.
+The second borrows a mutable owned binding exclusively and reads the
+other input through a shared borrow. Every append and its position in
+the statement sequence contribute to BodyHash, including repeated
+uses of the same interface.
 
-Other elements, byte strings, partial slices and implicit conversions
-remain outside this comparison. Both unified package admission and
-scalar lowering reject these specialized calls. Equivalence of this
-caller leaves verification of the generic provider bodies, allocator
-and runtime as separate obligations.
+The `byte_string` expression carries mandatory `length` (an unsigned
+64-bit byte count) and `bytes` (an ordered list of U8 values). The
+count must equal the list length. The node fixes the element type to
+U8 even for an empty list. Only a shared input of the two specialized
+calls can consume it. For example, `b"\0\xff"` and `&b"\x00\xff"[..]`
+both yield `{"kind":"byte_string","length":2,"bytes":[0,255]}`.
+Decode ordinary escapes and raw byte strings according to the source
+grammar. Preserve embedded and trailing zeroes without text conversion,
+normalization or an implicit terminator. The ordinary array literal
+still requires at least one element.
+
+The historical local annotation `Vec<u8>` is accepted only on the
+clone initializer. An indexed byte read requires a Usize index and
+the active local bound directly to the clone. Replacing that binding
+is outside this comparison. The profile matcher checks its bound before
+the read and preserves both the input and comparison cursors.
+
+Other elements, partial slices and implicit conversions remain outside
+this comparison. Both unified package admission and scalar lowering
+reject these specialized calls. Verification of the generic providers,
+allocator and runtime remains separate.
 
 ## SIMD and register assembly family (005)
 

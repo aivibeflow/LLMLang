@@ -2248,6 +2248,15 @@ implementation and version independently of the caller's BodyHash.
 These comparisons leave generic package calls outside unified package
 admission and scalar lowering.
 
+For those two calls a complete byte string can supply the shared
+input. The canonical `byte_string` carries the exact byte count and
+ordered U8 values, including zeroes and the empty sequence. Equivalent
+escapes and a full shared view of the same literal have one identity.
+Preserve every repeated append in source order. Indexed vector reads
+in this comparison require the local bound to the original byte clone.
+Other element types, partial views and mutable views of literals
+remain outside this comparison.
+
 The current unified canonical AST codec limits the envelope to 36
 child edges from its root. The ordinary logical column budget remains
 24 edges. The extended budget in Content Hash calculation requires an

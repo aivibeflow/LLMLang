@@ -1401,6 +1401,9 @@ pub enum Expression {
     /// noncanonical x87 word pair, so those patterns fail closed.
     FloatLiteral { ty: FloatType, bits: FloatLiteralBits },
     Binding { id: u32 },
+    /// The exact bytes of a complete shared U8 input to a byte vector
+    /// call. Its element type is intrinsic even for an empty literal.
+    ByteString { length: u64, bytes: Vec<u8> },
     DirectCall { reference: DirectCall, signature: ScalarCallSignature, arguments: Vec<Expression> },
     PackageCall { reference: PackageCall, signature: PackageCallSignature, arguments: Vec<Expression> },
     LayoutQuery { reference: ExactLayoutQuery },
@@ -2103,7 +2106,7 @@ fn expr_contains_from_fn(expr: &Expression) -> bool {
         Expression::Bool { .. } | Expression::I64 { .. } | Expression::Integer { .. }
         | Expression::FloatLiteral { .. } | Expression::Binding { .. }
         | Expression::DirectCall { .. } | Expression::PackageCall { .. }
-        | Expression::LayoutQuery { .. } | Expression::U128 { .. }
+        | Expression::LayoutQuery { .. } | Expression::U128 { .. } | Expression::ByteString { .. }
         | Expression::OptionNone { .. }
         | Expression::None { .. } => false,
         Expression::PrimitiveCall { operand, .. } => {
@@ -2218,6 +2221,7 @@ pub enum AuthoredExpression {
     /// format's canonical bits.
     FloatLiteral { ty: FloatType, value: String },
     Name(String),
+    ByteString(Vec<u8>),
     DirectCall { reference: DirectCall, signature: ScalarCallSignature, arguments: Vec<AuthoredExpression> },
     PackageCall { reference: PackageCall, signature: PackageCallSignature, arguments: Vec<AuthoredExpression> },
     LayoutQuery { reference: ExactLayoutQuery },
@@ -2531,6 +2535,9 @@ pub(crate) const TEMPORARY_ID_BASE: u32 = 1 << 31;
 struct BindingIds {
     user: u32,
     temporary: u32,
+    // Validation only. IDs are never reused. A vector read also needs
+    // the binding to be active and typed as an owned byte vector.
+    cloned_vectors: BTreeSet<u32>,
 }
 
 fn next_id(next: &mut BindingIds) -> Result<u32> {
@@ -2571,6 +2578,10 @@ fn normalize_expr(
         AuthoredExpression::Name(name) => Expression::Binding {
             id: scopes.iter().rev().find_map(|scope| scope.get(name)).copied()
                 .ok_or_else(|| invalid("unresolved lexical binding"))?,
+        },
+        AuthoredExpression::ByteString(bytes) => Expression::ByteString {
+            length: bytes.len() as u64,
+            bytes: bytes.clone(),
         },
         AuthoredExpression::PackageCall { reference, signature, arguments } => Expression::PackageCall {
             reference: reference.clone(),
@@ -3596,7 +3607,7 @@ fn is_value_read(expr: &AuthoredExpression) -> bool {
             | AuthoredExpression::I64(_)
             | AuthoredExpression::Integer { .. }
             | AuthoredExpression::FloatLiteral { .. }
-            | AuthoredExpression::U128 { .. }
+            | AuthoredExpression::U128 { .. } | AuthoredExpression::ByteString(_)
             | AuthoredExpression::Name(_)
     )
 }
@@ -3613,7 +3624,7 @@ fn authored_operands(expr: &AuthoredExpression) -> Vec<&AuthoredExpression> {
         | AuthoredExpression::I64(_)
         | AuthoredExpression::Integer { .. }
         | AuthoredExpression::FloatLiteral { .. }
-        | AuthoredExpression::U128 { .. }
+        | AuthoredExpression::U128 { .. } | AuthoredExpression::ByteString(_)
         | AuthoredExpression::LayoutQuery { .. }
         | AuthoredExpression::OptionNone { .. }
         | AuthoredExpression::None { .. } => Vec::new(),
@@ -3916,14 +3927,22 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
             Ok(BodyType::Float(*ty))
         }
         Expression::Binding { id } => active.get(id).cloned().ok_or_else(|| invalid("binding outside lexical scope")),
+        Expression::ByteString { .. } => Err(invalid("a byte string requires a shared byte vector argument")),
         Expression::PackageCall { reference, signature, arguments } => {
             reference.validate()?;
             let PackageCallSignature::Scalar(signature) = signature else {
-                if !arguments.iter().all(|arg| matches!(arg, Expression::Binding { .. })) {
-                    return Err(invalid("a byte vector specialization requires binding arguments"));
-                }
-                let actual = arguments.iter().map(|arg| expr_type(arg, active, next))
-                    .collect::<Result<Vec<_>>>()?;
+                // Only these calls adapt a byte string to a full shared view.
+                // check_instance checks each role, including the receiver.
+                let actual = arguments.iter().map(|arg| match arg {
+                    Expression::Binding { .. } => expr_type(arg, active, next),
+                    Expression::ByteString { length, bytes } if *length == bytes.len() as u64 =>
+                        Ok(BodyType::Sequence {
+                            element: Box::new(BodyType::Scalar(ScalarType::U8)),
+                            role: BorrowRole::Shared,
+                        }),
+                    Expression::ByteString { .. } => Err(invalid("byte string length mismatch")),
+                    _ => Err(invalid("expected a binding or a complete byte string")),
+                }).collect::<Result<Vec<_>>>()?;
                 return signature.check_instance(reference, &actual);
             };
             if matches!(reference.qualified_interface.as_str(), "stdlib.to_vec" | "stdlib.extend_from_slice")
@@ -4320,6 +4339,10 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
             }
             match base_type {
                 BodyType::Sequence { element, .. } | BodyType::Array { element, .. } => Ok(*element),
+                BodyType::Owner { element, kind: OwnerKind::Vector, borrow: OwnerBorrow::Owned }
+                    if *element == BodyType::Scalar(ScalarType::U8)
+                        && matches!(base.as_ref(), Expression::Binding { id } if next.cloned_vectors.contains(id)) =>
+                    Ok(*element),
                 _ => Err(invalid("an indexed read requires a sequence or array base")),
             }
         }
@@ -4977,7 +5000,7 @@ fn expr_contains_record_form(expr: &Expression) -> bool {
         | Expression::FloatLiteral { .. }
         | Expression::Binding { .. }
         | Expression::LayoutQuery { .. }
-        | Expression::U128 { .. } => false,
+        | Expression::U128 { .. } | Expression::ByteString { .. } => false,
         Expression::PrimitiveCall { operand, .. } => {
             operand.as_deref().is_some_and(expr_contains_record_form)
         }
@@ -5081,7 +5104,7 @@ fn expr_contains_sum_form(expr: &Expression) -> bool {
         | Expression::FloatLiteral { .. }
         | Expression::Binding { .. }
         | Expression::LayoutQuery { .. }
-        | Expression::U128 { .. } => false,
+        | Expression::U128 { .. } | Expression::ByteString { .. } => false,
         Expression::PrimitiveCall { operand, .. } => {
             operand.as_deref().is_some_and(expr_contains_sum_form)
         }
@@ -5297,7 +5320,7 @@ impl BoundaryFacts {
             | Expression::FloatLiteral { .. }
             | Expression::Binding { .. }
             | Expression::LayoutQuery { .. }
-            | Expression::U128 { .. }
+            | Expression::U128 { .. } | Expression::ByteString { .. }
             | Expression::None { .. }
             | Expression::OptionNone { .. } => {}
             Expression::PrimitiveCall { operand, .. } => {
@@ -5557,7 +5580,7 @@ fn check_expression_type_variables(expr: &Expression) -> Result<()> {
         }
         Expression::Bool { .. } | Expression::I64 { .. } | Expression::Integer { .. }
         | Expression::FloatLiteral { .. } | Expression::Binding { .. }
-        | Expression::LayoutQuery { .. } | Expression::U128 { .. }
+        | Expression::LayoutQuery { .. } | Expression::U128 { .. } | Expression::ByteString { .. }
         | Expression::OptionNone { .. } | Expression::CpuSupports { .. } => Ok(()),
     }
 }
@@ -5716,7 +5739,7 @@ fn check_try_context(
         | Expression::FloatLiteral { .. }
         | Expression::Binding { .. }
         | Expression::LayoutQuery { .. }
-        | Expression::U128 { .. }
+        | Expression::U128 { .. } | Expression::ByteString { .. }
         | Expression::None { .. }
         | Expression::OptionNone { .. } => Ok(()),
         Expression::PrimitiveCall { operand, .. } => match operand {
@@ -6016,7 +6039,7 @@ impl ClosureBindingScan {
             | Expression::Integer { .. }
             | Expression::FloatLiteral { .. }
             | Expression::LayoutQuery { .. }
-            | Expression::U128 { .. }
+            | Expression::U128 { .. } | Expression::ByteString { .. }
             | Expression::None { .. }
             | Expression::OptionNone { .. } => {}
             Expression::PrimitiveCall { operand, .. } => {
@@ -6217,7 +6240,7 @@ fn closure_position(expr: &Expression, discarded: bool) -> Result<()> {
         | Expression::FloatLiteral { .. }
         | Expression::Binding { .. }
         | Expression::LayoutQuery { .. }
-        | Expression::U128 { .. }
+        | Expression::U128 { .. } | Expression::ByteString { .. }
         | Expression::None { .. }
         | Expression::OptionNone { .. } => Ok(()),
         Expression::PrimitiveCall { operand, .. } => match operand {
@@ -6512,6 +6535,14 @@ fn validate_block(
                     return Err(invalid("noncanonical or mistyped local binding"));
                 }
                 check_try_context(initializer, active, next, result)?;
+                // A validated specialized package call with a non-unit
+                // result is the U8 clone. Keep parameter and allocation
+                // reads outside this comparison.
+                if matches!(initializer, Expression::PackageCall {
+                    reference, signature: PackageCallSignature::Specialized { .. }, ..
+                } if reference.qualified_interface == "stdlib.to_vec") {
+                    next.cloned_vectors.insert(*id);
+                }
                 active.insert(*id, ty.clone());
                 local.push(*id);
             }
@@ -6718,6 +6749,9 @@ fn validate_block(
             }
             Statement::Assign { place, value } => {
                 let place_type = match place {
+                    Place::Local { id } if next.cloned_vectors.contains(id) => {
+                        return Err(invalid("cannot replace a cloned byte vector in this projection"));
+                    }
                     Place::Local { id } => active.get(id).cloned().ok_or_else(|| {
                         invalid("assignment to a local that is not in scope")
                     })?,

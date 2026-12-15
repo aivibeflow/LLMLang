@@ -1671,6 +1671,7 @@ pub(crate) mod canonical_ast_tests {
             | Expression::FloatFromBits { .. } | Expression::F80FromWords { .. }
             | Expression::F80SignExponent { .. } | Expression::F80Significand { .. }
             | Expression::WordCast { .. } | Expression::U128 { .. }
+            | Expression::ByteString { .. }
             | Expression::F80FromInteger { .. } | Expression::F80ToInteger { .. }
             | Expression::Ok { .. } | Expression::Err { .. }
             | Expression::Try { .. }

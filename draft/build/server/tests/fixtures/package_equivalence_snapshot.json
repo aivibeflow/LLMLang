@@ -204,7 +204,7 @@
     },
     {
       "callable_probe": {
-        "diagnostic": "callable body line 4, column 58: stdlib.to_vec requires a complete named input"
+        "diagnostic": "callable body line 5, column 19: expression outside the callable-source fragment"
       },
       "impl_hash": "0fbbeeabeabd11017d2640e4bb32e29928d3ea0554ce2b1513a63c31b33b9f36",
       "package": "packages/bootstrap_spg_framing",
@@ -605,13 +605,10 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
-      "callable_probe": {
-        "diagnostic": "callable body line 5, column 48: stdlib.to_vec requires a complete named input"
-      },
       "impl_hash": "2746b7f7ab91c46b0a6514a5f98111844ca5bfc2fe04259bfdbf20932e7291bc",
       "package": "packages/bootstrap_spg_framing",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "274f5079a6211ebd4853368db88f6d55c4f7c68df7005d4de13147607e685679",
@@ -738,7 +735,7 @@
     },
     {
       "callable_probe": {
-        "diagnostic": "callable body line 3, column 39: stdlib.to_vec requires a complete named input"
+        "diagnostic": "callable body line 5, column 5: resolved interface stdlib.push_value is outside the candidate package"
       },
       "impl_hash": "3043a4251fe920bc498ddd6bcf26ada5b64ddfbcca30211b767f190477c79d72",
       "package": "packages/bootstrap_spg_framing",
@@ -923,13 +920,10 @@
       "status": "EQUIVALENT"
     },
     {
-      "callable_probe": {
-        "diagnostic": "callable body line 5, column 39: stdlib.to_vec requires a complete named input"
-      },
       "impl_hash": "3c7d8a242c587b1f459453af53ba31654cf4b4e4831f6639eb3ea019d4b92f1d",
       "package": "packages/bootstrap_spg_framing",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "3d222642a05ffc922e7db6910618bd28ed733bf305325e7a2187452ba6670842",
@@ -1140,7 +1134,7 @@
     },
     {
       "callable_probe": {
-        "diagnostic": "callable body line 4, column 31: stdlib.to_vec requires a complete named input"
+        "diagnostic": "callable body line 6, column 9: a for pattern binds the element or discards it"
       },
       "impl_hash": "460809f3182e3456dfe3dacf05f6f75cfd3cdef5c69896a7bf492441d1a4c0db",
       "package": "packages/bootstrap_rust_compiller",
@@ -1320,7 +1314,7 @@
     },
     {
       "callable_probe": {
-        "diagnostic": "callable body line 3, column 59: stdlib.to_vec requires a complete named input"
+        "diagnostic": "callee signature is outside the scalar call surface"
       },
       "impl_hash": "4e81c13c83189babc8eec09880990a1c84d7bca0e584f50cf8131cc56a1c3e9a",
       "package": "packages/bootstrap_spg_framing",
@@ -1368,7 +1362,7 @@
     },
     {
       "callable_probe": {
-        "diagnostic": "callable body line 4, column 58: stdlib.to_vec requires a complete named input"
+        "diagnostic": "callable body line 5, column 19: expression outside the callable-source fragment"
       },
       "impl_hash": "511e67e98575eefc489ce9ea3fa2beeb8730faf80ee4dcd915c58c521a4567a7",
       "package": "packages/bootstrap_spg_framing",
@@ -1572,7 +1566,7 @@
     },
     {
       "callable_probe": {
-        "diagnostic": "callable body line 3, column 37: stdlib.to_vec requires a complete named input"
+        "diagnostic": "callee signature is outside the scalar call surface"
       },
       "impl_hash": "5afdaf521125f45334465401962548574ecb08fed2642580764b07f167987c37",
       "package": "packages/bootstrap_spg_framing",
@@ -1902,7 +1896,7 @@
     },
     {
       "callable_probe": {
-        "diagnostic": "callable body line 4, column 58: stdlib.to_vec requires a complete named input"
+        "diagnostic": "callable body line 5, column 19: expression outside the callable-source fragment"
       },
       "impl_hash": "6ec7526b361df0cad58bdd6a350814334d4e02b98e0ff25e43afc42c69525b3d",
       "package": "packages/bootstrap_spg_framing",
@@ -2217,7 +2211,7 @@
     },
     {
       "callable_probe": {
-        "diagnostic": "callable body line 4, column 58: stdlib.to_vec requires a complete named input"
+        "diagnostic": "callable body line 5, column 19: expression outside the callable-source fragment"
       },
       "impl_hash": "8004ea00af9376696ddb97a1fee110d4542e400ea646e36dbc8674966e33e3f9",
       "package": "packages/bootstrap_spg_framing",
@@ -2352,7 +2346,7 @@
     },
     {
       "callable_probe": {
-        "diagnostic": "callable body line 4, column 58: stdlib.to_vec requires a complete named input"
+        "diagnostic": "callable body line 5, column 19: expression outside the callable-source fragment"
       },
       "impl_hash": "877d265053498029f6b2e3b1a661ab31fc84e0d6576ade70ad894098e544b133",
       "package": "packages/bootstrap_spg_framing",
@@ -2640,7 +2634,7 @@
     },
     {
       "callable_probe": {
-        "diagnostic": "callable body line 4, column 58: stdlib.to_vec requires a complete named input"
+        "diagnostic": "callable body line 5, column 19: expression outside the callable-source fragment"
       },
       "impl_hash": "970249afa0cc164d0e6f6d4d260c991fb473a52f76d3c1ec86bb5eaa5802bc2d",
       "package": "packages/bootstrap_spg_framing",
@@ -2898,7 +2892,7 @@
     },
     {
       "callable_probe": {
-        "diagnostic": "callable body line 4, column 58: stdlib.to_vec requires a complete named input"
+        "diagnostic": "callable body line 5, column 19: expression outside the callable-source fragment"
       },
       "impl_hash": "a81e2688e986d4fb3f5e6231acfa386e11533b524aba594566cc6382cc368852",
       "package": "packages/bootstrap_spg_framing",
@@ -2958,7 +2952,7 @@
     },
     {
       "callable_probe": {
-        "diagnostic": "callable body line 4, column 38: stdlib.extend_from_slice requires a complete named input"
+        "diagnostic": "callee signature is outside the scalar call surface"
       },
       "impl_hash": "ac8883388387438586d43ffdf1d6ab50231e77fefd8ca85e1fad7252c553d65c",
       "package": "packages/bootstrap_spg_framing",
@@ -3003,7 +2997,7 @@
     },
     {
       "callable_probe": {
-        "diagnostic": "callable body line 3, column 48: stdlib.to_vec requires a complete named input"
+        "diagnostic": "callee signature is outside the scalar call surface"
       },
       "impl_hash": "af32827c4a2dd1904dd9ac1543d6644323cd976dca46fa8792168c944b739bed",
       "package": "packages/bootstrap_spg_framing",
@@ -3018,7 +3012,7 @@
     },
     {
       "callable_probe": {
-        "diagnostic": "callable body line 6, column 31: stdlib.to_vec requires a complete named input"
+        "diagnostic": "callable body line 19, column 9: only calls, awaits and closures are admitted as discarded statements"
       },
       "impl_hash": "af528ad2a9d1134944965f1a5040bfc6db6fd4438b9e45e8567ccc2b98d6d2fb",
       "package": "packages/bootstrap_spg_framing",
@@ -3246,7 +3240,7 @@
     },
     {
       "callable_probe": {
-        "diagnostic": "callable body line 5, column 31: stdlib.to_vec requires a complete named input"
+        "diagnostic": "callee signature is outside the scalar call surface"
       },
       "impl_hash": "b8c5dde532656b215296d3a723dc23e79da411f3a7c0120250274e8c43185498",
       "package": "packages/bootstrap_spg_framing",
@@ -3837,7 +3831,7 @@
     },
     {
       "callable_probe": {
-        "diagnostic": "callable body line 5, column 31: stdlib.to_vec requires a complete named input"
+        "diagnostic": "callee signature is outside the scalar call surface"
       },
       "impl_hash": "dcba8f545356617dc53d8d631976fdd9ccb253e58e0bc81ba1e3c11504fd0e34",
       "package": "packages/bootstrap_spg_framing",
@@ -3927,7 +3921,7 @@
     },
     {
       "callable_probe": {
-        "diagnostic": "callable body line 4, column 58: stdlib.to_vec requires a complete named input"
+        "diagnostic": "callable body line 5, column 19: expression outside the callable-source fragment"
       },
       "impl_hash": "e2c7a5f268e8edd90d5ef82444f6c88853fee71124074b6cd5c3eeed6a3539ba",
       "package": "packages/bootstrap_spg_framing",
@@ -4194,7 +4188,7 @@
     },
     {
       "callable_probe": {
-        "diagnostic": "callable body line 4, column 58: stdlib.to_vec requires a complete named input"
+        "diagnostic": "callable body line 5, column 19: expression outside the callable-source fragment"
       },
       "impl_hash": "f3e694fc1aa6ad3ea887f2b4cec91a748f38460ad4edbe0246f1fed9909e4178",
       "package": "packages/bootstrap_spg_framing",
@@ -4233,7 +4227,7 @@
     },
     {
       "callable_probe": {
-        "diagnostic": "callable body line 3, column 35: stdlib.to_vec requires a complete named input"
+        "diagnostic": "callee signature is outside the scalar call surface"
       },
       "impl_hash": "f6045add4c817073f1fa4da5e1ed56e5131d2efe516fb486d51604c821f3aa76",
       "package": "packages/bootstrap_spg_framing",
@@ -4290,7 +4284,7 @@
     },
     {
       "callable_probe": {
-        "diagnostic": "callable body line 4, column 58: stdlib.to_vec requires a complete named input"
+        "diagnostic": "callable body line 5, column 19: expression outside the callable-source fragment"
       },
       "impl_hash": "f899d4d0f546ef147a542a47e810b045afe3d1ac9988d143f0e9d284b5b8c26a",
       "package": "packages/bootstrap_spg_framing",

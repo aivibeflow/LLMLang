@@ -415,7 +415,7 @@ impl Lower<'_> {
                     let Some(init) = &local.init else {
                         return Err(diagnostic(local.span(), "binding requires an initializer"));
                     };
-                    if init.diverge.is_some() {
+                    if !local.attrs.is_empty() || init.diverge.is_some() {
                         return Err(diagnostic(local.span(), "unsupported binding form"));
                     }
                     // `let [mut] name [: Type] = initializer;`
@@ -1241,6 +1241,12 @@ impl Lower<'_> {
         }
         let element = match base_type {
             BodyType::Sequence { element, .. } | BodyType::Array { element, .. } => *element,
+            // The canonical checker also requires the resolved local to
+            // originate at the byte vector clone.
+            BodyType::Owner { element, kind: OwnerKind::Vector, borrow: OwnerBorrow::Owned }
+                if self.imports.contains_key("stdlib.to_vec")
+                    && matches!(base, AuthoredExpression::Name(_))
+                    && *element == BodyType::Scalar(ScalarType::U8) => *element,
             _ => return Err(diagnostic(indexed.expr.span(),
                 "an indexed read requires a sequence or array base")),
         };
@@ -1671,9 +1677,16 @@ impl Lower<'_> {
         }
         let mut arguments = Vec::new();
         for ((argument, parameter), role) in call.args.iter().zip(parameters).zip(argument_roles) {
-            let Expr::Path(path) = unparenthesized(argument) else {
+            let argument = unparenthesized(argument);
+            if *role == ArgumentRole::Shared {
+                if let Some(bytes) = shared_byte_string(argument) {
+                    arguments.push(AuthoredExpression::ByteString(bytes));
+                    continue;
+                }
+            }
+            let Expr::Path(path) = argument else {
                 return Err(diagnostic(argument.span(), format!(
-                    "{} requires a complete named input", reference.qualified_interface)));
+                    "{} requires a binding or complete shared byte string", reference.qualified_interface)));
             };
             let name = self.binding_path(path)?;
             let slot = self.slot(&name).ok_or_else(|| diagnostic(argument.span(), "unbound byte vector input"))?;
@@ -2500,10 +2513,35 @@ fn arithmetic(operator: &BinOp) -> Result<FloatOperator> {
     })
 }
 
+/// The native call reborrows the full slice in either spelling. Decode
+/// the literal as bytes, without interpreting them as UTF-8 or C text.
+fn shared_byte_string(expr: &Expr) -> Option<Vec<u8>> {
+    let literal = match expr {
+        Expr::Reference(r) if r.attrs.is_empty() && r.mutability.is_none() => {
+            let Expr::Index(i) = unparenthesized(&r.expr) else { return None };
+            let Expr::Range(range) = unparenthesized(&i.index) else { return None };
+            if !i.attrs.is_empty() || !range.attrs.is_empty()
+                || range.start.is_some() || range.end.is_some()
+                || !matches!(range.limits, syn::RangeLimits::HalfOpen(_))
+            {
+                return None;
+            }
+            unparenthesized(&i.expr)
+        }
+        other => other,
+    };
+    match literal {
+        Expr::Lit(syn::ExprLit { attrs, lit: Lit::ByteStr(bytes) })
+            if attrs.is_empty() && bytes.suffix().is_empty() => Some(bytes.value()),
+        _ => None,
+    }
+}
+
 fn unparenthesized(expr: &Expr) -> &Expr {
     match expr {
-        Expr::Paren(wrapped) => unparenthesized(&wrapped.expr),
-        Expr::Group(wrapped) => unparenthesized(&wrapped.expr),
+        // Conditional attributes can remove a call site or change its input.
+        Expr::Paren(wrapped) if wrapped.attrs.is_empty() => unparenthesized(&wrapped.expr),
+        Expr::Group(wrapped) if wrapped.attrs.is_empty() => unparenthesized(&wrapped.expr),
         expr => expr,
     }
 }
@@ -2961,6 +2999,7 @@ fn collect_outer_references_expr(
         | AuthoredExpression::Integer { .. }
         | AuthoredExpression::FloatLiteral { .. }
         | AuthoredExpression::U128 { .. }
+        | AuthoredExpression::ByteString(_)
         | AuthoredExpression::LayoutQuery { .. }
         | AuthoredExpression::OptionNone { .. }
         | AuthoredExpression::None { .. }

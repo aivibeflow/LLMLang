@@ -268,6 +268,7 @@ fn expression(expr: &Expression, parameters: &[String]) -> Result<Value> {
         Expression::LogicalNot { .. } => return Err(unsupported("logical_not")),
         Expression::WordCast { .. } => return Err(unsupported("word_cast")),
         Expression::U128 { .. } => return Err(unsupported("u128")),
+        Expression::ByteString { .. } => return Err(unsupported("byte_string")),
         Expression::F80FromInteger { .. } => return Err(unsupported("f80_from_integer")),
         Expression::F80ToInteger { .. } => return Err(unsupported("f80_to_integer")),
         Expression::SomeInteger { .. } => return Err(unsupported("some_integer")),
