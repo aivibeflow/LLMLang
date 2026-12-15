@@ -1,7 +1,12 @@
 # <Research item / question>
 
 **Research item:** RT-XX / Scenario N / PLAN §X.Y  
-**Status:** Proposed research / bounded result / partially reproduced / decision needed  
+**Status:** Not started / In progress / Completed for current scope
+
+**Outcome:** Supported within scope / Refuted within scope / Conditional / Inconclusive
+
+**Decision status:** No decision requested / Decision pending / Existing ADR with scope and link
+
 **Baseline:** `<exact source commit SHA and branch>`  
 **Evidence type:** Prior art / Model / Executable / Formal proof / Mixed  
 **Updated:** YYYY-MM-DD  
@@ -50,14 +55,18 @@ State missing source-to-model/compiler correspondence, untested targets, samplin
 
 ## Decision boundary and recommendation
 
-Exactly what is supported and not supported; recommendation and explicit **not accepted / accepted with durable record** status.
+State the strongest conclusion the evidence supports. For each architecture question, give the existing LL identifier, current ADR scope and alternatives. Link each option to its claim IDs, cost, risk and downstream effects. Recommend an option under stated conditions or explain why the evidence cannot distinguish them. Name an observation that would reverse the recommendation. Keep the project decision open.
+
+For unavailable inputs, describe the attempt, substitute check, missing observation, impact on conclusions and the exact follow-up to run. Keep participant outcomes, agent results, model checks, target measurements and authorization distinct. See [PLAN §8.3](../../PLAN.md#external-evidence-and-approval-dependencies).
 
 ## Draft impact and traceability
 
-Link RT/scenario, PLAN section, LL ID in TODO (or explain why none), affected `draft/` section or **none**. If a spec change is proposed, provide claim-ID → evidence pointer → exact draft section → approval record mapping.
+Link the RT or scenario, PLAN section, [LL question](../../PLAN.md#open-design-questions) if applicable and any affected specification sections. Give the relevant evidence for each proposed change. Link approval records only for decisions that already exist.
 
 ## Reproduction and quality-gate review
 
-State exact outputs, environment, and Q1–Q5: pass / fail / N/A with rationale / not reviewed. Structural checks are not evidence review.
+State exact outputs, environment, and Q1–Q5: pass / fail / N/A with rationale / not reviewed. Describe the separate agent review or independent check, shared inputs, discrepancies, resolution and remaining uncertainty. Structural checks alone cannot establish claim validity.
+
+Before marking the study [completed for current scope](../../PLAN.md#autonomous-research), link the findings from the direction index and research register. Update affected taxonomy and dependency entries. Keep untested claims and pending decisions explicit.
 
 See [quality review protocol](../research-management/QUALITY-REVIEW-PROTOCOL.md).

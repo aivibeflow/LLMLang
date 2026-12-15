@@ -57,13 +57,15 @@ A proposed change to `draft/` should include a reviewable change map (may be in 
 | Status | Proposed / accepted / rejected / superseded, with timestamp and decision authority/PR when accepted |
 | Conflict | Rejected alternatives, dependencies, unresolved objections and affected claims |
 
-**Workflow:** (1) author research with evidence labels; (2) review assumptions, negative results and reproduction; (3) identify open LL questions and dependencies; (4) propose a separate exact candidate-spec diff with claim links; (5) accept/reject only via explicit maintainer decision recorded in a durable PR/decision document; (6) update `draft/`, `RESEARCH.md`, and `PLAN.md` as applicable. A proposal does not silently modify the candidate spec. `research/` remains exploratory; `draft/` remains the candidate specification, with accepted decisions explicitly identified. Existing [accepted architecture decision](../../draft/ARCHITECTURE-DECISIONS.md) is not reopened by this process proposal.
+**Research workflow.** Label evidence, review assumptions, reproduce results and check negative cases. Record open LL questions, dependencies and recommendations under [PLAN §2](../../PLAN.md#autonomous-research). A technical report can finish here.
+
+**Separate specification workflow.** Link any subsequent proposal to its exact claims and affected sections. Only an explicit maintainer decision recorded in a durable PR or decision document can adopt or reject a proposed rule. Preserve the [accepted decisions](../../draft/ARCHITECTURE-DECISIONS.md) and their scopes until a project decision changes them.
 
 ## 5. Quality gates and authority
 
-Review each report against [Q1–Q5](RESEARCH-QUALITY-AND-DECISION-RULES-2026-11-20.md#7-reproducibility-and-quality-gates): traceability; inspectable model/method; claim-level evidence classification; negative/falsifier coverage; and decision-safe conclusion. Record **pass / fail / N/A with rationale / not reviewed** per gate. "Not reviewed" does not equal "pass." A human reviewer must assess evidence adequacy, source correspondence, and proposed decision; the checker only detects surface patterns.
+Review each report against [Q1–Q5](RESEARCH-QUALITY-AND-DECISION-RULES-2026-11-20.md#7-reproducibility-and-quality-gates): traceability; inspectable model/method; claim-level evidence classification; negative/falsifier coverage; and decision-safe conclusion. Record **pass / fail / N/A with rationale / not reviewed** per gate. "Not reviewed" does not equal "pass." Assess the actual evidence, source correspondence and limits of each claim. Use a second agent or an independent check such as an alternate derivation against pinned inputs. Record who or what did the check, common assumptions and disagreements. A structural checker only detects surface patterns. Keep automated findings separate from any historical human review or approval field.
 
-**Pilot rollout (not adopted):** Use templates for new substantive reports, run `python3 -B .github/scripts/check_research_quality.py --files research/RT-XX-NAME.md` locally, and collect warnings and false positives. A non-blocking workflow reviews newly *added* top-level RT/scenario reports. The opt-in `--strict` flag is for local experiments only. Enforcing CI, migrating all historical reports, or declaring §0.2 complete requires maintainer approval and a measured audit.
+**Pilot rollout (not adopted):** Use templates for new substantive reports, run `python3 -B .github/scripts/check_research_quality.py --files research/RT-XX-NAME.md` locally, and collect warnings and false positives. A non-blocking workflow reviews newly *added* top-level RT/scenario reports. The opt-in `--strict` flag is for local experiments only. The [Stage 0.2 study](../../PLAN.md#02-establish-research-quality-and-decision-rules) finishes with the measured audit, both review records and a recommendation. Enforcing CI or migrating all historical reports remains a separate project decision.
 
 ## 6. Results, limitations, decision, and draft impact
 
@@ -73,4 +75,4 @@ Review each report against [Q1–Q5](RESEARCH-QUALITY-AND-DECISION-RULES-2026-11
 
 **Limitations:** No corpus-wide claim audit, no blind reviewer study, no confirmation that all foundational experiments reproduce, and no measured maintenance overhead. Other formats may be equally valid. Gate adoption is **pending explicit maintainer decision**.
 
-**Draft impact:** None. This document does not propose or accept any language semantics, specification text, ABI, grammar, or checker trust rule. The Stage 0.2 work remains open until acceptance and outstanding validation are completed.
+**Draft impact:** None. This document does not propose or accept any language semantics, specification text, ABI, grammar, or checker trust rule. Adoption of this pilot is independent of completing the Stage 0.2 investigation.
