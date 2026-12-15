@@ -3,7 +3,7 @@
 //! typed semantic projection using the same closed shapes as admission.
 
 use crate::canonical_ast::{
-    AstEnvelope, BodyType, BorrowRole, CheckedArithmetic, Comparison, ConversionMode, Expression,
+    syscall_adapter::SyscallTail, PackageCall, AstEnvelope, BodyType, BorrowRole, CheckedArithmetic, Comparison, ConversionMode, Expression,
     LoopDirection, LoopMeasure, Place, ScalarBody, ScalarCallableForm, ScalarCallableKind,
     ScalarType, Statement,
 };
@@ -23,6 +23,8 @@ pub struct NamedFunctionText {
     pub text: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub primitive_reference: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub adapter_reference: Option<PackageCall>,
 }
 
 #[derive(Clone, Copy)]
@@ -175,6 +177,7 @@ impl NamedFunctionText {
             version: TEXT_VERSION,
             text: form.render(&names),
             primitive_reference: None,
+            adapter_reference: None,
         })
     }
 
@@ -223,6 +226,7 @@ impl NamedFunctionText {
             version: TEXT_VERSION,
             text: SYSCALL_TAIL.to_owned(),
             primitive_reference: Some(reference.into()),
+            adapter_reference: None,
         };
         text.project(contract)?;
         Ok(text)
@@ -247,6 +251,7 @@ impl NamedFunctionText {
             version: TEXT_VERSION,
             text: format!("extern \"C\" from {library} using {policy} symbol {symbol};"),
             primitive_reference: None,
+            adapter_reference: None,
         })
     }
 
@@ -293,7 +298,44 @@ impl NamedFunctionText {
         Ok(declaration)
     }
 
+    pub fn from_syscall_adapter(
+        tail: &SyscallTail,
+        typed: &Value,
+        reference: PackageCall,
+    ) -> Result<Self> {
+        tail.check_byte_transfer_signature(typed)?;
+        Ok(Self {
+            version: TEXT_VERSION,
+            text: tail.render_byte_transfer()?,
+            primitive_reference: None,
+            adapter_reference: Some(reference),
+        })
+    }
+
+    fn syscall_adapter_tail(&self) -> Result<SyscallTail> {
+        if self.version != TEXT_VERSION || self.primitive_reference.is_some()
+            || self.text.len() > crate::MAX_RECORD
+        {
+            return Err(invalid("invalid named syscall adapter text metadata"));
+        }
+        let tail: SyscallTail = syn::parse_str(&self.text)
+            .map_err(|error| invalid(format!("invalid syscall adapter tail: {error}")))?;
+        if tail.render_byte_transfer()? != self.text {
+            return Err(invalid("noncanonical syscall adapter text"));
+        }
+        Ok(tail)
+    }
+
+    pub fn syscall_adapter_body(&self) -> Result<Value> {
+        let reference = self.adapter_reference.clone()
+            .ok_or_else(|| invalid("missing exact syscall adapter reference"))?;
+        self.syscall_adapter_tail()?.byte_transfer(reference)?.canonical_body()
+    }
+
     pub(crate) fn project(&self, contract: &str) -> Result<Value> {
+        if self.adapter_reference.is_some() {
+            return self.syscall_adapter_body();
+        }
         if let Some(reference) = &self.primitive_reference {
             self.syscall_source()?;
             let body = crate::primitive::wrapper_body(SYSCALL, contract)?;
@@ -315,6 +357,9 @@ impl NamedFunctionText {
     }
 
     pub(crate) fn check_signature(&self, signature: &FunctionSignature) -> Result<()> {
+        if self.adapter_reference.is_some() {
+            return self.syscall_adapter_tail()?.check_byte_transfer_signature(&signature.typed);
+        }
         if self.primitive_reference.is_some() {
             if crate::function_signature_text(&signature.typed)?
                 != crate::primitive::SYSCALL_I64_SIGNATURE

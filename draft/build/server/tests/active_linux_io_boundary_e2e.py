@@ -8,7 +8,10 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 from mcp_e2e import DRAFT, local, scope
+from unified_cycle_e2e import publish
 from unified_duplicates_e2e import create, session
+from unified_named_syscall_e2e import BODY, SIGNATURE
+from unified_size_spelling_e2e import public_function
 
 
 TARGET = "linux-x86_64"
@@ -98,22 +101,70 @@ def check_current_buffer_prototypes(client):
         assert stored["functionSignatureContent"] == signature
         assert stored["functionSignatureHash"] != row["functionSignatureHash"]
         refusals = (
-            ("historical-result", historical.replace("Usize", "USize"), "AbiResult"),
-            ("exact-count", signature, f"{kind}<count>"),
-            ("wrong-count", signature.replace("<count>", "<fd>"), f"{kind}<fd>"),
+            ("historical-result", historical.replace("Usize", "USize"), "exact ordered dependent signature"),
+            ("exact-count", signature, "exact builtin version pin"),
+            ("wrong-count", signature.replace("<count>", "<fd>"), "exact ordered dependent signature"),
         )
-        for label, candidate, unsupported in refusals:
+        for label, candidate, diagnostic in refusals:
             error = client.call("apply_change_set", {
                 **scope(staged), "idempotency_key": f"{name}-{label}",
                 "operations": [{"op": "put_function", "id": name, "signature": candidate,
                                 "canonical_body": row["canonicalBody"], "provided_contract": plain,
                                 "arch": row["arch"], "os": row["os"]}],
             }, succeeds=False)
-            assert error["code"] == "InvalidArguments", error
-            assert error["message"] == f"the unified profile does not admit the {unsupported} type", error
+            assert error["code"] in ("InvalidArguments", "ValidationFailed") and diagnostic in error["message"], error
         current = client.call("inspect_workspace", {"workspace_id": workspace["workspace_id"]})
         assert current["revision"] == staged["revision"] and not current["exports"], current
-        print(f"syscalls.{name}: retained {stored['functionSignatureHash']}, body rejected at {kind}<count>")
+        print(f"syscalls.{name}: retained {stored['functionSignatureHash']}, adapter refused without an active builtin pin")
+
+
+def check_active_adapter_gate(client, *, provider_body, expected_boundary):
+    workspace = create(client, "builtin")
+    setup = public_function("builtin", "syscall", SIGNATURE, provider_body)
+    target = {"arch": "x86_64", "os": "linux"}
+    setup[0].update(target)
+    setup[2].update(target)
+    staged = client.call("apply_change_set", {
+        **scope(workspace), "idempotency_key": "exact-raw-provider",
+        "operations": [{"op": "put_contract", "id": "plain", "rules": []}, *setup],
+    })
+    provider = publish(client, staged)
+    workspace = create(client, "syscalls")
+    version = provider["version_hash"]
+
+    def apply(key, operations, *, succeeds=False, revision=workspace):
+        return client.call("apply_change_set", {
+            **scope(revision), "idempotency_key": key, "operations": operations,
+        }, succeeds=succeeds)
+
+    dependency = {"op": "put_import", "library": "builtin", "type": "native_package", "version": version}
+    wrong = apply("wrong-provider-pin", [{**dependency, "version": "f" * 64}])
+    assert wrong["code"] == "MissingDependency", wrong
+    staged = apply("exact-provider", [
+        dependency, {"op": "put_contract", "id": "plain", "rules": []},
+        {"op": "put_interface", "id": "syscall", "name": "builtin.syscall",
+         "signature": SIGNATURE, "public_contract": local("plain")},
+    ], succeeds=True)
+    for name, number, buffer in (("read", 0, "WriteBuffer"), ("write", 1, "ReadBuffer")):
+        signature = f"(handle: U32, data: {buffer}<size>, size: USize) -> I64"
+        body = f"{{ builtin::syscall({number}, handle, data, size) }}"
+        function = {
+            "op": "put_function", "id": name, "signature": signature,
+            "canonical_body": body, "provided_contract": staged["identities"]["plain"], **target,
+        }
+        for label, changes, diagnostic in (
+            ("exact", {}, expected_boundary),
+            ("wrong-count", {"signature": signature.replace("<size>", "<handle>")}, "exact ordered dependent signature"),
+            ("swapped", {"canonical_body": body.replace("data, size", "size, data")}, "exact ordered dependent signature"),
+            ("other-number", {"canonical_body": body.replace(str(number), "3")}, "single returning Linux read/write"),
+            ("wrong-mode", {"canonical_body": body.replace(str(number), str(1 - number))}, "exact ordered dependent signature"),
+            ("wrong-target", {"arch": "aarch64", "os": "macos"}, "requires Linux x86-64"),
+        ):
+            error = apply(f"{name}-{label}", [{**function, **changes}], revision=staged)
+            assert error["code"] in ("InvalidArguments", "ValidationFailed") and diagnostic in error["message"], error
+    current = client.call("inspect_workspace", {"workspace_id": workspace["workspace_id"]})
+    assert current["revision"] == staged["revision"] and not current["exports"], current
+    print(f"Both named read/write bodies refused at: {expected_boundary}")
 
 
 def observe(artifact):
@@ -149,6 +200,12 @@ def exercise(binary):
             expect_authoring_boundary(client, PINS["syscalls"][1], WRITE, "builtin",
                                       "unified scalar signatures require USize")
             check_current_buffer_prototypes(client)
+        with session(binary, root / "active") as client:
+            check_active_adapter_gate(client, provider_body=BODY,
+                                      expected_boundary="syscall adapter requires an approved unified ADR-059 catalog")
+        with session(binary, root / "substituted") as client:
+            check_active_adapter_gate(client, provider_body="{ return 9; }",
+                                      expected_boundary="not the exact registered builtin implementation")
     print("Shipped Linux hello-world wrote exact bytes and returned 1 on full stdout")
 
 

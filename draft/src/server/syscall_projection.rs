@@ -9,16 +9,11 @@ use super::*;
 use llmlang_spg::{
     canonical_ast::{
         decode_body, encode_body,
-        syscall_adapter::{SyscallAdapter, Transfer},
+        syscall_adapter::{SyscallAdapter, SyscallTail, Transfer},
         PackageCall,
     },
     semantic_identity::{body_hash, interface_hash, SemanticFunction, UnifiedInterface},
     unified_imports::{resolve_qualified_interface, Import, ImportType},
-};
-use syn::{
-    ext::IdentExt,
-    parse::{Parse, ParseStream},
-    Ident, LitInt, Token,
 };
 use syscall_contracts::projection::{historical, Witness};
 
@@ -146,41 +141,19 @@ impl Provider {
                 name,
             )?;
             let interface = UnifiedInterface::from_row(key, row).map_err(validation)?;
-            let binding = exactly_one(
-                program.tables["bindings"]
-                    .values()
-                    .filter(|row| row["interface_hash"] == *key),
-                "unified binding",
+            let reference = PackageCall {
+                package_slot: BUILTIN.into(),
+                qualified_interface: interface.name,
+                required_interface_hash: interface.interface_hash,
+                required_contract_hash: interface.public_contract_hash,
+                function_signature_hash: interface.function_signature_hash,
+            };
+            let pin = unified_source::registered_builtin_selection(
+                program, &reference, registration, (arch, os),
             )?;
-            let pin = field(binding, "impl_hash")?;
-            let body = program.tables["functions"]
-                .get(pin)
-                .ok_or_else(|| validation("unbound builtin"))?;
-            let function = SemanticFunction::from_row(pin, body).map_err(validation)?;
-            if binding["arch"] != arch
-                || binding["os"] != os
-                || function.arch != arch
-                || function.os != os
-                || function.function_signature_hash != interface.function_signature_hash
-                || interface.public_contract_hash != function.provided_contract_hash
-                || unified_source::primitive_name(body)? != Some(registration)
-            {
-                return Err(validation(
-                    "converted binding does not implement the required builtin prototype",
-                ));
-            }
             provider.names.push((BUILTIN.into(), name.into()));
-            provider.references.insert(
-                name.into(),
-                PackageCall {
-                    package_slot: BUILTIN.into(),
-                    qualified_interface: interface.name,
-                    required_interface_hash: interface.interface_hash,
-                    required_contract_hash: interface.public_contract_hash,
-                    function_signature_hash: interface.function_signature_hash,
-                },
-            );
-            provider.selected.insert(name.into(), pin.into());
+            provider.references.insert(name.into(), reference);
+            provider.selected.insert(name.into(), pin);
         }
         Ok(provider)
     }
@@ -204,66 +177,9 @@ fn parameters(signature: &Value) -> Result<Vec<(String, String)>> {
         .collect()
 }
 
-// Parse the exact call grammar directly. Five shipped declarations use
-// "type" as a local name. Rust expression syntax would reject that name,
-// while a global substitution could also rewrite an interface or a literal.
-struct Calls {
-    main: String,
-    number: u16,
-    args: Vec<Ident>,
-    fallback: Option<String>,
-}
-
-impl Parse for Calls {
-    fn parse(input: ParseStream<'_>) -> syn::Result<Self> {
-        fn path(stream: ParseStream<'_>) -> syn::Result<String> {
-            let slot: Ident = stream.parse()?;
-            stream.parse::<Token![::]>()?;
-            let interface: Ident = stream.parse()?;
-            Ok(format!("{slot}::{interface}"))
-        }
-        let block;
-        syn::braced!(block in input);
-        let main = path(&block)?;
-        let operands;
-        syn::parenthesized!(operands in block);
-        let literal: LitInt = operands.parse()?;
-        if !literal.to_string().bytes().all(|c| c.is_ascii_digit()) {
-            return Err(syn::Error::new(
-                literal.span(),
-                "expected an unsigned decimal number",
-            ));
-        }
-        let number = literal.base10_parse()?;
-        let mut args = Vec::new();
-        while !operands.is_empty() {
-            operands.parse::<Token![,]>()?;
-            args.push(operands.call(Ident::parse_any)?);
-        }
-        let fallback = if block.is_empty() {
-            None
-        } else {
-            block.parse::<Token![;]>()?;
-            let name = path(&block)?;
-            let empty;
-            syn::parenthesized!(empty in block);
-            if !empty.is_empty() || !block.is_empty() {
-                return Err(block.error("expected a single nullary fallback"));
-            }
-            Some(name)
-        };
-        Ok(Self {
-            main,
-            number,
-            args,
-            fallback,
-        })
-    }
-}
-
 fn candidate(provider: &Provider, signature: &Value, source: &str) -> Result<SyscallAdapter> {
     let params = parameters(signature)?;
-    let Calls {
+    let SyscallTail {
         main,
         number: number_operand,
         args,
@@ -504,6 +420,41 @@ fn evaluate_inner(package: &Package, controls: bool) -> Result<Evidence> {
         })?;
         let projected = candidate(&provider, &typed, field(row, "canonical_body")?)
             .map_err(|error| validation(format!("{} ({id}): {error}", witness.syscall)))?;
+        if matches!(witness.syscall.as_str(), "read" | "write") {
+            assert_eq!(witness.outcome["kind"], "byte_count");
+            assert_eq!(witness.outcome["buffer_parameter"], typed["parameters"][1]["name"]);
+            assert_eq!(witness.outcome["count_parameter"], typed["parameters"][2]["name"]);
+            assert_eq!(witness.outcome["buffer_access"], if witness.syscall == "read" {
+                "writable"
+            } else {
+                "readable_initialized"
+            });
+            let mut active = typed.clone();
+            active["result"] = json!("I64");
+            active["parameters"][2]["type"] = json!("USize");
+            let tail: SyscallTail = syn::parse_str(field(row, "canonical_body")?).map_err(validation)?;
+            tail.check_byte_transfer_signature(&active).map_err(validation)?;
+            let active_adapter = tail.byte_transfer(projected.call.clone()).map_err(validation)?;
+            compare(&expected, &active_adapter)?;
+            let independent_ast = historical_ast(&expected);
+            let named = llmlang_spg::named_function_text::NamedFunctionText::from_syscall_adapter(
+                &tail, &active, projected.call.clone(),
+            ).map_err(validation)?;
+            assert_eq!(independent_ast, named.syscall_adapter_body().map_err(validation)?);
+            let signature = Package::empty(converted.program.manifest.clone())
+                .stage_function_signature(&active).map_err(validation)?;
+            assert_ne!(signature, field(row, "function_signature_hash")?);
+            let mut active_function = SemanticFunction::new(
+                &signature, independent_ast, field(row, "provided_contract_hash")?, "x86_64", "linux",
+            ).map_err(validation)?;
+            active_function.named_text = Some(named);
+            active_function.validate().map_err(validation)?;
+            assert_ne!(active_function.impl_hash, *id);
+            if controls {
+                eprintln!("{}: {id} -> {} (BodyHash {})",
+                    witness.syscall, active_function.impl_hash, active_function.body_hash);
+            }
+        }
         let digest = compare(&expected, &projected)
             .map_err(|error| validation(format!("{} ({id}): {error}", witness.syscall)))?;
         let (old_hash, function) = compare_identity(row, &expected, &projected)

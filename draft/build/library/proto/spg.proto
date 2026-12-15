@@ -204,6 +204,15 @@ message CanonicalFunctionText {
   optional uint32 version = 1;
   optional string text = 2;
   optional string primitive_reference = 3;
+  SyscallAdapterReference adapter_reference = 4;
+}
+
+message SyscallAdapterReference {
+  string package_slot = 1;
+  string qualified_interface = 2;
+  string required_interface_hash = 3;
+  string required_contract_hash = 4;
+  string function_signature_hash = 5;
 }
 
 // The closed AST schema is selected by encoding_version. Both arms contain

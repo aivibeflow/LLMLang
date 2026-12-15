@@ -733,7 +733,7 @@ impl Server {
             },
         )?;
         let changes = run_timing::measure("mcp-stage", "apply_change_set/apply operations", || {
-            changes::apply(
+            changes::apply_with_provider_check(
                 &workspace.program.name,
                 &mut package,
                 &mut workspace.program.selection,
@@ -741,6 +741,16 @@ impl Server {
                 |manifest| {
                     Ok(self.dependencies_for_manifest(manifest)?.into_values()
                         .map(|program| &program.tables).collect())
+                },
+                |import, reference| {
+                    let mut pins = unified_resolution::RequiredPins::default();
+                    pins.path.push(current.name.clone());
+                    let (_, provider) = pins.select(self, current, import)?
+                        .ok_or_else(|| pins.missing.expect("unresolved exact pin"))?;
+                    unified_source::registered_builtin_selection(
+                        provider, reference, "builtin__syscall", native::LINUX_X86_64,
+                    )?;
+                    Ok(())
                 },
             )
         })?;

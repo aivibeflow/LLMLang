@@ -137,6 +137,13 @@ pub(crate) fn encode_unified_function_row(key: &str, row: &Value) -> Result<Vec<
             version: Some(text.version),
             text: Some(text.text),
             primitive_reference: text.primitive_reference,
+            adapter_reference: text.adapter_reference.map(|reference| wire::SyscallAdapterReference {
+                package_slot: reference.package_slot,
+                qualified_interface: reference.qualified_interface,
+                required_interface_hash: reference.required_interface_hash,
+                required_contract_hash: reference.required_contract_hash,
+                function_signature_hash: reference.function_signature_hash,
+            }),
         })),
         None => (Some(wire_ast(&function.canonical_body)?), None),
     };
@@ -167,6 +174,13 @@ pub(crate) fn decode_unified_function_row(raw: &[u8]) -> Result<(String, Value)>
                 version: text.version.ok_or_else(|| invalid("functions: missing text version"))?,
                 text: text.text.ok_or_else(|| invalid("functions: missing named text"))?,
                 primitive_reference: text.primitive_reference,
+                adapter_reference: text.adapter_reference.map(|reference| crate::canonical_ast::PackageCall {
+                    package_slot: reference.package_slot,
+                    qualified_interface: reference.qualified_interface,
+                    required_interface_hash: reference.required_interface_hash,
+                    required_contract_hash: reference.required_contract_hash,
+                    function_signature_hash: reference.function_signature_hash,
+                }),
             };
             (text.project(&provided_contract_hash)?, Some(text))
         }
@@ -207,6 +221,9 @@ pub(crate) fn unified_function_proto_json(row: &Value) -> Result<Value> {
         output["semanticBody"] = output["canonicalBody"].take();
         output["canonicalBody"] = json!(text.text);
         output["canonicalTextVersion"] = json!(text.version);
+        if let Some(reference) = text.adapter_reference {
+            output["adapterReference"] = json!(reference);
+        }
         if let Some(reference) = text.primitive_reference {
             output["primitiveReference"] = json!(reference);
         }
@@ -417,6 +434,63 @@ mod unified_function_wire_tests {
         let mut mixed = record;
         mixed.canonical_body = Some(wire_ast(&function.canonical_body).unwrap());
         assert!(decode_unified_function_row(&mixed.encode_to_vec()).is_err());
+    }
+
+    #[test]
+    fn named_read_write_wire_commits_the_adapter_and_exact_requirement() {
+        use crate::canonical_ast::{syscall_adapter::SyscallTail, PackageCall};
+        use crate::named_function_text::NamedFunctionText;
+        use crate::semantic_identity::interface_hash;
+        let registry: Value = serde_json::from_str(include_str!("../server/primitive_contracts.json")).unwrap();
+        let contract = registry["contracts"].as_object().unwrap().values()
+            .find(|row| row["primitive"] == "builtin__syscall").unwrap()
+            ["provided_contract_hash"].as_str().unwrap();
+        let qualified = "builtin.syscall";
+        let signature_hash = "ab".repeat(32);
+        let reference = PackageCall {
+            package_slot: "builtin".into(),
+            qualified_interface: qualified.into(),
+            required_interface_hash: interface_hash(qualified, contract, &signature_hash).unwrap(),
+            required_contract_hash: contract.into(),
+            function_signature_hash: signature_hash.clone(),
+        };
+        for (number, buffer) in [(0, "WriteBuffer"), (1, "ReadBuffer")] {
+            let tail: SyscallTail = syn::parse_str(&format!(
+                "{{ /* comment */ builtin::syscall({number}, handle, data, size) }}"
+            )).unwrap();
+            let typed = json!({
+                "parameters": [
+                    {"name":"handle", "type":"U32"},
+                    {"name":"data", "type":format!("{buffer}<size>")},
+                    {"name":"size", "type":"USize"}
+                ],
+                "result":"I64"
+            });
+            let text = NamedFunctionText::from_syscall_adapter(&tail, &typed, reference.clone()).unwrap();
+            let ast = text.project(contract).unwrap();
+            let mut function = new_function(&signature_hash, &ast, contract, "x86_64", "linux");
+            function.named_text = Some(text);
+            let row = function.to_row().unwrap();
+            let bytes = encode_unified_function_row(&function.impl_hash, &row).unwrap();
+            let record = wire::SemanticFunctionRecord::decode(bytes.as_slice()).unwrap();
+            assert!(record.canonical_body.is_none());
+            assert_eq!(decode_unified_function_row(&bytes).unwrap(), (function.impl_hash.clone(), row));
+            let original = record.canonical_text.as_ref().unwrap().text.as_ref().unwrap();
+            assert_eq!(*original, format!("{{ builtin::syscall({number}, handle, data, size) }}"));
+
+            let mut wrong = record.clone();
+            wrong.canonical_text.as_mut().unwrap().text =
+                Some(original.replace(&number.to_string(), &(1 - number).to_string()));
+            assert!(decode_unified_function_row(&wrong.encode_to_vec()).is_err());
+            let mut wrong = record.clone();
+            let pin = wrong.canonical_text.as_mut().unwrap().adapter_reference.as_mut().unwrap();
+            pin.function_signature_hash = "ef".repeat(32);
+            pin.required_interface_hash = interface_hash(qualified, contract, &pin.function_signature_hash).unwrap();
+            assert!(decode_unified_function_row(&wrong.encode_to_vec()).is_err());
+            let mut wrong = record;
+            wrong.canonical_text.as_mut().unwrap().primitive_reference = Some("wrong".into());
+            assert!(decode_unified_function_row(&wrong.encode_to_vec()).is_err());
+        }
     }
 
     #[test]

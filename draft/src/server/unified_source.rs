@@ -101,6 +101,41 @@ pub(super) fn project_primitive(source: &str, signature: &Value, provided: &str)
 }
 
 /// Resolve the registered primitive from a unified wrapper's immutable inputs.
+/// Check the exact selected implementation for a registered builtin
+/// requirement. A package name or a compatible scalar prototype alone
+/// cannot establish primitive semantics.
+pub(super) fn registered_builtin_selection(
+    provider: &super::Program,
+    reference: &llmlang_spg::canonical_ast::PackageCall,
+    registration: &str,
+    (arch, os): super::native::Target<'_>,
+) -> Result<String> {
+    let reject = || validation("the selected binding is not the exact registered builtin implementation");
+    if !provider.unified || provider.name != reference.package_slot {
+        return Err(reject());
+    }
+    let mut bindings = provider.tables["bindings"].values().filter(|binding| {
+        binding["interface_hash"] == reference.required_interface_hash
+            && binding["arch"] == arch && binding["os"] == os
+    });
+    let binding = bindings.next().ok_or_else(reject)?;
+    if bindings.next().is_some() {
+        return Err(reject());
+    }
+    let pin = binding["impl_hash"].as_str().ok_or_else(reject)?;
+    let row = provider.tables["functions"].get(pin).ok_or_else(reject)?;
+    let function = llmlang_spg::semantic_identity::SemanticFunction::from_row(pin, row)
+        .map_err(validation)?;
+    if function.arch != arch || function.os != os
+        || function.function_signature_hash != reference.function_signature_hash
+        || function.provided_contract_hash != reference.required_contract_hash
+        || primitive_name(row)? != Some(registration)
+    {
+        return Err(reject());
+    }
+    Ok(pin.to_owned())
+}
+
 pub(super) fn primitive_name(row: &Value) -> Result<Option<&'static str>> {
     if !row["canonical_body"].is_object() || row["canonical_body"].get("body").is_none() {
         return Ok(None);

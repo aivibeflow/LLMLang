@@ -7,6 +7,7 @@ use super::{check_encoding_version, PackageCall, AST_ENCODING_VERSION};
 use crate::{invalid, semantic_identity::interface_hash, Result};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
+use syn::{ext::IdentExt, parse::{Parse, ParseStream}, Ident, LitInt, Token};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
@@ -159,6 +160,133 @@ pub struct SyscallAdapter {
     pub number_operand: u16,
     pub words: Vec<Word>,
     pub transfer: Transfer,
+}
+
+// Parse the exact call grammar directly. Five shipped declarations use
+// "type" as a local name. Rust expression syntax would reject that name,
+// while a global substitution could also rewrite an interface or a literal.
+pub struct SyscallTail {
+    pub main: String,
+    pub number: u16,
+    pub args: Vec<Ident>,
+    pub fallback: Option<String>,
+}
+
+impl Parse for SyscallTail {
+    fn parse(input: ParseStream<'_>) -> syn::Result<Self> {
+        fn path(stream: ParseStream<'_>) -> syn::Result<String> {
+            let slot: Ident = stream.parse()?;
+            stream.parse::<Token![::]>()?;
+            let interface: Ident = stream.parse()?;
+            Ok(format!("{slot}::{interface}"))
+        }
+        let block;
+        syn::braced!(block in input);
+        let main = path(&block)?;
+        let operands;
+        syn::parenthesized!(operands in block);
+        let literal: LitInt = operands.parse()?;
+        if !literal.to_string().bytes().all(|c| c.is_ascii_digit()) {
+            return Err(syn::Error::new(
+                literal.span(),
+                "expected an unsigned decimal number",
+            ));
+        }
+        let number = literal.base10_parse()?;
+        let mut args = Vec::new();
+        while !operands.is_empty() {
+            operands.parse::<Token![,]>()?;
+            args.push(operands.call(Ident::parse_any)?);
+        }
+        let fallback = if block.is_empty() {
+            None
+        } else {
+            block.parse::<Token![;]>()?;
+            let name = path(&block)?;
+            let empty;
+            syn::parenthesized!(empty in block);
+            if !empty.is_empty() || !block.is_empty() {
+                return Err(block.error("expected a single nullary fallback"));
+            }
+            Some(name)
+        };
+        Ok(Self {
+            main,
+            number,
+            args,
+            fallback,
+        })
+    }
+}
+
+impl SyscallTail {
+    fn byte_transfer_names(&self) -> Result<[String; 3]> {
+        if self.main != "builtin::syscall" || self.fallback.is_some()
+            || !matches!(self.number, 0 | 1)
+        {
+            return Err(invalid("expected a single returning Linux read/write syscall"));
+        }
+        let [fd, buffer, count] = self.args.as_slice() else {
+            return Err(invalid("expected exactly three read/write operands"));
+        };
+        if fd == buffer || fd == count || buffer == count {
+            return Err(invalid("read/write operands must be distinct parameters"));
+        }
+        Ok([fd.to_string(), buffer.to_string(), count.to_string()])
+    }
+
+    pub fn check_byte_transfer_signature(&self, typed: &Value) -> Result<()> {
+        let names = self.byte_transfer_names()?;
+        let buffer_type = if self.number == 0 { "WriteBuffer" } else { "ReadBuffer" };
+        let dependent = format!("{buffer_type}<{}>", names[2]);
+        let types = ["U32", dependent.as_str(), "USize"];
+        if typed["result"] != "I64"
+            || typed.get("safety").is_some()
+            || typed.get("callable_kind").is_some()
+            || typed.get("type_parameters").is_some()
+            || !typed["parameters"].as_array().is_some_and(|parameters| {
+                parameters.len() == 3 && parameters.iter().zip(names.iter().zip(types))
+                    .all(|(param, (name, ty))| param["name"] == *name && param["type"] == ty)
+            })
+        {
+            return Err(invalid("read/write requires the exact ordered dependent signature and operands"));
+        }
+        Ok(())
+    }
+
+    pub fn render_byte_transfer(&self) -> Result<String> {
+        let [fd, buffer, count] = self.byte_transfer_names()?;
+        Ok(format!("{{ builtin::syscall({}, {fd}, {buffer}, {count}) }}", self.number))
+    }
+
+    /// The single tail call limits the buffer borrow to the transfer. The
+    /// caller still needs registry evidence for the selected provider and
+    /// the complete adapter before this body can be admitted.
+    pub fn byte_transfer(&self, call: PackageCall) -> Result<SyscallAdapter> {
+        self.byte_transfer_names()?;
+        check_call(&call, "builtin.syscall")?;
+        crate::primitive::wrapper_body("builtin__syscall", &call.required_contract_hash)?;
+        Ok(SyscallAdapter {
+            call,
+            number_operand: self.number,
+            words: vec![
+                Word::Integer { parameter: 0, source: Integer::U32 },
+                Word::Buffer { parameter: 1, writable: self.number == 0, length_parameter: 2 },
+                Word::Integer { parameter: 2, source: Integer::Usize },
+                Word::Zero, Word::Zero, Word::Zero,
+            ],
+            transfer: Transfer::Return,
+        })
+    }
+}
+
+/// U124 permits comparisons and re-keying experiments. Active graphs may
+/// only use transfer assumptions backed by an approved unified catalog.
+pub fn check_admission(ast: &Value) -> Result<()> {
+    if ast["body"]["kind"] == "syscall_adapter" {
+        return Err(invalid("functions: syscall adapter requires an approved unified ADR-059 catalog"));
+    }
+    Ok(())
 }
 
 fn check_call(call: &PackageCall, name: &str) -> Result<()> {

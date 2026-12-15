@@ -20,7 +20,7 @@ Assumptions:
 
 - [ADR-079](079-release-only-package-migration.md) limits supported package migration to released versions. Retained historical encodings describe how to interpret specific inputs. Earlier development revisions have no build or migration guarantee.
 - The edition and the registry digest are the complete language-profile inputs; no third language input exists at the baseline.
-- The canonical AST encoding version 1 remains the only body encoding.
+- Canonical AST encoding version 1 remains the semantic encoding for BodyHash. Named text uses its own storage version.
 - The per-record frame header and compression stay unchanged. Unified indexes and manifests use Protobuf.
 
 | Source | Role in this document |
@@ -1062,6 +1062,16 @@ calls its public wrapper through an ordinary package reference. Encoding
 the consumer as another raw primitive would discard the caller's exact
 requirement and violate PC-6. A general rule allowing any `AbiResult`
 return would also misclassify `vfork`.
+
+The Linux x86-64 `read` and `write` authoring experiment also projects
+the single named tail call from an ordered dependent signature. It
+requires `WriteBuffer<count>` for read, `ReadBuffer<count>` for write,
+`count: USize` and an `I64` result. The formatted text keeps the operand
+names. Its Protobuf companion carries the exact required `PackageCall`.
+Decoding reconstructs the logical envelope below and checks the existing
+hashes. The candidate checker also validates the selected builtin
+implementation beyond its declared prototype. The ADR-059 catalog gate
+still refuses publication of both adapters.
 
 **Wire shape for comparison.** The envelope contains only
 `encoding_version` equal to 1 and `body` with the following required

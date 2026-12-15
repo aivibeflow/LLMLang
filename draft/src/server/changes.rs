@@ -1424,13 +1424,53 @@ fn put_foreign_function(
     Ok(identity)
 }
 
-/// Author one unified-profile FUNCTIONS row (plan item 037). The braced
-/// source is lowered and projected into the canonical AST through the exact
-/// direct-call catalog of the candidate's own rows; the row identity is the
-/// ADR-074 `ImplHash` over the signature, the envelope BodyHash, the
-/// provided contract and the target scope. The stored body is the AST
-/// envelope — the profile stores no source text (U-FN-6) — so every later
-/// compilation and verification reads the body from the AST.
+fn project_unified_byte_transfer(
+    package: &Package,
+    parsed: &llmlang_spg::FunctionSignature,
+    source: &str,
+    target: native::Target<'_>,
+) -> Result<llmlang_spg::named_function_text::NamedFunctionText> {
+    use llmlang_spg::canonical_ast::syscall_adapter::SyscallTail;
+    use llmlang_spg::unified_imports::{from_rows, ImportType};
+
+    if target != ("x86_64", "linux") {
+        return Err(invalid("dependent read/write requires Linux x86-64 scope"));
+    }
+    let tail: SyscallTail = syn::parse_str(source).map_err(crate::validation)?;
+    tail.check_byte_transfer_signature(&parsed.typed).map_err(crate::validation)?;
+    let imports = from_rows(&package.tables["imports"], false).map_err(crate::validation)?;
+    if !imports.iter().any(|import| {
+        import.kind == ImportType::NativePackage && import.library == "builtin" && import.version.is_some()
+    }) {
+        return Err(invalid("dependent read/write requires an exact builtin version pin"));
+    }
+    let mut interfaces = package.tables["interfaces"].iter()
+        .filter(|(_, row)| row["name"] == "builtin.syscall");
+    let (key, row) = interfaces.next()
+        .ok_or_else(|| invalid("dependent read/write requires the exact builtin.syscall prototype"))?;
+    if interfaces.next().is_some() {
+        return Err(invalid("ambiguous builtin.syscall prototype"));
+    }
+    let interface = llmlang_spg::semantic_identity::UnifiedInterface::from_row(key, row)
+        .map_err(crate::validation)?;
+    let reference = llmlang_spg::canonical_ast::PackageCall {
+        package_slot: "builtin".into(),
+        qualified_interface: interface.name,
+        required_interface_hash: interface.interface_hash,
+        required_contract_hash: interface.public_contract_hash,
+        function_signature_hash: interface.function_signature_hash,
+    };
+    exact_package_requirement_admission(package)(&reference).map_err(crate::validation)?;
+    llmlang_spg::resolve_function_signature(
+        &package.manifest, &reference.function_signature_hash, llmlang_spg::primitive::SYSCALL_I64_SIGNATURE,
+    ).map_err(|_| invalid("dependent read/write requires the exact registered builtin.syscall signature"))?;
+    llmlang_spg::named_function_text::NamedFunctionText::from_syscall_adapter(
+        &tail, &parsed.typed, reference,
+    ).map_err(crate::validation)
+}
+
+/// Project an authored unified function and stage it with its semantic
+/// identity. Supported named bodies also retain their formatted source.
 fn put_unified_function(
     package: &mut Package,
     parsed: &llmlang_spg::FunctionSignature,
@@ -1455,6 +1495,15 @@ fn put_unified_function(
             None
         };
         return stage_unified_function(package, parsed, ast, provided, (arch, os), named_text);
+    }
+    if parsed.typed["parameters"].as_array().is_some_and(|parameters| {
+        parameters.iter().any(|parameter| parameter["type"].as_str().is_some_and(|ty| {
+            ty.starts_with("ReadBuffer<") || ty.starts_with("WriteBuffer<")
+        }))
+    }) {
+        let text = project_unified_byte_transfer(package, parsed, source, (arch, os))?;
+        let ast = text.syscall_adapter_body().map_err(crate::validation)?;
+        return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text));
     }
     if parsed.typed["result"] == "Unit" {
         let body = super::unit_simd_store::project(package, &parsed.typed, source)?;
@@ -2267,12 +2316,29 @@ fn affected_functions(
     Ok(affected.into_iter().collect())
 }
 
+#[cfg(test)]
 pub(crate) fn apply<'a>(
     owner: &str,
     package: &mut Package,
     selection: &mut Selection,
     operations: Value,
     dependencies: impl FnOnce(&llmlang_spg::Manifest) -> Result<Vec<&'a llmlang_spg::Tables>>,
+) -> Result<ChangeResult> {
+    apply_with_provider_check(owner, package, selection, operations, dependencies, |_, _| {
+        Err(invalid("no builtin provider resolver"))
+    })
+}
+
+pub(super) fn apply_with_provider_check<'a>(
+    owner: &str,
+    package: &mut Package,
+    selection: &mut Selection,
+    operations: Value,
+    dependencies: impl FnOnce(&llmlang_spg::Manifest) -> Result<Vec<&'a llmlang_spg::Tables>>,
+    mut check_builtin: impl FnMut(
+        &llmlang_spg::unified_imports::Import,
+        &llmlang_spg::canonical_ast::PackageCall,
+    ) -> Result<()>,
 ) -> Result<ChangeResult> {
     let operations: Vec<Operation> =
         serde_json::from_value(operations).map_err(|e| invalid(e.to_string()))?;
@@ -2597,6 +2663,22 @@ pub(crate) fn apply<'a>(
             .get_mut(table)
             .expect("verification table")
             .clear();
+    }
+    for implementation in &proposed_functions {
+        let function = &candidate.tables["functions"][implementation];
+        let ast = &function["canonical_body"];
+        if ast["body"]["kind"] != "syscall_adapter" {
+            continue;
+        }
+        let reference: llmlang_spg::canonical_ast::PackageCall =
+            serde_json::from_value(ast["body"]["call"].clone())?;
+        let import = llmlang_spg::unified_imports::from_rows(&candidate.tables["imports"], false)
+            .map_err(crate::validation)?.into_iter()
+            .find(|import| import.kind == llmlang_spg::unified_imports::ImportType::NativePackage
+                && import.library == reference.package_slot && import.version.is_some())
+            .ok_or_else(|| invalid("dependent read/write requires an exact builtin version pin"))?;
+        check_builtin(&import, &reference)?;
+        llmlang_spg::canonical_ast::syscall_adapter::check_admission(ast).map_err(crate::validation)?;
     }
     write_selection(owner, &mut candidate, &selected, &exports, &structures)?;
     let affected_functions = affected_functions(baseline, &candidate, &seeds)?;
