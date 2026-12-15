@@ -663,9 +663,10 @@ on 457 observations for 29 cases. It covers matching and short
 prefixes, every prefix byte changed in turn, empty pin inputs and
 every possible suffix byte.
 
-Seven inventory rows changed. Only the prefix rewriter gains a full
-comparison. `085319a7` reaches an array of byte views, `51a0864a`
-reaches the literal in a slice comparison, `8656ec60` reaches an
+Six inventory rows changed. Only the prefix rewriter gains a full
+comparison. The array of complete views in `085319a7` retains its
+missing start-bound diagnostic. `51a0864a` reaches the literal in a
+slice comparison, `8656ec60` reaches an
 unsupported direct signature, `8d269e6f` reaches a statement match,
 `b4baed71` reaches a destructuring iteration pattern, and `bcf4453a`
 reaches another unsupported expression. Each requires its own
