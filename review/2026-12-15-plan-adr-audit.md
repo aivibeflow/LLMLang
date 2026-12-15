@@ -128,6 +128,46 @@ python3 -B draft/build/server/tests/unified_duplicates_e2e.py "$server"
 python3 -B draft/build/server/tests/unified_cycle_e2e.py "$server"
 ```
 
+### Publication links, generic matches and target scope
+
+The [preceding revision](https://github.com/aivibeflow/LLMLang/commit/e179f6244929d9b5a9530505b7a87fa80ab5abdd)
+passed [Required CI](https://github.com/aivibeflow/LLMLang/actions/runs/49496508808)
+and the other eight workflows. The following changes bring the plan to
+73 DONE, 70 PARTIAL and 4 NOT VERIFIED.
+
+- **U034 is complete.** The [graph](../draft/src/library/graph.rs) resolves
+  the owner's published members after reference admission and records
+  both directions of `SelectedMember`. The [profile tests](../draft/build/library/tests/unified_profile.rs)
+  cover the 17-table fixture, cache reuse, an imported provider and
+  unselected rows. The [HTTP cycle](../draft/build/server/tests/unified_cycle_e2e.py)
+  checks the exact edge set and reads the member resources after import
+  in a second daemon. The executable still returns 3. No new links enter
+  the hash inputs or call closure.
+- **U018 and U144 remain partial.** The historical emitter and callable
+  source projection agree on `stdlib.ok` and `stdlib.and_then`. Only these
+  two [snapshot](../draft/build/server/tests/fixtures/package_equivalence_snapshot.json)
+  classifications changed. The admitted tail matches have two exhaustive
+  unguarded arms returning an option. Tests reject escaping payloads,
+  constructor shadowing, changed imports, a changed callable mode and
+  wrong callback arguments. Of 684 executable bodies, 503 agree. The
+  strict check still rejects 158 without comparisons and 23 unsupported by
+  the historical frontend. Ten declarations are counted separately.
+- **U132 remains partial.** The [HTTP client](../draft/build/server/tests/unified_duplicates_e2e.py)
+  checks exact, architecture-only and OS-only scopes. Invalid widening
+  leaves the revision unchanged. A narrower binding preserves the declared
+  scope. Even a matching caller cannot pin a restricted function directly.
+  Two callers of the portable implementation have distinct verified call
+  obligations and exact Linux x86-64 and macOS AArch64 closures. The proof
+  is linked to the scope by the caller identity. This scalar case does
+  not establish proof reuse for every platform assumption. A false
+  postcondition on a duplicate blocks publication.
+
+The HTTP checks passed with JSON and SQLite storage. The locked server
+suite passed all 578 tests including ignored cases. Its syscall report
+matched the [prior CI artifact](https://github.com/aivibeflow/LLMLang/actions/runs/49496508808/artifacts/16858272261)
+byte for byte. The Stage 0 probe reproduced the output and checked the
+default daemon's refusal. The conformance profile remains opt-in.
+
 ### Version record boundary
 
 The [opt-in U135 regression](../draft/build/library/tests/large_spg_scale.rs)

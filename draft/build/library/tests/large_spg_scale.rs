@@ -487,3 +487,77 @@ fn version_record_boundary() {
         }));
     }
 }
+
+/// Hold the implementation graph fixed while increasing the number of
+/// published interfaces, bindings and exports. Time only explicit closure
+/// validation on the admitted graph. This in-memory test bypasses no
+/// admission step and makes no claim that a large version fits one dump row.
+#[test]
+#[ignore = "U135 scaling of version-stamped tuples"]
+fn many_version_stamped_bindings() {
+    let n = std::env::var("LLMLANG_LARGE_SPG_N")
+        .map_or(100, |value| value.parse::<usize>().expect("integer count"));
+    assert!(n >= 2);
+    let Fixture { mut package, entry, interface, .. } = large_unified_fixture(2, 4);
+    let interfaces = package.tables.get_mut("interfaces").unwrap();
+    let prototype = interfaces.remove(&interface).unwrap();
+    let contract = prototype["public_contract_hash"].as_str().unwrap();
+    let signature = prototype["function_signature_hash"].as_str().unwrap();
+    let mut selection = PublicationSelection::default();
+    for index in 0..n {
+        let name = format!("scale.api_{index}");
+        let hash = llmlang_spg::semantic_identity::interface_hash(&name, contract, signature).unwrap();
+        let mut row = prototype.clone();
+        row["name"] = json!(name);
+        row["interface_hash"] = json!(hash);
+        interfaces.insert(hash.clone(), row);
+        selection.bindings.push(FunctionBindingRoot {
+            interface_hash: hash.clone(), arch: String::new(), os: String::new(), impl_hash: entry.clone(),
+        });
+        selection.exports.push(ExportRoot {
+            interface_hash: hash,
+            declaration: json!({"abi": LINUX_X86_64_C_ABI, "symbol": format!("llmlang_c_api_{index}")}),
+        });
+    }
+
+    let graph = llmlang_spg::Graph::from_named_package(&package, Some(PACKAGE_NAME)).unwrap();
+    let mut manifest = selected_manifest_from_graph(&graph, &selection).unwrap();
+    assert_eq!(manifest.interfaces.len(), n);
+    assert_eq!(manifest.implementations.len(), 2);
+    let version = manifest.version_hash().unwrap();
+    package.tables.get_mut("versions").unwrap().insert(
+        version.clone(),
+        json!({"version_hash": version, "selected_manifest": manifest.projection().unwrap()}),
+    );
+    for binding in &selection.bindings {
+        let row = json!({
+            "version_hash": version, "interface_hash": binding.interface_hash,
+            "impl_hash": binding.impl_hash, "arch": "", "os": "",
+        });
+        package.tables.get_mut("bindings").unwrap()
+            .insert(format!("{version}:{}::", binding.interface_hash), row);
+    }
+    for export in &selection.exports {
+        package.tables.get_mut("exports").unwrap().insert(
+            format!("{version}:{}", export.interface_hash),
+            json!({"version_hash": version, "interface_hash": export.interface_hash, "declaration": export.declaration}),
+        );
+    }
+
+    let graph = llmlang_spg::Graph::from_named_package(&package, Some(PACKAGE_NAME)).unwrap();
+    manifest.bindings.reverse();
+    manifest.exports.reverse();
+    assert_eq!(manifest.version_hash().unwrap(), version);
+    let start = Instant::now();
+    validate_membership_closure(&graph, &manifest).unwrap();
+    let elapsed = start.elapsed().as_nanos();
+    println!("{}", json!({"n": n, "version_hash": version, "closure_validation_ns": elapsed}));
+
+    let omitted = manifest.bindings.pop().unwrap();
+    let error = validate_membership_closure(&graph, &manifest).unwrap_err();
+    assert!(error.to_string().contains("is not claimed by the manifest"), "{error}");
+    manifest.bindings.push(omitted);
+    manifest.exports[0].declaration.symbol.push_str("_other");
+    let error = validate_membership_closure(&graph, &manifest).unwrap_err();
+    assert!(error.to_string().contains("is not stamped by a version-stamped export row"), "{error}");
+}

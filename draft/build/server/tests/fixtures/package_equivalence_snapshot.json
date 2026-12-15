@@ -190,8 +190,8 @@
     {
       "impl_hash": "0f467c51513bf4048e65f9486d336700bf5cf49ad382b6788d6c016a55cbbff1",
       "package": "packages/stdlib",
-      "reason": "generic bodies: the canonical AST admits the declared type variables and the callable-source fragment owns their projection; this float channel evaluates float-fragment bodies only (AG-3)",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "callable_probe": {
@@ -3436,8 +3436,8 @@
     {
       "impl_hash": "c3b1e3b6d4e4b61792b0c12a52de47336aab3507a46d044aa6737d2fe7b1636d",
       "package": "packages/stdlib",
-      "reason": "generic bodies: the canonical AST admits the declared type variables and the callable-source fragment owns their projection; this float channel evaluates float-fragment bodies only (AG-3)",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "c3b81edff18abd50f7afe0b2351a5b8a975c51ba86597dba0ecbe72120d52504",

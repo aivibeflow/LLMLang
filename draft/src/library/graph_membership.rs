@@ -608,32 +608,31 @@ fn check_version_stamped_tuples(graph: &Graph, selection: &PublicationSelection)
 /// closure mismatch: a reference to a missing row is distinguishable from
 /// an unreachable admitted row, whose rejection is the orphan mismatch of
 /// the projection identity comparison.
-fn check_claimed_member_resolvability(graph: &Graph, manifest: &SelectedManifest) -> Result<()> {
-    fn resolve_member(graph: &Graph, collection: &str, table: &str, hash: &str) -> Result<()> {
-        if graph.get(table, &[hash]).is_none() {
-            return Err(invalid(format!(
-                "claimed {collection} member {hash} does not resolve to an admitted {table} row",
-            )));
-        }
+pub(super) fn visit_claimed_members<'a>(
+    graph: &'a Graph,
+    manifest: &SelectedManifest,
+    mut visit: impl FnMut(Node<'a>),
+) -> Result<()> {
+    let mut member = |collection: &str, table: &str, hash: &str| -> Result<()> {
+        let node = graph.get(table, &[hash]).ok_or_else(|| invalid(format!(
+            "claimed {collection} member {hash} does not resolve to an admitted {table} row",
+        )))?;
+        visit(node);
         Ok(())
-    }
-    for hash in &manifest.implementations {
-        resolve_member(graph, "implementations", "functions", hash)?;
-    }
-    for hash in &manifest.interfaces {
-        resolve_member(graph, "interfaces", "interfaces", hash)?;
-    }
-    for hash in &manifest.constants {
-        resolve_member(graph, "constants", "constants", hash)?;
-    }
-    for hash in &manifest.structures {
-        resolve_member(graph, "structures", "structures", hash)?;
-    }
-    for hash in &manifest.static_variables {
-        resolve_member(graph, "static_variables", "static_variables", hash)?;
+    };
+    for (collection, table, hashes) in [
+        ("implementations", "functions", &manifest.implementations),
+        ("interfaces", "interfaces", &manifest.interfaces),
+        ("constants", "constants", &manifest.constants),
+        ("structures", "structures", &manifest.structures),
+        ("static_variables", "static_variables", &manifest.static_variables),
+    ] {
+        for hash in hashes {
+            member(collection, table, hash)?;
+        }
     }
     for request in &manifest.contract_requests {
-        resolve_member(graph, "contract_requests", "contracts", &request.contract_hash)?;
+        member("contract_requests", "contracts", &request.contract_hash)?;
     }
     Ok(())
 }
@@ -681,10 +680,20 @@ fn check_claimed_member_resolvability(graph: &Graph, manifest: &SelectedManifest
 /// the claimed `static_variables` list and every claimed hash must resolve
 /// to an admitted row; on a historical graph the list stays empty.
 pub fn validate_membership_closure(graph: &Graph, manifest: &SelectedManifest) -> Result<()> {
+    validate_and_visit_members(graph, manifest, |_| {})
+}
+
+/// Let the graph retain resolved indices without a second lookup of each
+/// hash. The caller publishes the collected edges only after validation.
+pub(super) fn validate_and_visit_members<'a>(
+    graph: &'a Graph,
+    manifest: &SelectedManifest,
+    visit: impl FnMut(Node<'a>),
+) -> Result<()> {
     let selection = PublicationSelection::from_manifest(manifest)?;
     check_version_stamped_tuples(graph, &selection)?;
     let rederived = selected_manifest_from_graph(graph, &selection)?;
-    check_claimed_member_resolvability(graph, manifest)?;
+    visit_claimed_members(graph, manifest, visit)?;
     if rederived.projection()? != manifest.projection()? {
         return Err(invalid(
             "publication membership does not close over the declared roots",

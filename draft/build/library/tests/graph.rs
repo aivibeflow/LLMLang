@@ -78,6 +78,9 @@ fn exact_layout_archive_selects_the_adopting_graph() {
     save(&path, &exact, SaveOptions::default()).unwrap();
     assert_eq!(load(&path, &supported, LoadOptions::default()).unwrap(), exact);
     let graph = load_graph(&path, &supported, GraphLoadOptions::default()).unwrap();
+    // Historical version rows never acquire unified publication edges.
+    assert!(graph.objects().all(|node| node.incoming().chain(node.outgoing())
+        .all(|(relation, _)| relation != Relation::SelectedMember)));
     let binding = graph.get("structure_bindings", &[&version, "example.Address", LINUX_X86_64_C_ABI, "1"]).unwrap();
     let (relation, ty) = binding.outgoing().find(|(relation, _)| *relation == Relation::StructureType).unwrap();
     assert_eq!(relation, Relation::StructureType);
@@ -1326,6 +1329,117 @@ mod unified_admission {
         assert!(static_variable.outgoing().any(|(relation, target)| {
             relation == Relation::Structure && target.object().storage_key == fixture.structure
         }));
+    }
+
+    // Compare the complete lists in both directions. Sorting retains duplicate
+    // edges, including any repeated reference through an entry or a typed root.
+    fn check_selected_members(graph: &Graph, version: &str, expected: &[(&str, &str)]) {
+        let publication = graph.get("versions", &[version]).unwrap();
+        let mut outgoing = Vec::new();
+        let mut incoming = Vec::new();
+        for row in graph.objects() {
+            for (relation, target) in row.outgoing() {
+                if relation == Relation::SelectedMember {
+                    assert!(Arc::ptr_eq(row.object(), publication.object()));
+                    outgoing.push((target.object().table, target.object().storage_key.as_str()));
+                }
+            }
+            for (relation, source) in row.incoming() {
+                if relation == Relation::SelectedMember {
+                    assert!(Arc::ptr_eq(source.object(), publication.object()));
+                    incoming.push((row.object().table, row.object().storage_key.as_str()));
+                }
+            }
+        }
+        let mut expected = expected.to_vec();
+        expected.sort_unstable();
+        outgoing.sort_unstable();
+        incoming.sort_unstable();
+        assert_eq!(outgoing, expected, "outgoing publication edges");
+        assert_eq!(incoming, expected, "incoming publication edges");
+    }
+
+    #[test]
+    fn selected_member_edges_match_the_exact_publication() {
+        let f = fixture();
+        // Both import slots are selected even though the package caller and
+        // foreign function, their extra interface and its contract are not.
+        let binding = format!("{}:{}::", f.version, f.interface);
+        let export = format!("{}:{}", f.version, f.interface);
+        let expected: &[(&str, &str)] = &[
+            ("functions", &f.caller), ("functions", &f.callee),
+            ("interfaces", &f.interface), ("contracts", &f.required),
+            ("contracts", &hash('c')), ("contracts", &hash('e')),
+            ("bindings", &binding), ("exports", &export),
+            ("imports", "provider.pkg:native_package"),
+            ("imports", "support:shared_library_only"),
+            ("static_variables", &f.static_hash), ("structures", &f.structure),
+        ];
+        let graph = Graph::from_named_package(&f.package, Some(PACKAGE_NAME)).unwrap();
+        check_selected_members(&graph, &f.version, expected);
+    }
+
+    #[test]
+    fn selected_member_edges_cover_typed_roots_and_the_structure_binding_once() {
+        use llmlang_spg::graph_membership::{
+            selected_manifest_from_graph, ContractRequestRoot, PublicationSelection, StructureBindingRoot,
+        };
+        use llmlang_spg::structure_layout::{ExactLayout, TargetAbiProfile};
+
+        let f = fixture();
+        let mut package = f.package;
+        for table in ["versions", "bindings", "exports"] {
+            package.tables.get_mut(table).unwrap().clear();
+        }
+        let literal = llmlang_spg::constant::Declaration::Literal {
+            kind: "I64".into(), value: json!("7"),
+        };
+        let constant = package.stage_constant("example.Selected", &literal).unwrap();
+        package.stage_constant("example.Unselected", &literal).unwrap();
+        let declaration = serde_json::from_value(
+            package.tables["structures"][&f.structure]["canonical_declaration"].clone(),
+        ).unwrap();
+        let target = TargetAbiProfile { abi: LINUX_X86_64_C_ABI.into(), version: 1 };
+        let layout = ExactLayout::derive_record(
+            &f.structure, &declaration, target.clone(), Default::default(), |_| None,
+        ).unwrap();
+        let ty = layout.type_hash().unwrap();
+        let hash = layout.layout_hash();
+        insert(&mut package, "structure_layouts", hash, json!(layout));
+        insert(&mut package, "structure_types", &ty, json!({"type_hash": ty, "layout_hash": hash}));
+        let draft = Graph::from_named_package(&package, Some(PACKAGE_NAME)).unwrap();
+        assert!(draft.objects().all(|node| node.incoming().chain(node.outgoing())
+            .all(|(relation, _)| relation != Relation::SelectedMember)));
+        let selected = selected_manifest_from_graph(&draft, &PublicationSelection {
+            constants: vec![constant.clone()],
+            contract_requests: vec![ContractRequestRoot {
+                contract_hash: f.required.clone(), user_request_texts: vec![],
+            }],
+            structure_type_roots: vec![ty.clone()],
+            structure_layout_roots: vec![hash.into()],
+            structure_bindings: vec![StructureBindingRoot {
+                structure_name: "example.Pair".into(), target_abi_profile: target.clone(),
+                type_hash: ty.clone(),
+            }],
+            ..Default::default()
+        }).unwrap();
+        let version = selected.version_hash().unwrap();
+        let binding = target.binding_key(&version, "example.Pair").unwrap();
+        insert(&mut package, "versions", &version, json!({
+            "version_hash": version, "selected_manifest": selected.projection().unwrap(),
+        }));
+        insert(&mut package, "structure_bindings", &binding, json!({
+            "version_hash": version, "structure_name": "example.Pair",
+            "target_abi_profile": target, "type_hash": ty,
+        }));
+        let graph = Graph::from_named_package(&package, Some(PACKAGE_NAME)).unwrap();
+        check_selected_members(&graph, &version, &[
+            ("constants", &constant), ("contracts", &f.required),
+            ("structure_bindings", &binding), ("structures", &f.structure),
+            ("structure_types", &ty), ("structure_layouts", hash),
+            ("imports", "provider.pkg:native_package"),
+            ("imports", "support:shared_library_only"),
+        ]);
     }
 
     fn rejects_publication(package: &Package, diagnostic: &str) {

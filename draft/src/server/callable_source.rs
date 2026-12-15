@@ -90,7 +90,7 @@ pub(super) fn project_callable_source(
     // carries the declaration position, never the authored spelling, so
     // renaming the variables preserves BodyHash. Generic signatures without
     // this projection's operations stay unprojectable on their own grounds:
-    // match statements, for-over-iterator traversals, reference spellings
+    // general matches, for-over-iterator traversals, reference spellings
     // and the unadmitted operations their real bodies call.
     let type_parameters = declared_type_parameters(&signature.typed)?;
     if signature.typed.get("safety").is_some() {
@@ -156,6 +156,14 @@ pub(super) fn project_callable_source(
         } else {
             let spelling = parameter["type"].as_str()
                 .ok_or_else(|| validation(format!("unsupported parameter type for {name}")))?;
+            // The native signature spells a pair of declared variables
+            // Result<T,E>. Keep the exact Result<T, E> body codec unchanged.
+            let expanded = match type_parameters.as_slice() {
+                [ok, err] if spelling == format!("Result<{ok},{err}>") =>
+                    Some(format!("Result<{ok}, {err}>")),
+                _ => None,
+            };
+            let spelling = expanded.as_deref().unwrap_or(spelling);
             (parse_body_type_annotation_in(spelling, &type_parameters).map_err(validation)?, None)
         };
         parameters.push((name.to_owned(), ty.clone()));
@@ -274,9 +282,14 @@ fn declared_type_parameters(signature: &Value) -> Result<Vec<String>> {
     let mut declared = Vec::with_capacity(parameters.len());
     for parameter in parameters {
         let name = parameter.as_str().filter(|name| {
-            !name.is_empty() && name.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')
-                && name.bytes().next().is_some_and(|byte| byte.is_ascii_alphabetic() || byte == b'_')
+            name.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')
+                && syn::parse_str::<syn::Ident>(name).is_ok()
         }).ok_or_else(|| validation("a declared type parameter must be an identifier"))?;
+        // The native frontend resolves variables first. The body codec
+        // resolves built-in scalars first, including Unit in sum payloads.
+        if name == "Unit" || parse_body_type_annotation_in(name, &[]).is_ok() {
+            return Err(validation("declared type parameter shadows a built-in type"));
+        }
         if declared.iter().any(|existing| existing == name) {
             return Err(validation("duplicate declared type parameter"));
         }
@@ -466,10 +479,14 @@ impl Lower<'_> {
                     Expr::Loop(_) => {
                         statements.push(self.loop_statement(expr, returns)?);
                     }
-                    Expr::Match(_) => {
-                        return Err(diagnostic(expr.span(),
-                            "match statements are outside this projection (constant-variant and or-pattern matches are a later increment)"));
+                    Expr::Match(branch) if is_last && tail && semi.is_none()
+                        && self.callable_effects && self.closure_depth == 0
+                        && matches!(self.result, BodyType::Option(_)) =>
+                    {
+                        statements.push(self.tail_sum_match(branch, returns)?);
                     }
+                    Expr::Match(_) => return Err(diagnostic(expr.span(),
+                        "general match statements are outside this projection")),
                     Expr::Unsafe(_) => {
                         return Err(diagnostic(expr.span(),
                             "unsafe blocks are outside this projection"));
@@ -623,6 +640,63 @@ impl Lower<'_> {
         Ok(AuthoredStatement::Loop { body })
     }
 
+    /// Two exhaustive, unguarded constructors returning an option. The
+    /// success payload lives only in the first arm. The second arm binds
+    /// nothing, including when syn parses None as a plain identifier.
+    fn tail_sum_match(
+        &mut self, branch: &syn::ExprMatch, returns: &mut Vec<BodyType>,
+    ) -> Result<AuthoredStatement> {
+        let unsupported = || diagnostic(branch.span(),
+            "expected a tail match with Some(item)/None or Ok(item)/Err(_) arms");
+        let [hit, miss] = branch.arms.as_slice() else { return Err(unsupported()); };
+        if !branch.attrs.is_empty() || branch.arms.iter().any(|arm| {
+            !arm.attrs.is_empty() || arm.guard.is_some()
+        }) {
+            return Err(unsupported());
+        }
+        let (scrutinee, ty) = self.expr(&branch.expr)?;
+        let Pat::TupleStruct(tuple) = &hit.pat else { return Err(unsupported()); };
+        let Some(Pat::Ident(item)) = tuple.elems.first() else { return Err(unsupported()); };
+        // Expression lowering recognizes constructors before looking up
+        // slots. A raw identifier can alias another slot's plain name.
+        let ambiguous = |name: &str| name.starts_with("r#")
+            || matches!(name, "Some" | "None" | "Ok" | "Err");
+        if tuple.qself.is_some() || tuple.path.leading_colon.is_some()
+            || item.mutability.is_some() || ambiguous(&item.ident.to_string())
+            || self.slots.iter().any(|scope| scope.keys().any(|name| ambiguous(name)))
+        {
+            return Err(unsupported());
+        }
+        let pattern = self.sum_pattern(&hit.pat)?;
+        let fallback = match (&ty, &pattern, &miss.pat) {
+            (BodyType::Option(_), AuthoredPattern::Some(_), Pat::Ident(none))
+                if none.ident == "None" && none.attrs.is_empty() && none.by_ref.is_none()
+                    && none.mutability.is_none() && none.subpat.is_none() => AuthoredPattern::None,
+            (BodyType::Result(_, _), AuthoredPattern::Ok(_), Pat::TupleStruct(err))
+                if err.qself.is_none() && err.path.is_ident("Err") && err.attrs.is_empty()
+                    && err.elems.len() == 1
+                    && matches!(err.elems.first(), Some(Pat::Wild(w)) if w.attrs.is_empty()) =>
+                AuthoredPattern::Err(Box::new(AuthoredPattern::Wildcard)),
+            _ => return Err(unsupported()),
+        };
+        let (name, bound) = Self::pattern_binding_type(&pattern, &ty).ok_or_else(unsupported)?;
+        self.slots.push(BTreeMap::new());
+        self.declare(&name, Slot { ty: bound, mutable: false, callback: None });
+        let result = self.result.clone();
+        let success = self.expr_in(&hit.body, Some(&result));
+        self.slots.pop();
+        let (success, hit_type) = success?;
+        let (failure, miss_type) = self.expr_in(&miss.body, Some(&result))?;
+        returns.extend([hit_type, miss_type]);
+        let arm = |pattern, value| AuthoredMatchArm {
+            pattern, guard: None, statements: vec![AuthoredStatement::Return(value)],
+        };
+        Ok(AuthoredStatement::Match {
+            scrutinee,
+            arms: vec![arm(pattern, success), arm(fallback, failure)],
+        })
+    }
+
     /// Lower one `if let` over a closed sum: the constructor match whose
     /// first arm runs the then branch and whose catch-all arm runs the else
     /// branch. Constructor payloads may bind or discard.
@@ -668,10 +742,8 @@ impl Lower<'_> {
         })
     }
 
-    /// One if-let pattern: a constructor pattern over a closed sum. The
-    /// payload binds one name or discards it; nested constructor payloads
-    /// and or-patterns fail closed (the plain match statement stays outside
-    /// this projection).
+    /// One constructor pattern over a closed sum. The payload binds one
+    /// name or discards it. Or-patterns remain outside this projection.
     fn sum_pattern(&self, pattern: &Pat) -> Result<AuthoredPattern> {
         match pattern {
             Pat::Wild(_) => Ok(AuthoredPattern::Wildcard),
@@ -3841,12 +3913,89 @@ mod tests {
             "references outside range views are outside this projection");
     }
 
+    #[test]
+    fn tail_sum_matches_bind_only_the_success_payload() {
+        let fixture = fixture();
+        let project = |typed: &serde_json::Value, source: &str| {
+            project_callable_source(&fixture.package, signature(typed), source)
+        };
+        let ok = json!({
+            "type_parameters": ["T", "E"],
+            "parameters": [{"name": "value", "type": "Result<T,E>"}],
+            "result": "Option<T>",
+        });
+        let and_then = json!({
+            "type_parameters": ["T", "U"],
+            "parameters": [{"name": "value", "type": "Option<T>"},
+                {"name": "other", "type": "Callable<T,Option<U>>"}],
+            "result": "Option<U>",
+        });
+        // Independently computed from compact sorted semantic AST v1 JSON.
+        let source = "{ match value { Ok(item) => Some(item), Err(_) => None } }";
+        let result = project(&ok, source).unwrap();
+        assert_eq!(result.body_hash().unwrap(),
+            "6dec79c355349146c4145bcefc83e65e4bf2177fb6c38ee584175fbfcf29b227");
+        for constructor in ["Ok", "Err", "Some", "None"] {
+            assert!(project(&ok, &source.replace("item", constructor)).is_err(), "{constructor}");
+            let mut shadowed = ok.clone();
+            shadowed["parameters"][0]["name"] = json!(constructor);
+            assert!(project(&shadowed, &source.replace("value", constructor)).is_err(), "{constructor}");
+        }
+        for builtin in ["U8", "Bool", "Unit", "_", "match"] {
+            let shadowed = json!({
+                "type_parameters": [builtin, "E"],
+                "parameters": [{"name": "value", "type": format!("Result<{builtin},E>")}],
+                "result": format!("Option<{builtin}>"),
+            });
+            assert!(project(&shadowed, source).is_err(), "{builtin}");
+        }
+        let renamed = json!({
+            "type_parameters": ["A", "B"],
+            "parameters": [{"name": "value", "type": "Result<A,B>"}],
+            "result": "Option<A>",
+        });
+        assert_eq!(result, project(&renamed, &source.replace("item", "payload")).unwrap());
+        for (input, output) in [
+            (json!({"ok": 23}), json!({"some": 23})),
+            (json!({"err": 42}), json!({"none": null})),
+        ] {
+            let (value, _) = crate::scalar_source::canonical_ast_tests::run(
+                &result.statements, BTreeMap::from([(0u32, input)]),
+            );
+            assert_eq!(value, Some(output));
+        }
+        let chain = "{ match value { Some(item) => other(item), None => None } }";
+        let body = project(&and_then, chain).unwrap();
+        assert_eq!(body.body_hash().unwrap(),
+            "6326f4db6a01940a081e3b67a29c56cf8a2f5fecf1de6d487f782c57489483e1");
+        for bad in [
+            "{ match value { Ok(x) => Some(x), Err(_) => Some(x) } }",
+            "{ match value { Ok(x) => Some(x), Err(e) => None } }",
+            "{ match value { Ok(x) if true => Some(x), Err(_) => None } }",
+            "{ match value { Ok(x) => Some(x), Ok(_) => None } }",
+            "{ match value { Ok(x) => Some(x) } }",
+            "{ match value { Ok(x) => Some(x), Err(_) => None }; None }",
+        ] {
+            assert!(project(&ok, bad).is_err(), "{bad}");
+        }
+        for bad in [
+            "{ match value { Some(x) => other(value), None => None } }",
+            "{ match value { Some(x) => other(x), absent => None } }",
+            "{ match value { Some(x) => other(x), None => other(x) } }",
+            "{ match value { Some(None) => other(None), None => None } }",
+            "{ match value { Some(r#other) => other(r#other), None => None } }",
+            "{ match value { Some(x) => Some(x), None => None } }",
+        ] {
+            assert!(project(&and_then, bad).is_err(), "{bad}");
+        }
+    }
+
     /// The generic signature projection (owner decision, 2026-12-12): the
     /// declared type parameters join the body surface and the canonical body
     /// commits to the declaration position — the authored variable spelling
     /// stays outside identity. The real generic stdlib shapes that this
-    /// fragment's operations admit project; the shapes that need the match
-    /// statement, for-over-iterator traversals, reference spellings or the
+    /// fragment's operations admit project; the shapes that need general
+    /// matches, for-over-iterator traversals, reference spellings or the
     /// unadmitted operations carry their precise diagnostics, unchanged from
     /// the monomorphic rules.
     #[test]
@@ -3933,7 +4082,6 @@ mod tests {
             .expect("the generic callback surface projects");
         let _ = and_then.body_hash().unwrap();
         // The fail-closed set keeps its precise diagnostics:
-        // - the real ok/and_then texts need the match-statement fragment;
         // - the exclusive cursor needs the unadmitted option::take and
         //   slice::split_first_mut operations (its full shape also fails on
         //   the let-else binding form before the calls resolve);
@@ -3945,8 +4093,8 @@ mod tests {
         error(&json!({
             "type_parameters": ["T", "E"],
             "parameters": [{"name": "value", "type": "Result<T, E>"}], "result": "Option<T>",
-        }), "{ match value { Ok(item) => Some(item), Err(_) => None } }",
-            "match statements are outside this projection");
+        }), "{ match value { Ok(item) => Some(item), _ => None } }",
+            "expected a tail match");
         error(&json!({
             "type_parameters": ["T"],
             "parameters": [{"name": "value", "type": "MutSequence<T>"}],

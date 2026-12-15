@@ -597,6 +597,21 @@ Each node carries its package's load level. Packages with no dependencies
 are at level 0. A dependent package is one level above its deepest
 dependency. The webview places higher package levels above lower ones.
 
+For a complete raw snapshot or workspace, set `include_record_graph` to
+`true` to request typed links in `record_graph.edges`. A unified
+`versions` row has one outgoing `SelectedMember` link for each row named
+by its selected manifest. The same link appears under `incoming` on the
+member's object resource. A stamped binding also keeps its own `Version`
+link back to the version. Track visited objects when following both
+directions.
+
+Membership uses the owner's selection across targets. Follow the import
+slot to inspect its pin. Provider-only rows, unselected implementations
+and verification history do not enter this selection. Follow the regular
+semantic links to inspect transitive references such as the layout of a
+selected structure type. The graph derives these links after admission,
+so navigating them leaves the VersionHash and Snapshot ID unchanged.
+
 ```json
 {"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"inspect_spg","arguments":{"workspace_id":"<workspace-id>","mode":"inline","table":"functions"}}}
 ```

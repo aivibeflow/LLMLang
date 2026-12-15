@@ -1754,6 +1754,75 @@ fn unified_interface_save_rejects_stale_hash_and_malformed_prototype() {
 }
 
 #[test]
+fn selected_members_survive_cache_reload_and_exclude_provider_only_rows() {
+    use llmlang_spg::{load_graph, Graph, GraphLoadOptions, Relation};
+    use llmlang_spg::unified_imports::{Import, ImportType};
+
+    let owner = Some("example.pkg");
+    let mut package = complete_unified_package();
+    // The wire-format fixture uses an opaque obligation kind. Graph
+    // admission requires the concrete kind matching its caller-only pins.
+    let obligations = package.tables.get_mut("verification_obligations").unwrap();
+    obligations.values_mut().next().unwrap()["kind"] = serde_json::json!("body_conformance");
+    let version = package.tables["versions"].keys().next().unwrap();
+    let selected = &package.tables["versions"][version]["selected_manifest"];
+    let implementation = selected["implementations"][0].as_str().unwrap();
+    // The structure binding selects this type without a separate type root.
+    // Its layout and the scalar's signature are only transitive references.
+    let mut expected = Vec::new();
+    for table in [
+        "imports", "interfaces", "contracts", "bindings", "structure_bindings", "exports",
+        "structures", "structure_types", "static_variables", "constants",
+    ] {
+        expected.extend(package.tables[table].keys().map(|key| (table, key.clone())));
+    }
+    expected.push(("functions", implementation.to_owned()));
+    expected.sort();
+    let check = |graph: &Graph| {
+        let publication = graph.get("versions", &[version]).unwrap();
+        let mut members = Vec::new();
+        for (relation, target) in publication.outgoing() {
+            assert_eq!(relation, Relation::SelectedMember);
+            members.push((target.object().table, target.object().storage_key.clone()));
+            let mut owners = target.incoming().filter(|(r, _)| *r == Relation::SelectedMember);
+            assert_eq!(owners.next().unwrap().1.object().storage_key, *version);
+            assert!(owners.next().is_none());
+        }
+        members.sort();
+        assert_eq!(members, expected);
+    };
+
+    let memory = Graph::from_named_package(&package, owner).unwrap();
+    check(&memory);
+    let root = tempfile::tempdir().unwrap();
+    let path = root.path().join("published");
+    save(&path, &package, SaveOptions::default()).unwrap();
+    let reload = |previous| load_graph(&path, &SUPPORTED_LANGUAGE_VERSIONS, GraphLoadOptions {
+        package_name: owner, previous, ..Default::default()
+    }).unwrap();
+    let cold = reload(None);
+    check(&cold);
+    let cached = reload(Some(&cold));
+    check(&cached);
+    assert!(std::sync::Arc::ptr_eq(
+        cold.get("versions", &[version]).unwrap().object(),
+        cached.get("versions", &[version]).unwrap().object(),
+    ));
+
+    let mut linked = package.clone();
+    let extra = Import {
+        library: "provider_only".into(), kind: ImportType::StaticLibraryOnly, version: None,
+    };
+    linked.tables.get_mut("imports").unwrap()
+        .insert(extra.key(), serde_json::to_value(&extra).unwrap());
+    assert!(Graph::from_named_package(&linked, owner).is_err());
+    let graph = Graph::from_linked_package(&linked, owner).unwrap();
+    check(&graph);
+    assert!(!graph.get("imports", &[&extra.key()]).unwrap().incoming()
+        .any(|(relation, _)| relation == Relation::SelectedMember));
+}
+
+#[test]
 fn complete_unified_package_round_trips_through_every_table() {
     use llmlang_spg::load_record;
 

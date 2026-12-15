@@ -161,6 +161,9 @@ pub struct Object {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Relation {
     Version,
+    /// A unified publication selects this row. This is a navigation edge,
+    /// separate from semantic dependencies and the reverse version stamp.
+    SelectedMember,
     Interface,
     Implementation,
     PublicContract,
@@ -544,7 +547,7 @@ pub fn load_graph(
     }
     graph.resolve()?;
     if graph.unified {
-        graph.check_publication()?;
+        graph.resolve_publications(UnifiedView::Local(options.package_name))?;
     }
     Ok(graph)
 }
@@ -753,26 +756,85 @@ impl Graph {
         // read path below keeps admitting with `published = true`.
         graph.admit_unified_imports_workspace(&package.tables["imports"])?;
         graph.resolve()?;
-        if !matches!(view, UnifiedView::Linked(_)) {
-            graph.check_publication()?;
-        }
+        graph.resolve_publications(view)?;
         Ok(graph)
     }
 
-    /// Validate the single local selection after all typed references have
-    /// resolved (U-VER-5..7, U-VER-10). An unstamped workspace has no
-    /// selection yet. Any stamped tuple already requires a version pin.
-    fn check_publication(&self) -> Result<()> {
-        let mut versions = self.by_table.get("versions").into_iter().flat_map(|rows| rows.values());
-        let Some(&index) = versions.next() else { return Ok(()) };
-        if versions.next().is_some() {
+    /// Build membership links only after resolving semantic references.
+    /// A linked graph contains provider rows outside the owner's selection.
+    /// Its owners have already passed local closure validation.
+    fn resolve_publications(&mut self, view: UnifiedView<'_>) -> Result<()> {
+        use super::graph_membership::{validate_and_visit_members, visit_claimed_members};
+        use super::selected_manifest::{SelectedManifest, SemanticRoot};
+
+        let Some(versions) = self.by_table.get("versions") else { return Ok(()) };
+        let linked = matches!(view, UnifiedView::Linked(_));
+        if !linked && versions.len() > 1 {
             return Err(invalid("a unified publication must have exactly one version row"));
         }
-        let Row::SelectedVersion(row) = &self.objects[index].row else {
-            return Err(invalid("versions: unexpected unified row shape"));
-        };
-        let manifest = serde_json::from_value(row.selected_manifest.clone())?;
-        super::graph_membership::validate_membership_closure(self, &manifest)
+        for &source in versions.values() {
+            let Row::SelectedVersion(row) = &self.objects[source].row else {
+                return Err(invalid("versions: unexpected unified row shape"));
+            };
+            let manifest = SelectedManifest::deserialize(&row.selected_manifest)?;
+            if matches!(view, UnifiedView::Storage) {
+                // Storage checks discard the graph and need no navigation index.
+                super::graph_membership::validate_membership_closure(self, &manifest)?;
+                continue;
+            }
+
+            let mut targets = Vec::new();
+            if linked {
+                visit_claimed_members(self, &manifest, |node| targets.push(node.index))?;
+            } else {
+                validate_and_visit_members(self, &manifest, |node| targets.push(node.index))?;
+            }
+
+            // Resolve composite keys using the same primary index as the
+            // ordinary pins. Only slots named in this manifest participate.
+            let mut select = |table: &str, key: &[&str]| -> Result<()> {
+                let target = self.get(table, key).ok_or_else(|| invalid(format!(
+                    "missing selected member {table}[{}]", key.join(":"),
+                )))?;
+                targets.push(target.index);
+                Ok(())
+            };
+            let version = row.version_hash.as_str();
+            for binding in &manifest.bindings {
+                select("bindings", &[version, &binding.interface_hash, &binding.arch, &binding.os])?;
+            }
+            for binding in &manifest.structure_bindings {
+                let profile = &binding.target_abi_profile;
+                select("structure_bindings", &[
+                    version, &binding.structure_name, &profile.abi, &profile.version.to_string(),
+                ])?;
+                select("structure_types", &[&binding.type_hash])?;
+            }
+            for export in &manifest.exports {
+                select("exports", &[version, &export.interface_hash])?;
+            }
+            for import in &manifest.imports {
+                select("imports", &[&import.key()])?;
+            }
+            for root in &manifest.roots {
+                match root {
+                    SemanticRoot::StructureType { type_hash } => select("structure_types", &[type_hash])?,
+                    SemanticRoot::StructureLayout { layout_hash } => select("structure_layouts", &[layout_hash])?,
+                    // Already resolved by their required member collections.
+                    SemanticRoot::EntryPoint { .. } | SemanticRoot::Constant { .. }
+                    | SemanticRoot::ContractRequest { .. } => {}
+                }
+            }
+
+            // A type can be selected both explicitly and by a binding.
+            targets.sort_unstable();
+            targets.dedup();
+            for target in targets {
+                self.outgoing[source].push(Edge { relation: Relation::SelectedMember, target });
+                self.incoming[target].push(Edge { relation: Relation::SelectedMember, target: source });
+            }
+        }
+        Ok(())
     }
 
     fn insert(&mut self, object: Arc<Object>) -> Result<()> {
@@ -1451,7 +1513,7 @@ impl Row {
                 // shared record validation point (U-VER-1 to U-VER-4). The
                 // version-stamped tables reach this row through their
                 // `version_hash` pins. Once those pins resolve, admission
-                // re-projects the manifest in Graph::check_publication
+                // re-projects the manifest in Graph::resolve_publications
                 // (U-VER-5..7).
             }
             Self::StaticVariable(r) => {

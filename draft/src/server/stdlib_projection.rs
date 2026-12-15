@@ -1,4 +1,4 @@
-//! U018 comparison for five stdlib operations on shared and exclusive sequences.
+//! U018 comparison for stdlib sequence operations and generic sum matches.
 //! Recognize the complete emitted Rust functions, including the intrinsic
 //! expansion. The historical trees fix binding numbers and the termination
 //! measure independently of the callable source reader and its normalizer.
@@ -16,6 +16,8 @@ use llmlang_spg::canonical_ast::{
 use quote::{format_ident, quote, ToTokens};
 use std::{collections::BTreeMap, path::Path};
 
+const OK: &str = "stdlib.ok";
+const AND_THEN: &str = "stdlib.and_then";
 const EMPTY: &str = "stdlib.is_empty";
 const FIRST: &str = "stdlib.first_byte";
 const APPEND: &str = "stdlib.append_byte";
@@ -132,13 +134,32 @@ fn historical(name: &str, symbol: &syn::Ident, items: &[syn::Item]) -> Result<Sc
     }
     require_item(items, quote!(pub use llmlang_record_owner_0::#symbol;))?;
     let items = module(items, "llmlang_record_owner_0")?;
-    require_item(
-        items,
-        quote!(
-            use super::*;
-        ),
-    )?;
+    // The emitter adds one parent import, record definitions, geometry
+    // checks and the generated functions. An additional import or alias
+    // could change Result or its variants without changing a function.
+    let parent = quote!(use super::*;);
+    require_item(items, parent.clone())?;
+    for item in items {
+        match item {
+            syn::Item::Use(import) if import.to_token_stream().to_string() == parent.to_string() => {}
+            syn::Item::Struct(record) if record.ident.to_string().starts_with("Record_") => {}
+            syn::Item::Fn(function) if function.sig.ident.to_string().starts_with("llmlang_source_") => {}
+            syn::Item::Const(check) if check.ident == "_" => {}
+            syn::Item::Impl(_) => {}
+            _ => return Err(validation("unexpected declaration in the stdlib record owner")),
+        }
+    }
     let expected: syn::ItemFn = match name {
+        OK => syn::parse_quote! {
+            pub fn #symbol<T, E>(value: Result<T, E>) -> Option<T> {
+                match value { Ok(item) => Some(item), Err(_) => None }
+            }
+        },
+        AND_THEN => syn::parse_quote! {
+            pub fn #symbol<T, U>(value: Option<T>, other: impl FnOnce(T) -> Option<U>) -> Option<U> {
+                match value { Some(item) => other(item), None => None }
+            }
+        },
         EMPTY => syn::parse_quote! {
             pub fn #symbol<T>(value: &[T]) -> bool { <[_]>::len(&(value)[..]) == 0 }
         },
@@ -286,6 +307,41 @@ fn reference_body(name: &str) -> Result<ScalarBody> {
         direction: LoopDirection::IncrementToBound,
     };
     let (parameters, result, statements) = match name {
+        OK | AND_THEN => {
+            // The second declared variable is U even when named E by the
+            // published result signature. Only and_then calls parameter 1.
+            let t = BodyType::TypeVar { name: "T".into() };
+            let u = BodyType::TypeVar { name: "U".into() };
+            let option = |payload| BodyType::Option(Box::new(payload));
+            let (inputs, payload, hit, value, miss) = if name == OK {
+                (
+                    vec![BodyType::Result(Box::new(t.clone()), Box::new(u))],
+                    t,
+                    Pattern::Ok { payload: Box::new(Pattern::Binding { id: 1 }) },
+                    E::Some { operand: slot(1) },
+                    Pattern::Err { payload: Box::new(Pattern::Wildcard) },
+                )
+            } else {
+                (
+                    vec![option(t.clone()), BodyType::Callable {
+                        mutable: false, input: Box::new(t), result: Box::new(option(u.clone())),
+                    }],
+                    u,
+                    Pattern::Some { payload: Box::new(Pattern::Binding { id: 2 }) },
+                    E::CallbackCall { parameter: 1, arguments: vec![var(2)] },
+                    Pattern::None,
+                )
+            };
+            let dispatch = S::Match {
+                scrutinee: var(0),
+                temporary: None,
+                arms: vec![
+                    MatchArm { pattern: hit, statements: vec![ret(value)] },
+                    MatchArm { pattern: miss, statements: vec![ret(E::None { payload: payload.clone() })] },
+                ],
+            };
+            (inputs, option(payload), vec![dispatch])
+        }
         EMPTY => (
             vec![seq(Shared, BodyType::TypeVar { name: "T".into() })],
             BOOL,
@@ -444,6 +500,8 @@ fn lower(package: &Package) -> Result<(BTreeMap<String, String>, native::Output)
     }
     let writer = format!(r#"(dst: "&mut [U8]", digits: {{"struct_impl_hash":"{DIGITS}"}}) -> Usize"#);
     let expected = BTreeMap::from([
+        (OK, "<T, E>(value: Result<T,E>) -> Option<T>"),
+        (AND_THEN, "<T, U>(value: Option<T>, other: Callable<T,Option<U>>) -> Option<U>"),
         (EMPTY, "<T>(value: Sequence<T>) -> Bool"),
         (FIRST, "(bytes: ByteSlice, needle: U8) -> Option<Usize>"),
         (APPEND, r#"(dst: "&mut [U8]", prefix: Usize, byte: U8) -> Usize"#),
@@ -503,7 +561,7 @@ fn shipped_traversals_agree_and_require_the_snapshot() -> Result<()> {
         .0
         .package();
     let pairs = compare(&package)?;
-    assert_eq!(pairs.len(), 5);
+    assert_eq!(pairs.len(), 7);
     for (id, (historical, projected)) in &pairs {
         assert_eq!(historical, projected, "{id}");
     }
@@ -523,6 +581,14 @@ fn changed_runtime_record_or_traversal_is_rejected() -> Result<()> {
         .package();
     let (exports, output) = lower(&package)?;
     for (name, from, to) in [
+        (OK, "use super :: * ;", "use super :: * ; type Result<T,E> = core::result::Result<E,T>;"),
+        (OK, "use super :: * ;", "use super :: * ; use core::result::Result::{Err as Ok, Ok as Err};"),
+        (OK, "Result < T , E >", "Result < E , T >"),
+        (OK, "Ok (item)", "Err (item)"),
+        (OK, "Err (_) => None", "Err (_) => Some (item)"),
+        (AND_THEN, "FnOnce (T)", "FnMut (T)"),
+        (AND_THEN, "other (item)", "other (value)"),
+        (AND_THEN, "None => None", "None => other (item)"),
         (EMPTY, "== 0", "!= 0"),
         (EMPTY, "len (& (value)", "other (& (value)"),
         (FIRST, "index < length", "index <= length"),

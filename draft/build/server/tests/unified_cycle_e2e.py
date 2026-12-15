@@ -5,8 +5,9 @@ from pathlib import Path
 import re
 import subprocess
 from tempfile import TemporaryDirectory
+from urllib.parse import quote
 
-from mcp_e2e import local, scope
+from mcp_e2e import local, read_object, scope
 from unified_duplicates_e2e import candidates, create, session
 
 
@@ -94,6 +95,32 @@ def author(client):
     return published, publish(client, twin)
 
 
+def check_publication_links(client, package):
+    snapshot, version = package["snapshot_id"], package["version_hash"]
+    result = client.call("inspect_spg", {"snapshot_id": snapshot, "include_record_graph": True})
+    manifest = result["tables"]["versions"][version]["selectedManifest"]
+    # The unbound target twin and the provider's implementation stay
+    # outside this version even though they are available during linking.
+    assert len(manifest["implementations"]) == 2 and len(result["tables"]["functions"]) == 3
+    expected = {("functions", key) for key in manifest["implementations"]}
+    expected.update(("interfaces", key) for key in manifest["interfaces"])
+    expected.update(("contracts", request["contract_hash"]) for request in manifest["contract_requests"])
+    expected.update(("bindings", key) for key in result["tables"]["bindings"])
+    expected.add(("imports", "unified_provider:native_package"))
+    links = [edge for edge in result["record_graph"]["edges"] if edge["relation"] == "SelectedMember"]
+    assert all(edge["source"] == {"table": "versions", "key": version} for edge in links)
+    assert sorted((e["target"]["table"], e["target"]["key"]) for e in links) == sorted(expected)
+
+    objects = f"llmlang://snapshot/{snapshot}/object"
+    uri = f"{objects}/versions/{version}"
+    published = read_object(client, uri)
+    uris = sorted(f"{objects}/{table}/{quote(key, safe='')}" for table, key in expected)
+    assert sorted(e["uri"] for e in published["outgoing"] if e["relation"] == "SelectedMember") == uris
+    for member in uris:
+        incoming = read_object(client, member)["incoming"]
+        assert [e["uri"] for e in incoming if e["relation"] == "SelectedMember"] == [uri]
+
+
 def exercise(binary):
     with TemporaryDirectory() as source, TemporaryDirectory() as destination:
         with session(binary, Path(source)) as client:
@@ -103,6 +130,7 @@ def exercise(binary):
                 imported = client.call("import_package", {"path": package["package_path"]})
                 assert imported["snapshot_id"] == package["snapshot_id"], imported
             snapshot = consumer["snapshot_id"]
+            check_publication_links(client, consumer)
             rows = client.call("inspect_spg", {"snapshot_id": snapshot, "table": "imports"})
             assert rows["tables"]["imports"] == {"unified_provider:native_package": {
                 "library": "unified_provider", "type": "native_package", "version": provider["version_hash"],
