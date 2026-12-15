@@ -43,6 +43,8 @@ Scenario 114 isolates release-sequence relay and a C++ version change: before C+
 
 RT-05 compares independent encoders for exact integers, Unicode values and versioned identity namespaces. [Portable identity bytes](../semantic-representation/RT-05/RT-05-PORTABLE-IDENTITY-BYTES.md)
 
+RT-35 varies shortlist length and compares each binding verdict with the complete authorized catalog. [Retrieval cutoffs](../semantic-representation/RT-35/RT-35-RETRIEVAL-CUTOFF.md)
+
 RT-08 measures the portion of a helper’s contract domain that callers can exercise. [T04 reachability](../formal-verification/RT-08/RT-08-HELPER-COVERAGE.md)
 
 RT-08 and RT-13 distinguish closed exhaustive comparison from sampled or projected tests and universal proof for optimization. [Exhaustive evidence boundary](../compiler-and-translation/RT-13/RT-13-EXHAUSTIVE-EVIDENCE-BOUNDARY-2026-11-25.md)

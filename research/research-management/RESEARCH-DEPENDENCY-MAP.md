@@ -689,7 +689,7 @@ RT-35 studies semantic retrieval as a Toolchain capability. Approximate similari
 | DEP-214 | RT-05 → RT-35 | Constrains | Function identity and canonical semantic representation must remain separate from derived fingerprints and search-index records. | Strong hypothesis |
 | DEP-215 | RT-06 → RT-35 | Influences | Dependency completeness and reverse references inform discovery scope, index freshness, and invalidation. | Strong hypothesis |
 | DEP-216 | RT-07 → RT-35 | Requires | Compatibility and unsafe-selection claims need sound evidence boundaries; similarity scores cannot serve as proofs. | Strong hypothesis |
-| DEP-217 | RT-08 → RT-35 | Requires | Retrieval and selection need reproducible benchmark corpora, negative controls, and independent acceptance oracles. | Strong hypothesis |
+| DEP-217 | RT-08 → RT-35 | Requires | Retrieval and selection need reproducible benchmark corpora, negative controls, and independent acceptance oracles. [Cutoff comparison](../semantic-representation/RT-35/RT-35-RETRIEVAL-CUTOFF.md) shows how retrieving every confirmed match can still hide a pending alternative. | Strong hypothesis with bounded synthetic evidence |
 | DEP-218 | RT-09 → RT-35 | Influences | Compiler and semantic-analysis outputs may supply normalized signatures, contracts, and behavior facts for canonical descriptions. | Strong hypothesis |
 | DEP-219 | RT-11 → RT-35 | Constrains | Incremental computation and cache invalidation must track semantic-description, fingerprint, model, and index-version dependencies. | Strong hypothesis |
 | DEP-220 | RT-12 → RT-35 | Influences | Package and library boundaries determine discoverability, metadata publication, and cross-package search scope. | Strong hypothesis |
