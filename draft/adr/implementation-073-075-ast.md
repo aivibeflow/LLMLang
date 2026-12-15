@@ -260,6 +260,15 @@ shifts below 64, and combines the fields with bitwise OR in source
 order. The guards on header size and on both decoded lengths remain
 ahead of the packed return. Its unsuffixed zero return is typed U64.
 
+The framing byte comparator selects the lesser of two resolved Usize
+lengths through the existing `if` and `temp_let` nodes. The condition
+is the ordered less-than test and each arm reads its corresponding
+length binding. The counted loop uses that selected bound. It compares
+bytes from left and right in source order before checking the final
+lengths. Bare signed literals in I32 return positions retain their
+exact I32 value when it fits. Byte range patterns and alternatives in
+statement `match` remain outside the admitted pattern set.
+
 The comparison supplies no new callee proof.
 
 ## SIMD and register assembly family (005)

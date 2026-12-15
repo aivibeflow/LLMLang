@@ -2291,6 +2291,13 @@ logical left shifts and bitwise OR in the existing word nodes, and
 checks the header size and both decoded lengths before returning the
 packed word. On rejection it returns U64 zero.
 
+The bootstrap byte comparator selects its loop bound by joining two
+Usize bindings through a value-position conditional. The comparison
+preserves the order of the length test, both arms, and the byte tests
+that return before the final length comparison. The return literals
+have type I32, including the negative ordering result. Statement
+`match` with byte-range patterns remains outside the canonical surface.
+
 The current unified canonical AST codec limits the envelope to 36
 child edges from its root. The ordinary logical column budget remains
 24 edges. The extended budget in Content Hash calculation requires an

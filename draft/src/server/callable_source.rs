@@ -33,7 +33,7 @@ use quote::ToTokens;
 use std::collections::{BTreeMap, BTreeSet};
 use serde_json::Value;
 use syn::{
-    spanned::Spanned, BinOp, Block, Expr, ExprArray, ExprAwait, ExprCall, ExprClosure, ExprField,
+    spanned::Spanned, BinOp, Block, Expr, ExprArray, ExprAwait, ExprCall, ExprClosure, ExprField, ExprIf,
     ExprIndex, Lit, Pat, ReturnType, Stmt, UnOp,
 };
 
@@ -468,7 +468,12 @@ impl Lower<'_> {
                     // context; the declared annotation supplies it.
                     self.owner_context = declared.clone();
                     let lowered = match unparenthesized(&init.expr) {
-                        Expr::If(choice) if self.bootstrap_comparison => self.borrowed_byte_choice(choice),
+                        Expr::If(choice) if self.bootstrap_comparison => {
+                            match self.bootstrap_minimum(choice)? {
+                                Some(minimum) => Ok(minimum),
+                                None => self.borrowed_byte_choice(choice),
+                            }
+                        }
                         _ => self.expr(&init.expr),
                     };
                     self.owner_context = None;
@@ -973,6 +978,45 @@ impl Lower<'_> {
         }
     }
 
+    // The framing comparator joins one of two live Usize values. Match
+    // the exact source shape and preserve the ordered test and both arms.
+    fn bootstrap_minimum(
+        &self, choice: &ExprIf,
+    ) -> Result<Option<(AuthoredExpression, BodyType)>> {
+        let Some((_, otherwise)) = &choice.else_branch else { return Ok(None) };
+        let (Expr::Binary(test), Expr::Block(otherwise)) = (
+            unparenthesized(&choice.cond), unparenthesized(otherwise)
+        ) else { return Ok(None) };
+        if !choice.attrs.is_empty() || !test.attrs.is_empty() || !otherwise.attrs.is_empty()
+            || otherwise.label.is_some() || !matches!(test.op, BinOp::Lt(_))
+        {
+            return Ok(None);
+        }
+        let (Expr::Path(left), Expr::Path(right), [Stmt::Expr(first, None)], [Stmt::Expr(second, None)]) =
+            (unparenthesized(&test.left), unparenthesized(&test.right),
+                choice.then_branch.stmts.as_slice(), otherwise.block.stmts.as_slice())
+        else { return Ok(None) };
+        let (Expr::Path(first), Expr::Path(second)) = (unparenthesized(first), unparenthesized(second))
+        else { return Ok(None) };
+        let (left, right) = (self.binding_path(left)?, self.binding_path(right)?);
+        let ty = BodyType::Scalar(ScalarType::Usize);
+        if self.binding_path(first)? != left || self.binding_path(second)? != right
+            || ![&left, &right].into_iter().all(|name| self.slot(name).is_some_and(|slot| slot.ty == ty))
+        {
+            return Ok(None);
+        }
+        let then_value = Box::new(AuthoredExpression::Name(left));
+        let else_value = Box::new(AuthoredExpression::Name(right));
+        let condition = AuthoredExpression::Compare {
+            operator: Comparison::Less, left: then_value.clone(), right: else_value.clone(),
+        };
+        Ok(Some((AuthoredExpression::ValueIf {
+            ty: ty.clone(), condition: Box::new(condition),
+            then_statements: Vec::new(), then_value,
+            else_statements: Vec::new(), else_value,
+        }, ty)))
+    }
+
     fn if_statement(
         &mut self, expr: &Expr, returns: &mut Vec<BodyType>,
     ) -> Result<AuthoredStatement> {
@@ -1028,7 +1072,15 @@ impl Lower<'_> {
     fn expr_in(
         &mut self, expr: &Expr, expected: Option<&BodyType>,
     ) -> Result<(AuthoredExpression, BodyType)> {
-        match unparenthesized(expr) {
+        // Only a return or tail position supplies the I32 result type.
+        let expr = unparenthesized(expr);
+        if self.bootstrap_comparison && expected == Some(&BodyType::Scalar(ScalarType::I32)) {
+            if let Some(value) = bootstrap_i32_return_literal(expr) {
+                return Ok((AuthoredExpression::Integer { ty: ScalarType::I32, value },
+                    BodyType::Scalar(ScalarType::I32)));
+            }
+        }
+        match expr {
             Expr::Lit(literal) if self.bootstrap_comparison
                 && expected == Some(&BodyType::Scalar(ScalarType::U64))
                 && literal.attrs.is_empty()
@@ -1045,7 +1097,12 @@ impl Lower<'_> {
                     if p.qself.is_none() && p.path.is_ident("Usize")) => {
                 let (operand, ty) = self.expr(&cast.expr)?;
                 if ty != BodyType::Scalar(ScalarType::U8) {
-                    return Err(diagnostic(cast.span(), "SIMD index widening requires U8"));
+                    let why = if self.bootstrap_comparison && ty == BodyType::Scalar(ScalarType::I32) {
+                        "I32 to Usize cast is outside the bootstrap comparison"
+                    } else {
+                        "SIMD index widening requires U8"
+                    };
+                    return Err(diagnostic(cast.span(), why));
                 }
                 Ok((AuthoredExpression::IntegerConversion {
                     source: ScalarType::U8, target: ScalarType::Usize,
@@ -2621,6 +2678,21 @@ fn arithmetic(operator: &BinOp) -> Result<FloatOperator> {
         BinOp::Div(_) => FloatOperator::Divide,
         _ => return Err(validation("unsupported arithmetic operator")),
     })
+}
+
+fn bootstrap_i32_return_literal(expression: &Expr) -> Option<String> {
+    let (literal, sign) = match expression {
+        Expr::Unary(unary) if unary.attrs.is_empty() && matches!(unary.op, UnOp::Neg(_)) =>
+            (unparenthesized(&unary.expr), -1),
+        literal => (literal, 1),
+    };
+    let Expr::Lit(syn::ExprLit { attrs, lit: Lit::Int(number) }) = literal else { return None };
+    if !attrs.is_empty() || !matches!(number.suffix(), "" | "i32") {
+        return None;
+    }
+    // Parse in a wider signed type so the I32 minimum can be written literally.
+    let value = number.base10_parse::<i64>().ok()? * sign;
+    i32::try_from(value).ok().map(|value| value.to_string())
 }
 
 /// Only an immutable view of the complete input can be normalized

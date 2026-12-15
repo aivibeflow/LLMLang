@@ -63,6 +63,8 @@ mod bootstrap_decimal;
 #[cfg(test)]
 mod bootstrap_lengths;
 #[cfg(test)]
+mod bootstrap_order;
+#[cfg(test)]
 mod bootstrap_delimiters;
 #[cfg(test)]
 mod bootstrap_direct;
