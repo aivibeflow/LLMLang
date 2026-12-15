@@ -18,6 +18,7 @@ LINUX = {"arch": "x86_64", "os": "linux"}
 PROVIDER = "stdlib"
 INTERFACE = "stdlib.is_ascii_digit"
 CONSUMER = "stdlib_digit_consumer"
+BUILD = {"package_name": CONSUMER, "target": TARGET}
 SNAPSHOT = "eee98608ddb8b3ee84c2617287605ecc103c93b2fb2907688598dc752a1e1b2f"
 HISTORICAL_VERSION = "252c0f5bbba1e3932c75d8ec7c3ffbb1f323c39f7717bb759cb94b507824d1f1"
 HISTORICAL_IMPL = "47ab10b8cff94ecf988b54577a39325444b33868d407a5f70ab7ca49c2966e6e"
@@ -114,7 +115,7 @@ def check_wrong_pin(client, expected):
     assert after["revision"] == workspace["revision"], after
 
 
-def check_restored_call(client, provider, provider_ids, consumer, consumer_ids):
+def check_restored_call(client, provider, provider_ids, consumer, consumer_ids, inputs):
     graph = client.call("inspect_spg", {"package_name": CONSUMER, "mode": "raw"})
     caller = graph["tables"]["functions"][consumer_ids["check"]]
     call = caller["canonicalBody"]["body"]["statements"][0]["value"]
@@ -132,9 +133,6 @@ def check_restored_call(client, provider, provider_ids, consumer, consumer_ids):
     assert resolution["candidate_version"] == provider["version_hash"], resolution
     assert resolution["impl_hash"] == provider_ids["digit"], resolution
 
-    request = {"package_name": CONSUMER, "target": TARGET}
-    built = client.call("build_package", request)
-    inputs = built["build_inputs"]
     assert inputs["version_hash"] == consumer["version_hash"], inputs
     assert inputs["imports"] == {f"{PROVIDER}:native_package": provider["version_hash"]}, inputs
     assert inputs["resolved_dependencies"] == [{
@@ -143,10 +141,10 @@ def check_restored_call(client, provider, provider_ids, consumer, consumer_ids):
     }], inputs
     assert inputs["native_resolutions"] == [], inputs
     stale = client.call("build_package", {
-        **request, "expected_imports": {f"{PROVIDER}:native_package": HISTORICAL_VERSION},
+        **BUILD, "expected_imports": {f"{PROVIDER}:native_package": HISTORICAL_VERSION},
     }, succeeds=False)
     assert stale["code"] == "MissingDependency" and "recorded build inputs" in stale["message"], stale
-    replay = client.call("build_package", {**request, "expected_build_inputs": inputs})
+    replay = client.call("build_package", {**BUILD, "expected_build_inputs": inputs})
     assert replay["build_inputs"] == inputs
     return replay
 
@@ -186,6 +184,7 @@ def exercise(binary, store):
         with session(binary, root / "author", store) as client:
             provider, provider_ids = publish_leaf(client, *leaf)
             consumer, consumer_ids = publish_caller(client, leaf[0], provider)
+            inputs = client.call("build_package", BUILD)["build_inputs"]
             for publication in (provider, consumer):
                 source = Path(publication["package_path"])
                 assert (source / "manifest.pb").is_file() and not list(source.glob("*.json"))
@@ -199,18 +198,21 @@ def exercise(binary, store):
             catalog = client.call("inspect_spg", {})["packages"]
             assert any(row.get("snapshot_id") == SNAPSHOT for row in catalog), catalog
 
-        with session(binary, root / "cold", store) as client:
+        # The receipt crosses into the other storage backend with only the
+        # exported Protobuf packages. No authored state or artifact is reused.
+        replay_store = "sqlite" if store == "file" else "file"
+        with session(binary, root / "cold", replay_store) as client:
             assert client.call("inspect_spg", {})["packages"] == []
             for publication in (provider, consumer):
                 restored = client.call("import_package", {"path": str(root / publication["package_name"])})
                 for key in ("package_name", "version_hash", "imports"):
                     assert restored[key] == publication[key], restored
-            built = check_restored_call(client, provider, provider_ids, consumer, consumer_ids)
+            built = check_restored_call(client, provider, provider_ids, consumer, consumer_ids, inputs)
             observe(root / "unified-probe", built, f"{CONSUMER}.check")
 
         print(f"{INTERFACE} from {HISTORICAL_IMPL}")
         print(f"provider {provider['version_hash']}, consumer {consumer['version_hash']}")
-        print("Cold unified call matched all 256 bytes; wrong and legacy-only pins refused")
+        print(f"Exact {store} to {replay_store} replay matched all 256 bytes; wrong and legacy-only pins refused")
 
 
 if __name__ == "__main__":

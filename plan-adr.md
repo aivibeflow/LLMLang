@@ -186,11 +186,11 @@ do not block regeneration of current development packages.
 | 121 | For supported release inputs test original hashes, recorded pins, builds and applicability of historical proofs. Keep this release replay separate from the codec vectors in 031. | Release cases cover replay and failed restoration. No prior development build is required to exercise a codec vector. | PARTIAL | Historical replay checks 113 signatures and preserves the original identities on refusal but no release pair qualifies for a build and proof replay. [tests.rs](draft/src/server/migration/tests.rs) `registered_system_signatures_replay_only_in_the_historical_profile` [079-release-only-package-migration.md](draft/adr/079-release-only-package-migration.md) | 120 | historical SPG readers, migration, mapping, verification, replay tests |
 | 122 | Update the bootstrap Toolchain: readers, builders, package generation, publication, resolver, compiler and verification pipeline. Enable new-profile package creation without manual intervention. | Bootstrap reproducibly creates and verifies the new SPG profile. | PARTIAL | The conformance daemon publishes and reimports a scalar program with repeatable Stage 0 emission. The ordinary daemon and full toolchain closure remain outside this path. [unified_profile_gate.py](tools/bootstrap/unified_profile_gate.py) [lib.rs](draft/src/server/lib.rs) `unified_vertical_path_runs_a_minimal_package` | 023,039,068 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
 | 123 | Update builtin for the new profile with new identities and content-addressed publication. Use the supported migrator for release transitions. Agents regenerate development packages with the current tools. | The new-profile builtin builds, verifies and publishes. | PARTIAL | The registered wrappers lower and publish in the fixture with recorded primitive assumptions. The active builtin package still has its V15 manifest. [lib.rs](draft/src/server/lib.rs) `unified_builtin_wrappers_author_verify_publish_and_lower_without_scalar_substitution` [manifest.json](draft/packages/builtin/manifest.json) | 122 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
-| 124 | Migrate the syscalls package and required Linux-specific dependencies. Use the new IMPORTS and exact VersionHash values. | The new-profile Linux backend builds and verifies. | PARTIAL | All 358 projections and 359 obligations agree offline and 355 ordinary wrappers compile. Catalog admission and verification of the non-scalar sites still block publication. [closure.rs](draft/src/server/syscall_projection/closure.rs) [check_syscall_projections.py](tools/check_syscall_projections.py) | 123 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
+| 124 | Migrate the syscalls package and required Linux-specific dependencies. Use the new IMPORTS and exact VersionHash values. | The new-profile Linux backend builds and verifies. | PARTIAL | All 358 projections and 359 obligations agree offline and 355 ordinary wrappers compile. The [Linux I/O admission decision](#linux-io-admission-decision-still-needed-124-126-127) covers the missing catalog and verification of non-scalar sites that block publication. [closure.rs](draft/src/server/syscall_projection/closure.rs) [check_syscall_projections.py](tools/check_syscall_projections.py) | 123 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
 | 125 | Migrate the darwin_io package and required macOS-specific dependencies. Use foreign declarations with callingConvention and the new native resolver. | The new-profile macOS backend builds and verifies. | PARTIAL | All ten [Darwin declaration checks](#darwin-declarations-and-simd-store-boundary-018-125) preserve their signatures and resolve to the exact System slot. All ten ABI model results agree with the reference under Darwin formula 2. The [separate unified System smoke](#unified-system-smoke-and-clean-git-stage-0-125-128) awaits Apple Silicon. [tests.rs](draft/src/server/migration/tests.rs) `the_shipped_darwin_io_converts_with_its_foreign_contract_rules` [manifest.json](draft/packages/darwin_io/manifest.json) | 124 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
 | 126 | Migrate stdlib to the new profile. Preserve separate Linux and macOS target bindings. Remove manifest.dependencies from the new stdlib and use IMPORTS. | stdlib has a content-addressed version and correct target-reachable dependencies. | PARTIAL | A [regenerated public stdlib leaf](#active-stdlib-digit-leaf-on-linux-126) builds through an exact unified package pin and agrees with the shipped Linux implementation on every byte. The [Linux I/O witness](#linux-read-and-write-dependency-boundary-126-127) reaches the exact unified builtin in the private comparison harness. The full active stdlib and its target-specific dependency closures still require regeneration. [manifest.json](draft/packages/stdlib/manifest.json) | 125 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
 | 127 | Migrate the remaining active packages, fixtures, examples and programs in dependency-graph order. Leave historical archive packages unchanged. | All supported active packages are compatible with the new profile. | NOT VERIFIED | All ten active package and ten example manifests still use V15 or V17. The [shipped Linux hello-world](#linux-read-and-write-dependency-boundary-126-127) runs from a cold catalog; its unchanged entry stops at retained stdlib package requirements in unified authoring. [package_equivalence_snapshot.json](draft/build/server/tests/fixtures/package_equivalence_snapshot.json) [check_unified_coverage.py](tools/check_unified_coverage.py) | 126 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
-| 128 | Run a complete bootstrap from a clean environment, restoring SPG from Git without a prepopulated external KV store or stale cache. | All required data is restored from the repository. Bootstrap is reproducible. | NOT VERIFIED | A [clean Git Stage 0 run](#unified-system-smoke-and-clean-git-stage-0-125-128) built the current kernels and reproduced the scalar conformance publication in new stores. The full unified toolchain bootstrap remains open. [bootstrap_spg_framing_e2e.py](draft/build/server/tests/bootstrap_spg_framing_e2e.py) [bootstrap_lowering_e2e.py](draft/build/server/tests/bootstrap_lowering_e2e.py) | 127 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
+| 128 | Run a complete bootstrap from a clean environment, restoring SPG from Git without a prepopulated external KV store or stale cache. | All required data is restored from the repository. Bootstrap is reproducible. | NOT VERIFIED | A [clean Git Stage 0 run](#unified-system-smoke-and-clean-git-stage-0-125-128) built the current kernels and reproduced the scalar conformance publication in new stores. The [active scalar consumer receipt](#active-stdlib-digit-leaf-on-linux-126) also replays across empty file and SQLite catalogs. The full unified toolchain bootstrap remains open. [bootstrap_spg_framing_e2e.py](draft/build/server/tests/bootstrap_spg_framing_e2e.py) [bootstrap_lowering_e2e.py](draft/build/server/tests/bootstrap_lowering_e2e.py) | 127 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
 | 129 | **Integration testing.** Add an end-to-end Linux/macOS test for one stdlib consumer. Check open, read, write, close, cleanup and error handling. Remove the other platform's backend from each test environment. | Each target build runs without dependencies from the other platform. | PARTIAL | Linux omits the unavailable macOS slot. Native execution of the same stdlib file lifecycle on both targets remains open. [lib.rs](draft/src/server/lib.rs) `unified_linux_build_ignores_an_unavailable_macos_only_dependency` | 055,106,128 | integration, adversarial, performance and historical regression tests |
 | 130 | Test compatible and incompatible dependency updates end to end. Check the caller ImplHash, importing VersionHash, exact build inputs, caller proof and provider evidence independently. | Compatible updates are accepted and incompatible ones are blocked. Identities change exactly as specified by the ADRs. | PARTIAL | The [HTTP replacement test](draft/build/server/tests/unified_rebind.py) and [scalar gate](draft/src/server/dependency_upgrade.rs) check reuse and rollback. Non-scalar checks remain open. | 129 | integration, adversarial, performance and historical regression tests |
 | 131 | Cover identical publication, replacement at the same or a new VersionHash, stale replay and concurrent publication end to end. | Successful replacement leaves only the current contents. Failure and recovery preserve a consistent catalog and live path. | DONE | Tests confirm exact reuse, competing writes, replacement at equal and changed versions, stale replay refusal, state-write rollback and recovery across directory exchange. [lib.rs](draft/src/server/lib.rs) `concurrent_unified_publications_are_atomic` [lib.rs](draft/src/server/lib.rs) `unified_recovery_handles_both_sides_of_the_directory_exchange` | 130 | integration, adversarial, performance and historical regression tests |
@@ -844,6 +844,22 @@ also passed using the package inputs restored directly from that archive.
 These runs establish a clean scalar restore and emission path. U128
 still requires a complete unified toolchain closure and bootstrap.
 
+At `6d158e5a87f0afe2f377e43bc9ddb1c9978ebe3f`, a new Git archive and
+Cargo target directory built the ordinary Rust server with 1.85.1 and
+`--locked`. From that archive, the
+[active reader MCP test](draft/build/server/tests/bootstrap_spg_framing_e2e.py)
+restored the four dependency packages in fresh state, built the current
+`bootstrap_spg_framing` at
+`39ec1e499ef8473a71bd147f67005c28cf67d2d61639ab47366250803e4c8c55`,
+and passed its typed framing, package and own-snapshot controls. Its
+snapshot check rejected the old stdlib dependency pinned against the
+current reader and accepted restoration of the original metadata.
+The separate freestanding Stage 0 reader fixture stopped at its
+expected rejection of the hosted profile. The active reader under that
+profile emitted Rust and returned 0. The checked-in active reader uses
+hosted stdlib I/O, and Required CI exercises it through the MCP test
+above.
+
 ### Active stdlib digit leaf on Linux (126)
 
 The [cold-store test](draft/build/server/tests/unified_stdlib_digit_e2e.py)
@@ -863,8 +879,12 @@ pin and retains the matching prototype before authoring its public call.
 
 The test imports both new Protobuf publications into a cold store,
 inspects the canonical package call, and verifies that the call resolves
-to the regenerated implementation. An exact native build receipt replays
-in the restored catalog. The historical Linux export and the new consumer
+to the regenerated implementation. The authoring server records the
+exact native build receipt before the packages leave its catalog. A
+clean server using the other storage backend restores both publications
+and requires the original receipt on its first successful build. Both
+file-to-SQLite and SQLite-to-file
+replay pass. The historical Linux export and the new consumer
 each match an independent digit oracle for all 256 byte values. The
 active workspace rejects repinning the call to the historical VersionHash.
 A build with that expected pin fails too. A store holding the original
@@ -924,6 +944,103 @@ wrappers remain private. No U018 body equivalence is added.
 cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml --lib -- all_shipped_syscall_consumers_agree_with_the_registered_boundaries
 RUSTUP_TOOLCHAIN=1.85.1 python3 -B draft/build/server/tests/active_linux_io_boundary_e2e.py /tmp/llmlang-stdlib-conformance/debug/llmlang-server
 ```
+
+#### Linux I/O admission decision still needed (124, 126, 127)
+
+The shipped Linux `syscalls.write` signature is
+`(fd: U32, buf: ReadBuffer<count>, count: Usize) -> AbiResult`. Its source
+passes syscall number 1 to `builtin.syscall`. PC-9 confines the raw Linux
+return word to the registered primitive wrapper in `builtin`. The
+[section 5.13 comparison](draft/adr/implementation-073-075-unified-profile.md#513-system-call-adapters-in-canonical-comparisons)
+already preserves the original signature and contract, the read-only
+buffer linked to parameter 2, the three zero words and the ordinary
+return. The comparison derives BodyHash
+`47f2f4bf4b4f45f33913758e7e2436cfcba118abea5a5e04ea5aebd126139755`
+and ImplHash
+`974ebf31a32a8dd0ea7f467a92a6f608e1b83db9f7b8e7dcd5bee74f99252b71`.
+The body retains the exact `builtin.syscall` interface, signature and
+required contract. Resolution selects the converted builtin by the
+separate exact package VersionHash.
+
+The shipped syscalls binding version 39 uses trusted historical catalog
+`83cc4698bcb6d70cb5e9d2392e4235a07fbb275f1e264e82de9470f0ff0fcb04`.
+The other trusted catalog is also historical and covers version 40.
+The [comparison report](tools/check_syscall_projections.py) derives
+`3bb54600bf133b1388db4adf79ad79f8fbb4240a1bbb82d6be328fda79983da5`
+for the 358 re-keyed facts. This digest is unapproved. The FUNCTIONS
+validator refuses `syscall_adapter` at storage and graph admission, and
+the scalar dependency verifier cannot discharge those signatures.
+Publishing the codec's bytes, changing the spelling to `I64`, or
+copying the historical registry would leave these obligations open.
+
+The application's import slot is `stdlib:native_package`. Its current
+historical binding VersionHash is
+`252c0f5bbba1e3932c75d8ec7c3ffbb1f323c39f7717bb759cb94b507824d1f1`.
+A unified caller requires the current unified stdlib VersionHash and
+both retained v2 interface rows. Each v2 identity includes the qualified
+name, public contract and exact signature. The pinned V15 source gives
+these two distinct platform signatures under each historical name:
+
+| Required name | Linux FunctionSignatureHash | macOS FunctionSignatureHash |
+| --- | --- | --- |
+| `stdlib.io.stdout` | `44b786f36d8032fd152ca9bb85da8620c77b0d5653af0e6c9bb2765708b8d9d0` | `001e3d6984b705e4fbf8301ece209eaeb3d8b31bd5bfe3acec6853fc3e6c4745` |
+| `stdlib.io.write_all` | `e0d017fe3c3759e78280b0c2dbcd34ccbc4b73ff8072975527d17da9325e1ef4` | `e39728ea2f9510b2ebb6ce71a7b4d276203e186441f324dcfc67c54b4a09eddc` |
+
+Both historical names use public contract
+`64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509`.
+The Linux `stdout` returns an owned file or `IoError`. The Linux
+`write_all` exclusively borrows that file, shares a byte slice and
+returns Unit or a transfer error. The scalar requirement resolver only
+admits scalar prototypes and rejects multiple revisions of a qualified
+spelling. A package version by itself supplies neither the retained
+interface rows nor a representation of ownership, result alternatives
+and target selection. On a fresh workspace, retaining the exact
+shipped Linux prototypes with the historical slot fails graph validation
+on the missing Structure target
+`b696c03cf5606543546a390abcc5e9ae1c8aff95d2b5482c293ae75ba6c437ae`
+in `stdout`. The published provider's historical pin cannot supply
+that structure in the candidate workspace. The shipped Linux path uses
+`syscalls.fcntl`
+to acquire and check stdout and `syscalls.write` to transfer bytes.
+`stdlib.io.write` also needs the signed interpretation of `AbiResult`
+for the successful count, errno and a zero-write result.
+
+**Maintainer question. Which public ABI boundary should the unified
+Linux I/O path preserve?**
+
+1. **Retain the original raw syscall APIs.** Approve a reviewed,
+   exact ADR-059 consumer catalog against the selected builtin and
+   admit the section 5.13 adapter where its signature, word conversions,
+   transfer and fact match. Define only the raw-result observations
+   required by the live Linux I/O closure, including signed errno and
+   count interpretation. Retain the Linux resource and result
+   prototypes for a Linux caller. Select an explicit target-specific
+   requirement rule or a shared public resource type before exposing the
+   same names to a portable caller. This route can host the unchanged
+   `syscalls.write` and `fcntl` source. The unchanged hello-world
+   test stays blocked until its exact non-scalar requirements, byte
+   borrow and error branches can all be admitted.
+2. **Expose a new typed I/O API.** Keep raw `AbiResult` confined to
+   the implementation boundary and specify a typed count-or-errno
+   result and portable owned file in new public interface revisions.
+   Review the exact ADR-059 facts and proofs for that boundary too.
+   The existing `syscalls.write` source remains outside unified
+   authoring. The new I/O test must target the new interface revisions,
+   and the unchanged hello-world test remains a historical witness
+   until its caller can use the approved public prototypes.
+
+**Recommendation.** Choose 1 for the current source migration. First
+review the catalog and the dependency verifier for the ordinary
+`read`/`write` adapters while the three dedicated continuations stay
+unbound. Then review the exact `fcntl`, resource cleanup and stdlib
+requirements reached by hello-world. Acceptance requires a cold
+Protobuf restore and build of the unchanged example with exact
+VersionHash and retained prototypes. The native run must emit
+`Hello, world!\n` and return 0, return 1 on `/dev/full`, and refuse
+a changed provider pin or wrong interface/signature before producing an
+artifact. The read/write controls must keep the observed count, EOF
+and raw errno, and reject a changed buffer extent, syscall operand or
+primitive binding. Approval of the candidate digest alone is insufficient.
 
 ## Publication membership inventory (019)
 
