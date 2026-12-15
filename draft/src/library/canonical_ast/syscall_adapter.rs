@@ -278,6 +278,18 @@ pub(super) fn canonical_body(ast: &Value) -> Result<Value> {
     Ok(canonical)
 }
 
+/// Return JSON pointers relative to the adapter node and the original
+/// package references in evaluation order. Validate the entire transfer
+/// before exposing either site, even when called outside the AST decoder.
+pub fn call_sites(node: &Value) -> Result<Vec<(&'static str, &Value)>> {
+    canonical_body(&json!({"encoding_version": AST_ENCODING_VERSION, "body": node}))?;
+    let mut sites = vec![("/call", &node["call"])];
+    if let Some(trap) = node["transfer"].get("on_return") {
+        sites.push(("/transfer/on_return", trap));
+    }
+    Ok(sites)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -327,6 +339,47 @@ mod tests {
         let bytes = encode_body(&ast).unwrap();
         assert_eq!(decode_body(&bytes).unwrap(), ast);
         body_hash(&ast).unwrap()
+    }
+
+    #[test]
+    fn call_sites_borrow_the_validated_references_in_transfer_order() {
+        for (number, transfer) in [
+            (0, Transfer::Return),
+            (
+                15,
+                Transfer::RestoreSignalContext {
+                    on_return: call("builtin.trap"),
+                },
+            ),
+            (58, Transfer::SharedStackChild),
+            (335, Transfer::ReturnProbeTrampoline),
+        ] {
+            let ast = SyscallAdapter {
+                number_operand: number,
+                transfer,
+                words: vec![Word::Zero; 6],
+                ..read()
+            }
+            .canonical_body()
+            .unwrap();
+            let node = &ast["body"];
+            let sites = call_sites(node).unwrap();
+            assert_eq!(sites.len(), 1 + usize::from(number == 15));
+            assert_eq!(sites[0].0, "/call");
+            if number == 15 {
+                assert_eq!(sites[1].0, "/transfer/on_return");
+            }
+            for (path, site) in sites {
+                assert!(std::ptr::eq(site, node.pointer(path).unwrap()));
+            }
+            assert!(call_sites(&ast).is_err());
+            let mut changed = node.clone();
+            changed["transfer"]["on_return"] = json!(call("builtin.syscall"));
+            assert!(call_sites(&changed).is_err());
+            let mut changed = node.clone();
+            changed["words"][0] = json!({"kind": "zero", "parameter": 0});
+            assert!(call_sites(&changed).is_err());
+        }
     }
 
     #[test]

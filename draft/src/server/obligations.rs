@@ -37,6 +37,14 @@ pub(super) fn from_ir(package: &Package) -> Result<(CallsByCaller, PackageCallsB
     let mut packages: PackageCallsByCaller = BTreeMap::new();
     for (caller, row) in &package.tables["functions"] {
         let mut calls = BTreeSet::new();
+        // An adapter has package references but no scalar IR. Inspect the
+        // validated transfer without making it executable by the scalar path.
+        let node = &row["canonical_body"]["body"];
+        if super::unified_source::is_unified_row(package, row) && node["kind"] == "syscall_adapter" {
+            packages.insert(caller.clone(), super::unified_source::adapter_calls(node)?
+                .into_iter().map(|(_, call)| call).collect());
+            continue;
+        }
         // Unified-profile rows carry the canonical AST envelope: their pins
         // derive from the same AST→scalar-IR converter the compiler
         // consumes, never from source text (plan item 037).

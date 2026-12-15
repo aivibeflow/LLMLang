@@ -1818,8 +1818,14 @@ Compare the historical native and candidate projections by canonical
 bytes and BodyHash. Recompute each ImplHash using its own signature,
 provided contract and target scope. Rebuild the boundary contracts and
 catalog with the new pins in memory, without historical pin translations.
-The separate projection digest remains a regression check. The current
-unified FUNCTIONS validator rejects the adapters on storage and graph
+The separate projection digest remains a regression check. The offline
+comparison retains each boundary contract as a contract request root
+and checks the resulting candidate VersionHash. It resolves both the
+adapter call and the optional return trap through the exact import,
+then checks all 359 obligations and their primitive callers. Only 355
+ordinary bindings participate in the Linux compile test. This preserves
+the three unbound continuations and the existing assumption status.
+The unified FUNCTIONS validator rejects the adapters on storage and graph
 admission. Accepting a new catalog requires review of its exact facts
 and verification of the full closure. No dedicated adapter is enabled.
 

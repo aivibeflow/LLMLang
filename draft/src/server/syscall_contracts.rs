@@ -656,6 +656,24 @@ fn resolve_with_registry<'a, 'r>(
     primitives: &primitive_contracts::Boundaries<'_>,
     registry_for: impl Fn(&str) -> Option<&'r Registry>,
 ) -> Result<Boundaries<'a>> {
+    resolve_bodies(package, reachable, wrappers, primitives, registry_for,
+        |function, syscall, number, dedicated| match dedicated {
+            Some(body) => function["canonical_body"] == body,
+            None => native::matches_syscall(package, function, syscall, number).unwrap_or(false),
+        })
+}
+
+// Keep the ABI, outcome, continuation and primitive checks common to the
+// source reader and the offline canonical comparison. Only the comparison
+// supplies a different way of recognizing the exact wrapper body.
+fn resolve_bodies<'a, 'r>(
+    package: &'a Package,
+    reachable: &BTreeSet<&'a str>,
+    wrappers: &BTreeSet<&str>,
+    primitives: &primitive_contracts::Boundaries<'_>,
+    registry_for: impl Fn(&str) -> Option<&'r Registry>,
+    matches_body: impl Fn(&Value, &str, u16, Option<&str>) -> bool,
+) -> Result<Boundaries<'a>> {
     let target = json!({"arch": "x86_64", "os": "linux"});
     let mut result = Boundaries::default();
     let mut incoming = BTreeMap::<&str, Vec<&Value>>::new();
@@ -730,7 +748,7 @@ fn resolve_with_registry<'a, 'r>(
                         auxiliary = mode.trap().and_then(|trap| pin(trap, "builtin__trap"));
                         name == syscall
                             && call_number == *number
-                            && function["canonical_body"] == body
+                            && matches_body(function, syscall, *number, Some(body))
                             && package
                                 .function_signature(function)
                                 .map_err(validation)?
@@ -746,8 +764,7 @@ fn resolve_with_registry<'a, 'r>(
                     _ => {
                         outcome.matches_operation(syscall, *number)
                             && calls.len() == 1
-                            && native::matches_syscall(package, function, syscall, *number)
-                                .unwrap_or(false)
+                            && matches_body(function, syscall, *number, None)
                             && outcome.matches_signature(package, function)?
                     }
                 };

@@ -103,6 +103,18 @@ pub(super) fn primitive_name(row: &Value) -> Result<Option<&'static str>> {
     ).map_err(validation)
 }
 
+/// Adapter calls live on the transfer itself. Keep their locations for
+/// per-site checks and their complete prototypes for membership and linkage.
+pub(super) fn adapter_calls(
+    node: &Value,
+) -> Result<Vec<(&'static str, llmlang_spg::canonical_ast::PackageCall)>> {
+    llmlang_spg::canonical_ast::syscall_adapter::call_sites(node)
+        .map_err(validation)?
+        .into_iter()
+        .map(|(path, reference)| Ok((path, serde_json::from_value(reference.clone())?)))
+        .collect()
+}
+
 /// Preserve primitive references for pin inspection without admitting the
 /// special result types to the ordinary scalar compiler or proof backend.
 pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {

@@ -1692,6 +1692,51 @@ fn exact_type_pins<'a>(kind: &'a Value, pins: &mut BTreeSet<Pin<'a>>) -> Result<
     Ok(())
 }
 
+/// Resolve the exact public requirement of an ordinary package call or a
+/// syscall adapter. The provider implementation is selected outside the AST.
+fn ast_package_pins<'a>(
+    reference: &'a Value,
+    declared: &BTreeSet<&str>,
+    pins: &mut BTreeSet<Pin<'a>>,
+) -> Result<()> {
+    // The strict typed validation runs over a detached
+    // copy; the pins borrow the exact carried spellings.
+    let parsed: super::canonical_ast::PackageCall =
+        serde_json::from_value(reference.clone())
+            .map_err(|error| invalid(format!("invalid package call reference: {error}")))?;
+    parsed.validate().map_err(|error| invalid(error.to_string()))?;
+    if !declared.contains(parsed.package_slot.as_str()) {
+        return Err(invalid(format!(
+            "package call references an undeclared package slot {}",
+            parsed.package_slot
+        )));
+    }
+    let required_interface = reference["required_interface_hash"].as_str()
+        .ok_or_else(|| invalid("missing package call interface pin"))?;
+    let required_contract = reference["required_contract_hash"].as_str()
+        .ok_or_else(|| invalid("missing package call contract pin"))?;
+    let signature = reference["function_signature_hash"].as_str()
+        .ok_or_else(|| invalid("missing package call signature pin"))?;
+    // The three pins must describe one retained interface.
+    // Resolving each independently would admit substitutions.
+    if super::semantic_identity::interface_hash(
+        &parsed.qualified_interface, required_contract, signature,
+    )? != required_interface {
+        return Err(invalid("package call pins do not match the required interface prototype"));
+    }
+    pins.insert((Relation::Interface, "interfaces", Cow::Borrowed(required_interface)));
+    pins.insert((Relation::RequiredContract, "contracts", Cow::Borrowed(required_contract)));
+    pins.insert((Relation::Signature, "function_signatures", Cow::Borrowed(signature)));
+    // The package call resolves the declared slot's
+    // IMPORTS row (section 4.8).
+    pins.insert((Relation::Import, "imports", Cow::Owned(format!(
+        "{}:{}",
+        parsed.package_slot,
+        super::unified_imports::ImportType::NativePackage.as_str(),
+    ))));
+    Ok(())
+}
+
 /// Semantic reference extraction over a canonical AST envelope (plan item
 /// 035). The envelope was strictly validated before admission, so the walk
 /// trusts the typed node spellings and never inspects source text:
@@ -1700,8 +1745,9 @@ fn exact_type_pins<'a>(kind: &'a Value, pins: &mut BTreeSet<Pin<'a>>) -> Result<
 ///   (`reference.impl_hash` with `reference.required_contract_hash`) and
 ///   become admitted call references with callee and required-contract
 ///   edges;
-/// - a package call carries the exact required interface, contract and
-///   signature pins plus its declared native-package slot (ADR-073);
+/// - package calls, including both sites in a signal restorer, carry the
+///   exact required interface, contract and signature pins plus their
+///   declared native-package slot (ADR-073);
 /// - record literals and exact layout queries pin their exact type revision;
 /// - a body-type surface spelled `Record_<type hash>` pins that revision;
 /// - record values and constant references keep the shared untagged pin
@@ -1736,41 +1782,12 @@ fn ast_pins<'a>(
                     "package_call" => {
                         let reference = object.get("reference")
                             .ok_or_else(|| invalid("the package call node carries no reference"))?;
-                        // The strict typed validation runs over a detached
-                        // copy; the pins borrow the exact carried spellings.
-                        let parsed: super::canonical_ast::PackageCall =
-                            serde_json::from_value(reference.clone())
-                                .map_err(|error| invalid(format!("invalid package call reference: {error}")))?;
-                        parsed.validate().map_err(|error| invalid(error.to_string()))?;
-                        if !declared.contains(parsed.package_slot.as_str()) {
-                            return Err(invalid(format!(
-                                "package call references an undeclared package slot {}",
-                                parsed.package_slot
-                            )));
+                        ast_package_pins(reference, declared, pins)?;
+                    }
+                    "syscall_adapter" => {
+                        for (_, reference) in super::canonical_ast::syscall_adapter::call_sites(ir)? {
+                            ast_package_pins(reference, declared, pins)?;
                         }
-                        let required_interface = reference["required_interface_hash"].as_str()
-                            .ok_or_else(|| invalid("missing package call interface pin"))?;
-                        let required_contract = reference["required_contract_hash"].as_str()
-                            .ok_or_else(|| invalid("missing package call contract pin"))?;
-                        let signature = reference["function_signature_hash"].as_str()
-                            .ok_or_else(|| invalid("missing package call signature pin"))?;
-                        // The three pins must describe one retained interface.
-                        // Resolving each independently would admit substitutions.
-                        if super::semantic_identity::interface_hash(
-                            &parsed.qualified_interface, required_contract, signature,
-                        )? != required_interface {
-                            return Err(invalid("package call pins do not match the required interface prototype"));
-                        }
-                        pins.insert((Relation::Interface, "interfaces", Cow::Borrowed(required_interface)));
-                        pins.insert((Relation::RequiredContract, "contracts", Cow::Borrowed(required_contract)));
-                        pins.insert((Relation::Signature, "function_signatures", Cow::Borrowed(signature)));
-                        // The package call resolves the declared slot's
-                        // IMPORTS row (section 4.8).
-                        pins.insert((Relation::Import, "imports", Cow::Owned(format!(
-                            "{}:{}",
-                            parsed.package_slot,
-                            super::unified_imports::ImportType::NativePackage.as_str(),
-                        ))));
                     }
                     "record_literal" => {
                         let hash = object.get("type_hash").and_then(Value::as_str)
@@ -1850,6 +1867,51 @@ fn pin_str(value: &Value) -> Result<&str> {
 mod tests {
     use super::*;
     use crate::state_contract::Kind;
+
+    #[test]
+    fn syscall_adapter_references_cover_both_prototypes_without_direct_pins() {
+        use crate::canonical_ast::{syscall_adapter::{SyscallAdapter, Transfer, Word}, PackageCall};
+        use crate::semantic_identity::{interface_hash, SemanticFunction};
+        use Relation::{Import, Interface, ProvidedContract, RequiredContract, Signature};
+
+        let call = |name: &str, contract: String, signature: String| PackageCall {
+            package_slot: "builtin".into(),
+            qualified_interface: name.into(),
+            required_interface_hash: interface_hash(name, &contract, &signature).unwrap(),
+            required_contract_hash: contract,
+            function_signature_hash: signature,
+        };
+        let syscall = call("builtin.syscall", "11".repeat(32), "22".repeat(32));
+        let trap = call("builtin.trap", "33".repeat(32), "44".repeat(32));
+        let signature = "55".repeat(32);
+        let provided = "66".repeat(32);
+        let mut expected = BTreeSet::from([
+            (Import, "imports", Cow::Borrowed("builtin:native_package")),
+            (ProvidedContract, "contracts", Cow::Borrowed(provided.as_str())),
+            (Signature, "function_signatures", Cow::Borrowed(signature.as_str())),
+        ]);
+        // Inspect the exact references used by Graph::resolve. SPG admission
+        // remains closed for this family until its catalog is qualified.
+        for (number_operand, transfer, reference) in [
+            (39, Transfer::Return, &syscall),
+            (15, Transfer::RestoreSignalContext { on_return: trap.clone() }, &trap),
+        ] {
+            let body = SyscallAdapter {
+                call: syscall.clone(), number_operand, words: vec![Word::Zero; 6], transfer,
+            }.canonical_body().unwrap();
+            let row = Row::UnifiedFunction(SemanticFunction::new(
+                &signature, body, &provided, "x86_64", "linux",
+            ).unwrap());
+            let edges = row.references(&BTreeSet::from(["builtin"])).unwrap();
+            add(&mut expected, Interface, "interfaces", &reference.required_interface_hash);
+            add(&mut expected, RequiredContract, "contracts", &reference.required_contract_hash);
+            add(&mut expected, Signature, "function_signatures", &reference.function_signature_hash);
+            assert_eq!(edges.pins, expected);
+            assert!(edges.calls.is_empty());
+            let error = row.references(&BTreeSet::from(["other"])).err().unwrap();
+            assert_eq!(error.to_string(), "package call references an undeclared package slot builtin");
+        }
+    }
 
     #[test]
     fn managed_signatures_preserve_exact_role_pins_on_import() {

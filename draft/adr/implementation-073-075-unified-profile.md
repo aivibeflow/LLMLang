@@ -998,6 +998,23 @@ and reconstruct the catalog in memory. The wrapper's provided contract
 is separate from this boundary contract. No candidate digest is added
 to the trusted list. RF-15 still excludes replay of historical literals.
 
+**Offline selection and linkage.** The comparison exercises the existing
+ADR-075 contract request roots for all 358 boundary contracts. A rule
+points to its wrapper, so a walk starting from ordinary bindings alone
+would lose these facts and the three unbound continuations. The claimed
+manifest preserves the contract request texts, 355 ordinary bindings,
+two retained provider prototypes and one exact builtin import. Compare
+its VersionHash independently of the selected provider version.
+
+Read both the adapter call and the optional on-return trap as package
+references. Resolve the 359 sites from the 358 verification roots
+against the converted provider. Compare the target-specific obligations
+and reverse caller sets for both primitives. The Linux x86-64 compile
+test uses only the 355 ordinary bindings. It emits temporary libraries
+at O0 and O3 without executing the wrappers. The scalar dependency
+checker still rejects these signatures. Replaying a declared assumption
+cannot establish a scalar proof.
+
 The unified FUNCTIONS check rejects these bodies on storage, local and
 linked graph paths until the exact catalog and the complete dependency
 and proof closure are verified. No comparison publishes a package,

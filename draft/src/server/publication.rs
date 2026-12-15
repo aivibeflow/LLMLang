@@ -240,6 +240,11 @@ fn unified_ast_pins(
     match value {
         Value::Object(fields) => {
             match fields.get("kind").and_then(Value::as_str) {
+                Some("syscall_adapter") => {
+                    package_calls.extend(unified_source::adapter_calls(value)?
+                        .into_iter().map(|(_, call)| call));
+                    return Ok(());
+                }
                 Some("direct_call" | "method_call" | "float_direct_call" | "interface_call") => {
                     let reference = fields.get("reference")
                         .ok_or_else(|| validation("the call node carries no reference"))?;
@@ -303,6 +308,7 @@ pub(super) struct ClosureMembers {
     required: super::unified_resolution::RequiredPins,
     pub(super) links: BTreeMap<(String, PackageCall), String>,
     receipts: BTreeMap<(String, String), String>,
+    owner_ids: BTreeMap<String, String>,
     implementations: BTreeMap<String, BTreeSet<String>>,
     slots: BTreeMap<String, BTreeSet<String>>,
     imports: BTreeMap<String, Vec<Import>>,
@@ -405,6 +411,30 @@ pub(super) fn target_members(
                     &mut walked, &mut members)?;
             }
         }
+    }
+    if let Some(error) = members.required.missing.take() {
+        return Err(error);
+    }
+    Ok(members)
+}
+
+/// Exercise the same target walk for explicit verification roots, including
+/// unbound continuations. A verification root never creates a build binding.
+#[cfg(test)]
+pub(super) fn verification_members(
+    server: &Server, program: &Program, target: (&str, &str), roots: &BTreeSet<&str>,
+) -> Result<ClosureMembers> {
+    let key = format!("{}[candidate]", program.name);
+    let mut members = ClosureMembers::default();
+    members.required.path.push(program.name.clone());
+    let mut walked = BTreeSet::new();
+    for &root in roots {
+        let function = program.tables["functions"].get(root)
+            .ok_or_else(|| validation("unknown verification root"))?;
+        if !llmlang_spg::target_matches(llmlang_spg::target_scope(function).map_err(validation)?, target) {
+            return Err(validation("verification root has an incompatible target"));
+        }
+        visit_implementation(server, program, &key, root, target, &mut walked, &mut members)?;
     }
     if let Some(error) = members.required.missing.take() {
         return Err(error);
@@ -523,8 +553,13 @@ fn visit_implementation<'a>(
             continue;
         };
         members.providers.insert(provider_id.clone());
+        // Snapshot hashing scans every row. Each owner is immutable within
+        // this walk, so compute it once even when many sites use one slot.
+        if !members.owner_ids.contains_key(owner_key) {
+            members.owner_ids.insert(owner_key.to_owned(), super::snapshot_id(owner)?);
+        }
         members.receipts.insert(
-            (super::snapshot_id(owner)?, reference.package_slot.clone()), provider_id.clone(),
+            (members.owner_ids[owner_key].clone(), reference.package_slot.clone()), provider_id.clone(),
         );
         let provider_key = format!("{}[{provider_id}]", provider.name);
         // The existing BINDINGS selection picks the exact target

@@ -12,6 +12,8 @@ use super::{
 };
 mod direct_await;
 mod hosted_main;
+#[cfg(all(test, target_os = "linux", target_arch = "x86_64"))]
+pub(crate) mod adapter_probe;
 #[cfg(test)]
 pub(super) mod movable_handoff;
 pub(super) mod cleanup_edge;
@@ -4110,6 +4112,16 @@ pub(super) fn syscall_slots(params: &[syn::Ident]) -> impl Iterator<Item = Token
     })
 }
 
+fn emit_syscall_wrapper(name: &syn::Ident, target: &syn::Ident, number: u16, arity: usize) -> String {
+    let params: Vec<_> = (0..arity).map(|index| format_ident!("word_{index}")).collect();
+    let words = syscall_slots(&params);
+    quote! {
+        pub unsafe fn #name(#(#params: usize),*) -> isize {
+            unsafe { #target(#number as usize, #(#words),*) }
+        }
+    }.to_string()
+}
+
 /// Run the native caller lowering on symbolic non-borrowing arguments.
 /// The test checks the actual word casts without executing a system call.
 #[cfg(test)]
@@ -4315,19 +4327,7 @@ pub(super) fn lower(
             let target = source_symbol(&implementation);
             pending.insert(implementation);
             resolved_calls.insert(call.implementation, resolved);
-            let number = call.number;
-            let params: Vec<_> = (0..call.types.len())
-                .map(|index| format_ident!("word_{index}"))
-                .collect();
-            let words = syscall_slots(&params);
-            source.push_str(
-                &quote! {
-                    pub unsafe fn #name(#(#params: usize),*) -> isize {
-                        unsafe { #target(#number as usize, #(#words),*) }
-                    }
-                }
-                .to_string(),
-            );
+            source.push_str(&emit_syscall_wrapper(&name, &target, call.number, call.types.len()));
             continue;
         }
         let implementation = pending.pop_first().unwrap();

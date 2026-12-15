@@ -4,7 +4,8 @@
 
 use super::{native, primitive_contracts, resolve_with_registry, Entry, Outcome, Registry};
 use crate::{changes, snapshot_id, validation, Package, Program, Result, Server};
-use serde_json::Value;
+use llmlang_spg::semantic_identity::SemanticFunction;
+use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -226,14 +227,16 @@ pub(crate) fn historical(
     Ok(witnesses)
 }
 
-/// Rehearse rekeying only the ADR-059 facts in memory. The caller has
-/// compared the two ASTs and verified both selected builtin implementations.
-/// Neither a returned digest nor this temporary table authorizes publication.
-pub(crate) fn candidate_catalog(
+// These are test vectors for the two exact sets of facts in U124.
+// Only the source belongs to the verifier's trusted registry.
+const SOURCE_DIGEST: &str = "83cc4698bcb6d70cb5e9d2392e4235a07fbb275f1e264e82de9470f0ff0fcb04";
+const CANDIDATE_DIGEST: &str = "3bb54600bf133b1388db4adf79ad79f8fbb4240a1bbb82d6be328fda79983da5";
+
+fn source_catalog(
     package: &Package,
-    identities: &BTreeMap<String, Value>,
+    functions: &BTreeMap<String, SemanticFunction>,
     selected: &BTreeMap<String, String>,
-) -> Result<String> {
+) -> Result<Registry> {
     let rules = package
         .tables
         .get("contract_rules")
@@ -241,15 +244,16 @@ pub(crate) fn candidate_catalog(
     let source = Registry::from_rules(rules)?
         .ok_or_else(|| validation("missing trusted source syscall catalog"))?;
     program("syscalls", package)?;
-    let functions = &package.tables["functions"];
     if source.wrappers.len() != rules.len()
+        || !source
+            .wrappers
+            .keys()
+            .eq(package.tables["functions"].keys())
         || !source.wrappers.keys().eq(functions.keys())
-        || !source.wrappers.keys().eq(identities.keys())
     {
         return Err(validation("incomplete syscall catalog mapping"));
     }
-
-    let selected_pin = |name| -> Result<&String> {
+    for name in ["builtin.syscall", "builtin.trap"] {
         let pin = selected
             .get(name)
             .ok_or_else(|| validation("missing selected builtin pin"))?;
@@ -262,72 +266,134 @@ pub(crate) fn candidate_catalog(
         {
             return Err(validation("historical builtin pin in candidate catalog"));
         }
-        Ok(pin)
-    };
-    let syscall = selected_pin("builtin.syscall")?;
-    let trap = selected_pin("builtin.trap")?;
-    if syscall == trap || selected.len() != 2 {
+    }
+    if selected["builtin.syscall"] == selected["builtin.trap"] || selected.len() != 2 {
         return Err(validation("ambiguous selected builtin pins"));
     }
+    Ok(source)
+}
 
-    // Boundary contracts contain exactly one rule. Their identities must
-    // follow the substituted fact. A wrapper's *provided* contract stays
-    // unchanged and remains a separate input to its implementation hash.
+// The provided contract is separate from the boundary fact. Its identity
+// and the wrapper signature must survive the change of body representation.
+fn check_wrapper(
+    package: &Package,
+    id: &str,
+    entry: &Entry,
+    function: &SemanticFunction,
+) -> Result<()> {
+    let Entry::Recorded {
+        syscall,
+        number,
+        provided_contract_hash,
+        outcome,
+        ..
+    } = entry
+    else {
+        return Err(validation("expected a registered wrapper"));
+    };
+    let wrapper = &package.tables["functions"][id];
+    function.validate().map_err(validation)?;
+    if llmlang_spg::target_scope(wrapper).map_err(validation)? != native::LINUX_X86_64
+        || (function.arch.as_str(), function.os.as_str()) != native::LINUX_X86_64
+        || wrapper["function_signature_hash"] != function.function_signature_hash
+        || wrapper["provided_contract_hash"] != *provided_contract_hash
+        || function.provided_contract_hash != *provided_contract_hash
+        || package.tables["functions"].contains_key(&function.impl_hash)
+    {
+        return Err(validation(
+            "candidate syscall implementation identity mismatch",
+        ));
+    }
+    let body = &function.canonical_body["body"];
+    let result = if let Outcome::DedicatedContinuation { mode, .. } = outcome {
+        let (name, expected, result, _) = mode.profile();
+        if name != syscall || expected != *number || body["transfer"]["kind"] != json!(mode)["kind"]
+        {
+            return Err(validation("wrong dedicated syscall transfer"));
+        }
+        result
+    } else {
+        if body["transfer"]["kind"] != "return"
+            || !outcome.matches_operation(syscall, *number)
+            || !outcome.matches_signature(package, wrapper)?
+        {
+            return Err(validation("wrong ordinary syscall transfer or outcome"));
+        }
+        "AbiResult"
+    };
+    if body["kind"] != "syscall_adapter"
+        || body["number_operand"] != *number
+        || package
+            .function_signature(wrapper)
+            .map_err(validation)?
+            .typed["result"]
+            != result
+    {
+        return Err(validation("syscall adapter does not match boundary fact"));
+    }
+    Ok(())
+}
+
+fn insert_boundary(candidate: &mut Package, mut rule: Value, mut contract: Value) -> Result<()> {
+    super::validate_rule(&rule["predicate"])?;
+    let fields = rule
+        .as_object_mut()
+        .ok_or_else(|| validation("invalid boundary rule"))?;
+    fields.remove("contract_hash");
+    fields.remove("rule_hash");
+    let rule_id = changes::rule_identity(&rule)?;
+    let contract_id = changes::contract_identity(
+        &candidate.manifest,
+        "function",
+        &Value::Null,
+        std::iter::once(&rule_id),
+    )?;
+    contract["contract_hash"] = json!(contract_id);
+    rule["contract_hash"] = json!(contract_id);
+    rule["rule_hash"] = json!(rule_id);
+    let key = format!("{contract_id}:{rule_id}");
+    if candidate
+        .tables
+        .get_mut("contracts")
+        .unwrap()
+        .insert(contract_id, contract)
+        .is_some()
+        || candidate
+            .tables
+            .get_mut("contract_rules")
+            .unwrap()
+            .insert(key, rule)
+            .is_some()
+    {
+        return Err(validation("colliding candidate boundary identities"));
+    }
+    Ok(())
+}
+
+/// Rehearse rekeying only the ADR-059 facts in memory. The caller has
+/// compared the two ASTs and verified both selected builtin implementations.
+pub(crate) fn candidate_catalog(
+    package: &Package,
+    functions: &BTreeMap<String, SemanticFunction>,
+    selected: &BTreeMap<String, String>,
+) -> Result<Package> {
+    let source = source_catalog(package, functions, selected)?;
     let mut candidate = Package::empty(package.manifest.clone());
-    let mut traps = 0;
-    for row in rules.values() {
-        let mut rule = row.clone();
-        let old = &row["predicate"]["syscall_boundary"];
-        let id = old["implementation_hash"]
+    for row in package.tables["contract_rules"].values() {
+        let id = row["predicate"]["syscall_boundary"]["implementation_hash"]
             .as_str()
             .ok_or_else(|| validation("missing wrapper pin"))?;
-        let wrapper = &functions[id];
-        let identity = &identities[id];
-        let body = identity["body_hash"]
-            .as_str()
-            .ok_or_else(|| validation("missing wrapper BodyHash"))?;
-        let signature = wrapper["function_signature_hash"]
-            .as_str()
-            .ok_or_else(|| validation("missing signature"))?;
-        let Some(Entry::Recorded {
-            provided_contract_hash,
-            outcome,
-            ..
-        }) = source.wrappers.get(id)
-        else {
-            return Err(validation("expected a registered wrapper"));
-        };
-        let (arch, os) = llmlang_spg::target_scope(wrapper).map_err(validation)?;
-        let new_id = llmlang_spg::semantic_identity::implementation_hash(
-            signature,
-            body,
-            provided_contract_hash,
-            arch,
-            os,
-        )
-        .map_err(validation)?;
-        if (arch, os) != native::LINUX_X86_64
-            || wrapper["provided_contract_hash"] != *provided_contract_hash
-            || identity["impl_hash"] != new_id
-            || functions.contains_key(&new_id)
-        {
-            return Err(validation(
-                "candidate syscall implementation identity mismatch",
-            ));
-        }
+        let function = &functions[id];
+        check_wrapper(package, id, &source.wrappers[id], function)?;
+        let mut rule = row.clone();
         let fact = &mut rule["predicate"]["syscall_boundary"];
-        fact["implementation_hash"] = Value::String(new_id);
-        fact["legacy_builtin_implementations"] = serde_json::json!({});
-        fact["entry"]["primitive_implementation_hash"] = Value::String(syscall.clone());
-        if let Outcome::DedicatedContinuation { mode, .. } = outcome {
-            if mode.trap().is_some() {
-                fact["entry"]["outcome"]["mode"]["trap_implementation_hash"] =
-                    Value::String(trap.clone());
-                traps += 1;
-            }
+        fact["implementation_hash"] = json!(function.impl_hash);
+        fact["legacy_builtin_implementations"] = json!({});
+        fact["entry"]["primitive_implementation_hash"] = json!(selected["builtin.syscall"]);
+        if let Some(trap) = fact.pointer_mut("/entry/outcome/mode/trap_implementation_hash") {
+            *trap = json!(selected["builtin.trap"]);
         }
-        super::validate_rule(&rule["predicate"])?;
-        let mut contract = package.tables["contracts"]
+        let contract = package.tables["contracts"]
             .get(
                 row["contract_hash"]
                     .as_str()
@@ -335,52 +401,297 @@ pub(crate) fn candidate_catalog(
             )
             .cloned()
             .ok_or_else(|| validation("unknown boundary contract"))?;
-        let fields = rule
-            .as_object_mut()
-            .ok_or_else(|| validation("invalid boundary rule"))?;
-        fields.remove("contract_hash");
-        fields.remove("rule_hash");
-        let rule_id = changes::rule_identity(&rule)?;
-        let contract_id = changes::contract_identity(
-            &package.manifest,
-            "function",
-            &Value::Null,
-            std::iter::once(&rule_id),
-        )?;
-        contract["contract_hash"] = Value::String(contract_id.clone());
-        rule["contract_hash"] = Value::String(contract_id.clone());
-        rule["rule_hash"] = Value::String(rule_id.clone());
-        let key = format!("{contract_id}:{rule_id}");
-        if candidate
-            .tables
-            .get_mut("contracts")
-            .unwrap()
-            .insert(contract_id, contract)
-            .is_some()
-            || candidate
-                .tables
-                .get_mut("contract_rules")
-                .unwrap()
-                .insert(key, rule)
-                .is_some()
-        {
-            return Err(validation("colliding candidate boundary identities"));
+        insert_boundary(&mut candidate, rule, contract)?;
+    }
+    Ok(candidate)
+}
+
+/// Reverse the substitution by following actual candidate rule edges. Check
+/// every field against the original rows, including source links, effects and
+/// provenance. A matching digest grants no permission to use this catalog.
+pub(crate) fn audit_catalog(
+    package: &Package,
+    candidate: &Package,
+    functions: &BTreeMap<String, SemanticFunction>,
+    selected: &BTreeMap<String, String>,
+) -> Result<String> {
+    let source = source_catalog(package, functions, selected)?;
+    let originals = &package.tables["contract_rules"];
+    let catalog =
+        Registry::catalog(originals)?.ok_or_else(|| validation("empty source catalog"))?;
+    if crate::hash(&catalog)? != SOURCE_DIGEST {
+        return Err(validation("unexpected source syscall catalog"));
+    }
+    if candidate.manifest != package.manifest
+        || !llmlang_spg::valid_table_layout(&candidate.tables)
+        || candidate.tables["contracts"].len() != functions.len()
+        || candidate.tables["contract_rules"].len() != functions.len()
+    {
+        return Err(validation("incorrect candidate boundary inventory"));
+    }
+    changes::check_definition_identities(candidate)?;
+
+    let mut reverse = BTreeMap::new();
+    for row in originals.values() {
+        let id = row["predicate"]["syscall_boundary"]["implementation_hash"]
+            .as_str()
+            .unwrap();
+        let function = &functions[id];
+        check_wrapper(package, id, &source.wrappers[id], function)?;
+        if reverse.insert(function.impl_hash.as_str(), row).is_some() {
+            return Err(validation("duplicate candidate wrapper"));
         }
     }
-    if traps != 1 {
-        return Err(validation("expected one signal restorer trap"));
-    }
-    changes::check_definition_identities(&candidate)?;
     let rebuilt = &candidate.tables["contract_rules"];
+    let mut contracts = BTreeSet::new();
+    let mut traps = 0;
+    for rule in rebuilt.values() {
+        let new_id = rule["predicate"]["syscall_boundary"]["implementation_hash"]
+            .as_str()
+            .ok_or_else(|| validation("missing candidate implementation"))?;
+        let original = reverse
+            .remove(new_id)
+            .ok_or_else(|| validation("unmatched candidate implementation"))?;
+        let old = &original["predicate"]["syscall_boundary"];
+        let contract = rule["contract_hash"].as_str().unwrap();
+        let original_contract = original["contract_hash"].as_str().unwrap();
+        let mut restored_contract = candidate.tables["contracts"]
+            .get(contract)
+            .cloned()
+            .ok_or_else(|| validation("orphan candidate rule"))?;
+        restored_contract["contract_hash"] = json!(original_contract);
+        if !contracts.insert(contract)
+            || package.tables["contracts"].get(original_contract) != Some(&restored_contract)
+        {
+            return Err(validation("candidate boundary contract mismatch"));
+        }
+        let mut restored = rule.clone();
+        restored["contract_hash"] = original["contract_hash"].clone();
+        restored["rule_hash"] = original["rule_hash"].clone();
+        let fact = &mut restored["predicate"]["syscall_boundary"];
+        if fact["legacy_builtin_implementations"] != json!({})
+            || fact["entry"]["primitive_implementation_hash"] != selected["builtin.syscall"]
+        {
+            return Err(validation("candidate syscall pin or alias mismatch"));
+        }
+        fact["implementation_hash"] = old["implementation_hash"].clone();
+        fact["legacy_builtin_implementations"] = old["legacy_builtin_implementations"].clone();
+        fact["entry"]["primitive_implementation_hash"] =
+            old["entry"]["primitive_implementation_hash"].clone();
+        let trap = &old["entry"]["outcome"]["mode"]["trap_implementation_hash"];
+        if !trap.is_null() {
+            let pin = fact
+                .pointer_mut("/entry/outcome/mode/trap_implementation_hash")
+                .ok_or_else(|| validation("missing candidate trap pin"))?;
+            if *pin != selected["builtin.trap"] {
+                return Err(validation("candidate trap pin mismatch"));
+            }
+            *pin = trap.clone();
+            traps += 1;
+        }
+        if restored != *original {
+            return Err(validation("candidate changed the recorded syscall fact"));
+        }
+    }
+    if !reverse.is_empty() || traps != 1 {
+        return Err(validation("incomplete syscall boundary correspondence"));
+    }
     let catalog =
         Registry::catalog(rebuilt)?.ok_or_else(|| validation("empty candidate catalog"))?;
+    let digest = crate::hash(&catalog)?;
+    if digest != CANDIDATE_DIGEST {
+        return Err(validation("unexpected candidate syscall catalog"));
+    }
     match Registry::from_rules(rebuilt) {
-        Err(error) if error.message == "untrusted package syscall contracts" => {
-            crate::hash(&catalog)
-        }
+        Err(error) if error.message == "untrusted package syscall contracts" => Ok(digest),
         Err(error) => Err(error),
         Ok(_) => Err(validation("candidate syscall catalog unexpectedly trusted")),
     }
+}
+
+/// Exercise the existing domain resolver against the audited test vector.
+/// The real registry must still report every new identity as unsupported.
+/// No registry or assumption object escapes the comparison.
+pub(crate) fn replay_boundaries(
+    linked: &Package,
+    roots: &BTreeSet<&str>,
+    reachable: &BTreeSet<&str>,
+    primitives: &primitive_contracts::Boundaries<'_>,
+) -> Result<()> {
+    let rules = &linked.tables["contract_rules"];
+    let catalog = Registry::catalog(rules)?.ok_or_else(|| validation("missing candidate facts"))?;
+    if crate::hash(&catalog)? != CANDIDATE_DIGEST {
+        return Err(validation("changed syscall catalog in the linked view"));
+    }
+    let registry: Registry = serde_json::from_value(catalog)?;
+    if !registry
+        .wrappers
+        .keys()
+        .map(String::as_str)
+        .eq(roots.iter().copied())
+    {
+        return Err(validation(
+            "syscall roots do not cover the candidate catalog",
+        ));
+    }
+    let mut trusted = super::Catalogs::default();
+    if trusted.insert(&linked.tables["functions"], rules).is_ok() {
+        return Err(validation(
+            "unapproved syscall facts reached the production registry",
+        ));
+    }
+    let denied = super::resolve(linked, reachable, roots, primitives, &trusted)?;
+    if denied.missing.len() != roots.len() || !denied.models.is_empty() {
+        return Err(validation("unapproved boundary produced a usable model"));
+    }
+    let resolved = super::resolve_bodies(
+        linked,
+        reachable,
+        roots,
+        primitives,
+        |_| Some(&registry),
+        |row, _, number, dedicated| {
+            let body = &row["canonical_body"]["body"];
+            body["kind"] == "syscall_adapter"
+                && body["number_operand"] == number
+                && (body["transfer"]["kind"] != "return") == dedicated.is_some()
+                && llmlang_spg::canonical_ast::syscall_adapter::call_sites(body).is_ok()
+        },
+    )?;
+    if !resolved.missing.is_empty()
+        || resolved.rows.len() != roots.len()
+        || resolved.rows.iter().any(|row| row["status"] != "ASSUMED")
+    {
+        return Err(validation(
+            "incomplete candidate syscall boundary resolution",
+        ));
+    }
+    let trap = primitives
+        .rows
+        .iter()
+        .find(|r| r["primitive"] == "builtin__trap")
+        .and_then(|r| r["primitive_contract_hash"].as_str())
+        .ok_or_else(|| validation("missing primitive trap contract"))?;
+    for row in &resolved.rows {
+        let fact = &row["syscall_contract"];
+        let expected = (fact["entry"]["number"] == 15).then_some(trap);
+        let digest = crate::hash(&(
+            super::SCHEMA,
+            &row["target"],
+            &row["implementation_hash"],
+            &row["primitive_contract_hash"],
+            fact,
+        ))?;
+        if fact.get("trap_primitive_contract_hash") != expected.map(Value::from).as_ref()
+            || row["syscall_contract_hash"] != format!("sha256:{digest}")
+        {
+            return Err(validation(
+                "wrong syscall assumption or trap contract identity",
+            ));
+        }
+    }
+    Ok(())
+}
+
+pub(crate) fn test_catalog_mutations(
+    package: &Package,
+    candidate: &Package,
+    functions: &BTreeMap<String, SemanticFunction>,
+    selected: &BTreeMap<String, String>,
+) -> Result<()> {
+    let reject = |changed: &Package| {
+        audit_catalog(package, changed, functions, selected)
+            .unwrap_err()
+            .message
+    };
+    let mut changed = candidate.clone();
+    let key = changed.tables["contract_rules"]
+        .iter()
+        .find(|(_, r)| r["predicate"]["syscall_boundary"]["entry"]["number"] == 15)
+        .unwrap()
+        .0
+        .clone();
+    let rule = changed
+        .tables
+        .get_mut("contract_rules")
+        .unwrap()
+        .remove(&key)
+        .unwrap();
+    assert_eq!(reject(&changed), "incorrect candidate boundary inventory");
+    let rules = changed.tables.get_mut("contract_rules").unwrap();
+    rules.insert("stale".into(), rule.clone());
+    assert!(reject(&changed).contains("invalid rule identity"));
+    changed
+        .tables
+        .get_mut("contract_rules")
+        .unwrap()
+        .remove("stale");
+    let contract = changed
+        .tables
+        .get_mut("contracts")
+        .unwrap()
+        .remove(rule["contract_hash"].as_str().unwrap())
+        .unwrap();
+    // Valid new rule and contract keys must not hide a changed fact.
+    for (path, value, reason) in [
+        (
+            "/implementation_hash",
+            json!("00".repeat(32)),
+            "unmatched candidate implementation",
+        ),
+        (
+            "/legacy_builtin_implementations",
+            package.tables["contract_rules"].values().next().unwrap()["predicate"]
+                ["syscall_boundary"]["legacy_builtin_implementations"]
+                .clone(),
+            "candidate syscall pin or alias mismatch",
+        ),
+        (
+            "/entry/outcome/mode/trap_implementation_hash",
+            json!(selected["builtin.syscall"]),
+            "candidate trap pin mismatch",
+        ),
+        (
+            "/entry/primitive_implementation_hash",
+            json!(selected["builtin.trap"]),
+            "candidate syscall pin or alias mismatch",
+        ),
+        (
+            "/entry/sources",
+            json!(["different declaration"]),
+            "candidate changed the recorded syscall fact",
+        ),
+    ] {
+        let mut altered = changed.clone();
+        let mut row = rule.clone();
+        *row["predicate"]["syscall_boundary"]
+            .pointer_mut(path)
+            .unwrap() = value;
+        insert_boundary(&mut altered, row, contract.clone())?;
+        assert_eq!(reject(&altered), reason);
+    }
+    let mut wrong = functions.clone();
+    let f = wrong.values_mut().next().unwrap();
+    f.body_hash = "00".repeat(32);
+    assert!(audit_catalog(package, candidate, &wrong, selected).is_err());
+    let mut swapped = functions.clone();
+    let id = |n: u16| {
+        functions
+            .iter()
+            .find(|(_, f)| f.canonical_body["body"]["number_operand"] == n)
+            .unwrap()
+            .0
+    };
+    let (a, b) = (id(39), id(110)); // getpid and getppid have the same prototype.
+    swapped.insert(a.clone(), functions[b].clone());
+    swapped.insert(b.clone(), functions[a].clone());
+    assert_eq!(
+        audit_catalog(package, candidate, &swapped, selected)
+            .unwrap_err()
+            .message,
+        "syscall adapter does not match boundary fact"
+    );
+    Ok(())
 }
 
 #[cfg(test)]
@@ -414,7 +725,15 @@ mod tests {
         for id in source.tables["functions"].keys() {
             ids.insert(
                 id.clone(),
-                serde_json::json!({"body_hash": id, "impl_hash": id}),
+                SemanticFunction {
+                    impl_hash: id.clone(),
+                    body_hash: id.clone(),
+                    function_signature_hash: id.clone(),
+                    provided_contract_hash: id.clone(),
+                    canonical_body: Value::Null,
+                    arch: "x86_64".into(),
+                    os: "linux".into(),
+                },
             );
         }
         let registry = Registry::from_rules(&source.tables["contract_rules"])
@@ -432,10 +751,7 @@ mod tests {
         );
         selected.insert("builtin.syscall".into(), "11".repeat(32));
         selected.insert("builtin.trap".into(), "22".repeat(32));
-        assert_eq!(
-            reject(&source, &ids, &selected),
-            "candidate syscall implementation identity mismatch"
-        );
+        assert!(candidate_catalog(&source, &ids, &selected).is_err());
         let row = source
             .tables
             .get_mut("contract_rules")

@@ -22,6 +22,8 @@ use syn::{
 };
 use syscall_contracts::projection::{historical, Witness};
 
+mod closure;
+mod selection;
 mod words;
 
 const SCHEMA: &str = "llmlang-syscall-consumer-projection/v1";
@@ -384,7 +386,25 @@ fn convert_provider(old_id: &str) -> Result<(Program, Value)> {
         .ok_or_else(|| validation("missing converted provider"))?
         .clone();
     let mapping: Value = read_json(&directory.path().join("migration-mapping.json"))?;
+    check_mapping(&mapping, old_id, &provider)?;
+    publication::check_import(&reopened, &provider)?;
     Ok((provider, mapping))
+}
+
+fn check_mapping(mapping: &Value, previous: &str, provider: &Program) -> Result<()> {
+    let Some([record]) = mapping["packages"].as_array().map(Vec::as_slice) else {
+        return Err(validation("expected exactly one converted provider"));
+    };
+    if record["package"] != BUILTIN
+        || record["old_snapshot_id"] != previous
+        || record["new_snapshot_id"] != snapshot_id(provider)?
+        || record["new_version_hash"] != Server::unified_version_hash(provider)?
+    {
+        return Err(validation(
+            "provider mapping does not identify the selected snapshots",
+        ));
+    }
+    Ok(())
 }
 
 fn check_selection(provider: &Provider, mapping: &Value, name: &str, old: &str) -> Result<()> {
@@ -409,6 +429,10 @@ pub(crate) struct Evidence {
 }
 
 pub(crate) fn evaluate(package: &Package) -> Result<Evidence> {
+    evaluate_inner(package, false)
+}
+
+fn evaluate_inner(package: &Package, controls: bool) -> Result<Evidence> {
     let (original, builtin_id) = load_publication(BUILTIN)?;
     let (program, syscalls_id) = load_publication("syscalls")?;
     if package.tables != program.tables || package.manifest != program.manifest {
@@ -419,6 +443,7 @@ pub(crate) fn evaluate(package: &Package) -> Result<Evidence> {
     let builtin = original.package();
     let witnesses = historical(package, &builtin)?;
     let mut identities = BTreeMap::new();
+    let mut functions = BTreeMap::new();
     let mut hashes = BTreeMap::new();
     let (converted, mapping) = convert_provider(&builtin_id)?;
     let provider = Provider::from_program(&converted)?;
@@ -451,6 +476,7 @@ pub(crate) fn evaluate(package: &Package) -> Result<Evidence> {
                 "body_hash": function.body_hash, "impl_hash": function.impl_hash,
             }),
         );
+        functions.insert(id.clone(), function);
         check_selection(&provider, &mapping, "builtin.syscall", &witness.primitive)?;
         if let Some(trap) = &witness.trap {
             check_selection(&provider, &mapping, "builtin.trap", trap)?;
@@ -479,9 +505,27 @@ pub(crate) fn evaluate(package: &Package) -> Result<Evidence> {
             ("uretprobe", 1)
         ])
     );
-    let candidate =
-        syscall_contracts::projection::candidate_catalog(package, &identities, &provider.selected)?;
+    let facts =
+        syscall_contracts::projection::candidate_catalog(package, &functions, &provider.selected)?;
+    let candidate = syscall_contracts::projection::audit_catalog(
+        package,
+        &facts,
+        &functions,
+        &provider.selected,
+    )?;
+    if controls {
+        syscall_contracts::projection::test_catalog_mutations(
+            package,
+            &facts,
+            &functions,
+            &provider.selected,
+        )?;
+    }
+    let (candidate_version_hash, provider_closure) =
+        closure::replay(&program, facts, &functions, &converted, &provider, controls)?;
     let report = json!({
+        "candidate_version_hash":candidate_version_hash,
+        "provider_closure": provider_closure,
         "canonical_identities": identities, "candidate_catalog_digest": candidate,
         "schema": SCHEMA, "historical_catalog": catalog, "modes": modes,
         "package_snapshot": syscalls_id, "historical_provider_snapshot": builtin_id,
@@ -494,7 +538,7 @@ pub(crate) fn evaluate(package: &Package) -> Result<Evidence> {
 #[test]
 fn all_shipped_syscall_consumers_agree_with_the_registered_boundaries() -> Result<()> {
     let (program, _) = load_publication("syscalls")?;
-    let evidence = evaluate(&program.package())?;
+    let evidence = evaluate_inner(&program.package(), true)?;
     let report = evidence.report;
     eprintln!(
         "U124 matching BodyHashes: {} rows, candidate catalog {}, report digest {}",
@@ -512,6 +556,16 @@ fn all_shipped_syscall_consumers_agree_with_the_registered_boundaries() -> Resul
 fn candidate_distinguishes_adapter_changes_and_rejects_noncanonical_transfers() -> Result<()> {
     let (_, builtin_id) = load_publication(BUILTIN)?;
     let (mut converted, mapping) = convert_provider(&builtin_id)?;
+    for field in [
+        "package",
+        "old_snapshot_id",
+        "new_snapshot_id",
+        "new_version_hash",
+    ] {
+        let mut stale = mapping.clone();
+        stale["packages"][0][field] = json!("00".repeat(32));
+        assert!(check_mapping(&stale, &builtin_id, &converted).is_err());
+    }
     let provider = Provider::from_program(&converted)?;
     let socket = json!({"parameters":[
         {"name":"family","type":"I32"}, {"name":"type","type":"I32"}, {"name":"protocol","type":"I32"}

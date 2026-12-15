@@ -1,8 +1,9 @@
 """Cross-check U124 test output with the published, independent JSON dumps.
 
 The reviewed digest covers the original projections, outcomes and converted
-provider selection. Recompute the added identities and candidate catalog
-separately. This check grants no release or syscall authorization.
+provider selection. Recompute the identities, candidate catalog, target-specific
+call obligations and offline selection. This check grants no release or syscall
+authorization.
 """
 import argparse
 from collections import Counter
@@ -19,6 +20,8 @@ from draft.build.server.tests.syscall_coverage import load_registry
 PACKAGES = ROOT / "draft" / "packages"
 SCHEMA = "llmlang-syscall-consumer-projection/v1"
 REVIEWED = "c74d442af443ff1dd52372751fc0cd6741989ec0cc6ad833dec6fdbc61584aeb"
+REVIEWED_IDENTITIES = "6d9343fe24688797dbb9cb7a6b1e940d69e5f136f5c754fce3fa8650068e7679"
+REVIEWED_CLOSURE = "995a4d7ff3621662d5078336e5cfadd8e3ea0bf7c0c4bde0abf21922b061ece5"
 
 
 def digest(value, *, domain=None):
@@ -59,7 +62,7 @@ def canonical_identity(function, projection):
     }
 
 
-def candidate_catalog_digest(registry, identities, selected):
+def candidate_catalog(registry, identities, selected):
     """Re-key the historical ADR-059 facts without modifying the source registry."""
     candidate = deepcopy(registry)
     candidate["legacy_builtin_implementations"] = {}
@@ -72,7 +75,7 @@ def candidate_catalog_digest(registry, identities, selected):
     candidate["wrappers"] = unique(
         (identities[key]["impl_hash"], entry) for key, entry in wrappers.items()
     )
-    return digest(candidate)
+    return candidate
 
 
 def check_candidates(rows, functions, registry, selected, identities, candidate):
@@ -81,8 +84,192 @@ def check_candidates(rows, functions, registry, selected, identities, candidate)
     for key, row in rows.items():
         if identities[key] != canonical_identity(functions[key], row["projection"]):
             raise ValueError(f"{row['name']}: canonical BodyHash or ImplHash mismatch")
-    if candidate != candidate_catalog_digest(registry, identities, selected):
+    catalog = candidate_catalog(registry, identities, selected)
+    if candidate != digest(catalog):
         raise ValueError("candidate syscall catalog digest mismatch")
+    return catalog
+
+
+def interface_hash(name, contract, signature):
+    return digest({"name": name, "public_contract_hash": contract, "function_signature_hash": signature},
+                  domain="llmlang-server-interface-v2")
+
+
+def references(projection):
+    yield projection["call"]
+    if "on_return" in projection["transfer"]:
+        yield projection["transfer"]["on_return"]
+
+
+def spg_hash(key, content):
+    return digest({"key": key, "content": content}, domain="llmlang-spg-content/v1")
+
+
+def function_contract(manifest, rules):
+    return spg_hash("llmlang-server-contract-v3", {
+        "kind": "function", "state_signature": None, "rules": rules,
+        "language_version": manifest["language_version"],
+        "language_component_registry_digest": "sha256:" + manifest["language_component_registry_digest"],
+    })
+
+
+def boundary_hashes(manifest, catalog):
+    """Each ADR-059 declaration belongs to one function contract with one rule."""
+    header = {k: v for k, v in catalog.items() if k not in ("schema", "wrappers")}
+    pairs = {}
+    for impl, entry in catalog["wrappers"].items():
+        fact = dict(header, implementation_hash=impl, entry=entry)
+        rule = spg_hash("llmlang-server-rule-v1", {
+            "kind": "syscall_boundary", "predicate": {"syscall_boundary": fact},
+        })
+        pairs[impl] = {"rule_hash": rule, "contract_hash": function_contract(manifest, [rule])}
+    return pairs
+
+
+def selected_manifest(report, table, registry, candidate):
+    """Rebuild the ADR-075 projection from exact historical membership and checked adapter pins."""
+    manifest = table("manifest")
+    source = boundary_hashes(manifest, registry)
+    stored = unique((r["predicate"]["syscallBoundary"]["implementationHash"],
+                     {"rule_hash": r["ruleHash"], "contract_hash": r["contractHash"]})
+                    for r in table("contract_rules"))
+    if stored != source:
+        raise ValueError("historical syscall rule or contract identity mismatch")
+    current = boundary_hashes(manifest, candidate)
+    identities = report["canonical_identities"]
+    # The provided contract is common to the wrappers and their retained
+    # builtin requirements. Only the boundary contracts are explicit roots.
+    ordinary = function_contract(manifest, [])
+    replacements = unique((pair["contract_hash"], current[identities[old]["impl_hash"]]["contract_hash"])
+                          for old, pair in source.items())
+    contracts = unique((c["contractHash"], c) for c in table("contracts"))
+    if contracts.keys() != set(replacements) | {ordinary} or any(
+        c["contractKind"] != "function" for c in contracts.values()
+    ):
+        raise ValueError("unexpected historical syscall contract membership")
+    requests = unique((replacements.get(key, key), sorted(set(c.get("userRequestTexts", []))))
+                      for key, c in contracts.items())
+    interfaces = unique((r["interfaceHash"], r) for r in table("interfaces"))
+    selected = set()
+    bindings = []
+    for binding in table("bindings"):
+        previous = binding["implHash"]
+        row = report["rows"][previous]
+        interface = interfaces.pop(binding["interfaceHash"])
+        if (row["mode"] != "ordinary" or interface["publicContractHash"] != ordinary
+                or (binding["arch"], binding["os"]) != ("x86_64", "linux")):
+            raise ValueError(f"{row['name']}: unexpected binding in syscall selection")
+        key = interface_hash(interface["name"], ordinary, row["signature"])
+        selected.add(key)
+        bindings.append({"interface_hash": key, "arch": binding["arch"], "os": binding["os"],
+                         "impl_hash": identities[previous]["impl_hash"]})
+    if interfaces or len(bindings) != len(selected):
+        raise ValueError("missing or duplicate syscall interface selection")
+    for row in report["rows"].values():
+        if row["contract"] != ordinary:
+            raise ValueError("unexpected provided syscall contract")
+        selected.update(ref["required_interface_hash"] for ref in references(row["projection"]))
+    return {
+        "profile": manifest["language_version"],
+        "implementations": sorted(current), "interfaces": sorted(selected),
+        "bindings": sorted(bindings, key=lambda b: (b["interface_hash"], b["arch"], b["os"])),
+        "imports": [{"library": "builtin", "type": "native_package"}],
+        "structure_bindings": [], "exports": [], "constants": [], "structures": [], "static_variables": [],
+        "contract_requests": [{"contract_hash": k, "user_request_texts": v} for k, v in sorted(requests.items())],
+        "roots": [{"kind": "contract_request", "contract_hash": k} for k in sorted(replacements.values())],
+    }
+
+
+def check_version(version, projection):
+    expected = digest(projection, domain="llmlang-selected-publication/v1")
+    if version != expected:
+        raise ValueError(f"candidate syscall VersionHash mismatch, expected {expected}")
+
+
+def call_obligation(manifest, caller, caller_contract, callee, callee_contract, binding, interface):
+    """Reconstruct the two ADR-029 hashes, including the selected binding's own scope."""
+    context = {
+        "language_version": manifest["language_version"],
+        "language_component_registry_digest": manifest["language_component_registry_digest"],
+        "caller_provided_contract_hash": caller_contract,
+        "callee_provided_contract_hash": callee_contract,
+        "binding": {
+            "target_arch": "x86_64", "target_os": "linux",
+            "binding_arch": binding["arch"], "binding_os": binding["os"],
+            "interface": interface,
+        },
+    }
+    row = {
+        "kind": "call_compatibility", "caller_impl_hash": caller, "callee_impl_hash": callee,
+        "caller_required_contract_hash": interface["required_contract_hash"],
+        "verification_context_hash": digest(["llmlang-verification-context/v1", context]),
+    }
+    row["obligation_hash"] = digest(["llmlang-verification-obligation/v1", row])
+    return row
+
+
+def expected_closure(report, historical_calls):
+    """Replay the published edges and rebind each to its exact v2 prototype."""
+    manifest = read(PACKAGES / "syscalls" / "manifest.json")
+    builtin = PACKAGES / "builtin"
+    interfaces = unique((r["interfaceHash"], r) for r in read(builtin / "interfaces.json"))
+    bindings = unique((interfaces[r["interfaceHash"]]["name"], r) for r in read(builtin / "bindings.json"))
+    functions = unique((r["implHash"], r) for r in read(builtin / "functions.json"))
+    existing = unique(((r["callerImplHash"], r["calleeImplHash"]), r)
+                      for r in historical_calls if r["kind"] == "call_compatibility")
+    obligations = []
+    callers = {pin: [] for pin in report["selected_implementations"].values()}
+    for previous, row in report["rows"].items():
+        caller = report["canonical_identities"][previous]["impl_hash"]
+        for ref in references(row["projection"]):
+            name = ref["qualified_interface"]
+            binding = bindings[name]
+            old_pin = binding["implHash"]
+            function = functions[old_pin]
+            provided = function["providedContractHash"]
+            required = interfaces[binding["interfaceHash"]]["publicContractHash"]
+            interface = {
+                "name": name, "version_hash": binding["versionHash"],
+                "interface_hash": binding["interfaceHash"], "required_contract_hash": required,
+            }
+            old = call_obligation(manifest, previous, row["contract"], old_pin, provided, binding, interface)
+            stored = existing.pop((previous, old_pin), None)
+            if stored != {
+                "kind": old["kind"], "callerImplHash": previous, "calleeImplHash": old_pin,
+                "callerRequiredContractHash": required, "verificationContextHash": old["verification_context_hash"],
+                "obligationHash": old["obligation_hash"],
+            }:
+                raise ValueError(f"{row['name']}: missing or stale historical call to {name}")
+
+            # The provider version changes in the context. The caller retains
+            # the prototype and its required contract, even for an unbound root.
+            signature = function["functionSignatureHash"]
+            prototype = interface_hash(name, required, signature)
+            if (ref["package_slot"] != "builtin" or ref["required_interface_hash"] != prototype
+                    or ref["required_contract_hash"] != required or ref["function_signature_hash"] != signature):
+                raise ValueError(f"{row['name']}: wrong retained prototype for {name}")
+            interface.update(version_hash=report["provider_version"], interface_hash=prototype)
+            callee = report["selected_implementations"][name]
+            current = call_obligation(manifest, caller, row["contract"], callee, provided, binding, interface)
+            obligations.append((current["obligation_hash"], current))
+            callers[callee].append(caller)
+    if existing:
+        raise ValueError("unmatched historical syscall call obligations")
+    return {"obligations": unique(obligations), "primitive_callers": {k: sorted(v) for k, v in callers.items()}}
+
+
+def check_closure(report, historical_calls):
+    expected = expected_closure(report, historical_calls)
+    actual = report.get("provider_closure")
+    if not isinstance(actual, dict) or actual.keys() != expected.keys():
+        raise ValueError("missing or unexpected fields in syscall provider closure")
+    for table, rows in expected.items():
+        if not isinstance(actual[table], dict) or actual[table].keys() != rows.keys():
+            raise ValueError(f"syscall provider closure has missing or extra {table} keys")
+        for key, row in rows.items():
+            if actual[table][key] != row:
+                raise ValueError(f"syscall provider closure mismatch in {table} at {key}")
+    return len(expected["obligations"])
 
 
 def check_row(schema, function, entry, binding, row):
@@ -142,14 +329,25 @@ def check(report):
     modes = Counter(row["mode"] for row in rows.values())
     if report["modes"] != modes or not bindings.keys() <= rows.keys():
         raise ValueError("invalid binding or continuation inventory")
-    original = report.copy()
+    closure_report = report.copy()
+    version = closure_report.pop("candidate_version_hash", None)
+    extended = closure_report.copy()
+    extended.pop("provider_closure", None)
+    original = extended.copy()
     identities = original.pop("canonical_identities", None)
     candidate = original.pop("candidate_catalog_digest", None)
     if digest(original) != REVIEWED:
         raise ValueError("unexpected projection report digest, review the changed rows")
-    check_candidates(rows, functions, registry, report["selected_implementations"], identities, candidate)
+    catalog = check_candidates(rows, functions, registry, report["selected_implementations"], identities, candidate)
+    if digest(extended) != REVIEWED_IDENTITIES:
+        raise ValueError("unexpected canonical identities or catalog, review the changed rows")
+    count = check_closure(report, table("verification_obligations"))
+    if digest(closure_report) != REVIEWED_CLOSURE:
+        raise ValueError("unexpected provider closure, review the changed rows")
+    check_version(version, selected_manifest(report, table, registry, catalog))
     print(f"Checked {len(rows)} syscall projections and identities, {len(bindings)} bound interfaces "
-          f"({REVIEWED}), candidate catalog {candidate}.")
+          f"({REVIEWED}), {count} call obligations and their primitive callers, "
+          f"candidate catalog {candidate}, consumer VersionHash {version}.")
 
 
 if __name__ == "__main__":

@@ -12,9 +12,15 @@ use llmlang_spg::unified_imports::{from_rows, ImportType};
 
 /// Visit occurrences, not just distinct pins. The canonical-body JSON pointer
 /// remains deterministic when two call sites have identical requirements.
-fn sites(node: &Value, path: &str, result: &mut Vec<(String, PackageCall)>) -> Result<()> {
+pub(super) fn sites(node: &Value, path: &str, result: &mut Vec<(String, PackageCall)>) -> Result<()> {
     match node {
         Value::Object(fields) => {
+            if node["kind"] == "syscall_adapter" {
+                for (suffix, call) in unified_source::adapter_calls(node)? {
+                    result.push((format!("{path}{suffix}"), call));
+                }
+                return Ok(());
+            }
             if node["kind"] == "package_call" {
                 let call: PackageCall =
                     serde_json::from_value(node["reference"].clone()).map_err(validation)?;
