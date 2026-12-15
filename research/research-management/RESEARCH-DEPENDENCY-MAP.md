@@ -133,7 +133,7 @@ A [pinned RT-03 crosswalk](../language-design/RT-03/RT-03-DOWNSTREAM-EDGE-EVIDEN
 
 | Edge | From → to | Relation | Rationale / affected choices | Confidence |
 |---|---|---|---|---|
-| DEP-001 | RT-01 → RT-02 | Constrains | Product goals, intended users, and acceptable human review determine what intent and requirement capture must express. | Strong hypothesis |
+| DEP-001 | RT-01 → RT-02 | Constrains | Product goals, intended users, and acceptable human review determine what intent and requirement capture must express. The [Pactern comparison](../language-design/RT-01/COMPARISON-PACTERN-LLMLANG.md#implications-for-llmlang) examines approval for changes to accepted requirements. | Strong hypothesis |
 | DEP-002 | RT-01 → RT-03 | Constrains | The [typed CLI vertical slice](../language-design/RT-01/RT-01-TYPED-CLI-VERTICAL-SLICE-2026-11-25.md) checks a finite POSIX byte-I/O and checked-arithmetic profile against the workload oracle in interpretation and generated execution. General source and usable profile boundaries remain open. | Strong hypothesis with bounded execution evidence |
 | DEP-003 | RT-02 → RT-03 | Influences | Requirement and contract concepts need semantic values, predicates, states, and observable behavior to be defined. | Strong hypothesis |
 | DEP-004 | RT-03 → RT-04 | Constrains | Type/effect/ownership choices must preserve the core evaluation and observable semantics. A foreign descriptor queued for another process retains a lock before any receipt. [Queued foreign ownership](../language-design/RT-04/RT-04-QUEUED-FOREIGN-OWNERSHIP-2026-11-25.md) | Strong hypothesis with scoped native evidence |

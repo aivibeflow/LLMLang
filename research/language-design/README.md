@@ -22,6 +22,7 @@ This direction groups related research studies without changing their RT identif
 
 ## Historical scenarios and prior art
 
+- [Pactern and LLMLang](RT-01/COMPARISON-PACTERN-LLMLANG.md) compares protected acceptance criteria, semantic changes, verification, and runtime boundaries at pinned revisions.
 - [Related-project landscape](RT-01/RESEARCH-RELATED-PROJECTS.md) and [focused comparison](RT-01/RESEARCH-DEEP-COMPARISON.md). The focused study updates the overlapping four-project coverage.
 - [RT-04 finite contract relations](RT-04/RT-04-CONTRACT-RELATIONS-FINITE-COMPARISON-2026-11-25.md) — compares exact identity, full and scoped refinement, and value versus trace equivalence.
 - [RT-02 controlled review protocol](RT-02/RT-02-CONTROLLED-REVIEW-PROTOCOL-2026-11-25.md) — four-arm packets and predeclared scoring with a synthetic instrument check.
