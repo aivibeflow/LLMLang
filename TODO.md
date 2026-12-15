@@ -31,8 +31,7 @@ Open items and known issues. Remove entries once resolved.
       owner decision — witness provenance: owner decision; unblocks item 125;
       (3) stdlib/linux_net/libc are re-authored under the unified profile from their
       main-branch content instead of migrating legacy structures; unblocks 126/127.
-- [ ] Open (minor): whether a separate optional verification workflow for the Z3
-      tests should exist (currently they run only locally); IM-10 mapping fields
+- [ ] Open (minor): IM-10 mapping fields
       (provider ABI/linkage not stored in mapping records) and the unreachable RF-40 —
       recorded in the spec-sync report for owner review.
 - [ ] Owner question: the self-verifying VERSIONS record carries the whole selected

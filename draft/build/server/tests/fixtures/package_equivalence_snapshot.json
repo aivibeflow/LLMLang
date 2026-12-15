@@ -1036,8 +1036,8 @@
     {
       "impl_hash": "439ef23460b69d840dfa4a7f26c5e2b16532d3686f5332f5b26a2cb33710254e",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: unresolved exact float call",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "43fcdefbac4e4f5b1693fa69fa4ce0a630a3707fde526b7b9d3d3ac401c1ffa6",
@@ -1708,8 +1708,8 @@
     {
       "impl_hash": "684966313a46a300cb4bb5ee49ba2885c483ad659d0065198dce03281d45876f",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: a value-position if or match cannot follow an operand with effects; bind that operand to a local first",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "689caad2cee30394a4b7ca2855e1d18cae3e53f2b561f20f0aedce7d0409bcd0",
@@ -2494,8 +2494,8 @@
     {
       "impl_hash": "97dc9d7d3a2e4b22490b616ac7eb0fd04532dd4a8bc7eb389ea9ed2ba6bc331f",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: a value-position if or match cannot follow an operand with effects; bind that operand to a local first",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "984786e697ed2984b9eec019eb9739b3bbcdd5badc63774efc8e7e04735e8f44",
@@ -4066,8 +4066,8 @@
     {
       "impl_hash": "fa63d5a6d86aa364261c2cc0c272322ffcb0219d0046211f5d234cde1b401e67",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: unresolved exact float call",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "fa77b305bd864a312db5b1ba699d24d711ba523adccb5919e8c589d5168d725b",

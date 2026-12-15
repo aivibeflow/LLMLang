@@ -76,6 +76,28 @@ words. This candidate AST increment leaves its rules and all historical
 identities unchanged. The production scalar emitter still refuses this
 word-operation family. Numeric oracle checks do not authorize deployment.
 
+### Conditional words in bit expressions (018)
+
+A value-position conditional lowers to a statement and a temporary.
+Moving it ahead of an earlier call, mutation or potential failure
+could change observable behavior. Keep the ordinary restriction on
+preceding operands. The exception in `can_hoist_word_if` applies only
+when a word-valued `if` is the immediate right operand of bitwise
+AND, OR or XOR, and all of the following hold.
+
+- Both branches have empty statement lists.
+- The left operand, condition and both branch values consist only of
+  names, Boolean and integer literals, comparisons, fixed shifts,
+  bitwise AND, OR, XOR and complement.
+- Normal type and word-width checks pass. The shift count must be a
+  literal strictly less than the operand width.
+
+The two pure reads can then occur in either order with identical
+results. Keep the bitwise operands in source order. The exception
+does not extend to assignments, calls, indexing, checked arithmetic,
+dynamic shifts, conversions or a second conditional in those expressions.
+It leaves the compound-assignment read check unchanged.
+
 ### Unsuffixed word literals in the float body projection (018)
 
 For comparisons and checked addition or subtraction, the historical

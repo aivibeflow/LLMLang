@@ -2050,6 +2050,13 @@ a single bare integer beside an already typed `U8`, `U16`, `U32` or
 Its value must fit that operand type. Two bare literals or a result
 annotation alone cannot determine a word type.
 
+A word-valued conditional on the right of a bitwise AND, OR or XOR
+can use a temporary before the statement when both operands are
+effect-free and total. The candidate admits a closed set of bit
+operations with fixed, in-range shifts and statement-free branches.
+This rule excludes calls, conversions, dynamic shifts and checked
+arithmetic. It preserves operand order in the resulting bit operation.
+
 The current unified canonical AST codec limits the envelope to 36
 child edges from its root. The ordinary logical column budget remains
 24 edges. The extended budget in Content Hash calculation requires an

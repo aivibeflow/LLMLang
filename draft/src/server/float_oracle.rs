@@ -3965,33 +3965,21 @@ mod published_rows_tests {
         integer && matches!(direction, "to" | "try_to" | "from")
     }
 
-    /// The qualified call spellings of one source body. Only multi-segment
-    /// paths count: a bare local name is not a package call.
-    fn collect_call_spellings(source: &str) -> BTreeSet<String> {
-        struct Collector(BTreeSet<String>);
-        impl syn::visit_mut::VisitMut for Collector {
-            fn visit_expr_call_mut(&mut self, call: &mut syn::ExprCall) {
-                if let syn::Expr::Path(path) = call.func.as_ref() {
-                    if path.qself.is_none()
-                        && path.path.leading_colon.is_none()
-                        && path.path.segments.iter().all(|part| matches!(part.arguments, syn::PathArguments::None))
-                        && path.path.segments.len() > 1
-                    {
-                        self.0.insert(path.path.segments.iter()
-                            .map(|part| part.ident.to_string())
-                            .collect::<Vec<_>>()
-                            .join("::"));
-                    }
+    type FloatPin = (String, String);
+
+    /// Read edges from the lowered expression tree after resolving names.
+    /// This also visits nested arguments and already-pinned private helpers.
+    fn collect_float_pins(ir: &Json, pins: &mut BTreeSet<FloatPin>) {
+        if let Some(items) = ir.as_array() {
+            if let [tag, Json::String(implementation), Json::String(required), _, _] = items.as_slice() {
+                if tag == "direct_call" {
+                    pins.insert((implementation.clone(), required.clone()));
                 }
-                syn::visit_mut::visit_expr_call_mut(self, call);
+            }
+            for item in items {
+                collect_float_pins(item, pins);
             }
         }
-        let Ok(mut syntax) = syn::parse_str::<syn::Block>(source) else {
-            return BTreeSet::new();
-        };
-        let mut collector = Collector(BTreeSet::new());
-        collector.visit_block_mut(&mut syntax);
-        collector.0
     }
 
     /// Rewrite the resolved named float calls of one lowered body into the
@@ -4028,20 +4016,15 @@ mod published_rows_tests {
         PinCalls(pins).visit_block_mut(syntax);
     }
 
-    /// The per-package resolution of named float calls: every same-package
-    /// qualified call spelling resolves through the package's own interface
-    /// and binding rows to the exact (callee implementation, required
-    /// contract) pin, the callee's float call signature, and its stored
-    /// source. Unresolvable spellings stay outside the table and fail
-    /// closed in the projection exactly like before the resolution existed.
+    /// The package is already loaded and validated. Private helpers have
+    /// exact identities but no public spelling. Keep the two namespaces
+    /// separate, and never infer a required contract for an explicit call.
     struct PackageFloatCalls {
-        pins: BTreeMap<String, (String, String)>,
+        pins: BTreeMap<String, FloatPin>,
         signatures: llmlang_spg::canonical_ast::FloatCallCatalog,
-        /// The callee projection surfaces keyed by the call spelling: the
-        /// named parameter and body types the projection call requires.
-        surfaces: BTreeMap<String, (Vec<(String, BodyType)>, BodyType)>,
-        sources: BTreeMap<String, String>,
-        bodies: std::cell::RefCell<BTreeMap<(String, String), Result<llmlang_spg::canonical_ast::ScalarBody, String>>>,
+        surfaces: BTreeMap<FloatPin, (Vec<(String, BodyType)>, BodyType)>,
+        sources: BTreeMap<FloatPin, String>,
+        bodies: std::cell::RefCell<BTreeMap<FloatPin, Result<llmlang_spg::canonical_ast::ScalarBody, String>>>,
     }
 
     impl PackageFloatCalls {
@@ -4050,31 +4033,22 @@ mod published_rows_tests {
             let mut signatures = llmlang_spg::canonical_ast::FloatCallCatalog::new();
             let mut surfaces = BTreeMap::new();
             let mut sources = BTreeMap::new();
-            for (interface_hash, row) in package.tables["interfaces"].iter() {
-                let Some(name) = row["name"].as_str() else { continue };
-                let spelling = name.replace('.', "::");
-                if f80_integer_conversion_spelling(&spelling) {
+            // The inventory is target-independent. A target-only callee
+            // cannot be assumed available to every caller in that inventory.
+            for (implementation, callee) in &package.tables["functions"] {
+                if callee["arch"] != "" || callee["os"] != "" {
                     continue;
                 }
-                // The production resolution order of the interface-call
-                // precedent: the portable binding first, any other binding
-                // otherwise.
-                let binding = package.tables["bindings"].values().find(|binding| {
-                    binding["interface_hash"].as_str() == Some(interface_hash.as_str())
-                        && binding["arch"] == "" && binding["os"] == ""
-                }).or_else(|| package.tables["bindings"].values().find(|binding| {
-                    binding["interface_hash"].as_str() == Some(interface_hash.as_str())
-                }));
-                let Some(implementation) = binding.and_then(|binding| binding["impl_hash"].as_str()) else { continue };
-                let Some(callee) = package.tables["functions"].get(implementation) else { continue };
-                // The pin carries the contract the resolved callee row
-                // itself commits to: the classifier resolves within the
-                // candidate's own rows, so the provided contract is the
-                // exact callee identity, whether or not the interface
-                // publishes the same contract row.
+                let Some(source) = callee["canonical_body"].as_str() else { continue };
                 let Some(required) = callee["provided_contract_hash"].as_str() else { continue };
+                if !package.tables["contracts"].contains_key(required) {
+                    continue;
+                }
                 let Ok(signature) = package.function_signature(callee) else { continue };
-                if signature.typed.get("type_parameters").is_some() {
+                if signature.callable_kind() != llmlang_spg::CallableKind::Synchronous
+                    || signature.typed.get("type_parameters").is_some()
+                    || signature.typed.get("safety").is_some()
+                {
                     continue;
                 }
                 let Some(items) = signature.typed["parameters"].as_array() else { continue };
@@ -4099,29 +4073,50 @@ mod published_rows_tests {
                 if !resolved {
                     continue;
                 }
-                pins.insert(spelling.clone(), (implementation.to_owned(), required.to_owned()));
+                let pin = (implementation.to_owned(), required.to_owned());
                 signatures.insert(
-                    (implementation.to_owned(), required.to_owned()),
+                    pin.clone(),
                     llmlang_spg::canonical_ast::FloatCallSignature { parameters, result: result.clone() },
                 );
-                surfaces.insert(spelling.clone(), (body_parameters, result));
-                sources.insert(spelling, callee["canonical_body"].as_str().unwrap_or_default().to_owned());
+                surfaces.insert(pin.clone(), (body_parameters, result));
+                sources.insert(pin, source.to_owned());
+            }
+            for (interface_hash, row) in &package.tables["interfaces"] {
+                let Some(name) = row["name"].as_str() else { continue };
+                let spelling = name.replace('.', "::");
+                if f80_integer_conversion_spelling(&spelling) {
+                    continue;
+                }
+                let binding = package.tables["bindings"].values().find(|binding| {
+                    binding["interface_hash"].as_str() == Some(interface_hash.as_str())
+                        && binding["arch"] == "" && binding["os"] == ""
+                });
+                let Some(implementation) = binding.and_then(|binding| binding["impl_hash"].as_str()) else { continue };
+                let Some(callee) = package.tables["functions"].get(implementation) else { continue };
+                let Some(required) = callee["provided_contract_hash"].as_str() else { continue };
+                let pin = (implementation.to_owned(), required.to_owned());
+                if signatures.contains_key(&pin) {
+                    pins.insert(spelling, pin);
+                }
             }
             Self { pins, signatures, surfaces, sources, bodies: std::cell::RefCell::new(BTreeMap::new()) }
         }
 
-        /// Project one resolved callee body with the same resolution: the
-        /// callee's own named calls pin through the same table, so a
-        /// resolved closure lowers and projects uniformly.
-        fn project_callee(&self, spelling: &str) -> Result<llmlang_spg::canonical_ast::ScalarBody, String> {
-            let (parameters, result) = &self.surfaces[spelling];
-            let source = &self.sources[spelling];
+        fn lower(&self, source: &str) -> Result<Json, String> {
             let mut syntax: syn::Block = syn::parse_str(source)
                 .map_err(|error| format!("the callee body does not parse: {error}"))?;
             pin_named_float_calls(&mut syntax, &self.pins);
-            let Some(ir) = block(&syntax, Tail::Function, Reader::CanonicalProjection) else {
-                return Err("the canonical projection does not lower the callee body".to_owned());
-            };
+            block(&syntax, Tail::Function, Reader::CanonicalProjection)
+                .ok_or_else(|| "the canonical reader cannot lower the float body".to_owned())
+        }
+
+        fn project_callee(&self, spelling: &str) -> Result<llmlang_spg::canonical_ast::ScalarBody, String> {
+            self.project_pin(&self.pins[spelling])
+        }
+
+        fn project_pin(&self, pin: &FloatPin) -> Result<llmlang_spg::canonical_ast::ScalarBody, String> {
+            let (parameters, result) = &self.surfaces[pin];
+            let ir = self.lower(&self.sources[pin])?;
             llmlang_spg::canonical_ast::project_float_ir_with_calls(
                 parameters, result.clone(), &ir, &self.signatures,
             ).map_err(|error| format!(
@@ -4130,59 +4125,42 @@ mod published_rows_tests {
             ))
         }
 
-        /// The reachable resolved closure of one caller body: the projected
-        /// canonical bodies of every callee the body transitively names.
-        /// The closure must be acyclic; a cycle or an unprojectable callee
-        /// fails closed with the deterministic first refusal (sorted by
-        /// spelling).
+        /// Runtime evaluation requires every transitively reached pin.
+        /// BodyHash comparison remains per row, including when a helper
+        /// has no executable projection yet.
         fn closure_for(&self, source: &str) -> Result<FloatCallBodies, String> {
-            let mut reached = BTreeSet::new();
-            let mut visiting = BTreeSet::new();
-            if let Some(cycle) = self.visit_closure(source, &mut reached, &mut visiting) {
-                return Err(format!("the resolved float call closure is cyclic through {cycle}"));
-            }
             let mut bodies = FloatCallBodies::new();
-            for spelling in &reached {
-                let Some((implementation, required)) = self.pins.get(spelling) else { continue };
-                let key = (implementation.clone(), required.clone());
-                let projected = self.bodies.borrow_mut()
-                    .entry(key.clone())
-                    .or_insert_with(|| self.project_callee(spelling))
-                    .clone();
-                let body = projected.map_err(|reason| {
-                    format!("the resolved float call {spelling} does not project through the float fragment: {reason}")
-                })?;
-                bodies.insert(key, body);
-            }
+            self.visit_closure(source, &mut bodies, &mut BTreeSet::new())?;
             Ok(bodies)
         }
 
-        /// Walk the resolved call graph from one source; a spelling seen
-        /// twice on the current path is a cycle. Only spellings the table
-        /// resolves count: an unresolvable spelling keeps the projection's
-        /// own fail-closed refusal.
         fn visit_closure(
             &self,
             source: &str,
-            reached: &mut BTreeSet<String>,
-            visiting: &mut BTreeSet<String>,
-        ) -> Option<String> {
-            for spelling in collect_call_spellings(source) {
-                if !self.pins.contains_key(&spelling) || reached.contains(&spelling) {
+            bodies: &mut FloatCallBodies,
+            visiting: &mut BTreeSet<FloatPin>,
+        ) -> Result<(), String> {
+            let mut callees = BTreeSet::new();
+            collect_float_pins(&self.lower(source)?, &mut callees);
+            for pin in callees {
+                if bodies.contains_key(&pin) {
                     continue;
                 }
-                if !visiting.insert(spelling.clone()) {
-                    return Some(spelling);
+                let callee = self.sources.get(&pin)
+                    .ok_or_else(|| format!("unresolved exact float call {pin:?}"))?;
+                if !visiting.insert(pin.clone()) {
+                    return Err(format!("the resolved float call closure is cyclic through {pin:?}"));
                 }
-                let callee_source = self.sources.get(&spelling).cloned().unwrap_or_default();
-                let cycle = self.visit_closure(&callee_source, reached, visiting);
-                visiting.remove(&spelling);
-                if cycle.is_some() {
-                    return cycle;
-                }
-                reached.insert(spelling);
+                self.visit_closure(callee, bodies, visiting)?;
+                visiting.remove(&pin);
+                let body = self.bodies.borrow_mut()
+                    .entry(pin.clone())
+                    .or_insert_with(|| self.project_pin(&pin))
+                    .clone()
+                    .map_err(|reason| format!("cannot project float callee {pin:?}: {reason}"))?;
+                bodies.insert(pin, body);
             }
-            None
+            Ok(())
         }
     }
 
@@ -4244,7 +4222,7 @@ mod published_rows_tests {
     ("40994a976899e427ee46dc66252b9b38e4e644f43b1746a19dad692f86496c8a", "EQUIVALENT", ""),
     ("41002c669fd70e489f66c4027b9ff241206cf232098e3482b1601aae7e60a9e7", "EQUIVALENT", ""),
     ("41c6960e24b69be4dd7eb030ae55aa25d2b8be26a8d86b0f8e87438f25112b1d", "EQUIVALENT", ""),
-    ("439ef23460b69d840dfa4a7f26c5e2b16532d3686f5332f5b26a2cb33710254e", "NOT_REPRESENTABLE", "the canonical projection rejects the body: unresolved exact float call"),
+    ("439ef23460b69d840dfa4a7f26c5e2b16532d3686f5332f5b26a2cb33710254e", "EQUIVALENT", ""),
     ("43fcdefbac4e4f5b1693fa69fa4ce0a630a3707fde526b7b9d3d3ac401c1ffa6", "EQUIVALENT", ""),
     ("45ede43999693e5eaedb4dcd6ff9615dd0ba39fcda04c144a130dc12b617c889", "EQUIVALENT", ""),
     ("46487e6708ebf6fc11a153930c90a8546567a9a46efa7eae58eaed50bdfc85de", "NOT_REPRESENTABLE", "the canonical projection rejects the body: U128 is a word-only bit type; arithmetic over U128 is not admitted"),
@@ -4264,7 +4242,7 @@ mod published_rows_tests {
     ("651773c85c255987cebb397d4af7219ac9ef5dc6988d39fef1409cc230a12fc1", "EQUIVALENT", ""),
     ("65c4527afdd16d7aa815089597f0683e7d02ab76df4b3b0db4ec81777ad647a2", "EQUIVALENT", ""),
     ("669521851295104897aa4389aff48d830b7224c774c14e827e1e6a874db1875b", "EQUIVALENT", ""),
-    ("684966313a46a300cb4bb5ee49ba2885c483ad659d0065198dce03281d45876f", "NOT_REPRESENTABLE", "the canonical projection rejects the body: a value-position if or match cannot follow an operand with effects; bind that operand to a local first"),
+    ("684966313a46a300cb4bb5ee49ba2885c483ad659d0065198dce03281d45876f", "EQUIVALENT", ""),
     ("689caad2cee30394a4b7ca2855e1d18cae3e53f2b561f20f0aedce7d0409bcd0", "EQUIVALENT", ""),
     ("6e0e8ec9156d6158484c30d33e2a08256cd0d955d33ffc9b624e01750305c05e", "EQUIVALENT", ""),
     ("6ea29c4a6ec35e769430ecaa2e74ff1c8b0a93865d23525e2cd8cbdc92751606", "EQUIVALENT", ""),
@@ -4284,7 +4262,7 @@ mod published_rows_tests {
     ("89cc7fecca1707ff9238c5a54cd75762fff68acc2138d1ed21794b9adbf79cb9", "EQUIVALENT", ""),
     ("904d336b4c9d83afe69b4a89ffd3303e1eed1d8cf7c06d2e23529f42e6a59a6b", "EQUIVALENT", ""),
     ("93f07ee013bb9a986ecb0d22c83588fc4c8264a3c20651b1897717c5d3a370c0", "EQUIVALENT", ""),
-    ("97dc9d7d3a2e4b22490b616ac7eb0fd04532dd4a8bc7eb389ea9ed2ba6bc331f", "NOT_REPRESENTABLE", "the canonical projection rejects the body: a value-position if or match cannot follow an operand with effects; bind that operand to a local first"),
+    ("97dc9d7d3a2e4b22490b616ac7eb0fd04532dd4a8bc7eb389ea9ed2ba6bc331f", "EQUIVALENT", ""),
     ("99667d8dc3f47f333791a6b8de8e7920dcab0561e3258ced77aed74f0a030678", "EQUIVALENT", ""),
     ("9b5bc77ce34094ae1a9c7aafb0f25e2f6a7e752f9a4594efc68bfb0f9085372a", "UNSUPPORTED_BY_OLD_FRONTEND", "the proof fragment does not lower the stored body"),
     ("9b8cf65f99e93d1d011085dad1bd9d1e6a8c6a510d262b2a10634e5d36188926", "EQUIVALENT", ""),
@@ -4329,7 +4307,7 @@ mod published_rows_tests {
     ("f79babb2005d1b4e598bdf57fdc84273e119f44d4941475d1492256960ec4130", "EQUIVALENT", ""),
     ("f817e90400d7a197f0c03727814b4c67d8b01620dd1ba968f229bfce9d0f8321", "EQUIVALENT", ""),
     ("f992d7dfb371f92769929603842f36f7ef46eccb8d163ed5eb6ec4f5271b4af2", "EQUIVALENT", ""),
-    ("fa63d5a6d86aa364261c2cc0c272322ffcb0219d0046211f5d234cde1b401e67", "NOT_REPRESENTABLE", "the canonical projection rejects the body: unresolved exact float call"),
+    ("fa63d5a6d86aa364261c2cc0c272322ffcb0219d0046211f5d234cde1b401e67", "EQUIVALENT", ""),
     ("fdb2039d510c5c2aacb436ef4cd008212e46136a658034950446a3e56ac895b8", "EQUIVALENT", ""),
     ("ffcf42e4a6fa67823971037d22c4d8cb9da8d556fb25dce1114cb7835d8df956", "EQUIVALENT", ""),
     ];
@@ -4506,7 +4484,7 @@ mod published_rows_tests {
         let calls = PackageFloatCalls::build(&package);
         for (name, ty) in [("libm::trunc_f32", FloatType::F32), ("libm::trunc_f64", FloatType::F64)] {
             let body = calls.project_callee(name).unwrap();
-            let callees = calls.closure_for(&calls.sources[name]).unwrap();
+            let callees = calls.closure_for(&calls.sources[&calls.pins[name]]).unwrap();
             let value = |bits| Value::Float(FloatVal::exact(ty, Bits::Word(bits)));
             for input in [-0.0_f64, -0.75, 1.0, -1.5, 127.75, 8388608.0, 4503599627370496.0] {
                 let (bits, expected) = if ty == FloatType::F32 {
@@ -4542,7 +4520,7 @@ mod published_rows_tests {
             let actual = calls.project_callee(&name).unwrap();
             // Derive the expected semantic tree directly from the two
             // published pins. This path uses neither reader nor float IR.
-            let (params, result) = &calls.surfaces[&name];
+            let (params, result) = &calls.surfaces[&calls.pins[&name]];
             let direct = |operation: &str, argument| {
                 let key = &calls.pins[&format!("libm::{operation}_{format}")];
                 Expr::FloatDirectCall {
@@ -4567,7 +4545,7 @@ mod published_rows_tests {
                 })),
             ]).unwrap();
             assert_eq!(require_matching_body_hashes(&expected, &actual), RowStatus::Equivalent);
-            let callees = calls.closure_for(&calls.sources[&name]).unwrap();
+            let callees = calls.closure_for(&calls.sources[&calls.pins[&name]]).unwrap();
             let float = |bits| Value::Float(FloatVal::exact(ty, Bits::Word(bits)));
             for (magnitude, sign, output) in [
                 (0, negative, negative), (negative, 0, 0),
@@ -4594,6 +4572,90 @@ mod published_rows_tests {
                 let outcome = run(&body, &[wide(input, 0xc000_0000_0000_0000)], &PrimitiveModels::new()).unwrap();
                 assert_eq!(outcome, Outcome::Returned(wide(expected, 1 << 63)), "{mode}, {input:x}");
             }
+        }
+    }
+
+    #[test]
+    fn exact_private_float_calls_require_the_local_pair_and_an_acyclic_runtime_closure() {
+        let mut package = llmlang_spg::load(
+            &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages/libm"),
+            llmlang_spg::SUPPORTED_LANGUAGE_VERSIONS,
+            llmlang_spg::LoadOptions::default(),
+        ).unwrap();
+        let mut calls = PackageFloatCalls::build(&package);
+        let source = calls.sources[&calls.pins["libm::sqrt_f64"]].clone();
+        let bodies = calls.closure_for(&source).unwrap();
+        assert_eq!(bodies.len(), 4);
+        for pin in bodies.keys() {
+            assert!(!calls.pins.values().any(|published| published == pin));
+        }
+        let pin = bodies.keys().next().unwrap();
+        let wrong_contract = &calls.pins["libm::sqrt_f64"].1;
+        for forged in [source.replace(&pin.1, wrong_contract), source.replace(&pin.0, &"0".repeat(64))] {
+            let status = derive_status_with_calls(&forged, "(value: F64) -> F64", Some(&calls));
+            assert!(matches!(status, RowStatus::NotRepresentable(ref reason)
+                if reason.contains("unresolved exact float call")), "{status:?}");
+            assert!(calls.closure_for(&forged).unwrap_err().contains("unresolved exact float call"));
+        }
+        // A projected caller can still reach a helper outside the supported
+        // arithmetic fragment. The runtime cannot substitute a host sqrt.
+        let wide = "libm::sqrt_f80";
+        calls.project_callee(wide).unwrap();
+        assert!(calls.closure_for(&calls.sources[&calls.pins[wide]]).unwrap_err().contains("U128"));
+        calls.sources.insert(pin.clone(), source.clone());
+        assert!(calls.closure_for(&source).unwrap_err().contains("cyclic"));
+
+        // A missing contract or a target-only implementation cannot enter
+        // the portable exact catalog even if the spelling is well formed.
+        let functions = package.tables.get_mut("functions").unwrap();
+        functions.get_mut(&pin.0).unwrap()["arch"] = Json::from("x86_64");
+        assert!(!PackageFloatCalls::build(&package).signatures.contains_key(pin));
+        package.tables.get_mut("functions").unwrap().get_mut(&pin.0).unwrap()["arch"] = Json::from("");
+        package.tables.get_mut("contracts").unwrap().remove(&pin.1).unwrap();
+        assert!(!PackageFloatCalls::build(&package).signatures.contains_key(pin));
+    }
+
+    #[test]
+    fn published_square_roots_and_half_conversion_match_boundary_bits() {
+        let package = llmlang_spg::load(
+            &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages/libm"),
+            llmlang_spg::SUPPORTED_LANGUAGE_VERSIONS,
+            llmlang_spg::LoadOptions::default(),
+        ).unwrap();
+        let calls = PackageFloatCalls::build(&package);
+        let evaluate = |name: &str| {
+            let body = calls.project_callee(name).unwrap();
+            let callees = calls.closure_for(&calls.sources[&calls.pins[name]]).unwrap();
+            move |input: FloatVal| {
+                let result = run_with_float_callees(
+                    &body, &[Value::Float(input)], &PrimitiveModels::new(), &callees,
+                ).unwrap();
+                let Outcome::Returned(Value::Float(observed)) = result else {
+                    panic!("expected a float result, got {result:?}");
+                };
+                observed.bits
+            }
+        };
+        let sqrt64 = evaluate("libm::sqrt_f64");
+        for value in [0.0_f64, -0.0, f64::from_bits(1), f64::MIN_POSITIVE, 0.5, 1.0, 2.0,
+                      3.0, 4.0, f64::MAX, f64::INFINITY] {
+            let input = FloatVal::exact(FloatType::F64, Bits::Word(value.to_bits()));
+            assert_eq!(sqrt64(input), Bits::Word(value.sqrt().to_bits()), "{value:?}");
+        }
+        let sqrt16 = evaluate("libm::sqrt_f16");
+        for bits in [0, 0x8000, 1, 0x03ff, 0x0400, 0x3800, 0x3c00, 0x4000, 0x4400,
+                     0x7bff, 0x7c00, 0xbc00, 0x7d01] {
+            let input = FloatVal::exact(FloatType::F16, Bits::Word(bits));
+            let expected = float_sqrt(&input).unwrap();
+            assert_eq!(sqrt16(input), expected.bits, "{bits:#x}");
+        }
+        let narrow = evaluate("libm::from_f64_f16");
+        for value in [0.0_f64, -0.0, 2f64.powi(-25), 2f64.powi(-24), 2f64.powi(-14),
+                      1.0 + 2f64.powi(-11), 1.0 + 3.0 * 2f64.powi(-11), -1.5,
+                      65504.0, 65520.0, f64::INFINITY, f64::NAN] {
+            let input = FloatVal::exact(FloatType::F64, Bits::Word(value.to_bits()));
+            let expected = float_cast(FloatType::F16, &input).unwrap();
+            assert_eq!(narrow(input), expected.bits, "{value:?}");
         }
     }
 

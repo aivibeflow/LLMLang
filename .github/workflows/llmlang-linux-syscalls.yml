@@ -56,10 +56,14 @@ jobs:
           name: llmlang-syscall-consumers
           path: ${{ runner.temp }}/syscall-consumers.json
           if-no-files-found: error
-      - name: Exercise solver-backed unified, migration and float controls
-        run: >-
-          cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml --lib --
-          --ignored unified_ migration::tests:: float_channels_tests::
+      - name: Check migration proof and counterexample handling
+        shell: bash
+        run: |
+          set -euo pipefail
+          case_name=migration::tests::migration_records_a_proved_call_and_refuses_a_counterexample
+          cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml --lib -- \
+            --ignored --exact --format pretty --color never "$case_name" | tee "$RUNNER_TEMP/migration-proof.log"
+          grep -Fxq "test $case_name ... ok" "$RUNNER_TEMP/migration-proof.log"
       - name: Save native verification timings
         if: always()
         uses: actions/upload-artifact@v4

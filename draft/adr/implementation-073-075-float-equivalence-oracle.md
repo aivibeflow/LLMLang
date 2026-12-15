@@ -292,10 +292,42 @@ existing opt-in float test configuration.
 Four additional libm bodies reached depths 27, 28, 32 and 33. Both
 frontend paths produced the same depth and matching BodyHash for each
 body with the separate validated envelope budget. Together with the six
-complement and two contextual literal cases, 102 of 113 selected float
-rows have matching hashes. Six still lack a projection and five lack a
-historical lowering. The test re-derives each status before accepting
-the package-wide inventory.
+complement and two contextual literal cases, these brought the number
+of matching float rows to 102 before the following increment.
+
+### Private callees and conditional word expressions
+
+The comparison now covers **106 of 113** selected float rows. Two
+private helpers use arithmetic on the bit-only U128 type. Five source
+bodies lack a historical lowering. Each of these seven rows remains
+a separate gap in the package-wide inventory.
+
+The test catalog reads portable, synchronous, monomorphic functions
+from one validated package. A direct `call` retains both hashes exactly
+as stored. Its implementation and provided contract must exist locally,
+and the required contract must match exactly. Named calls additionally
+need a portable interface binding. No target-only fallback or invented
+name for a private helper is allowed. Both readers project the caller
+against these signatures and compare its BodyHash.
+
+Runtime evaluation separately follows the exact pairs found in the
+lowered expressions, including nested arguments. The traversal rejects
+a cycle, a missing pin or a callee that cannot be projected. For
+`sqrt_f64` all four private callees project and the published code
+agrees with host square roots on 11 vectors. The body of `sqrt_f80`
+matches across both readers, but execution remains blocked on U128
+arithmetic in two helpers. The test requires that refusal.
+
+The portable `sqrt_f16` and `from_f64_f16` functions use a conditional
+bit after a fixed shift. The [conditional word rule](implementation-073-075-ast.md#conditional-words-in-bit-expressions-018)
+admits the pure operands. Independent rational evaluation checks 13
+square roots and 12 conversions, including subnormal boundaries,
+ties, signed zero, infinity and NaN. The tests cover the portable
+implementations only.
+
+The [optional solver workflow](../../.github/workflows/llmlang-solver-verification.yml)
+runs the five float channel tests with the pinned tools. It checks each
+test name so a renamed filter cannot silently skip a comparison.
 
 The following increment notes preserve the earlier observations, counts and
 runtime experiments. The current decision rule and inventory above supersede

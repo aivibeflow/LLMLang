@@ -24,7 +24,7 @@ client's daemon manager and stops them when it ends. Run it with the built
 ``llmlang-server`` and ``llmlang-stage0`` executables:
 
 ```sh
-python3 -B tools/bootstrap/unified_profile_gate.py \
+PYTHONPATH=tools python3 -B tools/bootstrap/unified_profile_gate.py \
   --checkout "$PWD" --output /absolute/path/to/new-output \
   --server draft/build/server/target/debug/llmlang-server-conformance \
   --production-server draft/build/server/target/debug/llmlang-server \

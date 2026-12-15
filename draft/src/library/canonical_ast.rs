@@ -3683,12 +3683,41 @@ fn authored_operands(expr: &AuthoredExpression) -> Vec<&AuthoredExpression> {
     }
 }
 
-/// The hoisting order rule over the statement tree: a value-position if or
-/// match hoists its statement before the enclosing statement, so every
-/// operand of its node that is evaluated earlier must be a value read.
-/// Moving a later read of an immutable binding past the hoisted control flow
-/// is unobservable, while moving an effectful operand (a call, checked
-/// arithmetic, a conversion) past it would reorder evaluation.
+/// A statement-free word conditional may cross a total bit operation
+/// when neither side can write a binding, exit, trap or observe effects.
+/// The usual expression validator still checks all types and bounds the
+/// literal shift count by the operand width. Dynamic shifts, checked
+/// arithmetic, conversions, calls and indexing all stay outside this set.
+fn can_hoist_word_if(expr: &AuthoredExpression) -> bool {
+    use AuthoredExpression as E;
+
+    fn total(expr: &E) -> bool {
+        match expr {
+            E::Name(_) | E::Bool(_) | E::I64(_) | E::Integer { .. } | E::U128 { .. } => true,
+            E::WordShift { operand, .. } | E::BitwiseNot { operand } => total(operand),
+            E::BitwiseAnd { left, right } | E::BitwiseOr { left, right }
+            | E::BitwiseXor { left, right } | E::Compare { left, right, .. } => {
+                total(left) && total(right)
+            }
+            _ => false,
+        }
+    }
+
+    let (left, right) = match expr {
+        E::BitwiseAnd { left, right } | E::BitwiseOr { left, right }
+        | E::BitwiseXor { left, right } => (left, right),
+        _ => return false,
+    };
+    let E::ValueIf {
+        ty, condition, then_statements, then_value, else_statements, else_value,
+    } = right.as_ref() else { return false };
+    ty.clone().word().is_some() && then_statements.is_empty() && else_statements.is_empty()
+        && total(left) && total(condition) && total(then_value) && total(else_value)
+}
+
+/// A value-position if or match hoists before its enclosing statement.
+/// Earlier operands must be plain reads unless the bit operation and
+/// conditional together meet the stricter totality check above.
 fn check_value_forms(statements: &[AuthoredStatement]) -> Result<()> {
     for statement in statements {
         match statement {
@@ -3766,8 +3795,7 @@ fn check_guard_value_form(guard: &Option<AuthoredExpression>) -> Result<()> {
 }
 
 /// Check one expression tree and report whether it contains a value form.
-/// Inside one node, the operands evaluated before the first operand that
-/// contains a value form must all be value reads.
+/// Check earlier operands before reordering a value form across them.
 fn check_value_forms_expr(expr: &AuthoredExpression) -> Result<bool> {
     match expr {
         AuthoredExpression::ValueIf { condition, then_statements, then_value, else_statements, else_value, .. } => {
@@ -3807,7 +3835,9 @@ fn check_value_forms_expr(expr: &AuthoredExpression) -> Result<bool> {
                 hoists.push(check_value_forms_expr(operand)?);
             }
             if let Some(first) = hoists.iter().position(|&hoists| hoists) {
-                if operands[..first].iter().any(|operand| !is_value_read(operand)) {
+                if operands[..first].iter().any(|operand| !is_value_read(operand))
+                    && !can_hoist_word_if(expr)
+                {
                     return Err(invalid(
                         "a value-position if or match cannot follow an operand with effects; bind that operand to a local first",
                     ));
@@ -13987,6 +14017,70 @@ mod temporary_binding_tests {
         let unexiting = ScalarBody::normalize(&parameters, word(), &[AuthoredStatement::Discard(value_form())])
             .expect_err("a body that only joins a temporary must fail closed");
         assert!(unexiting.to_string().contains("must exit on every path"), "{unexiting}");
+    }
+
+    #[test]
+    fn word_if_hoists_only_across_total_bit_operations() {
+        use AuthoredExpression as E;
+        let ty = BodyType::Scalar(ScalarType::U32);
+        let parameters = [("bits".to_owned(), ty.clone()), ("flag".to_owned(), BodyType::boolean())];
+        let literal = |n: u32| E::Integer { ty: ScalarType::U32, value: n.to_string() };
+        let shift = |count| E::WordShift {
+            left_shift: true, operand: Box::new(name("bits")), count,
+        };
+        let mask = || E::Compare {
+            operator: Comparison::NotEqual,
+            left: Box::new(E::BitwiseAnd {
+                left: Box::new(name("bits")), right: Box::new(literal(3)),
+            }),
+            right: Box::new(literal(0)),
+        };
+        let combine = |left, condition, then_statements, then_value| {
+            ScalarBody::normalize(
+                &parameters, ty.clone(),
+                &[AuthoredStatement::Return(E::BitwiseOr {
+                    left: Box::new(left),
+                    right: Box::new(E::ValueIf {
+                        ty: ty.clone(), condition: Box::new(condition),
+                        then_statements, then_value: Box::new(then_value),
+                        else_statements: vec![], else_value: Box::new(literal(0)),
+                    }),
+                })],
+            )
+        };
+        for condition in [name("flag"), mask()] {
+            let body = combine(shift(1), condition, vec![], literal(1)).unwrap();
+            assert!(matches!(body.statements.as_slice(), [
+                Statement::If { .. }, Statement::Return { value: Expression::BitwiseOr { left, right } }
+            ] if matches!(left.as_ref(), Expression::WordShift { count: 1, .. })
+                && **right == Expression::Binding { id: TEMPORARY }));
+            assert_eq!(decode_body(&encode_body(&envelope(&body)).unwrap()).unwrap(), envelope(&body));
+        }
+        let invalid = combine(shift(32), mask(), vec![], literal(1)).unwrap_err();
+        assert!(invalid.to_string().contains("literal shift count"), "{invalid}");
+
+        let checked = || E::CheckedArithmetic {
+            operator: CheckedArithmetic::Add,
+            left: Box::new(name("bits")), right: Box::new(literal(1)),
+        };
+        let dynamic = E::DynamicWordShift {
+            left_shift: false, operand: Box::new(name("bits")), count: Box::new(name("bits")),
+        };
+        let mutation = AuthoredStatement::Assign {
+            place: AuthoredPlace::Local("bits".into()), compound: None, value: literal(7),
+        };
+        for refused in [
+            combine(dynamic, mask(), vec![], literal(1)),
+            combine(checked(), mask(), vec![], literal(1)),
+            combine(shift(1), mask(), vec![mutation], literal(1)),
+            combine(shift(1), mask(), vec![], checked()),
+            combine(shift(1), E::Compare {
+                operator: Comparison::Equal, left: Box::new(checked()), right: Box::new(literal(0)),
+            }, vec![], literal(1)),
+        ] {
+            let error = refused.unwrap_err();
+            assert!(error.to_string().contains("cannot follow an operand with effects"), "{error}");
+        }
     }
 
     /// The libc entry form lowers into a statement match whose arms end
