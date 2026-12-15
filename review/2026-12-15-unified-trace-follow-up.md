@@ -1,0 +1,82 @@
+# Unified profile semantic audit follow-up · 15 December 2026
+
+The [original audit](2026-12-15-adr-073-075-semantic-audit.md) records
+295 statements at `9e34bcd4`. This independent review rechecks its nine
+P1 findings and selected changed rules at
+[ebb9048](https://github.com/aivibeflow/LLMLang/commit/ebb9048160c32c1f9b05ddfae6be98fa811eca1f),
+with emphasis on the [changes since f043e85](https://github.com/aivibeflow/LLMLang/compare/f043e85d9c85e283293c10d748c6253315d49470...ebb9048160c32c1f9b05ddfae6be98fa811eca1f).
+The U072 test below accompanies this review. The original
+counts remain historical. U141 still requires a complete review of the
+final candidate.
+
+**Result.** Each historical P1 finding now has an implementation path and
+a tested case. P1-5, P1-6, P1-7 and P1-9 retain important limits beyond
+those cases. Production adoption remains blocked. The owner reserved the
+two AG-1 formulas for separate discussion.
+
+## Recheck of the original findings
+
+I traced the production entry points and read the named test results from
+the locked Linux runs with ignored cases enabled. The [run summary and
+reproduction commands](2026-12-15-plan-adr-audit.md#native-resolution-verification-and-recovery)
+cover 342 library and 597 server tests. Each named Rust case below passed.
+The results establish the particular checks described in the tables.
+
+Rule identifiers refer to the [profile specification](../draft/adr/implementation-073-075-unified-profile.md)
+and [migration algorithm](../draft/adr/implementation-073-075-migration-algorithm.md).
+The [graph tests](../draft/build/library/tests/graph.rs) exercise library
+admission. [Server tests](../draft/src/server/lib.rs) and
+[migration tests](../draft/src/server/migration/tests.rs) exercise separate
+entry points.
+
+| Historical finding and rule | Current path | Named evidence and boundary |
+| --- | --- | --- |
+| P1-1 · ADR-073 interface prototype | The [unified record](../draft/src/library/record.rs) carries the signature. [interface_hash](../draft/src/library/semantic_identity.rs) uses the v2 domain. [Graph admission](../draft/src/library/graph.rs) compares binding and package-call prototypes. [convert_interfaces](../draft/src/server/migration.rs) reconciles historical targets. | `unified_interfaces_resolve_their_declared_prototypes_and_enforce_binding_signatures`, `historical_interfaces_require_one_prototype_across_targets`. Distinct prototypes cannot share one revision. |
+| P1-2 · §4.8, A-6 | [ast_pins](../draft/src/library/graph.rs) now extracts the implementation and required contract of an `interface_call`. | `interface_calls_admit_exact_edges_and_close_over_both_targets`. Callback references still refuse admission in `callback_references_fail_closed_until_ag3`. |
+| P1-3 · U-VER-5 through U-VER-7, U-VER-10, A-5 | [resolve_publications](../draft/src/library/graph.rs) checks stored membership and validates named selections. [check_revision and check_import](../draft/src/server/publication.rs) reconstruct the publication. The linked view relies on the prior per-owner checks. | `unified_readers_reject_inconsistent_publication_membership`, `a_second_self_verifying_version_is_ambiguous`, `imported_unified_selection_reconstruction_rejects_tampering`. Local validation and target-specific traversal have different scopes. |
+| P1-4 · U-BND-3, A-6 | [Binding admission](../draft/src/library/graph.rs) reads the scope from either function record variant before matching the target. | `a_binding_cannot_widen_or_contradict_a_unified_function_scope`. Both nonempty restrictions survive binding. |
+| P1-5 · PC family, BD-9 | [validate_primitive_wrapper](../draft/src/library/canonical_ast.rs) checks the wrapper form. [project_primitive](../draft/src/server/unified_source.rs) handles registered references. | `unified_builtin_wrappers_author_verify_publish_and_lower_without_scalar_substitution`, `the_shipped_builtin_records_exact_primitive_assumptions`. Registered boundaries remain assumptions. `valid_syscall_adapter_identity_cannot_authorize_a_unified_graph` still rejects the adapter. |
+| P1-6 · U-SV-3 through U-SV-5 | [PutStaticVariable and stamp_unified_selection](../draft/src/server/changes.rs) carry the owner and selected static identities into publication. | `static_variable_publication_binds_the_owner_and_moves_only_selection_identities`, `static_variable_initializers_are_closed_typed_literals`. General lifecycle traversal and AG-1 remain open. |
+| P1-7 · VF-4, RF-48, RF-49 | [reverify and check_migration_runs](../draft/src/server/migration.rs) use fresh verification and distinguish registered assumptions. | `migration_records_a_proved_call_and_refuses_a_counterexample`, `unavailable_verifier_aborts_the_whole_run`. Evidence covers the supported rehearsal inputs. ADR-079 still requires a designated release pair. |
+| P1-8 · ADR-073 and ADR-075 single live publication | [check_replacement and persist_publication](../draft/src/server/live_publication.rs) compare the predecessor and switch generations. The offline converter also replaces the prior live output. | `unified_replacement_invalidates_verified_and_replayed_transitive_inputs`, `unified_build_conflicting_pins_include_the_two_reached_paths`, `a_migration_replaces_only_the_prior_live_publication`. A stale receipt cannot restore a retired provider. |
+| P1-9 · ADR-073 mandatory upgrade gate | [verify_revision, commit and import](../draft/src/server/lib.rs) use the [dependency checks](../draft/src/server/dependency_upgrade.rs). `check_owner` resolves requirements and `prove_provider` checks the implementation. | `compatible_upgrade_preserves_caller_and_incompatible_repin_rolls_back`, `same_version_replacement_checks_incoming_calls_against_the_final_snapshot`. Supported scalar obligations run. A wider proof of layout, callback, effect and ownership compatibility remains open. |
+
+## Evidence added since f043e85
+
+| Rule or finding | Implementation and passing case | What the case establishes |
+| --- | --- | --- |
+| AG-7 · U017 | [Fixed record tests](../draft/build/library/tests/support/unified_vectors.rs), `function_version_and_stamped_frames_match_the_reference`, and the [independent encoder](../tools/check_unified_vectors.py) | Record keys, content hashes and wire digests agree for the supplied function, version and stamped records. Both target profiles were represented on one Linux host. |
+| AG-2 and AG-3 · U018 | [SIMD comparison](../draft/src/server/simd_projection.rs), `emitted_simd_leaves_preserve_shapes_instructions_and_operand_slots`, and [historical_join](../draft/src/server/stdlib_projection.rs), `join_requires_the_overflow_checks_abort_and_ordered_borrows` | Two shuffles and `stdlib.join` gained independent comparisons. The [inventory](../draft/build/server/tests/fixtures/package_equivalence_snapshot.json) still has 155 unpaired bodies and 23 unsupported by the old frontend. |
+| U-IMP-4, U-FN-10 · U041 and U047 | [visit_implementation](../draft/src/server/publication.rs) and [resolve_scoped_declaration](../draft/src/server/unified_native.rs), `unified_transitive_foreign_import_uses_the_declaring_packages_slot` | A conflicting unused client pin cannot replace the vendor's constraint. The same test explicitly requires the unsupported foreign provider proof to block commit. |
+| P2-9 and P2-10 · U053 and U054 | [stage_shared](../draft/src/server/unified_native.rs) and [emit_import](../draft/src/server/c_abi.rs), `aggregate_import_classifies_the_selected_nested_layout_and_emits_it`, `unified_shared_provider_is_bound_to_the_checked_companion_without_archive_fallback` | Exact layout classification and Linux shared execution have separate evidence. A link failure stops selection. Native macOS execution and staged Darwin libraries remain outside this result. |
+| ADR-073 verification context · U054 | [verification_context](../draft/src/server/unified_native.rs), [proof_directory](../draft/src/server/lib.rs), `unified_build_receipt_records_the_resolved_native_artifact_reproducibly` | Replay rejects a changed assumption or artifact. The proof directory changes with that context. The receipt binds directly selected inputs and leaves foreign behavior assumed. |
+| ADR-075 replacement · U067 | [Transaction tests](../draft/src/server/transaction_tests.rs), `concurrent_import_and_commit_compare_the_same_predecessor`, `unified_replacements_recover_after_process_exit` | Two writers cannot both supersede the same predecessor. Recovery checks both stores at five process exits for each operation. Power loss was outside the test. |
+| ADR-073 rejection evidence · U088 and U089 | [validate_call_membership](../draft/src/server/graph_validation.rs) and [upgrade tests](../draft/src/server/dependency_upgrade.rs), `both_apis_reject_stronger_preconditions_changed_effects_and_missing_interfaces`, `unavailable_caller_precondition_proof_blocks_verify_and_commit` | Both APIs report failures. An unsupported proof is distinct from a concrete counterexample. Absence of an earlier selection leaves its identity unknown. |
+| MCP · U104 and U105 | [Schemas](../draft/src/server/mcp_schema.rs), [prompts](../draft/src/server/prompts.rs), `initialized_clients_discover_the_same_argument_free_workflows` and the separate [HTTP schema check](../draft/build/server/tests/unified_mcp_schema_e2e.py) | The HTTP run checked real results and errors, unlabelled publications and replay against advertised schemas. Prompt discovery grants no publication rights. |
+| MP-2, MP-5, DT-1 through DT-5 · U116 and U120 | [restamped_keys and convert_package](../draft/src/server/migration.rs), `mapping_traces_preserved_and_restamped_rows_by_their_storage_keys`, `verified_migrations_in_separate_processes_preserve_deterministic_outputs` | The mapping identifies original keys. Two isolated processes compare sixteen dumps and indexes, manifests and proof outcomes. Real run timestamps can change the final Snapshot ID. Each ID is independently recomputed. |
+| AT-6 through AT-8 · U119 | [replay_journal and swap_staged_tree](../draft/src/server/migration.rs), `offline_migration_recovers_every_swap_and_cleanup_boundary`, `installed_prefix_must_match_before_replaying_the_staged_suffix` | Nine process exits cover installation and cleanup. An inconsistent installed prefix blocks replay before further renames. |
+
+The [revised AT-7 and AT-8 rules](../draft/adr/implementation-073-075-migration-algorithm.md)
+and [RFC](../draft/RFC.md#repository-package-format) clarify an ambiguity
+in the wording at `ebb9048`.
+Before the first rename, cleanup leaves the old generation intact.
+During replacement, `packages.previous` exists and replay checks installed
+and staged digests before finishing. After retirement, a journal can
+still exist while the new generation is already complete. Absence of
+`packages.previous` alone cannot distinguish the first and last cases.
+
+## Separate U072 regression
+
+The focused run passed both `unified_direct_and_imported_calls_keep_distinct_pins`
+and `unified_provider_replacement_never_substitutes_a_direct_pin` in
+[graph_validation.rs](../draft/src/server/graph_validation.rs). Replacing a
+provider under the same name and public contract preserved the caller's
+function rows, local callee and retained interface. Attempts to author a
+direct local call with either the retired hash or the current provider-only
+hash failed without changing the workspace revision or tables.
+
+This establishes exact-pin rejection for admitted direct calls. Historical
+finding P2-17 remains a separate conversion limit. The [converter](../draft/src/server/migration.rs)
+refuses a cross-package direct pin when the owner's publication cannot
+resolve that implementation. The regression does not authorize name
+substitution or a new migration rule.

@@ -1778,7 +1778,7 @@ A program package is a Git-tracked directory with a separate package manifest an
 | `language_component_registry_digest` | Required digest identifying the ordered language component registry snapshot. |
 | `dependencies` | JSON object whose keys are package names and whose values are exact published binding versions. Each name has one entry. The writer emits an empty object for a package without dependencies, and the loader treats omission as empty. |
 
-The server's `package.json` descriptor records the package `name` string,
+For this historical profile, the server's `package.json` descriptor records the package `name` string,
 the exact binding version string in `selection.version`, the optional
 entry point in `selection.entry_point`, and the immutable `snapshot_id`.
 New binding publications in the repository catalog use a label of ASCII
@@ -1793,11 +1793,26 @@ and match them exactly.
 Profile recognition, conformance testing and production adoption are
 separate. The first candidate edition is `2.5.8.1.1`. The server limits
 unified authoring, import, publication and native builds to its explicit
-conformance build while AG-2 and AG-3 remain open. The membership check
+conformance build (`unified-conformance`). AG-1 still requires separate
+owner decisions on the Snapshot ID framing and the static-variable
+identity fields in sections 3.1 and 4.6 of the implementation specification.
+The [fixed vectors](build/library/tests/support/unified_vectors.json)
+and [independent encoder](../tools/check_unified_vectors.py) check
+candidate behavior. They confer no approval. Semantic equivalence and
+edition coverage remain open under AG-2 and AG-3. The membership check
 reconstructs all five kinds of explicit root, including constants and
 contract requests. A required call prototype comes from the immutable
 caller reference and the interface's v2 record. It cannot be inferred
 from other functions sharing the same public contract.
+
+In the unified authoring path a direct call requires the exact local
+`ImplHash`. An external package call retains the caller's qualified
+interface, signature and required contract. Replacing the provider
+and updating the package pin can change the selected external
+implementation. It never rewrites an existing direct call or permits
+a missing hash to resolve by name. The offline converter refuses
+historical cross-package direct pins that the candidate publication
+cannot represent.
 
 In historical profiles, a qualified source call continues to use the
 owning snapshot's native bindings. A single body may call a local
@@ -1806,8 +1821,11 @@ switch a historical caller to unified reference resolution.
 
 The U018 inventory compares validated BodyHash values in the same edition.
 The historical check matches complete emitted functions for five
-direct SIMD additions, three scalar splats and five stdlib sequence
-operations. The callable reader projects the stored source separately.
+direct SIMD additions, three scalar splats, three shared loads and
+two shuffles. The stdlib checks include sequence operations, the
+generic tail matches in `ok` and `and_then` and both passes of `join`
+with their exact call obligations. The callable reader projects the
+stored source separately.
 The comparison retains signed lane types, saturation, borrow roles,
 loop measures and exact record references. Inside `vector_from_array`,
 an immutable integer binding may expand to identical lanes after the
@@ -1880,12 +1898,31 @@ The primary key is `(library, type)`; no `importHash`, ABI or platform selector 
 
 Eligibility includes target, ABI and provider constraints; selection within an eligible class is deterministic. A first policy falls back only when the preferred eligible class is empty, never after mandatory post-selection validation or contract verification fails. Record actual linkage and artifact provenance in receipts.
 
-The current server links staged static archives and macOS AArch64 SDK
-shared libraries. It can discover staged shared libraries (`.so` and
-`.dylib`), but cannot link and deploy them yet. Selecting one fails the
-build, including when a `shared_library_first` import also has a static
-archive. The server never retries a different artifact after selection.
-This limits the current implementation of the policy matrix above.
+The conformance server resolves each reached foreign declaration in
+the declaring package's import table. A linked graph can share a
+structural key while the owners retain distinct version constraints.
+An unreachable slot in the caller cannot override a provider's slot.
+If the same implementation is reached with incompatible constraints,
+the build refuses the conflict.
+
+The server links staged static archives and supports macOS AArch64
+SDK providers. On native Linux x86-64 GNU it also stages shared objects.
+It checks the selected copy's digest, ELF target, defined functions and
+link dependencies before publishing the consumer. The generated wrapper
+loads the digest-named companion relative to the consumer. Deploy both
+files together. A staged macOS `.dylib` remains unsupported. A missing
+export or failed link stops the build even if an archive is available.
+
+For exact build replay, return the recorded `resolved_dependencies`
+and `native_resolutions` arrays as `expected_dependencies` and
+`expected_native_resolutions`. Each native row records its owners and
+snapshots, implementation, assumed contract, exact slot, ABI and layouts,
+symbol, artifact digest, linkage, provenance and version when available.
+The digest covers the ordered resolution rows without discovery paths.
+It scopes verification plans and proof caches to those inputs. The
+receipt pins directly selected files. The host still supplies their
+runtime dependencies. A changed receipt fails before publication.
+Foreign assumptions remain `ASSUMED` in the verification context.
 
 Select target bindings and structure bindings before traversing dependency edges. Starting from entry/export roots and required initialization, cleanup and verification roots, traverse selected functions, types, constants, contracts, layouts, foreign declarations, callbacks and conservative indirect targets to a fixed point. Resolve only reached package and native-library imports for that build; an unused opposite-platform backend need not be present. Publication validates the full declared import set and all supported target roots. Preserve edition, authorization, cycle and initialization rules. Reachability is not optimizer dead-code elimination.
 
@@ -1914,6 +1951,18 @@ Do not hash the enclosing VersionHash, old label, bindingHash, Snapshot ID or re
 A unified package has one current catalog snapshot and one live publication directory per package name. Successful explicit replacement atomically switches the live contents and discards the superseded snapshot from the server. Replay by its ID alone fails. Preserve the recorded inputs separately for explicit restoration. Receipts may carry its identifier for diagnostics. A dependency closure admits one snapshot per package name and rejects conflicting transitive selections.
 
 For a supported release transition, migration to the unified profile re-publishes a historical package instead of reinterpreting its bytes: the functions become canonical-AST rows under the new `ImplHash`, the version becomes a content-addressed `VERSIONS` row with stamped bindings, and `IMPORTS` is rebuilt from the legacy manifest dependencies and imports under a manifest whose `profile` member equals its `language_version`. The migration records the mapping from each old package version and snapshot to the new `VersionHash` and snapshot identity, and it invalidates verification evidence that no longer applies to the migrated identities. Until a provider package is migrated, no unified importer can select it, because a unified `native_package` slot pins the provider's `VersionHash`. The deterministic algorithm and its refusal rules follow the migration implementation specification in Sources. Migration and rollback commands for operators are documented in the [server guide](docs/server.md#unified-profile-migration-of-an-offline-copy).
+
+In the offline rehearsal, the mapping retains source keys for rows
+that keep their identities, records both keys for restamped rows and
+identifies collapsed sources and discarded history. The determinism test compares
+the sixteen deterministic table dumps and their indexes byte for byte.
+Run timestamps remain real. Compare the obligations, verdicts and
+certificates in `verification_runs` and rederive each final Snapshot ID
+under DT-1 through DT-5. With the backup present, recovery checks the
+installed prefix and staged remainder against the journal before
+completing a swap. Before the first rename and after backup removal,
+recovery leaves the live generation in place and finishes cleanup.
+A development rehearsal cannot qualify a release transition under ADR-079.
 
 The loader validates the profile and resolves the two language-definition
 fields before interpreting language-dependent records. Each dependency

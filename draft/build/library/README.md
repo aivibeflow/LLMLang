@@ -6,8 +6,10 @@ and architecture and OS bindings from [ADR-036].
 The API accepts JSON objects with the columns declared for their table. Each
 map key must match the row's primary-key columns, joined with `:` for a
 composite key. The binary record contains only the table columns.
-The Toolchain owns semantic identity calculation and verification, and supplies
-verified graphs for package dependencies keyed by name and exact version.
+The [historical profiles](#repository-profile) and the
+[unified candidate](#unified-profile-candidate) share the frame format.
+The chosen profile determines the row codecs and identity checks.
+Recognizing a package on disk does not enable its publication in the server.
 
 ```rust
 use llmlang_spg::{load, save, LoadOptions, Manifest, Package, SaveOptions};
@@ -47,12 +49,18 @@ preserved as JSON. In that IR, `struct_impl_hash` is a structure pin and
 For stored native source, `Node::calls` follows the call compatibility rows.
 
 Supply the previous graph in `GraphLoadOptions::previous` when loading another
-snapshot. A matching table and Content Hash shares the immutable object and
-skips the frame read and decode. An index remains required, and a fully cached
-nonempty table needs no dump access. Previous rows that the new indexes do not
-select are omitted. Declared dependencies participate in reference resolution
-through the caller-supplied map of exact pins to verified graphs. A missing or
-ambiguous target fails the load.
+snapshot. A matching table and Content Hash can share the immutable object.
+The loader still checks the current indexes and rereads unified frames,
+constants and v16 exact structure rows. Other historical cache hits can skip
+frame reads. Previous rows absent from the new indexes are omitted.
+
+Historical manifest dependencies use the caller-supplied map of exact pins
+to verified graphs. For unified packages, pass the owning name through
+`GraphLoadOptions::package_name` to validate package-bound static variables
+and registered primitives. The server validates each publication against
+its own rows before building a linked graph. Resolve a package call or
+foreign declaration against the importing package's own slots. A linked
+graph may contain a structural key shared by several owners.
 
 Use `load` for raw package inspection, per-table ProtoJSON output, or full
 validation of on-disk frames independently of the graph cache.
@@ -60,8 +68,9 @@ validation of on-disk frames independently of the graph cache.
 ## Function signatures
 
 Stage a typed signature with `Package::stage_function_signature` before
-writing its function row. The row stores `function_signature_hash` and
-body-only `canonical_body` as LLMLang source text. `Package::function_signature` reconstructs the
+writing its function row. The row pins `function_signature_hash`. The
+profile selects the representation of `canonical_body`.
+`Package::function_signature` reconstructs the
 original typed signature. A graph function links to its signature row, and
 the signature row links to its exact structure revisions when applicable.
 Function contracts carry rules. Each application gets its signature from the
@@ -92,16 +101,16 @@ with version key `v` and interface key `i` has storage key `v:i::`.
 
 ## Repository profile
 
-The draft specifies the storage contract and leaves the physical encoding to a
-repository profile. The profile is independent of the language edition.
-Textual SHA-256 digests are exactly 64 lowercase hexadecimal digits.
+The reader checks `profile` and `language_version` in `manifest.json` before
+opening table files. The historical profile names are `llmlang.spg.tables.v15`
+for the 15 baseline tables, `llmlang.spg.tables.v16` for the exact-layout
+edition, and `llmlang.spg.tables.v17` for callable-effects packages with
+typed function bodies and the additional `imports` table. Historical manifests
+also carry the language component registry digest and can declare a
+`dependencies` map of package names to exact versions.
 
-The v15 profile stores the 15 baseline tables. The v16 profile selects
-the exact-layout encodings. The v17 profile adds the `imports` table and selects typed function
-bodies for callable-effects packages. The reader validates the
-declared profile before opening table files.
+All profiles use the following physical format.
 
-- `manifest.json` contains `profile`, `language_version`, `language_component_registry_digest`, and a `dependencies` map from package names to exact versions.
 - Each physical table has a lowercase `<table>.dump` and
   `<table>.index.json`, even when empty. The index is a JSON object mapping
   lowercase SHA-256 hex digests to zero-based offsets at the start of a frame.
@@ -113,7 +122,7 @@ declared profile before opening table files.
   is 1 MiB per record and the metadata size limit is 16 MiB per file.
 - Each block carries the table's own message from the
   [SPG Protobuf schema](proto/spg.proto), such as `FunctionRecord` for
-  `functions.dump` and `VersionRecord` for `versions.dump`. Cargo generates
+  v15 functions and `VersionRecord` for historical versions. Cargo generates
   these Rust types with Prost and a bundled `protoc`. Columns have explicit
   field numbers. Structured columns such as exports, state signatures, and
   layouts use declared messages and closed `oneof` variants. Logical value
@@ -125,11 +134,88 @@ declared profile before opening table files.
   their previous limit.
 - Content Hash is SHA-256 over the bytes `llmlang-spg-content/v1\0` followed by
   compact UTF-8 JSON for the record's `content` and `key`, with object keys sorted
-  recursively. It is independent of framing and compression.
+  recursively. It is independent of framing and compression. Textual
+  SHA-256 digests use 64 lowercase hexadecimal digits.
 - Optional `<table>.json` files contain ProtoJSON messages in frame order.
   They are never read as package inputs.
 
-### Staged scheduling-effect evidence
+## Unified profile candidate
+
+The on-disk manifest has exactly `profile`, `language_version` and
+`language_component_registry_digest`. The first two values are equal.
+Even an empty `dependencies` member is rejected. In memory, explicitly
+call `Package::as_unified_profile` on a package with no dependencies.
+Adding a table alone cannot select this format. The
+[server conformance build](../../docs/server.md#author-a-unified-profile-package)
+exercises edition `2.5.8.1.1`. Production activation still requires AG-3.
+
+Full package reads check the closed set of 17 tables, including the dump
+and index for every empty table. These keys follow
+[`Row::primary_key`](../../src/library/graph.rs). In `structure_bindings`,
+`abi` and `version` come from `target_abi_profile`.
+
+| Table | Protobuf message | Storage key |
+| --- | --- | --- |
+| `bindings` | `BindingRecord` | `version_hash:interface_hash:arch:os` |
+| `constants` | `ConstantRecord` | `constant_hash` |
+| `contract_rules` | `ContractRuleRecord` | `contract_hash:rule_hash` |
+| `contracts` | `ContractRecord` | `contract_hash` |
+| `exports` | `ExportRecord` | `version_hash:interface_hash` |
+| `function_signatures` | `FunctionSignatureRecord` | `function_signature_hash` |
+| `functions` | `SemanticFunctionRecord` | `impl_hash` |
+| `imports` | `UnifiedImportRecord` | `library:type` |
+| `interfaces` | `UnifiedInterfaceRecord` | `interface_hash` |
+| `static_variables` | `StaticVariableRecord` | `static_variable_hash` |
+| `structure_bindings` | `ExactStructureBindingRecord` | `version_hash:structure_name:abi:version` |
+| `structure_layouts` | `ExactStructureLayoutRecord` | `layout_hash` |
+| `structure_types` | `ExactStructureTypeRecord` | `type_hash` |
+| `structures` | `ExactStructureRecord` | `struct_impl_hash` |
+| `verification_obligations` | `VerificationObligationRecord` | `obligation_hash` |
+| `verification_runs` | `VerificationRunRecord` | `run_id` |
+| `versions` | `SelectedVersionRecord` | `version_hash` |
+
+An `imports` row carries `library`, `type` and optional `version`. Use the
+complete key from `Import::key` for graph lookup. Library names can contain
+colons. A published `native_package` row requires the provider's VersionHash.
+The four native-library policies are `shared_library_only`,
+`shared_library_first`, `static_library_only` and `static_library_first`.
+A foreign body references its exact library and policy and carries its
+symbol and `callingConvention`. A package call retains its required
+interface, contract and signature. Provider selection happens separately.
+
+The wire fields `canonical_body` and `selected_manifest` hold canonical
+document bytes. The diagnostic JSON fields `canonicalBody` and
+`selectedManifest` expose the documents directly. Use
+`unified_record_proto_json` for a unified workspace row.
+
+### Unified identities
+
+For each domain below, hash the UTF-8 domain, one zero byte and the
+specified input with SHA-256. Objects use canonical JSON. The
+[semantic identities](../../src/library/semantic_identity.rs),
+[publication projection](../../src/library/selected_manifest.rs) and
+[snapshot framing](../../src/library/record.rs) are separate calculations.
+The static variable and Snapshot ID inputs below describe the current
+proposal. AG-1 defers their acceptance for separate owner discussion.
+
+| Identity | Domain | Input |
+| --- | --- | --- |
+| BodyHash | `llmlang-semantic-ast/v1` | Canonical AST envelope bytes, including the encoding version |
+| ImplHash | `llmlang-implementation/v2` | Object with `function_signature_hash`, `body_hash` and `provided_contract_hash`. Include both `arch` and `os` if either is nonempty. |
+| InterfaceHash | `llmlang-server-interface-v2` | Object with `name`, `public_contract_hash` and `function_signature_hash` |
+| Static variable hash (proposed inputs) | `llmlang-static-variable-v1` | Object with `package`, `language_version`, `language_component_registry_digest`, `name`, `struct_impl_hash` and `canonical_initializer` |
+| VersionHash | `llmlang-selected-publication/v1` | Canonical `SelectedManifest::projection()` bytes |
+| Snapshot ID (proposed framing) | `llmlang-spg-snapshot/v1` | Object with `package`, the three manifest fields and `tables`. Each table maps to an array of `{key, content_hash}` objects in ascending storage-key order. |
+
+The selected manifest includes the roots, member identities, binding tuples,
+exports, contract requests and import keys. It excludes import versions and
+verification history. Re-pinning a provider alone preserves the importing
+VersionHash and changes the Snapshot ID. Adding a verification run also
+changes the Snapshot ID. A binding label is optional server metadata.
+The [profile tests](tests/unified_profile.rs) cover the wire round trip,
+identity substitutions, import pins and verification history.
+
+## Staged scheduling-effect evidence
 
 V15–V17 reject scheduling-effect rules. The inactive typed codec uses the
 five bit positions in [ADR-070](../../adr/070-scheduling-effect-contracts.md).
@@ -161,7 +247,7 @@ wrapper and raw-provider evidence for the archived routes. A name match,
 foreign signature or unresolved dynamic target supplies no scheduling
 evidence.
 
-#### Native direct-await evidence handoff (planned)
+### Native direct-await evidence handoff (planned)
 
 The staged SPG checker recognizes a complete zero-argument pinned await
 wrapper and accepts separately supplied native evidence for other bodies.
@@ -205,7 +291,9 @@ both callers to the very same provider and contract.
 
 ## Imports and function bodies
 
-An import identifies a native library provider. All functions bound to
+This section describes historical v17. See the
+[unified profile candidate](#unified-profile-candidate) for flat import rows.
+In v17 an import identifies a native library provider. All functions bound to
 symbols from the same provider can share one import row.
 
 | Column | Type | Constraint |
@@ -245,6 +333,6 @@ Run `cargo test --locked --manifest-path draft/build/library/Cargo.toml` from th
 
 [architecture RFC]: https://github.com/aivibeflow/LLMLang/blob/main/draft/RFC.md
 [ADR-029]: https://github.com/aivibeflow/LLMLang/blob/main/draft/adr/029-caller-scoped-verification-obligations.md
-[ADR-036]: ../adr/036-canonical-platform-identifiers.md
+[ADR-036]: ../../adr/036-canonical-platform-identifiers.md
 [ADR-030]: https://github.com/aivibeflow/LLMLang/blob/main/draft/adr/030-per-table-package-dumps.md
-[ADR-033]: ../adr/033-function-signature-storage.md
+[ADR-033]: ../../adr/033-function-signature-storage.md

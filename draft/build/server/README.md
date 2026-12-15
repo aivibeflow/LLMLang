@@ -708,6 +708,9 @@ exposes their logical declarations and exact identities.
 
 ### Unified interface declarations
 
+The [conformance build](../../docs/server.md#author-a-unified-profile-package)
+exercises the [unified SPG candidate](../library/README.md#unified-profile-candidate).
+The ordinary server refuses unified authoring pending AG-3.
 On a unified workspace, `put_interface` requires a qualified name, a public
 contract and exactly one prototype. Pass `signature` in the same syntax as
 `put_function`, or pin a stored signature with `function_signature_hash`.
@@ -785,7 +788,9 @@ A checked language failure or panic aborts the process at this boundary.
 
 ### Hosted C imports
 
-In edition `2.5.8.1.1`, use `put_import` to declare a library provider.
+For the historical v17 profile of edition `2.5.8.1.1`, use `put_import`
+to declare a library provider. The unified candidate uses
+[flat import rows](../library/README.md#unified-profile-candidate).
 Author a function with a LLMLang `signature`, target, provided contract,
 and `canonical_body.foreign` containing an import reference and a symbol.
 Bind the implementation to a regular interface and call it in a

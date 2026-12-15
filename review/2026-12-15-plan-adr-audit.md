@@ -6,8 +6,8 @@ Keep the PR in draft. Required CI passed, but the active packages,
 equivalence checks and clean bootstrap still block adoption.
 
 After the [implementation follow-up](#implementation-follow-up) and
-[native, verification and recovery checks](#native-resolution-verification-and-recovery),
-the plan records **87 DONE, 56 PARTIAL and 4 NOT VERIFIED**.
+[direct pin and documentation checks](#direct-pins-and-documentation),
+the plan records **89 DONE, 54 PARTIAL and 4 NOT VERIFIED**.
 The baseline counts below describe the
 audited revision. U140 and U145 remain specific to the tested revision.
 
@@ -364,3 +364,28 @@ python3 -B draft/build/server/tests/unified_mcp_schema_e2e.py "$CONFORMANCE_SERV
 python3 -B draft/build/server/tests/unified_duplicates_e2e.py "$CONFORMANCE_SERVER"
 python3 -B draft/build/server/tests/unified_cycle_e2e.py "$CONFORMANCE_SERVER"
 ```
+
+### Direct pins and documentation
+
+The [independent follow-up](2026-12-15-unified-trace-follow-up.md) checks
+all nine historical P1 findings and selected changed rules. The two
+[direct-call tests](../draft/src/server/graph_validation.rs) confirm U072.
+Replacing a provider keeps the local direct edge and caller records
+unchanged. A retired provider hash and a current provider-only hash
+both fail as local callees without changing the workspace. U112 still
+tracks conversion limits, including historical direct pins across packages.
+
+U137 now covers the [RFC](../draft/RFC.md#repository-package-format),
+[decision index](../draft/ARCHITECTURE-DECISIONS.md#adoption-of-the-unified-spg-profile),
+[glossary](../draft/GLOSSARY.md#unified-spg-profile-terminology),
+[17 tables and identity inputs](../draft/build/library/README.md#unified-profile-candidate)
+and [Stage 0 workflow](../tools/bootstrap/README.md#qualify-the-unified-profile-publication-and-stage-0-path).
+The guides separate the ordinary server's refusal checks from the
+conformance publication probe. The proposed AT-7 and AT-8 steps now
+describe cleanup both before installation and after backup removal.
+Both server builds returned the checked-in documentation over MCP.
+With the new pin regression the locked server suite passed 598 tests
+including ignored cases. The 342 library results are unchanged. The
+three HTTP checks and the Stage 0 probe passed again. The syscall report
+remained byte-identical. U141 still requires a full review of the final
+candidate.

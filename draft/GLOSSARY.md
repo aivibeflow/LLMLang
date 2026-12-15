@@ -10,7 +10,7 @@ This glossary establishes names for concepts that must remain distinct in the la
 - Structural/type identity, representation requirements, derived layout, and C ABI terms are explored in the [RT-09 structural identity and ABI proposal](../research/compiler-and-translation/RT-09/RT-09-STRUCTURAL-TYPE-IDENTITY-LAYOUT-AND-C-ABI-PROPOSAL.md), with related type-alias and layout/ABI studies in [Scenario 70](../research/language-design/RT-04/RESEARCH-SCENARIO-70-TYPE-ALIASES-NEWTYPE-AND-OPAQUE-ABSTRACTIONS.md) and [Scenario 72](../research/compiler-and-translation/RT-13/RESEARCH-SCENARIO-72-SUM-TYPE-LAYOUT-ABI-AND-INTEROPERABILITY.md). These are candidate analyses; they do not establish a canonical hash encoding or a validated production ABI.
 - Contract, Operation, implementation, and conformance-class identities are cross-reconciled in [RT-20 Contract Identity and Compatibility](../research/toolchain-and-collaboration/RT-20/RT-20-CONTRACT-IDENTITY-AND-COMPATIBILITY.md), with bounded prior models in [Scenario 10](../research/packages-and-ecosystem/RT-12/RESEARCH-SCENARIO-10-CONTRACT-IMPLEMENTATION-BINDINGS.md) and [Scenario 14](../research/language-design/RT-02/RESEARCH-SCENARIO-14-FORMAL-BEHAVIORAL-CONTRACTS-AND-REFINEMENT.md). The mapping from exact Contract identity to behavioral conformance remains open.
 - Public-interface terminology is proposed in [RT-05 Public Interfaces and Contract Refinement](../research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md); the [receipt-rebind pilot](../research/semantic-representation/RT-05/PUBLIC-INTERFACE-VERIFICATION-REBIND-2026-11-24.md) is a bounded evidence example, not a general source proof.
-- Assumption, authorization, conditional-proof, discharge, and closure terminology maps to [RT-36 Formal Verification Assumptions and Trust](../research/formal-verification/RT-36/RT-36-FORMAL-VERIFICATION-ASSUMPTIONS-AND-TRUST.md). The production trust and admission policy remains undecided.
+- Assumption, authorization, conditional-proof, discharge, and closure terminology maps to [RT-36 Formal Verification Assumptions and Trust](../research/formal-verification/RT-36/RT-36-FORMAL-VERIFICATION-ASSUMPTIONS-AND-TRUST.md). The general trust and admission policy remains open. [ADR-040](adr/040-native-primitive-contracts.md) and [ADR-069](adr/069-package-verification-run-history.md) define scoped native assumptions and verification records.
 
 These links establish research traceability only; they do not make the referenced proposals normative or validate every glossary claim.
 
@@ -183,28 +183,83 @@ RT-20 stores the caller-required Contract hash at each call site and resolves th
 
 ## Unified SPG profile terminology
 
-The [unified imports decision](adr/073-unified-imports-and-foreign-calling-conventions.md), the [body identity decision](adr/074-bodyhash-and-duplicate-discovery.md), and the [content-addressed version decision](adr/075-content-addressed-binding-versions.md) introduce the terms below. The complete profile specification is the [unified profile implementation design](adr/implementation-073-075-unified-profile.md).
+The [unified imports decision](adr/073-unified-imports-and-foreign-calling-conventions.md), the [body identity decision](adr/074-bodyhash-and-duplicate-discovery.md), and the [content-addressed version decision](adr/075-content-addressed-binding-versions.md) introduce the terms below. The [implementation design](adr/implementation-073-075-unified-profile.md) records the adopted rules and outstanding proposals.
 
-**Unified profile:** the registered SPG profile that stores one package with flat `IMPORTS` rows, canonical-AST function bodies, and content-addressed versions, beside the historical V15/V16/V17 profiles, which stay readable under their own rules. It is identified by the manifest's `language_version` (owner decision, 2026-12-12): the manifest's `profile` member equals its `language_version`, and the manifest carries no `dependencies` member.
+**Unified profile.** The manifest's `profile` equals its
+`language_version`. A flat `IMPORTS` table replaces the manifest's
+`dependencies` member. The historical V15, V16 and V17 formats retain
+their own read rules. The [adoption gates](ARCHITECTURE-DECISIONS.md#adoption-of-the-unified-spg-profile)
+remain open. Only the conformance build exercises unified authoring for
+edition `2.5.8.1.1`.
 
-**IMPORTS slot:** one `(library, type)` row of the flat `IMPORTS` table. A `native_package` slot names the exact provider package and carries the selected provider `VersionHash` in `version`; the four native-library slots carry an optional native-library version constraint. A slot stores no ABI, calling convention, linkage or import hash.
+**IMPORTS slot.** One row keyed by `(library, type)`. For `native_package`,
+`library` names the exact provider package. A draft can omit `version`.
+Publication requires the provider's exact `VersionHash`. For native
+libraries the type specifies the linkage policy and `version` is an
+optional constraint. A foreign declaration supplies the symbol and
+calling convention. Resolution selects the artifact and actual linkage.
 
-**Exact pin:** a dependency or call reference fixed to one exact immutable identity — a package slot pinned to the provider's `VersionHash`, or a direct call pinned to the callee's `ImplHash`. No alias, label or latest-version fallback substitutes a pin; a compatible provider-version change preserves caller `ImplHash` and importing `VersionHash` but changes the snapshot identity.
+**Exact pin.** A direct call selects a callee by `ImplHash`. A package
+call retains the slot, qualified interface, prototype and caller-required
+contract. The owner selects the provider version through its own import
+row. The server checks the selected target binding and contract
+compatibility on verification and again on commit. Labels and aliases
+cannot override a pin.
 
-**Content-addressed publication:** publication identified by the `VersionHash` of the canonical selected manifest instead of a developer-assigned label. The same canonical selection produces the same `VersionHash`; the catalog keeps one current snapshot per package name, and identical republication reuses the published package. Human release tags remain external metadata, not dependency selectors.
+| Identity | What it covers in the unified profile |
+| --- | --- |
+| `BodyHash` | The canonical AST body. A match triggers advisory [duplicate discovery](docs/server.md#duplicate-function-proposals) without establishing that either implementation can replace the other. |
+| `ImplHash` | The body hash, signature hash, provided contract hash and declared architecture and OS scope. |
+| `VersionHash` | The canonical selected publication manifest, including import slot keys. Selected provider versions and verification history are excluded. |
+| Snapshot ID | In the candidate encoding, the package name, profile, edition, registry digest and contents of all 17 tables, including import versions and recorded verification runs. |
 
-**Package release:** a version the project explicitly designates as a release. A package publication, version label or `VersionHash` alone does not confer release status. Only a transition between two releases qualifies for [supported package migration](adr/079-release-only-package-migration.md).
+Changing only a compatible package pin changes the importing snapshot
+while preserving its `BodyHash`, `ImplHash` and `VersionHash` values.
+AG-1 still requires approval of the [Snapshot ID framing](adr/implementation-073-075-unified-profile.md#31-snapshot-id)
+and the [static-variable identity member names](adr/implementation-073-075-unified-profile.md#46-static_variables).
 
-**Migration mapping:** the record an execution of the migration algorithm emits, mapping each migrated `(package, old version, old snapshot)` to the new `VersionHash` and snapshot identity. It carries the old-to-new identity correspondences and is trusted only after its entries re-derive; historical snapshots stay untouched and immutable.
+**Publication closure.** The package's own selected objects and all
+required local references across supported targets. The roots include
+bindings, exports, the entry point when present and declared static
+variables. The server [reconstructs this selection](src/server/publication.rs)
+on import. Provider implementations belong to their own publications.
+
+**Build closure.** The implementations and dependencies reachable from
+the selected roots for one build target. Each reached package resolves
+calls through its own slots. A build may use only part of the publication.
+
+**Content-addressed publication.** The catalog keeps one current unified
+snapshot per package name. Republication of identical contents reuses
+that snapshot. A different snapshot can have the same `VersionHash`.
+A human-readable version label is optional.
+
+**Build receipt.** The `resolved_dependencies` rows identify the exact
+provider snapshots. For native libraries, `native_resolutions` records
+the owning snapshots, foreign declarations, assumed contracts, artifact
+hashes and ABI choices. The [replay checks](docs/server.md#author-a-unified-profile-package)
+compare these records with a fresh resolution. The verification context
+includes the native receipt digest and marks foreign behavior `ASSUMED`
+even when the artifact matches.
+
+**Package release.** A version the project explicitly designates as a
+release. A publication, label or `VersionHash` alone does not confer
+release status. Only a transition between two releases qualifies for
+[supported package migration](adr/079-release-only-package-migration.md).
+
+**Migration mapping.** The [offline converter's record](docs/server.md#the-identity-mapping)
+of each source snapshot, converted identities, storage keys, new
+`VersionHash` and Snapshot IDs before and after fresh verification.
+The historical source remains immutable.
 
 ## Open points
 
-The following details remain for the specification to define:
-- canonical encoding and domain separation for `OpHash`, `ImplHash`, and `CCHash`;
-- the exact conformance relation and supported evidence strengths;
-- how target constraints and environmental assumptions are represented;
-- whether class membership may be established by formal proof only, or also by explicitly scoped testing/refinement evidence;
-- when dynamic implementation selection is permitted and how its result is recorded for reproducibility.
+These questions remain open for the general operation and conformance-class model.
+
+- How should `OpHash` and `CCHash` be encoded and separated by domain?
+- What conformance relation and levels of evidence should apply?
+- How should the model represent target constraints and environmental assumptions?
+- Can scoped tests or refinement evidence establish class membership, or is a formal proof required?
+- When may a tool select an implementation dynamically, and how should it record that choice for reproducibility?
 
 ## Assumption and conditional-proof terminology (proposed; not adopted)
 

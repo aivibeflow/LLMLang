@@ -13,21 +13,22 @@ rustc +1.85.1 --edition=2021 --target x86_64-unknown-linux-gnu --crate-type rlib
 ```
 
 The input directory contains `package.json`, `manifest.json`, and the
-canonical SPG tables for one snapshot with a selected binding version.
-The `functions.json` dump can help inspect the source. Stage 0 reads the
+canonical SPG tables for one snapshot. Historical packages select a
+binding version by label. The unified candidate uses the VersionHash
+and can omit the label. An optional `functions.json` dump shows the
+stored bodies for inspection. Stage 0 reads the
 SPG records, validates the snapshot and function bodies, resolves the
 selected bindings, then writes a Rust translation unit to stdout. It
 reports input errors on stderr, exits nonzero, and emits no source for
 rejected input. Invoke `rustc` separately on successful output.
 
-Stage 0 accepts both registered profiles of edition 2.5.8.1.1. A manifest
-whose `profile` member equals its `language_version` selects the unified
-profile: the manifest carries no `dependencies` member, the dependency
-slots live in the canonical IMPORTS table, and every body is the canonical
-semantic AST instead of source text. A historical profile name selects the
-historical reader; the historical admission below is unchanged.
+Stage 0 reads historical packages of edition `2.5.8.1.1` and exercises
+a subset of the [unified candidate](../library/README.md#unified-profile-candidate)
+for that edition. A manifest whose `profile` equals its `language_version`
+selects the unified reader. The manifest omits `dependencies`, the import
+slots live in `imports`, and every body has a canonical AST envelope.
 
-This profile accepts dependency-free edition 2.5.8.1.1 libraries with
+The historical library path accepts dependency-free edition 2.5.8.1.1 libraries with
 portable bindings and synchronous checked scalar functions over `Bool`
 and fixed-width integer types. It supports the existing scalar control
 flow, comparison, checked arithmetic, and exact scalar calls.
@@ -42,10 +43,8 @@ records, and proof-dependent lowering such as `total_scalar`.
 
 ## Admit unified-profile packages
 
-A unified-profile library passes the same portable checked-scalar
-admission as a historical one, projected through the one canonical AST →
-scalar-IR converter the native build lowers with: the emitter never
-lowers a unified body twice, and the compiled body is the verified AST.
+A unified-profile library passes portable checked-scalar admission
+through the same AST to scalar IR conversion as the native build.
 The converter's supported subset is the body surface of the current
 increment — scalar parameters and results, `let`/`return`/`fail`/`if`
 statements, integer conversions, comparisons, checked arithmetic and
@@ -62,9 +61,10 @@ executable reach Stage 0 only through the bundle. Native-library rows are
 admitted but authorize nothing without a foreign declaration, which the
 profile rejects.
 
-The unified executable bundle keeps the `stage0-bundle.json` shape and
-the hosted and freestanding profile names; the profile names are Stage 0
-transport identities, not SPG profiles. The executable declares `builtin`
+An executable bundle that imports unified dependencies needs a Stage 0
+binary built with `--features unified-conformance`. The bundle keeps the
+`stage0-bundle.json` shape and the hosted and freestanding transport
+profile names. The executable declares `builtin`
 and `stdlib` through its IMPORTS `native_package` slots instead of the
 historical manifest member, and the bundle lists the provider snapshots
 instead of positionally named dependencies. Every listed snapshot is
@@ -74,20 +74,13 @@ ambiguous, or mismatched provider fails closed with the resolver's
 diagnostic. The historical bundle admission, including the positional
 `builtin`, `syscalls`, and `stdlib` closure check, is unchanged.
 
-The [unified-profile gate](../../../tools/bootstrap/README.md#qualify-the-unified-profile-publication-and-stage-0-path)
-publishes one unified package through the shipped-package publisher's
-unified branch and runs this admission end to end:
-
-```sh
-python3 -B tools/bootstrap/unified_profile_gate.py \
-  --checkout "$PWD" --output /absolute/path/to/new-output \
-  --server draft/build/server/target/debug/llmlang-server \
-  --stage0 draft/build/server/target/debug/llmlang-stage0
-```
-
-The gate starts its own daemons for private state directories, so its
-receipt records the publication identifiers, the byte-identical
-emissions, the compiled oracle run, and both fail-closed controls.
+Run the [unified-profile gate](../../../tools/bootstrap/README.md#qualify-the-unified-profile-publication-and-stage-0-path)
+to exercise a single library. The conformance server publishes the
+probe and imports it into a fresh state. The ordinary server must
+refuse both unified creation and import pending AG-3. Stage 0 emits
+the library twice for byte comparison and a compiled oracle check.
+This probe leaves the clean compiler bootstrap and executable bundle
+qualification separate.
 
 ## Translate the compiler kernel
 

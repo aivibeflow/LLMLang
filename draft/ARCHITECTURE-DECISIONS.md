@@ -69,6 +69,28 @@
 - [ADR-079 — Support package migration only between releases](adr/079-release-only-package-migration.md) — Accepted on 2026-12-15.
 <!-- end ADR list -->
 
+## Adoption of the unified SPG profile
+
+ADR-073, ADR-074 and ADR-075 are accepted. Section 10 of the unified
+profile design specifies separate adoption gates. The library recognizes the format and the
+server can rehearse conversion on an offline copy. The
+[conformance build](docs/server.md#author-a-unified-profile-package)
+exercises edition `2.5.8.1.1`. The default server rejects unified
+authoring, import, publication and builds with `UnsupportedProfile`.
+
+| Scope | Implementation boundary |
+| --- | --- |
+| Identity (AG-1) | The profile identifier equals the language version. The Snapshot ID framing in section 3.1 and the static-variable identity member names in section 4.6 still await owner approval. The [reference vectors](../tools/check_unified_vectors.py) exercise the candidate encodings. |
+| Edition coverage (AG-2 and AG-3) | Semantic equivalence with the historical frontend and complete AST family admission for the edition remain open. See the [coverage inventory](build/server/tests/fixtures/package_equivalence_snapshot.json). |
+| Publication (AG-4) | The [server](src/server/publication.rs) validates the candidate's multi-target publication closure and reconstructs it on import. The build traverses the dependencies reached for its selected target. Closure checks cover the admitted constructs. |
+| Verification (ADR-069 and ADR-073) | The [dependency checks](src/server/dependency_upgrade.rs) compare caller and provider contracts for supported scalar calls. Unsupported or inconclusive obligations block publication. [Native build receipts](src/server/unified_native.rs) record artifact and ABI choices. Foreign contracts remain assumptions. |
+
+The [glossary](GLOSSARY.md#unified-spg-profile-terminology) distinguishes
+the four identities and the two closures. ADR-079 limits
+[supported package migration](docs/server.md#package-migration-support) to transitions between designated
+releases. The [offline rehearsal](docs/server.md#unified-profile-migration-of-an-offline-copy)
+does not designate a release.
+
 ## Acceptance order for memory, concurrency, and object semantics
 
 ADR-052 establishes the shared-memory model. ADR-053 establishes the runtime

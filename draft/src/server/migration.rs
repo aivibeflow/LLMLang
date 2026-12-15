@@ -2544,12 +2544,11 @@ fn swap_staged_tree(staging: &Path, root: &Path, document: &Value) -> Result<()>
     Ok(())
 }
 
-/// AT-8: the journal's view of the directory decides the recovery. A journal
-/// without `packages.previous` means the package tree was not swapped: the
-/// previous generation is intact, so the staging and the journal are
-/// removed. A journal with `packages.previous` means the package tree was
-/// swapped: the remaining renames are completed. A journal that cannot be
-/// replayed refuses (RF-04).
+/// AT-8. With `packages.previous` present, validate the installed prefix
+/// and staged suffix and finish the renames. Otherwise the interruption
+/// preceded the first rename or followed retirement of the backup. In
+/// either case leave the live generation alone and finish cleanup.
+/// A journal that cannot be replayed refuses (RF-04).
 pub(super) fn replay_journal(root: &Path) -> Result<()> {
     let journal = root.join(JOURNAL_FILE);
     if !journal.try_exists()? {

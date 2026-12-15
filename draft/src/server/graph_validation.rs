@@ -1907,6 +1907,63 @@ mod tests {
         assert_eq!(imported[callee], imported[caller]);
     }
 
+    #[test]
+    fn unified_provider_replacement_never_substitutes_a_direct_pin() {
+        let dir = state_directory();
+        let mut consumer = Server::open(dir.path()).unwrap();
+        let (scope, workspace_id, interface, public) = stage_requirement_consumer(
+            &mut consumer, &[("org.pkg", "{ return a; }")], "org.pkg.read", "direct-upgrade",
+        );
+        let provider_impl = |server: &Server| {
+            let (_, provider) = server.active_unified("org.pkg").unwrap().unwrap();
+            provider.tables["bindings"].values().next().unwrap()["impl_hash"]
+                .as_str().unwrap().to_owned()
+        };
+        let old = provider_impl(&consumer);
+        let local = caller_apply(&mut consumer, &scope, "local",
+            "{ return org::pkg::read(a); }", &public).unwrap();
+        let callee = local["identities"]["caller"].as_str().unwrap();
+        let scope = json!({"workspace_id": workspace_id, "expected_revision": local["revision"]});
+        let source = |pin: &str| format!(r#"{{ return call("{pin}", "{public}", org::pkg::read(a)); }}"#);
+        let mixed = caller_apply(&mut consumer, &scope, "mixed", &source(callee), &public).unwrap();
+        let caller = mixed["identities"]["caller"].as_str().unwrap();
+        let functions = consumer.state.workspaces[&workspace_id].program.tables["functions"].clone();
+
+        // The same public name, prototype and contract now select a different
+        // implementation. The local pin and the retained requirement survive.
+        let version = replace_requirement_provider(
+            &mut consumer, "org.pkg", "org.pkg.read", "(a: I64) -> I64", "{ return a + 1; }",
+        );
+        let current = provider_impl(&consumer);
+        assert_ne!(old, current);
+        let repinned = consumer.call("apply_change_set", json!({
+            "workspace_id": workspace_id, "expected_revision": mixed["revision"],
+            "idempotency_key": "direct-upgrade-repin",
+            "operations": [
+                {"op": "put_import", "library": "org.pkg", "type": "native_package",
+                 "version": version},
+            ],
+        })).unwrap();
+        let package = consumer.state.workspaces[&workspace_id].program.package();
+        assert_eq!(package.tables["functions"], functions);
+        let (direct, imported) = obligations::from_ir(&package).unwrap();
+        assert_eq!(direct[caller].first().unwrap().callee_impl_hash, callee);
+        assert_eq!(imported[caller].first().unwrap().required_interface_hash, interface);
+
+        // Neither the retired hash nor the new provider-only hash is an
+        // authorized local direct callee, even alongside a valid package call.
+        let scope = json!({"workspace_id": workspace_id, "expected_revision": repinned["revision"]});
+        for (key, pin) in [("retired", old), ("provider-only", current)] {
+            assert!(!functions.contains_key(&pin));
+            let error = caller_apply(&mut consumer, &scope, key, &source(&pin), &public).unwrap_err();
+            assert_eq!(error.code, "InvalidArguments");
+            assert!(error.message.contains("missing exact implementation row"), "{error}");
+            let workspace = &consumer.state.workspaces[&workspace_id];
+            assert_eq!(workspace.revision, repinned["revision"].as_u64().unwrap());
+            assert_eq!(workspace.program.tables, package.tables);
+        }
+    }
+
     /// Qualified spellings that no retained requirement covers, and overlapping
     /// declared slots that make one retained requirement ambiguous, both fail
     /// the change set atomically.

@@ -16,14 +16,13 @@ verifier executables and daemon startup.
 
 ## Create the workspace and pin the dependencies
 
-The `set_version` and `pin_dependency` operations below are the historical
-profile's dependency workflow: they manage the manifest's binding-version
-labels and dependency map. A unified-profile package is created with
-`unified: true` on `create_package`, declares its imports with `put_import`
-and `remove_import` instead of dependency pins, and publishes without a
-binding-version label. The [server guide](server.md#author-a-unified-profile-package)
-documents that surface; this walkthrough uses the checked-in historical
-packages.
+This walkthrough uses the checked-in historical packages. Use
+`set_version` to select a binding label and `pin_dependency` to update
+the manifest dependency map. The separate
+[conformance build](server.md#author-a-unified-profile-package)
+accepts `unified: true` on `create_package`. That candidate manages
+slots through `put_import` and `remove_import`, pins package providers
+by VersionHash and can publish without a label.
 
 1. Call `create_package` with the package name and
    `language_version: "2.5.8.1.1"`. The server rejects unsupported values

@@ -171,24 +171,39 @@ unified authoring refuses a total-form body before publication, and
 Stage 0 refuses a unified library whose `native_package` IMPORTS slot is
 only reachable through an executable bundle.
 
-Use the built `llmlang-server` and `llmlang-stage0` executables, Rust
-1.85.1 for the oracle compile, and a new output path outside the
-checkout. The gate starts one daemon per private state directory through
-the bundled client's daemon manager and stops them when it ends. Its
-receipt is `unified-profile-gate.json`.
+Use the [conformance server](../../draft/docs/server.md#author-a-unified-profile-package)
+for publication and fresh import. Supply the ordinary binary separately
+to check that both `create_package` and `import_package` return
+`UnsupportedProfile` for the candidate pending AG-3. The ordinary Stage 0
+binary reads the dependency-free library probe. The gate starts one
+daemon per private state directory and stops them when it ends.
+
+Run from the repository root with Python 3.11+, Rust 1.85.1 and the
+[verifier toolchain](../../draft/docs/toolchain-environment.md). Choose
+a temporary directory outside the checkout. As in the
+[CI build](../../.github/workflows/llmlang-server-build.yml), save the
+conformance binary before rebuilding with the default features.
 
 ```sh
-python3 -B tools/bootstrap/unified_profile_gate.py \
-  --checkout "$PWD" --output /absolute/path/to/new-output \
-  --server draft/build/server/target/debug/llmlang-server \
-  --stage0 draft/build/server/target/debug/llmlang-stage0
+work=$(mktemp -d)
+manifest=draft/build/server/Cargo.toml
+cargo +1.85.1 build --locked --manifest-path "$manifest" --target-dir "$work/build" \
+  --bin llmlang-server --features unified-conformance
+cp "$work/build/debug/llmlang-server" "$work/llmlang-server-conformance"
+cargo +1.85.1 build --locked --manifest-path "$manifest" --target-dir "$work/build" \
+  --bin llmlang-server --bin llmlang-stage0
+PYTHONPATH=tools RUSTUP_TOOLCHAIN=1.85.1 python3 -B tools/bootstrap/unified_profile_gate.py \
+  --checkout "$PWD" --output "$work/result" \
+  --server "$work/llmlang-server-conformance" \
+  --production-server "$work/build/debug/llmlang-server" \
+  --stage0 "$work/build/debug/llmlang-stage0"
 ```
 
-The publication snapshot ID is content-addressed: repeated runs on
-independent daemons publish the identical probe snapshot, so the receipt
-is reproducible for the same source revision. The real unified
-migrations of the shipped packages and the compiler kernel remain the
-separate plan items that consume this toolchain path.
+Inspect `$work/result/unified-profile-gate.json` for the Snapshot ID,
+VersionHash, emitted Rust digest, commands and four refusal controls.
+The receipt includes temporary paths, so compare identifiers and digests
+across runs. This one library check does not qualify the shipped packages,
+a clean compiler bootstrap or a release migration.
 
 ## Check the historical seed-built LS1 kernel
 
