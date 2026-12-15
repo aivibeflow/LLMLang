@@ -958,7 +958,11 @@ The reference excludes the runtime source digest, the language registry digest a
 The active syscall result uses the existing scalar type `I64`, encoded
 as `i64` in the canonical body. `Never` and `CMutPtr<I32>` keep their
 wrapper-specific spellings. The old `AbiResult` body can still be read
-for historical inspection and cannot publish an active wrapper.
+for historical inspection and cannot publish an active wrapper. The active
+raw wrapper requires the exact `USize` parameter signature. Its lowercase
+`usize` canonical body tags retain their existing bytes. The archived
+`Usize` prototype is resolved using its original signature hash.
+Other source and package migrations are tracked separately in U149.
 
 | Surface | Meaning | Admitted in this section |
 |---|---|---|
@@ -970,7 +974,7 @@ The registrations the `builtin` wrappers use at the baseline:
 
 | Primitive | Registration | Outcome fact | Effects | Operand parameters | Node result | Wrapper signature |
 |---|---|---|---|---|---|---|
-| `builtin__syscall` | `llmlang-linux-syscall-i64/v1` | `raw_linux_syscall_result` | `selected_syscall` | `number`, `arg0` to `arg5` — seven `Usize` in the current source edition | `I64` | `(number: Usize, arg0: Usize, …, arg5: Usize) -> I64` |
+| `builtin__syscall` | `llmlang-linux-syscall-i64/v1` | `raw_linux_syscall_result` | `selected_syscall` | `number`, `arg0` to `arg5` — seven `USize` in the active raw wrapper | `I64` | `(number: USize, arg0: USize, …, arg5: USize) -> I64` |
 | `builtin__trap` | registry entry | `aborts_process` | `terminate_process` | none | `Unit` | `() -> Never` |
 | `builtin__libc_thread_errno_slot` | scoped model `llmlang-libc-io-primitive/v1` | the errno slot of the current OS thread, not nullable | none | none | `CMutPtr<I32>` | `() -> CMutPtr<I32>` |
 | `builtin__libc_task_errno_slot` | scoped model `llmlang-libc-io-primitive/v1` | the errno slot of the active task, nullable | none | none | `CMutPtr<I32>` | `() -> CMutPtr<I32>` |

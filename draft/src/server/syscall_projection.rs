@@ -69,6 +69,14 @@ fn retained(builtin: &Package, implementation: &str) -> Result<PackageCall> {
         }
         let mut typed = typed;
         typed["result"] = json!("I64");
+        for parameter in typed["parameters"].as_array_mut()
+            .ok_or_else(|| validation("missing historical syscall parameters"))?
+        {
+            if parameter["type"] != "Usize" {
+                return Err(validation("wrong historical syscall parameter type"));
+            }
+            parameter["type"] = json!("USize");
+        }
         Package::empty(builtin.manifest.clone()).stage_function_signature(&typed).map_err(validation)?
     } else {
         legacy_signature.into()

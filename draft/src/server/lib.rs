@@ -8751,7 +8751,7 @@ mod tests {
         })).unwrap();
         let id = workspace["workspace_id"].as_str().unwrap();
         let mut operations = vec![json!({"op":"put_contract","id":"plain","rules":[]})];
-        let syscall = "(number: Usize, arg0: Usize, arg1: Usize, arg2: Usize, arg3: Usize, arg4: Usize, arg5: Usize) -> I64";
+        let syscall = "(number: USize, arg0: USize, arg1: USize, arg2: USize, arg3: USize, arg4: USize, arg5: USize) -> I64";
         for (name, signature, args) in [
             ("syscall", syscall, "number, arg0, arg1, arg2, arg3, arg4, arg5"),
             ("trap", "() -> Never", ""),

@@ -16,7 +16,7 @@ const GUARDED: &str = "llmlang-guarded-floating-provider/v1";
 /// The active registration commits the signed LLMLang word in its own domain.
 pub const SYSCALL_I64_SCHEMA: &str = "llmlang-linux-syscall-i64/v1";
 pub const SYSCALL_I64_SIGNATURE: &str =
-    "(number: Usize, arg0: Usize, arg1: Usize, arg2: Usize, arg3: Usize, arg4: Usize, arg5: Usize) -> I64";
+    "(number: USize, arg0: USize, arg1: USize, arg2: USize, arg3: USize, arg4: USize, arg5: USize) -> I64";
 
 struct Registration {
     primitive: String,

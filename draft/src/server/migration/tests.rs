@@ -2997,7 +2997,7 @@ fn the_shipped_builtin_records_exact_primitive_assumptions() {
     let old_signature = old_program.tables["functions"][&syscall_old]["function_signature_hash"]
         .as_str().unwrap();
     let signature = row["function_signature_hash"].as_str().unwrap();
-    assert_eq!(signature, "b4eff94437af0a90fa8d913bdca5eb1e106be96083b7481d7e5e8c58cfa0ab9f");
+    assert_eq!(signature, "5b53e40873ea7f6caa58df1c20539be37d31eae4bd0f3a318416c5ede81de014");
     assert_ne!(syscall_old, syscall);
     assert_eq!(reopened.state.snapshots[&old_id].tables["function_signatures"][old_signature],
         old_program.tables["function_signatures"][old_signature]);

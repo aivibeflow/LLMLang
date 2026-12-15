@@ -230,7 +230,7 @@ pub(crate) fn historical(
 // These are test vectors for the two exact sets of facts in U124.
 // Only the source belongs to the verifier's trusted registry.
 const SOURCE_DIGEST: &str = "83cc4698bcb6d70cb5e9d2392e4235a07fbb275f1e264e82de9470f0ff0fcb04";
-const CANDIDATE_DIGEST: &str = "3efd9baef5d72c4c1587f04bf3dd936474dc15667c85894fe7538ac1402ec1c8";
+const CANDIDATE_DIGEST: &str = "ee7aabb6ed13e278a3ac778a406e1f63f396d1e318c575b7ffa4c6e04241ff3d";
 
 fn source_catalog(
     package: &Package,

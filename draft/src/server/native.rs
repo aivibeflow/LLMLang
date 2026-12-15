@@ -4516,6 +4516,7 @@ pub(super) fn lower(
             requirements.requires_std |= uses_hosted_collection(kind);
         }
         requirements.requires_std |= requirements.managed_regions;
+        let primitive = super::unified_source::primitive_name(row)?;
         let parameters = parameters
             .iter()
             .enumerate()
@@ -4523,6 +4524,11 @@ pub(super) fn lower(
                 let kind = match (slice_item, index) {
                     (Some(item), 0) => parse_quote!(&'slice [#item]),
                     (Some(item), 1) => parse_quote!(impl FnMut(&#item) -> bool + 'slice),
+                    _ if primitive == Some(builtin::SYSCALL) && parameter["type"] == "USize" => {
+                        // The fixed 64-bit source type maps to the native
+                        // word of this exact Linux x86-64 registration.
+                        parse_quote!(Usize)
+                    }
                     _ => signature_rust_type(version, &parameter["type"], true, &variables)?,
                 };
                 let name = parameter["name"].as_str().unwrap_or("");
@@ -4541,7 +4547,6 @@ pub(super) fn lower(
             })
             .collect::<Result<Vec<_>>>()?;
         let mut result = signature_rust_type(version, &signature["result"], false, &variables)?;
-        let primitive = super::unified_source::primitive_name(row)?;
         let wrapper = primitive.is_some();
         let unified = !wrapper && super::unified_source::is_unified_row(package, row);
         let scalar = !wrapper && !unified && super::scalar_source::supported_signature(package, row);

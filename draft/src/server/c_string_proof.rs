@@ -162,7 +162,7 @@ impl Source {
 
     fn conditions(&self) -> String {
         let Self { capacity_extra, needle, terminator, index_offset, .. } = self;
-        // ByteSlice has at most Isize::MAX bytes. After successful allocation,
+        // The native Rust byte slice has at most isize::MAX bytes. After successful allocation,
         // append starts on an empty owner. The two conversion boundaries accept
         // exactly the represented input/index or the singly terminated bytes.
         format!(

@@ -20,7 +20,7 @@ for historical implementation details and measurements.
 A successful conformance test does not enable production adoption.
 Recheck U140 and U145 on every intended final candidate.
 
-Task totals by recorded status — 87 DONE, 57 PARTIAL, 5 NOT VERIFIED.
+Task totals by recorded status — 87 DONE, 58 PARTIAL, 4 NOT VERIFIED.
 
 ### Current publication model
 
@@ -211,7 +211,7 @@ do not block regeneration of current development packages.
 | 146 | Prepare the final implementation report. List implemented capabilities, migrated packages, test, formal verification, independent audit and performance test results, and links to evidence. Update the full implementation plan and the PR #1069 description. | Every stage is backed by verifiable results. Documentation status matches the actual state. | PARTIAL | The review and plan identify current results and remaining work. Final publication, proof, target and audit evidence is incomplete. [2026-12-15-pr-1069-follow-up.md](review/2026-12-15-pr-1069-follow-up.md) [plan-adr.md](plan-adr.md) | 145 | independent audit, traceability, remediation, rebase, final report and review |
 | 147 | Perform the final readiness check for PR #1069. Mark the PR ready for review only after full implementation of ADR-073/074/075, successful Required CI, updated active packages, applicable release migrations and resolution of blocking findings. Do not merge the PR yourself outside the project's prescribed process. | The PR is ready for review and subsequent merge under repository rules. | NOT VERIFIED | Keep PR 1069 in draft until canonical equivalence, proof coverage, active package regeneration, clean bootstrap and final audits are complete. [plan-adr.md](plan-adr.md) [2026-12-15-pr-1069-follow-up.md](review/2026-12-15-pr-1069-follow-up.md) | 146 | independent audit, traceability, remediation, rebase, final report and review |
 | 148 | Implement the target ABI word integers `IWord` and `UWord` from ADR-080. | Every supporting ABI profile explicitly defines word width. Target layout and numeric limits agree on 32-bit and 64-bit profiles including cross-builds. Canonical names keep distinct host-independent identities. Target-dependent receipts and proof inputs retain the ABI and resolved width. Unknown targets or widths and implicit conversions fail closed. Tests cover explicit conversions and fixed 64-bit `USize`. | NOT VERIFIED | The [accepted decision](draft/adr/080-target-abi-word-integers.md) records the design. Runtime and conformance work is pending. | 048,051 | type identity, ABI profiles, layout, code generation, build receipts, verification and conversion tests |
-| 149 | Migrate active LLMLang source, publishers, packages, examples and tests to `USize` and any established signed size spelling to `ISize`. | Authoring and rendering use the canonical source spelling. Regenerate changed preimages and the full exact import and publication closure twice from clean inputs. Replay builds, proofs and receipts under new identities, and reject stale pins without fallback. Historical archives retain exact readability, scalar wire `usize` and fixed 64-bit size semantics. `ISize` remains reserved pending its own type design. | NOT VERIFIED | The [accepted spelling](draft/adr/080-target-abi-word-integers.md) is documented. The source spelling remains in exact signatures and some composite canonical type descriptors. Package publishers and examples require an edition boundary and dependency-ordered replay. | 023 | source parser, signature rendering, identity preimages, exact imports, package publishers and replay |
+| 149 | Migrate active LLMLang source, publishers, packages, examples and tests to `USize` and any established signed size spelling to `ISize`. | Authoring and rendering use the canonical source spelling. Regenerate changed preimages and the full exact import and publication closure twice from clean inputs. Replay builds, proofs and receipts under new identities, and reject stale pins without fallback. Historical archives retain exact readability, scalar wire `usize` and fixed 64-bit size semantics. `ISize` remains reserved pending its own type design. | PARTIAL | The active Linux raw builtin and its exact comparison closure use the [accepted spelling](draft/adr/080-target-abi-word-integers.md). The source spelling remains in other signatures and some composite canonical descriptors. Package publishers and examples require dependency-ordered replay with exact edition handling. | 023 | source parser, signature rendering, identity preimages, exact imports, package publishers and replay |
 
 ## Frontend inventory (004)
 
@@ -1069,8 +1069,8 @@ primitive binding. Approval of the candidate digest alone is insufficient.
 #### Unified Linux builtin result restamp (123, 124, 126, 127)
 
 The raw unified `builtin.syscall` returns plain `I64` under
-`llmlang-linux-syscall-i64/v1`. Migration restamps the exact archived
-Linux wrapper signature to
+`llmlang-linux-syscall-i64/v1`. The first `I64` implementation restamped
+the exact archived Linux wrapper signature to
 `b4eff94437af0a90fa8d913bdca5eb1e106be96083b7481d7e5e8c58cfa0ab9f`,
 and derives its new ImplHash
 `08fe555fd9b1f6b36612949173eabac8aff78abe0c2b525ca191d30cdb3799a7`
@@ -1096,6 +1096,41 @@ The independent projection compares 358 complete adapter bodies and
 `3efd9baef5d72c4c1587f04bf3dd936474dc15667c85894fe7538ac1402ec1c8`.
 It is refused by the active registry. The three dedicated continuation
 modes remain separate and unbound.
+
+#### USize spelling for the active raw builtin (149)
+
+The active Linux x86-64 registration admits only the exact authored
+`USize` operand prototype. Its seven parameter tags in canonical AST
+remain `usize`, so the raw wrapper's BodyHash and primitive registration
+are unchanged. The new FunctionSignatureHash is
+`5b53e40873ea7f6caa58df1c20539be37d31eae4bd0f3a318416c5ede81de014`,
+the ImplHash is
+`7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037`,
+and the unified builtin VersionHash is
+`6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc`.
+The archive keeps its exact `Usize` signature. Active authoring rejects
+`Usize`, `ISize` and `U64` at that registration. Cold rebuild checks the
+complete current receipt, rejects a receipt with the superseded version
+and refuses both exact earlier provider pins without a fallback.
+
+The comparison regenerates 358 adapter identities and 359 obligations from
+the new retained prototype. The candidate consumer VersionHash is
+`96cdd8813497281b77be829090a95a3fdbbf13115de40554cc82cdd3c1883b3b`
+and its unapproved catalog digest is
+`ee7aabb6ed13e278a3ac778a406e1f63f396d1e318c575b7ffa4c6e04241ff3d`.
+The scopes, ordinary versus continuation classification and historical
+inputs still replay independently.
+
+The checked-in package and example manifests identify 12 publications
+with direct spelling occurrences and six more with transitive manifest
+dependencies. Their tables include 73 matching signature rows and 92
+matching body rows. This inventory includes the frozen inputs used by
+migration and comparison. It measures baseline work and does not count
+any tracked package dump as regenerated. The remaining work includes
+general authored annotations, nested descriptors, publisher and test
+inputs, and the exact regenerated closure for stdlib and bootstrap.
+The public Linux adapters still require reviewed facts and admission
+before their active consumers can be rebuilt.
 
 ### Exact F80 call with distinct contracts (018, 130)
 

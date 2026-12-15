@@ -5191,6 +5191,12 @@ mod published_rows_tests {
         let mut typed = signature.typed.clone();
         if name == crate::builtin::SYSCALL && typed["result"] == "AbiResult" {
             typed["result"] = serde_json::json!("I64");
+            for parameter in typed["parameters"].as_array_mut().ok_or("missing syscall parameters")? {
+                if parameter["type"] != "Usize" {
+                    return Err("wrong historical syscall operand type".into());
+                }
+                parameter["type"] = serde_json::json!("USize");
+            }
         }
         let projected = crate::unified_source::project_primitive(source, &typed, contract)
             .map_err(|e| e.to_string())?.ok_or("unsupported builtin wrapper")?;

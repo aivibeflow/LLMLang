@@ -3544,7 +3544,9 @@ above: that digest embeds the runtime source digest, the language
 version and the registry digest, which are verification-context inputs,
 so `BodyHash` and `ImplHash` of a wrapper do not move when the
 toolchain's runtime changes. The active Linux syscall registration has
-its own schema and commits to the `I64` result. Exact ADR-059 wrapper
+its own schema and commits to the `I64` result. The active raw wrapper's
+seven parameters use `USize` in the exact local and retained signatures.
+Their canonical body tags stay `usize`. Exact ADR-059 wrapper
 facts still govern errno, byte counts, buffer obligations and continuation
 modes. Legacy `AbiResult` publications retain their exact stored identities.
 Verification resolves the reference against

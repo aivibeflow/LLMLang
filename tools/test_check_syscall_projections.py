@@ -106,16 +106,16 @@ class ProviderClosureChecks(unittest.TestCase):
 
     def setUp(self):
         source = "b3922babfa59d46d5c4347f8b3b4b39e5db59f4b031884e4314cf4350aa1c13a"
-        self.caller = "5c4a6913ed940a11d09c8c55e04b5523c924ea9ec398b81ecd2ec490813dec78"
+        self.caller = "9b1edc2bf1998b135846509db8bbaac140cbf387381fb2f3d701dda50bca95ea"
         self.trap = "211017b738173b852d702f73b7b2626c5e0acbea3a37d408198be12f49d7f8a2"
-        self.syscall = "08fe555fd9b1f6b36612949173eabac8aff78abe0c2b525ca191d30cdb3799a7"
+        self.syscall = "7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037"
         self.calls = [r for r in read(PACKAGES / "syscalls" / "verification_obligations.json")
                       if r["kind"] == "call_compatibility" and r["callerImplHash"] == source]
         contract = "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
         self.call = {
             "qualified_interface": "builtin.syscall", "package_slot": "builtin", "required_contract_hash": contract,
-            "function_signature_hash": "b4eff94437af0a90fa8d913bdca5eb1e106be96083b7481d7e5e8c58cfa0ab9f",
-            "required_interface_hash": "6dec9ceec12b796d4abf245b780967f8355afb2849f44bae6974990b51ebf292",
+            "function_signature_hash": "5b53e40873ea7f6caa58df1c20539be37d31eae4bd0f3a318416c5ede81de014",
+            "required_interface_hash": "ff770f6fb402b2334146450bfb7ee3957f549f88449acffab47e42818e26bb6d",
         }
         trap = {
             "qualified_interface": "builtin.trap", "package_slot": "builtin", "required_contract_hash": contract,
@@ -124,7 +124,7 @@ class ProviderClosureChecks(unittest.TestCase):
         }
         self.report = {
             "canonical_identities": {source: {"impl_hash": self.caller}},
-            "provider_version": "4b12494b9878ad77abb56989314b1537063173777c535650a682b319d376eeb9",
+            "provider_version": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
             "selected_implementations": {"builtin.syscall": self.syscall, "builtin.trap": self.trap},
             "rows": {source: {"name": "rt_sigreturn", "contract": contract,
                               "projection": {"call": self.call, "transfer": {"on_return": trap}}}},
@@ -136,8 +136,8 @@ class ProviderClosureChecks(unittest.TestCase):
         self.assertEqual(check_closure(self.report, self.calls), 2)
         self.assertEqual(self.closure["primitive_callers"], {self.syscall: [self.caller], self.trap: [self.caller]})
         self.assertEqual(set(self.closure["obligations"]), {
-            "8c742a0bf03625d46183bc33048693f943f579309d5902b4348df7d42ee86aa6",
-            "8d1da0f466e846ae206aae244dd57b1ec75920b495146d9c36d9e2cb63b0b240",
+            "5b678d243daad7bd25a565e716c844e5f4a267cff1c0c49634a4114b7b8fc087",
+            "ee9efa75e334cf1caba64c95ad1bd4e41e9b13c569be9a0a7d2dba3226de3f04",
         })
 
     def test_stale_original_missing_duplicate_or_extra_edges_are_refused(self):
@@ -196,8 +196,8 @@ class ProviderClosureChecks(unittest.TestCase):
         tables, registry, catalog = self.restorer_selection()
         pair = boundary_hashes(tables["manifest"], catalog)[self.caller]
         self.assertEqual(pair, {
-            "rule_hash": "29d5214b5ddc0ed238e75badc601e45eec4f4a8cdecb8e8c8aeccafd6af2a02f",
-            "contract_hash": "8911e960ae59e4e4a6645212841300314ff8cefea97602bd4fe9e30404373959",
+            "rule_hash": "0a1127d77f03081c0c8c0a3584fe65b5bec2acaa4852e2b39fb82e4c0f3301c5",
+            "contract_hash": "7788937e43d57d78447ece3181bcaed2875cafd1cc66c303ecbfc981c5816fc8",
         })
         projection = selected_manifest(self.report, tables.__getitem__, registry, catalog)
         self.assertEqual(projection["roots"], [{"kind": "contract_request", "contract_hash": pair["contract_hash"]}])

@@ -179,17 +179,35 @@ fn exercise_io(
     assert_eq!(restored["version_hash"], version);
     assert_eq!(restored["imports"], json!({}));
 
-    let wrong = server.call("build_package", json!({
-        "package_name": BUILTIN, "target": "linux-x86_64",
-        "expected_version_hash": "9f1f194d19b5acc849bc022326bd5ff6210c6e05c0633f99658793235d217264", "expected_imports": {},
-    })).unwrap_err();
-    assert_eq!(wrong.code, "MissingDependency", "{wrong}");
+    for stale in [
+        // Previous AbiResult and first I64 conformance publications.
+        "9f1f194d19b5acc849bc022326bd5ff6210c6e05c0633f99658793235d217264",
+        "4b12494b9878ad77abb56989314b1537063173777c535650a682b319d376eeb9",
+    ] {
+        let wrong = server.call("build_package", json!({
+            "package_name": BUILTIN, "target": "linux-x86_64",
+            "expected_version_hash": stale, "expected_imports": {},
+        })).unwrap_err();
+        assert_eq!(wrong.code, "MissingDependency", "{wrong}");
+    }
     let built = server.call("build_package", json!({
         "package_name": BUILTIN, "target": "linux-x86_64",
         "expected_version_hash": version, "expected_imports": {},
     }))?;
     assert_eq!(built["exports"]["builtin.syscall"], target.to_string());
     assert_eq!(built["build_inputs"]["version_hash"], version);
+    let replay = json!({
+        "package_name": BUILTIN, "target": "linux-x86_64",
+        "expected_build_inputs": built["build_inputs"],
+    });
+    let rebuilt = server.call("build_package", replay.clone())?;
+    assert_eq!(rebuilt["build_inputs"], built["build_inputs"]);
+    let mut stale_receipt = replay;
+    stale_receipt["expected_build_inputs"]["version_hash"] =
+        json!("4b12494b9878ad77abb56989314b1537063173777c535650a682b319d376eeb9");
+    let refused = server.call("build_package", stale_receipt).unwrap_err();
+    assert_eq!(refused.code, "MissingDependency", "{refused}");
+    assert!(refused.message.contains("recorded build inputs differ"), "{refused}");
     let artifact = built["artifact"].as_str().ok_or_else(|| validation("missing builtin artifact"))?;
     let (read, read_wrapper) = &io["read"];
     let (write, write_wrapper) = &io["write"];

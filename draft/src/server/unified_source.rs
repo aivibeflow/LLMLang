@@ -86,6 +86,9 @@ pub(super) fn project_primitive(source: &str, signature: &Value, provided: &str)
         syn::Expr::Path(path) if path.attrs.is_empty() && path.qself.is_none() && path.path.is_ident(expected)
     );
     let params = signature["parameters"].as_array().ok_or_else(invalid)?;
+    if name == super::builtin::SYSCALL && params.iter().any(|parameter| parameter["type"] != "USize") {
+        return Err(validation("the unified Linux syscall primitive requires USize parameters"));
+    }
     if !call.attrs.is_empty() || !named(&call.func, &name) || call.args.len() != params.len()
         || !call.args.iter().zip(params).all(|(arg, param)| {
             param["name"].as_str().is_some_and(|expected| named(arg, expected))
@@ -431,7 +434,7 @@ mod tests {
         let package = unified_package();
         let signature = llmlang_spg::parse_function_signature(
             &package.manifest,
-            "(number: Usize, arg0: Usize, arg1: Usize, arg2: Usize, arg3: Usize, arg4: Usize, arg5: Usize) -> I64",
+            "(number: USize, arg0: USize, arg1: USize, arg2: USize, arg3: USize, arg4: USize, arg5: USize) -> I64",
         ).unwrap().typed;
         let provided = crate::changes::contract_identity(
             &package.manifest, "function", &Value::Null, std::iter::empty(),
@@ -456,6 +459,11 @@ mod tests {
         let mut legacy_signature = signature.clone();
         legacy_signature["result"] = json!("AbiResult");
         assert!(project_primitive(&source, &legacy_signature, &provided).is_err());
+        for spelling in ["Usize", "ISize", "U64"] {
+            let mut mismatched = signature.clone();
+            mismatched["parameters"][0]["type"] = json!(spelling);
+            assert!(project_primitive(&source, &mismatched, &provided).is_err(), "{spelling}");
+        }
         for invalid in [
             source.replace("arg0, arg1", "arg1, arg0"),
             source.replace("arg5", "arg4"),

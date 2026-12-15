@@ -19,9 +19,9 @@ from draft.build.server.tests.syscall_coverage import load_registry
 
 PACKAGES = ROOT / "draft" / "packages"
 SCHEMA = "llmlang-syscall-consumer-projection/v1"
-REVIEWED = "0e4655c9bd6c0810bea015cb9dc3781bac39523b527d7d6f72e0f8469944af8c"
-REVIEWED_IDENTITIES = "2647522b062b7972932b7d5745dd78b5c425f4c7240f578e87967c1e1504c226"
-REVIEWED_CLOSURE = "0bf4c455ac7ad0375252b559cf40a32ea6c44310b27325a4ec541b5941471dd2"
+REVIEWED = "428b73d0c2b46799997cb7db8a3c866121fea9415be396cab50bbe92391ac2c0"
+REVIEWED_IDENTITIES = "fa3138c5eb777f8606cc59af32f21b6660677c2fac0a377d5eeac8dfbc05376e"
+REVIEWED_CLOSURE = "f9c52490f326c0907f88d359b000abee719abc903ea7aa1140338f936b0bcacf"
 
 
 def digest(value, *, domain=None):
@@ -251,6 +251,9 @@ def expected_closure(report, historical_calls):
                 prefix, separator, result = signatures[signature].rpartition(" -> ")
                 if result != "AbiResult" or (function["arch"], function["os"]) != ("x86_64", "linux"):
                     raise ValueError("wrong historical Linux syscall declaration")
+                if prefix.count(": Usize") != 7:
+                    raise ValueError("wrong historical raw syscall operand types")
+                prefix = prefix.replace(": Usize", ": USize")
                 signature = hashlib.sha256("\0".join((
                     "llmlang-function-signature/v2",
                     builtin_manifest["language_version"],
