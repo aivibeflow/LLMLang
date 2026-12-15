@@ -3895,8 +3895,8 @@
     {
       "impl_hash": "e2d87546fb7fd3e3dbaad11df18f7f8717b5cc8c691a7d9c88bead4a19a48c38",
       "package": "packages/linux_net",
-      "reason": "record surfaces project through the authorized record fragment, which this classifier does not supply (AG-3)",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "e2fdd76c6f1dbc48c29b4e031620c6616bfc93cccb4eea141d1369ccab41e602",

@@ -3356,6 +3356,37 @@ mod tests {
         }, &llmlang_spg::function_signature_text(typed).unwrap()).unwrap()
     }
 
+    #[test]
+    fn scalar_byte_literal_comparisons_keep_the_existing_u8_leaf() {
+        let fixture = fixture();
+        let project = |operand, ty| project_with_imports(
+            &fixture.package,
+            signature(&json!({
+                "parameters": [{"name": "value", "type": ty}],
+                "result": "Bool",
+            })),
+            &format!("{{ return value == {operand}; }}"),
+            &BTreeMap::new(),
+        );
+        let ascii = project("b'x'", "U8").unwrap();
+        assert!(matches!(ascii.statements.as_slice(), [Statement::Return {
+            value: Expression::Compare { operator: Comparison::Equal, left, right },
+        }] if **left == (Expression::Binding { id: 0 })
+            && **right == (Expression::Integer { ty: ScalarType::U8, value: "120".into() })));
+        assert_eq!(ascii.body_hash().unwrap(), project(r"b'\x78'", "U8").unwrap().body_hash().unwrap());
+        assert_eq!(ascii.body_hash().unwrap(), project("120u8", "U8").unwrap().body_hash().unwrap());
+        for (literal, numeric) in [(r"b'\0'", "0u8"), (r"b'\xff'", "255u8")] {
+            assert_eq!(project(literal, "U8").unwrap(), project(numeric, "U8").unwrap());
+        }
+        assert_ne!(ascii.body_hash().unwrap(), project("b'y'", "U8").unwrap().body_hash().unwrap());
+        for operand in ["120u16", "256u8", "'x'", r#"b"x""#] {
+            assert!(project(operand, "U8").is_err(), "{operand}");
+        }
+        for ty in ["U16", "I8", "ByteSlice"] {
+            assert!(project("b'x'", ty).is_err(), "{ty}");
+        }
+    }
+
     fn project_async(fixture: &Fixture, source: &str) -> Result<canonical::ScalarBody> {
         project_callable_source(&fixture.package, signature(&json!({
             "parameters": [{"name": "x", "type": "I64"}],

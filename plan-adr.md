@@ -80,7 +80,7 @@ do not block regeneration of current development packages.
 | 015 | Integrate BodyHash with the new typed canonical AST. Prevent valid BodyHash computation for arbitrary, unvalidated objects. | BodyHash is computed only from a valid canonical semantic AST. | DONE | BodyHash requires the validated canonical envelope and rejects arbitrary JSON, source payloads and malformed semantic nodes. [semantic_identity.rs](draft/src/library/semantic_identity.rs) `body_hash` [canonical_ast.rs](draft/src/library/canonical_ast.rs) `encode_body` | 014 | library/canonical_ast.rs, semantic_identity.rs, unified_imports.rs; frontend and identity tests |
 | 016 | Integrate the new ImplHash formula using FunctionSignatureHash, BodyHash, ProvidedContractHash and target scope. Preserve the ADR-050 rules for portable, partially restricted and target-specific functions. | Identical bodies with different target scopes have the same BodyHash but different ImplHash values. | DONE | Portable, architecture-only, OS-only and fully restricted scopes share one BodyHash and produce distinct ImplHash values with fixed signature and contract. [semantic_identity.rs](draft/src/library/semantic_identity.rs) `canonical_scalar_and_target_scope_vectors` [graph.rs](draft/build/library/tests/graph.rs) `a_binding_cannot_widen_or_contradict_a_unified_function_scope` | 015 | library/canonical_ast.rs, semantic_identity.rs, unified_imports.rs; frontend and identity tests |
 | 017 | Create fixed canonical hash test vectors for ASTs, BodyHash and ImplHash. Cover name normalization, scope, shadowing, capture, semantic references, foreign declarations, ownership and target scopes. | The hash vectors are reproducible across platforms, field orders and Toolchain runs. | DONE | The same 11 persisted records and three capture vectors agree across Rust and two Python versions, reversed field orders and both registered target profiles. Both toolchains ran on Linux. [unified_vectors.rs](draft/build/library/tests/support/unified_vectors.rs) [check_unified_vectors.py](tools/check_unified_vectors.py) | 016 | library/canonical_ast.rs, semantic_identity.rs, unified_imports.rs; frontend and identity tests |
-| 018 | Check semantic equivalence between the old frontend representation and the new canonical AST on existing programs. | All supported programs pass without any detected change in semantics. | PARTIAL | The [compiler prefix rewrite](#guarded-prefix-rewrite-018) matches independently. Of 684 bodies, 521 agree, 140 lack a comparison and 23 are unsupported by the historical frontend. Ten declarations require separate ABI evidence. [simd_projection.rs](draft/src/server/simd_projection.rs) [stdlib_projection.rs](draft/src/server/stdlib_projection.rs) [package_equivalence_snapshot.json](draft/build/server/tests/fixtures/package_equivalence_snapshot.json) | 017 | library/canonical_ast.rs, semantic_identity.rs, unified_imports.rs; frontend and identity tests |
+| 018 | Check semantic equivalence between the old frontend representation and the new canonical AST on existing programs. | All supported programs pass without any detected change in semantics. | PARTIAL | The [socket-address constructor](#socket-address-construction-and-byte-comparisons-018) matches independently. Of 684 bodies, 522 agree, 139 lack a comparison and 23 are unsupported by the historical frontend. Ten declarations require separate ABI evidence. [simd_projection.rs](draft/src/server/simd_projection.rs) [stdlib_projection.rs](draft/src/server/stdlib_projection.rs) [package_equivalence_snapshot.json](draft/build/server/tests/fixtures/package_equivalence_snapshot.json) | 017 | library/canonical_ast.rs, semantic_identity.rs, unified_imports.rs; frontend and identity tests |
 | 019 | **ADR-075.** Inventory every existing SPG object type involved in package publication. Define the complete set of semantic roots and the rules for selected object membership. Account separately for internal functions, structures, constants, static variables, contracts, exports and lifecycle roots. | The membership specification omits no semantically significant objects. | DONE | The [membership inventory](plan-adr.md#publication-membership-inventory-019) covers all 17 tables, five explicit root kinds, callback and lifecycle roles and exclusions. U035, U045 and U057 track implementation gaps. [selected_manifest.rs](draft/src/library/selected_manifest.rs) [graph_membership.rs](draft/src/library/graph_membership.rs) [publication.rs](draft/src/server/publication.rs) | 005,006 | library/selected_manifest.rs, graph.rs, graph_membership.rs; server/publication.rs; catalog/publication design |
 | 020 | Specify the canonical representation of SelectedManifest. Define the exact fields and keys for each record type, sorting, identical-duplicate removal, conflict handling and exclusion of derived fields. | SelectedManifest has a strict versioned schema and does not rely on arbitrary JSON objects. | DONE | The typed v1 schema sorts entries, collapses identical duplicates, rejects conflicting keys and excludes provider pins and the enclosing version from the digest. [selected_manifest.rs](draft/src/library/selected_manifest.rs) `SelectedManifest` [graph_membership.rs](draft/src/library/graph_membership.rs) `validate_membership_closure` | 019 | library/selected_manifest.rs, graph_membership.rs, graph.rs; server/publication.rs; catalog/publication design |
 | 021 | Specify the inputs of VersionHash, Content Hash, BodyHash, ImplHash, build receipts and verification contexts. Preserve historical formulas. | A table of identity dependencies is saved. Cycles and self-reference are excluded. | DONE | The [identity table](#identity-dependencies-021) separates semantic identities, exact build inputs and the premises of each proof. [Profile](draft/adr/implementation-073-075-unified-profile.md) | 020 | library/selected_manifest.rs, graph.rs; catalog/publication design |
@@ -673,7 +673,7 @@ reaches another unsupported expression. Each requires its own
 comparison. The three original byte-range matches and all 23
 historical proof-reader refusals retain their classifications.
 
-The inventory reports 521 of 684 executable bodies, with 163 open,
+After the prefix rewrite, the inventory reported 521 of 684 executable bodies, with 163 open,
 including 73 bootstrap bodies (23 compiler, 46 framing, four scalar
 stdio). Ten declarations still need separate ABI evidence.
 
@@ -682,6 +682,47 @@ python3 -B draft/build/server/tests/bootstrap_prefix_reference.py
 cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml --lib -- bootstrap_prefix:: every_shipped_row_has_an_explicit_equivalence_classification
 python3 -B tools/check_unified_coverage.py --bootstrap-gaps
 python3 -B tools/check_unified_coverage.py --require-complete
+```
+
+### Socket address construction and byte comparisons (018)
+
+The first diagnostics for 73 open bootstrap bodies contain no failures
+at a single-byte comparison literal. The callable reader projects
+`b'x'`, `b'\x78'` and `120u8` to the same typed U8 leaf. Controls cover
+the byte bounds, a different value, other operand types, overflow and
+ordinary character and byte-string spellings.
+
+Nine first failures point to a byte-string literal on the right of a
+comparison. Six compare a full sequence with the literal
+(`4ed2e20c`, `6f7374de`, `820eee7c`, `abb97c4e`, `b87a1e99`,
+`d5f79482`). Three compare a bounded slice with the literal
+(`51a0864a`, `c0c639f3`, `df1b3235`). The admitted sequence comparison
+requires a bounded slice and a shared U8 sequence binding. An inline
+sequence literal has no canonical operand in that comparison form.
+The audit retains all nine first failures.
+
+The independently encoded full constructor for
+`linux_net.sockaddr_in_loopback` (`e2d87546`) matches
+`5d125c77da7dc3a79cd2f81c0d00d200ff2ed7bb14a378e8e5d4f39ecfbf5933`.
+The [comparison](draft/src/server/layout_projection.rs) checks the
+selected x86-64 Linux function, its exact signature and contract, and
+its selected record revision. The body preserves the five fields in
+source order and keeps each checked U16 arithmetic operation in the
+original port expression. Changes to field order or arithmetic change
+the hash. Wrong widths, overflow, duplicate fields and the wrong
+record pin are rejected. An MCP native build matched the independent
+16-byte result oracle for all 65,536 ports.
+
+The [inventory](draft/build/server/tests/fixtures/package_equivalence_snapshot.json)
+now records 522 of 684 executable bodies with full comparisons. The
+remaining 162 include 139 without a comparison and 23 historical
+frontend refusals. All 73 bootstrap gaps and the ten declarations
+remain open.
+
+```sh
+python3 -B draft/build/server/tests/sockaddr_projection_reference.py --server draft/build/server/target/debug/llmlang-server
+cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml --lib -- layout_projection:: scalar_byte_literal_comparisons_keep_the_existing_u8_leaf every_shipped_row_has_an_explicit_equivalence_classification
+python3 -B tools/check_unified_coverage.py --bootstrap-gaps
 ```
 
 ## Publication membership inventory (019)
