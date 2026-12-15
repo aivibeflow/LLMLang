@@ -68,6 +68,7 @@
 - [ADR-078 — Function descriptions and caller contract derivations](adr/078-function-descriptions-and-caller-derivations.md) — Accepted on 2026-12-10.
 - [ADR-079 — Support package migration only between releases](adr/079-release-only-package-migration.md) — Accepted on 2026-12-15.
 - [ADR-080 — Target ABI word integers](adr/080-target-abi-word-integers.md) — Accepted on 2026-12-15.
+- [ADR-081 — Size-aware optimization policy for the LLMLang LLVM backend](adr/081-size-aware-llvm-optimization.md) — Accepted on 2026-12-15.
 <!-- end ADR list -->
 
 ## Adoption of the unified SPG profile

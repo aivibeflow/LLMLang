@@ -3407,6 +3407,39 @@ separately. The current native server supports C export artifacts.
 The portable embedding and final-artifact validation path remain
 conformance work.
 
+### LLVM optimization policy
+
+The future LLVM backend defaults to a size-first policy measured against
+a pinned LLVM `-Oz` build. Classify individual transformations. The
+default enables legal constant folding, dead code elimination, removal
+of provably redundant memory operations and promotion of eligible stack
+slots to SSA. Unclassified transformations are disabled by default.
+Transformations that relax numerical semantics require an explicit
+per-function opt-in and a matching contract. Flags cannot supply missing
+proof premises, remove required checks without proof or authorize
+forbidden effect reordering. Syntax and the flag registry remain
+implementation work.
+
+Inlining, auto-vectorization, unrolling, cloning and specialization
+require a target-specific cost model and size budget. Inlining uses the
+number of reachable static call sites as a candidate filter, with a
+proposed initial threshold of fewer than two sites. Account for all
+expanded sites and credit removal of the original body only when it is
+provably redundant. Unknown indirect uses require consideration and
+devirtualization is a separate decision. Auto-vectorization requires a
+known lower trip-count bound or representative profiling that shows
+enough work. Charge the vector loop, scalar remainder, runtime guards
+and fallback. Keep the original form if the evidence is insufficient.
+Explicit SIMD remains a source choice subject to target capabilities.
+
+Record LLVM, target and policy versions and the applied thresholds.
+Measure linked `.text` and runtime against the pinned baseline on the
+same workloads and set release budgets from those measurements. Check
+call-site and escaping-callee cases, loop sizes and tails, overlapping
+buffers, floating-point edges and preservation of required checks.
+Review new or changed transformations on LLVM upgrades. The current
+Rust bootstrap follows its existing policy.
+
 ### Native compiler primitive contracts
 
 The toolchain embeds a registry for the Linux x86-64 primitives implemented
@@ -4349,6 +4382,7 @@ enabled edition waits for the edition matrix.
 - [ADR-078 — Function descriptions and caller contract derivations](adr/078-function-descriptions-and-caller-derivations.md) — Accepted on 2026-12-10.
 - [ADR-079 — Support package migration only between releases](adr/079-release-only-package-migration.md) — Accepted on 2026-12-15.
 - [ADR-080 — Target ABI word integers](adr/080-target-abi-word-integers.md) — Accepted on 2026-12-15.
+- [ADR-081 — Size-aware optimization policy for the LLMLang LLVM backend](adr/081-size-aware-llvm-optimization.md) — Accepted on 2026-12-15.
 <!-- end ADR list -->
 
 - [ADR-073/074/075 implementation design — the unified SPG profile](adr/implementation-073-075-unified-profile.md) — the profile's tables, codec, identification and gates; the specification of the accepted new profile section and of its primitive-call family.
