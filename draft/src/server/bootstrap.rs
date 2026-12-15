@@ -88,10 +88,9 @@ fn check_library(program: &Program) -> Result<()> {
     }
     for (implementation, row) in &package.tables["functions"] {
         if program.unified {
-            // A unified-profile package stores only the canonical AST
-            // envelopes (U-FN-1): a local body lowers through the unified
-            // admission below, and a foreign declaration stays outside the
-            // Stage 0 library profile like every C import row.
+            // Package loading reconstructs and validates the semantic AST
+            // of a named body before Stage 0 lowers it. Foreign declarations
+            // remain outside the Stage 0 library profile.
             if unified_source::is_foreign_row(&package, row) {
                 return Err(unsupported(format!(
                     "Stage 0 does not support foreign declarations: {implementation}"

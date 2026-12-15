@@ -136,6 +136,8 @@ pub struct SemanticFunction {
     pub impl_hash: String,
     pub function_signature_hash: String,
     pub canonical_body: Value,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub named_text: Option<crate::named_function_text::NamedFunctionText>,
     pub body_hash: String,
     pub provided_contract_hash: String,
     pub arch: String,
@@ -148,7 +150,7 @@ impl SemanticFunction {
         let implementation = implementation_hash(signature, &body, contract, arch, os)?;
         Ok(Self {
             impl_hash: implementation, function_signature_hash: signature.into(),
-            canonical_body: ast, body_hash: body, provided_contract_hash: contract.into(),
+            canonical_body: ast, named_text: None, body_hash: body, provided_contract_hash: contract.into(),
             arch: arch.into(), os: os.into(),
         })
     }
@@ -156,8 +158,13 @@ impl SemanticFunction {
     pub fn validate(&self) -> Result<()> {
         let expected = Self::new(&self.function_signature_hash, self.canonical_body.clone(),
             &self.provided_contract_hash, &self.arch, &self.os)?;
-        if expected != *self {
+        if expected.impl_hash != self.impl_hash || expected.body_hash != self.body_hash {
             return Err(invalid("semantic function identity mismatch"));
+        }
+        if let Some(text) = &self.named_text {
+            if text.project(&self.provided_contract_hash)? != self.canonical_body {
+                return Err(invalid("named text disagrees with semantic function body"));
+            }
         }
         Ok(())
     }

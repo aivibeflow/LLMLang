@@ -1,0 +1,546 @@
+//! Versioned text for bodies with a closed reconstruction rule. The record
+//! bypasses the AST wire codec for these bodies and reconstructs their
+//! typed semantic projection using the same closed shapes as admission.
+
+use crate::canonical_ast::{
+    AstEnvelope, BodyType, BorrowRole, CheckedArithmetic, Comparison, ConversionMode, Expression,
+    LoopDirection, LoopMeasure, Place, ScalarBody, ScalarCallableForm, ScalarCallableKind,
+    ScalarType, Statement,
+};
+use crate::{invalid, FunctionSignature, Result};
+use proc_macro2::{TokenStream, TokenTree};
+use serde_json::Value;
+use std::collections::{BTreeMap, BTreeSet};
+
+const TEXT_VERSION: u32 = 1;
+const SYSCALL_TAIL: &str = "{ builtin__syscall(number, arg0, arg1, arg2, arg3, arg4, arg5) }";
+const SYSCALL: &str = "builtin__syscall";
+
+#[derive(Clone, Debug, Eq, PartialEq, serde::Deserialize, serde::Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct NamedFunctionText {
+    pub version: u32,
+    pub text: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub primitive_reference: Option<String>,
+}
+
+#[derive(Clone, Copy)]
+enum Form {
+    Search,
+    Update,
+    SignedRead,
+}
+
+impl Form {
+    fn source(self) -> &'static str {
+        match self {
+            Self::Search => "{ let mut __index: USize = 0; let __length = slice::len(__bytes); while __index < __length { if __bytes[__index] == __needle { return Some(__index); } __index = __index + 1; } None }",
+            Self::SignedRead => "{ if __offset < 0_i32 { return -1_i32; } let __index = __offset as USize; if __index >= slice::len(__bytes) { return -1_i32; } return __bytes[__index] as I32; }",
+            Self::Update => "{ let __length = slice::len(__bytes); if __index < __length { __bytes[__index] = __value; __index + 1 } else { __index } }",
+        }
+    }
+
+    fn render(self, names: &BTreeMap<String, String>) -> String {
+        let bytes = &names["__bytes"];
+        let index = &names["__index"];
+        let length = || &names["__length"];
+        match self {
+            Self::Search => {
+                let length = length();
+                let needle = &names["__needle"];
+                format!(
+                    concat!(
+                        "{{\n",
+                        "    let mut {index}: USize = 0;\n",
+                        "    let {length} = slice::len({bytes});\n",
+                        "    while {index} < {length} {{\n",
+                        "        if {bytes}[{index}] == {needle} {{ return Some({index}); }}\n",
+                        "        {index} = {index} + 1;\n",
+                        "    }}\n",
+                        "    None\n",
+                        "}}"
+                    ),
+                    index = index,
+                    length = length,
+                    bytes = bytes,
+                    needle = needle
+                )
+            }
+            Self::Update => {
+                let length = length();
+                let value = &names["__value"];
+                format!(
+                    concat!(
+                        "{{\n",
+                        "    let {length} = slice::len({bytes});\n",
+                        "    if {index} < {length} {{\n",
+                        "        {bytes}[{index}] = {value};\n",
+                        "        {index} + 1\n",
+                        "    }} else {{\n",
+                        "        {index}\n",
+                        "    }}\n",
+                        "}}"
+                    ),
+                    index = index,
+                    length = length,
+                    bytes = bytes,
+                    value = value
+                )
+            }
+            Self::SignedRead => {
+                let offset = &names["__offset"];
+                format!(
+                    concat!(
+                        "{{\n",
+                        "    if {offset} < 0_i32 {{ return -1_i32; }}\n",
+                        "    let {index} = {offset} as USize;\n",
+                        "    if {index} >= slice::len({bytes}) {{ return -1_i32; }}\n",
+                        "    return {bytes}[{index}] as I32;\n",
+                        "}}"
+                    ),
+                    offset = offset,
+                    index = index,
+                    bytes = bytes
+                )
+            }
+        }
+    }
+
+    fn prototype(self) -> (&'static [(&'static str, &'static str)], &'static str) {
+        match self {
+            Self::Search => (
+                &[("__bytes", "ByteSlice"), ("__needle", "U8")],
+                "Option<USize>",
+            ),
+            Self::SignedRead => (&[("__bytes", "ByteSlice"), ("__offset", "I32")], "I32"),
+            Self::Update => (
+                &[
+                    ("__bytes", "&mut [U8]"),
+                    ("__index", "USize"),
+                    ("__value", "U8"),
+                ],
+                "USize",
+            ),
+        }
+    }
+
+    fn body(self) -> ScalarBody {
+        match self {
+            Self::Search => byte_search_body(),
+            Self::Update => byte_update_body(),
+            Self::SignedRead => signed_read_body(),
+        }
+    }
+}
+
+fn match_tokens(
+    template: TokenStream,
+    input: TokenStream,
+    names: &mut BTreeMap<String, String>,
+) -> bool {
+    let mut input = input.into_iter();
+    for token in template {
+        let Some(actual) = input.next() else {
+            return false;
+        };
+        match (token, actual) {
+            (TokenTree::Group(a), TokenTree::Group(b)) if a.delimiter() == b.delimiter() => {
+                if !match_tokens(a.stream(), b.stream(), names) {
+                    return false;
+                }
+            }
+            (TokenTree::Ident(a), TokenTree::Ident(b)) if a.to_string().starts_with("__") => {
+                let name = b.to_string();
+                if syn::parse_str::<syn::Ident>(&name).is_err()
+                    || names.entry(a.to_string()).or_insert_with(|| name.clone()) != &name
+                {
+                    return false;
+                }
+            }
+            (TokenTree::Ident(a), TokenTree::Ident(b)) if a == b => {}
+            (TokenTree::Punct(a), TokenTree::Punct(b))
+                if a.as_char() == b.as_char() && a.spacing() == b.spacing() => {}
+            (TokenTree::Literal(a), TokenTree::Literal(b)) if a.to_string() == b.to_string() => {}
+            _ => return false,
+        }
+    }
+    input.next().is_none()
+}
+
+impl NamedFunctionText {
+    pub fn from_source_tokens(tokens: TokenStream) -> Result<Self> {
+        let (form, names) = Self::parse_tokens(tokens)?;
+        Ok(Self {
+            version: TEXT_VERSION,
+            text: form.render(&names),
+            primitive_reference: None,
+        })
+    }
+
+    fn parse(&self) -> Result<(Form, BTreeMap<String, String>)> {
+        if self.version != TEXT_VERSION || self.text.len() > 4096 {
+            return Err(invalid("unsupported named function text encoding or size"));
+        }
+        let tokens: TokenStream = self
+            .text
+            .parse()
+            .map_err(|_| invalid("invalid named function text"))?;
+        let (form, names) = Self::parse_tokens(tokens)?;
+        if form.render(&names) != self.text {
+            return Err(invalid("noncanonical named function text"));
+        }
+        Ok((form, names))
+    }
+
+    fn parse_tokens(tokens: TokenStream) -> Result<(Form, BTreeMap<String, String>)> {
+        for form in [Form::Search, Form::Update, Form::SignedRead] {
+            let mut names = BTreeMap::new();
+            if match_tokens(
+                form.source().parse().expect("fixed byte sequence grammar"),
+                tokens.clone(),
+                &mut names,
+            ) && names.values().collect::<BTreeSet<_>>().len() == names.len()
+            {
+                return Ok((form, names));
+            }
+        }
+        Err(invalid("unsupported named byte sequence body"))
+    }
+
+    pub fn from_syscall(tokens: TokenStream, contract: &str) -> Result<Self> {
+        let expected = SYSCALL_TAIL.parse().expect("fixed syscall tail syntax");
+        if !match_tokens(expected, tokens, &mut BTreeMap::new()) {
+            return Err(invalid(
+                "named syscall text changes the registered tail or operand order",
+            ));
+        }
+        let body = crate::primitive::wrapper_body(SYSCALL, contract)?;
+        let reference = body["body"]["statements"][0]["value"]["reference"]
+            .as_str()
+            .ok_or_else(|| invalid("missing registered syscall reference"))?;
+        let text = Self {
+            version: TEXT_VERSION,
+            text: SYSCALL_TAIL.to_owned(),
+            primitive_reference: Some(reference.into()),
+        };
+        text.project(contract)?;
+        Ok(text)
+    }
+
+    fn syscall_source(&self) -> Result<()> {
+        if self.version != TEXT_VERSION || self.text != SYSCALL_TAIL {
+            return Err(invalid(
+                "named syscall text changes the registered tail or operand order",
+            ));
+        }
+        Ok(())
+    }
+
+    pub fn from_foreign(declaration: &crate::unified_imports::ForeignDeclaration) -> Result<Self> {
+        declaration.validate()?;
+        use proc_macro2::Literal;
+        let library = Literal::string(&declaration.library);
+        let symbol = Literal::string(&declaration.symbol);
+        let policy = declaration.kind.as_str();
+        Ok(Self {
+            version: TEXT_VERSION,
+            text: format!("extern \"C\" from {library} using {policy} symbol {symbol};"),
+            primitive_reference: None,
+        })
+    }
+
+    fn foreign(&self) -> Result<crate::unified_imports::ForeignDeclaration> {
+        use crate::unified_imports::{ForeignDeclaration, ImportType};
+        if self.version != TEXT_VERSION || self.text.len() > crate::MAX_RECORD {
+            return Err(invalid(
+                "unsupported foreign function text encoding or size",
+            ));
+        }
+        let tokens: TokenStream = self
+            .text
+            .parse()
+            .map_err(|_| invalid("invalid foreign function text"))?;
+        let items: Vec<_> = tokens.into_iter().collect();
+        let [external, convention, from, library, using, policy, symbol_key, symbol, end] =
+            items.as_slice()
+        else {
+            return Err(invalid("invalid foreign function text fields"));
+        };
+        let keyword = |actual: &TokenTree, expected| matches!(actual, TokenTree::Ident(name) if name == expected);
+        if !keyword(external, "extern")
+            || !keyword(from, "from")
+            || !keyword(using, "using")
+            || !keyword(symbol_key, "symbol")
+            || !matches!(end, TokenTree::Punct(p) if p.as_char() == ';')
+        {
+            return Err(invalid("invalid foreign function text syntax"));
+        }
+        let literal = |token: &TokenTree| -> Result<String> {
+            syn::parse_str::<syn::LitStr>(&token.to_string())
+                .map(|value| value.value())
+                .map_err(|_| invalid("invalid foreign function text literal"))
+        };
+        let declaration = ForeignDeclaration {
+            library: literal(library)?,
+            kind: ImportType::parse(&policy.to_string())?,
+            symbol: literal(symbol)?,
+            calling_convention: literal(convention)?,
+        };
+        if &Self::from_foreign(&declaration)? != self {
+            return Err(invalid("noncanonical foreign function text"));
+        }
+        Ok(declaration)
+    }
+
+    pub(crate) fn project(&self, contract: &str) -> Result<Value> {
+        if let Some(reference) = &self.primitive_reference {
+            self.syscall_source()?;
+            let body = crate::primitive::wrapper_body(SYSCALL, contract)?;
+            if body["body"]["statements"][0]["value"]["reference"] != *reference {
+                return Err(invalid(
+                    "named syscall text carries the wrong primitive reference",
+                ));
+            }
+            return Ok(body);
+        }
+        if self.text.starts_with("extern ") {
+            return self.foreign()?.canonical_body();
+        }
+        let (form, _) = self.parse()?;
+        Ok(serde_json::to_value(AstEnvelope {
+            encoding_version: crate::canonical_ast::AST_ENCODING_VERSION,
+            body: form.body(),
+        })?)
+    }
+
+    pub(crate) fn check_signature(&self, signature: &FunctionSignature) -> Result<()> {
+        if self.primitive_reference.is_some() {
+            if crate::function_signature_text(&signature.typed)?
+                != crate::primitive::SYSCALL_I64_SIGNATURE
+            {
+                return Err(invalid(
+                    "named syscall text disagrees with its registered I64 signature",
+                ));
+            }
+            return Ok(());
+        }
+
+        if self.text.starts_with("extern ") {
+            self.foreign()?;
+            return Ok(());
+        }
+        let (form, names) = self.parse()?;
+        let (parameters, result) = form.prototype();
+        let typed = &signature.typed;
+        if typed["result"] != result
+            || typed.get("safety").is_some()
+            || typed.get("callable_kind").is_some()
+            || typed.get("type_parameters").is_some()
+            || !typed["parameters"].as_array().is_some_and(|actual| {
+                actual.len() == parameters.len()
+                    && actual.iter().zip(parameters).all(|(param, (name, ty))| {
+                        param["type"] == *ty && param["name"] == names[*name]
+                    })
+            })
+        {
+            return Err(invalid("named body disagrees with its exact signature"));
+        }
+        Ok(())
+    }
+}
+
+pub fn byte_search_body() -> ScalarBody {
+    use ScalarType::{Usize, U8};
+    let word = BodyType::Scalar(Usize);
+    let bind = |id| Box::new(Expression::Binding { id });
+    let integer = |value: &str| Expression::Integer {
+        ty: Usize,
+        value: value.into(),
+    };
+    let statements = vec![
+        Statement::Let {
+            id: 2,
+            ty: word.clone(),
+            initializer: integer("0"),
+        },
+        Statement::Let {
+            id: 3,
+            ty: word.clone(),
+            initializer: Expression::SliceLen { operand: bind(0) },
+        },
+        Statement::While {
+            condition: Expression::Compare {
+                operator: Comparison::Less,
+                left: bind(2),
+                right: bind(3),
+            },
+            measure: LoopMeasure {
+                counter: 2,
+                bound: *bind(3),
+                direction: LoopDirection::IncrementToBound,
+            },
+            body: vec![
+                Statement::If {
+                    condition: Expression::Compare {
+                        operator: Comparison::Equal,
+                        left: Box::new(Expression::Index {
+                            base: bind(0),
+                            index: bind(2),
+                        }),
+                        right: bind(1),
+                    },
+                    then_branch: vec![Statement::Return {
+                        value: Expression::SomeInteger {
+                            payload: Usize,
+                            operand: bind(2),
+                        },
+                    }],
+                    else_branch: vec![],
+                },
+                Statement::Assign {
+                    place: Place::Local { id: 2 },
+                    value: Expression::CheckedArithmetic {
+                        operator: CheckedArithmetic::Add,
+                        left: bind(2),
+                        right: Box::new(integer("1")),
+                    },
+                },
+            ],
+        },
+        Statement::Return {
+            value: Expression::OptionNone { payload: Usize },
+        },
+    ];
+    ScalarBody {
+        callable_kind: ScalarCallableKind::Synchronous,
+        callable_form: ScalarCallableForm::Ordinary,
+        parameters: vec![
+            BodyType::Sequence {
+                element: Box::new(BodyType::Scalar(U8)),
+                role: BorrowRole::Shared,
+            },
+            BodyType::Scalar(U8),
+        ],
+        result: BodyType::Option(Box::new(word)),
+        statements,
+    }
+}
+
+pub fn byte_update_body() -> ScalarBody {
+    use ScalarType::{Usize, U8};
+    let word = BodyType::Scalar(Usize);
+    let bind = |id| Box::new(Expression::Binding { id });
+    let statements = vec![
+        Statement::Let {
+            id: 3,
+            ty: word.clone(),
+            initializer: Expression::SliceLen { operand: bind(0) },
+        },
+        Statement::If {
+            condition: Expression::Compare {
+                operator: Comparison::Less,
+                left: bind(1),
+                right: bind(3),
+            },
+            then_branch: vec![
+                Statement::Assign {
+                    place: Place::Element {
+                        base: bind(0),
+                        index: bind(1),
+                    },
+                    value: *bind(2),
+                },
+                Statement::Return {
+                    value: Expression::CheckedArithmetic {
+                        operator: CheckedArithmetic::Add,
+                        left: bind(1),
+                        right: Box::new(Expression::Integer {
+                            ty: Usize,
+                            value: "1".into(),
+                        }),
+                    },
+                },
+            ],
+            else_branch: vec![Statement::Return { value: *bind(1) }],
+        },
+    ];
+    ScalarBody {
+        callable_kind: ScalarCallableKind::Synchronous,
+        callable_form: ScalarCallableForm::Ordinary,
+        parameters: vec![
+            BodyType::Sequence {
+                element: Box::new(BodyType::Scalar(U8)),
+                role: BorrowRole::Exclusive,
+            },
+            word.clone(),
+            BodyType::Scalar(U8),
+        ],
+        result: word,
+        statements,
+    }
+}
+
+pub fn signed_read_body() -> ScalarBody {
+    let binding = |id| Box::new(Expression::Binding { id });
+    use ScalarType::{Usize, I32, U8};
+    let convert = |source, target, operand| Expression::IntegerConversion {
+        source,
+        target,
+        mode: ConversionMode::Proof,
+        operand,
+    };
+    let integer = |value: &str| Expression::Integer {
+        ty: I32,
+        value: value.into(),
+    };
+    let guard = |operator, left, right| Statement::If {
+        condition: Expression::Compare {
+            operator,
+            left,
+            right,
+        },
+        then_branch: vec![Statement::Return {
+            value: integer("-1"),
+        }],
+        else_branch: Vec::new(),
+    };
+    let statements = vec![
+        guard(Comparison::Less, binding(1), Box::new(integer("0"))),
+        Statement::Let {
+            id: 2,
+            ty: BodyType::Scalar(Usize),
+            initializer: convert(I32, Usize, binding(1)),
+        },
+        guard(
+            Comparison::GreaterOrEqual,
+            binding(2),
+            Box::new(Expression::SliceLen {
+                operand: binding(0),
+            }),
+        ),
+        Statement::Return {
+            value: convert(
+                U8,
+                I32,
+                Box::new(Expression::Index {
+                    base: binding(0),
+                    index: binding(2),
+                }),
+            ),
+        },
+    ];
+    ScalarBody {
+        callable_kind: ScalarCallableKind::Synchronous,
+        callable_form: ScalarCallableForm::Ordinary,
+        parameters: vec![
+            BodyType::Sequence {
+                element: Box::new(BodyType::Scalar(U8)),
+                role: BorrowRole::Shared,
+            },
+            BodyType::Scalar(I32),
+        ],
+        result: BodyType::Scalar(I32),
+        statements,
+    }
+}

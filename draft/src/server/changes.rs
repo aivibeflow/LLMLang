@@ -8,7 +8,7 @@ use llmlang_spg::structure_layout::{
     admit_exact_structure_rows, exact_declaration_row, ByteOrder, ExactLayout, TargetAbiProfile,
 };
 use proc_macro2::{TokenStream, TokenTree};
-use quote::{format_ident, quote};
+use quote::{format_ident, quote, ToTokens};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
@@ -1446,7 +1446,15 @@ fn put_unified_function(
         return Err(invalid("a unified-profile function requires a braced source body"));
     };
     if let Some(ast) = super::unified_source::project_primitive(source, &parsed.typed, provided)? {
-        return stage_unified_function(package, parsed, ast, provided, (arch, os));
+        let named_text = if parsed.typed["result"] == "I64" {
+            let named: syn::Block = syn::parse_str(source).map_err(crate::validation)?;
+            Some(llmlang_spg::named_function_text::NamedFunctionText::from_syscall(
+                named.to_token_stream(), provided,
+            ).map_err(crate::validation)?)
+        } else {
+            None
+        };
+        return stage_unified_function(package, parsed, ast, provided, (arch, os), named_text);
     }
     if parsed.typed["result"] == "Unit" {
         let body = super::unit_simd_store::project(package, &parsed.typed, source)?;
@@ -1454,11 +1462,12 @@ fn put_unified_function(
         let ast = serde_json::to_value(llmlang_spg::canonical_ast::AstEnvelope {
             encoding_version: 1, body,
         })?;
-        return stage_unified_function(package, parsed, ast, provided, (arch, os));
+        return stage_unified_function(package, parsed, ast, provided, (arch, os), None);
     }
     let byte_search = super::byte_search::covers(&parsed.typed);
     if byte_search || super::byte_update::covers(&parsed.typed) {
-        let body = super::callable_source::project_guarded_byte_read(package, parsed.clone(), source)?;
+        let named: syn::Block = syn::parse_str(source).map_err(crate::validation)?;
+        let body = super::callable_source::project_named_byte_body(package, parsed.clone(), &named)?;
         if byte_search {
             super::byte_search::check(package, &parsed.typed, &body, provided)?;
         } else {
@@ -1467,15 +1476,26 @@ fn put_unified_function(
         let ast = serde_json::to_value(llmlang_spg::canonical_ast::AstEnvelope {
             encoding_version: 1, body,
         })?;
-        return stage_unified_function(package, parsed, ast, provided, (arch, os));
+        let text = llmlang_spg::named_function_text::NamedFunctionText::from_source_tokens(
+            named.to_token_stream(),
+        ).map_err(crate::validation)?;
+        return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text));
     }
     if super::guarded_byte_read::covers(&parsed.typed) {
-        let body = super::callable_source::project_guarded_byte_read(package, parsed.clone(), source)?;
+        let named: syn::Block = syn::parse_str(source).map_err(crate::validation)?;
+        let body = super::callable_source::project_named_byte_body(package, parsed.clone(), &named)?;
         super::guarded_byte_read::checked_lowering(package, provided, &parsed.typed, &body)?;
         let ast = serde_json::to_value(llmlang_spg::canonical_ast::AstEnvelope {
             encoding_version: 1, body,
         })?;
-        return stage_unified_function(package, parsed, ast, provided, (arch, os));
+        let named_text = if parsed.typed["result"] == "I32" && parsed.typed["parameters"][1]["type"] == "I32" {
+            Some(llmlang_spg::named_function_text::NamedFunctionText::from_source_tokens(
+                named.to_token_stream(),
+            ).map_err(crate::validation)?)
+        } else {
+            None
+        };
+        return stage_unified_function(package, parsed, ast, provided, (arch, os), named_text);
     }
     if super::owned_byte_vec::covers(&parsed.typed) {
         let body = super::callable_source::project_byte_collection(package, parsed.clone(), source)?;
@@ -1483,7 +1503,7 @@ fn put_unified_function(
         let ast = serde_json::to_value(llmlang_spg::canonical_ast::AstEnvelope {
             encoding_version: 1, body,
         })?;
-        return stage_unified_function(package, parsed, ast, provided, (arch, os));
+        return stage_unified_function(package, parsed, ast, provided, (arch, os), None);
     }
     if super::bounded_byte_append::covers(&parsed.typed) {
         let body = super::callable_source::project_byte_collection(package, parsed.clone(), source)?;
@@ -1492,7 +1512,7 @@ fn put_unified_function(
         let ast = serde_json::to_value(llmlang_spg::canonical_ast::AstEnvelope {
             encoding_version: 1, body,
         })?;
-        return stage_unified_function(package, parsed, ast, provided, (arch, os));
+        return stage_unified_function(package, parsed, ast, provided, (arch, os), None);
     }
     if source.contains("total_scalar") || source.contains("try_arithmetic") {
         return Err(invalid(
@@ -1589,19 +1609,21 @@ fn put_unified_function(
     let ast = serde_json::to_value(llmlang_spg::canonical_ast::AstEnvelope {
         encoding_version: 1, body,
     })?;
-    stage_unified_function(package, parsed, ast, provided, (arch, os))
+    stage_unified_function(package, parsed, ast, provided, (arch, os), None)
 }
 
 fn stage_unified_function(
     package: &mut Package, parsed: &llmlang_spg::FunctionSignature,
     ast: Value, provided: &str, (arch, os): native::Target<'_>,
+    named_text: Option<llmlang_spg::named_function_text::NamedFunctionText>,
 ) -> Result<String> {
     let signature_hash = package
         .stage_function_signature(&parsed.typed)
         .map_err(|error| invalid(error.to_string()))?;
-    let function = llmlang_spg::semantic_identity::SemanticFunction::new(
+    let mut function = llmlang_spg::semantic_identity::SemanticFunction::new(
         &signature_hash, ast, provided, arch, os,
     ).map_err(|error| invalid(error.to_string()))?;
+    function.named_text = named_text;
     let identity = function.impl_hash.clone();
     let row = function.to_row().map_err(crate::validation)?;
     // ADR-074 idempotent insertion (plan 096): an existing FUNCTIONS row
@@ -1660,7 +1682,9 @@ fn put_unified_foreign_declaration(
         .map_err(crate::validation)?;
     declaration.resolve(&imports).map_err(|error| invalid(error.to_string()))?;
     let ast = declaration.canonical_body().map_err(crate::validation)?;
-    stage_unified_function(package, parsed, ast, provided, (arch, os))
+    let named_text = llmlang_spg::named_function_text::NamedFunctionText::from_foreign(&declaration)
+        .map_err(crate::validation)?;
+    stage_unified_function(package, parsed, ast, provided, (arch, os), Some(named_text))
 }
 
 pub(crate) fn materialize_imports(package: &mut Package) -> Result<()> {

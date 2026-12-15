@@ -731,6 +731,7 @@ mod tests {
                     function_signature_hash: id.clone(),
                     provided_contract_hash: id.clone(),
                     canonical_body: Value::Null,
+                    named_text: None,
                     arch: "x86_64".into(),
                     os: "linux".into(),
                 },

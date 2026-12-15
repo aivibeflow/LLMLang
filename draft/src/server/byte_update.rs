@@ -1,9 +1,6 @@
 //! Check the exclusive single-cell update used by stdlib.append_byte.
 use super::{changes, unified_source, validation, Package, Result};
-use llmlang_spg::canonical_ast::{
-    BodyType, BorrowRole, CheckedArithmetic, Comparison, Expression, Place, ScalarBody,
-    ScalarCallableForm, ScalarCallableKind, ScalarType, Statement,
-};
+use llmlang_spg::canonical_ast::ScalarBody;
 use serde_json::Value;
 
 pub(super) fn covers(signature: &Value) -> bool {
@@ -44,57 +41,7 @@ pub(super) fn check(
             "exclusive byte update requires the exact append_initialized_byte rule",
         ));
     }
-    use ScalarType::{Usize, U8};
-    let word = BodyType::Scalar(Usize);
-    let bind = |id| Box::new(Expression::Binding { id });
-    let expected = [
-        Statement::Let {
-            id: 3,
-            ty: word.clone(),
-            initializer: Expression::SliceLen { operand: bind(0) },
-        },
-        Statement::If {
-            condition: Expression::Compare {
-                operator: Comparison::Less,
-                left: bind(1),
-                right: bind(3),
-            },
-            then_branch: vec![
-                Statement::Assign {
-                    place: Place::Element {
-                        base: bind(0),
-                        index: bind(1),
-                    },
-                    value: *bind(2),
-                },
-                Statement::Return {
-                    value: Expression::CheckedArithmetic {
-                        operator: CheckedArithmetic::Add,
-                        left: bind(1),
-                        right: Box::new(Expression::Integer {
-                            ty: Usize,
-                            value: "1".into(),
-                        }),
-                    },
-                },
-            ],
-            else_branch: vec![Statement::Return { value: *bind(1) }],
-        },
-    ];
-    if body.callable_kind != ScalarCallableKind::Synchronous
-        || body.callable_form != ScalarCallableForm::Ordinary
-        || body.parameters
-            != [
-                BodyType::Sequence {
-                    element: Box::new(BodyType::Scalar(U8)),
-                    role: BorrowRole::Exclusive,
-                },
-                word.clone(),
-                BodyType::Scalar(U8),
-            ]
-        || body.result != word
-        || body.statements != expected
-    {
+    if body != &llmlang_spg::named_function_text::byte_update_body() {
         return Err(validation(
             "exclusive byte update requires one guarded write at the exact index",
         ));

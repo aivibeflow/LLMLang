@@ -132,10 +132,19 @@ pub(crate) fn encode_unified_function_row(key: &str, row: &Value) -> Result<Vec<
         return Err(invalid("functions: row key does not match primary key columns"));
     }
     function.validate()?;
+    let (canonical_body, canonical_text) = match function.named_text {
+        Some(text) => (None, Some(wire::CanonicalFunctionText {
+            version: Some(text.version),
+            text: Some(text.text),
+            primitive_reference: text.primitive_reference,
+        })),
+        None => (Some(wire_ast(&function.canonical_body)?), None),
+    };
     Ok(wire::SemanticFunctionRecord {
         impl_hash: Some(function.impl_hash),
         function_signature_hash: Some(function.function_signature_hash),
-        canonical_body: Some(wire_ast(&function.canonical_body)?),
+        canonical_body,
+        canonical_text,
         body_hash: Some(function.body_hash),
         provided_contract_hash: Some(function.provided_contract_hash),
         arch: Some(function.arch),
@@ -149,16 +158,28 @@ pub(crate) fn encode_unified_function_row(key: &str, row: &Value) -> Result<Vec<
 /// and ImplHash (U-FN-2, U-FN-3), including foreign declarations (U-FN-10).
 pub(crate) fn decode_unified_function_row(raw: &[u8]) -> Result<(String, Value)> {
     let record = wire::SemanticFunctionRecord::decode(raw).map_err(Error::Protobuf)?;
-    let body = record.canonical_body.ok_or_else(|| invalid("functions: missing canonical_body"))?;
-    let canonical_body = logical_ast(body)?;
+    let provided_contract_hash = record.provided_contract_hash
+        .ok_or_else(|| invalid("functions: missing provided_contract_hash"))?;
+    let (canonical_body, named_text) = match (record.canonical_body, record.canonical_text) {
+        (Some(ast), None) => (logical_ast(ast)?, None),
+        (None, Some(text)) => {
+            let text = crate::named_function_text::NamedFunctionText {
+                version: text.version.ok_or_else(|| invalid("functions: missing text version"))?,
+                text: text.text.ok_or_else(|| invalid("functions: missing named text"))?,
+                primitive_reference: text.primitive_reference,
+            };
+            (text.project(&provided_contract_hash)?, Some(text))
+        }
+        _ => return Err(invalid("functions: expected exactly one body encoding")),
+    };
     let function = crate::semantic_identity::SemanticFunction {
         impl_hash: record.impl_hash.ok_or_else(|| invalid("functions: missing impl_hash"))?,
         function_signature_hash: record.function_signature_hash
             .ok_or_else(|| invalid("functions: missing function_signature_hash"))?,
         canonical_body,
+        named_text,
         body_hash: record.body_hash.ok_or_else(|| invalid("functions: missing body_hash"))?,
-        provided_contract_hash: record.provided_contract_hash
-            .ok_or_else(|| invalid("functions: missing provided_contract_hash"))?,
+        provided_contract_hash,
         arch: record.arch.ok_or_else(|| invalid("functions: missing arch"))?,
         os: record.os.ok_or_else(|| invalid("functions: missing os"))?,
     };
@@ -173,7 +194,7 @@ pub(crate) fn decode_unified_function_row(raw: &[u8]) -> Result<(String, Value)>
 pub(crate) fn unified_function_proto_json(row: &Value) -> Result<Value> {
     let function: crate::semantic_identity::SemanticFunction = serde_json::from_value(row.clone())
         .map_err(|error| invalid(format!("functions: {error}")))?;
-    Ok(json!({
+    let mut output = json!({
         "implHash": function.impl_hash,
         "functionSignatureHash": function.function_signature_hash,
         "canonicalBody": function.canonical_body,
@@ -181,7 +202,16 @@ pub(crate) fn unified_function_proto_json(row: &Value) -> Result<Value> {
         "providedContractHash": function.provided_contract_hash,
         "arch": function.arch,
         "os": function.os,
-    }))
+    });
+    if let Some(text) = function.named_text {
+        output["semanticBody"] = output["canonicalBody"].take();
+        output["canonicalBody"] = json!(text.text);
+        output["canonicalTextVersion"] = json!(text.version);
+        if let Some(reference) = text.primitive_reference {
+            output["primitiveReference"] = json!(reference);
+        }
+    }
+    Ok(output)
 }
 
 /// The logical VERSIONS row carries the version hash and the complete
@@ -353,6 +383,62 @@ mod unified_function_wire_tests {
     fn scalar_envelope(value: i64) -> Value {
         json!({"encoding_version":1,"body":{"parameters":[],"result":"i64",
             "statements":[{"kind":"return","value":{"kind":"i64","value":value}}]}})
+    }
+
+    #[test]
+    fn named_body_wire_reconstructs_semantics_without_an_ast_field() {
+        use crate::named_function_text::NamedFunctionText;
+        let source = "{ let capacity = slice::len(dst); if prefix < capacity { dst[prefix] = byte; prefix + 1 } else { prefix } }";
+        let text = NamedFunctionText::from_source_tokens(source.parse().unwrap()).unwrap();
+        let mut function = new_function(&"ab".repeat(32), &text.project(&"cd".repeat(32)).unwrap(), &"cd".repeat(32), "", "");
+        function.named_text = Some(text);
+        let row = function.to_row().unwrap();
+        let bytes = encode_unified_function_row(&function.impl_hash, &row).unwrap();
+        let record = wire::SemanticFunctionRecord::decode(bytes.as_slice()).unwrap();
+        assert!(record.canonical_body.is_none());
+        assert_eq!(decode_unified_function_row(&bytes).unwrap(), (function.impl_hash.clone(), row));
+        let mut renamed = record.clone();
+        let original = record.canonical_text.as_ref().unwrap().text.as_ref().unwrap();
+        renamed.canonical_text.as_mut().unwrap().text = Some(original.replace("capacity", "limit"));
+        let (_, restored) = decode_unified_function_row(&renamed.encode_to_vec()).unwrap();
+        assert_eq!(restored["canonical_body"], function.canonical_body);
+        assert_eq!(restored["impl_hash"], function.impl_hash);
+        assert_ne!(restored["named_text"], function.to_row().unwrap()["named_text"]);
+
+        let mut wrong = record.clone();
+        wrong.canonical_text.as_mut().unwrap().text = Some(original.replace("+ 1", "+ 2"));
+        assert!(decode_unified_function_row(&wrong.encode_to_vec()).is_err());
+        let mut wrong = record.clone();
+        wrong.canonical_text.as_mut().unwrap().version = Some(2);
+        assert!(decode_unified_function_row(&wrong.encode_to_vec()).is_err());
+        let mut wrong = record.clone();
+        wrong.impl_hash = Some("ff".repeat(32));
+        assert!(decode_unified_function_row(&wrong.encode_to_vec()).is_err());
+        let mut mixed = record;
+        mixed.canonical_body = Some(wire_ast(&function.canonical_body).unwrap());
+        assert!(decode_unified_function_row(&mixed.encode_to_vec()).is_err());
+    }
+
+    #[test]
+    fn named_foreign_wire_reconstructs_the_exact_declaration() {
+        let declaration = ForeignDeclaration {
+            library: "System".into(),
+            kind: ImportType::SharedLibraryOnly,
+            symbol: "write".into(),
+            calling_convention: "C".into(),
+        };
+        let ast = declaration.canonical_body().unwrap();
+        let mut function = new_function(&"ab".repeat(32), &ast, &"cd".repeat(32), "aarch64", "macos");
+        function.named_text = Some(crate::named_function_text::NamedFunctionText::from_foreign(&declaration).unwrap());
+        let row = function.to_row().unwrap();
+        let bytes = encode_unified_function_row(&function.impl_hash, &row).unwrap();
+        let mut wire = wire::SemanticFunctionRecord::decode(bytes.as_slice()).unwrap();
+        assert!(wire.canonical_body.is_none());
+        assert_eq!(decode_unified_function_row(&bytes).unwrap(), (function.impl_hash, row));
+
+        let text = wire.canonical_text.as_mut().unwrap().text.as_mut().unwrap();
+        *text = text.replace("shared_library_only", "static_library_only");
+        assert!(decode_unified_function_row(&wire.encode_to_vec()).is_err());
     }
 
     fn new_function(signature: &str, ast: &Value, contract: &str, arch: &str, os: &str) -> SemanticFunction {

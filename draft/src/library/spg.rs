@@ -5,6 +5,7 @@ pub mod native_candidates;
 pub mod abi_contract;
 pub mod semantic_identity;
 pub mod canonical_ast;
+pub mod named_function_text;
 pub mod primitive;
 pub mod float_literal;
 pub mod float_conversion;

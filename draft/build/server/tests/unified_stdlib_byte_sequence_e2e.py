@@ -76,7 +76,9 @@ def inspect(client, pin, original):
              ]},
             {"kind": "return", "value": {"kind": "option_none", "payload": "usize"}},
         ]}}
-    assert row["canonicalBody"] == expected, row["canonicalBody"]
+    assert row["semanticBody"] == expected, row["semanticBody"]
+    assert row["canonicalTextVersion"] == 1
+    assert "let mut index" in row["canonicalBody"] and "needle" in row["canonicalBody"]
     body_hash = digest("llmlang-semantic-ast/v1", expected)
     assert row["bodyHash"] == body_hash
     return body_hash
@@ -102,11 +104,29 @@ def inspect_update(client, pin, original):
              ],
              "else_branch": [{"kind": "return", "value": binding(1)}]},
         ]}}
-    assert row["canonicalBody"] == expected, row["canonicalBody"]
+    assert row["semanticBody"] == expected, row["semanticBody"]
+    assert row["canonicalTextVersion"] == 1
+    assert "capacity" in row["canonicalBody"] and "dst[prefix] = byte" in row["canonicalBody"]
     body_hash = digest("llmlang-semantic-ast/v1", expected)
     assert row["bodyHash"] == body_hash
     return body_hash
 
+
+
+def clean_git_package(work, package):
+    """Replay the durable package files from an independent Git checkout."""
+    repository = work / "stored"
+    name = package["package_name"]
+    shutil.copytree(package["package_path"], repository / name)
+    def git(*args):
+        return subprocess.run(["git", *map(str, args)], check=True, capture_output=True, timeout=30)
+    git("-C", repository, "init", "--quiet")
+    git("-C", repository, "add", name)
+    git("-C", repository, "-c", "user.name=LLMLang test", "-c", "user.email=test@example.com",
+        "-c", "commit.gpgsign=false", "commit", "-qm", "Store unified package")
+    checkout = work / "checkout"
+    git("clone", "--quiet", "--no-local", repository, checkout)
+    return checkout / name
 
 
 def exercise(server, work, store):
@@ -168,11 +188,12 @@ os.execv({rustc!r}, [{rustc!r}, *sys.argv[1:]])
             for level in (0, 3)
         }
 
+    package_path = clean_git_package(work, package)
     with patch.dict(os.environ, {"RUSTC": str(wrapper)}), session(
         server, work / "cold", "file" if store == "sqlite" else "sqlite",
     ) as client:
         assert client.call("inspect_spg", {})["packages"] == []
-        assert client.call("import_package", {"path": package["package_path"]})["version_hash"] == package["version_hash"]
+        assert client.call("import_package", {"path": str(package_path)})["version_hash"] == package["version_hash"]
         assert inspect(client, pin, original) == body_hash
         assert inspect_update(client, update_pin, update) == update_hash
         error = client.call("build_package", {**BUILD, "expected_version_hash": STDLIB_0942}, succeeds=False)

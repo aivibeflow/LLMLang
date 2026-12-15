@@ -1,7 +1,7 @@
 //! Check and lower the bootstrap's guarded byte read and framing scans.
 use super::{changes, validation, Package, Result};
 use llmlang_spg::canonical_ast::{
-    BodyType, BorrowRole, CheckedArithmetic, Comparison, ConversionMode, Expression, GuardedByteRange,
+    BodyType, BorrowRole, CheckedArithmetic, Comparison, Expression, GuardedByteRange,
     LoopDirection, LoopMeasure, Place, ScalarBody, ScalarCallableForm, ScalarCallableKind, ScalarType,
     Statement,
 };
@@ -116,57 +116,7 @@ fn binding(id: u32) -> Box<Expression> {
 }
 
 fn signed_offset(signature: &Value, body: &ScalarBody) -> Result<syn::Block> {
-    use ScalarType::{Usize, I32, U8};
-    let convert = |source, target, operand| Expression::IntegerConversion {
-        source,
-        target,
-        mode: ConversionMode::Proof,
-        operand,
-    };
-    let integer = |value: &str| Expression::Integer {
-        ty: I32,
-        value: value.into(),
-    };
-    let guard = |operator, left, right| Statement::If {
-        condition: Expression::Compare {
-            operator,
-            left,
-            right,
-        },
-        then_branch: vec![Statement::Return {
-            value: integer("-1"),
-        }],
-        else_branch: Vec::new(),
-    };
-    let expected = [
-        guard(Comparison::Less, binding(1), Box::new(integer("0"))),
-        Statement::Let {
-            id: 2,
-            ty: BodyType::Scalar(Usize),
-            initializer: convert(I32, Usize, binding(1)),
-        },
-        guard(
-            Comparison::GreaterOrEqual,
-            binding(2),
-            Box::new(Expression::SliceLen {
-                operand: binding(0),
-            }),
-        ),
-        Statement::Return {
-            value: convert(
-                U8,
-                I32,
-                Box::new(Expression::Index {
-                    base: binding(0),
-                    index: binding(2),
-                }),
-            ),
-        },
-    ];
-    if body.parameters != [sequence(), BodyType::Scalar(I32)]
-        || body.result != BodyType::Scalar(I32)
-        || body.statements != expected
-    {
+    if body != &llmlang_spg::named_function_text::signed_read_body() {
         return Err(validation(
             "the guarded byte read requires a nonnegative offset check and a strict length bound on the same slice and index",
         ));

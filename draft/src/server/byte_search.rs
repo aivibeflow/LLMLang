@@ -1,9 +1,6 @@
 //! Check the canonical shared byte search used by stdlib.first_byte.
 use super::{changes, unified_source, validation, Package, Result};
-use llmlang_spg::canonical_ast::{
-    BodyType, BorrowRole, CheckedArithmetic, Comparison, Expression, LoopDirection, LoopMeasure,
-    Place, ScalarBody, ScalarCallableForm, ScalarCallableKind, ScalarType, Statement,
-};
+use llmlang_spg::canonical_ast::ScalarBody;
 use serde_json::Value;
 
 pub(super) fn covers(signature: &Value) -> bool {
@@ -39,80 +36,7 @@ pub(super) fn check(
         return Err(validation("byte search requires the exact first_byte rule"));
     }
 
-    use ScalarType::{Usize, U8};
-    let word = BodyType::Scalar(Usize);
-    let bind = |id| Box::new(Expression::Binding { id });
-    let integer = |value: &str| Expression::Integer {
-        ty: Usize,
-        value: value.into(),
-    };
-    let expected = [
-        Statement::Let {
-            id: 2,
-            ty: word.clone(),
-            initializer: integer("0"),
-        },
-        Statement::Let {
-            id: 3,
-            ty: word.clone(),
-            initializer: Expression::SliceLen { operand: bind(0) },
-        },
-        Statement::While {
-            condition: Expression::Compare {
-                operator: Comparison::Less,
-                left: bind(2),
-                right: bind(3),
-            },
-            measure: LoopMeasure {
-                counter: 2,
-                bound: *bind(3),
-                direction: LoopDirection::IncrementToBound,
-            },
-            body: vec![
-                Statement::If {
-                    condition: Expression::Compare {
-                        operator: Comparison::Equal,
-                        left: Box::new(Expression::Index {
-                            base: bind(0),
-                            index: bind(2),
-                        }),
-                        right: bind(1),
-                    },
-                    then_branch: vec![Statement::Return {
-                        value: Expression::SomeInteger {
-                            payload: Usize,
-                            operand: bind(2),
-                        },
-                    }],
-                    else_branch: vec![],
-                },
-                Statement::Assign {
-                    place: Place::Local { id: 2 },
-                    value: Expression::CheckedArithmetic {
-                        operator: CheckedArithmetic::Add,
-                        left: bind(2),
-                        right: Box::new(integer("1")),
-                    },
-                },
-            ],
-        },
-        Statement::Return {
-            value: Expression::OptionNone { payload: Usize },
-        },
-    ];
-    if body.callable_kind != ScalarCallableKind::Synchronous
-        || body.callable_form != ScalarCallableForm::Ordinary
-        || body.parameters
-            != [
-                BodyType::Sequence {
-                    element: Box::new(BodyType::Scalar(U8)),
-                    role: BorrowRole::Shared,
-                },
-                BodyType::Scalar(U8),
-            ]
-        || body.result != BodyType::Option(Box::new(word))
-        || body.statements != expected
-    {
+    if body != &llmlang_spg::named_function_text::byte_search_body() {
         return Err(validation(
             "byte search requires the exact unit-step scan and first-match exit",
         ));

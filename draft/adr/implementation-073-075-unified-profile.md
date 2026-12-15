@@ -671,12 +671,14 @@ The logical row is `{"library": ..., "type": ...}` with `version` added when pre
 ### 5.5 FUNCTIONS wire
 
 The adopted storage model carries versioned canonical LLMLang text in a
-Protobuf field. The exact text syntax, encoding version value and Protobuf
-layout are implementation work. The current [experimental schema](../build/library/proto/spg.proto)
-in this draft carries a nested AST. Its fixtures and Content Hashes are
-evidence for that earlier experiment and do not define a released
-unified codec. Published historical profiles retain their own schemas
-and exact bytes.
+Protobuf field. The first implementation slice on this branch uses
+`CanonicalFunctionText` in FUNCTIONS field 8, with required version 1 and
+required UTF-8 text. The raw Linux syscall wrapper also carries its exact
+registered primitive reference. The reader permits one body field per
+record. The remaining experimental entries still use their AST field.
+The original nested-AST fixtures and Content Hashes describe the unfinished
+draft codec and establish no released compatibility requirement. Published
+historical profiles retain their own schemas and exact bytes.
 
 Render the validated AST with its parameter and variable names intact.
 The same named AST and text version produce byte-identical formatting.

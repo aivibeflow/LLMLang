@@ -99,6 +99,7 @@ pub(super) fn project_with_usize_index(
     project_body(package, signature, source, &BTreeMap::new(), false, "USize")
 }
 
+#[cfg(test)]
 pub(super) fn project_guarded_byte_read(
     package: &Package,
     signature: llmlang_spg::FunctionSignature,
@@ -122,6 +123,27 @@ fn project_body(
     imports: &BTreeMap<String, canonical::PackageCall>,
     bootstrap_comparison: bool,
     size_cast: &'static str,
+) -> Result<canonical::ScalarBody> {
+    project_body_with_syntax(package, signature, imports, bootstrap_comparison, size_cast, || {
+        syn::parse_str(source).map_err(|error| diagnostic(error.span(), error))
+    })
+}
+
+pub(super) fn project_named_byte_body(
+    package: &Package,
+    signature: llmlang_spg::FunctionSignature,
+    syntax: &Block,
+) -> Result<canonical::ScalarBody> {
+    project_body_with_syntax(package, signature, &BTreeMap::new(), true, "USize", || Ok(syntax.clone()))
+}
+
+fn project_body_with_syntax(
+    package: &Package,
+    signature: llmlang_spg::FunctionSignature,
+    imports: &BTreeMap<String, canonical::PackageCall>,
+    bootstrap_comparison: bool,
+    size_cast: &'static str,
+    parse: impl FnOnce() -> Result<Block>,
 ) -> Result<canonical::ScalarBody> {
     if package.manifest.language_version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
         && !llmlang_spg::supports_simd(&package.manifest.language_version)
@@ -165,7 +187,7 @@ fn project_body(
             {
                 return Err(validation("a shared SIMD load needs a matching concrete synchronous result"));
             }
-            return shared_block_load(parameter, &signature.typed["result"], source);
+            return shared_block_load(parameter, &signature.typed["result"], parse);
         }
     }
     let callbacks = native::callable_parameters(&signature.typed);
@@ -236,7 +258,7 @@ fn project_body(
         _ => spelling,
     };
     let result = parse_body_type_annotation_in(spelling, &type_parameters).map_err(validation)?;
-    let syntax: Block = syn::parse_str(source).map_err(|error| diagnostic(error.span(), error))?;
+    let syntax = parse()?;
     let mut lower = Lower {
         package, imports, bootstrap_comparison, size_cast, callable_kind: kind, closure_depth: 0, owner_context: None,
         slots: vec![slots], records, result: result.clone(), error: None,
@@ -255,13 +277,13 @@ fn project_body(
 /// sole parameter into the matching concrete vector. The canonical
 /// SimdLoad node carries the borrow role over the fixed array payload.
 /// Keep the reference out of the ordinary by-value array environment.
-fn shared_block_load(parameter: &Value, result: &Value, source: &str) -> Result<canonical::ScalarBody> {
+fn shared_block_load(parameter: &Value, result: &Value, parse: impl FnOnce() -> Result<Block>) -> Result<canonical::ScalarBody> {
     let name = parameter["name"].as_str().ok_or_else(|| validation("missing SIMD block name"))?;
     let binding = syn::parse_str::<syn::Ident>(name).map_err(validation)?;
     if binding == "vector_from_array" {
         return Err(validation("SIMD block name shadows the vector constructor"));
     }
-    let syntax = syn::parse_str::<Block>(source).map_err(|error| diagnostic(error.span(), error))?;
+    let syntax = parse()?;
     let body = syntax.to_token_stream().to_string();
     if body != quote::quote!({ vector_from_array(*#binding) }).to_string()
         && body != quote::quote!({ return vector_from_array(*#binding); }).to_string()

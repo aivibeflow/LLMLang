@@ -11,6 +11,7 @@ from tempfile import TemporaryDirectory
 from bootstrap_index_reference import index_hash
 from mcp_e2e import local, scope
 from unified_duplicates_e2e import create, session
+from unified_stdlib_byte_sequence_e2e import clean_git_package
 from unified_size_spelling_e2e import apply, public_function
 
 PACKAGES = Path(__file__).resolve().parents[3] / "packages"
@@ -220,7 +221,11 @@ def exercise(server, stage0, work):
             canonical = graph["functions"][ids[name]]
             assert canonical["bodyHash"] == expected_body_hash
             assert canonical["implHash"] != implementation
-            assert canonical["canonicalBody"]["body"]["parameters"][0] == "Sequence<U8>"
+            semantic = canonical.get("semanticBody", canonical["canonicalBody"])
+            assert semantic["body"]["parameters"][0] == "Sequence<U8>"
+            if name == "read":
+                assert canonical["canonicalTextVersion"] == 1
+                assert "let index = offset as USize" in canonical["canonicalBody"]
             hashes[name] = [ids[name], expected_body_hash]
 
         historical_ws = client.call("create_package", {
@@ -236,8 +241,9 @@ def exercise(server, stage0, work):
             }) for level in (0, 3)
         }
 
+    cold_path = clean_git_package(work, active)
     with session(server, work / "cold") as client:
-        imported = client.call("import_package", {"path": active["package_path"]})
+        imported = client.call("import_package", {"path": str(cold_path)})
         assert imported["version_hash"] == active["version_hash"]
         graph = client.call("inspect_spg", {"package_name": ACTIVE, "mode": "raw"})["tables"]
         assert all(graph["functions"][impl]["bodyHash"] == body for impl, body in hashes.values())
@@ -258,7 +264,7 @@ def exercise(server, stage0, work):
                "observations": 7252, "cases_per_build": 1813, "optimization_levels": [0, 3],
                "byte_vec_barriers": barriers}
     if stage0 is not None:
-        command = [stage0, active["package_path"]]
+        command = [stage0, cold_path]
         source = subprocess.check_output(command, timeout=60)
         assert source and source == subprocess.check_output(command, timeout=60)
         runner = source + oracle(new_build["exports"], ACTIVE, checked=True, namespace="").encode()

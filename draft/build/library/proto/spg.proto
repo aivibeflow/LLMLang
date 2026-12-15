@@ -197,6 +197,13 @@ message SemanticFunctionRecord {
   optional string provided_contract_hash = 5;
   optional string arch = 6;
   optional string os = 7;
+  CanonicalFunctionText canonical_text = 8;
+}
+
+message CanonicalFunctionText {
+  optional uint32 version = 1;
+  optional string text = 2;
+  optional string primitive_reference = 3;
 }
 
 // The closed AST schema is selected by encoding_version. Both arms contain

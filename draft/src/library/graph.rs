@@ -742,6 +742,11 @@ impl Graph {
                         "{table}: row key does not match primary key columns"
                     )));
                 }
+                if let Row::UnifiedFunction(function) = &row {
+                    if function.named_text.is_some() {
+                        package.function_signature(value)?;
+                    }
+                }
                 if let (UnifiedView::Local(name), Row::UnifiedFunction(row)) = (view, &row) {
                     super::primitive::check_owner(&row.canonical_body, name)?;
                 }
