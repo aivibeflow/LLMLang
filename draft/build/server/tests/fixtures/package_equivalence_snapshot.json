@@ -9,7 +9,7 @@
     },
     {
       "callable_probe": {
-        "diagnostic": "callable body line 3, column 16: expression outside the callable-source fragment"
+        "diagnostic": "callable body line 4, column 44: operator outside the callable-source fragment"
       },
       "impl_hash": "01cca030fe351f004c417ec74325ed53c2699ad6b96271bff00ef171e908f30e",
       "package": "packages/bootstrap_spg_framing",
@@ -547,8 +547,8 @@
     {
       "impl_hash": "22bf7c0c1b9469beeeca9afd3ef9158d811a21a463c0c31826b23037688e2323",
       "package": "packages/libm",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "2350a2a519a28d1d1ad290cf4d95ba8099c9f4cc66311c50777d17b456eda951",
@@ -2923,8 +2923,8 @@
     {
       "impl_hash": "a8ae6c219a1f0e8b5f38d5dd0daf359e683aef318a62bdf19fde103a14be3860",
       "package": "packages/libm",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "a8bd71fd84113b5e13e122f5f57d9777453ab44bc964f8f863c1e6fd33599554",
@@ -3021,7 +3021,7 @@
     },
     {
       "callable_probe": {
-        "diagnostic": "callable body line 4, column 57: expression outside the callable-source fragment"
+        "diagnostic": "callable body line 6, column 16: resolved interface stdlib.to_vec is outside the candidate package"
       },
       "impl_hash": "af528ad2a9d1134944965f1a5040bfc6db6fd4438b9e45e8567ccc2b98d6d2fb",
       "package": "packages/bootstrap_spg_framing",
@@ -3405,7 +3405,7 @@
     },
     {
       "callable_probe": {
-        "diagnostic": "callable body line 15, column 28: expression outside the callable-source fragment"
+        "diagnostic": "callable body line 15, column 29: operator outside the callable-source fragment"
       },
       "impl_hash": "c1b40fe6f844ade82f62c61c2e140980cca551294bac051a9e42cea871e20491",
       "package": "packages/bootstrap_spg_framing",
@@ -3765,7 +3765,7 @@
     },
     {
       "callable_probe": {
-        "diagnostic": "callable body line 7, column 17: expression outside the callable-source fragment"
+        "diagnostic": "callable body line 7, column 44: operator outside the callable-source fragment"
       },
       "impl_hash": "d74cc35d3f9fd456f7b22395c5c273a73a082250aef8b1162da4ff2199bb75bc",
       "package": "packages/bootstrap_rust_compiller",
@@ -4186,8 +4186,8 @@
     {
       "impl_hash": "f27ec01958eefb6b9f4bfe21d502d8abeffcc4e9abc5a81b462fdb6bab4efc7c",
       "package": "packages/stdlib",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "f3cc4a28d37a4af343cf421eb66ff19846fcc11b032688fae443ee81e61bba0e",

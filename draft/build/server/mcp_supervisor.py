@@ -173,7 +173,9 @@ def domain(error):
 
 def tool_result(value, *, is_error=False):
     result = {"content": [{"type": "text", "text": json.dumps(value)}], "isError": is_error}
-    if not is_error:
+    if is_error:
+        result["_meta"] = {"llmlang/toolError": value}
+    else:
         result["structuredContent"] = value
     return result
 
@@ -803,8 +805,11 @@ class Supervisor:
                 "serverInfo": {"name": "llmlang-supervisor", "version": self.current_version()},
                 "capabilities": {"tools": {}, "resources": {}},
             }
-            if self.child is not None and "instructions" in self.child.server:
-                result["instructions"] = self.child.server["instructions"]
+            if self.child is not None:
+                if "instructions" in self.child.server:
+                    result["instructions"] = self.child.server["instructions"]
+                if "prompts" in self.child.server.get("capabilities", {}):
+                    result["capabilities"]["prompts"] = {}
             return result
         if self.session != "ready":
             raise RpcError({"code": -32600, "message": "Initialization required"})

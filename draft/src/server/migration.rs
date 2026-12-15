@@ -537,6 +537,58 @@ fn convert_bindings(
         .collect(), records))
 }
 
+/// MP-2. Check each rewritten stamped row against the actual destination.
+/// The manifest projection alone loses the source storage keys, especially
+/// when several historical bindings select one normalized implementation.
+fn restamped_keys(
+    source: &Tables,
+    destination: &Tables,
+    version: &str,
+    interfaces: &IdentityMap,
+    implementations: &IdentityMap,
+) -> Result<Value> {
+    let mut trace = Map::new();
+    for table in ["bindings", "exports", "structure_bindings"] {
+        let mut keys = Map::new();
+        let mut reached = BTreeSet::new();
+        for (old, row) in &source[table] {
+            let field = |name: &str| row[name].as_str()
+                .ok_or_else(|| validation(format!("missing {table} field {name}")));
+            let mut expected = row.clone();
+            expected["version_hash"] = json!(version);
+            let new = if table == "structure_bindings" {
+                let profile: llmlang_spg::structure_layout::TargetAbiProfile =
+                    serde_json::from_value(row["target_abi_profile"].clone())?;
+                profile.binding_key(version, field("structure_name")?).map_err(validation)?
+            } else {
+                let interface = mapped_identity(interfaces, field("interface_hash")?)?;
+                expected["interface_hash"] = json!(interface);
+                if table == "bindings" {
+                    expected["impl_hash"] = json!(mapped_identity(implementations, field("impl_hash")?)?);
+                    format!("{version}:{interface}:{}:{}", field("arch")?, field("os")?)
+                } else {
+                    format!("{version}:{interface}")
+                }
+            };
+            let Some((key, mapped)) = destination[table].get_key_value(&new) else {
+                return Err(validation(format!("missing mapped {table} row for {old}")));
+            };
+            if mapped != &expected {
+                return Err(validation(format!("inconsistent mapped {table} row for {old}")));
+            }
+            reached.insert(key);
+            keys.insert(old.clone(), Value::String(new));
+        }
+        if reached.len() != destination[table].len() {
+            return Err(validation(format!("untraced destination row in {table}")));
+        }
+        if !keys.is_empty() {
+            trace.insert(table.to_owned(), Value::Object(keys));
+        }
+    }
+    Ok(Value::Object(trace))
+}
+
 /// MS-4. Build the expected roots independently from the historical
 /// publication, before reading any of the new stamp's selected tuples.
 fn check_mapped_selection(
@@ -1244,6 +1296,37 @@ fn convert_package(
     .into_iter()
     .filter(|table| !program.tables[*table].is_empty())
     .collect();
+    // Report identity mappings as sorted key lists. Include unselected
+    // rows as well. A fresh verification run has no migrated predecessor
+    // and its timestamp-dependent key must stay outside the trace (MP-5).
+    let mut preserved = Map::new();
+    for &table in &unchanged_tables {
+        if program.tables[table] != candidate.tables[table] {
+            return Err(validation(format!("migration changed a preserved row in {table}")));
+        }
+        preserved.insert(table.to_owned(), json!(program.tables[table].keys().collect::<Vec<_>>()));
+    }
+    let mut discarded = Map::new();
+    for table in ["verification_obligations", "verification_runs"] {
+        if !program.tables[table].is_empty() {
+            discarded.insert(table.to_owned(), json!(program.tables[table].keys().collect::<Vec<_>>()));
+        }
+    }
+    let row_keys = json!({
+        "preserved": preserved,
+        "restamped": restamped_keys(
+            &program.tables, &candidate.tables, &new_version_hash, &interface_map, &impl_map,
+        )?,
+        "inline_imports": c_import_identities,
+        "discarded": discarded,
+    });
+    if let Some(prior) = stored.records.get(old_id).and_then(|record| record.get("row_keys")) {
+        if *prior != row_keys {
+            return Err(validation(format!(
+                "migration is not reproducible for snapshot {old_id}: row keys differ"
+            )));
+        }
+    }
     let historical_profile = if program.tables.contains_key("imports") {
         "llmlang.spg.tables.v17"
     } else if program.manifest.language_version == llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION {
@@ -1269,6 +1352,7 @@ fn convert_package(
                 .unwrap_or("run"),
         }));
     }
+    let inline_providers: BTreeSet<_> = c_import_identities.values().collect();
     for (import_hash, (library, kind)) in &migrated.legacy_native_keys {
         // MP-3: a linkage policy derived from a witness names the witness
         // record; a policy derived from the historical provider row itself
@@ -1284,7 +1368,7 @@ fn convert_package(
                     .unwrap_or_default()
             });
         import_records.push(json!({
-            "old_kind": if c_import_identities.values().any(|identity| identity == import_hash) {
+            "old_kind": if inline_providers.contains(import_hash) {
                 "c_import"
             } else {
                 "import_hash"
@@ -1308,6 +1392,7 @@ fn convert_package(
         "package_path": server.package_path(&candidate)?.strip_prefix(&server.root)
             .expect("package path below the state root"),
         "unchanged_tables": unchanged_tables,
+        "row_keys": row_keys,
         "imports": import_records,
         "functions": function_records,
         "interfaces": interface_records,
@@ -2317,13 +2402,17 @@ fn digest_file(path: &Path) -> Result<String> {
 
 /// Commit to the entry type, exact file bytes or symlink target, and the
 /// complete sorted directory inventory. Never follow links while hashing.
-fn tree_digest(path: &Path) -> Result<[u8; 32]> {
+fn tree_digest(path: &Path, sync_staged: bool) -> Result<[u8; 32]> {
     use std::os::unix::ffi::OsStrExt;
     let metadata = fs::symlink_metadata(path)?;
     let mut digest = Sha256::new();
     if metadata.is_file() {
         digest.update(b"file");
-        io::copy(&mut File::open(path)?, &mut digest)?;
+        let mut file = File::open(path)?;
+        io::copy(&mut file, &mut digest)?;
+        if sync_staged {
+            file.sync_all()?;
+        }
     } else if metadata.is_symlink() {
         digest.update(b"link");
         digest.update(fs::read_link(path)?.as_os_str().as_bytes());
@@ -2336,7 +2425,10 @@ fn tree_digest(path: &Path) -> Result<[u8; 32]> {
         for name in names {
             digest.update((name.as_bytes().len() as u64).to_be_bytes());
             digest.update(name.as_bytes());
-            digest.update(tree_digest(&path.join(name))?);
+            digest.update(tree_digest(&path.join(name), sync_staged)?);
+        }
+        if sync_staged {
+            File::open(path)?.sync_all()?;
         }
     } else {
         return Err(validation("unexpected migration artifact type"));
@@ -2350,8 +2442,11 @@ fn tree_digest(path: &Path) -> Result<[u8; 32]> {
 fn migration_journal(staging: &Path) -> Result<Value> {
     let mut digests = BTreeMap::new();
     for artifact in ARTIFACTS {
-        digests.insert(artifact, tree_digest(&staging.join(artifact))?);
+        // Sync copied files and their containing directories bottom-up
+        // before making the journal durable. Replay only reads them.
+        digests.insert(artifact, tree_digest(&staging.join(artifact), true)?);
     }
+    File::open(staging)?.sync_all()?;
     Ok(json!({
         "kind": JOURNAL_KIND, "staging": STAGING_DIR,
         "artifacts": ARTIFACTS, "digests": digests,
@@ -2371,11 +2466,17 @@ fn journal_and_swap(server: &Server) -> Result<()> {
     // AT-6: the journal names the staging directory and the artifacts of the
     // swap; it is written and synced before the first swap rename.
     let document = migration_journal(&staging)?;
+    #[cfg(test)]
+    crate::transaction_tests::exit_after("migration-staged");
     write_atomic(&journal, &document)?;
+    #[cfg(test)]
+    crate::transaction_tests::exit_after("migration-journal");
     let previous = root.join("packages.previous");
     let swapped = (|| -> Result<()> {
         fs::rename(root.join("packages"), &previous)?;
         File::open(&root)?.sync_all()?;
+        #[cfg(test)]
+        crate::transaction_tests::exit_after("migration-previous");
         // The fixed sequence of AT-7. The staged tree was verified before the
         // journal was written, so an interruption rolls forward (AT-8).
         swap_staged_tree(&staging, &root, &document)
@@ -2386,12 +2487,31 @@ fn journal_and_swap(server: &Server) -> Result<()> {
         let _ = replay_journal(&root);
         return Err(error);
     }
-    fs::remove_dir_all(&previous)?;
-    fs::remove_file(&journal)?;
-    File::open(&root)?.sync_all()?;
-    // The scratch tree is empty after the swap; a completed run leaves no
-    // staging directory behind.
-    let _ = fs::remove_dir(&staging);
+    finish_journal(&root)
+}
+
+/// A completed swap and a recovered one have the same cleanup boundary.
+/// Keep the journal until all scratch paths have been removed and the
+/// removal is durable. Repeating a partially completed cleanup is safe.
+fn finish_journal(root: &Path) -> Result<()> {
+    let previous = root.join("packages.previous");
+    if previous.try_exists()? {
+        fs::remove_dir_all(previous)?;
+        #[cfg(test)]
+        crate::transaction_tests::exit_after("migration-retired");
+    }
+    let staging = root.join(STAGING_DIR);
+    if staging.try_exists()? {
+        fs::remove_dir_all(staging)?;
+        #[cfg(test)]
+        crate::transaction_tests::exit_after("migration-clean");
+    }
+    let directory = File::open(root)?;
+    directory.sync_all()?;
+    fs::remove_file(root.join(JOURNAL_FILE))?;
+    directory.sync_all()?;
+    #[cfg(test)]
+    crate::transaction_tests::exit_after("migration-complete");
     Ok(())
 }
 
@@ -2410,7 +2530,7 @@ fn swap_staged_tree(staging: &Path, root: &Path, document: &Value) -> Result<()>
         } else {
             &installed
         };
-        if document["digests"][artifact] != json!(tree_digest(source)?) {
+        if document["digests"][artifact] != json!(tree_digest(source, false)?) {
             return Err(validation(format!("migration artifact digest mismatch: {artifact}")));
         }
     }
@@ -2418,6 +2538,8 @@ fn swap_staged_tree(staging: &Path, root: &Path, document: &Value) -> Result<()>
         fs::rename(staging.join(artifact), root.join(artifact))?;
         File::open(root)?.sync_all()?;
         File::open(staging)?.sync_all()?;
+        #[cfg(test)]
+        crate::transaction_tests::exit_after(artifact);
     }
     Ok(())
 }
@@ -2445,13 +2567,8 @@ pub(super) fn replay_journal(root: &Path) -> Result<()> {
         let staging = root.join(STAGING_DIR);
         if previous.try_exists()? {
             swap_staged_tree(&staging, root, &document)?;
-            fs::remove_dir_all(&previous)?;
-        } else if staging.try_exists()? {
-            fs::remove_dir_all(&staging)?;
         }
-        fs::remove_file(&journal)?;
-        File::open(root)?.sync_all()?;
-        Ok(())
+        finish_journal(root)
     };
     replay()
         .map_err(|error| conflict(format!("migration journal cannot be replayed: {}", error.message)))

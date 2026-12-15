@@ -175,6 +175,8 @@ impl Server {
             }
             File::open(&staged)?.sync_all()?;
             File::open(&self.root)?.sync_all()?;
+            #[cfg(test)]
+            crate::transaction_tests::exit_after("publication-staged");
 
             run_timing::measure("mcp-stage", &phase("write pending journal"), || {
                 self.storage.save_pending(PendingCommit {
@@ -189,6 +191,8 @@ impl Server {
 
         // An exchange puts the predecessor at the staging path. Its ID
         // distinguishes pre- and post-switch interruptions on recovery.
+        #[cfg(test)]
+        crate::transaction_tests::exit_after("publication-journal");
         let switched = run_timing::measure("mcp-stage", &phase("publish package"), || {
             if replacing {
                 exchange(&staged, path).map_err(ServerError::from)
@@ -200,6 +204,8 @@ impl Server {
             self.clear_pending()?;
             return Err(error);
         }
+        #[cfg(test)]
+        crate::transaction_tests::exit_after("publication-switched");
         // Roll the directory back if the new catalog cannot be persisted.
         // Leave the journal available until rollback is complete.
         let parent = path
@@ -233,6 +239,8 @@ impl Server {
             self.clear_pending()?;
             return Err(error);
         }
+        #[cfg(test)]
+        crate::transaction_tests::exit_after("publication-stored");
         self.state = next;
         self.body_index = index;
         if replacing {

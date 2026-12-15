@@ -216,7 +216,7 @@ async function loadInspection() {
     if (loadingCatalog) {
       const {packages} = await requestInspection({}, bearer);
       const choices = packages.map((entry) => option(
-        `${entry.name} ${entry.version} · ${entry.snapshot_id.slice(0, 12)}`,
+        `${entry.name}${entry.version ? ` ${entry.version}` : ""} · ${entry.snapshot_id.slice(0, 12)}`,
         entry.snapshot_id,
       ));
       if (!choices.length) {

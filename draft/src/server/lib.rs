@@ -29,6 +29,8 @@ mod generic_arithmetic;
 mod graph_validation;
 mod inspection;
 mod live_publication;
+#[cfg(test)]
+mod transaction_tests;
 pub mod bootstrap;
 mod parameter_discovery;
 mod native;
@@ -719,7 +721,7 @@ impl Server {
         workspace.program.tables = package.tables;
         run_timing::measure("mcp-stage", "apply_change_set/validate edited program", || {
             self.validate_edit(&mut workspace.program)
-        })?;
+        }).map_err(|error| dependency_upgrade::with_verified_selection(self, &workspace, error))?;
         let diagnostics = run_timing::measure(
             "mcp-stage", "apply_change_set/staged duplicate discovery", || {
                 Self::staged_duplicate_diagnostics(
@@ -866,6 +868,21 @@ impl Server {
                     continue;
                 }
                 for (key, row) in rows {
+                    if program.unified && table == "imports" {
+                        // Only the structural key is shared. Each owner was
+                        // admitted separately. Package pins and native version
+                        // constraints resolve in the owning closure, including
+                        // when two packages declare the same key.
+                        package.tables.get_mut("imports").expect("unified imports")
+                            .entry(key.clone()).or_insert_with(|| {
+                                let mut slot = row.clone();
+                                if let Some(fields) = slot.as_object_mut() {
+                                    fields.remove("version");
+                                }
+                                slot
+                            });
+                        continue;
+                    }
                     let stored = package
                         .tables
                         .entry(table.clone())
@@ -1336,10 +1353,30 @@ impl Server {
         pinned_heavy_loop: Option<native::PinnedHeavyLoop<'_>>,
         #[cfg(test)] pinned_probe: Option<native::PinnedProbe<'_>>,
     ) -> Result<(native::Output, Option<String>)> {
-        self.native_output_selected(program, package, target, c_shared, runtime_profile, pinned_heavy_loop, None,
+        // Process-contract checks and internal builds must resolve declarations
+        // in the same owner scope as build_package, including unpublished roots.
+        let dependencies;
+        let selected = if program.unified {
+            let members = publication::target_members(self, program, target, c_shared)?;
+            dependencies = self.selected_providers(&members)?;
+            Some((&dependencies, members))
+        } else {
+            None
+        };
+        self.native_output_selected(program, package, target, c_shared, runtime_profile, pinned_heavy_loop, selected, None,
             #[cfg(test)]
             pinned_probe,
         )
+    }
+
+    fn selected_providers(&self, members: &publication::ClosureMembers) -> Result<BTreeMap<String, &Program>> {
+        let mut dependencies = BTreeMap::new();
+        for id in &members.providers {
+            let provider = self.state.snapshots.get(id).ok_or_else(|| missing("provider vanished"))?;
+            publication::check_revision(self, provider)?;
+            dependencies.insert(id.clone(), provider);
+        }
+        Ok(dependencies)
     }
 
     fn native_output_selected(
@@ -1351,6 +1388,7 @@ impl Server {
         runtime_profile: RuntimeProfile,
         pinned_heavy_loop: Option<native::PinnedHeavyLoop<'_>>,
         selected: Option<(&BTreeMap<String, &Program>, publication::ClosureMembers)>,
+        expected_native: Option<&Vec<Value>>,
         #[cfg(test)] pinned_probe: Option<native::PinnedProbe<'_>>,
     ) -> Result<(native::Output, Option<String>)> {
         #[cfg(test)]
@@ -1405,6 +1443,7 @@ impl Server {
         let (owners, bindings) = if let Some((dependencies, members)) = selected {
             let mut catalog = self.selected_catalogs(program, dependencies)?;
             catalog.package_links = members.links;
+            catalog.foreign = Some(members.foreign);
             (Self::selected_owners(program, package, dependencies)?, catalog)
         } else {
             (self.native_owners(program, package)?, self.native_catalogs(program)?)
@@ -1421,6 +1460,15 @@ impl Server {
             #[cfg(test)]
             pinned_probe,
         )?;
+        if let Some(expected) = expected_native {
+            if !program.unified {
+                return Err(invalid("expected_native_resolutions only applies to unified builds"));
+            }
+            if unified_native::receipt(&output)?.as_array() != Some(expected) {
+                return Err(ServerError::new("MissingDependency",
+                    "recorded native resolution does not match the selected artifacts or assumptions"));
+            }
+        }
         if runtime_profile == RuntimeProfile::Independent {
             output.require_independent_runtime()?;
         }
@@ -1485,7 +1533,10 @@ impl Server {
             let cleanup = native::cleanup_verification::Emission::for_target(
                 target, &output, &bindings, &owners,
             );
-            let report = self.backend_with_native_cleanup("verify", program, package, Some(roots), cleanup, proof_dependencies)?;
+            let context = unified_native::verification_context(&output)?;
+            let report = self.backend_with_native_cleanup(
+                "verify", program, package, Some(roots), cleanup, proof_dependencies, context.as_ref(),
+            )?;
             let missing_state_evidence = output.requires_state_verification
                 && ["state_construction_checks", "state_mutation_checks"].iter().all(|section| {
                     !report["report"][*section].as_array().is_some_and(|checks| !checks.is_empty())
@@ -1775,7 +1826,7 @@ impl Server {
         package: &Package,
         roots: Option<&BTreeSet<&str>>,
     ) -> Result<Value> {
-        self.backend_with_native_cleanup(action, program, package, roots, None, None)
+        self.backend_with_native_cleanup(action, program, package, roots, None, None, None)
     }
 
     fn backend_with_native_cleanup(
@@ -1786,6 +1837,7 @@ impl Server {
         roots: Option<&BTreeSet<&str>>,
         cleanup: Option<native::cleanup_verification::Emission<'_>>,
         selected: Option<&BTreeMap<String, &Program>>,
+        native_context: Option<&Value>,
     ) -> Result<Value> {
         let stats = (action == "verify" && !cache_stats::active() && cache_stats::journal_enabled())
             .then(cache_stats::Scope::start);
@@ -1806,6 +1858,12 @@ impl Server {
         };
         let key = Self::selected_generator_inputs(domain, program, roots,
             Some(&package.tables["verification_obligations"]), dependencies)?;
+        // The build's proof context is tied to the selected bytes and ABI.
+        // Workspace verification and historical inputs retain their original keys.
+        let key = match native_context {
+            Some(context) => hash(&("llmlang-native-verification-input/v1", key, context))?,
+            None => key,
+        };
         let plan = self.verification_plans.get_or_generate(key.clone(), || {
             run_timing::measure("generator", step, || {
                 self.prepare_selected_backend(action, program, package, roots, dependencies, false)
@@ -1838,8 +1896,11 @@ impl Server {
                     && imported_call.as_ref().is_none_or(|proof| !proof.covers(row))
             }).collect(),
         };
-        let result = self.check_plan(action, &plan, package, history_program, &unsupported)
+        let result = self.check_plan_in_context(action, &plan, package, history_program, &unsupported, native_context)
             .map(|mut reply| {
+                if let Some(context) = native_context {
+                    reply["verification_context"] = context.clone();
+                }
                 if let Some(proof) = provider {
                     proof.attach(&mut reply);
                 }
@@ -2584,6 +2645,23 @@ impl Server {
         history_program: Option<&Program>,
         unsupported: &[&Value],
     ) -> Result<Value> {
+        self.check_plan_in_context(action, plan, package, history_program, unsupported, None)
+    }
+
+    fn proof_directory(&self, native_context: Option<&Value>) -> Result<PathBuf> {
+        let base = self.root.join("proof-cache");
+        Ok(match native_context {
+            Some(context) => base.join("native").join(hash(context)?),
+            None => base,
+        })
+    }
+
+    fn check_plan_in_context(
+        &self, action: &str, plan: &VerificationPlan, package: &Package,
+        history_program: Option<&Program>,
+        unsupported: &[&Value], native_context: Option<&Value>,
+    ) -> Result<Value> {
+        let proof_directory = self.proof_directory(native_context)?;
         let mut platform_refusals = Vec::new();
         for premise in &plan.platform_premises {
             platform_refusals.extend(premise.refusal(package)?);
@@ -2601,7 +2679,7 @@ impl Server {
         let mut sequence_checks = plan.sequence_checks.clone();
         if !sequence_checks.is_empty() {
             self.with_z3_solver(|solver| sequence_proof::solve(
-                &mut sequence_checks, solver, &self.root.join("proof-cache"),
+                &mut sequence_checks, solver, &proof_directory,
                 &plan.request["package"]["manifest"], history.as_ref(),
             ))?;
         }
@@ -2629,7 +2707,7 @@ impl Server {
         let mut request = plan.request.clone();
         if action == "verify" {
             request["proof_cache"] = json!({
-                "directory": self.root.join("proof-cache"),
+                "directory": proof_directory,
                 "server_digest": verification_runs::server_digest()?,
             });
         }
@@ -2800,7 +2878,8 @@ impl Server {
         let workspace = self.checked_workspace(args)?;
         self.check_workspace_base(workspace)?;
         let program = &workspace.program;
-        let package = self.validate(program)?;
+        let package = self.validate(program)
+            .map_err(|error| dependency_upgrade::with_verified_selection(self, workspace, error))?;
         // The same closure check runs again on the final stamped candidate.
         run_timing::measure("mcp-stage", "verify_revision/publication gate", || {
             publication::check_revision(self, program)
@@ -2938,7 +3017,7 @@ impl Server {
                     && previous["dependency_upgrade"]["providers"]
                         != verification.response["dependency_upgrade"]["providers"]
                 {
-                    return Err(conflict("verified dependency snapshots changed before commit"));
+                    return Err(dependency_upgrade::changed_selection(program, previous, &verification.response));
                 }
             }
         }
@@ -3363,17 +3442,13 @@ impl Server {
         // A committed unified publication has already passed all-target
         // validation. Recheck its local identities and resolve only the
         // providers reached by the selected target, recursively.
-        let mut dependencies = BTreeMap::new();
+        let dependencies;
         let mut receipt = json!([]);
         let (mut package, selected) = if program.unified {
             publication::check_revision(self, program)?;
             changes::check_identities(&program.name, &program.package(), &program.selection)?;
             let members = publication::target_members(self, program, target, c_shared)?;
-            for id in &members.providers {
-                let provider = self.state.snapshots.get(id).ok_or_else(|| missing("provider vanished"))?;
-                publication::check_revision(self, provider)?;
-                dependencies.insert(id.clone(), provider);
-            }
+            dependencies = self.selected_providers(&members)?;
             receipt = members.receipt();
             (self.combine_selected(program, &dependencies)?, Some((&dependencies, members)))
         } else {
@@ -3390,9 +3465,13 @@ impl Server {
         }
         let (output, header) = self.native_output_selected(
             program, &mut package, target, c_shared, args.runtime_profile, pinned_heavy_loop, selected,
+            args.expected_native_resolutions.as_ref(),
             #[cfg(test)]
             None,
         )?;
+        let native_receipt = unified_native::receipt(&output)?;
+        let native_context = unified_native::verification_context(&output)?;
+        let shared_providers = unified_native::stage_shared(&output, area.path())?;
         let runtime = native::compile(&output, &staged, target, c_shared, args.optimize, Some(&self.root))?;
         let (executable, exports) = (output.executable, output.exports);
         if !staged.is_file() {
@@ -3440,9 +3519,20 @@ impl Server {
         // data: it never enters the artifact, the wire identity or the
         // VersionHash projection, and the same resolution replays
         // deterministically on every rebuild of the same snapshot.
-        if !output.native_resolutions.is_empty() {
-            response["native_resolutions"] =
-                serde_json::to_value(output.native_resolutions.values().collect::<Vec<_>>())?;
+        if let Some(context) = native_context {
+            response["native_resolutions"] = native_receipt;
+            response["verification_context"] = context;
+        }
+        if !shared_providers.is_empty() {
+            let mut providers = Vec::new();
+            for path in shared_providers {
+                let soname = path.file_name().unwrap().to_str().expect("ASCII native provider filename");
+                let destination = artifact.with_file_name(soname);
+                // Publish immutable companions before making their consumer visible.
+                fs::rename(&path, &destination)?;
+                providers.push(json!({"soname": soname, "artifact": destination}));
+            }
+            response["native_providers"] = json!(providers);
         }
         if let Some(runtime) = runtime {
             let soname = runtime.file_name().and_then(|name| name.to_str())
@@ -3528,6 +3618,10 @@ impl Server {
                 }
                 // If the predecessor is still live, abort the interrupted
                 // write. Staging cleanup itself may already have started.
+            } else if program.unified && self.active_unified(&program.name)?.is_some() {
+                // An exchange cannot leave an absent destination. Keep
+                // both the journal and staged contents for recovery.
+                return Err(conflict("pending unified publication is missing its live directory"));
             }
         }
         self.clear_pending()
@@ -3535,8 +3629,11 @@ impl Server {
 
     fn clear_pending(&mut self) -> Result<()> {
         let staged = self.root.join("pending-package");
-        if staged.exists() {
+        if staged.try_exists()? {
             fs::remove_dir_all(staged)?;
+            File::open(&self.root)?.sync_all()?;
+            #[cfg(test)]
+            transaction_tests::exit_after("publication-retired");
         }
         self.storage.clear_pending()
     }
@@ -4049,6 +4146,8 @@ struct Build {
     snapshot_id: String,
     #[serde(default, deserialize_with = "present_build_option")]
     expected_dependencies: Option<Vec<Value>>,
+    #[serde(default, deserialize_with = "present_build_option")]
+    expected_native_resolutions: Option<Vec<Value>>,
     target: String,
     #[serde(default)]
     artifact_kind: ArtifactKind,
@@ -4948,7 +5047,7 @@ mod tests {
     /// Publish a minimal unified-profile provider: one constant function
     /// bound to its entry interface. The committed snapshot lands in the
     /// server publication catalog; returns (snapshot ID, VersionHash).
-    fn publish_unified_provider(
+    pub(super) fn publish_unified_provider(
         server: &mut Server, name: &str, label: &str, result: i64,
     ) -> (String, String) {
         let workspace = server.call("create_package", json!({
@@ -5943,6 +6042,14 @@ mod tests {
     fn commit_unified_foreign_export_fixture(
         server: &mut Server, name: &str, library: &str, symbol: &str, export_symbol: &str,
     ) -> String {
+        commit_unified_foreign_export_with_policy(
+            server, name, library, symbol, export_symbol, "static_library_only",
+        )
+    }
+
+    fn commit_unified_foreign_export_with_policy(
+        server: &mut Server, name: &str, library: &str, symbol: &str, export_symbol: &str, policy: &str,
+    ) -> String {
         let workspace = server.call("create_package", json!({
             "name": name,
             "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
@@ -5953,12 +6060,12 @@ mod tests {
             "workspace_id": id, "expected_revision": 0,
             "idempotency_key": format!("{name}-declaration"),
             "operations": [
-                {"op": "put_import", "library": library, "type": "static_library_only"},
+                {"op": "put_import", "library": library, "type": policy},
                 {"op": "set_version", "version": "1", "expected_version": null},
                 {"op": "put_contract", "id": "plain", "rules": []},
                 {"op": "put_function", "id": "foreign", "signature": "(value: I32) -> I32",
                  "canonical_body": {"foreign": {"library": library,
-                     "type": "static_library_only", "symbol": symbol,
+                     "type": policy, "symbol": symbol,
                      "callingConvention": "C"}},
                  "provided_contract": {"local": "plain"}},
                 {"op": "put_interface", "signature": "(value: I32) -> I32", "id": "api", "name": format!("{name}.foreign"),
@@ -6084,6 +6191,130 @@ mod tests {
         assert!(receipt.get("path").is_none());
     }
 
+    #[cfg(all(target_os = "linux", target_arch = "x86_64", target_env = "gnu"))]
+    #[test]
+    fn unified_shared_provider_is_bound_to_the_checked_companion_without_archive_fallback() {
+        let state = private_state_directory();
+        let fixtures = tempfile::tempdir().unwrap();
+        let library = "llmlang_dynamic_fixture";
+        let symbol = "llmlang_dynamic_multiply";
+        let archive = static_archive_fixture(fixtures.path(), library, symbol, "return -1;");
+        install_staged_archive(state.path(), "linux-x86_64", &archive);
+        let source = fixtures.path().join("shared.c");
+        let so = state.path().join("native-libraries/linux-x86_64").join(format!("lib{library}.so"));
+        let compile = |definition: &str| {
+            fs::write(&source, definition).unwrap();
+            let status = std::process::Command::new("cc").args(["-shared", "-fPIC"])
+                .arg(&source).arg("-o").arg(&so).status().unwrap();
+            assert!(status.success());
+        };
+        let mut server = Server::open(state.path()).unwrap();
+        let snapshot = commit_unified_foreign_export_with_policy(&mut server,
+            "dynamic_fixture", library, symbol, "llmlang_c_multiply", "shared_library_first");
+        let args = json!({"snapshot_id": snapshot, "target": "linux-x86_64", "artifact_kind": "c_shared"});
+        for bad in ["int other(int x) { return x; }", "int llmlang_dynamic_multiply = 7;"] {
+            compile(bad);
+            let error = server.call("build_package", args.clone()).unwrap_err();
+            assert_eq!(error.code, "BuildFailed");
+            assert!(error.message.contains("does not define function"), "{error}");
+        }
+        compile("extern int missing_native_helper(int);\n\
+            int llmlang_dynamic_multiply(int x) { return missing_native_helper(x); }");
+        let error = server.call("build_package", args.clone()).unwrap_err();
+        assert_eq!(error.code, "BuildFailed");
+        assert!(error.message.contains("cannot link staged shared native artifact"), "{error}");
+        compile("#include <errno.h>\n__attribute__((constructor)) static void init(void) { errno = 99; }\n\
+            int llmlang_dynamic_multiply(int x) { return 7 * x; }");
+        let expected = verification_runs::file_digest(&so).unwrap();
+        let built = server.call("build_package", args).unwrap();
+        let selected = &built["native_resolutions"][0];
+        assert_eq!(selected["linkage"], "shared");
+        assert_eq!(selected["identity"], expected);
+        let provider = &built["native_providers"][0];
+        assert_eq!(provider["soname"], unified_native::shared_filename(&expected));
+        let copy = Path::new(provider["artifact"].as_str().unwrap());
+        assert_eq!(verification_runs::file_digest(copy).unwrap(), expected);
+        fs::remove_file(so).unwrap();
+        // Relocate the consumer and the checked companion together. No source
+        // directory, search path, archive or original provider is required.
+        let relocated = fixtures.path().join("relocated");
+        fs::create_dir(&relocated).unwrap();
+        let library = relocated.join("libclient.so");
+        fs::copy(built["artifact"].as_str().unwrap(), &library).unwrap();
+        fs::copy(copy, relocated.join(copy.file_name().unwrap())).unwrap();
+        let client = relocated.join("client");
+        fs::write(&source, "#include <errno.h>\nextern int llmlang_c_multiply(int);\n\
+            int main(void) { errno = 17; return llmlang_c_multiply(6) != 42 || errno != 17 \
+                || llmlang_c_multiply(3) != 21 || errno != 17; }").unwrap();
+        assert!(std::process::Command::new("cc").arg(&source).arg(&library)
+            .arg("-o").arg(&client).status().unwrap().success());
+        let run = std::process::Command::new(&client).current_dir(fixtures.path()).output().unwrap();
+        assert!(run.status.success(), "{}", String::from_utf8_lossy(&run.stderr));
+    }
+
+    #[test]
+    fn unified_transitive_foreign_import_uses_the_declaring_packages_slot() {
+        let state = private_state_directory();
+        let fixtures = tempfile::tempdir().unwrap();
+        let mut server = Server::open(state.path()).unwrap();
+        let library = "llmlang_private_math";
+        let archive = static_archive_fixture(fixtures.path(), library, "triple", "return 3 * value;");
+        install_staged_archive(state.path(), "linux-x86_64", &archive);
+        let vendor = commit_unified_foreign_export_fixture(&mut server, "vendor", library, "triple", "llmlang_c_triple");
+        let version = Server::unified_version_hash(&server.state.snapshots[&vendor]).unwrap().to_owned();
+        let client = server.call("create_package", json!({
+            "name": "client", "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = &client["workspace_id"];
+        let requirements = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0, "idempotency_key": "requirement",
+            "operations": [
+                {"op":"put_import","library":"vendor","type":"native_package","version":version},
+                {"op":"put_import","library":library,"type":"static_library_only","version":"unavailable"},
+                {"op":"put_contract","id":"plain","rules":[]},
+                {"op":"put_interface","signature":"(value: I32) -> I32","id":"requirement",
+                 "name":"vendor.foreign","public_contract":{"local":"plain"}}
+            ],
+        })).unwrap();
+        let contract = &requirements["identities"]["plain"];
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id":id, "expected_revision":requirements["revision"], "idempotency_key":"caller",
+            "operations":[
+                {"op":"put_function","id":"main","signature":"() -> ExitStatus",
+                 "canonical_body":"{ return vendor::foreign(7i32); }","provided_contract":contract,
+                 "arch":"x86_64","os":"linux"},
+                {"op":"put_interface","signature":"() -> ExitStatus","id":"entry",
+                 "name":"client.main","public_contract":contract},
+                {"op":"bind","interface":{"local":"entry"},"implementation":{"local":"main"},
+                 "expected_implementation":null,"arch":"x86_64","os":"linux"},
+                {"op":"set_entry_point","implementation":{"local":"main"},"expected_implementation":null}
+            ],
+        })).unwrap();
+        let scope = json!({"workspace_id":id,"expected_revision":staged["revision"]});
+        let program = &server.state.workspaces[id.as_str().unwrap()].program;
+        let members = publication::target_members(&server, program, native::LINUX_X86_64, false).unwrap();
+        let package = server.combine_selected(program, &server.selected_providers(&members).unwrap()).unwrap();
+        server.check_graph(program, &package).unwrap();
+        let (implementation, slot) = members.foreign.iter().next().unwrap();
+        assert_eq!(members.foreign.len(), 1);
+        assert_eq!(slot.slot.version, None);
+        let row = &package.tables["functions"][implementation];
+        let resolve = |scope| unified_native::resolve_scoped_declaration(
+            &package, row, native::LINUX_X86_64, Some(state.path()), scope,
+        );
+        assert_eq!(resolve(None).unwrap_err().code, "BuildFailed");
+        let (_, receipt) = resolve(Some(slot)).unwrap();
+        assert_eq!(receipt.owners, BTreeMap::from([("vendor".into(), vendor)]));
+        assert_eq!(receipt.identity, verification_runs::file_digest(&archive).unwrap());
+        // Resolution does not prove a linked foreign implementation. Keep the
+        // scalar dependency gate closed for this unsupported call boundary.
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], false, "{verified}");
+        assert_eq!(verified["dependency_upgrade"]["failures"][0]["qualified_interface"], "vendor.foreign");
+        assert_eq!(server.call("commit_workspace", scope).unwrap_err().code, "VerificationFailed");
+    }
+
     /// The build receipt records the exact resolved native artifact and the
     /// resolution replays reproducibly (plan item 054): the receipt carries
     /// the artifact identity, provenance, actual linkage, resolved slot and
@@ -6104,7 +6335,9 @@ mod tests {
         let args = json!({"snapshot_id": snapshot, "target": "linux-x86_64",
             "artifact_kind": "c_shared"});
         let first = server.call("build_package", args.clone()).unwrap();
-        let second = server.call("build_package", args).unwrap();
+        let mut replay = args.clone();
+        replay["expected_native_resolutions"] = first["native_resolutions"].clone();
+        let second = server.call("build_package", replay.clone()).unwrap();
 
         // The resolved artifact fields: the exact slot, the actual linkage,
         // the content-hash artifact identity, its provenance and the computed
@@ -6113,6 +6346,10 @@ mod tests {
         assert_eq!(resolutions.len(), 1, "{first}");
         let resolution = &resolutions[0];
         assert_eq!(resolution["library"], "llmlang_receipt_math", "{first}");
+        assert_eq!(resolution["owners"], json!({"unified_receipt": snapshot}));
+        let declaration = server.state.snapshots[&snapshot].tables["functions"].values().next().unwrap();
+        assert_eq!(resolution["impl_hash"], declaration["impl_hash"]);
+        assert_eq!(resolution["assumed_contract_hash"], declaration["provided_contract_hash"]);
         assert_eq!(resolution["type"], "static_library_only", "{first}");
         assert_eq!(resolution["symbol"], "llmlang_receipt_triple", "{first}");
         assert_eq!(resolution["abi"], "linux-x86_64-sysv", "{first}");
@@ -6136,9 +6373,33 @@ mod tests {
 
         // The resolution replays: the repeated build records the identical
         // resolved artifacts, linkage and dependency fields.
-        for field in ["native_imports", "native_resolutions", "resolved_dependencies"] {
+        assert_eq!(first["verification_context"]["foreign_assumptions"], "ASSUMED");
+        assert_eq!(first["verification_context"]["native_resolutions_digest"],
+            hash(&first["native_resolutions"]).unwrap());
+        for field in ["native_imports", "native_resolutions", "verification_context", "resolved_dependencies"] {
             assert_eq!(first[field], second[field], "{field} of {first} vs {second}");
         }
+        for field in ["identity", "impl_hash", "assumed_contract_hash", "owners", "symbol", "contract",
+            "linkage", "provenance", "version"] {
+            let mut changed = replay.clone();
+            changed["expected_native_resolutions"][0][field] = json!("changed");
+            let error = server.call("build_package", changed).unwrap_err();
+            assert_eq!(error.code, "MissingDependency", "{field}: {error}");
+        }
+        let published = Path::new(first["artifact"].as_str().unwrap());
+        let before = verification_runs::file_digest(published).unwrap();
+        let replacement = static_archive_fixture(fixtures.path(), "llmlang_receipt_math",
+            "llmlang_receipt_triple", "return value * 4;");
+        install_staged_archive(state.path(), "linux-x86_64", &replacement);
+        assert_eq!(server.call("build_package", replay).unwrap_err().code, "MissingDependency");
+        assert_eq!(verification_runs::file_digest(published).unwrap(), before);
+        let rebuilt = server.call("build_package", args).unwrap();
+        assert_ne!(rebuilt["native_resolutions"][0]["identity"], identity);
+        assert_ne!(rebuilt["verification_context"], first["verification_context"]);
+        let directory = |result: &Value| server.proof_directory(Some(&result["verification_context"])).unwrap();
+        assert_ne!(directory(&first), directory(&rebuilt));
+        assert_eq!(directory(&first), directory(&second));
+        assert_eq!(server.proof_directory(None).unwrap(), state.path().join("proof-cache"));
     }
 
     /// The two-target vertical (plan item 055): one unified package carries

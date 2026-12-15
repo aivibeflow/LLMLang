@@ -8,11 +8,15 @@
 
 use super::*;
 use llmlang_spg::canonical_ast::PackageCall;
-use llmlang_spg::unified_imports::{from_rows, ImportType};
+use llmlang_spg::unified_imports::{from_rows, Import as PackageImport, ImportType};
 
 /// Visit occurrences, not just distinct pins. The canonical-body JSON pointer
 /// remains deterministic when two call sites have identical requirements.
-pub(super) fn sites(node: &Value, path: &str, result: &mut Vec<(String, PackageCall)>) -> Result<()> {
+pub(super) fn sites(
+    node: &Value,
+    path: &str,
+    result: &mut Vec<(String, PackageCall)>,
+) -> Result<()> {
     match node {
         Value::Object(fields) => {
             if node["kind"] == "syscall_adapter" {
@@ -244,6 +248,254 @@ fn caller_targets(owner: &Program) -> Result<BTreeMap<String, BTreeSet<native::T
     Ok(targets)
 }
 
+fn previous_providers<'a>(server: &'a Server, previous: &str) -> &'a Value {
+    server
+        .state
+        .workspaces
+        .values()
+        .find(|workspace| workspace.committed.as_deref() == Some(previous))
+        .and_then(|workspace| workspace.reports.get(&workspace.revision))
+        .map(|report| &report["dependency_upgrade"]["providers"])
+        .unwrap_or(&Value::Null)
+}
+
+/// Resolution precedes ordinary verification. Report the exact rejected
+/// edge while the resolver still has its owner and path. A different live
+/// snapshot is diagnostic context only, never a candidate or proof input.
+pub(super) fn unresolved(
+    server: &Server,
+    owner: &Program,
+    import: &PackageImport,
+    path: &[String],
+    error: ServerError,
+) -> ServerError {
+    let slot = import.library.as_str();
+    let active = server.active_unified(slot).ok().flatten();
+    let published = server.active_unified(&owner.name).ok().flatten();
+    let previous = published
+        .map(|(id, _)| &previous_providers(server, id)[slot])
+        .unwrap_or(&Value::Null);
+    let pin = published
+        .and_then(|(_, base)| base.tables["imports"].get(&import.key()))
+        .and_then(|row| row["version"].as_str());
+    let detail = json!({
+        "obligation": "resolve_dependency",
+        "dependency_path": format!("{} -> {slot}", path.join(" -> ")),
+        "previous_version": previous["version_hash"].as_str().or(pin),
+        "previous_snapshot_id": previous["snapshot_id"],
+        "candidate_version": import.version, "candidate_snapshot_id": null,
+        "active_version": active.and_then(|(_, program)| Server::unified_version_hash(program).ok()),
+        "active_snapshot_id": active.map(|(id, _)| id),
+    });
+    rejected_calls(owner, slot, None, detail, error)
+}
+
+/// Prototype changes are rejected by graph membership, before the
+/// contract gate runs. Preserve that rejection and identify only the
+/// selected public interface, never a similarly named historical one.
+pub(super) fn rejected_prototype(
+    owner: &Program,
+    reference: &PackageCall,
+    id: &str,
+    provider: &Program,
+    error: ServerError,
+) -> ServerError {
+    if !owner.unified || !provider.unified {
+        return error;
+    }
+    let catalog = Server::native_catalog(provider).ok();
+    let pin = catalog
+        .as_ref()
+        .and_then(|catalog| catalog.get(&reference.qualified_interface))
+        .map(|binding| &binding.pin);
+    let detail = json!({
+        "obligation": "resolve_interface_and_target",
+        "previous_version": null, "previous_snapshot_id": null,
+        "candidate_version": Server::unified_version_hash(provider).ok(),
+        "candidate_snapshot_id": id,
+        "candidate_interface_hash": pin.map(|pin| &pin.interface_hash),
+        "candidate_contract_hash": pin.map(|pin| &pin.required_contract_hash),
+        "candidate_function_signature_hash": pin.map(|pin|
+            &provider.tables["interfaces"][&pin.interface_hash]["function_signature_hash"]),
+    });
+    rejected_calls(
+        owner,
+        &reference.package_slot,
+        Some(reference),
+        detail,
+        error,
+    )
+}
+
+fn rejected_slot(owner: &Program, slot: &str, error: &ServerError) -> Value {
+    json!({
+        "status": "REJECTED", "code": error.code, "message": error.message,
+        "package_slot": slot, "caller_package": owner.name,
+        "caller_impl_hash": null, "call_site": null, "target": null,
+        "qualified_interface": null, "required_interface_hash": null,
+        "required_contract_hash": null, "function_signature_hash": null,
+        "candidate_interface_hash": null, "candidate_contract_hash": null,
+        "assumptions": [],
+    })
+}
+
+fn rejected_calls(
+    owner: &Program,
+    slot: &str,
+    reference: Option<&PackageCall>,
+    context: Value,
+    error: ServerError,
+) -> ServerError {
+    let mut detail = rejected_slot(owner, slot, &error);
+    detail
+        .as_object_mut()
+        .unwrap()
+        .extend(context.as_object().unwrap().clone());
+    let mut failures = Vec::new();
+    // These local tables may themselves be awaiting validation. Preserve
+    // the original resolver error even when no call can be identified.
+    if let Ok(targets) = caller_targets(owner) {
+        for (caller, row) in &owner.tables["functions"] {
+            let mut calls = Vec::new();
+            if sites(&row["canonical_body"], "/canonical_body", &mut calls).is_err() {
+                continue;
+            }
+            let Ok(scope) = llmlang_spg::target_scope(row) else {
+                continue;
+            };
+            for (site, call) in calls.into_iter().filter(|(_, call)| {
+                call.package_slot == slot && reference.is_none_or(|pin| pin == call)
+            }) {
+                let mut failure = detail.clone();
+                failure["caller_impl_hash"] = json!(caller);
+                failure["call_site"] = json!(site);
+                failure["qualified_interface"] = json!(call.qualified_interface);
+                failure["required_interface_hash"] = json!(call.required_interface_hash);
+                failure["required_contract_hash"] = json!(call.required_contract_hash);
+                failure["function_signature_hash"] = json!(call.function_signature_hash);
+                for &target in llmlang_spg::BUILD_TARGETS {
+                    if llmlang_spg::target_matches(scope, target)
+                        && targets
+                            .get(caller)
+                            .is_none_or(|supported| supported.contains(&target))
+                    {
+                        failure["target"] = json!({"arch":target.0, "os":target.1});
+                        failures.push(failure.clone());
+                    }
+                }
+            }
+        }
+    }
+    if failures.is_empty() {
+        failures.push(detail);
+    }
+    let gate = json!({
+        "ok": false, "providers": {}, "checks": [], "failures": failures, "message": error.message,
+    });
+    error.with_verification(json!({"dependency_upgrade": gate}))
+}
+
+/// An unpublished draft may have a successful verify but no committed
+/// report. Use that exact selection for diagnostics, even after the
+/// provider has been retired. Never infer a snapshot from a VersionHash.
+pub(super) fn with_verified_selection(
+    server: &Server,
+    workspace: &Workspace,
+    mut error: ServerError,
+) -> ServerError {
+    let Some(failures) = error
+        .verification
+        .as_mut()
+        .and_then(|value| value.get_mut("dependency_upgrade"))
+        .and_then(|gate| gate.get_mut("failures"))
+        .and_then(Value::as_array_mut)
+    else {
+        return error;
+    };
+    let providers = workspace
+        .reports
+        .get(&workspace.revision)
+        .filter(|report| report["report"]["ok"] == true)
+        .map(|report| &report["dependency_upgrade"]["providers"])
+        .unwrap_or_else(|| previous_providers(server, &workspace.base_snapshot));
+    // Imported packages need not have a local verification report. The
+    // committed import still gives an exact version, never a snapshot.
+    let pins = server
+        .state
+        .snapshots
+        .get(&workspace.base_snapshot)
+        .and_then(|base| native_pins(base).ok());
+    for row in failures {
+        let Some(slot) = row["package_slot"].as_str() else {
+            continue;
+        };
+        let prior = &providers[slot];
+        if prior["snapshot_id"].is_string() {
+            row["previous_version"] = prior["version_hash"].clone();
+            row["previous_snapshot_id"] = prior["snapshot_id"].clone();
+        } else if row["caller_package"] == workspace.program.name
+            && row["previous_version"].is_null()
+        {
+            row["previous_version"] = json!(pins.as_ref().and_then(|pins| pins.get(slot)));
+        }
+    }
+    error
+}
+
+/// Commit must reject a changed selection even if its fresh proofs pass.
+/// Keep any proof failures, or identify each changed slot that now needs
+/// an explicit verify, including a transitive import with no call sites.
+pub(super) fn changed_selection(owner: &Program, previous: &Value, current: &Value) -> ServerError {
+    let error = conflict("verified dependency snapshots changed before commit");
+    let before = &previous["dependency_upgrade"]["providers"];
+    let mut gate = current["dependency_upgrade"].clone();
+    let after = &gate["providers"];
+    let mut failures = gate["failures"].as_array().cloned().unwrap_or_default();
+    let slots: BTreeSet<_> = [before, after]
+        .into_iter()
+        .filter_map(Value::as_object)
+        .flat_map(|map| map.keys())
+        .filter(|slot| before[*slot] != after[*slot])
+        .collect();
+    for slot in slots {
+        if failures
+            .iter()
+            .any(|row| row["package_slot"].as_str() == Some(slot.as_str()))
+        {
+            continue;
+        }
+        let mut sites: Vec<_> = gate["checks"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter(|row| row["package_slot"].as_str() == Some(slot.as_str()))
+            .cloned()
+            .collect();
+        if sites.is_empty() {
+            sites.push(rejected_slot(owner, slot, &error));
+        }
+        for mut row in sites {
+            row["status"] = json!("REJECTED");
+            row["code"] = json!(error.code);
+            row["message"] = json!(error.message);
+            row["obligation"] = json!("reverify_dependency_selection");
+            row["candidate_version"] = after[slot]["version_hash"].clone();
+            row["candidate_snapshot_id"] = after[slot]["snapshot_id"].clone();
+            failures.push(row);
+        }
+    }
+    for row in &mut failures {
+        let slot = row["package_slot"].as_str().unwrap_or_default();
+        let prior = &before[slot];
+        row["previous_version"] = prior["version_hash"].clone();
+        row["previous_snapshot_id"] = prior["snapshot_id"].clone();
+    }
+    gate["ok"] = json!(false);
+    gate["message"] = json!(error.message);
+    gate["failures"] = Value::Array(failures);
+    error.with_verification(json!({"dependency_upgrade": gate}))
+}
+
 struct Gate<'a> {
     server: &'a Server,
     previous: &'a str,
@@ -392,9 +644,26 @@ impl Gate<'_> {
                         }
                         Ok(())
                     })();
+                    // Report the selected prototype even when binding or
+                    // signature compatibility fails. Diagnostic fields
+                    // stay outside the verified context preimage.
+                    if let Some(binding) = binding {
+                        check["candidate_function_signature_hash"] = provider.tables["interfaces"]
+                            [&binding.pin.interface_hash]["function_signature_hash"]
+                            .clone();
+                    }
                     // Prior selections are diagnostics, never proof premises.
                     let old = &self.previous_providers[slot];
-                    check["previous_version"] = if incoming_only || old["version_hash"].is_null() {
+                    check["previous_version"] = if incoming_only {
+                        // Reactivating a retired pin replaces the current
+                        // provider, whose version can differ from the pin.
+                        json!(self
+                            .server
+                            .state
+                            .snapshots
+                            .get(self.previous)
+                            .and_then(|provider| Server::unified_version_hash(provider).ok()))
+                    } else if old["version_hash"].is_null() {
                         json!(before.get(slot))
                     } else {
                         old["version_hash"].clone()
@@ -428,14 +697,7 @@ pub(super) fn check(server: &Server, program: &Program, previous: &str) -> Resul
         return Ok(None);
     }
     let base = server.state.snapshots.get(previous);
-    let previous_providers = server
-        .state
-        .workspaces
-        .values()
-        .find(|workspace| workspace.committed.as_deref() == Some(previous))
-        .and_then(|workspace| workspace.reports.get(&workspace.revision))
-        .map(|report| &report["dependency_upgrade"]["providers"])
-        .unwrap_or(&Value::Null);
+    let previous_providers = previous_providers(server, previous);
     let dependencies = server.resolve_unified_dependencies(program)?;
     let mut selected = BTreeMap::new();
     let mut providers = json!({});
@@ -455,7 +717,9 @@ pub(super) fn check(server: &Server, program: &Program, previous: &str) -> Resul
     };
     gate.check_owner(program, base, &selected, false)?;
     for &provider in dependencies.values() {
-        gate.check_owner(provider, Some(provider), &selected, false)?;
+        // A transitive provider's current imports describe this candidate,
+        // not an earlier selection. Only a retained report can supply it.
+        gate.check_owner(provider, None, &selected, false)?;
     }
     // A stable pin can change its effective graph without changing
     // importer bytes. Also cover reactivation of a previously missing
@@ -526,6 +790,24 @@ mod tests {
         body: i32,
         os: &str,
     ) -> (String, String) {
+        install_provider(
+            server,
+            "provider.value",
+            "() -> I32",
+            json!([{"kind":"ensures","predicate":public}]),
+            body,
+            os,
+        )
+    }
+
+    fn install_provider(
+        server: &mut Server,
+        name: &str,
+        signature: &str,
+        public: Value,
+        body: i32,
+        os: &str,
+    ) -> (String, String) {
         let directory = private_state_directory();
         let mut author = Server::open(directory.path()).unwrap();
         let workspace = create(&mut author, "provider");
@@ -533,11 +815,11 @@ mod tests {
             &mut author,
             &workspace,
             json!([
-                {"op":"put_contract","id":"public","rules":[{"kind":"ensures","predicate":public}]},
+                {"op":"put_contract","id":"public","rules":public},
                 {"op":"put_contract","id":"provided","rules":[{"kind":"ensures","predicate":"result == 7"}]},
-                {"op":"put_function","id":"value","signature":"() -> I32",
+                {"op":"put_function","id":"value","signature":signature,
                  "canonical_body":format!("{{ return {body}i32; }}"),"provided_contract":{"local":"provided"}},
-                {"op":"put_interface","id":"api","name":"provider.value","signature":"() -> I32",
+                {"op":"put_interface","id":"api","name":name,"signature":signature,
                  "public_contract":{"local":"public"}},
                 {"op":"bind","interface":{"local":"api"},"implementation":{"local":"value"},
                  "os":os,"expected_implementation":null},
@@ -559,14 +841,30 @@ mod tests {
     }
 
     fn stage_consumer(server: &mut Server, version: &str) -> Value {
+        stage_call(
+            server,
+            version,
+            "() -> I32",
+            "{ return provider::value(); }",
+            json!([{"kind":"ensures","predicate":"result >= 1"}]),
+        )
+    }
+
+    fn stage_call(
+        server: &mut Server,
+        version: &str,
+        signature: &str,
+        body: &str,
+        required: Value,
+    ) -> Value {
         let workspace = create(server, "consumer");
         let retained = edit(
             server,
             &workspace,
             json!([
                 {"op":"put_import","library":"provider","type":"native_package","version":version},
-                {"op":"put_contract","id":"required","rules":[{"kind":"ensures","predicate":"result >= 1"}]},
-                {"op":"put_interface","id":"required_api","name":"provider.value","signature":"() -> I32",
+                {"op":"put_contract","id":"required","rules":required},
+                {"op":"put_interface","id":"required_api","name":"provider.value","signature":signature,
                  "public_contract":{"local":"required"}},
             ]),
         );
@@ -576,7 +874,7 @@ mod tests {
             json!([
                 {"op":"put_contract","id":"plain","rules":[]},
                 {"op":"put_function","id":"caller","signature":"() -> I32 effects(suspends)",
-                 "canonical_body":"{ return provider::value(); }","provided_contract":{"local":"plain"}},
+                 "canonical_body":body,"provided_contract":{"local":"plain"}},
                 {"op":"put_interface","id":"api","name":"consumer.caller",
                  "signature":"() -> I32 effects(suspends)","public_contract":{"local":"plain"}},
                 {"op":"bind","interface":{"local":"api"},"implementation":{"local":"caller"},
@@ -614,6 +912,80 @@ mod tests {
             committed["dependency_upgrade"]["checks"][0]["candidate_snapshot_id"],
             committed["snapshot_id"]
         );
+    }
+
+    #[test]
+    fn reactivating_a_retired_pin_reports_the_replaced_version() {
+        let directory = private_state_directory();
+        let mut server = Server::open(directory.path()).unwrap();
+        let (first, original) = replace_provider(&mut server, "result >= 1", 7, "");
+        let saved = server.state.snapshots[&first].clone();
+        let staged = stage_consumer(&mut server, &original);
+        server.call("commit_workspace", scope(&staged)).unwrap();
+        let (second, changed) = replace_provider(&mut server, "result >= 5", 7, "");
+        let gate = check(&server, &saved, &second).unwrap().unwrap();
+        assert_eq!(gate["ok"], true, "{gate}");
+        let row = &gate["checks"][0];
+        assert_eq!(row["caller_package"], "consumer");
+        assert_eq!(row["previous_snapshot_id"], second);
+        assert_eq!(row["previous_version"], changed);
+        assert_eq!(row["candidate_snapshot_id"], first);
+        assert_eq!(row["candidate_version"], original);
+    }
+
+    #[test]
+    fn retired_provider_reports_the_verified_selection_without_substituting_the_live_one() {
+        let directory = private_state_directory();
+        let mut server = Server::open(directory.path()).unwrap();
+        let (first, original) = replace_provider(&mut server, "result >= 1", 7, "");
+        let staged = stage_consumer(&mut server, &original);
+        let verified = server.call("verify_workspace", scope(&staged)).unwrap();
+        assert_eq!(verified["report"]["ok"], true);
+        let (second, changed) = replace_provider(&mut server, "result >= 5", 7, "");
+        let rejected = server.call("verify_workspace", scope(&staged)).unwrap_err();
+        let commit = server.call("commit_workspace", scope(&staged)).unwrap_err();
+        assert_eq!(rejected.code, "MissingDependency");
+        assert_eq!(rejected.code, commit.code);
+        assert_eq!(rejected.verification, commit.verification);
+        let detail = rejected.verification.unwrap();
+        let failures = detail["dependency_upgrade"]["failures"].as_array().unwrap();
+        let checks = verified["dependency_upgrade"]["checks"].as_array().unwrap();
+        assert_eq!(failures.len(), llmlang_spg::BUILD_TARGETS.len());
+        assert_eq!(failures.len(), checks.len());
+        for (row, old) in failures.iter().zip(checks) {
+            assert_eq!(row["obligation"], "resolve_dependency");
+            assert_eq!(row["dependency_path"], "consumer -> provider");
+            assert_eq!(row["status"], "REJECTED");
+            assert_eq!(row["previous_snapshot_id"], first);
+            assert_eq!(row["previous_version"], original);
+            assert_eq!(row["candidate_version"], original);
+            assert_eq!(row["active_snapshot_id"], second);
+            assert_eq!(row["active_version"], changed);
+            assert!(row["candidate_snapshot_id"].is_null());
+            assert!(row["candidate_contract_hash"].is_null());
+            for key in [
+                "package_slot",
+                "caller_package",
+                "caller_impl_hash",
+                "call_site",
+                "target",
+                "qualified_interface",
+                "required_interface_hash",
+                "required_contract_hash",
+                "function_signature_hash",
+            ] {
+                assert_eq!(row[key], old[key], "{key}");
+            }
+        }
+        assert!(server.active_unified("consumer").unwrap().is_none());
+        let repaired = edit(
+            &mut server,
+            &staged,
+            json!([
+                {"op":"put_import","library":"provider","type":"native_package","version":changed}
+            ]),
+        );
+        assert!(server.call("commit_workspace", scope(&repaired)).is_ok());
     }
 
     #[test]
@@ -680,11 +1052,30 @@ mod tests {
             ]),
         );
         let frozen = server.call("verify_workspace", scope(&dependent)).unwrap();
+        let transitive = &frozen["dependency_upgrade"]["checks"][0];
+        assert_eq!(transitive["candidate_version"], original);
+        assert!(transitive["previous_version"].is_null());
+        assert!(transitive["previous_snapshot_id"].is_null());
         assert_eq!(
             frozen["dependency_upgrade"]["providers"]["provider"]["snapshot_id"],
             first
         );
         let (second, compatible) = replace_provider(&mut server, "result >= 5", 7, "");
+        // The rejected edge belongs to consumer even though the workspace
+        // being checked only imports consumer and holds no package calls.
+        let unresolved = server
+            .call("verify_workspace", scope(&dependent))
+            .unwrap_err();
+        assert_eq!(unresolved.code, "MissingDependency");
+        let detail = unresolved.verification.unwrap();
+        let failure = &detail["dependency_upgrade"]["failures"][0];
+        assert_eq!(
+            failure["dependency_path"],
+            "dependent -> consumer -> provider"
+        );
+        assert_eq!(failure["caller_impl_hash"], *caller);
+        assert_eq!(failure["previous_snapshot_id"], first);
+        assert_eq!(failure["active_snapshot_id"], second);
         let reopened = server
             .call("open_workspace", json!({"snapshot_id":initial_id}))
             .unwrap();
@@ -723,6 +1114,38 @@ mod tests {
                 .contains("verified dependency snapshots changed"),
             "{stale}"
         );
+        assert_eq!(stale.code, "Conflict");
+        let report = stale.verification.unwrap();
+        let gate = &report["dependency_upgrade"];
+        assert_eq!(gate["ok"], false);
+        let failures = gate["failures"].as_array().unwrap();
+        // The direct import kept its VersionHash but changed snapshots.
+        // Its transitive dependency changed both.
+        let direct = failures
+            .iter()
+            .find(|row| row["package_slot"] == "consumer")
+            .unwrap();
+        assert_eq!(direct["previous_version"], initial["version_hash"]);
+        assert_eq!(direct["candidate_version"], initial["version_hash"]);
+        assert_eq!(direct["previous_snapshot_id"], initial["snapshot_id"]);
+        assert_eq!(direct["candidate_snapshot_id"], committed["snapshot_id"]);
+        assert!(direct["call_site"].is_null());
+        assert_eq!(failures.len(), llmlang_spg::BUILD_TARGETS.len() + 1);
+        for row in failures
+            .iter()
+            .filter(|row| row["package_slot"] == "provider")
+        {
+            assert_eq!(row["obligation"], "reverify_dependency_selection");
+            assert_eq!(row["caller_impl_hash"], *caller);
+            assert_eq!(row["previous_snapshot_id"], first);
+            assert_eq!(row["candidate_snapshot_id"], second);
+            assert_eq!(row["previous_version"], original);
+            assert_eq!(row["candidate_version"], compatible);
+            assert_eq!(
+                row["candidate_contract_hash"],
+                checks[0]["candidate_contract_hash"]
+            );
+        }
         let fresh = server.call("verify_workspace", scope(&dependent)).unwrap();
         let updates = &fresh["dependency_upgrade"];
         assert_eq!(updates["providers"]["provider"]["snapshot_id"], second);
@@ -783,6 +1206,224 @@ mod tests {
     }
 
     #[test]
+    fn both_apis_reject_stronger_preconditions_changed_effects_and_missing_interfaces() {
+        let unchanged = json!([{"kind":"ensures","predicate":"result >= 1"}]);
+        let ordinary = "() -> I32";
+        let unary = "(value: I32) -> I32";
+        for (case, original, candidate, name, rules) in [
+            (
+                "precondition",
+                unary,
+                unary,
+                "provider.value",
+                json!([{"kind":"requires","predicate":"value > 0"},
+                       {"kind":"ensures","predicate":"result >= 1"}]),
+            ),
+            (
+                "effect",
+                ordinary,
+                "() -> I32 effects(suspends)",
+                "provider.value",
+                unchanged.clone(),
+            ),
+            (
+                "missing",
+                ordinary,
+                ordinary,
+                "provider.other",
+                unchanged.clone(),
+            ),
+        ] {
+            let directory = private_state_directory();
+            let mut server = Server::open(directory.path()).unwrap();
+            let (old_id, old_version) = install_provider(
+                &mut server,
+                "provider.value",
+                original,
+                unchanged.clone(),
+                7,
+                "",
+            );
+            // The argument satisfies even the new precondition. Upgrade
+            // admission must still quantify over the old public domain.
+            let staged = if case == "precondition" {
+                stage_call(
+                    &mut server,
+                    &old_version,
+                    unary,
+                    "{ return provider::value(7i32); }",
+                    unchanged.clone(),
+                )
+            } else {
+                stage_consumer(&mut server, &old_version)
+            };
+            let committed = server.call("commit_workspace", scope(&staged)).unwrap();
+            let previous = committed["snapshot_id"].as_str().unwrap();
+            let before = server.state.snapshots[previous].tables.clone();
+            let reopened = server
+                .call("open_workspace", json!({"snapshot_id": previous}))
+                .unwrap();
+            // Explicitly choosing a mismatched prototype already fails
+            // during apply. Let a valid unpinned draft see its provider
+            // change so verify and commit must each check it again.
+            let draft = if case == "precondition" {
+                reopened
+            } else {
+                let draft = edit(
+                    &mut server,
+                    &reopened,
+                    json!([
+                        {"op":"put_import","library":"provider","type":"native_package"}
+                    ]),
+                );
+                let preview = server.call("verify_workspace", scope(&draft)).unwrap();
+                assert_eq!(preview["report"]["ok"], true, "{preview}");
+                draft
+            };
+            let (new_id, new_version) =
+                install_provider(&mut server, name, candidate, rules, 7, "");
+            let (draft, rejected) = if case == "precondition" {
+                let repin = edit(
+                    &mut server,
+                    &draft,
+                    json!([
+                        {"op":"put_import","library":"provider","type":"native_package","version":new_version}
+                    ]),
+                );
+                let preview = server.call("verify_workspace", scope(&repin)).unwrap();
+                assert_eq!(preview["report"]["ok"], false, "{preview}");
+                let error = server.call("commit_workspace", scope(&repin)).unwrap_err();
+                assert_eq!(error.code, "VerificationFailed");
+                assert_eq!(error.verification.unwrap()["failures"], preview["failures"]);
+                (repin, preview)
+            } else {
+                let apply = server.call("apply_change_set", json!({
+                    "workspace_id": draft["workspace_id"], "expected_revision": draft["revision"],
+                    "idempotency_key": "incompatible-repin",
+                    "operations": [
+                        {"op":"put_import","library":"provider","type":"native_package","version":new_version}
+                    ],
+                })).unwrap_err();
+                let preview = server.call("verify_workspace", scope(&draft)).unwrap_err();
+                let commit = server.call("commit_workspace", scope(&draft)).unwrap_err();
+                assert_eq!(preview.code, "ValidationFailed");
+                assert_eq!(preview.code, apply.code);
+                assert_eq!(preview.verification, apply.verification);
+                assert_eq!(preview.code, commit.code);
+                assert_eq!(preview.verification, commit.verification);
+                (draft, *preview.verification.unwrap())
+            };
+            let failures = rejected["dependency_upgrade"]["failures"]
+                .as_array()
+                .unwrap();
+            assert_eq!(failures.len(), llmlang_spg::BUILD_TARGETS.len());
+            for failure in failures {
+                assert_eq!(failure["previous_snapshot_id"], old_id);
+                assert_eq!(failure["previous_version"], old_version);
+                assert_eq!(failure["candidate_snapshot_id"], new_id);
+                assert_eq!(failure["candidate_version"], new_version);
+                assert_eq!(failure["caller_impl_hash"], staged["identities"]["caller"]);
+                assert_eq!(failure["qualified_interface"], "provider.value");
+                assert_eq!(failure["status"], "REJECTED");
+                match case {
+                    "precondition" => {
+                        assert_eq!(
+                            failure["obligation"], "caller_contract_refinement",
+                            "{failure}"
+                        );
+                        assert_ne!(
+                            failure["candidate_contract_hash"],
+                            failure["required_contract_hash"]
+                        );
+                    }
+                    "effect" => {
+                        assert_eq!(failure["obligation"], "resolve_interface_and_target");
+                        assert_eq!(
+                            failure["candidate_contract_hash"],
+                            failure["required_contract_hash"]
+                        );
+                        assert!(failure["candidate_function_signature_hash"].is_string());
+                        assert_ne!(
+                            failure["candidate_function_signature_hash"],
+                            failure["function_signature_hash"]
+                        );
+                        assert!(failure["message"]
+                            .as_str()
+                            .unwrap()
+                            .contains("differs from the caller's pinned signature"));
+                    }
+                    _ => {
+                        assert_eq!(failure["obligation"], "resolve_interface_and_target");
+                        assert!(failure["candidate_interface_hash"].is_null());
+                        assert!(failure["candidate_contract_hash"].is_null());
+                        assert!(failure["message"]
+                            .as_str()
+                            .unwrap()
+                            .contains("no matching interface prototype"));
+                    }
+                }
+            }
+            assert_eq!(
+                server.active_unified("consumer").unwrap().unwrap().0,
+                previous
+            );
+            assert_eq!(server.state.snapshots[previous].tables, before);
+            let workspace = server
+                .workspace(draft["workspace_id"].as_str().unwrap())
+                .unwrap();
+            assert!(workspace.committed.is_none());
+            assert_eq!(workspace.revision, draft["revision"].as_u64().unwrap());
+        }
+    }
+
+    #[test]
+    fn unavailable_caller_precondition_proof_blocks_verify_and_commit() {
+        let directory = private_state_directory();
+        let mut server = Server::open(directory.path()).unwrap();
+        let signature = "(value: I32) -> I32";
+        let rules = json!([
+            {"kind":"requires","predicate":"value > 0"},
+            {"kind":"ensures","predicate":"result >= 1"}
+        ]);
+        let (id, version) = install_provider(
+            &mut server,
+            "provider.value",
+            signature,
+            rules.clone(),
+            7,
+            "",
+        );
+        // The literal satisfies the guard and the public contracts match.
+        // A suspending caller still lacks an admitted scalar proof.
+        let staged = stage_call(
+            &mut server,
+            &version,
+            signature,
+            "{ return provider::value(7i32); }",
+            rules,
+        );
+        let preview = server.call("verify_workspace", scope(&staged)).unwrap();
+        assert_eq!(preview["report"]["ok"], false, "{preview}");
+        let failures = preview["failures"].as_array().unwrap();
+        assert_eq!(failures.len(), llmlang_spg::BUILD_TARGETS.len());
+        for failure in failures {
+            assert_eq!(failure["code"], "UnsupportedProfile");
+            assert_eq!(failure["obligation"], "caller_precondition");
+            assert_eq!(failure["caller_impl_hash"], staged["identities"]["caller"]);
+            assert_eq!(failure["candidate_snapshot_id"], id);
+            assert_eq!(
+                failure["required_contract_hash"],
+                failure["candidate_contract_hash"]
+            );
+            assert!(failure.get("implementation_proof").is_none());
+        }
+        let error = server.call("commit_workspace", scope(&staged)).unwrap_err();
+        assert_eq!(error.code, "VerificationFailed");
+        assert_eq!(error.verification.unwrap()["failures"], preview["failures"]);
+        assert!(server.active_unified("consumer").unwrap().is_none());
+    }
+
+    #[test]
     fn missing_non_host_binding_and_unproved_body_each_block_publication() {
         for (body, os, obligation) in [
             (7, "linux", "resolve_interface_and_target"),
@@ -806,6 +1447,10 @@ mod tests {
             }
             let rejected = server.call("commit_workspace", scope(&staged)).unwrap_err();
             assert_eq!(rejected.code, "VerificationFailed");
+            assert_eq!(
+                rejected.verification.unwrap()["failures"],
+                verified["failures"]
+            );
             assert!(server.active_unified("consumer").unwrap().is_none());
         }
     }

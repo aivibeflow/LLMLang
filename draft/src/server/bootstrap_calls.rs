@@ -127,6 +127,10 @@ fn bootstrap_call_sites_and_requirements_agree() -> Result<()> {
     )))
     .unwrap();
     let mut first = (0, 0);
+    // Admitting byte widening advances one more framing caller to its
+    // first external edge. Keep the earlier inventory independently pinned.
+    const AFTER_WIDENING: &str = "af528ad2a9d1134944965f1a5040bfc6db6fd4438b9e45e8567ccc2b98d6d2fb";
+    let mut additional = None;
     for (owner, callers, counts) in [(OWNER, 31, [7, 4, 233]), ("bootstrap_rust_compiller", 19, [0, 0, 89])] {
         let package = Server::load_snapshot(&Path::new(PACKAGES).join(owner))?.0.package();
         let label = format!("packages/{owner}");
@@ -184,8 +188,13 @@ fn bootstrap_call_sites_and_requirements_agree() -> Result<()> {
                 .unwrap_or_default();
             if diagnostic.ends_with("resolved interface stdlib.to_vec is outside the candidate package") {
                 assert!(clones > 0 && caller != UNREACHABLE);
-                first.0 += 1;
-                first.1 += clones;
+                if caller == AFTER_WIDENING {
+                    assert_eq!(owner, OWNER);
+                    assert!(additional.replace(clones).is_none());
+                } else {
+                    first.0 += 1;
+                    first.1 += clones;
+                }
             }
         }
         assert_eq!(totals, counts);
@@ -198,6 +207,7 @@ fn bootstrap_call_sites_and_requirements_agree() -> Result<()> {
         assert_eq!(obligations::rows(&linked, &edges)?, stored);
     }
     assert_eq!(first, (22, 190));
+    assert_eq!(additional, Some(5));
     Ok(())
 }
 

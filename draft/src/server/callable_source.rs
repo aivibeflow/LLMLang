@@ -967,6 +967,20 @@ impl Lower<'_> {
     ) -> Result<(AuthoredExpression, BodyType)> {
         match unparenthesized(expr) {
             Expr::Lit(literal) => self.literal(literal),
+            // The SIMD lane selector uses a lossless U8 -> Usize widening.
+            // Keep the index type distinct from U64 and reject other casts.
+            Expr::Cast(cast) if cast.attrs.is_empty()
+                && matches!(cast.ty.as_ref(), syn::Type::Path(p)
+                    if p.qself.is_none() && p.path.is_ident("Usize")) => {
+                let (operand, ty) = self.expr(&cast.expr)?;
+                if ty != BodyType::Scalar(ScalarType::U8) {
+                    return Err(diagnostic(cast.span(), "SIMD index widening requires U8"));
+                }
+                Ok((AuthoredExpression::IntegerConversion {
+                    source: ScalarType::U8, target: ScalarType::Usize,
+                    mode: canonical::ConversionMode::Proof, operand: Box::new(operand),
+                }, BodyType::Scalar(ScalarType::Usize)))
+            }
             Expr::Path(path) => {
                 let name = self.binding_path(path)?;
                 if name == "None" {
@@ -1629,22 +1643,26 @@ impl Lower<'_> {
     /// All-value argument lists omit the role field, keeping the encoding
     /// byte-identical to the plain value pass.
     fn interface_call(&mut self, call: &ExprCall, qualified: &str) -> Result<(AuthoredExpression, BodyType)> {
-        let row = self.package.tables["interfaces"].values().find(|row| {
-            row["name"].as_str() == Some(qualified)
-        }).ok_or_else(|| diagnostic(call.span(), format!(
+        // A loaded Package stores normalized keys, including in its
+        // interface and binding tables. Without a target or version in this
+        // reader we may only select one unambiguous portable binding.
+        let mut interfaces = self.package.tables["interfaces"].iter()
+            .filter(|(_, row)| row["name"].as_str() == Some(qualified));
+        let (interface_hash, row) = interfaces.next().ok_or_else(|| diagnostic(call.span(), format!(
             "resolved interface {qualified} is outside the candidate package")))?;
-        let interface_hash = row["interfaceHash"].as_str()
-            .ok_or_else(|| validation("missing interface hash"))?.to_owned();
-        let public = row["publicContractHash"].as_str()
+        if interfaces.next().is_some() || row["interface_hash"] != *interface_hash {
+            return Err(diagnostic(call.span(), "ambiguous or inconsistent interface identity"));
+        }
+        let public = row["public_contract_hash"].as_str()
             .ok_or_else(|| validation("missing public contract hash"))?.to_owned();
-        let binding = self.package.tables["bindings"].values().find(|row| {
-            row["interfaceHash"].as_str() == Some(interface_hash.as_str())
-                && row["arch"] == "" && row["os"] == ""
-        }).or_else(|| self.package.tables["bindings"].values().find(|row| {
-            row["interfaceHash"].as_str() == Some(interface_hash.as_str())
-        })).ok_or_else(|| diagnostic(call.span(),
+        let mut bindings = self.package.tables["bindings"].values()
+            .filter(|row| row["interface_hash"] == *interface_hash);
+        let binding = bindings.next().ok_or_else(|| diagnostic(call.span(),
             format!("resolved interface {qualified} has no binding in the candidate package")))?;
-        let implementation = binding["implHash"].as_str()
+        if bindings.next().is_some() || binding["arch"] != "" || binding["os"] != "" {
+            return Err(diagnostic(call.span(), "expected one portable interface binding"));
+        }
+        let implementation = binding["impl_hash"].as_str()
             .ok_or_else(|| validation("missing binding implementation"))?.to_owned();
         let function = self.package.tables["functions"].get(&implementation)
             .ok_or_else(|| diagnostic(call.span(),
@@ -1691,6 +1709,11 @@ impl Lower<'_> {
                 return Err(diagnostic(argument.span(),
                     "interface call argument is incompatible with its parameter"));
             };
+            let explicit_borrow = matches!(unparenthesized(argument),
+                Expr::Reference(reference) if reference.mutability.is_some());
+            if explicit_borrow != (role == ArgumentRole::Exclusive) {
+                return Err(diagnostic(argument.span(), "exclusive interface borrow requires &mut"));
+            }
             roles.push(role);
             projected.push(value);
         }
@@ -1987,6 +2010,34 @@ impl Lower<'_> {
     fn binary(&mut self, binary: &syn::ExprBinary) -> Result<(AuthoredExpression, BodyType)> {
         let (left, left_type) = self.expr(&binary.left)?;
         let (right, right_type) = self.expr(&binary.right)?;
+        // Check the typed control byte before contextual literal adaptation.
+        // A static shift retains the count but cannot represent evaluation
+        // of a count expression, so admit only an explicit in-range literal.
+        if left_type == BodyType::Scalar(ScalarType::U8)
+            && right_type == left_type && binary.attrs.is_empty()
+        {
+            match &binary.op {
+                BinOp::BitAnd(_) => {
+                    return Ok((AuthoredExpression::BitwiseAnd {
+                        left: Box::new(left), right: Box::new(right),
+                    }, left_type));
+                }
+                BinOp::Shr(_) => {
+                    let Expr::Lit(syn::ExprLit { lit: Lit::Int(n), attrs, .. }) =
+                        unparenthesized(&binary.right) else {
+                        return Err(diagnostic(binary.right.span(), "expected a literal U8 shift count"));
+                    };
+                    let count = n.base10_parse::<u32>().map_err(validation)?;
+                    if !attrs.is_empty() || n.suffix() != "u8" || count >= 8 {
+                        return Err(diagnostic(n.span(), "expected a U8 shift count below 8"));
+                    }
+                    return Ok((AuthoredExpression::WordShift {
+                        left_shift: false, operand: Box::new(left), count,
+                    }, left_type));
+                }
+                _ => {}
+            }
+        }
         // An unsuffixed integer literal adopts the other fixed-width
         // integer operand's type, exactly like the dialect's scalar
         // lowering of mixed comparisons (`index < length`).
@@ -3486,16 +3537,16 @@ mod tests {
         let interface_hash = "cd".repeat(32);
         fixture.package.tables.get_mut("interfaces").unwrap()
             .insert(interface_hash.clone(), json!({
-                "interfaceHash": interface_hash,
+                "interface_hash": interface_hash,
                 "name": "stdlib.append_bytes",
-                "publicContractHash": append_contract,
+                "public_contract_hash": append_contract,
             }));
         fixture.package.tables.get_mut("bindings").unwrap()
             .insert(format!("{interface_hash}-binding"), json!({
-                "implHash": append_implementation,
-                "interfaceHash": interface_hash,
+                "impl_hash": append_implementation,
+                "interface_hash": interface_hash,
                 "arch": "", "os": "",
-                "versionHash": "ef".repeat(32),
+                "version_hash": "ef".repeat(32),
             }));
 
         let join_body = published_body("let maximum: Usize = !0usize");
@@ -3511,10 +3562,28 @@ mod tests {
         let join_projected = project_callable_source(
             &fixture.package, join_signature, &join_body,
         ).expect("join projects");
-        // The interface call carries the borrowed-argument roles: the
-        // exclusive owner borrow and the shared storage view.
-        let interface_calls: Vec<&llmlang_spg::canonical_ast::Expression> = Vec::new();
-        assert!(interface_calls.is_empty());
+        let missing_borrow = join_body.replace("append_bytes(&mut output", "append_bytes(output");
+        assert_ne!(missing_borrow, join_body);
+        let project_join = |package: &Package, body: &str| project_callable_source(
+            package, signature(&json!({
+                "parameters": [
+                    {"name": "values", "type": "Sequence<ByteVec>"},
+                    {"name": "separator", "type": "U8"},
+                ],
+                "result": "ByteVec",
+            })), body,
+        );
+        assert!(project_join(&fixture.package, &missing_borrow).is_err());
+        let mut changed = fixture.package.clone();
+        let bindings = changed.tables.get_mut("bindings").unwrap();
+        let binding = bindings.get_mut(&format!("{interface_hash}-binding")).unwrap();
+        binding["os"] = json!("linux");
+        assert!(project_join(&changed, &join_body).is_err());
+        let mut changed = fixture.package.clone();
+        let bindings = changed.tables.get_mut("bindings").unwrap();
+        let second = bindings[&format!("{interface_hash}-binding")].clone();
+        bindings.insert("duplicate".into(), second);
+        assert!(project_join(&changed, &join_body).is_err());
         struct AppendCalls {
             implementation: String,
             statements: Vec<llmlang_spg::canonical_ast::Statement>,
@@ -3545,6 +3614,7 @@ mod tests {
         for (values, separator) in [
             (vec![vec![1u8, 2], vec![3], vec![4, 5]], 0u8),
             (vec![vec![7u8]], 9),
+            (vec![], 3),
             (vec![vec![], vec![1], vec![]], 2),
         ] {
             let bindings = BTreeMap::from([
@@ -4201,6 +4271,39 @@ mod simd_fragment_tests {
             ],
             "result": "Vector<U8,16>",
         })
+    }
+
+    #[test]
+    fn simd_lane_selector_keeps_the_byte_width_count_mask_and_index_type() {
+        let signature = json!({
+            "parameters": [{"name": "control", "type": "U8"}],
+            "result": "Usize",
+        });
+        let body = project(&signature, "{ ((control >> 2u8) & 3u8) as Usize }").unwrap();
+        assert_eq!(body.statements, vec![Statement::Return {
+            value: Expression::IntegerConversion {
+                source: ScalarType::U8, target: ScalarType::Usize,
+                mode: canonical::ConversionMode::Proof,
+                operand: Box::new(Expression::BitwiseAnd {
+                    left: Box::new(Expression::WordShift {
+                        left_shift: false, operand: Box::new(Expression::Binding { id: 0 }), count: 2,
+                    }),
+                    right: Box::new(Expression::Integer { ty: ScalarType::U8, value: "3".into() }),
+                }),
+            },
+        }]);
+        for invalid in [
+            "{ (control >> 8u8) as Usize }",
+            "{ (control >> control) as Usize }",
+            "{ (control >> 2u16) as Usize }",
+            "{ (control & 3u16) as Usize }",
+            "{ (control << 2u8) as Usize }",
+            "{ 3u16 as Usize }",
+            "{ control as U64 }",
+            "{ control as custom::Usize }",
+        ] {
+            assert!(project(&signature, invalid).is_err(), "{invalid}");
+        }
     }
 
     /// The closed SIMD surface projects into the typed nodes: the register

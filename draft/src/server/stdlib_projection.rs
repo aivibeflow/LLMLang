@@ -3,12 +3,12 @@
 //! expansion. The historical trees fix binding numbers and the termination
 //! measure independently of the callable source reader and its normalizer.
 use super::{
-    native,
+    changes, native, obligations,
     native_projection::{hashes, lower_leaves, PACKAGES},
     validation, Package, Result, Server,
 };
 use llmlang_spg::canonical_ast::{
-    BodyType, BorrowRole, CheckedArithmetic, Comparison, Expression as E, LoopDirection, LoopMeasure,
+    ArgumentRole, BodyType, BorrowRole, CheckedArithmetic, DirectCall, RecordCallSignature, Comparison, Expression as E, LoopDirection, LoopMeasure,
     MatchArm, OwnerBorrow, OwnerKind, Pattern, Place, ScalarBody,
     ScalarType::{Bool, Usize, U8},
     Statement as S,
@@ -16,6 +16,11 @@ use llmlang_spg::canonical_ast::{
 use quote::{format_ident, quote, ToTokens};
 use std::{collections::BTreeMap, path::Path};
 
+const JOIN: &str = "stdlib.join";
+const JOIN_ID: &str = "f27ec01958eefb6b9f4bfe21d502d8abeffcc4e9abc5a81b462fdb6bab4efc7c";
+const TRAP_ID: &str = "39c2bac38cc6a404e0448efeb1113004c3089fd70c1ea3a3e3e82f9fae774324";
+const EXTEND_ID: &str = "b23280508fb94aa9e484831ecc5b76f51b1895066df417c0315121ff3dfb327b";
+const EXTEND_CONTRACT: &str = "531a0d6392db57590c802b73207d45fad215f9df1dd2465c4cd1b0b9d9a4f127";
 const OK: &str = "stdlib.ok";
 const AND_THEN: &str = "stdlib.and_then";
 const EMPTY: &str = "stdlib.is_empty";
@@ -78,6 +83,8 @@ fn allocation(items: &[syn::Item]) -> Result<()> {
         "llmlang_allocation_capacity",
         "llmlang_allocation_len",
         "llmlang_allocation_push",
+        "llmlang_allocate_values_or_abort",
+        "llmlang_allocation_into_values",
     ] {
         if !imported(name) {
             return Err(validation(format!("missing runtime import {name}")));
@@ -307,6 +314,80 @@ fn reference_body(name: &str) -> Result<ScalarBody> {
         direction: LoopDirection::IncrementToBound,
     };
     let (parameters, result, statements) = match name {
+        JOIN => {
+            let owner = |kind, borrow| BodyType::Owner {
+                element: Box::new(BYTE), kind, borrow,
+            };
+            let bytes = owner(OwnerKind::Vector, OwnerBorrow::Owned);
+            let assign = |id, value| S::Assign { place: Place::Local { id }, value };
+            let previous = |value| assign(4, E::Bool { value });
+            let guard = |condition, then_branch| S::If {
+                condition, then_branch, else_branch: vec![],
+            };
+            // The abort primitive has its own identity, separate from the
+            // required contract on the linked builtin.trap edge.
+            let trap = S::Discard { value: E::PrimitiveCall {
+                reference: "sha256:595e6617f99b4c0d45898326b9a0ae5e54c567d8b1b954cd6621e65b639025ed".into(),
+                operand: None, arguments: vec![], result: BodyType::Unit,
+            }};
+            let fail = |condition| guard(condition, vec![trap.clone()]);
+            let push = S::Match {
+                scrutinee: E::Push { owner: slot(7), value: slot(1) },
+                arms: vec![
+                    MatchArm {
+                        pattern: Pattern::Err { payload: Box::new(Pattern::Wildcard) },
+                        statements: vec![trap.clone()],
+                    },
+                    MatchArm { pattern: Pattern::Wildcard, statements: vec![] },
+                ],
+                temporary: None,
+            };
+            let append = E::InterfaceCall {
+                reference: DirectCall {
+                    impl_hash: EXTEND_ID.into(), required_contract_hash: EXTEND_CONTRACT.into(),
+                },
+                signature: RecordCallSignature {
+                    parameters: vec![
+                        owner(OwnerKind::Allocation, OwnerBorrow::Exclusive), seq(Shared, BYTE),
+                    ],
+                    result: BOOL,
+                },
+                arguments: vec![var(7), var(8)],
+                argument_roles: vec![ArgumentRole::Exclusive, ArgumentRole::Shared],
+            };
+            (
+                vec![seq(Shared, bytes.clone()), BYTE], bytes,
+                vec![
+                    local(2, E::Integer { ty: Usize, value: u64::MAX.to_string() }),
+                    local(3, word(0)),
+                    S::Let { id: 4, ty: BOOL, initializer: E::Bool { value: false } },
+                    S::For {
+                        iterator: var(0), pattern: Pattern::Binding { id: 5 },
+                        body: vec![
+                            guard(var(4), vec![fail(cmp(Equal, var(3), var(2))), step(3)]),
+                            local(6, len(5)),
+                            fail(cmp(Greater, var(6), op(Subtract, var(2), var(3)))),
+                            assign(3, op(Add, var(3), var(6))),
+                            previous(true),
+                        ],
+                    },
+                    S::Let {
+                        id: 7, ty: owner(OwnerKind::Allocation, OwnerBorrow::Owned),
+                        initializer: E::Values { capacity: slot(3) },
+                    },
+                    previous(false),
+                    S::For {
+                        iterator: var(0), pattern: Pattern::Binding { id: 8 },
+                        body: vec![
+                            guard(var(4), vec![push]),
+                            fail(E::LogicalNot { operand: Box::new(append) }),
+                            previous(true),
+                        ],
+                    },
+                    ret(E::IntoValues { owner: slot(7) }),
+                ],
+            )
+        }
         OK | AND_THEN => {
             // The second declared variable is U even when named E by the
             // published result signature. Only and_then calls parameter 1.
@@ -534,6 +615,104 @@ fn lower(package: &Package) -> Result<(BTreeMap<String, String>, native::Output)
     )
 }
 
+// Lower join separately: the leaf harness must continue rejecting any call.
+// Recompute the caller's exact stored obligations from the two native edges,
+// including the dependency binding, target and required contracts.
+fn lower_join(package: &Package) -> Result<native::Output> {
+    let program = super::native_projection::shipped("stdlib", package)?;
+    let dir = super::tests::private_state_directory();
+    let mut server = Server::open(dir.path())?;
+    for name in program.manifest.dependencies.keys() {
+        let (dependency, id) = Server::load_snapshot(&Path::new(PACKAGES).join(name))?;
+        server.state.snapshots.insert(id, dependency);
+    }
+    let linked = server.combined_package(&program)?;
+    let bindings = server.native_catalogs(&program)?;
+    let owners = server.native_owners(&program, &linked)?;
+    let catalog = Server::native_catalog(&program)?;
+    let (scope, id) = catalog[JOIN].select(native::LINUX_X86_64, &package.tables["functions"])?;
+    let row = &package.tables["functions"][id];
+    let signature = package.function_signature(row).map_err(validation)?;
+    let contract = row["provided_contract_hash"].as_str().ok_or_else(|| validation("join contract"))?;
+    let visible = &bindings.interfaces[id];
+    let version = &package.manifest.language_version;
+    if scope != ("", "") || id != JOIN_ID
+        || changes::function_identity(&signature.typed, &row["canonical_body"], contract, scope)? != id
+        || !native::slice_len_is_intrinsic(version, visible)
+        || ["allocation::values", "allocation::push", "allocation::into_values"].iter()
+            .any(|op| !native::collection_operation_is_intrinsic(op, version, visible))
+    {
+        return Err(validation("changed join identity or intrinsic resolution"));
+    }
+    let exports = BTreeMap::from([(JOIN.to_owned(), id.to_owned())]);
+    let output = native::lower(
+        "stdlib", &linked, &exports, &bindings, &owners, native::LINUX_X86_64, None, None, None,
+    )?;
+    let stored: BTreeMap<_, _> = package.tables["verification_obligations"].iter()
+        .filter(|(_, row)| row["kind"] == "call_compatibility" && row["caller_impl_hash"] == id)
+        .map(|(key, row)| (key.clone(), row.clone())).collect();
+    if output.executable || !output.imports.is_empty()
+        || output.exports[JOIN] != native::source_symbol(id).to_string()
+        || output.calls.len() != 3 || stored.len() != 2
+        || !output.calls.get(id).is_some_and(|edges| edges.len() == 2)
+        || [EXTEND_ID, TRAP_ID].iter().any(|callee|
+            !output.calls.get(*callee).is_some_and(|edges| edges.is_empty()))
+        || obligations::rows(&linked, &output.calls)? != stored
+    {
+        return Err(validation("changed join call closure"));
+    }
+    Ok(output)
+}
+
+fn historical_join(file: &syn::File) -> Result<ScalarBody> {
+    let items = &file.items;
+    let symbol = native::source_symbol(JOIN_ID);
+    let trap = native::source_symbol(TRAP_ID);
+    let append = native::source_symbol(EXTEND_ID);
+    require_item(items, quote!(type Usize = usize;))?;
+    allocation(items)?;
+    let runtime = module(items, "allocation")?;
+    require_item(runtime, quote! {
+        pub(super) fn llmlang_allocate_values_or_abort<T>(capacity: usize) -> Allocation<T> {
+            Allocation { initialized: Vec::with_capacity(capacity), capacity }
+        }
+    })?;
+    require_item(runtime, quote! {
+        pub(super) fn llmlang_allocation_into_values<T>(owner: Allocation<T>) -> Vec<T> {
+            owner.initialized
+        }
+    })?;
+    require_item(items, quote!(fn #trap() -> ! { std::process::abort() }))?;
+    require_item(items, quote! {
+        pub fn #symbol(values: &[Vec<u8>], separator: u8) -> Vec<u8> {
+            let maximum: Usize = !0usize;
+            let mut capacity: Usize = 0;
+            let mut has_previous = false;
+            for value in values {
+                if has_previous {
+                    if capacity == maximum { #trap(); }
+                    capacity = capacity + 1;
+                }
+                let count = <[_]>::len(&(value)[..]);
+                if count > maximum - capacity { #trap(); }
+                capacity = capacity + count;
+                has_previous = true;
+            }
+            let mut output: Allocation<u8> = llmlang_allocate_values_or_abort(capacity);
+            has_previous = false;
+            for value in values {
+                if has_previous {
+                    if let Err(_) = llmlang_allocation_push(&mut output, separator) { #trap(); }
+                }
+                if !#append(&mut output, &(value)[..]) { #trap(); }
+                has_previous = true;
+            }
+            llmlang_allocation_into_values(output)
+        }
+    })?;
+    reference_body(JOIN)
+}
+
 pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, String)>> {
     let (exports, output) = lower(package)?;
     let file = syn::parse_file(&output.source).map_err(validation)?;
@@ -552,6 +731,12 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
             return Err(validation("duplicate stdlib traversal"));
         }
     }
+    let output = lower_join(package)?;
+    let file = syn::parse_file(&output.source).map_err(validation)?;
+    let old = historical_join(&file)?;
+    if !pairs.contains_key(EXTEND_ID) || pairs.insert(JOIN_ID.into(), hashes(package, JOIN_ID, &old)?).is_some() {
+        return Err(validation("missing append or duplicate join"));
+    }
     Ok(pairs)
 }
 
@@ -561,7 +746,7 @@ fn shipped_traversals_agree_and_require_the_snapshot() -> Result<()> {
         .0
         .package();
     let pairs = compare(&package)?;
-    assert_eq!(pairs.len(), 7);
+    assert_eq!(pairs.len(), 8);
     for (id, (historical, projected)) in &pairs {
         assert_eq!(historical, projected, "{id}");
     }
@@ -623,6 +808,27 @@ fn changed_runtime_record_or_traversal_is_rejected() -> Result<()> {
         let file = syn::parse_file(&changed).map_err(validation)?;
         let symbol = native::source_symbol(&exports[name]);
         assert!(historical(name, &symbol, &file.items).is_err(), "{from}");
+    }
+    Ok(())
+}
+
+#[test]
+fn join_requires_the_overflow_checks_abort_and_ordered_borrows() -> Result<()> {
+    let package = Server::load_snapshot(&Path::new(PACKAGES).join("stdlib"))?.0.package();
+    let output = lower_join(&package)?;
+    for (before, after) in [
+        ("capacity == maximum", "capacity != maximum"),
+        ("count > maximum - capacity", "count >= maximum - capacity"),
+        ("allocation_push (& mut output , separator)", "allocation_push (& mut output , 0)"),
+        ("& (value) [..]", "& (value) [1..]"),
+        ("std :: process :: abort", "std :: process :: exit"),
+        ("Vec::with_capacity(capacity)", "Vec::new()"),
+        ("llmlang_allocation_into_values (output)", "Vec::new()"),
+    ] {
+        let changed = output.source.replace(before, after);
+        assert!(changed != output.source, "{before}");
+        let file = syn::parse_file(&changed).map_err(validation)?;
+        assert!(historical_join(&file).is_err(), "{after}");
     }
     Ok(())
 }

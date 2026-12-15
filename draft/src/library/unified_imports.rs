@@ -167,6 +167,9 @@ pub fn migrate_v17_imports(
             }
             crate::CImportLinkage::SystemLibrary => *system_linkages.get(hash)
                 .ok_or_else(|| invalid(format!("missing proven system linkage for {hash}")))?,
+            crate::CImportLinkage::StagedShared => {
+                return Err(invalid("staged shared linkage is not a historical provider"));
+            }
         };
         let kind = match linkage {
             Linkage::Shared => ImportType::SharedLibraryOnly,
@@ -536,6 +539,36 @@ mod tests {
         let mut wrong = legacy.clone();
         wrong.get_mut(&system_hash).unwrap()["provider"]["library"] = serde_json::json!("Other");
         assert!(migrate_v17_imports(&manifest, &wrong, &versions, &evidence).is_err());
+    }
+
+    #[test]
+    fn staged_shared_cannot_enter_historical_imports_or_migration() {
+        let manifest = crate::Manifest {
+            language_version: crate::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: String::new(),
+            dependencies: BTreeMap::new(),
+        };
+        let provider = crate::CImportProvider {
+            abi: crate::LINUX_X86_64_C_ABI.into(), library: "support".into(),
+            linkage: crate::CImportLinkage::StagedShared,
+        };
+        let mut package = crate::Package::empty(manifest.clone());
+        assert!(provider.validate(&manifest).is_err());
+        assert!(package.stage_c_import(&provider).is_err());
+        assert!(!package.tables.contains_key("imports"));
+
+        let mut inline = serde_json::to_value(&provider).unwrap();
+        assert_eq!(inline["linkage"], "staged_shared");
+        assert!(serde_json::from_value::<crate::CImportProvider>(inline.clone()).is_err());
+        let hash = crate::c_abi::import_hash(&inline).unwrap();
+        let rows = crate::Rows::from([(hash.clone(), serde_json::json!({
+            "import_hash": hash, "provider": inline,
+        }))]);
+        let evidence = BTreeMap::from([(hash, Linkage::Shared)]);
+        assert!(migrate_v17_imports(&manifest, &rows, &BTreeMap::new(), &evidence).is_err());
+
+        inline["symbol"] = serde_json::json!("work");
+        assert!(crate::CImport::from_value(&manifest, &inline, ("x86_64", "linux")).is_err());
     }
 
     #[test]

@@ -1,5 +1,7 @@
 mod documentation;
 mod http;
+mod mcp_schema;
+mod prompts;
 
 use llmlang_server::{Server, ServerError, StateStore};
 use serde_json::{json, Map, Value};
@@ -23,7 +25,9 @@ const USAGE: &str = "Usage: llmlang-server [--state-dir PATH]
   --migration-scope LIST       Comma-separated name@label pairs for the unified migration
 
 Exactly one mode flag is required: --daemon serves MCP over HTTP, while the
-migration flags migrate an offline copy of the state and exit.";
+migration flags migrate an offline copy of the state and exit.
+For MCP authoring use prompts/list, prompts/get and llmlang://doc/server.md.
+Check tools/list for the active profile before creating a workspace.";
 
 #[derive(Debug)]
 enum Mode {
@@ -293,7 +297,7 @@ impl Adapter {
                 return Ok(json!({
                     "protocolVersion": version,
                     "serverInfo": {"name": "llmlang-server", "version": env!("CARGO_PKG_VERSION")},
-                    "capabilities": {"tools": {}, "resources": {}},
+                    "capabilities": {"tools": {}, "resources": {}, "prompts": {}},
                     "instructions": documentation::INSTRUCTIONS,
                 }));
             }
@@ -304,6 +308,8 @@ impl Adapter {
             _ => {}
         }
         match method {
+            "prompts/list" => prompts::list(params),
+            "prompts/get" => prompts::get(params),
             "tools/list" => Ok(json!({"tools": self.tools})),
             "tools/call" => {
                 let name = required_string(params, "name")?;
@@ -366,10 +372,14 @@ fn tool_result(result: Result<Value, ServerError>) -> Value {
             "structuredContent": value,
             "isError": false,
         }),
-        Err(error) => json!({
-            "content": [{"type": "text", "text": domain_error(&error).to_string()}],
-            "isError": true,
-        }),
+        Err(error) => {
+            let detail = domain_error(&error);
+            json!({
+                "content": [{"type": "text", "text": detail.to_string()}],
+                "_meta": {"llmlang/toolError": detail},
+                "isError": true,
+            })
+        }
     }
 }
 
@@ -398,7 +408,7 @@ fn record(properties: &[(&str, Value)], optional: &[&str], additional: bool) -> 
 }
 
 fn tool(name: &str, description: &str, input: Value, output: Value) -> Value {
-    json!({"name": name, "description": description, "inputSchema": input, "outputSchema": output})
+    json!({"name": name, "description": description, "inputSchema": input, "outputSchema": mcp_schema::output(name, output)})
 }
 
 fn string() -> Value {
@@ -461,8 +471,8 @@ fn duplicate_warning_schema() -> Value {
     );
     record(
         &[
-            ("code", string()),
-            ("severity", string()),
+            ("code", json!({"const":"DuplicateFunctionBody"})),
+            ("severity", json!({"const":"warning"})),
             ("body_hash", string()),
             ("candidates", json!({"type": "array", "items": candidate})),
             ("recommendation", string()),
@@ -865,7 +875,7 @@ fn spg_inspection_tool() -> Value {
     let package = record(
         &[
             ("name", string()),
-            ("version", string()),
+            ("version", nullable(string())),
             ("snapshot_id", string()),
         ],
         &[],
@@ -970,11 +980,13 @@ fn parameter_discovery_tool() -> Value {
 }
 
 fn tools() -> Vec<Value> {
+    let base_snapshot = || json!({"type": "string", "description":
+        "Snapshot ID from open_workspace, or the empty string for a new package."});
     let workspace = || {
         record(
             &[
                 ("workspace_id", string()),
-                ("base_snapshot", string()),
+                ("base_snapshot", base_snapshot()),
                 ("revision", revision()),
             ],
             &[],
@@ -1019,8 +1031,8 @@ fn tools() -> Vec<Value> {
             record(
                 &[
                     ("snapshot_id", string()),
-                    ("version", string()),
-                    ("versions", json!({"type": "array"})),
+                    ("version", nullable(string())),
+                    ("versions", json!({"type": "array","items":string()})),
                 ],
                 &[],
                 true,
@@ -1039,7 +1051,7 @@ fn tools() -> Vec<Value> {
             record(
                 &[
                     ("workspace_id", string()),
-                    ("base_snapshot", string()),
+                    ("base_snapshot", base_snapshot()),
                     ("revision", revision()),
                     ("state", string()),
                     ("manifest", object()),
@@ -1080,45 +1092,13 @@ fn tools() -> Vec<Value> {
         ),
         tool(
             "verify_workspace",
-            "Verify an exact workspace revision and record the results.",
+            "Verify the exact revision. Inspect report.ok, failures, dependency_upgrade and changed_package_pins before publication.",
             mutation(),
-            record(
-                &[
-                    ("workspace_id", string()),
-                    ("revision", revision()),
-                    ("report", object()),
-                    (
-                        "publication_projection",
-                        json!({"type": "object", "description":
-                            "Diagnostic-only ADR-075 membership projection: `available: true` with the stamped `version_hash` and canonical `projection`, or `available: false` with a `reason`; `build_closures` reports the per-target required build closure. Never written to the wire or a publication path."}),
-                    ),
-                    ("changed_package_pins", package_pins_schema()),
-                    ("cache_stats", cache_stats_schema()),
-                    ("run_ids", json!({"type": "array", "items": string()})),
-                    (
-                        "failures",
-                        json!({"type": "array", "items": {
-                            "type": "object",
-                            "required": ["kind", "contract_role", "function", "contract", "evidence"],
-                            "properties": {
-                                "kind": {"enum": ["body-postcondition", "provider-precondition",
-                                    "provider-guarantee", "callee-precondition", "empty-domain", "process-case", "narrowing-range"]},
-                                "contract_role": {"enum": ["provided", "public_or_required", "required"]},
-                                "function": {"type": "object"}, "contract": {"type": "object"},
-                                "evidence": {"type": "object"}, "comparison_contract": {"type": "object"},
-                                "callee": {"type": "object"}
-                            },
-                            "additionalProperties": false
-                        }}),
-                    ),
-                ],
-                &["changed_package_pins", "run_ids"],
-                true,
-            ),
+            mcp_schema::verification(),
         ),
         tool(
             "commit_workspace",
-            "Verify and publish a workspace under its package name and binding version.",
+            "Reverify and publish the exact revision. Unified publications return version_hash and snapshot_id without requiring a manual label.",
             mutation(),
             record(
                 &[
@@ -1129,11 +1109,12 @@ fn tools() -> Vec<Value> {
                     ("version_hash", json!({"type": "string", "description":
                         "Content-addressed VersionHash stamped into the published VERSIONS row (unified publications); absent for a historical publication."})),
                     ("changed_package_pins", package_pins_schema()),
+                    ("dependency_upgrade", mcp_schema::dependency_upgrade()),
                     ("package_path", string()),
                     ("revision", revision()),
                     ("cache_stats", cache_stats_schema()),
                 ],
-                &["version_hash", "changed_package_pins"],
+                &["version_hash", "changed_package_pins", "dependency_upgrade"],
                 true,
             ),
         ),
@@ -1142,8 +1123,8 @@ fn tools() -> Vec<Value> {
             "Build a selected snapshot for a supported target.",
             record(
                 &[("snapshot_id", string()), ("target", string()),
-                  ("expected_dependencies", json!({"type": "array", "description":
-                      "Use the resolved_dependencies receipt from an earlier unified build for exact replay."})),
+                  ("expected_dependencies", mcp_schema::resolved_dependencies()),
+                  ("expected_native_resolutions", mcp_schema::native_resolutions()),
                   ("artifact_kind", json!({"enum": ["native", "c_shared"]})),
                   ("runtime_profile", json!({"enum": ["auto", "independent"]})),
                   ("optimize", json!({"type": "boolean"})),
@@ -1153,7 +1134,7 @@ fn tools() -> Vec<Value> {
                       "description": "CPU nanoseconds for a rotating pinned countdown, default 200000."})),
                   ("pinned_heavy_policy", json!({"enum": ["fifo", "uniform", "fair-share"],
                       "description": "Explicit one-worker policy for an opted-in pinned countdown."}))],
-                &["expected_dependencies", "artifact_kind", "runtime_profile", "optimize",
+                &["expected_dependencies", "expected_native_resolutions", "artifact_kind", "runtime_profile", "optimize",
                   "pinned_heavy_loop", "pinned_heavy_quantum_ns", "pinned_heavy_policy"],
                 false,
             ),
@@ -1161,12 +1142,18 @@ fn tools() -> Vec<Value> {
                 &[
                     ("artifact", string()),
                     ("debug_artifact", string()),
+                    ("resolved_dependencies", mcp_schema::resolved_dependencies()),
+                    ("native_resolutions", mcp_schema::native_resolutions()),
+                    ("verification_context", mcp_schema::build_verification_context()),
                     ("header", string()),
                     ("runtime_provider", record(&[("soname", string()), ("artifact", string())], &[], false)),
+                    ("native_providers", json!({"type": "array", "items":
+                        record(&[("soname", string()), ("artifact", string())], &[], false)})),
                     ("snapshot_id", string()),
                     ("target", string()),
                 ],
-                &["debug_artifact", "header", "runtime_provider"],
+                &["debug_artifact", "header", "runtime_provider", "native_providers", "native_resolutions",
+                  "resolved_dependencies", "verification_context"],
                 true,
             ),
         ),

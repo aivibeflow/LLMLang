@@ -1923,6 +1923,12 @@ fn an_inline_c_import_materializes_into_a_unified_foreign_declaration() {
     let mapping: Value = read_json(&directory.path().join(MAPPING_FILE)).unwrap();
     let record = &mapping["packages"][0]["functions"][0];
     assert_eq!(record["old_impl_hash"], old_impl);
+    // This provider had no historical IMPORTS row. Retain the function
+    // key that introduced it even when several functions share a slot.
+    let package = &mapping["packages"][0];
+    assert_eq!(package["row_keys"]["inline_imports"][&old_impl], provider["import_hash"]);
+    assert_eq!(package["imports"][0]["old_key"], provider["import_hash"]);
+    assert_eq!(package["imports"][0]["new_key"], imports[0].key());
     assert_eq!(record["new_impl_hash"], new_impl.as_str());
     assert_eq!(record["new_body_hash"], row["body_hash"]);
     assert_eq!(record["symbol"], "read");
@@ -3397,6 +3403,12 @@ fn migration_records_a_proved_call_and_refuses_a_counterexample() {
     let converted = &server.state.snapshots[id];
     let runs = &converted.tables["verification_runs"];
     assert!(!runs.is_empty());
+    let mapping: Value = read_json(&server.root.join(MAPPING_FILE)).unwrap();
+    for table in ["verification_obligations", "verification_runs"] {
+        let historical_keys: Vec<_> = historical.tables[table].keys().collect();
+        assert!(!historical_keys.is_empty());
+        assert_eq!(mapping["packages"][0]["row_keys"]["discarded"][table], json!(historical_keys));
+    }
     let old_certificate = historical.tables["verification_runs"].values()
         .find_map(|run| run.get("certificate")).unwrap();
     for (key, run) in runs {
@@ -3431,6 +3443,97 @@ fn migration_records_a_proved_call_and_refuses_a_counterexample() {
 }
 
 #[test]
+#[ignore = "requires Boogie and Z3"]
+fn verified_migrations_in_separate_processes_preserve_deterministic_outputs() {
+    const CHILD: &str = "LLMLANG_TEST_MIGRATION_DETERMINISM_STATE";
+    if let Some(directory) = std::env::var_os(CHILD) {
+        Server::migrate_unified_copy(Path::new(&directory), None, None).unwrap();
+        return;
+    }
+
+    let left = private_state_directory();
+    let right = private_state_directory();
+    let old = verification_fixture(left.path(), true);
+    assert_eq!(old, verification_fixture(right.path(), true));
+    assert_eq!(digest_tree(left.path()), digest_tree(right.path()));
+
+    // Independent process, working directory and tool caches per run, with
+    // the same server binary and solver build (DT-1).
+    let migrate = |directory: &Path| {
+        let scratch = private_state_directory();
+        let result = std::process::Command::new(std::env::current_exe().unwrap())
+            .args(["--ignored", "--exact",
+                "migration::tests::verified_migrations_in_separate_processes_preserve_deterministic_outputs"])
+            .current_dir(scratch.path()).env(CHILD, directory)
+            .env("TMPDIR", scratch.path()).env("XDG_CACHE_HOME", scratch.path())
+            .output().unwrap();
+        assert!(result.status.success(), "{}\n{}", String::from_utf8_lossy(&result.stdout),
+            String::from_utf8_lossy(&result.stderr));
+
+        let mut mapping: Value = read_json(&directory.join(MAPPING_FILE)).unwrap();
+        assert_eq!(mapping["packages"].as_array().unwrap().len(), 1);
+        let record = &mut mapping["packages"][0];
+        assert_eq!(record["old_snapshot_id"], old);
+        let id = record.as_object_mut().unwrap().remove("new_snapshot_id").unwrap();
+        let server = Server::open_with_store(directory, StateStore::Json).unwrap();
+        let mut program = server.state.snapshots[id.as_str().unwrap()].clone();
+        assert_eq!(snapshot_id(&program).unwrap(), id);
+        let version = Server::unified_version_hash(&program).unwrap();
+        assert_eq!(record["new_version_hash"], version);
+        assert!(program.tables["versions"][version]["selected_manifest"].is_object());
+        let package = server.package_path(&program).unwrap();
+
+        // DT-2..DT-5. Check every real run before comparing its evidence.
+        let runs = std::mem::take(program.tables.get_mut("verification_runs").unwrap());
+        let obligations = &program.tables["verification_obligations"];
+        assert!(!runs.is_empty());
+        assert_eq!(runs.len(), obligations.len());
+        let mut evidence = Vec::new();
+        for (key, row) in &runs {
+            let obligation = row["obligation_hash"].as_str().unwrap();
+            assert!(obligations.contains_key(obligation));
+            assert_eq!(row["status"], "VERIFIED");
+            let checked = row["checked_at"].as_str().unwrap();
+            assert!(checked.parse::<u128>().unwrap() > 0);
+            assert_eq!(row["run_id"], *key);
+            assert_eq!(*key, hash(&("llmlang-verification-run/v2", obligation,
+                "VERIFIED", row["toolchain_digest"].as_str().unwrap(), checked)).unwrap());
+            evidence.push(json!([obligation, row["status"], row["certificate"]]).to_string());
+        }
+        evidence.sort();
+        // S0 includes the derived call obligations. The backend adds the
+        // body obligations at verification, so rederive the former exactly
+        // as in VF-2 and retain both kinds in the table comparison below.
+        let mut before = program.clone();
+        before.tables.get_mut("verification_obligations").unwrap().clear();
+        server.validate_edit(&mut before).unwrap();
+        assert!(before.tables["verification_obligations"].values()
+            .any(|row| row["kind"] == "call_compatibility"));
+        assert!(obligations.values().any(|row| row["kind"] == "body_conformance"));
+        assert_eq!(snapshot_id(&before).unwrap(), record["pre_verification_snapshot_id"]);
+        assert_ne!(record["pre_verification_snapshot_id"], id);
+        (mapping, program, evidence, package, runs, id)
+    };
+
+    let (mapping, program, evidence, package, runs, id) = migrate(left.path());
+    let (other_mapping, other, other_evidence, other_package, other_runs, other_id) = migrate(right.path());
+    assert_eq!(mapping, other_mapping);
+    assert_eq!(json!(program), json!(other));
+    assert_eq!(evidence, other_evidence);
+    assert_eq!(id == other_id, runs == other_runs);
+    assert_eq!(program.tables.len(), 17);
+    let compare = |file: &str| {
+        assert!(fs::read(package.join(file)).unwrap() == fs::read(other_package.join(file)).unwrap(),
+            "different canonical bytes for {file}");
+    };
+    compare("manifest.json");
+    for table in program.tables.keys().filter(|name| *name != "verification_runs") {
+        compare(&format!("{table}.dump"));
+        compare(&format!("{table}.index.json"));
+    }
+}
+
+#[test]
 fn unavailable_verifier_aborts_the_whole_run() {
     // Configure the verifier in an isolated process so parallel tests keep
     // their own toolchain and environment.
@@ -3451,6 +3554,94 @@ fn unavailable_verifier_aborts_the_whole_run() {
     assert_eq!(error.code, "ToolError", "{error}");
     assert!(error.message.contains("Boogie"), "{error}");
     assert_nothing_written(directory.path(), &state);
+}
+
+#[test]
+fn mapping_traces_preserved_and_restamped_rows_by_their_storage_keys() {
+    let directory = private_state_directory();
+    let (old_id, _, _) = bodies_fixture(directory.path());
+    let report = Server::migrate_unified_copy(directory.path(), None, None).unwrap();
+    let path = directory.path().join(MAPPING_FILE);
+    let mut mapping: Value = read_json(&path).unwrap();
+    let record = &mapping["packages"][0];
+    let server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    let source = &server.state.snapshots[&old_id];
+    let target = &server.state.snapshots[report["snapshot_ids"][&old_id].as_str().unwrap()];
+    let trace = &record["row_keys"];
+    assert_eq!(record["old_snapshot_id"], old_id);
+    for table in ["contracts", "function_signatures"] {
+        let keys: Vec<_> = source.tables[table].keys().collect();
+        assert!(!keys.is_empty());
+        assert_eq!(trace["preserved"][table], json!(keys));
+        assert_eq!(source.tables[table], target.tables[table]);
+    }
+    for table in ["bindings", "exports"] {
+        let keys = trace["restamped"][table].as_object().unwrap();
+        assert_eq!(keys.len(), source.tables[table].len());
+        assert_eq!(keys.len(), 1);
+        for (old, row) in &source.tables[table] {
+            let new = keys[old].as_str().unwrap();
+            assert_ne!(old, new);
+            let mapped = &target.tables[table][new];
+            assert_eq!(mapped["version_hash"], record["new_version_hash"]);
+            assert_eq!(mapped["interface_hash"], record["interfaces"][0]["new_interface_hash"]);
+            assert_eq!(row["interface_hash"], record["interfaces"][0]["old_interface_hash"]);
+            if table == "bindings" {
+                assert_eq!(mapped["impl_hash"], record["bindings"][0]["new_impl_hash"]);
+            } else {
+                assert_eq!(row["declaration"], mapped["declaration"]);
+            }
+        }
+    }
+    drop(server);
+    // A prior v2 mapping without the optional trace can be regenerated.
+    let mut previous = mapping.clone();
+    previous["packages"][0].as_object_mut().unwrap().remove("row_keys");
+    write_atomic(&path, &previous).unwrap();
+    Server::migrate_unified_copy(directory.path(), None, None).unwrap();
+    assert_eq!(read_json::<Value>(&path).unwrap(), mapping);
+    // Row provenance cannot be silently replaced under an intact S0.
+    mapping["packages"][0]["row_keys"]["preserved"]["contracts"] = json!([]);
+    write_atomic(&path, &mapping).unwrap();
+    let before = digest_tree(directory.path());
+    let error = Server::migrate_unified_copy(directory.path(), None, None).unwrap_err();
+    assert!(error.message.contains("row keys"), "{error}");
+    assert_eq!(before, digest_tree(directory.path()));
+}
+
+// Test the key transformation in isolation. This does not enable the
+// exact-layout edition at the migration preflight.
+#[test]
+fn restamped_structure_key_requires_the_same_profile_and_type() {
+    let stamps = |version: &str| {
+        let binding = json!({
+            "version_hash": version, "structure_name": "example.Socket",
+            "target_abi_profile": {"abi": LINUX_ABI, "version": 1},
+            "type_hash": "1".repeat(64),
+        });
+        let key = format!("{version}:example.Socket:{LINUX_ABI}:1");
+        let tables = Tables::from([
+            ("bindings".into(), Rows::new()),
+            ("exports".into(), Rows::new()),
+            ("structure_bindings".into(), Rows::from([(key.clone(), binding)])),
+        ]);
+        (key, tables)
+    };
+    let version = "b".repeat(64);
+    let (old, source) = stamps(&"a".repeat(64));
+    let (new, mut target) = stamps(&version);
+    let trace = |target: &Tables| restamped_keys(
+        &source, target, &version, &IdentityMap::new(), &IdentityMap::new(),
+    );
+    assert_eq!(trace(&target).unwrap()["structure_bindings"][&old], new);
+    let mut extra = target.clone();
+    extra.get_mut("structure_bindings").unwrap().insert("extra".into(), target["structure_bindings"][&new].clone());
+    assert!(trace(&extra).unwrap_err().message.contains("untraced destination row"));
+    target.get_mut("structure_bindings").unwrap().get_mut(&new).unwrap()["type_hash"] =
+        json!("2".repeat(64));
+    assert!(trace(&target).unwrap_err().message.contains("inconsistent mapped structure_bindings"));
+    target.get_mut("structure_bindings").unwrap().clear();
+    assert!(trace(&target).unwrap_err().message.contains("missing mapped structure_bindings"));
 }
 
 #[test]
@@ -3632,4 +3823,83 @@ fn an_invalid_export_refuses_before_publication() {
     let error = Server::migrate_unified_copy(directory.path(), None, None).unwrap_err();
     assert!(error.message.contains("unsupported C export ABI"), "{error}");
     assert_nothing_written(directory.path(), &digest);
+}
+
+#[test]
+fn offline_migration_recovers_every_swap_and_cleanup_boundary() {
+    for (step, installed) in [
+        ("migration-staged", false), ("migration-journal", false),
+        ("migration-previous", true), ("packages", true), ("state.json", true),
+        (MAPPING_FILE, true), ("migration-retired", true),
+        ("migration-clean", true), ("migration-complete", true),
+    ] {
+        let directory = private_state_directory();
+        let root = directory.path();
+        let (builtin, provider, consumer, _, state) = chain_fixture(root);
+        let historical = historical_digests(root);
+        crate::transaction_tests::interrupt(root, step, Value::Null);
+
+        if !matches!(step, "migration-staged" | "migration-complete") {
+            let error = Server::open_with_store(root, StateStore::Json).err().unwrap();
+            assert!(error.message.contains("unfinished migration journal"), "{step}: {error}");
+        }
+        // Inspect the recovered generation before S2 can start another
+        // conversion and obscure the outcome of the interrupted one.
+        let recovered = Server::open_state_with_migration(root, StateStore::Json, true).unwrap();
+        assert_eq!(historical_digests(root), historical, "{step}");
+        assert!(!root.join(JOURNAL_FILE).exists());
+        assert!(!root.join("packages.previous").exists());
+        for id in [&builtin, &provider, &consumer] {
+            assert!(!recovered.state.snapshots[id].unified);
+        }
+        if installed {
+            assert!(!root.join(STAGING_DIR).exists(), "{step}");
+            let mapping: Value = read_json(&root.join(MAPPING_FILE)).unwrap();
+            let records = mapping["packages"].as_array().unwrap();
+            assert_eq!(records.len(), 3);
+            for record in records {
+                let id = record["new_snapshot_id"].as_str().unwrap();
+                let program = &recovered.state.snapshots[id];
+                assert!(program.unified);
+                assert_eq!(snapshot_id(program).unwrap(), id);
+                let path = root.join(record["package_path"].as_str().unwrap());
+                assert_eq!(Server::load_snapshot(&path).unwrap().1, id);
+            }
+        } else {
+            assert_eq!(file_digest(&root.join("state.json")), state);
+            assert!(!root.join(MAPPING_FILE).exists());
+            assert!(recovered.state.snapshots.values().all(|program| !program.unified));
+        }
+        drop(recovered);
+        let report = Server::migrate_unified_copy(root, None, None).unwrap();
+        let field = if installed { "reused" } else { "converted" };
+        assert_eq!(report[field].as_array().unwrap().len(), 3, "{step}: {report}");
+        assert!(!root.join(STAGING_DIR).exists());
+        assert_eq!(historical_digests(root), historical);
+        let server = Server::open_with_store(root, StateStore::Json).unwrap();
+        assert_eq!(server.state.snapshots.len(), 9);
+    }
+}
+
+#[test]
+fn installed_prefix_must_match_before_replaying_the_staged_suffix() {
+    let directory = private_state_directory();
+    let root = directory.path();
+    chain_fixture(root);
+    crate::transaction_tests::interrupt(root, "packages", Value::Null);
+    let installed = root.join("packages/fixture_provider/@unified/package.json");
+    let original = fs::read(&installed).unwrap();
+    let state = file_digest(&root.join("state.json"));
+    let staging = root.join(STAGING_DIR);
+    let staged = digest_tree(&staging);
+    fs::write(&installed, b"changed").unwrap();
+    let error = Server::migrate_unified_copy(root, None, None).unwrap_err();
+    assert!(error.message.contains("migration artifact digest mismatch: packages"), "{error}");
+    assert_eq!(file_digest(&root.join("state.json")), state);
+    assert_eq!(digest_tree(&staging), staged);
+    assert!(root.join(JOURNAL_FILE).is_file() && root.join("packages.previous").is_dir());
+    assert!(!root.join(MAPPING_FILE).exists());
+    fs::write(&installed, original).unwrap();
+    let report = Server::migrate_unified_copy(root, None, None).unwrap();
+    assert_eq!(report["reused"].as_array().unwrap().len(), 3);
 }

@@ -6,8 +6,9 @@ Keep the PR in draft. Required CI passed, but the active packages,
 equivalence checks and clean bootstrap still block adoption.
 
 After the [implementation follow-up](#implementation-follow-up) and
-[membership inventory](#membership-inventory), the plan records **74 DONE,
-69 PARTIAL and 4 NOT VERIFIED**. The baseline counts below describe the
+[native, verification and recovery checks](#native-resolution-verification-and-recovery),
+the plan records **87 DONE, 56 PARTIAL and 4 NOT VERIFIED**.
+The baseline counts below describe the
 audited revision. U140 and U145 remain specific to the tested revision.
 
 ## Method and result
@@ -292,4 +293,74 @@ for n in 100 1000 5000
 do
   LLMLANG_LARGE_SPG_N=$n cargo test --locked --release --manifest-path draft/build/library/Cargo.toml --test large_spg_scale -- --ignored --exact many_version_stamped_bindings --nocapture
 done
+```
+
+### Native resolution, verification and recovery
+
+This pass adds evidence for 13 criteria. The descriptions, acceptance
+criteria, dependencies and component lists of all 147 tasks still match
+the audited revision after trimming table cell whitespace. U140 and
+U145 refer to the last fully checked revision,
+[f043e85](https://github.com/aivibeflow/LLMLang/actions/runs/49502974223).
+Recheck them on any later candidate.
+
+| Tasks | Evidence and scope |
+| --- | --- |
+| U017 | The [Rust test](../draft/build/library/tests/support/unified_vectors.rs) and [independent Python implementation](../tools/check_unified_vectors.py) compare seven functions, one version, three stamped records and three capture cases. The checks include both target profiles, field permutations and decompressed record bytes. The host was Linux x86-64. |
+| U041, U047 | [Traversal](../draft/src/server/publication.rs) resolves a reached declaration in its owner's imports. A different package's same-named slot cannot grant eligibility. A linked foreign call still fails the scalar dependency proof gate. |
+| U053, U054 | A C consumer called a real archive and a relocated Linux shared library. Negative cases cover a data export, a missing function, unresolved references, a changed provider, altered assumptions and a conflicting selection. The generated wrapper preserved errno across the first and cached calls. [Resolution](../draft/src/server/unified_native.rs) binds a path-independent receipt to the scoped verification plan and proof directory. External contracts remain assumptions. |
+| U067 | [Live interruption tests](../draft/src/server/transaction_tests.rs) cover two stores, commit and import, and five exit points per combination. A concurrent import and commit contend for the same predecessor. Recovery checks the catalog, published files and old snapshot availability. |
+| U088, U089 | [Upgrade tests](../draft/src/server/dependency_upgrade.rs) compare verification and commit on a supported upgrade, a stronger precondition, a weaker guarantee, an effect change, a missing interface, an unavailable proof, a counterexample and an incompatible non-host target. Diagnostics preserve a previously verified selection when available and leave unknown identities null. |
+| U104, U105 | The [HTTP client](../draft/build/server/tests/unified_mcp_schema_e2e.py) checks published schemas, errors, prompts, native replay and import of an unlabelled publication. The [authoring example](../draft/docs/server.md#publish-and-call-a-provider-over-mcp) built a consumer that exited with status 2. |
+| U116, U119, U120 | [Migration tests](../draft/src/server/migration/tests.rs) trace preserved and rewritten keys, interrupt nine installation and cleanup steps, and verify two migrations with real solvers in separate processes and isolated directories. Recovery validates both installed and pending data before resuming a journalled installation. |
+
+The migration comparison uses the [DT-1 through DT-5 criteria](../draft/adr/implementation-073-075-migration-algorithm.md).
+The two processes use the same toolchain build. Sixteen table dumps and
+indexes must match byte for byte. The verifier retains real timestamps
+in the seventeenth table. The test compares obligations, verdicts and
+certificates and rederives each run and final Snapshot ID independently.
+Process termination tests do not simulate power loss. These results do
+not establish a released migration pair under ADR-079.
+
+The [equivalence snapshot](../draft/build/server/tests/fixtures/package_equivalence_snapshot.json)
+retains the same 694 keys. Two SIMD shuffles and `stdlib.join` now match
+independent historical projections. Four bootstrap diagnostics changed
+without changing classification. One framing caller now reaches five
+`stdlib.to_vec` sites after byte widening. The [regression](../draft/src/server/bootstrap_calls.rs)
+checks those sites separately from the prior 22 callers and 190 sites.
+
+Of 684 executable bodies, **506 agree, 155 lack a comparison and 23
+are unsupported by the historical frontend**. The ten declarations
+remain separate. Strict coverage still refuses all 178 outstanding
+bodies. The candidate edition stays behind the conformance build flag.
+
+AG-1 remains open. The owner deferred the Snapshot ID framing in section
+3.1 and the static-variable identity in section 4.6 for separate discussion.
+Test vectors document current behavior and do not adopt either formula.
+Native macOS execution, general callback lowering, full dependency proofs,
+the active package chain, a clean bootstrap and final audits remain open.
+
+#### Reproduce the follow-up
+
+The full locked suites passed 342 library and 597 server tests on
+Linux x86-64 with ignored tests included. The server total includes
+64 migration and nine dependency upgrade tests. The scale case used
+100 functions and seed 4. The syscall report matched the prior output
+byte for byte across 358 projections and 359 call obligations. The
+three HTTP checks below, production refusal and the Stage 0 probe passed.
+Repository controls passed 37 tool, 51 assignment and 11 supervisor
+tests. The separate `--require-complete` invocation failed as recorded
+above.
+
+Use the [server setup](../draft/docs/server.md) with the locked Rust
+toolchain, Boogie, Z3, a C compiler and binutils. The HTTP schema check
+requires Python with `jsonschema` 4. Set `CONFORMANCE_SERVER` to the built
+server with the `unified-conformance` feature.
+
+```sh
+python3 -B tools/check_unified_vectors.py
+python3 -B tools/check_unified_coverage.py
+python3 -B draft/build/server/tests/unified_mcp_schema_e2e.py "$CONFORMANCE_SERVER"
+python3 -B draft/build/server/tests/unified_duplicates_e2e.py "$CONFORMANCE_SERVER"
+python3 -B draft/build/server/tests/unified_cycle_e2e.py "$CONFORMANCE_SERVER"
 ```

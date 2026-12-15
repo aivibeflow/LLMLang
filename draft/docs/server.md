@@ -444,17 +444,27 @@ Separate source records preserve the provenance of identical outputs.
 | `old_snapshot_id`, `pre_verification_snapshot_id`, `new_snapshot_id` | Historical ID, converted ID before recording runs and final ID |
 | `old_version_label`, `old_version_hash`, `old_binding_hash`, `new_version_hash` | Historical replay metadata and the VersionHash computed from the converted selection |
 | `package_path`, `unchanged_tables` | Current destination `packages/<name>/@unified` and tables with preserved identities |
+| `row_keys.preserved` | Sorted storage keys by copied table. Each key and the complete row under it are identical in both snapshots. |
+| `row_keys.restamped` | Historical storage key to unified storage key, grouped by `bindings`, `exports` and `structure_bindings` |
+| `row_keys.inline_imports` | Old function ImplHash to the materialized provider hash used as `imports[].old_key` for an inline C declaration |
+| `row_keys.discarded` | Sorted historical obligation and run keys by table. The verifier derives new evidence separately. |
 | `imports[]` | Old and new keys, the exact version for package imports and the source of each pin or linkage decision |
 | `functions[]` | Old and new ImplHash and new BodyHash. Foreign records add `symbol`, `library`, `type`, `abi_proof`, `foreign_effect` and `foreign_abi`. |
 | `interfaces[]` | Old and new InterfaceHash and the one `function_signature_hash` shared by all target bindings |
 | `bindings[]` | `old_interface_hash`, `interface_hash`, `arch`, `os`, `old_impl_hash` and `new_impl_hash` |
 | `entry_point` | Old and new ImplHash when present |
 
-The converter rewrites exports and bindings with the new interface
-identities before stamping the selection. It preserves contract identities.
+Start with `old_snapshot_id`, table and storage key. Look up an export
+in `row_keys.restamped.exports` to get its exact new key, including both
+the new version and the new interface. Common target rows retain every
+source key. Empty tables have no entry in the corresponding group.
+Inspect fresh evidence through `new_snapshot_id`. Historical certificates
+never establish that a converted function satisfies its contract.
+
 Leave the mapping untouched. A repeat run checks stored pin mappings
 against the catalog and compares the recomputed VersionHash and
-pre-verification Snapshot ID with the prior record. A mismatch aborts
+pre-verification Snapshot ID with the prior record. It also recomputes
+the row trace and compares it with any recorded `row_keys`. A mismatch aborts
 the run. Archive each run's report and mapping separately.
 
 #### Verify the destination
@@ -489,10 +499,12 @@ After success, check the following on the isolated copy.
 #### Rollback, interruption and recovery
 
 Before the swap the converter reloads the staged packages, checks their
-identities and verifies the state and preserved historical files. It then
-syncs `migration-journal.json`, moves `packages` to `packages.previous`,
-installs the staged `packages`, `state.json` and `migration-mapping.json`
-in that order and removes the backup tree and journal.
+identities and verifies the state and preserved historical files. It syncs
+staged files and directories before writing and syncing
+`migration-journal.json`. It then moves `packages` to `packages.previous`
+and installs the staged `packages`, `state.json` and `migration-mapping.json`
+in that order. Both normal completion and recovery remove the backup and
+staging trees and sync the state directory before removing the journal.
 
 - **Preflight, proof or staging refusal.** The previous catalog remains
   in place. Compare it with the backup and resolve the reported problem
@@ -525,26 +537,38 @@ cargo +1.85.1 test --locked --manifest-path "$manifest" --lib -- --list migratio
 cargo +1.85.1 test --locked --manifest-path "$manifest" --lib -- migration::tests::
 ```
 
-The ordinary suite skips the proof and counterexample case. Run it
-explicitly with Boogie and Z3, as in the
+The ordinary suite skips two cases that need Boogie and Z3. The
 [Linux workflow](../../.github/workflows/llmlang-linux-syscalls.yml)
-and [solver workflow](../../.github/workflows/llmlang-solver-verification.yml).
-Confirm that the named case passes. An exact filter can exit successfully
+and [solver workflow](../../.github/workflows/llmlang-solver-verification.yml)
+run the proof and counterexample case. Run both cases locally and check
+that both names appear with `ok`. An exact filter can exit successfully
 without matching a test.
 
 ```sh
 case_name=migration::tests::migration_records_a_proved_call_and_refuses_a_counterexample
+determinism=migration::tests::verified_migrations_in_separate_processes_preserve_deterministic_outputs
 cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml --lib -- \
-  --ignored --exact --format pretty --color never "$case_name"
+  --ignored --exact --format pretty --color never "$case_name" "$determinism"
 ```
+
+The determinism case runs the same executable in two processes with
+separate state, working and cache directories. It compares all sixteen
+non-run dumps and indexes, the converted program, the mapping apart from
+the final Snapshot ID, and the sorted obligation, verdict and certificate
+triples. Each run keeps its real timestamp. The test recomputes each run
+identity and the final Snapshot ID from the published tables. It also
+reconstructs the pre-verification Snapshot ID by deriving the call
+obligations before the verifier adds body obligations and runs.
 
 | Behavior | Representative ordinary cases |
 | --- | --- |
 | Dependency pins, original identities and one live output | `migrates_the_dependency_chain_and_preserves_historical_identities`, `a_migration_replaces_only_the_prior_live_publication`, `distinct_contents_of_one_package_refuse_the_second_output` |
 | Function and interface identities | `equal_body_inputs_produce_byte_identical_conversions`, `historical_interfaces_require_one_prototype_across_targets` |
+| Object provenance | `mapping_traces_preserved_and_restamped_rows_by_their_storage_keys`, `restamped_structure_key_requires_the_same_profile_and_type` |
 | Foreign evidence and contracts | `v15_inline_c_import_maps_the_witness_policy_and_converts_its_recorded_abi`, `a_foreign_ownership_effect_migrates_with_its_recorded_rules`, `the_shipped_darwin_io_converts_with_its_foreign_contract_rules` |
 | Verification boundaries | `the_shipped_builtin_records_exact_primitive_assumptions`, `unavailable_verifier_aborts_the_whole_run` |
-| Unchanged state on refusal and recovery after interruption | `failed_reproducibility_and_destination_checks_leave_the_catalog_intact`, `an_interrupted_run_replays_its_journal`, `an_interrupted_swap_rolls_forward`, `staged_mismatch_and_interrupted_swap_preserve_recovery_inputs` |
+| Unchanged state on refusal | `failed_reproducibility_and_destination_checks_leave_the_catalog_intact`, `staged_mismatch_and_interrupted_swap_preserve_recovery_inputs` |
+| Recovery after interruption | `offline_migration_recovers_every_swap_and_cleanup_boundary`, `installed_prefix_must_match_before_replaying_the_staged_suffix`, `an_interrupted_run_replays_its_journal`, `an_interrupted_swap_rolls_forward` |
 
 These fixtures exercise the converter in the current checkout. Release
 qualification still requires both designated releases and their exact inputs.
@@ -557,7 +581,27 @@ For a raw client, invoke tools with `tools/call`. This request creates an empty 
 {"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"create_package","arguments":{"name":"answer","language_version":"0.1.0.0.0"}}}
 ```
 
-Read successful values from `result.structuredContent`. The result also includes a text rendering. For a tool error, check `result.isError` and decode the JSON in `result.content[0].text` for the domain code and message. Protocol and resource errors use the top-level JSON-RPC `error` field. Use the live schemas from `tools/list` when constructing requests.
+Use `tools/list` to read each tool's `inputSchema` and `outputSchema`.
+Check `result.isError` before reading the payload.
+
+- On success, validate `result.structuredContent` against `outputSchema`.
+  The first text block contains the same value as JSON.
+- On a domain error, read `result._meta["llmlang/toolError"]` or decode
+  `result.content[0].text` as JSON. Both contain the same `code`, `message`
+  and any available `verification` evidence. The daemon describes this
+  object at `#/$defs/ToolError` in the tool's output schema. Resolve local
+  references against the full schema.
+- On a protocol or resource error, read the top-level JSON-RPC `error`.
+
+When `initialize` advertises `capabilities.prompts`, list the workflows
+with `prompts/list`. Request `publish_package`, `upgrade_dependency` or
+`reuse_function` for revision, provider replacement or duplicate-handling
+instructions. These prompts take no arguments and leave the workspace
+unchanged.
+
+```json
+{"jsonrpc":"2.0","id":5,"method":"prompts/get","params":{"name":"upgrade_dependency"}}
+```
 
 | Tool | Arguments | Use |
 | --- | --- | --- |
@@ -569,7 +613,7 @@ Read successful values from `result.structuredContent`. The result also includes
 | `apply_change_set` | `workspace_id`, `expected_revision`, `idempotency_key`, `operations` | Resolve the batch and derive call compatibility obligations. Validate the complete candidate SPG before advancing the workspace revision. Returns the new revision, local-to-canonical identity mappings, affected function identities, and non-blocking `diagnostics` — currently `DuplicateFunctionBody` recommendations for staged duplicate bodies, with candidate hashes and a compatibility status (`proven`, `incompatible`, or `not_checked`) established from immutable identities only; they never reject the change set and require no waiver. On a unified candidate the same operations author unified IMPORTS rows (`put_import`, `remove_import`) and lower braced `put_function` source bodies into stored canonical-AST bodies. |
 | `verify_workspace` | `workspace_id`, `expected_revision`; optional `run_process_cases` | Verify the exact open revision. The outer `report` has `ok` and a nested verifier `report` with proof, native assumption and process evidence. When the report produces package rows, `run_ids` lists their keys. Unified verification checks publication membership and dependency compatibility. Its response includes `publication_projection`, `dependency_upgrade` and `changed_package_pins`. |
 | `commit_workspace` | `workspace_id`, `expected_revision`; optional `run_process_cases` | Recheck the exact revision. Publish the source-backed package with its verification records when it meets the evidence policy. A unified publication is content-addressed: no manual binding-version label is required, the response carries the content-derived `version_hash` beside the `snapshot_id`, republishing identical content reuses the published package, and the response reports `changed_package_pins` for a unified candidate. |
-| `build_package` | `snapshot_id`, `target`, optional `expected_dependencies` | Build a committed or imported snapshot for `linux-x86_64`. Returns an `artifact` path, `verification_status`, and an `exports` map of public names to Rust symbols. Executables also return `debug_artifact`, an adjacent file with the extracted debug information. |
+| `build_package` | `snapshot_id`, `target`, optional `expected_dependencies` and `expected_native_resolutions` | Build a committed or imported snapshot for `linux-x86_64`. Returns an `artifact` path, `verification_status`, and an `exports` map of public names to Rust symbols. Executables also return `debug_artifact`, an adjacent file with the extracted debug information. |
 | `upgrade_server` | `version` and `idempotency_key`, or `operation_id` | Start or poll an approved upgrade through the MCP supervisor. |
 
 Call `resources/read` with a URI. Parse the JSON in `result.contents[0].text`.
@@ -584,7 +628,8 @@ Call `resources/read` with a URI. Parse the JSON in `result.contents[0].text`.
 For a function use the `functions` table and its implementation identity as `id`. Follow the returned links to inspect signature, call, and contract references. In `put_function`, send `signature` as a string such as `() -> I64`. Optional `arch` and `os` default to the empty string in `put_function`. A binding must repeat every nonempty target field of the function and may further restrict an empty field. The build selects a binding and implementation that both match its target. The server uses the owning manifest's language definition to interpret the canonical text stored in `function_signatures`. A call compatibility obligation records the caller, callee, and caller-required contract. Its presence records an obligation to check. Use percent encoding for URI path segments where needed.
 
 Call `inspect_spg` with `{}` to list published package names, versions,
-and snapshot IDs. Pass a `snapshot_id` to inspect a fixed snapshot or a
+and snapshot IDs. A unified publication without a label has `version: null`.
+Pass a `snapshot_id` to inspect a fixed snapshot or a
 `workspace_id` to inspect its current revision. The default `raw` mode
 returns the SPG rows in the same ProtoJSON format as the package's debug
 dumps. In `inline` mode, function rows include their signature as text
@@ -683,7 +728,7 @@ that shape.
 Author functions with `put_function` and a braced scalar source body. The
 server lowers the body into the canonical AST and stores only the resolved
 AST, so the qualified spelling is never kept as source text. A qualified
-package call `slot.interface` resolves against the candidate's declared
+package call such as `unified_provider::value()` resolves against the candidate's declared
 `native_package` slots: an unknown spelling, an undeclared slot, or an
 ambiguous requirement fails the change set, and provider versions stay
 outside the function identity. Declare a native-library foreign function
@@ -731,6 +776,22 @@ target. Its `checks` and `failures` identify the caller, target, required
 interface and contract, candidate revision and implementation. A previous
 Snapshot ID is available when the base has a local verification report.
 
+Check `report.ok` even after a successful `verify_workspace` call.
+For a failed proof, inspect `failures` and `report.report.status`. A
+rejected commit may return the same evidence in the error's
+`verification`. If resolution stops before the verifier runs,
+`verification` may contain only `dependency_upgrade`. Use a rejected
+row's `obligation`, `code` and `message` to choose a correction. For
+`resolve_dependency`, compare `candidate_version` with `active_version`
+and check `dependency_path`. A missing provider or an unused import can
+leave snapshot, call and target fields null. For
+`reverify_dependency_selection`, inspect the changed snapshots and
+verify again before retrying commit. After selection, compare
+`function_signature_hash` with `candidate_function_signature_hash`.
+Each verified call records `binding_scope` as an architecture and OS pair,
+`verification_context_hash`, `refinement_proof`, `implementation_proof`
+and any `assumptions`.
+
 A compatible revision may change the provider's public contract. The
 caller keeps its exact required contract and prototype. For synchronous
 fixed-width integer and Boolean providers, the verifier checks that the
@@ -747,6 +808,125 @@ array unchanged as `expected_dependencies` to `build_package` for the
 same snapshot and target. The build rejects a different provider snapshot
 even if its VersionHash is unchanged. To replay retired inputs, restore
 the exact packages on an isolated server first.
+
+For native libraries, also pass the saved `native_resolutions` array
+unchanged as `expected_native_resolutions`. Use `[]` to require no native
+artifacts when the original build omitted the field. Each row identifies
+the slot (`library`, `type`), `symbol`, `abi`, selected `linkage`, artifact
+SHA-256 `identity`, `provenance`, optional version value, ABI `contract`
+and any aggregate `layouts`. The `owners` map associates package names
+with Snapshot IDs. The `impl_hash` and `assumed_contract_hash` identify
+the foreign declaration and the contract the caller relies on. The
+build's `verification_context.native_resolutions_digest` identifies this
+receipt. The `foreign_assumptions` value `ASSUMED` means verification
+relies on the supplied foreign contracts. A changed
+receipt fails with `MissingDependency`. Replay still runs the ordinary
+build checks. For a build that stages shared libraries, keep each
+`native_providers` artifact beside the build output under its reported
+`soname`.
+
+The declaring package supplies the exact import pair and any version
+constraint. A dependency's private import cannot borrow the caller's
+version. If two reached owners of one implementation require different
+slots, resolution fails. The verifier separates scoped build plans and
+on-disk proof caches by the selected native context.
+
+On Linux x86-64 GNU, place a regular archive or ELF shared object in
+`native-libraries/linux-x86_64/` under the server state directory.
+The resolver also searches configured absolute `LIBRARY_PATH` entries
+and compiler paths. A staged shared provider needs `readelf` and `cc`.
+The build checks the selected copy's digest, target, exported functions
+and link dependencies without executing its code. An invalid preferred
+provider stops the build. The generated wrapper loads the digest-named
+copy relative to its own location on first use. Deploy its runtime
+dependencies with the normal platform loader configuration. The receipt
+pins the directly selected file. It does not bundle an operating system
+or certify transitive system libraries. The macOS SDK path is separate.
+
+#### Publish and call a provider over MCP
+
+The following JSON blocks are tool arguments. On the conformance daemon,
+call `create_package` for the provider.
+
+```json
+{"name":"unified_provider","language_version":"2.5.8.1.1","unified":true}
+```
+
+In `apply_change_set`, substitute the returned workspace ID. Every
+`local` reference names a declaration in this batch.
+
+```json
+{
+  "workspace_id":"<provider workspace>", "expected_revision":0, "idempotency_key":"provider",
+  "operations":[
+    {"op":"put_contract","id":"plain","rules":[]},
+    {"op":"put_function","id":"value","signature":"() -> I32","canonical_body":"{ return 2i32; }","provided_contract":{"local":"plain"}},
+    {"op":"put_interface","id":"api","name":"unified_provider.value","signature":"() -> I32","public_contract":{"local":"plain"}},
+    {"op":"bind","interface":{"local":"api"},"implementation":{"local":"value"},"expected_implementation":null},
+    {"op":"set_entry_point","implementation":{"local":"value"},"expected_implementation":null}
+  ]
+}
+```
+
+Call `verify_workspace` and check `report.ok`. Call `commit_workspace`
+with the same arguments, using the revision from `apply_change_set`.
+
+```json
+{"workspace_id":"<provider workspace>","expected_revision":1}
+```
+
+Save the returned `version_hash` and `snapshot_id`. Call `create_package`
+again with the name `unified_consumer` and the same profile. In this
+consumer's `apply_change_set`, supply its own workspace ID and pin the
+provider by `version_hash`. The unbound interface declares the consumer's
+requirement.
+
+```json
+{
+  "workspace_id":"<consumer workspace>", "expected_revision":0, "idempotency_key":"consumer",
+  "operations":[
+    {"op":"put_import","library":"unified_provider","type":"native_package","version":"<provider version_hash>"},
+    {"op":"put_contract","id":"plain","rules":[]},
+    {"op":"put_interface","id":"required","name":"unified_provider.value","signature":"() -> I32","public_contract":{"local":"plain"}}
+  ]
+}
+```
+
+In a second change set, call the retained requirement and bind the
+consumer's own entry point. Copy `identities.plain` from the first
+consumer change set into both contract fields. Local names expire at the
+end of a change set.
+
+```json
+{
+  "workspace_id":"<consumer workspace>", "expected_revision":1, "idempotency_key":"caller",
+  "operations":[
+    {"op":"put_function","id":"main","signature":"() -> ExitStatus","canonical_body":"{ return unified_provider::value(); }","provided_contract":"<identities.plain>"},
+    {"op":"put_interface","id":"api","name":"unified_consumer.main","signature":"() -> ExitStatus","public_contract":"<identities.plain>"},
+    {"op":"bind","interface":{"local":"api"},"implementation":{"local":"main"},"expected_implementation":null},
+    {"op":"set_entry_point","implementation":{"local":"main"},"expected_implementation":null}
+  ]
+}
+```
+
+Verify and commit the consumer at its new revision. Check that
+`dependency_upgrade.providers.unified_provider.snapshot_id` matches the
+provider you published. Pass the consumer's Snapshot ID to `build_package`.
+On Linux x86-64 the executable exits with status 2.
+
+```json
+{"snapshot_id":"<consumer snapshot_id>","target":"linux-x86_64"}
+```
+
+For a provider upgrade, open the consumer by its Snapshot ID. Submit a
+fresh change set containing only the `put_import` operation above, with
+the replacement VersionHash. Inspect `changed_package_pins.changed` and
+the new proof rows before committing. The
+[HTTP example](../build/server/tests/unified_cycle_e2e.py) also exercises
+an unpinned draft, an incompatible duplicate and reimport on a fresh
+server. The [schema test](../build/server/tests/unified_mcp_schema_e2e.py)
+uses Python's `jsonschema` 4 package to check successes and errors against
+`tools/list`. Pass the conformance binary path to either script.
 
 ### Duplicate function proposals
 

@@ -305,6 +305,7 @@ fn owner_pins(owner: &Program) -> Result<OwnerPins> {
 #[derive(Default)]
 pub(super) struct ClosureMembers {
     pub(super) providers: BTreeSet<String>,
+    pub(super) foreign: BTreeMap<String, super::unified_native::ForeignSlot>,
     required: super::unified_resolution::RequiredPins,
     pub(super) links: BTreeMap<(String, PackageCall), String>,
     receipts: BTreeMap<(String, String), String>,
@@ -502,6 +503,28 @@ fn visit_implementation<'a>(
             }).collect()
         };
         members.imports.insert(owner_key.to_owned(), imports);
+    }
+    // The linked table can only express one version per key. Collect the
+    // slot before combining packages, once for each reached (owner, impl).
+    // An unused declaration in another package contributes no constraint.
+    let function = &owner.tables["functions"][impl_hash];
+    if owner.unified && function["canonical_body"].get("foreign").is_some() {
+        let declaration = unified_imports::ForeignDeclaration::from_body(&function["canonical_body"])
+            .map_err(validation)?;
+        let slot = declaration.resolve(&members.imports[owner_key]).map_err(validation)?;
+        if !members.owner_ids.contains_key(owner_key) {
+            members.owner_ids.insert(owner_key.to_owned(), super::snapshot_id(owner)?);
+        }
+        let bound = members.foreign.entry(impl_hash.to_owned()).or_insert_with(|| {
+            super::unified_native::ForeignSlot { slot: slot.clone(), owners: BTreeMap::new() }
+        });
+        if &bound.slot != slot {
+            return Err(validation(format!(
+                "incompatible owner selections for native import {} of {impl_hash} in {} and {}",
+                slot.key(), bound.owners.keys().cloned().collect::<Vec<_>>().join(", "), owner.name,
+            )));
+        }
+        bound.owners.insert(owner.name.clone(), members.owner_ids[owner_key].clone());
     }
     if !members.lowered.contains_key(owner_key) {
         let pins = owner_pins(owner).map_err(validation)?;

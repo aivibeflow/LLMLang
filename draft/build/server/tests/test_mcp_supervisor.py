@@ -20,6 +20,25 @@ if str(SERVER) not in sys.path:
 from draft.build.server import mcp_supervisor
 
 
+class ProtocolTest(unittest.TestCase):
+    def test_prompts_follow_the_selected_daemon(self):
+        supervisor = mcp_supervisor.Supervisor.__new__(mcp_supervisor.Supervisor)
+        supervisor.current_version = Mock(return_value="v12")
+        for capabilities in ({"prompts": {}}, {}):
+            supervisor.child = Mock(server={"capabilities": capabilities})
+            supervisor.session = "new"
+            hello = supervisor.dispatch("initialize", {})
+            self.assertEqual("prompts" in hello["capabilities"], "prompts" in capabilities)
+
+    def test_supervisor_tool_error_keeps_json_text_and_metadata_in_sync(self):
+        error = {"code": "UpgradeInProgress", "message": "Upgrade in progress"}
+        result = mcp_supervisor.tool_result(error, is_error=True)
+        self.assertTrue(result["isError"])
+        self.assertNotIn("structuredContent", result)
+        self.assertEqual(json.loads(result["content"][0]["text"]), error)
+        self.assertEqual(result["_meta"]["llmlang/toolError"], error)
+
+
 class ReleaseCommandTest(unittest.TestCase):
     def test_builds_the_state_dir_command_for_a_valid_release(self):
         command = mcp_supervisor.release_command(

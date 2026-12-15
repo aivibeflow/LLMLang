@@ -60,7 +60,17 @@ impl<'a> Resolution<'a> {
             .iter()
             .filter(|row| row.kind == llmlang_spg::unified_imports::ImportType::NativePackage)
         {
-            let Some((id, provider)) = self.pins.select(server, current, row)? else {
+            let first_missing = self.pins.missing.is_none();
+            let selection = self.pins.select(server, current, row);
+            let describe = |error| {
+                dependency_upgrade::unresolved(server, current, row, &self.pins.path, error)
+            };
+            let Some((id, provider)) = selection.map_err(describe)? else {
+                // Preserve deferral so a conflicting second path still
+                // wins over the first unavailable pin.
+                if first_missing {
+                    self.pins.missing = self.pins.missing.take().map(describe);
+                }
                 continue;
             };
             self.selected

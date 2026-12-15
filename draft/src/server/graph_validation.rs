@@ -191,29 +191,28 @@ pub(super) fn validate_call_membership(
             }
             // A provider may expose a new revision with a refined contract.
             // Its selected prototype must still match the immutable call pin.
-            if let Some(dependency) = authorized
+            if let Some((id, dependency)) = authorized
                 .dependencies
-                .values()
-                .find(|program| program.name == reference.package_slot)
+                .iter()
+                .find(|(_, program)| program.name == reference.package_slot)
             {
+                let reject = |reason: &str| super::dependency_upgrade::rejected_prototype(
+                    authorized.local, reference, id, dependency, rejected_package(reference, reason),
+                );
                 match declared_interface_signatures(dependency, &reference.qualified_interface) {
                     DeclaredInterfaceSignature::Absent if dependency.unified => {
-                        return Err(rejected_package(reference, "the selected dependency has no matching interface prototype"));
+                        return Err(reject("the selected dependency has no matching interface prototype"));
                     }
                     DeclaredInterfaceSignature::Absent => {}
                     DeclaredInterfaceSignature::Exact(signature) if signature == reference.function_signature_hash => {}
                     DeclaredInterfaceSignature::Exact(signature) => {
-                        return Err(rejected_package(
-                            reference,
-                            &format!(
-                                "the selected dependency declares signature {signature} for the referenced interface, which differs from the caller's pinned signature {}",
-                                reference.function_signature_hash
-                            ),
-                        ));
+                        return Err(reject(&format!(
+                            "the selected dependency declares signature {signature} for the referenced interface, which differs from the caller's pinned signature {}",
+                            reference.function_signature_hash
+                        )));
                     }
                     DeclaredInterfaceSignature::Ambiguous => {
-                        return Err(rejected_package(
-                            reference,
+                        return Err(reject(
                             "the selected dependency commits distinct signature identities for the referenced interface",
                         ));
                     }

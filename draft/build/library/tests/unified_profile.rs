@@ -3053,3 +3053,6 @@ fn unified_superfluous_rows_vector() {
         .to_string();
     assert!(error.contains("unknown field"), "{error}");
 }
+
+#[path = "support/unified_vectors.rs"]
+mod unified_vectors;

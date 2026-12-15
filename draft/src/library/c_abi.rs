@@ -126,21 +126,33 @@ impl CImportProvider {
         import_target(&self.abi)
     }
 
+    /// Validate a provider for the historical inline or IMPORTS encoding.
     pub fn validate(&self, manifest: &Manifest) -> Result<()> {
+        if self.linkage == CImportLinkage::StagedShared {
+            return Err(invalid("historical C imports cannot declare staged shared linkage"));
+        }
+        self.validate_resolved(manifest)
+    }
+
+    fn validate_resolved(&self, manifest: &Manifest) -> Result<()> {
         if manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION {
             return Err(invalid("C imports require the callable-effects edition"));
         }
         self.target()?;
         match self.linkage {
-            CImportLinkage::StaticArchive => validate_staged_provider_library(&self.library),
+            CImportLinkage::StagedShared if self.abi != LINUX_X86_64_C_ABI => {
+                Err(invalid("staged shared C imports require the Linux x86_64 ABI"))
+            }
+            CImportLinkage::StaticArchive | CImportLinkage::StagedShared => {
+                validate_staged_provider_library(&self.library)
+            }
             CImportLinkage::SystemLibrary => validate_system_provider_library(&self.abi, &self.library),
         }
     }
 }
 
-/// Filename-safe provider library rule of staged archives, shared with the
-/// unified candidate model: staged providers enter the same `lib{name}` file
-/// naming in the build path.
+/// Staged archives and shared libraries use the same filename-safe
+/// `lib{name}` stem in discovery and lowering.
 pub(crate) fn validate_staged_provider_library(library: &str) -> Result<()> {
     if library.bytes().all(|b| b.is_ascii_alphanumeric() || b"_+-.".contains(&b))
         && library.bytes().any(|b| b.is_ascii_alphanumeric())
@@ -253,6 +265,10 @@ pub(crate) fn read_effect(slot: &mut Option<CImportEffect>, predicate: &Value) -
 pub enum CImportLinkage {
     StaticArchive,
     SystemLibrary,
+    /// Build-time result of unified artifact selection. Historical rows
+    /// cannot encode this linkage as an input.
+    #[serde(skip_deserializing)]
+    StagedShared,
 }
 
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
@@ -284,17 +300,17 @@ impl CImport {
         manifest: &Manifest, provider: CImportProvider, symbol: String,
         effect: Option<CImportEffect>, call_abi: Option<CImportCallAbi>, scope: (&str, &str),
     ) -> Result<Self> {
+        provider.validate_resolved(manifest)?;
         let import = Self {
             abi: provider.abi, symbol, linkage: provider.linkage,
             library: provider.library,
             effect, call_abi, signature: None,
         };
-        import.validate(manifest, scope)?;
+        import.validate_call(scope)?;
         Ok(import)
     }
 
-    fn validate(&self, manifest: &Manifest, scope: (&str, &str)) -> Result<()> {
-        self.provider().validate(manifest)?;
+    fn validate_call(&self, scope: (&str, &str)) -> Result<()> {
         if self.target()? != scope {
             return Err(invalid("C imports require an admitted ABI and its exact function target"));
         }
@@ -325,7 +341,8 @@ impl CImport {
         if import.call_abi.is_some() {
             return Err(invalid("this C declaration requires an imports table reference"));
         }
-        import.validate(manifest, scope)?;
+        import.provider().validate(manifest)?;
+        import.validate_call(scope)?;
         if let Some(signature) = &import.signature {
             signature.validate_parameter_names()?;
         }
@@ -758,4 +775,42 @@ pub fn same_imported_function(left: &Value, right: &Value) -> Result<bool> {
     let pin = |row: &Value| foreign_symbol_key(&row["canonical_body"], row.get("c_import"));
     let Some(key) = pin(left)? else { return Ok(false) };
     Ok(pin(right)? == Some(key))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn staged_shared_resolution_checks_the_linux_provider_and_call() {
+        let manifest = Manifest {
+            language_version: CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: String::new(),
+            dependencies: Default::default(),
+        };
+        let linux = ("x86_64", "linux");
+        let macos = ("aarch64", "macos");
+        let resolve = |abi: &str, library: &str, symbol: &str, scope| {
+            let provider = CImportProvider {
+                abi: abi.into(), library: library.into(), linkage: CImportLinkage::StagedShared,
+            };
+            CImport::resolve(&manifest, provider, symbol.into(), None, None, scope)
+        };
+        let import = resolve(LINUX_X86_64_C_ABI, "support-v1.2", "work", linux).unwrap();
+        assert_eq!(import.linkage, CImportLinkage::StagedShared);
+        assert!(resolve(MACOS_AARCH64_C_ABI, "support", "work", macos).is_err());
+        assert!(resolve(LINUX_X86_64_C_ABI, "support", "work", macos).is_err());
+        assert!(resolve(LINUX_X86_64_C_ABI, "support", "bad-symbol", linux).is_err());
+        for invalid in ["", "..", "lib/support", "support name"] {
+            assert!(resolve(LINUX_X86_64_C_ABI, invalid, "work", linux).is_err());
+        }
+        assert!(CImport::resolve(
+            &manifest, import.provider(), "work".into(), Some(CImportEffect::ReadPrefix), None, linux,
+        ).is_err());
+        assert!(CImport::resolve(
+            &manifest, import.provider(), "work".into(), None, Some(CImportCallAbi::default()), linux,
+        ).is_err());
+        let older = Manifest { language_version: crate::SIMD_LANGUAGE_VERSION.into(), ..manifest };
+        assert!(CImport::resolve(&older, import.provider(), "work".into(), None, None, linux).is_err());
+    }
 }

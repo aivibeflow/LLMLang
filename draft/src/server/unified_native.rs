@@ -29,6 +29,14 @@ use std::fs;
 use std::io::Read;
 use std::path::{Path, PathBuf};
 
+/// One selected declaration can be reached through several packages
+/// sharing the same immutable implementation. Preserve every owner.
+#[derive(Debug)]
+pub(super) struct ForeignSlot {
+    pub slot: unified_imports::Import,
+    pub owners: BTreeMap<String, String>,
+}
+
 /// One resolved unified native import, recorded in the build receipt (plan
 /// item 054): the exact resolved slot, the actual linkage, the selected
 /// artifact and the Function ABI Contract the emitted call was admitted
@@ -36,6 +44,9 @@ use std::path::{Path, PathBuf};
 /// the wire identity or the VersionHash projection.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub(super) struct ResolvedNativeImport {
+    pub owners: BTreeMap<String, String>,
+    pub impl_hash: String,
+    pub assumed_contract_hash: String,
     /// The exact foreign symbol the build linked.
     pub symbol: String,
     /// The resolved import slot's library; never an alias.
@@ -109,13 +120,19 @@ fn resolution_failure(
 /// historical C import the lowering emits — its linkage is the resolved
 /// one, so the historical staging machinery links exactly the selected
 /// artifact — together with the receipt record of the resolution.
-pub(super) fn resolve_foreign_declaration(
+pub(super) fn resolve_scoped_declaration(
     package: &Package, row: &Value, target: native::Target<'_>, state_root: Option<&Path>,
+    scoped: Option<&ForeignSlot>,
 ) -> Result<(CImport, ResolvedNativeImport)> {
     let declaration = ForeignDeclaration::from_body(&row["canonical_body"]).map_err(validation)?;
-    let imports =
-        unified_imports::from_rows(&package.tables["imports"], false).map_err(validation)?;
-    let slot = declaration.resolve(&imports).map_err(validation)?;
+    let local;
+    let imports = if let Some(binding) = scoped {
+        std::slice::from_ref(&binding.slot)
+    } else {
+        local = unified_imports::from_rows(&package.tables["imports"], false).map_err(validation)?;
+        local.as_slice()
+    };
+    let slot = declaration.resolve(imports).map_err(validation)?;
     let abi = target_abi(target);
     // The recorded foreign contract rules of the provided contract, read
     // with the same `{contract_hash}:{rule}` prefix scan the historical
@@ -164,13 +181,13 @@ pub(super) fn resolve_foreign_declaration(
     let resolved = candidates
         .resolve_artifact(|candidate| validate_artifact(&paths, candidate))
         .map_err(|error| resolution_failure(&declaration, abi, error))?;
-    // The linkage the lowering emits. Staged shared artifacts have no
-    // production linking in this profile and fail closed instead of falling
-    // back: availability was fixed before selection (ADR-073), so a post-
-    // selection linking gap is never a fallback trigger.
+    // Availability was fixed before selection. A staging or linking failure
+    // cannot authorize retrying another provider (ADR-073).
     let linkage = match (resolved.artifact.form, resolved.artifact.provenance) {
         (ArtifactForm::StaticArchive, _) => CImportLinkage::StaticArchive,
         (ArtifactForm::SharedLibrary, ArtifactProvenance::System) => CImportLinkage::SystemLibrary,
+        (ArtifactForm::SharedLibrary, ArtifactProvenance::Staged)
+            if target == native::LINUX_X86_64 => CImportLinkage::StagedShared,
         (ArtifactForm::SharedLibrary, ArtifactProvenance::Staged) => {
             return Err(ServerError::new(
                 "BuildFailed",
@@ -196,13 +213,16 @@ pub(super) fn resolve_foreign_declaration(
     )
     .map_err(validation)?;
     let receipt = ResolvedNativeImport {
+        owners: scoped.map(|binding| binding.owners.clone()).unwrap_or_default(),
+        impl_hash: row["impl_hash"].as_str().ok_or_else(|| validation("missing foreign implementation"))?.to_owned(),
+        assumed_contract_hash: provided.to_owned(),
         symbol: declaration.symbol,
         library: slot.library.clone(),
         kind: slot.kind,
         abi,
         linkage: match linkage {
             CImportLinkage::StaticArchive => "static",
-            CImportLinkage::SystemLibrary => "shared",
+            CImportLinkage::SystemLibrary | CImportLinkage::StagedShared => "shared",
         },
         identity: resolved.artifact.identity.clone(),
         path: paths[&resolved.artifact.identity].clone(),
@@ -212,6 +232,13 @@ pub(super) fn resolve_foreign_declaration(
         layouts: layouts.exact,
     };
     Ok((import, receipt))
+}
+
+#[cfg(test)]
+fn resolve_foreign_declaration(
+    package: &Package, row: &Value, target: native::Target<'_>, state_root: Option<&Path>,
+) -> Result<(CImport, ResolvedNativeImport)> {
+    resolve_scoped_declaration(package, row, target, state_root, None)
 }
 
 /// The artifact environment of one library on one build target (plan item
@@ -348,9 +375,9 @@ fn validate_artifact(
             candidate.identity, candidate.library, candidate.kind.as_str(), candidate.abi,
         ))
     })?;
-    let mut magic = Vec::with_capacity(8);
+    let mut magic = Vec::with_capacity(20);
     fs::File::open(path)
-        .and_then(|mut file| file.take(8).read_to_end(&mut magic))
+        .and_then(|mut file| file.take(20).read_to_end(&mut magic))
         .map_err(|error| {
             llmlang_spg::Error::Invalid(format!(
                 "cannot read native artifact {}: {error}",
@@ -363,7 +390,7 @@ fn validate_artifact(
         ArtifactProvenance::System => Ok(()),
         ArtifactProvenance::Staged => match candidate.form {
             ArtifactForm::StaticArchive => {
-                if magic != *b"!<arch>\n" {
+                if !magic.starts_with(b"!<arch>\n") {
                     return Err(llmlang_spg::Error::Invalid(
                         "unified native import requires a regular static archive".into(),
                     ));
@@ -380,18 +407,105 @@ fn validate_artifact(
                             | [0xba, 0xbe, 0xfe, 0xca, ..]
                     )
                 } else {
-                    magic.starts_with(b"\x7fELF")
+                    // ELF64, little endian, current version, ET_DYN, EM_X86_64.
+                    magic.starts_with(b"\x7fELF\x02\x01\x01")
+                        && magic.get(16..20) == Some(&[3, 0, 62, 0])
                 };
                 if valid {
                     Ok(())
                 } else {
                     Err(llmlang_spg::Error::Invalid(
-                        "unified native import requires a shared library of its target ABI".into(),
+                        "staged shared native artifact must be a shared library of its target ABI".into(),
                     ))
                 }
             }
         },
     }
+}
+
+pub(super) fn receipt(output: &native::Output) -> Result<Value> {
+    Ok(serde_json::to_value(output.native_resolutions.values().collect::<Vec<_>>())?)
+}
+
+/// Path-independent input to scoped proof generation. A verified caller
+/// never upgrades an external implementation's contract into a proved fact.
+pub(super) fn verification_context(output: &native::Output) -> Result<Option<Value>> {
+    if output.native_resolutions.is_empty() {
+        return Ok(None);
+    }
+    Ok(Some(serde_json::json!({
+        "native_resolutions_digest": super::hash(&receipt(output)?)?,
+        "foreign_assumptions": "ASSUMED",
+    })))
+}
+
+pub(super) fn shared_filename(identity: &str) -> String {
+    format!("libllmlang_native_{identity}.so")
+}
+
+/// Check the exact copy the wrapper will load. A dependency's symbol, an
+/// undefined reference, a data export or a non-default symbol version cannot
+/// satisfy a function declaration. Never execute the provider during a build.
+fn dynamic_exports(path: &Path) -> Result<std::collections::BTreeSet<String>> {
+    let result = std::process::Command::new("readelf")
+        .env("LC_ALL", "C")
+        .args(["--wide", "--dynamic", "--dyn-syms"]).arg(path).output()
+        .map_err(|error| ServerError::new("BuildFailed", format!("cannot inspect shared provider: {error}")))?;
+    let symbols = String::from_utf8_lossy(&result.stdout);
+    if !result.status.success() || !result.stderr.is_empty()
+        || symbols.lines().any(|line| line.contains("(FLAGS_1)") && line.split_whitespace().any(|v| v == "PIE"))
+    {
+        return Err(ServerError::new("BuildFailed", "invalid staged shared native artifact"));
+    }
+    let mut exports = std::collections::BTreeSet::new();
+    for line in symbols.lines() {
+        let fields = line.split_whitespace().collect::<Vec<_>>();
+        if let [_, _, _, "FUNC", "GLOBAL" | "WEAK", "DEFAULT" | "PROTECTED", index, name, ..] = fields.as_slice() {
+            if index.parse::<u32>().is_ok() {
+                exports.insert(name.split_once("@@").map_or(*name, |(plain, _)| plain).to_owned());
+            }
+        }
+    }
+    // Link a throwaway consumer without loading the input. Reject unresolved
+    // relocations or missing linker dependencies before publishing a wrapper.
+    let probe = tempfile::tempdir_in(path.parent().expect("private build directory"))?;
+    let source = probe.path().join("probe.c");
+    fs::write(&source, "int main(void) { return 0; }\n")?;
+    let linked = std::process::Command::new("cc")
+        .arg(&source).arg("-Wl,--no-as-needed,--no-allow-shlib-undefined")
+        .arg(path).arg("-o").arg(probe.path().join("probe")).output()
+        .map_err(|error| ServerError::new("BuildFailed", format!("cannot run shared provider linker: {error}")))?;
+    if !linked.status.success() {
+        return Err(ServerError::new("BuildFailed", format!(
+            "cannot link staged shared native artifact: {}", String::from_utf8_lossy(&linked.stderr),
+        )));
+    }
+    Ok(exports)
+}
+
+/// Copy a selected provider once, even when several imports use it. A change
+/// between discovery and copy must not change the meaning of a build receipt.
+pub(super) fn stage_shared(output: &native::Output, directory: &Path) -> Result<Vec<PathBuf>> {
+    let mut providers = BTreeMap::new();
+    for resolution in output.native_resolutions.values().filter(|r|
+        r.linkage == "shared" && r.provenance == ArtifactProvenance::Staged
+    ) {
+        let staged = directory.join(shared_filename(&resolution.identity));
+        if !providers.contains_key(&staged) {
+            fs::copy(&resolution.path, &staged)?;
+            if super::verification_runs::file_digest(&staged)? != resolution.identity {
+                return Err(ServerError::new("BuildFailed", "staged shared native artifact changed after selection"));
+            }
+            providers.insert(staged.clone(), dynamic_exports(&staged)?);
+        }
+        if !providers[&staged].contains(&resolution.symbol) {
+            return Err(ServerError::new("BuildFailed", format!(
+                "staged shared native artifact {} does not define function {}",
+                resolution.identity, resolution.symbol,
+            )));
+        }
+    }
+    Ok(providers.into_keys().collect())
 }
 
 #[cfg(test)]
@@ -447,6 +561,39 @@ mod tests {
             assert_eq!(error.code, "BuildFailed");
             assert!(error.message.contains("library name compatible"), "{error}");
         }
+    }
+
+    #[test]
+    fn foreign_resolution_cannot_borrow_a_different_packages_import_or_policy() {
+        let state = private_state_directory();
+        let mut package = linux_package(state.path());
+        let row = linux_declaration(&mut package, "static_library_only", serde_json::json!("I32"));
+        let mut owner = ForeignSlot {
+            slot: unified_imports::Import {
+                library: "llmlang_probe".into(), kind: ImportType::StaticLibraryOnly, version: None,
+            },
+            owners: BTreeMap::from([("provider".into(), "45".repeat(32))]),
+        };
+        let resolve = |package: &Package, binding: &ForeignSlot| {
+            resolve_scoped_declaration(package, &row, native::LINUX_X86_64, Some(state.path()), Some(binding))
+        };
+        // A matching combined slot cannot satisfy a different policy, a package
+        // reference, another name, or an ineligible pin in the owner's table.
+        for kind in [ImportType::NativePackage, ImportType::StaticLibraryFirst] {
+            owner.slot.kind = kind;
+            assert!(resolve(&package, &owner).is_err());
+        }
+        owner.slot.kind = ImportType::StaticLibraryOnly;
+        owner.slot.library = "another".into();
+        assert!(resolve(&package, &owner).is_err());
+        owner.slot.library = "llmlang_probe".into();
+        owner.slot.version = Some("unavailable".into());
+        assert_eq!(resolve(&package, &owner).unwrap_err().code, "BuildFailed");
+        package.tables.insert("imports".into(), unified_imports::to_rows(&[owner.slot.clone()], true).unwrap());
+        owner.slot.version = None;
+        let (_, receipt) = resolve(&package, &owner).unwrap();
+        assert_eq!(receipt.owners, owner.owners);
+        assert_eq!(receipt.linkage, "static");
     }
 
     #[test]

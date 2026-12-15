@@ -57,9 +57,8 @@ impl Server {
                     .state
                     .snapshots
                     .iter()
-                    .filter_map(|(id, program)| {
-                        Some((&program.name, program.selection.binding_version.as_deref()?, id))
-                    })
+                    .filter(|(_, program)| program.unified || program.selection.binding_version.is_some())
+                    .map(|(id, program)| (&program.name, program.selection.binding_version.as_deref(), id))
                     .collect();
                 packages.sort_unstable();
                 let packages: Vec<_> = packages.into_iter()

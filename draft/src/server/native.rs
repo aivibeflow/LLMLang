@@ -454,6 +454,7 @@ fn collection_operation(name: &str) -> Option<(&'static str, usize)> {
 
 #[derive(Default)]
 pub(super) struct CallBindings {
+    pub foreign: Option<BTreeMap<String, super::unified_native::ForeignSlot>>,
     pub package_links: BTreeMap<(String, llmlang_spg::canonical_ast::PackageCall), String>,
     pub interfaces: BTreeMap<String, std::sync::Arc<Catalog>>,
     pub syscall_contracts: super::syscall_contracts::Catalogs,
@@ -4345,8 +4346,13 @@ pub(super) fn lower(
         // reach are resolved.
         if super::unified_source::is_foreign_row(package, row) {
             require_function_target(row, target)?;
-            let (import, resolution) = super::unified_native::resolve_foreign_declaration(
-                package, row, target, state_root,
+            let scoped = bindings.foreign.as_ref().map(|slots| {
+                slots.get(&implementation).ok_or_else(|| validation(format!(
+                    "missing owner selection for foreign declaration {implementation}"
+                )))
+            }).transpose()?;
+            let (import, resolution) = super::unified_native::resolve_scoped_declaration(
+                package, row, target, state_root, scoped,
             )?;
             let typed = package.function_signature(row).map_err(validation)?.typed;
             records.add_signature(&typed);
@@ -4362,7 +4368,9 @@ pub(super) fn lower(
                 .take(abi.and_then(|abi| abi.variadic_after).unwrap_or(usize::MAX))
                 .map(|parameter| &parameter["type"]).collect::<Vec<_>>();
             let prototype = json!([fixed, typed["result"], abi]);
-            let scope = (target != MACOS_AARCH64).then(|| import.library.clone());
+            let scope = (target != MACOS_AARCH64).then(|| (
+                import.library.clone(), import.linkage == llmlang_spg::CImportLinkage::StagedShared,
+            ));
             let declaration = ((import.linkage, import.library.clone()), prototype);
             if import_signatures.insert((scope, import.symbol.clone()), declaration.clone())
                 .is_some_and(|prior| prior != declaration)
@@ -4389,7 +4397,9 @@ pub(super) fn lower(
                 .take(abi.and_then(|abi| abi.variadic_after).unwrap_or(usize::MAX))
                 .map(|parameter| &parameter["type"]).collect::<Vec<_>>();
             let prototype = json!([fixed, typed["result"], abi]);
-            let scope = (target != MACOS_AARCH64).then(|| import.library.clone());
+            let scope = (target != MACOS_AARCH64).then(|| (
+                import.library.clone(), import.linkage == llmlang_spg::CImportLinkage::StagedShared,
+            ));
             let provider = (import.linkage, import.library.clone());
             let key = (scope, import.symbol.clone());
             let declaration = (provider, prototype);
