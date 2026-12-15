@@ -3013,7 +3013,7 @@ conformance work.
 
 ### LLVM optimization policy
 
-[ADR-081](adr/081-size-aware-llvm-optimization.md) defines a size-first default profile for the future LLVM backend, measured against a pinned `-Oz` baseline. It distinguishes transformations enabled by default, transformations disabled by default, and transformations selected by target-specific heuristics. Explicit per-function flags select individual transformations; they do not supply missing proof premises or override the function contract. Inlining considers the number of static call sites, and automatic vectorization accounts for total machine-code growth and expected work. Code-size and runtime acceptance are measured on linked artifacts. This decision does not change current bootstrap behavior.
+ADR-081 defines a size-first default profile for the future LLVM backend, measured against a pinned `-Oz` baseline. It distinguishes transformations enabled by default, transformations disabled by default, and transformations selected by target-specific heuristics. Explicit per-function flags select individual transformations; they do not supply missing proof premises or override the function contract. Inlining considers the number of static call sites, and automatic vectorization accounts for total machine-code growth and expected work. Code-size and runtime acceptance are measured on linked artifacts. This decision does not change current bootstrap behavior.
 
 ### Native compiler primitive contracts
 
