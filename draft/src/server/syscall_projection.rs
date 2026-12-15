@@ -463,7 +463,8 @@ fn check_selection(provider: &Provider, mapping: &Value, name: &str, old: &str) 
 
 pub(crate) struct Evidence {
     pub hashes: BTreeMap<String, (String, String)>,
-    report: Value,
+    pub(super) report: Value,
+    pub(super) rule_keys: BTreeMap<String, String>,
 }
 
 pub(crate) fn evaluate(package: &Package) -> Result<Evidence> {
@@ -559,6 +560,14 @@ fn evaluate_inner(package: &Package, controls: bool) -> Result<Evidence> {
             &provider.selected,
         )?;
     }
+    let candidate_rules: BTreeMap<_, _> = facts.tables["contract_rules"].iter()
+        .map(|(key, row)| (row["predicate"]["syscall_boundary"]["implementation_hash"].as_str().unwrap(), key))
+        .collect();
+    let rule_keys = package.tables["contract_rules"].iter().map(|(key, row)| {
+        let old = row["predicate"]["syscall_boundary"]["implementation_hash"].as_str().unwrap();
+        let mapped = &functions[old].impl_hash;
+        (key.clone(), candidate_rules[mapped.as_str()].clone())
+    }).collect();
     let (candidate_version_hash, provider_closure) =
         closure::replay(&program, facts, &functions, &converted, &provider, controls)?;
     let report = json!({
@@ -570,7 +579,7 @@ fn evaluate_inner(package: &Package, controls: bool) -> Result<Evidence> {
         "provider_version": Server::unified_version_hash(&converted.program)?,
         "selected_implementations": provider.selected, "rows": rows,
     });
-    Ok(Evidence { hashes, report })
+    Ok(Evidence { hashes, report, rule_keys })
 }
 
 #[test]

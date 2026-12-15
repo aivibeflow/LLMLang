@@ -1132,6 +1132,26 @@ inputs, and the exact regenerated closure for stdlib and bootstrap.
 The public Linux adapters still require reviewed facts and admission
 before their active consumers can be rebuilt.
 
+The [closure rehearsal](review/2026-12-15-u149.md) restores the checked-in
+snapshots in exact dependency order and computes the mechanical
+signature, implementation, local binding and candidate interface maps
+for all 18 affected packages. The 165 source implementation hashes
+include the callers whose exact direct pins change. The independent
+syscall comparison adds 358 canonical adapter identities and 358 rule
+restamps while retaining the original consumer signatures. The builtin
+archive now also restamps the three unbound signature templates. A cold
+unified restore contains no old size spelling in its signature table,
+and the exact Linux build rejects the earlier active pin. The backend
+canonical BodyHash and the selected VersionHash remain unchanged by
+restamping the unbound templates.
+
+The other 17 scoped migrations refuse. The report retains the actual
+first failure for each closure. The blockers include proven Darwin
+system linkage, the trusted historical syscall catalog, the unadmitted
+`F8E4M3FN` type surface and the legacy structure projection. These
+failures leave the historical snapshots and copied package bytes
+untouched. U149 remains partial.
+
 ### Exact F80 call with distinct contracts (018, 130)
 
 The U130 HTTP MCP probe used the shipped `stdlib.first_byte`

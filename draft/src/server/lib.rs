@@ -81,6 +81,8 @@ mod native_constant;
 mod native_resource;
 mod native_methods;
 mod migration;
+#[cfg(test)]
+mod size_spelling;
 mod obligations;
 mod primitive_contracts;
 mod proof_certificates;

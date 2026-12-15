@@ -3546,7 +3546,10 @@ so `BodyHash` and `ImplHash` of a wrapper do not move when the
 toolchain's runtime changes. The active Linux syscall registration has
 its own schema and commits to the `I64` result. The active raw wrapper's
 seven parameters use `USize` in the exact local and retained signatures.
-Their canonical body tags stay `usize`. Exact ADR-059 wrapper
+Their canonical body tags stay `usize`. Migration also restamps three
+unbound builtin signature templates to the new spelling in the unified
+publication. Those templates have no implementation, so restamping
+them keeps the selected VersionHash. Exact ADR-059 wrapper
 facts still govern errno, byte counts, buffer obligations and continuation
 modes. Legacy `AbiResult` publications retain their exact stored identities.
 Verification resolves the reference against

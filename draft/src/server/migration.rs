@@ -44,7 +44,7 @@ const STAGING_DIR: &str = "migration-staging";
 pub(super) const MAPPING_FILE: &str = "migration-mapping.pb";
 /// The algorithm tag (specification section 9). A rule change that changes
 /// the output of an admitted input is a new tag.
-const ALGORITHM_TAG: &str = "llmlang-unified-migration/v3";
+const ALGORITHM_TAG: &str = "llmlang-unified-migration/v4";
 const MAPPING_KIND: &str = "llmlang-unified-migration-mapping/v2";
 const EVIDENCE_KIND: &str = "llmlang-unified-migration-evidence/v1";
 const JOURNAL_KIND: &str = "llmlang-unified-migration-journal/v3";
@@ -471,20 +471,39 @@ type IdentityMap = BTreeMap<String, String>;
 const LEGACY_LINUX_SYSCALL: &str =
     "19658493cb4c10f2de01323bd32426b74f36e3e869b080e9de3f50b26b3fded7";
 
-/// Restamp only the selected historical generic Linux wrapper. An ordinary
-/// AbiResult spelling elsewhere grants no migration or native privilege.
-fn stage_syscall_signature(program: &Program, converted: &mut Package) -> Result<IdentityMap> {
+/// Restamp the selected Linux wrapper and the carried, unbound builtin
+/// signature templates. The templates have no implementation to lower.
+fn stage_builtin_signatures(program: &Program, converted: &mut Package) -> Result<IdentityMap> {
     let mut signatures = IdentityMap::new();
-    if program.name == BUILTIN {
-        if let Some(syscall) = program.tables["functions"].get(LEGACY_LINUX_SYSCALL) {
-            let old = syscall["function_signature_hash"].as_str()
-                .ok_or_else(|| validation("historical syscall signature is missing"))?;
-            let active = llmlang_spg::parse_function_signature(
-                &converted.manifest, llmlang_spg::primitive::SYSCALL_I64_SIGNATURE,
-            ).map_err(validation)?;
-            let signature = converted.stage_function_signature(&active.typed).map_err(validation)?;
-            signatures.insert(old.to_owned(), signature);
+    if program.name != BUILTIN {
+        return Ok(signatures);
+    }
+    let Some(syscall) = program.tables["functions"].get(LEGACY_LINUX_SYSCALL) else {
+        return Ok(signatures);
+    };
+    let syscall_signature = syscall["function_signature_hash"].as_str()
+        .ok_or_else(|| validation("historical syscall signature is missing"))?;
+    for (old, row) in &program.tables["function_signatures"] {
+        let signature = if old == syscall_signature {
+            llmlang_spg::primitive::SYSCALL_I64_SIGNATURE
+        } else {
+            match row["function_signature_content"].as_str() {
+                Some("() -> Usize") => "() -> USize",
+                Some("<T>(value: Sequence<T>) -> Usize") => "<T>(value: Sequence<T>) -> USize",
+                Some("<T>(value: MutIterator<T>, other: Predicate<T>) -> Option<Usize>") =>
+                    "<T>(value: MutIterator<T>, other: Predicate<T>) -> Option<USize>",
+                _ => continue,
+            }
+        };
+        if old != syscall_signature && program.tables["functions"].values()
+            .any(|row| row["function_signature_hash"] == old.as_str())
+        {
+            return Err(validation("a carried builtin size template unexpectedly has an implementation"));
         }
+        let active = llmlang_spg::parse_function_signature(&converted.manifest, signature)
+            .map_err(validation)?;
+        let new = converted.stage_function_signature(&active.typed).map_err(validation)?;
+        signatures.insert(old.clone(), new);
     }
     Ok(signatures)
 }
@@ -1164,7 +1183,7 @@ fn convert_package(
     // family refuses (RF-24, D-3).
     ensure_exact_structure_family(&converted.tables)?;
     check_carried_rows(program)?;
-    let signature_map = stage_syscall_signature(program, &mut converted)?;
+    let signature_map = stage_builtin_signatures(program, &mut converted)?;
     let (interface_map, interface_records) =
         convert_interfaces(program, &mut converted.tables, &signature_map)?;
 
@@ -1192,7 +1211,7 @@ fn convert_package(
         if converted.tables["functions"].values().any(|row| row["function_signature_hash"] == *old)
             || converted.tables["interfaces"].values().any(|row| row["function_signature_hash"] == *old)
         {
-            return Err(validation("the historical syscall prototype still has a reference"));
+            return Err(validation("a restamped historical builtin signature still has a reference"));
         }
         converted.tables.get_mut("function_signatures").unwrap().remove(old);
     }
@@ -1347,7 +1366,7 @@ fn convert_package(
         let unaffected = if table == "function_signatures" && !signature_map.is_empty() {
             for (old, new) in &signature_map {
                 if destination.contains_key(old) || !destination.contains_key(new) {
-                    return Err(validation("incomplete syscall signature restamping"));
+                    return Err(validation("incomplete builtin signature restamping"));
                 }
             }
             let unaffected = before.iter().filter(|(key, _)| !signature_map.contains_key(*key));
