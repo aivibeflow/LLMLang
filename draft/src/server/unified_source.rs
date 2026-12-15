@@ -28,7 +28,7 @@
 
 use super::{scalar_source, validation, Package, Result, ServerError};
 use llmlang_spg::canonical_ast::{
-    AstEnvelope, CheckedArithmetic, Comparison, Expression, ScalarType, Statement,
+    AstEnvelope, CheckedArithmetic, Comparison, Expression, PackageCallSignature, ScalarType, Statement,
 };
 use serde_json::{json, Value};
 
@@ -242,6 +242,8 @@ fn expression(expr: &Expression, parameters: &[String]) -> Result<Value> {
         // and the obligation derivation see the same resolved reference the
         // authoring catalog produced (plan item 102). The proof declaration
         // and native target link are derived outside this converter.
+        Expression::PackageCall { signature: PackageCallSignature::Specialized { .. }, .. } =>
+            return Err(unsupported("specialized package_call")),
         Expression::PackageCall { reference, arguments, .. } => json!({
             "package_call": serde_json::to_value(reference)?,
             "arguments": arguments.iter().map(|argument| expression(argument, parameters))
@@ -664,7 +666,9 @@ mod tests {
         };
         let call = Expression::PackageCall {
             reference: reference.clone(),
-            signature: ScalarCallSignature { parameters: Vec::new(), result: ScalarType::I64 },
+            signature: PackageCallSignature::Scalar(ScalarCallSignature {
+                parameters: Vec::new(), result: ScalarType::I64,
+            }),
             arguments: vec![Expression::I64 { value: 1 }],
         };
         assert_eq!(

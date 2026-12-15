@@ -1,4 +1,4 @@
-//! U018 evidence for two private ByteSlice validators. Lower the published
+//! U018 evidence for two private ByteSlice validators and a path helper. Lower the published
 //! entry point with its real dependencies. No synthetic export or binding
 //! exposes either helper.
 use super::{
@@ -234,30 +234,44 @@ fn reference_body(identifier: bool) -> ScalarBody {
 }
 
 pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, String)>> {
-    let output = lower(package)?;
-    let file = syn::parse_file(&output.source).map_err(validation)?;
+    let bootstrap = lower_entry(OWNER, package)?;
+    check_edges(package, &bootstrap.output.calls)?;
+    let file = syn::parse_file(&bootstrap.output.source).map_err(validation)?;
     if !file.items.iter().any(|item| {
         matches!(item, syn::Item::Type(alias)
         if alias.to_token_stream().to_string() == quote!(type Usize = usize;).to_string())
     }) {
         return Err(validation("missing emitted Usize alias"));
     }
-    [HEX, IDENT]
+    let mut pairs = [HEX, IDENT]
         .into_iter()
         .map(|id| {
             let old = historical(id, emitted(&file, native::source_symbol(id))?)?;
             Ok((id.to_owned(), hashes(package, id, &old)?))
         })
-        .collect()
+        .collect::<Result<BTreeMap<_, _>>>()?;
+    let id = super::bootstrap_path::PATH;
+    let old = super::bootstrap_path::historical(package, &bootstrap)?;
+    let row = &package.tables["functions"][id];
+    let candidate = super::callable_source::project_with_imports(
+        package, package.function_signature(row).map_err(validation)?,
+        row["canonical_body"].as_str().ok_or_else(|| validation("missing path source"))?,
+        &super::bootstrap_calls::byte_vectors(package)?,
+    )?;
+    pairs.insert(id.into(), (old.body_hash().map_err(validation)?, candidate.body_hash().map_err(validation)?));
+    Ok(pairs)
 }
 
 #[test]
 fn shipped_private_validators_agree() -> Result<()> {
     let package = Server::load_snapshot(&Path::new(PACKAGES).join(OWNER))?.0.package();
     let pairs = compare(&package)?;
-    assert_eq!(pairs.len(), 2);
+    assert_eq!(pairs.len(), 3);
     for (id, (old, new)) in pairs {
         assert_eq!(old, new, "{id}");
+        if id == super::bootstrap_path::PATH {
+            println!("framing path {id} historical {old} candidate {new}");
+        }
     }
     Ok(())
 }

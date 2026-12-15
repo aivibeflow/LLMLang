@@ -6,14 +6,14 @@
 //! (the frontend's own `callable_parameters` set) and the callback input and
 //! result spellings. Direct pins resolve against the candidate's own
 //! function and signature rows exactly like the historical direct-call
-//! resolution. Everything else — resolved interface calls, builtin
-//! operations, unsafe blocks, fiber entries, thread blocks, offload targets,
-//! indirect call targets, generic direct callees and specializations, records
-//! and `total_scalar` proof forms — fails closed for a later increment. The
+//! resolution. Unsafe blocks, fiber entries, thread blocks, offload targets,
+//! indirect call targets, generic direct callees and `total_scalar` proof
+//! forms fail closed for a later increment. The
 //! enclosing signature's declared type parameters join the body surface
 //! (owner decision, 2026-12-12): the body's generic annotations resolve
-//! through them, while calls to generic callees still fail closed because
-//! call-site specialization is production admission outside this fragment.
+//! through them. Only the U018 comparison supplies a catalog for the
+//! two concrete stdlib byte vector operations. Production authoring has
+//! no catalog for these specializations.
 //! The stored body and its identity remain the authored source; this
 //! projection is the experimental canonical view, not production authoring
 //! admission.
@@ -70,6 +70,17 @@ pub(super) fn project_callable_source(
     package: &Package,
     signature: llmlang_spg::FunctionSignature,
     source: &str,
+) -> Result<canonical::ScalarBody> {
+    project_with_imports(package, signature, source, &BTreeMap::new())
+}
+
+/// The caller supplies only exact requirements resolved for its dependency
+/// selection. No lookup by unqualified name or fallback to a local binding.
+pub(super) fn project_with_imports(
+    package: &Package,
+    signature: llmlang_spg::FunctionSignature,
+    source: &str,
+    imports: &BTreeMap<String, canonical::PackageCall>,
 ) -> Result<canonical::ScalarBody> {
     if package.manifest.language_version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
         && !llmlang_spg::supports_simd(&package.manifest.language_version)
@@ -176,7 +187,7 @@ pub(super) fn project_callable_source(
     };
     let syntax: Block = syn::parse_str(source).map_err(|error| diagnostic(error.span(), error))?;
     let mut lower = Lower {
-        package, callable_kind: kind, closure_depth: 0, owner_context: None,
+        package, imports, callable_kind: kind, closure_depth: 0, owner_context: None,
         slots: vec![slots], records, result: result.clone(), error: None,
         callable_effects, type_parameters,
     };
@@ -339,6 +350,7 @@ fn direct_callee(package: &Package, implementation: &str, required: &str) -> Res
 
 struct Lower<'a> {
     package: &'a Package,
+    imports: &'a BTreeMap<String, canonical::PackageCall>,
     callable_kind: ScalarCallableKind,
     /// The closure nesting depth of the statement being lowered: loops fail
     /// closed inside closures before the measure derivation runs.
@@ -425,7 +437,19 @@ impl Lower<'_> {
                         _ => return Err(diagnostic(local.span(),
                             "callable bodies bind plain immutable names")),
                     };
-                    let declared = annotation.map(|kind| self.annotation(kind)).transpose()?;
+                    let declared = annotation.map(|kind| {
+                        // Only the resolved clone initializer in the historical
+                        // reader accepts the native Vec<u8> annotation.
+                        if self.imports.contains_key("stdlib.to_vec")
+                            && kind.to_token_stream().to_string() == quote::quote!(Vec<u8>).to_string()
+                            && matches!(unparenthesized(&init.expr), Expr::Call(call)
+                                if matches!(call.func.as_ref(), Expr::Path(path)
+                                    if native::call_spelling(&path.path) == "stdlib::to_vec"))
+                        {
+                            return canonical::parse_body_type_annotation("Vector<U8>").map_err(validation);
+                        }
+                        self.annotation(kind)
+                    }).transpose()?;
                     // The reservation operations type by their binding
                     // context; the declared annotation supplies it.
                     self.owner_context = declared.clone();
@@ -1636,6 +1660,36 @@ impl Lower<'_> {
         ))
     }
 
+    fn byte_vector_call(
+        &self, call: &ExprCall, reference: &canonical::PackageCall,
+    ) -> Result<(AuthoredExpression, BodyType)> {
+        let signature = canonical::PackageCallSignature::byte_vector(reference).map_err(validation)?;
+        let canonical::PackageCallSignature::Specialized { parameters, argument_roles, result, .. } =
+            &signature else { return Err(validation("missing byte vector specialization")) };
+        if call.args.len() != parameters.len() {
+            return Err(diagnostic(call.span(), "byte vector argument count mismatch"));
+        }
+        let mut arguments = Vec::new();
+        for ((argument, parameter), role) in call.args.iter().zip(parameters).zip(argument_roles) {
+            let Expr::Path(path) = unparenthesized(argument) else {
+                return Err(diagnostic(argument.span(), format!(
+                    "{} requires a complete named input", reference.qualified_interface)));
+            };
+            let name = self.binding_path(path)?;
+            let slot = self.slot(&name).ok_or_else(|| diagnostic(argument.span(), "unbound byte vector input"))?;
+            if !role_compatible(parameter, &slot.ty, *role)
+                || (*role == ArgumentRole::Shared && slot.ty != *parameter)
+                || (*role == ArgumentRole::Exclusive && (!slot.mutable
+                    || !matches!(slot.ty, BodyType::Owner { borrow: OwnerBorrow::Owned, .. })))
+            {
+                return Err(diagnostic(argument.span(), "expected a shared byte slice or mutable owned vector"));
+            }
+            arguments.push(AuthoredExpression::Name(name));
+        }
+        let result = result.clone();
+        Ok((AuthoredExpression::PackageCall { reference: reference.clone(), signature, arguments }, result))
+    }
+
     /// One resolved interface call: the same-package qualified call
     /// resolves through the candidate package's own interface, binding and
     /// function rows exactly like the direct-call resolution, and each
@@ -1648,6 +1702,15 @@ impl Lower<'_> {
         // reader we may only select one unambiguous portable binding.
         let mut interfaces = self.package.tables["interfaces"].iter()
             .filter(|(_, row)| row["name"].as_str() == Some(qualified));
+        if let Some(reference) = self.imports.get(qualified) {
+            if !self.callable_effects || reference.qualified_interface != qualified
+                || !self.package.manifest.dependencies.contains_key(&reference.package_slot)
+                || interfaces.next().is_some()
+            {
+                return Err(diagnostic(call.span(), "invalid or ambiguous imported byte vector operation"));
+            }
+            return self.byte_vector_call(call, reference);
+        }
         let (interface_hash, row) = interfaces.next().ok_or_else(|| diagnostic(call.span(), format!(
             "resolved interface {qualified} is outside the candidate package")))?;
         if interfaces.next().is_some() || row["interface_hash"] != *interface_hash {

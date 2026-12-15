@@ -135,6 +135,44 @@ Canonical package call record: exact package slot, stable qualified interface na
 
 For authored paths, split both dot and double-colon separators into nonempty segments (single colon invalid); compare segments with explicit candidate package names and exact qualified interface names supplied by the caller's authorized catalog. A candidate is valid only when the package name is a declared exact native_package slot and a proper segment prefix of the full qualified interface name. Require one unique (slot, interface name) pair, not longest-prefix guessing; zero and multiple matches are errors. No aliases, no implicit latest selection. The helper is a name-resolution primitive, not a replacement for catalog authorization, edition validation or exact package resolution. Existing source dialect may need an adapter for dotted authored names; do not extend historical grammar implicitly.
 
+### Byte vector calls in the bootstrap comparison (009, 012, 018)
+
+The callable-effects comparison can project two ordinary stdlib calls
+with `T = U8`. The caller retains the full generic declaration's
+FunctionSignatureHash. Resolve the declared stdlib dependency, selected
+version, binding set, target, interface and implementation before
+building the v2 requirement. The provider must supply the required
+contract exactly for this comparison. The historical check starts at
+the reachable Rust function and its recorded call obligations. It
+independently reconstructs the same requirement from each selected
+provider.
+
+The version 1 `package_call` node keeps its existing `reference`,
+`signature` and ordered `arguments`. The scalar signature remains
+unchanged. The specialized signature requires all four fields
+`type_arguments`, `parameters`, `argument_roles` and `result`. The first
+field is the one-element list `["u8"]`. The only supported declarations
+and their remaining fields are as follows.
+
+| Qualified interface and exact declaration | Ordered parameters | Ordered argument roles | Result |
+| --- | --- | --- | --- |
+| `stdlib.to_vec` — `<T>(value: CloneSequence<T>) -> Vector<T>` | `Sequence<U8>` | `shared` | `Vector<U8>` |
+| `stdlib.extend_from_slice` — `<T>(output: MutVector<T>, source: CloneSequence<T>) -> Unit` | `&mut Vector<U8>`, `Sequence<U8>` | `exclusive`, `shared` | `Unit` |
+
+Arguments are lexical bindings. The shared argument reborrows the
+entire byte slice, including when the input already has a shared type.
+The first call creates an owned vector. The second temporarily borrows
+a mutable owned vector exclusively and reads the other slice through
+a shared borrow. The historical local annotation `Vec<u8>` is accepted
+only on the clone initializer in this projection. The caller returns
+the same owned vector after the append.
+
+Other elements, byte strings, partial slices and implicit conversions
+remain outside this comparison. Both unified package admission and
+scalar lowering reject these specialized calls. Equivalence of this
+caller leaves verification of the generic provider bodies, allocator
+and runtime as separate obligations.
+
 ## SIMD and register assembly family (005)
 
 The fixed-width SIMD and register assembly surface of [ADR-049](049-simd-through-builtin.md) projects into the canonical AST as one closed family. The vector type surface admits exactly `Vector<U8,16>`, `Vector<I16,8>` and `Vector<I32,4>` (wire spelling without spaces between the type arguments; the single-payload `Vector<U8>` owner spelling stays a distinct surface), and the `ReadBlock<T,N>`/`WriteBlock<T,N>` parameter surfaces are the shared and exclusive borrow roles over the matching `[T; N]` array — the roles ride the operation nodes, not the type. The expression nodes are: the block operations `simd_load` (copies one shared array block into a vector), `simd_add_sat` (byte and word shapes only), `simd_store` (writes one whole block through its exclusive destination and returns no data), the conversions `vector_from_array`/`vector_to_array`, the `cpu_supports` query over the seven case-sensitive feature literals, and the register insertions `asm_xmm_u64` (`pxor`, `extrq`), `asm_xmm_v128` (`paddb`, `paddusb`, `pshufb`, `paddw`, `paddsw`, `paddd`, `pmulld`, `unpcklpd`, `unpckhpd`, `addpd`, `haddpd` — the template selects the vector shape) and `asm_reg_u32` (`crc32`). Every node keeps its literal template or feature in identity; operand order is identity; typed operands must match the template's or surface's shape and everything outside the closed lists — instructions, shapes, lengths, generic vectors, non-literal arguments — fails closed. Platform premises (the SSE2 baseline, the feature guards for `EXTRQ`, `PSHUFB`, `PMULLD`, `CRC32` and `HADDPD`) stay in the verification context exactly like the primitive-call precedent and never enter the node.
@@ -202,7 +240,7 @@ Owner decision, 2026-12-12: the canonical body of a generic function canonicaliz
 
 **Admission.** The adapter resolves each generic annotation against the enclosing signature's declared `type_parameters` (in declaration order): a declared spelling binds to its canonical spelling, an undeclared bare name fails closed with its own diagnostic, and a declaration position beyond the canonical sequence fails closed with the arity diagnostic. Generic annotations without declared parameters fail closed.
 
-**Specialization boundary.** Nodes whose semantics need a concrete type fail closed on a type variable: checked arithmetic, comparisons, conversions, word operations, float operations and every SIMD node type their operands and reject a variable payload with their existing diagnostics. The evaluation fixtures instantiate the variables monomorphically at run time — the estimator evaluates the non-specialized body over concrete fixture values — and the BodyHash is always computed on the non-specialized body. Calls to generic callees (call-site specialization) stay fail closed at the resolved-callee boundary.
+**Specialization boundary.** Nodes whose semantics need a concrete type fail closed on a type variable: checked arithmetic, comparisons, conversions, word operations, float operations and every SIMD node type their operands and reject a variable payload with their existing diagnostics. The evaluation fixtures instantiate the variables monomorphically at run time — the estimator evaluates the non-specialized body over concrete fixture values — and the BodyHash is always computed on the non-specialized body. Production admission of calls to generic callees remains closed. The U018 comparison below handles two concrete calls in a caller without creating a specialized implementation.
 
 ```mermaid
 flowchart LR

@@ -1,22 +1,94 @@
 //! U018. A resolved edge is a set member. Repeated sites in a body
 //! still have to survive emission with their own operands and order.
-//! This historical check does not grant canonical generic call support.
+//! The comparison catalog is limited to two byte vector operations.
 use super::{
+    callable_source, changes,
     framing_projection::{emitted, lower_entry, Bootstrap, HEX, IDENT, OWNER},
     native,
     native_projection::PACKAGES,
     obligations,
     stdlib_projection::{module, require_item},
-    validation, Result, Server,
+    validation, Package, Program, Result, Server,
 };
+use llmlang_spg::canonical_ast::{PackageCall, PackageCallSignature};
 use quote::{quote, ToTokens};
-use std::path::Path;
+use std::{collections::BTreeMap, path::Path};
 use syn::visit_mut::{self, VisitMut};
 
 const TO_VEC: &str = "5e4ebcf68ee3c297ad5e16fd0fe6b421587212dedc598b04a1dc05a73925a832";
 const REQUIRED: &str = "77536620875eca013366ee649bb4c55271bd8163ed4702e774a018146adb940f";
 
 const UNREACHABLE: &str = "184ee0382ceda231744b3f3fe8e0b4f7876466bf3461b099bec057ba1a61acb9";
+
+/// Resolve the two ordinary stdlib declarations for the caller's exact
+/// dependency. The U018 candidate starts at the dependency catalog, while
+/// the reference projection reconstructs its pins from emitted sites.
+pub(super) fn byte_vectors(package: &Package) -> Result<BTreeMap<String, PackageCall>> {
+    let provider = Server::load_snapshot(&Path::new(PACKAGES).join("stdlib"))?.0;
+    resolve(package, &provider)
+}
+
+fn resolve(package: &Package, provider: &Program) -> Result<BTreeMap<String, PackageCall>> {
+    let version = package
+        .manifest
+        .dependencies
+        .get("stdlib")
+        .ok_or_else(|| validation("missing stdlib dependency"))?;
+    let version_hash = changes::version_identity(version)?;
+    let library = provider.package();
+    let revision = library.tables["versions"]
+        .get(&version_hash)
+        .ok_or_else(|| validation("missing stdlib revision"))?;
+    if provider.name != "stdlib"
+        || provider.unified
+        || package.is_unified_profile()
+        || provider.selection.binding_version.as_ref() != Some(version)
+        || provider.manifest.language_version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+        || provider.manifest.language_version != package.manifest.language_version
+        || provider.manifest.language_component_registry_digest
+            != package.manifest.language_component_registry_digest
+        || revision["version"] != *version
+        || revision["binding_hash"] != changes::binding_identity(&library, &version_hash)?
+    {
+        return Err(validation("inconsistent stdlib dependency selection"));
+    }
+    let catalog = Server::native_catalog(provider)?;
+    let mut imports = BTreeMap::new();
+    for name in ["stdlib.to_vec", "stdlib.extend_from_slice"] {
+        let binding = catalog.get(name).ok_or_else(|| validation(format!("missing {name}")))?;
+        let (scope, id) = binding.select(native::LINUX_X86_64, &library.tables["functions"])?;
+        let row = &library.tables["functions"][id];
+        let signature = library.function_signature(row).map_err(validation)?;
+        let hash = row["function_signature_hash"]
+            .as_str()
+            .ok_or_else(|| validation("missing signature"))?;
+        let required = &binding.pin.required_contract_hash;
+        let interface = &binding.pin.interface_hash;
+        if binding.pin.version_hash != version_hash
+            || changes::interface_identity(name, required)? != *interface
+            || library.tables["interfaces"][interface]["interface_hash"] != *interface
+            || !library.tables["contracts"].contains_key(required)
+            || row["provided_contract_hash"] != *required
+            || row["impl_hash"] != id
+            || scope != ("", "")
+            || llmlang_spg::target_scope(row).map_err(validation)? != scope
+            || changes::function_identity(&signature.typed, &row["canonical_body"], required, scope)? != id
+        {
+            return Err(validation(format!("inconsistent {name} binding")));
+        }
+        let reference = PackageCall {
+            package_slot: provider.name.clone(),
+            qualified_interface: name.into(),
+            required_interface_hash: llmlang_spg::semantic_identity::interface_hash(name, required, hash)
+                .map_err(validation)?,
+            required_contract_hash: required.clone(),
+            function_signature_hash: hash.into(),
+        };
+        PackageCallSignature::byte_vector(&reference).map_err(validation)?;
+        imports.insert(name.into(), reference);
+    }
+    Ok(imports)
+}
 
 type Site = (String, String);
 
@@ -121,11 +193,6 @@ fn check_binding(edge: &obligations::ResolvedCall) {
 
 #[test]
 fn bootstrap_call_sites_and_requirements_agree() -> Result<()> {
-    let inventory: serde_json::Value = serde_json::from_str(include_str!(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/tests/fixtures/package_equivalence_snapshot.json"
-    )))
-    .unwrap();
     let mut first = (0, 0);
     // Admitting byte widening advances one more framing caller to its
     // first external edge. Keep the earlier inventory independently pinned.
@@ -133,7 +200,6 @@ fn bootstrap_call_sites_and_requirements_agree() -> Result<()> {
     let mut additional = None;
     for (owner, callers, counts) in [(OWNER, 31, [7, 4, 233]), ("bootstrap_rust_compiller", 19, [0, 0, 89])] {
         let package = Server::load_snapshot(&Path::new(PACKAGES).join(owner))?.0.package();
-        let label = format!("packages/{owner}");
         let Bootstrap {
             output,
             linked,
@@ -178,15 +244,18 @@ fn bootstrap_call_sites_and_requirements_agree() -> Result<()> {
                 edges.entry(caller.clone()).or_default().insert(edge.clone());
             }
             assert!(selected.next().is_none());
-            let diagnostic = inventory["rows"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .find(|row| row["package"] == label && row["impl_hash"] == *caller)
-                .unwrap()["callable_probe"]["diagnostic"]
-                .as_str()
-                .unwrap_or_default();
-            if diagnostic.ends_with("resolved interface stdlib.to_vec is outside the candidate package") {
+            // Re-run the original, candidate-only reader to track the
+            // historical cohort independently of the new linked probe.
+            let unlinked = callable_source::project_callable_source(
+                &package,
+                package.function_signature(function).map_err(validation)?,
+                source,
+            );
+            if unlinked.is_err_and(|error| {
+                error
+                    .message
+                    .ends_with("resolved interface stdlib.to_vec is outside the candidate package")
+            }) {
                 assert!(clones > 0 && caller != UNREACHABLE);
                 if caller == AFTER_WIDENING {
                     assert_eq!(owner, OWNER);
@@ -231,4 +300,57 @@ fn site_comparison_detects_argument_borrow_order_and_multiplicity_changes() {
     assert_ne!(expected, check(syn::parse_quote!({ #b #a #b })));
     assert_ne!(expected, check(syn::parse_quote!({ #provider(prefix); #b #b })));
     assert_ne!(expected, check(syn::parse_quote!({ #a #b #provider(&(b"x")[..]); })));
+}
+
+#[test]
+fn byte_vector_projection_keeps_the_selected_prototype_and_order() -> Result<()> {
+    let mut package = Server::load_snapshot(&Path::new(PACKAGES).join(OWNER))?.0.package();
+    let mut provider = Server::load_snapshot(&Path::new(PACKAGES).join("stdlib"))?.0;
+    let imports = resolve(&package, &provider)?;
+    let row = &package.tables["functions"][super::bootstrap_path::PATH];
+    let signature = package.function_signature(row).map_err(validation)?;
+    let source = row["canonical_body"].as_str().unwrap();
+    let project = |text: &str| {
+        callable_source::project_with_imports(&package, signature.clone(), text, &imports)?
+            .body_hash()
+            .map_err(validation)
+    };
+    let hash = project(source)?;
+    assert_eq!(hash, project(&source.replace("path", "joined"))?);
+    assert_ne!(hash, project(&source.replace("to_vec(directory)", "to_vec(suffix)"))?);
+    assert_ne!(hash, project(&source.replace("(path, suffix)", "(path, directory)"))?);
+    for changed in [
+        source.replace("let mut path", "let path"),
+        source.replace("Vec<u8>", "Vec<u16>"),
+        source.replace("to_vec(directory)", "to_vec(&directory[1..])"),
+        source.replace("to_vec(directory)", "to_vec(directory, suffix)"),
+        source.replace("(path, suffix)", "(path, path)"),
+        source.replace("(path, suffix)", "(&mut path, suffix)"),
+    ] {
+        assert_ne!(changed, source);
+        assert!(project(&changed).is_err(), "{changed}");
+    }
+    let unannotated = source.replace(": Vec<u8>", "");
+    assert_eq!(hash, project(&unannotated)?);
+    assert!(callable_source::project_callable_source(&package, signature, &unannotated).is_err());
+    let mut changed = provider.clone();
+    changed.tables.get_mut("functions").unwrap().get_mut(TO_VEC).unwrap()["provided_contract_hash"] =
+        serde_json::json!("ab".repeat(32));
+    assert!(resolve(&package, &changed).is_err());
+    let mut changed = provider.clone();
+    let binding = changed
+        .tables
+        .get_mut("bindings")
+        .unwrap()
+        .values_mut()
+        .find(|row| row["impl_hash"] == TO_VEC)
+        .unwrap();
+    binding["impl_hash"] = serde_json::json!("ab".repeat(32));
+    assert!(resolve(&package, &changed).is_err());
+    provider.selection.binding_version = None;
+    assert!(resolve(&package, &provider).is_err());
+    package.manifest.dependencies.remove("stdlib");
+    assert!(byte_vectors(&package).is_err());
+    assert_eq!(hash, "348af19351d9cf143732446229531a80728a3571288b8ef7c953972f5f14d534");
+    Ok(())
 }

@@ -9,6 +9,8 @@ use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 
 pub mod syscall_adapter;
+pub(crate) mod package_call;
+pub use package_call::PackageCallSignature;
 
 pub const AST_ENCODING_VERSION: u32 = 1;
 
@@ -1400,7 +1402,7 @@ pub enum Expression {
     FloatLiteral { ty: FloatType, bits: FloatLiteralBits },
     Binding { id: u32 },
     DirectCall { reference: DirectCall, signature: ScalarCallSignature, arguments: Vec<Expression> },
-    PackageCall { reference: PackageCall, signature: ScalarCallSignature, arguments: Vec<Expression> },
+    PackageCall { reference: PackageCall, signature: PackageCallSignature, arguments: Vec<Expression> },
     LayoutQuery { reference: ExactLayoutQuery },
     /// An exact record construction: the record revision's type hash and the
     /// initialized members in the authored order. Field initializers evaluate
@@ -2217,7 +2219,7 @@ pub enum AuthoredExpression {
     FloatLiteral { ty: FloatType, value: String },
     Name(String),
     DirectCall { reference: DirectCall, signature: ScalarCallSignature, arguments: Vec<AuthoredExpression> },
-    PackageCall { reference: PackageCall, signature: ScalarCallSignature, arguments: Vec<AuthoredExpression> },
+    PackageCall { reference: PackageCall, signature: PackageCallSignature, arguments: Vec<AuthoredExpression> },
     LayoutQuery { reference: ExactLayoutQuery },
     RecordLiteral { type_hash: String, fields: Vec<AuthoredRecordField> },
     FieldAccess { base: Box<AuthoredExpression>, field: String, ty: BodyType },
@@ -3916,6 +3918,19 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
         Expression::Binding { id } => active.get(id).cloned().ok_or_else(|| invalid("binding outside lexical scope")),
         Expression::PackageCall { reference, signature, arguments } => {
             reference.validate()?;
+            let PackageCallSignature::Scalar(signature) = signature else {
+                if !arguments.iter().all(|arg| matches!(arg, Expression::Binding { .. })) {
+                    return Err(invalid("a byte vector specialization requires binding arguments"));
+                }
+                let actual = arguments.iter().map(|arg| expr_type(arg, active, next))
+                    .collect::<Result<Vec<_>>>()?;
+                return signature.check_instance(reference, &actual);
+            };
+            if matches!(reference.qualified_interface.as_str(), "stdlib.to_vec" | "stdlib.extend_from_slice")
+                && PackageCallSignature::byte_vector(reference).is_ok()
+            {
+                return Err(invalid("a generic byte vector requirement cannot carry a scalar signature"));
+            }
             if arguments.len() != signature.parameters.len() {
                 return Err(invalid("package call argument count mismatch"));
             }
@@ -7702,7 +7717,7 @@ pub fn project_scalar_ir_with_references(
                     arguments.push(arg);
                 }
                 return Ok((AuthoredExpression::PackageCall {
-                    reference, signature: signature.clone(), arguments,
+                    reference, signature: PackageCallSignature::Scalar(signature.clone()), arguments,
                 }, signature.result));
             }
             if fields.len() != 3 {

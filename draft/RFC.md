@@ -2237,6 +2237,17 @@ caller, implementation and required contract obligations. An interface
 requirement that differs from the provided contract needs a binding-aware
 projection before the comparison can count toward adoption.
 
+For a comparison of a concrete use of a generic package interface,
+retain the exact generic signature in the required interface identity.
+Record the concrete type arguments, ordered parameter types, passing
+roles and result type in the caller. In the bootstrap byte-vector
+comparison, `to_vec` reborrows a complete byte slice and produces an
+owned vector. `extend_from_slice` then borrows the vector exclusively
+and a second slice through shared access. Validate the selected
+implementation and version independently of the caller's BodyHash.
+These comparisons leave generic package calls outside unified package
+admission and scalar lowering.
+
 The current unified canonical AST codec limits the envelope to 36
 child edges from its root. The ordinary logical column budget remains
 24 edges. The extended budget in Content Hash calculation requires an

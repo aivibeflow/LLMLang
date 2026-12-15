@@ -5269,10 +5269,13 @@ mod published_rows_tests {
     // Keep the first observable callable-reader result separate from the
     // historical classification. A one-sided hash is useful for finding
     // the next comparison but cannot establish equality on its own.
-    fn bootstrap_probe(package: &llmlang_spg::Package, row: &Json) -> Json {
+    fn bootstrap_probe(
+        package: &llmlang_spg::Package, row: &Json,
+        imports: &BTreeMap<String, llmlang_spg::canonical_ast::PackageCall>,
+    ) -> Json {
         let source = row["canonical_body"].as_str().expect("bootstrap source");
         let result = package.function_signature(row).map_err(crate::validation)
-            .and_then(|signature| crate::callable_source::project_callable_source(package, signature, source))
+            .and_then(|signature| crate::callable_source::project_with_imports(package, signature, source, imports))
             .and_then(|body| body.body_hash().map_err(crate::validation));
         match result {
             Ok(hash) => serde_json::json!({"body_hash":hash}),
@@ -5314,6 +5317,11 @@ mod published_rows_tests {
             )
             .expect("the shipped package loads");
             let package_calls = PackageFloatCalls::build(&package);
+            let imports = if label.starts_with("packages/bootstrap_") {
+                crate::bootstrap_calls::byte_vectors(&package).expect("exact bootstrap stdlib bindings")
+            } else {
+                BTreeMap::new()
+            };
             // Compare selected native families before the generic fallback.
             // Missing evidence aborts even during snapshot regeneration.
             let mut native_hashes = match label.as_str() {
@@ -5355,7 +5363,7 @@ mod published_rows_tests {
                 if label.starts_with("packages/bootstrap_")
                     && matches!(status, ShippedStatus::NotRepresentable(_) | ShippedStatus::UnsupportedByOldFrontend(_))
                 {
-                    probes.insert(impl_hash.clone(), bootstrap_probe(&package, row));
+                    probes.insert(impl_hash.clone(), bootstrap_probe(&package, row, &imports));
                 }
                 *counts
                     .entry(label)
