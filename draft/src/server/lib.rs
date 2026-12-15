@@ -40,6 +40,14 @@ mod exact_import_tests;
 mod float_oracle;
 #[cfg(test)]
 mod float_channels_tests;
+#[cfg(test)]
+mod native_projection;
+#[cfg(test)]
+mod simd_projection;
+#[cfg(test)]
+mod stdlib_projection;
+#[cfg(test)]
+mod layout_projection;
 mod native_region;
 mod native_constant;
 mod native_resource;

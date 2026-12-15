@@ -162,6 +162,20 @@ flowchart LR
 
 The callable-source adapter (server/callable_source.rs) admits the SIMD edition beside the callable-effects one, projects the closed call forms above, and keeps the callable-boundary forms (awaits, callback calls, closures, direct pins, the trap boundary) callable-effects-only. The independent float oracle has no SIMD models in this increment: the nodes fail closed under their wire spellings, and SIMD verification stays outside the 018 fragment.
 
+### Scalar splats in the callable projection
+
+For `vector_from_array([value; N])`, the callable reader can expand a
+resolved immutable integer binding into an array of identical binding
+references. Only the three existing lane shapes qualify. The reader
+checks the shape before allocating the element list. No operation can
+intervene between the copies, and reading the scalar has no side effects.
+The result has the same BodyHash as the explicit list of lanes.
+
+The reader keeps the ordinary repeat expression restricted to literals.
+It rejects calls, indexing, mutable bindings, and computed counts in
+this splat form. Duplicating a computation could change its effects or
+the number of times it runs.
+
 ## Generic type variables (005)
 
 Owner decision, 2026-12-12: the canonical body of a generic function canonicalizes exactly once — the body hash covers the non-specialized body, and specialization is production admission (ImplHash of the specialized implementation), outside this increment's boundary. The canonical AST therefore admits the function's type variables as a body-surface type: `BodyType::TypeVar { name }`, with the `name` holding the **canonical spelling of the variable's declaration position** — the first declared type parameter canonicalizes to `T`, the second to `U`, and so on through the canonical sequence `T U V W X Y Z` (seven spellings; more declared variables fail closed). The spellings collide with no admitted body-surface name.

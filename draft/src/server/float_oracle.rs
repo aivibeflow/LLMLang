@@ -5299,13 +5299,19 @@ mod published_rows_tests {
             )
             .expect("the shipped package loads");
             let package_calls = PackageFloatCalls::build(&package);
-            // The ADR-059 historical channel uses native casts and registered
-            // facts, including the three unavailable generic continuations.
-            // Any missing fact or malformed call aborts even regeneration.
-            let mut syscall_hashes = (label == "packages/syscalls").then(|| {
-                crate::syscall_projection::evaluate(&package)
-                    .expect("typed comparison against the trusted syscall catalog").hashes
-            });
+            // Compare selected native families before the generic fallback.
+            // Missing evidence aborts even during snapshot regeneration.
+            let mut native_hashes = match label.as_str() {
+                "packages/syscalls" => crate::syscall_projection::evaluate(&package)
+                    .expect("typed comparison against the trusted syscall catalog").hashes,
+                "packages/libm" => crate::simd_projection::compare(&package)
+                    .expect("published SIMD additions and splats"),
+                "packages/stdlib" => crate::stdlib_projection::compare(&package)
+                    .expect("published stdlib sequence operations"),
+                "packages/linux_net" => crate::layout_projection::compare(&package)
+                    .expect("published exact layout query"),
+                _ => BTreeMap::new(),
+            };
             for (impl_hash, row) in package
                 .tables
                 .get("functions")
@@ -5321,10 +5327,10 @@ mod published_rows_tests {
                             .to_owned()
                     })
                     .unwrap_or_default();
-                let status = if let Some(hashes) = &mut syscall_hashes {
-                    let (old, candidate) = hashes.remove(impl_hash).expect("missing syscall comparison");
+                let status = if let Some((old, candidate)) = native_hashes.remove(impl_hash) {
                     ShippedStatus::from(classify_hashes(Ok(old), Ok(candidate)))
                 } else {
+                    assert_ne!(label, "packages/syscalls", "missing syscall comparison");
                     classify_shipped_row(label, &package, &package_calls, impl_hash, row, &signature_text)
                 };
                 *counts
@@ -5346,7 +5352,7 @@ mod published_rows_tests {
                     libm_signature_texts.insert(impl_hash.clone(), signature_text);
                 }
             }
-            assert!(syscall_hashes.is_none_or(|hashes| hashes.is_empty()));
+            assert!(native_hashes.is_empty(), "comparison for a missing implementation");
         }
         for (impl_hash, (_, code, reason)) in &classified {
             if *code != "EQUIVALENT" {

@@ -1804,6 +1804,20 @@ owning snapshot's native bindings. A single body may call a local
 interface and an imported one. Sharing the candidate edition does not
 switch a historical caller to unified reference resolution.
 
+The U018 inventory compares validated BodyHash values in the same edition.
+The historical check matches complete emitted functions for five
+direct SIMD additions, three scalar splats and five stdlib sequence
+operations. The callable reader projects the stored source separately.
+The comparison retains signed lane types, saturation, borrow roles,
+loop measures and exact record references. Inside `vector_from_array`,
+an immutable integer binding may expand to identical lanes after the
+reader validates the existing vector shape. General expressions cannot
+be duplicated this way. For `linux_net.sockaddr_in_size`, both paths
+must preserve the selected structure type and the historical ABI
+premise must agree with the resolved layout. Equal byte counts alone
+do not establish identity. These conformance checks leave production
+admission unchanged.
+
 The U124 comparison applies the existing ADR-059 distinctions to
 Linux x86-64 consumers. Only `builtin` owns the raw primitive. A
 consumer retains the exact public package reference. Its v1 local

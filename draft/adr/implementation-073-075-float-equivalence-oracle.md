@@ -252,6 +252,33 @@ paths validate and hash the resulting envelopes. Native operations with
 source bodies still require this comparison, even if an example compiled
 and ran successfully.
 
+For the [five SIMD register additions and three splats](../src/server/simd_projection.rs),
+select each published Linux x86-64 binding by its exact libm interface.
+Recompute the original implementation identity and require a leaf with
+the expected prototype. The historical witness checks the emitted Rust
+function, including lane type, operand order, instruction template
+and result conversion. A splat retains the scalar and exact lane count. The candidate reads the stored body
+through the callable frontend. For additions, both trees preserve the
+register operation and its operand slots. Replacing a wrapping add with a saturating add
+changes the hash even when the argument types coincide. Dispatch bodies,
+block loads and stores require their own comparisons.
+
+For [five stdlib operations](../src/server/stdlib_projection.rs),
+match the complete lowered functions to independent typed trees.
+The [shared harness](../src/server/native_projection.rs) checks the
+original package and its selected dependencies, binding, target and
+absence of outgoing package calls. Compare `is_empty`, `first_byte`,
+`append_byte`, `append_bytes` and `write_decimal_digits` with their
+callable projections. Check the length intrinsic, allocation helpers
+and exact record revision where the operation uses them.
+
+For the [linux_net size query](../src/server/layout_projection.rs),
+follow the published structure binding to the selected type. Check
+the historical proof premise against its C layout and retain that
+type hash in the reference body. A different type with the same size
+cannot satisfy the comparison. The callable and layout checks measure
+projection agreement only. Execution and proof remain separate.
+
 Run the inventory and the independent completeness check from the repository root.
 
 ```sh

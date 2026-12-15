@@ -1598,6 +1598,34 @@ impl Lower<'_> {
         ))
     }
 
+    /// A splat reads one immutable integer binding. The canonical array
+    /// contains only copies of that binding, with no intervening effects.
+    /// Never expand a computation or a borrow into multiple evaluations.
+    fn simd_splat(&self, repeat: &syn::ExprRepeat, path: &syn::ExprPath) -> Result<(AuthoredExpression, BodyType)> {
+        let name = self.binding_path(path)?;
+        let slot = self.slot(&name)
+            .filter(|_| name != "None")
+            .filter(|slot| !slot.mutable && slot.callback.is_none())
+            .ok_or_else(|| diagnostic(path.span(), "a SIMD splat requires an immutable scalar binding"))?;
+        let Expr::Lit(syn::ExprLit { lit: Lit::Int(count), attrs }) = &*repeat.len else {
+            return Err(diagnostic(repeat.len.span(), "a SIMD splat requires a literal lane count"));
+        };
+        if !repeat.attrs.is_empty() || !attrs.is_empty() || !matches!(count.suffix(), "" | "usize") {
+            return Err(diagnostic(repeat.span(), "invalid SIMD splat repeat"));
+        }
+        let length = count.base10_parse::<u64>()
+            .map_err(|_| diagnostic(count.span(), "invalid SIMD lane count"))?;
+        let ty = BodyType::Vector { element: Box::new(slot.ty.clone()), length };
+        // Check the existing ADR-049 shapes before allocating the lane list.
+        if ty.simd_vector().is_none() {
+            return Err(diagnostic(repeat.span(), "the scalar and count do not form a SIMD vector"));
+        }
+        let elements = vec![AuthoredExpression::Name(name); length as usize];
+        Ok((AuthoredExpression::VectorFromArray {
+            operand: Box::new(AuthoredExpression::ArrayLiteral { elements }),
+        }, ty))
+    }
+
     /// The unqualified builtin SIMD surface (ADR-049): the CPU feature
     /// query, the vector↔array conversions and the register assembly
     /// insertions. Every form is gated on a SIMD edition, keeps its literal
@@ -1624,6 +1652,11 @@ impl Lower<'_> {
                 let [operand] = arguments.as_slice() else {
                     return Err(diagnostic(call.span(), format!("{name} takes exactly one operand")));
                 };
+                if let ("vector_from_array", Expr::Repeat(repeat)) = (name, *operand) {
+                    if let Expr::Path(path) = &*repeat.expr {
+                        return self.simd_splat(repeat, path);
+                    }
+                }
                 let (value, ty) = self.expr(operand)?;
                 if name == "vector_from_array" {
                     let BodyType::Array { element, length } = ty else {
@@ -4057,6 +4090,31 @@ mod simd_fragment_tests {
         let bare = project(&blocks,
             "{ return libm::simd_load_u8x16(block); }").unwrap();
         assert_eq!(marked.body_hash().unwrap(), bare.body_hash().unwrap());
+    }
+
+    #[test]
+    fn splats_preserve_the_binding_and_never_repeat_computations() {
+        for (scalar, lanes) in [("U8", 16), ("I16", 8), ("I32", 4)] {
+            let signature = |first: &str| json!({
+                "parameters": [{"name": first, "type": scalar}, {"name":"y", "type":scalar}],
+                "result":format!("Vector<{scalar},{lanes}>"),
+            });
+            let splat = |binding: &str| format!("{{ vector_from_array([{binding}; {lanes}]) }}");
+            let explicit = format!("{{ vector_from_array([{}]) }}", vec!["x"; lanes].join(", "));
+            let body = project(&signature("x"), &splat("x")).unwrap();
+            assert_eq!(body, project(&signature("x"), &explicit).unwrap());
+            assert_eq!(body, project(&signature("item"), &splat("item")).unwrap());
+            assert_ne!(body.body_hash().unwrap(),
+                project(&signature("x"), &splat("y")).unwrap().body_hash().unwrap());
+        }
+        let typed = json!({"parameters":[{"name":"x","type":"I32"}], "result":"Vector<I32,4>"});
+        for arg in ["x; 3", "x; 4u8", "x; x", "x; 18446744073709551615", "missing; 4",
+                    "f(); 4", "x + x; 4", "a[0]; 4", "{ side_effect(); x }; 4"] {
+            assert!(project(&typed, &format!("{{ vector_from_array([{arg}]) }}")).is_err(), "{arg}");
+        }
+        assert!(project(&typed, "{ let mut v: I32 = x; vector_from_array([v; 4]) }").is_err());
+        let array = json!({"parameters":[{"name":"x","type":"I32"}], "result":"[I32; 4]"});
+        assert!(project(&array, "{ [x; 4] }").is_err());
     }
 
     /// Everything outside the closed lists fails closed: unknown templates,
