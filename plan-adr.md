@@ -218,10 +218,10 @@ do not block regeneration of current development packages.
 | 124 | Migrate the syscalls package and required Linux-specific dependencies. Use the new IMPORTS and exact VersionHash values. | The new-profile Linux backend builds and verifies. | PARTIAL | All 358 projections and 359 obligations agree offline and 355 ordinary wrappers compile. The [Linux I/O admission decision](#linux-io-admission-decision-still-needed-124-126-127) covers the missing catalog and verification of non-scalar sites that block publication. [closure.rs](draft/src/server/syscall_projection/closure.rs) [check_syscall_projections.py](tools/check_syscall_projections.py) | 123 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
 | 125 | Migrate the darwin_io package and required macOS-specific dependencies. Use foreign declarations with callingConvention and the new native resolver. | The new-profile macOS backend builds and verifies. | PARTIAL | All ten [Darwin declaration checks](#darwin-declarations-and-simd-store-boundary-018-125) preserve their signatures and resolve to the exact System slot. All ten ABI model results agree with the reference under Darwin formula 2. The [separate unified System smoke](#unified-system-smoke-and-clean-git-stage-0-125-128) records the native work deferred under the [Darwin review scope](#darwin-native-evidence-deferred-for-pr-1069-055-125-126-129-147-149). [tests.rs](draft/src/server/migration/tests.rs) `the_shipped_darwin_io_converts_with_its_foreign_contract_rules` [manifest.json](draft/packages/darwin_io/manifest.json) | 124 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
 | 126 | Migrate stdlib to the new profile. Preserve separate Linux and macOS target bindings. Remove manifest.dependencies from the new stdlib and use IMPORTS. | stdlib has a content-addressed version and correct target-reachable dependencies. | PARTIAL | A [regenerated public stdlib leaf](#active-stdlib-digit-leaf-on-linux-126) builds through an exact unified package pin and agrees with the shipped Linux implementation on every byte. The [Linux I/O witness](#linux-read-and-write-dependency-boundary-126-127) reaches the exact unified builtin in the private comparison harness. The full active stdlib and its target-specific dependency closures still require regeneration. The publication guard remains in force under the [Darwin review scope](#darwin-native-evidence-deferred-for-pr-1069-055-125-126-129-147-149). [manifest.json](draft/packages/stdlib/manifest.json) | 125 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
-| 127 | Migrate the remaining active packages, fixtures, examples and programs in dependency-graph order. Leave historical archive packages unchanged. | All supported active packages are compatible with the new profile. | NOT VERIFIED | All ten active package and ten example manifests still use V15 or V17. The [shipped Linux hello-world](#linux-read-and-write-dependency-boundary-126-127) runs from a cold catalog; its unchanged entry stops at retained stdlib package requirements in unified authoring. [package_equivalence_snapshot.json](draft/build/server/tests/fixtures/package_equivalence_snapshot.json) [check_unified_coverage.py](tools/check_unified_coverage.py) | 126 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
+| 127 | Migrate the remaining active packages, fixtures, examples and programs in dependency-graph order. Leave historical archive packages unchanged. | All supported active packages are compatible with the new profile. | NOT VERIFIED | All ten active package and ten example manifests still use V15 or V17. The [shipped Linux hello-world](#linux-read-and-write-dependency-boundary-126-127) runs from a cold catalog; its unchanged entry stops at retained stdlib package requirements in unified authoring. The [balance-transfer replay](#balance-transfer-provider-replacement-127-130) covers two private helpers and their exact contracts. [package_equivalence_snapshot.json](draft/build/server/tests/fixtures/package_equivalence_snapshot.json) [check_unified_coverage.py](tools/check_unified_coverage.py) | 126 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
 | 128 | Run a complete bootstrap from a clean environment, restoring SPG from Git without a prepopulated external KV store or stale cache. | All required data is restored from the repository. Bootstrap is reproducible. | NOT VERIFIED | A [clean Git Stage 0 run](#unified-system-smoke-and-clean-git-stage-0-125-128) built the current kernels and reproduced the scalar conformance publication in new stores. The [active scalar consumer receipt](#active-stdlib-digit-leaf-on-linux-126) also replays across empty file and SQLite catalogs. The full unified toolchain bootstrap remains open. [bootstrap_spg_framing_e2e.py](draft/build/server/tests/bootstrap_spg_framing_e2e.py) [bootstrap_lowering_e2e.py](draft/build/server/tests/bootstrap_lowering_e2e.py) | 127 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
 | 129 | **Integration testing.** Add an end-to-end Linux/macOS test for one stdlib consumer. Check open, read, write, close, cleanup and error handling. Remove the other platform's backend from each test environment. | Each target build runs without dependencies from the other platform. | PARTIAL | Linux omits the unavailable macOS slot. The full Linux file lifecycle remains open. The reciprocal native run follows the [Darwin review scope](#darwin-native-evidence-deferred-for-pr-1069-055-125-126-129-147-149). [lib.rs](draft/src/server/lib.rs) `unified_linux_build_ignores_an_unavailable_macos_only_dependency` | 055,106,128 | integration, adversarial, performance and historical regression tests |
-| 130 | Test compatible and incompatible dependency updates end to end. Check the caller ImplHash, importing VersionHash, exact build inputs, caller proof and provider evidence independently. | Compatible updates are accepted and incompatible ones are blocked. Identities change exactly as specified by the ADRs. | PARTIAL | The [HTTP replacement test](draft/build/server/tests/unified_rebind.py) and [scalar gate](draft/src/server/dependency_upgrade.rs) check reuse and rollback. The [ByteSlice/Option probe](#exact-f80-call-with-distinct-contracts-018-130) stops at authoring the provider and at the unavailable unified import. Non-scalar replacement remains open. | 129 | integration, adversarial, performance and historical regression tests |
+| 130 | Test compatible and incompatible dependency updates end to end. Check the caller ImplHash, importing VersionHash, exact build inputs, caller proof and provider evidence independently. | Compatible updates are accepted and incompatible ones are blocked. Identities change exactly as specified by the ADRs. | PARTIAL | The [HTTP replacement test](draft/build/server/tests/unified_rebind.py) and [scalar gate](draft/src/server/dependency_upgrade.rs) check reuse and rollback. The [balance-transfer replay](#balance-transfer-provider-replacement-127-130) checks a shipped caller and its dependent provider. The [ByteSlice/Option probe](#exact-f80-call-with-distinct-contracts-018-130) stops at authoring the provider and at the unavailable unified import. Non-scalar replacement remains open. | 129 | integration, adversarial, performance and historical regression tests |
 | 131 | Cover identical publication, replacement at the same or a new VersionHash, stale replay and concurrent publication end to end. | Successful replacement leaves only the current contents. Failure and recovery preserve a consistent catalog and live path. | DONE | Tests confirm exact reuse, competing writes, replacement at equal and changed versions, stale replay refusal, state-write rollback and recovery across directory exchange. [lib.rs](draft/src/server/lib.rs) `concurrent_unified_publications_are_atomic` [lib.rs](draft/src/server/lib.rs) `unified_recovery_handles_both_sides_of_the_directory_exchange` | 130 | integration, adversarial, performance and historical regression tests |
 | 132 | Add end-to-end MCP tests for AST identity and duplicate discovery across different syntax, local names, contracts, target scopes and visibility. | Every ADR-074 scenario works through the production API. | PARTIAL | HTTP tests cover renaming, visibility, rollback, false contracts, partial and exact scopes, direct-call restrictions and separate verified Linux and macOS caller obligations. Full target-dependent proof reuse across the supported matrix remains open. [unified_duplicates_e2e.py](draft/build/server/tests/unified_duplicates_e2e.py) [lib.rs](draft/src/server/lib.rs) `body_index_staged_change_set_duplicates` | 131 | integration, adversarial, performance and historical regression tests |
 | 133 | Validate the full native dependency lifecycle: static/shared policies, provider selection, cross-target ABI, callbacks, receipts, missing artifacts and no fallback after verification fails. | Integration tests confirm every ADR-073 scenario involving native libraries. | PARTIAL | Real static and shared Linux calls, selection, receipts, missing symbols, unresolved linkage and no fallback are covered. Unified callback lowering and native cross-target lifecycle coverage remain open. [unified_native.rs](draft/src/server/unified_native.rs) [lib.rs](draft/src/server/lib.rs) [c_abi.rs](draft/src/server/c_abi.rs) | 132 | integration, adversarial, performance and historical regression tests |
@@ -1347,9 +1347,57 @@ authoring. The rewriter also needs its shared range view, exact
 owned buffer effects. Cold O0 and O3 still reach the row projector's
 metadata refusal with the current stdlib pin.
 
+The historical `747fc026` clone and append edges both select stdlib 0.9.42
+at binding VersionHash
+`252c0f5bbba1e3932c75d8ec7c3ffbb1f323c39f7717bb759cb94b507824d1f1`.
+The selected clone `5e4ebcf6` provides contract `77536620`
+(`clones_sequence(value)`). The selected append `72988878` provides
+`c1a92bcb` (`appends_clones_in_order(output, source)`). The
+[canonical rules](draft/adr/implementation-073-075-ast.md#byte-vector-calls-in-the-bootstrap-comparison-009-012-018)
+specify the exact U8 specialization, shared input, exclusive append and
+owned result. They restrict these calls to comparison evidence. The
+unified graph validator rejects them independently of the MCP result-type
+check. Publication needs exact active providers, verification of those
+contracts and support for the guarded prefix comparison in the same body.
+Stage 2 depends on that closure and the row projector.
+
 ```sh
 cargo +1.85.1 build --locked --features unified-conformance --manifest-path draft/build/server/Cargo.toml --bin llmlang-server --bin llmlang-stage0
 RUSTUP_TOOLCHAIN=1.85.1 python3 -B draft/build/server/tests/unified_guarded_byte_read_e2e.py draft/build/server/target/debug/llmlang-server --stage0 draft/build/server/target/debug/llmlang-stage0
+```
+
+### Balance-transfer provider replacement (127, 130)
+
+The [HTTP MCP replay](draft/build/server/tests/unified_balance_rebind_e2e.py)
+takes the shipped balance-transfer caller `3f1cb476` and its exact
+private callee `4265de94`. It replays their original implementation
+identities and both contracts in the historical profile. In an isolated
+unified catalog, the caller retains its zero-amount branch and resolves
+the other branch through a native-package import of the exact replacement
+for the private callee. The callee still requires `amount > 0` and
+provides the original conservation and failure guarantees. Removing
+the caller's zero-amount branch fails verification.
+
+The compatible replacement preserves the contract and issues a new provider
+VersionHash and implementation proof query. The caller retains its
+ImplHash, VersionHash and modular proof and records the new exact
+native inputs. The former provider pin and build receipt refuse to replay.
+A provider body returning zero unconditionally fails verification and
+the last proved provider still resolves at its exact active version.
+
+The historical, baseline unified, replaced unified and cold builds
+compare 1,024 cases per artifact against an independent unbounded-integer
+oracle. The matrix covers zero, exact depletion, insufficient funds,
+overflow boundaries and both balance selections. O0 and O3 replacement
+receipts replay across fresh file and SQLite stores in both directions.
+Both clean runs agree on the publication and proof identities. The public
+balance-transfer application's I/O and non-scalar replacement under U130
+remain open.
+
+```sh
+for store in file sqlite; do
+  RUSTUP_TOOLCHAIN=1.85.1 python3 -B draft/build/server/tests/unified_balance_rebind_e2e.py draft/build/server/target/debug/llmlang-server --state-store "$store"
+done
 ```
 
 ### Exact F80 call with distinct contracts (018, 130)
