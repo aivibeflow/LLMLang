@@ -107,7 +107,7 @@ fn apply_edits(text: &str, mut edits: Vec<(Range<usize>, String)>) -> String {
 fn size_tokens(
     input: TokenStream,
     edits: &mut Vec<(Range<usize>, String)>,
-    literals: &mut usize,
+    literals: &mut Vec<Range<usize>>,
 ) -> Result<()> {
     for token in input {
         match token {
@@ -120,7 +120,9 @@ fn size_tokens(
                     "signed size type requires a separate type decision",
                 ));
             }
-            TokenTree::Literal(literal) if literal.to_string().contains("Usize") => *literals += 1,
+            TokenTree::Literal(literal) if literal.to_string().contains("Usize") => {
+                literals.push(literal.span().byte_range());
+            }
             _ => {}
         }
     }
@@ -130,7 +132,7 @@ fn size_tokens(
 fn spelling_edits(source: &str) -> Result<(Vec<(Range<usize>, String)>, usize)> {
     let stream: TokenStream = source.parse().map_err(validation)?;
     let mut edits = Vec::new();
-    let mut literals = 0;
+    let mut literals = Vec::new();
     size_tokens(stream, &mut edits, &mut literals)?;
     if !edits.is_empty() {
         use syn::visit_mut::{self, VisitMut};
@@ -171,14 +173,16 @@ fn spelling_edits(source: &str) -> Result<(Vec<(Range<usize>, String)>, usize)> 
             }
         }
     }
-    Ok((edits, literals))
+    Ok((edits, literals.len()))
 }
 
 /// Apply the same type-token edit used by the closure map to a leaf witness.
 pub(super) fn restamp_source(source: &str) -> Result<String> {
     let (edits, literals) = spelling_edits(source)?;
     if literals != 0 {
-        return Err(validation("size spelling in a source literal requires review"));
+        return Err(validation(
+            "size spelling in a source literal requires review",
+        ));
     }
     Ok(apply_edits(source, edits))
 }
@@ -617,5 +621,56 @@ fn usize_publication_rehearsal() -> Result<()> {
     if let Some(path) = std::env::var_os("LLMLANG_USIZE_MIGRATION_REPORT") {
         write_atomic(Path::new(&path), &report)?;
     }
+    Ok(())
+}
+
+#[test]
+fn bootstrap_size_literal_inventory_matches_published_sources() -> Result<()> {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
+    let (compiler, snapshot) =
+        Server::load_snapshot(&root.join("draft/packages/bootstrap_rust_compiller"))?;
+    let expected: Value = read_json(&root.join("review/2026-12-15-u149-bootstrap-literals.json"))?;
+    let mut rows = BTreeMap::new();
+    for (id, row) in &compiler.tables["functions"] {
+        let source = row["canonical_body"]
+            .as_str()
+            .ok_or_else(|| validation("bootstrap body must be source"))?;
+        let mut spans = Vec::new();
+        size_tokens(
+            source.parse().map_err(validation)?,
+            &mut Vec::new(),
+            &mut spans,
+        )?;
+        if spans.is_empty() {
+            continue;
+        }
+        let tokens = spans
+            .into_iter()
+            .map(|span| {
+                let text = &source[span.clone()];
+                let role = if text == r#"b"Usize""# {
+                    "input_grammar"
+                } else if text.starts_with(r#"b"(input: ByteSlice, start: Usize"#) {
+                    "signature_check"
+                } else if text.starts_with(r#"b"{"#) || text.starts_with(r#"b"\n{"#) {
+                    "exact_llmlang_source_template"
+                } else {
+                    return Err(validation(format!(
+                        "unclassified size spelling in {id} at {}",
+                        span.start
+                    )));
+                };
+                Ok(json!({
+                    "offset": span.start, "length": span.len(), "role": role,
+                    "sha256": format!("{:x}", Sha256::digest(text.as_bytes())),
+                }))
+            })
+            .collect::<Result<Vec<_>>>()?;
+        rows.insert(id, tokens);
+    }
+    assert_eq!(
+        json!({"compiler_snapshot":snapshot, "literals":rows}),
+        expected
+    );
     Ok(())
 }

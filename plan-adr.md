@@ -1157,6 +1157,15 @@ ADR-073 allows omission of an unreachable backend during a target
 build of an admitted package. The offline publication path still
 requires the whole declared stdlib closure. U149 remains partial.
 
+The [bootstrap row-projector diagnostic](review/2026-12-15-u149.md#active-bootstrap-row-projector-gate)
+inventories 34 spelling-sensitive literals in nine active compiler rows.
+With the actual published stdlib pin, the native O0 projector rejects even
+the exact original source frame at its metadata guard. Five rows carry
+the historical stdlib pin and the measured reverse reference closure
+contains nine rows. U149 still needs verification of the current selected
+contracts, regeneration of the authenticated templates and pins, and
+native acceptance of the migrated publication.
+
 ### Exact F80 call with distinct contracts (018, 130)
 
 The U130 HTTP MCP probe used the shipped `stdlib.first_byte`
