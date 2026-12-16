@@ -631,7 +631,7 @@ impl Gate<'_> {
                 continue;
             }
             let bootstrap_vectors = unified_source::prefix_rewrite(&owner_package, row)?.is_some()
-                || super::offset_emitter::row_calls(
+                || super::bootstrap_byte_emitter::row_calls(
                     &owner_package, row, &owner_package.function_signature(row).map_err(validation)?,
                 )?.is_some();
             let scope = llmlang_spg::target_scope(row).map_err(validation)?;

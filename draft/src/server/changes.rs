@@ -1562,7 +1562,11 @@ fn put_unified_function(
         ).map_err(crate::validation)?;
         return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text));
     }
-    if super::token_guard::covers(&parsed.typed) {
+    let quoted_pin = super::guarded_byte_read::is_token_scan(&parsed.typed)
+        && syn::parse_str::<syn::Block>(source).ok().and_then(|named|
+            llmlang_spg::named_function_text::NamedFunctionText::from_source_tokens(named.to_token_stream()).ok())
+            .is_some_and(|text| text.is_quoted_pin());
+    if quoted_pin || super::token_guard::covers(&parsed.typed) {
         use llmlang_spg::named_function_text::NamedFunctionText;
         let named: syn::Block = syn::parse_str(source).map_err(crate::validation)?;
         let text = NamedFunctionText::from_source_tokens(named.to_token_stream()).map_err(crate::validation)?;
@@ -1591,23 +1595,23 @@ fn put_unified_function(
         };
         return stage_unified_function(package, parsed, ast, provided, (arch, os), named_text);
     }
-    if super::offset_emitter::signature(parsed)
+    if super::bootstrap_byte_emitter::signature(parsed)
         && package.tables["imports"].values().any(|row| row["library"] == "stdlib")
     {
         use llmlang_spg::named_function_text::NamedFunctionText;
         if let Ok(named) = syn::parse_str::<syn::Block>(source) {
             let tokens = named.to_token_stream();
             if NamedFunctionText::from_source_tokens(tokens.clone())
-                .is_ok_and(|text| text.has_offset_emitter_shape())
+                .is_ok_and(|text| text.has_bootstrap_emitter_shape())
             {
                 if (arch, os) != native::LINUX_X86_64 {
-                    return Err(invalid("the exact bootstrap offset emitter requires Linux x86-64 scope"));
+                    return Err(invalid("the exact bootstrap byte emitter requires Linux x86-64 scope"));
                 }
                 let clone = pinned_package_requirement(package, "stdlib", "stdlib.to_vec")?;
                 let append = pinned_package_requirement(package, "stdlib", "stdlib.extend_from_slice")?;
-                let (text, envelope) = NamedFunctionText::from_offset_emitter(tokens, parsed, clone, append)
+                let (text, envelope) = NamedFunctionText::from_bootstrap_emitter(tokens, parsed, clone, append)
                     .map_err(crate::validation)?;
-                super::offset_emitter::check(package, parsed, provided, &text)?;
+                super::bootstrap_byte_emitter::check(package, parsed, provided, &text)?;
                 return stage_unified_function(package, parsed, serde_json::to_value(envelope)?,
                     provided, (arch, os), Some(text));
             }

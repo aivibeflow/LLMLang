@@ -3568,13 +3568,17 @@ fn lower_body(
         if let Some([destination, value]) = super::unit_simd_store::checked_row(package, row)? {
             return Ok((parse_quote!({ *#destination = #value.to_array(); Ok(()) }), BTreeSet::new()));
         }
+        if let Some(call) = super::token_guard::quoted_call(package, row)? {
+            let signature = package.function_signature(row).map_err(validation)?.typed;
+            return Ok((super::token_guard::lower_quoted(&signature, &call)?, BTreeSet::from([call])));
+        }
         if let Some(body) = super::unified_source::checked_byte_read(package, row)? {
             return Ok((body, BTreeSet::new()));
         }
         let declaration = package.function_signature(row).map_err(validation)?;
-        if let Some(calls) = super::offset_emitter::row_calls(package, row, &declaration)? {
+        if let Some(calls) = super::bootstrap_byte_emitter::row_calls(package, row, &declaration)? {
             let vectors = bootstrap_vector_providers(package, row, calls.vectors, bindings, target, pending)?;
-            let body = super::offset_emitter::lower(&declaration, &calls.direct, &vectors)?;
+            let body = super::bootstrap_byte_emitter::lower(&declaration, &calls.direct, &vectors, calls.read)?;
             requirements.requires_std = true;
             return Ok((body, calls.direct.into_iter().chain(vectors).collect()));
         }

@@ -126,7 +126,11 @@ fn check_library(program: &Program) -> Result<()> {
 /// Stage 0 has no solver to establish a stronger public byte-operation contract.
 fn check_unified_library_body(package: &Package, implementation: &str, row: &Value) -> Result<()> {
     let signature = package.function_signature(row).map_err(validation)?;
-    let checked_byte_operation = if super::token_guard::covers(&signature.typed) {
+    let checked_byte_operation = if super::token_guard::quoted_call(package, row)
+        .map_err(|error| unsupported(error.message))?.is_some()
+    {
+        true
+    } else if super::token_guard::covers(&signature.typed) {
         super::token_guard::row_call(package, row).map_err(|error| unsupported(error.message))?;
         true
     } else {

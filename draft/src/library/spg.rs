@@ -635,10 +635,10 @@ fn check_semantic_record(
                     && (function.arch.as_str(), function.os.as_str()) == ("x86_64", "linux")
                     && serde_json::from_value::<canonical_ast::AstEnvelope>(function.canonical_body.clone())
                         .is_ok_and(|ast| canonical_ast::prefix_rewrite::requirements(&ast.body).is_some());
-                let offset_emitter = specialized && manifest.language_version == CALLABLE_EFFECTS_LANGUAGE_VERSION
+                let bootstrap_emitter = specialized && manifest.language_version == CALLABLE_EFFECTS_LANGUAGE_VERSION
                     && (function.arch.as_str(), function.os.as_str()) == ("x86_64", "linux")
-                    && function.named_text.as_ref().is_some_and(|text| text.has_offset_emitter_shape());
-                if !prefix_rewrite && !offset_emitter && canonical_ast::direct_call::comparison_only(&function.canonical_body)
+                    && function.named_text.as_ref().is_some_and(|text| text.has_bootstrap_emitter_shape());
+                if !prefix_rewrite && !bootstrap_emitter && canonical_ast::direct_call::comparison_only(&function.canonical_body)
                     && !serde_json::from_value::<canonical_ast::AstEnvelope>(function.canonical_body.clone())
                         .is_ok_and(|ast| canonical_ast::GuardedByteRange::check(&ast.body).is_some()
                             || (function.named_text.is_some()
@@ -652,12 +652,12 @@ fn check_semantic_record(
                         manifest, &function.function_signature_hash, canonical_ast::prefix_rewrite::SIGNATURE,
                     )?;
                 }
-                if offset_emitter {
+                if bootstrap_emitter {
                     resolve_function_signature(
                         manifest, &function.function_signature_hash, crate::named_function_text::OFFSET_EMITTER_SIGNATURE,
                     )?;
                 }
-                if specialized && !prefix_rewrite && !offset_emitter {
+                if specialized && !prefix_rewrite && !bootstrap_emitter {
                     return Err(invalid("functions: specialized package calls are comparison-only"));
                 }
                 if matches!(function.canonical_body["body"]["kind"].as_str(), Some("generic_vector_extend" | "generic_vector_clone"))

@@ -276,7 +276,7 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
         return Ok(row["canonical_body"].clone());
     }
     let declaration = package.function_signature(row).map_err(validation)?;
-    if let Some(calls) = super::offset_emitter::row_calls(package, row, &declaration)? {
+    if let Some(calls) = super::bootstrap_byte_emitter::row_calls(package, row, &declaration)? {
         let [scanner, decimal] = calls.direct;
         let [clone, append] = calls.vectors;
         return Ok(json!([
@@ -284,6 +284,10 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
             {"callee_impl_hash": decimal.callee_impl_hash, "required_contract_hash": decimal.required_contract_hash},
             {"package_call": clone}, {"package_call": append},
         ]));
+    }
+    if let Some(call) = super::token_guard::quoted_call(package, row)? {
+        return Ok(json!([{"callee_impl_hash": call.callee_impl_hash,
+                          "required_contract_hash": call.required_contract_hash}]));
     }
     if checked_byte_read(package, row)?.is_some() || checked_owned_byte_vec(package, row)?.is_some() {
         // The structural check discharges the range and ownership obligations.

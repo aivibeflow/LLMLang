@@ -10,6 +10,7 @@ from tempfile import TemporaryDirectory
 
 from bootstrap_decimal_reference import decimal_hash
 from bootstrap_operand_guard_reference import operand_guard_hash
+from bootstrap_read_reference import quoted_hash
 from bootstrap_token_reference import scanner_hash
 from bootstrap_u149_repin_e2e import run_bound_queries
 from mcp_e2e import DRAFT, local, scope
@@ -34,6 +35,8 @@ GUARD_SIGNATURE = '(input: ByteSlice, result: "&mut [U8]") -> Bool'
 OLD_GUARD_BODY = "73838ffaa0ee83adb4d4775e273ee5d5b9c840cf88e2de35ed755b62c1035a94"
 ACTIVE_GUARD_BODY = "d8e92b09a78e556ab2f9ce0b00d505905b5b5e9331cbd78889e8a492f2fb46d7"
 GUARD = "dbde2abec20c3207e4e4362d71770c61f1497a5f84acae86f177f03a94e839e9"
+QUOTED = "80565129d28878a071d902b43ad30814d555b3afd30a5b5a74c242e6e23b7465"
+QUOTED_SIGNATURE = "(input: ByteSlice, start: USize, expected: ByteSlice) -> USize"
 ORIGINAL = "5dad93959202b6b098b93e5258a0e90de7b3e59100b7d8cface773361a6df48f"
 EXPECTED_BODY = "f3df7643d615f21861c58286608439026da9f776249663bfcfe09af98ca86a63"
 
@@ -365,14 +368,20 @@ def exercise(server, work, stage0=None):
         staged_guard = apply(client, opened, "token-consumers", [
             PLAIN, *public_function(PACKAGE, "guard", GUARD_SIGNATURE, rebound),
             *public_function(PACKAGE, "decimal", DECIMAL_SIGNATURE, decimal_body),
+            *public_function(PACKAGE, "quoted", QUOTED_SIGNATURE,
+                             historical_row(QUOTED)["canonicalBody"].replace(ORIGINAL, impl)),
         ])
         verify(client, staged_guard)
         committed = publish(client, staged_guard)
         guard_impl = staged_guard["identities"]["guard"]
         decimal_impl = staged_guard["identities"]["decimal"]
+        quoted_impl = staged_guard["identities"]["quoted"]
         tables = client.call("inspect_spg", {"package_name": PACKAGE, "mode": "raw"})["tables"]
         guard_row = tables["functions"][guard_impl]
         decimal_row = tables["functions"][decimal_impl]
+        quoted_row = tables["functions"][quoted_impl]
+        assert quoted_row["bodyHash"] == quoted_hash(impl, contract)
+        assert quoted_row["canonicalTextVersion"] == 1
         assert decimal_row["bodyHash"] == DECIMAL_HASH and decimal_row["canonicalTextVersion"] == 1
         assert "let mut value" in decimal_row["canonicalBody"] and decimal_row["canonicalBody"].count(impl) == 2
         decimal_edges = [edge for edge in tables["verification_obligations"].values()
@@ -398,6 +407,7 @@ def exercise(server, work, stage0=None):
             assert inspection["tables"]["functions"][impl] == row
             assert inspection["tables"]["functions"][guard_impl] == guard_row
             assert inspection["tables"]["functions"][decimal_impl] == decimal_row
+            assert inspection["tables"]["functions"][quoted_impl] == quoted_row
             error = client.call("build_package", {**BUILD, "expected_version_hash": "0" * 64}, succeeds=False)
             assert error["code"] == "MissingDependency", error
             receipts = []
@@ -411,6 +421,15 @@ def exercise(server, work, stage0=None):
     if stage0 is not None:
         generated = subprocess.check_output([stage0, checkout], timeout=60)
         checks = native_checks(f"llmlang_source_{impl}", f"llmlang_source_{guard_impl}", f"llmlang_source_{decimal_impl}")
+        checks = checks.replace("fn main() {", f"""fn main() {{
+    let pin = [b'a'; 64];
+    let mut text = [b'a'; 66];
+    text[0] = b'"';
+    text[65] = b'"';
+    assert_eq!(llmlang_source_{quoted_impl}(&text, 0, &pin), Ok(66));
+    assert_eq!(llmlang_source_{quoted_impl}(&text[..65], 0, &pin), Ok(66));
+    assert_eq!(llmlang_source_{quoted_impl}(&text, 0, &pin[..63]), Ok(67));
+""")
         seed_source = generated + checks.replace("llmlang_native::", "").encode()
         for level in (0, 3):
             directory = work / f"seed-o{level}"

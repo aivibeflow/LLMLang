@@ -1,14 +1,21 @@
 """Publish, prove and cold-build the shipped generic vector providers."""
 
 import argparse
+import ast
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 from tempfile import TemporaryDirectory
 
 from bootstrap_offset_reference import offset_hash
-from unified_bootstrap_token_e2e import DECIMAL, DECIMAL_SIGNATURE, ORIGINAL as SCANNER, SIGNATURE as SCANNER_SIGNATURE, historical_row
+from bootstrap_read_reference import TABLE, quoted_hash, read_hash
+from bootstrap_u149_repin_e2e import run_bound_queries
+from unified_bootstrap_token_e2e import (
+    DECIMAL, DECIMAL_SIGNATURE, GUARD, GUARD_SIGNATURE, ORIGINAL as SCANNER,
+    SIGNATURE as SCANNER_SIGNATURE, historical_row,
+)
 from unified_cycle_e2e import publish, verify
 from unified_duplicates_e2e import create, session
 from mcp_e2e import DRAFT, local, scope
@@ -141,7 +148,169 @@ def author_offset_emitter(client, prefix_pin):
     return published, pin, row
 
 
+READ = "085319a7ec07a29227c9e628076f0a42bd3e182910a1d9c4c562fb846b3ee7b6"
+
+
+def author_read_emitter(client):
+    archived = historical_row(READ)
+    loaded = client.call("inspect_spg", {"package_name": COMPILER, "mode": "raw"})["tables"]["functions"]
+    scanner, = (pin for pin, row in loaded.items() if row.get("bodyHash") ==
+                "f3df7643d615f21861c58286608439026da9f776249663bfcfe09af98ca86a63")
+    decimal, = (pin for pin, row in loaded.items() if row.get("bodyHash") ==
+                "9a51ba91dd5e103949fbdb0342bea2abbe0e679976cd37f8830ba92ca5d67460")
+    source = archived["canonicalBody"].replace(SCANNER, scanner).replace(DECIMAL, decimal)
+    source = source.replace("Usize", "USize")
+    workspace = client.call("open_workspace", {"package_name": COMPILER})
+
+    def operations(body):
+        group = public_function(COMPILER, "emit_read", "(input: ByteSlice) -> ByteVec", body)
+        for operation in (group[0], group[2]):
+            operation.update(arch="x86_64", os="linux")
+        return [{"op": "put_contract", "id": "plain", "rules": []}, *group]
+
+    for label, changed in (
+        ("short-table", source.replace('&b"return"[..], &b"<fallback>"[..]', '&b"return"[..]', 1)),
+        ("permuted-table", source.replace('&b"{"[..], &b"if"[..]', '&b"if"[..], &b"{"[..]', 1)),
+        ("invalid-window", source.replace('&b"{"[..]', '&b"{"[..2]', 1)),
+        ("exclusive-window", source.replace('&b"{"[..]', '&mut b"{"[..]', 1)),
+        ("stale-spelling", source.replace('b"USize"', 'b"Usize"')),
+        ("wrong-reader-pin", source.replace(decimal, "f" * 64)),
+        ("misindexed-table", source.replace("tokens[token]", "tokens[token + 1]")),
+    ):
+        assert changed != source, label
+        refused = apply(client, workspace, label, operations(changed), succeeds=False)
+        assert refused["code"] in ("InvalidArguments", "MissingDependency", "ValidationFailed"), refused
+    staged = apply(client, workspace, "original-read-projector-dependency", operations(source))
+    verified = client.call("verify_workspace", scope(staged))
+    assert verified["report"]["ok"], verified["report"]
+    pin = staged["identities"]["emit_read"]
+    checks = [check for check in verified["dependency_upgrade"]["checks"]
+              if check["caller_impl_hash"] == pin]
+    assert len(checks) == 6 and all(check["status"] == "VERIFIED" for check in checks), checks
+    quoted = historical_row("80565129d28878a071d902b43ad30814d555b3afd30a5b5a74c242e6e23b7465")
+    quoted_source = quoted["canonicalBody"].replace(SCANNER, scanner)
+    quoted_signature = "(input: ByteSlice, start: USize, expected: ByteSlice) -> USize"
+
+    def quoted_operations(body):
+        return [{"op": "put_contract", "id": "plain", "rules": []},
+                *public_function(COMPILER, "quoted_pin", quoted_signature, body)]
+
+    for label, changed in (
+        ("wrong-quoted-pin", quoted_source.replace(scanner, "f" * 64)),
+        ("missing-closing-byte", quoted_source.replace("length - at < 65", "length - at < 64")),
+        ("wrong-quoted-window", quoted_source.replace("at..at + 64", "at..at + 63")),
+    ):
+        assert changed != quoted_source, label
+        refused = apply(client, staged, label, quoted_operations(changed), succeeds=False)
+        assert refused["code"] in ("InvalidArguments", "MissingDependency", "ValidationFailed"), refused
+    staged = apply(client, staged, "original-quoted-pin-reader", quoted_operations(quoted_source))
+    verify(client, staged)
+    published = publish(client, staged)
+    functions = client.call("inspect_spg", {"package_name": COMPILER, "mode": "raw"})["tables"]["functions"]
+    quote_pin = staged["identities"]["quoted_pin"]
+    quote_row = functions[quote_pin]
+    assert quote_row["canonicalTextVersion"] == 1
+    assert quote_row["bodyHash"] == quoted_hash(scanner, quote_row["providedContractHash"])
+    print(f"Quoted pin reader {quote_pin} with BodyHash {quote_row['bodyHash']}", flush=True)
+    row = functions[pin]
+    assert row["canonicalTextVersion"] == 1 and "let tokens" in row["canonicalBody"], row
+    statements = row["semanticBody"]["body"]["statements"]
+    assert statements[0]["ty"] == "[Sequence<U8>; 41]"
+    assert len(statements[0]["initializer"]["elements"]) == 41
+    assert row["bodyHash"] == read_hash(scanner, decimal, row["providedContractHash"],
+                                       row["packageReferences"]), row["bodyHash"]
+    print(f"Read emitter {pin} with BodyHash {row['bodyHash']} as {published['version_hash']}", flush=True)
+    return published, pin, row, quote_pin, quote_row
+
+
+FIELD = "d74cc35d3f9fd456f7b22395c5c273a73a082250aef8b1162da4ff2199bb75bc"
+OFFSET = "e9b8e77253a3fb88ad473a107b201143a8002ed17975c9da3c55c677e59ff7de"
+PROJECTOR = "3f6971a5ebc9e96b7cc94b585a44592ab9b6feea39e5c503915f3ecedaae50d5"
+
+
+def close_available_projector_dependencies(client, offset, read):
+    workspace = client.call("open_workspace", {"package_name": COMPILER})
+    raw = client.call("inspect_spg", {"package_name": COMPILER, "mode": "raw"})["tables"]["functions"]
+    scanner, = (pin for pin, row in raw.items() if row.get("bodyHash") ==
+                "f3df7643d615f21861c58286608439026da9f776249663bfcfe09af98ca86a63")
+
+    def function(name, signature, source):
+        return [{"op": "put_contract", "id": "plain", "rules": []},
+                *public_function(COMPILER, name, signature, source.replace("Usize", "USize"))]
+
+    guard = apply(client, workspace, "exact-projector-guard", function(
+        "operand_guard", GUARD_SIGNATURE, historical_row(GUARD)["canonicalBody"].replace(SCANNER, scanner)))
+    dependencies = apply(client, guard, "exact-projector-field-reader", function(
+        "field_end", "(input: ByteSlice, start: USize) -> USize", historical_row(FIELD)["canonicalBody"]))
+    field_pin = dependencies["identities"]["field_end"]
+    guard_pin = guard["identities"]["operand_guard"]
+    assert field_pin == "bbfb4499c22449c9ec2f20b8f6e98608aec26163eb2052c6d04403e51f582c74"
+    assert guard_pin == "66c2af40bde20f3b669ee7c82f11f90f7fabaee2858140f66a64a5607354316b"
+    source = historical_row(PROJECTOR)["canonicalBody"]
+    for historical, active in ((FIELD, field_pin), (GUARD, guard_pin), (OFFSET, offset), (READ, read)):
+        assert source.count(historical) == 1
+        source = source.replace(historical, active)
+    signature = ("(input: ByteSlice, implementation: ByteSlice, contract: ByteSlice, signature: ByteSlice, "
+                 "source_mode: U8, links: ByteSlice) -> ByteVec")
+    refusal = apply(client, dependencies, "whole-projector-first-refusal",
+                    function("row_projector", signature, source), succeeds=False)
+    assert "does not admit the ByteVec type" in refusal["message"], refusal
+    verify(client, dependencies)
+    return publish(client, dependencies)
+
+
+def prove_projector_windows():
+    prelude = """
+(set-logic QF_LIA)
+(declare-const slot Int)
+(declare-const length Int)
+(declare-const at Int)
+(declare-const count Int)
+(assert (<= 0 length 9223372036854775807))
+(assert (>= at 0))
+(assert (<= 0 count 4294967295))
+(define-fun start () Int (+ at 4))
+(define-fun end () Int (+ start count))
+(define-fun bounded_field () Bool (and (<= at length) (<= 4 (- length at)) (<= count (- length start))))
+(define-fun bounded_quote () Bool (and (<= at length) (<= 65 (- length at))))
+"""
+    checks = [
+        ("read-table-slot", f"(<= 0 slot {len(TABLE) - 1})",
+         f"(and (< slot {len(TABLE)}) (<= (+ slot 1) {len(TABLE)}))", "unsat"),
+        ("short-token-table", f"(<= 0 slot {len(TABLE) - 1})", f"(< slot {len(TABLE) - 1})", "sat"),
+        ("quoted-window", "bounded_quote", "(<= 0 at (+ at 64) length)", "unsat"),
+        ("closing-quote-index", "bounded_quote", "(< (+ at 64) length)", "unsat"),
+        ("no-room-for-closing-quote", "(<= (+ at 64) length)", "(< (+ at 64) length)", "sat"),
+        ("projector-field-range", "bounded_field", "(<= 0 at start end length)", "unsat"),
+        ("projector-field-progress", "bounded_field", "(< at end)", "unsat"),
+        ("truncated-projector-field", "(and (<= start length) (> count (- length start)))",
+         "(<= end length)", "sat"),
+    ]
+    archived_tables = [
+        ("validator-rewrite", "d5f79482a5e0eacb22931e917090eef116215f2824d4f10325e92df0a180bd26", 13),
+        ("renderer-rewrite", "abb97c4ecefe44358fc5f26f6bf903e85df2e6f6b5afb24a6fe967e334e96338", 4),
+    ]
+    for name, pin, entries in archived_tables:
+        body = historical_row(pin)["canonicalBody"]
+        table = re.search(r"let operands = \[(.*?)\n    \];", body, re.DOTALL)[1]
+        operands = [ast.literal_eval(token) for token in re.findall(r'b"(?:\\.|[^"\\])*"', table)]
+        assert len(operands) == entries
+        smallest, largest = min(map(len, operands)), max(map(len, operands))
+        assert smallest > 0
+        # Matched spans advance by a nonzero exact token width. The outer
+        # recognizer still has to replay ordered branch/quote semantics.
+        checks.extend([
+            (f"{name}-progress", f"(and (< at length) (<= {smallest} count {largest}) (<= count (- length at)))",
+             "(< at (+ at count) (+ length 1))", "unsat"),
+            (f"{name}-empty-prefix", "(and (< at length) (= count 0))", "(< at (+ at count))", "sat"),
+        ])
+    results = run_bound_queries([(name, f"{prelude}(assert {premise})\n(assert (not {goal}))", expected)
+                                 for name, premise, goal, expected in checks])
+    print(f"Table and window bounds {results}", flush=True)
+
+
 def exercise(server, work):
+    prove_projector_windows()
     original, signature, body = fixture("extend_from_slice", ORIGINAL)
     assert signature == "<T>(output: MutVector<T>, source: CloneSequence<T>) -> Unit"
     clone_original, clone_signature, clone_body = fixture("to_vec", CLONE)
@@ -218,6 +387,8 @@ def exercise(server, work):
             ("extend_from_slice", signature, CONTRACT), ("to_vec", clone_signature, CLONE_RULE),
         ])
         compiler, offset_pin, offset_record = author_offset_emitter(client, prefix_pin)
+        _, read_pin, read_record, quote_pin, quote_record = author_read_emitter(client)
+        compiler = close_available_projector_dependencies(client, offset_pin, read_pin)
         prefix_receipts = {
             level: client.call("build_package", {**BUILD_PREFIX, "optimize": bool(level),
                 "expected_version_hash": compiler["version_hash"]})["build_inputs"]
@@ -243,6 +414,10 @@ def exercise(server, work):
             assert prefix_record["bodyHash"] == PREFIX_BODY_HASH
             offset_cold = client.call("inspect_spg", {"package_name": COMPILER, "mode": "raw"})["tables"]["functions"][offset_pin]
             assert offset_cold == offset_record
+            read_cold = client.call("inspect_spg", {"package_name": COMPILER, "mode": "raw"})["tables"]["functions"][read_pin]
+            assert read_cold == read_record
+            quote_cold = client.call("inspect_spg", {"package_name": COMPILER, "mode": "raw"})["tables"]["functions"][quote_pin]
+            assert quote_cold == quote_record
             old = client.call("build_package", {**BUILD, "expected_version_hash": STDLIB_0942}, succeeds=False)
             assert old["code"] == "MissingDependency", old
             for level, receipt in receipts.items():
@@ -255,6 +430,8 @@ def exercise(server, work):
                 assert prefix_built["build_inputs"] == prefix_receipts[level]
                 execute_prefix(work, prefix_built, level)
                 execute_offset_emitter(work, prefix_built, level)
+                execute_read_emitter(work, prefix_built, level)
+                execute_quoted_pin(work, prefix_built, level)
     print(f"Restored {pin} and {clone_pin} as {package['version_hash']}")
     print(f"Restored {prefix_pin} as {compiler['version_hash']} and executed the original prefix rewrite at O0/O3")
 
@@ -390,6 +567,99 @@ fn main() {
         valid.replace("index *", "index +"),
     ] {
         assert!(llmlang_native::EMIT(bad.as_bytes()).unwrap().is_empty(), "{bad}");
+    }
+}
+""".replace("EMIT", symbol), encoding="utf-8")
+    executable = source.with_suffix("")
+    compilation = subprocess.run([
+        os.environ.get("RUSTC", "rustc"), "--edition=2021", "-C", f"opt-level={level}",
+        str(source), "--extern", f"llmlang_native={artifact['artifact']}", "-o", str(executable),
+    ], capture_output=True, timeout=60)
+    assert compilation.returncode == 0, compilation.stderr.decode()
+    subprocess.run([executable], check=True, timeout=10)
+
+
+def execute_read_emitter(work, artifact, level):
+    symbol = artifact["exports"][f"{COMPILER}.emit_read"]
+    source = work / f"read_{level}.rs"
+    source.write_text(r"""
+fn input(first: &str, second: &str, size: &str) -> String {
+    format!("{{ if offset < 0_i32 {{ return {first}_i32; }}
+        let index = offset as {size};
+        if index >= slice::len(input) {{ return {second}_i32; }}
+        return input[index] as I32; }}")
+}
+
+fn main() {
+    for number in [-2147483647_i32, -258, -1, 0, 1, 0x12345678, i32::MAX] {
+        let text = input(&number.to_string(), &number.to_string(), "USize");
+        let mut expected = b"LSR\x02p\0\0\0\0p\x01\0\0\0c".to_vec();
+        expected.extend_from_slice(&number.to_be_bytes());
+        expected.extend_from_slice(b"G\0\x01\x02\0");
+        let mut output = llmlang_native::EMIT(text.as_bytes()).unwrap();
+        assert_eq!(output.len(), 24);
+        assert_eq!(output, expected);
+        output[0] ^= 255;
+        assert_eq!(llmlang_native::EMIT(text.as_bytes()).unwrap(), expected);
+    }
+    let good = input("127", "127", "USize");
+    for bad in [
+        input("127", "128", "USize"), input("127", "127", "Usize"), input("127", "127", "ISize"),
+        input("0127", "0127", "USize"), input("-2147483648", "-2147483648", "USize"),
+        good.replace("index >=", "index >"), good[..good.len() - 1].to_owned(),
+        format!("{good}!"), String::new(),
+    ] {
+        assert!(llmlang_native::EMIT(bad.as_bytes()).unwrap().is_empty(), "{bad}");
+    }
+}
+""".replace("EMIT", symbol), encoding="utf-8")
+    executable = source.with_suffix("")
+    compilation = subprocess.run([
+        os.environ.get("RUSTC", "rustc"), "--edition=2021", "-C", f"opt-level={level}",
+        str(source), "--extern", f"llmlang_native={artifact['artifact']}", "-o", str(executable),
+    ], capture_output=True, timeout=60)
+    assert compilation.returncode == 0, compilation.stderr.decode()
+    subprocess.run([executable], check=True, timeout=10)
+
+
+def execute_quoted_pin(work, artifact, level):
+    symbol = artifact["exports"][f"{COMPILER}.quoted_pin"]
+    source = work / f"quote_{level}.rs"
+    source.write_text(r"""
+fn reference(input: &[u8], start: u64, expected: &[u8]) -> u64 {
+    let sentinel = input.len() as u64 + 1;
+    let Some(tail) = usize::try_from(start).ok().and_then(|i| input.get(i..)) else { return sentinel };
+    let skip = tail.iter().take_while(|byte| b" \t\n\r".contains(byte)).count();
+    let Some(pin) = tail[skip..].strip_prefix(b"\"") else { return sentinel };
+    let Some(quoted) = pin.get(..65) else { return sentinel };
+    if quoted[64] == b'"' && &quoted[..64] == expected {
+        start + (skip + 66) as u64
+    } else {
+        sentinel
+    }
+}
+
+fn main() {
+    let mut data = [b'a'; 70];
+    data[..3].copy_from_slice(b" \t\"");
+    data[67] = b'"';
+    let expected = [b'a'; 64];
+    for expanded in [0, 1, 2, 3, 63, 64, 65, 66, 67, 68, 69, 70] {
+        for start in [0, 1, 2, 3, expanded as u64, u64::MAX] {
+            let sample = &data[..expanded];
+            for token in [&expected[..], &expected[..63], &[b'a'; 65], &[]] {
+                let result = llmlang_native::EMIT(sample, start, token).unwrap();
+                assert_eq!(result, reference(sample, start, token));
+            }
+        }
+    }
+    for byte in 0..=u8::MAX {
+        for slot in [2, 3, 66, 67, 68] {
+            let mut mutated = data;
+            mutated[slot] = byte;
+            let result = llmlang_native::EMIT(&mutated, 1, &expected).unwrap();
+            assert_eq!(result, reference(&mutated, 1, &expected));
+        }
     }
 }
 """.replace("EMIT", symbol), encoding="utf-8")

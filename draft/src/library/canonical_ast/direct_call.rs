@@ -191,6 +191,7 @@ pub(crate) fn comparison_only(value: &Value) -> bool {
                         || matches!(value["right"]["kind"].as_str(), Some("range_slice" | "byte_string"))))
                 || ((value["kind"] == "let" || value["kind"] == "temp_let")
                     && value["initializer"]["kind"] == "byte_string")
+                || (value["kind"] == "range_slice" && value["base"]["kind"] == "byte_string")
                 || fields.values().any(comparison_only)
         }
         Value::Array(items) => items.iter().any(comparison_only),

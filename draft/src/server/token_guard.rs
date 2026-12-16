@@ -71,6 +71,44 @@ pub(super) fn row_call(package: &Package, row: &Value) -> Result<ResolvedCall> {
     resolve(package, provided, &reference)
 }
 
+pub(super) fn quoted_call(package: &Package, row: &Value) -> Result<Option<ResolvedCall>> {
+    if row["named_text"].is_null() {
+        return Ok(None);
+    }
+    let signature = package.function_signature(row).map_err(validation)?;
+    if !super::guarded_byte_read::is_token_scan(&signature.typed) {
+        return Ok(None);
+    }
+    let text: NamedFunctionText = serde_json::from_value(row["named_text"].clone()).map_err(validation)?;
+    if !text.is_quoted_pin() {
+        return Ok(None);
+    }
+    row_call(package, row).map(Some)
+}
+
+pub(super) fn lower_quoted(signature: &Value, call: &ResolvedCall) -> Result<syn::Block> {
+    let parameter = |index: usize| {
+        syn::parse_str::<syn::Ident>(signature["parameters"][index]["name"].as_str()
+            .ok_or_else(|| validation("missing quoted pin parameter"))?).map_err(validation)
+    };
+    let (input, start, expected) = (parameter(0)?, parameter(1)?, parameter(2)?);
+    let scan = native::source_symbol(&call.callee_impl_hash);
+    // The remaining length establishes both endpoints before either
+    // indexing or borrowing the immutable input window.
+    Ok(syn::parse_quote!({
+        let (__input, __start, __expected) = (#input, #start, #expected);
+        let __length = __input.len() as u64;
+        let __at = #scan(__input, __start, b"\"")?;
+        if __at > __length || __length - __at < 65
+            || __input[(__at + 64) as usize] != b'"'
+            || &__input[__at as usize..(__at + 64) as usize] != __expected
+        {
+            return Ok(__length + 1);
+        }
+        Ok(__at + 65)
+    }))
+}
+
 pub(super) fn lower(signature: &Value, call: &ResolvedCall) -> Result<syn::Block> {
     let parameter = |index: usize| {
         syn::parse_str::<syn::Ident>(signature["parameters"][index]["name"].as_str()

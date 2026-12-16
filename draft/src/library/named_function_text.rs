@@ -16,6 +16,9 @@ mod byte_control;
 mod token_guard;
 mod token_decimal;
 mod offset_emitter;
+mod read_emitter;
+mod quoted_pin;
+pub use read_emitter::tokens as read_emitter_tokens;
 pub use offset_emitter::SIGNATURE as OFFSET_EMITTER_SIGNATURE;
 
 use byte_control::ByteControl;
@@ -48,8 +51,10 @@ enum Form {
     TokenScan,
     TokenGuard,
     TokenDecimal,
+    QuotedPin,
     PrefixRewrite,
     OffsetEmitter,
+    ReadEmitter,
     BoundedLiteral,
     VectorExtend,
     VectorClone,
@@ -71,7 +76,9 @@ impl Form {
 }"#,
             Self::TokenGuard => token_guard::SOURCE,
             Self::TokenDecimal => token_decimal::SOURCE,
+            Self::QuotedPin => quoted_pin::SOURCE,
             Self::OffsetEmitter => offset_emitter::SOURCE,
+            Self::ReadEmitter => read_emitter::SOURCE,
             Self::PrefixRewrite => r#"{
     let __prefix = b"pub fn scalar";
     let __width = slice::len(__prefix);
@@ -155,14 +162,14 @@ impl Form {
             let literal = &names["__bounded_literal"];
             return format!("{{\n    if {start} > {end} || {end} > slice::len({input}) || &{input}[{start}..{end}] != {literal} {{\n        return false;\n    }}\n    true\n}}");
         }
-        if matches!(self, Self::TokenScan | Self::TokenGuard | Self::TokenDecimal | Self::PrefixRewrite | Self::OffsetEmitter) {
+        if matches!(self, Self::TokenScan | Self::TokenGuard | Self::TokenDecimal | Self::QuotedPin | Self::PrefixRewrite | Self::OffsetEmitter | Self::ReadEmitter) {
             return render_bindings(self.source().parse().expect("fixed bootstrap byte grammar"), names).to_string();
         }
         let bytes = &names["__bytes"];
         let index = &names["__index"];
         let length = || &names["__length"];
         match self {
-            Self::VectorExtend | Self::VectorClone | Self::FieldEnd | Self::BoundedLiteral | Self::TokenScan | Self::TokenGuard | Self::TokenDecimal | Self::PrefixRewrite | Self::OffsetEmitter => unreachable!("rendered above"),
+            Self::VectorExtend | Self::VectorClone | Self::FieldEnd | Self::BoundedLiteral | Self::TokenScan | Self::TokenGuard | Self::TokenDecimal | Self::QuotedPin | Self::PrefixRewrite | Self::OffsetEmitter | Self::ReadEmitter => unreachable!("rendered above"),
             Self::Search => {
                 let length = length();
                 let needle = &names["__needle"];
@@ -233,8 +240,9 @@ impl Form {
             ),
             Self::SignedRead => (&[("__bytes", "ByteSlice"), ("__offset", "I32")], "I32"),
             Self::FieldEnd => (&[("__input", "ByteSlice"), ("__start", "USize")], "USize"),
-            Self::OffsetEmitter => (&[("__input", "ByteSlice")], "ByteVec"),
+            Self::OffsetEmitter | Self::ReadEmitter => (&[("__input", "ByteSlice")], "ByteVec"),
             Self::PrefixRewrite => (&[("__source", "ByteSlice"), ("__implementation", "ByteSlice"), ("__contract", "ByteSlice")], "ByteVec"),
+            Self::QuotedPin => (&[("__input", "ByteSlice"), ("__start", "USize"), ("__expected", "ByteSlice")], "USize"),
             Self::TokenDecimal => (&[("__input", "ByteSlice"), ("__start", "USize"), ("__result", "&mut [U8]")], "USize"),
             Self::TokenGuard => (&[("__input", "ByteSlice"), ("__result", "&mut [U8]")], "Bool"),
             Self::TokenScan => (&[("__input", "ByteSlice"), ("__start", "USize"), ("__token", "ByteSlice")], "USize"),
@@ -252,13 +260,14 @@ impl Form {
 
     fn body(self, names: &BTreeMap<String, String>) -> ScalarBody {
         match self {
-            Self::VectorExtend | Self::VectorClone | Self::PrefixRewrite | Self::OffsetEmitter => unreachable!("package reference projection checked separately"),
+            Self::VectorExtend | Self::VectorClone | Self::PrefixRewrite | Self::OffsetEmitter | Self::ReadEmitter => unreachable!("package reference projection checked separately"),
             Self::Search => byte_search_body(),
             Self::Update => byte_update_body(),
             Self::SignedRead => signed_read_body(),
             Self::FieldEnd => field_end_body(),
             Self::TokenGuard => token_guard::body(scanner_reference(names)),
             Self::TokenDecimal => token_decimal::body(scanner_reference(names)),
+            Self::QuotedPin => quoted_pin::body(scanner_reference(names)),
             Self::TokenScan => token_scan_body(),
             Self::BoundedLiteral => bounded_literal_body(
                 syn::parse_str::<syn::LitByteStr>(&names["__bounded_literal"]).expect("parsed literal").value(),
@@ -302,7 +311,7 @@ fn scanner_reference(names: &BTreeMap<String, String>) -> crate::canonical_ast::
     }
 }
 
-fn offset_calls(names: &BTreeMap<String, String>) -> [crate::canonical_ast::DirectCall; 2] {
+fn emitter_calls(names: &BTreeMap<String, String>) -> [crate::canonical_ast::DirectCall; 2] {
     [scanner_reference(names), crate::canonical_ast::DirectCall {
         impl_hash: names["__decimal"].clone(),
         required_contract_hash: names["__scan_contract"].clone(),
@@ -404,14 +413,18 @@ impl NamedFunctionText {
     }
 
     pub(crate) fn has_token_consumer_shape(&self) -> bool {
-        self.parse().is_ok_and(|(form, _)| matches!(form, Form::TokenGuard | Form::TokenDecimal))
+        self.parse().is_ok_and(|(form, _)| matches!(form, Form::TokenGuard | Form::TokenDecimal | Form::QuotedPin))
+    }
+
+    pub fn is_quoted_pin(&self) -> bool {
+        self.parse().is_ok_and(|(form, _)| matches!(form, Form::QuotedPin))
     }
 
     pub fn token_consumer(
         &self, signature: &FunctionSignature,
     ) -> Result<(AstEnvelope, crate::canonical_ast::DirectCall)> {
         let (form, names) = self.parse()?;
-        if !matches!(form, Form::TokenGuard | Form::TokenDecimal) {
+        if !matches!(form, Form::TokenGuard | Form::TokenDecimal | Form::QuotedPin) {
             return Err(invalid("expected a closed bootstrap token consumer"));
         }
         self.check_signature(signature)?;
@@ -432,27 +445,31 @@ impl NamedFunctionText {
         Ok((text, envelope))
     }
 
-    pub fn from_offset_emitter(
+    pub fn from_bootstrap_emitter(
         tokens: TokenStream, signature: &FunctionSignature, clone: PackageCall, append: PackageCall,
     ) -> Result<(Self, AstEnvelope)> {
         let mut text = Self::from_source_tokens(tokens)?;
         text.package_references = vec![clone, append];
-        text.offset_calls(signature)?;
+        text.emitter_calls(signature)?;
         let envelope = text.byte_vector_projection()?;
         Ok((text, envelope))
     }
 
-    pub fn has_offset_emitter_shape(&self) -> bool {
-        self.parse().is_ok_and(|(form, _)| matches!(form, Form::OffsetEmitter))
+    pub fn has_bootstrap_emitter_shape(&self) -> bool {
+        self.parse().is_ok_and(|(form, _)| matches!(form, Form::OffsetEmitter | Form::ReadEmitter))
     }
 
-    pub fn offset_calls(&self, signature: &FunctionSignature) -> Result<[crate::canonical_ast::DirectCall; 2]> {
+    pub fn is_read_emitter(&self) -> bool {
+        self.parse().is_ok_and(|(form, _)| matches!(form, Form::ReadEmitter))
+    }
+
+    pub fn emitter_calls(&self, signature: &FunctionSignature) -> Result<[crate::canonical_ast::DirectCall; 2]> {
         let (form, names) = self.parse()?;
-        if !matches!(form, Form::OffsetEmitter) {
-            return Err(invalid("expected the exact named offset emitter"));
+        if !matches!(form, Form::OffsetEmitter | Form::ReadEmitter) {
+            return Err(invalid("expected the exact named bootstrap byte emitter"));
         }
         self.check_signature(signature)?;
-        Ok(offset_calls(&names))
+        Ok(emitter_calls(&names))
     }
 
     fn byte_vector_projection(&self) -> Result<AstEnvelope> {
@@ -465,12 +482,19 @@ impl NamedFunctionText {
         {
             return Err(invalid("bootstrap vector requirements conflict with the function body metadata"));
         }
+        if clone.qualified_interface != "stdlib.to_vec" || append.qualified_interface != "stdlib.extend_from_slice" {
+            return Err(invalid("bootstrap body requires its exact vector operations in source order"));
+        }
         let body = match form {
             Form::PrefixRewrite => crate::canonical_ast::prefix_rewrite::from_requirements(clone, append)
                 .ok_or_else(|| invalid("invalid named prefix rewrite requirements"))?,
             Form::OffsetEmitter => {
-                let [scanner, decimal] = offset_calls(&names);
+                let [scanner, decimal] = emitter_calls(&names);
                 offset_emitter::body(&scanner, &decimal, clone, append)?
+            }
+            Form::ReadEmitter => {
+                let [scanner, decimal] = emitter_calls(&names);
+                read_emitter::body(&scanner, &decimal, clone, append)?
             }
             _ => return Err(invalid("unexpected bootstrap vector requirements for named body")),
         };
@@ -517,7 +541,7 @@ impl NamedFunctionText {
             .parse()
             .map_err(|_| invalid("invalid named function text"))?;
         let (form, names) = Self::parse_tokens(tokens)?;
-        if self.text.len() > 4096 && !matches!(form, Form::OffsetEmitter) {
+        if self.text.len() > 4096 && !matches!(form, Form::OffsetEmitter | Form::ReadEmitter) {
             return Err(invalid("unsupported named function text size"));
         }
         if form.render(&names) != self.text {
@@ -527,7 +551,7 @@ impl NamedFunctionText {
     }
 
     fn parse_tokens(tokens: TokenStream) -> Result<(Form, BTreeMap<String, String>)> {
-        for form in [Form::Search, Form::Update, Form::SignedRead, Form::FieldEnd, Form::TokenScan, Form::TokenGuard, Form::TokenDecimal, Form::PrefixRewrite, Form::OffsetEmitter, Form::BoundedLiteral, Form::VectorExtend, Form::VectorClone] {
+        for form in [Form::Search, Form::Update, Form::SignedRead, Form::FieldEnd, Form::TokenScan, Form::TokenGuard, Form::TokenDecimal, Form::QuotedPin, Form::PrefixRewrite, Form::OffsetEmitter, Form::ReadEmitter, Form::BoundedLiteral, Form::VectorExtend, Form::VectorClone] {
             let mut names = BTreeMap::new();
             if match_tokens(
                 form.source().parse().expect("fixed byte sequence grammar"),
@@ -701,7 +725,7 @@ impl NamedFunctionText {
         if matches!(form, Form::VectorClone) {
             return Err(invalid("missing exact vector clone trap requirement"));
         }
-        if matches!(form, Form::PrefixRewrite | Form::OffsetEmitter) {
+        if matches!(form, Form::PrefixRewrite | Form::OffsetEmitter | Form::ReadEmitter) {
             return Err(invalid("missing named bootstrap vector requirements"));
         }
         Ok(serde_json::to_value(AstEnvelope {

@@ -934,17 +934,59 @@ rows. For example, the native framing hex and identifier controls
 `a4a69c6c…` and `d16444f4…` use that branch. Historical hosted
 bootstrap publications retain their original profile and storage.
 
-An MCP authoring probe re-pins the full `3f6971a5` source to the
-published guard and field reader in a package that already selects
-the exact unified stdlib vector providers. Its first refusal is the
-unified `ByteVec` result gate for the full projector signature.
-The complete body still needs the caller-side loans, remaining
-five ByteVec-producing direct providers and owned-result admission.
-Two of those providers, `d5f79482…` and `abb97c4e…`, use arrays
-of shared byte slices. The typed array validator currently rejects
-a shared sequence as an element. The root signature still refuses
-before checking those dependencies. U128, U149 and the full
-U150 criterion stay open.
+The original read emitter now publishes with its 41 literal views
+and the active `USize` token. A table element keeps the shared U8
+view and its half-open bounds. Each element's extent is checked
+against the actual immutable literal, and the fixed table cannot
+be reassigned, mutated slotwise or returned. Canonical identity
+keeps the ordered typed views; Protobuf carries the rendered source
+with its original local names and exact requirements. The two-stage
+word casts use the existing same-width reinterpretation and
+same-signedness width change. The independent BodyHash is
+`f7f211ad9325dbeec8c4f958fba70a95bb6a92c5660dd859c8e3aa9788839958`.
+The cold [vector and compiler replay](draft/build/server/tests/unified_stdlib_vector_e2e.py)
+checks seven 24-byte LSR cases and nine native rejections per File and
+SQLite O0/O3 artifact, including old `Usize` and mismatched fallback
+operands. The archived hosted read case and the active spelling
+produce the same `4c5352027000000000700100000063ffffffff4700010200`.
+Short or permuted tables, invalid or exclusive windows,
+an index change and an incorrect decimal pin refuse at authoring.
+
+The linked providers also share the original quoted-pin reader
+`80565129d28878a071d902b43ad30814d555b3afd30a5b5a74c242e6e23b7465`.
+Its active ImplHash is
+`eae53721b60e18058289ae7fb3f1688c64593750f5352b76f70faed67d0e752b`
+and independent BodyHash is
+`22edaed4e9e454800c9609a5919923d498ccf5ac7ed0c0d4857cba591cf12ce3`.
+The length guard precedes both indexing at the closing quote and
+borrowing the exact 64-byte payload. Cold tests exercise 1,568
+cases per artifact and refuse changed ranges and scanner pins. The
+portable Stage 0 token package also restores and emits the named
+reader, and its generated Rust checks exact, truncated and short-key
+cases at both optimization levels.
+
+The eight direct dependencies of the original `3f6971a5` are:
+
+| Original ImplHash | Active ImplHash | Admission evidence or first unresolved surface |
+| --- | --- | --- |
+| `d74cc35d3f9fd456f7b22395c5c273a73a082250aef8b1162da4ff2199bb75bc` | `bbfb4499c22449c9ec2f20b8f6e98608aec26163eb2052c6d04403e51f582c74` | Named field reader. Little-endian length, checked end and short-frame refusal. |
+| `d5f79482a5e0eacb22931e917090eef116215f2824d4f10325e92df0a180bd26` | — | Open. Exact long input literal and the 13-slot operand table must reach a verified owned emitter. |
+| `abb97c4ecefe44358fc5f26f6bf903e85df2e6f6b5afb24a6fe967e334e96338` | — | Open. Exact long input literal and the four-slot operand table must reach a verified owned emitter. |
+| `460809f3182e3456dfe3dacf05f6f75cfd3cdef5c69896a7bf492441d1a4c0db` | — | Open. Link-window and token-match dispatch still need full projection and proof. Its quoted-pin reader now publishes. |
+| `b4baed718adaec96b3344f867b57e544f51b92098e15b0d15fbf5e314ac0ad06` | — | Open. Borrowed iteration over the 133-slot token table and exact link-window dispatch still need full projection and proof. Its quoted-pin reader now publishes. |
+| `e9b8e77253a3fb88ad473a107b201143a8002ed17975c9da3c55c677e59ff7de` | `b8d905f95054bcf29a792d9da102d58adc68d169420cb6652079ab3569d4e40b` | Named offset emitter. Exact scanner, decimal reader and both proved vector specializations. |
+| `085319a7ec07a29227c9e628076f0a42bd3e182910a1d9c4c562fb846b3ee7b6` | `d370426b1d98930bc2d4e84bb99aae5c367c7298674741f313bd4cf1e2a70a49` | Named read emitter. Checked immutable 41-entry token table, USize grammar and exact scanner, decimal and vector references. |
+| `dbde2abec20c3207e4e4362d71770c61f1497a5f84acae86f177f03a94e839e9` | `66c2af40bde20f3b669ee7c82f11f90f7fabaee2858140f66a64a5607354316b` | Named operand guard. Exact scanner, four-byte exclusive destination and guarded writes. |
+
+The full projector readmits none of these bodies by name. An MCP
+authoring probe re-pins the four admitted direct dependencies against
+the same stdlib publication and reaches the root's `ByteVec` result
+gate. The field-range arithmetic and the positive-width advance for
+both literal rewrite tables have independent solver controls. The
+projector's runtime-derived field ranges still require a
+verified connection from the length-field result to the input borrow.
+The 39-byte hosted LSX has its own witness. A unified projector and a
+unified Stage 2 driven by it remain open, as do U128, U149 and U150.
 
 ```sh
 RUSTUP_TOOLCHAIN=1.85.1 python3 -B draft/build/server/tests/bootstrap_u149_repin_e2e.py \

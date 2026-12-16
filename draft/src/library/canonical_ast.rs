@@ -724,12 +724,37 @@ fn check_sequence_element(element: &BodyType) -> Result<()> {
 /// elements — a type variable cannot state an array's runtime length or
 /// element initialization, so generic array elements fail closed.
 fn check_array_element(element: &BodyType) -> Result<()> {
+    if direct_call::shared_bytes(element) {
+        return Ok(());
+    }
     match element {
         BodyType::TypeVar { .. } => Err(invalid(
             "generic array elements fail closed: an array's element list is concrete",
         )),
         other => check_sequence_element(other),
     }
+}
+
+/// A fixed array of shared byte views is an immutable local descriptor table.
+fn shared_byte_table(ty: &BodyType) -> bool {
+    matches!(ty, BodyType::Array { element, .. } if direct_call::shared_bytes(element))
+}
+
+fn literal_byte_window(bytes: &[u8], length: u64, start: &Expression, end: Option<&Expression>) -> Result<()> {
+    let bound = |expr: &Expression| match expr {
+        Expression::Integer { ty: ScalarType::Usize, value }
+            if ScalarType::Usize.validate_integer(value).is_ok() => value.parse::<u64>().ok(),
+        _ => None,
+    };
+    let start = bound(start).ok_or_else(|| invalid("shared literal view requires a constant start"))?;
+    let end = match end {
+        Some(end) => bound(end).ok_or_else(|| invalid("shared literal view requires a constant end"))?,
+        None => length,
+    };
+    if length != bytes.len() as u64 || start > end || end > length {
+        return Err(invalid("shared literal view lies outside its exact byte extent"));
+    }
+    Ok(())
 }
 
 /// Parse a fixed-length array spelling: `[{element}; {length}]` with a
@@ -4089,7 +4114,7 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
                                 Expression::Integer { ty: ScalarType::U8, .. } => true,
                                 Expression::Index { base, index } => {
                                     matches!(base.as_ref(), Expression::Binding { id }
-                                        if next.exclusive_guard_arrays.contains(id))
+                                        if next.guard_arrays.contains(id))
                                         && matches!(index.as_ref(), Expression::Integer {
                                             ty: ScalarType::Usize, value,
                                         } if matches!(value.as_str(), "0" | "1" | "2" | "3"))
@@ -4226,6 +4251,12 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
             let left = expr_type(left, active, next)?;
             let right = expr_type(right, active, next)?;
             if range_equality && left == right && direct_call::shared_bytes(&left) {
+                return scalar(ScalarType::Bool);
+            }
+            if matches!(operator, Comparison::Equal | Comparison::NotEqual)
+                && left == right
+                && matches!(&left, BodyType::Array { element, length: 4 } if **element == BodyType::Scalar(ScalarType::U8))
+            {
                 return scalar(ScalarType::Bool);
             }
             // U128 is a word-only type: comparisons over it fail closed.
@@ -4535,6 +4566,10 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
             }
         }
         Expression::RangeSlice { base, start, end } => {
+            if let Expression::ByteString { bytes, length } = base.as_ref() {
+                literal_byte_window(bytes, *length, start, end.as_deref())?;
+                return Ok(BodyType::Sequence { element: Box::new(BodyType::Scalar(ScalarType::U8)), role: BorrowRole::Shared });
+            }
             if expr_type(start, active, next)? != BodyType::Scalar(ScalarType::Usize) {
                 return Err(invalid("a range view start requires a Usize bound"));
             }
@@ -4548,6 +4583,9 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
                 // shared view.
                 BodyType::Sequence { element, role } => {
                     Ok(BodyType::Sequence { element, role })
+                }
+                array if shared_byte_table(&array) => {
+                    Err(invalid("a shared byte table cannot be reborrowed as a sequence"))
                 }
                 BodyType::Array { element, .. } => {
                     if let Expression::Binding { id } = base.as_ref() {
@@ -4651,7 +4689,12 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
                     return Err(invalid("array literal elements must share one type"));
                 }
             }
-            check_sequence_element(&element)?;
+            check_array_element(&element)?;
+            if direct_call::shared_bytes(&element) && elements.iter().any(|window| {
+                !matches!(window, Expression::RangeSlice { base, .. } if matches!(base.as_ref(), Expression::ByteString { .. }))
+            }) {
+                return Err(invalid("a shared byte table requires checked windows into immutable literals"));
+            }
             Ok(BodyType::Array { element: Box::new(element), length: *length })
         }
         Expression::SimdLoad { ty, operand } => {
@@ -6748,6 +6791,13 @@ fn validate_block(
         let last = index + 1 == items.len();
         match item {
             Statement::Let { id, ty, initializer } => {
+                if shared_byte_table(ty) && (!matches!(initializer, Expression::ArrayLiteral { .. })
+                    || !matches!(result, BodyType::Scalar(_) | BodyType::Owner {
+                        borrow: OwnerBorrow::Owned, ..
+                    }))
+                {
+                    return Err(invalid("a shared byte table must stay local in a body with a non-borrowed result"));
+                }
                 if matches!(ty, BodyType::Callable { .. }) {
                     return Err(invalid("callback types are not admitted as binding types"));
                 }
@@ -6786,6 +6836,9 @@ fn validate_block(
                 local.push(*id);
             }
             Statement::TempLet { id, ty, initializer } => {
+                if shared_byte_table(ty) {
+                    return Err(invalid("a shared byte table must be an initialized local"));
+                }
                 // The join binding of a value-position if or match: only the
                 // owner of the branch declares it, so the branch must end
                 // with exactly the temporary the owner joined.
@@ -7026,6 +7079,9 @@ fn validate_block(
                                     "a write through a shared sequence borrow fails closed",
                                 ));
                             }
+                            table if shared_byte_table(&table) => {
+                                return Err(invalid("cannot replace an immutable shared byte table slot"));
+                            }
                             BodyType::Array { element, .. } => (*element).clone(),
                             _ => {
                                 return Err(invalid(
@@ -7035,6 +7091,9 @@ fn validate_block(
                         }
                     }
                 };
+                if shared_byte_table(&place_type) {
+                    return Err(invalid("cannot replace an immutable shared byte table"));
+                }
                 if expr_type_checked(value, active, next, &place_type)? != place_type {
                     return Err(invalid("assignment value type mismatch"));
                 }
@@ -7291,6 +7350,9 @@ impl ScalarBody {
         // Every type variable in the body must carry a canonical spelling:
         // the wire decode restricts the spellings, so a constructed body
         // outside it could never round-trip and admission fails closed.
+        if self.parameters.iter().any(shared_byte_table) || shared_byte_table(&self.result) {
+            return Err(invalid("a shared byte table cannot cross a function boundary"));
+        }
         check_body_type_variables(&self.parameters, &self.result, &self.statements)?;
         let mut next = BindingIds::default();
         let mut active = BTreeMap::new();
@@ -7387,6 +7449,48 @@ mod tests {
         changed.statements[1] = Statement::Return { value: Expression::Binding { id: 1 } };
         assert!(changed.body_hash().is_err());
     }
+    #[test]
+    fn shared_byte_table_retains_literal_bounds_and_borrow_mode() {
+        let index = |value: &str| Expression::Integer { ty: ScalarType::Usize, value: value.into() };
+        let table: BodyType = parse_body_type_annotation("[ByteSlice; 2]").unwrap();
+        let literal = |end| Expression::RangeSlice {
+            base: Box::new(Expression::ByteString { bytes: b"abc".to_vec(), length: 3 }),
+            start: Box::new(index("1")), end: Some(Box::new(index(end))),
+        };
+        let mut body = ScalarBody {
+            callable_form: Default::default(), callable_kind: Default::default(),
+            parameters: vec![], result: BodyType::Scalar(ScalarType::Usize),
+            statements: vec![
+                Statement::Let { id: 0, ty: table.clone(), initializer: Expression::ArrayLiteral {
+                    length: 2, elements: vec![literal("3"), literal("1")],
+                }},
+                Statement::Return { value: Expression::SliceLen {
+                    operand: Box::new(Expression::Binding { id: 0 }),
+                }},
+            ],
+        };
+        assert!(body.validate().is_ok());
+        let wire = serde_json::to_value(&body).unwrap();
+        assert_eq!(wire["statements"][0]["ty"], "[Sequence<U8>; 2]");
+        assert!(parse_body_type_annotation("[MutSequence<U8>; 2]").is_err());
+        for invalid in ["0", "4", "01"] {
+            let mut rejected = body.clone();
+            let Statement::Let { initializer: Expression::ArrayLiteral { elements, .. }, .. }
+                = &mut rejected.statements[0] else { unreachable!() };
+            elements[0] = literal(invalid);
+            assert!(rejected.validate().is_err(), "{invalid}");
+        }
+        let mut escape = body.clone();
+        escape.result = table;
+        escape.statements[1] = Statement::Return { value: Expression::Binding { id: 0 } };
+        assert!(escape.validate().is_err());
+        body.statements.insert(1, Statement::Assign {
+            place: Place::Element { base: Box::new(Expression::Binding { id: 0 }), index: Box::new(index("0")) },
+            value: literal("2"),
+        });
+        assert!(body.validate().is_err());
+    }
+
     #[test]
     fn strict_nodes_and_types() {
         let mut value = serde_json::to_value(body("a", "b")).unwrap();
