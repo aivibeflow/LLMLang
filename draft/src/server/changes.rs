@@ -1550,6 +1550,17 @@ fn put_unified_function(
             package, parsed, text.vector_clone_body().map_err(crate::validation)?, provided, (arch, os), Some(text),
         );
     }
+    if llmlang_spg::named_function_text::vector_push_parameters(&parsed.typed).is_some() {
+        let named: syn::Block = syn::parse_str(source).map_err(crate::validation)?;
+        let text = llmlang_spg::named_function_text::NamedFunctionText::from_vector_push(
+            named.to_token_stream(), parsed,
+        ).map_err(crate::validation)?;
+        super::unified_source::check_vector_push_contract(package, provided, &parsed.typed)?;
+        return stage_unified_function(
+            package, parsed, llmlang_spg::canonical_ast::vector_push_body(),
+            provided, (arch, os), Some(text),
+        );
+    }
     if llmlang_spg::named_function_text::vector_extend_parameters(&parsed.typed).is_some() {
         let named: syn::Block = syn::parse_str(source).map_err(crate::validation)?;
         let text = llmlang_spg::named_function_text::NamedFunctionText::from_vector_extend(

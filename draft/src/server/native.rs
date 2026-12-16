@@ -3534,6 +3534,26 @@ fn lower_body(
                 binding: None,
             }])));
         }
+        if super::unified_source::is_vector_push(row) {
+            let signature = package.function_signature(row).map_err(validation)?.typed;
+            let (output, value) = llmlang_spg::named_function_text::vector_push_parameters(&signature)
+                .ok_or_else(|| validation("invalid generic vector push signature"))?;
+            let contract = row["provided_contract_hash"].as_str()
+                .ok_or_else(|| validation("missing vector push contract"))?;
+            super::unified_source::check_vector_push_contract(package, contract, &signature)?;
+            let implementation = row["impl_hash"].as_str().expect("admitted implementation");
+            if !bindings.interfaces.get(implementation).is_some_and(|catalog| {
+                super::unified_source::vector_push_intrinsics(&package.manifest.language_version, catalog)
+            }) {
+                return Err(validation("generic vector push requires the exact intrinsic operations"));
+            }
+            let output: syn::Ident = syn::parse_str(output).map_err(validation)?;
+            let value: syn::Ident = syn::parse_str(value).map_err(validation)?;
+            return Ok((parse_quote!({
+                Vec::reserve(#output, 1);
+                Vec::push(#output, #value);
+            }), BTreeSet::new()));
+        }
         if super::unified_source::is_vector_extend(row) {
             let signature = package.function_signature(row).map_err(validation)?.typed;
             let (output, source) = llmlang_spg::named_function_text::vector_extend_parameters(&signature)
@@ -4860,6 +4880,7 @@ pub(super) fn lower(
             signature["result"] != "ExitStatus"
                 && outcome.is_none()
                 && !super::unified_source::is_vector_extend(row)
+                && !super::unified_source::is_vector_push(row)
                 && !super::unified_source::is_vector_clone(row)
                 && super::unified_source::prefix_rewrite(package, row)?.is_none()
                 && !super::unified_source::is_total_row(package, row)?

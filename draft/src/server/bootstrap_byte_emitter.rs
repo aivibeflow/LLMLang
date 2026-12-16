@@ -17,6 +17,7 @@ pub(super) enum Emitter {
         read: bool,
     },
     Rewrite(SourceRewrite),
+    AuthenticatedRewrite(llmlang_spg::named_function_text::AuthenticatedRewrite),
     GuardRewrite(llmlang_spg::canonical_ast::guard_projector::GuardRewrite),
     GuardDispatch([ResolvedCall; 2]),
     Concat(Vec<VectorConcatInput>),
@@ -37,7 +38,7 @@ impl Emitter {
             Self::Token { direct, .. }
             | Self::LinkJoin { direct, .. }
             | Self::LinkValidator { direct, .. } | Self::GuardDispatch(direct) => direct,
-            Self::Rewrite(_) | Self::Concat(_) | Self::GuardRewrite(_) => &[],
+            Self::Rewrite(_) | Self::AuthenticatedRewrite(_) | Self::Concat(_) | Self::GuardRewrite(_) => &[],
             Self::RowProjector(direct) => direct,
         }
     }
@@ -64,6 +65,13 @@ pub(super) fn check(
     text: &NamedFunctionText,
 ) -> Result<Calls> {
     let vectors = text.package_references.clone();
+    if let Some((_, inputs)) = text.vector_concat().map_err(validation)? {
+        if vectors.len() != 2 {
+            return Err(validation("vector concatenation requires its two exact provider references"));
+        }
+        super::unified_source::check_prefix_rewrite_contract(package, provided)?;
+        return Ok(Calls { emitter: Emitter::Concat(inputs), vectors });
+    }
     if let Some(refs) = text.guard_dispatch_calls().map_err(validation)? {
         super::unified_source::check_prefix_rewrite_contract(package, provided)?;
         if vectors.len() != 1 {
@@ -79,10 +87,6 @@ pub(super) fn check(
         super::unified_source::check_prefix_rewrite_contract(package, provided)?;
         return Ok(Calls { emitter: Emitter::GuardRewrite(rewrite), vectors });
     }
-    if let Some((_, inputs)) = text.vector_concat().map_err(validation)? {
-        super::unified_source::check_prefix_rewrite_contract(package, provided)?;
-        return Ok(Calls { emitter: Emitter::Concat(inputs), vectors });
-    }
     if let Some(direct) = text.row_projector_calls().map_err(validation)? {
         return Ok(Calls {
             emitter: Emitter::RowProjector(super::bootstrap_row_projector::resolve(
@@ -90,6 +94,10 @@ pub(super) fn check(
             )?),
             vectors,
         });
+    }
+    if let Some(rewrite) = text.authenticated_rewrite().map_err(validation)? {
+        super::unified_source::check_prefix_rewrite_contract(package, provided)?;
+        return Ok(Calls { emitter: Emitter::AuthenticatedRewrite(rewrite), vectors });
     }
     if let Some(rewrite) = text.source_rewrite().map_err(validation)? {
         super::unified_source::check_prefix_rewrite_contract(package, provided)?;
@@ -255,6 +263,31 @@ pub(super) fn lower(
     if let Emitter::Rewrite(rewrite) = emitter {
         return lower_rewrite(input, rewrite, vectors);
     }
+    if let Emitter::AuthenticatedRewrite(rewrite) = emitter {
+        let links: syn::Ident = syn::parse_str(
+            signature.typed["parameters"][1]["name"]
+                .as_str()
+                .ok_or_else(|| validation("missing source rewrite signature bytes"))?,
+        ).map_err(validation)?;
+        let clone = native::source_symbol(&vectors[0].callee_impl_hash);
+        let literal = |value: &[u8]| syn::LitByteStr::new(value, proc_macro2::Span::call_site());
+        let [(key_a, head_a), (key_b, head_b), (key_c, head_c)] =
+            rewrite.headers.each_ref().map(|(key, head)| (literal(key), literal(head)));
+        let prologue = quote::quote! {
+            let (source, links) = (#input, #links);
+            let header: &[u8] = if links == #key_a {
+                #head_a
+            } else if links == #key_b {
+                #head_b
+            } else if links == #key_c {
+                #head_c
+            } else {
+                return Ok(#clone::<u8>(b""));
+            };
+            let mut output = #clone::<u8>(header);
+        };
+        return lower_rewrite_walk(prologue, quote::quote!(), true, &rewrite.operands, &rewrite.replacements, vectors);
+    }
     if let Emitter::LinkJoin { join, direct } = emitter {
         let links: syn::Ident = syn::parse_str(
             signature.typed["parameters"][1]["name"]
@@ -386,16 +419,32 @@ fn lower_rewrite(
     rewrite: &SourceRewrite,
     vectors: &[ResolvedCall; 2],
 ) -> Result<syn::Block> {
-    let [clone, append] = vectors
-        .each_ref()
-        .map(|call| native::source_symbol(&call.callee_impl_hash));
+    let clone = native::source_symbol(&vectors[0].callee_impl_hash);
     let literal = |bytes: &[u8]| syn::LitByteStr::new(bytes, proc_macro2::Span::call_site());
     let expected = literal(&rewrite.input);
     let prefix = literal(&rewrite.prefix);
-    let count = rewrite.operands.len();
-    let operands = rewrite.operands.iter().map(|item| literal(item));
-    let replacements = rewrite.replacements.iter().map(|item| literal(item));
-    let quote_walk = rewrite.preserve_quotes.then(|| {
+    let prologue = quote::quote! {
+        let source = #input;
+        if source != #expected { return Ok(#clone::<u8>(b"")); }
+    };
+    let initialize = quote::quote! { let mut output = #clone::<u8>(#prefix); };
+    lower_rewrite_walk(prologue, initialize, rewrite.preserve_quotes, &rewrite.operands, &rewrite.replacements, vectors)
+}
+
+fn lower_rewrite_walk(
+    prologue: proc_macro2::TokenStream,
+    initialize: proc_macro2::TokenStream,
+    preserve_quotes: bool,
+    operands: &[Vec<u8>],
+    replacements: &[Vec<u8>],
+    vectors: &[ResolvedCall; 2],
+) -> Result<syn::Block> {
+    let [clone, append] = vectors.each_ref().map(|call| native::source_symbol(&call.callee_impl_hash));
+    let literal = |bytes: &[u8]| syn::LitByteStr::new(bytes, proc_macro2::Span::call_site());
+    let count = operands.len();
+    let operands = operands.iter().map(|item| literal(item));
+    let replacements = replacements.iter().map(|item| literal(item));
+    let quote_walk = preserve_quotes.then(|| {
         quote::quote! {
             let quote = source[cursor];
             if quote == b'"' || quote == b'\'' {
@@ -414,11 +463,10 @@ fn lower_rewrite(
         }
     });
     Ok(syn::parse_quote!({
-        let source = #input;
-        if source != #expected { return Ok(#clone::<u8>(b"")); }
+        #prologue
         let operands: [&[u8]; #count] = [#(&#operands[..]),*];
         let replacements: [&[u8]; #count] = [#(&#replacements[..]),*];
-        let mut output = #clone::<u8>(#prefix);
+        #initialize
         let limit = source.len();
         let mut cursor = 0_usize;
         let mut unchanged = 0_usize;

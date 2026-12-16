@@ -312,6 +312,22 @@ same checked eight-field scanner as the row projector, then passes
 the two views and three shared parameters to the selected exact
 projector binding.
 
+The source compiler's three-signature rewrite selects an immutable
+header view through ordered byte-string comparisons. An unmatched
+signature returns before joining the header. The proof re-derives the
+complete shape before admitting the early-return arm of that join and
+the shared scan windows. It uses the actual length for an arbitrary
+borrowed sequence, and both seven-element tables have the same layout.
+Each matching token has positive width and fits the remaining bytes.
+The archived spellings inside string literals retain their exact bytes.
+
+The named generic vector push reserves one slot before consuming its
+by-value argument into the exclusive vector. The logical projection
+records the type binder, destination and consumed argument. The
+existing move-to-tail proof checks reservation and push against the
+exact intrinsics, including preservation of the prefix. The native
+operation uses the same generic signature and does not clone the value.
+
 
 The original bootstrap operand guard admits the closed
 `(ByteSlice, &mut [U8]) -> Bool` shape with a shared input and

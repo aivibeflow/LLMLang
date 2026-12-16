@@ -2438,9 +2438,13 @@ fn vector_push_job(
     } else {
         return Ok(None);
     };
+    Ok(Some(sequence_job(check, implementation, rule, vector_push_conditions(slot, written_length))))
+}
+
+fn vector_push_conditions(slot: &str, written_length: &str) -> String {
     // Reservation itself preserves the old vector. The unchanged value is
     // consumed once when the checked operation writes to the selected cell.
-    let query = format!(
+    format!(
         "(declare-sort Element 0)
          (declare-const initial Int)
          (declare-const probe Int)
@@ -2451,8 +2455,7 @@ fn vector_push_job(
          (assert (not (and (= {written_length} (+ initial 1))
                            (= (after initial) value)
                            (=> (and (<= 0 probe) (< probe initial)) (= (after probe) (before probe))))))"
-    );
-    Ok(Some(sequence_job(check, implementation, rule, query)))
+    )
 }
 
 /// Select a supported sequence proof and bind its conditions to the rule.
@@ -2495,6 +2498,17 @@ pub(super) fn job(
                 job["primitive_assumptions"] = json!([trap]);
                 return Ok(Some(job));
             }
+        }
+        if super::unified_source::is_vector_push(row)
+            && super::unified_source::vector_push_rule(&signature, rule)
+            && !boundaries.dependencies.contains_key(implementation)
+            && catalog.is_some_and(|catalog| super::unified_source::vector_push_intrinsics(
+                &package.manifest.language_version, catalog,
+            ))
+        {
+            return Ok(Some(sequence_job(
+                check, implementation, rule, vector_push_conditions("initial", "(+ initial 1)"),
+            )));
         }
         if super::unified_source::is_vector_extend(row)
             && super::unified_source::vector_extend_rule(&signature, rule)

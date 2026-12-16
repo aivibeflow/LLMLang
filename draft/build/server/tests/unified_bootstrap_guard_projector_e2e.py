@@ -56,6 +56,11 @@ def author(client):
     field_pin = field["identities"]["field_end"]
     assert field_pin == "bbfb4499c22449c9ec2f20b8f6e98608aec26163eb2052c6d04403e51f582c74"
 
+    package, records = author_guard_component(client, field, field_pin)
+    return (trap, stdlib, package), records
+
+
+def author_guard_component(client, field, field_pin):
     original_rewrite, rewrite_sig, rewrite = source(COMPILER, REWRITE)
     rewrite = current_spelling(rewrite)
     for label, candidate in (
@@ -96,7 +101,7 @@ def author(client):
     edges = {edge["calleeImplHash"] for edge in records["verification_obligations"].values()
              if edge["kind"] == "call_compatibility" and edge["callerImplHash"] == dispatch_pin}
     assert edges == {field_pin, rewrite_pin}, edges
-    return (trap, stdlib, package), records["functions"]
+    return package, records["functions"]
 
 
 def inputs_and_expected():
@@ -156,29 +161,11 @@ pub fn dispatch(input: &[u8], implementation: &[u8], contract: &[u8], signature:
     return result
 
 
-def exercise(server, stage0, work):
-    implementation, contract, signature, links, frame, invalid, expected, wildcard, wrong_arm_metadata = inputs_and_expected()
-    with session(server, work / "author", "file") as client:
-        packages, records = author(client)
-        version = packages[-1]["version_hash"]
-        receipts = {level: client.call("build_package", {**TARGET, "optimize": bool(level),
-                    "expected_version_hash": version})["build_inputs"] for level in (0, 3)}
-    paths = [clean_git_package(work / package["package_name"], package) for package in packages]
-    archives = historical(stage0, work, receipts)
+def execute_guard(work, built, level, oracle, archive):
+    implementation, contract, signature, links, frame, invalid, expected, wildcard, wrong_arm_metadata = oracle
     bad_frames = ",".join(f"&{list(item)}" for item in invalid)
-    for backend in ("file", "sqlite"):
-        with session(server, work / f"cold-{backend}", backend) as client:
-            assert client.call("inspect_spg", {})["packages"] == []
-            refused = client.call("import_package", {"path": str(paths[-1])}, succeeds=False)
-            assert refused["code"] == "MissingDependency", refused
-            for package, path in zip(packages, paths, strict=True):
-                assert client.call("import_package", {"path": str(path)})["version_hash"] == package["version_hash"]
-            assert tables(client)["functions"] == records
-            for level, receipt in receipts.items():
-                built = client.call("build_package", {**TARGET, "optimize": bool(level), "expected_build_inputs": receipt})
-                assert built["build_inputs"] == receipt
-                entry = built["exports"][f"{COMPILER}.guard_dispatch"]
-                run_native_witness(work, built, level, "guard-projector", f"""
+    entry = built["exports"][f"{COMPILER}.guard_dispatch"]
+    run_native_witness(work, built, level, "guard-projector", f"""
 extern crate llmlang_historical as historical;
 fn main() {{
     let input = &{list(frame)};
@@ -204,8 +191,32 @@ fn main() {{
         assert!(active(frame, pin, contract, sig, metadata).unwrap().is_empty());
     }}
 }}
-""", historical=archives[level])
-                print(f"{backend} O{level}: {len(expected)} expected bytes and {len(invalid) + 3} refusals", flush=True)
+""", historical=archive)
+    return len(expected), len(invalid) + 3
+
+
+def exercise(server, stage0, work):
+    oracle = inputs_and_expected()
+    with session(server, work / "author", "file") as client:
+        packages, records = author(client)
+        version = packages[-1]["version_hash"]
+        receipts = {level: client.call("build_package", {**TARGET, "optimize": bool(level),
+                    "expected_version_hash": version})["build_inputs"] for level in (0, 3)}
+    paths = [clean_git_package(work / package["package_name"], package) for package in packages]
+    archives = historical(stage0, work, receipts)
+    for backend in ("file", "sqlite"):
+        with session(server, work / f"cold-{backend}", backend) as client:
+            assert client.call("inspect_spg", {})["packages"] == []
+            refused = client.call("import_package", {"path": str(paths[-1])}, succeeds=False)
+            assert refused["code"] == "MissingDependency", refused
+            for package, path in zip(packages, paths, strict=True):
+                assert client.call("import_package", {"path": str(path)})["version_hash"] == package["version_hash"]
+            assert tables(client)["functions"] == records
+            for level, receipt in receipts.items():
+                built = client.call("build_package", {**TARGET, "optimize": bool(level), "expected_build_inputs": receipt})
+                assert built["build_inputs"] == receipt
+                size, refusals = execute_guard(work, built, level, oracle, archives[level])
+                print(f"{backend} O{level}: {size} expected bytes and {refusals} refusals", flush=True)
     print(f"Compiler closure VersionHash {version}")
 
 

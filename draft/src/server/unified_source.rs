@@ -161,6 +161,31 @@ pub(super) fn adapter_calls(
         .collect()
 }
 
+pub(super) fn is_vector_push(row: &Value) -> bool {
+    row["canonical_body"]["body"]["kind"] == "generic_vector_push"
+}
+
+pub(super) fn vector_push_rule(signature: &Value, rule: &Value) -> bool {
+    llmlang_spg::named_function_text::vector_push_parameters(signature).is_some_and(|(output, value)| {
+        rule["kind"] == "ensures" && rule["check_boundary"].is_null()
+            && rule["predicate"] == format!("moves_to_vector_tail({output}, {value})")
+    })
+}
+
+pub(super) fn check_vector_push_contract(package: &Package, contract: &str, signature: &Value) -> Result<()> {
+    super::changes::check_exact_function_contract(package, contract)?;
+    let mut rules = package.tables["contract_rules"].values().filter(|rule| rule["contract_hash"] == contract);
+    if matches!((rules.next(), rules.next()), (Some(rule), None) if vector_push_rule(signature, rule)) {
+        return Ok(());
+    }
+    Err(validation("generic vector push requires its exact move-to-tail contract"))
+}
+
+pub(super) fn vector_push_intrinsics(version: &str, catalog: &super::native::Catalog) -> bool {
+    use super::native::{collection_operation_is_intrinsic, VECTOR_PUSH, VECTOR_RESERVE};
+    [VECTOR_RESERVE, VECTOR_PUSH].into_iter().all(|op| collection_operation_is_intrinsic(op, version, catalog))
+}
+
 pub(super) fn is_vector_extend(row: &Value) -> bool {
     row["canonical_body"]["body"]["kind"] == "generic_vector_extend"
 }
@@ -262,6 +287,12 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
         let contract = row["provided_contract_hash"].as_str().ok_or_else(|| validation("missing vector clone contract"))?;
         check_vector_contract(package, contract, &signature.typed, true)?;
         return Ok(json!({"package_call": vector_clone_trap(row)?}));
+    }
+    if is_vector_push(row) {
+        let signature = package.function_signature(row).map_err(validation)?.typed;
+        let contract = row["provided_contract_hash"].as_str().ok_or_else(|| validation("missing vector push contract"))?;
+        check_vector_push_contract(package, contract, &signature)?;
+        return Ok(row["canonical_body"].clone());
     }
     if is_vector_extend(row) {
         let signature = package.function_signature(row).map_err(validation)?;
@@ -381,7 +412,7 @@ pub(super) fn decode_row(package: &Package, row: &Value) -> Result<AstEnvelope> 
 /// Whether the unified body is a total callable form (the scalar-IR
 /// counterpart of [`scalar_source::is_total_source`]).
 pub(super) fn is_total_row(package: &Package, row: &Value) -> Result<bool> {
-    if is_vector_extend(row) || is_vector_clone(row) { return Ok(false); }
+    if is_vector_extend(row) || is_vector_clone(row) || is_vector_push(row) { return Ok(false); }
     Ok(decode_row(package, row)?.body.callable_form
         == llmlang_spg::canonical_ast::ScalarCallableForm::Total)
 }

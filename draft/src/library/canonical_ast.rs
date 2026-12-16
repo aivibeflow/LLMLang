@@ -47,6 +47,15 @@ pub fn vector_extend_body() -> Value {
     })
 }
 
+/// Reserve one element and move the by-value parameter into the exclusive vector.
+pub fn vector_push_body() -> Value {
+    serde_json::json!({
+        "encoding_version": AST_ENCODING_VERSION,
+        "body": {"kind":"generic_vector_push",
+            "type_parameter":0, "exclusive_vector":0, "moved_value":1}
+    })
+}
+
 /// Allocate one owner sized for the shared source, clone in order, and
 /// consume the owner into the result. The failed push calls the exact trap.
 pub fn vector_clone_body(trap: PackageCall) -> Result<Value> {
@@ -83,6 +92,8 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         syscall_adapter::canonical_body(ast)?
     } else if ast["body"]["kind"] == "generic_vector_extend" {
         vector_extend_body()
+    } else if ast["body"]["kind"] == "generic_vector_push" {
+        vector_push_body()
     } else if ast["body"]["kind"] == "generic_vector_clone" {
         vector_clone_body(serde_json::from_value(ast["body"]["on_push_failure"]["reference"].clone())?)?
     } else {
@@ -2651,6 +2662,7 @@ struct BindingIds {
     viewed_guard_arrays: BTreeSet<u32>,
     rebound_sequences: BTreeSet<u32>,
     checked_source_rewrite: bool,
+    checked_authenticated_rewrite: bool,
     checked_link_join: bool,
     checked_link_validator: bool,
 }
@@ -6718,10 +6730,11 @@ fn check_match_exhaustiveness(arms: &[MatchArm], scrutinee: &BodyType) -> Result
 /// temporary binding, or neither ends with one. A temporary on one side
 /// only, or two different temporaries, would let a path reach the join
 /// without a binding and fail closed.
-fn branch_join(then_branch: &[Statement], else_branch: &[Statement]) -> Result<Option<(u32, BodyType)>> {
+fn branch_join(then_branch: &[Statement], else_branch: &[Statement], checked_early_return: bool) -> Result<Option<(u32, BodyType)>> {
     match (branch_temporary(then_branch), branch_temporary(else_branch)) {
         (None, None) => Ok(None),
         (Some(then), Some(otherwise)) if then == otherwise => Ok(Some(then)),
+        (Some(then), None) if checked_early_return && matches!(else_branch, [Statement::Return { .. }]) => Ok(Some(then)),
         _ => Err(invalid(
             "both branches of an if that binds a temporary must end with the same temporary binding",
         )),
@@ -6925,7 +6938,7 @@ fn validate_block(
                     return Err(invalid("if condition must be boolean"));
                 }
                 check_try_context(condition, active, next, result)?;
-                let join = branch_join(then_branch, else_branch)?;
+                let join = branch_join(then_branch, else_branch, next.checked_authenticated_rewrite)?;
                 // The temporary is numbered at its join statement, before
                 // the branch interiors, exactly like normalization.
                 if let Some((id, _)) = &join {
@@ -7474,8 +7487,10 @@ impl ScalarBody {
             return Err(invalid("a shared byte table cannot cross a function boundary"));
         }
         check_body_type_variables(&self.parameters, &self.result, &self.statements)?;
+        let checked_authenticated_rewrite = source_rewrite::checked_authenticated_body(self);
         let mut next = BindingIds {
-            checked_source_rewrite: source_rewrite::checked_body(self) || guard_projector::checked_body(self),
+            checked_source_rewrite: source_rewrite::checked_body(self) || checked_authenticated_rewrite || guard_projector::checked_body(self),
+            checked_authenticated_rewrite,
             checked_link_join: link_join::checked_body(self),
             checked_link_validator: link_validator::checked_body(self),
             ..BindingIds::default()

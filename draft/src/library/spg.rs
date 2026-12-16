@@ -699,7 +699,7 @@ fn check_semantic_record(
                 if specialized && !prefix_rewrite && !bootstrap_emitter {
                     return Err(invalid("functions: specialized package calls are comparison-only"));
                 }
-                if matches!(function.canonical_body["body"]["kind"].as_str(), Some("generic_vector_extend" | "generic_vector_clone"))
+                if matches!(function.canonical_body["body"]["kind"].as_str(), Some("generic_vector_extend" | "generic_vector_clone" | "generic_vector_push"))
                     && (manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION || function.named_text.is_none())
                 {
                     return Err(invalid("generic vector operations require their named callable-effects bodies"));

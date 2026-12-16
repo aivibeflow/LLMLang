@@ -62,8 +62,87 @@ pub(super) const RENDERER: &str = rewrite_source!(
     ","
 );
 
+pub(super) const AUTHENTICATED: &str = r#"{
+    let __header = if __links == b"__auth_signature_a" {
+        &b"__auth_header_a"[..]
+    } else if __links == b"__auth_signature_b" {
+        &b"__auth_header_b"[..]
+    } else if __links == b"__auth_signature_c" {
+        &b"__auth_header_c"[..]
+    } else {
+        return stdlib::to_vec(b"");
+    };
+    let mut __output = stdlib::to_vec(__header);
+    let __operands = [__rewrite_operands];
+    let __lowered = [__rewrite_lowered];
+    let __length = slice::len(__input);
+    let mut __cursor: USize = 0;
+    let mut __unchanged: USize = 0;
+    while __cursor < __length {
+        let __byte = __input[__cursor];
+        if __byte == b'"' || __byte == 39 {
+            __cursor += 1;
+            while __cursor < __length && __input[__cursor] != __byte {
+                if __input[__cursor] == b'\\' {
+                    __cursor += 1;
+                    if __cursor == __length {
+                        return stdlib::to_vec(b"");
+                    }
+                }
+                __cursor += 1;
+            }
+            if __cursor == __length {
+                return stdlib::to_vec(b"");
+            }
+            __cursor += 1;
+            continue;
+        }
+        let mut __slot: USize = 0;
+        let __count = slice::len(&__operands[..]);
+        while __slot < __count {
+            let __prefix = __operands[__slot];
+            let __width = slice::len(__prefix);
+            if __width <= __length - __cursor && &__input[__cursor..__cursor + __width] == __prefix {
+                stdlib::extend_from_slice(__output, &__input[__unchanged..__cursor]);
+                stdlib::extend_from_slice(__output, __lowered[__slot]);
+                __cursor += __width;
+                __unchanged = __cursor;
+                break;
+            }
+            __slot += 1;
+        }
+        if __slot == __count {
+            __cursor += 1;
+        }
+    }
+    stdlib::extend_from_slice(__output, &__input[__unchanged..__length]);
+    __output
+}"#;
+
+pub(super) fn authenticated(
+    fields: &BTreeMap<String, String>,
+) -> Result<crate::canonical_ast::source_rewrite::AuthenticatedRewrite> {
+    let pair = |signature: &str, header: &str| Ok::<_, crate::Error>((bytes(&fields[signature])?, bytes(&fields[header])?));
+    let table_at = |name: &str| table(fields[name].parse().map_err(|_| invalid("invalid source rewrite table"))?);
+    Ok(crate::canonical_ast::source_rewrite::AuthenticatedRewrite {
+        headers: [
+            pair("__auth_signature_a", "__auth_header_a")?,
+            pair("__auth_signature_b", "__auth_header_b")?,
+            pair("__auth_signature_c", "__auth_header_c")?,
+        ],
+        operands: table_at("__rewrite_operands")?,
+        replacements: table_at("__rewrite_lowered")?,
+    })
+}
+
 pub(super) fn literal_marker(literal: &Literal) -> Option<&'static str> {
     match literal.to_string().as_str() {
+        "b\"__auth_header_c\"" => Some("__auth_header_c"),
+        "b\"__auth_header_b\"" => Some("__auth_header_b"),
+        "b\"__auth_header_a\"" => Some("__auth_header_a"),
+        "b\"__auth_signature_c\"" => Some("__auth_signature_c"),
+        "b\"__auth_signature_b\"" => Some("__auth_signature_b"),
+        "b\"__auth_signature_a\"" => Some("__auth_signature_a"),
         "b\"__rewrite_input\"" => Some("__rewrite_input"),
         "b\"__rewrite_prefix\"" => Some("__rewrite_prefix"),
         "b\"__join_chunk_0\"" => Some("__join_chunk_0"),

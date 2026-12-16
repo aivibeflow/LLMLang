@@ -255,6 +255,48 @@ historical canonical projection. The next direct caller
 `217293a4…` requires its production I/O and launcher closure, so
 the full unified Stage 2 remains open.
 
+### Independent first-block integration (012, 026, 128, 150)
+
+The [assembled replay](draft/build/server/tests/unified_first_block_e2e.py)
+authors the checked compiler and framing components against one
+selected unified stdlib publication. The compiler publishes the
+row projector, field scanner, guarded dispatcher and the two
+project-call arithmetic helpers in one package. The framing package
+publishes its exact five read-only helpers. Its call graph does
+not import the compiler. The stdlib publication combines the
+original vector providers with bounded byte access, the shipped
+`result_ok` and the decimal record, writer and caller.
+
+The original `push_value` row `9ec49a7e…` now uses active ImplHash
+`eb4f54d3cf9b690ded8d7dd3fb711368d07a0ef2411b1ab89174a8e15497d159`
+and BodyHash
+`0dbb85e3735d0138fc4f8d1915057156418a8804971949c94dd471a09f9da6f7`.
+The exact move-to-tail proof verifies against its original contract.
+Native checks cover every U8 value, preserved prefix and an owned
+non-copy value that keeps its allocation address. The latter is a
+provider control. The shipped framing call is still open.
+
+The source compiler's `184ee038…` is admitted as
+`9e3bda55b8cc4ad06520defef84599816c1bcd51b3622fa97458c59a9a5d57b8`
+with BodyHash
+`950250e6e50f9b3d74d5bbfd01770cb85dba89a0d529b87d77c385177dab6098`.
+It checks three ordered signature cases with the same U8 vector
+contracts. Eighteen reference cases exercise the three header
+selections, escaped or malformed quotes, exact token substitution
+and an unsupported signature. The historical `project-launcher-projector`
+subcommand emits the same 3,049 bytes for this archived row at O0
+and O3. Historical emission and active native execution provide
+different checks. Neither adds an exact historical BodyHash comparison.
+
+
+| First-block item | Remaining shipped boundary |
+| --- | --- |
+| 1. Generics and exact calls | Framing `4c2f64de…` is the first small pure `push_value<U8>` consumer. Its full body still requires the decimal remainder, the post-tested division loop and the descending array walk. No published non-U8 vector caller is established. Other generic integer edges in the calculator and balance example reach I/O or iterator and higher-order boundaries. |
+| 2. Arrays, slices and ownership | Framing `5afdaf52… → 01cca030…` takes table offsets and lengths from its arguments. The shipped leaf has no internal bounds guard. A complete caller-backed proof is still needed for the table and both record bounds. The separate `9e616d92…` route needs an exclusive status update. |
+| 3. Control flow and destructuring | The `6f7374de…` dispatcher requires both `820eee7c…` and `8c5b6bfe… → bf5eb11b…`. The former joins four literal byte-string arms with a 124,703-byte source body. The latter reaches a five-component tuple and its own branch/scan rules. The separately stopped `64e3911b… → 407de300…` and `71620684… → 8dc9f7c8…` routes remain open. |
+| 4. Linux syscall path | The stock launcher `217293a4…` calls the real `55968948…` run-frame and exact stdlib I/O edges `4716a498…`, `ec321dcc…`, `b128be45…` and `c3b81edf…`. The Linux trust decision is pending. The independently verified source projectors do not establish a unified launcher or Stage 2. |
+| 5. Aggregate and sum types | The real decimal composition preserves exact layout and its three shipped function contracts. The next owned result consumers `12fb5c46…` and `b4199476…` still need the respective `Text` and `CStringResult` surfaces. The shipped compiler packages declare no nested value record. The resource-bearing results remain gated through the stdlib I/O dependency. |
+
 ### Shipped nested-record inventory and project-call helpers
 
 At the `39e8f165` baseline the shipped [compiler](draft/packages/bootstrap_rust_compiller/structures.json),
