@@ -2321,6 +2321,14 @@ may also bind a value through the existing typed join. It evaluates
 the scrutinee once and uses the same first-arm and coverage rules.
 Indexed scrutinees still require evidence for their bounds.
 
+The exact bootstrap operand guard takes a shared input and an
+exclusive byte-slice destination. It returns before writing when the
+destination length differs from four. The two counted loops cover
+slots 0 through 3 in order, and the scanner calls borrow only shared
+views. The named text and semantic body retain the exact scanner
+reference at each direct call site. Graph admission resolves that
+reference and preserves its contract obligation.
+
 The linked bootstrap byte index retains the negative-offset return
 before converting the immutable I32 offset to Usize. The conversion
 has an immediately preceding same-block guard that proves it can

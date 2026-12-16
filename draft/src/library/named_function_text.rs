@@ -13,7 +13,10 @@ use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 
 mod byte_control;
+mod token_guard;
+
 use byte_control::ByteControl;
+pub use token_guard::body as token_guard_body;
 
 const TEXT_VERSION: u32 = 1;
 const SYSCALL_TAIL: &str = "{ builtin__syscall(number, arg0, arg1, arg2, arg3, arg4, arg5) }";
@@ -39,6 +42,7 @@ enum Form {
     SignedRead,
     FieldEnd,
     TokenScan,
+    TokenGuard,
     BoundedLiteral,
     VectorExtend,
     VectorClone,
@@ -58,6 +62,7 @@ impl Form {
     if __count > __length - __start - 4 { return __length + 1; }
     __start + 4 + __count
 }"#,
+            Self::TokenGuard => token_guard::SOURCE,
             Self::TokenScan => r#"{
     let __length = slice::len(__input);
     let mut __at = __start;
@@ -127,14 +132,14 @@ impl Form {
             let literal = &names["__bounded_literal"];
             return format!("{{\n    if {start} > {end} || {end} > slice::len({input}) || &{input}[{start}..{end}] != {literal} {{\n        return false;\n    }}\n    true\n}}");
         }
-        if matches!(self, Self::TokenScan) {
-            return rename_identifiers(self.source().parse().expect("token scanner source"), names).to_string();
+        if matches!(self, Self::TokenScan | Self::TokenGuard) {
+            return render_bindings(self.source().parse().expect("fixed bootstrap byte grammar"), names).to_string();
         }
         let bytes = &names["__bytes"];
         let index = &names["__index"];
         let length = || &names["__length"];
         match self {
-            Self::VectorExtend | Self::VectorClone | Self::FieldEnd | Self::BoundedLiteral | Self::TokenScan => unreachable!("rendered above"),
+            Self::VectorExtend | Self::VectorClone | Self::FieldEnd | Self::BoundedLiteral | Self::TokenScan | Self::TokenGuard => unreachable!("rendered above"),
             Self::Search => {
                 let length = length();
                 let needle = &names["__needle"];
@@ -205,6 +210,7 @@ impl Form {
             ),
             Self::SignedRead => (&[("__bytes", "ByteSlice"), ("__offset", "I32")], "I32"),
             Self::FieldEnd => (&[("__input", "ByteSlice"), ("__start", "USize")], "USize"),
+            Self::TokenGuard => (&[("__input", "ByteSlice"), ("__result", "&mut [U8]")], "Bool"),
             Self::TokenScan => (&[("__input", "ByteSlice"), ("__start", "USize"), ("__token", "ByteSlice")], "USize"),
             Self::BoundedLiteral => (&[("__input", "ByteSlice"), ("__start", "USize"), ("__end", "USize")], "Bool"),
             Self::Update => (
@@ -225,6 +231,7 @@ impl Form {
             Self::Update => byte_update_body(),
             Self::SignedRead => signed_read_body(),
             Self::FieldEnd => field_end_body(),
+            Self::TokenGuard => token_guard_body(scanner_reference(names)),
             Self::TokenScan => token_scan_body(),
             Self::BoundedLiteral => bounded_literal_body(
                 syn::parse_str::<syn::LitByteStr>(&names["__bounded_literal"]).expect("parsed literal").value(),
@@ -233,7 +240,7 @@ impl Form {
     }
 }
 
-fn rename_identifiers(tokens: TokenStream, names: &BTreeMap<String, String>) -> TokenStream {
+fn render_bindings(tokens: TokenStream, names: &BTreeMap<String, String>) -> TokenStream {
     tokens.into_iter().map(|token| match token {
         TokenTree::Ident(ident) => match names.get(&ident.to_string()) {
             Some(name) => TokenTree::Ident(match name.strip_prefix("r#") {
@@ -242,9 +249,29 @@ fn rename_identifiers(tokens: TokenStream, names: &BTreeMap<String, String>) -> 
             }),
             None => TokenTree::Ident(ident),
         },
-        TokenTree::Group(group) => TokenTree::Group(Group::new(group.delimiter(), rename_identifiers(group.stream(), names))),
+        TokenTree::Literal(literal) => match pin_placeholder(&literal)
+            .and_then(|placeholder| names.get(placeholder)) {
+            Some(pin) => TokenTree::Literal(proc_macro2::Literal::string(pin)),
+            None => TokenTree::Literal(literal),
+        },
+        TokenTree::Group(group) => TokenTree::Group(Group::new(group.delimiter(), render_bindings(group.stream(), names))),
         token => token,
     }).collect()
+}
+
+fn pin_placeholder(literal: &proc_macro2::Literal) -> Option<&'static str> {
+    match literal.to_string().as_str() {
+        "\"__scanner\"" => Some("__scanner"),
+        "\"__scan_contract\"" => Some("__scan_contract"),
+        _ => None,
+    }
+}
+
+fn scanner_reference(names: &BTreeMap<String, String>) -> crate::canonical_ast::DirectCall {
+    crate::canonical_ast::DirectCall {
+        impl_hash: names["__scanner"].clone(),
+        required_contract_hash: names["__scan_contract"].clone(),
+    }
 }
 
 fn match_tokens(
@@ -281,7 +308,19 @@ fn match_tokens(
                 }
                 names.insert("__bounded_literal".into(), proc_macro2::Literal::byte_string(&literal.value()).to_string());
             }
-            (TokenTree::Literal(a), TokenTree::Literal(b)) if a.to_string() == b.to_string() => {}
+            (TokenTree::Literal(a), TokenTree::Literal(b)) => {
+                if let Some(placeholder) = pin_placeholder(&a) {
+                    let Ok(actual) = syn::parse_str::<syn::LitStr>(&b.to_string()) else { return false; };
+                    let pin = actual.value();
+                    if !actual.suffix().is_empty() || crate::check_hash(&pin).is_err()
+                        || names.entry(placeholder.into()).or_insert_with(|| pin.clone()) != &pin
+                    {
+                        return false;
+                    }
+                } else if a.to_string() != b.to_string() {
+                    return false;
+                }
+            }
             _ => return false,
         }
     }
@@ -325,6 +364,14 @@ impl NamedFunctionText {
             adapter_reference: None,
             vector_clone_trap: None,
         })
+    }
+
+    pub fn token_guard_reference(&self) -> Result<crate::canonical_ast::DirectCall> {
+        let (form, names) = self.parse()?;
+        if !matches!(form, Form::TokenGuard) {
+            return Err(invalid("expected the counted bootstrap operand guard"));
+        }
+        Ok(scanner_reference(&names))
     }
 
     pub fn from_vector_extend(tokens: TokenStream, signature: &FunctionSignature) -> Result<Self> {
@@ -372,7 +419,7 @@ impl NamedFunctionText {
     }
 
     fn parse_tokens(tokens: TokenStream) -> Result<(Form, BTreeMap<String, String>)> {
-        for form in [Form::Search, Form::Update, Form::SignedRead, Form::FieldEnd, Form::TokenScan, Form::BoundedLiteral, Form::VectorExtend, Form::VectorClone] {
+        for form in [Form::Search, Form::Update, Form::SignedRead, Form::FieldEnd, Form::TokenScan, Form::TokenGuard, Form::BoundedLiteral, Form::VectorExtend, Form::VectorClone] {
             let mut names = BTreeMap::new();
             if match_tokens(
                 form.source().parse().expect("fixed byte sequence grammar"),

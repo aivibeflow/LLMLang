@@ -1562,6 +1562,15 @@ fn put_unified_function(
         ).map_err(crate::validation)?;
         return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text));
     }
+    if super::token_guard::covers(&parsed.typed) {
+        use llmlang_spg::{canonical_ast::AstEnvelope, named_function_text::{token_guard_body, NamedFunctionText}};
+        let named: syn::Block = syn::parse_str(source).map_err(crate::validation)?;
+        let text = NamedFunctionText::from_source_tokens(named.to_token_stream()).map_err(crate::validation)?;
+        let reference = text.token_guard_reference().map_err(crate::validation)?;
+        super::token_guard::resolve(package, provided, &reference)?;
+        let ast = serde_json::to_value(AstEnvelope { encoding_version: 1, body: token_guard_body(reference) })?;
+        return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text));
+    }
     if super::guarded_byte_read::covers(&parsed.typed) {
         let named: syn::Block = syn::parse_str(source).map_err(crate::validation)?;
         let body = super::callable_source::project_named_byte_body(package, parsed.clone(), &named)?;

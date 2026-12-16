@@ -121,14 +121,20 @@ fn check_library(program: &Program) -> Result<()> {
     Ok(())
 }
 
-/// The Rust seed emits checked scalar bodies and the closed guarded reads
+/// The Rust seed emits checked scalar bodies and the closed byte operations
 /// whose range and termination checks are complete on the canonical AST.
-/// Stage 0 has no solver to establish a stronger public contract on a read.
+/// Stage 0 has no solver to establish a stronger public byte-operation contract.
 fn check_unified_library_body(package: &Package, implementation: &str, row: &Value) -> Result<()> {
-    if unified_source::checked_byte_read(package, row)
-        .map_err(|error| unsupported(error.message))?
-        .is_some()
-    {
+    let signature = package.function_signature(row).map_err(validation)?;
+    let checked_byte_operation = if super::token_guard::covers(&signature.typed) {
+        super::token_guard::row_call(package, row).map_err(|error| unsupported(error.message))?;
+        true
+    } else {
+        unified_source::checked_byte_read(package, row)
+            .map_err(|error| unsupported(error.message))?
+            .is_some()
+    };
+    if checked_byte_operation {
         for binding in package.tables["bindings"]
             .values()
             .filter(|binding| binding["impl_hash"] == implementation)

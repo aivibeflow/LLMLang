@@ -199,7 +199,22 @@ def rehearse_metadata_closure(client, imports, graph, closure, *, cold=None, ful
                                "expected_implementation": key, "implementation": regenerated[key],
                                "arch": binding["arch"], "os": binding["os"]})
     assert len(operations) == 2, operations
+    renderer = None
+    if dispatch_closure:
+        from bootstrap_dispatch import RENDER_INTERFACE, RENDER_SIGNATURE, renderer_body
+
+        contract = functions[LAUNCHER]["providedContractHash"]
+        operations.extend([
+            {"op": "put_function", "id": "closure_renderer", "signature": RENDER_SIGNATURE,
+             "canonical_body": renderer_body(), "provided_contract": contract, "arch": "x86_64", "os": "linux"},
+            {"op": "put_interface", "id": "renderer_api", "name": RENDER_INTERFACE,
+             "public_contract": contract},
+            {"op": "bind", "interface": local("renderer_api"), "implementation": local("closure_renderer"),
+             "expected_implementation": None, "arch": "x86_64", "os": "linux"},
+        ])
     workspace = apply(client, workspace, "metadata-bindings", operations)
+    if dispatch_closure:
+        renderer = (RENDER_INTERFACE, contract, workspace["identities"]["closure_renderer"])
     assert client.call("verify_workspace", scope(workspace))["report"]["ok"]
     published = client.call("commit_workspace", scope(workspace))
     from bootstrap_scalar_recursive_emitter_e2e import PROJECTOR
@@ -237,7 +252,7 @@ def rehearse_metadata_closure(client, imports, graph, closure, *, cold=None, ful
         artifact = built["artifact"]
     else:
         stage0, work, level = cold
-        artifact, seed_rust = restore_compiler(stage0, work, level, published, regenerated, links)
+        artifact, seed_rust = restore_compiler(stage0, work, level, published, regenerated, links, renderer)
     rust = invoke(artifact, updated + links, frame, 0)
     assert re.search(rb"\bfn project_row\(", rust)
     invoke(artifact, updated + (links[0], STDLIB_ARCHIVE), frame, 1)
@@ -267,7 +282,7 @@ def rehearse_metadata_closure(client, imports, graph, closure, *, cold=None, ful
             from bootstrap_dispatch import rebuild
 
             result["dispatch_closure"] = rebuild(
-                client, imports, work, level, artifact, seed_rust, observer, links,
+                work, level, artifact, seed_rust, observer, links,
                 lowerer.implementation, updated[0],
             )
         proof_runs = json.loads((Path(published["package_path"]) / "verification_runs.json").read_bytes())
@@ -305,7 +320,7 @@ fn main() {{
     return rust
 
 
-def restore_compiler(stage0, work, level, published, regenerated, links):
+def restore_compiler(stage0, work, level, published, regenerated, links, renderer):
     from bootstrap_scalar_e2e import COMPILER_BINDINGS, COMPILER_CONTRACT
 
     work.mkdir()
@@ -317,6 +332,9 @@ def restore_compiler(stage0, work, level, published, regenerated, links):
     assert (selected["builtin"], selected["stdlib"]) == links
     bindings = [{"interface": interface, "required_contract": COMPILER_CONTRACT,
                  "implementation": regenerated.get(old, old)} for interface, old in COMPILER_BINDINGS.items()]
+    if renderer is not None:
+        interface, contract, implementation = renderer
+        bindings.append(dict(interface=interface, required_contract=contract, implementation=implementation))
     if level == 3:
         bindings.reverse()
     selection = work / "binding-selection.json"

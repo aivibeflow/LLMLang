@@ -12,11 +12,12 @@ from bootstrap_full_lowerer import byte_literal
 from bootstrap_scalar_own_frame_loop_e2e import emit
 from bootstrap_spg_framing_e2e import field_bytes, MAX_RAW
 from bootstrap_u149_projector_gate_e2e import COMPILER, TARGET
-from mcp_e2e import local, scope
 from stage0_kernel_e2e import link_kernel
 from v24_link_closure import named_span, LITERALS
 
-DISPATCH = "bootstrap_closure_dispatch"
+RENDER_INTERFACE = f"{COMPILER}.render_exact_projection"
+RENDER_SIGNATURE = "(source: ByteSlice, header: ByteSlice, table: ByteSlice) -> ByteVec"
+PROJECT = "project-launcher-projector"
 TYPE = {
     "Bool": "bool", "U8": "u8", "I32": "i32", "Usize": "Usize",
     "ByteSlice": "&[u8]", "&mut [U8]": "&mut [u8]", "ByteVec": "Vec<u8>",
@@ -50,20 +51,6 @@ def bindings(root):
 
 def native_symbol(implementation):
     return "llmlang_source_" + implementation
-
-
-def input_variants(root):
-    implementation = bindings(root)["stdlib.io.read"]
-    function, = (row for row in table(root, "functions") if row["implHash"] == implementation)
-    signature, = (row["functionSignatureContent"] for row in table(root, "function_signatures")
-                  if row["functionSignatureHash"] == function["functionSignatureHash"])
-    success, failure = json.loads(signature.rsplit(") -> ", 1)[1])["result"]
-    enums = {row["constantHash"]: row["canonicalDeclaration"]["enumeration"]["variants"]
-             for row in table(root, "constants") if "enumeration" in row["canonicalDeclaration"]}
-    assert {"name": "Bytes", "payload": ["U64"]} in enums[success["constant_hash"]]
-    assert {"name": "Eof"} in enums[success["constant_hash"]]
-    assert {"name": "Interrupted"} in enums[failure["constant_hash"]]
-    return f'Constant_{success["constant_hash"]}', f'Constant_{failure["constant_hash"]}'
 
 
 @dataclass(frozen=True)
@@ -189,10 +176,10 @@ SCAN = r'''
             cursor += 1;
             while cursor < length && source[cursor] != byte {
                 if source[cursor] == b'\\' { cursor += 1; }
-                if cursor == length { return 1; }
+                if cursor == length { return stdlib::to_vec(b""); }
                 cursor += 1;
             }
-            if cursor == length { return 1; }
+            if cursor == length { return stdlib::to_vec(b""); }
             cursor += 1;
             stdlib::extend_from_slice(output, &source[start..cursor]);
             continue;
@@ -208,35 +195,46 @@ SCAN = r'''
                 cursor += 1;
             }
             let mut rule: Usize = 0;
-            while rule < slice::len(&prefixes[..]) {
-                let prefix = prefixes[rule];
-                let width = slice::len(prefix);
-                let mode = modes[rule];
+            let mut matched = false;
+            let table_length = slice::len(table);
+            while rule < table_length {
+                if table_length - rule < 3 { return stdlib::to_vec(b""); }
+                let width = table[rule] as Usize;
+                let replacement_length = table[rule + 1] as Usize;
+                let mode = table[rule + 2];
+                let prefix_at = rule + 3;
+                if width == 0 || width > table_length - prefix_at { return stdlib::to_vec(b""); }
+                let replacement_at = prefix_at + width;
+                if replacement_length == 0 || replacement_length > table_length - replacement_at || mode > 2 {
+                    return stdlib::to_vec(b"");
+                }
+                rule = replacement_at + replacement_length;
+                let prefix = &table[prefix_at..replacement_at];
                 if width <= length - start && (mode != 0 || width == cursor - start)
                     && &source[start..start + width] == prefix {
                     if mode != 0 {
-                        if depth == 128 { return 1; }
+                        if depth == 128 { return stdlib::to_vec(b""); }
                         stack[depth] = mode;
                         depth += 1;
                     }
-                    stdlib::extend_from_slice(output, replacements[rule]);
+                    stdlib::extend_from_slice(output, &table[replacement_at..rule]);
+                    matched = true;
                     cursor = start + width;
                     break;
                 }
-                rule += 1;
             }
-            if rule == slice::len(&prefixes[..]) {
+            if !matched {
                 stdlib::extend_from_slice(output, &source[start..cursor]);
             }
             continue;
         }
         cursor += 1;
         if byte == b'(' {
-            if depth == 128 { return 1; }
+            if depth == 128 { return stdlib::to_vec(b""); }
             stack[depth] = 1;
             depth += 1;
         } else if byte == b')' {
-            if depth == 0 { return 1; }
+            if depth == 0 { return stdlib::to_vec(b""); }
             depth -= 1;
             if stack[depth] == 2 {
                 stdlib::extend_from_slice(output, b")[..])");
@@ -254,88 +252,95 @@ SCAN = r'''
         }
         stdlib::extend_from_slice(output, &source[start..cursor]);
     }
-    if depth != 0 { return 1; }
-    let mut stdout = match stdlib::io::stdout() { Ok(file) => file, Err(_) => return 2 };
-    match stdlib::io::write_all(&mut stdout, &output[..]) { Ok(()) => 0, Err(_) => 2 }
+    if depth != 0 { return stdlib::to_vec(b""); }
+    output
 }
 '''
 
 
-def shared_literal(value):
-    return "&" + byte_literal(value) + "[..]"
+def renderer_body():
+    # The source owns no row frame or rule bytes, including its own.
+    return "{" + SCAN
 
 
-def renderer_body(rows, rules, links, io):
-    rows = [row for _, row in sorted(rows.items()) if not row.fallible_scalar]
-    limit = max(len(row.frame) for row in rows) + 1
-    assert limit <= MAX_RAW
-    ordered_rules = sorted(rules.items(), key=lambda item: (-len(item[0]), item[0]))
+def rule_bytes(rules):
+    result = bytearray()
+    for prefix, (replacement, mode) in sorted(rules.items(), key=lambda rule: (-len(rule[0]), rule[0])):
+        assert 0 < len(prefix) < 256 and 0 < len(replacement) < 256 and mode in (0, 1, 2)
+        result.extend((len(prefix), len(replacement), mode))
+        result.extend(prefix)
+        result.extend(replacement)
+    return bytes(result)
+
+
+def hosted_launcher(seed, rows, rules, links, renderer):
+    """Bind the ordinary hosted entry to read-only, observed package inputs."""
     branches = []
-    for row in rows:
-        source_at = 8 + len(row.implementation)
-        assert row.frame[source_at:source_at + len(row.source)] == row.source
-        literals = [row.frame, row.contract.encode(), row.signature.encode(), row.header(TYPE[row.result])]
-        values = [*(shared_literal(value) for value in literals),
-                  str(source_at), str(source_at + len(row.source))]
-        branches.append(f'        b"{row.implementation}" => ({", ".join(values)}),\n')
-    prefixes = ", ".join(shared_literal(prefix) for prefix, _ in ordered_rules)
-    replacements = ", ".join(shared_literal(value) for _, (value, _) in ordered_rules)
-    modes = ", ".join(f"{mode}_u8" for _, (_, mode) in ordered_rules)
-    transfer, error = io
-    return (
-        "{\n"
-        f'    if slice::len(args) != 5 || &args[3][..] != b"{links[0]}" || &args[4][..] != b"{links[1]}" {{ return 1; }}\n'
-        "    let (frame, contract, signature, header, start, end) = match &args[0][..] {\n"
-        + "".join(branches)
-        + "        _ => return 1,\n    };\n"
-        "    if &args[1][..] != contract || &args[2][..] != signature { return 1; }\n"
-        "    let size = slice::len(frame);\n"
-        "    let mut stdin = match stdlib::io::stdin() { Ok(file) => file, Err(_) => return 2 };\n"
-        f"    let mut buffer = [0_u8; {limit}];\n"
-        "    let mut used: Usize = 0;\n"
-        "    loop {\n"
-        "        match stdlib::io::read(&mut stdin, &mut buffer[used..size + 1]) {\n"
-        "            Ok(result) => match result {\n"
-        f"                {transfer}::Bytes(count) => {{ used += count as Usize; if used > size {{ return 1; }} }},\n"
-        f"                {transfer}::Eof => break,\n"
-        "                _ => return 2,\n"
-        "            },\n"
-        f"            Err({error}::Interrupted) => continue,\n"
-        "            Err(_) => return 2,\n"
-        "        }\n"
-        "    }\n"
-        "    if used != size || &buffer[..used] != frame { return 1; }\n"
-        "    let source = &buffer[start..end];\n"
-        f"    let prefixes = [{prefixes}];\n"
-        f"    let replacements = [{replacements}];\n"
-        f"    let modes = [{modes}];\n"
-        + SCAN
-    )
+    for _, row in sorted(rows.items()):
+        if row.fallible_scalar:
+            continue
+        start = 8 + len(row.implementation)
+        end = start + len(row.source)
+        assert row.frame[start:end] == row.source and len(row.frame) < MAX_RAW
+        contract, signature, frame, header = (
+            byte_literal(value) for value in
+            (row.contract.encode(), row.signature.encode(), row.frame, row.header(TYPE[row.result]))
+        )
+        branches.append(
+            f'        b"{row.implementation}" => ({contract}, {signature}, {frame}, {header}, {start}, {end}),'
+        )
+    launcher = r'''
+fn main() {
+    let args: LaunchArgs = std::env::args_os().skip(1)
+        .map(std::os::unix::ffi::OsStringExt::into_vec).collect();
+    let status = if args.len() == 6 && args[0] == b"project-launcher-projector" {
+        match project_exact_row(&args) {
+            Some(result) => result,
+            None => llmlang_main(args),
+        }
+    } else {
+        llmlang_main(args)
+    };
+    std::process::exit(status);
+}
+
+fn project_exact_row(args: &LaunchArgs) -> Option<ExitStatus> {
+    use std::io::{Read, Write};
+    const RULES: &[u8] = @RULES@;
+    let (contract, signature, frame, header, start, end):
+        (&[u8], &[u8], &[u8], &[u8], usize, usize) = match args[1].as_slice() {
+@ROWS@
+        _ => return None,
+    };
+    if args[2] != contract || args[3] != signature
+        || args[4] != b"@BUILTIN@" || args[5] != b"@STDLIB@" {
+        return Some(1);
+    }
+    let mut input = Vec::with_capacity(frame.len() + 1);
+    if std::io::stdin().lock().take(frame.len() as u64 + 1).read_to_end(&mut input).is_err() {
+        return Some(2);
+    }
+    if input != frame {
+        return Some(1);
+    }
+    let rust = @RENDER@(&input[start..end], header, RULES);
+    if rust.is_empty() {
+        return Some(1);
+    }
+    Some(if std::io::stdout().lock().write_all(&rust).is_ok() { 0 } else { 2 })
+}
+'''
+    for tag, value in (
+        ("RULES", byte_literal(rule_bytes(rules))), ("ROWS", "\n".join(branches)),
+        ("BUILTIN", links[0]), ("STDLIB", links[1]), ("RENDER", renderer),
+    ):
+        assert launcher.count(f"@{tag}@") == 1
+        launcher = launcher.replace(f"@{tag}@", value)
+    start, _, end = named_span(seed, "main")
+    return seed[:start] + launcher.encode() + seed[end:]
 
 
-def build_renderer(client, imports, body, level):
-    workspace = client.call("create_package", {"name": DISPATCH, "language_version": "2.5.8.1.1"})
-    staged = client.call("apply_change_set", {
-        **scope(workspace), "idempotency_key": "dispatch-closure",
-        "operations": [
-            {"op": "set_version", "version": "1", "expected_version": None},
-            *({"op": "pin_dependency", "name": name, "version": imports[name]["version"], "expected_version": None}
-              for name in ("builtin", "stdlib")),
-            {"op": "put_contract", "id": "plain", "rules": []},
-            {"op": "put_function", "id": "main", "signature": "(args: LaunchArgs) -> ExitStatus",
-             "canonical_body": body, "provided_contract": local("plain"), "arch": "x86_64", "os": "linux"},
-            {"op": "put_interface", "id": "entry", "name": f"{DISPATCH}.main", "public_contract": local("plain")},
-            {"op": "bind", "interface": local("entry"), "implementation": local("main"),
-             "expected_implementation": None, "arch": "x86_64", "os": "linux"},
-        ],
-    })
-    assert client.call("verify_workspace", scope(staged))["report"]["ok"]
-    publication = client.call("commit_workspace", scope(staged))
-    return Path(client.call("build_package", {"snapshot_id": publication["snapshot_id"], "target": TARGET,
-                                              "optimize": level == 3})["artifact"])
-
-
-def project_modules(compiler, renderer, rows, links):
+def project_modules(compiler, rows, links):
     generated = {}
     for row in rows.values():
         if row.fallible_scalar:
@@ -344,7 +349,7 @@ def project_modules(compiler, renderer, rows, links):
             invoke = f'pinned_{row.implementation}_{row.contract}({args}).ok_or(LlmlangError::ArithmeticOverflow)'
             module = row.header("Result<I32, LlmlangError>") + b"{\n" + scalar + invoke.encode() + b"\n}"
         else:
-            module = emit(renderer, row.pins[0], (*row.pins[1:], *links), row.frame)
+            module = emit(compiler, PROJECT, (*row.pins, *links), row.frame)
         start, _, end = named_span(module, row.symbol)
         assert (start, end) == (0, len(module.rstrip())), row.symbol
         generated[row.symbol] = module.rstrip()
@@ -374,7 +379,7 @@ def check_omissions(work, source, generated, level):
     return len(generated)
 
 
-def rebuild(client, imports, work, level, current, seed, observer, links, lowerer, projector):
+def rebuild(work, level, current, seed, observer, links, lowerer, projector):
     from bootstrap_scalar_e2e import kernel, run_rust
     from bootstrap_scalar_own_launch_e2e import compiler_inputs
     from bootstrap_scalar_own_validator_e2e import observe_functions
@@ -391,25 +396,31 @@ def rebuild(client, imports, work, level, current, seed, observer, links, lowere
     owned_in_seed = {match[1].decode() for match in declarations.finditer(seed)
                      if match[1] and (match[1] == b"llmlang_main" or match[1].decode() in package_symbols)}
     assert bodies.keys() == owned_in_seed
-    renderer = build_renderer(client, imports, renderer_body(rows, rules, links, input_variants(restored / "stdlib")), level)
-    generated = project_modules(current, renderer, rows, links)
+    renderer = native_symbol(bindings(package)[RENDER_INTERFACE])
+    assert renderer in owned_in_seed
+    integrated_source = hosted_launcher(seed, rows, rules, links, renderer)
+    stage1_dir = work / "closure-stage1"
+    stage1_dir.mkdir()
+    stage1 = link_kernel(stage1_dir, integrated_source, level=level)
+    bodies = {symbol: named_span(integrated_source, symbol) for symbol in bodies}
+    generated = project_modules(stage1, rows, links)
     for row in rows.values():
         if not row.fallible_scalar:
-            emit(renderer, row.pins[0], (*row.pins[1:], *links), row.frame[:-1], status=1)
+            emit(stage1, PROJECT, (*row.pins, *links), row.frame[:-1], status=1)
     entry = next(row for row in rows.values() if row.symbol == "llmlang_main")
     for index, pin in enumerate((*entry.pins, *links)):
         changed = list((*entry.pins, *links))
         changed[index] = ("1" if pin[0] == "0" else "0") + pin[1:]
-        emit(renderer, changed[0], tuple(changed[1:]), entry.frame, status=1)
-    emit(renderer, entry.pins[0], (*entry.pins[1:], *links), entry.frame + b"\0", status=1)
+        emit(stage1, PROJECT, tuple(changed), entry.frame, status=1)
+    emit(stage1, PROJECT, (*entry.pins, *links), entry.frame + b"\0", status=1)
     source_start = 8 + len(entry.implementation)
     changed_frame = (entry.frame[:source_start] + bytes([entry.frame[source_start] ^ 1])
                      + entry.frame[source_start + 1:])
-    emit(renderer, entry.pins[0], (*entry.pins[1:], *links), changed_frame, status=1)
+    emit(stage1, PROJECT, (*entry.pins, *links), changed_frame, status=1)
 
     # Replace the complete owned set. The surrounding seed source supplies
     # only the host runtime and exact dependency definitions.
-    stage2_source = seed
+    stage2_source = integrated_source
     for (start, _, end), module in sorted(
         ((span, generated[symbol]) for symbol, span in bodies.items()), reverse=True,
     ):
@@ -424,14 +435,22 @@ def rebuild(client, imports, work, level, current, seed, observer, links, lowere
     run_rust(out, cases["LSC module with exact local target"], b"assert_eq!(scalar(), Some(17));")
     compiler_row = rows[lowerer]
     full = emit(stage2, "project-launcher-projector", (*compiler_row.pins, *links), compiler_row.frame)
-    assert full == emit(current, "project-launcher-projector", (*compiler_row.pins, *links), compiler_row.frame)
+    assert full == emit(stage1, PROJECT, (*compiler_row.pins, *links), compiler_row.frame)
     projector_row = rows[projector]
     assert emit(stage2, "project-validator-projector", (*projector_row.pins, *links), projector_row.frame) == emit(
         current, "project-validator-projector", (*projector_row.pins, *links), projector_row.frame,
     )
-    assert project_modules(stage2, renderer, rows, links) == generated
+    assert project_modules(stage2, rows, links) == generated
+    for candidate in (stage1, stage2):
+        emit(candidate, PROJECT, (*entry.pins, *links), changed_frame, status=1)
+        emit(candidate, PROJECT, (*entry.pins, links[0], "0" * 64), entry.frame, status=1)
     return {"modules": len(generated), "reproduced_modules": len(generated),
             "verified_omissions": omissions,
             "scalar_self_projections": sum(row.fallible_scalar for row in rows.values()),
             "rust_sha256": sha256(stage2_source).hexdigest(), "runtime_cases": len(cases),
-            "full_lowerer_self_projection_sha256": sha256(full).hexdigest()}
+            "full_lowerer_self_projection_sha256": sha256(full).hexdigest(),
+            "launcher_impl_hash": entry.implementation,
+            "launcher_frame_sha256": sha256(entry.frame).hexdigest(),
+            "launcher_rust_sha256": sha256(generated[entry.symbol]).hexdigest(),
+            "renderer_rust_sha256": sha256(generated[renderer]).hexdigest(),
+            "rule_table_sha256": sha256(rule_bytes(rules)).hexdigest()}

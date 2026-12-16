@@ -298,6 +298,18 @@ bootstrap token scanner, the bounds on both reads and the shared
 comparison window justify the native lowering. The versioned text
 replay preserves the names of its cursors and the Boolean binding.
 
+The original bootstrap operand guard admits the closed
+`(ByteSlice, &mut [U8]) -> Bool` shape with a shared input and
+exclusive output loan. The guard checks for length four before
+entering its two counted loops. Each continuing iteration writes
+its current slot exactly once and advances the same counter.
+The loops partition slots 0 through 3. The scanner receives only
+shared input and a token, so the destination is unavailable to it.
+The eleven direct sites carry the same exact checked scanner pin
+and empty requirement. Named text retains those references and the
+body's authored names. The compiler records the resolved obligation
+when it lowers the call.
+
 The historical guarded byte index compares the conversion after the
 negative-offset guard. An immediately preceding same-block `if` tests
 the same immutable I32 binding against `0_i32` and returns `-1_i32`

@@ -90,11 +90,11 @@ five rows below track the gap between component evidence and those witnesses.
 
 | Batch 1 | Component evidence | Remaining integration gate |
 | --- | --- | --- |
-| 1. Generic bodies, exact calls, `Vector<T>` and `Unit` | Both original vector providers and the complete Linux `747fc026` prefix rewrite pass unified publication, ordered sequence proof and native execution at O0/O3. The shipped three whole-block SIMD stores retain their exact Unit signatures and contracts. | Connect the remaining short-circuit, framing and generic sites of the actual row projector. The general specialized-call guard remains. |
-| 2. Arrays, byte literals, ranges, indexed reads and exclusive writes | Bounded shared slices and open suffixes have a dominating bounds check. The shipped shared `stdlib.first_byte` read and exclusive `stdlib.append_byte` write have separate sequence proofs. The write preserves every other byte and leaves an exhausted buffer unchanged. | The original projector's suffix reaches the exact generic append pin. Its remaining view, indexed exclusive writes and array forms must be verified in the owning bodies. |
-| 3. Matches, destructuring, assignment and loops | The canonical while validator can rederive `high - low` for the midpoint update on both continuing edges. Raw measure and nonprogress mutations fail closed. Three historical byte-match subtrees preserve their ordered inclusive intervals and exact fallback. | The two full `bootstrap_spg_framing` searches still require the pinned comparator and the exclusive status write. The complete indexed row-projector loops need bounds and exact call verification. |
+| 1. Generic bodies, exact calls, `Vector<T>` and `Unit` | Both original vector providers and the complete Linux `747fc026` prefix rewrite pass unified publication, ordered sequence proof and native execution at O0/O3. The shipped three whole-block SIMD stores retain their exact Unit signatures and contracts. The hosted historical-format launcher reproduces all 34 compiler-owned definitions from Git. | Connect the remaining short-circuit, framing and generic sites of the actual row projector. The general specialized-call guard remains. |
+| 2. Arrays, byte literals, ranges, indexed reads and exclusive writes | Bounded shared slices and open suffixes have a dominating bounds check. The shipped shared `stdlib.first_byte` read and exclusive `stdlib.append_byte` write have separate sequence proofs. The write preserves every other byte and leaves an exhausted buffer unchanged. The unified operand guard proves all four writes through its exclusive byte-slice parameter. | The original projector's suffix reaches the exact generic append pin. Its remaining view, indexed exclusive writes and array forms must be verified in the owning bodies. |
+| 3. Matches, destructuring, assignment and loops | The canonical while validator can rederive `high - low` for the midpoint update on both continuing edges. Raw measure and nonprogress mutations fail closed. Three historical byte-match subtrees preserve their ordered inclusive intervals and exact fallback. The unified token scanner and operand guard publish their named matches and measured loops. | The two full `bootstrap_spg_framing` searches still require the pinned comparator and the exclusive status write. The complete indexed row-projector loops need bounds and exact call verification. |
 | 4. Linux read/write | I64 and the target-scoped raw primitive remain the existing accepted pieces. The shipped consumer and dependent buffer checks have separate historical evidence. | The ordinary unified frontend projects both exact dependent bodies and reaches the ADR-059 catalog gate. The exact re-keyed adapter facts and buffer proof must precede authoritative publication and restore. See [the admission alternatives](#linux-io-admission-decision-and-remaining-criteria-124-126-127). |
-| 5. Structures, layout, resources, Option/Result, `?` and exact nonscalar calls | The shipped `stdlib.first_byte` publishes with its existing contract, the active `Option<USize>` spelling and proof of first match or absence. | Record layout, resource transfers, remaining sum forms and proof refinements across exact nonscalar package calls remain open where the projector and shipped I/O consumers need them. |
+| 5. Structures, layout, resources, Option/Result, `?` and exact nonscalar calls | The shipped `stdlib.first_byte` publishes with its existing contract, the active `Option<USize>` spelling and proof of first match or absence. The operand guard retains the exact local nonscalar scanner obligation through a cold restore. | Record layout, resource transfers, remaining sum forms and proof refinements across exact nonscalar package calls remain open where the projector and shipped I/O consumers need them. |
 
 The [stdlib byte-sequence replay](draft/build/server/tests/unified_stdlib_byte_sequence_e2e.py)
 selects the exact two source bindings from `stdlib@0.9.42`, keeps their
@@ -304,7 +304,7 @@ do not block regeneration of current development packages.
 | 147 | Perform the final readiness check for PR #1069. Mark the PR ready for review only after full implementation of ADR-073/074/075, successful Required CI, updated active packages, applicable release migrations and resolution of blocking findings. Do not merge the PR yourself outside the project's prescribed process. | The PR is ready for review and subsequent merge under repository rules. | NOT VERIFIED | Keep PR 1069 in draft until canonical equivalence, proof coverage, active package regeneration, canonical text restore, clean bootstrap and final audits are complete. Native Darwin validation is separately deferred under the [Darwin review scope](#darwin-native-evidence-deferred-for-pr-1069-055-125-126-129-147-149). [plan-adr.md](plan-adr.md) [2026-12-15-pr-1069-follow-up.md](review/2026-12-15-pr-1069-follow-up.md) | 146,150 | independent audit, traceability, remediation, rebase, final report and review |
 | 148 | Implement the target ABI word integers `IWord` and `UWord` from ADR-080. | Every supporting ABI profile explicitly defines word width. Target layout and numeric limits agree on 32-bit and 64-bit profiles including cross-builds. Canonical names keep distinct host-independent identities. Target-dependent receipts and proof inputs retain the ABI and resolved width. Unknown targets or widths and implicit conversions fail closed. Tests cover explicit conversions and fixed 64-bit `USize`. | NOT VERIFIED | The [accepted decision](draft/adr/080-target-abi-word-integers.md) records the design. Runtime and conformance work is pending. | 048,051 | type identity, ABI profiles, layout, code generation, build receipts, verification and conversion tests |
 | 149 | Migrate active LLMLang source, publishers, packages, examples and tests to `USize` and any established signed size spelling to `ISize`. | Authoring and rendering use the canonical source spelling. Regenerate changed preimages and the full exact import and publication closure twice from clean inputs. Replay builds, proofs and receipts under new identities, and reject stale pins without fallback. Historical archives retain exact readability, scalar wire `usize` and fixed 64-bit size semantics. `ISize` remains reserved pending its own type design. | PARTIAL | The active Linux raw builtin and its exact comparison closure use the [accepted spelling](draft/adr/080-target-abi-word-integers.md). The source spelling remains in other signatures and some composite canonical descriptors. The [guarded range](#bounded-shared-byte-comparison-in-unified-builds-038-149) and [bounded append](#active-bounded-append-from-stdlib-126-149) have exact cold receipts. Package publishers and examples require dependency-ordered replay with exact edition handling. The full-graph guard still applies under the [Darwin review scope](#darwin-native-evidence-deferred-for-pr-1069-055-125-126-129-147-149). | 023 | source parser, signature rendering, identity preimages, exact imports, package publishers and replay |
-| 150 | Generate and restore versioned canonical LLMLang text in unified Protobuf FUNCTIONS records, preserving variable and parameter names and including reversible foreign declarations. | Round-trip from clean Git without an AST cache. The reconstructed canonical AST bytes, BodyHash and ImplHash match the authoring path. The same named AST prints byte-identically regardless of input trivia. Local renames appear in text and may preserve BodyHash and ImplHash. Existing rows stay immutable. Display and cross-catalog conflict handling for independently generated same-identity texts remain open. Type, operator, evaluation order and exact reference changes stay distinct. Reject unsupported formats, missing pins and forged identities. Preserve historical bytes. | PARTIAL | The [accepted amendment](draft/adr/074-bodyhash-and-duplicate-discovery.md) defines storage separately from unchanged identity. The [text codec](draft/src/library/named_function_text.rs) covers the original stdlib byte search and update, the compiler signed-offset reader, the registered Linux raw syscall tail and authored foreign declarations. The [byte-sequence replay](draft/build/server/tests/unified_stdlib_byte_sequence_e2e.py) restores stored text through a clean Git checkout without a canonical AST field on wire. The [guarded-reader replay](draft/build/server/tests/unified_guarded_byte_read_e2e.py) loads the compiler reader through Stage 0. The [raw wrapper replay](draft/build/server/tests/unified_named_syscall_e2e.py) uses the carried registration and checks real Linux read, write, EOF and errno. Direct calls still have only provisional text tests. Remaining constructors, active package regeneration, and the complete named text transition remain open. | 008,014 | body text printer/parser, Protobuf schema, SPG save/load and cold restore, Stage 0, migration and regression tests |
+| 150 | Generate and restore versioned canonical LLMLang text in unified Protobuf FUNCTIONS records, preserving variable and parameter names and including reversible foreign declarations. | Round-trip from clean Git without an AST cache. The reconstructed canonical AST bytes, BodyHash and ImplHash match the authoring path. The same named AST prints byte-identically regardless of input trivia. Local renames appear in text and may preserve BodyHash and ImplHash. Existing rows stay immutable. Display and cross-catalog conflict handling for independently generated same-identity texts remain open. Type, operator, evaluation order and exact reference changes stay distinct. Reject unsupported formats, missing pins and forged identities. Preserve historical bytes. | PARTIAL | The [accepted amendment](draft/adr/074-bodyhash-and-duplicate-discovery.md) defines storage separately from unchanged identity. The [text codec](draft/src/library/named_function_text.rs) covers the original stdlib byte search and update, the compiler signed-offset reader, the registered Linux raw syscall tail and authored foreign declarations. The [byte-sequence replay](draft/build/server/tests/unified_stdlib_byte_sequence_e2e.py) restores stored text through a clean Git checkout without a canonical AST field on wire. The [guarded-reader replay](draft/build/server/tests/unified_guarded_byte_read_e2e.py) loads the compiler reader through Stage 0. The [raw wrapper replay](draft/build/server/tests/unified_named_syscall_e2e.py) uses the carried registration and checks real Linux read, write, EOF and errno. The [bootstrap operand guard](draft/build/server/tests/unified_bootstrap_token_e2e.py) restores named text with eleven exact direct-call sites and checks their resolved obligation. Remaining constructors, active package regeneration, and the complete named text transition remain open. | 008,014 | body text printer/parser, Protobuf schema, SPG save/load and cold restore, Stage 0, migration and regression tests |
 
 ## Frontend inventory (004)
 
@@ -801,33 +801,33 @@ implementation dispatch of the current command lowerer and emits nothing.
 The published package is an isolated historical-format rehearsal.
 
 The [closure replay](draft/build/server/tests/bootstrap_dispatch.py)
-starts from the current bindings and follows exact local call
-obligations in the package restored from Git. It derives the native
-dispatch and byte-intrinsic substitutions from that closure and its
-selected imports. The LLMLang renderer checks each full row frame and
-its pins before scanning. The existing scalar projector emits the two
-I32 helpers through the checked scalar ABI, with an adapter for the
-native result type. The linker replaces all 33 compiler definitions
-in the seed scaffold with the emitted definitions. The same replay
-removes each regenerated definition in turn and requires a native
-name-resolution error for that exact symbol.
+starts from the current bindings and follows exact local call obligations
+in a fresh Git checkout of the historical-format candidate. It
+independently observes each full frame and derives its dispatch table
+from the observed rows and selected imports. The normal hosted
+`project-launcher-projector` entry checks the implementation, contract,
+signature, both dependency pins and the complete bounded frame in the
+same process. It passes the authenticated source and deterministic
+rewrite data to a renderer authored in LLMLang and bound in the same
+compiler package. The renderer's body carries neither its own frame nor
+its rule table, so the selection does not enter its source identity.
 
-Both cold runs link the same generated Rust, SHA-256
-`0f47739c0c84eadc98024b03c3a5644f06fed2865b810af882b2cee5264fa9ab`.
-The rebuilt compiler passes 22 framed process cases and runs the
-emitted local-call program with result 17. It projects both owned I32
-helpers, the exact row projector and its own 125,128-byte lowerer
-with the same bytes as Stage 1. With the regenerated dispatcher it
-reproduces all 33 generated definitions, including the exact launcher
-`006411aa…`. The renderer is an authored companion
-for the historical-format replay. Its dispatch table is regenerated
-from verified package data. The legacy launcher's standalone module
-selection still refuses the exact current launcher's own row. The
-companion's generated implementation embeds the complete accepted
-frame set. Integrating it as another row without separating those
-bytes from the renderer would put the renderer's own source in
-its identity input. The normal launcher still needs a renderer
-that consumes independently authenticated package data.
+Stage 1 emits the exact `006411aa…` launcher and the renderer itself
+through that entry. It emits the two I32 helpers through
+`project-helper`. Stage 2 replaces all 34 compiler-owned definitions
+from those outputs and reproduces all 34 from the same sources.
+Both levels produce the same assembled Rust, SHA-256
+`856d43c8993cf354d2e06dabed54a9e3b733dda232b462470c898a475bffadb6`.
+Each optimization level checks 22 framed process cases, the local-call
+result 17, truncation, altered frames, incorrect pins and removal of
+each of the 34 definitions. The stage linker retains the host runtime,
+the generated data and the selected dependency definitions. The
+Rust-side host entry provides frame I/O and equality checks. The
+LLMLang renderer produces the definition in process.
+
+This closes the entry and self-reproduction step for the hosted
+historical-format rehearsal. The full unified compiler package and
+cold unified bootstrap remain open under U128.
 
 The exact `source_signature != b"() -> U8"` guard from `3f6971a5` can
 now be compared as a typed shared-slice expression. The independent
@@ -877,12 +877,30 @@ separate native reference. Z3 checks the cursor, window, two
 boundary reads and sentinel, and produces counterexamples with
 the count or window bounds removed. Wrong version pins, changed
 bounds, changed pattern arms and the false contract refuse.
-The cold test re-pins all eleven tokenizer call sites in the exact
-`dbde2abe…` body. Unified authoring still rejects its mixed signature
-`(ByteSlice, &mut [U8]) -> Bool` at the scalar fallback, before
-verifying the writes or storing the named text. The complete
-`3f6971a5` projector still needs this borrowed callee and an admitted
-owned-result path. U128, U149 and the full U150 criterion stay open.
+The same cold test publishes the original counted operand guard
+`dbde2abe…` with all eleven sites re-pinned to that scanner. The
+independent BodyHash is
+`d8e92b09a78e556ab2f9ce0b00d505905b5b5e9331cbd78889e8a492f2fb46d7`
+and the new ImplHash is
+`66c2af40bde20f3b669ee7c82f11f90f7fabaee2858140f66a64a5607354316b`.
+The AST preserves the exclusive result loan and gives the scanner
+only shared inputs. Z3 checks the writes extracted from the active
+AST, including coverage of all four slots, disjoint loops, and
+counterexamples for a shorter or shifted destination. Every cold
+O0/O3 artifact exercises all 16 bit patterns, 32 incorrect lengths
+and 16 late failures with canaries. The Stage 0 library entry admits
+the same exact closed body and scanner obligation from the Git checkout
+and emits Rust that passes the same O0/O3 controls. The exact call
+obligation survives restore. Bad pins, changed writes, overlapping views and false
+contract refinement refuse.
+
+An MCP authoring probe re-pins the full `3f6971a5` source to the
+published guard and field reader in a package that already selects
+the exact unified stdlib vector providers. Its first refusal is the
+unified `ByteVec` result gate for the full projector signature.
+The complete body still needs the caller-side loans, remaining
+exact providers and owned-result admission. U128, U149 and the full
+U150 criterion stay open.
 
 ```sh
 RUSTUP_TOOLCHAIN=1.85.1 python3 -B draft/build/server/tests/bootstrap_u149_repin_e2e.py \
@@ -1657,7 +1675,7 @@ now has a complete unified body. The full `3f6971a5` row projector
 still needs to select that exact provider through an admitted shared
 borrow and verify the loops, array indices, sliced calls and failure
 paths together. The [cold compiler rehearsal](#projector-windows-and-current-metadata-018-128-149-150)
-records the remaining Stage 2 launcher boundary.
+records hosted Stage 2 self-reproduction. Unified compiler package closure is still pending.
 
 ### Local owned byte-vector publication (038, 128, 149)
 
@@ -1686,7 +1704,7 @@ Each restored artifact checks the copy length, contents, separate storage
 and ownership transfer on 267 inputs. The test publication contains the
 two local functions. The compiler's `747fc026` still needs its exact
 specialized imports and verification of the full owned result path.
-The `3f6971a5` projector and Stage 2 are pending.
+Unified publication of the complete `3f6971a5` projector and unified Stage 2 are pending.
 
 ```sh
 cargo +1.85.1 build --locked --features unified-conformance --manifest-path draft/build/server/Cargo.toml --bin llmlang-server

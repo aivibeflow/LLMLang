@@ -639,7 +639,8 @@ fn check_semantic_record(
                     && !serde_json::from_value::<canonical_ast::AstEnvelope>(function.canonical_body.clone())
                         .is_ok_and(|ast| canonical_ast::GuardedByteRange::check(&ast.body).is_some()
                             || (function.named_text.is_some()
-                                && ast.body == crate::named_function_text::token_scan_body()))
+                                && ast.body == crate::named_function_text::token_scan_body())
+                            || function.named_text.as_ref().is_some_and(|text| text.token_guard_reference().is_ok()))
                 {
                     return Err(invalid("functions: borrowed direct calls and byte sequence comparisons are comparison-only"));
                 }

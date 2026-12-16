@@ -281,6 +281,11 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
         return Ok(row["canonical_body"].clone());
     }
     let signature = package.function_signature(row).map_err(validation)?.typed;
+    if super::token_guard::covers(&signature) {
+        let call = super::token_guard::row_call(package, row)?;
+        return Ok(json!([{"callee_impl_hash": call.callee_impl_hash,
+                          "required_contract_hash": call.required_contract_hash}]));
+    }
     if super::byte_search::covers(&signature) {
         super::byte_search::check_row(package, row, &signature)?;
         return Ok(row["canonical_body"].clone());

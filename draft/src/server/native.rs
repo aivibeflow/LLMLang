@@ -3568,6 +3568,11 @@ fn lower_body(
             return Ok((body, BTreeSet::new()));
         }
         let signature = package.function_signature(row).map_err(validation)?.typed;
+        if super::token_guard::covers(&signature) {
+            let call = super::token_guard::row_call(package, row)?;
+            let body = super::token_guard::lower(&signature, &call)?;
+            return Ok((body, BTreeSet::from([call])));
+        }
         let byte_search = super::byte_search::covers(&signature);
         if byte_search || super::byte_update::covers(&signature) {
             let implementation = row["impl_hash"].as_str().expect("admitted implementation");
