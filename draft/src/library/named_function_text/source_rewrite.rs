@@ -156,7 +156,8 @@ pub(super) fn literal_marker(literal: &Literal) -> Option<&'static str> {
         "b\"__guard_signature\"" => Some("__guard_signature"),
         "b\"__guard_implementation\"" => Some("__guard_implementation"),
         "b\"__guard_links\"" => Some("__guard_links"),
-        _ => None,
+        other => other.strip_prefix("b\"").and_then(|value| value.strip_suffix('"'))
+            .and_then(|value| super::command_rewrite::BYTE_MARKERS.iter().copied().find(|marker| *marker == value)),
     }
 }
 
@@ -174,7 +175,7 @@ pub(super) fn group_marker(group: &Group) -> Option<&'static str> {
         "__join_tokens" => Some("__join_tokens"),
         "__validator_heads" => Some("__validator_heads"),
         "__validator_tails" => Some("__validator_tails"),
-        _ => None,
+        other => super::command_rewrite::TABLE_MARKERS.iter().copied().find(|marker| *marker == other),
     }
 }
 

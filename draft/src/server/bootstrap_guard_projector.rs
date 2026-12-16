@@ -27,7 +27,8 @@ pub(super) fn is_dispatch(row: &Value) -> Result<bool> {
         return Ok(false);
     };
     Ok(text.has_bootstrap_emitter_shape()
-        && text.guard_dispatch_calls().map_err(validation)?.is_some())
+        && (text.guard_dispatch_calls().map_err(validation)?.is_some()
+            || text.command_dispatch_calls().map_err(validation)?.is_some()))
 }
 
 pub(super) fn resolve(

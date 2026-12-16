@@ -142,7 +142,7 @@ def inputs_and_expected():
     return implementation, contract, signature, links, good, invalid, expected, wildcard, wrong_arm_metadata
 
 
-def historical(stage0, work, levels):
+def historical(stage0, work, levels, extra_wrapper=""):
     emitted = emit_compiler(stage0, work)
     wrapper = f"""
 pub fn dispatch(input: &[u8], implementation: &[u8], contract: &[u8], signature: &[u8], links: &[u8]) -> Vec<u8> {{
@@ -150,7 +150,7 @@ pub fn dispatch(input: &[u8], implementation: &[u8], contract: &[u8], signature:
 }}
 """
     rust = work / "historical_guard.rs"
-    rust.write_bytes(emitted + b"\n" + wrapper.encode())
+    rust.write_bytes(emitted + b"\n" + (wrapper + extra_wrapper).encode())
     result = {}
     for level in levels:
         artifact = work / f"libllmlang_historical_o{level}.rlib"

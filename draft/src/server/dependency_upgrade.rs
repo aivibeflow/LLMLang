@@ -251,19 +251,24 @@ fn prove_bootstrap_vector_provider(
     implementation: &str, public: &str, evidence: &mut Value,
 ) -> Result<()> {
     let row = &provider.tables["functions"][implementation];
-    let clone = call.qualified_interface == "stdlib.to_vec";
-    if public != call.required_contract_hash || row["provided_contract_hash"] != public
-        || (clone && !unified_source::is_vector_clone(row))
-        || (!clone && (call.qualified_interface != "stdlib.extend_from_slice"
-            || !unified_source::is_vector_extend(row)))
-    {
+    let valid_provider = match call.qualified_interface.as_str() {
+        "stdlib.to_vec" => unified_source::is_vector_clone(row),
+        "stdlib.extend_from_slice" => unified_source::is_vector_extend(row),
+        "stdlib.push_value" => unified_source::is_vector_push(row),
+        _ => false,
+    };
+    if public != call.required_contract_hash || row["provided_contract_hash"] != public || !valid_provider {
         return Err(validation("bootstrap rewrite requires exact verified vector providers"));
     }
     changes::check_exact_function_contract(&owner.package(), &call.required_contract_hash)?;
     let dependencies = server.dependency_packages(provider)?;
     let package = server.combine_selected(provider, &dependencies)?;
     let signature = package.function_signature(row).map_err(validation)?;
-    unified_source::check_vector_contract(&package, public, &signature.typed, clone)?;
+    if unified_source::is_vector_push(row) {
+        unified_source::check_vector_push_contract(&package, public, &signature.typed)?;
+    } else {
+        unified_source::check_vector_contract(&package, public, &signature.typed, unified_source::is_vector_clone(row))?;
+    }
     let roots = BTreeSet::from([implementation]);
     let plan = server.prepare_selected_backend(
         "verify", provider, &package, Some(&roots), &dependencies, false,

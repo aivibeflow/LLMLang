@@ -1817,6 +1817,7 @@ pub(crate) mod sum_source_tests {
                         CheckedArithmetic::Subtract => left.checked_sub(right),
                         CheckedArithmetic::Multiply => left.checked_mul(right),
                         CheckedArithmetic::Divide => left.checked_div(right),
+                        CheckedArithmetic::Remainder => left.checked_rem(right),
                     }.expect("the fixture must not fail arithmetic")
                 }
                 Expression::Compare { operator, left, right } => {
@@ -2382,6 +2383,7 @@ pub(crate) mod sum_source_tests {
                         CheckedArithmetic::Subtract => left.checked_sub(right),
                         CheckedArithmetic::Multiply => left.checked_mul(right),
                         CheckedArithmetic::Divide => left.checked_div(right),
+                        CheckedArithmetic::Remainder => left.checked_rem(right),
                     }.expect("fixture arithmetic must not fail");
                     Flow::Continue(Datum::Usize(result))
                 }

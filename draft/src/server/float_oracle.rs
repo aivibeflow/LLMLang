@@ -1228,6 +1228,7 @@ fn evaluate(
                     }
                     left.1.checked_div(right.1)
                 }
+                CheckedArithmetic::Remainder => left.1.checked_rem(right.1),
             };
             let Some(value) = checked.filter(|value| integer_fits(left.0, *value)) else {
                 return Ok(Flow::Fail(ScalarError::ArithmeticOverflow));

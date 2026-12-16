@@ -20,6 +20,9 @@ pub(super) enum Emitter {
     AuthenticatedRewrite(llmlang_spg::named_function_text::AuthenticatedRewrite),
     GuardRewrite(llmlang_spg::canonical_ast::guard_projector::GuardRewrite),
     GuardDispatch([ResolvedCall; 2]),
+    FramingDecimal,
+    CommandRewrite(String),
+    CommandDispatch { text: String, direct: Vec<ResolvedCall> },
     Concat(Vec<VectorConcatInput>),
     RowProjector(Vec<ResolvedCall>),
     LinkJoin {
@@ -38,8 +41,8 @@ impl Emitter {
             Self::Token { direct, .. }
             | Self::LinkJoin { direct, .. }
             | Self::LinkValidator { direct, .. } | Self::GuardDispatch(direct) => direct,
-            Self::Rewrite(_) | Self::AuthenticatedRewrite(_) | Self::Concat(_) | Self::GuardRewrite(_) => &[],
-            Self::RowProjector(direct) => direct,
+            Self::Rewrite(_) | Self::AuthenticatedRewrite(_) | Self::Concat(_) | Self::GuardRewrite(_) | Self::FramingDecimal | Self::CommandRewrite(_) => &[],
+            Self::RowProjector(direct) | Self::CommandDispatch { direct, .. } => direct,
         }
     }
 }
@@ -50,10 +53,12 @@ pub(super) struct Calls {
 }
 
 pub(super) fn signature(signature: &FunctionSignature) -> bool {
+    use llmlang_spg::canonical_ast::framing_decimal::SIGNATURE as DECIMAL_SIGNATURE;
+    use llmlang_spg::canonical_ast::command_rewrite::{MULTI_SIGNATURE, LEAF_SIGNATURE};
     NamedFunctionText::vector_concat_signature(signature) || llmlang_spg::function_signature_text(&signature.typed).is_ok_and(|text| {
         matches!(
             text.as_str(),
-            OFFSET_EMITTER_SIGNATURE | LINK_JOIN_SIGNATURE | ROW_PROJECTOR_SIGNATURE | DISPATCH_SIGNATURE | REWRITE_SIGNATURE
+            OFFSET_EMITTER_SIGNATURE | LINK_JOIN_SIGNATURE | ROW_PROJECTOR_SIGNATURE | DISPATCH_SIGNATURE | REWRITE_SIGNATURE | DECIMAL_SIGNATURE | MULTI_SIGNATURE | LEAF_SIGNATURE | llmlang_spg::canonical_ast::command_dispatch::SIGNATURE
         )
     })
 }
@@ -80,8 +85,24 @@ pub(super) fn check(
         let resolved = super::bootstrap_guard_projector::resolve(package, provided, refs)?;
         return Ok(Calls { emitter: Emitter::GuardDispatch(resolved), vectors });
     }
+    if let Some(refs) = text.command_dispatch_calls().map_err(validation)? {
+        super::unified_source::check_prefix_rewrite_contract(package, provided)?;
+        if vectors.len() != 1 {
+            return Err(validation("command dispatcher requires exactly one vector clone"));
+        }
+        let direct = super::bootstrap_command_lowering::resolve(package, provided, refs)?;
+        return Ok(Calls { emitter: Emitter::CommandDispatch { text: text.text.clone(), direct }, vectors });
+    }
     if vectors.len() != 2 {
         return Err(validation("bootstrap emitter requires exactly two vector references"));
+    }
+    if text.is_command_rewrite() {
+        super::unified_source::check_prefix_rewrite_contract(package, provided)?;
+        return Ok(Calls { emitter: Emitter::CommandRewrite(text.text.clone()), vectors });
+    }
+    if text.is_framing_decimal() {
+        super::unified_source::check_prefix_rewrite_contract(package, provided)?;
+        return Ok(Calls { emitter: Emitter::FramingDecimal, vectors });
     }
     if let Some(rewrite) = text.guard_rewrite().map_err(validation)? {
         super::unified_source::check_prefix_rewrite_contract(package, provided)?;
@@ -216,8 +237,47 @@ pub(super) fn lower(
         let [clone] = vectors else { return Err(validation("missing guard dispatcher vector clone")); };
         return super::bootstrap_guard_projector::lower_dispatch(signature, direct, clone);
     }
+    if let Emitter::CommandDispatch { text, direct } = emitter {
+        let [clone] = vectors else { return Err(validation("missing command dispatcher vector clone")); };
+        return super::bootstrap_command_lowering::lower_dispatch(text, direct, clone);
+    }
     let vectors: &[ResolvedCall; 2] = vectors.try_into()
         .map_err(|_| validation("bootstrap emitter requires two selected vector calls"))?;
+    if let Emitter::CommandRewrite(text) = emitter {
+        return super::bootstrap_command_lowering::lower_rewrite(text, vectors);
+    }
+    if matches!(emitter, Emitter::FramingDecimal) {
+        let [clone, push] = vectors.each_ref().map(|call| native::source_symbol(&call.callee_impl_hash));
+        let parameters = signature.typed["parameters"].as_array()
+            .ok_or_else(|| validation("missing framing decimal parameters"))?;
+        let names = parameters.iter().map(|parameter| {
+            syn::parse_str::<syn::Ident>(parameter["name"].as_str().ok_or_else(|| validation("missing framing decimal parameter name"))?)
+                .map_err(validation)
+        }).collect::<Result<Vec<_>>>()?;
+        let [value, signed, prefix] = names.as_slice() else { return Err(validation("invalid framing decimal signature")); };
+        return Ok(syn::parse_quote!({
+            let (value, signed, prefix) = (#value, #signed, #prefix);
+            let mut output = #clone::<u8>(prefix);
+            let mut magnitude = if signed { value >> 1 } else { value };
+            if signed && value & 1 != 0 {
+                #push::<u8>(&mut output, b'-');
+                magnitude += 1;
+            }
+            let mut digits = [0_u8; 20];
+            let mut used = 0usize;
+            loop {
+                digits[used] = b'0' + (magnitude % 10) as u8;
+                used += 1;
+                magnitude /= 10;
+                if magnitude == 0 { break; }
+            }
+            while used != 0 {
+                used -= 1;
+                #push::<u8>(&mut output, digits[used]);
+            }
+            Ok(output)
+        }));
+    }
     if let Emitter::GuardRewrite(rewrite) = emitter {
         return super::bootstrap_guard_projector::lower_rewrite(signature, rewrite, vectors);
     }

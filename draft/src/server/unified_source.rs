@@ -652,6 +652,7 @@ fn arithmetic(operator: &CheckedArithmetic) -> &'static str {
         CheckedArithmetic::Subtract => "-",
         CheckedArithmetic::Multiply => "*",
         CheckedArithmetic::Divide => "/",
+        CheckedArithmetic::Remainder => "%",
     }
 }
 

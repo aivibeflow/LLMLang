@@ -36,6 +36,7 @@ mod shared_byte_order;
 mod bootstrap_byte_emitter;
 mod bootstrap_row_projector;
 mod bootstrap_guard_projector;
+mod bootstrap_command_lowering;
 mod launch_arguments;
 mod startup_frame;
 mod frame_layout;

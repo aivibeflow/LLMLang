@@ -1,10 +1,12 @@
 """Restore the independent shipped first-block components together."""
 
 import argparse
+import json
 from pathlib import Path
 import re
 from tempfile import TemporaryDirectory
 
+from bootstrap_spg_framing_e2e import field_bytes
 from mcp_e2e import local
 from unified_bootstrap_binary_e2e import (
     BINARY, BINARY_SIGNATURE, OPERATOR, OPERATOR_SIGNATURE, body_hashes, witness as check_binary,
@@ -17,7 +19,7 @@ from unified_compound_text_e2e import archived, authored_records, stock_body
 from unified_cycle_e2e import publish, verify
 from unified_duplicates_e2e import session
 from unified_framing_vector_e2e import (
-    FRAMING, PLAIN, author_callers, author_providers, header_cases, rows, source,
+    FRAMING, PLAIN, author_callers, author_providers, function as scoped_framing_function, header_cases, rows, source,
 )
 from unified_shared_byte_order_e2e import probe_native as check_search
 from unified_size_spelling_e2e import apply, digest, public_function
@@ -26,7 +28,7 @@ from unified_stdlib_byte_sequence_e2e import (
     fixture, inspect, inspect_update, operations,
 )
 from unified_stdlib_vector_e2e import (
-    BYTE_LITERAL, COMPILER, SCANNER, author_link_emitters, author_offset_emitter, author_prefix,
+    BYTE_LITERAL, COMPILER, FIELD, PROJECTOR, SCANNER, author_link_emitters, author_offset_emitter, author_prefix,
     author_read_emitter, author_source_rewrites, close_available_projector_dependencies,
     execute as check_vectors, execute_offset_emitter, execute_read_emitter, execute_row_projector,
     historical_row, run_native_witness, rust_byte_literal,
@@ -34,6 +36,12 @@ from unified_stdlib_vector_e2e import (
 
 LEVELS = (0, 3)
 STDLIB = "stdlib"
+COMMAND_ROWS = {
+    "command_leaf": "bf5eb11befeeb583b339ca9c595fd57ad7851eee13d046fe5b1aa778f38e2238",
+    "command_multi": "820eee7cca8e10be85028b7f106b090f6c900b14d29be2d12de7c8e7875b72e1",
+    "command_full": "8c5b6bfe701a47abbd951de209b61b23dcd9de829aed91eaf9b18c5a3cef137b",
+    "command_dispatch": "6f7374deaa5abc549f743537e8cb9065d57a7415e146b1b8e21cf3709d45adf3",
+}
 AUTHENTICATED = "184ee0382ceda231744b3f3fe8e0b4f7876466bf3461b099bec057ba1a61acb9"
 
 
@@ -159,6 +167,57 @@ def author_compiler(client, stdlib, vectors):
     hashes = body_hashes(scanner, operator_pin, historical_row(OPERATOR)["providedContractHash"])
     assert tuple(records[pin]["bodyHash"] for pin in (operator_pin, binary_pin)) == hashes
     assert all(row["canonicalTextVersion"] == 1 for row in records.values())
+    return author_command_component(client, field)
+
+
+def author_command_component(client, field):
+    workspace = open_workspace(client, COMPILER)
+    active = {FIELD: field}
+    edges = {}
+    for name, pin in COMMAND_ROWS.items():
+        original, signature, body = source(COMPILER, pin)
+        signature = current_spelling(signature)
+        body = current_spelling(body)
+        call_pattern = r'(?<=call\(")[0-9a-f]{64}(?=",)'
+        calls = set(re.findall(call_pattern, body))
+        assert calls <= active.keys(), calls
+        candidate = re.sub(call_pattern, lambda match: active[match[0]], body)
+        if calls:
+            rejected = apply(client, workspace, f"{name}-archived-call", [
+                PLAIN, *compiler_function(name, signature, body),
+            ], succeeds=False)
+            assert rejected["code"] in ("MissingDependency", "InvalidArguments", "ValidationFailed"), rejected
+        if name == "command_multi":
+            wrong_arm = candidate.replace(", false)", ", 0_u8)", 1)
+            assert wrong_arm != candidate
+            rejected = apply(client, workspace, "mixed-command-tuple-types", [
+                PLAIN, *compiler_function(name, signature, wrong_arm),
+            ], succeeds=False)
+            assert rejected["code"] in ("InvalidArguments", "ValidationFailed"), rejected
+        workspace = apply(client, workspace, name, [PLAIN, *compiler_function(name, signature, candidate)])
+        active[pin] = workspace["identities"][name]
+        edges[active[pin]] = {active[callee] for callee in calls}
+    verify(client, workspace)
+    package = publish(client, workspace)
+    graph = tables(client)
+    for old in COMMAND_ROWS.values():
+        new = active[old]
+        original = source(COMPILER, old)[0]
+        row = graph["functions"][new]
+        assert row["canonicalTextVersion"] == 1
+        assert row["functionSignatureHash"] == original["functionSignatureHash"]
+        assert row["providedContractHash"] == original["providedContractHash"]
+        assert row["bodyHash"] == digest("llmlang-semantic-ast/v1", row["semanticBody"])
+        assert new == digest("llmlang-implementation/v2", {
+            "function_signature_hash": row["functionSignatureHash"],
+            "body_hash": row["bodyHash"],
+            "provided_contract_hash": row["providedContractHash"],
+            "arch": row["arch"], "os": row["os"],
+        })
+        actual = {edge["calleeImplHash"] for edge in graph["verification_obligations"].values()
+                  if edge["kind"] == "call_compatibility" and edge["callerImplHash"] == new}
+        assert actual == edges[new], (actual, edges[new])
+        print(f"{old} -> {new}, BodyHash {row['bodyHash']}", flush=True)
     return package
 
 
@@ -219,7 +278,7 @@ def execute_authenticated(work, built, level):
     entries = [rust_byte_literal(match) for match in re.findall(BYTE_LITERAL, body)][:6]
     headers = dict(zip(entries[::2], entries[1::2], strict=True))
     def table(name):
-        text = re.search(r"let " + name + r" = \[(.*?)\n    \];", body, re.DOTALL)[1]
+        text = re.search(r"^    let " + name + r" = \[(.*?)\n    \];", body, re.DOTALL)[1]
         return [rust_byte_literal(match) for match in re.findall(BYTE_LITERAL, text)]
     operands, replacements = table("operands"), table("lowered")
     lookup = dict(zip(operands, replacements, strict=True))
@@ -243,6 +302,75 @@ fn main() {{
 """)
 
 
+FRAMING_DECIMAL = "4c2f64de640216bbd3c57a0ecac833be1c9a451b5f44e930c5d116e0b6d36e5c"
+
+
+def author_framing_decimal(client):
+    original, signature, archived_body = source(FRAMING, FRAMING_DECIMAL)
+    workspace = open_workspace(client, FRAMING)
+    push_signature, _, push_contract = stock_body("9ec49a7e")
+    contracts = [{"kind": row["kind"], "predicate": row["predicate"]["expression"]}
+                 for row in archived("contract_rules") if row["contractHash"] == push_contract]
+    wrong_push = push_signature.replace("value: T", "value: U64")
+    assert wrong_push != push_signature
+    refused = apply(client, workspace, "wrong-decimal-push-signature", [
+        PLAIN, {"op": "put_contract", "id": "push", "rules": contracts},
+        {"op": "put_interface", "id": "push_api", "name": "stdlib.push_value",
+         "signature": wrong_push, "public_contract": local("push")},
+        *scoped_framing_function("emit_decimal", signature, current_spelling(archived_body)),
+    ], succeeds=False)
+    assert refused["code"] in ("InvalidArguments", "ValidationFailed"), refused
+    workspace = apply(client, workspace, "exact-decimal-push-requirement", [
+        {"op": "put_contract", "id": "push", "rules": contracts},
+        {"op": "put_interface", "id": "push_api", "name": "stdlib.push_value",
+         "signature": push_signature, "public_contract": local("push")},
+    ])
+    body = current_spelling(archived_body)
+    for label, candidate in (
+        ("decimal-zero-divisor", body.replace("% 10", "% 0", 1)),
+        ("decimal-short-digits", body.replace("[0_u8; 20]", "[0_u8; 19]")),
+        ("decimal-wrong-reverse-order", body.replace("digits[used]);", "digits[0]);")),
+    ):
+        assert candidate != body
+        refusal = apply(client, workspace, label, [
+            PLAIN, *scoped_framing_function("emit_decimal", signature, candidate),
+        ], succeeds=False)
+        assert refusal["code"] in ("InvalidArguments", "ValidationFailed"), refusal
+    workspace = apply(client, workspace, "shipped-framing-decimal", [
+        PLAIN, *scoped_framing_function("emit_decimal", signature, body),
+    ])
+    verify(client, workspace)
+    published = publish(client, workspace)
+    pin = workspace["identities"]["emit_decimal"]
+    row = package_tables(client, FRAMING)["functions"][pin]
+    assert row["canonicalTextVersion"] == 1
+    assert row["functionSignatureHash"] == original["functionSignatureHash"]
+    assert row["providedContractHash"] == original["providedContractHash"]
+    assert digest("llmlang-semantic-ast/v1", row["semanticBody"]) == row["bodyHash"]
+    assert [ref["qualified_interface"] for ref in row["packageReferences"]] == ["stdlib.to_vec", "stdlib.push_value"]
+    assert row["packageReferences"][1]["required_contract_hash"] == push_contract
+    print(f"{FRAMING_DECIMAL} -> {pin}, BodyHash {row['bodyHash']}", flush=True)
+    return published
+
+
+def execute_framing_decimal(work, artifact, level):
+    symbol = artifact["exports"][f"{FRAMING}.emit_decimal"]
+    run_native_witness(work, artifact, level, "framing-decimal-control", f"""
+fn main() {{
+    for word in [0, 1, 2, 3, 18, 19, 20, 99, 100, u64::MAX/2, u64::MAX-1, u64::MAX] {{
+        for signed in [false, true] {{
+            let reference = if signed {{
+                let half = i128::from(word >> 1);
+                if word & 1 != 0 {{ (-half - 1).to_string() }} else {{ half.to_string() }}
+            }} else {{ word.to_string() }};
+            for prefix in [b"".as_slice(), b"field=", &[0, 255, 34]] {{
+                let expected = [prefix, reference.as_bytes()].concat();
+                assert_eq!(llmlang_native::{symbol}(word, signed, prefix).unwrap(), expected);
+            }}
+        }}
+    }}
+}}
+""")
 def execute_framing(work, built, level, cases):
     path, content, header = [built["exports"][f"{FRAMING}.{name}"]
                              for name in ("path_material", "content_material", "header_fields")]
@@ -266,6 +394,86 @@ fn main() {{
 """)
 
 
+def command_oracle(work, links):
+    """Build archival row frames and independently scan bytes outside quotes."""
+    _, _, leaf = source(COMPILER, COMMAND_ROWS["command_leaf"])
+    _, _, multi = source(COMPILER, COMMAND_ROWS["command_multi"])
+
+    def remap(text, source_body, before=""):
+        def table(name):
+            data = re.search(r"^    let " + name + r" = \[(.*?)\n    \];", source_body, re.DOTALL | re.MULTILINE)[1]
+            return [rust_byte_literal(token) for token in re.findall(BYTE_LITERAL, data)]
+        tokens, replacements = table(before + "operands"), table(before + "lowered")
+        lookup = dict(zip(tokens, replacements, strict=True))
+        scanner = re.compile(
+            rb'''"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|''' + b"|".join(map(re.escape, tokens)), re.DOTALL,
+        )
+        return scanner.sub(lambda match: lookup.get(match[0], match[0]), text)
+
+    cases = []
+    for key, mode in (
+        (FIELD, True), (AUTHENTICATED, True), (PROJECTOR, False),
+        (COMMAND_ROWS["command_full"], True), (COMMAND_ROWS["command_leaf"], True),
+    ):
+        row, signature, body = source(COMPILER, key)
+        contract = row["providedContractHash"].encode()
+        hash_value = row["functionSignatureHash"].encode()
+        body = body.encode()
+        if key == FIELD:
+            header = b"fn field_end(input: &[u8], start: usize) -> usize "
+            result = header + remap(body, leaf, "leaf_")
+        else:
+            arm = multi[multi.index(f'b"{key}" =>'):]
+            header = rust_byte_literal(re.search(r"\(&(" + BYTE_LITERAL + r")\[\.\.\], false\)", arm)[1])
+            if key == PROJECTOR:
+                helper = b"fn projector_append(out: &mut Vec<u8>, bytes: &[u8]) { out.extend_from_slice(bytes); }\n"
+                prologue = b"{ if source_mode > 3 { return Vec::new(); }\n"
+                result = helper + header + prologue + remap(body[2:1634], multi) + remap(body[2188:], multi)
+            elif key == COMMAND_ROWS["command_full"]:
+                bytes_helper = b"fn projector_bytes(bytes: &[u8]) -> Vec<u8> { bytes.to_vec() }\n"
+                append_helper = b"fn projector_append(out: &mut Vec<u8>, bytes: &[u8]) { out.extend_from_slice(bytes); }\n"
+                result = bytes_helper + append_helper + header + remap(body, multi)
+            else:
+                result = header + remap(body, multi)
+        frame = field_bytes([key.encode(), body, contract, hash_value, row["arch"].encode(),
+                             row["os"].encode(), hash_value, signature.encode()])
+        assert len(result) > 100
+        frame_path, output_path = work / (key + ".row"), work / (key + ".expected")
+        frame_path.write_bytes(frame)
+        output_path.write_bytes(result)
+        cases.append((frame_path, output_path, key, contract.decode(), hash_value.decode(), mode))
+    return cases
+
+
+def execute_command(work, artifact, level, cases, links, archive):
+    entry = artifact["exports"][f"{COMPILER}.command_dispatch"]
+    fixtures = "\n".join(f'''
+    check(include_bytes!({json.dumps(str(frame))}), include_bytes!({json.dumps(str(expected))}),
+        b"{pin}", b"{contract}", b"{signature}", {str(full).lower()});
+''' for frame, expected, pin, contract, signature, full in cases)
+    run_native_witness(work, artifact, level, "command-dispatch", f"""
+extern crate llmlang_historical as historical;
+fn check(row: &[u8], expected: &[u8], pin: &[u8], contract: &[u8], signature: &[u8], full: bool) {{
+    let links = &{list(links)};
+    let active = llmlang_native::{entry};
+    assert_eq!(historical::command(row, pin, contract, signature, links, full), expected);
+    assert_eq!(active(row, pin, contract, signature, links, full).unwrap(), expected);
+    for (input, implementation, metadata, required) in [
+        (&row[..row.len()-1], pin, links.as_slice(), contract),
+        (row, &[b'9'; 64], links.as_slice(), contract),
+        (row, pin, b"wrong links".as_slice(), contract),
+        (row, pin, links.as_slice(), &[b'9'; 64]),
+    ] {{
+        assert!(historical::command(input, implementation, required, signature, metadata, full).is_empty());
+        assert!(active(input, implementation, required, signature, metadata, full).unwrap().is_empty());
+    }}
+}}
+fn main() {{
+{fixtures}
+}}
+""", historical=archive)
+
+
 def exercise(server, stage0, work):
     oracle = inputs_and_expected()
     cases, _ = header_cases()
@@ -274,7 +482,8 @@ def exercise(server, stage0, work):
         builtin, _, vector_specs, vector_pins = author_providers(client)
         stdlib = author_stdlib(client)
         compiler = author_compiler(client, stdlib, vector_specs)
-        framing, _ = author_callers(client, stdlib, vector_specs, vector_pins)
+        author_callers(client, stdlib, vector_specs, vector_pins)
+        framing = author_framing_decimal(client)
         packages = (builtin, stdlib, compiler, framing)
         versions = {package["package_name"]: package["version_hash"] for package in packages}
         records = {name: package_tables(client, name)["functions"] for name in versions}
@@ -284,7 +493,13 @@ def exercise(server, stage0, work):
             "expected_version_hash": versions[name],
         })["build_inputs"] for name in targets for level in LEVELS}
     paths = [clean_git_package(work / package["package_name"], package) for package in packages]
-    archived_guard = historical(stage0, work, LEVELS)
+    command_cases = command_oracle(work, oracle[3])
+    archived_guard = historical(stage0, work, LEVELS, f"""
+pub fn command(input: &[u8], implementation: &[u8], contract: &[u8], signature: &[u8],
+               links: &[u8], full: bool) -> Vec<u8> {{
+    llmlang_source_{COMMAND_ROWS["command_dispatch"]}(input, implementation, contract, signature, links, full)
+}}
+""")
     for backend in ("file", "sqlite"):
         with session(server, work / f"cold-{backend}", backend) as client:
             assert client.call("inspect_spg", {})["packages"] == []
@@ -305,12 +520,14 @@ def exercise(server, stage0, work):
                     assert built[name]["build_inputs"] == receipt
                 execute_stdlib(work, built[STDLIB], level)
                 execute_framing(work, built[FRAMING], level, cases)
+                execute_framing_decimal(work, built[FRAMING], level)
                 check_search(work, built[FRAMING], level, backend, catalog)
                 artifact = built[COMPILER]
                 execute_offset_emitter(work, artifact, level)
                 execute_read_emitter(work, artifact, level)
                 execute_row_projector(work, artifact, level)
                 execute_authenticated(work, artifact, level)
+                execute_command(work, artifact, level, command_cases, oracle[3], archived_guard[level])
                 check_binary(work, artifact, level, backend)
                 size, refusals = execute_guard(work, artifact, level, oracle, archived_guard[level])
                 print(f"{backend} O{level}: stock vector, value, framing, and compiler oracles passed, "

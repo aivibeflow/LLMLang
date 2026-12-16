@@ -12,6 +12,10 @@ pub mod launch_arguments;
 pub mod syscall_adapter;
 pub mod prefix_rewrite;
 pub(crate) mod source_rewrite;
+pub mod framing_decimal;
+pub mod command_rewrite;
+pub mod command_dispatch;
+mod command_dispatch_rows;
 pub(crate) mod link_join;
 pub(crate) mod link_validator;
 pub(crate) mod frame_layout;
@@ -1351,7 +1355,7 @@ impl Comparison {
 /// Ordinary checked fixed-width integer arithmetic. Other callable forms require separate admission.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
-pub enum CheckedArithmetic { Add, Subtract, Multiply, Divide }
+pub enum CheckedArithmetic { Add, Subtract, Multiply, Divide, Remainder }
 
 impl CheckedArithmetic {
     fn from_ir(operator: &Value) -> Option<Self> {
@@ -4129,6 +4133,8 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
                 // check_instance checks each role, including the receiver.
                 let actual = arguments.iter().map(|arg| match arg {
                     Expression::Binding { .. } => expr_type(arg, active, next),
+                    Expression::Integer { ty: ScalarType::U8, .. } | Expression::Index { .. }
+                        if reference.qualified_interface == "stdlib.push_value" => expr_type(arg, active, next),
                     Expression::RangeSlice { base, start, end: None }
                         if reference.qualified_interface == "stdlib.extend_from_slice"
                         && matches!(base.as_ref(), Expression::Binding { .. })
@@ -4172,7 +4178,7 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
                 }).collect::<Result<Vec<_>>>()?;
                 return signature.check_instance(reference, &actual);
             };
-            if matches!(reference.qualified_interface.as_str(), "stdlib.to_vec" | "stdlib.extend_from_slice")
+            if matches!(reference.qualified_interface.as_str(), "stdlib.to_vec" | "stdlib.extend_from_slice" | "stdlib.push_value")
                 && PackageCallSignature::byte_vector(reference).is_ok()
             {
                 return Err(invalid("a generic byte vector requirement cannot carry a scalar signature"));
@@ -4261,6 +4267,11 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
             scalar(conversion_type(*source, *target)?)
         }
         Expression::CheckedArithmetic { operator, left, right } => {
+            if *operator == CheckedArithmetic::Remainder
+                && !matches!(right.as_ref(), Expression::Integer { ty: ScalarType::U64, value } if value != "0")
+            {
+                return Err(invalid("remainder requires an unsigned U64 literal divisor greater than zero"));
+            }
             let left = expr_type(left, active, next)?;
             let right = expr_type(right, active, next)?;
             // U128 is a word-only type: arithmetic over it fails closed.
@@ -7464,7 +7475,7 @@ impl ScalarBody {
                 match expr {
                     Expression::I64 { .. } | Expression::Integer { .. } | Expression::Binding { .. } => true,
                     Expression::CheckedArithmetic { operator, left, right } =>
-                        *operator != CheckedArithmetic::Divide && arithmetic_operand(left) && arithmetic_operand(right),
+                        !matches!(operator, CheckedArithmetic::Divide | CheckedArithmetic::Remainder) && arithmetic_operand(left) && arithmetic_operand(right),
                     _ => false,
                 }
             }

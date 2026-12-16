@@ -1750,12 +1750,16 @@ fn put_unified_function(
                 }
                 let clone = pinned_package_requirement(package, "stdlib", "stdlib.to_vec")?;
                 let (text, envelope) = if llmlang_spg::function_signature_text(&parsed.typed)
-                    .is_ok_and(|text| text == llmlang_spg::canonical_ast::guard_projector::DISPATCH_SIGNATURE)
+                    .is_ok_and(|text| text == llmlang_spg::canonical_ast::guard_projector::DISPATCH_SIGNATURE
+                        || text == llmlang_spg::canonical_ast::command_dispatch::SIGNATURE)
                 {
-                    NamedFunctionText::from_guard_dispatch(tokens, parsed, clone)
+                    NamedFunctionText::from_bootstrap_dispatch(tokens, parsed, clone)
                 } else {
-                    let append = pinned_package_requirement(package, "stdlib", "stdlib.extend_from_slice")?;
-                    NamedFunctionText::from_bootstrap_emitter(tokens, parsed, clone, append)
+                    let operation = if llmlang_spg::function_signature_text(&parsed.typed)
+                        .is_ok_and(|text| text == llmlang_spg::canonical_ast::framing_decimal::SIGNATURE)
+                    { "stdlib.push_value" } else { "stdlib.extend_from_slice" };
+                    let second = pinned_package_requirement(package, "stdlib", operation)?;
+                    NamedFunctionText::from_bootstrap_emitter(tokens, parsed, clone, second)
                 }.map_err(crate::validation)?;
                 super::bootstrap_byte_emitter::check(package, parsed, provided, &text)?;
                 return stage_unified_function(package, parsed, serde_json::to_value(envelope)?,

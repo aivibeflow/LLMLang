@@ -62,6 +62,12 @@ impl PackageCallSignature {
                 vec![ArgumentRole::Exclusive, ArgumentRole::Shared],
                 BodyType::Unit,
             ),
+            "stdlib.push_value" => (
+                "<T>(output: MutVector<T>, value: T) -> Unit",
+                vec![vector(OwnerBorrow::Exclusive), BodyType::Scalar(ScalarType::U8)],
+                vec![ArgumentRole::Exclusive, ArgumentRole::Value],
+                BodyType::Unit,
+            ),
             _ => return Err(invalid("unsupported byte vector package interface")),
         };
         // Only the callable-effects edition of these declarations has an
@@ -94,7 +100,7 @@ impl PackageCallSignature {
         if *self != Self::byte_vector(reference)? || actual.len() != parameters.len() {
             return Err(invalid("inconsistent byte vector specialization"));
         }
-        // Limit this comparison to a full shared slice and an owned vector
+        // Accept a shared slice or a U8 value, and an owned vector
         // in the exclusive receiver position. Do not infer a move or allow
         // an alias of the receiver to serve as the shared source.
         for ((parameter, role), argument) in parameters.iter().zip(argument_roles).zip(actual) {
@@ -107,7 +113,7 @@ impl PackageCallSignature {
                             role: BorrowRole::Shared,
                             ..
                         }
-                    ) | (
+                    ) | (ArgumentRole::Value, BodyType::Scalar(ScalarType::U8)) | (
                         ArgumentRole::Exclusive,
                         BodyType::Owner {
                             borrow: OwnerBorrow::Owned,

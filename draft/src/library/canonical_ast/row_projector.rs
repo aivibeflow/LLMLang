@@ -171,6 +171,10 @@ pub(crate) fn project(
 
 /// Check the eight length-prefixed windows before passing the two shared views.
 pub(super) fn checked_fields(reader: &DirectCall, mode: u32, reject: S) -> Vec<S> {
+    checked_fields_at(reader, mode, reject, 6, TEMPORARY_ID_BASE)
+}
+
+pub(super) fn checked_fields_at(reader: &DirectCall, mode: u32, reject: S, base: u32, temporary: u32) -> Vec<S> {
     use Comparison::{Equal, Greater, Less, NotEqual};
     let size = BodyType::Scalar(ScalarType::Usize);
     let bool_type = BodyType::Scalar(ScalarType::Bool);
@@ -180,15 +184,18 @@ pub(super) fn checked_fields(reader: &DirectCall, mode: u32, reject: S) -> Vec<S
     let element = |array, slot| E::Index {
         base: Box::new(bind(array)), index: Box::new(integer(slot)),
     };
-    let field = |slot| window(bind(0), element(7, slot), Some(element(8, slot)));
+    let starts = base + 1;
+    let ends = base + 2;
+    let platform_ok = base + 7;
+    let field = |slot| window(bind(0), element(starts, slot), Some(element(ends, slot)));
     let indices = BodyType::Array {
         element: Box::new(size.clone()),
         length: 8,
     };
-    let slot = 10;
-    let cursor = 9;
-    let end = 11;
-    let digit = 12;
+    let slot = base + 4;
+    let cursor = base + 3;
+    let end = base + 5;
+    let digit = base + 6;
     let set_field = |table, value| S::Assign {
         place: Place::Element {
             base: Box::new(bind(table)),
@@ -198,7 +205,7 @@ pub(super) fn checked_fields(reader: &DirectCall, mode: u32, reject: S) -> Vec<S
     };
     let step = |id, count| assign(id, add(bind(id), integer(count)));
     let temp = |initializer| S::TempLet {
-        id: TEMPORARY_ID_BASE,
+        id: temporary,
         ty: bool_type.clone(),
         initializer,
     };
@@ -209,14 +216,14 @@ pub(super) fn checked_fields(reader: &DirectCall, mode: u32, reject: S) -> Vec<S
             comparison(Equal, field(5), literal(b"linux")),
         ))],
         else_branch: vec![temp(both(
-            comparison(Equal, element(7, 4), element(8, 4)),
-            comparison(Equal, element(7, 5), element(8, 5)),
+            comparison(Equal, element(starts, 4), element(ends, 4)),
+            comparison(Equal, element(starts, 5), element(ends, 5)),
         ))],
     };
     let unsupported = union([
-        comparison(NotEqual, bind(cursor), bind(6)),
+        comparison(NotEqual, bind(cursor), bind(base)),
         E::LogicalNot {
-            operand: Box::new(bind(13)),
+            operand: Box::new(bind(platform_ok)),
         },
         comparison(NotEqual, field(0), bind(1)),
         comparison(NotEqual, field(2), bind(2)),
@@ -224,9 +231,9 @@ pub(super) fn checked_fields(reader: &DirectCall, mode: u32, reject: S) -> Vec<S
         comparison(NotEqual, field(6), bind(3)),
     ]);
     vec![
-        local(6, size.clone(), length(0)),
-        local(7, indices.clone(), array(integer(0), 8)),
-        local(8, indices, array(integer(0), 8)),
+        local(base, size.clone(), length(0)),
+        local(starts, indices.clone(), array(integer(0), 8)),
+        local(ends, indices, array(integer(0), 8)),
         local(cursor, size.clone(), integer(0)),
         local(slot, size.clone(), integer(0)),
         S::While {
@@ -241,7 +248,7 @@ pub(super) fn checked_fields(reader: &DirectCall, mode: u32, reject: S) -> Vec<S
                     },
                     arguments: vec![bind(0), bind(cursor)],
                 }),
-                branch(comparison(Greater, bind(end), bind(6)), vec![reject.clone()]),
+                branch(comparison(Greater, bind(end), bind(base)), vec![reject.clone()]),
                 step(cursor, 4),
                 branch(union([0, 2, 3, 6].map(|i| comparison(Equal, bind(slot), integer(i)))), vec![
                     branch(comparison(NotEqual, E::CheckedArithmetic {
@@ -262,14 +269,14 @@ pub(super) fn checked_fields(reader: &DirectCall, mode: u32, reject: S) -> Vec<S
                         ],
                     },
                 ]),
-                set_field(7, bind(cursor)), set_field(8, bind(end)),
+                set_field(starts, bind(cursor)), set_field(ends, bind(end)),
                 assign(cursor, bind(end)), step(slot, 1),
             ],
         },
         platform,
-        local(13, bool_type.clone(), bind(TEMPORARY_ID_BASE)),
+        local(platform_ok, bool_type.clone(), bind(temporary)),
         branch(unsupported, vec![reject.clone()]),
-        local(14, shared.clone(), field(7)),
-        local(15, shared.clone(), field(1)),
+        local(base + 8, shared.clone(), field(7)),
+        local(base + 9, shared.clone(), field(1)),
     ]
 }

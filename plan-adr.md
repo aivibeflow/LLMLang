@@ -262,7 +262,7 @@ authors the checked compiler and framing components against one
 selected unified stdlib publication. The compiler publishes the
 row projector, field scanner, guarded dispatcher and the two
 project-call arithmetic helpers in one package. The framing package
-publishes its exact five read-only helpers. Its call graph does
+publishes five read-only helpers and the decimal byte emitter. Its call graph does
 not import the compiler. The stdlib publication combines the
 original vector providers with bounded byte access, the shipped
 `result_ok` and the decimal record, writer and caller.
@@ -274,7 +274,20 @@ and BodyHash
 The exact move-to-tail proof verifies against its original contract.
 Native checks cover every U8 value, preserved prefix and an owned
 non-copy value that keeps its allocation address. The latter is a
-provider control. The shipped framing call is still open.
+provider control. The shipped framing call `4c2f64de…` uses the
+exact U8 instance. Its active ImplHash is
+`5b89f660c11eeb2c642e57ec73832ebacfa4642c5fd64a69c31044f5eeb92f3e`
+and its BodyHash is
+`98f06b03d8e4d363edfffba7b330de1a872dcb4843902f1c5e5328370ed5dc82`.
+The first loop takes a U64 remainder by ten, writes one digit, and
+divides by ten before testing for completion. Since the unsigned
+magnitude is below 10²⁰, the twenty-byte array is sufficient.
+The second loop checks for zero before decrementing and visits only
+the initialized digits. The native oracle uses independent integer
+formatting for both signed and unsigned inputs, including the U64
+limits and arbitrary prefix bytes. A separate integer check discharged
+25 counterexample queries for magnitude, quotient progression, digit
+range, termination and the descending read interval.
 
 The source compiler's `184ee038…` is admitted as
 `9e3bda55b8cc4ad06520defef84599816c1bcd51b3622fa97458c59a9a5d57b8`
@@ -289,11 +302,39 @@ and O3. Historical emission and active native execution provide
 different checks. Neither adds an exact historical BodyHash comparison.
 
 
+The shipped compiler command dispatcher has two exact branches.
+The active mappings are recorded separately from the archival input
+hashes, which still occur as byte values in the original dispatch
+table.
+
+| Archived row | Active ImplHash | BodyHash |
+| --- | --- | --- |
+| `bf5eb11b…` | `0ea0704368fa71580dd3fe5792d62f094b1b0342776f96fa4ff1725bbacdf2d8` | `d0f5c271e3345ae80d7a7ea0e9a3df041d7628dc896fe5a7186dc6ce96146f88` |
+| `820eee7c…` | `3c519375ee242c34120c6ca96e3cc23fea4739916961f0748b8c5b5b9ad97a7f` | `b37b2d0061e8025cbbbb7e275434aed8c65f3a813a732cf1d8aae23feaf63a97` |
+| `8c5b6bfe…` | `321e6ab813fadb641c943e37a633edc4a1bd19e32dba46f89e72d359e09f50a1` | `a4c0725ea736409ff8c243d36379cc5cc9741ca203c87a88a768ae29f3ff5773` |
+| `6f7374de…` | `0a1af9f0abc2c63506de867783b5791e9d3c019a86bb0b02fced51e34760546c` | `d92b791dc929a661968994f0e521a834edfbed5004c598c0835ff7d542927d5f` |
+
+The match and tuple assignment preserve the first matching arm and its
+typed components. The source scans check token widths before taking
+shared views. The framed calls use the checked field reader and
+validate both repeated signature fields, platform and complete length
+before handing borrowed views to the selected provider. The proof graph
+checks exact executable calls independently of archival hashes inside
+the matched data. Stored LLMLang retains the names of the original
+parameters and locals. BodyHash uses the separate typed projection.
+The cold command checks pass in File and SQLite at O0 and O3. The
+five archival input rows produce 424, 3,049, 3,851, 9,249 and
+91,374 bytes respectively. Each result agrees with the independently
+applied byte rewrite and the historical executable. Each build rejects
+20 cases with truncated frames or mismatched metadata. This evidence
+distinguishes active behavior from historical canonical equality and leaves the U018 counts at 529 of 684 executable bodies,
+with 132 open projections and 23 historical proof-reader refusals.
+
 | First-block item | Remaining shipped boundary |
 | --- | --- |
-| 1. Generics and exact calls | Framing `4c2f64de…` is the first small pure `push_value<U8>` consumer. Its full body still requires the decimal remainder, the post-tested division loop and the descending array walk. No published non-U8 vector caller is established. Other generic integer edges in the calculator and balance example reach I/O or iterator and higher-order boundaries. |
-| 2. Arrays, slices and ownership | Framing `5afdaf52… → 01cca030…` takes table offsets and lengths from its arguments. The shipped leaf has no internal bounds guard. A complete caller-backed proof is still needed for the table and both record bounds. The separate `9e616d92…` route needs an exclusive status update. |
-| 3. Control flow and destructuring | The `6f7374de…` dispatcher requires both `820eee7c…` and `8c5b6bfe… → bf5eb11b…`. The former joins four literal byte-string arms with a 124,703-byte source body. The latter reaches a five-component tuple and its own branch/scan rules. The separately stopped `64e3911b… → 407de300…` and `71620684… → 8dc9f7c8…` routes remain open. |
+| 1. Generics and exact calls | Framing `4c2f64de…` exercises the exact `push_value<U8>` provider as a shipped consumer. A shipped non-U8 vector caller is still open. Other generic integer edges in the calculator and balance example reach I/O or iterator and higher-order boundaries. |
+| 2. Arrays, slices and ownership | Framing `5afdaf52… → 01cca030…` takes table offsets and lengths from its arguments. The shipped leaf has no internal bounds guard. A complete caller-backed proof is still needed for the table and both record bounds. Digest leaf `b137446b…` first refuses the named exclusive-output body. The separate `9e616d92…` route needs an exclusive status update. |
+| 3. Control flow and destructuring | The pure `6f7374de…` closure reaches both `820eee7c…` and `8c5b6bfe… → bf5eb11b…`. The separately stopped `64e3911b… → 407de300…` and `71620684… → 8dc9f7c8…` execution routes remain open. |
 | 4. Linux syscall path | The stock launcher `217293a4…` calls the real `55968948…` run-frame and exact stdlib I/O edges `4716a498…`, `ec321dcc…`, `b128be45…` and `c3b81edf…`. The Linux trust decision is pending. The independently verified source projectors do not establish a unified launcher or Stage 2. |
 | 5. Aggregate and sum types | The real decimal composition preserves exact layout and its three shipped function contracts. The next owned result consumers `12fb5c46…` and `b4199476…` still need the respective `Text` and `CStringResult` surfaces. The shipped compiler packages declare no nested value record. The resource-bearing results remain gated through the stdlib I/O dependency. |
 

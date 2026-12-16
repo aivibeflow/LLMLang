@@ -3390,6 +3390,7 @@ fn bootstrap_vector_providers(
         let checked = match interface.as_str() {
             "stdlib.to_vec" => super::unified_source::is_vector_clone(provider),
             "stdlib.extend_from_slice" => super::unified_source::is_vector_extend(provider),
+            "stdlib.push_value" => super::unified_source::is_vector_push(provider),
             _ => false,
         };
         if !checked || provider["function_signature_hash"] != signature
@@ -3653,7 +3654,7 @@ fn lower_body(
             let vectors = bootstrap_vector_providers(package, row, calls.vectors, bindings, target, pending)?;
             let body = super::bootstrap_byte_emitter::lower(&declaration, &calls.emitter, &vectors)?;
             requirements.requires_std = true;
-            let direct = if matches!(calls.emitter, super::bootstrap_byte_emitter::Emitter::RowProjector(_) | super::bootstrap_byte_emitter::Emitter::GuardDispatch(_)) {
+            let direct = if matches!(calls.emitter, super::bootstrap_byte_emitter::Emitter::RowProjector(_) | super::bootstrap_byte_emitter::Emitter::GuardDispatch(_) | super::bootstrap_byte_emitter::Emitter::CommandDispatch { .. }) {
                 let caller = row["impl_hash"].as_str().ok_or_else(|| validation("missing row projector identity"))?;
                 let catalog = bindings.interfaces.get(caller)
                     .ok_or_else(|| validation("missing row projector binding catalog"))?;

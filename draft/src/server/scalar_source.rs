@@ -1535,6 +1535,7 @@ pub(crate) mod canonical_ast_tests {
                     CheckedArithmetic::Subtract => a.checked_sub(b),
                     CheckedArithmetic::Multiply => a.checked_mul(b),
                     CheckedArithmetic::Divide => a.checked_div(b),
+                        CheckedArithmetic::Remainder => a.checked_rem(b),
                 };
                 let expected = match value {
                     Some(value) => json!({"value":value,"error":null}),
@@ -1823,6 +1824,7 @@ pub(crate) mod canonical_ast_tests {
                     CheckedArithmetic::Subtract => left.checked_sub(right),
                     CheckedArithmetic::Multiply => left.checked_mul(right),
                     CheckedArithmetic::Divide => left.checked_div(right),
+                        CheckedArithmetic::Remainder => left.checked_rem(right),
                 }.expect("branch fixture must not fail arithmetic");
                 json!(result)
             }
@@ -2348,6 +2350,7 @@ pub(crate) mod canonical_ast_tests {
                     CheckedArithmetic::Subtract => left.checked_sub(right),
                     CheckedArithmetic::Multiply => left.checked_mul(right),
                     CheckedArithmetic::Divide => left.checked_div(right),
+                        CheckedArithmetic::Remainder => left.checked_rem(right),
                 }
                 .expect("fixture arithmetic must not fail");
                 SumFlow::Value(json!(value))
