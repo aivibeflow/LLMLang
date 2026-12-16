@@ -293,6 +293,63 @@ fn main() {{
     print(f"Exact frame scalar prerequisites {package['version_hash']}: {expectations}; 295 cases per build")
 
 
+def check_stock_layout_projection(server, work, launcher):
+    rows = {row["implHash"]: row for row in json.loads((launcher / "functions.json").read_text())}
+    signatures = {row["functionSignatureHash"]: row["functionSignatureContent"]
+                  for row in json.loads((launcher / "function_signatures.json").read_text())}
+    pins = {
+        "stride": "40241c204762e55e99cf2df233668edabb2bb669f8d7d4f87aa52c7fdc827139",
+        "read": "c9a88278ef7f90135613ec97fd04e9b72b4a1e0fa30ca75d4006778351fa150c",
+        "layout": "5719c493aed854c2dff5b4cdd11f541cdacd00f8639f7f709dac159558f0f274",
+    }
+    source = rows[pins["layout"]]["canonicalBody"]
+    compact = "".join(source.split())
+    for predicate in ("count<1_i32||count>256_i32", "whileindex<count",
+                      "letoffset=matchcall(", "Ok(value)=>value", "Err(_)=>return0_i32",
+                      "offset<0_i32||offset>1279_i32", "letlast=offset+4_i32", "end=last+1_i32", "index+=1_i32"):
+        assert predicate in compact, (predicate, source)
+    stride = "".join(rows[pins["stride"]]["canonicalBody"].split())
+    assert stride == "{ifindex<0_i32{return-1_i32;}if255_i32<index{return-1_i32;}return4_i32+index*5_i32;}"
+    arithmetic = """
+(declare-const index Int)
+(declare-const count Int)
+(declare-const length Int)
+(define-fun offset () Int (+ 4 (* index 5)))
+(define-fun last () Int (+ offset 4))
+(define-fun end () Int (+ last 1))
+(define-fun cursor () Bool (and (<= 0 index) (< index count)))
+"""
+    known = "(and cursor (<= 1 count 256))"
+    cases = (
+        ("stride-input", known, "(<= 0 index 255)", "unsat"),
+        ("stride-and-last-fit", known, "(and (<= 4 offset 1279) (<= 8 last 1283))", "unsat"),
+        ("progress-and-end", known, "(and (<= 1 (+ index 1) count) (<= 9 end 1284))", "unsat"),
+        ("missing-count-upper-bound", "(and cursor (= count 257))", "(<= index 255)", "sat"),
+        ("short-input-reaches-rejection", f"(and {known} (= length 8))", "(< last length)", "sat"),
+    )
+    print(run_bound_queries([(name, f"{arithmetic}\n(assert {premise})\n(assert (not {goal}))", outcome)
+                             for name, premise, goal, outcome in cases]))
+    with session(server, work) as client:
+        workspace = create(client, "bootstrap_rust_compiller")
+        plain = {"op": "put_contract", "id": "plain", "rules": []}
+        operations = [plain]
+        for name in ("stride", "read"):
+            row = rows[pins[name]]
+            operations.append(public_function("bootstrap_rust_compiller", name,
+                                             signatures[row["functionSignatureHash"]],
+                                             re.sub(r"\bUsize\b", "USize", row["canonicalBody"]))[0])
+        staged = apply(client, workspace, "actual-leaves", operations)
+        for name in ("stride", "read"):
+            source = source.replace(pins[name], staged["identities"][name])
+        proposal = public_function("bootstrap_rust_compiller", "layout",
+                                   signatures[rows[pins["layout"]]["functionSignatureHash"]], source)[0]
+        error = apply(client, staged, "exact-layout", [plain, proposal], succeeds=False)
+        assert "expected an unguarded byte-range Boolean match" in error["message"], error
+        current = client.call("inspect_workspace", {"workspace_id": staged["workspace_id"]})
+        assert current["revision"] == staged["revision"]
+        print(f"Exact {pins['layout']} with {staged['identities']}: {error['message']}")
+
+
 def verify_frame_windows(source):
     normalized = "".join(source.split())
     assert "letsplit=5+(bytes[3]asUsize)*256+(bytes[4]asUsize)" in normalized
@@ -481,5 +538,6 @@ if __name__ == "__main__":
             server = args.server.resolve(strict=True)
             check_stock_frame_receive(server, Path(directory) / "receive", args.launcher_package)
             check_frame_scalar_dependencies(server, Path(directory) / "prerequisites", args.launcher_package)
+            check_stock_layout_projection(server, Path(directory) / "layout", args.launcher_package)
         else:
             print(json.dumps(exercise(args.server.resolve(strict=True), Path(directory), args.launcher_package, args.frame_control), sort_keys=True))

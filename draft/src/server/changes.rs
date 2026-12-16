@@ -1560,6 +1560,13 @@ fn put_unified_function(
             package, parsed, llmlang_spg::canonical_ast::vector_extend_body(), provided, (arch, os), Some(text),
         );
     }
+    if (arch, os) == native::LINUX_X86_64 && source.contains("release")
+        && super::native_resource::stdio_shape::has_file_cleanup_receiver(package, &parsed.typed)?
+    {
+        super::native_resource::stdio_shape::check_cleanup(source)?;
+        pinned_package_requirement(package, "syscalls", "syscalls.close")?;
+        return Err(invalid("File cleanup requires the admitted exact close provider"));
+    }
     if parsed.typed["result"] == "Unit" {
         let body = super::unit_simd_store::project(package, &parsed.typed, source)?;
         super::unit_simd_store::check(package, &parsed.typed, &body, provided, (arch, os))?;
@@ -1570,6 +1577,13 @@ fn put_unified_function(
     }
     if parsed.typed["result"]["result"].is_array() {
         super::structural_result::check_payloads(package, &parsed.typed)?;
+        if (arch, os) == native::LINUX_X86_64 && source.contains("acquire")
+            && super::native_resource::movable_stdio_result(package, &parsed.typed)?
+        {
+            super::native_resource::stdio_shape::check_acquisition(&parsed.typed, source)?;
+            pinned_package_requirement(package, "syscalls", "syscalls.fcntl")?;
+            return Err(invalid("File acquisition requires the admitted fcntl and cleanup providers"));
+        }
         let claims_read_prefix = package.tables["contract_rules"].values().any(|rule| {
             rule["contract_hash"] == provided && rule["kind"] == "ensures"
                 && rule["predicate"] == "read_writes_prefix(dst)"

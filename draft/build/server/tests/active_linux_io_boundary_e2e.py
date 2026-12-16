@@ -2,6 +2,7 @@
 
 import argparse
 import errno
+import fcntl
 from hashlib import sha256
 import json
 import os
@@ -164,9 +165,40 @@ def stage_launcher_io(client, historical):
                 "provided_contract": contract, "arch": "x86_64", "os": "linux",
             }], succeeds=False)
             assert "writes outside the successfully transferred prefix" in bad["message"], bad
+        elif name in ("stdin", "stdout"):
+            assert "exact syscalls version pin" in refusal["message"], refusal
+            for label, wrong, reason in (
+                ("duplicate-command", body.replace("1030u32", "0u32"), "resource acquisition requires"),
+                ("wrong-record", body.replace(pins[LINUX_FILE], pins[TRANSFER_ERROR]), "different record pin"),
+                ("flags-command", body.replace("stream) as U32 , 3u32", "stream) as U32 , 4u32"), "requires F_GETFL"),
+                ("mode-mask", body.replace("0x200000i64", "0x400000i64"), "reject incompatible access"),
+            ):
+                assert wrong != body, label
+                error = apply(client, workspace, f"{name}-{label}", [{
+                    "op": "put_function", "id": name, "signature": signature, "canonical_body": wrong,
+                    "provided_contract": contract, "arch": "x86_64", "os": "linux",
+                }], succeeds=False)
+                assert reason in error["message"], (name, label, error)
         else:
             assert refusal["code"] == "ValidationFailed" and "unsupported structural Result body" in refusal["message"], refusal
         protos[name] = {"interface": staged_pin, "signature": signature_pin, "contract": contract}
+
+    dispose = historical["functions"]["c5a8150dd3cedc57b118bd05ccf800ddfbe32a73f5aff0b76f18ae68eb35d7ac"]
+    dispose_source = dispose["canonicalBody"]
+    dispose_signature = historical["function_signatures"][dispose["functionSignatureHash"]]["functionSignatureContent"]
+    dispose_signature = dispose_signature.replace(LINUX_FILE, pins[LINUX_FILE])
+    for label, source, reason in (
+        ("exact", dispose_source, "exact syscalls version pin"),
+        ("wrong-close", dispose_source.replace("syscalls::close", "syscalls::fcntl"), "single exact syscalls.close"),
+        ("twice", dispose_source.replace("let _ =", "let _ = resource::release(self, |fd| unsafe { syscalls::close(fd) }); let _ ="),
+         "release its receiver unconditionally"),
+    ):
+        assert label == "exact" or source != dispose_source, label
+        error = apply(client, workspace, f"file-cleanup-{label}", [{
+            "op": "put_function", "id": "dispose", "signature": dispose_signature, "canonical_body": source,
+            "provided_contract": dispose["providedContractHash"], "arch": "x86_64", "os": "linux",
+        }], succeeds=False)
+        assert reason in error["message"], (label, error)
 
     current = client.call("inspect_workspace", {"workspace_id": workspace["workspace_id"]})
     graph = client.call("inspect_spg", {"workspace_id": workspace["workspace_id"], "mode": "raw"})["tables"]
@@ -418,6 +450,74 @@ def check_current_buffer_prototypes(client):
         print(f"syscalls.{name}: retained {stored['functionSignatureHash']}, adapter refused without an active builtin pin")
 
 
+def check_file_syscall_prototypes(client):
+    table = inspect(client, PINS["syscalls"][1])["tables"]
+    workspace = create(client, "syscalls")
+    entries = {}
+    for name, impl in (
+        ("fcntl", "c930fee5b24eff685fac413254799c9a87339c1d349b5158a92ec136194830ed"),
+        ("close", "f110cded299a0c02ce07b3155baa9b8967a466786208f8aa0d16841fbf6b1fdd"),
+    ):
+        row = table["functions"][impl]
+        interface, = (item for item in table["interfaces"].values() if item["name"] == f"syscalls.{name}")
+        signature_hash = row["functionSignatureHash"]
+        signature = table["function_signatures"][signature_hash]["functionSignatureContent"]
+        contract = row["providedContractHash"]
+        assert signature.endswith(" -> AbiResult") and contract == interface["publicContractHash"]
+        active = signature.removesuffix("AbiResult") + "I64"
+        workspace = apply(client, workspace, f"{name}-file-prototype", [
+            {"op": "put_contract", "id": "plain", "rules": []},
+            {"op": "put_interface", "id": name, "name": f"syscalls.{name}",
+             "signature": active, "public_contract": local("plain")},
+        ])
+        assert workspace["identities"]["plain"] == contract
+        graph = client.call("inspect_spg", {"workspace_id": workspace["workspace_id"], "mode": "raw"})["tables"]
+        pinned = graph["interfaces"][workspace["identities"][name]]
+        assert graph["function_signatures"][pinned["functionSignatureHash"]]["functionSignatureContent"] == active
+        assert pinned["functionSignatureHash"] != signature_hash and not graph["functions"]
+        error = apply(client, workspace, f"{name}-file-body", [{
+            "op": "put_function", "id": name, "signature": active,
+            "canonical_body": row["canonicalBody"], "provided_contract": contract,
+            "arch": "x86_64", "os": "linux",
+        }], succeeds=False)
+        entries[name] = {
+            "historical_impl": impl, "historical_signature": signature_hash,
+            "historical_interface": interface["interfaceHash"],
+            "active_signature": pinned["functionSignatureHash"],
+            "active_interface": pinned["interfaceHash"],
+            "provided_contract": contract, "first_refusal": error["message"],
+        }
+    print(f"File adapter prototype identities (no active implementation): {entries}")
+
+
+def observe_descriptor_evidence():
+    read, write = os.pipe()
+    try:
+        for original, expected_access in ((read, os.O_RDONLY), (write, os.O_WRONLY)):
+            duplicate = fcntl.fcntl(original, fcntl.F_DUPFD_CLOEXEC, 3)
+            assert duplicate >= 3 and duplicate != original
+            try:
+                assert fcntl.fcntl(duplicate, fcntl.F_GETFD) & fcntl.FD_CLOEXEC
+                flags = fcntl.fcntl(duplicate, fcntl.F_GETFL, 0)
+                assert flags & os.O_ACCMODE == expected_access and not flags & os.O_PATH
+            finally:
+                os.close(duplicate)
+
+            # Observe the released slot before opening any other descriptor.
+            try:
+                fcntl.fcntl(duplicate, fcntl.F_GETFL, 0)
+            except OSError as error:
+                assert error.errno == errno.EBADF
+            else:
+                raise AssertionError("released duplicate remains live")
+            assert fcntl.fcntl(original, fcntl.F_GETFL, 0) & os.O_ACCMODE == expected_access
+        os.write(write, b"X")
+        assert os.read(read, 1) == b"X"
+    finally:
+        os.close(read)
+        os.close(write)
+
+
 def check_active_adapter_gate(client, *, provider_body, expected_boundary):
     workspace = create(client, "builtin")
     setup = public_function("builtin", "syscall", SIGNATURE, provider_body)
@@ -482,6 +582,7 @@ def observe(artifact):
 
 
 def exercise(binary):
+    observe_descriptor_evidence()
     with TemporaryDirectory(prefix="llmlang-active-linux-io-") as temp:
         root = Path(temp)
         with session(binary, root / "unprovided") as client:
@@ -503,6 +604,7 @@ def exercise(binary):
             stage_launcher_io(client, historical)
             check_launcher_io_proofs(client, historical)
             check_current_buffer_prototypes(client)
+            check_file_syscall_prototypes(client)
         with session(binary, root / "active") as client:
             check_active_adapter_gate(client, provider_body=BODY,
                                       expected_boundary="syscall adapter requires an approved unified ADR-059 catalog")

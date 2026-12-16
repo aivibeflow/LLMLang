@@ -63,8 +63,10 @@ impl Lower<'_> {
             .get(implementation)
             .ok_or_else(|| validation("missing direct callee row"))?;
         let declaration = self.package.function_signature(row).map_err(validation)?;
-        if self.package.is_unified_profile()
-            || declaration.callable_kind() != llmlang_spg::CallableKind::Synchronous
+        if self.package.is_unified_profile() {
+            return self.unified_signed_read(call, implementation, required, operands, row, &declaration);
+        }
+        if declaration.callable_kind() != llmlang_spg::CallableKind::Synchronous
             || declaration.typed.get("safety").is_some()
             || declaration.typed.get("type_parameters").is_some()
             || row["impl_hash"] != implementation
@@ -192,4 +194,54 @@ impl Lower<'_> {
         let reference = DirectCall { impl_hash: implementation.into(), required_contract_hash: required.into() };
         Ok(Some((AuthoredExpression::DirectCall { reference, signature, arguments }, result)))
     }
+    fn unified_signed_read(
+        &mut self, call: &ExprCall, implementation: &str, required: &str, operands: &[&Expr],
+        row: &serde_json::Value, declaration: &llmlang_spg::FunctionSignature,
+    ) -> Result<Option<(AuthoredExpression, BodyType)>> {
+        use crate::unified_source;
+        let kinds = &declaration.typed["parameters"];
+        llmlang_spg::semantic_identity::SemanticFunction::from_row(implementation, row)
+            .map_err(validation)?;
+        native::check_direct_target(row)?;
+        changes::check_exact_function_contract(self.package, required)?;
+        if row["provided_contract_hash"] != required || declaration.callable_kind() != llmlang_spg::CallableKind::Synchronous
+            || declaration.typed.get("safety").is_some() || declaration.typed.get("type_parameters").is_some()
+        {
+            return Err(validation("inconsistent exact unified callee or contract"));
+        }
+        if !kinds.as_array().is_some_and(|parameters| {
+            parameters.iter().any(|parameter| parameter["type"] == "ByteSlice")
+        }) {
+            return Ok(None);
+        }
+        if implementation != canonical::ACTIVE_BOOTSTRAP_SIGNED_READ
+            || required != canonical::BOOTSTRAP_LENGTH_CONTRACT
+            || !matches!(kinds.as_array().map(Vec::as_slice),
+                Some([input, offset]) if input["type"] == "ByteSlice" && offset["type"] == "I32")
+            || declaration.typed["result"] != "I32"
+            || unified_source::decode_row(self.package, row)?.body != llmlang_spg::named_function_text::signed_read_body()
+        {
+            return Err(validation("unsupported exact unified borrowed byte callee"));
+        }
+        let [input, offset] = operands else {
+            return Err(diagnostic(call.span(), "signed byte read requires two arguments"));
+        };
+        let Expr::Path(path) = unparenthesized(input) else {
+            return Err(diagnostic(input.span(), "signed byte read requires a shared byte binding"));
+        };
+        let name = self.binding_path(path)?;
+        let shared = canonical::parse_body_type_annotation("ByteSlice").map_err(validation)?;
+        let signed = BodyType::Scalar(ScalarType::I32);
+        let (offset, offset_type) = self.expr(offset)?;
+        if !self.slot(&name).is_some_and(|slot| slot.ty == shared) || offset_type != signed {
+            return Err(diagnostic(call.span(), "signed byte read requires a shared byte binding and I32 offset"));
+        }
+        let signature = DirectCallSignature::borrowed(vec![shared, signed.clone()], signed.clone())
+            .map_err(validation)?;
+        let reference = DirectCall { impl_hash: implementation.into(), required_contract_hash: required.into() };
+        Ok(Some((AuthoredExpression::DirectCall {
+            reference, signature, arguments: vec![AuthoredExpression::Name(name), offset],
+        }, signed)))
+    }
+
 }

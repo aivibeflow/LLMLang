@@ -4060,6 +4060,88 @@ mod tests {
     }
 
     #[test]
+    fn shipped_layout_check_projects_its_exact_active_signed_read_borrow() {
+        use llmlang_spg::canonical_ast::{ArgumentRole, DirectCallSignature, Comparison};
+        use llmlang_spg::canonical_ast::{ACTIVE_BOOTSTRAP_SIGNED_READ, BOOTSTRAP_LENGTH_CONTRACT};
+        let old_reader = "c9a88278ef7f90135613ec97fd04e9b72b4a1e0fa30ca75d4006778351fa150c";
+        let archived: Vec<serde_json::Value> = serde_json::from_str(include_str!(
+            "../../packages/bootstrap_rust_compiller/functions.json"
+        )).unwrap();
+        let layout = archived.iter().find(|row| {
+            row["implHash"].as_str().is_some_and(|pin| pin.starts_with("5719c493"))
+        }).unwrap();
+        let source = layout["canonicalBody"].as_str().unwrap();
+        let check = source.lines().find(|line| line.contains(old_reader) && line.contains("input, last"))
+            .unwrap();
+        let source = format!("{{ {} return 1_i32; }}", check.replace(old_reader, ACTIVE_BOOTSTRAP_SIGNED_READ));
+
+        let mut package = fixture().package.as_unified_profile().unwrap();
+        let plain = BOOTSTRAP_LENGTH_CONTRACT;
+        package.tables.get_mut("contracts").unwrap().insert(plain.into(), json!({
+            "contract_hash": plain, "contract_kind": "function"
+        }));
+        let declaration = signature(&json!({
+            "parameters": [{"name": "input", "type": "ByteSlice"}, {"name": "offset", "type": "I32"}],
+            "result": "I32",
+        }));
+        let signature_hash = package.stage_function_signature(&declaration.typed).unwrap();
+        let callee = SemanticFunction::new(&signature_hash, serde_json::to_value(canonical::AstEnvelope {
+            encoding_version: 1, body: llmlang_spg::named_function_text::signed_read_body(),
+        }).unwrap(), plain, "", "").unwrap();
+        assert_eq!(callee.impl_hash, ACTIVE_BOOTSTRAP_SIGNED_READ);
+        package.tables.get_mut("functions").unwrap().insert(callee.impl_hash.clone(), callee.to_row().unwrap());
+
+        let context = signature(&json!({
+            "parameters": [{"name": "input", "type": "ByteSlice"}, {"name": "last", "type": "I32"}],
+            "result": "I32",
+        }));
+        let project = |text: &str| project_named_byte_body(&package, context.clone(), &syn::parse_str(text).unwrap());
+        let body = project(&source).unwrap();
+        let input = canonical::parse_body_type_annotation("ByteSlice").unwrap();
+        let signed = BodyType::Scalar(ScalarType::I32);
+        let constant = |value: &str| Expression::Integer { ty: ScalarType::I32, value: value.into() };
+        let expected = canonical::ScalarBody {
+            parameters: vec![input.clone(), signed.clone()],
+            result: signed.clone(),
+            callable_form: Default::default(),
+            callable_kind: Default::default(),
+            statements: vec![
+                Statement::If {
+                    condition: Expression::Compare {
+                        operator: Comparison::Less,
+                        left: Box::new(Expression::DirectCall {
+                            reference: DirectCall {
+                                impl_hash: ACTIVE_BOOTSTRAP_SIGNED_READ.into(), required_contract_hash: plain.into(),
+                            },
+                            signature: DirectCallSignature::Borrowed {
+                                parameters: vec![input, signed.clone()],
+                                argument_roles: vec![ArgumentRole::Shared, ArgumentRole::Value],
+                                result: signed,
+                            },
+                            arguments: vec![Expression::Binding { id: 0 }, Expression::Binding { id: 1 }],
+                        }),
+                        right: Box::new(constant("0")),
+                    },
+                    then_branch: vec![Statement::Return { value: constant("0") }],
+                    else_branch: vec![],
+                },
+                Statement::Return { value: constant("1") },
+            ],
+        };
+        assert_eq!(body, expected);
+        assert_eq!(body.body_hash().unwrap(), expected.body_hash().unwrap());
+        for wrong in [
+            source.replace(ACTIVE_BOOTSTRAP_SIGNED_READ, old_reader),
+            source.replace(plain, CONTRACT),
+            source.replace("input, last", "input, last as USize"),
+            source.replace("input, last", "&mut input[..], last"),
+        ] {
+            assert_ne!(source, wrong);
+            assert!(project(&wrong).is_err(), "{wrong}");
+        }
+    }
+
+    #[test]
     fn named_body_text_round_trips_the_shipped_byte_search() {
         let fresh = || fixture().package.as_unified_profile().unwrap();
         let signature = signature(&json!({

@@ -19,6 +19,10 @@ const ACTIVE_BOOTSTRAP_GUARD_OPERANDS: &str =
 
 pub const BOOTSTRAP_LENGTH_CONTRACT: &str =
     "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509";
+/// The ordinary unified implementation of the bootstrap signed-offset reader.
+pub const ACTIVE_BOOTSTRAP_SIGNED_READ: &str =
+    "7e78603ed7132d8b439a73660e497eab5f9fbee3197ef57f8c4bdbfd9ff812cd";
+
 /// The exact signed lexicographic comparator used by the framing search.
 pub const BOOTSTRAP_BYTE_ORDER: &str =
     "9923e5d411d550274da51ad6103e2cfb84d7798761e446739cbd85813401cdda";
@@ -65,6 +69,11 @@ impl DirectCallSignature {
                     && (matches!(result, BodyType::Scalar(ScalarType::Bool | ScalarType::I32)) || byte_vector(&result)) =>
             {
                 vec![Shared, Shared]
+            }
+            [a, BodyType::Scalar(ScalarType::I32)]
+                if shared_bytes(a) && result == BodyType::Scalar(ScalarType::I32) =>
+            {
+                vec![Shared, Value]
             }
             [a, BodyType::Scalar(ScalarType::Usize)]
                 if shared_bytes(a) && matches!(result, BodyType::Scalar(ScalarType::U8 | ScalarType::Usize)) =>
@@ -131,6 +140,20 @@ impl DirectCallSignature {
                 || reference.required_contract_hash != BOOTSTRAP_LENGTH_CONTRACT)
         {
             return Err(invalid("unsupported borrowed length-field pin"));
+        }
+        if matches!(parameters.as_slice(), [_, BodyType::Scalar(ScalarType::I32)]) {
+            let [Expression::Binding { id: input }, offset] = arguments else {
+                return Err(invalid("signed byte read requires a shared input binding and an I32 offset"));
+            };
+            if reference.impl_hash != ACTIVE_BOOTSTRAP_SIGNED_READ
+                || reference.required_contract_hash != BOOTSTRAP_LENGTH_CONTRACT
+                || !active.get(input).is_some_and(shared_bytes)
+                || ids.rebound_sequences.contains(input)
+                || super::expr_type(offset, active, ids)? != BodyType::Scalar(ScalarType::I32)
+            {
+                return Err(invalid("signed byte read requires its exact pin and shared byte borrow"));
+            }
+            return Ok(result.clone());
         }
         if *result == BodyType::Scalar(ScalarType::I32) {
             let [Expression::RangeSlice { base, start, end: Some(end) }, Expression::Binding { id: key }] = arguments else {

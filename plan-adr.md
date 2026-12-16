@@ -1071,6 +1071,36 @@ the private helpers callable for 295 independent observations per
 build. The complete validator, renderer and frame publication remain
 separate integration requirements.
 
+The actual `5719c493…` layout loop resolves the re-keyed leaves
+`37de9364406ac9ae8346eb35557242d30784be671f5a2d6ece265a380c28f0a3`
+(stride) and
+`7e78603ed7132d8b439a73660e497eab5f9fbee3197ef57f8c4bdbfd9ff812cd`
+(signed byte read). The linked byte projector checks the signed reader's
+unified identity and original contract, the shared input binding and the
+I32 value operand. The focused projection test extracts the real
+`input, last` condition, independently builds its AST and checks its
+BodyHash and the refusals for an archival pin, another contract, a
+different operand type and an exclusive view. The stock-source probe
+also checks three arithmetic implications and two counterexamples.
+In particular, `0 <= index < count <= 256` proves that the stride
+call reaches its arithmetic return, `offset <= 1279`, `last <= 1283`,
+and `end <= 1284`. Losing the count bound or shortening the input
+makes the corresponding negative path reachable.
+
+The full loop next stops at the value-position `match` of the checked
+stride call. The declaration exposes I32. The historical source
+explicitly handles the checked failure as `Err(_) => return 0_i32`.
+The current unified canonical direct call supplies a scalar value and
+the current value-match path here accepts a Boolean byte-range form.
+Choose a canonical checked-call outcome before publishing this body:
+retain both observable branches by representing the checked completion
+as the match operand, or explicitly revise the source and obtain a new
+BodyHash after proving the failure branch unreachable. The first
+preserves the requested source and its recovery path. A proof that the
+stride is bounded is useful on either route. It does not authorize
+erasing the source branch or changing the hash preimage. The full body
+has no published identity or cold native receipt.
+
 ```sh
 RUSTUP_TOOLCHAIN=1.85.1 python3 -B draft/build/server/tests/unified_launch_arguments_e2e.py \
   draft/build/server/target/debug/llmlang-server \
@@ -1139,6 +1169,40 @@ evidence. Admission of re-keyed `fcntl` and `close` requires its own
 review. The proposed read/write entries cover neither command profile
 nor cleanup. Keep the original source and catalog bytes immutable.
 
+The authoring check now verifies the shipped `stdin` and `stdout`
+acquisition shapes and the unconditional `File.dispose` close shape
+before resolving the exact syscalls package. It refuses a different
+duplication command, stat query, mode mask, close provider or second
+release. A Linux host witness independently checks duplication,
+`FD_CLOEXEC`, the returned `F_GETFL` mode, and `EBADF` after one close
+while the original pipe ends still transfer bytes. This observes the ABI
+directly. It supplies no active wrapper admission or receipt.
+
+| Exact identity | `fcntl` | `close` |
+| --- | --- | --- |
+| Historical ImplHash | `c930fee5b24eff685fac413254799c9a87339c1d349b5158a92ec136194830ed` | `f110cded299a0c02ce07b3155baa9b8967a466786208f8aa0d16841fbf6b1fdd` |
+| Historical FunctionSignatureHash | `b0687cd242b7bcad900bea0fa3934460b23e86db3dc90a963f7f7bc2dfe1c8d4` | `07a0a26887555c9a1f9fb3b9e323289603d9967ca8eee4b4720d42cda371b64f` |
+| Historical InterfaceHash | `2fd100e287d682ac3cf6124d413a9260f6b60646d1e00a08dee9dee9b75cb8a0` | `26dffaf28d2476bee8eee5fa3f2979d4dba68c69351d9d457b466085dcbeb201` |
+| Staged unified I64 FunctionSignatureHash | `d79452bcc02c739b17ea6de435850793746267196333f495129f68a29f2bdec9` | `c5854ed57c954c5a997b5eb6b63af44ce0a7657cbadcd9569b1a2bf15f941b2c` |
+| Staged unified InterfaceHash | `f07d74a2b8baa51677a4135b619ad5a0c50ee04c61c18aafb4cdc569f6a5f585` | `41b2b2cb8b0424afe9d48b6c82222d1d8958704f6ae87de9c3885262ceb724c7` |
+| Active ImplHash | Pending exact builtin import and boundary admission | Pending exact builtin import and boundary admission |
+
+Both prototypes retain the exact ordinary contract
+`64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509`.
+The distinct historical boundary contracts remain `afe38c12…` for
+`fcntl` and `83e947b8…` for `close`.
+
+| File scenario | Required cleanup or ownership result | Evidence |
+| --- | --- | --- |
+| Duplicate fails | No new owner reaches cleanup | Source matches the acquisition error arm and returns its error |
+| Duplicate succeeds and flag lookup fails | Dispose the duplicate once | Source retains the owner at the negative flag return |
+| Duplicate succeeds and access is incompatible | Dispose the duplicate once | Source retains the owner at the access rejection |
+| Acquisition succeeds in the requested mode | Move the live owner to the caller | Source returns the same owned binding |
+| Dispose a live owner | Take the descriptor and issue one close | Checked release shape and Linux descriptor observation |
+| Dispose an empty owner | Skip close | Existing ADR-063 rule, pending proof for the active File path |
+
+[Source, prototype and Linux checks](draft/build/server/tests/active_linux_io_boundary_e2e.py)
+
 | Unified prototype | InterfaceHash | FunctionSignatureHash |
 | --- | --- | --- |
 | `stdlib.io.stdin` | `e8bfb47b0494d2c58c54ae90de625193d03f17fd1f3d29c79f35ab186a17d6ee` | `2d2d20145503bf32f9de402c99a0e1d887fb3662acd1d03f5aade188ed593046` |
@@ -1147,8 +1211,9 @@ nor cleanup. Keep the original source and catalog bytes immutable.
 | `stdlib.io.write_all` | `4a2b6245b65d3e47af6882ceadd52f9a1b540a1e4c3e5713ade058dbf5783ccd` | `74e1970aaa67a7dca7c6c971f4b819be5006daa32be49c329395f199ee13c374` |
 
 Authoring the original read body reaches the exact syscalls version
-requirement. The three other bodies reach the structural Result frontend
-and stop at unsupported resource outcome forms. The workspace retains
+requirement. The stdin and stdout bodies reach the exact syscalls
+version requirement through their acquisition checks. The write-all
+body still stops at its structural Result form. The workspace retains
 all four interface declarations without executable bindings. A fresh verification
 replays the historical `read_writes_prefix(dst)` body and refinement
 checks under the exact historical Linux read assumption. The write loop

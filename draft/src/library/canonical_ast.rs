@@ -17,7 +17,7 @@ pub(crate) mod link_validator;
 pub(crate) mod row_projector;
 pub(crate) mod direct_call;
 pub use direct_call::{
-    DirectCallSignature, BOOTSTRAP_BYTE_ORDER, BOOTSTRAP_GUARD_OPERANDS,
+    DirectCallSignature, ACTIVE_BOOTSTRAP_SIGNED_READ, BOOTSTRAP_BYTE_ORDER, BOOTSTRAP_GUARD_OPERANDS,
     BOOTSTRAP_LENGTH_CONTRACT, BOOTSTRAP_LENGTH_FIELD,
 };
 pub(crate) mod package_call;
