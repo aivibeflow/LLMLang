@@ -26,6 +26,10 @@ pub const ACTIVE_BOOTSTRAP_STRIDE: &str =
 pub const ACTIVE_BOOTSTRAP_SIGNED_READ: &str =
     "7e78603ed7132d8b439a73660e497eab5f9fbee3197ef57f8c4bdbfd9ff812cd";
 
+/// The verified frame layout provider used by the bootstrap validator.
+pub const ACTIVE_BOOTSTRAP_FRAME_LAYOUT: &str =
+    "e73407dc02d4c2c0644b34e186a58d2eac39d07c5179fe86afee709efbc6546c";
+
 /// The exact signed lexicographic comparator used by the framing search.
 pub const BOOTSTRAP_BYTE_ORDER: &str =
     "9923e5d411d550274da51ad6103e2cfb84d7798761e446739cbd85813401cdda";
@@ -148,15 +152,15 @@ impl DirectCallSignature {
         }
         if matches!(parameters.as_slice(), [_, BodyType::Scalar(ScalarType::I32)]) {
             let [Expression::Binding { id: input }, offset] = arguments else {
-                return Err(invalid("signed byte read requires a shared input binding and an I32 offset"));
+                return Err(invalid("signed byte call requires a shared input binding and an I32 argument"));
             };
-            if reference.impl_hash != ACTIVE_BOOTSTRAP_SIGNED_READ
+            if !matches!(reference.impl_hash.as_str(), ACTIVE_BOOTSTRAP_SIGNED_READ | ACTIVE_BOOTSTRAP_FRAME_LAYOUT)
                 || reference.required_contract_hash != BOOTSTRAP_LENGTH_CONTRACT
                 || !active.get(input).is_some_and(shared_bytes)
                 || ids.rebound_sequences.contains(input)
                 || super::expr_type(offset, active, ids)? != BodyType::Scalar(ScalarType::I32)
             {
-                return Err(invalid("signed byte read requires its exact pin and shared byte borrow"));
+                return Err(invalid("signed byte call requires its exact pin and shared byte borrow"));
             }
             return Ok(result.clone());
         }

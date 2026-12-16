@@ -1112,11 +1112,41 @@ build inputs. Each build runs 1,029 independent length/count cases.
 Changed pins, altered overflow behavior, removed or changed Err arms,
 changed bounds and a false contract fail closed.
 
-The next real consumer `8dc9f7c8…` was submitted with all four active
-pins (capacity, layout, stride and read). Its `(ByteSlice, U8) -> Bool`
-body still stops at the unified ByteSlice frontend boundary. Its
-ordered pair of checked capacity outcomes, arrays and validation
-loops remain to be projected before the validator can publish.
+The real consumer `8dc9f7c8…` reaches the checked capacity tuple
+in the typed projector after projecting the slice length, upper bound
+and proof-required `USize` to `I32` conversion on the guarded path.
+The separate layout branch projects the shared input and checked
+count narrowing to the exact named layout provider. Its resolved
+body, signature, target, provided contract and both downstream
+pins are checked. The branch rejects the old implementation pin,
+a different contract, an exclusive loan and an uncast count.
+Its isolated branch projection has BodyHash
+`73fe79dd31b0f99c165284e5fac864904802cd22af47930ceeaab119938d702a`
+under the independently assembled AST witness.
+
+Cold File and SQLite O0/O3 verify the exact capacity and layout
+providers in VersionHash
+`f1d64ee9c70aae07b3f6d6dc8c87f9f655d3cd146f440cd1ef2689ba1fb77eb4`.
+Each build replays 1,029 layout cases and 1,289 pairs of capacity
+calls, including lengths 0 through 1285 and signed boundary controls. The frame-bound
+queries verify the header and four operand offsets after successful
+capacity/layout checks, and find counterexamples when the exact
+layout or count guard is omitted.
+
+The complete `(ByteSlice, U8) -> Bool` remains outside unified MCP
+admission. The projector needs to preserve eager left-to-right
+evaluation of both capacity calls and the ordered `(Ok(1), Ok(1))`
+and fallback arms. A short-circuit conjunction changes that
+evaluation. The remaining validator state, guarded opcode arms
+and loops still need whole-body proof, named-text replay and native
+execution. The partial projection adds no equivalent body to U018.
+
+The exact receiver validates each borrowed frame before calling
+renderer `bcf4453a…`. Conditional checks establish the record windows
+and the renderer's high hex digit after the validator's wide allocation
+guard. A 14-byte frame carrying capacity 4096 gives digit index 16
+without that guard. The renderer exposes an empty contract, so that
+caller-side evidence is insufficient for independent admission.
 
 ```sh
 RUSTUP_TOOLCHAIN=1.85.1 python3 -B draft/build/server/tests/unified_launch_arguments_e2e.py \

@@ -64,7 +64,7 @@ impl Lower<'_> {
             .ok_or_else(|| validation("missing direct callee row"))?;
         let declaration = self.package.function_signature(row).map_err(validation)?;
         if self.package.is_unified_profile() {
-            return self.unified_signed_read(call, implementation, required, operands, row, &declaration);
+            return self.unified_signed_byte_call(call, implementation, required, operands, row, &declaration);
         }
         if declaration.callable_kind() != llmlang_spg::CallableKind::Synchronous
             || declaration.typed.get("safety").is_some()
@@ -194,7 +194,7 @@ impl Lower<'_> {
         let reference = DirectCall { impl_hash: implementation.into(), required_contract_hash: required.into() };
         Ok(Some((AuthoredExpression::DirectCall { reference, signature, arguments }, result)))
     }
-    fn unified_signed_read(
+    fn unified_signed_byte_call(
         &mut self, call: &ExprCall, implementation: &str, required: &str, operands: &[&Expr],
         row: &serde_json::Value, declaration: &llmlang_spg::FunctionSignature,
     ) -> Result<Option<(AuthoredExpression, BodyType)>> {
@@ -214,27 +214,53 @@ impl Lower<'_> {
         }) {
             return Ok(None);
         }
-        if implementation != canonical::ACTIVE_BOOTSTRAP_SIGNED_READ
-            || required != canonical::BOOTSTRAP_LENGTH_CONTRACT
+        if required != canonical::BOOTSTRAP_LENGTH_CONTRACT
             || !matches!(kinds.as_array().map(Vec::as_slice),
                 Some([input, offset]) if input["type"] == "ByteSlice" && offset["type"] == "I32")
             || declaration.typed["result"] != "I32"
-            || unified_source::decode_row(self.package, row)?.body != llmlang_spg::named_function_text::signed_read_body()
         {
             return Err(validation("unsupported exact unified borrowed byte callee"));
         }
+        let exact_body = match implementation {
+            canonical::ACTIVE_BOOTSTRAP_SIGNED_READ =>
+                unified_source::decode_row(self.package, row)?.body == llmlang_spg::named_function_text::signed_read_body(),
+            canonical::ACTIVE_BOOTSTRAP_FRAME_LAYOUT =>
+                crate::frame_layout::checked_row(self.package, row)?.is_some(),
+            _ => false,
+        };
+        if !exact_body {
+            return Err(validation("unsupported exact unified borrowed byte callee"));
+        }
         let [input, offset] = operands else {
-            return Err(diagnostic(call.span(), "signed byte read requires two arguments"));
+            return Err(diagnostic(call.span(), "signed byte call requires two arguments"));
         };
         let Expr::Path(path) = unparenthesized(input) else {
-            return Err(diagnostic(input.span(), "signed byte read requires a shared byte binding"));
+            return Err(diagnostic(input.span(), "signed byte call requires a shared byte binding"));
         };
         let name = self.binding_path(path)?;
         let shared = canonical::parse_body_type_annotation("ByteSlice").map_err(validation)?;
         let signed = BodyType::Scalar(ScalarType::I32);
-        let (offset, offset_type) = self.expr(offset)?;
+        let (offset, offset_type) = match unparenthesized(offset) {
+            Expr::Cast(cast) if cast.attrs.is_empty()
+                && implementation == canonical::ACTIVE_BOOTSTRAP_FRAME_LAYOUT
+                && matches!(cast.ty.as_ref(), syn::Type::Path(path)
+                    if path.qself.is_none() && path.path.is_ident("I32")) =>
+            {
+                let (operand, ty) = self.expr(&cast.expr)?;
+                if ty != BodyType::Scalar(ScalarType::Usize) {
+                    return Err(diagnostic(cast.span(), "frame count narrowing requires USize"));
+                }
+                (AuthoredExpression::IntegerConversion {
+                    source: ScalarType::Usize,
+                    target: ScalarType::I32,
+                    mode: canonical::ConversionMode::Proof,
+                    operand: Box::new(operand),
+                }, signed.clone())
+            }
+            _ => self.expr(offset)?,
+        };
         if !self.slot(&name).is_some_and(|slot| slot.ty == shared) || offset_type != signed {
-            return Err(diagnostic(call.span(), "signed byte read requires a shared byte binding and I32 offset"));
+            return Err(diagnostic(call.span(), "signed byte call requires a shared byte binding and an I32 argument"));
         }
         let signature = DirectCallSignature::borrowed(vec![shared, signed.clone()], signed.clone())
             .map_err(validation)?;

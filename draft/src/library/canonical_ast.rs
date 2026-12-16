@@ -18,7 +18,7 @@ pub(crate) mod frame_layout;
 pub(crate) mod row_projector;
 pub(crate) mod direct_call;
 pub use direct_call::{
-    DirectCallSignature, ACTIVE_BOOTSTRAP_SIGNED_READ, ACTIVE_BOOTSTRAP_STRIDE, BOOTSTRAP_BYTE_ORDER, BOOTSTRAP_GUARD_OPERANDS,
+    DirectCallSignature, ACTIVE_BOOTSTRAP_FRAME_LAYOUT, ACTIVE_BOOTSTRAP_SIGNED_READ, ACTIVE_BOOTSTRAP_STRIDE, BOOTSTRAP_BYTE_ORDER, BOOTSTRAP_GUARD_OPERANDS,
     BOOTSTRAP_LENGTH_CONTRACT, BOOTSTRAP_LENGTH_FIELD,
 };
 pub(crate) mod package_call;

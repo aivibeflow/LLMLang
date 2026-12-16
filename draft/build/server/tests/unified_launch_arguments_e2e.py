@@ -337,6 +337,96 @@ def layout_identity(stride, read):
     )
 
 
+def check_validator_frame_bounds(source):
+    """Check the stock window and loop bounds using the three admitted helper bodies."""
+    compact = "".join(source.split())
+    clauses = (
+        "iflength>2_147_483_647{returnfalse;}", "letsize=lengthasI32;",
+        "9_i32,size),", "size,1284_i32),", "(Ok(1),Ok(1))=>(),_=>returnfalse",
+        "letcount=(length-4)/5;", "input,countasI32)!=1{returnfalse;}",
+        "whileindex<count{", "indexasI32)", "input,offsetasI32)",
+        "input[offset+1]", "input[offset+2]", "input[offset+3]", "input[offset+4]",
+        "first<index{kinds[first]}", "second<index{kinds[second]}",
+        "kinds[count-1]",
+    )
+    positions = [compact.index(clause) for clause in clauses]
+    assert positions == sorted(positions)
+    arithmetic = """
+(declare-const length Int)
+(declare-const index Int)
+(declare-const first Int)
+(declare-const second Int)
+(define-fun count () Int (div (- length 4) 5))
+(define-fun offset () Int (+ 4 (* 5 index)))
+(define-fun framed () Bool (and (<= 9 length 1284) (= length (+ 4 (* 5 count)))))
+(define-fun in-loop () Bool (and (<= 0 index) (< index count)))
+"""
+    cases = (
+        ("header-after-two-capacity-successes", "(<= 9 length 1284)",
+         "(and (< 3 length) (<= 0 length 2147483647) (<= 1 count 256))", "unsat"),
+        ("four-operand-bytes-after-layout-success", "(and framed in-loop)",
+         "(and (<= 0 offset (+ offset 4)) (< (+ offset 4) length) (<= offset 2147483647))", "unsat"),
+        ("last-kind-after-layout-success", "framed", "(<= 0 (- count 1) 255)", "unsat"),
+        ("prior-kind-lookups", "(and framed in-loop (<= 0 first) (<= 0 second))",
+         "(and (=> (< first index) (<= 0 first 255)) (=> (< second index) (<= 0 second 255)))", "unsat"),
+        ("capacity-does-not-imply-exact-layout", "(= length 10)",
+         "(= length (+ 4 (* 5 count)))", "sat"),
+        ("stride-count-guard-required", "(and (= count 257) (= index 256))",
+         "(<= index 255)", "sat"),
+    )
+    print(run_bound_queries([(name, f"{arithmetic}\n(assert {premise})\n(assert (not {goal}))", outcome)
+                             for name, premise, goal, outcome in cases]))
+
+
+def check_renderer_call_bounds(rows):
+    """Separate caller-established frame safety from the renderer's empty contract."""
+    validator = "".join(rows[VALIDATOR]["canonicalBody"].split())
+    renderer = "".join(rows[RENDERER]["canonicalBody"].split())
+    assert "letcapacity=first*256+second;ifcapacity==0||capacity>1285{returnfalse;}" in validator
+    assert "hex[length/256]" in renderer and "(firstasUsize)*256+(secondasUsize)" in renderer
+    assert "input[2]" in renderer and "input[3]" in renderer
+    assert "whilebyte_offset<=4{letbyte=input[offset+byte_offset]" in renderer
+    assert "offset+=5;index+=1;" in renderer
+    assert rows[RENDERER]["providedContractHash"] == EMPTY_CONTRACT
+
+    caller = rows[RUN_FRAME]["canonicalBody"]
+    calls = re.findall(r'call\s*\(\s*"([0-9a-f]{64})"\s*,\s*"([0-9a-f]{64})"\s*,\s*(\w+)', caller)
+    assert calls == [(pin, EMPTY_CONTRACT, view) for pin, view in (
+        (VALIDATOR, "helper_body"), (VALIDATOR, "caller_body"),
+        (RENDERER, "helper_body"), (RENDERER, "caller_body"),
+        (VALIDATOR, "bytes"), (RENDERER, "bytes"),
+    )]
+    # This frame is long enough but its wide allocation has capacity 4096.
+    # It reaches the renderer's high hex digit if validation is bypassed.
+    invalid = b"LSW\x00A\x10\x00\x00\x00c\x00\x00\x00\x00"
+    assert len(invalid) == 14
+    high_digit = int.from_bytes(invalid[5:7], "big") // 256
+    assert high_digit == 16
+    prelude = """
+(declare-const count Int)
+(declare-const index Int)
+(declare-const slot Int)
+(declare-const first Int)
+(declare-const second Int)
+(define-fun length () Int (+ 4 (* 5 count)))
+(define-fun offset () Int (+ 4 (* 5 index)))
+(define-fun capacity () Int (+ (* 256 first) second))
+"""
+    cases = (
+        ("renderer-header-after-validator", "(<= 1 count 256)", "(< 3 length)", "unsat"),
+        ("renderer-record-and-constant-after-validator",
+         "(and (<= 1 count 256) (<= 0 index) (< index count) (<= 1 slot 4))",
+         "(and (<= 4 offset) (< (+ offset slot) length) (<= (+ offset 5) length))", "unsat"),
+        ("renderer-digits-after-wide-capacity-guard", "(<= 1 capacity 1285)",
+         "(<= 0 (div capacity 256) 15)", "unsat"),
+        ("renderer-digits-without-wide-capacity-guard", "(and (= first 16) (= second 0))",
+         "(<= 0 (div capacity 256) 15)", "sat"),
+        ("direct-empty-renderer-input", "(= count 0)", "(<= 0 (- count 1) 255)", "sat"),
+    )
+    print(run_bound_queries([(name, f"{prelude}\n(assert {premise})\n(assert (not {claim}))", outcome)
+                             for name, premise, claim, outcome in cases]))
+
+
 def check_stock_layout_projection(server, work, launcher):
     rows = {row["implHash"]: row for row in json.loads((launcher / "functions.json").read_text())}
     signatures = {row["functionSignatureHash"]: row["functionSignatureContent"]
@@ -402,7 +492,7 @@ def check_stock_layout_projection(server, work, launcher):
             ("wrong-stride-pin", source.replace(staged["identities"]["stride"], pins["stride"]),
              "checked stride"),
             ("wrong-read-pin", source.replace(staged["identities"]["read"], pins["read"]),
-             "signed byte read"),
+             "signed byte call requires its exact pin"),
             ("changed-error", source.replace("Err(_) => return 0_i32", "Err(_) => return 1_i32"), None),
             ("lost-error", source.replace("Err(_) => return 0_i32,", ""), None),
             ("changed-bound", source.replace("count > 256_i32", "count > 257_i32"), None),
@@ -420,13 +510,20 @@ def check_stock_layout_projection(server, work, launcher):
         assert "exact empty provided contract" in error["message"], error
 
         staged = apply(client, staged, "exact-layout", [plain, *public_function(name, "layout", signature, source)])
+        pin = staged["identities"]["layout"]
+        capacity = rows["5209a0ce2db345ef13c44c84f1e1237b682b60036da2162b67f29a4a9338be90"]
+        staged = apply(client, staged, "validator-capacity", [
+            plain, *public_function(name, "capacity",
+                                    signatures[capacity["functionSignatureHash"]], capacity["canonicalBody"]),
+        ])
+        capacity_pin = staged["identities"]["capacity"]
+        assert capacity_pin == "1e7222ad99ceb96ed99a992df63c941a42c8d6f14cd0718c5ee3d677ba17ada7", capacity_pin
         report = verify(client, staged)["report"]["report"]
         proof, = (check for check in report["sequence_checks"] if check["kind"] == "checked_frame_layout")
-        assert proof["status"] == "VERIFIED" and proof["implementation_hash"] == staged["identities"]["layout"], report
+        assert proof["status"] == "VERIFIED" and proof["implementation_hash"] == pin, report
         assert {provider["callee_impl_hash"] for provider in proof["providers"]} == {leaves["stride"], leaves["read"]}
         package = publish(client, staged)
         graph = client.call("inspect_spg", {"package_name": name, "mode": "raw"})["tables"]
-        pin = staged["identities"]["layout"]
         stored = graph["functions"][pin]
         expected = layout_identity(leaves["stride"], leaves["read"])
         assert stored["bodyHash"] == expected and stored["canonicalTextVersion"] == 1, (stored, expected)
@@ -442,16 +539,13 @@ def check_stock_layout_projection(server, work, launcher):
                     for level in (0, 3)}
 
         validator = rows[VALIDATOR]
-        capacity = rows["5209a0ce2db345ef13c44c84f1e1237b682b60036da2162b67f29a4a9338be90"]
         validator_workspace = client.call("open_workspace", {"package_name": name})
-        validator_workspace = apply(client, validator_workspace, "validator-capacity", [
-            plain, public_function(name, "capacity",
-                                   signatures[capacity["functionSignatureHash"]], capacity["canonicalBody"])[0],
-        ])
+        check_validator_frame_bounds(validator["canonicalBody"])
+        check_renderer_call_bounds(rows)
         validator_source = re.sub(r"\bUsize\b", "USize", validator["canonicalBody"])
         for historical, active in ((pins["layout"], pin), (pins["stride"], leaves["stride"]),
                                    (pins["read"], leaves["read"]),
-                                   (capacity["implHash"], validator_workspace["identities"]["capacity"])):
+                                   (capacity["implHash"], capacity_pin)):
             assert historical in validator_source
             validator_source = validator_source.replace(historical, active)
         error = apply(client, validator_workspace, "exact-validator-dependencies", [
@@ -473,6 +567,7 @@ def check_stock_layout_projection(server, work, launcher):
                                                          "expected_build_inputs": receipt})
                 assert artifact["build_inputs"] == receipt
                 symbol = artifact["exports"][f"{name}.layout"]
+                capacity_symbol = artifact["exports"][f"{name}.capacity"]
                 run_native_witness(work, artifact, level, f"{backend}_checked_frame_layout", f"""
 fn main() {{
     let bytes: Vec<u8> = (0..1285).map(|i| (i * 17) as u8).collect();
@@ -485,10 +580,16 @@ fn main() {{
     for count in [i32::MIN, -1, 0, 257, i32::MAX] {{
         assert_eq!(llmlang_native::{symbol}(&bytes, count).unwrap(), 0);
     }}
+    for size in [i32::MIN, -1, i32::MAX].into_iter().chain(0..=1285) {{
+        let minimum = llmlang_native::{capacity_symbol}(9, size);
+        let maximum = llmlang_native::{capacity_symbol}(size, 1284);
+        assert_eq!(minimum.unwrap(), i32::from(size >= 9));
+        assert_eq!(maximum.unwrap(), i32::from(size <= 1284));
+    }}
 }}
 """)
     print(f"Published exact layout {pins['layout']} as {pin}, BodyHash {expected}, "
-          f"VersionHash {package['version_hash']}, 1029 cases per build")
+          f"VersionHash {package['version_hash']}, 1029 layout and 1289 paired capacity cases per build")
 
 
 def verify_frame_windows(source):

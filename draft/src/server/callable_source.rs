@@ -550,12 +550,16 @@ impl Lower<'_> {
                         }
                         Expr::Match(branch) if self.bootstrap_comparison =>
                             self.byte_boolean_match(branch),
-                        Expr::Cast(cast) if self.bootstrap_comparison =>
-                            match self.bootstrap_guarded_offset(cast, position.checked_sub(1)
-                                .and_then(|previous| source_items.get(previous)))? {
-                                Some(offset) => Ok(offset),
-                                None => self.expr(&init.expr),
-                            },
+                        Expr::Cast(cast) if self.bootstrap_comparison => {
+                            let previous = position.checked_sub(1).and_then(|index| source_items.get(index));
+                            if let Some(length) = self.guarded_frame_length(cast, previous)? {
+                                Ok(length)
+                            } else if let Some(offset) = self.bootstrap_guarded_offset(cast, previous)? {
+                                Ok(offset)
+                            } else {
+                                self.expr(&init.expr)
+                            }
+                        }
                         Expr::Lit(syn::ExprLit { attrs, lit: Lit::ByteStr(literal) })
                             if self.bootstrap_comparison && attrs.is_empty() && literal.suffix().is_empty()
                             && matches!(&local.pat, Pat::Ident(binding) if binding.mutability.is_none()) =>
@@ -1243,6 +1247,52 @@ impl Lower<'_> {
             None => Vec::new(),
         };
         Ok(AuthoredStatement::If { condition, then_branch, else_branch })
+    }
+
+    /// Project USize-to-I32 narrowing on the fallthrough from the stock
+    /// validator's upper-bound test. Both expressions read the same immutable
+    /// binding and the failing branch exits the enclosing function.
+    fn guarded_frame_length(
+        &self, cast: &syn::ExprCast, previous: Option<&Stmt>,
+    ) -> Result<Option<(AuthoredExpression, BodyType)>> {
+        use ScalarType::{I32, Usize};
+        if self.size_cast != "USize" || self.result != BodyType::Scalar(ScalarType::Bool) {
+            return Ok(None);
+        }
+        let Some(Stmt::Expr(Expr::If(guard), _)) = previous else { return Ok(None) };
+        let (Expr::Path(operand), syn::Type::Path(target), Expr::Binary(test)) =
+            (unparenthesized(&cast.expr), cast.ty.as_ref(), unparenthesized(&guard.cond))
+        else { return Ok(None) };
+        if !cast.attrs.is_empty() || !operand.attrs.is_empty() || target.qself.is_some()
+            || !target.path.is_ident("I32") || !guard.attrs.is_empty() || guard.else_branch.is_some()
+            || !test.attrs.is_empty() || !matches!(test.op, BinOp::Gt(_))
+        {
+            return Ok(None);
+        }
+        let (Expr::Path(tested), Expr::Lit(syn::ExprLit { attrs, lit: Lit::Int(limit) })) =
+            (unparenthesized(&test.left), unparenthesized(&test.right))
+        else { return Ok(None) };
+        let [Stmt::Expr(Expr::Return(ret), _)] = guard.then_branch.stmts.as_slice()
+        else { return Ok(None) };
+        if !tested.attrs.is_empty() || !attrs.is_empty() || !limit.suffix().is_empty()
+            || limit.base10_parse::<i32>().ok() != Some(i32::MAX)
+            || !ret.attrs.is_empty()
+            || !matches!(ret.expr.as_deref().map(unparenthesized),
+                Some(Expr::Lit(syn::ExprLit { attrs, lit: Lit::Bool(value) }))
+                    if attrs.is_empty() && !value.value)
+        {
+            return Ok(None);
+        }
+        let name = self.binding_path(operand)?;
+        if name != self.binding_path(tested)?
+            || !self.slot(&name).is_some_and(|slot| !slot.mutable && slot.ty == BodyType::Scalar(Usize))
+        {
+            return Ok(None);
+        }
+        Ok(Some((AuthoredExpression::IntegerConversion {
+            source: Usize, target: I32, mode: canonical::ConversionMode::Proof,
+            operand: Box::new(AuthoredExpression::Name(name)),
+        }, BodyType::Scalar(I32))))
     }
 
     /// Admit the historical I32 offset cast only on the fallthrough from
@@ -4139,6 +4189,145 @@ mod tests {
             assert_ne!(source, wrong);
             assert!(project(&wrong).is_err(), "{wrong}");
         }
+    }
+
+    #[test]
+    fn shipped_validator_projects_its_exact_active_layout_borrow() {
+        use llmlang_spg::canonical_ast::{
+            ACTIVE_BOOTSTRAP_FRAME_LAYOUT, ACTIVE_BOOTSTRAP_SIGNED_READ, ACTIVE_BOOTSTRAP_STRIDE,
+            BOOTSTRAP_LENGTH_CONTRACT,
+        };
+        let historical_layout = "5719c493aed854c2dff5b4cdd11f541cdacd00f8639f7f709dac159558f0f274";
+        let rows: Vec<Value> = serde_json::from_str(include_str!(
+            "../../packages/bootstrap_rust_compiller/functions.json"
+        )).unwrap();
+        let archived = |prefix: &str| rows.iter().find(|row| {
+            row["implHash"].as_str().unwrap().starts_with(prefix)
+        }).unwrap();
+        let mut package = fixture().package.as_unified_profile().unwrap();
+        let plain = BOOTSTRAP_LENGTH_CONTRACT;
+        package.tables.get_mut("contracts").unwrap().insert(plain.into(), json!({
+            "contract_hash": plain, "contract_kind": "function"
+        }));
+        let stage = |package: &mut Package, declaration: llmlang_spg::FunctionSignature,
+                     body: Value, text| {
+            let hash = package.stage_function_signature(&declaration.typed).unwrap();
+            let mut function = SemanticFunction::new(&hash, body, plain, "", "").unwrap();
+            function.named_text = text;
+            package.tables.get_mut("functions").unwrap()
+                .insert(function.impl_hash.clone(), function.to_row().unwrap());
+            function.impl_hash
+        };
+        for (prefix, parameters, pin) in [
+            ("40241c20", json!([{"name": "index", "type": "I32"}]), ACTIVE_BOOTSTRAP_STRIDE),
+            ("c9a88278", json!([{"name": "input", "type": "ByteSlice"},
+                                 {"name": "offset", "type": "I32"}]), ACTIVE_BOOTSTRAP_SIGNED_READ),
+        ] {
+            let declaration = signature(&json!({"parameters": parameters, "result": "I32"}));
+            let source = archived(prefix)["canonicalBody"].as_str().unwrap().replace("Usize", "USize");
+            let syntax: Block = syn::parse_str(&source).unwrap();
+            let text = llmlang_spg::named_function_text::NamedFunctionText::from_source_tokens(
+                syntax.to_token_stream(),
+            ).unwrap();
+            let body = if pin == ACTIVE_BOOTSTRAP_SIGNED_READ {
+                llmlang_spg::named_function_text::signed_read_body()
+            } else {
+                project_named_byte_body(&package, declaration.clone(), &syntax).unwrap()
+            };
+            let envelope = canonical::AstEnvelope { encoding_version: 1, body };
+            assert_eq!(stage(&mut package, declaration, serde_json::to_value(envelope).unwrap(), Some(text)), pin);
+        }
+        let declaration = signature(&json!({
+            "parameters": [{"name": "input", "type": "ByteSlice"}, {"name": "count", "type": "I32"}],
+            "result": "I32",
+        }));
+        let layout = archived(historical_layout)["canonicalBody"].as_str().unwrap()
+            .replace(archived("40241c20")["implHash"].as_str().unwrap(), ACTIVE_BOOTSTRAP_STRIDE)
+            .replace(archived("c9a88278")["implHash"].as_str().unwrap(), ACTIVE_BOOTSTRAP_SIGNED_READ);
+        let syntax: Block = syn::parse_str(&layout).unwrap();
+        let text = llmlang_spg::named_function_text::NamedFunctionText::from_frame_layout(
+            syntax.to_token_stream(), &declaration,
+        ).unwrap().unwrap();
+        let (envelope, _) = text.frame_layout_body().unwrap().unwrap();
+        assert_eq!(stage(&mut package, declaration, serde_json::to_value(envelope).unwrap(), Some(text)),
+                   ACTIVE_BOOTSTRAP_FRAME_LAYOUT);
+
+        let shipped = archived("8dc9f7c8")["canonicalBody"].as_str().unwrap();
+        let validator = signature(&json!({
+            "parameters": [{"name": "input", "type": "ByteSlice"}, {"name": "callee_arity", "type": "U8"}],
+            "result": "Bool",
+        }));
+        let prefix = shipped.split_once("    match (").unwrap().0;
+        let prefix = format!("{prefix} return size == 9_i32; }}");
+        let project_validator = |source: &str| project_named_byte_body(
+            &package, validator.clone(), &syn::parse_str(source).unwrap(),
+        );
+        let projected = project_validator(&prefix).unwrap();
+        assert!(matches!(&projected.statements[2], Statement::Let {
+            initializer: Expression::IntegerConversion {
+                source: ScalarType::Usize, target: ScalarType::I32,
+                mode: canonical::ConversionMode::Proof, operand,
+            }, ..
+        } if **operand == Expression::Binding { id: 2 }));
+        for wrong in [
+            prefix.replace("2_147_483_647", "2_147_483_648"),
+            prefix.replace("return false;", "let unused = false;"),
+            prefix.replace("let length", "let mut length"),
+        ] {
+            assert_ne!(prefix, wrong);
+            assert!(project_validator(&wrong).is_err(), "{wrong}");
+        }
+        assert!(project_validator(&shipped.replace("Usize", "USize")).unwrap_err().message
+            .contains("general match statements are outside"), "the first unsupported statement is the tuple outcome match");
+        let call = shipped.lines().find(|line| line.contains(historical_layout)).unwrap();
+        let guard = format!("{{ {call} return false; }} return true; }}")
+            .replace(historical_layout, ACTIVE_BOOTSTRAP_FRAME_LAYOUT);
+        let context = signature(&json!({
+            "parameters": [{"name": "input", "type": "ByteSlice"}, {"name": "count", "type": "USize"}],
+            "result": "Bool",
+        }));
+        let project = |package: &Package, text: &str| project_named_byte_body(
+            package, context.clone(), &syn::parse_str(text).unwrap(),
+        );
+        let actual = project(&package, &guard).unwrap();
+        let shared = canonical::parse_body_type_annotation("ByteSlice").unwrap();
+        let expected = json!({"encoding_version": 1, "body": {
+            "parameters": [shared.clone(), BodyType::Scalar(ScalarType::Usize)],
+            "result": "bool",
+            "statements": [
+                {"kind": "if", "condition": {"kind": "compare", "operator": "not_equal", "left": {
+                    "kind": "direct_call",
+                    "reference": {"impl_hash": ACTIVE_BOOTSTRAP_FRAME_LAYOUT, "required_contract_hash": plain},
+                    "signature": {"parameters": [shared, "i32"],
+                                  "argument_roles": ["shared", "value"], "result": "i32"},
+                    "arguments": [{"kind": "binding", "id": 0}, {"kind": "integer_conversion",
+                       "source": "usize", "target": "i32", "mode": "proof", "operand": {"kind": "binding", "id": 1}}]
+                }, "right": {"kind": "integer", "ty": "i32", "value": "1"}},
+                "then_branch": [{"kind": "return", "value": {"kind": "bool", "value": false}}],
+                "else_branch": []},
+                {"kind": "return", "value": {"kind": "bool", "value": true}}
+            ]
+        }});
+        let envelope = canonical::AstEnvelope { encoding_version: 1, body: actual };
+        let actual = serde_json::to_value(&envelope).unwrap();
+        assert_eq!(actual, expected);
+        // Independent SHA-256 of the sorted AST assembled in this assertion.
+        assert_eq!(llmlang_spg::semantic_identity::body_hash(&actual).unwrap(),
+                   "73fe79dd31b0f99c165284e5fac864904802cd22af47930ceeaab119938d702a");
+
+        for wrong in [
+            guard.replace(ACTIVE_BOOTSTRAP_FRAME_LAYOUT, historical_layout),
+            guard.replace(plain, CONTRACT),
+            guard.replace("input, count as I32", "input, count"),
+            guard.replace("input, count as I32", "&mut input[..], count as I32"),
+        ] {
+            assert_ne!(guard, wrong);
+            assert!(project(&package, &wrong).is_err(), "{wrong}");
+        }
+        package.tables.get_mut("functions").unwrap()
+            .get_mut(ACTIVE_BOOTSTRAP_FRAME_LAYOUT).unwrap().as_object_mut().unwrap()
+            .remove("named_text");
+        assert!(project(&package, &guard).is_err());
     }
 
     #[test]
