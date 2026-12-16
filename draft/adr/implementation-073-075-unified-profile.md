@@ -396,7 +396,10 @@ body uses its verified Linux x86-64 SysV layout identity. The two locals
 must move distinct parameters and the corresponding constructor must
 consume the declared payload on each branch. This path requires an empty
 provided contract. Resource-bearing records require verified cleanup
-before they can use this form.
+before they can use this form. For ordinary unified Linux x86-64 record
+layouts, a field pinned to an ADR-066 unit-only enum has the geometry of
+its U32 discriminant. Admission rederives that geometry from the exact
+enum declaration. The C ABI continues to reject enum fields by value.
 
 Relationships: section 4.8.
 

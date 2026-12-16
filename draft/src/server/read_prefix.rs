@@ -165,12 +165,12 @@ fn prove(
     }
 
     // A one-byte read for a two-byte request reaches a store in the suffix.
-    let value = suffix_store(body.stmts.get(6)?)?;
+    let value = suffix_store(body.stmts.get(6)?, package.is_unified_profile())?;
     body.stmts.remove(6);
     (body.to_token_stream().to_string() == expected).then_some(Proof::WritesSuffix { value })
 }
 
-fn suffix_store(statement: &Stmt) -> Option<u8> {
+fn suffix_store(statement: &Stmt, unified: bool) -> Option<u8> {
     let Stmt::Expr(Expr::If(guard), _) = statement else {
         return None;
     };
@@ -186,8 +186,9 @@ fn suffix_store(statement: &Stmt) -> Option<u8> {
     if !literal.attrs.is_empty() || !matches!(value.suffix(), "" | "u8") {
         return None;
     }
+    let index: syn::Ident = if unified { parse_quote!(USize) } else { parse_quote!(Usize) };
     let expected: Stmt = parse_quote! {
-        if result < count as I64 { dst[result as Usize] = #value; }
+        if result < count as I64 { dst[result as #index] = #value; }
     };
     if statement.to_token_stream().to_string() != expected.to_token_stream().to_string() {
         return None;

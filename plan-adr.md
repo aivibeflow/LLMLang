@@ -90,11 +90,11 @@ five rows below track the gap between component evidence and those witnesses.
 
 | Batch 1 | Component evidence | Remaining integration gate |
 | --- | --- | --- |
-| 1. Generic bodies, exact calls, `Vector<T>` and `Unit` | Both original vector providers and the complete Linux `747fc026` prefix rewrite pass unified publication, ordered sequence proof and native execution at O0/O3. The shipped three whole-block SIMD stores retain their exact Unit signatures and contracts. The hosted historical-format launcher reproduces all 34 compiler-owned definitions from Git. | The unified projector and its eight direct dependencies publish. The selected unified `run_frame` provider and remaining stock launcher continuation are still required for unified Stage 2. |
-| 2. Arrays, byte literals, ranges, indexed reads and exclusive writes | Bounded shared slices and open suffixes have a dominating bounds check. The shipped shared `stdlib.first_byte` read and exclusive `stdlib.append_byte` write have separate sequence proofs. The write preserves every other byte and leaves an exhausted buffer unchanged. The unified operand guard proves all four writes through its exclusive byte-slice parameter. | The original projector's suffix reaches the exact generic append pin. Its remaining view, indexed exclusive writes and array forms must be verified in the owning bodies. |
-| 3. Matches, destructuring, assignment and loops | The canonical while validator can rederive `high - low` for the midpoint update on both continuing edges. Raw measure and nonprogress mutations fail closed. Three historical byte-match subtrees preserve their ordered inclusive intervals and exact fallback. The unified token scanner and operand guard publish their named matches and measured loops. | The two full `bootstrap_spg_framing` searches still require the pinned comparator and the exclusive status write. The complete indexed row-projector loops need bounds and exact call verification. |
+| 1. Generic bodies, exact calls, `Vector<T>` and `Unit` | Both original vector providers and the complete Linux `747fc026` prefix rewrite pass unified publication, ordered sequence proof and native execution at O0/O3. The shipped three whole-block SIMD stores retain their exact Unit signatures and contracts. The hosted historical-format launcher reproduces all 34 compiler-owned definitions from Git. The unified projector and its eight direct dependencies publish. | The selected unified `run_frame` provider and remaining stock launcher continuation are still required for unified Stage 2. |
+| 2. Arrays, byte literals, ranges, indexed reads and exclusive writes | Bounded shared slices and open suffixes have a dominating bounds check. The shipped shared `stdlib.first_byte` read and exclusive `stdlib.append_byte` write have separate sequence proofs. The write preserves every other byte and leaves an exhausted buffer unchanged. The unified operand guard proves all four writes through its exclusive byte-slice parameter. The full projector reaches the exact generic append pin and retains its eight call proofs. | The shipped launcher still needs the checked exclusive receive buffer and the exact shared frame windows in its real transfer path. |
+| 3. Matches, destructuring, assignment and loops | The canonical while validator can rederive `high - low` for the midpoint update on both continuing edges. Raw measure and nonprogress mutations fail closed. Three historical byte-match subtrees preserve their ordered inclusive intervals and exact fallback. The unified token scanner and operand guard publish their named matches and measured loops. | The two full `bootstrap_spg_framing` searches still require the pinned comparator and the exclusive status write. The real launcher needs the transfer loop and outcome branches across the resource calls. |
 | 4. Linux read/write | I64 and the target-scoped raw primitive remain the existing accepted pieces. The shipped consumer and dependent buffer checks have separate historical evidence. | The ordinary unified frontend projects both exact dependent bodies and reaches the ADR-059 catalog gate. The exact re-keyed adapter facts and buffer proof must precede authoritative publication and restore. See [the admission alternatives](#linux-io-admission-decision-and-remaining-criteria-124-126-127). |
-| 5. Structures, layout, resources, Option/Result, `?` and exact nonscalar calls | The shipped `stdlib.first_byte` publishes with its existing contract, the active `Option<USize>` spelling and proof of first match or absence. The operand guard retains the exact local nonscalar scanner obligation through a cold restore. | Plain owned record results use exact host layouts and verified Ok/Err moves. The shipped File and TransferError need exact enum-valued field layouts and the verified resource cleanup path. The shipped read body requires an active exact syscalls pin. |
+| 5. Structures, layout, resources, Option/Result, `?` and exact nonscalar calls | The shipped `stdlib.first_byte` publishes with its existing contract, the active `Option<USize>` spelling and proof of first match or absence. The operand guard retains the exact local nonscalar scanner obligation through a cold restore. Plain owned record results use exact host layouts and verified Ok/Err moves. The shipped File and TransferError have independently checked enum-field layouts. | The File outcome still requires a verified resource cleanup path. The shipped read body requires an active exact syscalls pin. |
 
 The [stdlib byte-sequence replay](draft/build/server/tests/unified_stdlib_byte_sequence_e2e.py)
 selects the exact two source bindings from `stdlib@0.9.42`, keeps their
@@ -1070,9 +1070,22 @@ still require the approved ADR-059 catalog.
 The same test publishes a separate move-only plain record `Result` with
 exact declaration and Linux x86-64 layout pins. It restores the named
 body and checks both outcome payloads on File/SQLite at O0/O3. Wrong
-type, constructor, owner and reused parameter fail closed. The shipped
-File and TransferError layouts stop at their enum-valued fields; a File
-move also requires its verified resource cleanup path.
+type, constructor, owner and reused parameter fail closed. The same
+authoring tool derives the exact Linux File layout (8 bytes, offsets 0/4)
+and TransferError layout (16 bytes, offsets 0/8) from their exact unit
+enum fields. An independent calculation checks both LayoutHash and
+TypeHash. The TypeHashes are
+`570cadae3a9711b4677ca15f34378d01ef68dba2f7cec3e45049b784795c9e57`
+and `ca4245abfffea4302f6662b5f128f2a00bc919e41f678732a5cb77ff37917fd6`. Explicit byte-order changes to the enum fields and payload-enum
+layouts in this subset are refused. A File move still requires its
+verified resource cleanup path. The shipped Linux cleanup
+`stdlib.File.dispose` (`c5a8150d…`) calls `resource::release` on its
+receiver with the exact `syscalls.close` provider `f110cded…`. The
+release check requires the recorded Linux syscall 3, raw primitive pin
+and descriptor-closing effect. Historical boundary `83e947b8…` records
+these facts under the existing exact identities. The two proposed
+read/write catalog entries do not cover this cleanup edge.
+[Historical syscall rules](draft/packages/syscalls/contract_rules.json)
 
 | Unified prototype | InterfaceHash | FunctionSignatureHash |
 | --- | --- | --- |
@@ -1081,9 +1094,10 @@ move also requires its verified resource cleanup path.
 | `stdlib.io.stdout` | `ea116a2333f25d735a6ad66630855490f9d9b548c77e8f1df3b4f91c5093fb5f` | `2d2d20145503bf32f9de402c99a0e1d887fb3662acd1d03f5aade188ed593046` |
 | `stdlib.io.write_all` | `4a2b6245b65d3e47af6882ceadd52f9a1b540a1e4c3e5713ade058dbf5783ccd` | `74e1970aaa67a7dca7c6c971f4b819be5006daa32be49c329395f199ee13c374` |
 
-Authoring the four original bodies reaches the same structural result
-boundary (`missing function result`). The workspace retains the interface
-declarations and contains no bodies or bindings. A fresh verification
+Authoring the original read body reaches the exact syscalls version
+requirement. The three other bodies reach the structural Result frontend
+and stop at unsupported resource outcome forms. The workspace retains
+all four interface declarations without executable bindings. A fresh verification
 replays the historical `read_writes_prefix(dst)` body and refinement
 checks under the exact historical Linux read assumption. The write loop
 has a separate conditional suffix/progress check and an oversized-count

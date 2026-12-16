@@ -5,7 +5,8 @@ use llmlang_spg::{
     parse_authored_function_signature_with_constants, Package,
 };
 use llmlang_spg::structure_layout::{
-    admit_exact_structure_rows, exact_declaration_row, ByteOrder, ExactLayout, TargetAbiProfile,
+    admit_exact_structure_rows, admit_unified_structure_rows, exact_declaration_row, unit_enum_geometry,
+    ByteOrder, ExactLayout, TargetAbiProfile,
 };
 use proc_macro2::{TokenStream, TokenTree};
 use quote::{format_ident, quote, ToTokens};
@@ -1312,7 +1313,12 @@ pub(super) fn exact_layouts(package: &Package, dependencies: &[&llmlang_spg::Tab
             }
         }
     }
-    admit_exact_structure_rows(&linked.tables).map_err(crate::validation)
+    let admit = if package.is_unified_profile() {
+        admit_unified_structure_rows
+    } else {
+        admit_exact_structure_rows
+    };
+    admit(&linked.tables).map_err(crate::validation)
 }
 
 impl Locals {
@@ -2281,9 +2287,17 @@ fn put(
                     return Err(invalid(format!("duplicate layout field {}", field.name)));
                 }
             }
-            let layout = ExactLayout::derive_record(
+            let layout = ExactLayout::derive_record_with_enums(
                 &pin, &declaration, target_abi_profile.clone(),
                 serde_json::from_value(Value::Object(field_options))?, |hash| layouts.get(hash),
+                |hash| {
+                    if !package.is_unified_profile() {
+                        return Ok(None);
+                    }
+                    std::iter::once(&package.tables).chain(dependencies.iter().copied())
+                        .find_map(|tables| tables["constants"].get(hash))
+                        .map(|row| unit_enum_geometry(hash, row)).transpose()
+                },
             ).map_err(crate::validation)?;
             let key = layout.layout_hash().to_owned();
             insert_row(package, "structure_layouts", &key, json!(layout))?;

@@ -3,8 +3,8 @@
 //! The legacy package graph does not read or write these identities.
 
 use super::c_abi::{record_layout, RecordLayout, LINUX_X86_64_C_ABI};
-use super::structure::{exact_digest, Declaration, MemberType};
-use super::{c_scalar_type, invalid, Result, Tables};
+use super::{c_scalar_type, constant, invalid, Result, Tables};
+use super::structure::{exact_digest, variant_layout, Declaration, MemberType};
 use serde::de::{MapAccess, Visitor};
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::{json, Value};
@@ -133,6 +133,20 @@ impl ExactLayout {
         options: FieldLayouts,
         resolve_nested: impl Fn(&str) -> Option<&'a Self>,
     ) -> Result<Self> {
+        Self::derive_record_with_enums(struct_impl_hash, declaration, profile, options,
+            resolve_nested, |_| Ok(None))
+    }
+
+    /// Ordinary unified records may carry ADR-066 enum fields. A resolver
+    /// must verify and derive the exact nominal enum row for the field.
+    pub fn derive_record_with_enums<'a>(
+        struct_impl_hash: &str,
+        declaration: &Declaration,
+        profile: TargetAbiProfile,
+        options: FieldLayouts,
+        resolve_nested: impl Fn(&str) -> Option<&'a Self>,
+        resolve_enum: impl Fn(&str) -> Result<Option<RecordLayout>>,
+    ) -> Result<Self> {
         if !exact_digest(struct_impl_hash) {
             return Err(invalid(
                 "exact layout requires a structure declaration digest",
@@ -190,10 +204,14 @@ impl ExactLayout {
                     let geometry = nested.geometry();
                     (geometry.size, geometry.alignment)
                 }
-                MemberType::Constant { .. } => {
-                    return Err(invalid(format!(
+                MemberType::Constant { constant_hash } => {
+                    if field.layout_hash.is_some() {
+                        return Err(invalid(format!("enum field {name} cannot select a nested layout")));
+                    }
+                    let geometry = resolve_enum(constant_hash)?.ok_or_else(|| invalid(format!(
                         "field {name} requires an unsupported exact layout member type"
-                    )));
+                    )))?;
+                    (geometry.size, geometry.alignment)
                 }
             };
             dimensions.push(dimension);
@@ -367,6 +385,26 @@ fn validate_static_initializer(
 /// contracts, constants and versions. Independent layouts of a declaration
 /// may coexist here. Apply the one-layout rule to the selected build roots.
 pub fn admit_exact_structure_rows(tables: &Tables) -> Result<BTreeMap<String, ExactLayout>> {
+    admit_structure_rows(tables, false)
+}
+
+pub fn admit_unified_structure_rows(tables: &Tables) -> Result<BTreeMap<String, ExactLayout>> {
+    admit_structure_rows(tables, true)
+}
+
+pub fn unit_enum_geometry(pin: &str, row: &Value) -> Result<RecordLayout> {
+    let name = row["name"].as_str().ok_or_else(|| invalid("missing enum layout name"))?;
+    let declaration = &row["canonical_declaration"];
+    constant::validate_row(pin, name, declaration)?;
+    match serde_json::from_value(declaration.clone())? {
+        constant::Declaration::Enum { variants, .. } if variants.iter().all(|variant| variant.payload.is_empty()) => {
+            variant_layout(&variants)
+        }
+        _ => Err(invalid("exact unified record fields currently require a unit-only enum")),
+    }
+}
+
+fn admit_structure_rows(tables: &Tables, unit_enums: bool) -> Result<BTreeMap<String, ExactLayout>> {
     let table = |name| {
         tables
             .get(name)
@@ -465,12 +503,17 @@ pub fn admit_exact_structure_rows(tables: &Tables) -> Result<BTreeMap<String, Ex
                 "missing exact structure declaration {struct_impl_hash}"
             ))
         })?;
-        let layout = ExactLayout::derive_record(
+        let layout = ExactLayout::derive_record_with_enums(
             struct_impl_hash,
             declaration,
             serde_json::from_value(row["target_abi_profile"].clone())?,
             options[hash].clone(),
             |pin| layouts.get(pin),
+            |pin| if unit_enums {
+                constants.get(pin).map(|row| unit_enum_geometry(pin, row)).transpose()
+            } else {
+                Ok(None)
+            },
         )?;
         if layout.layout_hash != hash || serde_json::to_value(&layout)? != *row {
             return Err(invalid(format!(

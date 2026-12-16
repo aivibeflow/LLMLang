@@ -959,7 +959,11 @@ impl Graph {
         // edition (specification section 4.7): admit its layouts.
         let exact_tables = if self.unified || self.manifest.language_version == super::EXACT_LAYOUTS_LANGUAGE_VERSION {
             let tables = self.exact_structure_tables()?;
-            self.exact_structure_layouts = super::structure_layout::admit_exact_structure_rows(&tables)?;
+            self.exact_structure_layouts = if self.unified {
+                super::structure_layout::admit_unified_structure_rows(&tables)?
+            } else {
+                super::structure_layout::admit_exact_structure_rows(&tables)?
+            };
             tables
         } else {
             super::Tables::new()
@@ -1391,7 +1395,7 @@ impl Graph {
                 // rows are the version keys the stamped structure bindings
                 // resolve against.
                 Row::Version(_) | Row::SelectedVersion(_) | Row::Contract(_) => Value::Null,
-                Row::Constant(row) => json!({"canonical_declaration": row.canonical_declaration}),
+                Row::Constant(row) => json!({"name": row.name, "canonical_declaration": row.canonical_declaration}),
                 _ => continue,
             };
             tables.get_mut(object.table).expect("exact admission table").insert(object.storage_key.clone(), value);

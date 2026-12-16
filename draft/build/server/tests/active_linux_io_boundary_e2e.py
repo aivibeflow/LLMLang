@@ -2,6 +2,8 @@
 
 import argparse
 import errno
+from hashlib import sha256
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -71,12 +73,47 @@ def stage_launcher_io(client, historical):
     workspace = apply(client, workspace, "io-resources", operations)
     pins = {LINUX_FILE: workspace["identities"]["File"], TRANSFER_ERROR: workspace["identities"]["TransferError"]}
     assert all(prior != active for prior, active in pins.items())
-    for name, pin in pins.items():
-        refused = apply(client, workspace, f"enum-member-layout-{name}", [{
-            "op": "put_structure_layout", "id": "layout", "structure": pin,
-            "target_abi_profile": {"abi": "linux-x86_64-sysv", "version": 1}, "fields": [],
+    abi = {"abi": "linux-x86_64-sysv", "version": 1}
+    file_offsets = {"field_offsets": [0, 4], "size": 8, "alignment": 4, "internal_padding": [],
+                    "trailing_padding": 0, "array_stride": 8}
+    transfer_offsets = {"field_offsets": [0, 8], "size": 16, "alignment": 8,
+                        "internal_padding": [{"offset": 4, "size": 4}],
+                        "trailing_padding": 0, "array_stride": 16}
+
+    def layout_identity(domain, material):
+        payload = json.dumps(material, sort_keys=True, separators=(",", ":")).encode()
+        return sha256(domain.encode() + b"\0" + payload).hexdigest()
+
+    layouts = {}
+    for name, pin, geometry in (("File", pins[LINUX_FILE], file_offsets),
+                                ("TransferError", pins[TRANSFER_ERROR], transfer_offsets)):
+        layout = layout_identity("llmlang-structure-layout/v2", [pin, abi, geometry])
+        record_type = layout_identity("llmlang-structure-type/v3", [layout])
+        workspace = apply(client, workspace, f"exact-{name}-layout", [
+            {"op": "put_structure_layout", "id": "layout", "structure": pin,
+             "target_abi_profile": abi, "fields": []},
+            {"op": "put_structure_type", "id": "record_type", "layout": local("layout")},
+        ])
+        assert workspace["identities"] == {"layout": layout, "record_type": record_type}, workspace
+        layouts[pin] = record_type
+        enum_field = "access" if name == "File" else "cause"
+        refused = apply(client, workspace, f"enum-member-order-{name}", [{
+            "op": "put_structure_layout", "id": "layout", "structure": pin, "target_abi_profile": abi,
+            "fields": [{"name": enum_field, "options": [{"byte_order": "be"}]}],
         }], succeeds=False)
-        assert "unsupported exact layout member type" in refused["message"], refused
+        assert "does not support a byte order" in refused["message"], refused
+    read_outcome = next(row["constantHash"] for row in enums if row["name"] == "stdlib.ReadOutcome")
+    workspace = apply(client, workspace, "payload-enum-record", [{
+        "op": "put_structure", "id": "record", "name": "stdlib.PayloadControl",
+        "fields": [{"name": "outcome", "type": {"constant_hash": read_outcome}}],
+        "parents": [], "copy_policy": "copyable",
+    }])
+    refused = apply(client, workspace, "payload-enum-geometry", [{
+        "op": "put_structure_layout", "id": "layout", "structure": workspace["identities"]["record"],
+        "target_abi_profile": abi, "fields": [],
+    }], succeeds=False)
+    assert "unit-only enum" in refused["message"], refused
+    print(f"Exact Linux File / TransferError types from independent ADR-066 geometry: {layouts}")
 
     protos = {}
     for name, pin in LINUX_IO.items():
@@ -120,6 +157,13 @@ def stage_launcher_io(client, historical):
                 "provided_contract": contract, "arch": "x86_64", "os": "linux",
             }], succeeds=False)
             assert "exact resource and outcome branches" in bad["message"], bad
+            tail = body.rindex("Ok (")
+            suffix = body[:tail] + "if result < count as I64 { dst[result as USize] = 7u8; } " + body[tail:]
+            bad = apply(client, workspace, "read-falsified-prefix", [{
+                "op": "put_function", "id": name, "signature": signature, "canonical_body": suffix,
+                "provided_contract": contract, "arch": "x86_64", "os": "linux",
+            }], succeeds=False)
+            assert "writes outside the successfully transferred prefix" in bad["message"], bad
         else:
             assert refusal["code"] == "ValidationFailed" and "unsupported structural Result body" in refusal["message"], refusal
         protos[name] = {"interface": staged_pin, "signature": signature_pin, "contract": contract}
@@ -128,7 +172,8 @@ def stage_launcher_io(client, historical):
     graph = client.call("inspect_spg", {"workspace_id": workspace["workspace_id"], "mode": "raw"})["tables"]
     assert current["revision"] == workspace["revision"] and not current["exports"]
     assert not graph["functions"] and not graph["bindings"]
-    signature, body = record_choice(pins[LINUX_FILE], pins[TRANSFER_ERROR])
+    signature, body = record_choice(pins[LINUX_FILE], pins[TRANSFER_ERROR],
+                                             (layouts[pins[LINUX_FILE]], layouts[pins[TRANSFER_ERROR]]))
     refused = apply(client, workspace, "owned-file-missing-cleanup", [{
         "op": "put_function", "id": "choose_file", "signature": signature, "canonical_body": body,
         "provided_contract": protos["stdin"]["contract"], "arch": "x86_64", "os": "linux",
@@ -200,10 +245,18 @@ def check_structural_result(server, work):
     name = "record_outcome"
     with session(server, work / "author") as client:
         workspace = create(client, name)
+        workspace = apply(client, workspace, "failure-kind", [{
+            "op": "put_enum", "id": "cause", "name": f"{name}.Cause", "copy_policy": "copyable",
+            "variants": [{"name": "Interrupted", "payload": []}, {"name": "WriteZero", "payload": []}],
+        }])
+        cause = workspace["identities"]["cause"]
         declarations = [
-            {"op": "put_structure", "id": kind, "name": f"{name}.{kind}",
-             "fields": [{"name": field, "type": ty}], "parents": [], "copy_policy": "forbidden"}
-            for kind, field, ty in (("Owner", "token", "I32"), ("Failure", "transferred", "U64"))
+            {"op": "put_structure", "id": "Owner", "name": f"{name}.Owner",
+             "fields": [{"name": "token", "type": "I32"}], "parents": [], "copy_policy": "forbidden"},
+            {"op": "put_structure", "id": "Failure", "name": f"{name}.Failure",
+             "fields": [{"name": "cause", "type": {"constant_hash": cause}},
+                        {"name": "transferred", "type": "U64"}],
+             "parents": [], "copy_policy": "forbidden"},
         ]
         workspace = apply(client, workspace, "owned-declarations", declarations)
         owner, failure = (workspace["identities"][kind] for kind in ("Owner", "Failure"))
@@ -258,12 +311,14 @@ def check_structural_result(server, work):
                 symbol = built["exports"][f"{name}.choose"]
                 test = work / f"{backend}-{level}.rs"
                 test.write_text(f"""
-use library::{{Record_{owner} as Owner, Record_{failure} as Failure}};
+use library::{{Record_{owner} as Owner, Record_{failure} as Failure, Constant_{cause} as Cause}};
 fn main() {{
-    let result = library::{symbol}(true, Owner {{ token: 17 }}, Failure {{ transferred: 9 }});
+    let result = library::{symbol}(true, Owner {{ token: 17 }}, Failure {{ cause: Cause::Interrupted, transferred: 9 }});
     assert_eq!(result.ok().unwrap().token, 17);
-    let result = library::{symbol}(false, Owner {{ token: 21 }}, Failure {{ transferred: 19 }});
-    assert_eq!(result.err().unwrap().transferred, 19);
+    let result = library::{symbol}(false, Owner {{ token: 21 }}, Failure {{ cause: Cause::WriteZero, transferred: 19 }});
+    let failure = result.err().unwrap();
+    assert_eq!(failure.transferred, 19);
+    assert_eq!(failure.cause, Cause::WriteZero);
 }}
 """)
                 executable = test.with_suffix("")

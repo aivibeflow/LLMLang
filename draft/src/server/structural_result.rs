@@ -1,8 +1,11 @@
 //! Resolve a named structural Result and lower its checked record moves.
 use super::{changes, native, native_constant, native_record, validation, Package, Result};
 use llmlang_spg::{
-    canonical_ast::BodyType, constant::Declaration as Constant,
-    named_function_text::NamedFunctionText, structure_layout::ExactLayout, FunctionSignature,
+    canonical_ast::BodyType,
+    constant::Declaration as Constant,
+    named_function_text::NamedFunctionText,
+    structure_layout::{unit_enum_geometry, ExactLayout},
+    FunctionSignature,
 };
 use serde_json::Value;
 use std::collections::BTreeMap;
@@ -97,12 +100,18 @@ pub(super) fn check_moves(
                 "structural Result requires the Linux x86-64 SysV layout",
             ));
         }
-        let host = ExactLayout::derive_record(
+        let host = ExactLayout::derive_record_with_enums(
             pin,
             &declaration,
             layout.target_abi_profile().clone(),
             Default::default(),
             |_| None,
+            |pin| {
+                package.tables["constants"]
+                    .get(pin)
+                    .map(|row| unit_enum_geometry(pin, row))
+                    .transpose()
+            },
         )
         .map_err(validation)?;
         if layout != &host || layout.type_hash().map_err(validation)? != *type_hash {
