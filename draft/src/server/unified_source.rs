@@ -498,8 +498,10 @@ fn expression(expr: &Expression, parameters: &[String]) -> Result<Value> {
             json!(["bin", arithmetic(operator), expression(left, parameters)?,
                 expression(right, parameters)?])
         }
-        Expression::DirectCall { signature: DirectCallSignature::Borrowed { .. } | DirectCallSignature::Checked { .. }, .. } =>
-            return Err(unsupported("borrowed or observed checked direct_call")),
+        Expression::DirectCall { signature: DirectCallSignature::Borrowed { .. }, .. } =>
+            return Err(unsupported("borrowed direct_call")),
+        Expression::DirectCall { signature: DirectCallSignature::Checked { .. }, .. } =>
+            return Err(unsupported("observed checked direct_call")),
         Expression::DirectCall { reference, arguments, .. } => json!({
             "callee_impl_hash": reference.impl_hash,
             "required_contract_hash": reference.required_contract_hash,
@@ -1007,6 +1009,19 @@ mod tests {
         })).unwrap();
         let error = expression(&call, &["left".into(), "right".into()]).unwrap_err();
         assert!(error.message.contains("borrowed direct_call"));
+
+        let observed = Expression::DirectCall {
+            reference: llmlang_spg::canonical_ast::DirectCall {
+                impl_hash: llmlang_spg::canonical_ast::ACTIVE_BOOTSTRAP_STRIDE.into(),
+                required_contract_hash: llmlang_spg::canonical_ast::BOOTSTRAP_LENGTH_CONTRACT.into(),
+            },
+            signature: DirectCallSignature::Checked {
+                checked_scalar: ScalarCallSignature { parameters: vec![ScalarType::I32], result: ScalarType::I32 },
+            },
+            arguments: vec![Expression::Binding { id: 0 }],
+        };
+        let error = expression(&observed, &["index".into()]).unwrap_err();
+        assert!(error.message.contains("observed checked direct_call"));
     }
 
     #[test]
