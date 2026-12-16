@@ -99,6 +99,7 @@ pub(super) fn compare_header(
             .ok_or_else(|| validation("missing header source"))?,
         &Default::default(),
     )?;
+    assert_eq!(candidate, llmlang_spg::named_function_text::framing_header_body());
     let hash = candidate.body_hash().map_err(validation)?;
     assert_eq!(hash, HEADER_HASH, "independently encoded header");
     Ok((HEADER_HASH.into(), hash))

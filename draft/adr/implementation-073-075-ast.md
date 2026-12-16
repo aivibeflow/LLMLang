@@ -362,6 +362,13 @@ text companion. The target-specific proof uses the registration
 of the selected Linux trap as an explicit assumption. Neither node
 admits arbitrary generic loops or arbitrary foreign clone behavior.
 
+The guarded framing header reader projects a shared byte slice to a
+packed U64. The exact 40-byte test dominates the eight constant
+indices. U8-to-U64 word casts, little-endian shifts and bitwise OR
+retain the existing canonical nodes. The original zero and upper
+size checks precede the final pack. Its named text round trip uses
+the same guarded-reader admission for the empty provided contract.
+
 ## SIMD and register assembly family (005)
 
 The fixed-width SIMD and register assembly surface of [ADR-049](049-simd-through-builtin.md) projects into the canonical AST as one closed family. The vector type surface admits exactly `Vector<U8,16>`, `Vector<I16,8>` and `Vector<I32,4>` (wire spelling without spaces between the type arguments; the single-payload `Vector<U8>` owner spelling stays a distinct surface), and the `ReadBlock<T,N>`/`WriteBlock<T,N>` parameter surfaces are the shared and exclusive borrow roles over the matching `[T; N]` array — the roles ride the operation nodes, not the type. The expression nodes are: the block operations `simd_load` (copies one shared array block into a vector), `simd_add_sat` (byte and word shapes only), `simd_store` (writes one whole block through its exclusive destination and returns no data), the conversions `vector_from_array`/`vector_to_array`, the `cpu_supports` query over the seven case-sensitive feature literals, and the register insertions `asm_xmm_u64` (`pxor`, `extrq`), `asm_xmm_v128` (`paddb`, `paddusb`, `pshufb`, `paddw`, `paddsw`, `paddd`, `pmulld`, `unpcklpd`, `unpckhpd`, `addpd`, `haddpd` — the template selects the vector shape) and `asm_reg_u32` (`crc32`). Every node keeps its literal template or feature in identity; operand order is identity; typed operands must match the template's or surface's shape and everything outside the closed lists — instructions, shapes, lengths, generic vectors, non-literal arguments — fails closed. Platform premises (the SSE2 baseline, the feature guards for `EXTRQ`, `PSHUFB`, `PMULLD`, `CRC32` and `HADDPD`) stay in the verification context exactly like the primitive-call precedent and never enter the node.

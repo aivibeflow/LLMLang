@@ -1707,6 +1707,7 @@ fn put_unified_function(
         let guarded_window = range.is_some();
         let ast = llmlang_spg::canonical_ast::AstEnvelope { encoding_version: 1, body };
         let named_text = if inline || super::guarded_byte_read::is_field_end(&parsed.typed)
+            || super::guarded_byte_read::is_framing_header(&parsed.typed)
             || super::guarded_byte_read::is_token_scan(&parsed.typed)
             || (parsed.typed["result"] == "I32" && parsed.typed["parameters"][1]["type"] == "I32") {
             Some(llmlang_spg::named_function_text::NamedFunctionText::from_source_tokens(

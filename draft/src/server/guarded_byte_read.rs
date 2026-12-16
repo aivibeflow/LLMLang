@@ -21,8 +21,14 @@ pub(super) fn is_token_scan(signature: &Value) -> bool {
     })
 }
 
+pub(super) fn is_framing_header(signature: &Value) -> bool {
+    signature["result"] == "U64" && signature["parameters"].as_array().is_some_and(|parameters| {
+        matches!(parameters.as_slice(), [header] if header["type"] == "ByteSlice")
+    })
+}
+
 pub(super) fn covers(signature: &Value) -> bool {
-    is_field_end(signature) || is_token_scan(signature) || signature["parameters"]
+    is_field_end(signature) || is_token_scan(signature) || is_framing_header(signature) || signature["parameters"]
         .as_array()
         .is_some_and(|parameters| {
             let types: Vec<_> = parameters.iter().map(|p| p["type"].as_str()).collect();
@@ -62,6 +68,22 @@ pub(super) fn checked_lowering(
         return Err(validation(
             "guarded byte reads require an ordinary synchronous body",
         ));
+    }
+    if is_framing_header(signature) {
+        if *body != llmlang_spg::named_function_text::framing_header_body() {
+            return Err(validation("framing header requires the exact length guard, ordered bytes and both size bounds"));
+        }
+        let header = parameter(signature, 0)?;
+        return Ok(syn::parse_quote!({
+            let __header = #header;
+            if __header.len() != 40 { return Ok(0); }
+            let __compressed = u64::from(u32::from_le_bytes([__header[0], __header[1], __header[2], __header[3]]));
+            let __raw = u64::from(u32::from_le_bytes([__header[4], __header[5], __header[6], __header[7]]));
+            if __compressed == 0 || __compressed > 1052704 || __raw == 0 || __raw > 1048576 {
+                return Ok(0);
+            }
+            Ok((__raw << 32) | __compressed)
+        }));
     }
     if is_field_end(signature) {
         if *body != llmlang_spg::named_function_text::field_end_body() {

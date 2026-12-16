@@ -3,14 +3,22 @@
 import argparse
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
+import struct
 from tempfile import TemporaryDirectory
 
+from bootstrap_length_reference import header_hash
+from bootstrap_order_reference import comparator_hash
+from bootstrap_spg_framing_e2e import MAX_COMPRESSED, MAX_RAW, frames
 from mcp_e2e import DRAFT, local
 from stage0_kernel_e2e import emit, prepare_bundle
 from unified_cycle_e2e import publish, verify
 from unified_duplicates_e2e import create, session
+from unified_shared_byte_order_e2e import (
+    COMPARE, FRAMING_CATALOG, FRAMING_MAIN, SEARCH, STATUS_UPDATE, probe_native, search_hash,
+)
 from unified_size_spelling_e2e import apply, binding, digest, public_function
 from unified_stdlib_byte_sequence_e2e import BUILD, STDLIB_0942, clean_git_package, fixture, operations
 from unified_stdlib_vector_e2e import CLONE, CLONE_RULE, CONTRACT, ORIGINAL, clone_operations, run_native_witness
@@ -19,6 +27,11 @@ from unified_stdlib_vector_e2e import CLONE, CLONE_RULE, CONTRACT, ORIGINAL, clo
 FRAMING = "bootstrap_spg_framing"
 PATH = "987d54e8780cd92bda863e5242f2c2f41a9ceb6a8b067a516002976794a8dc0c"
 CONTENT = "2746b7f7ab91c46b0a6514a5f98111844ca5bfc2fe04259bfdbf20932e7291bc"
+HEADER = "29f94a3a42a2441fc0587a5fc365f719cf00c968b373dfb19b6a7ac832d636e3"
+DIGEST = "78367bcb07de8607bcadef57bb8f639ed3b250b47852aac2d0dffc3ccf9d8ee0"
+HEX_DIGEST = "6a0fa31ef87dc43af8c98282f5bf61cbc9839223319c4bca5f3251a914a989b7"
+CHECK_DIGEST = "1d23ce4385dd38b417f0e9eafba160795775a5b08b5d83d806a765d562a63ba7"
+SHA = "b137446b62f21a9bb3cc3685db4ca68ac279238d0839abf611e5cf5e8ec929e9"
 TRAP = "39c2bac38cc6a404e0448efeb1113004c3089fd70c1ea3a3e3e82f9fae774324"
 PLAIN = {"op": "put_contract", "id": "plain", "rules": []}
 
@@ -105,6 +118,80 @@ def expected_ast(refs, operands):
     }}
 
 
+def check_framing_graph():
+    functions = {row["implHash"]: row["canonicalBody"] for row in rows(FRAMING, "functions")}
+    direct_io = {pin for pin, body in functions.items() if re.search(r"stdlib\s*::\s*io\s*::", body)}
+    edges = {}
+    for row in rows(FRAMING, "verification_obligations"):
+        if "calleeImplHash" in row:
+            edges.setdefault(row["callerImplHash"], set()).add(row["calleeImplHash"])
+    assert {FRAMING_CATALOG, PATH} <= edges[FRAMING_MAIN]
+    assert {HEADER, PATH, CONTENT, DIGEST, SEARCH, STATUS_UPDATE} <= edges[FRAMING_CATALOG]
+    assert edges[SEARCH] == {COMPARE}
+    assert edges[DIGEST] == {CONTENT, HEX_DIGEST}
+    assert edges[HEX_DIGEST] == {CHECK_DIGEST}
+    assert edges[CHECK_DIGEST] == {SHA}
+    assert HEADER not in edges
+    reached = set()
+    pending = [FRAMING_MAIN]
+    while pending:
+        caller = pending.pop()
+        if caller in reached:
+            continue
+        reached.add(caller)
+        pending.extend(edges.get(caller, ()))
+    assert reached & functions.keys() == functions.keys()
+    assert len(reached) == 63 and len(direct_io) == 3
+    for caller in sorted(reached & edges.keys()):
+        print(f"{caller}: {', '.join(sorted(edges[caller]))}", flush=True)
+    print("Direct I/O:", ", ".join(sorted(direct_io)), flush=True)
+
+
+def try_digest_closure(client, project):
+    # Stage dependency-first. Rejection must leave the candidate revision intact.
+    changes = [PLAIN]
+    _, sha_signature, sha_body = source(FRAMING, SHA)
+    first = apply(client, project, "exact-digest-leaf", [
+        PLAIN, *function("digest_sha", sha_signature, sha_body),
+    ], succeeds=False)
+    for name, implementation in (
+        ("digest_sha", SHA), ("digest_bytes", CHECK_DIGEST),
+        ("digest_hex", HEX_DIGEST), ("digest_material", DIGEST),
+    ):
+        _, signature, body = source(FRAMING, implementation)
+        changes.extend(function(name, signature, body))
+    error = apply(client, project, "complete-pure-digest-closure", changes, succeeds=False)
+    assert error["code"] in ("InvalidArguments", "ValidationFailed", "UnsupportedProfile"), error
+    status = client.call("inspect_workspace", {"workspace_id": project["workspace_id"]})
+    assert status["revision"] == project["revision"], status
+    assert error == first, (error, first)
+    print(f"Pure digest closure refuses at {SHA}: {error['message']}", flush=True)
+
+
+def header_cases():
+    def expected(blob):
+        if len(blob) != 40:
+            return 0
+        compressed, raw = struct.unpack_from("<II", blob)
+        if not 1 <= compressed <= MAX_COMPRESSED or not 1 <= raw <= MAX_RAW:
+            return 0
+        # The returned value stores the raw and compressed fields in exactly
+        # these byte lanes. Compare all eight bytes of that value.
+        return int.from_bytes(blob[:8], "little")
+
+    cases = [record[:40] for name in ("functions.dump", "function_signatures.dump")
+             for record in frames((DRAFT / "packages" / FRAMING / name).read_bytes())]
+    count = len(cases)
+    assert count > 1
+    standard = bytes(range(32))
+    lengths = (0, 1, 0x1234, 0x10000, MAX_RAW, MAX_COMPRESSED, MAX_COMPRESSED + 1, 0xFFFFFFFF)
+    cases.extend(struct.pack("<II", a, b) + standard for a in lengths for b in lengths)
+    valid = struct.pack("<II", 0x1234, 0x56789) + standard
+    cases.extend(valid[:length] for length in range(40))
+    cases.append(valid + b"\x00")
+    return [(case, expected(case)) for case in cases], count
+
+
 def author_callers(client, provider, specs, pins):
     project = create(client, FRAMING)
     slot = {"op": "put_import", "library": "stdlib", "type": "native_package", "version": provider["version_hash"]}
@@ -118,6 +205,19 @@ def author_callers(client, provider, specs, pins):
              "signature": signature, "public_contract": local(name)},
         ]
     project = apply(client, project, "stdlib-exact-requirements", requirements)
+    try_digest_closure(client, project)
+    header, header_signature, header_body = source(FRAMING, HEADER)
+    comparator, comparator_signature, comparator_body = source(FRAMING, COMPARE)
+    search, search_signature, search_body = source(FRAMING, SEARCH)
+    for label, candidate in (
+        ("short-header-guard", header_body.replace("!= 40", "!= 7")),
+        ("wrong-compressed-byte", header_body.replace("header[1]", "header[2]")),
+        ("over-limit", header_body.replace("> 1052704", "> 1052705")),
+    ):
+        assert candidate != header_body
+        error = apply(client, project, label, [PLAIN, *public_function(FRAMING, "header_fields", header_signature, candidate)],
+                      succeeds=False)
+        assert error["code"] in ("InvalidArguments", "ValidationFailed"), error
     original, signature, path = source(FRAMING, PATH)
     content, content_signature, material = source(FRAMING, CONTENT)
     for label, candidate in (
@@ -133,10 +233,22 @@ def author_callers(client, provider, specs, pins):
         PLAIN,
         *function("path_material", signature, path),
         *function("content_material", content_signature, material),
+        *public_function(FRAMING, "header_fields", header_signature, header_body),
+        *public_function(FRAMING, "compare", comparator_signature, comparator_body.replace(": Usize", ": USize")),
     ])
+    initial = staged["identities"]
+    comparator_pin = initial["compare"]
+    search_body = search_body.replace(": Usize", ": USize")
+    wrong = apply(client, staged, "historical-comparator", [PLAIN, *public_function(FRAMING, "find", search_signature, search_body)],
+                  succeeds=False)
+    assert wrong["code"] in ("InvalidArguments", "ValidationFailed"), wrong
+    staged = apply(client, staged, "stock-search-exact-comparator", [
+        PLAIN, *public_function(FRAMING, "find", search_signature, search_body.replace(COMPARE, comparator_pin)),
+    ])
+    implemented = {**initial, **staged["identities"]}
     checks = verify(client, staged)["dependency_upgrade"]["checks"]
     relevant = [check for check in checks if check["caller_impl_hash"] in {
-        staged["identities"]["path_material"], staged["identities"]["content_material"],
+        implemented["path_material"], implemented["content_material"],
     }]
     assert len(relevant) == 7, relevant
     for check in relevant:
@@ -155,7 +267,7 @@ def author_callers(client, provider, specs, pins):
         ("path_material", original, "path", [0, 1]),
         ("content_material", content, "material", [b'llmlang-spg-content/v1\0{"content":', 1, b',"key":"', 0, b'"}']),
     ):
-        pin = staged["identities"][name]
+        pin = implemented[name]
         row = stored[pin]
         refs = row["packageReferences"]
         assert [ref["qualified_interface"] for ref in refs] == ["stdlib.to_vec", "stdlib.extend_from_slice"]
@@ -165,6 +277,18 @@ def author_callers(client, provider, specs, pins):
         ast = expected_ast(refs, operands)
         assert row["semanticBody"] == ast, row
         assert row["bodyHash"] == digest("llmlang-semantic-ast/v1", ast)
+        expected[pin] = row
+    for name, original, body_hash in (
+        ("header_fields", header, header_hash()), ("compare", comparator, comparator_hash()),
+        ("find", search, search_hash(comparator_pin)),
+    ):
+        pin = implemented[name]
+        row = stored[pin]
+        assert row["canonicalTextVersion"] == 1 and row["bodyHash"] == body_hash, row
+        assert row["providedContractHash"] == original["providedContractHash"], row
+        if name == "header_fields":
+            assert row["functionSignatureHash"] == original["functionSignatureHash"], row
+            assert all(name in row["canonicalBody"] for name in ("header", "compressed", "raw")), row
         expected[pin] = row
     return published, expected
 
@@ -182,6 +306,7 @@ def historical_sources(stage0, work):
     assert generated.returncode == 0, generated.stderr.decode()
     path = work / "archive.rs"
     path.write_bytes(generated.stdout + f"""
+pub fn header_fields(input: &[u8]) -> u64 {{ llmlang_source_{HEADER}(input) }}
 pub fn path_material(a: &[u8], b: &[u8]) -> Vec<u8> {{ llmlang_source_{PATH}(a, b) }}
 pub fn content_material(a: &[u8], b: &[u8]) -> Vec<u8> {{ llmlang_source_{CONTENT}(a, b) }}
 """.encode())
@@ -198,6 +323,11 @@ pub fn content_material(a: &[u8], b: &[u8]) -> Vec<u8> {{ llmlang_source_{CONTEN
 
 
 def exercise(server, stage0, work):
+    check_framing_graph()
+    cases, archived_frames = header_cases()
+    case_table = ",\n".join(f"(&{list(data)}, {expected}u64)" for data, expected in cases)
+    compiler = DRAFT / "packages" / "bootstrap_rust_compiller" / "function_signatures.json"
+    catalog = "".join(sorted({row["functionSignatureHash"] for row in json.loads(compiler.read_bytes())}))
     historical = historical_sources(stage0, work)
     target = {**BUILD, "package_name": FRAMING}
     with session(server, work / "author", "file") as client:
@@ -220,9 +350,16 @@ def exercise(server, stage0, work):
                 built = client.call("build_package", {**target, "optimize": bool(level), "expected_build_inputs": receipt})
                 assert built["build_inputs"] == receipt
                 path, content = (built["exports"][f"{FRAMING}.{name}_material"] for name in ("path", "content"))
+                header = built["exports"][f"{FRAMING}.header_fields"]
+                probe_native(work, built, level, f"{backend}-framing-search", catalog)
                 run_native_witness(work, built, level, "framing-vector-concat", f"""
 extern crate llmlang_historical as archived;
 fn main() {{
+    let frames: &[(&[u8], u64)] = &[{case_table}];
+    for (input, expected) in frames {{
+        assert_eq!(archived::header_fields(input), *expected);
+        assert_eq!(llmlang_native::{header}(input).unwrap(), *expected);
+    }}
     for byte in 0..=255u8 {{
         let data = [byte, 0, 255u8.wrapping_sub(byte), b'"', 0x5c];
         for (first, second) in [(&data[..], &data[..0]), (&data[..0], &data[..]),
@@ -238,7 +375,8 @@ fn main() {{
     }}
 }}
 """, historical=historical[level])
-                print(f"{backend} O{level}: 1024 independent cases per shipped caller", flush=True)
+                print(f"{backend} O{level}: {len(cases)} header cases ({archived_frames} shipped frames), "
+                      "1024 independent cases per vector caller and the exact search closure", flush=True)
     for pin, row in expected.items():
         print(f"{pin} BodyHash {row['bodyHash']}")
     print("Framing publication", framing["version_hash"])

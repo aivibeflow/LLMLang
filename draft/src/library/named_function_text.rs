@@ -92,6 +92,7 @@ enum Form {
     FrameOffset,
     FrameLayout,
     FieldEnd,
+    FramingHeader,
     TokenScan,
     TokenGuard,
     TokenDecimal,
@@ -139,6 +140,15 @@ impl Form {
             Self::FrameCapacity => "{ if __capacity < __length { return 0_i32; } return 1_i32; }",
             Self::FrameOffset => "{ if __index < 0_i32 { return -1_i32; } if 255_i32 < __index { return -1_i32; } return 4_i32 + __index * 5_i32; }",
             Self::Search => "{ let mut __index: USize = 0; let __length = slice::len(__bytes); while __index < __length { if __bytes[__index] == __needle { return Some(__index); } __index = __index + 1; } None }",
+            Self::FramingHeader => r#"{
+    if slice::len(__header) != 40 { return 0; }
+    let __compressed = (__header[0] as U64) | ((__header[1] as U64) << 8)
+        | ((__header[2] as U64) << 16) | ((__header[3] as U64) << 24);
+    let __raw = (__header[4] as U64) | ((__header[5] as U64) << 8)
+        | ((__header[6] as U64) << 16) | ((__header[7] as U64) << 24);
+    if __compressed == 0 || __compressed > 1052704 || __raw == 0 || __raw > 1048576 { return 0; }
+    (__raw << 32) | __compressed
+}"#,
             Self::FieldEnd => r#"{
     let __length = slice::len(__input);
     if __start > __length || __length - __start < 4 { return __length + 1; }
@@ -256,13 +266,13 @@ impl Form {
         if matches!(self, Self::TokenScan | Self::TokenGuard | Self::TokenDecimal | Self::QuotedPin | Self::BinaryOperator | Self::BinaryBody | Self::SharedOrder | Self::SharedWindowSearch | Self::PrefixRewrite | Self::OffsetEmitter | Self::ReadEmitter | Self::RewriteValidator | Self::RewriteRenderer | Self::LinkJoin | Self::LinkValidator | Self::RowProjector) {
             return render_bindings(self.source().parse().expect("fixed bootstrap byte grammar"), names).to_string();
         }
-        if matches!(self, Self::FrameCapacity | Self::FrameOffset | Self::FrameLayout) {
+        if matches!(self, Self::FrameCapacity | Self::FrameOffset | Self::FrameLayout | Self::FramingHeader) {
             return render_bindings(self.source().parse().expect("fixed frame scalar grammar"), names).to_string();
         }
         let bytes = &names["__bytes"];
         let index = &names["__index"];
         match self {
-            Self::FrameCapacity | Self::FrameOffset | Self::FrameLayout | Self::VectorExtend | Self::VectorClone | Self::FieldEnd | Self::BoundedLiteral | Self::TokenScan | Self::TokenGuard | Self::TokenDecimal | Self::QuotedPin | Self::BinaryOperator | Self::BinaryBody | Self::SharedOrder | Self::SharedWindowSearch | Self::PrefixRewrite | Self::OffsetEmitter | Self::ReadEmitter | Self::RewriteValidator | Self::RewriteRenderer | Self::LinkJoin | Self::LinkValidator | Self::RowProjector => unreachable!("rendered above"),
+            Self::FrameCapacity | Self::FrameOffset | Self::FrameLayout | Self::VectorExtend | Self::VectorClone | Self::FieldEnd | Self::FramingHeader | Self::BoundedLiteral | Self::TokenScan | Self::TokenGuard | Self::TokenDecimal | Self::QuotedPin | Self::BinaryOperator | Self::BinaryBody | Self::SharedOrder | Self::SharedWindowSearch | Self::PrefixRewrite | Self::OffsetEmitter | Self::ReadEmitter | Self::RewriteValidator | Self::RewriteRenderer | Self::LinkJoin | Self::LinkValidator | Self::RowProjector => unreachable!("rendered above"),
             Self::Search | Self::Update => unreachable!("compound renderer"),
             Self::SignedRead => {
                 let offset = &names["__offset"];
@@ -294,6 +304,7 @@ impl Form {
             Self::FrameCapacity => (&[("__length", "I32"), ("__capacity", "I32")], "I32"),
             Self::FrameOffset => (&[("__index", "I32")], "I32"),
             Self::FrameLayout => (&[("__input", "ByteSlice"), ("__count", "I32")], "I32"),
+            Self::FramingHeader => (&[("__header", "ByteSlice")], "U64"),
             Self::FieldEnd => (&[("__input", "ByteSlice"), ("__start", "USize")], "USize"),
             Self::RowProjector => (&[
                 ("__input", "ByteSlice"), ("__implementation", "ByteSlice"), ("__contract", "ByteSlice"),
@@ -331,6 +342,7 @@ impl Form {
             Self::FrameLayout => unreachable!("checked call outcome validates exact pins separately"),
             Self::FrameCapacity | Self::FrameOffset => frame_scalar_body(matches!(self, Self::FrameOffset)),
             Self::FieldEnd => field_end_body(),
+            Self::FramingHeader => framing_header_body(),
             Self::TokenGuard => token_guard::body(scanner_reference(names)),
             Self::TokenDecimal => token_decimal::body(scanner_reference(names)),
             Self::QuotedPin => quoted_pin::body(scanner_reference(names)),
@@ -1226,7 +1238,7 @@ impl NamedFunctionText {
     }
 
     fn parse_tokens(tokens: TokenStream) -> Result<(Form, BTreeMap<String, String>)> {
-        for form in [Form::FrameLayout, Form::FrameCapacity, Form::FrameOffset, Form::Search, Form::Update, Form::SignedRead, Form::FieldEnd, Form::TokenScan, Form::TokenGuard, Form::TokenDecimal, Form::QuotedPin, Form::BinaryOperator, Form::BinaryBody, Form::SharedOrder, Form::SharedWindowSearch, Form::PrefixRewrite, Form::OffsetEmitter, Form::ReadEmitter, Form::RewriteValidator, Form::RewriteRenderer, Form::LinkJoin, Form::LinkValidator, Form::RowProjector, Form::BoundedLiteral, Form::VectorExtend, Form::VectorClone] {
+        for form in [Form::FrameLayout, Form::FrameCapacity, Form::FrameOffset, Form::Search, Form::Update, Form::SignedRead, Form::FieldEnd, Form::FramingHeader, Form::TokenScan, Form::TokenGuard, Form::TokenDecimal, Form::QuotedPin, Form::BinaryOperator, Form::BinaryBody, Form::SharedOrder, Form::SharedWindowSearch, Form::PrefixRewrite, Form::OffsetEmitter, Form::ReadEmitter, Form::RewriteValidator, Form::RewriteRenderer, Form::LinkJoin, Form::LinkValidator, Form::RowProjector, Form::BoundedLiteral, Form::VectorExtend, Form::VectorClone] {
             let mut names = BTreeMap::new();
             if match_tokens(
                 form.source().parse().expect("fixed byte sequence grammar"),
@@ -1647,6 +1659,56 @@ pub fn field_end_body() -> ScalarBody {
                 then_branch: vec![sentinel()], else_branch: vec![],
             },
             S::Return { value: *add(add(bind(1), int(4)), bind(3)) },
+        ],
+    }
+}
+
+/// The length check dominates both fixed-width little-endian loads.
+pub fn framing_header_body() -> ScalarBody {
+    use crate::canonical_ast::WordType;
+    use Expression as E;
+    use Statement as S;
+    let word = BodyType::Scalar(ScalarType::U64);
+    let bind = |id| Box::new(E::Binding { id });
+    let int = |value: u64, ty| Box::new(E::Integer { ty, value: value.to_string() });
+    let number = |value| int(value, ScalarType::U64);
+    let cmp = |operator, left, right| E::Compare { operator, left, right };
+    let or = |left, right| E::LogicalOr { left: Box::new(left), right: Box::new(right) };
+    let bits = |left, right| E::BitwiseOr { left, right };
+    let shift = |operand, count| E::WordShift { left_shift: true, operand, count };
+    let read = |offset: u64| {
+        let byte = |lane| E::WordCast {
+            source: WordType::U8, target: WordType::U64,
+            operand: Box::new(E::Index {
+                base: bind(0), index: int(offset + lane, ScalarType::Usize),
+            }),
+        };
+        (1..4).fold(byte(0), |value, lane| {
+            bits(Box::new(value), Box::new(shift(Box::new(byte(lane)), (lane * 8) as u32)))
+        })
+    };
+    let reject = |condition| S::If {
+        condition, then_branch: vec![S::Return { value: *number(0) }], else_branch: vec![],
+    };
+    let invalid = [
+        cmp(Comparison::Greater, bind(1), number(1052704)),
+        cmp(Comparison::Equal, bind(2), number(0)),
+        cmp(Comparison::Greater, bind(2), number(1048576)),
+    ].into_iter().fold(cmp(Comparison::Equal, bind(1), number(0)), or);
+    ScalarBody {
+        callable_form: ScalarCallableForm::Ordinary,
+        callable_kind: ScalarCallableKind::Synchronous,
+        parameters: vec![BodyType::Sequence {
+            role: BorrowRole::Shared, element: Box::new(BodyType::Scalar(ScalarType::U8)),
+        }],
+        result: word.clone(),
+        statements: vec![
+            reject(cmp(Comparison::NotEqual, Box::new(E::SliceLen { operand: bind(0) }),
+                int(40, ScalarType::Usize))),
+            S::Let { id: 1, ty: word.clone(), initializer: read(0) },
+            S::Let { id: 2, ty: word, initializer: read(4) },
+            reject(invalid),
+            S::Return { value: bits(Box::new(shift(bind(2), 32)), bind(1)) },
         ],
     }
 }

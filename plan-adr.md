@@ -176,7 +176,7 @@ five rows below track the gap between component evidence and those witnesses.
 
 | Batch 1 | Component evidence | Remaining integration gate |
 | --- | --- | --- |
-| 1. Generic bodies, exact calls, `Vector<T>` and `Unit` | Both original vector providers and the complete Linux `747fc026` prefix rewrite pass unified publication, ordered sequence proof and native execution at O0/O3. The [two shipped framing callers](#exact-u8-vector-calls-in-framing-012-126-150) also publish and replay their exact clone and append proofs. The shipped three whole-block SIMD stores retain their exact Unit signatures and contracts. The hosted historical-format launcher reproduces all 34 compiler-owned definitions from Git. The unified projector and its eight direct dependencies publish. | The U8 caller boundary is covered. Other specialization tuples, the full shipped framing closure and the selected unified `run_frame` provider and launcher continuation remain open. |
+| 1. Generic bodies, exact calls, `Vector<T>` and `Unit` | Both original vector providers and the complete Linux `747fc026` prefix rewrite pass unified publication, ordered sequence proof and native execution at O0/O3. The [read-only framing publication](#framing-header-and-read-only-catalog-closure-012-128-150) replays the two exact U8 callers with the packed header reader and signature search. The shipped three whole-block SIMD stores retain their exact Unit signatures and contracts. The hosted historical-format launcher reproduces all 34 compiler-owned definitions from Git. The unified projector and its eight direct dependencies publish. | The U8 caller boundary is covered. Other specialization tuples, the full shipped framing closure and the selected unified `run_frame` provider and launcher continuation remain open. |
 | 2. Arrays, byte literals, ranges, indexed reads and exclusive writes | Bounded shared slices and open suffixes have a dominating bounds check. The shipped shared `stdlib.first_byte` read and exclusive `stdlib.append_byte` write have separate sequence proofs. The write preserves every other byte and leaves an exhausted buffer unchanged. The unified operand guard proves all four writes through its exclusive byte-slice parameter. The full projector reaches the exact generic append pin and retains its eight call proofs. | The shipped launcher still needs the checked exclusive receive buffer and the exact shared frame windows in its real transfer path. |
 | 3. Matches, destructuring, assignment and loops | The canonical while validator can rederive `high - low` for the midpoint update on both continuing edges. Raw measure and nonprogress mutations fail closed. Three historical byte-match subtrees preserve their ordered inclusive intervals and exact fallback. The unified token scanner and operand guard publish their named matches and measured loops. | The two full `bootstrap_spg_framing` searches still require the pinned comparator and the exclusive status write. The real launcher needs the transfer loop and outcome branches across the resource calls. |
 | 4. Linux read/write | I64 and the target-scoped raw primitive remain the existing accepted pieces. The shipped consumer and dependent buffer checks have separate historical evidence. | The ordinary unified frontend projects both exact dependent bodies and reaches the ADR-059 catalog gate. The exact re-keyed adapter facts and buffer proof must precede authoritative publication and restore. See [the admission alternatives](#linux-io-admission-decision-and-remaining-criteria-124-126-127). |
@@ -2363,6 +2363,45 @@ python3 -B draft/build/server/tests/unified_framing_vector_e2e.py \
   draft/build/server/target/debug/llmlang-server \
   draft/build/server/target/debug/llmlang-stage0
 ```
+
+### Framing header and read-only catalog closure (012, 128, 150)
+
+The [framing replay](draft/build/server/tests/unified_framing_vector_e2e.py)
+walks the stored exact graph from public `22859e6a…`. It reports
+every reachable direct edge, covering all 55 local implementations
+and eight external implementation pins. The catalog dispatcher
+`4ed2e20c…` has 32 distinct direct targets. Three local bodies contain
+file operations, including that dispatcher and its `0f725211…` and
+`1fad70e0…` callees.
+
+| Shipped route | Verified boundary or first remaining edge |
+| --- | --- |
+| Directory path and digest material | Both exact U8 vector callers `987d54e8…` and `2746b7f7…` restore together with the header and search. `22859e6a…` and `4ed2e20c…` own the path call sites. |
+| Digest comparison | `78367bcb…` shares the published material builder and still needs `6a0fa31e… → 1d23ce43… → b137446b…`. A dependency-first atomic staging of the complete digest branch refuses at `b137446b…` with unsupported named byte-sequence body. The same leaf alone refuses, and the workspace revision stays fixed. The original bounded SHA body and exclusive output need typed admission. The intermediate hex decoder also needs its caller's 64-byte lowercase key premise. |
+| Packed frame lengths | `4ed2e20c… → 29f94a3a…` selects the shipped 40-byte header reader. The exact length guard dominates both little-endian reads. Zero or oversized fields produce zero before packing, and the normal result preserves both U32 fields in their original U64 lanes. |
+| Read-only signature lookup | `4ed2e20c… → 39f16c96… → 9923e5d4…` uses the existing verified comparator and search under their current pins. A separate `4ed2e20c… → 9e616d92…` branch needs the exclusive status write. |
+
+The five supported framing rows publish atomically in one isolated
+candidate at VersionHash
+`5ee3fde5ba73c810d783ade2b60de6d23dcc26472a74e9659cc02bb5597a6197`
+with the original signatures and provided contracts. The
+two vector callers keep their seven verified selections and the
+search uses its exact comparator. Other reachable pure nodes include
+wire-field scanning, varint extraction, record rendering and the
+generic `push_value` calls. The full public dispatcher remains outside
+the verified publication.
+
+Header implementation `e49ff811…` stores named text and reconstructs
+the prior canonical BodyHash
+`09487f7ca1bee673e0825e600d0f1442ed34fab0ef1f36673d50c992410b6ea3`.
+The header already counts under U018.
+The independent byte oracle compares the packed result for 98 actual
+shipped frames and 105 controls per backend and optimization level.
+Controls cover every short header length, one long header and
+a matrix of zero, valid and oversized size fields. The suite compares
+the archive and unified implementations. It rejects changed static
+length, byte order and size checks at authoring, and the obsolete
+comparator pin before the clean File and SQLite restores at O0/O3.
 
 ### Local owned byte-vector publication (038, 128, 149)
 
