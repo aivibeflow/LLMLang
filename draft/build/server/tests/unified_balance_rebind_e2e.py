@@ -8,9 +8,12 @@ from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 
+from bootstrap_decimal_reference import binding, compare, guard, integer, return_value
+from bootstrap_length_reference import fingerprint
 from mcp_e2e import DRAFT, local, scope
 from unified_cycle_e2e import apply, publish, verify
 from unified_duplicates_e2e import create, session
+from unified_stdlib_byte_sequence_e2e import clean_git_package
 
 
 EXAMPLE = DRAFT / "examples/0010-balance-transfer"
@@ -18,6 +21,7 @@ CALLER = "3f1cb476211d4d615cc7407fad48364c796fc0c7a4db50c03d2ca97fab13acd4"
 CALLEE = "4265de94a835a9225e386969cd7fa421dd10c36117eb39ed4e6b01aca102f613"
 PROVIDER = "balance_helper"
 CONSUMER = "balance_replay"
+DIRECT = "balance_direct_text"
 API = f"{PROVIDER}.transfer"
 BUILD = {"target": "linux-x86_64", "package_name": CONSUMER}
 
@@ -65,8 +69,8 @@ def slot(version):
     return {"op": "put_import", "type": "native_package", "library": PROVIDER, "version": version}
 
 
-def native_observations(work, label, build, *, unified):
-    name = f"{CONSUMER}.transfer"
+def native_observations(work, label, build, *, unified, package=CONSUMER):
+    name = f"{package}.transfer"
     symbol = build["exports"][name]
     value = f"llmlang_native::{symbol}(source, destination, amount, recipient)"
     if unified:
@@ -113,6 +117,61 @@ def historical(client, data, work):
         native_observations(work, f"historical_{level}", build, unified=True)
 
 
+def checked_named_call(client, package, pin, kind, reference):
+    functions = client.call("inspect_spg", {"package_name": package, "mode": "raw"})["tables"]["functions"]
+    row = functions[pin]
+    assert row["canonicalTextVersion"] == 1 and isinstance(row["canonicalBody"], str)
+    assert "source, destination, amount, recipient" in row["canonicalBody"]
+    signature = {"parameters": ["u64", "u64", "u64", "bool"], "result": "u64"}
+    call = {"kind": kind, "reference": reference, "signature": signature,
+            "arguments": [binding(index) for index in range(4)]}
+    original = row["semanticBody"]["body"]["statements"]
+    reject_zero = guard(compare("equal", binding(2), integer(0, "u64")),
+                        guard(binding(3), return_value(binding(1))))
+    reject_zero["then_branch"].append(return_value(binding(0)))
+    assert original == [reject_zero, return_value(call)], original
+    assert row["bodyHash"] == fingerprint(signature["parameters"], signature["result"], *original)
+    assert row["scalarReferences"] == [{
+        "kind": "direct" if kind == "direct_call" else "package",
+        "reference": reference, "signature": signature,
+    }]
+    return row
+
+
+def check_direct(client, data, work):
+    signature, contract, contracts, caller, provider, old_call = data
+    initial = apply(client, create(client, DIRECT), "provider", *contracts,
+                    function(signature, local("balance"), provider, "provider"))
+    resolved = initial["identities"]["provider"]
+    caller_contract = initial["identities"]["caller"]
+    source = caller.replace(old_call, old_call.replace(CALLEE, resolved))
+    for label, invalid_source in (("wrong-impl", source.replace(resolved, "f" * 64)),
+                                  ("wrong-contract", source.replace(contract, "f" * 64))):
+        refusal = client.call("apply_change_set", {**scope(initial), "idempotency_key": label,
+            "operations": [function(signature, caller_contract, invalid_source)]}, succeeds=False)
+        assert refusal["code"] in ("InvalidArguments", "ValidationFailed"), refusal
+    staged = apply(client, initial, "direct-caller", function(signature, caller_contract, source),
+        interface(f"{DIRECT}.transfer", signature, caller_contract), bind(local("api"), local("transfer")))
+    verify(client, staged)
+    published = publish(client, staged)
+    pin = staged["identities"]["transfer"]
+    row = checked_named_call(client, DIRECT, pin, "direct_call",
+                             {"impl_hash": resolved, "required_contract_hash": contract})
+    reopened = client.call("open_workspace", {"package_name": DIRECT})
+    spaced = apply(client, reopened, "trivia-only",
+                   function(signature, caller_contract, source.replace("return call", "return   call")))
+    assert spaced["identities"]["transfer"] == pin
+    assert publish(client, spaced)["version_hash"] == published["version_hash"]
+    assert row == checked_named_call(client, DIRECT, pin, "direct_call",
+                                    {"impl_hash": resolved, "required_contract_hash": contract})
+    receipts = {}
+    for level in (0, 3):
+        built = client.call("build_package", {**BUILD, "package_name": DIRECT, "optimize": bool(level)})
+        receipts[level] = built["build_inputs"]
+        native_observations(work, f"direct_{level}", built, unified=True, package=DIRECT)
+    return published, receipts, row
+
+
 def check_replacement(client, data, work):
     signature, contract, contracts, caller, provider, old_call = data
     required = interface(API, signature, local("balance"))
@@ -129,6 +188,20 @@ def check_replacement(client, data, work):
                      bind(local("api"), local("transfer")))
     before = verify(client, selected)
     previous = publish(client, selected)
+    package_pin = selected["identities"]["transfer"]
+    package_reference = {
+        "package_slot": PROVIDER, "qualified_interface": API,
+        "required_interface_hash": imported["identities"]["api"], "required_contract_hash": contract,
+        "function_signature_hash": client.call("inspect_spg", {"package_name": CONSUMER, "mode": "raw"})
+            ["tables"]["functions"][package_pin]["functionSignatureHash"],
+    }
+    named = checked_named_call(client, CONSUMER, package_pin, "package_call", package_reference)
+    reopened = client.call("open_workspace", {"package_name": CONSUMER})
+    spaced = apply(client, reopened, "package-trivia-only",
+                   function(signature, caller_contract, source.replace(f"return {PROVIDER}", f"return   {PROVIDER}")))
+    assert spaced["identities"]["transfer"] == package_pin
+    assert publish(client, spaced)["version_hash"] == previous["version_hash"]
+    assert named == checked_named_call(client, CONSUMER, package_pin, "package_call", package_reference)
     old_build = client.call("build_package", BUILD)
     native_observations(work, "unified_before", old_build, unified=True)
     unguarded = client.call("open_workspace", {"package_name": CONSUMER})
@@ -173,6 +246,7 @@ def check_replacement(client, data, work):
     switched = publish(client, retargeted)
     assert switched["version_hash"] == previous["version_hash"]
     assert switched["imports"] == {f"{PROVIDER}:native_package": replacement["version_hash"]}
+    assert named == checked_named_call(client, CONSUMER, package_pin, "package_call", package_reference)
 
     active_consumer = client.call("open_workspace", {"package_name": CONSUMER})
     wrong_pin = client.call("apply_change_set", {
@@ -216,21 +290,25 @@ def check_replacement(client, data, work):
                 "consumer_version": switched["version_hash"], "consumer_impl": second["caller_impl_hash"],
                 "consumer_proof": caller_proof["modular_query_hash"],
                 "contract": contract, "cases_per_build": counts[0]}
-    return evidence, (replacement, switched), receipts
+    evidence["package_body_hash"] = named["bodyHash"]
+    return evidence, (replacement, switched), receipts, named
 
 
-def replay_cold(client, publications, receipts, work):
+def replay_cold(client, publications, work, rows):
     assert client.call("inspect_spg", {})["packages"] == []
     for package in publications:
         restored = client.call("import_package", {"path": package["package_path"]})
         for key in ("package_name", "version_hash", "imports"):
             assert restored[key] == package[key]
-    for level, receipt in receipts.items():
-        built = client.call("build_package", {
-            **BUILD, "optimize": bool(level), "expected_build_inputs": receipt,
-        })
-        assert built["build_inputs"] == receipt
-        native_observations(work, f"cold_{level}", built, unified=True)
+    for name, (expected, builds) in rows.items():
+        actual = client.call("inspect_spg", {"package_name": name, "mode": "raw"})["tables"]["functions"]
+        assert actual[expected["implHash"]] == expected
+        for level, receipt in builds.items():
+            built = client.call("build_package", {
+                **BUILD, "package_name": name, "optimize": bool(level), "expected_build_inputs": receipt,
+            })
+            assert built["build_inputs"] == receipt
+            native_observations(work, f"cold_{name}_{level}", built, unified=True, package=name)
 
 
 def main():
@@ -245,10 +323,20 @@ def main():
         with session(binary, work / "historical", args.state_store) as client:
             historical(client, data, work)
         with session(binary, work / "unified", args.state_store) as client:
-            evidence, packages, receipts = check_replacement(client, data, work)
-        cold_store = "sqlite" if args.state_store == "file" else "file"
-        with session(binary, work / "cold", cold_store) as client:
-            replay_cold(client, packages, receipts, work)
+            evidence, packages, receipts, named = check_replacement(client, data, work)
+            direct, direct_receipts, direct_row = check_direct(client, data, work)
+            evidence["direct_body_hash"] = direct_row["bodyHash"]
+            evidence["direct_impl"] = direct_row["implHash"]
+            evidence["direct_version"] = direct["version_hash"]
+            stored = []
+            for package in (*packages, direct):
+                path = clean_git_package(work / package["package_name"], package)
+                stored.append({**package, "package_path": str(path)})
+        for backend in ("file", "sqlite"):
+            with session(binary, work / f"cold-{backend}", backend) as client:
+                replay_cold(client, stored, work, {
+                    CONSUMER: (named, receipts), DIRECT: (direct_row, direct_receipts),
+                })
         print(json.dumps(evidence, sort_keys=True))
 
 

@@ -145,6 +145,45 @@ fn logical_package_reference(reference: wire::FunctionPackageReference) -> crate
     }
 }
 
+fn wire_scalar_reference(reference: crate::named_function_text::ScalarReference) -> Result<wire::NamedScalarReference> {
+    use crate::named_function_text::ScalarReference;
+    use wire::named_scalar_reference::Reference;
+    let (reference, signature) = match reference {
+        ScalarReference::Direct { reference, signature } => (Reference::Direct(wire::NamedScalarDirectReference {
+            impl_hash: reference.impl_hash,
+            required_contract_hash: reference.required_contract_hash,
+        }), signature),
+        ScalarReference::Package { reference, signature } => (Reference::Package(wire_package_reference(reference)), signature),
+    };
+    let tag = |ty| serde_json::to_value(ty)?.as_str().map(str::to_owned)
+        .ok_or_else(|| invalid("functions: expected scalar reference type"));
+    Ok(wire::NamedScalarReference {
+        reference: Some(reference),
+        parameters: signature.parameters.into_iter().map(tag).collect::<Result<Vec<_>>>()?,
+        result: Some(tag(signature.result)?),
+    })
+}
+
+fn logical_scalar_reference(record: wire::NamedScalarReference) -> Result<crate::named_function_text::ScalarReference> {
+    use crate::{canonical_ast::{DirectCall, ScalarCallSignature}, named_function_text::ScalarReference};
+    use wire::named_scalar_reference::Reference;
+    let tag = |tag| -> Result<_> { Ok(serde_json::from_value(Value::String(tag))?) };
+    let signature = ScalarCallSignature {
+        parameters: record.parameters.into_iter().map(tag).collect::<Result<Vec<_>>>()?,
+        result: tag(record.result.ok_or_else(|| invalid("functions: missing scalar reference result"))?)?,
+    };
+    match record.reference {
+        Some(Reference::Direct(reference)) => Ok(ScalarReference::Direct {
+            reference: DirectCall { impl_hash: reference.impl_hash, required_contract_hash: reference.required_contract_hash },
+            signature,
+        }),
+        Some(Reference::Package(reference)) => Ok(ScalarReference::Package {
+            reference: logical_package_reference(reference), signature,
+        }),
+        None => Err(invalid("functions: missing scalar reference")),
+    }
+}
+
 pub(crate) fn encode_unified_function_row(key: &str, row: &Value) -> Result<Vec<u8>> {
     let function: crate::semantic_identity::SemanticFunction = serde_json::from_value(row.clone())
         .map_err(|error| invalid(format!("functions: {error}")))?;
@@ -161,6 +200,7 @@ pub(crate) fn encode_unified_function_row(key: &str, row: &Value) -> Result<Vec<
             vector_clone_trap: text.vector_clone_trap.map(wire_package_reference),
             package_references: text.package_references.into_iter().map(wire_package_reference).collect(),
             scalar_signature: text.scalar_signature,
+            scalar_references: text.scalar_references.into_iter().map(wire_scalar_reference).collect::<Result<Vec<_>>>()?,
         })),
         None => (Some(wire_ast(&function.canonical_body)?), None),
     };
@@ -195,6 +235,7 @@ pub(crate) fn decode_unified_function_row(raw: &[u8]) -> Result<(String, Value)>
                 vector_clone_trap: text.vector_clone_trap.map(logical_package_reference),
                 package_references: text.package_references.into_iter().map(logical_package_reference).collect(),
                 scalar_signature: text.scalar_signature,
+                scalar_references: text.scalar_references.into_iter().map(logical_scalar_reference).collect::<Result<Vec<_>>>()?,
             };
             (text.project(&provided_contract_hash)?, Some(text))
         }
@@ -240,6 +281,9 @@ pub(crate) fn unified_function_proto_json(row: &Value) -> Result<Value> {
         }
         if !text.package_references.is_empty() {
             output["packageReferences"] = json!(text.package_references);
+        }
+        if !text.scalar_references.is_empty() {
+            output["scalarReferences"] = json!(text.scalar_references);
         }
         if let Some(reference) = text.adapter_reference {
             output["adapterReference"] = json!(reference);
@@ -463,6 +507,60 @@ mod unified_function_wire_tests {
         let mut renamed = signature;
         renamed.typed["parameters"][0]["name"] = json!("first");
         assert!(text.check_signature(&renamed).is_err());
+    }
+
+    #[test]
+    fn named_scalar_call_wire_replays_exact_references_and_operand_order() {
+        use crate::{canonical_ast::{self, PackageCall, ScalarCallSignature, ScalarType},
+                    named_function_text::NamedFunctionText, FunctionSignature};
+        let pin = "12".repeat(32);
+        let contract = "34".repeat(32);
+        let required = PackageCall {
+            package_slot: "arithmetic".into(), qualified_interface: "arithmetic.subtract".into(),
+            required_interface_hash: "56".repeat(32),
+            required_contract_hash: contract.clone(), function_signature_hash: "78".repeat(32),
+        };
+        let signature = FunctionSignature { typed: json!({
+            "parameters": [{"name": "left", "type": "I64"}, {"name": "right", "type": "I64"}], "result": "I64",
+        }) };
+        let prototype = ScalarCallSignature { parameters: vec![ScalarType::I64; 2], result: ScalarType::I64 };
+        let direct = std::collections::BTreeMap::from([((pin.clone(), contract.clone()), prototype.clone())]);
+        let packages = std::collections::BTreeMap::from([(required.clone(), prototype)]);
+        let ir = json!([
+            ["let", "difference", {
+                "callee_impl_hash": pin, "required_contract_hash": contract,
+                "arguments": [["var", "left"], ["var", "right"]]
+            }],
+            ["return", {"package_call": required, "arguments": [["var", "right"], ["var", "difference"]]}]
+        ]);
+        let body = canonical_ast::project_scalar_ir_with_references(
+            &[("left".into(), ScalarType::I64), ("right".into(), ScalarType::I64)],
+            ScalarType::I64, &ir, &direct, &packages, &Default::default(),
+        ).unwrap();
+        let ast = serde_json::to_value(canonical_ast::AstEnvelope { encoding_version: 1, body }).unwrap();
+        let text = NamedFunctionText::from_ordinary_scalar(&ir, &signature, &ast).unwrap().unwrap();
+        assert!(text.text.contains("arithmetic::subtract(right, difference)"));
+        let mut function = new_function(&"ab".repeat(32), &ast, &contract, "", "");
+        function.named_text = Some(text);
+        let row = function.to_row().unwrap();
+        let bytes = encode_unified_function_row(&function.impl_hash, &row).unwrap();
+        let record = wire::SemanticFunctionRecord::decode(bytes.as_slice()).unwrap();
+        assert!(record.canonical_body.is_none());
+        assert_eq!(decode_unified_function_row(&bytes).unwrap(), (function.impl_hash, row));
+        let mut swapped = record.clone();
+        let text = swapped.canonical_text.as_mut().unwrap().text.as_mut().unwrap();
+        *text = text.replace("subtract(right, difference)", "subtract(difference, right)");
+        assert!(decode_unified_function_row(&swapped.encode_to_vec()).is_err());
+        let mut missing = record.clone();
+        missing.canonical_text.as_mut().unwrap().scalar_references.pop();
+        assert!(decode_unified_function_row(&missing.encode_to_vec()).is_err());
+        let mut duplicate = record.clone();
+        let entries = &mut duplicate.canonical_text.as_mut().unwrap().scalar_references;
+        entries.push(entries[0].clone());
+        assert!(decode_unified_function_row(&duplicate.encode_to_vec()).is_err());
+        let mut reordered = record.clone();
+        reordered.canonical_text.as_mut().unwrap().scalar_references.reverse();
+        assert!(decode_unified_function_row(&reordered.encode_to_vec()).is_err());
     }
 
     #[test]

@@ -734,8 +734,15 @@ metadata. For ordinary pure scalar bodies, field 7 carries the canonical
 signature text with parameter names and types. This lets the independent
 FUNCTIONS reader retype the body before it can resolve the signature row.
 Graph load checks that the carried prototype exactly matches
-FunctionSignatureHash through the retained signature row. The reader
-permits one body field per record. Experimental entries outside the
+FunctionSignatureHash through the retained signature row. Field 8 of
+CanonicalFunctionText carries one typed entry per exact scalar call
+reference. Direct calls retain their implementation and required contract.
+Qualified calls retain their package slot, interface, function signature and
+required contract. The selected version and implementation stay outside that
+requirement. The reader rejects missing, duplicate, unused or noncanonical
+entries. It reprojects each call in source order and compares the types
+against the exact signature during lowering. The reader permits one body
+field per record. Experimental entries outside the
 implemented text forms still use their AST field.
 The original nested-AST fixtures and Content Hashes describe the unfinished
 draft codec and establish no released compatibility requirement. Published

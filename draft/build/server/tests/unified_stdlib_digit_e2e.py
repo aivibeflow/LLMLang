@@ -118,7 +118,8 @@ def check_wrong_pin(client, expected):
 def check_restored_call(client, provider, provider_ids, consumer, consumer_ids, inputs):
     graph = client.call("inspect_spg", {"package_name": CONSUMER, "mode": "raw"})
     caller = graph["tables"]["functions"][consumer_ids["check"]]
-    call = caller["canonicalBody"]["body"]["statements"][0]["value"]
+    assert caller["canonicalTextVersion"] == 1
+    call = caller["semanticBody"]["body"]["statements"][0]["value"]
     assert call["kind"] == "package_call", call
     reference = call["reference"]
     assert reference["package_slot"] == PROVIDER and reference["qualified_interface"] == INTERFACE, call

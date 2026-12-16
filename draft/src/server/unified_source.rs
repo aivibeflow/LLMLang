@@ -648,9 +648,34 @@ fn binding_name(id: u32, parameters: &[String]) -> String {
         .unwrap_or_else(|| format!("v{id}"))
 }
 
+fn check_named_scalar_references(package: &Package, row: &Value) -> Result<()> {
+    use llmlang_spg::{canonical_ast::scalar_signature_from_row, named_function_text::ScalarReference};
+    let Some(references) = row["named_text"].get("scalar_references") else { return Ok(()); };
+    let references: Vec<ScalarReference> = serde_json::from_value(references.clone())?;
+    for entry in &references {
+        let (signature_hash, expected) = match entry {
+            ScalarReference::Direct { reference, signature } => {
+                let hash = package.tables["functions"].get(&reference.impl_hash)
+                    .and_then(|callee| callee["function_signature_hash"].as_str())
+                    .ok_or_else(|| validation("unresolved exact named scalar callee"))?;
+                (hash, signature)
+            }
+            ScalarReference::Package { reference, signature } =>
+                (reference.function_signature_hash.as_str(), signature),
+        };
+        let actual = scalar_signature_from_row(&package.manifest, signature_hash,
+            &package.tables["function_signatures"]).map_err(validation)?;
+        if actual != *expected {
+            return Err(validation("named scalar call type disagrees with its exact signature"));
+        }
+    }
+    Ok(())
+}
+
 /// The scalar IR of one unified row: the exact converter output every
 /// compiler and verification lowering for the row consumes.
 pub(super) fn scalar_ir(package: &Package, row: &Value) -> Result<Value> {
+    check_named_scalar_references(package, row)?;
     let envelope = decode_row(package, row)?;
     let parameters = binding_names(package, row)?;
     if envelope.body.parameters == [BodyType::Scalar(ScalarType::Usize)]

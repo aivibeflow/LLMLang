@@ -1849,7 +1849,7 @@ fn put_unified_function(
     } else {
         None
     };
-    let named_text = if named_text.is_none() && pins.is_empty() && requirement.is_none() {
+    let named_text = if named_text.is_none() {
         llmlang_spg::named_function_text::NamedFunctionText::from_ordinary_scalar(&ir, parsed, &ast)
             .map_err(crate::validation)?
     } else {

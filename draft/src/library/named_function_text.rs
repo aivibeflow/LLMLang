@@ -13,7 +13,7 @@ use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 
 mod ordinary_scalar;
-pub use ordinary_scalar::render as render_scalar_ir;
+pub use ordinary_scalar::{render as render_scalar_ir, ScalarReference};
 mod byte_control;
 mod token_guard;
 mod token_decimal;
@@ -57,6 +57,8 @@ pub struct NamedFunctionText {
     pub package_references: Vec<PackageCall>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub scalar_signature: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub scalar_references: Vec<ScalarReference>,
 }
 
 #[derive(Clone, Copy)]
@@ -485,6 +487,7 @@ impl NamedFunctionText {
             vector_clone_trap: None,
             package_references: Vec::new(),
             scalar_signature: None,
+            scalar_references: Vec::new(),
         };
         Ok(text.check_signature(signature).is_ok().then_some(text))
     }
@@ -495,8 +498,9 @@ impl NamedFunctionText {
         ir: &Value, signature: &FunctionSignature, expected: &Value,
     ) -> Result<Option<Self>> {
         let Ok(signature) = ordinary_scalar::signature_text(signature) else { return Ok(None); };
-        let Ok(text) = ordinary_scalar::render(ir) else { return Ok(None); };
-        let Ok(body) = ordinary_scalar::replay(&signature, &text) else { return Ok(None); };
+        let Ok(text) = ordinary_scalar::render_named(ir) else { return Ok(None); };
+        let references = ordinary_scalar::references(expected)?;
+        let Ok(body) = ordinary_scalar::replay(&signature, &text, &references) else { return Ok(None); };
         if body != *expected {
             return Err(invalid("named ordinary scalar text changes its typed AST"));
         }
@@ -508,6 +512,7 @@ impl NamedFunctionText {
             vector_clone_trap: None,
             package_references: Vec::new(),
             scalar_signature: Some(signature),
+            scalar_references: references,
         }))
     }
 
@@ -525,6 +530,7 @@ impl NamedFunctionText {
             vector_clone_trap: None,
             package_references: Vec::new(),
             scalar_signature: None,
+            scalar_references: Vec::new(),
         };
         text.check_signature(signature)?;
         Ok(Some(text))
@@ -565,6 +571,7 @@ impl NamedFunctionText {
             vector_clone_trap: None,
             package_references: Vec::new(),
             scalar_signature: None,
+            scalar_references: Vec::new(),
         })
     }
 
@@ -613,6 +620,7 @@ impl NamedFunctionText {
             vector_clone_trap: None,
             package_references: Vec::new(),
             scalar_signature: None,
+            scalar_references: Vec::new(),
         })
     }
 
@@ -661,6 +669,7 @@ impl NamedFunctionText {
             vector_clone_trap: None,
             package_references: Vec::new(),
             scalar_signature: None,
+            scalar_references: Vec::new(),
         }))
     }
 
@@ -689,6 +698,7 @@ impl NamedFunctionText {
             vector_clone_trap: None,
             package_references: Vec::new(),
             scalar_signature: None,
+            scalar_references: Vec::new(),
         })
     }
 
@@ -916,6 +926,7 @@ impl NamedFunctionText {
             vector_clone_trap: None,
             package_references: Vec::new(),
             scalar_signature: None,
+            scalar_references: Vec::new(),
         };
         text.project(contract)?;
         Ok(text)
@@ -944,6 +955,7 @@ impl NamedFunctionText {
             vector_clone_trap: None,
             package_references: Vec::new(),
             scalar_signature: None,
+            scalar_references: Vec::new(),
         })
     }
 
@@ -1004,6 +1016,7 @@ impl NamedFunctionText {
             vector_clone_trap: None,
             package_references: Vec::new(),
             scalar_signature: None,
+            scalar_references: Vec::new(),
         })
     }
 
@@ -1035,7 +1048,10 @@ impl NamedFunctionText {
             {
                 return Err(invalid("invalid ordinary scalar named-text envelope"));
             }
-            return ordinary_scalar::replay(signature, &self.text);
+            return ordinary_scalar::replay(signature, &self.text, &self.scalar_references);
+        }
+        if !self.scalar_references.is_empty() {
+            return Err(invalid("scalar references require an ordinary scalar signature"));
         }
         if !self.package_references.is_empty() {
             return Ok(serde_json::to_value(self.byte_vector_projection()?)?);

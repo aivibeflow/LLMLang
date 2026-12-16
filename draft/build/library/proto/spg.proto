@@ -210,6 +210,21 @@ message CanonicalFunctionText {
   repeated FunctionPackageReference package_references = 6;
   // Scalar parameter names and types needed to retype the body before graph loading.
   optional string scalar_signature = 7;
+  repeated NamedScalarReference scalar_references = 8;
+}
+
+message NamedScalarReference {
+  oneof reference {
+    NamedScalarDirectReference direct = 1;
+    FunctionPackageReference package = 2;
+  }
+  repeated string parameters = 3;
+  optional string result = 4;
+}
+
+message NamedScalarDirectReference {
+  string impl_hash = 1;
+  string required_contract_hash = 2;
 }
 
 message FunctionPackageReference {
