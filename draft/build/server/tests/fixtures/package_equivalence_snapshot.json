@@ -195,7 +195,7 @@
     },
     {
       "callable_probe": {
-        "diagnostic": "callable body line 3, column 22: expression outside the callable-source fragment"
+        "diagnostic": "callable body line 3, column 28: resolved interface calls are outside this projection (slice::len is the only admitted qualified form)"
       },
       "impl_hash": "0f7252112d269092bf1a4dcbe2b567191ff43bab5187be817003af2d48e00fe8",
       "package": "packages/bootstrap_spg_framing",
@@ -1455,7 +1455,7 @@
     },
     {
       "callable_probe": {
-        "diagnostic": "callable body line 1, column 19: expression outside the callable-source fragment"
+        "diagnostic": "callable body line 1, column 25: resolved interface calls are outside this projection (slice::len is the only admitted qualified form)"
       },
       "impl_hash": "55968948544817feadaeddee8153768c8cfa004bdd3e35ba8aefce0b8b4d9c45",
       "package": "packages/bootstrap_rust_compiller",
@@ -1515,7 +1515,7 @@
     },
     {
       "callable_probe": {
-        "diagnostic": "callable body line 7, column 22: expression outside the callable-source fragment"
+        "diagnostic": "callable body line 7, column 22: expected an unguarded byte-range Boolean match"
       },
       "impl_hash": "5719c493aed854c2dff5b4cdd11f541cdacd00f8639f7f709dac159558f0f274",
       "package": "packages/bootstrap_rust_compiller",
@@ -1592,13 +1592,10 @@
       "status": "DECLARATION"
     },
     {
-      "callable_probe": {
-        "diagnostic": "callable body line 14, column 24: expression outside the callable-source fragment"
-      },
       "impl_hash": "5dad93959202b6b098b93e5258a0e90de7b3e59100b7d8cface773361a6df48f",
       "package": "packages/bootstrap_rust_compiller",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "5e3cd3764acd2abbb6169b806f76bd53f27aedfb3ba9ff48bd021c8d88e9efbf",
@@ -3336,7 +3333,7 @@
     },
     {
       "callable_probe": {
-        "diagnostic": "callable body line 18, column 16: expression outside the callable-source fragment"
+        "diagnostic": "callable body line 18, column 16: expected an unguarded byte-range Boolean match"
       },
       "impl_hash": "c0c639f3efcd51dac2606990ede210ead29a16dc080615443f2090f53537acd4",
       "package": "packages/bootstrap_spg_framing",
@@ -3831,7 +3828,7 @@
     },
     {
       "callable_probe": {
-        "diagnostic": "callable body line 20, column 17: expression outside the callable-source fragment"
+        "diagnostic": "callable body line 20, column 17: expected an unguarded byte-range Boolean match"
       },
       "impl_hash": "df1b3235ebfd7b06f50b28867d93dc3ac142669007a2ad3b43e78aa7f9987465",
       "package": "packages/bootstrap_spg_framing",

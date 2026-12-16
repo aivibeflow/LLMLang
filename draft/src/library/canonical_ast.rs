@@ -6878,8 +6878,12 @@ fn validate_block(
                     })
                     .collect();
                 let join = arms_join(&temporaries)?;
-                if byte_match && join.is_some() {
-                    return Err(invalid("byte range patterns require a statement match"));
+                if byte_match && join.is_some() && !arms.iter().all(|arm| {
+                    matches!(arm.statements.as_slice(), [Statement::TempLet {
+                        ty: BodyType::Scalar(ScalarType::Bool), initializer: Expression::Bool { .. }, ..
+                    }])
+                }) {
+                    return Err(invalid("a value-position byte match requires Boolean literal arms"));
                 }
                 // The join temporary is numbered at the match, before the
                 // arm interiors, exactly like normalization; the scrutinee

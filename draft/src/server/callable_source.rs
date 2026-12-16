@@ -548,6 +548,8 @@ impl Lower<'_> {
                                 },
                             }
                         }
+                        Expr::Match(branch) if self.bootstrap_comparison =>
+                            self.byte_boolean_match(branch),
                         Expr::Cast(cast) if self.bootstrap_comparison =>
                             match self.bootstrap_guarded_offset(cast, position.checked_sub(1)
                                 .and_then(|previous| source_items.get(previous)))? {
@@ -784,17 +786,17 @@ impl Lower<'_> {
         Ok(AuthoredStatement::Loop { body })
     }
 
-    /// Ordered, unguarded byte-range branches with no pattern bindings.
-    fn byte_match(
-        &mut self, branch: &syn::ExprMatch, tail: bool, returns: &mut Vec<BodyType>,
-    ) -> Result<AuthoredStatement> {
+    fn byte_pattern(pattern: &Pat) -> Result<AuthoredPattern> {
         use llmlang_spg::canonical_ast::ByteRange;
 
         fn endpoint(value: &Expr) -> Result<u8> {
             if let Expr::Lit(literal) = value {
                 if literal.attrs.is_empty() {
-                    if let Lit::Byte(byte) = &literal.lit {
-                        return Ok(byte.value());
+                    match &literal.lit {
+                        Lit::Byte(byte) => return Ok(byte.value()),
+                        Lit::Int(number) if matches!(number.suffix(), "" | "u8") =>
+                            return number.base10_parse::<u8>().map_err(validation),
+                        _ => {}
                     }
                 }
             }
@@ -823,6 +825,22 @@ impl Lower<'_> {
             }
         }
 
+        match pattern {
+            Pat::Wild(wildcard) if wildcard.attrs.is_empty() => Ok(AuthoredPattern::Wildcard),
+            Pat::Or(alternatives) if alternatives.attrs.is_empty() => Ok(AuthoredPattern::ByteRanges(
+                alternatives.cases.iter().map(interval).collect::<Result<_>>()?,
+            )),
+            other => Ok(AuthoredPattern::ByteRanges(vec![interval(other)?])),
+        }
+    }
+
+    /// Ordered, unguarded byte-range branches with no pattern bindings.
+    fn byte_match(
+        &mut self, branch: &syn::ExprMatch, tail: bool, returns: &mut Vec<BodyType>,
+    ) -> Result<AuthoredStatement> {
+        let tail = tail && !branch.arms.iter().any(|arm| {
+            matches!(arm.body.as_ref(), Expr::Tuple(unit) if unit.elems.is_empty() && unit.attrs.is_empty())
+        });
         if !branch.attrs.is_empty() || self.closure_depth != 0 {
             return Err(diagnostic(branch.span(), "byte matches require an ordinary statement context"));
         }
@@ -835,13 +853,7 @@ impl Lower<'_> {
             if arm.guard.is_some() || !arm.attrs.is_empty() {
                 return Err(diagnostic(arm.span(), "guards and attributes are outside this byte match fragment"));
             }
-            let pattern = match &arm.pat {
-                Pat::Wild(wildcard) if wildcard.attrs.is_empty() => AuthoredPattern::Wildcard,
-                Pat::Or(alternatives) if alternatives.attrs.is_empty() => AuthoredPattern::ByteRanges(
-                    alternatives.cases.iter().map(interval).collect::<Result<_>>()?,
-                ),
-                other => AuthoredPattern::ByteRanges(vec![interval(other)?]),
-            };
+            let pattern = Self::byte_pattern(&arm.pat)?;
             self.slots.push(BTreeMap::new());
             let statements = match arm.body.as_ref() {
                 Expr::Tuple(unit) if unit.elems.is_empty() && unit.attrs.is_empty() && !tail => Ok(Vec::new()),
@@ -853,6 +865,32 @@ impl Lower<'_> {
             arms.push(AuthoredMatchArm { pattern, guard: None, statements: statements? });
         }
         Ok(AuthoredStatement::Match { scrutinee, arms })
+    }
+
+    fn byte_boolean_match(&mut self, branch: &syn::ExprMatch) -> Result<(AuthoredExpression, BodyType)> {
+        use canonical::AuthoredValueArm;
+
+        let error = || diagnostic(branch.span(), "expected an unguarded byte-range Boolean match");
+        if !branch.attrs.is_empty() || self.closure_depth != 0 || branch.arms.is_empty() {
+            return Err(error());
+        }
+        let (scrutinee, scrutinee_type) = self.expr(&branch.expr)?;
+        if scrutinee_type != BodyType::Scalar(ScalarType::U8) {
+            return Err(error());
+        }
+        let mut arms = Vec::new();
+        for arm in &branch.arms {
+            let Expr::Lit(syn::ExprLit { attrs, lit: Lit::Bool(value) }) = unparenthesized(&arm.body) else {
+                return Err(error());
+            };
+            if arm.guard.is_some() || !arm.attrs.is_empty() || !attrs.is_empty() {
+                return Err(error());
+            }
+            arms.push(AuthoredValueArm { pattern: Self::byte_pattern(&arm.pat)?, guard: None,
+                statements: Vec::new(), value: AuthoredExpression::Bool(value.value) });
+        }
+        let ty = BodyType::Scalar(ScalarType::Bool);
+        Ok((AuthoredExpression::ValueMatch { ty: ty.clone(), scrutinee: Box::new(scrutinee), arms }, ty))
     }
 
     /// Two exhaustive, unguarded sum constructors. The success payload

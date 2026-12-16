@@ -2316,7 +2316,10 @@ have type I32, including the negative ordering result. For a U8
 statement `match`, inclusive byte ranges and their alternatives
 retain their authored arm order. The first matching arm executes.
 The wildcard handles unmatched values unless the preceding arms
-already cover every U8 value.
+already cover every U8 value. A U8 match with Boolean literal arms
+may also bind a value through the existing typed join. It evaluates
+the scrutinee once and uses the same first-arm and coverage rules.
+Indexed scrutinees still require evidence for their bounds.
 
 The linked bootstrap byte index retains the negative-offset return
 before converting the immutable I32 offset to Usize. The conversion

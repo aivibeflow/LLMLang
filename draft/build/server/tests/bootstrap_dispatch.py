@@ -3,8 +3,10 @@
 from dataclasses import dataclass
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 import re
+import subprocess
 
 from bootstrap_full_lowerer import byte_literal
 from bootstrap_scalar_own_frame_loop_e2e import emit
@@ -349,6 +351,29 @@ def project_modules(compiler, renderer, rows, links):
     return generated
 
 
+def check_omissions(work, source, generated, level):
+    """Remove each regenerated definition and require an exact name-resolution failure."""
+    candidate = work / "missing.rs"
+    artifact = work / "missing.rmeta"
+    for symbol, module in generated.items():
+        start, _, end = named_span(source, symbol)
+        assert source[start:end] == module
+        candidate.write_bytes(source[:start] + source[end:])
+        result = subprocess.run([
+            os.environ.get("RUSTC", "rustc"), "--edition=2021",
+            "--target", "x86_64-unknown-linux-gnu", "-C", f"opt-level={level}",
+            "--emit=metadata", "--error-format=json", "-o", artifact, candidate,
+        ], capture_output=True, timeout=20)
+        assert result.returncode == 1 and not artifact.exists(), symbol
+        validators = [json.loads(line) for line in result.stderr.splitlines()]
+        assert any(
+            diagnostic.get("code", {}).get("code") in ("E0425", "E0432")
+            and re.search(rf"\b{re.escape(symbol)}\b", diagnostic["message"])
+            for diagnostic in validators if diagnostic.get("code") is not None
+        ), (symbol, result.stderr)
+    return len(generated)
+
+
 def rebuild(client, imports, work, level, current, seed, observer, links, lowerer, projector):
     from bootstrap_scalar_e2e import kernel, run_rust
     from bootstrap_scalar_own_launch_e2e import compiler_inputs
@@ -392,6 +417,7 @@ def rebuild(client, imports, work, level, current, seed, observer, links, lowere
     out = work / "closure-stage2"
     out.mkdir()
     stage2 = link_kernel(out, stage2_source, level=level)
+    omissions = check_omissions(out, stage2_source, generated, level)
     inputs = compiler_inputs()
     cases = {name: kernel(stage2, data, status=status) for name, (data, status) in inputs.items()}
     assert cases == {name: kernel(current, data, status=status) for name, (data, status) in inputs.items()}
@@ -405,6 +431,7 @@ def rebuild(client, imports, work, level, current, seed, observer, links, lowere
     )
     assert project_modules(stage2, renderer, rows, links) == generated
     return {"modules": len(generated), "reproduced_modules": len(generated),
+            "verified_omissions": omissions,
             "scalar_self_projections": sum(row.fallible_scalar for row in rows.values()),
             "rust_sha256": sha256(stage2_source).hexdigest(), "runtime_cases": len(cases),
             "full_lowerer_self_projection_sha256": sha256(full).hexdigest()}

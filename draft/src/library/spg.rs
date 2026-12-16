@@ -637,7 +637,9 @@ fn check_semantic_record(
                         .is_ok_and(|ast| canonical_ast::prefix_rewrite::requirements(&ast.body).is_some());
                 if !prefix_rewrite && canonical_ast::direct_call::comparison_only(&function.canonical_body)
                     && !serde_json::from_value::<canonical_ast::AstEnvelope>(function.canonical_body.clone())
-                        .is_ok_and(|ast| canonical_ast::GuardedByteRange::check(&ast.body).is_some())
+                        .is_ok_and(|ast| canonical_ast::GuardedByteRange::check(&ast.body).is_some()
+                            || (function.named_text.is_some()
+                                && ast.body == crate::named_function_text::token_scan_body()))
                 {
                     return Err(invalid("functions: borrowed direct calls and byte sequence comparisons are comparison-only"));
                 }

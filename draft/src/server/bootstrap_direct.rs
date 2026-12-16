@@ -60,6 +60,7 @@ fn check_edges(package: &Package, bootstrap: &Bootstrap, id: &str) -> Result<()>
             2,
             &[CONTENT, CHECK],
         ),
+        TOKEN => (bootstrap_tokens::OWNER, "(input: ByteSlice, start: Usize, token: ByteSlice) -> Usize", 10, 0, &[]),
         EXPECTED => (
             bootstrap_tokens::OWNER,
             "(input: ByteSlice, start: Usize, expected: ByteSlice) -> Usize",
@@ -188,6 +189,7 @@ pub(super) fn compare(
             SIGNATURE | DIGEST => Some(framing_body(id, bootstrap, item)?),
             DELTA | GUARD => Some(bootstrap_delimiters::historical(id, item)?),
             DECIMAL => { bootstrap_decimal::check_emission(item)?; None }
+            TOKEN => { bootstrap_tokens::check_token_emission(item)?; None }
             EXPECTED | OPERATOR | BINARY => Some(bootstrap_tokens::historical(id, item)?),
             _ => unreachable!(),
         };
@@ -202,6 +204,7 @@ pub(super) fn compare(
         let fixed = match id {
             SIGNATURE => "4623aab417870d894a0707d148c69294ec66a1139d1af5ff4c53031422b11e0a",
             DIGEST => "53ab3d27bcd8fd412b8b9857aa671f1fb93eed1f511ad1fe5c20f0497362c86b",
+            TOKEN => bootstrap_tokens::TOKEN_BODY,
             EXPECTED => "f1edac8ed5bd1bf12abea6d23a41c6ebf6d4682a9f638f65f410b11735063cfb",
             OPERATOR => "aa3aa53a9d4c7bd7d56bc90d8f9607c43d3148308adc4a6fb9ec2b0143335c65",
             BINARY => "2635bdd106da5b73f0c18f7d7dab11e250cebba864e8266460211fec15de59c5",
@@ -224,7 +227,7 @@ pub(super) fn compare(
 pub(super) fn compiler(package: &Package) -> Result<BTreeMap<String, (String, String)>> {
     let bootstrap = framing_projection::lower_entry(bootstrap_tokens::OWNER, package)?;
     let file = syn::parse_file(&bootstrap.output.source).map_err(validation)?;
-    let mut pairs = compare(package, &bootstrap, &file, &[EXPECTED, OPERATOR, BINARY, DELTA, GUARD, DECIMAL])?;
+    let mut pairs = compare(package, &bootstrap, &file, &[TOKEN, EXPECTED, OPERATOR, BINARY, DELTA, GUARD, DECIMAL])?;
     let index = super::bootstrap_index::compare_index(package, &bootstrap, &file)?;
     pairs.insert(super::bootstrap_index::INDEX.into(), index);
     let prefix = super::bootstrap_prefix::compare_prefix(package, &bootstrap, &file)?;

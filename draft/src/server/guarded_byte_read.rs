@@ -14,8 +14,15 @@ pub(super) fn is_field_end(signature: &Value) -> bool {
     })
 }
 
+pub(super) fn is_token_scan(signature: &Value) -> bool {
+    signature["result"] == "USize" && signature["parameters"].as_array().is_some_and(|parameters| {
+        matches!(parameters.as_slice(), [input, start, token]
+            if input["type"] == "ByteSlice" && start["type"] == "USize" && token["type"] == "ByteSlice")
+    })
+}
+
 pub(super) fn covers(signature: &Value) -> bool {
-    is_field_end(signature) || signature["parameters"]
+    is_field_end(signature) || is_token_scan(signature) || signature["parameters"]
         .as_array()
         .is_some_and(|parameters| {
             let types: Vec<_> = parameters.iter().map(|p| p["type"].as_str()).collect();
@@ -79,6 +86,44 @@ pub(super) fn checked_lowering(
                 return Ok(__length + 1);
             }
             Ok(__start + 4 + __count)
+        }));
+    }
+    if is_token_scan(signature) {
+        if *body != llmlang_spg::named_function_text::token_scan_body() {
+            return Err(validation("token scan requires the exact cursors, guarded window and word boundary"));
+        }
+        let input = parameter(signature, 0)?;
+        let start = parameter(signature, 1)?;
+        let token = parameter(signature, 2)?;
+        // The length checks dominate both view endpoints, while the
+        // boundary checks dominate the two final indexed reads.
+        return Ok(syn::parse_quote!({
+            let (__input, __start, __token) = (#input, #start, #token);
+            let __length = __input.len() as u64;
+            let mut __at = __start;
+            while __at < __length && matches!(__input[__at as usize], b' ' | b'\t' | b'\r' | b'\n') {
+                __at += 1;
+            }
+            let __count = __token.len() as u64;
+            if __at > __length || __count > __length - __at
+                || &__input[__at as usize..(__at + __count) as usize] != __token
+            {
+                return Ok(__length + 1);
+            }
+            let __end = __at + __count;
+            if __count > 0 && __end < __length {
+                let __word_end = match __token[(__count - 1) as usize] {
+                    b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' | b'_' => true,
+                    _ => false,
+                };
+                if __word_end {
+                    match __input[__end as usize] {
+                        b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' | b'_' | 128..=255 => return Ok(__length + 1),
+                        _ => (),
+                    }
+                }
+            }
+            Ok(__end)
         }));
     }
     if signature["result"] == "Bool" {

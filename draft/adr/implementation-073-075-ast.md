@@ -290,7 +290,13 @@ are part of the canonical projection. The scalar lowering partitions
 the finite domain for a bound U8 value before running the selected
 branch. A standalone scalar dispatch with byte return literals also
 supports named text restore. Indexed scrutinees in production need
-separate bounds verification.
+separate bounds verification. An unguarded U8 match in value position
+supports Boolean literal arms with the existing typed join. It
+retains the scrutinee and the same ordered interval patterns, requires
+total coverage, and binds the selected Boolean once. For the exact
+bootstrap token scanner, the bounds on both reads and the shared
+comparison window justify the native lowering. The versioned text
+replay preserves the names of its cursors and the Boolean binding.
 
 The historical guarded byte index compares the conversion after the
 negative-offset guard. An immediately preceding same-block `if` tests

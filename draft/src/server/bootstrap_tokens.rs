@@ -16,7 +16,43 @@ pub(super) const EXPECTED: &str = "80565129d28878a071d902b43ad30814d555b3afd30a5
 pub(super) const OPERATOR: &str = "8b99b6dbe6fb0ccaaf7d5271ec30c056cb8a42b4eb4ac134fec212b1266a94e4";
 pub(super) const BINARY: &str = "a1109f16d71323ca0097f4150f6e8d7a6996835a260b3af8344a8ad4ae68e2d9";
 pub(super) const TOKEN: &str = "5dad93959202b6b098b93e5258a0e90de7b3e59100b7d8cface773361a6df48f";
+pub(super) const TOKEN_BODY: &str = "f3df7643d615f21861c58286608439026da9f776249663bfcfe09af98ca86a63";
 const CONTRACT: &str = "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509";
+
+pub(super) fn check_token_emission(item: &syn::ItemFn) -> Result<()> {
+    let token = native::source_symbol(TOKEN);
+    let expected: syn::ItemFn = syn::parse_quote! {
+        fn #token(input: &[u8], start: Usize, token: &[u8]) -> Usize {
+            let length = <[_]>::len(&(input)[..]);
+            let mut at = start;
+            while at < length && (input[at] == b' ' || input[at] == b'\t' || input[at] == b'\r' || input[at] == b'\n') {
+                at += 1;
+            }
+            let count = <[_]>::len(&(token)[..]);
+            if at > length || count > length - at || &input[at..at + count] != token {
+                return length + 1;
+            }
+            let end = at + count;
+            if count > 0 && end < length {
+                let word_end = match token[count - 1] {
+                    b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' | b'_' => true,
+                    _ => false,
+                };
+                if word_end {
+                    match input[end] {
+                        b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' | b'_' | 128..=255 => return length + 1,
+                        _ => (),
+                    }
+                }
+            }
+            end
+        }
+    };
+    if item.to_token_stream().to_string() != expected.to_token_stream().to_string() {
+        return Err(validation("changed bootstrap token scanner emission"));
+    }
+    Ok(())
+}
 
 pub(super) fn historical(id: &str, item: &syn::ItemFn) -> Result<ScalarBody> {
     let [expected, operator, binary, token] = [EXPECTED, OPERATOR, BINARY, TOKEN].map(native::source_symbol);

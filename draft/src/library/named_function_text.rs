@@ -8,7 +8,7 @@ use crate::canonical_ast::{
     ScalarType, Statement,
 };
 use crate::{invalid, FunctionSignature, Result};
-use proc_macro2::{TokenStream, TokenTree};
+use proc_macro2::{Group, Ident, TokenStream, TokenTree};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -38,6 +38,7 @@ enum Form {
     Update,
     SignedRead,
     FieldEnd,
+    TokenScan,
     BoundedLiteral,
     VectorExtend,
     VectorClone,
@@ -56,6 +57,31 @@ impl Form {
         + ((__input[__start + 2] as USize) << 16) + ((__input[__start + 3] as USize) << 24);
     if __count > __length - __start - 4 { return __length + 1; }
     __start + 4 + __count
+}"#,
+            Self::TokenScan => r#"{
+    let __length = slice::len(__input);
+    let mut __at = __start;
+    while __at < __length && (__input[__at] == b' ' || __input[__at] == b'\t' || __input[__at] == b'\r' || __input[__at] == b'\n') {
+        __at += 1;
+    }
+    let __count = slice::len(__token);
+    if __at > __length || __count > __length - __at || &__input[__at..__at + __count] != __token {
+        return __length + 1;
+    }
+    let __end = __at + __count;
+    if __count > 0 && __end < __length {
+        let __word_end = match __token[__count - 1] {
+            b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' | b'_' => true,
+            _ => false,
+        };
+        if __word_end {
+            match __input[__end] {
+                b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' | b'_' | 128..=255 => return __length + 1,
+                _ => (),
+            }
+        }
+    }
+    __end
 }"#,
             Self::BoundedLiteral => r#"{ if __start > __end || __end > slice::len(__input) || &__input[__start..__end] != b"__bounded_literal" { return false; } true }"#,
             Self::SignedRead => "{ if __offset < 0_i32 { return -1_i32; } let __index = __offset as USize; if __index >= slice::len(__bytes) { return -1_i32; } return __bytes[__index] as I32; }",
@@ -101,11 +127,14 @@ impl Form {
             let literal = &names["__bounded_literal"];
             return format!("{{\n    if {start} > {end} || {end} > slice::len({input}) || &{input}[{start}..{end}] != {literal} {{\n        return false;\n    }}\n    true\n}}");
         }
+        if matches!(self, Self::TokenScan) {
+            return rename_identifiers(self.source().parse().expect("token scanner source"), names).to_string();
+        }
         let bytes = &names["__bytes"];
         let index = &names["__index"];
         let length = || &names["__length"];
         match self {
-            Self::VectorExtend | Self::VectorClone | Self::FieldEnd | Self::BoundedLiteral => unreachable!("rendered above"),
+            Self::VectorExtend | Self::VectorClone | Self::FieldEnd | Self::BoundedLiteral | Self::TokenScan => unreachable!("rendered above"),
             Self::Search => {
                 let length = length();
                 let needle = &names["__needle"];
@@ -176,6 +205,7 @@ impl Form {
             ),
             Self::SignedRead => (&[("__bytes", "ByteSlice"), ("__offset", "I32")], "I32"),
             Self::FieldEnd => (&[("__input", "ByteSlice"), ("__start", "USize")], "USize"),
+            Self::TokenScan => (&[("__input", "ByteSlice"), ("__start", "USize"), ("__token", "ByteSlice")], "USize"),
             Self::BoundedLiteral => (&[("__input", "ByteSlice"), ("__start", "USize"), ("__end", "USize")], "Bool"),
             Self::Update => (
                 &[
@@ -195,11 +225,26 @@ impl Form {
             Self::Update => byte_update_body(),
             Self::SignedRead => signed_read_body(),
             Self::FieldEnd => field_end_body(),
+            Self::TokenScan => token_scan_body(),
             Self::BoundedLiteral => bounded_literal_body(
                 syn::parse_str::<syn::LitByteStr>(&names["__bounded_literal"]).expect("parsed literal").value(),
             ),
         }
     }
+}
+
+fn rename_identifiers(tokens: TokenStream, names: &BTreeMap<String, String>) -> TokenStream {
+    tokens.into_iter().map(|token| match token {
+        TokenTree::Ident(ident) => match names.get(&ident.to_string()) {
+            Some(name) => TokenTree::Ident(match name.strip_prefix("r#") {
+                Some(raw) => Ident::new_raw(raw, ident.span()),
+                None => Ident::new(name, ident.span()),
+            }),
+            None => TokenTree::Ident(ident),
+        },
+        TokenTree::Group(group) => TokenTree::Group(Group::new(group.delimiter(), rename_identifiers(group.stream(), names))),
+        token => token,
+    }).collect()
 }
 
 fn match_tokens(
@@ -327,7 +372,7 @@ impl NamedFunctionText {
     }
 
     fn parse_tokens(tokens: TokenStream) -> Result<(Form, BTreeMap<String, String>)> {
-        for form in [Form::Search, Form::Update, Form::SignedRead, Form::FieldEnd, Form::BoundedLiteral, Form::VectorExtend, Form::VectorClone] {
+        for form in [Form::Search, Form::Update, Form::SignedRead, Form::FieldEnd, Form::TokenScan, Form::BoundedLiteral, Form::VectorExtend, Form::VectorClone] {
             let mut names = BTreeMap::new();
             if match_tokens(
                 form.source().parse().expect("fixed byte sequence grammar"),
@@ -637,6 +682,81 @@ pub fn field_end_body() -> ScalarBody {
                 then_branch: vec![sentinel()], else_branch: vec![],
             },
             S::Return { value: *add(add(bind(1), int(4)), bind(3)) },
+        ],
+    }
+}
+
+pub fn token_scan_body() -> ScalarBody {
+    use crate::canonical_ast::{ByteRange, MatchArm, Pattern, TEMPORARY_ID_BASE};
+    use Comparison::{Equal, Greater, Less, NotEqual};
+    use Expression as E;
+    use Statement as S;
+
+    let size = BodyType::Scalar(ScalarType::Usize);
+    let boolean = BodyType::Scalar(ScalarType::Bool);
+    let slice = BodyType::Sequence {
+        role: BorrowRole::Shared, element: Box::new(BodyType::Scalar(ScalarType::U8)),
+    };
+    let bind = |id| Box::new(E::Binding { id });
+    let int = |value: u8, ty| Box::new(E::Integer { ty, value: value.to_string() });
+    let word = |value| int(value, ScalarType::Usize);
+    let math = |operator, left, right| Box::new(E::CheckedArithmetic { operator, left, right });
+    let add = |left, right| math(CheckedArithmetic::Add, left, right);
+    let sub = |left, right| math(CheckedArithmetic::Subtract, left, right);
+    let cmp = |operator, left, right| Box::new(E::Compare { operator, left, right });
+    let len = |id| E::SliceLen { operand: bind(id) };
+    let index = |id, index| Box::new(E::Index { base: bind(id), index });
+    let or = |left, right| Box::new(E::LogicalOr { left, right });
+    let and = |left, right| E::LogicalAnd { left, right };
+    let guard = |condition, then_branch| S::If { condition, then_branch, else_branch: Vec::new() };
+    let reject = || S::Return { value: *add(bind(3), word(1)) };
+    let range = |start, end| ByteRange { start, end };
+    let word_ranges = vec![range(b'a', b'z'), range(b'A', b'Z'), range(b'0', b'9'), range(b'_', b'_')];
+    let mut source_ranges = word_ranges.clone();
+    source_ranges.push(range(128, 255));
+    let arm = |pattern, statements| MatchArm { pattern, statements };
+    let join = |value| S::TempLet { id: TEMPORARY_ID_BASE, ty: boolean.clone(), initializer: E::Bool { value } };
+    let at_end = || add(bind(4), bind(5));
+    let tail = Box::new(E::RangeSlice { base: bind(0), start: bind(4), end: Some(at_end()) });
+    let space = |byte| cmp(Equal, index(0, bind(4)), int(byte, ScalarType::U8));
+    let spaces = or(or(or(space(b' '), space(b'\t')), space(b'\r')), space(b'\n'));
+
+    ScalarBody {
+        callable_form: ScalarCallableForm::Ordinary,
+        callable_kind: ScalarCallableKind::Synchronous,
+        parameters: vec![slice.clone(), size.clone(), slice],
+        result: size.clone(),
+        statements: vec![
+            S::Let { id: 3, ty: size.clone(), initializer: len(0) },
+            S::Let { id: 4, ty: size.clone(), initializer: *bind(1) },
+            S::While {
+                condition: and(cmp(Less, bind(4), bind(3)), spaces),
+                body: vec![S::Assign { place: Place::Local { id: 4 }, value: *add(bind(4), word(1)) }],
+                measure: LoopMeasure { counter: 4, bound: *bind(3), direction: LoopDirection::IncrementToBound },
+            },
+            S::Let { id: 5, ty: size.clone(), initializer: len(2) },
+            guard(
+                *or(or(cmp(Greater, bind(4), bind(3)), cmp(Greater, bind(5), sub(bind(3), bind(4)))),
+                    cmp(NotEqual, tail, bind(2))),
+                vec![reject()],
+            ),
+            S::Let { id: 6, ty: size, initializer: *at_end() },
+            guard(and(cmp(Greater, bind(5), word(0)), cmp(Less, bind(6), bind(3))), vec![
+                S::Match {
+                    scrutinee: *index(2, sub(bind(5), word(1))),
+                    arms: vec![arm(Pattern::ByteRanges { ranges: word_ranges }, vec![join(true)]),
+                               arm(Pattern::Wildcard, vec![join(false)])],
+                    temporary: None,
+                },
+                S::Let { id: 7, ty: boolean, initializer: *bind(TEMPORARY_ID_BASE) },
+                guard(*bind(7), vec![S::Match {
+                    scrutinee: *index(0, bind(6)),
+                    arms: vec![arm(Pattern::ByteRanges { ranges: source_ranges }, vec![reject()]),
+                               arm(Pattern::Wildcard, Vec::new())],
+                    temporary: None,
+                }]),
+            ]),
+            S::Return { value: *bind(6) },
         ],
     }
 }

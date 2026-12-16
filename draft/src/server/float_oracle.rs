@@ -860,7 +860,11 @@ fn evaluate_statement(
         }
         Statement::Match { scrutinee, arms, temporary } => {
             let scrutinee = value_of!(evaluate(scrutinee, bindings, coverage, env)?);
-            if !matches!(scrutinee, Value::OptionValue(_) | Value::ResultValue(_)) {
+            let byte_match = matches!(scrutinee, Value::Integer(ScalarType::U8, 0..=255))
+                && temporary.is_none()
+                && arms.iter().any(|arm| matches!(arm.pattern, Pattern::ByteRanges { .. }))
+                && arms.iter().all(|arm| matches!(arm.pattern, Pattern::ByteRanges { .. } | Pattern::Wildcard));
+            if !byte_match && !matches!(scrutinee, Value::OptionValue(_) | Value::ResultValue(_)) {
                 return Err(OracleError::Invalid("matches over integers or floats fail closed".to_owned()));
             }
             for arm in arms {
@@ -3252,6 +3256,52 @@ pub(crate) mod control_flow_tests {
 
     fn expect_returned(outcome: Outcome, expected: Value, what: &str) {
         assert_eq!(outcome, Outcome::Returned(expected), "{what}");
+    }
+
+    #[test]
+    fn byte_value_match_uses_the_first_covering_arm() {
+        use llmlang_spg::canonical_ast::{AuthoredValueArm, ByteRange};
+
+        let range = |start, end, value| AuthoredValueArm {
+            pattern: Ap::ByteRanges(vec![ByteRange { start, end }]),
+            guard: None,
+            statements: Vec::new(),
+            value: Ax::Bool(value),
+        };
+        let arms = [
+            range(b'a', b'z', true),
+            range(b'm', 128, false),
+            AuthoredValueArm {
+                pattern: Ap::Wildcard,
+                guard: None,
+                statements: Vec::new(),
+                value: Ax::Bool(true),
+            },
+        ];
+        let make = |arms| ScalarBody::normalize(
+            &[("byte".into(), scalar(ScalarType::U8))],
+            scalar(ScalarType::Bool),
+            &[Ast::Return(Ax::ValueMatch {
+                scrutinee: Box::new(name("byte")),
+                ty: scalar(ScalarType::Bool),
+                arms,
+            })],
+        );
+        let original = make(arms.to_vec()).unwrap();
+        let reordered = make(vec![arms[1].clone(), arms[0].clone(), arms[2].clone()]).unwrap();
+        assert_ne!(original.body_hash().unwrap(), reordered.body_hash().unwrap());
+        assert!(make(arms[..2].to_vec()).is_err());
+
+        for byte in 0..=u8::MAX {
+            for (body, expected) in [
+                (&original, !(b'm'..=128).contains(&byte) || byte <= b'z'),
+                (&reordered, !(b'm'..=128).contains(&byte)),
+            ] {
+                let mut bindings = BTreeMap::from([(0, Value::Integer(ScalarType::U8, byte.into()))]);
+                let (outcome, _) = run_with_coverage(&body.statements, &mut bindings, &PrimitiveModels::new()).unwrap();
+                expect_returned(outcome, Value::Bool(expected), &format!("byte {byte}"));
+            }
+        }
     }
 
     #[test]
