@@ -278,7 +278,7 @@ def execute_authenticated(work, built, level):
     entries = [rust_byte_literal(match) for match in re.findall(BYTE_LITERAL, body)][:6]
     headers = dict(zip(entries[::2], entries[1::2], strict=True))
     def table(name):
-        text = re.search(r"^    let " + name + r" = \[(.*?)\n    \];", body, re.DOTALL)[1]
+        text = re.search(r"let " + name + r" = \[(.*?)\n    \];", body, re.DOTALL)[1]
         return [rust_byte_literal(match) for match in re.findall(BYTE_LITERAL, text)]
     operands, replacements = table("operands"), table("lowered")
     lookup = dict(zip(operands, replacements, strict=True))
