@@ -32,6 +32,7 @@ mod link_join;
 mod link_validator;
 mod row_projector;
 mod vector_concat;
+mod decimal_write;
 pub use vector_concat::Input as VectorConcatInput;
 pub use crate::canonical_ast::row_projector::SIGNATURE as ROW_PROJECTOR_SIGNATURE;
 pub use crate::canonical_ast::link_validator::LinkValidator;
@@ -1391,7 +1392,55 @@ impl NamedFunctionText {
         self.syscall_adapter_tail()?.byte_transfer(reference)?.canonical_body()
     }
 
+    pub fn decimal_write_signature(signature: &FunctionSignature) -> bool {
+        crate::function_signature_text(&signature.typed)
+            .is_ok_and(|text| decimal_write::parameters(&text).is_some())
+    }
+
+    pub fn from_decimal_write(
+        source: &str, signature: &FunctionSignature, references: Vec<ScalarReference>,
+    ) -> Result<(Self, AstEnvelope)> {
+        let text = Self {
+            version: TEXT_VERSION,
+            text: compound::render(&compound::parse(source)?)?,
+            primitive_reference: None,
+            adapter_reference: None,
+            vector_clone_trap: None,
+            package_references: vec![],
+            scalar_signature: Some(crate::function_signature_text(&signature.typed)?),
+            scalar_references: references,
+            record_field_type: None,
+            record_constructor_type_hash: None,
+        };
+        let body = text.decimal_write()?.ok_or_else(|| invalid("missing decimal writer references"))?;
+        Ok((text, body))
+    }
+
+    fn decimal_write(&self) -> Result<Option<AstEnvelope>> {
+        if !self.scalar_references.iter().any(|r| matches!(r, ScalarReference::RecordDirect { .. })) {
+            return Ok(None);
+        }
+        let names = self.scalar_signature.as_deref().and_then(decimal_write::parameters)
+            .ok_or_else(|| invalid("record references require the exact decimal writer prototype"))?;
+        if self.version != TEXT_VERSION || self.text.len() > crate::MAX_RECORD
+            || self.primitive_reference.is_some() || self.adapter_reference.is_some()
+            || self.vector_clone_trap.is_some() || !self.package_references.is_empty()
+            || self.record_field_type.is_some() || self.record_constructor_type_hash.is_some()
+        {
+            return Err(invalid("invalid decimal writer named metadata"));
+        }
+        let syntax = compound::parse(&self.text)?;
+        compound::check_canonical(&syntax, &self.text)?;
+        let envelope = AstEnvelope {
+            encoding_version: crate::canonical_ast::AST_ENCODING_VERSION,
+            body: decimal_write::body(&syntax, &names, &self.scalar_references)?,
+        };
+        envelope.validate()?;
+        Ok(Some(envelope))
+    }
+
     pub(crate) fn project(&self, contract: &str) -> Result<Value> {
+        if let Some(body) = self.decimal_write()? { return Ok(serde_json::to_value(body)?); }
         if let Some((body, _)) = self.vector_concat()? {
             return Ok(serde_json::to_value(body)?);
         }
@@ -1502,7 +1551,7 @@ impl NamedFunctionText {
             return Ok(());
         }
         if let Some(expected) = &self.scalar_signature {
-            let actual = if !self.package_references.is_empty() || context::Context::parse(expected)?.is_some() {
+            let actual = if !self.package_references.is_empty() || self.decimal_write()?.is_some() || context::Context::parse(expected)?.is_some() {
                 crate::function_signature_text(&signature.typed)?
             } else {
                 ordinary_scalar::signature_text(signature)?

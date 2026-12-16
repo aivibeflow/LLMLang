@@ -148,29 +148,48 @@ fn logical_package_reference(reference: wire::FunctionPackageReference) -> crate
 fn wire_scalar_reference(reference: crate::named_function_text::ScalarReference) -> Result<wire::NamedScalarReference> {
     use crate::named_function_text::ScalarReference;
     use wire::named_scalar_reference::Reference;
-    let (reference, signature) = match reference {
-        ScalarReference::Direct { reference, signature } => (Reference::Direct(wire::NamedScalarDirectReference {
-            impl_hash: reference.impl_hash,
-            required_contract_hash: reference.required_contract_hash,
-        }), signature),
-        ScalarReference::Package { reference, signature } => (Reference::Package(wire_package_reference(reference)), signature),
+    let direct = |reference: crate::canonical_ast::DirectCall| Reference::Direct(wire::NamedScalarDirectReference {
+        impl_hash: reference.impl_hash, required_contract_hash: reference.required_contract_hash,
+    });
+    let tags = |parameters: Value, result: Value| -> Result<_> {
+        let tag = |ty: &Value| ty.as_str().map(str::to_owned)
+            .ok_or_else(|| invalid("functions: expected a named reference type"));
+        let parameters = parameters.as_array().ok_or_else(|| invalid("functions: missing reference parameters"))?;
+        Ok((parameters.iter().map(tag).collect::<Result<Vec<_>>>()?, tag(&result)?))
     };
-    let tag = |ty| serde_json::to_value(ty)?.as_str().map(str::to_owned)
-        .ok_or_else(|| invalid("functions: expected scalar reference type"));
-    Ok(wire::NamedScalarReference {
-        reference: Some(reference),
-        parameters: signature.parameters.into_iter().map(tag).collect::<Result<Vec<_>>>()?,
-        result: Some(tag(signature.result)?),
-    })
+    let (reference, (parameters, result)) = match reference {
+        ScalarReference::Direct { reference, signature } =>
+            (direct(reference), tags(serde_json::to_value(signature.parameters)?, serde_json::to_value(signature.result)?)?),
+        ScalarReference::RecordDirect { reference, signature } =>
+            (direct(reference), tags(serde_json::to_value(signature.parameters)?, serde_json::to_value(signature.result)?)?),
+        ScalarReference::Package { reference, signature } =>
+            (Reference::Package(wire_package_reference(reference)),
+             tags(serde_json::to_value(signature.parameters)?, serde_json::to_value(signature.result)?)?),
+    };
+    Ok(wire::NamedScalarReference { reference: Some(reference), parameters, result: Some(result) })
 }
 
 fn logical_scalar_reference(record: wire::NamedScalarReference) -> Result<crate::named_function_text::ScalarReference> {
-    use crate::{canonical_ast::{DirectCall, ScalarCallSignature}, named_function_text::ScalarReference};
+    use crate::{canonical_ast::{DirectCall, RecordCallSignature, ScalarCallSignature}, named_function_text::ScalarReference};
     use wire::named_scalar_reference::Reference;
+    let result = record.result.ok_or_else(|| invalid("functions: missing named reference result"))?;
+    if result.starts_with("Record_") || record.parameters.iter().any(|ty| ty.starts_with("Record_")) {
+        let Some(Reference::Direct(reference)) = record.reference else {
+            return Err(invalid("functions: record references require an exact direct pin"));
+        };
+        let tag = |tag| -> Result<_> { Ok(serde_json::from_value(Value::String(tag))?) };
+        return Ok(ScalarReference::RecordDirect {
+            reference: DirectCall { impl_hash: reference.impl_hash, required_contract_hash: reference.required_contract_hash },
+            signature: RecordCallSignature {
+                parameters: record.parameters.into_iter().map(tag).collect::<Result<Vec<_>>>()?,
+                result: tag(result)?,
+            },
+        });
+    }
     let tag = |tag| -> Result<_> { Ok(serde_json::from_value(Value::String(tag))?) };
     let signature = ScalarCallSignature {
         parameters: record.parameters.into_iter().map(tag).collect::<Result<Vec<_>>>()?,
-        result: tag(record.result.ok_or_else(|| invalid("functions: missing scalar reference result"))?)?,
+        result: tag(result)?,
     };
     match record.reference {
         Some(Reference::Direct(reference)) => Ok(ScalarReference::Direct {

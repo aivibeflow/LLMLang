@@ -180,7 +180,42 @@ five rows below track the gap between component evidence and those witnesses.
 | 2. Arrays, byte literals, ranges, indexed reads and exclusive writes | Bounded shared slices and open suffixes have a dominating bounds check. The shipped shared `stdlib.first_byte` read and exclusive `stdlib.append_byte` write have separate sequence proofs. The write preserves every other byte and leaves an exhausted buffer unchanged. The unified operand guard proves all four writes through its exclusive byte-slice parameter. The full projector reaches the exact generic append pin and retains its eight call proofs. | The shipped launcher still needs the checked exclusive receive buffer and the exact shared frame windows in its real transfer path. |
 | 3. Matches, destructuring, assignment and loops | The canonical while validator can rederive `high - low` for the midpoint update on both continuing edges. Raw measure and nonprogress mutations fail closed. Three historical byte-match subtrees preserve their ordered inclusive intervals and exact fallback. The unified token scanner and operand guard publish their named matches and measured loops. | The two full `bootstrap_spg_framing` searches still require the pinned comparator and the exclusive status write. The real launcher needs the transfer loop and outcome branches across the resource calls. |
 | 4. Linux read/write | I64 and the target-scoped raw primitive remain the existing accepted pieces. The shipped consumer and dependent buffer checks have separate historical evidence. | The ordinary unified frontend projects both exact dependent bodies and reaches the ADR-059 catalog gate. The exact re-keyed adapter facts and buffer proof must precede authoritative publication and restore. See [the admission alternatives](#linux-io-admission-decision-and-remaining-criteria-124-126-127). |
-| 5. Structures, layout, resources, Option/Result, `?` and exact nonscalar calls | Shipped `stdlib.decimal_digits` constructs its exact record and passes the original field proof and cold native replay. A separate noncopyable control returns the literal through a named local. Plain records support named field reads through a moved local and verified Ok/Err moves. Pure Boolean payloads have named Option and Result propagation. The shipped `stdlib.first_byte` and operand guard retain their exact nonscalar obligations through cold restore. File and TransferError have independently checked enum-field layouts. | Nested and general record construction remains open. The File outcome still requires verified resource cleanup and propagation. The shipped read body requires an active exact syscalls pin. |
+| 5. Structures, layout, resources, Option/Result, `?` and exact nonscalar calls | The [shipped decimal composition](#independent-generic-and-record-call-boundaries-012-126-150) connects the exact constructor and writer with a checked record transfer and selected call proofs. A separate noncopyable control returns the literal through a named local. Plain records support named field reads through a moved local and verified Ok/Err moves. Pure Boolean payloads have named Option and Result propagation. The shipped `stdlib.first_byte` and operand guard retain their exact nonscalar obligations through cold restore. File and TransferError have independently checked enum-field layouts. | Nested and general record construction remains open. The File outcome still requires verified resource cleanup and propagation. The shipped read body requires an active exact syscalls pin. |
+
+### Independent generic and record call boundaries (012, 126, 150)
+
+The [decimal replay](draft/build/server/tests/unified_decimal_suffix_e2e.py)
+publishes shipped `stdlib.write_decimal` (`7ecf5a08…`) with the
+original constructor `9d5c2d55…` and suffix writer `45e131cf…`. Its
+source retains `stdlib::write_decimal_digits(dst, stdlib::decimal_digits(value))`.
+The named text carries the two resolved implementation and contract
+pins and the exact record type shared by the constructor result and
+writer argument. Both calls use selected local Linux x86-64 interfaces.
+The canonical body retains the nested call, the existing exclusive
+destination reborrow and the one by-value record transfer. Native
+lowering uses the already admitted provider bodies. The verification
+report includes both existing body and public checks and the two
+call refinements for the new caller.
+
+The closure publishes VersionHash
+`4e00ea336a548f45e6352567acd82f80efd9b8645a967090192711fb7c05a39a`.
+Its outer caller uses ImplHash `5805c14d…` and BodyHash
+`76ab102b426833051e9af924a64caa2c6b9b7dacb8c5f13e8a38af4d9e6ec480`
+with TypeHash `4a325623…` and LayoutHash `ef62982a…`. The closure
+restores with File and SQLite at O0 and O3. The independent decimal
+oracle checks 64 number and capacity cases
+per build, comparing the returned offset and entire destination.
+Controls reject a missing exact writer binding, callee substitution
+and changed constructor operand. The isolated package contains the
+same record layout and original contracts as the two provider checks.
+
+| Family | Shipped boundary and reason |
+| --- | --- |
+| Non-U8 vector calls | The archived graph has 52 callers of `to_vec` `5e4ebcf6…`, 48 of `extend_from_slice` `72988878…` and 28 of `push_value` `9ec49a7e…`, counted per provider. Their vector paths in the compiler, framing and examples carry bytes. No independent shipped non-U8 caller was identified. The other numeric generic edges in `c67c12d4…` and `83b69bec…` use I64 or U64 operands through iteration and checked arithmetic, with the entry I/O and callback or iterator forms still gated. |
+| Option / Result | `92393a11… → b4199476…` is the provider-to-caller route from `first_byte` to the owned C-string result. The exact caller stops at the unsupported `CStringResult` surface before it can check either outcome or the allocation calls. The `0f467c51…` Result-to-Option provider has only `c67c12d4…` as a stored caller, inside the calculator's I/O and higher-order path. |
+| Decimal record to owned text | `12fb5c46… → 7ecf5a08…` now has the checked decimal record provider chain. The original `12fb5c46…` still refuses its `Text` return surface before proving the allocation-to-UTF-8 move and trap branches. This is unsupported language functionality. |
+| Linux resource chains | The `stdlib.io` Result clients still require the exact active read/write adapters and cleanup. The two proposed ADR-059 facts remain an owner decision. The real catalog and compiler require that admitted dependency before their top-level entries can publish. |
+| Independent bootstrap frontier | `557e374a… → b87a1e99…` reaches a byte-slice tuple-valued match with a guarded early return. The next ordinary type work is named reconstruction and proof of that tuple and window selection. The separate exclusive-output path `64e3911b… → 407de300…` stays outside this pass. |
 
 ### Shipped nested-record inventory and project-call helpers
 

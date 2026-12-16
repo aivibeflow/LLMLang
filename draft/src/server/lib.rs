@@ -132,6 +132,7 @@ mod syscall_projection;
 mod read_prefix;
 mod record_result;
 mod structural_result;
+mod decimal_write;
 mod record_source;
 mod upgrade;
 mod verification_report;
@@ -1696,7 +1697,11 @@ impl Server {
         let catalogs = self.native_catalogs(program)?;
         let (mut calls, package_calls) = obligations::from_ir(&program.package())?;
         for (caller, references) in &mut calls {
-            if bootstrap_row_projector::is_row_projector(&program.tables["functions"][caller])? {
+            if let Some(decimal) = decimal_write::checked_calls(package, &program.tables["functions"][caller])? {
+                let catalog = catalogs.interfaces.get(caller)
+                    .ok_or_else(|| validation("missing exact decimal caller binding catalog"))?;
+                *references = decimal_write::select_bindings(package, catalog, decimal)?.into_iter().collect();
+            } else if bootstrap_row_projector::is_row_projector(&program.tables["functions"][caller])? {
                 let catalog = catalogs.interfaces.get(caller)
                     .ok_or_else(|| validation("missing exact row-projector binding catalog"))?;
                 *references = bootstrap_row_projector::select_bindings(package, catalog, std::mem::take(references))?

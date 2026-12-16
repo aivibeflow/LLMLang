@@ -166,6 +166,7 @@ pub(super) fn parse_signature(text: &str) -> Result<(Vec<(String, ScalarType)>, 
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum ScalarReference {
     Direct { reference: DirectCall, signature: ScalarCallSignature },
+    RecordDirect { reference: DirectCall, signature: crate::canonical_ast::RecordCallSignature },
     Package { reference: PackageCall, signature: ScalarCallSignature },
 }
 
@@ -214,6 +215,9 @@ pub(super) fn replay(signature: &str, text: &str, retained: &[ScalarReference]) 
                 if direct.insert(key, signature.clone()).is_some() {
                     return Err(invalid("duplicate named scalar direct reference"));
                 }
+            }
+            ScalarReference::RecordDirect { .. } => {
+                return Err(invalid("record direct reference requires its typed composition"));
             }
             ScalarReference::Package { reference, signature } => {
                 reference.validate()?;

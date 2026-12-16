@@ -304,6 +304,12 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
         })).collect();
         return Ok(json!(references));
     }
+    if let Some(calls) = super::decimal_write::checked_calls(package, row)? {
+        return Ok(json!(calls.iter().map(|call| json!({
+            "callee_impl_hash": call.callee_impl_hash,
+            "required_contract_hash": call.required_contract_hash,
+        })).collect::<Vec<_>>()));
+    }
     if super::structural_result::checked_row(package, row)?.is_some() {
         return Ok(json!([]));
     }
@@ -669,6 +675,9 @@ fn check_named_scalar_references(package: &Package, row: &Value) -> Result<()> {
                     .and_then(|callee| callee["function_signature_hash"].as_str())
                     .ok_or_else(|| validation("unresolved exact named scalar callee"))?;
                 (hash, signature)
+            }
+            ScalarReference::RecordDirect { .. } => {
+                return Err(validation("record direct calls must pass checked record lowering"));
             }
             ScalarReference::Package { reference, signature } =>
                 (reference.function_signature_hash.as_str(), signature),

@@ -3597,6 +3597,21 @@ fn lower_body(
         if super::launch_arguments::checked_row(package, row)?.is_some() {
             return Err(validation("LaunchArgs dispatch requires the selected ordinary main binding"));
         }
+        if let Some(calls) = super::decimal_write::checked_calls(package, row)? {
+            let implementation = row["impl_hash"].as_str().ok_or_else(|| validation("missing decimal caller pin"))?;
+            let catalog = bindings.interfaces.get(implementation)
+                .ok_or_else(|| validation("missing decimal caller binding catalog"))?;
+            let calls = super::decimal_write::select_bindings(package, catalog, calls)?;
+            let writer = source_symbol(&calls[0].callee_impl_hash);
+            let constructor = source_symbol(&calls[1].callee_impl_hash);
+            let declaration = package.function_signature(row).map_err(validation)?;
+            let dst: syn::Ident = syn::parse_str(declaration.typed["parameters"][0]["name"].as_str()
+                .ok_or_else(|| validation("missing decimal destination"))?).map_err(validation)?;
+            let value: syn::Ident = syn::parse_str(declaration.typed["parameters"][1]["name"].as_str()
+                .ok_or_else(|| validation("missing decimal argument"))?).map_err(validation)?;
+            pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));
+            return Ok((parse_quote!({ Ok(#writer(#dst, #constructor(#value))) }), calls.into_iter().collect()));
+        }
         if let Some(outcome) = super::structural_result::checked_row(package, row)? {
             let signature = package.function_signature(row).map_err(validation)?;
             if llmlang_spg::named_function_text::record_suffix_parameters(&signature.typed).is_some() {

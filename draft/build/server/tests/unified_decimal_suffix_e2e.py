@@ -21,6 +21,8 @@ def exercise(server, work):
     fields = [field["name"] for field in digits["fields"]]
     signature, source, contract = stock_body("45e131cf")
     constructor_signature, constructor_source, constructor_contract = stock_body("9d5c2d55")
+    wrapper_signature, wrapper_source, wrapper_contract = stock_body("7ecf5a08")
+    wrapper_signature = wrapper_signature.replace("Usize", "USize")
     constructor_rule, = (row for row in archived("contract_rules")
                          if row["contractHash"] == constructor_contract)
     constructor_predicate = constructor_rule["predicate"]["expression"]
@@ -63,8 +65,33 @@ def exercise(server, work):
         layout_hash = workspace["identities"]["layout"]
         return workspace, pin, type_hash, layout_hash
 
+    def wrapper(text):
+        changes = public_function(name, "write_decimal", wrapper_signature, text)
+        for change in changes:
+            if change["op"] in ("put_function", "bind"):
+                change.update(arch="x86_64", os="linux")
+        return [{"op": "put_contract", "id": "plain", "rules": []}, *changes]
+
     with session(server, work / "author") as client:
         workspace, pin, type_hash, layout_hash = author_layout(client)
+        missing = apply(client, workspace, "unselected-writer", wrapper(wrapper_source), succeeds=False)
+        assert "missing exact stdlib.write_decimal_digits binding" in missing["message"], missing
+        for label, archive_pin, unsupported in (
+            ("owned-c-string", "b4199476", "CStringResult"),
+            ("owned-decimal-text", "12fb5c46", "Text"),
+        ):
+            blocked_signature, blocked_body, blocked_contract = stock_body(archive_pin)
+            rules = [{"kind": rule["kind"], "predicate": rule["predicate"]["expression"]}
+                     for rule in archived("contract_rules") if rule["contractHash"] == blocked_contract]
+            error = apply(client, workspace, label, [
+                {"op": "put_contract", "id": "plain", "rules": rules},
+                *public_function(name, "owned_boundary", blocked_signature, blocked_body),
+            ], succeeds=False)
+            assert error["code"] in ("InvalidArguments", "ValidationFailed", "UnsupportedProfile"), error
+            assert error["message"] == f"the unified profile does not admit the {unsupported} type", error
+            print(f"{archive_pin} ({label}) refuses: {error['message']}", flush=True)
+        state = client.call("inspect_workspace", {"workspace_id": workspace["workspace_id"]})
+        assert state["revision"] == workspace["revision"], state
         workspace = apply(client, workspace, "noncopyable-control", [{
             "op": "put_structure", "id": "pair", "name": "stdlib.ConstructorMoveControl",
             "parents": [], "copy_policy": "forbidden",
@@ -136,26 +163,58 @@ def exercise(server, work):
 
         staged = apply(client, workspace, "shipped-decimal-functions",
                        [*operations(source), *constructor_changes, *moved, *pair_changes])
-        implementation = staged["identities"][function]
+        implementations = staged["identities"]
+        implementation = implementations[function]
+        for label, text in (
+            ("wrong-callee", wrapper_source.replace("stdlib::decimal_digits", "stdlib::write_decimal_digits")),
+            ("changed-value", wrapper_source.replace("decimal_digits(value)", "decimal_digits(0u64)")),
+        ):
+            assert text != wrapper_source
+            rejected = apply(client, staged, label, wrapper(text), succeeds=False)
+            assert rejected["code"] in ("InvalidArguments", "ValidationFailed"), rejected
+        staged = apply(client, staged, "shipped-decimal-composition", wrapper(wrapper_source))
+        wrapper_pin = staged["identities"]["write_decimal"]
         verification = verify(client, staged)["report"]["report"]
         proofs = verification["sequence_checks"]
         assert {(row["kind"], row["status"]) for row in proofs} == {
             ("body_conformance", "VERIFIED"), ("public_refinement", "VERIFIED"),
-        }, proofs
-        assert all(row["implementation_hash"] == implementation for row in proofs), proofs
-        constructor_impl = staged["identities"]["decimal_digits"]
-        pair_impl = staged["identities"]["move_pair"]
+            ("call_refinement", "VERIFIED"),
+        }, [(row["kind"], row["status"]) for row in proofs]
+        assert all(row["implementation_hash"] == implementation for row in proofs)
+        assert [row["caller_impl_hash"] for row in proofs if row["kind"] == "call_refinement"] == [wrapper_pin]
+        constructor_impl = implementations["decimal_digits"]
+        pair_impl = implementations["move_pair"]
         record_proofs = verification["record_result_checks"]
         assert {check["implementation_hash"] for check in record_proofs} == {
             constructor_impl, pair_impl,
         }, record_proofs
-        assert len(record_proofs) == 4, record_proofs
+        assert len(record_proofs) == 5, [(check["kind"], check["status"]) for check in record_proofs]
         assert {(check["kind"], check["status"]) for check in record_proofs} == {
             ("body_conformance", "VERIFIED"), ("public_refinement", "VERIFIED"),
-        }, record_proofs
+            ("call_refinement", "VERIFIED"),
+        }
+        assert [(check["caller_impl_hash"], check["implementation_hash"])
+                for check in record_proofs if check["kind"] == "call_refinement"] == [
+                    (wrapper_pin, constructor_impl),
+                ]
         package = publish(client, staged)
         tables = client.call("inspect_spg", {"package_name": name, "mode": "raw"})["tables"]
         row = tables["functions"][implementation]
+        wrapper_row = tables["functions"][wrapper_pin]
+        assert wrapper_row["providedContractHash"] == wrapper_contract and wrapper_row["canonicalTextVersion"] == 1
+        assert wrapper_row["canonicalBody"] == "{\n    stdlib::write_decimal_digits(dst, stdlib::decimal_digits(value))\n}", wrapper_row
+        record_ty = f"Record_{type_hash}"
+        def call(pin, contract, params, result, args):
+            return {"kind": "interface_call", "reference": {"impl_hash": pin, "required_contract_hash": contract},
+                    "signature": {"parameters": params, "result": result}, "arguments": args}
+        record = call(constructor_impl, constructor_contract, ["u64"], record_ty, [binding(1)])
+        tail = call(implementation, contract, ["MutSequence<U8>", record_ty], "usize", [binding(0), record])
+        tail["argument_roles"] = ["exclusive", "value"]
+        expected_wrapper = {"encoding_version": 1, "body": {
+            "parameters": ["MutSequence<U8>", "u64"], "result": "usize", "statements": [return_value(tail)],
+        }}
+        assert wrapper_row["semanticBody"] == expected_wrapper, wrapper_row
+        assert wrapper_row["bodyHash"] == digest("llmlang-semantic-ast/v1", expected_wrapper)
         assert row["providedContractHash"] == contract
         assert row["canonicalTextVersion"] == 1
         assert "let mut first: USize = 0;" in row["canonicalBody"]
@@ -280,6 +339,7 @@ def exercise(server, work):
             assert loaded["functions"][implementation] == row
             assert loaded["functions"][constructor_impl] == digits_row
             assert loaded["functions"][pair_impl] == pair_row
+            assert loaded["functions"][wrapper_pin] == wrapper_row
             assert loaded["structure_types"][type_hash] == tables["structure_types"][type_hash]
             for level, receipt in receipts.items():
                 artifact = client.call("build_package", {**arguments, "optimize": bool(level),
@@ -289,6 +349,7 @@ def exercise(server, work):
                 construct = artifact["exports"][f"{name}.decimal_digits"]
                 consume = artifact["exports"][f"{name}.moved_first_digit"]
                 move_pair = artifact["exports"][f"{name}.move_pair"]
+                combined = artifact["exports"][f"{name}.write_decimal"]
                 checks = "\n        ".join(
                     f"assert_eq!(digits.{field}, padded[{i}]);" for i, field in enumerate(fields)
                 )
@@ -309,10 +370,13 @@ fn main() {{
         for length in [0, 1, 18, 19, 20, 21, 39, 64] {{
             let mut destination: Vec<u8> = (0..length).map(|i| 127 + i as u8).collect();
             let mut reference = destination.clone();
+            let mut combined = destination.clone();
             let output = llmlang_native::{symbol}(&mut destination, llmlang_native::{construct}(number));
             let offset = if length < 20 {{ length }} else {{ length - expected.len() }};
             if length >= 20 {{ reference[offset..].copy_from_slice(&expected); }}
             assert_eq!((output, &destination), (offset as u64, &reference));
+            let wrapped = llmlang_native::{combined}(&mut combined, number).unwrap();
+            assert_eq!((wrapped, &combined), (offset as u64, &reference));
             // Mutate after the call to observe that the exclusive loan ended.
             if let Some(first) = destination.first_mut() {{ *first = 0; }}
         }}
@@ -321,6 +385,7 @@ fn main() {{
 """)
     print(f"Shipped {function}: {implementation}, BodyHash {row['bodyHash']}, VersionHash {package['version_hash']}")
     print(f"Shipped decimal_digits: {constructor_impl}, BodyHash {digits_row['bodyHash']}, TypeHash {type_hash}, LayoutHash {layout_hash}")
+    print(f"Shipped write_decimal: {wrapper_pin}, BodyHash {wrapper_row['bodyHash']}")
     print("File and SQLite O0/O3 verified 64 independent inputs per build, including full prefix comparison.")
 
 
