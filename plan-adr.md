@@ -1178,6 +1178,45 @@ use distinct literal spellings for their input grammar (`Usize` and
 `USize`). That row has no full-body equivalence result here. The 23
 historical proof-reader refusals retain their separate status.
 
+#### Projector size-spelling boundary (149)
+
+The [typed boundary evidence](draft/src/server/bootstrap_size_boundary.rs)
+loads the historical compiler's edition `2.5.8.1.1` and parses its
+`Usize` casts before formatting current named source. The visitor
+targets unqualified primitive type nodes and leaves value identifiers
+and literals alone. ADR-080 retains the canonical `usize` body tag
+and defines no signed size primitive. The evidence refuses `Isize`
+and `ISize` in this historical primitive conversion.
+
+| Shipped source | Result |
+| --- | --- |
+| Guarded signed-offset read `c9a88278…` | The cast changes to `USize`. FunctionSignatureHash `28506ea3…` and complete BodyHash `6609de78…` agree across editions. |
+| Little-endian field boundary `d74cc35d…` | Four casts and the parameter and result types use `USize`. FunctionSignatureHash changes from `6121931f…` to `e438e13e…`. BodyHash `04be7dde…` is preserved, yielding the existing exact active field implementation `bbfb4499…`. |
+| Projector `3f6971a5…` | Four type nodes and eight explicitly resolved direct calls produce the existing active `0f6fef16…` with BodyHash `ed4ea0ec…`. The cold publication checks the staged providers against the typed mapping before building. |
+| Read emitter `085319a7…` | Translating its two local annotations preserves the `b"Usize"` grammar token. Current authoring refuses that historical grammar. The [current authored fixture](draft/build/server/tests/fixtures/bootstrap_read_emitter_current.llm) uses `b"USize"` with its exact existing scanner and decimal pins. |
+
+The [process replay](draft/build/server/tests/unified_stdlib_vector_e2e.py)
+feeds the real archived signed reader to the historical emitter and
+projector, and the typed and formatted current reader to the unified
+versions. Each produces the same independently specified 24-byte LSR
+frame within its own grammar. Swapping just the input spelling causes
+rejection on both paths. The named row and exact dependencies restore
+from clean Git into File and SQLite and execute at O0 and O3. Wrong
+metadata pins and truncated frames refuse. U018 retains both reader
+comparisons already established in the inventory and leaves the read
+emitter open. This is development evidence under ADR-079.
+
+From the repository root, with the conformance server and Stage 0 built:
+
+```sh
+LLMLANG_BOOTSTRAP_SIZE_BOUNDARY_EVIDENCE="$PWD/size-boundary.json" \
+  cargo test --locked --features unified-conformance \
+  --manifest-path draft/build/server/Cargo.toml --lib shipped_reader_size_spelling_boundary
+python3 -B draft/build/server/tests/unified_stdlib_vector_e2e.py \
+  draft/build/server/target/debug/llmlang-server \
+  --stage0 draft/build/server/target/debug/llmlang-stage0 --size-boundary size-boundary.json
+```
+
 The unified Linux x86-64 entry point now supports an ADR-032
 `(args: LaunchArgs) -> ExitStatus` dispatch. It evaluates the argument
 count once and tests guards in source order. Each whole shared byte

@@ -150,17 +150,56 @@ def author_offset_emitter(client, prefix_pin):
 
 
 READ = "085319a7ec07a29227c9e628076f0a42bd3e182910a1d9c4c562fb846b3ee7b6"
+SIZE_READER = "bootstrap_size_boundary"
+
+
+def assert_size_row(row, evidence):
+    assert row["canonicalTextVersion"] == 1
+    assert row["canonicalBody"] == evidence["source"], row
+    assert row["functionSignatureHash"] == evidence["signature_hash"]
+    assert row["providedContractHash"] == evidence["provided_contract_hash"]
+    assert row["bodyHash"] == evidence["body_hash"]
+    assert row["implHash"] != evidence["historical_implementation"]
+
+
+def publish_size_reader(server, work, evidence):
+    with session(server, work / "size-author") as client:
+        archive = historical_row(evidence["historical_implementation"])
+        assert archive["functionSignatureHash"] == evidence["historical_signature_hash"]
+        assert archive["providedContractHash"] == evidence["provided_contract_hash"]
+
+        def operations(source):
+            return [{"op": "put_contract", "id": "plain", "rules": []},
+                    *public_function(SIZE_READER, "read", evidence["signature"], source)]
+
+        workspace = create(client, SIZE_READER)
+        refuse = apply(client, workspace, "historical-cast", operations(archive["canonicalBody"]), succeeds=False)
+        assert refuse["code"] in ("InvalidArguments", "ValidationFailed"), refuse
+        staged = apply(client, workspace, "typed-size-reader", operations(evidence["source"]))
+        verify(client, staged)
+        publication = publish(client, staged)
+        rows = client.call("inspect_spg", {"package_name": SIZE_READER, "mode": "raw"})["tables"]["functions"]
+        row = rows[staged["identities"]["read"]]
+        assert_size_row(row, evidence)
+        assert row["implHash"] == digest("llmlang-implementation/v2", {
+            "function_signature_hash": row["functionSignatureHash"],
+            "provided_contract_hash": row["providedContractHash"],
+            "body_hash": row["bodyHash"],
+        })
+        return clean_git_package(work / "signed-reader-git", publication), publication, row
 
 
 def author_read_emitter(client):
-    archived = historical_row(READ)
     loaded = client.call("inspect_spg", {"package_name": COMPILER, "mode": "raw"})["tables"]["functions"]
     scanner, = (pin for pin, row in loaded.items() if row.get("bodyHash") ==
                 "f3df7643d615f21861c58286608439026da9f776249663bfcfe09af98ca86a63")
     decimal, = (pin for pin, row in loaded.items() if row.get("bodyHash") ==
                 "9a51ba91dd5e103949fbdb0342bea2abbe0e679976cd37f8830ba92ca5d67460")
-    source = archived["canonicalBody"].replace(SCANNER, scanner).replace(DECIMAL, decimal)
-    source = source.replace("Usize", "USize")
+    fixture_path = Path(__file__).with_name("fixtures") / "bootstrap_read_emitter_current.llm"
+    contract = historical_row(READ)["providedContractHash"]
+    source = fixture_path.read_text()
+    assert source.count(f'"{scanner}"') == 2 and source.count(f'"{decimal}"') == 1
+    assert source.count(f'"{contract}"') == 3
     workspace = client.call("open_workspace", {"package_name": COMPILER})
 
     def operations(body):
@@ -175,7 +214,7 @@ def author_read_emitter(client):
         ("invalid-window", source.replace('&b"{"[..]', '&b"{"[..2]', 1)),
         ("exclusive-window", source.replace('&b"{"[..]', '&mut b"{"[..]', 1)),
         ("stale-spelling", source.replace('b"USize"', 'b"Usize"')),
-        ("wrong-reader-pin", source.replace(decimal, "f" * 64)),
+        ("historical-reader-pin", source.replace(f'"{decimal}"', f'"{DECIMAL}"', 1)),
         ("misindexed-table", source.replace("tokens[token]", "tokens[token + 1]")),
     ):
         assert changed != source, label
@@ -347,7 +386,7 @@ def author_link_emitters(client, quoted_pin):
     return package, results
 
 
-def close_available_projector_dependencies(client, offset, read, rewrites):
+def close_available_projector_dependencies(client, offset, read, rewrites, *, size_boundary=None):
     workspace = client.call("open_workspace", {"package_name": COMPILER})
     raw = client.call("inspect_spg", {"package_name": COMPILER, "mode": "raw"})["tables"]["functions"]
     scanner, = (pin for pin, row in raw.items() if row.get("bodyHash") ==
@@ -355,23 +394,32 @@ def close_available_projector_dependencies(client, offset, read, rewrites):
 
     def function(name, signature, source):
         return [{"op": "put_contract", "id": "plain", "rules": []},
-                *public_function(COMPILER, name, signature, source.replace("Usize", "USize"))]
+                *public_function(COMPILER, name, signature, source)]
 
+    guard_source = historical_row(GUARD)["canonicalBody"].replace(SCANNER, scanner).replace("Usize", "USize")
     guard = apply(client, workspace, "exact-projector-guard", function(
-        "operand_guard", GUARD_SIGNATURE, historical_row(GUARD)["canonicalBody"].replace(SCANNER, scanner)))
+        "operand_guard", GUARD_SIGNATURE, guard_source))
+    field_source = (size_boundary["field_end"]["source"] if size_boundary else
+                    historical_row(FIELD)["canonicalBody"].replace("Usize", "USize"))
     dependencies = apply(client, guard, "exact-projector-field-reader", function(
-        "field_end", "(input: ByteSlice, start: USize) -> USize", historical_row(FIELD)["canonicalBody"]))
+        "field_end", "(input: ByteSlice, start: USize) -> USize", field_source))
     field_pin = dependencies["identities"]["field_end"]
     guard_pin = guard["identities"]["operand_guard"]
     assert field_pin == "bbfb4499c22449c9ec2f20b8f6e98608aec26163eb2052c6d04403e51f582c74"
     assert guard_pin == "66c2af40bde20f3b669ee7c82f11f90f7fabaee2858140f66a64a5607354316b"
-    source = historical_row(PROJECTOR)["canonicalBody"]
-    for historical, active in [
+    resolved = [
         (FIELD, field_pin), (GUARD, guard_pin), (OFFSET, offset), (READ, read),
         *((prior, result[0]) for prior, result in rewrites.items()),
-    ]:
-        assert source.count(historical) == 1
-        source = source.replace(historical, active)
+    ]
+    if size_boundary:
+        projector_evidence = size_boundary["projector"]
+        assert dict(projector_evidence["references"]) == dict(resolved)
+        source = projector_evidence["source"]
+    else:
+        source = historical_row(PROJECTOR)["canonicalBody"].replace("Usize", "USize")
+        for historical, active in resolved:
+            assert source.count(historical) == 1
+            source = source.replace(historical, active)
     signature = ("(input: ByteSlice, implementation: ByteSlice, contract: ByteSlice, signature: ByteSlice, "
                  "source_mode: U8, links: ByteSlice) -> ByteVec")
     def projector(body):
@@ -384,8 +432,8 @@ def close_available_projector_dependencies(client, offset, read, rewrites):
     for label, changed in (
         ("bad-field-provider", source.replace(field_pin, "a" * 64)),
         ("wrong-branch-provider", source.replace(read, offset)),
-        ("reversed-field-range", source.replace("starts[7]..ends[7]", "ends[7]..starts[7]")),
-        ("short-exclusive-window", source.replace("&mut operands[..]", "&mut operands[..3]")),
+        ("reversed-field-range", re.sub(r"starts\s*\[7\]\s*\.\.\s*ends\s*\[7\]", "ends[7]..starts[7]", source)),
+        ("short-exclusive-window", re.sub(r"&\s*mut operands\s*\[\.\.\]", "&mut operands[..3]", source)),
     ):
         assert changed != source
         error = apply(client, dependencies, label, projector(changed), succeeds=False)
@@ -397,6 +445,13 @@ def close_available_projector_dependencies(client, offset, read, rewrites):
     raw = client.call("inspect_spg", {"package_name": COMPILER, "mode": "raw"})["tables"]
     row = raw["functions"][pin]
     assert row["canonicalTextVersion"] == 1
+    if size_boundary:
+        for key in ("body_hash", "impl_hash", "signature_hash", "provided_contract_hash"):
+            field = {"body_hash": "bodyHash", "impl_hash": "implHash",
+                     "signature_hash": "functionSignatureHash",
+                     "provided_contract_hash": "providedContractHash"}[key]
+            assert row[field] == projector_evidence[key], key
+        assert row["canonicalBody"] == source
     edges = {edge["calleeImplHash"] for edge in raw["verification_obligations"].values()
              if edge["kind"] == "call_compatibility" and edge["callerImplHash"] == pin}
     assert edges == {field_pin, guard_pin, offset, read, *(record[0] for record in rewrites.values())}
@@ -463,13 +518,15 @@ def prove_projector_windows():
     print(f"Table and window bounds {results}", flush=True)
 
 
-def exercise(server, work, stage0=None):
+def exercise(server, work, stage0=None, size_boundary=None):
     prove_projector_windows()
+    if size_boundary is not None:
+        signed_path, signed_public, signed_row = publish_size_reader(server, work, size_boundary["signed_read"])
     historical = {}
     if stage0 is not None:
         directory = work / "historical"
         emitted = emit_compiler(stage0, directory)
-        historical = {level: compile_historical_rewrites(directory, emitted, level) for level in (0, 3)}
+        historical = {level: compile_historical_routes(directory, emitted, level) for level in (0, 3)}
     original, signature, body = fixture("extend_from_slice", ORIGINAL)
     assert signature == "<T>(output: MutVector<T>, source: CloneSequence<T>) -> Unit"
     clone_original, clone_signature, clone_body = fixture("to_vec", CLONE)
@@ -550,7 +607,7 @@ def exercise(server, work, stage0=None):
         _, rewrite_records = author_source_rewrites(client)
         _, link_records = author_link_emitters(client, quote_pin)
         compiler, projector_pin, projector_row = close_available_projector_dependencies(
-            client, offset_pin, read_pin, {**rewrite_records, **link_records})
+            client, offset_pin, read_pin, {**rewrite_records, **link_records}, size_boundary=size_boundary)
         prefix_receipts = {
             level: client.call("build_package", {**BUILD_PREFIX, "optimize": bool(level),
                 "expected_version_hash": compiler["version_hash"]})["build_inputs"]
@@ -582,6 +639,15 @@ def exercise(server, work, stage0=None):
             assert quote_cold == quote_record
             compiler_rows = client.call("inspect_spg", {"package_name": COMPILER, "mode": "raw"})["tables"]["functions"]
             assert compiler_rows[projector_pin] == projector_row
+            if size_boundary:
+                field = next(row for row in compiler_rows.values()
+                             if row["functionSignatureHash"] == size_boundary["field_end"]["signature_hash"]
+                             and row["bodyHash"] == size_boundary["field_end"]["body_hash"])
+                assert_size_row(field, size_boundary["field_end"])
+                restored = client.call("import_package", {"path": str(signed_path)})
+                assert restored["version_hash"] == signed_public["version_hash"]
+                rows = client.call("inspect_spg", {"package_name": SIZE_READER, "mode": "raw"})["tables"]["functions"]
+                assert rows == {signed_row["implHash"]: signed_row}
             assert len(compiler_rows) == 13 and all(row.get("canonicalTextVersion") == 1
                                                    for row in compiler_rows.values())
             for rewrite_pin, row in (rewrite_records | link_records).values():
@@ -603,6 +669,8 @@ def exercise(server, work, stage0=None):
                 execute_source_rewrites(work, prefix_built, level, historical.get(level))
                 execute_link_emitters(work, prefix_built, level)
                 execute_row_projector(work, prefix_built, level)
+                if size_boundary:
+                    execute_read_size_boundary(work, prefix_built, level, historical[level], signed_row)
     print(f"Restored {pin} and {clone_pin} as {package['version_hash']}")
     print(f"Restored {prefix_pin} as {compiler['version_hash']} and executed the original prefix rewrite at O0/O3")
 
@@ -843,12 +911,18 @@ fn main() {
     subprocess.run([executable], check=True, timeout=10)
 
 
-def compile_historical_rewrites(work, emitted, level):
+def compile_historical_routes(work, emitted, level):
     source = work / "historical.rs"
     wrappers = "".join(
         f"pub fn {name}(input: &[u8]) -> Vec<u8> {{ llmlang_source_{pin}(input) }}\n"
         for name, pin in SOURCE_REWRITES.items()
     )
+    wrappers += f"""
+pub fn emit_read(input: &[u8]) -> Vec<u8> {{ llmlang_source_{READ}(input) }}
+pub fn row_projector(input: &[u8], implementation: &[u8], contract: &[u8], signature: &[u8]) -> Vec<u8> {{
+    llmlang_source_{PROJECTOR}(input, implementation, contract, signature, 0, b"")
+}}
+"""
     source.write_bytes(emitted + b"\n" + wrappers.encode())
     artifact = work / f"libllmlang_historical_o{level}.rlib"
     compilation = subprocess.run([
@@ -1085,6 +1159,60 @@ fn main() {
     run_native_witness(work, artifact, level, "projector", function)
 
 
+def execute_read_size_boundary(work, artifact, level, historical, signed_row):
+    original = historical_row("c9a88278ef7f90135613ec97fd04e9b72b4a1e0fa30ca75d4006778351fa150c")
+    assert original["functionSignatureHash"] == signed_row["functionSignatureHash"]
+    assert original["providedContractHash"] == signed_row["providedContractHash"]
+    signature = b"(input: ByteSlice, offset: I32) -> I32"
+    contract = original["providedContractHash"].encode()
+    signature_hash = original["functionSignatureHash"].encode()
+    old_impl, active_impl = (row["implHash"].encode() for row in (original, signed_row))
+    old_source, active_source = (row["canonicalBody"].encode() for row in (original, signed_row))
+    assert b"as Usize" in old_source and b"as USize" in active_source
+    project = artifact["exports"][f"{COMPILER}.row_projector"]
+    emit_read = artifact["exports"][f"{COMPILER}.emit_read"]
+    run_native_witness(work, artifact, level, "read-size", f"""
+fn frame(implementation: &[u8], body: &[u8], contract: &[u8], signature_hash: &[u8]) -> Vec<u8> {{
+    let fields = [implementation, body, contract, signature_hash, b"", b"", signature_hash, &{list(signature)}];
+    let mut framed = Vec::new();
+    for field in fields {{
+        framed.extend_from_slice(&(field.len() as u32).to_le_bytes());
+        framed.extend_from_slice(field);
+    }}
+    framed
+}}
+fn main() {{
+    let old = &{list(old_source)};
+    let active = &{list(active_source)};
+    let old_impl = &{list(old_impl)};
+    let active_impl = &{list(active_impl)};
+    let contract = &{list(contract)};
+    let signature_hash = &{list(signature_hash)};
+    let expected = b"LSR\\x02p\\0\\0\\0\\0p\\x01\\0\\0\\0c\\xff\\xff\\xff\\xffG\\0\\x01\\x02\\0";
+    assert_eq!(llmlang_historical::emit_read(old), expected);
+    assert_eq!(llmlang_native::{emit_read}(active).unwrap(), expected);
+    assert!(llmlang_historical::emit_read(active).is_empty());
+    assert!(llmlang_native::{emit_read}(old).unwrap().is_empty());
+
+    let original = frame(old_impl, old, contract, signature_hash);
+    let current = frame(active_impl, active, contract, signature_hash);
+    let historical = llmlang_historical::row_projector;
+    let unified = |row: &[u8], implementation: &[u8], contract: &[u8]| {{
+        llmlang_native::{project}(row, implementation, contract, signature_hash, 0, b"").unwrap()
+    }};
+    assert_eq!(historical(&original, old_impl, contract, signature_hash), expected);
+    assert_eq!(unified(&current, active_impl, contract), expected);
+    assert!(historical(&frame(old_impl, active, contract, signature_hash), old_impl, contract, signature_hash).is_empty());
+    assert!(unified(&frame(active_impl, old, contract, signature_hash), active_impl, contract).is_empty());
+    assert!(historical(&original[..original.len() - 1], old_impl, contract, signature_hash).is_empty());
+    assert!(unified(&current[..current.len() - 1], active_impl, contract).is_empty());
+    assert!(unified(&current, old_impl, contract).is_empty());
+    assert!(unified(&current, active_impl, old_impl).is_empty());
+}}
+""", historical=historical)
+    print(f"Signed reader and projector crossed the edition boundary at O{level}", flush=True)
+
+
 def run_native_witness(work, artifact, level, name, program, *, historical=None):
     source = work / f"{name}_{level}.rs"
     source.write_text(program, encoding="utf-8")
@@ -1104,7 +1232,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("server", type=Path)
     parser.add_argument("--stage0", type=Path)
+    parser.add_argument("--size-boundary", type=Path, help="reader evidence from shipped_reader_size_spelling_boundary")
     args = parser.parse_args()
+    if args.size_boundary and not args.stage0:
+        parser.error("--size-boundary requires --stage0")
     with TemporaryDirectory(prefix="llmlang-generic-vector-append-") as directory:
         stage0 = args.stage0.resolve(strict=True) if args.stage0 else None
-        exercise(args.server.resolve(strict=True), Path(directory), stage0)
+        boundary = json.loads(args.size_boundary.read_bytes()) if args.size_boundary else None
+        exercise(args.server.resolve(strict=True), Path(directory), stage0, boundary)
