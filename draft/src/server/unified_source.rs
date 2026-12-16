@@ -1,9 +1,9 @@
 //! The unified-profile body path: the canonical AST as the single source of
 //! bodies.
 //!
-//! A unified-profile FUNCTIONS row carries the canonical AST envelope
-//! (ADR-074) and no source text (U-FN-6). Every compiler and verification
-//! lowering for a unified row decodes that envelope. Scalar bodies use the
+//! A loaded unified function has a validated canonical AST envelope for
+//! identity and lowering. The storage reader reconstructs that envelope
+//! from named text for the supported U150 forms. Scalar bodies use the
 //! shared converter into historical scalar IR. The guarded byte reads and
 //! local byte-vector bodies check their closed AST shapes before native
 //! lowering. Byte-vector copies also prove the retained sequence contract
@@ -20,16 +20,20 @@
 //! interface declaration. Native emission links the selected implementation
 //! in a transient copy of the IR. Unsupported nodes fail closed. The byte
 //! scan recognizes two length guards, unit iteration and pure scalar
-//! predicates over the current byte. The scalar IR does not cover
+//! predicates over the current byte. Ordered range matches over a bound U8
+//! value use the same scalar branches. The scalar IR does not cover general
 //! matches, sums, records, floats, logical operators, truncating word casts, SIMD,
 //! assembly, callbacks, closures or awaits in this increment. A unified
 //! foreign declaration is not lowered at all: it stays an opaque body in
 //! the historical foreign machinery (U-FN-10). Registered primitive wrappers
 //! are checked and lowered directly against their typed registration.
 
-use super::{scalar_source, validation, Package, Result, ServerError};
+use super::{validation, Package, Result, ServerError};
+#[cfg(test)]
+use super::scalar_source;
 use llmlang_spg::canonical_ast::{
-    AstEnvelope, CheckedArithmetic, Comparison, DirectCallSignature, Expression, PackageCallSignature, ScalarType, Statement,
+    AstEnvelope, BodyType, CheckedArithmetic, Comparison, DirectCallSignature, Expression,
+    MatchArm, PackageCallSignature, Pattern, ScalarType, Statement,
 };
 use serde_json::{json, Value};
 
@@ -368,7 +372,18 @@ fn integer(kind: ScalarType, value: &str) -> Result<Value> {
 
 /// Convert one canonical AST statement list into the historical scalar IR.
 fn statement_list(items: &[Statement], parameters: &[String]) -> Result<Vec<Value>> {
-    items.iter().map(|item| statement(item, parameters)).collect()
+    let mut result = Vec::new();
+    for item in items {
+        match item {
+            Statement::Match { scrutinee: Expression::Binding { id }, arms, temporary: None }
+                if arms.iter().any(|arm| matches!(arm.pattern, Pattern::ByteRanges { .. })) =>
+            {
+                result.extend(byte_match(*id, arms, parameters)?);
+            }
+            _ => result.push(statement(item, parameters)?),
+        }
+    }
+    Ok(result)
 }
 
 fn statement(item: &Statement, parameters: &[String]) -> Result<Value> {
@@ -397,6 +412,38 @@ fn statement(item: &Statement, parameters: &[String]) -> Result<Value> {
         Statement::Loop { .. } => return Err(unsupported("loop")),
         Statement::Discard { .. } => return Err(unsupported("discard")),
     })
+}
+
+/// Partition the finite byte domain by the first matching arm. The emitted
+/// comparison tree reads only a typed binding, so it introduces no repeated
+/// evaluation of the original scrutinee and never executes unselected arms.
+fn byte_match(id: u32, arms: &[MatchArm], parameters: &[String]) -> Result<Vec<Value>> {
+    let variable = json!(["var", binding_name(id, parameters)]);
+    let mut runs = Vec::new();
+    for byte in 0..=u8::MAX {
+        let arm = arms.iter().position(|arm| match &arm.pattern {
+            Pattern::Wildcard => true,
+            Pattern::ByteRanges { ranges } => ranges.iter().any(|range| (range.start..=range.end).contains(&byte)),
+            _ => false,
+        }).ok_or_else(|| validation("nonexhaustive byte match in scalar lowering"))?;
+        if runs.last().is_none_or(|&(_, previous)| previous != arm) {
+            runs.push((byte, arm));
+        }
+    }
+
+    fn tree(runs: &[(u8, usize)], variable: &Value, arms: &[MatchArm], parameters: &[String]) -> Result<Vec<Value>> {
+        if let [(_, arm)] = runs {
+            return statement_list(&arms[*arm].statements, parameters);
+        }
+        let (below, above) = runs.split_at(runs.len() / 2);
+        Ok(vec![json!(["if", ["bin", "<", variable, ["u8", above[0].0]],
+            tree(below, variable, arms, parameters)?, tree(above, variable, arms, parameters)?])])
+    }
+
+    if arms.iter().any(|arm| !matches!(arm.pattern, Pattern::Wildcard | Pattern::ByteRanges { .. })) {
+        return Err(unsupported("mixed byte match patterns"));
+    }
+    tree(&runs, &variable, arms, parameters)
 }
 
 fn expression(expr: &Expression, parameters: &[String]) -> Result<Value> {
@@ -574,6 +621,30 @@ fn binding_name(id: u32, parameters: &[String]) -> String {
 pub(super) fn scalar_ir(package: &Package, row: &Value) -> Result<Value> {
     let envelope = decode_row(package, row)?;
     let parameters = binding_names(package, row)?;
+    if envelope.body.parameters == [BodyType::Scalar(ScalarType::Usize)]
+        && envelope.body.result == BodyType::Scalar(ScalarType::Usize)
+    {
+        if let [Statement::Return { value: Expression::WordShift { left_shift, operand, count } }]
+            = envelope.body.statements.as_slice()
+        {
+            if matches!(operand.as_ref(), Expression::Binding { id: 0 }) {
+                let argument = expression(operand, &parameters)?;
+                let result = if *count == 0 {
+                    argument
+                } else if *left_shift {
+                    // x mod 2^(64-k) is the low part that survives the left shift.
+                    // Each intermediate operation fits USize, including k=63.
+                    let modulus = json!(["usize", 1u64 << (64 - count)]);
+                    let quotient = json!(["bin", "/", argument, modulus]);
+                    let low = json!(["bin", "-", argument, ["bin", "*", quotient, modulus]]);
+                    json!(["bin", "*", low, ["usize", 1u64 << count]])
+                } else {
+                    json!(["bin", "/", argument, ["usize", 1u64 << count]])
+                };
+                return Ok(json!([["return", result]]));
+            }
+        }
+    }
     Ok(json!(statement_list(&envelope.body.statements, &parameters)?))
 }
 

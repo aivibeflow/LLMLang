@@ -92,7 +92,7 @@ five rows below track the gap between component evidence and those witnesses.
 | --- | --- | --- |
 | 1. Generic bodies, exact calls, `Vector<T>` and `Unit` | Both original vector providers and the complete Linux `747fc026` prefix rewrite pass unified publication, ordered sequence proof and native execution at O0/O3. The shipped three whole-block SIMD stores retain their exact Unit signatures and contracts. | Connect the remaining short-circuit, framing and generic sites of the actual row projector. The general specialized-call guard remains. |
 | 2. Arrays, byte literals, ranges, indexed reads and exclusive writes | Bounded shared slices and open suffixes have a dominating bounds check. The shipped shared `stdlib.first_byte` read and exclusive `stdlib.append_byte` write have separate sequence proofs. The write preserves every other byte and leaves an exhausted buffer unchanged. | The original projector's suffix reaches the exact generic append pin. Its remaining view, indexed exclusive writes and array forms must be verified in the owning bodies. |
-| 3. Matches, destructuring, assignment and loops | The canonical while validator can rederive `high - low` for the midpoint update on both continuing edges. Raw measure and nonprogress mutations fail closed. | The two full `bootstrap_spg_framing` searches still require the pinned comparator and the exclusive status write. The previously recorded range-match identity gap remains. Standalone measure evidence gives no full-body comparison credit. |
+| 3. Matches, destructuring, assignment and loops | The canonical while validator can rederive `high - low` for the midpoint update on both continuing edges. Raw measure and nonprogress mutations fail closed. Three historical byte-match subtrees preserve their ordered inclusive intervals and exact fallback. | The two full `bootstrap_spg_framing` searches still require the pinned comparator and the exclusive status write. The complete indexed row-projector loops need bounds and exact call verification. |
 | 4. Linux read/write | I64 and the target-scoped raw primitive remain the existing accepted pieces. The shipped consumer and dependent buffer checks have separate historical evidence. | The ordinary unified frontend projects both exact dependent bodies and reaches the ADR-059 catalog gate. The exact re-keyed adapter facts and buffer proof must precede authoritative publication and restore. See [the admission alternatives](#linux-io-admission-decision-and-remaining-criteria-124-126-127). |
 | 5. Structures, layout, resources, Option/Result, `?` and exact nonscalar calls | The shipped `stdlib.first_byte` publishes with its existing contract, the active `Option<USize>` spelling and proof of first match or absence. | Record layout, resource transfers, remaining sum forms and proof refinements across exact nonscalar package calls remain open where the projector and shipped I/O consumers need them. |
 
@@ -172,7 +172,7 @@ do not block regeneration of current development packages.
 | 015 | Integrate BodyHash with the new typed canonical AST. Prevent valid BodyHash computation for arbitrary, unvalidated objects. | BodyHash is computed only from a valid canonical semantic AST. | DONE | BodyHash requires the validated canonical envelope and rejects arbitrary JSON, source payloads and malformed semantic nodes. [semantic_identity.rs](draft/src/library/semantic_identity.rs) `body_hash` [canonical_ast.rs](draft/src/library/canonical_ast.rs) `encode_body` | 014 | library/canonical_ast.rs, semantic_identity.rs, unified_imports.rs; frontend and identity tests |
 | 016 | Integrate the new ImplHash formula using FunctionSignatureHash, BodyHash, ProvidedContractHash and target scope. Preserve the ADR-050 rules for portable, partially restricted and target-specific functions. | Identical bodies with different target scopes have the same BodyHash but different ImplHash values. | DONE | Portable, architecture-only, OS-only and fully restricted scopes share one BodyHash and produce distinct ImplHash values with fixed signature and contract. [semantic_identity.rs](draft/src/library/semantic_identity.rs) `canonical_scalar_and_target_scope_vectors` [graph.rs](draft/build/library/tests/graph.rs) `a_binding_cannot_widen_or_contradict_a_unified_function_scope` | 015 | library/canonical_ast.rs, semantic_identity.rs, unified_imports.rs; frontend and identity tests |
 | 017 | Create fixed canonical hash test vectors for ASTs, BodyHash and ImplHash. Cover name normalization, scope, shadowing, capture, semantic references, foreign declarations, ownership and target scopes. | The hash vectors are reproducible across platforms, field orders and Toolchain runs. | DONE | The same 11 persisted records and three capture vectors agree across Rust and two Python versions, reversed field orders and both registered target profiles. Both toolchains ran on Linux. [unified_vectors.rs](draft/build/library/tests/support/unified_vectors.rs) [check_unified_vectors.py](tools/check_unified_vectors.py) | 016 | library/canonical_ast.rs, semantic_identity.rs, unified_imports.rs; frontend and identity tests |
-| 018 | Check semantic equivalence between the old frontend representation and the new canonical AST on existing programs. | All supported programs pass without any detected change in semantics. | PARTIAL | The [F80 absolute-value call](#exact-f80-call-with-distinct-contracts-018-130) retains its public requirement and matches independently. Of 684 bodies, 523 agree, 138 lack a comparison and 23 are unsupported by the historical frontend. Ten declarations require separate ABI evidence. [simd_projection.rs](draft/src/server/simd_projection.rs) [stdlib_projection.rs](draft/src/server/stdlib_projection.rs) [package_equivalence_snapshot.json](draft/build/server/tests/fixtures/package_equivalence_snapshot.json) | 017 | library/canonical_ast.rs, semantic_identity.rs, unified_imports.rs; frontend and identity tests |
+| 018 | Check semantic equivalence between the old frontend representation and the new canonical AST on existing programs. | All supported programs pass without any detected change in semantics. | PARTIAL | The [bootstrap field reader](#bootstrap-length-field-reader-and-ordered-byte-dispatch-018-128-149-150) matches historical emission, active source and an independent hash. Of 684 bodies, 524 agree, 137 lack a comparison and 23 are unsupported by the historical frontend. Ten declarations require separate ABI evidence. [simd_projection.rs](draft/src/server/simd_projection.rs) [stdlib_projection.rs](draft/src/server/stdlib_projection.rs) [package_equivalence_snapshot.json](draft/build/server/tests/fixtures/package_equivalence_snapshot.json) | 017 | library/canonical_ast.rs, semantic_identity.rs, unified_imports.rs; frontend and identity tests |
 | 019 | **ADR-075.** Inventory every existing SPG object type involved in package publication. Define the complete set of semantic roots and the rules for selected object membership. Account separately for internal functions, structures, constants, static variables, contracts, exports and lifecycle roots. | The membership specification omits no semantically significant objects. | DONE | The [membership inventory](plan-adr.md#publication-membership-inventory-019) covers all 17 tables, five explicit root kinds, callback and lifecycle roles and exclusions. U035, U045 and U057 track implementation gaps. [selected_manifest.rs](draft/src/library/selected_manifest.rs) [graph_membership.rs](draft/src/library/graph_membership.rs) [publication.rs](draft/src/server/publication.rs) | 005,006 | library/selected_manifest.rs, graph.rs, graph_membership.rs; server/publication.rs; catalog/publication design |
 | 020 | Specify the canonical representation of SelectedManifest. Define the exact fields and keys for each record type, sorting, identical-duplicate removal, conflict handling and exclusion of derived fields. | SelectedManifest has a strict versioned schema and does not rely on arbitrary JSON objects. | DONE | The typed v1 schema sorts entries, collapses identical duplicates, rejects conflicting keys and excludes provider pins and the enclosing version from the digest. [selected_manifest.rs](draft/src/library/selected_manifest.rs) `SelectedManifest` [graph_membership.rs](draft/src/library/graph_membership.rs) `validate_membership_closure` | 019 | library/selected_manifest.rs, graph_membership.rs, graph.rs; server/publication.rs; catalog/publication design |
 | 021 | Specify the inputs of VersionHash, Content Hash, BodyHash, ImplHash, build receipts and verification contexts. Preserve historical formulas. | A table of identity dependencies is saved. Cycles and self-reference are excluded. | DONE | The [identity table](#identity-dependencies-021) separates semantic identities, exact build inputs and the premises of each proof. [Profile](draft/adr/implementation-073-075-unified-profile.md) | 020 | library/selected_manifest.rs, graph.rs; catalog/publication design |
@@ -298,7 +298,7 @@ do not block regeneration of current development packages.
 | 141 | Conduct an independent semantic audit of the ADR-073/074/075 implementation. Use a separate auditing agent. Map every normative requirement and acceptance criterion to specific production code and a test. | A complete `ADR requirement → implementation → test → evidence` traceability table is saved. | PARTIAL | The original review maps 295 statements at 9e34bcd4. The follow-up rechecks all nine P1 findings and selected changed rules, leaving the full final mapping open. [follow-up](review/2026-12-15-unified-trace-follow-up.md) [2026-12-15-adr-073-075-semantic-audit.md](review/2026-12-15-adr-073-075-semantic-audit.md) | 140 | independent audit, traceability, remediation, rebase, final report and review |
 | 142 | Conduct an independent security and integrity audit covering identity validation, immutable objects, authorization, duplicate diagnostics, native artifact resolution, concurrent publication and verification admission. | No significant security or integrity findings remain open. | PARTIAL | The independent baseline report and follow-up cover recovery and catalog checks. Final independent confirmation and the documented process isolation boundary remain open. [2026-12-15-adr-073-075-security-audit.md](review/2026-12-15-adr-073-075-security-audit.md) [2026-12-15-pr-1069-follow-up.md](review/2026-12-15-pr-1069-follow-up.md) | 140 | independent audit, traceability, remediation, rebase, final report and review |
 | 143 | Address all independent audit findings. Rerun the relevant checks and update the traceability table. Do not mark requirements complete on the strength of library primitives alone. | Every mandatory requirement has a production implementation and confirmed tests. | PARTIAL | The follow-up records corrections to publication and dependency checks. Generic bodies, non-scalar verification and full target coverage remain unresolved. [2026-12-15-pr-1069-follow-up.md](review/2026-12-15-pr-1069-follow-up.md) [dependency_upgrade.rs](draft/src/server/dependency_upgrade.rs) | 141,142 | independent audit, traceability, remediation, rebase, final report and review |
-| 144 | Perform the final completeness check for every ADR-073/074/075 item. Check for TODOs, stubs, mandatory capabilities not wired in, incomplete migration paths and verification bypasses within these ADRs' scope. | No mandatory components remain unfinished. Any remaining limitations are documented explicitly and do not conflict with the ADRs. | PARTIAL | The strict gate rejects 163 of 684 bodies, including 140 missing comparisons and 23 unsupported by the historical frontend. The ten declarations remain separate. [check_unified_coverage.py](tools/check_unified_coverage.py) [package_equivalence_snapshot.json](draft/build/server/tests/fixtures/package_equivalence_snapshot.json) | 143 | independent audit, traceability, remediation, rebase, final report and review |
+| 144 | Perform the final completeness check for every ADR-073/074/075 item. Check for TODOs, stubs, mandatory capabilities not wired in, incomplete migration paths and verification bypasses within these ADRs' scope. | No mandatory components remain unfinished. Any remaining limitations are documented explicitly and do not conflict with the ADRs. | PARTIAL | The strict gate rejects 160 of 684 bodies, including 137 missing comparisons and 23 unsupported by the historical frontend. The ten declarations remain separate. [check_unified_coverage.py](tools/check_unified_coverage.py) [package_equivalence_snapshot.json](draft/build/server/tests/fixtures/package_equivalence_snapshot.json) | 143 | independent audit, traceability, remediation, rebase, final report and review |
 | 145 | Integrate current main into the PR branch without rewriting published commits. Rerun Required CI on the resulting revision. | The PR is based on current main, has no conflicts and passes every mandatory check on the new HEAD. | PARTIAL | The normal merge `daa814d5` integrated main `aaab501b` and restored Required CI. The next synthetic merge `362b0ec0` against main `3030a53f` passed [Required CI](https://github.com/aivibeflow/LLMLang/actions/runs/49630346991). Recheck ancestry and candidate CI before acceptance. | 144 | independent audit, traceability, remediation, rebase, final report and review |
 | 146 | Prepare the final implementation report. List implemented capabilities, migrated packages, test, formal verification, independent audit and performance test results, and links to evidence. Update the full implementation plan and the PR #1069 description. | Every stage is backed by verifiable results. Documentation status matches the actual state. | PARTIAL | The review and plan identify current results and remaining work. Final publication, proof, target and audit evidence is incomplete. [2026-12-15-pr-1069-follow-up.md](review/2026-12-15-pr-1069-follow-up.md) [plan-adr.md](plan-adr.md) | 145 | independent audit, traceability, remediation, rebase, final report and review |
 | 147 | Perform the final readiness check for PR #1069. Mark the PR ready for review only after full implementation of ADR-073/074/075, successful Required CI, updated active packages, applicable release migrations and resolution of blocking findings. Do not merge the PR yourself outside the project's prescribed process. | The PR is ready for review and subsequent merge under repository rules. | NOT VERIFIED | Keep PR 1069 in draft until canonical equivalence, proof coverage, active package regeneration, canonical text restore, clean bootstrap and final audits are complete. Native Darwin validation is separately deferred under the [Darwin review scope](#darwin-native-evidence-deferred-for-pr-1069-055-125-126-129-147-149). [plan-adr.md](plan-adr.md) [2026-12-15-pr-1069-follow-up.md](review/2026-12-15-pr-1069-follow-up.md) | 146,150 | independent audit, traceability, remediation, rebase, final report and review |
@@ -606,9 +606,9 @@ reproduces the isolated call BodyHash
 Changed pins, contract, input order, offset type and incorrect slice
 borrows fail the controls. Changing the offset to a valid literal
 changes BodyHash. Candidate and published unified admission still reject
-the comparison-only call. The three callers now stop at the byte range
-patterns in their `match` statements. The length-field implementation
-uses shifts over Usize and remains outside the existing word nodes.
+the comparison-only call. At this checkpoint, the three callers
+stopped at the byte range patterns and the length-field body still
+needed USize shifts. See the [subsequent field-reader comparison](#bootstrap-length-field-reader-and-ordered-byte-dispatch-018-128-149-150).
 
 The [historical emission check](draft/src/server/bootstrap_lengths.rs)
 compares framing helper `29f94a3a` under its one incoming obligation.
@@ -646,14 +646,55 @@ and otherwise returns the empty vector through the pinned clone.
 The [test](draft/src/server/bootstrap_order.rs) checks the exact
 scrutinee and both ordered arms, checks the accepted set over all 256
 byte values, and checks first-arm priority in a synthetic overlap.
-The original range match, a synthetic overlap and a half-open variant
-all produce the existing unsupported statement-match diagnostic.
-Canonical `Pattern` admits bindings, a wildcard and sum constructors.
-There is no admitted U8 range or alternation pattern. The three callers
-therefore keep their current status and have no claimed whole-body
-BodyHash comparison. The [Usize decision](draft/adr/implementation-073-075-sequences-loop-family.md#owner-decisions-2026-12-12)
-excludes Usize from the bit-word surface, so the historical shifts in
-`d74cc35d` and `01cca030` also remain open.
+The three exact subtrees now project the original index, the ordered
+inclusive ranges, and the empty byte argument to the exact stdlib fallback.
+The half-open variant fails closed. Full-body proof and publication for
+the three callers remain open.
+
+### Bootstrap length-field reader and ordered byte dispatch (018, 128, 149, 150)
+
+The complete shipped `d74cc35d` body agrees with the independent
+BodyHash `04be7ddec148ce3928f8d9b121f36eb0a54b848060818a47c40f9d6de1661fdc`.
+The historical linked Rust and the active named-text publication
+agree on both guards and the order of the four byte reads. The
+active implementation is
+`bbfb4499c22449c9ec2f20b8f6e98608aec26163eb2052c6d04403e51f582c74`.
+It retains the original empty provided contract. The first guard
+proves that the header is in bounds. The second bounds the count by
+the remaining length. On the supported target, the maximum valid
+slice length also bounds the one-past-end error sentinel.
+
+The [MCP regression](draft/build/server/tests/unified_bootstrap_fields_e2e.py)
+publishes from source and restores from clean Git between empty file
+and SQLite stores in both directions. O0 and O3 each compare 1,120 field reads against the archived
+provider and an independent range check. The same builds check all
+256 inputs to a U8 dispatch, including alternatives and overlapping
+ranges, and 21 observations of fixed 64-bit USize shifts by 0 or 63.
+Literal shifts by 64, old active spelling, changed field guards, an
+altered byte read, invalid range endpoints, a stale implementation
+pin and a stale package pin fail closed. The solver proves the
+standalone dispatch's exact byte classification and rejects a
+postcondition that gives the overlap to the later arm. The named
+text retains parameter and local names. Its independently encoded
+semantic BodyHashes and exact identity preimages agree after restore.
+Both clean runs publish VersionHash
+`299b0ce0472ee561becbd9c1ce2f358d0c40bed626ccacb72cfcdf1eef9604af`.
+Stage 0 restores that same standalone package into byte-identical Rust
+and the linked Rust passes the same O0/O3 observations.
+
+The published test package contains the field helper and standalone
+controls. The actual row projector still needs the indexed and sliced
+loop body, an admitted exact borrowed call to the new field reader,
+and regenerated metadata and callees. The shipped compiler's two
+cold Stage 1 builds still return status 1 with empty output on the
+first exact `3f6971a5` self-projection with current dependencies. No
+Stage 2 executable or self-build receipt has been produced. The coverage
+probe for the first two callers now reaches the value-producing
+`platform_ok` conditional. The third reaches the slice-to-signature
+byte-literal comparison at line 39. In total, 524 of 684 executable
+rows have matching projections, 137 still lack comparisons and 23
+remain historical frontend refusals. The ten ABI declarations remain
+separate.
 
 The same framing entry reaches the byte comparator `9923e5d4`
 through four obligations. The historical emission, linked AST and
@@ -1446,11 +1487,12 @@ storage, successful append, unchanged prefix and an observable generic
 short prefixes, all byte values after the prefix and distinct binding
 and contract byte inputs.
 
-The full `3f6971a5` row projector still needs the exact `d74cc35d`
-field-end provider and the remaining structured match, array index and
-call forms. The recorded USize shift exclusion and U8 range-pattern
-identity gap apply to that closure. The cold compiler still stops at
-its current metadata or projector gate before Stage 2.
+The [field helper](#bootstrap-length-field-reader-and-ordered-byte-dispatch-018-128-149-150)
+now has a complete unified body. The full `3f6971a5` row projector
+still needs to select that exact provider through an admitted shared
+borrow and verify the loops, array indices, sliced calls and failure
+paths together. The cold compiler still stops at its metadata gate
+before Stage 2.
 
 ### Local owned byte-vector publication (038, 128, 149)
 

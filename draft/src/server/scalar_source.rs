@@ -1943,6 +1943,8 @@ pub(crate) mod canonical_ast_tests {
         use llmlang_spg::canonical_ast::Pattern;
         match pattern {
             Pattern::Wildcard => true,
+            Pattern::ByteRanges { ranges } => value.as_u64().and_then(|byte| u8::try_from(byte).ok())
+                .is_some_and(|byte| ranges.iter().any(|range| (range.start..=range.end).contains(&byte))),
             Pattern::Binding { id } => {
                 bindings.insert(*id, value.clone());
                 true
@@ -1970,7 +1972,7 @@ pub(crate) mod canonical_ast_tests {
             Pattern::Some { payload } | Pattern::Ok { payload } | Pattern::Err { payload } => {
                 fixture_pattern_bindings(payload)
             }
-            Pattern::Wildcard | Pattern::None => Vec::new(),
+            Pattern::Wildcard | Pattern::None | Pattern::ByteRanges { .. } => Vec::new(),
         }
     }
 
@@ -2457,6 +2459,7 @@ pub(crate) mod canonical_ast_tests {
     /// binding the payload of a binding pattern.
     fn sum_match(pattern: &Pattern, value: &Value, bindings: &mut BTreeMap<u32, Value>) -> bool {
         match pattern {
+            Pattern::ByteRanges { .. } => fixture_match(pattern, value, bindings),
             Pattern::Wildcard => true,
             Pattern::Binding { id } => {
                 bindings.insert(*id, value.clone());

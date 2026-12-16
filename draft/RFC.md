@@ -2295,9 +2295,10 @@ initializers repeat the pure constant `0 as Usize` with length 8 or
 existing array literal node.
 
 For the historical compiler length-field call, the linked comparison
-preserves a shared byte input and a Usize offset passed by value. It
-requires the exact implementation and contract and retains the Usize
-result. The callee's Usize shifts remain outside this comparison. The
+preserves a shared byte input and a USize offset passed by value. It
+requires the exact implementation and contract and retains the USize
+result. The active length reader checks both bounds before applying
+the four ordered little-endian contributions. The
 framing header reader widens bytes to U64, preserves the ordered
 logical left shifts and bitwise OR in the existing word nodes, and
 checks the header size and both decoded lengths before returning the
@@ -2307,8 +2308,11 @@ The bootstrap byte comparator selects its loop bound by joining two
 Usize bindings through a value-position conditional. The comparison
 preserves the order of the length test, both arms, and the byte tests
 that return before the final length comparison. The return literals
-have type I32, including the negative ordering result. Statement
-`match` with byte-range patterns remains outside the canonical surface.
+have type I32, including the negative ordering result. For a U8
+statement `match`, inclusive byte ranges and their alternatives
+retain their authored arm order. The first matching arm executes.
+The wildcard handles unmatched values unless the preceding arms
+already cover every U8 value.
 
 The linked bootstrap byte index retains the negative-offset return
 before converting the immutable I32 offset to Usize. The conversion
@@ -3961,7 +3965,9 @@ reinterpretation, explicit small-format and `F80` numeric conversions,
 and the supported arithmetic and classification operations. Fixed-width
 integer casts can widen a typed word to a word of the same signedness.
 Integer shifts support nonnegative literal counts smaller than the left
-operand's width. Signed right shifts extend the sign bit. The verifier
+operand's width. Signed right shifts extend the sign bit. USize supports
+literal shifts at fixed width 64. Its right shift fills with zeros and its
+left shift discards bits beyond width 64. The verifier
 uses each branch condition on its corresponding path. It checks
 that contracts admit inputs, the body meets provided postconditions,
 and the provided contract refines applicable public and pinned

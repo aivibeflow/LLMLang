@@ -1000,6 +1000,8 @@ fn evaluate_statement(
 fn match_pattern(pattern: &Pattern, value: &Value, bindings: &mut BTreeMap<u32, Value>) -> bool {
     match (pattern, value) {
         (Pattern::Wildcard, _) => true,
+        (Pattern::ByteRanges { ranges }, Value::Integer(ScalarType::U8, byte)) => ranges.iter()
+            .any(|range| (i128::from(range.start)..=i128::from(range.end)).contains(byte)),
         (Pattern::Binding { id }, value) => {
             bindings.insert(*id, value.clone());
             true

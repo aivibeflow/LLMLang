@@ -12,6 +12,9 @@ use proc_macro2::{TokenStream, TokenTree};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 
+mod byte_control;
+use byte_control::ByteControl;
+
 const TEXT_VERSION: u32 = 1;
 const SYSCALL_TAIL: &str = "{ builtin__syscall(number, arg0, arg1, arg2, arg3, arg4, arg5) }";
 const SYSCALL: &str = "builtin__syscall";
@@ -34,6 +37,7 @@ enum Form {
     Search,
     Update,
     SignedRead,
+    FieldEnd,
     VectorExtend,
     VectorClone,
 }
@@ -44,6 +48,14 @@ impl Form {
             Self::VectorClone => "{ let mut __output = allocation::values(slice::len(__source)); for __element in __source { if let Err(_) = allocation::push(&mut __output, value::clone(__element)) { builtin::trap(); } } allocation::into_values(__output) }",
             Self::VectorExtend => "{ vector::reserve(__output, slice::len(__source)); for __element in __source { vector::push(__output, value::clone(__element)); } }",
             Self::Search => "{ let mut __index: USize = 0; let __length = slice::len(__bytes); while __index < __length { if __bytes[__index] == __needle { return Some(__index); } __index = __index + 1; } None }",
+            Self::FieldEnd => r#"{
+    let __length = slice::len(__input);
+    if __start > __length || __length - __start < 4 { return __length + 1; }
+    let __count = (__input[__start] as USize) + ((__input[__start + 1] as USize) << 8)
+        + ((__input[__start + 2] as USize) << 16) + ((__input[__start + 3] as USize) << 24);
+    if __count > __length - __start - 4 { return __length + 1; }
+    __start + 4 + __count
+}"#,
             Self::SignedRead => "{ if __offset < 0_i32 { return -1_i32; } let __index = __offset as USize; if __index >= slice::len(__bytes) { return -1_i32; } return __bytes[__index] as I32; }",
             Self::Update => "{ let __length = slice::len(__bytes); if __index < __length { __bytes[__index] = __value; __index + 1 } else { __index } }",
         }
@@ -66,11 +78,25 @@ impl Form {
                 "{{\n    let mut {output} = allocation::values(slice::len({source}));\n    for {element} in {source} {{\n        if let Err(_) = allocation::push(&mut {output}, value::clone({element})) {{ builtin::trap(); }}\n    }}\n    allocation::into_values({output})\n}}"
             );
         }
+        if matches!(self, Self::FieldEnd) {
+            let input = &names["__input"];
+            let start = &names["__start"];
+            let length = &names["__length"];
+            let count = &names["__count"];
+            return format!(concat!(
+                "{{\n    let {length} = slice::len({input});\n",
+                "    if {start} > {length} || {length} - {start} < 4 {{ return {length} + 1; }}\n",
+                "    let {count} = ({input}[{start}] as USize) + (({input}[{start} + 1] as USize) << 8)\n",
+                "        + (({input}[{start} + 2] as USize) << 16) + (({input}[{start} + 3] as USize) << 24);\n",
+                "    if {count} > {length} - {start} - 4 {{ return {length} + 1; }}\n",
+                "    {start} + 4 + {count}\n}}"
+            ), input = input, start = start, length = length, count = count);
+        }
         let bytes = &names["__bytes"];
         let index = &names["__index"];
         let length = || &names["__length"];
         match self {
-            Self::VectorExtend | Self::VectorClone => unreachable!("rendered above"),
+            Self::VectorExtend | Self::VectorClone | Self::FieldEnd => unreachable!("rendered above"),
             Self::Search => {
                 let length = length();
                 let needle = &names["__needle"];
@@ -140,6 +166,7 @@ impl Form {
                 "Option<USize>",
             ),
             Self::SignedRead => (&[("__bytes", "ByteSlice"), ("__offset", "I32")], "I32"),
+            Self::FieldEnd => (&[("__input", "ByteSlice"), ("__start", "USize")], "USize"),
             Self::Update => (
                 &[
                     ("__bytes", "&mut [U8]"),
@@ -157,6 +184,7 @@ impl Form {
             Self::Search => byte_search_body(),
             Self::Update => byte_update_body(),
             Self::SignedRead => signed_read_body(),
+            Self::FieldEnd => field_end_body(),
         }
     }
 }
@@ -196,6 +224,33 @@ fn match_tokens(
 }
 
 impl NamedFunctionText {
+    pub fn from_byte_control(tokens: TokenStream, signature: &FunctionSignature) -> Result<Option<Self>> {
+        let Ok(parsed) = syn::parse2::<ByteControl>(tokens) else { return Ok(None); };
+        parsed.check_signature(signature)?;
+        Ok(Some(Self {
+            version: TEXT_VERSION,
+            text: parsed.render(),
+            primitive_reference: None,
+            adapter_reference: None,
+            vector_clone_trap: None,
+        }))
+    }
+
+    fn byte_control(&self) -> Result<Option<ByteControl>> {
+        let Ok(parsed) = syn::parse_str::<ByteControl>(&self.text) else { return Ok(None); };
+        if self.version != TEXT_VERSION || self.text.len() > 4096 || parsed.render() != self.text {
+            return Err(invalid("noncanonical named byte control text"));
+        }
+        Ok(Some(parsed))
+    }
+
+    pub fn byte_control_body(&self) -> Result<Option<AstEnvelope>> {
+        let Some(parsed) = self.byte_control()? else { return Ok(None); };
+        let envelope = AstEnvelope { encoding_version: crate::canonical_ast::AST_ENCODING_VERSION, body: parsed.body() };
+        envelope.validate()?;
+        Ok(Some(envelope))
+    }
+
     pub fn from_source_tokens(tokens: TokenStream) -> Result<Self> {
         let (form, names) = Self::parse_tokens(tokens)?;
         Ok(Self {
@@ -252,7 +307,7 @@ impl NamedFunctionText {
     }
 
     fn parse_tokens(tokens: TokenStream) -> Result<(Form, BTreeMap<String, String>)> {
-        for form in [Form::Search, Form::Update, Form::SignedRead, Form::VectorExtend, Form::VectorClone] {
+        for form in [Form::Search, Form::Update, Form::SignedRead, Form::FieldEnd, Form::VectorExtend, Form::VectorClone] {
             let mut names = BTreeMap::new();
             if match_tokens(
                 form.source().parse().expect("fixed byte sequence grammar"),
@@ -410,6 +465,9 @@ impl NamedFunctionText {
         if self.text.starts_with("extern ") {
             return self.foreign()?.canonical_body();
         }
+        if let Some(envelope) = self.byte_control_body()? {
+            return Ok(serde_json::to_value(envelope)?);
+        }
         let (form, _) = self.parse()?;
         if matches!(form, Form::VectorExtend) {
             return Ok(crate::canonical_ast::vector_extend_body());
@@ -451,6 +509,9 @@ impl NamedFunctionText {
         if self.text.starts_with("extern ") {
             self.foreign()?;
             return Ok(());
+        }
+        if let Some(parsed) = self.byte_control()? {
+            return parsed.check_signature(signature);
         }
         let (form, names) = self.parse()?;
         if matches!(form, Form::VectorExtend) {
@@ -508,6 +569,56 @@ pub fn vector_extend_parameters(typed: &Value) -> Option<(&str, &str)> {
         && typed.get("safety").is_none()
         && output_name != source_name)
         .then_some((output_name, source_name))
+}
+
+/// A length-prefixed field in the compiler's input frame. The first
+/// short-circuit guard permits the four indexed reads. In the success
+/// path the second guard proves the complete field end is within the input.
+pub fn field_end_body() -> ScalarBody {
+    use Expression as E;
+    use Statement as S;
+    let size = BodyType::Scalar(ScalarType::Usize);
+    let bind = |id| Box::new(E::Binding { id });
+    let int = |value: u8| Box::new(E::Integer { ty: ScalarType::Usize, value: value.to_string() });
+    let math = |operator, left, right| Box::new(E::CheckedArithmetic { operator, left, right });
+    let add = |left, right| math(CheckedArithmetic::Add, left, right);
+    let sub = |left, right| math(CheckedArithmetic::Subtract, left, right);
+    let cmp = |operator, left, right| Box::new(E::Compare { operator, left, right });
+    let byte = |index: u8| {
+        let read = E::Index { base: bind(0), index: if index == 0 { bind(1) } else { add(bind(1), int(index)) } };
+        let widened = Box::new(E::IntegerConversion {
+            source: ScalarType::U8, target: ScalarType::Usize, mode: ConversionMode::Proof, operand: Box::new(read),
+        });
+        if index == 0 { widened } else {
+            Box::new(E::WordShift { left_shift: true, operand: widened, count: u32::from(index) * 8 })
+        }
+    };
+    let sentinel = || S::Return { value: *add(bind(2), int(1)) };
+    ScalarBody {
+        callable_form: ScalarCallableForm::Ordinary,
+        callable_kind: ScalarCallableKind::Synchronous,
+        parameters: vec![
+            BodyType::Sequence { role: BorrowRole::Shared, element: Box::new(BodyType::Scalar(ScalarType::U8)) },
+            size.clone(),
+        ],
+        result: size.clone(),
+        statements: vec![
+            S::Let { id: 2, ty: size.clone(), initializer: E::SliceLen { operand: bind(0) } },
+            S::If {
+                condition: E::LogicalOr {
+                    left: cmp(Comparison::Greater, bind(1), bind(2)),
+                    right: cmp(Comparison::Less, sub(bind(2), bind(1)), int(4)),
+                },
+                then_branch: vec![sentinel()], else_branch: vec![],
+            },
+            S::Let { id: 3, ty: size, initializer: *add(add(add(byte(0), byte(1)), byte(2)), byte(3)) },
+            S::If {
+                condition: *cmp(Comparison::Greater, bind(3), sub(sub(bind(2), bind(1)), int(4))),
+                then_branch: vec![sentinel()], else_branch: vec![],
+            },
+            S::Return { value: *add(add(bind(1), int(4)), bind(3)) },
+        ],
+    }
 }
 
 pub fn byte_search_body() -> ScalarBody {

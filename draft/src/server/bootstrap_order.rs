@@ -1,4 +1,4 @@
-//! U018 evidence for the framing byte comparator and the blocked range matches.
+//! U018 evidence for the framing byte comparator and bootstrap byte match subtrees.
 use super::{
     bootstrap_path::check_private,
     callable_source,
@@ -112,7 +112,7 @@ fn byte_order_keeps_signed_results_and_both_length_arms() -> Result<()> {
 }
 
 #[test]
-fn historical_byte_range_matches_still_fail_closed() -> Result<()> {
+fn historical_byte_range_match_subtrees_keep_the_index_and_exact_fallback() -> Result<()> {
     use super::{
         bootstrap_calls, bootstrap_path::TO_VEC, bootstrap_tokens::OWNER, native_projection::PACKAGES, Server,
     };
@@ -173,32 +173,28 @@ fn historical_byte_range_matches_still_fail_closed() -> Result<()> {
                 if call.func.to_token_stream().to_string() == to_vec.to_string()
                 && call.args.len() == 1 && call.args[0].to_token_stream().to_string().contains("b\"\"")))));
 
-        let row = &package.tables["functions"][caller];
-        let source = row["canonical_body"].as_str().unwrap();
-        // A synthetic overlap must remain outside the supported frontend,
-        // just like the original disjoint alternatives.
-        for (from, to) in [
-            ("b'a'..=b'f'", "b'a'..=b'f'"),
-            ("b'a'..=b'f'", "b'5'..=b'f'"),
-            ("b'a'..=b'f'", "b'a'..b'f'"),
-        ] {
-            let changed = source.replacen(from, to, 1);
-            assert_eq!(changed == source, from == to);
-            let error = callable_source::project_with_imports(
-                &package,
-                package.function_signature(row).map_err(validation)?,
-                &changed,
-                &imports,
-            )
-            .unwrap_err();
-            assert!(
-                error
-                    .message
-                    .ends_with("general match statements are outside this projection"),
-                "{}",
-                error.message
-            );
-        }
+        let accept_pattern = &accept.pat;
+        let snippet = quote!({
+            match #scrutinee {
+                #accept_pattern => (),
+                _ => return stdlib::to_vec(b""),
+            }
+            stdlib::to_vec(b"accepted")
+        }).to_string();
+        let signature = llmlang_spg::parse_function_signature(&package.manifest,
+            "(input: ByteSlice, offset: Usize, byte: Usize) -> ByteVec").map_err(validation)?;
+        let project = |source| callable_source::project_with_imports(&package, signature.clone(), source, &imports);
+        let checked = serde_json::to_value(project(&snippet)?)?;
+        let branch = &checked["statements"][0];
+        assert_eq!(branch["scrutinee"]["kind"], "index");
+        assert_eq!(branch["arms"][0]["pattern"], serde_json::json!({
+            "kind":"byte_ranges", "ranges":[{"start":48,"end":57},{"start":97,"end":102}],
+        }));
+        assert_eq!(branch["arms"][0]["statements"], serde_json::json!([]));
+        let failure = &branch["arms"][1]["statements"][0]["value"];
+        assert_eq!(failure["reference"], serde_json::to_value(&imports["stdlib.to_vec"])?);
+        assert_eq!(failure["arguments"][0]["bytes"], serde_json::json!([]));
+        assert!(project(&snippet.replace("..=", "..")).unwrap_err().message.contains("inclusive byte interval"));
     }
 
     for byte in 0_u8..=255 {
@@ -231,8 +227,8 @@ fn historical_byte_range_matches_still_fail_closed() -> Result<()> {
 fn proposed_range_if_preserves_single_read_and_fallback_in_the_byte_domain() {
     use std::cell::Cell;
 
-    // A comparison experiment only. The canonical source reader still
-    // rejects the historical match syntax.
+    // The branch experiment uses a separate instrumented read to check
+    // the single evaluation and early-fallback behavior.
     fn run(byte: u8, use_if: bool) -> (bool, u8, u8) {
         let reads = Cell::new(0_u8);
         let rejects = Cell::new(0_u8);

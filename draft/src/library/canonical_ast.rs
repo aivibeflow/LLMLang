@@ -2060,6 +2060,15 @@ pub struct LoopMeasure {
 #[serde(rename_all = "snake_case")]
 pub enum LoopDirection { IncrementToBound, ShrinkMidpointInterval }
 
+/// Inclusive endpoints of one byte interval. The pattern retains its
+/// alternatives in authored order.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ByteRange {
+    pub start: u8,
+    pub end: u8,
+}
+
 /// One arm pattern of a statement match. Constructor payloads are nested
 /// patterns; the payload spelling is mandatory for `some`, `ok` and `err`.
 /// Pattern bindings carry their normalized identifiers; wildcards and the
@@ -2071,6 +2080,7 @@ pub enum Pattern {
     /// level or the payload of the enclosing constructor pattern.
     Binding { id: u32 },
     Wildcard,
+    ByteRanges { ranges: Vec<ByteRange> },
     Some { payload: Box<Pattern> },
     None,
     Ok { payload: Box<Pattern> },
@@ -2511,6 +2521,7 @@ pub enum AuthoredPlace {
 pub enum AuthoredPattern {
     Binding(String),
     Wildcard,
+    ByteRanges(Vec<ByteRange>),
     Some(Box<AuthoredPattern>),
     None,
     Ok(Box<AuthoredPattern>),
@@ -4001,6 +4012,7 @@ fn normalize_pattern(pattern: &AuthoredPattern, next: &mut BindingIds) -> Result
     let recurse = |payload: &AuthoredPattern, next: &mut BindingIds| normalize_pattern(payload, next);
     Ok(match pattern {
         AuthoredPattern::Wildcard => (Pattern::Wildcard, Vec::new()),
+        AuthoredPattern::ByteRanges(ranges) => (Pattern::ByteRanges { ranges: ranges.clone() }, Vec::new()),
         AuthoredPattern::None => (Pattern::None, Vec::new()),
         AuthoredPattern::Some(payload) => {
             let (payload, bindings) = recurse(payload, next)?;
@@ -4423,13 +4435,17 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
             Ok(result.clone())
         }
         Expression::WordShift { left_shift: _, operand, count } => {
-            let word = expr_type(operand, active, next)?
-                .word()
-                .ok_or_else(|| invalid("word shift requires an integer word operand"))?;
-            if *count >= word.width() {
+            let operand_type = expr_type(operand, active, next)?;
+            let width = if operand_type == BodyType::Scalar(ScalarType::Usize) {
+                64
+            } else {
+                operand_type.clone().word()
+                    .ok_or_else(|| invalid("word shift requires an integer word operand"))?.width()
+            };
+            if *count >= width {
                 return Err(invalid("literal shift count must be smaller than the word width"));
             }
-            Ok(word.body_type())
+            Ok(operand_type)
         }
         Expression::DynamicWordShift { left_shift: _, operand, count } => {
             let word = expr_type(operand, active, next)?
@@ -6034,7 +6050,7 @@ impl ClosureBindingScan {
             Pattern::Some { payload }
             | Pattern::Ok { payload }
             | Pattern::Err { payload } => self.pattern(payload),
-            Pattern::Wildcard | Pattern::None => {}
+            Pattern::Wildcard | Pattern::None | Pattern::ByteRanges { .. } => {}
         }
     }
 
@@ -6392,9 +6408,18 @@ fn check_pattern(
     expected: &BodyType,
     active: &mut BTreeMap<u32, BodyType>,
     next: &mut BindingIds,
+    byte_match: bool,
 ) -> Result<Vec<u32>> {
     match pattern {
         Pattern::Wildcard => Ok(Vec::new()),
+        Pattern::ByteRanges { ranges } => {
+            if !byte_match || *expected != BodyType::Scalar(ScalarType::U8) || ranges.is_empty()
+                || ranges.iter().any(|range| range.start > range.end)
+            {
+                return Err(invalid("byte interval patterns require U8 and ordered inclusive endpoints"));
+            }
+            Ok(Vec::new())
+        }
         Pattern::Binding { id } => {
             if *id != next_id(next)? {
                 return Err(invalid("noncanonical pattern binding identifier"));
@@ -6413,21 +6438,21 @@ fn check_pattern(
                 return Err(invalid("a some pattern requires an option scrutinee"));
             };
             check_sum_payload(payload_type)?;
-            check_pattern(payload, payload_type, active, next)
+            check_pattern(payload, payload_type, active, next, false)
         }
         Pattern::Ok { payload } => {
             let BodyType::Result(ok_payload, _) = expected else {
                 return Err(invalid("an ok pattern requires a result scrutinee"));
             };
             check_sum_payload(ok_payload)?;
-            check_pattern(payload, ok_payload, active, next)
+            check_pattern(payload, ok_payload, active, next, false)
         }
         Pattern::Err { payload } => {
             let BodyType::Result(_, err_payload) = expected else {
                 return Err(invalid("an err pattern requires a result scrutinee"));
             };
             check_sum_payload(err_payload)?;
-            check_pattern(payload, err_payload, active, next)
+            check_pattern(payload, err_payload, active, next, false)
         }
     }
 }
@@ -6439,7 +6464,7 @@ fn pattern_arm_kind(pattern: &Pattern) -> Option<&'static str> {
         Pattern::None => Some("none"),
         Pattern::Ok { .. } => Some("ok"),
         Pattern::Err { .. } => Some("err"),
-        Pattern::Wildcard | Pattern::Binding { .. } => None,
+        Pattern::Wildcard | Pattern::Binding { .. } | Pattern::ByteRanges { .. } => None,
     }
 }
 
@@ -6499,6 +6524,24 @@ fn check_match_exhaustiveness(arms: &[MatchArm], scrutinee: &BodyType) -> Result
     }
     if catch_alls == 1 {
         return Ok(());
+    }
+    if *scrutinee == BodyType::Scalar(ScalarType::U8) && arms.iter().all(|arm| {
+        matches!(arm.pattern, Pattern::ByteRanges { .. })
+    }) {
+        let mut covered = [false; 256];
+        for arm in arms {
+            if let Pattern::ByteRanges { ranges } = &arm.pattern {
+                for range in ranges {
+                    for value in range.start..=range.end {
+                        covered[usize::from(value)] = true;
+                    }
+                }
+            }
+        }
+        if covered.into_iter().all(|seen| seen) {
+            return Ok(());
+        }
+        return Err(invalid("non-exhaustive byte range match"));
     }
     let constructors: Vec<&Pattern> = arms.iter().map(|arm| &arm.pattern).collect();
     for arm in arms {
@@ -6764,7 +6807,11 @@ fn validate_block(
             Statement::Match { scrutinee, arms, temporary } => {
                 let scrutinee_type = expr_type(scrutinee, active, next)?;
                 check_try_context(scrutinee, active, next, result)?;
-                if !matches!(scrutinee_type, BodyType::Option(_) | BodyType::Result(_, _)) {
+                let byte_match = scrutinee_type == BodyType::Scalar(ScalarType::U8)
+                    && temporary.is_none()
+                    && arms.iter().any(|arm| matches!(arm.pattern, Pattern::ByteRanges { .. }))
+                    && arms.iter().all(|arm| matches!(arm.pattern, Pattern::ByteRanges { .. } | Pattern::Wildcard));
+                if !byte_match && !matches!(scrutinee_type, BodyType::Option(_) | BodyType::Result(_, _)) {
                     return Err(invalid(
                         "match requires an option or result scrutinee; matches over other types fail closed",
                     ));
@@ -6777,6 +6824,9 @@ fn validate_block(
                     })
                     .collect();
                 let join = arms_join(&temporaries)?;
+                if byte_match && join.is_some() {
+                    return Err(invalid("byte range patterns require a statement match"));
+                }
                 // The join temporary is numbered at the match, before the
                 // arm interiors, exactly like normalization; the scrutinee
                 // temporary of a guarded match follows it.
@@ -6827,7 +6877,7 @@ fn validate_block(
                 }
                 let mut branch_exits = Vec::with_capacity(arms.len());
                 for ((arm, guard), temporary_end) in arms.iter().zip(&guards).zip(&temporaries) {
-                    let bindings = check_pattern(&arm.pattern, &scrutinee_type, active, next)?;
+                    let bindings = check_pattern(&arm.pattern, &scrutinee_type, active, next, byte_match)?;
                     let exits = match guard {
                         None => validate_block(&arm.statements, active, next, result, join.clone(), loops, in_closure)?,
                         Some((condition, then_branch, _)) => {

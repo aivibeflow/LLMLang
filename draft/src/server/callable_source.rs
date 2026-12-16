@@ -607,6 +607,11 @@ impl Lower<'_> {
                     Expr::Loop(_) => {
                         statements.push(self.loop_statement(expr, returns)?);
                     }
+                    Expr::Match(branch) if self.bootstrap_comparison && branch.arms.iter().any(|arm| {
+                        matches!(arm.pat, Pat::Range(_) | Pat::Or(_) | Pat::Lit(_))
+                    }) => {
+                        statements.push(self.byte_match(branch, is_last && tail && semi.is_none(), returns)?);
+                    }
                     Expr::Match(branch) if is_last && tail && semi.is_none()
                         && self.callable_effects && self.closure_depth == 0
                         && matches!(self.result, BodyType::Option(_)) =>
@@ -776,9 +781,79 @@ impl Lower<'_> {
         Ok(AuthoredStatement::Loop { body })
     }
 
-    /// Two exhaustive, unguarded constructors returning an option. The
-    /// success payload lives only in the first arm. The second arm binds
-    /// nothing, including when syn parses None as a plain identifier.
+    /// Ordered, unguarded byte-range branches with no pattern bindings.
+    fn byte_match(
+        &mut self, branch: &syn::ExprMatch, tail: bool, returns: &mut Vec<BodyType>,
+    ) -> Result<AuthoredStatement> {
+        use llmlang_spg::canonical_ast::ByteRange;
+
+        fn endpoint(value: &Expr) -> Result<u8> {
+            if let Expr::Lit(literal) = value {
+                if literal.attrs.is_empty() {
+                    if let Lit::Byte(byte) = &literal.lit {
+                        return Ok(byte.value());
+                    }
+                }
+            }
+            Err(diagnostic(value.span(), "expected a byte literal endpoint"))
+        }
+
+        fn interval(pattern: &Pat) -> Result<ByteRange> {
+            match pattern {
+                Pat::Lit(literal) if literal.attrs.is_empty() => {
+                    let Lit::Byte(byte) = &literal.lit else {
+                        return Err(diagnostic(pattern.span(), "expected a byte pattern"));
+                    };
+                    Ok(ByteRange { start: byte.value(), end: byte.value() })
+                }
+                Pat::Range(range) if range.attrs.is_empty() && matches!(range.limits, syn::RangeLimits::Closed(_)) => {
+                    let (Some(start), Some(end)) = (&range.start, &range.end) else {
+                        return Err(diagnostic(pattern.span(), "byte intervals require both endpoints"));
+                    };
+                    let (start, end) = (endpoint(start)?, endpoint(end)?);
+                    if start > end {
+                        return Err(diagnostic(pattern.span(), "byte interval endpoints are reversed"));
+                    }
+                    Ok(ByteRange { start, end })
+                }
+                _ => Err(diagnostic(pattern.span(), "expected a byte literal or an inclusive byte interval")),
+            }
+        }
+
+        if !branch.attrs.is_empty() || self.closure_depth != 0 {
+            return Err(diagnostic(branch.span(), "byte matches require an ordinary statement context"));
+        }
+        let (scrutinee, ty) = self.expr(&branch.expr)?;
+        if ty != BodyType::Scalar(ScalarType::U8) {
+            return Err(diagnostic(branch.span(), "byte patterns require a U8 scrutinee"));
+        }
+        let mut arms = Vec::new();
+        for arm in &branch.arms {
+            if arm.guard.is_some() || !arm.attrs.is_empty() {
+                return Err(diagnostic(arm.span(), "guards and attributes are outside this byte match fragment"));
+            }
+            let pattern = match &arm.pat {
+                Pat::Wild(wildcard) if wildcard.attrs.is_empty() => AuthoredPattern::Wildcard,
+                Pat::Or(alternatives) if alternatives.attrs.is_empty() => AuthoredPattern::ByteRanges(
+                    alternatives.cases.iter().map(interval).collect::<Result<_>>()?,
+                ),
+                other => AuthoredPattern::ByteRanges(vec![interval(other)?]),
+            };
+            self.slots.push(BTreeMap::new());
+            let statements = match arm.body.as_ref() {
+                Expr::Tuple(unit) if unit.elems.is_empty() && unit.attrs.is_empty() && !tail => Ok(Vec::new()),
+                Expr::Block(block) if block.attrs.is_empty() && block.label.is_none() =>
+                    self.statements(&block.block.stmts, tail, returns),
+                body => self.statements(&[Stmt::Expr(body.clone(), None)], tail, returns),
+            };
+            self.slots.pop();
+            arms.push(AuthoredMatchArm { pattern, guard: None, statements: statements? });
+        }
+        Ok(AuthoredStatement::Match { scrutinee, arms })
+    }
+
+    /// Two exhaustive, unguarded sum constructors. The success payload
+    /// lives only in its own arm.
     fn tail_sum_match(
         &mut self, branch: &syn::ExprMatch, returns: &mut Vec<BodyType>,
     ) -> Result<AuthoredStatement> {
@@ -2393,7 +2468,7 @@ impl Lower<'_> {
     fn binary(&mut self, binary: &syn::ExprBinary) -> Result<(AuthoredExpression, BodyType)> {
         let (left, left_type) = self.expr(&binary.left)?;
         let (right, right_type) = self.expr(&binary.right)?;
-        if self.bootstrap_comparison && left_type == BodyType::Scalar(ScalarType::U64)
+        if self.bootstrap_comparison && matches!(left_type, BodyType::Scalar(ScalarType::Usize | ScalarType::U64))
             && matches!(binary.op, BinOp::Shl(_) | BinOp::Shr(_)) && binary.attrs.is_empty()
         {
             let Expr::Lit(syn::ExprLit { attrs, lit: Lit::Int(n) }) = unparenthesized(&binary.right)

@@ -259,8 +259,12 @@ The linked compiler reader also compares the direct call to the
 historical length-field implementation `d74cc35d`. It requires the
 exact implementation and contract, preserves the ordered
 `[Sequence<U8>, usize]` inputs with `[shared, value]` roles, and
-returns `usize`. This call comparison does not project the callee's
-target-sized shifts. The framing header reader uses the existing
+returns `usize`. The admitted field reader projects the entire source,
+including the fixed USize shifts. Its first guard establishes that four
+bytes are available and the ordered little-endian result fits U32. The
+second guard bounds the payload by the remaining length. The error
+sentinel is one past the byte-sequence length in the supported native
+representation. The framing header reader uses the existing
 word nodes on U64. It widens each input byte, applies constant left
 shifts below 64, and combines the fields with bitwise OR in source
 order. The guards on header size and on both decoded lengths remain
@@ -272,8 +276,16 @@ is the ordered less-than test and each arm reads its corresponding
 length binding. The counted loop uses that selected bound. It compares
 bytes from left and right in source order before checking the final
 lengths. Bare signed literals in I32 return positions retain their
-exact I32 value when it fits. Byte range patterns and alternatives in
-statement `match` remain outside the admitted pattern set.
+exact I32 value when it fits. An unguarded U8 statement match carries
+ordered inclusive byte intervals for each arm. A byte literal is an
+interval with equal endpoints. A wildcard or complete U8 coverage is
+required. The first matching arm executes and alternatives in one arm
+share the same block. Endpoints, arm order, and the original scrutinee
+are part of the canonical projection. The scalar lowering partitions
+the finite domain for a bound U8 value before running the selected
+branch. A standalone scalar dispatch with byte return literals also
+supports named text restore. Indexed scrutinees in production need
+separate bounds verification.
 
 The historical guarded byte index compares the conversion after the
 negative-offset guard. An immediately preceding same-block `if` tests

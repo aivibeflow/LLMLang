@@ -1569,7 +1569,8 @@ fn put_unified_function(
         let ast = serde_json::to_value(llmlang_spg::canonical_ast::AstEnvelope {
             encoding_version: 1, body,
         })?;
-        let named_text = if parsed.typed["result"] == "I32" && parsed.typed["parameters"][1]["type"] == "I32" {
+        let named_text = if super::guarded_byte_read::is_field_end(&parsed.typed)
+            || (parsed.typed["result"] == "I32" && parsed.typed["parameters"][1]["type"] == "I32") {
             Some(llmlang_spg::named_function_text::NamedFunctionText::from_source_tokens(
                 named.to_token_stream(),
             ).map_err(crate::validation)?)
@@ -1599,6 +1600,23 @@ fn put_unified_function(
         return Err(invalid(
             "total and overflow-option unified bodies are outside this increment",
         ));
+    }
+    if matches!(parsed.typed["result"].as_str(), Some("U8" | "USize")) {
+        use llmlang_spg::named_function_text::NamedFunctionText;
+        if let Ok(syntax) = syn::parse_str::<syn::Block>(source) {
+            if let Some(text) = NamedFunctionText::from_byte_control(syntax.to_token_stream(), parsed)
+                .map_err(crate::validation)?
+            {
+                let body = super::callable_source::project_named_byte_body(package, parsed.clone(), &syntax)?;
+                let restored = text.byte_control_body().map_err(crate::validation)?
+                    .ok_or_else(|| invalid("missing named byte control body"))?;
+                if restored.body != body {
+                    return Err(invalid("named byte control text changes the typed AST"));
+                }
+                return stage_unified_function(package, parsed, serde_json::to_value(restored)?,
+                    provided, (arch, os), Some(text));
+            }
+        }
     }
     if super::unified_source::prefix_rewrite_signature(&parsed.typed)
         && package.tables["imports"].values().any(|row| row["library"] == "stdlib")

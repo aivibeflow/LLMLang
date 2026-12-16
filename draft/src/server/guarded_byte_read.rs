@@ -8,8 +8,14 @@ use llmlang_spg::canonical_ast::{
 use quote::quote;
 use serde_json::Value;
 
+pub(super) fn is_field_end(signature: &Value) -> bool {
+    signature["result"] == "USize" && signature["parameters"].as_array().is_some_and(|parameters| {
+        matches!(parameters.as_slice(), [bytes, offset] if bytes["type"] == "ByteSlice" && offset["type"] == "USize")
+    })
+}
+
 pub(super) fn covers(signature: &Value) -> bool {
-    signature["parameters"]
+    is_field_end(signature) || signature["parameters"]
         .as_array()
         .is_some_and(|parameters| {
             let types: Vec<_> = parameters.iter().map(|p| p["type"].as_str()).collect();
@@ -49,6 +55,31 @@ pub(super) fn checked_lowering(
         return Err(validation(
             "guarded byte reads require an ordinary synchronous body",
         ));
+    }
+    if is_field_end(signature) {
+        if *body != llmlang_spg::named_function_text::field_end_body() {
+            return Err(validation("field end requires both length guards and the four ordered little-endian bytes"));
+        }
+        let input = parameter(signature, 0)?;
+        let start = parameter(signature, 1)?;
+        // The first guard establishes start + 4 <= length before
+        // converting start to a machine index. Widening the U32 count and
+        // checking the remainder proves the final U64 additions.
+        return Ok(syn::parse_quote!({
+            let (__input, __start) = (#input, #start);
+            let __length = __input.len() as u64;
+            if __start > __length || __length - __start < 4 {
+                return Ok(__length + 1);
+            }
+            let __at = __start as usize;
+            let __count = u64::from(u32::from_le_bytes([
+                __input[__at], __input[__at + 1], __input[__at + 2], __input[__at + 3],
+            ]));
+            if __count > __length - __start - 4 {
+                return Ok(__length + 1);
+            }
+            Ok(__start + 4 + __count)
+        }));
     }
     if signature["result"] == "Bool" {
         if let Some(range) = GuardedByteRange::check(body) {

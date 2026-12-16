@@ -6,12 +6,49 @@ use super::{
     framing_projection::{self, Bootstrap},
     native, validation, Package, Result,
 };
-use llmlang_spg::canonical_ast::BOOTSTRAP_LENGTH_FIELD as LENGTH_FIELD;
+pub(super) use llmlang_spg::canonical_ast::BOOTSTRAP_LENGTH_FIELD as LENGTH_FIELD;
 use quote::ToTokens;
 
 pub(super) const HEADER: &str = "29f94a3a42a2441fc0587a5fc365f719cf00c968b373dfb19b6a7ac832d636e3";
 const HEADER_HASH: &str = "09487f7ca1bee673e0825e600d0f1442ed34fab0ef1f36673d50c992410b6ea3";
 const CALL_HASH: &str = "7f861cc056e508575dcc919f9042f834de9cfb71c958c39063d75045b5177548";
+const FIELD_HASH: &str = "04be7ddec148ce3928f8d9b121f36eb0a54b848060818a47c40f9d6de1661fdc";
+
+pub(super) fn compare_field(
+    package: &Package, bootstrap: &Bootstrap, file: &syn::File,
+) -> Result<(String, String)> {
+    check_private(
+        package, bootstrap, super::bootstrap_tokens::OWNER, LENGTH_FIELD,
+        "(input: ByteSlice, start: Usize) -> Usize", 5, 0,
+    )?;
+    let field = native::source_symbol(LENGTH_FIELD);
+    let item = framing_projection::emitted(file, field.clone())?;
+    let expected: syn::ItemFn = syn::parse_quote! {
+        fn #field(input: &[u8], start: Usize) -> Usize {
+            let length = <[_]>::len(&(input)[..]);
+            if start > length || length - start < 4 { return length + 1; }
+            let count = (input[start] as Usize) + ((input[start + 1] as Usize) << 8)
+                + ((input[start + 2] as Usize) << 16) + ((input[start + 3] as Usize) << 24);
+            if count > length - start - 4 { return length + 1; }
+            start + 4 + count
+        }
+    };
+    if expected.to_token_stream().to_string() != item.to_token_stream().to_string() {
+        return Err(validation(format!("changed length-field emission: {}", item.to_token_stream())));
+    }
+
+    let row = &package.tables["functions"][LENGTH_FIELD];
+    let candidate = callable_source::project_with_imports(
+        package, package.function_signature(row).map_err(validation)?,
+        row["canonical_body"].as_str().ok_or_else(|| validation("missing length-field source"))?,
+        &Default::default(),
+    )?;
+    let canonical = candidate.body_hash().map_err(validation)?;
+    let native_shape = llmlang_spg::named_function_text::field_end_body().body_hash().map_err(validation)?;
+    assert_eq!(native_shape, FIELD_HASH, "independently encoded length reader");
+    assert_eq!(canonical, FIELD_HASH, "complete historical length reader");
+    Ok((native_shape, canonical))
+}
 
 fn check_header_emission(item: &syn::ItemFn) -> Result<()> {
     let header = native::source_symbol(HEADER);
