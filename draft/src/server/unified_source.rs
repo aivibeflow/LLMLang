@@ -310,6 +310,10 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
         return Ok(row["canonical_body"].clone());
     }
     let declaration = package.function_signature(row).map_err(validation)?;
+    if llmlang_spg::canonical_ast::utf8_transfer::signature(&declaration) {
+        super::utf8_transfer::checked_row(package, row)?;
+        return Ok(json!([]));
+    }
     if let Some(calls) = super::bootstrap_byte_emitter::row_calls(package, row, &declaration)? {
         let references: Vec<_> = calls.emitter.direct().iter().map(|call| json!({
             "callee_impl_hash": call.callee_impl_hash,
@@ -628,6 +632,7 @@ fn expression(expr: &Expression, parameters: &[String]) -> Result<Value> {
         Expression::Len { .. } => return Err(unsupported("allocation_len")),
         Expression::Capacity { .. } => return Err(unsupported("allocation_capacity")),
         Expression::IntoValues { .. } => return Err(unsupported("allocation_into_values")),
+        Expression::IntoUtf8 { .. } => return Err(unsupported("allocation_into_utf8")),
         Expression::InterfaceCall { .. } => return Err(unsupported("interface_call")),
         Expression::FromFn { .. } => return Err(unsupported("from_fn")),
         Expression::IntoIter { .. } => return Err(unsupported("into_iter")),

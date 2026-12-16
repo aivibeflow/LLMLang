@@ -1578,6 +1578,12 @@ fn put_unified_function(
         pinned_package_requirement(package, "syscalls", "syscalls.close")?;
         return Err(invalid("File cleanup requires the admitted exact close provider"));
     }
+    if llmlang_spg::canonical_ast::utf8_transfer::signature(parsed) {
+        super::utf8_transfer::check_contract(package, provided, (arch, os))?;
+        let (text, body) = llmlang_spg::named_function_text::NamedFunctionText::from_utf8_transfer(source, parsed)
+            .map_err(crate::validation)?;
+        return stage_unified_function(package, parsed, serde_json::to_value(body)?, provided, (arch, os), Some(text));
+    }
     if llmlang_spg::canonical_ast::owned_text::Form::of_signature(parsed).is_some() {
         let (text, body) = super::owned_text::project(package, parsed, provided, source, (arch, os))?;
         return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));

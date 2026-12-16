@@ -5,6 +5,7 @@ use syn::{Block, Ident, Pat};
 
 pub(super) enum Context {
     Move(Ident),
+    Utf8Transfer(Ident),
     Append { output: Ident, input: Ident },
     Range(Vec<Ident>),
     SumTry { input: Ident, result: BodyType },
@@ -14,6 +15,9 @@ impl Context {
     pub(super) fn parse(signature: &str) -> Result<Option<Self>> {
         fn ident(text: &str) -> Result<Ident> {
             syn::parse_str(text).map_err(|error| invalid(format!("invalid named parameter: {error}")))
+        }
+        if let Some(input) = super::utf8_transfer::parameter(signature)? {
+            return Ok(Some(Self::Utf8Transfer(input)));
         }
         let Some((parameters, result)) = signature.strip_prefix('(').and_then(|text| text.split_once(") -> "))
             else { return Ok(None) };
@@ -54,6 +58,7 @@ impl Context {
 
     pub(super) fn body(&self, block: &Block) -> Result<ScalarBody> {
         match self {
+            Self::Utf8Transfer(input) => super::utf8_transfer::project(block, input),
             Self::Move(input) => owned::moved(block, input),
             Self::Append { output, input } => owned::append(block, output, input),
             Self::Range(parameters) => range::project(block, parameters),

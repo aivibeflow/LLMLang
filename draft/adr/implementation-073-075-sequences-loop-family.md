@@ -250,8 +250,16 @@ borrow to the exact `push_str` provider and ends the loan before the
 buffer leaves scope. The caller cannot use its exclusive target as the
 simultaneous shared suffix. The named-text record preserves the written
 names and retained references. BodyHash uses the separate typed
-projection. The general standalone conversion remains outside this
-fragment.
+projection. The standalone Linux x86-64 form accepts an owned
+`Allocation<U8>` and returns the complete `Result<Text, Allocation<U8>>`.
+It carries one live value through named aliases, the consuming
+conversion and return. An exhaustive match can forward each payload
+through its original variant. The checker refuses reused owners,
+discarded outcomes and overlapping loan expressions in this fragment.
+The existing hosted conversion validates the initialized prefix and
+transfers the same backing allocation to either outcome. General
+resource-control flow and non-byte allocations remain outside this
+standalone path.
 
 ## Limitations and unresolved questions
 

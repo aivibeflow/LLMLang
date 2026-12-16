@@ -2374,7 +2374,17 @@ and restores the owner through a disjoint exclusive `&mut Text` loan.
 A successful reserve preserves the old prefix and covers the entire
 suffix. The scalar form keeps its encoded view within the lifetime
 of its four-byte scratch array and calls the exact verified text append.
-General standalone allocation-to-Text authoring is still open.
+The standalone Linux x86-64 form consumes an owned `Allocation<U8>`
+and returns the hosted `Result<Text, Allocation<U8>>`. A function can
+move the input and the sum through named bindings or forward both
+variants through an exhaustive match. Each step checks the current
+owner. The conversion evaluates once. An invalid prefix returns the
+original owner, with its bytes and reservation, through `Err`.
+The native path uses the existing hosted result representation. The
+named text retains the source bindings and variant order, while the
+typed projection determines BodyHash. The standalone fragment leaves
+live loans and general resource-control flow outside its admitted
+body forms.
 
 The bootstrap decimal comparison retains U64 checked arithmetic and
 the I32 upper bound. A U8 digit widens to U64 by zero extension. The

@@ -105,6 +105,7 @@ mod size_spelling;
 mod obligations;
 mod owned_byte_vec;
 mod owned_text;
+mod utf8_transfer;
 mod primitive_contracts;
 mod proof_certificates;
 mod proof_derivations;
@@ -1777,6 +1778,11 @@ impl Server {
             {
                 llmlang_spg::semantic_identity::SemanticFunction::from_row(implementation, row)
                     .map_err(validation)?;
+                if llmlang_spg::canonical_ast::utf8_transfer::signature(&signature) {
+                    let catalog = catalogs.interfaces.get(implementation)
+                        .ok_or_else(|| validation("missing standalone UTF-8 binding catalog"))?;
+                    utf8_transfer::check_intrinsic(package, catalog)?;
+                }
                 if unified_source::is_vector_clone(row) {
                     unified_source::vector_clone_call(row, &self.dependency_packages(program)?)?;
                 } else if decimal_text::applies(row) {

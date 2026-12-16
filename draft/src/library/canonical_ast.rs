@@ -11,6 +11,7 @@ use std::collections::{BTreeMap, BTreeSet};
 pub mod launch_arguments;
 pub mod decimal_text;
 pub mod owned_text;
+pub mod utf8_transfer;
 pub mod syscall_adapter;
 pub mod prefix_rewrite;
 pub(crate) mod source_rewrite;
@@ -208,6 +209,7 @@ pub enum BodyType {
     LaunchArgs,
     Utf8,
     MutText,
+    Text,
     /// The existing checked scalar error payload. Inferred only when
     /// matching a checked call; it cannot be declared in a signature.
     CheckedScalarError,
@@ -396,7 +398,7 @@ impl BodyType {
             Self::Float(_) | Self::U128 | Self::Option(_) | Self::Result(_, _)
             | Self::Sequence { .. } | Self::Array { .. } | Self::Vector { .. }
             | Self::Owner { .. } | Self::Record(_) | Self::Callable { .. }
-            | Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::CheckedScalarError | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
+            | Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::Text | Self::CheckedScalarError | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
             | Self::Iterator { .. } | Self::TypeVar { .. } => None,
         }
     }
@@ -407,7 +409,7 @@ impl BodyType {
             Self::Scalar(_) | Self::U128 | Self::Option(_) | Self::Result(_, _)
             | Self::Sequence { .. } | Self::Array { .. } | Self::Vector { .. }
             | Self::Owner { .. } | Self::Record(_) | Self::Callable { .. }
-            | Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::CheckedScalarError | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
+            | Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::Text | Self::CheckedScalarError | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
             | Self::Iterator { .. } | Self::TypeVar { .. } => None,
         }
     }
@@ -430,7 +432,7 @@ impl BodyType {
             Self::Scalar(_) | Self::Float(_) | Self::U128 | Self::Option(_)
             | Self::Result(_, _) | Self::Array { .. } | Self::Vector { .. }
             | Self::Owner { .. } | Self::Record(_) | Self::Callable { .. }
-            | Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::CheckedScalarError | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
+            | Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::Text | Self::CheckedScalarError | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
             | Self::Iterator { .. } | Self::TypeVar { .. } => None,
         }
     }
@@ -472,7 +474,7 @@ impl BodyType {
             Self::Float(_) | Self::Option(_) | Self::Result(_, _)
             | Self::Sequence { .. } | Self::Array { .. } | Self::Vector { .. }
             | Self::Owner { .. } | Self::Record(_) | Self::Callable { .. }
-            | Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::CheckedScalarError | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
+            | Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::Text | Self::CheckedScalarError | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
             | Self::Iterator { .. } | Self::TypeVar { .. } => None,
         }
     }
@@ -512,6 +514,7 @@ impl BodyType {
             // The no-value surface rides the wire as the push result's ok
             // payload and the trap primitive's result; binding, parameter
             // and result surfaces reject it in validation.
+            "Text" => return Ok(Self::Text),
             "Utf8" => return Ok(Self::Utf8),
             "&mut Text" => return Ok(Self::MutText),
             "LaunchArgs" => return Ok(Self::LaunchArgs),
@@ -638,6 +641,7 @@ impl BodyType {
                 if *kind == OwnerKind::Allocation { "Allocation" } else { "Vector" },
                 element.annotation_name(),
             ),
+            Self::Text => "Text".to_owned(),
             Self::Utf8 => "Utf8".to_owned(),
             Self::MutText => "&mut Text".to_owned(),
             Self::LaunchArgs => "LaunchArgs".to_owned(),
@@ -684,7 +688,7 @@ impl BodyType {
         Self::Scalar(_) | Self::Float(_) | Self::U128 | Self::Sequence { .. }
         | Self::Array { .. } | Self::Vector { .. } | Self::Owner { .. } | Self::Record(_)
         | Self::Callable { .. } | Self::Unit | Self::Iterator { .. }
-        | Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::CheckedScalarError | Self::AbiResult | Self::Never | Self::CMutPtrI32 | Self::TypeVar { .. } => None,
+        | Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::Text | Self::CheckedScalarError | Self::AbiResult | Self::Never | Self::CMutPtrI32 | Self::TypeVar { .. } => None,
     }
     }
 
@@ -1110,6 +1114,8 @@ fn parse_sum_leaf(text: &str, variables: &[String]) -> Result<BodyType> {
         // The no-value payload of the allocation push result. Unit stays a
         // sum payload only: it never appears as a bare body surface.
         "Unit" => return Ok(BodyType::Unit),
+        // Text is checked by the affine UTF-8 transfer surface.
+        "Text" => return Ok(BodyType::Text),
         _ => {
             if let Some(canonical) = resolve_type_variable(text, variables)? {
                 return Ok(BodyType::TypeVar { name: canonical.to_owned() });
@@ -1272,7 +1278,7 @@ impl Serialize for BodyType {
             )),
             // The unit payload carries no value; its spelling is exact.
             Self::Unit => serializer.serialize_str("Unit"),
-            Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::CheckedScalarError | Self::AbiResult | Self::Never | Self::CMutPtrI32 => serializer.serialize_str(&self.annotation_name()),
+            Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::Text | Self::CheckedScalarError | Self::AbiResult | Self::Never | Self::CMutPtrI32 => serializer.serialize_str(&self.annotation_name()),
             // The type variable serializes under its canonical spelling:
             // the canonical sequence name of its declaration position. The
             // authored spelling never reaches the wire, so the decode-side
@@ -1814,6 +1820,8 @@ pub enum Expression {
     Capacity { owner: Box<Expression> },
     #[serde(rename = "allocation_into_values")]
     IntoValues { owner: Box<Expression> },
+    #[serde(rename = "allocation_into_utf8")]
+    IntoUtf8 { owner: Box<Expression> },
     /// A resolved interface call over body-surface types: the reference
     /// pins the callee's exact implementation and required contract, the
     /// signature carries the body-surface parameters and result, and the
@@ -2263,7 +2271,7 @@ fn expr_contains_from_fn(expr: &Expression) -> bool {
         | Expression::WordCast { operand, .. } | Expression::SliceLen { operand }
         | Expression::Values { capacity: operand } | Expression::TryValues { capacity: operand }
         | Expression::Pop { owner: operand } | Expression::Len { owner: operand }
-        | Expression::Capacity { owner: operand } | Expression::IntoValues { owner: operand } => {
+        | Expression::Capacity { owner: operand } | Expression::IntoValues { owner: operand } | Expression::IntoUtf8 { owner: operand } => {
             expr_contains_from_fn(operand)
         }
         Expression::Index { base, index } | Expression::Push { owner: base, value: index } => {
@@ -3712,7 +3720,7 @@ fn collect_binding_references(expr: &Expression, bindings: &mut BTreeSet<u32>) {
         Expression::Pop { owner }
         | Expression::Len { owner }
         | Expression::Capacity { owner }
-        | Expression::IntoValues { owner } => collect_binding_references(owner, bindings),
+        | Expression::IntoValues { owner } | Expression::IntoUtf8 { owner } => collect_binding_references(owner, bindings),
         Expression::InterfaceCall { arguments, .. } => {
             for argument in arguments {
                 collect_binding_references(argument, bindings);
@@ -4700,6 +4708,7 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
             allocation_owner_element(owner, active, next, "len and capacity")?;
             scalar(ScalarType::Usize)
         }
+        Expression::IntoUtf8 { .. } => Err(invalid("allocation_into_utf8 requires checked affine transfer")),
         Expression::IntoValues { owner } => {
             match expr_type(owner, active, next)? {
                 // The consumption moves an owned allocation into the owned
@@ -5293,7 +5302,7 @@ fn expr_contains_record_form(expr: &Expression) -> bool {
         Expression::Pop { owner }
         | Expression::Len { owner }
         | Expression::Capacity { owner }
-        | Expression::IntoValues { owner } => expr_contains_record_form(owner),
+        | Expression::IntoValues { owner } | Expression::IntoUtf8 { owner } => expr_contains_record_form(owner),
         Expression::InterfaceCall { arguments, .. } =>
             arguments.iter().any(expr_contains_record_form),
         Expression::ArrayLiteral { elements, .. } => {
@@ -5393,7 +5402,7 @@ fn expr_contains_sum_form(expr: &Expression) -> bool {
         Expression::Pop { owner }
         | Expression::Len { owner }
         | Expression::Capacity { owner }
-        | Expression::IntoValues { owner } => expr_contains_sum_form(owner),
+        | Expression::IntoValues { owner } | Expression::IntoUtf8 { owner } => expr_contains_sum_form(owner),
         Expression::InterfaceCall { arguments, .. } =>
             arguments.iter().any(expr_contains_sum_form),
         Expression::ArrayLiteral { elements, .. } => {
@@ -5514,7 +5523,7 @@ impl BoundaryFacts {
             Expression::Pop { owner }
             | Expression::Len { owner }
             | Expression::Capacity { owner }
-            | Expression::IntoValues { owner } => {
+            | Expression::IntoValues { owner } | Expression::IntoUtf8 { owner } => {
                 self.boundary_forms = true;
                 self.expr(owner);
             }
@@ -5653,7 +5662,7 @@ impl BoundaryFacts {
 /// BodyHash for it would be a hash over an unrepresentable body.
 fn check_type_variable_tree(ty: &BodyType) -> Result<()> {
     match ty {
-        BodyType::Utf8 | BodyType::MutText => Err(invalid("text borrows require a checked text composition")),
+        BodyType::Utf8 | BodyType::MutText | BodyType::Text => Err(invalid("text types require a checked text body")),
         BodyType::LaunchArgs => Err(invalid("LaunchArgs is restricted to ordinary startup dispatch")),
         BodyType::CheckedScalarError => Err(invalid("checked error payloads are inferred only at an outcome match")),
         BodyType::AbiResult | BodyType::Never | BodyType::CMutPtrI32 => {
@@ -5891,7 +5900,7 @@ fn check_expression_type_variables(expr: &Expression) -> Result<()> {
             check_expression_type_variables(value)
         }
         Expression::Pop { owner } | Expression::Len { owner }
-        | Expression::Capacity { owner } | Expression::IntoValues { owner } => {
+        | Expression::Capacity { owner } | Expression::IntoValues { owner } | Expression::IntoUtf8 { owner } => {
             check_expression_type_variables(owner)
         }
         Expression::CallbackCall { parameter: _, arguments } => {
@@ -5976,7 +5985,7 @@ fn check_try_context(
         Expression::Pop { owner }
         | Expression::Len { owner }
         | Expression::Capacity { owner }
-        | Expression::IntoValues { owner } => recurse(owner, next),
+        | Expression::IntoValues { owner } | Expression::IntoUtf8 { owner } => recurse(owner, next),
         Expression::InterfaceCall { arguments, .. } => {
             for argument in arguments {
                 recurse(argument, next)?;
@@ -6310,7 +6319,7 @@ impl ClosureBindingScan {
             Expression::Pop { owner }
             | Expression::Len { owner }
             | Expression::Capacity { owner }
-            | Expression::IntoValues { owner } => self.expr(owner),
+            | Expression::IntoValues { owner } | Expression::IntoUtf8 { owner } => self.expr(owner),
             Expression::InterfaceCall { arguments, .. } => {
                 for argument in arguments {
                     self.expr(argument);
@@ -6505,7 +6514,7 @@ fn closure_position(expr: &Expression, discarded: bool) -> Result<()> {
         Expression::Pop { owner }
         | Expression::Len { owner }
         | Expression::Capacity { owner }
-        | Expression::IntoValues { owner } => closure_position(owner, false),
+        | Expression::IntoValues { owner } | Expression::IntoUtf8 { owner } => closure_position(owner, false),
         Expression::InterfaceCall { arguments, .. } => {
             for argument in arguments {
                 closure_position(argument, false)?;
@@ -7381,6 +7390,9 @@ impl ScalarBody {
     }
 
     pub fn validate(&self) -> Result<()> {
+        if utf8_transfer::covers(self) {
+            return utf8_transfer::check(self).map(|_| ());
+        }
         if self.parameters == [BodyType::LaunchArgs] {
             return launch_arguments::EntryDispatch::from_body(self).map(|_| ());
         }

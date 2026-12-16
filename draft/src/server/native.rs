@@ -3581,6 +3581,12 @@ fn lower_body(
                 }
             }), BTreeSet::new()));
         }
+        let declaration = package.function_signature(row).map_err(validation)?;
+        if llmlang_spg::canonical_ast::utf8_transfer::signature(&declaration) {
+            let body = super::utf8_transfer::lower(package, row, bindings)?;
+            requirements.requires_std = true;
+            return Ok((body, BTreeSet::new()));
+        }
         if super::owned_text::form(row).is_some() {
             let (body, resolved) = super::owned_text::lower(package, row, bindings)?;
             pending.extend(resolved.iter().map(|call| call.callee_impl_hash.clone()));
@@ -4737,6 +4743,7 @@ pub(super) fn lower(
         let async_prefix = (signature.callable_kind() == llmlang_spg::CallableKind::Async)
             .then(|| quote!(async));
         let suspending = signature.callable_kind() == llmlang_spg::CallableKind::Suspending;
+        let utf8_transfer = llmlang_spg::canonical_ast::utf8_transfer::signature(&signature);
         let signature = signature.typed;
         // A unified body has no source text: the AST is the only body, and
         // the lowered body was produced by the converter.
@@ -4891,6 +4898,7 @@ pub(super) fn lower(
             // checked-error channel as the scalar profile. Overflow-option
             // unified bodies are rejected at authoring in this increment.
             signature["result"] != "ExitStatus"
+                && !utf8_transfer
                 && outcome.is_none()
                 && !super::unified_source::is_vector_extend(row)
                 && !super::unified_source::is_vector_push(row)

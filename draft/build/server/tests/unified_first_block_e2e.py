@@ -22,6 +22,7 @@ from unified_framing_vector_e2e import (
     FRAMING, PLAIN, author_callers, author_providers, function as scoped_framing_function, header_cases, rows, source,
 )
 from unified_shared_byte_order_e2e import probe_native as check_search
+from unified_utf8_transfer_e2e import exercise as exercise_utf8_transfer
 from unified_size_spelling_e2e import apply, digest, public_function
 from unified_stdlib_byte_sequence_e2e import (
     ORIGINAL as FIRST_BYTE, SEARCH_RULE, UPDATE as APPEND_BYTE, UPDATE_RULE, clean_git_package,
@@ -841,6 +842,7 @@ pub fn command(input: &[u8], implementation: &[u8], contract: &[u8], signature: 
                       f"including the {size}-byte guarded projection and {refusals} refusals", flush=True)
     for name, version in versions.items():
         print(f"{name}: {len(records[name])} function rows, VersionHash {version}", flush=True)
+    exercise_utf8_transfer(server, work / "standalone-utf8")
 
 
 if __name__ == "__main__":

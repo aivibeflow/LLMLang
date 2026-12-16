@@ -1761,6 +1761,7 @@ pub(crate) mod canonical_ast_tests {
                     .and_then(Value::as_u64)
                     .expect("fixture allocations carry their capacity"))
             }
+            Expression::IntoUtf8 { .. } => panic!("UTF-8 ownership is outside the scalar fixture evaluator"),
             Expression::IntoValues { owner } => {
                 let owner_value = expression(owner, bindings, calls);
                 if let Expression::Binding { id } = owner.as_ref() {

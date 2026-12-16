@@ -1391,6 +1391,7 @@ fn evaluate(
             };
             Value::Integer(ScalarType::Usize, capacity as i128)
         }
+        Expression::IntoUtf8 { .. } => return Err(OracleError::Unsupported { node: "allocation_into_utf8" }),
         Expression::IntoValues { owner } => {
             let (elements, capacity) = match value_of!(evaluate(owner, bindings, coverage, env)?) {
                 Value::Owner { elements, capacity } => (elements, capacity),

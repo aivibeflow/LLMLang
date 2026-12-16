@@ -40,6 +40,7 @@ mod vector_concat;
 mod decimal_write;
 mod decimal_text;
 mod owned_text;
+mod utf8_transfer;
 pub use vector_concat::Input as VectorConcatInput;
 pub use crate::canonical_ast::row_projector::SIGNATURE as ROW_PROJECTOR_SIGNATURE;
 pub use crate::canonical_ast::link_validator::LinkValidator;
