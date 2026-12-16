@@ -29,6 +29,8 @@ pub use crate::canonical_ast::source_rewrite::SourceRewrite;
 pub use read_emitter::tokens as read_emitter_tokens;
 pub use offset_emitter::SIGNATURE as OFFSET_EMITTER_SIGNATURE;
 
+mod record_outcome;
+use record_outcome::RecordOutcome;
 mod launch_arguments;
 pub use launch_arguments::launch_args_parameter;
 use launch_arguments::LaunchArguments;
@@ -431,6 +433,49 @@ fn match_tokens(
 }
 
 impl NamedFunctionText {
+    pub fn from_record_outcome(source: &str, signature: &FunctionSignature) -> Result<Self> {
+        if source.len() > 4096 {
+            return Err(invalid("named structural Result exceeds its text budget"));
+        }
+        let parsed: RecordOutcome = syn::parse_str(source)
+            .map_err(|error| invalid(format!("unsupported structural Result body: {error}")))?;
+        parsed.check_signature(signature)?;
+        Ok(Self {
+            version: TEXT_VERSION,
+            text: parsed.render(),
+            primitive_reference: None,
+            adapter_reference: None,
+            vector_clone_trap: None,
+            package_references: Vec::new(),
+        })
+    }
+
+    fn record_outcome(&self) -> Result<Option<RecordOutcome>> {
+        if !self.text.starts_with("{\n    let ") || !self.text.contains(": Record_") {
+            return Ok(None);
+        }
+        let Ok(parsed) = syn::parse_str::<RecordOutcome>(&self.text) else { return Ok(None); };
+        if self.version != TEXT_VERSION || self.text.len() > 4096 || parsed.render() != self.text {
+            return Err(invalid("noncanonical named structural Result text"));
+        }
+        Ok(Some(parsed))
+    }
+
+    pub fn record_outcome_body(&self) -> Result<Option<AstEnvelope>> {
+        let Some(parsed) = self.record_outcome()? else { return Ok(None); };
+        let envelope = AstEnvelope {
+            encoding_version: crate::canonical_ast::AST_ENCODING_VERSION,
+            body: parsed.body(),
+        };
+        envelope.validate()?;
+        Ok(Some(envelope))
+    }
+
+    pub fn record_outcome_signature(&self, signature: &FunctionSignature) -> Result<()> {
+        self.record_outcome()?.ok_or_else(|| invalid("missing checked structural Result body"))?
+            .check_signature(signature)
+    }
+
     pub fn from_launch_arguments(source: &str, signature: &FunctionSignature) -> Result<Self> {
         if source.len() > crate::MAX_RECORD {
             return Err(invalid("named LaunchArgs dispatch exceeds the record budget"));
@@ -881,6 +926,9 @@ impl NamedFunctionText {
         if self.text.starts_with("extern ") {
             return self.foreign()?.canonical_body();
         }
+        if let Some(envelope) = self.record_outcome_body()? {
+            return Ok(serde_json::to_value(envelope)?);
+        }
         if let Some(envelope) = self.launch_arguments_body()? {
             return Ok(serde_json::to_value(envelope)?);
         }
@@ -931,6 +979,9 @@ impl NamedFunctionText {
         if self.text.starts_with("extern ") {
             self.foreign()?;
             return Ok(());
+        }
+        if let Some(parsed) = self.record_outcome()? {
+            return parsed.check_signature(signature);
         }
         if let Some(parsed) = self.launch_arguments()? {
             return parsed.check_signature(signature);

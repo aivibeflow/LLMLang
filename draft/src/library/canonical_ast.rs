@@ -949,6 +949,12 @@ fn parse_sum_payload(text: &str, budget: usize, variables: &[String]) -> Result<
         }
         let inner = sum_wrapper_inner(rest)?;
         let (ok, err) = split_result_payloads(inner)?;
+        if budget == MAX_SUM_NESTING {
+            if let (Some(ok), Some(err)) = (crate::structure::source_record_pin(ok), crate::structure::source_record_pin(err)) {
+                return Ok(BodyType::Result(Box::new(BodyType::Record(ok.into())),
+                    Box::new(BodyType::Record(err.into()))));
+            }
+        }
         return Ok(BodyType::Result(
             Box::new(parse_sum_payload(ok, budget - 1, variables)?),
             Box::new(parse_sum_payload(err, budget - 1, variables)?),
@@ -5615,6 +5621,11 @@ fn check_type_variable_tree(ty: &BodyType) -> Result<()> {
             Ok(())
         }
         BodyType::Option(payload) => check_type_variable_tree(payload),
+        BodyType::Result(ok, err)
+            if matches!(ok.as_ref(), BodyType::Record(_)) || matches!(err.as_ref(), BodyType::Record(_)) =>
+        {
+            Err(invalid("record Results require top-level checked record moves"))
+        }
         BodyType::Result(ok, err) => {
             check_type_variable_tree(ok)?;
             check_type_variable_tree(err)
@@ -7209,6 +7220,29 @@ fn validate_block(
     Ok(returned)
 }
 
+/// The closed ordinary Result move. Exactly one owned parameter becomes
+/// the selected payload; no record field or alias can be reused.
+pub(crate) fn owned_record_result_body(ok: &str, err: &str) -> ScalarBody {
+    let record = |pin: &str| BodyType::Record(pin.into());
+    let bind = |id| Expression::Binding { id };
+    ScalarBody {
+        callable_form: Default::default(),
+        callable_kind: Default::default(),
+        parameters: vec![BodyType::Scalar(ScalarType::Bool), record(ok), record(err)],
+        result: BodyType::Result(Box::new(record(ok)), Box::new(record(err))),
+        statements: vec![
+            Statement::Let { id: 3, ty: record(ok), initializer: bind(1) },
+            Statement::Let { id: 4, ty: record(err), initializer: bind(2) },
+            Statement::If {
+                condition: bind(0),
+                then_branch: vec![Statement::Return { value: Expression::Ok { operand: Box::new(bind(3)) } }],
+                else_branch: Vec::new(),
+            },
+            Statement::Return { value: Expression::Err { operand: Box::new(bind(4)) } },
+        ],
+    }
+}
+
 impl ScalarBody {
     /// An ordinary standalone SIMD store falls through after the one
     /// effect. The enclosing signature must supply the exclusive borrow.
@@ -7277,6 +7311,17 @@ impl ScalarBody {
     pub fn validate(&self) -> Result<()> {
         if self.parameters == [BodyType::LaunchArgs] {
             return launch_arguments::EntryDispatch::from_body(self).map(|_| ());
+        }
+        if let BodyType::Result(ok, err) = &self.result {
+            if let (BodyType::Record(ok), BodyType::Record(err)) = (ok.as_ref(), err.as_ref()) {
+                crate::check_hash(ok)?;
+                crate::check_hash(err)?;
+                return if *self == owned_record_result_body(ok, err) {
+                    Ok(())
+                } else {
+                    Err(invalid("owned record Result must move its exact branch payload"))
+                };
+            }
         }
         // Historical special types remain decodable. An active I64 tail
         // primitive must use the same exact wrapper mechanics.

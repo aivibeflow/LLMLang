@@ -122,6 +122,7 @@ mod syscall_contracts;
 mod syscall_projection;
 mod read_prefix;
 mod record_result;
+mod structural_result;
 mod record_source;
 mod upgrade;
 mod verification_report;
@@ -1684,6 +1685,15 @@ impl Server {
                     .ok_or_else(|| validation("missing exact row-projector binding catalog"))?;
                 *references = bootstrap_row_projector::select_bindings(package, catalog, std::mem::take(references))?
                     .into_iter().collect();
+            } else if !references.is_empty()
+                && launch_arguments::checked_row(package, &program.tables["functions"][caller])?
+                    .is_some_and(|(_, entry)| entry.frame().is_some())
+            {
+                let catalog = catalogs.interfaces.get(caller)
+                    .ok_or_else(|| validation("missing exact startup frame binding catalog"))?;
+                *references = std::mem::take(references).into_iter()
+                    .map(|call| launch_arguments::select_frame(package, catalog, call))
+                    .collect::<Result<_>>()?;
             }
         }
         for call in calls.values().flatten() {

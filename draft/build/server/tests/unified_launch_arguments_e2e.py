@@ -17,6 +17,10 @@ from unified_stdlib_byte_sequence_e2e import clean_git_package
 PACKAGE = "startup_dispatch"
 SIGNATURE = "(args: LaunchArgs) -> ExitStatus"
 LAUNCHER = "006411aad9003952729bc9d717a10e96c6988a4e37dbd81de493d90fd37dc7c4"
+RUN_FRAME = "55968948544817feadaeddee8153768c8cfa004bdd3e35ba8aefce0b8b4d9c45"
+VALIDATOR = "8dc9f7c8411264f3d20a5d692a51828960aa010e4a3bbbdc89606a0f9a10dda4"
+RENDERER = "bcf4453a3eca6a08e1cc5c336988377bc51d65a74c604afac9c72e1bb15a6ae3"
+EMPTY_CONTRACT = "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
 STDLIB_VERSION = "252c0f5bbba1e3932c75d8ec7c3ffbb1f323c39f7717bb759cb94b507824d1f1"
 
 DISPATCH = r"""{
@@ -67,10 +71,19 @@ def stored(client, pin):
 
 
 def exact_mode_dispatch(package):
-    row = next(row for row in json.loads((package / "functions.json").read_text()) if row["implHash"] == LAUNCHER)
-    signatures = json.loads((package / "function_signatures.json").read_text())
-    assert any(item["functionSignatureHash"] == row["functionSignatureHash"]
-               and item["functionSignatureContent"] == SIGNATURE for item in signatures)
+    compiler = {row["implHash"]: row for row in json.loads((package / "functions.json").read_text())}
+    signatures = {item["functionSignatureHash"]: item["functionSignatureContent"]
+                  for item in json.loads((package / "function_signatures.json").read_text())}
+    row = compiler[LAUNCHER]
+    frame = compiler[RUN_FRAME]
+    assert signatures[row["functionSignatureHash"]] == SIGNATURE
+    assert signatures[frame["functionSignatureHash"]] == "() -> U8"
+    assert frame["providedContractHash"] == EMPTY_CONTRACT and (frame["arch"], frame["os"]) == ("x86_64", "linux")
+    calls = re.findall(r'\bcall\s*\(\s*"([0-9a-f]{64})"\s*,\s*"([0-9a-f]{64})"', frame["canonicalBody"])
+    assert [pin for pin, _ in calls] == [VALIDATOR, VALIDATOR, RENDERER, RENDERER, VALIDATOR, RENDERER]
+    for pin, required in calls:
+        assert compiler[pin]["providedContractHash"] == required == EMPTY_CONTRACT
+    verify_frame_windows(frame["canonicalBody"])
     source = row["canonicalBody"]
     stdlib = package.parent / "stdlib"
     names = set(re.findall(r"stdlib\s*::\s*io\s*::\s*(\w+)", source))
@@ -109,6 +122,33 @@ def exact_mode_dispatch(package):
     return "{ " + mode + " " + preflight + " return mode as I32; }", cases, source
 
 
+def verify_frame_windows(source):
+    normalized = "".join(source.split())
+    assert "letsplit=5+(bytes[3]asUsize)*256+(bytes[4]asUsize)" in normalized
+    assert "ifsplit<14||split>used||used-split<9{return1;}" in normalized
+    assert "Ok(())=>0,Err(_)=>2" in normalized
+    prelude = """
+(set-logic QF_LIA)
+(declare-const used Int)
+(declare-const hi Int)
+(declare-const lo Int)
+(define-fun split () Int (+ 5 (* 256 hi) lo))
+(assert (<= 5 used 1284))
+(assert (<= 0 hi 255))
+(assert (<= 0 lo 255))
+(assert (<= 14 split used))
+"""
+    queries = [
+        ("two-borrowed-frames", "(>= (- used split) 9)", "(and (<= 5 split used) (<= 9 (- split 5)) (<= 9 (- used split)))", "unsat"),
+        ("truncated-caller", "(< (- used split) 9)", "(<= 9 (- used split))", "sat"),
+    ]
+    observed = run_bound_queries([
+        (name, f"{prelude}\n(assert {condition})\n(assert (not {claim}))", expected)
+        for name, condition, claim, expected in queries
+    ])
+    print(f"Historical run_frame windows and call order: {observed}", flush=True)
+
+
 def check_launcher_read_window(source):
     """Prove launcher arithmetic conditional on the existing read contract."""
     capacity = int(re.search(r"\[0_u8;\s*(\d+)\]", source)[1])
@@ -141,7 +181,7 @@ def check_launcher_read_window(source):
     ])
 
 
-def exercise(server, work, launcher):
+def exercise(server, work, launcher, frame_control=False):
     source, cases, full = exact_mode_dispatch(launcher) if launcher else (MODE, CASES, None)
     native = {"package_name": PACKAGE, "target": "linux-x86_64"}
     with session(server, work / "author", "file") as client:
@@ -165,9 +205,33 @@ def exercise(server, work, launcher):
             error = apply(client, workspace, "insufficient-mode-count", operations(shortened), succeeds=False)
             assert "exceeds a selected mode's count" in error["message"], error
             error = apply(client, workspace, "original-full-launcher", operations(full), succeeds=False)
-            assert "startup mode continuation requires a checked body" in error["message"], error
+            assert "missing exact unified Linux binding for bootstrap_rust_compiller.run_frame" in error["message"], error
             print(f"Exact launcher {LAUNCHER}: {error['message']}", flush=True)
             print(json.dumps({"conditional_read_window": check_launcher_read_window(full)}, sort_keys=True))
+        frame_pin = None
+        if frame_control:
+            provider = public_function(PACKAGE, "run_frame", "() -> U8", "{ return 42u8; }")
+            for operation in provider:
+                if operation["op"] in ("put_function", "bind"):
+                    operation.update(arch="x86_64", os="linux")
+            workspace = apply(client, workspace, "frame-provider", [
+                {"op": "put_contract", "id": "plain", "rules": []}, *provider,
+            ])
+            frame_pin = workspace["identities"]["run_frame"]
+            contract = workspace["identities"]["plain"]
+            continuation = "let full_lowerer" if full else "return mode as I32;"
+            source = source.replace(continuation,
+                                    f"if mode == 0 {{ return {PACKAGE}::run_frame() as I32; }} {continuation}", 1)
+            wrong = source.replace(f"{PACKAGE}::run_frame()", f'call("{ "f" * 64 }", "{contract}")')
+            refused = apply(client, workspace, "wrong-frame-pin", operations(wrong), succeeds=False)
+            assert "missing exact unified run_frame implementation" in refused["message"], refused
+            old = source.replace(f"{PACKAGE}::run_frame()", f'call("{RUN_FRAME}", "{contract}")')
+            refused = apply(client, workspace, "historical-frame-pin", operations(old), succeeds=False)
+            assert "missing exact unified run_frame implementation" in refused["message"], refused
+            wrong_contract = source.replace(f"{PACKAGE}::run_frame()", f'call("{frame_pin}", "{ "f" * 64 }")')
+            refused = apply(client, workspace, "wrong-frame-contract", operations(wrong_contract), succeeds=False)
+            assert "exact unified Linux provider and contract" in refused["message"], refused
+            cases = [(args, 42 if not args else code) for args, code in cases]
         stage = apply(client, workspace, "startup-dispatch", operations(source))
         verify(client, stage)
         package = publish(client, stage)
@@ -191,6 +255,16 @@ def exercise(server, work, launcher):
             selected.append(int(arm["initializer"]["value"]))
             decision, = decision["else_branch"]
         assert decision == {"kind": "return", "value": {"kind": "integer", "ty": "i32", "value": "1"}}
+        if frame_control:
+            call_branch, *preflight = preflight
+            call = call_branch["then_branch"][0]["value"]["operand"]
+            assert call["reference"]["impl_hash"] == frame_pin
+            assert call["reference"]["required_contract_hash"] == contract
+            assert call["signature"] == {"parameters": [], "result": "u8"}
+            package_rows = client.call("inspect_spg", {"package_name": PACKAGE, "mode": "raw"})["tables"]
+            reference, = (row for row in package_rows["verification_obligations"].values()
+                          if row["kind"] == "call_compatibility" and row["callerImplHash"] == pin)
+            assert reference["calleeImplHash"] == frame_pin
         if full:
             binding, guard = preflight
             assert binding["kind"] == "let" and binding["id"] == 3 and binding["ty"] == "bool"
@@ -226,6 +300,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("server", type=Path)
     parser.add_argument("--launcher-package", type=Path)
+    parser.add_argument("--frame-control", action="store_true")
     args = parser.parse_args()
     with TemporaryDirectory(prefix="llmlang-launch-arguments-") as directory:
-        print(json.dumps(exercise(args.server.resolve(strict=True), Path(directory), args.launcher_package), sort_keys=True))
+        print(json.dumps(exercise(args.server.resolve(strict=True), Path(directory), args.launcher_package, args.frame_control), sort_keys=True))

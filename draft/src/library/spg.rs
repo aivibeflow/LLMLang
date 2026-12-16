@@ -638,6 +638,13 @@ fn check_semantic_record(
                 let bootstrap_emitter = specialized && manifest.language_version == CALLABLE_EFFECTS_LANGUAGE_VERSION
                     && (function.arch.as_str(), function.os.as_str()) == ("x86_64", "linux")
                     && function.named_text.as_ref().is_some_and(|text| text.has_bootstrap_emitter_shape());
+                if function.canonical_body["body"]["result"].as_str().is_some_and(|result| result.starts_with("Result<Record_")) {
+                    let text = function.named_text.as_ref()
+                        .ok_or_else(|| invalid("owned record Result requires named body text"))?;
+                    if text.record_outcome_body()?.is_none() {
+                        return Err(invalid("owned record Result requires its exact move body"));
+                    }
+                }
                 let launch_arguments = function.canonical_body["body"]["parameters"] == serde_json::json!(["LaunchArgs"]);
                 if launch_arguments {
                     if manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION

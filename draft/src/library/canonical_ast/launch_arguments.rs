@@ -1,7 +1,7 @@
 //! Read-only dispatch over the ADR-032 startup argument owner.
 use super::{
-    BodyType, Comparison, ConversionMode, Expression, ScalarBody, ScalarType, Statement,
-    TEMPORARY_ID_BASE,
+    BodyType, Comparison, ConversionMode, DirectCall, Expression, ScalarBody, ScalarCallSignature,
+    ScalarType, Statement, TEMPORARY_ID_BASE,
 };
 use crate::{invalid, Result};
 
@@ -41,6 +41,7 @@ pub enum EntryDispatch {
     Exit(Dispatch),
     BindMode {
         dispatch: Dispatch,
+        frame: Option<DirectCall>,
         preflight: Option<Preflight>,
     },
 }
@@ -51,8 +52,16 @@ impl EntryDispatch {
             Self::Exit(dispatch) => dispatch.project(),
             Self::BindMode {
                 dispatch,
+                frame,
                 preflight,
-            } => dispatch.project_mode(preflight.as_ref()),
+            } => dispatch.project_mode(frame.as_ref(), preflight.as_ref()),
+        }
+    }
+
+    pub fn frame(&self) -> Option<&DirectCall> {
+        match self {
+            Self::BindMode { frame, .. } => frame.as_ref(),
+            Self::Exit(_) => None,
         }
     }
 
@@ -68,6 +77,44 @@ impl EntryDispatch {
             Dispatch::from_body(body).map(Self::Exit)
         }
     }
+}
+
+fn frame_branch(reference: &DirectCall) -> Result<Statement> {
+    reference.validate()?;
+    Ok(Statement::If {
+        condition: equal(binding(2), integer(ScalarType::U8, 0)),
+        then_branch: vec![Statement::Return {
+            value: Expression::IntegerConversion {
+                source: ScalarType::U8,
+                target: ScalarType::I32,
+                mode: ConversionMode::Proof,
+                operand: Box::new(Expression::DirectCall {
+                    reference: reference.clone(),
+                    signature: ScalarCallSignature {
+                        parameters: Vec::new(),
+                        result: ScalarType::U8,
+                    }
+                    .into(),
+                    arguments: Vec::new(),
+                }),
+            },
+        }],
+        else_branch: Vec::new(),
+    })
+}
+
+fn read_frame_branch(statements: &[Statement]) -> (Option<DirectCall>, &[Statement]) {
+    if let [Statement::If { then_branch, .. }, rest @ ..] = statements {
+        if let [Statement::Return {
+            value: Expression::IntegerConversion { operand, .. },
+        }] = then_branch.as_slice()
+        {
+            if let Expression::DirectCall { reference, .. } = operand.as_ref() {
+                return (Some(reference.clone()), rest);
+            }
+        }
+    }
+    (None, statements)
 }
 
 fn invalid_dispatch() -> crate::Error {
@@ -317,7 +364,11 @@ impl Dispatch {
         Ok(dispatch)
     }
 
-    fn project_mode(&self, preflight: Option<&Preflight>) -> Result<ScalarBody> {
+    fn project_mode(
+        &self,
+        frame: Option<&DirectCall>,
+        preflight: Option<&Preflight>,
+    ) -> Result<ScalarBody> {
         if self.arms.is_empty() {
             return Err(invalid("startup mode requires a value-producing arm"));
         }
@@ -344,6 +395,9 @@ impl Dispatch {
             ty: BodyType::Scalar(ScalarType::U8),
             initializer: binding(TEMPORARY_ID_BASE),
         });
+        if let Some(frame) = frame {
+            statements.push(frame_branch(frame)?);
+        }
         if let Some(preflight) = preflight {
             statements.extend(preflight.statements(self)?);
         }
@@ -401,8 +455,10 @@ impl Dispatch {
             arms,
             fallback: status(value)?,
         };
+        let (frame, preflight) = read_frame_branch(preflight);
         let entry = EntryDispatch::BindMode {
             dispatch,
+            frame,
             preflight: Preflight::from_statements(preflight)?,
         };
         if entry.project()? != *body {

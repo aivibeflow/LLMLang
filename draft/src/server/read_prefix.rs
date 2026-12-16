@@ -42,6 +42,13 @@ pub(super) fn check(
     Ok(prove(package, &signature, row, profile, foreign_read))
 }
 
+/// Reuse the source-shape check during unified authoring. The caller still
+/// has to admit the exact syscall provider and prove the transfer bound.
+pub(super) fn check_linux_source(package: &Package, signature: &Value, source: &str) -> Option<Proof> {
+    prove(package, signature, &serde_json::json!({"canonical_body": source}),
+        ResourceProfile::LinuxFileDescriptor, None)
+}
+
 fn prove(
     package: &Package, signature: &Value, row: &Value, profile: ResourceProfile, foreign_read: Option<DarwinRead<'_>>,
 ) -> Option<Proof> {

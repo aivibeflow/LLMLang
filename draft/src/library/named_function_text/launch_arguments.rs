@@ -6,7 +6,7 @@ use crate::canonical_ast::launch_arguments::{
 use syn::{
     braced, bracketed, parenthesized,
     parse::{Parse, ParseStream},
-    Ident, LitByteStr, LitInt, Token,
+    Ident, LitByteStr, LitInt, LitStr, Token,
 };
 
 pub(super) struct LaunchArguments {
@@ -124,6 +124,55 @@ fn parse_preflight(
     ))
 }
 
+fn frame_branch(
+    input: ParseStream<'_>,
+    mode: &Ident,
+) -> syn::Result<crate::canonical_ast::DirectCall> {
+    input.parse::<Token![if]>()?;
+    if input.parse::<Ident>()? != *mode {
+        return Err(input.error("frame branch must read the selected startup mode"));
+    }
+    input.parse::<Token![==]>()?;
+    if unsigned(input)? != 0 {
+        return Err(input.error("frame branch is restricted to startup mode zero"));
+    }
+    let branch;
+    braced!(branch in input);
+    branch.parse::<Token![return]>()?;
+    if branch.parse::<Ident>()? != "call" {
+        return Err(
+            branch.error("frame branch requires its exact run_frame implementation and contract")
+        );
+    }
+    let arguments;
+    parenthesized!(arguments in branch);
+    let implementation = arguments.parse::<LitStr>()?;
+    arguments.parse::<Token![,]>()?;
+    let contract = arguments.parse::<LitStr>()?;
+    branch.parse::<Token![as]>()?;
+    if !arguments.is_empty()
+        || !implementation.suffix().is_empty()
+        || !contract.suffix().is_empty()
+        || branch.parse::<Ident>()? != "I32"
+    {
+        return Err(
+            branch.error("frame branch requires a zero-argument call and lossless I32 conversion")
+        );
+    }
+    branch.parse::<Token![;]>()?;
+    if !branch.is_empty() {
+        return Err(branch.error("unexpected statements after the startup frame return"));
+    }
+    let reference = crate::canonical_ast::DirectCall {
+        impl_hash: implementation.value(),
+        required_contract_hash: contract.value(),
+    };
+    reference
+        .validate()
+        .map_err(|err| branch.error(err.to_string()))?;
+    Ok(reference)
+}
+
 impl Parse for LaunchArguments {
     fn parse(input: ParseStream<'_>) -> syn::Result<Self> {
         let body;
@@ -192,6 +241,11 @@ impl Parse for LaunchArguments {
             if *name == parameter {
                 return Err(body.error("startup mode cannot shadow its argument binding"));
             }
+            let frame = if body.peek(Token![if]) {
+                Some(frame_branch(&body, name)?)
+            } else {
+                None
+            };
             let preflight = if body.peek(Token![let]) {
                 let (name, preflight) = parse_preflight(&body, &parameter, name)?;
                 preflight_name = Some(name);
@@ -215,6 +269,7 @@ impl Parse for LaunchArguments {
             body.parse::<Token![;]>()?;
             EntryDispatch::BindMode {
                 dispatch,
+                frame,
                 preflight,
             }
         } else {
@@ -268,6 +323,14 @@ impl LaunchArguments {
             .expect("write to string");
         if let Some(name) = &self.mode_name {
             text.push(';');
+            if let Some(frame) = self.dispatch.frame() {
+                write!(
+                    text,
+                    "\n    if {name} == 0 {{ return call(\"{}\", \"{}\") as I32; }}",
+                    frame.impl_hash, frame.required_contract_hash
+                )
+                .expect("write to string");
+            }
             if let EntryDispatch::BindMode {
                 preflight: Some(preflight),
                 ..

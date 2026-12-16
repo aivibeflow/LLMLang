@@ -3575,6 +3575,9 @@ fn lower_body(
         if super::launch_arguments::checked_row(package, row)?.is_some() {
             return Err(validation("LaunchArgs dispatch requires the selected ordinary main binding"));
         }
+        if let Some(outcome) = super::structural_result::checked_row(package, row)? {
+            return Ok((outcome.body, BTreeSet::new()));
+        }
         if let Some(body) = super::unified_source::checked_byte_read(package, row)? {
             return Ok((body, BTreeSet::new()));
         }
@@ -4458,7 +4461,19 @@ pub(super) fn lower(
                 }) {
                     return Err(validation("LaunchArgs dispatch requires the Linux x86-64 intrinsic slice length"));
                 }
-                (super::launch_arguments::lower(&parameter, &dispatch), BTreeSet::new())
+                let frame = super::launch_arguments::frame_ref(&dispatch, package)?;
+                let mut frame_total = false;
+                let mut called = BTreeSet::new();
+                if let Some(call) = frame {
+                    let catalog = bindings.interfaces.get(implementation)
+                        .ok_or_else(|| validation("missing exact startup frame binding catalog"))?;
+                    let call = super::launch_arguments::select_frame(package, catalog, call)?;
+                    let provider = &package.tables["functions"][&call.callee_impl_hash];
+                    frame_total = super::unified_source::is_total_row(package, provider)?;
+                    pending.insert(call.callee_impl_hash.clone());
+                    called.insert(call);
+                }
+                (super::launch_arguments::lower(&parameter, &dispatch, frame_total), called)
             } else {
                 lower_body(
                     package,
@@ -4650,6 +4665,10 @@ pub(super) fn lower(
         } else {
             Some(row["canonical_body"].as_str().expect("native function source"))
         };
+        let outcome = super::structural_result::checked_row(package, row)?;
+        if let Some(outcome) = &outcome {
+            records.add_foreign_layouts(&outcome.layouts)?;
+        }
         if exact_layouts {
             records.add_exact_signature(&signature, &implementation);
             if super::native_region::static_admission(package, row)?.is_some() {
@@ -4785,6 +4804,7 @@ pub(super) fn lower(
             // checked-error channel as the scalar profile. Overflow-option
             // unified bodies are rejected at authoring in this increment.
             signature["result"] != "ExitStatus"
+                && outcome.is_none()
                 && !super::unified_source::is_vector_extend(row)
                 && !super::unified_source::is_vector_clone(row)
                 && super::unified_source::prefix_rewrite(package, row)?.is_none()

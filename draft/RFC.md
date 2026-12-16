@@ -2236,6 +2236,22 @@ of all arms producing that mode. The selector and the ordered byte
 comparisons are reconstructed from the named body and retain their
 short-circuit evaluation order.
 
+The mode-zero continuation can call a synchronous, zero-argument U8
+provider under an exact unified Linux x86-64 binding and return its
+result as I32. Authoring records the provider's implementation and
+contract pins in the named text. Verification checks the local binding
+separately, and the native build requires the same exact closure.
+Other modes retain their original dispatch and guarded preflight.
+A historical binding cannot supply this continuation.
+
+A checked structural `Result` can return one of two owned plain records
+in a named move body. Each payload names its exact declaration and the
+body uses its verified Linux x86-64 SysV layout identity. The two locals
+must move distinct parameters and the corresponding constructor must
+consume the declared payload on each branch. This path requires an empty
+provided contract. Resource-bearing records require verified cleanup
+before they can use this form.
+
 The provisional bootstrap byte-window consumers preserve
 `consume_byte_window` measures in the semantic projection. The
 reader re-derives progress and bounds from the complete source

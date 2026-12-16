@@ -119,6 +119,9 @@ pub(super) fn is_row_projector(row: &Value) -> Result<bool> {
     }
     let text: NamedFunctionText =
         serde_json::from_value(row["named_text"].clone()).map_err(validation)?;
+    if !text.has_bootstrap_emitter_shape() {
+        return Ok(false);
+    }
     text.row_projector_calls()
         .map(|result| result.is_some())
         .map_err(validation)

@@ -1293,7 +1293,7 @@ fn exact_row<'a>(
         .ok_or_else(|| missing(format!("{} has no object {key}", table.table())))
 }
 
-fn exact_layouts(package: &Package, dependencies: &[&llmlang_spg::Tables]) -> Result<BTreeMap<String, ExactLayout>> {
+pub(super) fn exact_layouts(package: &Package, dependencies: &[&llmlang_spg::Tables]) -> Result<BTreeMap<String, ExactLayout>> {
     let mut linked = Package::empty(package.manifest.clone());
     for table in ["structures", "structure_layouts", "structure_types", "contracts", "constants"] {
         let rows = linked.tables.get_mut(table).unwrap();
@@ -1498,10 +1498,14 @@ fn put_unified_function(
             return Err(invalid("LaunchArgs dispatch requires explicit Linux x86-64 scope"));
         }
         super::launch_arguments::check_contract(package, provided)?;
-        let text = llmlang_spg::named_function_text::NamedFunctionText::from_launch_arguments(source, parsed)
+        let source = super::launch_arguments::resolve_source(package, source)?;
+        let text = llmlang_spg::named_function_text::NamedFunctionText::from_launch_arguments(&source, parsed)
             .map_err(crate::validation)?;
         let body = text.launch_arguments_body().map_err(crate::validation)?
             .ok_or_else(|| invalid("missing named LaunchArgs dispatch"))?;
+        let dispatch = llmlang_spg::canonical_ast::launch_arguments::EntryDispatch::from_body(&body.body)
+            .map_err(crate::validation)?;
+        super::launch_arguments::frame_ref(&dispatch, package)?;
         return stage_unified_function(package, parsed, serde_json::to_value(body)?,
             provided, (arch, os), Some(text));
     }
@@ -1556,6 +1560,34 @@ fn put_unified_function(
             encoding_version: 1, body,
         })?;
         return stage_unified_function(package, parsed, ast, provided, (arch, os), None);
+    }
+    if parsed.typed["result"]["result"].is_array() {
+        super::structural_result::check_payloads(package, &parsed.typed)?;
+        let claims_read_prefix = package.tables["contract_rules"].values().any(|rule| {
+            rule["contract_hash"] == provided && rule["kind"] == "ensures"
+                && rule["predicate"] == "read_writes_prefix(dst)"
+        });
+        if claims_read_prefix {
+            if (arch, os) != native::LINUX_X86_64 {
+                return Err(invalid("named Linux read Result requires Linux x86-64 scope"));
+            }
+            match super::read_prefix::check_linux_source(package, &parsed.typed, source) {
+                Some(super::read_prefix::Proof::Proved) => {}
+                Some(super::read_prefix::Proof::WritesSuffix { .. }) => {
+                    return Err(invalid("read Result writes outside the successfully transferred prefix"));
+                }
+                None => return Err(invalid("read Result does not preserve the exact resource and outcome branches")),
+            }
+            let _ = pinned_package_requirement(package, "syscalls", "syscalls.read")?;
+            return Err(invalid("read Result requires the checked resource body with its admitted syscall provider"));
+        }
+        let text = llmlang_spg::named_function_text::NamedFunctionText::from_record_outcome(source, parsed)
+            .map_err(crate::validation)?;
+        super::structural_result::check_moves(package, parsed, provided, &text, (arch, os))?;
+        let body = text.record_outcome_body().map_err(crate::validation)?
+            .ok_or_else(|| invalid("missing structural Result branch body"))?;
+        return stage_unified_function(package, parsed, serde_json::to_value(body)?,
+            provided, (arch, os), Some(text));
     }
     let byte_search = super::byte_search::covers(&parsed.typed);
     if byte_search || super::byte_update::covers(&parsed.typed) {
@@ -2475,7 +2507,9 @@ pub(super) fn apply_with_provider_check<'a>(
     for operation in &operations {
         let layout_operation = matches!(operation, Operation::PutStructureLayout { .. }
             | Operation::PutStructureType { .. } | Operation::BindStructureType { .. });
-        if !exact && layout_operation {
+        if !exact && layout_operation && (!candidate.is_unified_profile()
+            || matches!(operation, Operation::BindStructureType { .. }))
+        {
             return Err(invalid("exact layout operations require the exact layouts edition"));
         }
         if exact && !layout_operation && !matches!(operation, Operation::PutStructure { .. } | Operation::PutStateContract { .. }
@@ -2765,9 +2799,9 @@ pub(super) fn apply_with_provider_check<'a>(
             | Operation::PutStructure { .. }
             | Operation::PutStaticVariable { .. }
             | Operation::PutConstant { .. }
-            | Operation::PutEnum { .. } => {}
-            Operation::PutStructureLayout { .. } | Operation::PutStructureType { .. }
-            | Operation::BindStructureType { .. } => unreachable!("checked edition"),
+            | Operation::PutEnum { .. }
+            | Operation::PutStructureLayout { .. } | Operation::PutStructureType { .. } => {}
+            Operation::BindStructureType { .. } => unreachable!("checked edition"),
         }
     }
     for ((_, identity), table) in removed {
