@@ -11,6 +11,7 @@ from mcp_e2e import local, scope
 from unified_cycle_e2e import publish, verify
 from unified_duplicates_e2e import create, session
 from unified_size_spelling_e2e import apply, binding, digest, public_function
+from unified_stdlib_byte_sequence_e2e import clean_git_package
 
 
 PACKAGE = "local_owned_bytes"
@@ -120,7 +121,12 @@ def inspect(client, identities):
     hashes = {}
     for name, body in expected_bodies().items():
         row = graph["functions"][identities[name]]
-        assert row["canonicalBody"] == body, (name, row["canonicalBody"])
+        if name == "copy":
+            assert row["canonicalTextVersion"] == 1
+            assert row["canonicalBody"] == COPY
+            assert row["semanticBody"] == body
+        else:
+            assert row["canonicalBody"] == body, (name, row["canonicalBody"])
         hashes[name] = digest("llmlang-semantic-ast/v1", body)
         assert row["bodyHash"] == hashes[name]
     return hashes
@@ -149,7 +155,7 @@ fn main() {{
 }}
 """, encoding="utf-8")
     executable = work / f"owned_bytes_{level}"
-    compiled = subprocess.run([os.environ.get("RUSTC", "rustc"), "--edition=2021", str(source),
+    compiled = subprocess.run([os.environ.get("RUSTC", "rustc"), "--edition=2021", "-C", f"opt-level={level}", str(source),
                                "--extern", f"llmlang_native={built['artifact']}", "-o", str(executable)],
                               timeout=60, capture_output=True)
     assert compiled.returncode == 0, compiled.stderr.decode()
@@ -160,15 +166,25 @@ def exercise(server, work, store):
     with session(server, work / "author", store) as client:
         package, identities = author(client)
         hashes = inspect(client, identities)
-        assert (Path(package["package_path"]) / "manifest.pb").is_file()
+        package_path = Path(package["package_path"])
+        assert (package_path / "manifest.pb").is_file()
+        original = (package_path / "functions.dump").read_bytes()
+        reopened = client.call("open_workspace", {"package_name": PACKAGE})
+        spaced = apply(client, reopened, "copy-trivia", [
+            COPY_CONTRACT, copy_function(PACKAGE, COPY.replace("let mut", "let /* trivia */ mut"))[0],
+        ])
+        assert spaced["identities"]["copy"] == identities["copy"]
+        assert publish(client, spaced)["version_hash"] == package["version_hash"]
+        assert (package_path / "functions.dump").read_bytes() == original
         receipts = {level: client.call("build_package", {
             **BUILD, "optimize": bool(level), "expected_version_hash": package["version_hash"],
         })["build_inputs"] for level in (0, 3)}
 
     cold_store = "file" if store == "sqlite" else "sqlite"
+    restored = clean_git_package(work / "restore", package)
     with session(server, work / "cold", cold_store) as client:
         assert client.call("inspect_spg", {})["packages"] == []
-        imported = client.call("import_package", {"path": package["package_path"]})
+        imported = client.call("import_package", {"path": str(restored)})
         assert imported["version_hash"] == package["version_hash"]
         assert inspect(client, identities) == hashes
         bad_pin = client.call("build_package", {**BUILD, "expected_version_hash": "f" * 64}, succeeds=False)

@@ -29,6 +29,12 @@ pub(super) fn path_is(expr: &Expr, name: &str) -> bool {
 }
 
 pub(super) fn binding(stmt: &Stmt, mutable: bool) -> Result<(&syn::Ident, &Expr)> {
+    binding_with_size(stmt, mutable, "Usize")
+}
+
+pub(super) fn binding_with_size<'a>(
+    stmt: &'a Stmt, mutable: bool, spelling: &str,
+) -> Result<(&'a syn::Ident, &'a Expr)> {
     let Stmt::Local(local) = stmt else {
         return Err(unsupported());
     };
@@ -36,7 +42,7 @@ pub(super) fn binding(stmt: &Stmt, mutable: bool) -> Result<(&syn::Ident, &Expr)
         Pat::Type(typed)
             if typed.attrs.is_empty()
                 && matches!(typed.ty.as_ref(), syn::Type::Path(path)
-                if path.qself.is_none() && path.path.is_ident("Usize")) =>
+                if path.qself.is_none() && path.path.is_ident(spelling)) =>
         {
             typed.pat.as_ref()
         }
@@ -1612,7 +1618,8 @@ pub(super) fn buffer_proof_requirements<'a>(
                         || predicate.starts_with("copies_sequence(")
                         || predicate.starts_with("appends_clones_in_order(")
                         || predicate.starts_with("moves_to_vector_tail(")
-                        || ((predicate.starts_with("first_byte(") || predicate.starts_with("append_initialized_byte("))
+                        || ((predicate.starts_with("first_byte(") || predicate.starts_with("append_initialized_byte(")
+                            || predicate.starts_with("writes_trimmed_record_suffix("))
                             && super::unified_source::is_unified_row(package, &package.tables["functions"][implementation]))
                         || predicate.starts_with("owns_utf8_copy(")
                         || predicate.starts_with("appends_utf8(")
@@ -1622,6 +1629,36 @@ pub(super) fn buffer_proof_requirements<'a>(
                 })
         }).map(move |rule| (implementation, rule["rule_hash"].as_str().expect("checked rule identity")))
     }).collect()
+}
+
+/// Publication and import-time build use the same exact suffix proof requirement.
+pub(super) fn missing_record_suffix_evidence(
+    package: &Package,
+    functions: &llmlang_spg::Rows,
+    report: &Value,
+) -> Result<bool> {
+    for (implementation, row) in functions {
+        if row["named_text"]["record_field_type"].is_null() {
+            continue;
+        }
+        let signature = package.function_signature(row).map_err(super::validation)?;
+        if llmlang_spg::named_function_text::record_suffix_parameters(&signature.typed).is_none() {
+            continue;
+        }
+        let provided = &row["provided_contract_hash"];
+        let verified = report["sequence_checks"].as_array().is_some_and(|checks| checks.iter().any(|check| {
+            check["kind"] == "body_conformance" && check["status"] == "VERIFIED"
+                && check["implementation_hash"] == *implementation
+                && check["contract_hash"] == *provided
+                && package.tables["contract_rules"].values().any(|rule| {
+                    rule["contract_hash"] == *provided && rule["rule_hash"] == check["rule_hash"]
+                })
+        }));
+        if !verified {
+            return Ok(true);
+        }
+    }
+    Ok(false)
 }
 
 fn allocation_copy_job(
@@ -2469,6 +2506,20 @@ pub(super) fn job(
             return Ok(Some(sequence_job(
                 check, implementation, rule, vector_extend_conditions("processed", false),
             )));
+        }
+        if !row["named_text"]["record_field_type"].is_null()
+            && llmlang_spg::named_function_text::record_suffix_parameters(&signature).is_some()
+            && !boundaries.dependencies.contains_key(implementation)
+            && catalog.is_some_and(|catalog| {
+                super::native::slice_len_is_intrinsic(&package.manifest.language_version, catalog)
+            })
+        {
+            super::structural_result::checked_row(package, row)?;
+            if let Some(source) = row["named_text"]["text"].as_str() {
+                if let Some(query) = super::suffix_proof::query(package, &signature, rule, source)? {
+                    return Ok(Some(sequence_job(check, implementation, rule, query)));
+                }
+            }
         }
         if super::unified_source::is_unified_row(package, row)
             && super::byte_search::covers(&signature)

@@ -146,18 +146,29 @@ pub(super) fn check_option_projection(
 
 /// Resolve a plain by-value record and compare its canonical member read
 /// with the ordinary typed projector using the layout that native code emits.
-pub(super) fn project_record_field(
+pub(super) fn project_record(
     package: &Package,
     signature: &FunctionSignature,
     provided: &str,
     source: &str,
     target: native::Target<'_>,
 ) -> Result<(NamedFunctionText, AstEnvelope, CheckedRow)> {
-    let (_, pin, result) = named_function_text::record_field_parameter(&signature.typed)
-        .ok_or_else(|| validation("missing exact record field signature"))?;
+    let suffix = named_function_text::record_suffix_parameters(&signature.typed);
+    let (_, pin, result) = if let Some((dst, _, pin)) = suffix {
+        (dst, pin, canonical_ast::ScalarType::Usize)
+    } else {
+        named_function_text::record_field_parameter(&signature.typed)
+            .ok_or_else(|| validation("missing exact record projection signature"))?
+    };
     changes::check_exact_function_contract(package, provided)?;
-    if package.tables["contract_rules"].values().any(|rule| rule["contract_hash"] == provided) {
-        return Err(validation("record field projection requires an empty provided contract"));
+    let rules = package.tables["contract_rules"].values().filter(|rule| rule["contract_hash"] == provided)
+        .collect::<Vec<_>>();
+    if let [rule] = rules.as_slice() {
+        if suffix.is_none() || super::suffix_proof::padding(&signature.typed, rule).is_none() {
+            return Err(validation("record projection requires its exact suffix contract"));
+        }
+    } else if suffix.is_some() || !rules.is_empty() {
+        return Err(validation("record field projection requires an empty provided contract, or one exact suffix guarantee for a copy"));
     }
     if target != native::LINUX_X86_64 {
         return Err(validation("record field projection requires Linux x86-64 scope"));
@@ -178,6 +189,9 @@ pub(super) fn project_record_field(
             ty: canonical_ast::parse_body_type_annotation(kind).map_err(validation)?,
         })
     }).collect::<Result<Vec<_>>>()?;
+    if suffix.is_some() && members.iter().any(|member| member.ty != BodyType::Scalar(canonical_ast::ScalarType::U8)) {
+        return Err(validation("record suffix requires a record of U8 fields"));
+    }
     let abi = llmlang_spg::structure_layout::TargetAbiProfile {
         abi: llmlang_spg::LINUX_X86_64_C_ABI.into(), version: 1,
     };
@@ -190,7 +204,7 @@ pub(super) fn project_record_field(
     if changes::exact_layouts(package, &[])?.get(layout) != Some(&expected) {
         return Err(validation("record field type does not match the declared host layout"));
     }
-    let text = NamedFunctionText::from_record_field(source, signature, RecordFieldType {
+    let text = NamedFunctionText::from_record_projection(source, signature, RecordFieldType {
         type_hash: type_hash.clone(), result,
     }).map_err(validation)?;
     let body: syn::Block = syn::parse_str(&text.text).map_err(validation)?;
@@ -198,11 +212,35 @@ pub(super) fn project_record_field(
         type_hash, members, constructible: false,
     })]);
     let checked = super::callable_source::project_named_record_field(package, signature.clone(), &body, records)?;
-    let envelope = text.record_field_body().map_err(validation)?
+    let envelope = text.record_projection_body().map_err(validation)?
         .ok_or_else(|| validation("missing named record field body"))?;
     if checked != envelope.body {
         return Err(validation("named record field changes the typed AST or selected field type"));
     }
+    let body = if let Some((dst, _, _)) = suffix {
+        // Indices use the Rust slice index of the checked x86-64 target.
+        // The public LLMLang result stays fixed-width USize.
+        let dst = syn::parse_str::<syn::Ident>(dst).map_err(validation)?;
+        let mut body = body;
+        use syn::visit_mut::VisitMut;
+        struct SliceIndices;
+        impl VisitMut for SliceIndices {
+            fn visit_type_mut(&mut self, kind: &mut syn::Type) {
+                if matches!(kind, syn::Type::Path(path) if path.path.is_ident("USize")) {
+                    *kind = syn::parse_quote!(usize);
+                }
+            }
+        }
+        SliceIndices.visit_block_mut(&mut body);
+        let syn::Stmt::Local(length) = &mut body.stmts[0] else {
+            return Err(validation("missing checked slice length binding"));
+        };
+        let init = length.init.as_mut().ok_or_else(|| validation("missing checked slice length"))?;
+        init.expr = Box::new(syn::parse_quote!(<[u8]>::len(&*#dst)));
+        syn::parse_quote!({ (|| -> usize #body)() as u64 })
+    } else {
+        body
+    };
     Ok((text, envelope, CheckedRow { body, layouts: BTreeMap::from([(pin.into(), expected)]) }))
 }
 
@@ -218,7 +256,7 @@ pub(super) fn checked_row(package: &Package, row: &Value) -> Result<Option<Check
         let provided = row["provided_contract_hash"].as_str()
             .ok_or_else(|| validation("missing record field contract"))?;
         let target = llmlang_spg::target_scope(row).map_err(validation)?;
-        let (checked_text, checked_body, checked) = project_record_field(
+        let (checked_text, checked_body, checked) = project_record(
             package, &signature, provided, &text.text, target,
         )?;
         if text != checked_text || row["canonical_body"] != serde_json::to_value(checked_body)? {

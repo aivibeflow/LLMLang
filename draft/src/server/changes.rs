@@ -1575,8 +1575,10 @@ fn put_unified_function(
         })?;
         return stage_unified_function(package, parsed, ast, provided, (arch, os), None);
     }
-    if llmlang_spg::named_function_text::record_field_parameter(&parsed.typed).is_some() {
-        let (text, body, _) = super::structural_result::project_record_field(
+    if llmlang_spg::named_function_text::record_field_parameter(&parsed.typed).is_some()
+        || llmlang_spg::named_function_text::record_suffix_parameters(&parsed.typed).is_some()
+    {
+        let (text, body, _) = super::structural_result::project_record(
             package, parsed, provided, source, (arch, os),
         )?;
         return stage_unified_function(package, parsed, serde_json::to_value(body)?,
@@ -1707,10 +1709,19 @@ fn put_unified_function(
     if super::owned_byte_vec::covers(&parsed.typed) {
         let body = super::callable_source::project_byte_collection(package, parsed.clone(), source)?;
         super::owned_byte_vec::checked_lowering(package, provided, &parsed.typed, &body)?;
+        let text = llmlang_spg::named_function_text::NamedFunctionText::from_byte_copy(source, parsed)
+            .map_err(crate::validation)?;
+        if let Some(text) = &text {
+            let replayed = text.byte_copy_body().map_err(crate::validation)?
+                .ok_or_else(|| invalid("missing named ByteVec copy"))?;
+            if replayed.body != body {
+                return Err(invalid("named ByteVec copy changes the checked typed AST"));
+            }
+        }
         let ast = serde_json::to_value(llmlang_spg::canonical_ast::AstEnvelope {
             encoding_version: 1, body,
         })?;
-        return stage_unified_function(package, parsed, ast, provided, (arch, os), None);
+        return stage_unified_function(package, parsed, ast, provided, (arch, os), text);
     }
     if super::bounded_byte_append::covers(&parsed.typed) {
         let body = super::callable_source::project_byte_collection(package, parsed.clone(), source)?;

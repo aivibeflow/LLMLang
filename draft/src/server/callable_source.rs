@@ -152,7 +152,7 @@ pub(super) fn project_named_record_field(
     syntax: &Block,
     records: canonical::ScalarRecordCatalog,
 ) -> Result<canonical::ScalarBody> {
-    project_body_with_syntax(package, signature, &BTreeMap::new(), false, "USize",
+    project_body_with_syntax(package, signature, &BTreeMap::new(), true, "USize",
         Some(records), || Ok(syntax.clone()))
 }
 

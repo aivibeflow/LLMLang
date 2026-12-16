@@ -16,6 +16,7 @@ mod ordinary_scalar;
 pub use ordinary_scalar::{render as render_scalar_ir, ScalarReference};
 mod byte_control;
 mod compound;
+mod byte_copy;
 mod token_guard;
 mod token_decimal;
 mod offset_emitter;
@@ -36,6 +37,8 @@ mod result_option;
 pub use result_option::parameter as result_option_parameter;
 use result_option::ResultOption;
 mod record_field;
+mod record_suffix;
+pub use record_suffix::parameters as record_suffix_parameters;
 pub use record_field::{parameter as record_field_parameter, RecordFieldType};
 mod record_outcome;
 use record_outcome::RecordOutcome;
@@ -534,11 +537,54 @@ impl NamedFunctionText {
         Ok(Some((envelope, [stride, read])))
     }
 
-    pub fn from_record_field(
+    pub fn from_byte_copy(source: &str, signature: &FunctionSignature) -> Result<Option<Self>> {
+        if byte_copy::input(&signature.typed).is_none() || source.len() > 4096 {
+            return Ok(None);
+        }
+        let syntax = compound::parse(source)?;
+        let Ok(copy) = byte_copy::ByteCopy::parse(&syntax) else { return Ok(None); };
+        copy.check(&signature.typed)?;
+        Ok(Some(Self {
+            version: TEXT_VERSION,
+            text: compound::render(&syntax)?,
+            primitive_reference: None,
+            adapter_reference: None,
+            vector_clone_trap: None,
+            package_references: Vec::new(),
+            scalar_signature: None,
+            scalar_references: Vec::new(),
+            record_field_type: None,
+        }))
+    }
+
+    fn byte_copy_syntax(&self) -> Result<Option<syn::Block>> {
+        if self.text.len() > 4096 || !self.text.contains("allocation::into_values(") {
+            return Ok(None);
+        }
+        let syntax = compound::parse(&self.text)?;
+        if byte_copy::ByteCopy::parse(&syntax).is_err() {
+            return Ok(None);
+        }
+        if self.version != TEXT_VERSION {
+            return Err(invalid("unsupported named ByteVec copy version"));
+        }
+        compound::check_canonical(&syntax, &self.text)?;
+        Ok(Some(syntax))
+    }
+
+    pub fn byte_copy_body(&self) -> Result<Option<AstEnvelope>> {
+        let Some(syntax) = self.byte_copy_syntax()? else { return Ok(None); };
+        Ok(Some(AstEnvelope {
+            encoding_version: crate::canonical_ast::AST_ENCODING_VERSION,
+            body: byte_copy::ByteCopy::parse(&syntax)?.body()?,
+        }))
+    }
+
+    pub fn from_record_projection(
         source: &str, signature: &FunctionSignature, reference: RecordFieldType,
     ) -> Result<Self> {
         if source.len() > 4096 {
-            return Err(invalid("named record field exceeds its text budget"));
+            return Err(invalid("named record projection exceeds its text budget"));
         }
         let syntax = compound::parse(source)?;
         let text = Self {
@@ -556,22 +602,27 @@ impl NamedFunctionText {
         Ok(text)
     }
 
-    pub fn record_field_body(&self) -> Result<Option<AstEnvelope>> {
+    pub fn record_projection_body(&self) -> Result<Option<AstEnvelope>> {
         self.record_field_type.as_ref().map(|reference| {
+            let syntax = self.record_projection_syntax()?;
+            let body = if syntax.stmts.len() == 1 {
+                record_field::body(&syntax, reference)?
+            } else {
+                record_suffix::Suffix::parse(&syntax)?.body(reference)?
+            };
             Ok(AstEnvelope {
-                encoding_version: crate::canonical_ast::AST_ENCODING_VERSION,
-                body: record_field::body(&self.record_field_syntax()?, reference)?,
+                encoding_version: crate::canonical_ast::AST_ENCODING_VERSION, body,
             })
         }).transpose()
     }
 
-    fn record_field_syntax(&self) -> Result<syn::Block> {
+    fn record_projection_syntax(&self) -> Result<syn::Block> {
         if self.version != TEXT_VERSION || self.text.len() > 4096
             || self.primitive_reference.is_some() || self.adapter_reference.is_some()
             || self.vector_clone_trap.is_some() || !self.package_references.is_empty()
             || self.scalar_signature.is_some() || !self.scalar_references.is_empty()
         {
-            return Err(invalid("invalid named record field metadata"));
+            return Err(invalid("invalid named record projection metadata"));
         }
         let syntax = compound::parse(&self.text)?;
         compound::check_canonical(&syntax, &self.text)?;
@@ -1116,7 +1167,7 @@ impl NamedFunctionText {
     }
 
     pub(crate) fn project(&self, contract: &str) -> Result<Value> {
-        if let Some(field) = self.record_field_body()? {
+        if let Some(field) = self.record_projection_body()? {
             return Ok(serde_json::to_value(field)?);
         }
         if let Some(signature) = &self.scalar_signature {
@@ -1156,6 +1207,9 @@ impl NamedFunctionText {
         if let Some((envelope, _)) = self.frame_layout_body()? {
             return Ok(serde_json::to_value(envelope)?);
         }
+        if let Some(envelope) = self.byte_copy_body()? {
+            return Ok(serde_json::to_value(envelope)?);
+        }
         if let Some(envelope) = self.result_option_body()? {
             return Ok(serde_json::to_value(envelope)?);
         }
@@ -1186,7 +1240,10 @@ impl NamedFunctionText {
 
     pub(crate) fn check_signature(&self, signature: &FunctionSignature) -> Result<()> {
         if let Some(reference) = &self.record_field_type {
-            let syntax = self.record_field_syntax()?;
+            let syntax = self.record_projection_syntax()?;
+            if syntax.stmts.len() != 1 {
+                return record_suffix::Suffix::parse(&syntax)?.check(&signature.typed, reference);
+            }
             let (base, _) = record_field::member(&syntax)?;
             if !record_field_parameter(&signature.typed).is_some_and(|(name, _, result)| {
                 base == name && result == reference.result
@@ -1228,6 +1285,9 @@ impl NamedFunctionText {
         if self.text.starts_with("extern ") {
             self.foreign()?;
             return Ok(());
+        }
+        if let Some(syntax) = self.byte_copy_syntax()? {
+            return byte_copy::ByteCopy::parse(&syntax)?.check(&signature.typed);
         }
         if let Some(parsed) = self.result_option()? {
             return parsed.check(&signature.typed);

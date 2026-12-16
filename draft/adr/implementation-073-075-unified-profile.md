@@ -414,9 +414,23 @@ carries the exact resolved `TypeHash` and scalar result tag. The
 canonical body commits to the field and type, and the common text printer
 preserves the source parameter. Verification rederives the member type
 and default SysV layout from that declaration and checks the exact
-selected layout. This path excludes resource cleanup, field borrows
-and writes. The decimal writer still requires the exclusive destination
-slice and its suffix proof in the unified path.
+selected layout. This path excludes resource cleanup and field borrows.
+
+The bounded decimal writer uses the same resolved type metadata for the
+plain byte record and a fixed-width `USize` result. Its destination is an
+exclusive byte slice for the call. It retains the length guard, ordered
+field snapshot, padding scan and suffix writes in the reconstructed
+body. The existing suffix verifier proves bounds, termination, the
+returned offset and the frame condition over the entire destination.
+The exact suffix rule requires body conformance at publication and
+native build. Lowering requires the intrinsic length operation and
+uses the target's checked 64-bit slice index under the exclusive loan.
+
+The admitted local byte copy uses the same compound printer for the
+reservation, shared traversal, exclusive push and consuming return.
+The name-preserving reader reconstructs the existing ownership
+projection. Its exact copy contract and native lowering follow the
+same verification path as the AST-stored form.
 
 The bootstrap frame-layout scan observes the checked stride call as
 `Result<I32, CheckedScalarError>` within the match. The declared

@@ -48,7 +48,17 @@ fn render_statement(statement: &Stmt, depth: usize) -> Result<String> {
                     if ty.qself.is_some() {
                         return Err(invalid("expected a named compound type"));
                     }
-                    (typed.pat.as_ref(), format!(": {}", name(&ty.path)?))
+                    let type_name = match ty.path.segments.first() {
+                        Some(segment) if ty.path.leading_colon.is_none() && ty.path.segments.len() == 1
+                            && segment.ident == "Allocation" && matches!(&segment.arguments,
+                                syn::PathArguments::AngleBracketed(arguments) if arguments.colon2_token.is_none()
+                                    && arguments.args.len() == 1
+                                    && matches!(arguments.args.first(), Some(syn::GenericArgument::Type(Type::Path(item)))
+                                        if item.qself.is_none() && item.path.is_ident("U8"))) =>
+                            "Allocation<U8>".into(),
+                        _ => name(&ty.path)?,
+                    };
+                    (typed.pat.as_ref(), format!(": {type_name}"))
                 }
                 pat => (pat, String::new()),
             };
@@ -63,6 +73,8 @@ fn render_statement(statement: &Stmt, depth: usize) -> Result<String> {
         }
         Stmt::Expr(Expr::While(loop_), None) if loop_.attrs.is_empty() && loop_.label.is_none() =>
             Ok(format!("while {} {}", expr(&loop_.cond)?, block(&loop_.body, depth)?)),
+        Stmt::Expr(Expr::ForLoop(loop_), None) if loop_.attrs.is_empty() && loop_.label.is_none() =>
+            Ok(format!("for {} in {} {}", pattern(&loop_.pat)?, expr(&loop_.expr)?, block(&loop_.body, depth)?)),
         Stmt::Expr(Expr::If(branch), None) if branch.attrs.is_empty() => {
             let arm = match branch.then_branch.stmts.as_slice() {
                 [statement @ Stmt::Expr(Expr::Return(_), Some(_))] if branch.else_branch.is_none() =>
@@ -83,6 +95,10 @@ fn render_statement(statement: &Stmt, depth: usize) -> Result<String> {
         }
         Stmt::Expr(Expr::Assign(update), Some(_)) if update.attrs.is_empty() =>
             Ok(format!("{} = {};", expr(&update.left)?, expr(&update.right)?)),
+        Stmt::Expr(Expr::Binary(update), Some(_))
+            if update.attrs.is_empty() && matches!(update.op, BinOp::AddAssign(_)) =>
+            Ok(format!("{} += {};", expr(&update.left)?, expr(&update.right)?)),
+        Stmt::Expr(Expr::Call(call), Some(_)) => Ok(format!("{};", expr(&Expr::Call(call.clone()))?)),
         Stmt::Expr(value, None) => expr(value),
         _ => Err(invalid("unsupported named compound statement")),
     }
@@ -111,11 +127,24 @@ fn expr(expr_: &Expr) -> Result<String> {
             };
             Ok(format!("{}.{member}", expr(&value.base)?))
         }
+        Expr::Array(value) if value.attrs.is_empty() => {
+            let elements = value.elems.iter().map(expr).collect::<Result<Vec<_>>>()?;
+            Ok(format!("[{}]", elements.join(", ")))
+        }
+        Expr::Reference(value) if value.attrs.is_empty() => {
+            let mode = if value.mutability.is_some() { "mut " } else { "" };
+            Ok(format!("&{mode}{}", expr(&value.expr)?))
+        }
+        Expr::Unary(value) if value.attrs.is_empty() && matches!(value.op, syn::UnOp::Deref(_)) =>
+            Ok(format!("*{}", expr(&value.expr)?)),
+        Expr::Paren(value) if value.attrs.is_empty() => Ok(format!("({})", expr(&value.expr)?)),
         Expr::Index(value) if value.attrs.is_empty() =>
             Ok(format!("{}[{}]", expr(&value.expr)?, expr(&value.index)?)),
         Expr::Binary(value) if value.attrs.is_empty() => {
             let operator = match value.op {
                 BinOp::Add(_) => "+",
+                BinOp::Sub(_) => "-",
+                BinOp::And(_) => "&&",
                 BinOp::Lt(_) => "<",
                 BinOp::Eq(_) => "==",
                 _ => return Err(invalid("unsupported named compound operator")),

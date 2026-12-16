@@ -97,11 +97,6 @@ def compound_projections(client, workspace, owner):
 
     ordinary = {"op": "put_contract", "id": "plain", "rules": []}
     signature, source, contract = stock_body("0f467c51")
-    writer, body, _ = stock_body("45e131cf")
-    original = next(row["structImplHash"] for row in archived("structures")
-                    if row["canonicalDeclaration"]["name"] == "stdlib.DecimalDigits")
-    assert original in writer
-    writer = writer.replace("Usize", "USize").replace(original, owner)
     read = "{ return digits.digit_19; }"
     for label, operations, diagnostic in (
         ("wrong-structure-pin", [ordinary, *projection("field", field("a" * 64), read)], "missing structure pin"),
@@ -116,8 +111,6 @@ def compound_projections(client, workspace, owner):
             {**ordinary, "rules": [{"kind": "ensures", "predicate": "true"}]},
             *projection("result_ok", signature, source),
         ], "empty provided contract"),
-        ("exclusive-decimal-write", [ordinary, *projection("writer", writer, body.replace("Usize", "USize"))],
-         "does not admit the &mut [U8] type"),
     ):
         refused = apply(client, workspace, label, operations, succeeds=False)
         assert diagnostic in refused["message"], refused

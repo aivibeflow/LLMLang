@@ -1,6 +1,6 @@
 //! Check right-aligned suffix copies from small byte records.
 
-use super::sequence_proof::{binding, path_is, unsupported};
+use super::sequence_proof::{binding_with_size, path_is, unsupported};
 use super::{native, native_record, validation, Package, Result};
 use llmlang_spg::structure::MemberType;
 use serde_json::Value;
@@ -18,6 +18,7 @@ struct Proof<'a> {
     array: &'a str,
     dst: &'a str,
     width: usize,
+    size_spelling: &'a str,
     output: String,
     counter: usize,
 }
@@ -142,7 +143,7 @@ impl Proof<'_> {
         if !matches!(stmt, Stmt::Local(local) if matches!(local.pat, Pat::Type(_))) {
             return Err(unsupported());
         }
-        let (ident, value) = binding(stmt, mutable)?;
+        let (ident, value) = binding_with_size(stmt, mutable, self.size_spelling)?;
         let name = ident.to_string();
         if self.locals.contains_key(&name) || self.array == name || self.dst == name {
             return Err(unsupported());
@@ -243,7 +244,7 @@ fn call_one(expr: &Expr, function: &str, argument: &str) -> bool {
                 && native::call_spelling(&path.path) == function))
 }
 
-fn conditions(source: &str, dst: &str, record: &str, fields: &[String], pad: u8) -> Result<String> {
+fn conditions(source: &str, dst: &str, record: &str, fields: &[String], pad: u8, size_spelling: &str) -> Result<String> {
     if source.len() > 4096 || fields.is_empty() || fields.len() > MAX_FIELDS {
         return Err(unsupported());
     }
@@ -253,11 +254,11 @@ fn conditions(source: &str, dst: &str, record: &str, fields: &[String], pad: u8)
     else {
         return Err(unsupported());
     };
-    let (cap, size) = binding(capacity, false)?;
+    let (cap, size) = binding_with_size(capacity, false, size_spelling)?;
     if !matches!(array, Stmt::Local(local) if matches!(local.pat, Pat::Ident(_))) {
         return Err(unsupported());
     }
-    let (array_name, items) = binding(array, false)?;
+    let (array_name, items) = binding_with_size(array, false, size_spelling)?;
     let name = array_name.to_string();
     let cap = cap.to_string();
     if BTreeSet::from([dst, record, name.as_str(), cap.as_str()]).len() != 4
@@ -285,7 +286,7 @@ fn conditions(source: &str, dst: &str, record: &str, fields: &[String], pad: u8)
         writable: BTreeSet::new(),
         array: &name,
         dst,
-        width,
+        width, size_spelling,
         output: "old_byte".into(),
         counter: 0,
     };
@@ -347,7 +348,7 @@ fn conditions(source: &str, dst: &str, record: &str, fields: &[String], pad: u8)
     let enough = format!("(not {short})");
     proof.initialize(trim_start, true, &enough)?;
     proof.unroll(trim, &enough, false)?;
-    let trim_name = binding(trim_start, true)?.0.to_string();
+    let trim_name = binding_with_size(trim_start, true, size_spelling)?.0.to_string();
     proof.require(
         &enough,
         &format!("(= {} {expected_first})", proof.locals[&trim_name]),
@@ -371,6 +372,18 @@ fn conditions(source: &str, dst: &str, record: &str, fields: &[String], pad: u8)
     ))
 }
 
+pub(super) fn padding(signature: &Value, rule: &Value) -> Option<u8> {
+    let [dst, record] = signature["parameters"].as_array()?.as_slice() else { return None };
+    if rule["kind"] != "ensures" || !rule["check_boundary"].is_null() {
+        return None;
+    }
+    let dst = dst["name"].as_str()?;
+    let record = record["name"].as_str()?;
+    rule["predicate"].as_str()?
+        .strip_prefix(&format!("writes_trimmed_record_suffix({dst}, {record}, "))?
+        .strip_suffix(')')?.parse().ok()
+}
+
 pub(super) fn query(
     package: &Package,
     signature: &Value,
@@ -387,25 +400,14 @@ pub(super) fn query(
     ) else {
         return Ok(None);
     };
+    let size_spelling = if package.is_unified_profile() { "USize" } else { "Usize" };
     if dst["type"] != "&mut [U8]"
-        || signature["result"] != "Usize"
+        || signature["result"] != size_spelling
         || signature.get("type_parameters").is_some()
-        || rule["kind"] != "ensures"
-        || !rule["check_boundary"].is_null()
     {
         return Ok(None);
     }
-    let Some(pad) = rule["predicate"].as_str().and_then(|predicate| {
-        predicate
-            .strip_prefix(&format!(
-                "writes_trimmed_record_suffix({dst_name}, {record_name}, "
-            ))?
-            .strip_suffix(')')?
-            .parse::<u8>()
-            .ok()
-    }) else {
-        return Ok(None);
-    };
+    let Some(pad) = padding(signature, rule) else { return Ok(None) };
     let shape = native_record::declaration(package, record_hash)?;
     if !shape.parents.is_empty()
         || shape.variants.is_some()
@@ -426,7 +428,7 @@ pub(super) fn query(
     let Some(fields) = fields else {
         return Ok(None);
     };
-    match conditions(source, dst_name, record_name, &fields, pad) {
+    match conditions(source, dst_name, record_name, &fields, pad, size_spelling) {
         Ok(query) => Ok(Some(query)),
         Err(error) if error.code == "UnsupportedProfile" => Ok(None),
         Err(error) => Err(validation(error)),

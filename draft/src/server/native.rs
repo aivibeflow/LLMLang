@@ -3576,6 +3576,15 @@ fn lower_body(
             return Err(validation("LaunchArgs dispatch requires the selected ordinary main binding"));
         }
         if let Some(outcome) = super::structural_result::checked_row(package, row)? {
+            let signature = package.function_signature(row).map_err(validation)?;
+            if llmlang_spg::named_function_text::record_suffix_parameters(&signature.typed).is_some() {
+                let implementation = row["impl_hash"].as_str().expect("admitted implementation");
+                if !bindings.interfaces.get(implementation).is_some_and(|catalog| {
+                    slice_len_is_intrinsic(&package.manifest.language_version, catalog)
+                }) {
+                    return Err(validation("record suffix requires the intrinsic slice::len"));
+                }
+            }
             return Ok((outcome.body, BTreeSet::new()));
         }
         if let Some(calls) = super::frame_layout::checked_row(package, row)? {

@@ -3029,6 +3029,13 @@ impl Server {
             Some(attempt) => json!({"report": attempt.caller_report}),
             None => self.backend("verify", program, &package, None)?,
         };
+        if report["ok"] == true
+            && sequence_proof::missing_record_suffix_evidence(&package, &program.tables["functions"], &report["report"])?
+        {
+            report["ok"] = json!(false);
+            report["report"]["status"] = json!("REJECTED");
+            report["message"] = json!("record suffix requires verified body conformance for its exact contract");
+        }
         let cases = process_contract::cases(program, &package)?;
         if !cases.is_empty() {
             let selected = &cases[0]["implementation_hash"];
