@@ -1742,6 +1742,21 @@ fn put_unified_function(
             }
         }
     }
+    if llmlang_spg::named_function_text::NamedFunctionText::vector_concat_signature(parsed)
+        && package.tables["imports"].values().any(|row| row["library"] == "stdlib")
+    {
+        if (arch, os) != native::LINUX_X86_64 {
+            return Err(invalid("vector concatenation requires Linux x86-64 scope"));
+        }
+        let clone = pinned_package_requirement(package, "stdlib", "stdlib.to_vec")?;
+        let append = pinned_package_requirement(package, "stdlib", "stdlib.extend_from_slice")?;
+        let (text, envelope) = llmlang_spg::named_function_text::NamedFunctionText::from_vector_concat(
+            source, parsed, clone, append,
+        ).map_err(crate::validation)?;
+        super::bootstrap_byte_emitter::check(package, parsed, provided, &text)?;
+        return stage_unified_function(package, parsed, serde_json::to_value(envelope)?,
+            provided, (arch, os), Some(text));
+    }
     if super::owned_byte_vec::covers(&parsed.typed) {
         let body = super::callable_source::project_byte_collection(package, parsed.clone(), source)?;
         super::owned_byte_vec::checked_lowering(package, provided, &parsed.typed, &body)?;

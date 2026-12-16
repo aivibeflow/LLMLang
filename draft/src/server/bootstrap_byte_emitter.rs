@@ -3,7 +3,7 @@ use super::{native, obligations::ResolvedCall, token_guard, validation, Package,
 use llmlang_spg::{
     canonical_ast::{DirectCall, PackageCall},
     named_function_text::{
-        LinkJoin, LinkValidator, NamedFunctionText, SourceRewrite, LINK_JOIN_SIGNATURE,
+        LinkJoin, LinkValidator, NamedFunctionText, SourceRewrite, VectorConcatInput, LINK_JOIN_SIGNATURE,
         OFFSET_EMITTER_SIGNATURE, ROW_PROJECTOR_SIGNATURE,
     },
     semantic_identity::SemanticFunction,
@@ -17,6 +17,7 @@ pub(super) enum Emitter {
         read: bool,
     },
     Rewrite(SourceRewrite),
+    Concat(Vec<VectorConcatInput>),
     RowProjector(Vec<ResolvedCall>),
     LinkJoin {
         join: LinkJoin,
@@ -34,7 +35,7 @@ impl Emitter {
             Self::Token { direct, .. }
             | Self::LinkJoin { direct, .. }
             | Self::LinkValidator { direct, .. } => direct,
-            Self::Rewrite(_) => &[],
+            Self::Rewrite(_) | Self::Concat(_) => &[],
             Self::RowProjector(direct) => direct,
         }
     }
@@ -46,7 +47,7 @@ pub(super) struct Calls {
 }
 
 pub(super) fn signature(signature: &FunctionSignature) -> bool {
-    llmlang_spg::function_signature_text(&signature.typed).is_ok_and(|text| {
+    NamedFunctionText::vector_concat_signature(signature) || llmlang_spg::function_signature_text(&signature.typed).is_ok_and(|text| {
         matches!(
             text.as_str(),
             OFFSET_EMITTER_SIGNATURE | LINK_JOIN_SIGNATURE | ROW_PROJECTOR_SIGNATURE
@@ -65,6 +66,10 @@ pub(super) fn check(
         .clone()
         .try_into()
         .map_err(|_| validation("bootstrap emitter requires exactly two vector references"))?;
+    if let Some((_, inputs)) = text.vector_concat().map_err(validation)? {
+        super::unified_source::check_prefix_rewrite_contract(package, provided)?;
+        return Ok(Calls { emitter: Emitter::Concat(inputs), vectors });
+    }
     if let Some(direct) = text.row_projector_calls().map_err(validation)? {
         return Ok(Calls {
             emitter: Emitter::RowProjector(super::bootstrap_row_projector::resolve(
@@ -186,6 +191,36 @@ pub(super) fn lower(
     emitter: &Emitter,
     vectors: &[ResolvedCall; 2],
 ) -> Result<syn::Block> {
+    if let Emitter::Concat(inputs) = emitter {
+        let [clone, append] = vectors.each_ref().map(|call| native::source_symbol(&call.callee_impl_hash));
+        let parameters = signature.typed["parameters"].as_array()
+            .ok_or_else(|| validation("missing vector concatenation parameters"))?;
+        let arguments = inputs.iter().map(|input| match input {
+            VectorConcatInput::Parameter(index) => {
+                let name: syn::Ident = syn::parse_str(parameters[*index]["name"].as_str()
+                    .ok_or_else(|| validation("missing vector concatenation parameter"))?).map_err(validation)?;
+                Ok(syn::parse_quote!(#name))
+            }
+            VectorConcatInput::Literal(bytes) => {
+                let literal = syn::LitByteStr::new(bytes, proc_macro2::Span::call_site());
+                Ok(syn::parse_quote!(#literal))
+            }
+        }).collect::<Result<Vec<syn::Expr>>>()?;
+        let [first, rest @ ..] = arguments.as_slice() else {
+            return Err(validation("missing vector concatenation clone operand"));
+        };
+        // Use a hygienic owner so a user parameter cannot capture the result.
+        let mut name = String::from("__llmlang_concat");
+        while parameters.iter().any(|parameter| parameter["name"] == name) {
+            name.push('_');
+        }
+        let owner = syn::Ident::new(&name, proc_macro2::Span::call_site());
+        return Ok(syn::parse_quote!({
+            let mut #owner = #clone::<u8>(#first);
+            #(#append::<u8>(&mut #owner, #rest);)*
+            Ok(#owner)
+        }));
+    }
     if let Emitter::RowProjector(direct) = emitter {
         return super::bootstrap_row_projector::lower(signature, direct, vectors);
     }

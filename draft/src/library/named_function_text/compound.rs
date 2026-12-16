@@ -56,6 +56,7 @@ fn render_statement(statement: &Stmt, depth: usize) -> Result<String> {
                                     && matches!(arguments.args.first(), Some(syn::GenericArgument::Type(Type::Path(item)))
                                         if item.qself.is_none() && item.path.is_ident("U8"))) =>
                             "Allocation<U8>".into(),
+                        _ if super::vector_concat::historical_vector_type(&ty.path) => "Vec<u8>".into(),
                         _ => name(&ty.path)?,
                     };
                     (typed.pat.as_ref(), format!(": {type_name}"))

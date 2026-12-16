@@ -1,0 +1,253 @@
+"""Restore two shipped framing callers with their exact generic vector providers."""
+
+import argparse
+import json
+import os
+from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
+
+from mcp_e2e import DRAFT, local
+from stage0_kernel_e2e import emit, prepare_bundle
+from unified_cycle_e2e import publish, verify
+from unified_duplicates_e2e import create, session
+from unified_size_spelling_e2e import apply, binding, digest, public_function
+from unified_stdlib_byte_sequence_e2e import BUILD, STDLIB_0942, clean_git_package, fixture, operations
+from unified_stdlib_vector_e2e import CLONE, CLONE_RULE, CONTRACT, ORIGINAL, clone_operations, run_native_witness
+
+
+FRAMING = "bootstrap_spg_framing"
+PATH = "987d54e8780cd92bda863e5242f2c2f41a9ceb6a8b067a516002976794a8dc0c"
+CONTENT = "2746b7f7ab91c46b0a6514a5f98111844ca5bfc2fe04259bfdbf20932e7291bc"
+TRAP = "39c2bac38cc6a404e0448efeb1113004c3089fd70c1ea3a3e3e82f9fae774324"
+PLAIN = {"op": "put_contract", "id": "plain", "rules": []}
+
+
+def rows(package, table):
+    return json.loads((DRAFT / "packages" / package / f"{table}.json").read_bytes())
+
+
+def source(package, pin):
+    original, = (row for row in rows(package, "functions") if row["implHash"] == pin)
+    signature, = (row["functionSignatureContent"] for row in rows(package, "function_signatures")
+                  if row["functionSignatureHash"] == original["functionSignatureHash"])
+    return original, signature, original["canonicalBody"]
+
+
+def raw(client, package):
+    return client.call("inspect_spg", {"package_name": package, "mode": "raw"})["tables"]["functions"]
+
+
+def author_providers(client):
+    original, signature, body = source("builtin", TRAP)
+    builtin_workspace = apply(client, create(client, "builtin"), "shipped-trap", [
+        PLAIN, *public_function("builtin", "trap", signature, body),
+    ])
+    trap = publish(client, builtin_workspace)
+    trap_record = raw(client, "builtin")[builtin_workspace["identities"]["trap"]]
+    for field in ("functionSignatureHash", "providedContractHash"):
+        assert trap_record[field] == original[field], trap_record
+
+    clone_row, clone_signature, clone_body = fixture("to_vec", CLONE)
+    append_row, append_signature, append_body = fixture("extend_from_slice", ORIGINAL)
+    specs = (
+        ("to_vec", clone_row, clone_signature, clone_body, CLONE_RULE),
+        ("extend_from_slice", append_row, append_signature, append_body, CONTRACT),
+    )
+    workspace = apply(client, create(client, "stdlib"), "exact-trap-requirement", [
+        {"op": "put_import", "library": "builtin", "type": "native_package", "version": trap["version_hash"]},
+        PLAIN, {"op": "put_interface", "id": "trap", "name": "builtin.trap",
+                "signature": signature, "public_contract": local("plain")},
+    ])
+    staged = apply(client, workspace, "shipped-vectors", [
+        *clone_operations(clone_signature, clone_body),
+        *operations("extend_from_slice", append_signature, append_body, CONTRACT),
+    ])
+    checks = verify(client, staged)["report"]["report"]["sequence_checks"]
+    assert len(checks) == 4 and {check["kind"] for check in checks} == {"body_conformance", "public_refinement"}
+    stdlib = publish(client, staged)
+    stored = raw(client, "stdlib")
+    for name, original, _, body, _ in specs:
+        row = stored[staged["identities"][name]]
+        assert row["canonicalBody"] == body and row["canonicalTextVersion"] == 1, row
+        for field in ("functionSignatureHash", "providedContractHash"):
+            assert row[field] == original[field], row
+    return trap, stdlib, specs, staged["identities"]
+
+
+def function(name, signature, body):
+    operations = public_function(FRAMING, name, signature, body)
+    for operation in (operations[0], operations[2]):
+        operation.update(arch="x86_64", os="linux")
+    return operations
+
+
+def expected_ast(refs, operands):
+    def call(index, args):
+        parameters = ["Sequence<U8>"] if index == 0 else ["&mut Vector<U8>", "Sequence<U8>"]
+        roles = ["shared"] if index == 0 else ["exclusive", "shared"]
+        return {"kind": "package_call", "reference": refs[index], "signature": {
+            "type_arguments": ["u8"], "parameters": parameters, "argument_roles": roles,
+            "result": "Vector<U8>" if index == 0 else "Unit",
+        }, "arguments": args}
+
+    def value(operand):
+        if isinstance(operand, int):
+            return binding(operand)
+        return {"kind": "byte_string", "length": len(operand), "bytes": list(operand)}
+
+    statements = [{"kind": "let", "id": 2, "ty": "Vector<U8>", "initializer": call(0, [value(operands[0])])}]
+    for operand in operands[1:]:
+        statements.append({"kind": "discard", "value": call(1, [binding(2), value(operand)])})
+    statements.append({"kind": "return", "value": binding(2)})
+    return {"encoding_version": 1, "body": {
+        "parameters": ["Sequence<U8>"] * 2, "result": "Vector<U8>", "statements": statements,
+    }}
+
+
+def author_callers(client, provider, specs, pins):
+    project = create(client, FRAMING)
+    slot = {"op": "put_import", "library": "stdlib", "type": "native_package", "version": provider["version_hash"]}
+    missing = apply(client, project, "old-stdlib", [{**slot, "version": STDLIB_0942}], succeeds=False)
+    assert missing["code"] == "MissingDependency", missing
+    requirements = [slot]
+    for name, _, signature, _, predicate in specs:
+        requirements += [
+            {"op": "put_contract", "id": name, "rules": [{"kind": "ensures", "predicate": predicate}]},
+            {"op": "put_interface", "id": name + "_required", "name": f"stdlib.{name}",
+             "signature": signature, "public_contract": local(name)},
+        ]
+    project = apply(client, project, "stdlib-exact-requirements", requirements)
+    original, signature, path = source(FRAMING, PATH)
+    content, content_signature, material = source(FRAMING, CONTENT)
+    for label, candidate in (
+        ("wrong-element", path.replace("Vec<u8>", "Vec<u16>")),
+        ("exclusive-source", path.replace("path, suffix", "path, &mut suffix[..]")),
+        ("append-owner-alias", path.replace("path, suffix", "path, path")),
+        ("wrong-return", path.replace("    path\n", "    suffix\n")),
+    ):
+        assert candidate != path
+        error = apply(client, project, label, [PLAIN, *function("path_material", signature, candidate)], succeeds=False)
+        assert error["code"] in ("InvalidArguments", "ValidationFailed"), error
+    staged = apply(client, project, "shipped-framing-bodies", [
+        PLAIN,
+        *function("path_material", signature, path),
+        *function("content_material", content_signature, material),
+    ])
+    checks = verify(client, staged)["dependency_upgrade"]["checks"]
+    relevant = [check for check in checks if check["caller_impl_hash"] in {
+        staged["identities"]["path_material"], staged["identities"]["content_material"],
+    }]
+    assert len(relevant) == 7, relevant
+    for check in relevant:
+        assert check["impl_hash"] == pins[check["qualified_interface"].split(".")[1]], check
+        assert check["refinement_proof"] == "identical_sequence_contract", check
+        proofs = check["implementation_proof"]["checks"]
+        assert len(proofs) == 2 and {proof["kind"] for proof in proofs} == {
+            "body_conformance", "public_refinement",
+        }, check
+        assert all(proof["status"] == "VERIFIED" and proof["implementation_hash"] == check["impl_hash"]
+                   for proof in proofs), check
+    published = publish(client, staged)
+    stored = raw(client, FRAMING)
+    expected = {}
+    for name, original, local_name, operands in (
+        ("path_material", original, "path", [0, 1]),
+        ("content_material", content, "material", [b'llmlang-spg-content/v1\0{"content":', 1, b',"key":"', 0, b'"}']),
+    ):
+        pin = staged["identities"][name]
+        row = stored[pin]
+        refs = row["packageReferences"]
+        assert [ref["qualified_interface"] for ref in refs] == ["stdlib.to_vec", "stdlib.extend_from_slice"]
+        assert row["canonicalTextVersion"] == 1 and f"let mut {local_name}: Vec<u8>" in row["canonicalBody"]
+        for field in ("functionSignatureHash", "providedContractHash"):
+            assert row[field] == original[field], row
+        ast = expected_ast(refs, operands)
+        assert row["semanticBody"] == ast, row
+        assert row["bodyHash"] == digest("llmlang-semantic-ast/v1", ast)
+        expected[pin] = row
+    return published, expected
+
+
+def historical_sources(stage0, work):
+    bundle = work / "bundle"
+    index = prepare_bundle(bundle, DRAFT / "packages" / FRAMING)
+    entry = next(row for row in rows(FRAMING, "interfaces") if row["name"] == f"{FRAMING}.main")
+    pin, = (row["implHash"] for row in rows(FRAMING, "bindings") if row["interfaceHash"] == entry["interfaceHash"])
+    selection = work / "selection.json"
+    selection.write_text(json.dumps({"entry_point": entry["name"], "bindings": [{
+        "interface": entry["name"], "implementation": pin, "required_contract": entry["publicContractHash"],
+    }]}))
+    generated = emit(stage0, bundle, index, "--binding-selection", selection)
+    assert generated.returncode == 0, generated.stderr.decode()
+    path = work / "archive.rs"
+    path.write_bytes(generated.stdout + f"""
+pub fn path_material(a: &[u8], b: &[u8]) -> Vec<u8> {{ llmlang_source_{PATH}(a, b) }}
+pub fn content_material(a: &[u8], b: &[u8]) -> Vec<u8> {{ llmlang_source_{CONTENT}(a, b) }}
+""".encode())
+    artifacts = {}
+    for level in (0, 3):
+        library = work / f"libllmlang_archived_o{level}.rlib"
+        compiled = subprocess.run([
+            os.environ.get("RUSTC", "rustc"), "--edition=2021", "--crate-name", "llmlang_archived",
+            "--crate-type", "rlib", "-C", f"opt-level={level}", str(path), "-o", str(library),
+        ], capture_output=True, timeout=90)
+        assert compiled.returncode == 0, compiled.stderr.decode()
+        artifacts[level] = library
+    return artifacts
+
+
+def exercise(server, stage0, work):
+    historical = historical_sources(stage0, work)
+    target = {**BUILD, "package_name": FRAMING}
+    with session(server, work / "author", "file") as client:
+        trap, stdlib, specs, pins = author_providers(client)
+        framing, expected = author_callers(client, stdlib, specs, pins)
+        inputs = {level: client.call("build_package", {**target, "optimize": bool(level),
+                 "expected_version_hash": framing["version_hash"]})["build_inputs"] for level in (0, 3)}
+    packages = [(package, clean_git_package(work / package["package_name"], package))
+                for package in (trap, stdlib, framing)]
+    for backend in ("file", "sqlite"):
+        with session(server, work / f"cold-{backend}", backend) as client:
+            assert client.call("inspect_spg", {})["packages"] == []
+            absent = client.call("import_package", {"path": str(packages[-1][1])}, succeeds=False)
+            assert absent["code"] == "MissingDependency", absent
+            for package, path in packages:
+                restored = client.call("import_package", {"path": str(path)})
+                assert restored["version_hash"] == package["version_hash"]
+            assert raw(client, FRAMING) == expected
+            for level, receipt in inputs.items():
+                built = client.call("build_package", {**target, "optimize": bool(level), "expected_build_inputs": receipt})
+                assert built["build_inputs"] == receipt
+                path, content = (built["exports"][f"{FRAMING}.{name}_material"] for name in ("path", "content"))
+                run_native_witness(work, built, level, "framing-vector-concat", f"""
+extern crate llmlang_historical as archived;
+fn main() {{
+    for byte in 0..=255u8 {{
+        let data = [byte, 0, 255u8.wrapping_sub(byte), b'"', 0x5c];
+        for (first, second) in [(&data[..], &data[..0]), (&data[..0], &data[..]),
+                                (&data[..2], &data[2..]), (&data[..0], &data[..0])] {{
+            let path = [first, second].concat();
+            let content = [b"llmlang-spg-content/v1\\0{{\\"content\\":".as_slice(),
+                            second, b",\\"key\\":\\"", first, b"\\"}}"].concat();
+            assert_eq!(archived::path_material(first, second), path);
+            assert_eq!(archived::content_material(first, second), content);
+            assert_eq!(llmlang_native::{path}(first, second).unwrap(), path);
+            assert_eq!(llmlang_native::{content}(first, second).unwrap(), content);
+        }}
+    }}
+}}
+""", historical=historical[level])
+                print(f"{backend} O{level}: 1024 independent cases per shipped caller", flush=True)
+    for pin, row in expected.items():
+        print(f"{pin} BodyHash {row['bodyHash']}")
+    print("Framing publication", framing["version_hash"])
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("server", type=Path)
+    parser.add_argument("stage0", type=Path)
+    args = parser.parse_args()
+    with TemporaryDirectory(prefix="llmlang-framing-vector-") as directory:
+        exercise(args.server.resolve(strict=True), args.stage0.resolve(strict=True), Path(directory))

@@ -333,6 +333,22 @@ uses the selected implementations and requires their ordered sequence
 proofs. Other specialized-call and borrowed-range shapes still require
 their own admission and lowering.
 
+The straight-line byte concatenation form accepts two shared
+`ByteSlice` parameters and returns one owned `ByteVec`. The clone
+initializer creates one fresh mutable local. Each statement after
+the initializer calls the exact append provider on that local in
+source order. The final expression moves the local into the result.
+Shared operands in either call are a parameter, a byte literal or
+its whole shared view. The local cannot appear as a shared operand.
+The optional clone annotation is `ByteVec` or the existing historical
+`Vec<u8>` spelling. The typed projection uses the same package call,
+binding and byte literal nodes as the prefix rewrite. The canonical
+text retains local names, and carries the exact declaration signature
+and two package requirements in the existing named-text fields.
+Admission checks Linux x86-64 scope and the empty caller contract.
+The dependency verifier checks the selected providers' ordered
+sequence proofs at their exact pins before native lowering.
+
 The generic providers store formatted named text. The logical
 `generic_vector_extend` node binds type slot 0 to the exclusive
 `MutVector<T>` in argument slot 0 and shared `CloneSequence<T>` in

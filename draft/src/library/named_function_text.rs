@@ -31,6 +31,8 @@ mod source_rewrite;
 mod link_join;
 mod link_validator;
 mod row_projector;
+mod vector_concat;
+pub use vector_concat::Input as VectorConcatInput;
 pub use crate::canonical_ast::row_projector::SIGNATURE as ROW_PROJECTOR_SIGNATURE;
 pub use crate::canonical_ast::link_validator::LinkValidator;
 pub use crate::canonical_ast::link_join::{LinkJoin, SIGNATURE as LINK_JOIN_SIGNATURE, MARKERS as LINK_JOIN_MARKERS};
@@ -1018,7 +1020,63 @@ impl NamedFunctionText {
         Ok((text, envelope))
     }
 
+    pub fn vector_concat_signature(signature: &FunctionSignature) -> bool {
+        crate::function_signature_text(&signature.typed)
+            .is_ok_and(|text| vector_concat::parameters(&text).is_some())
+    }
+
+    pub fn from_vector_concat(
+        source: &str, signature: &FunctionSignature, clone: PackageCall, append: PackageCall,
+    ) -> Result<(Self, AstEnvelope)> {
+        let syntax = compound::parse(source)?;
+        let text = Self {
+            version: TEXT_VERSION,
+            text: compound::render(&syntax)?,
+            record_field_type: None,
+            record_constructor_type_hash: None,
+            primitive_reference: None,
+            adapter_reference: None,
+            vector_clone_trap: None,
+            package_references: vec![clone, append],
+            scalar_signature: Some(crate::function_signature_text(&signature.typed)?),
+            scalar_references: Vec::new(),
+        };
+        let (body, _) = text.vector_concat()?.ok_or_else(|| invalid("missing named vector concatenation"))?;
+        Ok((text, body))
+    }
+
+    pub fn vector_concat(&self) -> Result<Option<(AstEnvelope, Vec<VectorConcatInput>)>> {
+        let Some(signature) = &self.scalar_signature else { return Ok(None); };
+        if self.package_references.is_empty() {
+            return Ok(None);
+        }
+        let names = vector_concat::parameters(signature)
+            .ok_or_else(|| invalid("invalid vector concatenation signature"))?;
+        let [clone, append] = self.package_references.as_slice() else {
+            return Err(invalid("vector concatenation requires exactly two ordered references"));
+        };
+        if self.version != TEXT_VERSION || self.text.len() > crate::MAX_RECORD
+            || self.primitive_reference.is_some() || self.adapter_reference.is_some()
+            || self.vector_clone_trap.is_some() || self.record_field_type.is_some()
+            || self.record_constructor_type_hash.is_some() || !self.scalar_references.is_empty()
+        {
+            return Err(invalid("invalid vector concatenation metadata"));
+        }
+        let syntax = compound::parse(&self.text)?;
+        compound::check_canonical(&syntax, &self.text)?;
+        let inputs = vector_concat::parse(&syntax, &names)?;
+        let body = AstEnvelope {
+            encoding_version: crate::canonical_ast::AST_ENCODING_VERSION,
+            body: vector_concat::project(&inputs, clone, append)?,
+        };
+        body.validate()?;
+        Ok(Some((body, inputs)))
+    }
+
     pub fn has_bootstrap_emitter_shape(&self) -> bool {
+        if self.scalar_signature.is_some() && !self.package_references.is_empty() {
+            return self.vector_concat().is_ok_and(|body| body.is_some());
+        }
         self.parse().is_ok_and(|(form, _)| matches!(form, Form::OffsetEmitter | Form::ReadEmitter | Form::RewriteValidator | Form::RewriteRenderer | Form::LinkJoin | Form::LinkValidator | Form::RowProjector))
     }
 
@@ -1048,12 +1106,15 @@ impl NamedFunctionText {
         Ok(matches!(form, Form::RowProjector).then(|| projector_references(&names)))
     }
 
-    pub(crate) fn bootstrap_emitter_signature(&self) -> Result<&'static str> {
+    pub(crate) fn bootstrap_emitter_signature(&self) -> Result<String> {
+        if let Some(signature) = &self.scalar_signature {
+            return Ok(signature.clone());
+        }
         Ok(match self.parse()?.0 {
             Form::LinkJoin | Form::LinkValidator => LINK_JOIN_SIGNATURE,
             Form::RowProjector => ROW_PROJECTOR_SIGNATURE,
             _ => OFFSET_EMITTER_SIGNATURE,
-        })
+        }.into())
     }
 
     pub fn is_read_emitter(&self) -> bool {
@@ -1319,6 +1380,9 @@ impl NamedFunctionText {
     }
 
     pub(crate) fn project(&self, contract: &str) -> Result<Value> {
+        if let Some((body, _)) = self.vector_concat()? {
+            return Ok(serde_json::to_value(body)?);
+        }
         if let Some(record) = self.record_constructor_body()? {
             return Ok(serde_json::to_value(record)?);
         }
@@ -1426,7 +1490,7 @@ impl NamedFunctionText {
             return Ok(());
         }
         if let Some(expected) = &self.scalar_signature {
-            let actual = if context::Context::parse(expected)?.is_some() {
+            let actual = if !self.package_references.is_empty() || context::Context::parse(expected)?.is_some() {
                 crate::function_signature_text(&signature.typed)?
             } else {
                 ordinary_scalar::signature_text(signature)?
