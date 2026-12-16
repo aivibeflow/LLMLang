@@ -1575,6 +1575,13 @@ fn put_unified_function(
         })?;
         return stage_unified_function(package, parsed, ast, provided, (arch, os), None);
     }
+    if parsed.typed["result"]["struct_impl_hash"].is_string() {
+        let (text, body, _) = super::structural_result::project_constructor(
+            package, parsed, provided, source, (arch, os),
+        )?;
+        return stage_unified_function(package, parsed, serde_json::to_value(body)?,
+            provided, (arch, os), Some(text));
+    }
     if llmlang_spg::named_function_text::record_field_parameter(&parsed.typed).is_some()
         || llmlang_spg::named_function_text::record_suffix_parameters(&parsed.typed).is_some()
     {

@@ -166,6 +166,89 @@ pub(super) fn check_option_projection(
     Ok(envelope)
 }
 
+pub(super) fn project_constructor(
+    package: &Package, signature: &FunctionSignature, provided: &str, source: &str,
+    target: native::Target<'_>,
+) -> Result<(NamedFunctionText, AstEnvelope, CheckedRow)> {
+    use canonical_ast::{Expression, Statement};
+    use llmlang_spg::structure::MemberType;
+    use syn::visit_mut::VisitMut;
+
+    let pin = signature.typed["result"]["struct_impl_hash"].as_str()
+        .ok_or_else(|| validation("missing exact record result"))?;
+    if target != native::LINUX_X86_64 {
+        return Err(validation("record construction requires Linux x86-64 scope"));
+    }
+    changes::check_exact_function_contract(package, provided)?;
+    let rules = package.tables["contract_rules"].values().filter(|rule| rule["contract_hash"] == provided)
+        .collect::<Vec<_>>();
+    if !matches!(rules.as_slice(), [rule] if super::record_result::is_record_result(rule)) {
+        return Err(validation("record construction requires its exact record_result contract"));
+    }
+    let (declaration, layout, type_hash) = plain_record_layout(package, pin, "constructor")?;
+    let (text, envelope) = NamedFunctionText::from_record_constructor(source, signature, type_hash)
+        .map_err(validation)?;
+    let fields = match envelope.body.statements.as_slice() {
+        [Statement::Return { value: Expression::RecordLiteral { fields, .. } }]
+        | [Statement::Let { initializer: Expression::RecordLiteral { fields, .. }, .. }, Statement::Return { .. }] => fields,
+        _ => return Err(validation("missing checked record literal")),
+    };
+    if fields.len() != declaration.fields.len() {
+        return Err(validation("record literal must initialize every declared field"));
+    }
+    for field in fields {
+        let declared = declaration.fields.iter().find(|member| member.name == field.name)
+            .ok_or_else(|| validation(format!("unknown record initializer {}", field.name)))?;
+        if !matches!(&declared.kind, MemberType::Scalar(spelling)
+            if canonical_ast::parse_body_type_annotation(spelling).map_err(validation)? == field.ty)
+        {
+            return Err(validation(format!("record initializer type mismatch for {}", field.name)));
+        }
+    }
+
+    // FUNCTION bodies use LLMLang cast spelling. The record_result proof
+    // checks every cast and arithmetic bound before this Rust body executes.
+    struct UnsignedCasts;
+    impl VisitMut for UnsignedCasts {
+        fn visit_expr_cast_mut(&mut self, cast: &mut syn::ExprCast) {
+            syn::visit_mut::visit_expr_cast_mut(self, cast);
+            let kind = match cast.ty.as_ref() {
+                syn::Type::Path(path) => path.path.get_ident().map(ToString::to_string),
+                _ => None,
+            }.expect("checked unsigned cast");
+            cast.ty = Box::new(syn::parse_str(&kind.to_ascii_lowercase()).expect("native unsigned type"));
+        }
+    }
+    let mut body: syn::Block = syn::parse_str(&text.text).map_err(validation)?;
+    UnsignedCasts.visit_block_mut(&mut body);
+    Ok((text, envelope, CheckedRow { body, layouts: BTreeMap::from([(pin.to_owned(), layout)]) }))
+}
+
+fn plain_record_layout(
+    package: &Package, pin: &str, operation: &str,
+) -> Result<(llmlang_spg::structure::Declaration, ExactLayout, String)> {
+    let declaration = native_record::declaration(package, pin)?;
+    if !declaration.parents.is_empty() || declaration.variants.is_some()
+        || declaration.resource.is_some() || declaration.cleanup.is_some()
+        || declaration.contract_hash.is_some()
+    {
+        return Err(validation(format!("record {operation} requires a plain record without cleanup")));
+    }
+    let abi = llmlang_spg::structure_layout::TargetAbiProfile {
+        abi: llmlang_spg::LINUX_X86_64_C_ABI.into(), version: 1,
+    };
+    let expected = ExactLayout::derive_record(pin, &declaration, abi, Default::default(), |_| None)
+        .map_err(validation)?;
+    let type_hash = expected.type_hash().map_err(validation)?;
+    let layout = package.tables["structure_types"].get(&type_hash)
+        .and_then(|row| row["layout_hash"].as_str())
+        .ok_or_else(|| validation(format!("missing exact record {operation} layout")))?;
+    if changes::exact_layouts(package, &[])?.get(layout) != Some(&expected) {
+        return Err(validation(format!("record {operation} type does not match the declared host layout")));
+    }
+    Ok((declaration, expected, type_hash))
+}
+
 /// Resolve a plain by-value record and compare its canonical member read
 /// with the ordinary typed projector using the layout that native code emits.
 pub(super) fn project_record(
@@ -195,13 +278,7 @@ pub(super) fn project_record(
     if target != native::LINUX_X86_64 {
         return Err(validation("record field projection requires Linux x86-64 scope"));
     }
-    let declaration = native_record::declaration(package, pin)?;
-    if !declaration.parents.is_empty() || declaration.variants.is_some()
-        || declaration.resource.is_some() || declaration.cleanup.is_some()
-        || declaration.contract_hash.is_some()
-    {
-        return Err(validation("record field projection requires a plain record without cleanup"));
-    }
+    let (declaration, expected, type_hash) = plain_record_layout(package, pin, "field")?;
     let members = declaration.fields.iter().map(|field| {
         let llmlang_spg::structure::MemberType::Scalar(kind) = &field.kind else {
             return Err(validation("record field projection requires scalar members"));
@@ -213,18 +290,6 @@ pub(super) fn project_record(
     }).collect::<Result<Vec<_>>>()?;
     if suffix.is_some() && members.iter().any(|member| member.ty != BodyType::Scalar(canonical_ast::ScalarType::U8)) {
         return Err(validation("record suffix requires a record of U8 fields"));
-    }
-    let abi = llmlang_spg::structure_layout::TargetAbiProfile {
-        abi: llmlang_spg::LINUX_X86_64_C_ABI.into(), version: 1,
-    };
-    let expected = ExactLayout::derive_record(pin, &declaration, abi, Default::default(), |_| None)
-        .map_err(validation)?;
-    let type_hash = expected.type_hash().map_err(validation)?;
-    let layout = package.tables["structure_types"].get(&type_hash)
-        .and_then(|row| row["layout_hash"].as_str())
-        .ok_or_else(|| validation("missing exact record field layout"))?;
-    if changes::exact_layouts(package, &[])?.get(layout) != Some(&expected) {
-        return Err(validation("record field type does not match the declared host layout"));
     }
     let text = NamedFunctionText::from_record_projection(source, signature, RecordFieldType {
         type_hash: type_hash.clone(), result,
@@ -273,6 +338,18 @@ pub(super) struct CheckedRow {
 
 pub(super) fn checked_row(package: &Package, row: &Value) -> Result<Option<CheckedRow>> {
     let signature = package.function_signature(row).map_err(validation)?;
+    if row["named_text"]["record_constructor_type_hash"].is_string() {
+        let text: NamedFunctionText = serde_json::from_value(row["named_text"].clone()).map_err(validation)?;
+        let provided = row["provided_contract_hash"].as_str()
+            .ok_or_else(|| validation("missing record constructor contract"))?;
+        let (checked_text, body, checked) = project_constructor(
+            package, &signature, provided, &text.text, llmlang_spg::target_scope(row).map_err(validation)?,
+        )?;
+        if text != checked_text || row["canonical_body"] != serde_json::to_value(body)? {
+            return Err(validation("stored record constructor does not match its exact typed projection"));
+        }
+        return Ok(Some(checked));
+    }
     if covers_sum_try(&signature.typed) && !row["named_text"].is_null() {
         let text: NamedFunctionText = serde_json::from_value(row["named_text"].clone()).map_err(validation)?;
         let provided = row["provided_contract_hash"].as_str()

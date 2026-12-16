@@ -206,6 +206,7 @@ pub(crate) fn encode_unified_function_row(key: &str, row: &Value) -> Result<Vec<
                     result: result.as_str().ok_or_else(|| invalid("functions: missing field result tag"))?.into(),
                 })
             }).transpose()?,
+            record_constructor_type_hash: text.record_constructor_type_hash,
             scalar_signature: text.scalar_signature,
             scalar_references: text.scalar_references.into_iter().map(wire_scalar_reference).collect::<Result<Vec<_>>>()?,
         })),
@@ -247,6 +248,7 @@ pub(crate) fn decode_unified_function_row(raw: &[u8]) -> Result<(String, Value)>
                         result: serde_json::from_value(Value::String(field.result))?,
                     })
                 }).transpose()?,
+                record_constructor_type_hash: text.record_constructor_type_hash,
                 scalar_signature: text.scalar_signature,
                 scalar_references: text.scalar_references.into_iter().map(logical_scalar_reference).collect::<Result<Vec<_>>>()?,
             };

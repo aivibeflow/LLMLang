@@ -142,7 +142,7 @@ pub(super) fn signature_text(signature: &FunctionSignature) -> Result<String> {
     crate::function_signature_text(&signature.typed)
 }
 
-fn parse_signature(text: &str) -> Result<(Vec<(String, ScalarType)>, ScalarType)> {
+pub(super) fn parse_signature(text: &str) -> Result<(Vec<(String, ScalarType)>, ScalarType)> {
     let (parameters, result) = text.strip_prefix('(')
         .and_then(|text| text.split_once(") -> "))
         .ok_or_else(|| invalid("missing ordinary scalar signature"))?;

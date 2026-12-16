@@ -2039,6 +2039,7 @@ fn finish_local_conversion(
                 && text.vector_clone_trap.is_none()
                 && text.package_references.is_empty()
                 && text.record_field_type.is_none()
+                && text.record_constructor_type_hash.is_none()
         });
         if !ordinary_scalar_or_ast(&prior) || !ordinary_scalar_or_ast(&function) {
             return Err(validation("legacy implementations map to conflicting rows"));

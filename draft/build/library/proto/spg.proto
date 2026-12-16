@@ -213,6 +213,8 @@ message CanonicalFunctionText {
   repeated NamedScalarReference scalar_references = 8;
   // Resolved record type and scalar result required before the graph is loaded.
   NamedRecordFieldType record_field_type = 9;
+  // Exact output type of a named record constructor.
+  optional string record_constructor_type_hash = 10;
 }
 
 message NamedRecordFieldType {

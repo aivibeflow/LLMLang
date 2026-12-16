@@ -39,6 +39,8 @@ pub use offset_emitter::SIGNATURE as OFFSET_EMITTER_SIGNATURE;
 mod result_option;
 pub use result_option::parameter as result_option_parameter;
 use result_option::ResultOption;
+mod record_constructor;
+pub use record_constructor::returned_literal as record_constructor_literal;
 mod record_field;
 mod record_suffix;
 pub use record_suffix::parameters as record_suffix_parameters;
@@ -73,6 +75,8 @@ pub struct NamedFunctionText {
     pub scalar_references: Vec<ScalarReference>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub record_field_type: Option<RecordFieldType>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub record_constructor_type_hash: Option<String>,
 }
 
 #[derive(Clone, Copy)]
@@ -463,6 +467,7 @@ impl NamedFunctionText {
         let text = Self {
             version: TEXT_VERSION,
             record_field_type: None,
+            record_constructor_type_hash: None,
             text: form.render(&names)?,
             primitive_reference: None,
             adapter_reference: None,
@@ -489,6 +494,7 @@ impl NamedFunctionText {
         Ok(Some(Self {
             version: TEXT_VERSION,
             record_field_type: None,
+            record_constructor_type_hash: None,
             text,
             primitive_reference: None,
             adapter_reference: None,
@@ -523,6 +529,7 @@ impl NamedFunctionText {
             scalar_signature: Some(signature),
             scalar_references: Vec::new(),
             record_field_type: None,
+            record_constructor_type_hash: None,
         }))
     }
 
@@ -535,6 +542,7 @@ impl NamedFunctionText {
         let text = Self {
             version: TEXT_VERSION,
             record_field_type: None,
+            record_constructor_type_hash: None,
             text: Form::FrameLayout.render(&names)?,
             primitive_reference: None,
             adapter_reference: None,
@@ -584,6 +592,7 @@ impl NamedFunctionText {
             scalar_signature: None,
             scalar_references: Vec::new(),
             record_field_type: None,
+            record_constructor_type_hash: None,
         }))
     }
 
@@ -627,6 +636,7 @@ impl NamedFunctionText {
             scalar_signature: None,
             scalar_references: Vec::new(),
             record_field_type: Some(reference),
+            record_constructor_type_hash: None,
         };
         text.check_signature(signature)?;
         Ok(text)
@@ -644,6 +654,43 @@ impl NamedFunctionText {
                 encoding_version: crate::canonical_ast::AST_ENCODING_VERSION, body,
             })
         }).transpose()
+    }
+
+    pub fn from_record_constructor(
+        source: &str, signature: &FunctionSignature, type_hash: String,
+    ) -> Result<(Self, AstEnvelope)> {
+        let syntax = compound::parse(source)?;
+        let signature = crate::function_signature_text(&signature.typed)?;
+        let text = Self {
+            version: TEXT_VERSION,
+            text: compound::render(&syntax)?,
+            primitive_reference: None,
+            adapter_reference: None,
+            vector_clone_trap: None,
+            package_references: Vec::new(),
+            scalar_signature: Some(signature),
+            scalar_references: Vec::new(),
+            record_field_type: None,
+            record_constructor_type_hash: Some(type_hash),
+        };
+        let body = text.record_constructor_body()?
+            .ok_or_else(|| invalid("missing named record constructor"))?;
+        Ok((text, body))
+    }
+
+    fn record_constructor_body(&self) -> Result<Option<AstEnvelope>> {
+        let Some(type_hash) = &self.record_constructor_type_hash else { return Ok(None); };
+        if self.version != TEXT_VERSION || self.primitive_reference.is_some() || self.adapter_reference.is_some()
+            || self.vector_clone_trap.is_some() || self.record_field_type.is_some()
+            || !self.package_references.is_empty() || !self.scalar_references.is_empty()
+        {
+            return Err(invalid("invalid named record constructor metadata"));
+        }
+        let signature = self.scalar_signature.as_deref()
+            .ok_or_else(|| invalid("missing named record constructor signature"))?;
+        let syntax = compound::parse(&self.text)?;
+        compound::check_canonical(&syntax, &self.text)?;
+        Ok(Some(record_constructor::body(&syntax, signature, type_hash)?))
     }
 
     fn record_projection_syntax(&self) -> Result<syn::Block> {
@@ -668,6 +715,7 @@ impl NamedFunctionText {
         Ok(Self {
             version: TEXT_VERSION,
             record_field_type: None,
+            record_constructor_type_hash: None,
             text: compound::render(&syntax)?,
             primitive_reference: None,
             adapter_reference: None,
@@ -710,6 +758,7 @@ impl NamedFunctionText {
         Ok(Self {
             version: TEXT_VERSION,
             record_field_type: None,
+            record_constructor_type_hash: None,
             text: compound::render(&syntax).map_err(unsupported)?,
             primitive_reference: None,
             adapter_reference: None,
@@ -762,6 +811,7 @@ impl NamedFunctionText {
         Ok(Self {
             version: TEXT_VERSION,
             record_field_type: None,
+            record_constructor_type_hash: None,
             text,
             primitive_reference: None,
             adapter_reference: None,
@@ -812,6 +862,7 @@ impl NamedFunctionText {
         Ok(Some(Self {
             version: TEXT_VERSION,
             record_field_type: None,
+            record_constructor_type_hash: None,
             text: parsed.render(),
             primitive_reference: None,
             adapter_reference: None,
@@ -842,6 +893,7 @@ impl NamedFunctionText {
         Ok(Self {
             version: TEXT_VERSION,
             record_field_type: None,
+            record_constructor_type_hash: None,
             text: form.render(&names)?,
             primitive_reference: None,
             adapter_reference: None,
@@ -1074,6 +1126,7 @@ impl NamedFunctionText {
         let text = Self {
             version: TEXT_VERSION,
             record_field_type: None,
+            record_constructor_type_hash: None,
             text: SYSCALL_TAIL.to_owned(),
             primitive_reference: Some(reference.into()),
             adapter_reference: None,
@@ -1104,6 +1157,7 @@ impl NamedFunctionText {
         Ok(Self {
             version: TEXT_VERSION,
             record_field_type: None,
+            record_constructor_type_hash: None,
             text: format!("extern \"C\" from {library} using {policy} symbol {symbol};"),
             primitive_reference: None,
             adapter_reference: None,
@@ -1166,6 +1220,7 @@ impl NamedFunctionText {
         Ok(Self {
             version: TEXT_VERSION,
             record_field_type: None,
+            record_constructor_type_hash: None,
             text: tail.render_byte_transfer()?,
             primitive_reference: None,
             adapter_reference: Some(reference),
@@ -1197,6 +1252,9 @@ impl NamedFunctionText {
     }
 
     pub(crate) fn project(&self, contract: &str) -> Result<Value> {
+        if let Some(record) = self.record_constructor_body()? {
+            return Ok(serde_json::to_value(record)?);
+        }
         if let Some(field) = self.record_projection_body()? {
             return Ok(serde_json::to_value(field)?);
         }
@@ -1280,6 +1338,13 @@ impl NamedFunctionText {
     }
 
     pub(crate) fn check_signature(&self, signature: &FunctionSignature) -> Result<()> {
+        if self.record_constructor_type_hash.is_some() {
+            if self.scalar_signature.as_deref() != Some(&crate::function_signature_text(&signature.typed)?) {
+                return Err(invalid("named record constructor disagrees with its exact signature"));
+            }
+            self.record_constructor_body()?;
+            return Ok(());
+        }
         if let Some(reference) = &self.record_field_type {
             let syntax = self.record_projection_syntax()?;
             if syntax.stmts.len() > 2 {

@@ -135,6 +135,27 @@ fn expr(expr_: &Expr) -> Result<String> {
             };
             Ok(format!("{}.{member}", expr(&value.base)?))
         }
+        Expr::Struct(value) if value.attrs.is_empty() && value.qself.is_none() && value.rest.is_none() => {
+            let fields = value.fields.iter().map(|field| {
+                let syn::Member::Named(member) = &field.member else {
+                    return Err(invalid("expected a named record initializer"));
+                };
+                if !field.attrs.is_empty() || field.colon_token.is_none() {
+                    return Err(invalid("expected an explicit record initializer"));
+                }
+                Ok(format!("{member}: {}", expr(&field.expr)?))
+            }).collect::<Result<Vec<_>>>()?;
+            Ok(format!("{} {{ {} }}", name(&value.path)?, fields.join(", ")))
+        }
+        Expr::Cast(value) if value.attrs.is_empty() => {
+            let Type::Path(ty) = value.ty.as_ref() else {
+                return Err(invalid("expected a named cast type"));
+            };
+            if ty.qself.is_some() {
+                return Err(invalid("expected a named cast type"));
+            }
+            Ok(format!("{} as {}", expr(&value.expr)?, name(&ty.path)?))
+        }
         Expr::Array(value) if value.attrs.is_empty() => {
             let elements = value.elems.iter().map(expr).collect::<Result<Vec<_>>>()?;
             Ok(format!("[{}]", elements.join(", ")))
@@ -157,6 +178,8 @@ fn expr(expr_: &Expr) -> Result<String> {
             let operator = match value.op {
                 BinOp::Add(_) => "+",
                 BinOp::Sub(_) => "-",
+                BinOp::Mul(_) => "*",
+                BinOp::Div(_) => "/",
                 BinOp::And(_) => "&&",
                 BinOp::Or(_) => "||",
                 BinOp::Lt(_) => "<",

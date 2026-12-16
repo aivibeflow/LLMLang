@@ -169,6 +169,11 @@ fn fields(predicate: &Value) -> Result<Option<BTreeMap<String, Expr>>> {
     Ok(Some(fields))
 }
 
+pub(super) fn is_record_result(rule: &Value) -> bool {
+    rule["kind"] == "ensures" && rule["predicate"].as_str()
+        .is_some_and(|source| source.trim_start().starts_with("record_result("))
+}
+
 pub(super) fn job(
     package: &Package,
     implementation: &str,
@@ -209,13 +214,24 @@ pub(super) fn job(
     {
         return Ok(None);
     }
-    let Some(block) = function["canonical_body"]
-        .as_str()
+    let named = function["named_text"]["record_constructor_type_hash"].is_string();
+    if named {
+        super::structural_result::checked_row(package, function)?;
+    }
+    let source = if named { &function["named_text"]["text"] } else { &function["canonical_body"] };
+    let Some(block) = source.as_str()
         .and_then(|text| syn::parse_str::<Block>(text).ok())
     else {
         return Ok(None);
     };
-    let [Stmt::Expr(Expr::Struct(literal), None)] = block.stmts.as_slice() else {
+    let literal = if named {
+        llmlang_spg::named_function_text::record_constructor_literal(&block)
+    } else if let [Stmt::Expr(Expr::Struct(literal), None)] = block.stmts.as_slice() {
+        Some(literal)
+    } else {
+        None
+    };
+    let Some(literal) = literal else {
         return Ok(None);
     };
     if literal.qself.is_some()
