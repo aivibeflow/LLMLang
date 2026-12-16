@@ -10,6 +10,10 @@ use std::collections::{BTreeMap, BTreeSet};
 
 pub mod syscall_adapter;
 pub mod prefix_rewrite;
+pub(crate) mod source_rewrite;
+pub(crate) mod link_join;
+pub(crate) mod link_validator;
+pub(crate) mod row_projector;
 pub(crate) mod direct_call;
 pub use direct_call::{
     DirectCallSignature, BOOTSTRAP_BYTE_ORDER, BOOTSTRAP_GUARD_OPERANDS,
@@ -2086,7 +2090,7 @@ pub struct LoopMeasure {
 /// lower. For the latter, counter and bound identify those two endpoints.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
-pub enum LoopDirection { IncrementToBound, ShrinkMidpointInterval }
+pub enum LoopDirection { IncrementToBound, ShrinkMidpointInterval, ConsumeByteWindow }
 
 /// Inclusive endpoints of one byte interval. The pattern retains its
 /// alternatives in authored order.
@@ -2109,6 +2113,7 @@ pub enum Pattern {
     Binding { id: u32 },
     Wildcard,
     ByteRanges { ranges: Vec<ByteRange> },
+    ByteString { bytes: Vec<u8>, length: u64 },
     Some { payload: Box<Pattern> },
     None,
     Ok { payload: Box<Pattern> },
@@ -2628,6 +2633,9 @@ struct BindingIds {
     exclusive_guard_arrays: BTreeSet<u32>,
     viewed_guard_arrays: BTreeSet<u32>,
     rebound_sequences: BTreeSet<u32>,
+    checked_source_rewrite: bool,
+    checked_link_join: bool,
+    checked_link_validator: bool,
 }
 
 impl BindingIds {
@@ -4128,6 +4136,8 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
                             role: BorrowRole::Shared,
                         })
                     }
+                    Expression::RangeSlice { .. } | Expression::Index { .. }
+                        if next.checked_source_rewrite || next.checked_link_join || next.checked_link_validator => expr_type(arg, active, next),
                     Expression::ByteString { .. } => Err(invalid("byte string length mismatch")),
                     _ => Err(invalid("expected a binding or a complete byte string")),
                 }).collect::<Result<Vec<_>>>()?;
@@ -4248,6 +4258,9 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
                 && matches!((left.as_ref(), right.as_ref()),
                     (Expression::RangeSlice { .. }, Expression::Binding { .. })
                     | (Expression::Binding { .. }, Expression::RangeSlice { .. }));
+            let range_equality = range_equality || (next.checked_link_join
+                && matches!(operator, Comparison::Equal | Comparison::NotEqual)
+                && matches!((left.as_ref(), right.as_ref()), (Expression::RangeSlice { .. }, Expression::RangeSlice { .. })));
             let left = expr_type(left, active, next)?;
             let right = expr_type(right, active, next)?;
             if range_equality && left == right && direct_call::shared_bytes(&left) {
@@ -4584,8 +4597,14 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
                 BodyType::Sequence { element, role } => {
                     Ok(BodyType::Sequence { element, role })
                 }
-                array if shared_byte_table(&array) => {
+                array if shared_byte_table(&array) && !next.checked_link_join => {
                     Err(invalid("a shared byte table cannot be reborrowed as a sequence"))
+                }
+                BodyType::Owner { element, kind: OwnerKind::Vector, borrow: OwnerBorrow::Owned }
+                    if next.checked_link_join
+                        && matches!(base.as_ref(), Expression::Binding { id } if next.original_vector(id)) =>
+                {
+                    Ok(BodyType::Sequence { element, role: BorrowRole::Shared })
                 }
                 BodyType::Array { element, .. } => {
                     if let Expression::Binding { id } = base.as_ref() {
@@ -6141,7 +6160,7 @@ impl ClosureBindingScan {
             Pattern::Some { payload }
             | Pattern::Ok { payload }
             | Pattern::Err { payload } => self.pattern(payload),
-            Pattern::Wildcard | Pattern::None | Pattern::ByteRanges { .. } => {}
+            Pattern::Wildcard | Pattern::None | Pattern::ByteRanges { .. } | Pattern::ByteString { .. } => {}
         }
     }
 
@@ -6511,6 +6530,14 @@ fn check_pattern(
             }
             Ok(Vec::new())
         }
+        Pattern::ByteString { bytes, length } => {
+            if !next.checked_link_validator || !direct_call::shared_bytes(expected)
+                || bytes.len() as u64 != *length
+            {
+                return Err(invalid("byte string patterns require exact lengths in the closed validator"));
+            }
+            Ok(Vec::new())
+        }
         Pattern::Binding { id } => {
             if *id != next_id(next)? {
                 return Err(invalid("noncanonical pattern binding identifier"));
@@ -6555,7 +6582,7 @@ fn pattern_arm_kind(pattern: &Pattern) -> Option<&'static str> {
         Pattern::None => Some("none"),
         Pattern::Ok { .. } => Some("ok"),
         Pattern::Err { .. } => Some("err"),
-        Pattern::Wildcard | Pattern::Binding { .. } | Pattern::ByteRanges { .. } => None,
+        Pattern::Wildcard | Pattern::Binding { .. } | Pattern::ByteRanges { .. } | Pattern::ByteString { .. } => None,
     }
 }
 
@@ -6918,7 +6945,10 @@ fn validate_block(
                     && temporary.is_none()
                     && arms.iter().any(|arm| matches!(arm.pattern, Pattern::ByteRanges { .. }))
                     && arms.iter().all(|arm| matches!(arm.pattern, Pattern::ByteRanges { .. } | Pattern::Wildcard));
-                if !byte_match && !matches!(scrutinee_type, BodyType::Option(_) | BodyType::Result(_, _)) {
+                let byte_string_match = next.checked_link_validator
+                    && direct_call::shared_bytes(&scrutinee_type) && temporary.is_none()
+                    && arms.iter().all(|arm| matches!(arm.pattern, Pattern::ByteString { .. } | Pattern::Wildcard));
+                if !byte_match && !byte_string_match && !matches!(scrutinee_type, BodyType::Option(_) | BodyType::Result(_, _)) {
                     return Err(invalid(
                         "match requires an option or result scrutinee; matches over other types fail closed",
                     ));
@@ -7044,7 +7074,9 @@ fn validate_block(
                 // and must match the stored measure exactly: the counter,
                 // the bound and the direction are identity fields the wire
                 // cannot disconnect from the shape they commit to.
-                if &loop_measure(condition, body)? != measure
+                if !(measure.direction == LoopDirection::ConsumeByteWindow
+                    && (next.checked_source_rewrite || next.checked_link_validator))
+                    && &loop_measure(condition, body)? != measure
                 {
                     return Err(invalid("loop measure does not match its condition and body"));
                 }
@@ -7354,7 +7386,12 @@ impl ScalarBody {
             return Err(invalid("a shared byte table cannot cross a function boundary"));
         }
         check_body_type_variables(&self.parameters, &self.result, &self.statements)?;
-        let mut next = BindingIds::default();
+        let mut next = BindingIds {
+            checked_source_rewrite: source_rewrite::checked_body(self),
+            checked_link_join: link_join::checked_body(self),
+            checked_link_validator: link_validator::checked_body(self),
+            ..BindingIds::default()
+        };
         let mut active = BTreeMap::new();
         for ty in &self.parameters { active.insert(next_id(&mut next)?, ty.clone()); }
         if !validate_block(&self.statements, &mut active, &mut next, &self.result, None, &mut 0, false)?

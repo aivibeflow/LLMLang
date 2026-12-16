@@ -1,22 +1,57 @@
 //! Exact graph admission and lowering for the bootstrap byte emitters.
 use super::{native, obligations::ResolvedCall, token_guard, validation, Package, Result};
 use llmlang_spg::{
-    canonical_ast::PackageCall,
-    named_function_text::{NamedFunctionText, OFFSET_EMITTER_SIGNATURE},
+    canonical_ast::{DirectCall, PackageCall},
+    named_function_text::{
+        LinkJoin, LinkValidator, NamedFunctionText, SourceRewrite, LINK_JOIN_SIGNATURE,
+        OFFSET_EMITTER_SIGNATURE, ROW_PROJECTOR_SIGNATURE,
+    },
     semantic_identity::SemanticFunction,
     FunctionSignature,
 };
 use serde_json::Value;
 
+pub(super) enum Emitter {
+    Token {
+        direct: [ResolvedCall; 2],
+        read: bool,
+    },
+    Rewrite(SourceRewrite),
+    RowProjector(Vec<ResolvedCall>),
+    LinkJoin {
+        join: LinkJoin,
+        direct: [ResolvedCall; 2],
+    },
+    LinkValidator {
+        validator: LinkValidator,
+        direct: [ResolvedCall; 2],
+    },
+}
+
+impl Emitter {
+    pub(super) fn direct(&self) -> &[ResolvedCall] {
+        match self {
+            Self::Token { direct, .. }
+            | Self::LinkJoin { direct, .. }
+            | Self::LinkValidator { direct, .. } => direct,
+            Self::Rewrite(_) => &[],
+            Self::RowProjector(direct) => direct,
+        }
+    }
+}
+
 pub(super) struct Calls {
-    pub direct: [ResolvedCall; 2],
+    pub emitter: Emitter,
     pub vectors: [PackageCall; 2],
-    pub read: bool,
 }
 
 pub(super) fn signature(signature: &FunctionSignature) -> bool {
-    llmlang_spg::function_signature_text(&signature.typed)
-        .is_ok_and(|text| text == OFFSET_EMITTER_SIGNATURE)
+    llmlang_spg::function_signature_text(&signature.typed).is_ok_and(|text| {
+        matches!(
+            text.as_str(),
+            OFFSET_EMITTER_SIGNATURE | LINK_JOIN_SIGNATURE | ROW_PROJECTOR_SIGNATURE
+        )
+    })
 }
 
 pub(super) fn check(
@@ -25,6 +60,44 @@ pub(super) fn check(
     provided: &str,
     text: &NamedFunctionText,
 ) -> Result<Calls> {
+    let vectors: [PackageCall; 2] = text
+        .package_references
+        .clone()
+        .try_into()
+        .map_err(|_| validation("bootstrap emitter requires exactly two vector references"))?;
+    if let Some(direct) = text.row_projector_calls().map_err(validation)? {
+        return Ok(Calls {
+            emitter: Emitter::RowProjector(super::bootstrap_row_projector::resolve(
+                package, provided, direct,
+            )?),
+            vectors,
+        });
+    }
+    if let Some(rewrite) = text.source_rewrite().map_err(validation)? {
+        super::unified_source::check_prefix_rewrite_contract(package, provided)?;
+        return Ok(Calls {
+            emitter: Emitter::Rewrite(rewrite),
+            vectors,
+        });
+    }
+    if let Some((join, direct)) = text.link_join().map_err(validation)? {
+        return Ok(Calls {
+            emitter: Emitter::LinkJoin {
+                join,
+                direct: resolve_link_providers(package, provided, direct)?,
+            },
+            vectors,
+        });
+    }
+    if let Some((validator, direct)) = text.link_validator().map_err(validation)? {
+        return Ok(Calls {
+            emitter: Emitter::LinkValidator {
+                validator,
+                direct: resolve_link_providers(package, provided, direct)?,
+            },
+            vectors,
+        });
+    }
     let [scanner, decimal] = text.emitter_calls(signature).map_err(validation)?;
     let scanner = token_guard::resolve(package, provided, &scanner)?;
     let row = package.tables["functions"]
@@ -50,16 +123,41 @@ pub(super) fn check(
         required_contract_hash: decimal.required_contract_hash,
         binding: None,
     };
-    let vectors: [PackageCall; 2] = text
-        .package_references
-        .clone()
-        .try_into()
-        .map_err(|_| validation("bootstrap emitter requires exactly two vector references"))?;
     Ok(Calls {
-        direct: [scanner, decimal],
+        emitter: Emitter::Token {
+            direct: [scanner, decimal],
+            read: text.is_read_emitter(),
+        },
         vectors,
-        read: text.is_read_emitter(),
     })
+}
+
+fn resolve_link_providers(
+    package: &Package,
+    provided: &str,
+    [scanner, quoted]: [DirectCall; 2],
+) -> Result<[ResolvedCall; 2]> {
+    let scanner = token_guard::resolve(package, provided, &scanner)?;
+    let row = package.tables["functions"]
+        .get(&quoted.impl_hash)
+        .ok_or_else(|| validation("missing exact quoted pin reader"))?;
+    native::check_direct_target(row)?;
+    if row["provided_contract_hash"] != quoted.required_contract_hash
+        || quoted.required_contract_hash != scanner.required_contract_hash
+        || token_guard::quoted_call(package, row)? != Some(scanner.clone())
+    {
+        return Err(validation(
+            "link emitter requires the exact quoted reader and its selected scanner",
+        ));
+    }
+    Ok([
+        scanner,
+        ResolvedCall {
+            callee_impl_hash: quoted.impl_hash,
+            required_contract_hash: quoted.required_contract_hash,
+            binding: None,
+        },
+    ])
 }
 
 pub(super) fn row_calls(
@@ -85,23 +183,49 @@ pub(super) fn row_calls(
 
 pub(super) fn lower(
     signature: &FunctionSignature,
-    direct: &[ResolvedCall; 2],
+    emitter: &Emitter,
     vectors: &[ResolvedCall; 2],
-    read: bool,
 ) -> Result<syn::Block> {
+    if let Emitter::RowProjector(direct) = emitter {
+        return super::bootstrap_row_projector::lower(signature, direct, vectors);
+    }
     let input: syn::Ident = syn::parse_str(
         signature.typed["parameters"][0]["name"]
             .as_str()
             .ok_or_else(|| validation("missing bootstrap emitter input"))?,
     )
     .map_err(validation)?;
+    if let Emitter::Rewrite(rewrite) = emitter {
+        return lower_rewrite(input, rewrite, vectors);
+    }
+    if let Emitter::LinkJoin { join, direct } = emitter {
+        let links: syn::Ident = syn::parse_str(
+            signature.typed["parameters"][1]["name"]
+                .as_str()
+                .ok_or_else(|| validation("missing link join dependency bytes"))?,
+        )
+        .map_err(validation)?;
+        return lower_link_join(input, links, join, direct, vectors);
+    }
+    if let Emitter::LinkValidator { validator, direct } = emitter {
+        let links: syn::Ident = syn::parse_str(
+            signature.typed["parameters"][1]["name"]
+                .as_str()
+                .ok_or_else(|| validation("missing link validator dependency bytes"))?,
+        )
+        .map_err(validation)?;
+        return lower_link_validator(input, links, validator, direct, vectors);
+    }
+    let Emitter::Token { direct, read } = emitter else {
+        unreachable!("token emitter")
+    };
     let [scan, decimal] = direct
         .each_ref()
         .map(|call| native::source_symbol(&call.callee_impl_hash));
     let [clone, append] = vectors
         .each_ref()
         .map(|call| native::source_symbol(&call.callee_impl_hash));
-    if read {
+    if *read {
         let table = llmlang_spg::named_function_text::read_emitter_tokens();
         let table_length = table.len();
         let tokens = table
@@ -197,5 +321,218 @@ pub(super) fn lower(
         #append::<u8>(&mut __frame, &[b'c', __stride[0], __stride[1], __stride[2], __stride[3]]);
         #append::<u8>(&mut __frame, b"*\x00\x0c\x00\x00+\x0b\x0d\x00\x00");
         Ok(__frame)
+    }))
+}
+
+fn lower_rewrite(
+    input: syn::Ident,
+    rewrite: &SourceRewrite,
+    vectors: &[ResolvedCall; 2],
+) -> Result<syn::Block> {
+    let [clone, append] = vectors
+        .each_ref()
+        .map(|call| native::source_symbol(&call.callee_impl_hash));
+    let literal = |bytes: &[u8]| syn::LitByteStr::new(bytes, proc_macro2::Span::call_site());
+    let expected = literal(&rewrite.input);
+    let prefix = literal(&rewrite.prefix);
+    let count = rewrite.operands.len();
+    let operands = rewrite.operands.iter().map(|item| literal(item));
+    let replacements = rewrite.replacements.iter().map(|item| literal(item));
+    let quote_walk = rewrite.preserve_quotes.then(|| {
+        quote::quote! {
+            let quote = source[cursor];
+            if quote == b'"' || quote == b'\'' {
+                cursor += 1;
+                while cursor < limit && source[cursor] != quote {
+                    if source[cursor] == b'\\' {
+                        cursor += 1;
+                        if cursor == limit { return Ok(#clone::<u8>(b"")); }
+                    }
+                    cursor += 1;
+                }
+                if cursor == limit { return Ok(#clone::<u8>(b"")); }
+                cursor += 1;
+                continue;
+            }
+        }
+    });
+    Ok(syn::parse_quote!({
+        let source = #input;
+        if source != #expected { return Ok(#clone::<u8>(b"")); }
+        let operands: [&[u8]; #count] = [#(&#operands[..]),*];
+        let replacements: [&[u8]; #count] = [#(&#replacements[..]),*];
+        let mut output = #clone::<u8>(#prefix);
+        let limit = source.len();
+        let mut cursor = 0_usize;
+        let mut unchanged = 0_usize;
+        while cursor < limit {
+            #quote_walk
+            let mut slot = 0_usize;
+            while slot < #count {
+                let operand = operands[slot];
+                let width = operand.len();
+                if width <= limit - cursor && &source[cursor..cursor + width] == operand {
+                    #append::<u8>(&mut output, &source[unchanged..cursor]);
+                    #append::<u8>(&mut output, replacements[slot]);
+                    cursor += width;
+                    unchanged = cursor;
+                    break;
+                }
+                slot += 1;
+            }
+            if slot == #count { cursor += 1; }
+        }
+        #append::<u8>(&mut output, &source[unchanged..]);
+        Ok(output)
+    }))
+}
+
+fn lower_link_join(
+    input: syn::Ident,
+    links: syn::Ident,
+    join: &LinkJoin,
+    direct: &[ResolvedCall; 2],
+    vectors: &[ResolvedCall; 2],
+) -> Result<syn::Block> {
+    let [scan, quoted] = direct
+        .each_ref()
+        .map(|call| native::source_symbol(&call.callee_impl_hash));
+    let [clone, append] = vectors
+        .each_ref()
+        .map(|call| native::source_symbol(&call.callee_impl_hash));
+    let literal = |bytes: &[u8]| syn::LitByteStr::new(bytes, proc_macro2::Span::call_site());
+    let [prefix, before_read, before_end, suffix] = join.chunks.each_ref().map(|x| literal(x));
+    let count = join.tokens.len();
+    let tokens = join.tokens.iter().map(|item| literal(item));
+    Ok(syn::parse_quote!({
+        let (input, links) = (#input, #links);
+        if links.len() != 256 || links[..64] == links[128..192] {
+            return Ok(#clone::<u8>(b""));
+        }
+        for &byte in links {
+            match byte {
+                b'0'..=b'9' | b'a'..=b'f' => (),
+                _ => return Ok(#clone::<u8>(b"")),
+            }
+        }
+        let tokens: [&[u8]; #count] = [#(&#tokens[..]),*];
+        let length = input.len() as u64;
+        let mut at = 0_u64;
+        for &expected in &tokens {
+            at = if expected == b"<offset implementation>" {
+                #quoted(input, at, &links[..64])?
+            } else if expected == b"<offset contract>" {
+                #quoted(input, at, &links[64..128])?
+            } else if expected == b"<read implementation>" {
+                #quoted(input, at, &links[128..192])?
+            } else if expected == b"<read contract>" {
+                #quoted(input, at, &links[192..256])?
+            } else {
+                #scan(input, at, expected)?
+            };
+            if at > length {
+                return Ok(#clone::<u8>(b""));
+            }
+        }
+        if at != length {
+            return Ok(#clone::<u8>(b""));
+        }
+        let mut offset_name = #clone::<u8>(b"pinned_");
+        #append::<u8>(&mut offset_name, &links[..64]);
+        #append::<u8>(&mut offset_name, b"_");
+        #append::<u8>(&mut offset_name, &links[64..128]);
+        let mut read_name = #clone::<u8>(b"pinned_");
+        #append::<u8>(&mut read_name, &links[128..192]);
+        #append::<u8>(&mut read_name, b"_");
+        #append::<u8>(&mut read_name, &links[192..256]);
+        let mut output = #clone::<u8>(#prefix);
+        #append::<u8>(&mut output, &offset_name[..]);
+        #append::<u8>(&mut output, #before_read);
+        #append::<u8>(&mut output, &read_name[..]);
+        #append::<u8>(&mut output, #before_end);
+        #append::<u8>(&mut output, &read_name[..]);
+        #append::<u8>(&mut output, #suffix);
+        Ok(output)
+    }))
+}
+
+fn lower_link_validator(
+    input: syn::Ident,
+    links: syn::Ident,
+    validator: &LinkValidator,
+    direct: &[ResolvedCall; 2],
+    vectors: &[ResolvedCall; 2],
+) -> Result<syn::Block> {
+    let [scan, quoted] = direct
+        .each_ref()
+        .map(|call| native::source_symbol(&call.callee_impl_hash));
+    let [clone, append] = vectors
+        .each_ref()
+        .map(|call| native::source_symbol(&call.callee_impl_hash));
+    let literal = |bytes: &[u8]| syn::LitByteStr::new(bytes, proc_macro2::Span::call_site());
+    let heads = validator.heads.iter().map(|bytes| literal(bytes));
+    let tails = validator.tails.iter().map(|bytes| literal(bytes));
+    let shape = literal(&validator.shape);
+    Ok(syn::parse_quote!({
+        let (input, links) = (#input, #links);
+        if links.len() != 512 { return Ok(#clone::<u8>(b"")); }
+        for &byte in links {
+            match byte {
+                b'0'..=b'9' | b'a'..=b'f' => (),
+                _ => return Ok(#clone::<u8>(b"")),
+            }
+        }
+        let mut output = #clone::<u8>(b"mod slice { pub fn len(input: &[u8]) -> usize { input.len() } }\n");
+        let heads: [&[u8]; 4] = [#(&#heads[..]),*];
+        let tails: [&[u8]; 4] = [#(&#tails[..]),*];
+        let mut slot = 0_usize;
+        while slot < 4 {
+            let start = slot * 128;
+            #append::<u8>(&mut output, heads[slot]);
+            #append::<u8>(&mut output, b"pinned_");
+            #append::<u8>(&mut output, &links[start..start + 64]);
+            #append::<u8>(&mut output, b"_");
+            #append::<u8>(&mut output, &links[start + 64..start + 128]);
+            #append::<u8>(&mut output, tails[slot]);
+            slot += 1;
+        }
+        #append::<u8>(&mut output, b"pub fn validate(input: &[u8], callee_arity: u8) -> bool ");
+        let shape = #shape;
+        let length = input.len() as u64;
+        let mut source = 0_u64;
+        let mut at = 0_usize;
+        while at < shape.len() {
+            let start = at;
+            while at < shape.len() && shape[at] != b' ' {
+                at += 1;
+            }
+            let token = &shape[start..at];
+            at += 1;
+            let slot = match token {
+                b"@capacity" => 0, b"@span" => 1, b"@offset" => 2, b"@read" => 3, _ => 4,
+            };
+            if slot < 4 {
+                let pin = slot * 128;
+                source = #scan(input, source, b"call")?;
+                source = #scan(input, source, b"(")?;
+                source = #quoted(input, source, &links[pin..pin + 64])?;
+                source = #scan(input, source, b",")?;
+                source = #quoted(input, source, &links[pin + 64..pin + 128])?;
+                source = #scan(input, source, b",")?;
+                #append::<u8>(&mut output, &token[1..]);
+                #append::<u8>(&mut output, b"(");
+            } else {
+                source = #scan(input, source, token)?;
+                let lowered = match token {
+                    b"USize" => &b"usize"[..], b"U8" => &b"u8"[..], b"I32" => &b"i32"[..], _ => token,
+                };
+                #append::<u8>(&mut output, lowered);
+            }
+            if source > length { return Ok(#clone::<u8>(b"")); }
+            let spacing = if matches!(token, b";" | b"{" | b"}" | b",") { b"\n" } else { b" " };
+            #append::<u8>(&mut output, spacing);
+        }
+        if #scan(input, source, b"")? != length { return Ok(#clone::<u8>(b"")); }
+        Ok(output)
     }))
 }

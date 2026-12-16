@@ -26,6 +26,37 @@ The fixed-width USize shift increment admits the existing `word_shift` node for 
 
 **G — the allocation-owner family is closed and byte-owned (increment 2, owner decision, 2026-12-12).** `BodyType::Owner { element, kind, borrow }` with `OwnerKind { Allocation, Vector }` and the borrow modes owned/exclusive/shared; the wire spellings are `Allocation<U8>` and `Vector<U8>` for the owned surface and `&mut {spelling}` for the exclusive owner borrow (the append and push parameter surface). Owner elements must be bytes in this increment — non-byte owner elements fail closed — and the `ByteVec` collapse spelling decodes to the owned `Vector<U8>` exactly like the byte-slice spellings. The shared borrow mode exists only as the derived element surface of a shared traversal and has no parameter spelling. The admitted operations are exactly `values` (fatal-on-failure reservation, typed by its binding context like the `ok`/`err` constructors), `try_values` (optional reservation), `push` (moves a byte into the next slot; the result is the honest `Result<Unit, element>` — a unit ok because the ABI carries no value, and the element err returning ownership to the caller), `pop` (the element as an option), `len` and `capacity` (shared reads), and `into_values` (consumes an owned allocation into the owned vector). The allocation push uses Unit only as a sum payload. The separate standalone whole-block SIMD stores complete with Unit after one verified exclusive store. Unit bindings, parameters and explicit construction fail closed.
 
+### Closed bootstrap byte-window consumers
+
+The named bootstrap source rewrites and validator renderer use the
+`consume_byte_window` loop direction with a USize cursor and an
+immutable byte limit in the measure. Admission re-derives the
+complete named algorithm before accepting this direction. Each
+continuing rewrite path advances by one byte, a checked nonempty
+operand width, or a checked quoted window. The validator's inner
+loop advances to a space delimiter or the end of its literal
+shape. Its outer loop advances past that position, using
+`length + 1` as the termination bound to account for a terminal
+token without a trailing space. No existing loop direction changes meaning.
+
+The validator's ordered match on a shared byte view uses
+`byte_string` arm patterns with exact bytes and length and one
+final wildcard. It compares a single evaluated view and executes
+the first matching arm. The link join copies descriptors from its
+immutable local table through a shared traversal. Those
+descriptors lend shared byte slices to the pinned scanner and
+quoted reader. Its two separately owned names only lend bounded
+shared views to the output vector. Verification precedes the one
+owned return.
+
+The row projector checks the exact length-field provider before
+forming eight ordered ranges from the borrowed frame. The prior
+field's end is the next field's start, and an out-of-frame end
+rejects before any related field view. Its Linux-scoped dispatch
+also requires each scoped callee's exact local binding. This
+qualification applies to the closed projector graph; ordinary
+direct calls keep the portable-callee rule.
+
 ## Nodes and rules
 
 ### Types

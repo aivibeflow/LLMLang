@@ -2219,6 +2219,24 @@ ImplHash = Hash(FunctionSignatureHash, BodyHash, ProvidedContractHash, arch, os)
 
 Preserve ADR-050 portable versus restricted encoding distinctions in the new versioned, domain-separated codec. Declared arch/os remain in FUNCTIONS and ImplHash, not BodyHash merely as scope fields. Canonicalization removes trivia and normalizes bound names without altering capture, scoping, evaluation order, types, constants, ownership/effects, control flow, exact direct callee pins, external interface references or foreign declaration fields. Preserve all hash-relevant dependencies. Verify hashes by recomputation and reject collisions or unsupported codecs. Equal BodyHash alone is neither proof of behavioral equivalence nor evidence of target compatibility. An identical immutable row is an idempotent insertion. If name-preserving body text differs under the same ImplHash, preserve the existing row. Different scopes, signatures or contracts may yield distinct ImplHashes with the same BodyHash. Preserve historical identities and target restrictions during migration.
 
+The provisional bootstrap byte-window consumers preserve
+`consume_byte_window` measures in the semantic projection. The
+reader re-derives progress and bounds from the complete source
+rewrite or validator-renderer shape. The validator's ordered
+shared-byte match stores each `byte_string` pattern's bytes and
+length. Its final wildcard defines the fallback. Long byte
+literals retain their exact payload under the record size limit
+while named LLMLang text is deterministically reprinted.
+
+The checked link join traverses its immutable shared-view table
+in source order and retains the exact scanner and quoted-reader
+requirements. The row projector authenticates the field reader,
+bounds each field borrow against the input and checks the exact
+scoped local bindings for its Linux dispatch. The return moves
+the produced byte vector. This closed path leaves generic
+byte-pattern matching and arbitrary scoped direct calls outside
+admission.
+
 The candidate float body projection distinguishes unary Boolean
 negation (`logical_not`) from fixed-width complement (`bitwise_not`).
 The latter evaluates its operand once, inverts the bits of a fixed-width

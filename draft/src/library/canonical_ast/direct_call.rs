@@ -12,6 +12,11 @@ use std::collections::BTreeMap;
 /// The historical length-field call accepted by the linked U018 reader.
 pub const BOOTSTRAP_LENGTH_FIELD: &str =
     "d74cc35d3f9fd456f7b22395c5c273a73a082250aef8b1162da4ff2199bb75bc";
+const ACTIVE_BOOTSTRAP_LENGTH_FIELD: &str =
+    "bbfb4499c22449c9ec2f20b8f6e98608aec26163eb2052c6d04403e51f582c74";
+const ACTIVE_BOOTSTRAP_GUARD_OPERANDS: &str =
+    "66c2af40bde20f3b669ee7c82f11f90f7fabaee2858140f66a64a5607354316b";
+
 pub const BOOTSTRAP_LENGTH_CONTRACT: &str =
     "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509";
 /// The exact signed lexicographic comparator used by the framing search.
@@ -98,7 +103,8 @@ impl DirectCallSignature {
         if argument_roles.contains(&ArgumentRole::Exclusive) {
             let (input, output, exact_kind) = match arguments {
                 [Expression::Binding { id: input }, Expression::Binding { id: output }] =>
-                    (input, output, reference.impl_hash == BOOTSTRAP_GUARD_OPERANDS),
+                    (input, output, matches!(reference.impl_hash.as_str(),
+                        BOOTSTRAP_GUARD_OPERANDS | ACTIVE_BOOTSTRAP_GUARD_OPERANDS)),
                 [Expression::Binding { id: input }, Expression::Binding { id: start }, Expression::Binding { id: output }]
                     if active.get(start) == Some(&BodyType::Scalar(ScalarType::Usize)) =>
                     // The named offset emitter resolves and checks the decimal provider
@@ -121,7 +127,7 @@ impl DirectCallSignature {
             return Ok(result.clone());
         }
         if parameters.len() == 2 && *result == BodyType::Scalar(ScalarType::Usize)
-            && (reference.impl_hash != BOOTSTRAP_LENGTH_FIELD
+            && (!matches!(reference.impl_hash.as_str(), BOOTSTRAP_LENGTH_FIELD | ACTIVE_BOOTSTRAP_LENGTH_FIELD)
                 || reference.required_contract_hash != BOOTSTRAP_LENGTH_CONTRACT)
         {
             return Err(invalid("unsupported borrowed length-field pin"));
@@ -166,6 +172,10 @@ impl DirectCallSignature {
                     *role == ArgumentRole::Shared
                         && matches!(elements.as_slice(), [Expression::Binding { id }]
                         if active.get(id) == Some(&BodyType::Scalar(ScalarType::U8)))
+                }
+                Expression::RangeSlice { .. } if (ids.checked_link_join || ids.checked_link_validator) && *role == ArgumentRole::Shared => {
+                    let actual = super::expr_type(argument, active, ids)?;
+                    shared_bytes(&actual) && role_compatible(ty, &actual, *role)
                 }
                 Expression::ByteString { length, bytes } => {
                     *role == ArgumentRole::Shared && *length == bytes.len() as u64

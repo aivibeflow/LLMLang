@@ -970,23 +970,43 @@ The eight direct dependencies of the original `3f6971a5` are:
 | Original ImplHash | Active ImplHash | Admission evidence or first unresolved surface |
 | --- | --- | --- |
 | `d74cc35d3f9fd456f7b22395c5c273a73a082250aef8b1162da4ff2199bb75bc` | `bbfb4499c22449c9ec2f20b8f6e98608aec26163eb2052c6d04403e51f582c74` | Named field reader. Little-endian length, checked end and short-frame refusal. |
-| `d5f79482a5e0eacb22931e917090eef116215f2824d4f10325e92df0a180bd26` | — | Open. Exact long input literal and the 13-slot operand table must reach a verified owned emitter. |
-| `abb97c4ecefe44358fc5f26f6bf903e85df2e6f6b5afb24a6fe967e334e96338` | — | Open. Exact long input literal and the four-slot operand table must reach a verified owned emitter. |
-| `460809f3182e3456dfe3dacf05f6f75cfd3cdef5c69896a7bf492441d1a4c0db` | — | Open. Link-window and token-match dispatch still need full projection and proof. Its quoted-pin reader now publishes. |
-| `b4baed718adaec96b3344f867b57e544f51b92098e15b0d15fbf5e314ac0ad06` | — | Open. Borrowed iteration over the 133-slot token table and exact link-window dispatch still need full projection and proof. Its quoted-pin reader now publishes. |
+| `d5f79482a5e0eacb22931e917090eef116215f2824d4f10325e92df0a180bd26` | `6a552ca6326529ed858430b7839e7cf0db2989ddd57dfc3e4a2848538a390221` | Named launcher rewrite. Exact 2,678-byte literal, 13 ordered operand/replacement pairs and a checked borrowed input span. |
+| `abb97c4ecefe44358fc5f26f6bf903e85df2e6f6b5afb24a6fe967e334e96338` | `2e0a55ca3459297643da6f10f0829492e1579b436d9077e7a55ec340cb261efc` | Named renderer rewrite. Exact 11,445-byte literal, four ordered pairs and the original quote/escape branch. |
+| `460809f3182e3456dfe3dacf05f6f75cfd3cdef5c69896a7bf492441d1a4c0db` | `e28257f3eeada1617ddee15adef2759b5f7ae3a7e3cfa300d44d895094132099` | Named link validator. Guarded 512-byte link table, ordered token matching, progress through the terminal token and owned output. |
+| `b4baed718adaec96b3344f867b57e544f51b92098e15b0d15fbf5e314ac0ad06` | `c9ec9c114f15bd126f6f3c26505c4fe2a40e74d66cd80076d24849786930e0cd` | Named link join. Shared destructuring of the 133-slot token table, exact link windows and owned output. |
 | `e9b8e77253a3fb88ad473a107b201143a8002ed17975c9da3c55c677e59ff7de` | `b8d905f95054bcf29a792d9da102d58adc68d169420cb6652079ab3569d4e40b` | Named offset emitter. Exact scanner, decimal reader and both proved vector specializations. |
 | `085319a7ec07a29227c9e628076f0a42bd3e182910a1d9c4c562fb846b3ee7b6` | `d370426b1d98930bc2d4e84bb99aae5c367c7298674741f313bd4cf1e2a70a49` | Named read emitter. Checked immutable 41-entry token table, USize grammar and exact scanner, decimal and vector references. |
 | `dbde2abec20c3207e4e4362d71770c61f1497a5f84acae86f177f03a94e839e9` | `66c2af40bde20f3b669ee7c82f11f90f7fabaee2858140f66a64a5607354316b` | Named operand guard. Exact scanner, four-byte exclusive destination and guarded writes. |
 
-The full projector readmits none of these bodies by name. An MCP
-authoring probe re-pins the four admitted direct dependencies against
-the same stdlib publication and reaches the root's `ByteVec` result
-gate. The field-range arithmetic and the positive-width advance for
-both literal rewrite tables have independent solver controls. The
-projector's runtime-derived field ranges still require a
-verified connection from the length-field result to the input borrow.
-The 39-byte hosted LSX has its own witness. A unified projector and a
-unified Stage 2 driven by it remain open, as do U128, U149 and U150.
+The original `3f6971a5` now publishes on Linux x86-64 as
+`0f6fef16013b0935e6f0cd3e4f325a41957f0f8c88e83fcc2d909f5376172996`
+with BodyHash `ed4ea0ec8a616d94d88901286da65666e4f2cb2bdb5a7f1ed90c364f9dec1e84`
+and VersionHash `46b4f33abfcc9dcdd251ca83334cd2934097f4f885a12dc3288ad3200e0608a4`.
+Its proof records all eight call-compatibility edges. Six Linux-scoped
+emitter calls also carry exact selected binding evidence. The field
+reader supplies checked ends for shared windows, the operand guard
+borrows a four-byte destination exclusively, and each branch either
+returns the emitter's owned vector or transfers the fresh LSX vector.
+
+The [cold MCP replay](draft/build/server/tests/unified_stdlib_vector_e2e.py)
+restores all 13 named compiler rows with exact stdlib and builtin
+versions from Git in File and SQLite stores. It checks native O0/O3
+build receipts, the independent 39-byte LSX, all truncated prefixes,
+bad fields and pins, the four rewrite and link-dispatch modes, and
+byte-for-byte comparisons against separate references. The rewrite
+inputs contain 2,678 and 11,445 bytes, with 2,343 and 10,698 emitted
+bytes respectively. The authoring control changes one byte at fixed
+length and requires a different identity. Seventeen solver queries
+cover verification and counterexamples for the literal tables,
+field windows and token loop progress.
+
+Unified Stage 2 remains open. The stock Linux launcher
+`006411aad9003952729bc9d717a10e96c6988a4e37dbd81de493d90fd37dc7c4`
+first reaches the active signature gate at `(args: LaunchArgs) -> ExitStatus`.
+It also depends on the exact `stdlib.io` stdin/read/stdout/write_all
+chain. The projector publication covers those 13 compiler rows for
+U150. The remaining launcher and compiler closure still need
+named-text authoring, proof and cold execution for U128/U149/U150.
 
 ```sh
 RUSTUP_TOOLCHAIN=1.85.1 python3 -B draft/build/server/tests/bootstrap_u149_repin_e2e.py \

@@ -1,0 +1,169 @@
+//! Named reconstruction of the two source-pinned compiler transducers.
+use crate::canonical_ast::source_rewrite::SourceRewrite;
+use crate::{invalid, Result};
+use proc_macro2::{Delimiter, Group, Literal, TokenStream, TokenTree};
+use std::collections::BTreeMap;
+
+macro_rules! rewrite_source {
+    ($quoted:literal, $count:literal, $comma:literal) => {
+        concat!(
+            r#"{
+    if __input != b"__rewrite_input" { return stdlib::to_vec(b""); }
+    let __operands = [__rewrite_operands];
+    let __lowered = [__rewrite_lowered];
+    let mut __output = stdlib::to_vec(b"__rewrite_prefix""#, $comma, r#");
+    let __limit = slice::len(__input);
+    let mut __cursor: USize = 0;
+    let mut __unchanged: USize = 0;
+    while __cursor < __limit {
+"#, $quoted, r#"
+        let mut __slot: USize = 0;
+        while __slot < "#, $count, r#" {
+            let __prefix = __operands[__slot];
+            let __width = slice::len(__prefix);
+            if __width <= __limit - __cursor && &__input[__cursor..__cursor + __width] == __prefix {
+                stdlib::extend_from_slice(__output, &__input[__unchanged..__cursor]);
+                stdlib::extend_from_slice(__output, __lowered[__slot]);
+                __cursor += __width;
+                __unchanged = __cursor;
+                break;
+            }
+            __slot += 1;
+        }
+        if __slot == "#, $count, r#" {
+            __cursor += 1;
+        }
+    }
+    stdlib::extend_from_slice(__output, &__input[__unchanged..]);
+    __output
+}"#
+        )
+    };
+}
+pub(super) const VALIDATOR: &str = rewrite_source!("", "13", "");
+pub(super) const RENDERER: &str = rewrite_source!(
+    r#"
+        let __byte = __input[__cursor];
+        if __byte == b'"' || __byte == 39 {
+            __cursor += 1;
+            while __cursor < __limit && __input[__cursor] != __byte {
+                if __input[__cursor] == b'\\' {
+                    __cursor += 1;
+                    if __cursor == __limit { return stdlib::to_vec(b""); }
+                }
+                __cursor += 1;
+            }
+            if __cursor == __limit { return stdlib::to_vec(b""); }
+            __cursor += 1;
+            continue;
+        }
+"#,
+    "4",
+    ","
+);
+
+pub(super) fn literal_marker(literal: &Literal) -> Option<&'static str> {
+    match literal.to_string().as_str() {
+        "b\"__rewrite_input\"" => Some("__rewrite_input"),
+        "b\"__rewrite_prefix\"" => Some("__rewrite_prefix"),
+        "b\"__join_chunk_0\"" => Some("__join_chunk_0"),
+        "b\"__join_chunk_1\"" => Some("__join_chunk_1"),
+        "b\"__join_chunk_2\"" => Some("__join_chunk_2"),
+        "b\"__join_chunk_3\"" => Some("__join_chunk_3"),
+        "b\"__validator_shape\"" => Some("__validator_shape"),
+        _ => None,
+    }
+}
+
+pub(super) fn group_marker(group: &Group) -> Option<&'static str> {
+    if group.delimiter() != Delimiter::Bracket {
+        return None;
+    }
+    let mut tokens = group.stream().into_iter();
+    let (Some(TokenTree::Ident(identifier)), None) = (tokens.next(), tokens.next()) else {
+        return None;
+    };
+    match identifier.to_string().as_str() {
+        "__rewrite_operands" => Some("__rewrite_operands"),
+        "__rewrite_lowered" => Some("__rewrite_lowered"),
+        "__join_tokens" => Some("__join_tokens"),
+        "__validator_heads" => Some("__validator_heads"),
+        "__validator_tails" => Some("__validator_tails"),
+        _ => None,
+    }
+}
+
+pub(super) fn bytes(source: &str) -> Result<Vec<u8>> {
+    let token: syn::LitByteStr =
+        syn::parse_str(source).map_err(|_| invalid("expected a byte literal"))?;
+    if !token.suffix().is_empty() {
+        return Err(invalid("source rewrite byte literal cannot have a suffix"));
+    }
+    let bytes = token.value();
+    if bytes.len() > crate::MAX_RECORD {
+        return Err(invalid(
+            "source rewrite byte literal exceeds the record limit",
+        ));
+    }
+    Ok(bytes)
+}
+
+pub(super) fn table(input: TokenStream) -> Result<Vec<Vec<u8>>> {
+    let mut tokens = input.into_iter();
+    let mut entries = Vec::new();
+    while let Some(token) = tokens.next() {
+        if !matches!(token, TokenTree::Punct(ref p) if p.as_char() == '&') {
+            return Err(invalid("source rewrite operands require shared byte views"));
+        }
+        let (Some(TokenTree::Literal(literal)), Some(TokenTree::Group(window))) =
+            (tokens.next(), tokens.next())
+        else {
+            return Err(invalid("expected a shared whole-literal view"));
+        };
+        let range: Vec<_> = window.stream().into_iter().collect();
+        if window.delimiter() != Delimiter::Bracket
+            || !matches!(range.as_slice(), [TokenTree::Punct(a), TokenTree::Punct(b)] if a.as_char() == '.' && b.as_char() == '.')
+        {
+            return Err(invalid(
+                "source rewrite operands require whole-literal views",
+            ));
+        }
+        entries.push(bytes(&literal.to_string())?);
+        match tokens.next() {
+            Some(TokenTree::Punct(comma)) if comma.as_char() == ',' => {}
+            None => break,
+            _ => return Err(invalid("expected a source rewrite operand separator")),
+        }
+    }
+    Ok(entries)
+}
+
+pub(super) fn render_table(table: Vec<Vec<u8>>) -> TokenStream {
+    table
+        .into_iter()
+        .flat_map(|bytes| {
+            let literal = Literal::byte_string(&bytes);
+            format!("&{literal}[..],").parse::<TokenStream>().expect("canonical table entry")
+        })
+        .collect()
+}
+
+pub(super) fn data(
+    fields: &BTreeMap<String, String>,
+    preserve_quotes: bool,
+) -> Result<SourceRewrite> {
+    let table_at = |name| {
+        table(
+            fields[name]
+                .parse()
+                .map_err(|_| invalid("invalid source rewrite operand table"))?,
+        )
+    };
+    Ok(SourceRewrite {
+        input: bytes(&fields["__rewrite_input"])?,
+        operands: table_at("__rewrite_operands")?,
+        replacements: table_at("__rewrite_lowered")?,
+        prefix: bytes(&fields["__rewrite_prefix"])?,
+        preserve_quotes,
+    })
+}

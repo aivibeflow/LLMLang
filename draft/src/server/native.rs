@@ -3578,9 +3578,17 @@ fn lower_body(
         let declaration = package.function_signature(row).map_err(validation)?;
         if let Some(calls) = super::bootstrap_byte_emitter::row_calls(package, row, &declaration)? {
             let vectors = bootstrap_vector_providers(package, row, calls.vectors, bindings, target, pending)?;
-            let body = super::bootstrap_byte_emitter::lower(&declaration, &calls.direct, &vectors, calls.read)?;
+            let body = super::bootstrap_byte_emitter::lower(&declaration, &calls.emitter, &vectors)?;
             requirements.requires_std = true;
-            return Ok((body, calls.direct.into_iter().chain(vectors).collect()));
+            let direct = if matches!(calls.emitter, super::bootstrap_byte_emitter::Emitter::RowProjector(_)) {
+                let caller = row["impl_hash"].as_str().ok_or_else(|| validation("missing row projector identity"))?;
+                let catalog = bindings.interfaces.get(caller)
+                    .ok_or_else(|| validation("missing row projector binding catalog"))?;
+                super::bootstrap_row_projector::select_bindings(package, catalog, calls.emitter.direct().iter().cloned())?
+            } else {
+                calls.emitter.direct().to_vec()
+            };
+            return Ok((body, direct.into_iter().chain(vectors).collect()));
         }
         if let Some(body) = super::unified_source::checked_owned_byte_vec(package, row)? {
             let signature = package.function_signature(row).map_err(validation)?;

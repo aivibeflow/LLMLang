@@ -277,13 +277,11 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
     }
     let declaration = package.function_signature(row).map_err(validation)?;
     if let Some(calls) = super::bootstrap_byte_emitter::row_calls(package, row, &declaration)? {
-        let [scanner, decimal] = calls.direct;
-        let [clone, append] = calls.vectors;
-        return Ok(json!([
-            {"callee_impl_hash": scanner.callee_impl_hash, "required_contract_hash": scanner.required_contract_hash},
-            {"callee_impl_hash": decimal.callee_impl_hash, "required_contract_hash": decimal.required_contract_hash},
-            {"package_call": clone}, {"package_call": append},
-        ]));
+        let references: Vec<_> = calls.emitter.direct().iter().map(|call| json!({
+            "callee_impl_hash": call.callee_impl_hash,
+            "required_contract_hash": call.required_contract_hash,
+        })).chain(calls.vectors.into_iter().map(|requirement| json!({"package_call": requirement}))).collect();
+        return Ok(json!(references));
     }
     if let Some(call) = super::token_guard::quoted_call(package, row)? {
         return Ok(json!([{"callee_impl_hash": call.callee_impl_hash,

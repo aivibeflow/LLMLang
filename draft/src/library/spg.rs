@@ -654,7 +654,8 @@ fn check_semantic_record(
                 }
                 if bootstrap_emitter {
                     resolve_function_signature(
-                        manifest, &function.function_signature_hash, crate::named_function_text::OFFSET_EMITTER_SIGNATURE,
+                        manifest, &function.function_signature_hash,
+                        function.named_text.as_ref().expect("named emitter").bootstrap_emitter_signature()?,
                     )?;
                 }
                 if specialized && !prefix_rewrite && !bootstrap_emitter {

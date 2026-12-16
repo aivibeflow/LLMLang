@@ -33,6 +33,7 @@ mod graph_validation;
 mod guarded_byte_read;
 mod token_guard;
 mod bootstrap_byte_emitter;
+mod bootstrap_row_projector;
 mod inspection;
 mod live_publication;
 #[cfg(test)]
@@ -1676,9 +1677,19 @@ impl Server {
         }
         let catalogs = self.native_catalogs(program)?;
         let (mut calls, package_calls) = obligations::from_ir(&program.package())?;
+        for (caller, references) in &mut calls {
+            if bootstrap_row_projector::is_row_projector(&program.tables["functions"][caller])? {
+                let catalog = catalogs.interfaces.get(caller)
+                    .ok_or_else(|| validation("missing exact row-projector binding catalog"))?;
+                *references = bootstrap_row_projector::select_bindings(package, catalog, std::mem::take(references))?
+                    .into_iter().collect();
+            }
+        }
         for call in calls.values().flatten() {
             if let Some(callee) = package.tables["functions"].get(&call.callee_impl_hash) {
-                native::check_direct_target(callee)?;
+                if call.binding.is_none() {
+                    native::check_direct_target(callee)?;
+                }
                 let signature = package.function_signature(callee).map_err(validation)?;
                 if native::generic_arithmetic(package, callee, &signature.typed).is_some() {
                     return Err(validation("generic checked arithmetic calls require a package binding"));

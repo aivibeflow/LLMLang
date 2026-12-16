@@ -228,7 +228,125 @@ OFFSET = "e9b8e77253a3fb88ad473a107b201143a8002ed17975c9da3c55c677e59ff7de"
 PROJECTOR = "3f6971a5ebc9e96b7cc94b585a44592ab9b6feea39e5c503915f3ecedaae50d5"
 
 
-def close_available_projector_dependencies(client, offset, read):
+SOURCE_REWRITES = {
+    "rewrite_launcher": "d5f79482a5e0eacb22931e917090eef116215f2824d4f10325e92df0a180bd26",
+    "rewrite_renderer": "abb97c4ecefe44358fc5f26f6bf903e85df2e6f6b5afb24a6fe967e334e96338",
+}
+BYTE_LITERAL = r'b"(?:\\[\s\S]|[^"\\])*"'
+
+
+def rust_byte_literal(source):
+    # Rust removes indentation after an escaped line ending.
+    return ast.literal_eval(re.sub(r"\\\r?\n[ \t\r\n]*", "", source))
+
+
+def rewrite_fixture(pin):
+    source = historical_row(pin)["canonicalBody"]
+    expected = rust_byte_literal(re.search(r"if input != (" + BYTE_LITERAL + ")", source)[1])
+    prefix = rust_byte_literal(re.search(r"let mut output = stdlib::to_vec\(\s*(" + BYTE_LITERAL + ")", source)[1])
+    def table(name):
+        payload = re.search(rf"let {name} = \[(.*?)\n    \];", source, re.DOTALL)[1]
+        return [rust_byte_literal(item) for item in re.findall(BYTE_LITERAL, payload)]
+    return source, expected, prefix, table("operands"), table("lowered")
+
+
+def author_source_rewrites(client):
+    workspace = client.call("open_workspace", {"package_name": COMPILER})
+    def operations(name, source):
+        group = public_function(COMPILER, name, "(input: ByteSlice) -> ByteVec", source)
+        for operation in (group[0], group[2]):
+            operation.update(arch="x86_64", os="linux")
+        return [{"op": "put_contract", "id": "plain", "rules": []}, *group]
+
+    results = {}
+    for name, original in SOURCE_REWRITES.items():
+        source, expected, prefix, operands, lowered = rewrite_fixture(original)
+        # Update source type tokens only. The verbatim input, rewrite operands
+        # and generated source are separate byte data.
+        active = re.sub(BYTE_LITERAL + r"|\bUsize\b",
+                        lambda match: "USize" if match[0] == "Usize" else match[0], source)
+        for label, corrupted in (
+            ("empty-operand", active.replace(f"&{re.search(BYTE_LITERAL, active[active.index('let operands'):])[0]}[..]",
+                                              '&b""[..]', 1)),
+            ("bad-width", active.replace("width <= limit - cursor", "width < limit - cursor")),
+            ("unprotected-progress", active.replace("cursor += width", "cursor += 0")),
+        ):
+            assert corrupted != active
+            refusal = apply(client, workspace, f"{name}-{label}", operations(name, corrupted), succeeds=False)
+            assert refusal["code"] in ("InvalidArguments", "ValidationFailed"), refusal
+        original_literal = re.search(r"if input != (" + BYTE_LITERAL + ")", active)[1]
+        first_width = 2 if original_literal[2] == "\\" else 1
+        changed_literal = original_literal[:2] + f"\\x{expected[0] ^ 1:02x}" + original_literal[2 + first_width:]
+        assert rust_byte_literal(changed_literal) == bytes([expected[0] ^ 1]) + expected[1:]
+        edited = active.replace(original_literal, changed_literal, 1)
+        alternate = apply(client, workspace, f"{name}-new-literal", operations(name, edited))
+        # Work on the alternate workspace revision so the normal publication
+        # contains the exact original body only.
+        alternative_pin = alternate["identities"][name]
+        current = client.call("open_workspace", {"package_name": COMPILER})
+        staged = apply(client, current, f"{name}-original", operations(name, active))
+        pin = staged["identities"][name]
+        assert pin != alternative_pin
+        verify(client, staged)
+        published = publish(client, staged)
+        raw = client.call("inspect_spg", {"package_name": COMPILER, "mode": "raw"})["tables"]["functions"]
+        row = raw[pin]
+        assert row["canonicalTextVersion"] == 1 and alternative_pin not in raw
+        body = row["semanticBody"]["body"]["statements"]
+        assert body[0]["condition"]["right"] == dict(kind="byte_string", length=len(expected), bytes=list(expected))
+        assert body[3]["initializer"]["arguments"][0]["bytes"] == list(prefix)
+        for parsed, fixtures in ((body[1], operands), (body[2], lowered)):
+            assert parsed["initializer"]["length"] == len(fixtures)
+            assert [bytes(entry["base"]["bytes"]) for entry in parsed["initializer"]["elements"]] == fixtures
+        assert row["bodyHash"] == digest("llmlang-semantic-ast/v1", row["semanticBody"])
+        print(f"{name} {pin}, BodyHash {row['bodyHash']}, {len(expected)} literal bytes", flush=True)
+        results[original] = (pin, row)
+        workspace = client.call("open_workspace", {"package_name": COMPILER})
+    return published, results
+
+
+LINK_EMITTERS = {
+    "emit_validator": "460809f3182e3456dfe3dacf05f6f75cfd3cdef5c69896a7bf492441d1a4c0db",
+    "emit_join": "b4baed718adaec96b3344f867b57e544f51b92098e15b0d15fbf5e314ac0ad06",
+}
+ORIGINAL_QUOTED = "80565129d28878a071d902b43ad30814d555b3afd30a5b5a74c242e6e23b7465"
+
+
+def author_link_emitters(client, quoted_pin):
+    raw = client.call("inspect_spg", {"package_name": COMPILER, "mode": "raw"})["tables"]["functions"]
+    scanner, = (pin for pin, row in raw.items() if row["bodyHash"] ==
+                "f3df7643d615f21861c58286608439026da9f776249663bfcfe09af98ca86a63")
+    results = {}
+    for name, original in LINK_EMITTERS.items():
+        active = (historical_row(original)["canonicalBody"].replace("Usize", "USize")
+                  .replace(ORIGINAL_QUOTED, quoted_pin).replace(SCANNER, scanner))
+        opened = client.call("open_workspace", {"package_name": COMPILER})
+        def operations(source):
+            group = public_function(COMPILER, name, "(input: ByteSlice, links: ByteSlice) -> ByteVec", source)
+            for operation in (group[0], group[2]):
+                operation.update(arch="x86_64", os="linux")
+            return [{"op": "put_contract", "id": "plain", "rules": []}, *group]
+        for label, changed in (
+            ("bad-provider", active.replace(quoted_pin, "a" * 64)),
+            ("invalid-link-range", active.replace("..128]", "..129]") if name == "emit_join" else
+             active.replace("..pin + 128]", "..pin + 129]")),
+            ("wrong-borrow", active.replace("for &byte in links", "for byte in links")),
+        ):
+            assert changed != active
+            error = apply(client, opened, f"{name}-{label}", operations(changed), succeeds=False)
+            assert error["code"] in ("InvalidArguments", "ValidationFailed", "MissingDependency"), error
+        staged = apply(client, opened, f"{name}-original", operations(active))
+        verify(client, staged)
+        package = publish(client, staged)
+        pin = staged["identities"][name]
+        rows = client.call("inspect_spg", {"package_name": COMPILER, "mode": "raw"})["tables"]["functions"]
+        assert rows[pin]["canonicalTextVersion"] == 1
+        print(f"{name} {pin}, BodyHash {rows[pin]['bodyHash']}", flush=True)
+        results[original] = (pin, rows[pin])
+    return package, results
+
+
+def close_available_projector_dependencies(client, offset, read, rewrites):
     workspace = client.call("open_workspace", {"package_name": COMPILER})
     raw = client.call("inspect_spg", {"package_name": COMPILER, "mode": "raw"})["tables"]["functions"]
     scanner, = (pin for pin, row in raw.items() if row.get("bodyHash") ==
@@ -247,16 +365,42 @@ def close_available_projector_dependencies(client, offset, read):
     assert field_pin == "bbfb4499c22449c9ec2f20b8f6e98608aec26163eb2052c6d04403e51f582c74"
     assert guard_pin == "66c2af40bde20f3b669ee7c82f11f90f7fabaee2858140f66a64a5607354316b"
     source = historical_row(PROJECTOR)["canonicalBody"]
-    for historical, active in ((FIELD, field_pin), (GUARD, guard_pin), (OFFSET, offset), (READ, read)):
+    for historical, active in [
+        (FIELD, field_pin), (GUARD, guard_pin), (OFFSET, offset), (READ, read),
+        *((prior, result[0]) for prior, result in rewrites.items()),
+    ]:
         assert source.count(historical) == 1
         source = source.replace(historical, active)
     signature = ("(input: ByteSlice, implementation: ByteSlice, contract: ByteSlice, signature: ByteSlice, "
                  "source_mode: U8, links: ByteSlice) -> ByteVec")
-    refusal = apply(client, dependencies, "whole-projector-first-refusal",
-                    function("row_projector", signature, source), succeeds=False)
-    assert "does not admit the ByteVec type" in refusal["message"], refusal
-    verify(client, dependencies)
-    return publish(client, dependencies)
+    def projector(body):
+        ops = function("row_projector", signature, body)
+        for operation in ops:
+            if operation["op"] in ("put_function", "bind"):
+                operation.update(arch="x86_64", os="linux")
+        return ops
+
+    for label, changed in (
+        ("bad-field-provider", source.replace(field_pin, "a" * 64)),
+        ("wrong-branch-provider", source.replace(read, offset)),
+        ("reversed-field-range", source.replace("starts[7]..ends[7]", "ends[7]..starts[7]")),
+        ("short-exclusive-window", source.replace("&mut operands[..]", "&mut operands[..3]")),
+    ):
+        assert changed != source
+        error = apply(client, dependencies, label, projector(changed), succeeds=False)
+        assert error["code"] in ("InvalidArguments", "ValidationFailed", "MissingDependency"), error
+    staged = apply(client, dependencies, "original-row-projector", projector(source))
+    verify(client, staged)
+    committed = publish(client, staged)
+    pin = staged["identities"]["row_projector"]
+    raw = client.call("inspect_spg", {"package_name": COMPILER, "mode": "raw"})["tables"]
+    row = raw["functions"][pin]
+    assert row["canonicalTextVersion"] == 1
+    edges = {edge["calleeImplHash"] for edge in raw["verification_obligations"].values()
+             if edge["kind"] == "call_compatibility" and edge["callerImplHash"] == pin}
+    assert edges == {field_pin, guard_pin, offset, read, *(record[0] for record in rewrites.values())}
+    print(f"row projector {pin}, BodyHash {row['bodyHash']}, version {committed['version_hash']}", flush=True)
+    return committed, pin, row
 
 
 def prove_projector_windows():
@@ -278,6 +422,15 @@ def prove_projector_windows():
         ("read-table-slot", f"(<= 0 slot {len(TABLE) - 1})",
          f"(and (< slot {len(TABLE)}) (<= (+ slot 1) {len(TABLE)}))", "unsat"),
         ("short-token-table", f"(<= 0 slot {len(TABLE) - 1})", f"(< slot {len(TABLE) - 1})", "sat"),
+        ("validator-link-pair", "(and (<= 0 slot 3) (= length 512))",
+         "(<= 0 (* slot 128) (+ (* slot 128) 64) (+ (* slot 128) 128) length)", "unsat"),
+        ("validator-short-links", "(and (<= 0 slot 3) (= length 511))",
+         "(<= (+ (* slot 128) 128) length)", "sat"),
+        ("validator-delimiter-progress", "(and (<= 0 count at) (< at length))",
+         "(< count (+ at 1) (+ length 1))", "unsat"),
+        ("validator-terminal-token", "(and (<= 0 count at) (= at length))",
+         "(and (< count (+ at 1)) (<= (+ at 1) (+ length 1)))", "unsat"),
+        ("join-link-windows", "(= length 256)", "(<= 0 64 128 192 length)", "unsat"),
         ("quoted-window", "bounded_quote", "(<= 0 at (+ at 64) length)", "unsat"),
         ("closing-quote-index", "bounded_quote", "(< (+ at 64) length)", "unsat"),
         ("no-room-for-closing-quote", "(<= (+ at 64) length)", "(< (+ at 64) length)", "sat"),
@@ -293,7 +446,7 @@ def prove_projector_windows():
     for name, pin, entries in archived_tables:
         body = historical_row(pin)["canonicalBody"]
         table = re.search(r"let operands = \[(.*?)\n    \];", body, re.DOTALL)[1]
-        operands = [ast.literal_eval(token) for token in re.findall(r'b"(?:\\.|[^"\\])*"', table)]
+        operands = [rust_byte_literal(token) for token in re.findall(r'b"(?:\\.|[^"\\])*"', table)]
         assert len(operands) == entries
         smallest, largest = min(map(len, operands)), max(map(len, operands))
         assert smallest > 0
@@ -388,7 +541,10 @@ def exercise(server, work):
         ])
         compiler, offset_pin, offset_record = author_offset_emitter(client, prefix_pin)
         _, read_pin, read_record, quote_pin, quote_record = author_read_emitter(client)
-        compiler = close_available_projector_dependencies(client, offset_pin, read_pin)
+        _, rewrite_records = author_source_rewrites(client)
+        _, link_records = author_link_emitters(client, quote_pin)
+        compiler, projector_pin, projector_row = close_available_projector_dependencies(
+            client, offset_pin, read_pin, {**rewrite_records, **link_records})
         prefix_receipts = {
             level: client.call("build_package", {**BUILD_PREFIX, "optimize": bool(level),
                 "expected_version_hash": compiler["version_hash"]})["build_inputs"]
@@ -418,6 +574,12 @@ def exercise(server, work):
             assert read_cold == read_record
             quote_cold = client.call("inspect_spg", {"package_name": COMPILER, "mode": "raw"})["tables"]["functions"][quote_pin]
             assert quote_cold == quote_record
+            compiler_rows = client.call("inspect_spg", {"package_name": COMPILER, "mode": "raw"})["tables"]["functions"]
+            assert compiler_rows[projector_pin] == projector_row
+            assert len(compiler_rows) == 13 and all(row.get("canonicalTextVersion") == 1
+                                                   for row in compiler_rows.values())
+            for rewrite_pin, row in (rewrite_records | link_records).values():
+                assert compiler_rows[rewrite_pin] == row
             old = client.call("build_package", {**BUILD, "expected_version_hash": STDLIB_0942}, succeeds=False)
             assert old["code"] == "MissingDependency", old
             for level, receipt in receipts.items():
@@ -432,6 +594,9 @@ def exercise(server, work):
                 execute_offset_emitter(work, prefix_built, level)
                 execute_read_emitter(work, prefix_built, level)
                 execute_quoted_pin(work, prefix_built, level)
+                execute_source_rewrites(work, prefix_built, level)
+                execute_link_emitters(work, prefix_built, level)
+                execute_row_projector(work, prefix_built, level)
     print(f"Restored {pin} and {clone_pin} as {package['version_hash']}")
     print(f"Restored {prefix_pin} as {compiler['version_hash']} and executed the original prefix rewrite at O0/O3")
 
@@ -670,6 +835,227 @@ fn main() {
     ], capture_output=True, timeout=60)
     assert compilation.returncode == 0, compilation.stderr.decode()
     subprocess.run([executable], check=True, timeout=10)
+
+
+def execute_source_rewrites(work, artifact, level):
+    def reference(input_bytes, operands, replacements, quote_sensitive):
+        data = bytearray()
+        at = 0
+        while at < len(input_bytes):
+            if quote_sensitive and input_bytes[at] in (34, 39):
+                bound = at
+                quote = input_bytes[at]
+                bound += 1
+                while input_bytes[bound] != quote:
+                    bound += 2 if input_bytes[bound] == 92 else 1
+                data.extend(input_bytes[at:bound + 1])
+                at = bound + 1
+                continue
+            for search, replacement in zip(operands, replacements):
+                if input_bytes.startswith(search, at):
+                    data.extend(replacement)
+                    at += len(search)
+                    break
+            else:
+                data.append(input_bytes[at])
+                at += 1
+        return data
+
+    cases = []
+    for name, pin in SOURCE_REWRITES.items():
+        _, expected, prefix, operands, replacements = rewrite_fixture(pin)
+        output = prefix + reference(expected, operands, replacements, name == "rewrite_renderer")
+        if name == "rewrite_launcher":
+            assert len(output) == 2343
+        print(f"{name} matched {len(output)} independently generated bytes at O{level}", flush=True)
+        cases.append(f"""
+    let original: &[u8] = &{list(expected)};
+    let expected: &[u8] = &{list(output)};
+    let call = llmlang_native::{artifact['exports'][f'{COMPILER}.{name}']};
+    let mut output = call(original).unwrap();
+    assert_eq!(output, expected);
+    output[0] ^= 255;
+    assert_eq!(call(original).unwrap(), expected);
+    for index in [0, original.len() / 2, original.len() - 1] {{
+        let mut modified = original.to_vec();
+        modified[index] ^= 1;
+        assert!(call(&modified).unwrap().is_empty());
+    }}
+    assert!(call(&original[..original.len() - 1]).unwrap().is_empty());
+    assert!(call(&[]).unwrap().is_empty());
+""")
+    source = work / f"rewrite_{level}.rs"
+    source.write_text("fn main() {\n" + "".join(cases) + "\n}", encoding="utf-8")
+    executable = source.with_suffix("")
+    compilation = subprocess.run([
+        os.environ.get("RUSTC", "rustc"), "--edition=2021", "-C", f"opt-level={level}",
+        str(source), "--extern", f"llmlang_native={artifact['artifact']}", "-o", str(executable),
+    ], capture_output=True, timeout=60)
+    assert compilation.returncode == 0, compilation.stderr.decode()
+    subprocess.run([executable], check=True, timeout=10)
+
+
+def link_fixtures():
+    claims = [bytes([value]) * 64 for value in b"abcd"]
+    links = b"".join(claims)
+    join_source = historical_row(LINK_EMITTERS["emit_join"])["canonicalBody"]
+    token_data = re.search(r"let tokens = \[(.*?)\n    \];", join_source, re.DOTALL)[1]
+    tokens = [rust_byte_literal(token) for token in re.findall(BYTE_LITERAL, token_data)]
+    markers = [b"<offset implementation>", b"<offset contract>", b"<read implementation>", b"<read contract>"]
+    values = {marker: b'"' + claim + b'"' for marker, claim in zip(markers, claims)}
+    expected_source = b" ".join(values.get(token, token) for token in tokens)
+    chunks = [rust_byte_literal(token) for token in re.findall(
+        BYTE_LITERAL, join_source[join_source.index("let mut output ="):])]
+    offset_name = b"pinned_" + claims[0] + b"_" + claims[1]
+    read_name = b"pinned_" + claims[2] + b"_" + claims[3]
+    expected_join = chunks[0] + offset_name + chunks[1] + read_name + chunks[2] + read_name + chunks[3]
+
+    validation_source = historical_row(LINK_EMITTERS["emit_validator"])["canonicalBody"]
+    shape = rust_byte_literal(re.search(r"let shape = (" + BYTE_LITERAL + ")", validation_source)[1])
+    assert shape
+    validator_claims = [bytes([value]) * 64 for value in b"01234567"]
+    modes = [b"@capacity", b"@span", b"@offset", b"@read"]
+    input_parts = []
+    cargo_parts = []
+    for word in (shape[:-1] if shape.endswith(b" ") else shape).split(b" "):
+        word = b"USize" if word == b"Usize" else word
+        if word in modes:
+            slot = modes.index(word)
+            a, b = validator_claims[2 * slot:2 * slot + 2]
+            input_parts.append(b'call ( "' + a + b'" , "' + b + b'" ,')
+            cargo_parts.append(word[1:] + b"(")
+        else:
+            input_parts.append(word)
+            cargo_parts.append({b"USize": b"usize", b"U8": b"u8", b"I32": b"i32"}.get(word, word))
+        cargo_parts.append(b"\n" if word in (b";", b"{", b"}", b",") else b" ")
+    tables = []
+    for name in ("heads", "tails"):
+        table = re.search(rf"let {name} = \[(.*?)\n    \];", validation_source, re.DOTALL)[1]
+        tables.append([rust_byte_literal(token) for token in re.findall(BYTE_LITERAL, table)])
+    headers = b"mod slice { pub fn len(input: &[u8]) -> usize { input.len() } }\n"
+    for slot, (head, tail) in enumerate(zip(*tables)):
+        headers += head + b"pinned_" + validator_claims[2 * slot] + b"_" + validator_claims[2 * slot + 1] + tail
+    expected_validator = headers + b"pub fn validate(input: &[u8], callee_arity: u8) -> bool " + b"".join(cargo_parts)
+
+
+    return [
+        ("emit_join", expected_source, links, expected_join),
+        ("emit_validator", b" ".join(input_parts), b"".join(validator_claims), expected_validator),
+    ]
+
+
+def execute_link_emitters(work, artifact, level):
+    blocks = []
+    for name, input_bytes, link_bytes, output in link_fixtures():
+        symbol = artifact["exports"][f"{COMPILER}.{name}"]
+        blocks.append(f"""
+    let source = &{list(input_bytes)};
+    let links = &{list(link_bytes)};
+    let output = llmlang_native::{symbol}(source, links).unwrap();
+    assert_eq!(output.as_slice(), &{list(output)});
+    for offset in [0, links.len() / 2, links.len() - 1] {{
+        let mut altered = links.to_vec();
+        altered[offset] = b'g';
+        assert!(llmlang_native::{symbol}(source, &altered).unwrap().is_empty());
+    }}
+    assert!(llmlang_native::{symbol}(&source[..source.len() / 2], links).unwrap().is_empty());
+    assert!(llmlang_native::{symbol}(source, &links[..links.len() - 1]).unwrap().is_empty());
+""")
+    run_native_witness(work, artifact, level, "link_emitters", "fn main() {\n" + "\n".join(blocks) + "\n}")
+
+
+def execute_row_projector(work, artifact, level):
+    symbol = artifact["exports"][f"{COMPILER}.row_projector"]
+    expected = bytes.fromhex("4c535802700000000070010000003c010000006202060000630000000072040000006300000001")
+    routes = []
+    for mode, (name, body, links, _) in enumerate(link_fixtures(), 1):
+        subject = (b"(input: ByteSlice, count: I32) -> I32" if mode == 1 else
+                   b"(input: ByteSlice, callee_arity: U8) -> Bool")
+        leaf = artifact["exports"][f"{COMPILER}.{name}"]
+        routes.append(f"""
+    let implementation = [b'e'; 64];
+    let body = &{list(body)};
+    let links = &{list(links)};
+    let fields = [implementation.as_slice(), body, &contract, &signature, b"", b"", &signature,
+        &{list(subject)}];
+    let exact = project(&frame(&fields), &implementation, &contract, &signature, {mode}, links).unwrap();
+    assert!(!exact.is_empty());
+    assert_eq!(exact, llmlang_native::{leaf}(body, links).unwrap());
+    assert!(project(&frame(&fields), &implementation, &contract, &signature, {mode}, &links[..63]).unwrap().is_empty());
+""")
+    for mode, name, implementation, signature, links, subject in (
+        (3, "rewrite_renderer", b"bcf4453a3eca6a08e1cc5c336988377bc51d65a74c604afac9c72e1bb15a6ae3",
+         b"92cc8408632a0ca1e8854bdc7a9a0fc230e49f614542ad8cd54c40e4dab9bef8",
+         b"d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f8055227a67e51e68cc31ea0679da42cea4d8a70a96dee7938c583da9506f4c1c",
+         b"(input: ByteSlice, helper: Bool, callee_arity: U8) -> ByteVec"),
+        (4, "rewrite_launcher", b"55968948544817feadaeddee8153768c8cfa004bdd3e35ba8aefce0b8b4d9c45",
+         b"c" * 64, b"8467d0fcc441b3e7a60b61736a57c534afb80b3106d6abaeaa74947af2cd668f", b"() -> U8"),
+    ):
+        _, body, _, _, _ = rewrite_fixture(SOURCE_REWRITES[name])
+        leaf = artifact["exports"][f"{COMPILER}.{name}"]
+        arch, os_name = ('b"x86_64"', 'b"linux"') if mode == 4 else ('b""', 'b""')
+        routes.append(f"""
+    let imp = &{list(implementation)};
+    let sig = &{list(signature)};
+    let body = &{list(body)};
+    let links = &{list(links)};
+    let contract = b"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509";
+    let fields = [imp.as_slice(), body, contract, sig, {arch}, {os_name}, sig, &{list(subject)}];
+    let exact = project(&frame(&fields), imp, contract, sig, {mode}, links).unwrap();
+    assert!(!exact.is_empty());
+    assert_eq!(exact, llmlang_native::{leaf}(body).unwrap());
+    assert!(project(&frame(&fields), imp, contract, sig, {mode}, &links[..63]).unwrap().is_empty());
+""")
+    function = r"""
+fn frame(fields: &[&[u8]]) -> Vec<u8> {
+    let mut bytes = Vec::new();
+    for field in fields {
+        bytes.extend_from_slice(&(field.len() as u32).to_le_bytes());
+        bytes.extend_from_slice(field);
+    }
+    bytes
+}
+fn main() {
+    let implementation = [b'a'; 64];
+    let contract = [b'b'; 64];
+    let signature = [b'c'; 64];
+    let source = b"{ if capacity < length { return 0_i32; } return 1_i32; }";
+    let expected: &[u8] = &EXPECTED;
+    let fields = [implementation.as_slice(), source, &contract, &signature, b"", b"", &signature,
+        b"(length: I32, capacity: I32) -> I32"];
+    let full = frame(&fields);
+    let project = llmlang_native::PROJECT;
+    let observed = project(&full, &implementation, &contract, &signature, 0, b"").unwrap();
+    assert_eq!(observed, expected);
+    for end in 0..full.len() {
+        assert!(project(&full[..end], &implementation, &contract, &signature, 0, b"").unwrap().is_empty());
+    }
+    assert!(project(&full, &contract, &contract, &signature, 0, b"").unwrap().is_empty());
+    assert!(project(&full, &implementation, &contract, &signature, 4, b"").unwrap().is_empty());
+    let mut with_tail = full.clone();
+    with_tail.push(0);
+    assert!(project(&with_tail, &implementation, &contract, &signature, 0, b"").unwrap().is_empty());
+    for slot in [0, 2, 3, 6] {
+        let mut corrupted = fields;
+        corrupted[slot] = &[b'g'; 64];
+        assert!(project(&frame(&corrupted), &implementation, &contract, &signature, 0, b"").unwrap().is_empty());
+    }
+    ROUTES
+}
+""".replace("PROJECT", symbol).replace("EXPECTED", str(list(expected))).replace("ROUTES", "\n".join(routes))
+    run_native_witness(work, artifact, level, "projector", function)
+
+
+def run_native_witness(work, artifact, level, name, program):
+    source = work / f"{name}_{level}.rs"
+    source.write_text(program, encoding="utf-8")
+    executable = source.with_suffix("")
+    compilation = subprocess.run([
+        os.environ.get("RUSTC", "rustc"), "--edition=2021", "-C", f"opt-level={level}",
+        str(source), "--extern", f"llmlang_native={artifact['artifact']}", "-o", str(executable),
+    ], capture_output=True, timeout=60)
+    assert compilation.returncode == 0, compilation.stderr.decode()
+    subprocess.run([executable], check=True, timeout=15)
 
 
 if __name__ == "__main__":
