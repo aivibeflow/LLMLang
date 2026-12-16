@@ -17,6 +17,8 @@ pub const BOOTSTRAP_LENGTH_CONTRACT: &str =
 /// The exact signed lexicographic comparator used by the framing search.
 pub const BOOTSTRAP_BYTE_ORDER: &str =
     "9923e5d411d550274da51ad6103e2cfb84d7798761e446739cbd85813401cdda";
+pub const BOOTSTRAP_GUARD_OPERANDS: &str =
+    "dbde2abec20c3207e4e4362d71770c61f1497a5f84acae86f177f03a94e839e9";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(untagged, deny_unknown_fields)]
@@ -46,9 +48,12 @@ impl DirectCallSignature {
     /// in its own package. Roles follow the declaration, even for an
     /// input whose binding already has the shared slice type.
     pub fn borrowed(parameters: Vec<BodyType>, result: BodyType) -> Result<Self> {
-        use ArgumentRole::{Shared, Value};
+        use ArgumentRole::{Exclusive, Shared, Value};
         let roles = match parameters.as_slice() {
             [input] if shared_bytes(input) && byte_vector(&result) => vec![Shared],
+            [input, BodyType::Sequence { element, role: BorrowRole::Exclusive }]
+                if shared_bytes(input) && **element == BodyType::Scalar(ScalarType::U8)
+                    && result == BodyType::boolean() => vec![Shared, Exclusive],
             [a, b]
                 if shared_bytes(a)
                     && shared_bytes(b)
@@ -76,13 +81,32 @@ impl DirectCallSignature {
         reference: &DirectCall,
         arguments: &[Expression],
         active: &BTreeMap<u32, BodyType>,
-        ids: &BindingIds,
+        ids: &mut BindingIds,
     ) -> Result<BodyType> {
         let Self::Borrowed { parameters, argument_roles, result } = self else {
             return Err(invalid("expected a borrowed direct signature"));
         };
         if *self != Self::borrowed(parameters.clone(), result.clone())? || parameters.len() != arguments.len() {
             return Err(invalid("invalid direct argument roles or arity"));
+        }
+        if argument_roles.contains(&ArgumentRole::Exclusive) {
+            let [Expression::Binding { id: input }, Expression::Binding { id: output }] = arguments else {
+                return Err(invalid("bootstrap guard needs a shared input and a complete exclusive array"));
+            };
+            if reference.impl_hash != BOOTSTRAP_GUARD_OPERANDS
+                || reference.required_contract_hash != BOOTSTRAP_LENGTH_CONTRACT
+                || !active.get(input).is_some_and(shared_bytes)
+                || !active.contains_key(output)
+                || !ids.guard_arrays.contains(output)
+                || ids.viewed_guard_arrays.contains(output)
+                || input >= output
+                || ids.rebound_sequences.contains(input)
+            {
+                return Err(invalid("bootstrap guard needs the exact pin and a disjoint initialized four-byte array"));
+            }
+            ids.guard_inputs.insert(*input);
+            ids.exclusive_guard_arrays.insert(*output);
+            return Ok(result.clone());
         }
         if parameters.len() == 2 && *result == BodyType::Scalar(ScalarType::Usize)
             && (reference.impl_hash != BOOTSTRAP_LENGTH_FIELD

@@ -386,6 +386,66 @@ fn projector_leaf_call_retains_the_exact_provider_and_shared_body() -> Result<()
 }
 
 #[test]
+fn projector_borrows_its_four_byte_guard_array_exclusively() -> Result<()> {
+    use super::{bootstrap_tokens::OWNER, native_projection::PACKAGES, Server};
+    use llmlang_spg::canonical_ast::{BOOTSTRAP_GUARD_OPERANDS, BOOTSTRAP_LENGTH_CONTRACT};
+
+    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(OWNER))?.0.package();
+    let row = &package.tables["functions"]["3f6971a5ebc9e96b7cc94b585a44592ab9b6feea39e5c503915f3ecedaae50d5"];
+    let source = row["canonical_body"].as_str().expect("historical projector source");
+    let call = format!(r#"call("{BOOTSTRAP_GUARD_OPERANDS}", "{BOOTSTRAP_LENGTH_CONTRACT}", body, &mut operands[..])"#);
+    assert_eq!(source.matches(&call).count(), 1);
+    let signature = llmlang_spg::parse_function_signature(&package.manifest, "(body: ByteSlice) -> Bool")
+        .map_err(validation)?;
+    let project = |source: &str| {
+        callable_source::project_with_imports(&package, signature.clone(), source, &Default::default())?
+            .body_hash().map_err(validation)
+    };
+    let probe = format!("{{ let mut operands = [0_u8; 4]; {call} }}");
+    assert_eq!(project(&probe)?, "5cc189dd4b97ac0fe1ab1c6743638d256f9e7013ce49c9961a4d05389f520a52");
+    for (before, after) in [
+        ("0_u8; 4", "0_u8; 3"),
+        ("mut operands = ", "operands = "),
+        ("&mut operands[..]", "&mut operands[1..]"),
+        ("&mut operands[..]", "&mut operands[..3]"),
+        ("&mut operands[..]", "&operands[..]"),
+    ] {
+        assert!(project(&probe.replace(before, after)).is_err(), "{after}");
+    }
+    let aliased = format!("{{ let mut operands = [0_u8; 4]; let body = &operands[0..4]; {call} }}");
+    assert!(project(&aliased).is_err());
+    Ok(())
+}
+
+#[test]
+fn full_projector_keeps_every_frame_byte_after_the_guard() -> Result<()> {
+    use super::{bootstrap_calls, bootstrap_tokens::OWNER, native_projection::PACKAGES, Server};
+
+    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(OWNER))?.0.package();
+    let row = &package.tables["functions"]["3f6971a5ebc9e96b7cc94b585a44592ab9b6feea39e5c503915f3ecedaae50d5"];
+    let source = row["canonical_body"].as_str().expect("historical projector source");
+    let imports = bootstrap_calls::byte_vectors(&package)?;
+    let signature = package.function_signature(row).map_err(validation)?;
+    let project = |source: &str| {
+        callable_source::project_with_imports(&package, signature.clone(), source, &imports)?
+            .body_hash().map_err(validation)
+    };
+    let full = callable_source::project_with_imports(&package, signature.clone(), source, &imports)?;
+    let hash = full.body_hash().map_err(validation)?;
+    assert_eq!(hash, "ff5fa6cedba43252e8e9256ded1e040798970635391f6559eb2026ef3920a63a",
+               "{}", serde_json::to_string(&full)?);
+    assert_ne!(hash, project(&source.replace("operands[0], operands[1]", "operands[1], operands[0]"))?);
+    for (before, after) in [
+        ("operands[3]", "operands[4]"),
+        ("&[b'c', 0, 0, 0, operands[2]]", "&[b'c', 0, 0, operands[2]]"),
+        ("&mut operands[..]", "&mut operands[1..]"),
+    ] {
+        assert!(project(&source.replace(before, after)).is_err(), "{after}");
+    }
+    Ok(())
+}
+
+#[test]
 fn projector_keeps_the_link_window_as_the_right_operand() -> Result<()> {
     use super::{bootstrap_tokens::OWNER, native_projection::PACKAGES, Server};
 

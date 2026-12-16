@@ -972,7 +972,7 @@
     },
     {
       "callable_probe": {
-        "diagnostic": "callee signature is outside the scalar call surface"
+        "body_hash": "ff5fa6cedba43252e8e9256ded1e040798970635391f6559eb2026ef3920a63a"
       },
       "impl_hash": "3f6971a5ebc9e96b7cc94b585a44592ab9b6feea39e5c503915f3ecedaae50d5",
       "package": "packages/bootstrap_rust_compiller",

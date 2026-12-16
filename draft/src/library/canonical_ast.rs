@@ -11,7 +11,10 @@ use std::collections::{BTreeMap, BTreeSet};
 pub mod syscall_adapter;
 pub mod prefix_rewrite;
 pub(crate) mod direct_call;
-pub use direct_call::{DirectCallSignature, BOOTSTRAP_BYTE_ORDER, BOOTSTRAP_LENGTH_CONTRACT, BOOTSTRAP_LENGTH_FIELD};
+pub use direct_call::{
+    DirectCallSignature, BOOTSTRAP_BYTE_ORDER, BOOTSTRAP_GUARD_OPERANDS,
+    BOOTSTRAP_LENGTH_CONTRACT, BOOTSTRAP_LENGTH_FIELD,
+};
 pub(crate) mod package_call;
 pub use package_call::PackageCallSignature;
 mod guarded_byte_range;
@@ -2595,6 +2598,11 @@ struct BindingIds {
     // the binding to be active and typed as an owned byte vector.
     cloned_vectors: BTreeSet<u32>,
     direct_vectors: BTreeSet<u32>,
+    guard_arrays: BTreeSet<u32>,
+    guard_inputs: BTreeSet<u32>,
+    exclusive_guard_arrays: BTreeSet<u32>,
+    viewed_guard_arrays: BTreeSet<u32>,
+    rebound_sequences: BTreeSet<u32>,
 }
 
 impl BindingIds {
@@ -4075,6 +4083,26 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
                             element: Box::new(BodyType::Scalar(ScalarType::U8)),
                             role: BorrowRole::Shared,
                         }),
+                    Expression::ArrayLiteral { length: 5, elements }
+                        if reference.qualified_interface == "stdlib.extend_from_slice"
+                            && elements.iter().all(|element| match element {
+                                Expression::Integer { ty: ScalarType::U8, .. } => true,
+                                Expression::Index { base, index } => {
+                                    matches!(base.as_ref(), Expression::Binding { id }
+                                        if next.exclusive_guard_arrays.contains(id))
+                                        && matches!(index.as_ref(), Expression::Integer {
+                                            ty: ScalarType::Usize, value,
+                                        } if matches!(value.as_str(), "0" | "1" | "2" | "3"))
+                                }
+                                _ => false,
+                            }) =>
+                    {
+                        expr_type(arg, active, next)?;
+                        Ok(BodyType::Sequence {
+                            element: Box::new(BodyType::Scalar(ScalarType::U8)),
+                            role: BorrowRole::Shared,
+                        })
+                    }
                     Expression::ByteString { .. } => Err(invalid("byte string length mismatch")),
                     _ => Err(invalid("expected a binding or a complete byte string")),
                 }).collect::<Result<Vec<_>>>()?;
@@ -4521,9 +4549,17 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
                 BodyType::Sequence { element, role } => {
                     Ok(BodyType::Sequence { element, role })
                 }
-                BodyType::Array { element, .. } => Ok(BodyType::Sequence {
-                    element, role: BorrowRole::Shared,
-                }),
+                BodyType::Array { element, .. } => {
+                    if let Expression::Binding { id } = base.as_ref() {
+                        if next.exclusive_guard_arrays.contains(id) {
+                            return Err(invalid("a shared view conflicts with the bootstrap guard array"));
+                        }
+                        if next.guard_arrays.contains(id) {
+                            next.viewed_guard_arrays.insert(*id);
+                        }
+                    }
+                    Ok(BodyType::Sequence { element, role: BorrowRole::Shared })
+                }
                 _ => Err(invalid("a range view requires a sequence or array base")),
             }
         }
@@ -6740,6 +6776,12 @@ fn validate_block(
                 }) {
                     next.direct_vectors.insert(*id);
                 }
+                if matches!(ty, BodyType::Array { element, length: 4 }
+                    if **element == BodyType::Scalar(ScalarType::U8))
+                    && matches!(initializer, Expression::ArrayLiteral { .. })
+                {
+                    next.guard_arrays.insert(*id);
+                }
                 active.insert(*id, ty.clone());
                 local.push(*id);
             }
@@ -6991,6 +7033,14 @@ fn validate_block(
                 };
                 if expr_type_checked(value, active, next, &place_type)? != place_type {
                     return Err(invalid("assignment value type mismatch"));
+                }
+                if let Place::Local { id } = place {
+                    if direct_call::shared_bytes(&place_type) {
+                        if next.guard_inputs.contains(id) {
+                            return Err(invalid("cannot rebind a bootstrap guard input"));
+                        }
+                        next.rebound_sequences.insert(*id);
+                    }
                 }
                 if let Place::Element { base, index } = place {
                     check_try_context(base, active, next, result)?;

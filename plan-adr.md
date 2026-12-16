@@ -800,6 +800,28 @@ full Stage 2 is the regenerated launcher `006411aa…` itself. Its
 implementation dispatch of the current command lowerer and emits nothing.
 The published package is an isolated historical-format rehearsal.
 
+The [closure replay](draft/build/server/tests/bootstrap_dispatch.py)
+starts from the current bindings and follows exact local call
+obligations in the package restored from Git. It derives the native
+dispatch and byte-intrinsic substitutions from that closure and its
+selected imports. The LLMLang renderer checks each full row frame and
+its pins before scanning. The existing scalar projector emits the two
+I32 helpers through the checked scalar ABI, with an adapter for the
+native result type. The linker replaces all 33 compiler definitions
+in the seed scaffold with the emitted definitions.
+
+Both cold runs link the same generated Rust, SHA-256
+`0f47739c0c84eadc98024b03c3a5644f06fed2865b810af882b2cee5264fa9ab`.
+The rebuilt compiler passes 22 framed process cases and runs the
+emitted local-call program with result 17. It projects both owned I32
+helpers, the exact row projector and its own 125,128-byte lowerer
+with the same bytes as Stage 1. With the regenerated dispatcher it
+reproduces all 33 generated definitions, including the exact launcher
+`006411aa…`. The renderer is an authored companion
+for the historical-format replay. Its dispatch table is regenerated
+from verified package data. The legacy launcher's standalone module
+selection still has its earlier scope.
+
 The exact `source_signature != b"() -> U8"` guard from `3f6971a5` can
 now be compared as a typed shared-slice expression. The independent
 encoding of that guard gives BodyHash
@@ -818,18 +840,33 @@ relational comparisons and inclusive endpoint syntax refuse.
 The historical native `project-launch` command on the two rebuilt
 artifacts emits the same 2,343 bytes through `d5f79482…` and refuses
 both truncation and a wrong provider pin.
-The full comparison now reaches `dbde2abe…`, which takes an exclusive
-view of the caller's four-byte `operands` array. The active unified
-projector still needs this call's ownership and write proof, plus
-admission and proof replay of its full owned result. The regenerated
-inventory records seven improved first diagnostics and still confirms
-524 of 684 executable bodies, with 23 historical reader refusals
-recorded separately. U128, U149 and the full U150 criterion stay open.
+The linked comparison now retains the exact call to `dbde2abe…` and
+the exclusive role of the caller's complete four-byte `operands`
+array. The independent call probe has BodyHash
+`5cc189dd4b97ac0fe1ab1c6743638d256f9e7013ce49c9961a4d05389f520a52`.
+It rejects shifted or short windows, an immutable array and an
+overlapping shared view. The two counted loops of the exact callee
+cover offsets 0 through 3 once; the short-array and shifted-index
+controls give counterexamples to the bounds check. The linked reader
+also retains the three complete five-byte frame fragments, including
+the four guarded reads and their order. The independent encoding of
+the full projector agrees on BodyHash
+`ff5fa6cedba43252e8e9256ded1e040798970635391f6559eb2026ef3920a63a`.
+The inventory records this as a candidate comparison. Full-body
+equivalence remains at 524 of 684 bodies, with 23 separate historical
+reader refusals.
+
+The original scanner `5dad9395…` used by this callee binds a Boolean
+from a value-position U8 range match. The canonical profile admits
+ordered byte-range statement matches. The full unified publication
+needs a representation for the scanner's value match as well as
+verification of the borrowed call and the projector's owned result.
+U128, U149 and the full U150 criterion stay open.
 
 ```sh
 RUSTUP_TOOLCHAIN=1.85.1 python3 -B draft/build/server/tests/bootstrap_u149_repin_e2e.py \
   draft/build/server/target/debug/llmlang-server \
-  --stage0 draft/build/server/target/debug/llmlang-stage0 --full-lowerer
+  --stage0 draft/build/server/target/debug/llmlang-stage0 --full-lowerer --dispatch-closure
 ```
 
 ## Byte-range lowering boundary and guarded index (018)

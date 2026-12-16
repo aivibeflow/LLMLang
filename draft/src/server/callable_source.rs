@@ -1393,7 +1393,7 @@ impl Lower<'_> {
                     self.index_read(indexed)
                 }
             }
-            Expr::Array(array) => self.array_literal(array),
+            Expr::Array(array) => self.array_literal(array, None),
             Expr::Repeat(repeated) => self.array_repeat(repeated),
             Expr::Field(field) => self.field_access(field),
             Expr::Await(awaited) => self.await_expr(awaited),
@@ -1599,15 +1599,22 @@ impl Lower<'_> {
     /// One fixed-length array construction: the ordered list form, or the
     /// repeat form over a literal operand. The element list is the
     /// evaluation order and is identity.
-    fn array_literal(&mut self, array: &ExprArray) -> Result<(AuthoredExpression, BodyType)> {
+    fn array_literal(
+        &mut self, array: &ExprArray, element_type: Option<&BodyType>,
+    ) -> Result<(AuthoredExpression, BodyType)> {
         if !array.attrs.is_empty() {
             return Err(diagnostic(array.span(),
                 "attributes are outside the callable-source fragment"));
         }
         let mut elements: Vec<AuthoredExpression> = Vec::new();
-        let mut inferred: Option<BodyType> = None;
+        let mut inferred = element_type.cloned();
         for element in &array.elems {
             let (value, ty) = self.expr(element)?;
+            let (value, ty) = if let Some(expected) = element_type {
+                adapt_integer_literal(value, ty, expected)
+            } else {
+                (value, ty)
+            };
             match &inferred {
                 Some(expected) if *expected != ty => {
                     return Err(diagnostic(element.span(),
@@ -2042,6 +2049,20 @@ impl Lower<'_> {
                 if let Some(bytes) = shared_byte_string(argument) {
                     arguments.push(AuthoredExpression::ByteString(bytes));
                     continue;
+                }
+                if let Expr::Reference(view) = argument {
+                    if self.bootstrap_comparison && reference.qualified_interface == "stdlib.extend_from_slice"
+                        && view.attrs.is_empty() && view.mutability.is_none()
+                    {
+                        if let Expr::Array(array) = unparenthesized(&view.expr) {
+                            if array.elems.len() != 5 {
+                                return Err(diagnostic(argument.span(), "expected a complete five-byte frame fragment"));
+                            }
+                            let (expression, _) = self.array_literal(array, Some(&BodyType::Scalar(ScalarType::U8)))?;
+                            arguments.push(expression);
+                            continue;
+                        }
+                    }
                 }
             }
             if self.bootstrap_comparison && *role == ArgumentRole::Shared
@@ -2992,10 +3013,14 @@ fn bootstrap_i32_return_literal(expression: &Expr) -> Option<String> {
 /// Only an immutable view of the complete input can be normalized
 /// to the shared argument role. Preserve all other range boundaries.
 fn full_shared_view(expr: &Expr) -> Option<&Expr> {
+    complete_slice_view(expr, false)
+}
+
+fn complete_slice_view(expr: &Expr, exclusive: bool) -> Option<&Expr> {
     let Expr::Reference(r) = expr else { return None };
     let Expr::Index(i) = unparenthesized(&r.expr) else { return None };
     let Expr::Range(range) = unparenthesized(&i.index) else { return None };
-    if !r.attrs.is_empty() || r.mutability.is_some() || !i.attrs.is_empty() || !range.attrs.is_empty()
+    if !r.attrs.is_empty() || r.mutability.is_some() != exclusive || !i.attrs.is_empty() || !range.attrs.is_empty()
         || range.start.is_some() || range.end.is_some()
         || !matches!(range.limits, syn::RangeLimits::HalfOpen(_))
     {

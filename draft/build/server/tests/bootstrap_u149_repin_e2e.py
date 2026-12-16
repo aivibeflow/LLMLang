@@ -141,7 +141,8 @@ def check_authoring(client, imports, graph):
             "byte_view_refusal": view_error["message"]}
 
 
-def rehearse_metadata_closure(client, imports, graph, closure, *, cold=None, full_lowerer=False):
+def rehearse_metadata_closure(client, imports, graph, closure, *, cold=None, full_lowerer=False,
+                             dispatch_closure=False):
     functions = graph["tables"]["functions"]
     signatures = graph["tables"]["function_signatures"]
     references = {key: {item for item in closure if item in functions[key]["canonicalBody"]}
@@ -262,6 +263,13 @@ def rehearse_metadata_closure(client, imports, graph, closure, *, cold=None, ful
                 (updated, frame, rust),
                 work=work / "self-lowered", level=level,
             )
+        if dispatch_closure:
+            from bootstrap_dispatch import rebuild
+
+            result["dispatch_closure"] = rebuild(
+                client, imports, work, level, artifact, seed_rust, observer, links,
+                lowerer.implementation, updated[0],
+            )
         proof_runs = json.loads((Path(published["package_path"]) / "verification_runs.json").read_bytes())
         subjects = sorted((row["obligationHash"], row["toolchainDigest"], row["status"]) for row in proof_runs)
         result.update(stage1_rust_sha256=hashlib.sha256(seed_rust).hexdigest(),
@@ -378,6 +386,46 @@ def prove_table_bounds(graph):
                for name, premise, guarantee, expected in checks]
     queries.append(("eight-initialized-windows",
                     "\n".join(statements + [f"(assert (not (and {' '.join(guarantees)})))"]), "unsat"))
+    return run_bound_queries(queries)
+
+
+def prove_guard_array(graph):
+    """Check the four writes against the selected caller and callee bodies."""
+    functions = graph["tables"]["functions"]
+    projector = functions[VALIDATOR_PROJECTORS["row_projector"]]
+    caller = projector["canonicalBody"]
+    selected, = re.finditer(
+        r'call\("([0-9a-f]{64})", "([0-9a-f]{64})", body, &mut operands\[\.\.\]\)', caller,
+    )
+    guard = functions[selected[1]]
+    assert guard["providedContractHash"] == selected[2]
+    signature = graph["tables"]["function_signatures"][guard["functionSignatureHash"]]
+    signature = signature["functionSignatureContent"]
+    assert signature == '(input: ByteSlice, result: "&mut [U8]") -> Bool'
+    source = guard["canonicalBody"]
+    assert function_hash(signature.replace('"&mut [U8]"', "&mut [U8]"), source.encode(),
+                         guard["providedContractHash"]) == guard["implHash"]
+    assert caller.index("let mut operands = [0_u8; 4];") < selected.start()
+    assert source.count("result[slot] = 0;") == source.count("result[slot] = 1;") == 2
+    assert source.count("slot += 1;") == 2 and "let mut slot: Usize = 0;" in source
+    assert re.findall(r"while slot < (\d+) \{", source) == ["2", "4"]
+    assert "if slice::len(result) != 4 {\n        return false;\n    }" in source
+    first = "(and (<= 0 slot) (< slot 2))"
+    second = "(and (<= 2 slot) (< slot 4))"
+    writes = f"(or {first} {second})"
+    prelude = "(set-logic QF_LIA)\n(declare-const slot Int)\n(declare-const length Int)\n"
+    checks = (
+        ("in-bounds", f"(and (= length 4) {writes} (>= slot length))", "unsat"),
+        ("all-four-slots", f"(and (<= 0 slot) (< slot 4) (not {writes}))", "unsat"),
+        ("no-overlap-between-loops", f"(and {first} {second})", "unsat"),
+        ("short-destination", f"(and (= length 3) {writes} (>= slot length))", "sat"),
+        ("shifted-destination-index", f"(and (= length 4) {writes} (>= (+ slot 1) length))", "sat"),
+    )
+    return run_bound_queries([(name, f"{prelude}(assert {case})", expected)
+                             for name, case, expected in checks])
+
+
+def run_bound_queries(queries):
     observed = {}
     for name, query, expected in queries:
         solver = subprocess.run([os.environ.get("Z3", "z3"), "-in", "-smt2"],
@@ -393,9 +441,12 @@ def main():
     parser.add_argument("server", type=Path)
     parser.add_argument("--stage0", type=Path)
     parser.add_argument("--full-lowerer", action="store_true")
+    parser.add_argument("--dispatch-closure", action="store_true")
     args = parser.parse_args()
     if args.full_lowerer and not args.stage0:
         parser.error("--full-lowerer requires --stage0")
+    if args.dispatch_closure and not args.full_lowerer:
+        parser.error("--dispatch-closure requires --full-lowerer")
     with tempfile.TemporaryDirectory(prefix="llmlang-u149-repin-") as root:
         observations = []
         for level in ((0, 3) if args.stage0 else (0,)):
@@ -417,11 +468,14 @@ def main():
                     result = {"stdlib": interfaces, "authoring": check_authoring(client, imports, graph)}
                     if args.stage0:
                         result["bounds_proof"] = prove_table_bounds(graph)
+                    if args.dispatch_closure:
+                        result["guard_array_proof"] = prove_guard_array(graph)
                     print(json.dumps(result,
                                      sort_keys=True), flush=True)
                 cold = (args.stage0.resolve(strict=True), work / "cold", level) if args.stage0 else None
                 observations.append(rehearse_metadata_closure(
                     client, imports, graph, closure, cold=cold, full_lowerer=args.full_lowerer,
+                    dispatch_closure=args.dispatch_closure,
                 ))
         if args.stage0:
             # The historical snapshot also commits verification run IDs

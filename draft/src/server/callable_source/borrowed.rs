@@ -87,7 +87,10 @@ impl Lower<'_> {
         let framing_order = implementation == canonical::BOOTSTRAP_BYTE_ORDER
             && required == canonical::BOOTSTRAP_LENGTH_CONTRACT
             && (kinds.as_slice(), result) == (&["ByteSlice", "ByteSlice"][..], "I32");
-        if !length_field && !framing_order && !matches!(
+        let guard_operands = implementation == canonical::BOOTSTRAP_GUARD_OPERANDS
+            && required == canonical::BOOTSTRAP_LENGTH_CONTRACT
+            && (kinds.as_slice(), result) == (&["ByteSlice", "&mut [U8]"][..], "Bool");
+        if !length_field && !framing_order && !guard_operands && !matches!(
             (kinds.as_slice(), result),
             (["ByteSlice"], "ByteVec")
                 | (["ByteSlice", "ByteSlice"], "Bool" | "ByteVec")
@@ -112,6 +115,20 @@ impl Lower<'_> {
         let mut arguments = Vec::new();
         for (position, ((operand, expected), role)) in operands.iter().zip(parameters).zip(argument_roles).enumerate() {
             let operand = unparenthesized(operand);
+            if *role == ArgumentRole::Exclusive {
+                let Some(Expr::Path(path)) = super::complete_slice_view(operand, true) else {
+                    return Err(diagnostic(operand.span(), "expected a complete exclusive view of the guard array"));
+                };
+                let name = self.binding_path(path)?;
+                if !self.slot(&name).is_some_and(|slot| slot.mutable
+                    && matches!(&slot.ty, BodyType::Array { element, length: 4 }
+                        if **element == BodyType::Scalar(ScalarType::U8)))
+                {
+                    return Err(diagnostic(operand.span(), "expected a mutable four-byte guard array"));
+                }
+                arguments.push(AuthoredExpression::Name(name));
+                continue;
+            }
             if framing_order && position == 0 {
                 let (window, actual) = self.expr(operand)?;
                 if actual != *expected || !matches!(&window, AuthoredExpression::RangeSlice { end: Some(_), .. }) {

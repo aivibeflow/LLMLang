@@ -54,8 +54,22 @@ def projector_link_window_hash(swapped=False):
                        return_value(compare("equal", *operands)))
 
 
+def projector_exclusive_guard_hash():
+    reference = dict(
+        impl_hash="dbde2abec20c3207e4e4362d71770c61f1497a5f84acae86f177f03a94e839e9",
+        required_contract_hash="64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+    )
+    signature = dict(parameters=["Sequence<U8>", "MutSequence<U8>"],
+                     argument_roles=["shared", "exclusive"], result="bool")
+    initial = dict(kind="array_literal", length=4, elements=[integer(0, "u8")] * 4)
+    call = dict(kind="direct_call", reference=reference, signature=signature, arguments=[binding(0), binding(1)])
+    return fingerprint(["Sequence<U8>"], "bool", local(1, "[U8; 4]", initial), return_value(call))
+
+
+
 if __name__ == "__main__":
     print("9923e5d4", comparator_hash())
     print("3f6971a5 source signature check", source_signature_hash())
     print("3f6971a5 exact borrowed leaf call", projector_leaf_call_hash())
     print("3f6971a5 ordered link window", projector_link_window_hash(), projector_link_window_hash(swapped=True))
+    print("3f6971a5 exclusive guard call", projector_exclusive_guard_hash())
