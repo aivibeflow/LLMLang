@@ -894,12 +894,56 @@ and emits Rust that passes the same O0/O3 controls. The exact call
 obligation survives restore. Bad pins, changed writes, overlapping views and false
 contract refinement refuse.
 
+The original decimal reader `cf609c00…` now uses the exact
+scanner and publishes with named text. Its active BodyHash is
+`9a51ba91dd5e103949fbdb0342bea2abbe0e679976cd37f8830ba92ca5d67460`
+and active ImplHash is
+`d9fa7126b614d19e3bf11508cafcb56627b77d4baa24424a0c55d046b42c61ca`.
+The cold token replay checks 962 cases per artifact with an
+independent decoder, four-byte canaries, short buffers, invalid
+suffixes, leading zeroes, `I32::MAX`, and the `USize` cursor boundary.
+Z3 checks cursor and suffix bounds, accumulator overflow, and the
+four destination bytes. Exact call, operand, and write changes refuse.
+
+The projector's original offset emitter `e9b8e772…` now publishes
+its complete named body with the active scanner and decimal pins.
+The active ImplHash is
+`b8d905f95054bcf29a792d9da102d58adc68d169420cb6652079ab3569d4e40b`;
+the [independent encoder](draft/build/server/tests/bootstrap_offset_reference.py)
+agrees on BodyHash
+`8a45544dce49d224e05919c14c77b4923aeb18bb4d195f724b9959dff458fc1c`.
+The three exclusive decimal loans refer to separate four-byte arrays.
+The successful branch appends bytes in source order and transfers
+one owned vector. Both selected stdlib providers pass the exact
+specialization and sequence proof checks at all ten call sites.
+The [cold MCP test](draft/build/server/tests/unified_stdlib_vector_e2e.py)
+restores the same compiler slice and build receipts in both File
+and SQLite. It exercises 27 distinct 79-byte offset frames and eight
+rejections per O0/O3 build. Wrong decimal pins, shortened loans and
+changed byte slots refuse at authoring.
+
+That same test now stores the original `747fc026…` prefix rewrite
+as canonical text with its two exact package requirements in
+Protobuf and preserves BodyHash `874765e4…` and ImplHash `53603c8b…`.
+All four restored functions of this compiler slice (scanner,
+decimal reader, offset emitter, prefix rewrite) use named text.
+Ordinary scalar authoring, the admitted Unit SIMD store wrappers,
+owned ByteVec copy/move and bounded append, and the guarded byte
+read branches outside the named reader still emit experimental AST
+rows. For example, the native framing hex and identifier controls
+`a4a69c6c…` and `d16444f4…` use that branch. Historical hosted
+bootstrap publications retain their original profile and storage.
+
 An MCP authoring probe re-pins the full `3f6971a5` source to the
 published guard and field reader in a package that already selects
 the exact unified stdlib vector providers. Its first refusal is the
 unified `ByteVec` result gate for the full projector signature.
 The complete body still needs the caller-side loans, remaining
-exact providers and owned-result admission. U128, U149 and the full
+five ByteVec-producing direct providers and owned-result admission.
+Two of those providers, `d5f79482…` and `abb97c4e…`, use arrays
+of shared byte slices. The typed array validator currently rejects
+a shared sequence as an element. The root signature still refuses
+before checking those dependencies. U128, U149 and the full
 U150 criterion stay open.
 
 ```sh

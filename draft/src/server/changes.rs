@@ -1563,12 +1563,12 @@ fn put_unified_function(
         return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text));
     }
     if super::token_guard::covers(&parsed.typed) {
-        use llmlang_spg::{canonical_ast::AstEnvelope, named_function_text::{token_guard_body, NamedFunctionText}};
+        use llmlang_spg::named_function_text::NamedFunctionText;
         let named: syn::Block = syn::parse_str(source).map_err(crate::validation)?;
         let text = NamedFunctionText::from_source_tokens(named.to_token_stream()).map_err(crate::validation)?;
-        let reference = text.token_guard_reference().map_err(crate::validation)?;
+        let (envelope, reference) = text.token_consumer(parsed).map_err(crate::validation)?;
         super::token_guard::resolve(package, provided, &reference)?;
-        let ast = serde_json::to_value(AstEnvelope { encoding_version: 1, body: token_guard_body(reference) })?;
+        let ast = serde_json::to_value(envelope)?;
         return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text));
     }
     if super::guarded_byte_read::covers(&parsed.typed) {
@@ -1590,6 +1590,28 @@ fn put_unified_function(
             None
         };
         return stage_unified_function(package, parsed, ast, provided, (arch, os), named_text);
+    }
+    if super::offset_emitter::signature(parsed)
+        && package.tables["imports"].values().any(|row| row["library"] == "stdlib")
+    {
+        use llmlang_spg::named_function_text::NamedFunctionText;
+        if let Ok(named) = syn::parse_str::<syn::Block>(source) {
+            let tokens = named.to_token_stream();
+            if NamedFunctionText::from_source_tokens(tokens.clone())
+                .is_ok_and(|text| text.has_offset_emitter_shape())
+            {
+                if (arch, os) != native::LINUX_X86_64 {
+                    return Err(invalid("the exact bootstrap offset emitter requires Linux x86-64 scope"));
+                }
+                let clone = pinned_package_requirement(package, "stdlib", "stdlib.to_vec")?;
+                let append = pinned_package_requirement(package, "stdlib", "stdlib.extend_from_slice")?;
+                let (text, envelope) = NamedFunctionText::from_offset_emitter(tokens, parsed, clone, append)
+                    .map_err(crate::validation)?;
+                super::offset_emitter::check(package, parsed, provided, &text)?;
+                return stage_unified_function(package, parsed, serde_json::to_value(envelope)?,
+                    provided, (arch, os), Some(text));
+            }
+        }
     }
     if super::owned_byte_vec::covers(&parsed.typed) {
         let body = super::callable_source::project_byte_collection(package, parsed.clone(), source)?;
@@ -1640,14 +1662,18 @@ fn put_unified_function(
             Ok((name.into(), pinned_package_requirement(package, "stdlib", name)?))
         }).collect::<Result<BTreeMap<_, _>>>()?;
         let body = super::callable_source::project_prefix_rewrite(package, parsed.clone(), source, &imports)?;
-        if llmlang_spg::canonical_ast::prefix_rewrite::requirements(&body).is_none() {
-            return Err(invalid("expected the exact guarded bootstrap prefix rewrite"));
-        }
+        let (clone, append) = llmlang_spg::canonical_ast::prefix_rewrite::requirements(&body)
+            .ok_or_else(|| invalid("expected the exact guarded bootstrap prefix rewrite"))?;
         super::unified_source::check_prefix_rewrite_contract(package, provided)?;
-        let ast = serde_json::to_value(llmlang_spg::canonical_ast::AstEnvelope {
-            encoding_version: 1, body,
-        })?;
-        return stage_unified_function(package, parsed, ast, provided, (arch, os), None);
+        let named: syn::Block = syn::parse_str(source).map_err(crate::validation)?;
+        let (text, envelope) = llmlang_spg::named_function_text::NamedFunctionText::from_prefix_rewrite(
+            named.to_token_stream(), parsed, clone.clone(), append.clone(),
+        ).map_err(crate::validation)?;
+        if envelope.body != body {
+            return Err(invalid("named prefix rewrite changes the checked body"));
+        }
+        let ast = serde_json::to_value(envelope)?;
+        return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text));
     }
     let scalar_type = |spelling: &str| {
         serde_json::from_value::<llmlang_spg::canonical_ast::ScalarType>(
@@ -1681,9 +1707,9 @@ fn put_unified_function(
         .collect::<Result<Vec<_>>>()?;
     // Plan item 102: qualified package/interface calls lower through the
     // candidate's exact retained requirement catalog over its own IMPORTS
-    // slots. The stored body is the resolved AST — the qualified spelling is
-    // never source text (U-FN-6) — and provider versions stay outside the
-    // identity (ADR-073). Unknown spellings, ambiguous slots and ambiguous
+    // slots. This scalar branch still uses the experimental AST encoding
+    // pending its named-text reader (U150). Provider versions stay outside
+    // the identity (ADR-073). Unknown spellings, ambiguous slots and ambiguous
     // requirement revisions fail closed here.
     let requirement = if super::scalar_source::has_qualified_calls(source) {
         Some(

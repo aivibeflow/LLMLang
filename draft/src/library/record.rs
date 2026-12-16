@@ -159,6 +159,7 @@ pub(crate) fn encode_unified_function_row(key: &str, row: &Value) -> Result<Vec<
             primitive_reference: text.primitive_reference,
             adapter_reference: text.adapter_reference.map(wire_package_reference),
             vector_clone_trap: text.vector_clone_trap.map(wire_package_reference),
+            package_references: text.package_references.into_iter().map(wire_package_reference).collect(),
         })),
         None => (Some(wire_ast(&function.canonical_body)?), None),
     };
@@ -191,6 +192,7 @@ pub(crate) fn decode_unified_function_row(raw: &[u8]) -> Result<(String, Value)>
                 primitive_reference: text.primitive_reference,
                 adapter_reference: text.adapter_reference.map(logical_package_reference),
                 vector_clone_trap: text.vector_clone_trap.map(logical_package_reference),
+                package_references: text.package_references.into_iter().map(logical_package_reference).collect(),
             };
             (text.project(&provided_contract_hash)?, Some(text))
         }
@@ -233,6 +235,9 @@ pub(crate) fn unified_function_proto_json(row: &Value) -> Result<Value> {
         output["canonicalTextVersion"] = json!(text.version);
         if let Some(reference) = text.vector_clone_trap {
             output["vectorCloneTrap"] = json!(reference);
+        }
+        if !text.package_references.is_empty() {
+            output["packageReferences"] = json!(text.package_references);
         }
         if let Some(reference) = text.adapter_reference {
             output["adapterReference"] = json!(reference);

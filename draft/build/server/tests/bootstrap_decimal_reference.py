@@ -57,10 +57,10 @@ def index(base, at):
     return dict(kind="index", base=base, index=at)
 
 
-def scan(input_bytes, start, token):
+def scan(input_bytes, start, token, implementation=TOKEN, requirement=REQUIREMENT):
     literal = dict(kind="byte_string", length=len(token), bytes=list(token))
     return dict(kind="direct_call", arguments=[input_bytes, start, literal],
-                reference=dict(impl_hash=TOKEN, required_contract_hash=REQUIREMENT),
+                reference=dict(impl_hash=implementation, required_contract_hash=requirement),
                 signature=dict(parameters=[BYTE_SLICE, "usize", BYTE_SLICE],
                                argument_roles=["shared", "value", "shared"], result="usize"))
 
@@ -76,7 +76,7 @@ def write_byte(output, offset, value, shift):
     return dict(kind="assign", place=place, value=cast("u64", "u8", value))
 
 
-def decimal_hash():
+def decimal_hash(implementation=TOKEN, requirement=REQUIREMENT):
     source, start, output, length, first, cursor, value, digit, end = map(binding, range(9))
     zero, nine = integer(ord("0"), "u8"), integer(ord("9"), "u8")
     reject = return_value(arithmetic("add", length, integer(1)))
@@ -94,7 +94,7 @@ def decimal_hash():
     return body_hash(
         local(3, "usize", dict(kind="slice_len", operand=source)),
         guard(compare("not_equal", dict(kind="slice_len", operand=output), integer(4)), reject),
-        local(4, "usize", scan(source, start, b"")),
+        local(4, "usize", scan(source, start, b"", implementation, requirement)),
         local(5, "usize", first),
         local(6, "u64", integer(0, "u64")),
         dict(kind="while", condition=compare("less", cursor, length),
@@ -102,7 +102,7 @@ def decimal_hash():
              body=[local(7, "u8", index(source, cursor)), guard(digit_outside_range, dict(kind="break")),
                    write_local(6, accumulate), guard(too_many_digits, reject), advance]),
         guard(logical("logical_or", compare("equal", cursor, first), leading_zero), reject),
-        local(8, "usize", scan(source, cursor, b"_i32")),
+        local(8, "usize", scan(source, cursor, b"_i32", implementation, requirement)),
         guard(wrong_suffix, reject),
         *(write_byte(output, offset, value, shift) for offset, shift in enumerate((24, 16, 8, 0))),
         return_value(end),

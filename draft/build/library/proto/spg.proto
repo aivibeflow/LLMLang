@@ -206,6 +206,8 @@ message CanonicalFunctionText {
   optional string primitive_reference = 3;
   FunctionPackageReference adapter_reference = 4;
   FunctionPackageReference vector_clone_trap = 5;
+  // Required references in the named body's fixed semantic order.
+  repeated FunctionPackageReference package_references = 6;
 }
 
 message FunctionPackageReference {

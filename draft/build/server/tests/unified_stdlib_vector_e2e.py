@@ -7,9 +7,11 @@ from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 
+from bootstrap_offset_reference import offset_hash
+from unified_bootstrap_token_e2e import DECIMAL, DECIMAL_SIGNATURE, ORIGINAL as SCANNER, SIGNATURE as SCANNER_SIGNATURE, historical_row
 from unified_cycle_e2e import publish, verify
 from unified_duplicates_e2e import create, session
-from mcp_e2e import DRAFT, local
+from mcp_e2e import DRAFT, local, scope
 from unified_size_spelling_e2e import apply, digest, public_function
 from unified_stdlib_byte_sequence_e2e import BUILD, STDLIB_0942, clean_git_package, fixture, operations
 
@@ -80,8 +82,63 @@ def author_prefix(client, provider, vector_signatures):
     pin = staged["identities"]["rewrite_prefix"]
     stored = client.call("inspect_spg", {"package_name": COMPILER, "mode": "raw"})["tables"]["functions"][pin]
     assert stored["bodyHash"] == PREFIX_BODY_HASH, stored
+    assert stored["canonicalTextVersion"] == 1 and "let mut output" in stored["canonicalBody"], stored
+    assert [ref["qualified_interface"] for ref in stored["packageReferences"]] == [
+        "stdlib.to_vec", "stdlib.extend_from_slice",
+    ], stored
     return published, pin
 
+
+
+def author_offset_emitter(client, prefix_pin):
+    emitter, = (row for row in json.loads(
+        (DRAFT / "packages" / COMPILER / "functions.json").read_bytes())
+        if row["implHash"].startswith("e9b8e772"))
+    def operations(name, signature, body):
+        function = public_function(COMPILER, name, signature, body)
+        if name == "emit_offset":
+            for operation in (function[0], function[2]):
+                operation.update(arch="x86_64", os="linux")
+        return [{"op": "put_contract", "id": "plain", "rules": []}, *function]
+
+    opened = client.call("open_workspace", {"package_name": COMPILER})
+    scanner = apply(client, opened, "projector-scanner",
+                    operations("scan", SCANNER_SIGNATURE, historical_row(SCANNER)["canonicalBody"]))
+    scanner_pin = scanner["identities"]["scan"]
+    decimal = apply(client, scanner, "projector-decimal", operations(
+        "read_decimal", DECIMAL_SIGNATURE, historical_row(DECIMAL)["canonicalBody"].replace(SCANNER, scanner_pin)))
+    decimal_pin = decimal["identities"]["read_decimal"]
+    source = emitter["canonicalBody"].replace(SCANNER, scanner_pin).replace(DECIMAL, decimal_pin)
+    signature = "(input: ByteSlice) -> ByteVec"
+    for label, mutated in (
+        ("wrong-offset-decimal", source.replace(decimal_pin, "f" * 64)),
+        ("short-offset-array", source.replace("&mut limit[..]", "&mut limit[..3]")),
+        ("wrong-offset-output", source.replace("limit[0]", "limit[1]")),
+    ):
+        assert mutated != source, label
+        refused = apply(client, decimal, label, operations("emit_offset", signature, mutated), succeeds=False)
+        assert refused["code"] in ("DependencyMismatch", "InvalidArguments", "MissingDependency", "ValidationFailed"), refused
+    invalid_claim = operations("emit_offset", signature, source)
+    invalid_claim[0]["rules"] = [{"kind": "ensures", "predicate": False}]
+    error = apply(client, decimal, "false-offset-contract", invalid_claim, succeeds=False)
+    assert error["code"] in ("InvalidArguments", "ValidationFailed"), error
+    staged = apply(client, decimal, "projector-offset", operations("emit_offset", signature, source))
+    report = client.call("verify_workspace", scope(staged))
+    assert report["report"]["ok"], report["report"]
+    checks = [check for check in report["dependency_upgrade"]["checks"]
+              if check["caller_impl_hash"] == staged["identities"]["emit_offset"]]
+    assert len(checks) == 10 and all(check["status"] == "VERIFIED" for check in checks), checks
+    published = publish(client, staged)
+    pin = staged["identities"]["emit_offset"]
+    raw = client.call("inspect_spg", {"package_name": COMPILER, "mode": "raw"})["tables"]["functions"]
+    row = raw[pin]
+    assert row["canonicalTextVersion"] == 1 and row["canonicalBody"].count(decimal_pin) == 3
+    assert row["bodyHash"] == offset_hash(scanner_pin, decimal_pin, row["providedContractHash"],
+                                         row["packageReferences"]), row["bodyHash"]
+    assert set(raw) == {pin, scanner_pin, decimal_pin, prefix_pin}
+    assert all(item.get("canonicalTextVersion") == 1 for item in raw.values())
+    print(f"Offset emitter {pin} with BodyHash {row['bodyHash']} as {published['version_hash']}", flush=True)
+    return published, pin, row
 
 
 def exercise(server, work):
@@ -160,6 +217,7 @@ def exercise(server, work):
         compiler, prefix_pin = author_prefix(client, package, [
             ("extend_from_slice", signature, CONTRACT), ("to_vec", clone_signature, CLONE_RULE),
         ])
+        compiler, offset_pin, offset_record = author_offset_emitter(client, prefix_pin)
         prefix_receipts = {
             level: client.call("build_package", {**BUILD_PREFIX, "optimize": bool(level),
                 "expected_version_hash": compiler["version_hash"]})["build_inputs"]
@@ -169,30 +227,34 @@ def exercise(server, work):
     provider_path = clean_git_package(work / "builtin_git", provider)
     path = clean_git_package(work, package)
     compiler_path = clean_git_package(work / "compiler_git", compiler)
-    with session(server, work / "cold", "sqlite") as client:
-        assert client.call("inspect_spg", {})["packages"] == []
-        absent = client.call("import_package", {"path": str(path)}, succeeds=False)
-        assert absent["code"] == "MissingDependency", absent
-        client.call("import_package", {"path": str(provider_path)})
-        restored = client.call("import_package", {"path": str(path)})
-        assert restored["version_hash"] == package["version_hash"]
-        cold = client.call("inspect_spg", {"package_name": "stdlib", "mode": "raw"})["tables"]["functions"]
-        assert cold[pin] == record and cold[clone_pin] == clone_record
-        restored_compiler = client.call("import_package", {"path": str(compiler_path)})
-        assert restored_compiler["version_hash"] == compiler["version_hash"]
-        prefix_record = client.call("inspect_spg", {"package_name": COMPILER, "mode": "raw"})["tables"]["functions"][prefix_pin]
-        assert prefix_record["bodyHash"] == PREFIX_BODY_HASH
-        old = client.call("build_package", {**BUILD, "expected_version_hash": STDLIB_0942}, succeeds=False)
-        assert old["code"] == "MissingDependency", old
-        for level, receipt in receipts.items():
-            built = client.call("build_package", {**BUILD, "optimize": bool(level), "expected_build_inputs": receipt})
-            assert built["build_inputs"] == receipt
-            execute(work, built, level)
-            prefix_built = client.call("build_package", {
-                **BUILD_PREFIX, "optimize": bool(level), "expected_build_inputs": prefix_receipts[level],
-            })
-            assert prefix_built["build_inputs"] == prefix_receipts[level]
-            execute_prefix(work, prefix_built, level)
+    for backend in ("file", "sqlite"):
+        with session(server, work / f"cold-{backend}", backend) as client:
+            assert client.call("inspect_spg", {})["packages"] == []
+            absent = client.call("import_package", {"path": str(path)}, succeeds=False)
+            assert absent["code"] == "MissingDependency", absent
+            client.call("import_package", {"path": str(provider_path)})
+            restored = client.call("import_package", {"path": str(path)})
+            assert restored["version_hash"] == package["version_hash"]
+            cold = client.call("inspect_spg", {"package_name": "stdlib", "mode": "raw"})["tables"]["functions"]
+            assert cold[pin] == record and cold[clone_pin] == clone_record
+            restored_compiler = client.call("import_package", {"path": str(compiler_path)})
+            assert restored_compiler["version_hash"] == compiler["version_hash"]
+            prefix_record = client.call("inspect_spg", {"package_name": COMPILER, "mode": "raw"})["tables"]["functions"][prefix_pin]
+            assert prefix_record["bodyHash"] == PREFIX_BODY_HASH
+            offset_cold = client.call("inspect_spg", {"package_name": COMPILER, "mode": "raw"})["tables"]["functions"][offset_pin]
+            assert offset_cold == offset_record
+            old = client.call("build_package", {**BUILD, "expected_version_hash": STDLIB_0942}, succeeds=False)
+            assert old["code"] == "MissingDependency", old
+            for level, receipt in receipts.items():
+                built = client.call("build_package", {**BUILD, "optimize": bool(level), "expected_build_inputs": receipt})
+                assert built["build_inputs"] == receipt
+                execute(work, built, level)
+                prefix_built = client.call("build_package", {
+                    **BUILD_PREFIX, "optimize": bool(level), "expected_build_inputs": prefix_receipts[level],
+                })
+                assert prefix_built["build_inputs"] == prefix_receipts[level]
+                execute_prefix(work, prefix_built, level)
+                execute_offset_emitter(work, prefix_built, level)
     print(f"Restored {pin} and {clone_pin} as {package['version_hash']}")
     print(f"Restored {prefix_pin} as {compiler['version_hash']} and executed the original prefix rewrite at O0/O3")
 
@@ -265,6 +327,72 @@ fn main() {{
     }}
 }}
 """, encoding="utf-8")
+    executable = source.with_suffix("")
+    compilation = subprocess.run([
+        os.environ.get("RUSTC", "rustc"), "--edition=2021", "-C", f"opt-level={level}",
+        str(source), "--extern", f"llmlang_native={artifact['artifact']}", "-o", str(executable),
+    ], capture_output=True, timeout=60)
+    assert compilation.returncode == 0, compilation.stderr.decode()
+    subprocess.run([executable], check=True, timeout=10)
+
+
+def execute_offset_emitter(work, artifact, level):
+    symbol = artifact["exports"][f"{COMPILER}.emit_offset"]
+    source = work / f"offset_{level}.rs"
+    source.write_text(r"""
+fn source(limit: i32, base: i32, stride: i32) -> String {
+    format!("{{ if index < 0_i32 {{ return - 1_i32; }}
+       if {limit}_i32 < index {{ return - 1_i32; }}
+       return {base}_i32 + index * {stride}_i32; }}")
+}
+
+fn expected(limit: i32, base: i32, stride: i32) -> Vec<u8> {
+    let mut output = b"LSX\x01".to_vec();
+    let ops = [
+        (b'p', 0, 0), (b'c', 0, 0), (b'<', 0x0100, 0), (b'b', 0x0602, 0),
+        (b'c', 65535, 65535), (b'r', 4, 0), (b'c', 0, 0), (b'<', 6, 0),
+        (b'b', 0x0B07, 0), (b'c', 65535, 65535), (b'r', 9, 0), (b'c', 0, 0),
+        (b'c', 0, 0), (b'*', 0x0C00, 0), (b'+', 0x0D0B, 0),
+    ];
+    for (slot, &(op, a, b)) in ops.iter().enumerate() {
+        output.push(op);
+        match slot {
+            6 => output.extend_from_slice(&limit.to_be_bytes()),
+            11 => output.extend_from_slice(&base.to_be_bytes()),
+            12 => output.extend_from_slice(&stride.to_be_bytes()),
+            _ => {
+                output.extend_from_slice(&(a as u16).to_le_bytes());
+                output.extend_from_slice(&(b as u16).to_le_bytes());
+            }
+        }
+    }
+    output
+}
+
+fn main() {
+    for limit in [0, 7, i32::MAX] {
+        for base in [0, 24, 305419896] {
+            for stride in [0, 36, i32::MAX] {
+                let source = source(limit, base, stride);
+                let mut result = llmlang_native::EMIT(source.as_bytes()).unwrap();
+                assert_eq!(result.len(), 79);
+                assert_eq!(result, expected(limit, base, stride));
+                result[0] ^= 255;
+                assert_eq!(llmlang_native::EMIT(source.as_bytes()).unwrap(), expected(limit, base, stride));
+            }
+        }
+    }
+    let valid = source(12, 24, 36);
+    for bad in [
+        String::new(), valid[..valid.len() - 1].to_owned(), format!("{valid} !"),
+        valid.replace("24_i32", "2147483648_i32"), valid.replace("12_i32", "012_i32"),
+        valid.replace("36_i32", "36_i32x"), valid.replace("< index", "> index"),
+        valid.replace("index *", "index +"),
+    ] {
+        assert!(llmlang_native::EMIT(bad.as_bytes()).unwrap().is_empty(), "{bad}");
+    }
+}
+""".replace("EMIT", symbol), encoding="utf-8")
     executable = source.with_suffix("")
     compilation = subprocess.run([
         os.environ.get("RUSTC", "rustc"), "--edition=2021", "-C", f"opt-level={level}",

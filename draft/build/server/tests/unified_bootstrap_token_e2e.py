@@ -8,6 +8,7 @@ from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 
+from bootstrap_decimal_reference import decimal_hash
 from bootstrap_operand_guard_reference import operand_guard_hash
 from bootstrap_token_reference import scanner_hash
 from bootstrap_u149_repin_e2e import run_bound_queries
@@ -24,6 +25,10 @@ ENTRY = f"{PACKAGE}.scan"
 SIGNATURE = "(input: ByteSlice, start: USize, token: ByteSlice) -> USize"
 PLAIN = {"op": "put_contract", "id": "plain", "rules": []}
 BUILD = {"target": "linux-x86_64", "package_name": PACKAGE}
+DECIMAL_ENTRY = f"{PACKAGE}.decimal"
+DECIMAL_SIGNATURE = '(input: ByteSlice, start: USize, result: "&mut [U8]") -> USize'
+DECIMAL = "cf609c00ca8770b2ad99ed9e0e00bbac91232ba58301ac35c69749160df75ce1"
+DECIMAL_HASH = "9a51ba91dd5e103949fbdb0342bea2abbe0e679976cd37f8830ba92ca5d67460"
 GUARD_ENTRY = f"{PACKAGE}.guard"
 GUARD_SIGNATURE = '(input: ByteSlice, result: "&mut [U8]") -> Bool'
 OLD_GUARD_BODY = "73838ffaa0ee83adb4d4775e273ee5d5b9c840cf88e2de35ed755b62c1035a94"
@@ -43,7 +48,7 @@ def source():
     return historical_row(ORIGINAL)["canonicalBody"]
 
 
-def native_checks(symbol, guard_symbol):
+def native_checks(symbol, guard_symbol, decimal_symbol):
     return r"""fn word(byte: u8) -> bool {
     byte.is_ascii_alphanumeric() || byte == b'_'
 }
@@ -64,7 +69,53 @@ fn reference(input: &[u8], start: u64, token: &[u8]) -> u64 {
     }
     start + whitespace as u64 + token.len() as u64
 }
+fn decimal_reference(input: &[u8], start: u64) -> Option<(u64, [u8; 4])> {
+    let source = input.get(usize::try_from(start).ok()?..)?;
+    let skip = source.iter().take_while(|&&b| b" \t\r\n".contains(&b)).count();
+    let rest = &source[skip..];
+    let length = rest.iter().take_while(|b| b.is_ascii_digit()).count();
+    let digits = rest.get(..length)?;
+    if digits.is_empty() || (length > 1 && digits[0] == b'0') {
+        return None;
+    }
+    let value = std::str::from_utf8(digits).ok()?.parse::<i32>().ok()?;
+    let suffix = rest[length..].strip_prefix(b"_i32")?;
+    if suffix.first().is_some_and(|&byte| word(byte) || byte >= 128) {
+        return None;
+    }
+    Some((start + (skip + length + 4) as u64, value.to_be_bytes()))
+}
+
+fn check_decimal(input: &[u8], start: u64, output_length: usize) {
+    let mut actual = [0xA5; 7];
+    let mut expected = actual;
+    let mut end = input.len() as u64 + 1;
+    if output_length == 4 {
+        if let Some((position, value)) = decimal_reference(input, start) {
+            expected[1..5].copy_from_slice(&value);
+            end = position;
+        }
+    }
+    assert_eq!(llmlang_native::DECIMAL(input, start, &mut actual[1..1 + output_length]), Ok(end),
+               "{input:?} {start} {output_length}");
+    assert_eq!(actual, expected, "{input:?} {start} {output_length}");
+}
+
 fn main() {
+    for example in [b"0_i32".as_slice(), b"00_i32", b"01_i32", b"9_i32", b"008_i32",
+                    b"2147483647_i32", b"2147483648_i32", b"999999999999999999999999_i32",
+                    b" 42_i32", b"12 _i32", b"+1_i32", b"-1_i32", b"1_i32_",
+                    b"1_i32\xff", b"1_i32!", b".1_i32", b"", b"42_"] {
+        for start in [0, 1, example.len() as u64, example.len() as u64 + 1, u64::MAX] {
+            for output_length in [0, 3, 4, 5, 6] {
+                check_decimal(example, start, output_length);
+            }
+        }
+    }
+    for byte in 0..=u8::MAX {
+        check_decimal(&[b'9', b'_', b'i', b'3', b'2', byte], 0, 4);
+        check_decimal(&[b'\t', byte, b'_', b'i', b'3', b'2'], 0, 4);
+    }
     for byte in 0..=u8::MAX {
         for input in [[b' ', 9, b'a', byte], [byte, b'a', 13, 10], [b'a', byte, b'_', b'a']] {
             for token in [b"".as_slice(), b"a", b"a_", &[255], &[byte], &[b'a', byte]] {
@@ -100,12 +151,13 @@ fn main() {
         assert_eq!([late[0], late[5]], [44; 2]);
     }
 }
-""".replace("NATIVE", symbol).replace("OPERANDS", guard_symbol)
+""".replace("NATIVE", symbol).replace("OPERANDS", guard_symbol).replace("DECIMAL", decimal_symbol)
 
 
 def check_native(work, built, level):
     runner = work / f"token-{level}.rs"
-    runner.write_text(native_checks(built["exports"][ENTRY], built["exports"][GUARD_ENTRY]), encoding="utf-8")
+    exports = built["exports"]
+    runner.write_text(native_checks(exports[ENTRY], exports[GUARD_ENTRY], exports[DECIMAL_ENTRY]), encoding="utf-8")
     binary = work / f"token-{level}"
     subprocess.run([os.environ.get("RUSTC", "rustc"), "--edition=2021", "-C", f"opt-level={level}",
                     "--extern", f"llmlang_native={built['artifact']}", runner, "-o", binary],
@@ -136,6 +188,38 @@ def prove_bounds():
     )
     return run_bound_queries([(name, f"{prelude}(assert {premise})\n(assert (not {goal}))", status)
                               for name, premise, goal, status in queries])
+
+
+def prove_decimal_bounds():
+    prelude = """
+(set-logic QF_LIA)
+(declare-const length Int)
+(declare-const first Int)
+(declare-const at Int)
+(declare-const value Int)
+(declare-const digit Int)
+(declare-const destination Int)
+(assert (<= 0 length 9223372036854775807))
+(assert (<= 0 digit 9))
+"""
+    cases = [
+        ("decimal-step", "(<= 0 first at (- length 1))",
+         "(<= first (+ at 1) length)", "unsat"),
+        ("decimal-accumulate", "(<= 0 value 2147483647)",
+         "(<= 0 (+ (* value 10) digit) 18446744073709551615)", "unsat"),
+        ("decimal-first-byte", "(and (<= 0 first at length) (> (- at first) 1))",
+         "(< first length)", "unsat"),
+        ("decimal-reject-start-sentinel", "(and (= first (+ length 1)) (= at first))",
+         "(= first at)", "unsat"),
+        ("decimal-suffix-extent", "(<= 0 at length)",
+         "(<= (+ at 4) 18446744073709551615)", "unsat"),
+        ("decimal-full-destination", "(= destination 4)", "(< 3 destination)", "unsat"),
+        ("decimal-short-destination", "(= destination 3)", "(< 3 destination)", "sat"),
+        ("decimal-unbounded-accumulator", "(<= 0 value 18446744073709551615)",
+         "(<= (+ (* value 10) digit) 18446744073709551615)", "sat"),
+    ]
+    return run_bound_queries([(name, f"{prelude}(assert {premise})\n(assert (not {goal}))", expected)
+                              for name, premise, goal, expected in cases])
 
 
 def prove_operand_writes(ast):
@@ -188,7 +272,7 @@ def prove_operand_writes(ast):
 
 
 def exercise(server, work, stage0=None):
-    bounds = prove_bounds()
+    bounds = {**prove_bounds(), **prove_decimal_bounds()}
     assert scanner_hash() == EXPECTED_BODY
     original = source()
     with session(server, work / "author") as client:
@@ -258,14 +342,44 @@ def exercise(server, work, stage0=None):
         assert error["code"] == "VerificationFailed", error
 
         opened = client.call("open_workspace", {"package_name": PACKAGE})
-        staged_guard = apply(client, opened, "guard", [
+        decimal = historical_row(DECIMAL)
+        decimal_body, hits = re.subn(reference, replacement, decimal["canonicalBody"].replace("Usize", "USize"))
+        assert hits == 2 and ORIGINAL not in decimal_body
+        assert decimal_hash() == "7c117f0321ef54ea22816c577a0d31997939e0f69d8b51d22014c1bd82e02ec4"
+        assert decimal_hash(impl, contract) == DECIMAL_HASH
+        for label, before, after in (
+            ("decimal-pin", impl, ORIGINAL),
+            ("decimal-call-order", 'b"_i32"', 'b"i32"'),
+            ("decimal-overflow", "2_147_483_647", "2_147_483_648"),
+            ("decimal-capacity", "slice::len(result) != 4", "slice::len(result) < 3"),
+            ("decimal-out-of-bounds", "result[3]", "result[4]"),
+            ("decimal-endian", ">> 24", ">> 16"),
+            ("decimal-borrow", 'input, start, b""', '&result[..], start, b""'),
+        ):
+            changed = decimal_body.replace(before, after, 1)
+            assert changed != decimal_body
+            refusal = apply(client, opened, label, [
+                PLAIN, *public_function(PACKAGE, "decimal", DECIMAL_SIGNATURE, changed),
+            ], succeeds=False)
+            assert refusal["code"] in ("InvalidArguments", "ValidationFailed"), refusal
+        staged_guard = apply(client, opened, "token-consumers", [
             PLAIN, *public_function(PACKAGE, "guard", GUARD_SIGNATURE, rebound),
+            *public_function(PACKAGE, "decimal", DECIMAL_SIGNATURE, decimal_body),
         ])
         verify(client, staged_guard)
         committed = publish(client, staged_guard)
         guard_impl = staged_guard["identities"]["guard"]
+        decimal_impl = staged_guard["identities"]["decimal"]
         tables = client.call("inspect_spg", {"package_name": PACKAGE, "mode": "raw"})["tables"]
         guard_row = tables["functions"][guard_impl]
+        decimal_row = tables["functions"][decimal_impl]
+        assert decimal_row["bodyHash"] == DECIMAL_HASH and decimal_row["canonicalTextVersion"] == 1
+        assert "let mut value" in decimal_row["canonicalBody"] and decimal_row["canonicalBody"].count(impl) == 2
+        decimal_edges = [edge for edge in tables["verification_obligations"].values()
+                         if edge["kind"] == "call_compatibility" and edge["callerImplHash"] == decimal_impl]
+        decimal_edge, = decimal_edges
+        assert (decimal_edge["calleeImplHash"], decimal_edge["callerRequiredContractHash"]) == (impl, contract)
+
         write_proofs = prove_operand_writes(guard_row["semanticBody"])
         assert guard_row["bodyHash"] == ACTIVE_GUARD_BODY and guard_row["canonicalTextVersion"] == 1
         assert "let mut slot" in guard_row["canonicalBody"] and guard_row["canonicalBody"].count(impl) == 11
@@ -283,6 +397,7 @@ def exercise(server, work, stage0=None):
             inspection = client.call("inspect_spg", {"package_name": PACKAGE, "mode": "raw"})
             assert inspection["tables"]["functions"][impl] == row
             assert inspection["tables"]["functions"][guard_impl] == guard_row
+            assert inspection["tables"]["functions"][decimal_impl] == decimal_row
             error = client.call("build_package", {**BUILD, "expected_version_hash": "0" * 64}, succeeds=False)
             assert error["code"] == "MissingDependency", error
             receipts = []
@@ -295,7 +410,7 @@ def exercise(server, work, stage0=None):
     assert native_receipts[0] == native_receipts[1]
     if stage0 is not None:
         generated = subprocess.check_output([stage0, checkout], timeout=60)
-        checks = native_checks(f"llmlang_source_{impl}", f"llmlang_source_{guard_impl}")
+        checks = native_checks(f"llmlang_source_{impl}", f"llmlang_source_{guard_impl}", f"llmlang_source_{decimal_impl}")
         seed_source = generated + checks.replace("llmlang_native::", "").encode()
         for level in (0, 3):
             directory = work / f"seed-o{level}"
@@ -303,7 +418,8 @@ def exercise(server, work, stage0=None):
             subprocess.run([link_kernel(directory, seed_source, level=level)], check=True, timeout=10)
     print(json.dumps({"bound_checks": bounds, "guard_write_checks": write_proofs, "body_hash": EXPECTED_BODY, "implementation": impl, "version": committed["version_hash"],
                       "guard_body_hash": ACTIVE_GUARD_BODY, "guard_implementation": guard_impl,
-                      "scanner_native_cases_per_build": 32258, "guard_native_cases_per_build": 64, "stores": 2, "stage0_replay": stage0 is not None}))
+                      "scanner_native_cases_per_build": 32258, "guard_native_cases_per_build": 64, "decimal_native_cases_per_build": 962,
+                      "decimal_body_hash": DECIMAL_HASH, "decimal_implementation": decimal_impl, "stores": 2, "stage0_replay": stage0 is not None}))
 
 
 if __name__ == "__main__":

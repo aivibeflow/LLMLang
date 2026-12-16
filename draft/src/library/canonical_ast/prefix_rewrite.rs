@@ -17,6 +17,12 @@ pub fn requirements(body: &ScalarBody) -> Option<(&PackageCall, &PackageCall)> {
     else {
         return None;
     };
+    (*body == from_requirements(clone, append)?).then_some((clone, append))
+}
+
+/// Reconstruct the closed body from its two semantic requirements.
+/// Selected provider implementations remain in the package graph.
+pub(crate) fn from_requirements(clone: &PackageCall, append: &PackageCall) -> Option<ScalarBody> {
     if clone.qualified_interface != "stdlib.to_vec" || append.qualified_interface != "stdlib.extend_from_slice" {
         return None;
     }
@@ -65,9 +71,8 @@ pub fn requirements(body: &ScalarBody) -> Option<(&PackageCall, &PackageCall)> {
         } });
     }
     statements.push(S::Return { value: *binding(5) });
-    let expected = ScalarBody {
+    Some(ScalarBody {
         callable_form: Default::default(), callable_kind: Default::default(),
         parameters: vec![slice; 3], result: vector, statements,
-    };
-    (*body == expected).then_some((clone, append))
+    })
 }

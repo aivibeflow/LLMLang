@@ -1,17 +1,25 @@
-//! Admission and native lowering of the four-byte bootstrap operand guard.
+//! Admission and native lowering of the two closed bootstrap token consumers.
 use super::{changes, native, obligations::ResolvedCall, validation, Package, Result};
 use llmlang_spg::{
     canonical_ast::DirectCall,
-    named_function_text::{token_guard_body, NamedFunctionText},
+    named_function_text::NamedFunctionText,
     semantic_identity::SemanticFunction,
 };
 use serde_json::Value;
 
-pub(super) fn covers(signature: &Value) -> bool {
-    signature["result"] == "Bool" && signature["parameters"].as_array().is_some_and(|parameters| {
-        matches!(parameters.as_slice(), [input, output]
-            if input["type"] == "ByteSlice" && output["type"] == "&mut [U8]")
+pub(super) fn is_decimal(signature: &Value) -> bool {
+    signature["result"] == "USize" && signature["parameters"].as_array().is_some_and(|parameters| {
+        matches!(parameters.as_slice(), [input, start, output]
+            if input["type"] == "ByteSlice" && start["type"] == "USize" && output["type"] == "&mut [U8]")
     })
+}
+
+pub(super) fn covers(signature: &Value) -> bool {
+    is_decimal(signature) || (signature["result"] == "Bool"
+        && signature["parameters"].as_array().is_some_and(|parameters| {
+            matches!(parameters.as_slice(), [input, output]
+                if input["type"] == "ByteSlice" && output["type"] == "&mut [U8]")
+        }))
 }
 
 pub(super) fn resolve(
@@ -23,7 +31,7 @@ pub(super) fn resolve(
         &package.manifest, "function", &Value::Null, std::iter::empty(),
     )?;
     if provided != empty || reference.required_contract_hash != empty {
-        return Err(validation("the bootstrap operand guard requires exact empty caller and scanner contracts"));
+        return Err(validation("bootstrap token consumers require exact empty caller and scanner contracts"));
     }
     let row = package.tables["functions"].get(&reference.impl_hash)
         .ok_or_else(|| validation("missing exact bootstrap token scanner"))?;
@@ -45,12 +53,13 @@ pub(super) fn resolve(
 }
 
 fn exact_reference(package: &Package, row: &Value) -> Result<DirectCall> {
-    let implementation = row["impl_hash"].as_str().ok_or_else(|| validation("missing guard identity"))?;
+    let implementation = row["impl_hash"].as_str().ok_or_else(|| validation("missing token consumer identity"))?;
     let function = SemanticFunction::from_row(implementation, row).map_err(validation)?;
-    let text: NamedFunctionText = function.named_text.ok_or_else(|| validation("missing named guard body"))?;
-    let reference = text.token_guard_reference().map_err(validation)?;
-    if super::unified_source::decode_row(package, row)?.body != token_guard_body(reference.clone()) {
-        return Err(validation("guard text changes the canonical operand parser"));
+    let text: NamedFunctionText = function.named_text.ok_or_else(|| validation("missing named token consumer body"))?;
+    let signature = package.function_signature(row).map_err(validation)?;
+    let (envelope, reference) = text.token_consumer(&signature).map_err(validation)?;
+    if super::unified_source::decode_row(package, row)? != envelope {
+        return Err(validation("token consumer text changes its canonical body"));
     }
     Ok(reference)
 }
@@ -58,16 +67,19 @@ fn exact_reference(package: &Package, row: &Value) -> Result<DirectCall> {
 pub(super) fn row_call(package: &Package, row: &Value) -> Result<ResolvedCall> {
     let reference = exact_reference(package, row)?;
     let provided = row["provided_contract_hash"].as_str()
-        .ok_or_else(|| validation("missing guard provided contract"))?;
+        .ok_or_else(|| validation("missing token consumer provided contract"))?;
     resolve(package, provided, &reference)
 }
 
 pub(super) fn lower(signature: &Value, call: &ResolvedCall) -> Result<syn::Block> {
     let parameter = |index: usize| {
         syn::parse_str::<syn::Ident>(signature["parameters"][index]["name"].as_str()
-            .ok_or_else(|| validation("missing operand guard parameter"))?).map_err(validation)
+            .ok_or_else(|| validation("missing token consumer parameter"))?).map_err(validation)
     };
     let input = parameter(0)?;
+    if is_decimal(signature) {
+        return Ok(lower_decimal(input, parameter(1)?, parameter(2)?, call));
+    }
     let result = parameter(1)?;
     let scan = native::source_symbol(&call.callee_impl_hash);
     // The mutable loan has length four past the early return. Both counted
@@ -110,4 +122,38 @@ pub(super) fn lower(signature: &Value, call: &ResolvedCall) -> Result<syn::Block
         }
         Ok(#scan(__source, __at, b"")? == __length)
     }))
+}
+
+
+fn lower_decimal(input: syn::Ident, start: syn::Ident, result: syn::Ident, call: &ResolvedCall) -> syn::Block {
+    let scan = native::source_symbol(&call.callee_impl_hash);
+    // Both scanner calls receive only shared input. The length check keeps
+    // the four writes in bounds, and every rejection precedes the writes.
+    // Each continuing digit iteration starts with value <= i32::MAX, so
+    // multiplying by ten and adding a digit fits U64 before the next check.
+    syn::parse_quote!({
+        let (__input, __start, __result) = (#input, #start, #result);
+        let __length = __input.len() as u64;
+        if __result.len() != 4 { return Ok(__length + 1); }
+        let __first = #scan(__input, __start, b"")?;
+        let mut __at = __first;
+        let mut __value = 0_u64;
+        while __at < __length {
+            let __byte = __input[__at as usize];
+            if __byte < b'0' || __byte > b'9' { break; }
+            __value = __value * 10 + u64::from(__byte - b'0');
+            if __value > 2_147_483_647 { return Ok(__length + 1); }
+            __at += 1;
+        }
+        if __at == __first || (__at - __first > 1 && __input[__first as usize] == b'0') {
+            return Ok(__length + 1);
+        }
+        let __end = #scan(__input, __at, b"_i32")?;
+        if __end > __length || __end != __at + 4 { return Ok(__length + 1); }
+        __result[0] = (__value >> 24) as u8;
+        __result[1] = (__value >> 16) as u8;
+        __result[2] = (__value >> 8) as u8;
+        __result[3] = __value as u8;
+        Ok(__end)
+    })
 }

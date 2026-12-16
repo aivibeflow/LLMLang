@@ -275,12 +275,22 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
     if super::unit_simd_store::checked_row(package, row)?.is_some() {
         return Ok(row["canonical_body"].clone());
     }
+    let declaration = package.function_signature(row).map_err(validation)?;
+    if let Some(calls) = super::offset_emitter::row_calls(package, row, &declaration)? {
+        let [scanner, decimal] = calls.direct;
+        let [clone, append] = calls.vectors;
+        return Ok(json!([
+            {"callee_impl_hash": scanner.callee_impl_hash, "required_contract_hash": scanner.required_contract_hash},
+            {"callee_impl_hash": decimal.callee_impl_hash, "required_contract_hash": decimal.required_contract_hash},
+            {"package_call": clone}, {"package_call": append},
+        ]));
+    }
     if checked_byte_read(package, row)?.is_some() || checked_owned_byte_vec(package, row)?.is_some() {
         // The structural check discharges the range and ownership obligations.
         // These bodies have no call references and stay outside scalar IR.
         return Ok(row["canonical_body"].clone());
     }
-    let signature = package.function_signature(row).map_err(validation)?.typed;
+    let signature = declaration.typed;
     if super::token_guard::covers(&signature) {
         let call = super::token_guard::row_call(package, row)?;
         return Ok(json!([{"callee_impl_hash": call.callee_impl_hash,

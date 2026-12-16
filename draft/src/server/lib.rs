@@ -32,6 +32,7 @@ mod generic_arithmetic;
 mod graph_validation;
 mod guarded_byte_read;
 mod token_guard;
+mod offset_emitter;
 mod inspection;
 mod live_publication;
 #[cfg(test)]

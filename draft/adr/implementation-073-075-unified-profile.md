@@ -674,8 +674,14 @@ The adopted storage model carries versioned canonical LLMLang text in a
 Protobuf field. The first implementation slice on this branch uses
 `CanonicalFunctionText` in FUNCTIONS field 8, with required version 1 and
 required UTF-8 text. The raw Linux syscall wrapper also carries its exact
-registered primitive reference. The reader permits one body field per
-record. The remaining experimental entries still use their AST field.
+registered primitive reference. Named bootstrap vector callers
+carry an ordered pair of package requirements in field 6 of
+`CanonicalFunctionText`: `stdlib.to_vec` followed by
+`stdlib.extend_from_slice`, each with its required slot, interface,
+signature and contract. The selected implementation and version remain
+in the separately verified graph and native build inputs. The reader
+requires both references in the printed call order and rejects unrelated
+metadata. The reader permits one body field per record. The remaining experimental entries still use their AST field.
 The original nested-AST fixtures and Content Hashes describe the unfinished
 draft codec and establish no released compatibility requirement. Published
 historical profiles retain their own schemas and exact bytes.

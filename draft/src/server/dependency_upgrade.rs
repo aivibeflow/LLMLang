@@ -246,7 +246,7 @@ fn prove_vector_clone_trap(
 
 /// Admit the exact U8 instance through the proof of the selected generic
 /// provider and its identical public contract. No scalar proof is inferred.
-fn prove_prefix_vector_provider(
+fn prove_bootstrap_vector_provider(
     server: &Server, owner: &Program, call: &PackageCall, provider: &Program,
     implementation: &str, public: &str, evidence: &mut Value,
 ) -> Result<()> {
@@ -630,7 +630,10 @@ impl Gate<'_> {
             if calls.is_empty() {
                 continue;
             }
-            let prefix = unified_source::prefix_rewrite(&owner_package, row)?.is_some();
+            let bootstrap_vectors = unified_source::prefix_rewrite(&owner_package, row)?.is_some()
+                || super::offset_emitter::row_calls(
+                    &owner_package, row, &owner_package.function_signature(row).map_err(validation)?,
+                )?.is_some();
             let scope = llmlang_spg::target_scope(row).map_err(validation)?;
             for (path, call) in calls {
                 let slot = call.package_slot.as_str();
@@ -723,12 +726,12 @@ impl Gate<'_> {
                         if unified_source::is_vector_clone(row) && path == "/canonical_body/body/on_push_failure" {
                             return prove_vector_clone_trap(owner, &call, provider, implementation, target, &mut check);
                         }
-                        let key = hash(&(slot, &inputs, implementation, &binding.pin, &call, prefix))?;
+                        let key = hash(&(slot, &inputs, implementation, &binding.pin, &call, bootstrap_vectors))?;
                         let (evidence, result) = self.proofs.entry(key).or_insert_with(|| {
                             let mut evidence =
                                 json!({"obligation": "supported_contract_properties"});
-                            let result = if prefix {
-                                prove_prefix_vector_provider(
+                            let result = if bootstrap_vectors {
+                                prove_bootstrap_vector_provider(
                                     self.server, owner, &call, provider, implementation,
                                     &binding.pin.required_contract_hash, &mut evidence,
                                 )

@@ -66,6 +66,12 @@ impl DirectCallSignature {
             {
                 vec![Shared, Value]
             }
+            [input, BodyType::Scalar(ScalarType::Usize), BodyType::Sequence { element, role: BorrowRole::Exclusive }]
+                if shared_bytes(input) && **element == BodyType::Scalar(ScalarType::U8)
+                    && result == BodyType::Scalar(ScalarType::Usize) =>
+            {
+                vec![Shared, Value, Exclusive]
+            }
             [a, BodyType::Scalar(ScalarType::Usize), b]
                 if shared_bytes(a) && shared_bytes(b) && result == BodyType::Scalar(ScalarType::Usize) =>
             {
@@ -90,11 +96,17 @@ impl DirectCallSignature {
             return Err(invalid("invalid direct argument roles or arity"));
         }
         if argument_roles.contains(&ArgumentRole::Exclusive) {
-            let [Expression::Binding { id: input }, Expression::Binding { id: output }] = arguments else {
-                return Err(invalid("bootstrap guard needs a shared input and a complete exclusive array"));
+            let (input, output, exact_kind) = match arguments {
+                [Expression::Binding { id: input }, Expression::Binding { id: output }] =>
+                    (input, output, reference.impl_hash == BOOTSTRAP_GUARD_OPERANDS),
+                [Expression::Binding { id: input }, Expression::Binding { id: start }, Expression::Binding { id: output }]
+                    if active.get(start) == Some(&BodyType::Scalar(ScalarType::Usize)) =>
+                    // The named offset emitter resolves and checks the decimal provider
+                    // in the owning graph. The context-free validation checks the loan.
+                    (input, output, true),
+                _ => return Err(invalid("bootstrap call needs a shared input and a complete exclusive array")),
             };
-            if reference.impl_hash != BOOTSTRAP_GUARD_OPERANDS
-                || reference.required_contract_hash != BOOTSTRAP_LENGTH_CONTRACT
+            if !exact_kind || reference.required_contract_hash != BOOTSTRAP_LENGTH_CONTRACT
                 || !active.get(input).is_some_and(shared_bytes)
                 || !active.contains_key(output)
                 || !ids.guard_arrays.contains(output)

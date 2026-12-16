@@ -3373,6 +3373,40 @@ fn link_package_calls(ir: &mut Value, caller: &str, bindings: &CallBindings) -> 
     Ok(())
 }
 
+fn bootstrap_vector_providers(
+    package: &Package, row: &Value, references: [llmlang_spg::canonical_ast::PackageCall; 2],
+    bindings: &CallBindings, target: Target<'_>, pending: &mut BTreeSet<String>,
+) -> Result<[ResolvedCall; 2]> {
+    let caller = row["impl_hash"].as_str().ok_or_else(|| validation("missing bootstrap vector caller"))?;
+    let select = |reference, is_clone| -> Result<ResolvedCall> {
+        let pin = bindings.package_links.get(&(caller.to_owned(), reference))
+            .ok_or_else(|| validation("missing selected bootstrap byte-vector implementation"))?;
+        let provider = package.tables["functions"].get(pin)
+            .ok_or_else(|| validation("missing selected byte-vector row"))?;
+        require_function_target(provider, target)?;
+        if (is_clone && !super::unified_source::is_vector_clone(provider))
+            || (!is_clone && !super::unified_source::is_vector_extend(provider))
+        {
+            return Err(validation("bootstrap rewrite requires exact verified vector providers"));
+        }
+        let required = provider["provided_contract_hash"].as_str()
+            .ok_or_else(|| validation("missing selected byte-vector contract"))?;
+        Ok(ResolvedCall { callee_impl_hash: pin.clone(), required_contract_hash: required.into(), binding: None })
+    };
+    let [clone, append] = references;
+    let picked = [select(clone.clone(), true)?, select(append.clone(), false)?];
+    for (call, reference) in picked.iter().zip([clone, append]) {
+        let provider = &package.tables["functions"][&call.callee_impl_hash];
+        if provider["function_signature_hash"] != reference.function_signature_hash
+            || call.required_contract_hash != reference.required_contract_hash
+        {
+            return Err(validation("bootstrap rewrite requires exact verified vector requirements"));
+        }
+        pending.insert(call.callee_impl_hash.clone());
+    }
+    Ok(picked)
+}
+
 fn lower_body(
     package: &Package,
     row: &Value,
@@ -3445,25 +3479,7 @@ fn lower_body(
         // The pins replay the same callee target checks the scalar path
         // applies, so the exact-call admission stays profile-independent.
         if let Some([clone, append]) = super::unified_source::prefix_rewrite(package, row)? {
-            let caller = row["impl_hash"].as_str().expect("admitted implementation");
-            let mut selected = Vec::new();
-            for (reference, is_clone) in [(clone, true), (append, false)] {
-                let pin = bindings.package_links.get(&(caller.to_owned(), reference.clone()))
-                    .ok_or_else(|| validation("missing selected bootstrap byte-vector implementation"))?;
-                let provider = &package.tables["functions"][pin];
-                require_function_target(provider, target)?;
-                if (is_clone && !super::unified_source::is_vector_clone(provider))
-                    || (!is_clone && !super::unified_source::is_vector_extend(provider))
-                    || provider["function_signature_hash"] != reference.function_signature_hash
-                    || provider["provided_contract_hash"] != reference.required_contract_hash
-                {
-                    return Err(validation("bootstrap rewrite requires exact verified vector providers"));
-                }
-                selected.push(ResolvedCall {
-                    callee_impl_hash: pin.clone(), required_contract_hash: reference.required_contract_hash, binding: None,
-                });
-                pending.insert(pin.clone());
-            }
+            let selected = bootstrap_vector_providers(package, row, [clone, append], bindings, target, pending)?;
             let clone = source_symbol(&selected[0].callee_impl_hash);
             let append = source_symbol(&selected[1].callee_impl_hash);
             requirements.requires_std = true;
@@ -3554,6 +3570,13 @@ fn lower_body(
         }
         if let Some(body) = super::unified_source::checked_byte_read(package, row)? {
             return Ok((body, BTreeSet::new()));
+        }
+        let declaration = package.function_signature(row).map_err(validation)?;
+        if let Some(calls) = super::offset_emitter::row_calls(package, row, &declaration)? {
+            let vectors = bootstrap_vector_providers(package, row, calls.vectors, bindings, target, pending)?;
+            let body = super::offset_emitter::lower(&declaration, &calls.direct, &vectors)?;
+            requirements.requires_std = true;
+            return Ok((body, calls.direct.into_iter().chain(vectors).collect()));
         }
         if let Some(body) = super::unified_source::checked_owned_byte_vec(package, row)? {
             let signature = package.function_signature(row).map_err(validation)?;
