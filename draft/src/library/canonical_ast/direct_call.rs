@@ -48,6 +48,7 @@ impl DirectCallSignature {
     pub fn borrowed(parameters: Vec<BodyType>, result: BodyType) -> Result<Self> {
         use ArgumentRole::{Shared, Value};
         let roles = match parameters.as_slice() {
+            [input] if shared_bytes(input) && byte_vector(&result) => vec![Shared],
             [a, b]
                 if shared_bytes(a)
                     && shared_bytes(b)
@@ -149,7 +150,9 @@ pub(crate) fn comparison_only(value: &Value) -> bool {
     match value {
         Value::Object(fields) => {
             (value["kind"] == "direct_call" && value["signature"].get("argument_roles").is_some())
-                || (value["kind"] == "compare" && value["left"]["kind"] == "range_slice")
+                || (value["kind"] == "compare"
+                    && (value["left"]["kind"] == "range_slice"
+                        || matches!(value["right"]["kind"].as_str(), Some("range_slice" | "byte_string"))))
                 || ((value["kind"] == "let" || value["kind"] == "temp_let")
                     && value["initializer"]["kind"] == "byte_string")
                 || fields.values().any(comparison_only)
@@ -240,6 +243,43 @@ mod tests {
         let mut wrong_type = ast.clone();
         wrong_type["body"]["statements"][0]["ty"] = json!("MutSequence<U8>");
         assert!(body_hash(&wrong_type).is_err());
+        check_blocked(ast);
+    }
+
+    #[test]
+    fn comparing_a_shared_binding_to_a_byte_literal_remains_comparison_only() {
+        let ast = json!({"encoding_version":1,"body":{
+            "parameters":["Sequence<U8>"],"result":"bool","statements":[{
+                "kind":"return","value":{
+                    "kind":"compare","operator":"not_equal","left":{"kind":"binding","id":0},
+                    "right":{"kind":"byte_string","length":8,"bytes":b"() -> U8"},
+                },
+            }],
+        }});
+        assert_eq!(body_hash(&ast).unwrap(),
+                   "cdcc9072d908ce490927d3719ca2343188e531cea5ebea6563a6290adfa0b967");
+        for (key, value) in [("length", json!(7)), ("bytes", json!([256]))] {
+            let mut changed = ast.clone();
+            changed["body"]["statements"][0]["value"]["right"][key] = value;
+            assert!(body_hash(&changed).is_err());
+        }
+        check_blocked(ast);
+    }
+
+    #[test]
+    fn a_shared_range_on_the_right_remains_comparison_only() {
+        let ast = json!({"encoding_version":1,"body":{
+            "parameters":["Sequence<U8>", "Sequence<U8>"],"result":"bool","statements":[{
+                "kind":"return","value":{
+                    "kind":"compare","operator":"equal","left":{"kind":"binding","id":0},
+                    "right":{"kind":"range_slice","base":{"kind":"binding","id":1},
+                             "start":{"kind":"integer","ty":"usize","value":"0"},
+                             "end":{"kind":"integer","ty":"usize","value":"64"}},
+                },
+            }],
+        }});
+        assert_eq!(body_hash(&ast).unwrap(),
+                   "2c5457ed95a2afce1c93d082de39c2ca8903dedb6ddbe14cf93beefcbb5f49af");
         check_blocked(ast);
     }
 

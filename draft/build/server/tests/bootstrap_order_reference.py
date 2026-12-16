@@ -30,5 +30,32 @@ def comparator_hash():
     )
 
 
+def source_signature_hash():
+    signature = b"() -> U8"
+    literal = dict(kind="byte_string", length=len(signature), bytes=list(signature))
+    return fingerprint(["Sequence<U8>"], "bool",
+                       return_value(compare("not_equal", binding(0), literal)))
+
+
+def projector_leaf_call_hash():
+    reference = dict(
+        impl_hash="d5f79482a5e0eacb22931e917090eef116215f2824d4f10325e92df0a180bd26",
+        required_contract_hash="64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+    )
+    signature = dict(parameters=["Sequence<U8>"], argument_roles=["shared"], result="Vector<U8>")
+    call = dict(kind="direct_call", reference=reference, signature=signature, arguments=[binding(0)])
+    return fingerprint(["Sequence<U8>"], "Vector<U8>", return_value(call))
+
+
+def projector_link_window_hash(swapped=False):
+    window = dict(kind="range_slice", base=binding(1), start=integer(0), end=integer(64))
+    operands = (window, binding(0)) if swapped else (binding(0), window)
+    return fingerprint(["Sequence<U8>", "Sequence<U8>"], "bool",
+                       return_value(compare("equal", *operands)))
+
+
 if __name__ == "__main__":
     print("9923e5d4", comparator_hash())
+    print("3f6971a5 source signature check", source_signature_hash())
+    print("3f6971a5 exact borrowed leaf call", projector_leaf_call_hash())
+    print("3f6971a5 ordered link window", projector_link_window_hash(), projector_link_window_hash(swapped=True))

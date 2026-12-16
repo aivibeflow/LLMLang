@@ -315,6 +315,104 @@ fn projector_platform_choice_preserves_bounded_views_and_short_circuit_order() -
 }
 
 #[test]
+fn projector_compares_the_borrowed_source_signature_as_exact_bytes() -> Result<()> {
+    use super::{bootstrap_tokens::OWNER, native_projection::PACKAGES, Server};
+    use syn::visit_mut::{self, VisitMut};
+
+    #[derive(Default)]
+    struct SignatureGuard(Option<syn::ExprBinary>);
+    impl VisitMut for SignatureGuard {
+        fn visit_expr_binary_mut(&mut self, expression: &mut syn::ExprBinary) {
+            if matches!(&*expression.left, syn::Expr::Path(path) if path.path.is_ident("source_signature"))
+                && matches!(expression.op, syn::BinOp::Ne(_))
+                && matches!(&*expression.right, syn::Expr::Lit(lit)
+                    if matches!(&lit.lit, syn::Lit::ByteStr(bytes) if bytes.value() == b"() -> U8"))
+            {
+                assert!(self.0.replace(expression.clone()).is_none());
+            }
+            visit_mut::visit_expr_binary_mut(self, expression);
+        }
+    }
+
+    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(OWNER))?.0.package();
+    let row = &package.tables["functions"]["3f6971a5ebc9e96b7cc94b585a44592ab9b6feea39e5c503915f3ecedaae50d5"];
+    let mut raw: syn::Block = syn::parse_str(row["canonical_body"].as_str().unwrap()).map_err(validation)?;
+    let mut guard = SignatureGuard::default();
+    guard.visit_block_mut(&mut raw);
+    let guard = guard.0.expect("the shipped row checks the exact source signature");
+    let source = quote::quote!({ #guard }).to_string();
+    let project = |parameter, body: &str| {
+        let signature = llmlang_spg::parse_function_signature(
+            &package.manifest, &format!("(source_signature: {parameter}) -> Bool"),
+        ).map_err(validation)?;
+        callable_source::project_with_imports(&package, signature, body, &Default::default())?
+            .body_hash().map_err(validation)
+    };
+    let hash = project("ByteSlice", &source)?;
+    assert_eq!(hash, "cdcc9072d908ce490927d3719ca2343188e531cea5ebea6563a6290adfa0b967");
+    assert_ne!(hash, project("ByteSlice", &source.replace("U8", "I8"))?);
+    assert_ne!(hash, project("ByteSlice", &source.replace("!=", "=="))?);
+    assert!(project("U8", &source).is_err());
+    assert!(project("ByteSlice", &source.replace("!=", "<")).is_err());
+    Ok(())
+}
+
+#[test]
+fn projector_leaf_call_retains_the_exact_provider_and_shared_body() -> Result<()> {
+    use super::{bootstrap_tokens::OWNER, native_projection::PACKAGES, Server};
+    use llmlang_spg::canonical_ast::BOOTSTRAP_LENGTH_CONTRACT;
+
+    const LEAF: &str = "d5f79482a5e0eacb22931e917090eef116215f2824d4f10325e92df0a180bd26";
+    const OTHER: &str = "085319a7ec07a29227c9e628076f0a42bd3e182910a1d9c4c562fb846b3ee7b6";
+    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(OWNER))?.0.package();
+    let row = &package.tables["functions"]["3f6971a5ebc9e96b7cc94b585a44592ab9b6feea39e5c503915f3ecedaae50d5"];
+    let source = row["canonical_body"].as_str().expect("historical projector source");
+    let call = format!(r#"return call("{LEAF}", "{BOOTSTRAP_LENGTH_CONTRACT}", body);"#);
+    assert_eq!(source.matches(&call).count(), 1);
+    let project = |parameter, call: &str| {
+        let signature = llmlang_spg::parse_function_signature(
+            &package.manifest, &format!("(body: {parameter}) -> ByteVec"),
+        ).map_err(validation)?;
+        callable_source::project_with_imports(&package, signature, &format!("{{ {call} }}"), &Default::default())?
+            .body_hash().map_err(validation)
+    };
+    let hash = project("ByteSlice", &call)?;
+    assert_eq!(hash, "3db2e0bd18f5d8b2c4d2e0edc09b37e270865dd3d3c0e3b3167878930fafd523");
+    assert_ne!(hash, project("ByteSlice", &call.replace(LEAF, OTHER))?);
+    assert!(project("ByteSlice", &call.replace(LEAF, &"0".repeat(64))).is_err());
+    assert!(project("ByteSlice", &call.replace(BOOTSTRAP_LENGTH_CONTRACT, &"0".repeat(64))).is_err());
+    assert!(project("U8", &call).is_err());
+    Ok(())
+}
+
+#[test]
+fn projector_keeps_the_link_window_as_the_right_operand() -> Result<()> {
+    use super::{bootstrap_tokens::OWNER, native_projection::PACKAGES, Server};
+
+    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(OWNER))?.0.package();
+    let row = &package.tables["functions"]["3f6971a5ebc9e96b7cc94b585a44592ab9b6feea39e5c503915f3ecedaae50d5"];
+    let source = row["canonical_body"].as_str().expect("historical projector source");
+    let comparison = "implementation == &links[..64]";
+    assert_eq!(source.matches(comparison).count(), 1);
+    let signature = llmlang_spg::parse_function_signature(
+        &package.manifest, "(implementation: ByteSlice, links: ByteSlice) -> Bool",
+    ).map_err(validation)?;
+    let project = |comparison: &str| {
+        callable_source::project_with_imports(
+            &package, signature.clone(), &format!("{{ {comparison} }}"), &Default::default(),
+        )?.body_hash().map_err(validation)
+    };
+    let hash = project(comparison)?;
+    assert_eq!(hash, "2c5457ed95a2afce1c93d082de39c2ca8903dedb6ddbe14cf93beefcbb5f49af");
+    assert_eq!(project("&links[..64] == implementation")?,
+               "0db3821591a629215b3f063add8dd2fe58236bd42053fd7358b8da8175e689a6");
+    assert_ne!(hash, project("implementation == &links[..63]")?);
+    assert!(project("implementation < &links[..64]").is_err());
+    assert!(project("implementation == &links[..=63]").is_err());
+    Ok(())
+}
+
+#[test]
 fn exact_framing_binary_search_projects_the_shared_window_and_loop_measure() -> Result<()> {
     use super::{native_projection::PACKAGES, Server};
     use llmlang_spg::canonical_ast::BOOTSTRAP_LENGTH_CONTRACT;

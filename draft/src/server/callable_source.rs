@@ -2500,7 +2500,7 @@ impl Lower<'_> {
         let (left, left_type) = self.expr(&binary.left)?;
         if self.bootstrap_comparison && binary.attrs.is_empty()
             && matches!(binary.op, BinOp::Eq(_) | BinOp::Ne(_))
-            && matches!(left, AuthoredExpression::RangeSlice { end: Some(_), .. })
+            && matches!(left, AuthoredExpression::Name(_) | AuthoredExpression::RangeSlice { end: Some(_), .. })
             && left_type == canonical::parse_body_type_annotation("ByteSlice").map_err(validation)?
         {
             if let Some(bytes) = shared_byte_string(unparenthesized(&binary.right)) {
@@ -2583,12 +2583,14 @@ impl Lower<'_> {
                 if left_type != right_type {
                     return Err(diagnostic(binary.span(), "comparison operands must have the same type"));
                 }
-                if matches!(left_type, BodyType::Sequence { .. })
-                    && (!self.bootstrap_comparison || !binary.attrs.is_empty()
-                        || !matches!(unparenthesized(&binary.left), Expr::Reference(r)
-                            if r.attrs.is_empty() && r.mutability.is_none()))
-                {
-                    return Err(diagnostic(binary.span(), "expected a shared byte range comparison"));
+                if matches!(left_type, BodyType::Sequence { .. }) {
+                    let shared_view = |operand: &Expr| matches!(unparenthesized(operand), Expr::Reference(r)
+                        if r.attrs.is_empty() && r.mutability.is_none());
+                    if !self.bootstrap_comparison || !binary.attrs.is_empty()
+                        || !(shared_view(&binary.left) || shared_view(&binary.right))
+                    {
+                        return Err(diagnostic(binary.span(), "expected a shared byte range comparison"));
+                    }
                 }
                 let node = if matches!(left_type, BodyType::Float(_)) {
                     AuthoredExpression::FloatCompare { operator, left: Box::new(left), right: Box::new(right) }

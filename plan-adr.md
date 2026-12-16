@@ -777,13 +777,60 @@ Both executed all 262 offset-helper cases at the respective optimization
 level. The shared emitted helper SHA-256 is
 `80247df3122ff5de3e390caeb43a58e923c36ece37558635ce8029ce19b622f7`.
 
-The regenerated Stage 1 still cannot bootstrap the full compiler.
-The current regenerated command lowerer `7c388cac…` has a 125,128-byte
-authenticated row frame. The native `project-launcher-projector` route
-stops at its 98,305-byte read limit before handing that frame to the
-source lowerer. The active unified projector also needs admission and
-proof replay of its exact borrowed calls. U128, U149 and the full U150
-criterion stay open.
+The historical Stage 1 launcher used a 98,305-byte local read window
+for `project-launcher-projector`. This window is separate from SPG's
+1 MiB record limit. The [v26 cold rehearsal](draft/build/server/tests/bootstrap_full_lowerer.py)
+gives the exact regenerated command lowerer `7c388cac…` a fixed
+125,129-byte read window. It checks the contract, signature and ordered
+dependency pins before reading. The window admits the selected
+125,128-byte frame and uses the extra byte to reject overflow. The
+source helper checks the whole frame before invoking the scoped lexer.
+All other modes retain their existing input caps.
+
+At O0 and O3 the native launcher projects the same Rust definition as
+the independent Stage 0 reader, with SHA-256
+`5e1c3f0508002448ede29908f109180baf1b6fb5505682b01d1f905cd3c3e2ee`.
+Truncation, a mismatched field length, changed body bytes, a byte
+beyond the resource boundary, the wrong command and each wrong pin
+are refused. The regenerated lowerer can be linked in a second
+artifact and still emits the row-projector result. The other modules
+in that artifact come from Stage 0. The first observed blocker for
+full Stage 2 is the regenerated launcher `006411aa…` itself. Its
+5,343-byte frame fits the original window, but it falls outside the
+implementation dispatch of the current command lowerer and emits nothing.
+The published package is an isolated historical-format rehearsal.
+
+The exact `source_signature != b"() -> U8"` guard from `3f6971a5` can
+now be compared as a typed shared-slice expression. The independent
+encoding of that guard gives BodyHash
+`cdcc9072d908ce490927d3719ca2343188e531cea5ebea6563a6290adfa0b967`.
+The exact shared call to `d5f79482…` returns an owned `Vector<U8>`.
+Its standalone call probe gives BodyHash
+`3db2e0bd18f5d8b2c4d2e0edc09b37e270865dd3d3c0e3b3167878930fafd523`.
+Another known provider yields a different hash. An unresolved pin,
+mismatched contract or scalar operand is refused. Unified record
+admission still rejects these comparison forms. The link-window check
+keeps `implementation` on the left and `&links[..64]` on the right.
+The independent encoding gives BodyHash
+`2c5457ed95a2afce1c93d082de39c2ca8903dedb6ddbe14cf93beefcbb5f49af`.
+Swapping operands or changing the endpoint changes the hash. Ordered
+relational comparisons and inclusive endpoint syntax refuse.
+The historical native `project-launch` command on the two rebuilt
+artifacts emits the same 2,343 bytes through `d5f79482…` and refuses
+both truncation and a wrong provider pin.
+The full comparison now reaches `dbde2abe…`, which takes an exclusive
+view of the caller's four-byte `operands` array. The active unified
+projector still needs this call's ownership and write proof, plus
+admission and proof replay of its full owned result. The regenerated
+inventory records seven improved first diagnostics and still confirms
+524 of 684 executable bodies, with 23 historical reader refusals
+recorded separately. U128, U149 and the full U150 criterion stay open.
+
+```sh
+RUSTUP_TOOLCHAIN=1.85.1 python3 -B draft/build/server/tests/bootstrap_u149_repin_e2e.py \
+  draft/build/server/target/debug/llmlang-server \
+  --stage0 draft/build/server/target/debug/llmlang-stage0 --full-lowerer
+```
 
 ## Byte-range lowering boundary and guarded index (018)
 
@@ -1551,8 +1598,8 @@ The [field helper](#bootstrap-length-field-reader-and-ordered-byte-dispatch-018-
 now has a complete unified body. The full `3f6971a5` row projector
 still needs to select that exact provider through an admitted shared
 borrow and verify the loops, array indices, sliced calls and failure
-paths together. The cold compiler still stops at its metadata gate
-before Stage 2.
+paths together. The [cold compiler rehearsal](#projector-windows-and-current-metadata-018-128-149-150)
+records the remaining Stage 2 launcher boundary.
 
 ### Local owned byte-vector publication (038, 128, 149)
 

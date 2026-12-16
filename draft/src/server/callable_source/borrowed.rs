@@ -89,7 +89,8 @@ impl Lower<'_> {
             && (kinds.as_slice(), result) == (&["ByteSlice", "ByteSlice"][..], "I32");
         if !length_field && !framing_order && !matches!(
             (kinds.as_slice(), result),
-            (["ByteSlice", "ByteSlice"], "Bool" | "ByteVec")
+            (["ByteSlice"], "ByteVec")
+                | (["ByteSlice", "ByteSlice"], "Bool" | "ByteVec")
                 | (["ByteSlice", "Usize", "ByteSlice"], "Usize")
                 | (["ByteSlice", "Usize"], "U8")
         ) {

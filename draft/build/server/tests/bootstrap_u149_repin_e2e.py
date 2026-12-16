@@ -81,7 +81,8 @@ def compare_stdlib(client, imported, compiler, carriers):
         assert row["kind"] == "call_compatibility"
         callee = selected[names_by_impl[row["calleeImplHash"]]]
         assert row["callerRequiredContractHash"] == callee["interface"]["publicContractHash"]
-    return {"selected": sorted(names), "call_compatibility_obligations": len(calls)}
+    return {"selected": {name: record["function"]["implHash"] for name, record in selected.items()},
+            "call_compatibility_obligations": len(calls)}
 
 
 def apply(client, workspace, key, operations, *, succeeds=True):
@@ -140,7 +141,7 @@ def check_authoring(client, imports, graph):
             "byte_view_refusal": view_error["message"]}
 
 
-def rehearse_metadata_closure(client, imports, graph, closure, *, cold=None):
+def rehearse_metadata_closure(client, imports, graph, closure, *, cold=None, full_lowerer=False):
     functions = graph["tables"]["functions"]
     signatures = graph["tables"]["function_signatures"]
     references = {key: {item for item in closure if item in functions[key]["canonicalBody"]}
@@ -149,6 +150,14 @@ def rehearse_metadata_closure(client, imports, graph, closure, *, cold=None):
     workspace = client.call("open_workspace", {"snapshot_id": imports[COMPILER]["snapshot_id"]})
     remaining = set(closure)
     regenerated = {}
+    bodies = {}
+    lowerer = None
+    helper = None
+    links = (imports["builtin"]["snapshot_id"], imports["stdlib"]["snapshot_id"])
+    if full_lowerer:
+        from bootstrap_full_lowerer import LAUNCHER, LOWERER, SIGNATURE, LowererSelection
+
+        assert LAUNCHER in closure and cold is not None
     while remaining:
         ready = sorted(key for key in remaining if not references[key] & remaining)
         assert ready, remaining
@@ -161,6 +170,16 @@ def rehearse_metadata_closure(client, imports, graph, closure, *, cold=None):
             assert body != row["canonicalBody"] and STDLIB_ARCHIVE not in body
             assert all(item not in body for item in references[key])
             signature = signatures[row["functionSignatureHash"]]["functionSignatureContent"]
+            if full_lowerer and key == LAUNCHER:
+                lowerer = LowererSelection.current(functions[LOWERER], bodies[LOWERER],
+                                                   regenerated[LOWERER], links)
+                workspace = apply(client, workspace, "full-lowerer-helper", [{
+                    "op": "put_function", "id": "full_lowerer", "signature": SIGNATURE,
+                    "canonical_body": lowerer.authored_body(), "provided_contract": row["providedContractHash"],
+                }])
+                helper = workspace["identities"]["full_lowerer"]
+                body = lowerer.entry_body(body, helper)
+            bodies[key] = body
             operations.append({"op": "put_function", "id": key, "signature": signature,
                                "canonical_body": body, "provided_contract": row["providedContractHash"],
                                "arch": row["arch"], "os": row["os"]})
@@ -170,7 +189,8 @@ def rehearse_metadata_closure(client, imports, graph, closure, *, cold=None):
             assert regenerated[key] != key
         remaining.difference_update(ready)
 
-    operations = [{"op": "set_version", "version": "25", "expected_version": imports[COMPILER]["version"]}]
+    version = "26" if full_lowerer else "25"
+    operations = [{"op": "set_version", "version": version, "expected_version": imports[COMPILER]["version"]}]
     for binding in graph["tables"]["bindings"].values():
         key = binding["implHash"]
         if key in regenerated:
@@ -185,6 +205,10 @@ def rehearse_metadata_closure(client, imports, graph, closure, *, cold=None):
 
     obligations = client.call("inspect_spg", {"snapshot_id": published["snapshot_id"],
                                               "mode": "raw"})["tables"]["verification_obligations"]
+    if full_lowerer:
+        calls = [row for row in obligations.values()
+                 if row["callerImplHash"] == regenerated[LAUNCHER] and row.get("calleeImplHash") == helper]
+        assert len(calls) == 1 and calls[0]["callerRequiredContractHash"] == functions[LAUNCHER]["providedContractHash"]
     field_end = functions[PROJECTOR["field_end"]]
     for caller in (ENTRY, VALIDATOR_PROJECTORS["row_projector"]):
         calls = [row for row in obligations.values()
@@ -200,9 +224,12 @@ def rehearse_metadata_closure(client, imports, graph, closure, *, cold=None):
         offset_row, = (row for row in functions.values()
                        if signatures[row["functionSignatureHash"]]["functionSignatureContent"] == "(index: I32) -> I32")
         selections["offset"] = pins(offset_row)
+    if full_lowerer:
+        assert lowerer is not None
+        selections["full_lowerer"] = lowerer.pins[:3]
+        selections["current_entry"] = (regenerated[LAUNCHER], *pins(functions[LAUNCHER])[1:])
     frames = observe_functions(observer, Path(published["package_path"]), selections)
     frame = frames["projector"]
-    links = (imports["builtin"]["snapshot_id"], imports["stdlib"]["snapshot_id"])
     if cold is None:
         built = client.call("build_package", {"snapshot_id": published["snapshot_id"],
                                              "target": TARGET, "optimize": False})
@@ -229,6 +256,12 @@ def rehearse_metadata_closure(client, imports, graph, closure, *, cold=None):
         for changed in (frame[:-1], b"\xff\xff\xff\xff" + frame[4:], reordered, wrong_platform, frame + b"\x00"):
             invoke(artifact, updated + links, changed, 1)
         offset_rust = execute_projector(artifact, work, level, selections["offset"], frames["offset"])
+        if full_lowerer:
+            result["full_lowerer"] = lowerer.execute(
+                artifact, seed_rust, frames["full_lowerer"], (selections["current_entry"], frames["current_entry"]),
+                (updated, frame, rust),
+                work=work / "self-lowered", level=level,
+            )
         proof_runs = json.loads((Path(published["package_path"]) / "verification_runs.json").read_bytes())
         subjects = sorted((row["obligationHash"], row["toolchainDigest"], row["status"]) for row in proof_runs)
         result.update(stage1_rust_sha256=hashlib.sha256(seed_rust).hexdigest(),
@@ -359,7 +392,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("server", type=Path)
     parser.add_argument("--stage0", type=Path)
+    parser.add_argument("--full-lowerer", action="store_true")
     args = parser.parse_args()
+    if args.full_lowerer and not args.stage0:
+        parser.error("--full-lowerer requires --stage0")
     with tempfile.TemporaryDirectory(prefix="llmlang-u149-repin-") as root:
         observations = []
         for level in ((0, 3) if args.stage0 else (0,)):
@@ -371,6 +407,12 @@ def main():
                 graph = client.call("inspect_spg", {"snapshot_id": imports[COMPILER]["snapshot_id"], "mode": "raw"})
                 carriers, closure = obsolete_pin_closure(graph["tables"]["functions"])
                 interfaces = compare_stdlib(client, imports["stdlib"], graph, carriers)
+                if args.full_lowerer:
+                    from bootstrap_full_lowerer import rewrite
+
+                    assert interfaces["selected"] == {
+                        "stdlib.to_vec": rewrite.STD_VEC, "stdlib.extend_from_slice": rewrite.STD_EXTEND,
+                    }
                 if level == 0:
                     result = {"stdlib": interfaces, "authoring": check_authoring(client, imports, graph)}
                     if args.stage0:
@@ -378,7 +420,9 @@ def main():
                     print(json.dumps(result,
                                      sort_keys=True), flush=True)
                 cold = (args.stage0.resolve(strict=True), work / "cold", level) if args.stage0 else None
-                observations.append(rehearse_metadata_closure(client, imports, graph, closure, cold=cold))
+                observations.append(rehearse_metadata_closure(
+                    client, imports, graph, closure, cold=cold, full_lowerer=args.full_lowerer,
+                ))
         if args.stage0:
             # The historical snapshot also commits verification run IDs
             # and times. Keep both exact snapshots and compare the selected

@@ -639,7 +639,7 @@ fn check_semantic_record(
                     && !serde_json::from_value::<canonical_ast::AstEnvelope>(function.canonical_body.clone())
                         .is_ok_and(|ast| canonical_ast::GuardedByteRange::check(&ast.body).is_some())
                 {
-                    return Err(invalid("functions: borrowed direct calls and byte range equality are comparison-only"));
+                    return Err(invalid("functions: borrowed direct calls and byte sequence comparisons are comparison-only"));
                 }
                 if prefix_rewrite {
                     resolve_function_signature(
