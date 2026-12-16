@@ -4180,6 +4180,17 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
             )?)
         }
         Expression::Compare { operator, left, right } => {
+            if matches!(operator, Comparison::Equal | Comparison::NotEqual)
+                && matches!(left.as_ref(), Expression::RangeSlice { end: Some(_), .. })
+            {
+                if let Expression::ByteString { length, bytes } = right.as_ref() {
+                    let slice = expr_type(left, active, next)?;
+                    if direct_call::shared_bytes(&slice) && *length == bytes.len() as u64 {
+                        return scalar(ScalarType::Bool);
+                    }
+                    return Err(invalid("byte range comparison requires a shared byte slice and exact literal length"));
+                }
+            }
             let range_equality = matches!(operator, Comparison::Equal | Comparison::NotEqual)
                 && matches!(left.as_ref(), Expression::RangeSlice { .. })
                 && matches!(right.as_ref(), Expression::Binding { .. });

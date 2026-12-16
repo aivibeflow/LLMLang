@@ -1566,10 +1566,12 @@ fn put_unified_function(
         let named: syn::Block = syn::parse_str(source).map_err(crate::validation)?;
         let body = super::callable_source::project_named_byte_body(package, parsed.clone(), &named)?;
         super::guarded_byte_read::checked_lowering(package, provided, &parsed.typed, &body)?;
+        let inline = matches!(llmlang_spg::canonical_ast::GuardedByteRange::check(&body),
+            Some(llmlang_spg::canonical_ast::GuardedByteRange::BoundedInline(_)));
         let ast = serde_json::to_value(llmlang_spg::canonical_ast::AstEnvelope {
             encoding_version: 1, body,
         })?;
-        let named_text = if super::guarded_byte_read::is_field_end(&parsed.typed)
+        let named_text = if inline || super::guarded_byte_read::is_field_end(&parsed.typed)
             || (parsed.typed["result"] == "I32" && parsed.typed["parameters"][1]["type"] == "I32") {
             Some(llmlang_spg::named_function_text::NamedFunctionText::from_source_tokens(
                 named.to_token_stream(),

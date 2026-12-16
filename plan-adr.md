@@ -725,6 +725,66 @@ python3 -B tools/check_unified_coverage.py --bootstrap-gaps
 python3 -B tools/check_unified_coverage.py --require-complete
 ```
 
+### Projector windows and current metadata (018, 128, 149, 150)
+
+The [projector comparison](draft/src/server/bootstrap_order.rs) now
+projects the actual `platform_ok` branch of `3f6971a5`. It retains the
+choice on `source_mode`, reads the same ordered indices 4 and 5 from
+the start and end arrays, and checks both platform byte literals in
+source order. Changing the short-circuit operator changes BodyHash.
+A closed upper range is refused. The probe for the complete row now
+reaches the next raw byte-literal comparison against the borrowed
+`source_signature` binding at line 52. The other two projector
+comparisons reach unsupported borrowed callee signatures. The full
+coverage count remains 524 of 684.
+
+The [field-table proof](draft/build/server/tests/bootstrap_u149_repin_e2e.py)
+re-derives both exact source identities before checking the header
+reads, the successful offset advance, the sentinel on truncation,
+the scan index and all eight initialized windows. On the continuing
+path the exact length reader gives `offset + 4 <= end <= len(input)`.
+Each iteration stores those bounds in the same slot before advancing.
+Removing the successful-end condition admits a solver counterexample.
+This derives the bounds for the real frame layout separately from
+unified admission of the full projector.
+
+The [guarded-range MCP test](draft/build/server/tests/unified_guarded_byte_range_e2e.py)
+publishes a bounded comparison with the same inline `b"linux"`
+literal and both dominating bounds checks. It preserves the buffer,
+start and end names in versioned text. Two clean Git restores between
+file and SQLite stores produce the same VersionHash
+`a3bc7518f0c3f0edf644c9ebd861eab65119d4ffc1b1815b667d6e14495b3df8`
+and independently encoded BodyHash
+`d56a02a7c09df5c9aa05427755ecba027020d0d7830d4b12e3b8e5c6c94c6424`.
+Both O0 and O3 exercise the checked native code with the same build
+inputs and reject an obsolete package pin. Moving the read before its
+guards or deleting a bound fails during authoring.
+
+The [metadata regeneration](draft/build/server/tests/bootstrap_u149_repin_e2e.py)
+checks the current stdlib selections before restamping the five
+metadata carriers and four callers. The regenerated historical-format
+compiler retains exact call obligations to the field reader, including
+the borrow from the same `input` used for the bounds checks. The test
+restores the candidate from Git with Stage 0, exercises the regenerated
+row and runs the real row projector on its stored offset helper. It
+compares the emitted helper against an independent offset calculation.
+The configured, obsolete and wrong-platform inputs remain distinct.
+Independent publications can have different historical SnapshotIDs
+because the verification runs include time and run IDs. The test
+records each exact SnapshotID. The two cold runs produced identical
+implementation maps, proof subjects, and Stage 1 and projector Rust.
+Both executed all 262 offset-helper cases at the respective optimization
+level. The shared emitted helper SHA-256 is
+`80247df3122ff5de3e390caeb43a58e923c36ece37558635ce8029ce19b622f7`.
+
+The regenerated Stage 1 still cannot bootstrap the full compiler.
+The current regenerated command lowerer `7c388cac…` has a 125,128-byte
+authenticated row frame. The native `project-launcher-projector` route
+stops at its 98,305-byte read limit before handing that frame to the
+source lowerer. The active unified projector also needs admission and
+proof replay of its exact borrowed calls. U128, U149 and the full U150
+criterion stay open.
+
 ## Byte-range lowering boundary and guarded index (018)
 
 The [U8 experiment](draft/src/server/bootstrap_order.rs) compares the

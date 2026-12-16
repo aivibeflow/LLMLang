@@ -121,7 +121,7 @@ fn bounded_range(signature: &Value, range: GuardedByteRange<'_>) -> Result<syn::
                 Ok(&__bytes[__start as usize..] == #literal)
             }))
         }
-        (GuardedByteRange::Bounded(bytes), Some(3)) => {
+        (GuardedByteRange::Bounded(bytes) | GuardedByteRange::BoundedInline(bytes), Some(3)) => {
             let prefix = syn::LitByteStr::new(bytes, proc_macro2::Span::call_site());
             let start = parameter(signature, 1)?;
             let end = parameter(signature, 2)?;

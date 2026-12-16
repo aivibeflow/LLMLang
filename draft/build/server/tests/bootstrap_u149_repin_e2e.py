@@ -1,7 +1,9 @@
 """Compare the bootstrap provider pins and exercise the source spelling gate."""
 
 import argparse
+import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -12,10 +14,12 @@ from bootstrap_scalar_recursive_emitter_e2e import pins
 from bootstrap_scalar_recursive_validator_e2e import VALIDATOR_PROJECTORS
 from bootstrap_spg_framing_e2e import make_byte_observer
 from bootstrap_u149_projector_gate_e2e import (
-    COMPILER, PACKAGES, STDLIB_ARCHIVE, TARGET, invoke, obsolete_pin_closure,
+    COMPILER, ENTRY, PACKAGES, STDLIB_ARCHIVE, TARGET, function_hash, invoke, obsolete_pin_closure,
 )
 from mcp_e2e import local, scope
+from stage0_kernel_e2e import emit, link_kernel, prepare_bundle
 from unified_duplicates_e2e import session
+from unified_stdlib_byte_sequence_e2e import clean_git_package
 
 
 ARCHIVE_GIT = "c8298b23db9e15d996271d31e2bd8bbd71ef6526"
@@ -136,7 +140,7 @@ def check_authoring(client, imports, graph):
             "byte_view_refusal": view_error["message"]}
 
 
-def rehearse_metadata_closure(client, imports, graph, closure):
+def rehearse_metadata_closure(client, imports, graph, closure, *, cold=None):
     functions = graph["tables"]["functions"]
     signatures = graph["tables"]["function_signatures"]
     references = {key: {item for item in closure if item in functions[key]["canonicalBody"]}
@@ -177,35 +181,214 @@ def rehearse_metadata_closure(client, imports, graph, closure):
     workspace = apply(client, workspace, "metadata-bindings", operations)
     assert client.call("verify_workspace", scope(workspace))["report"]["ok"]
     published = client.call("commit_workspace", scope(workspace))
-    built = client.call("build_package", {"snapshot_id": published["snapshot_id"],
-                                         "target": TARGET, "optimize": False})
+    from bootstrap_scalar_recursive_emitter_e2e import PROJECTOR
+
+    obligations = client.call("inspect_spg", {"snapshot_id": published["snapshot_id"],
+                                              "mode": "raw"})["tables"]["verification_obligations"]
+    field_end = functions[PROJECTOR["field_end"]]
+    for caller in (ENTRY, VALIDATOR_PROJECTORS["row_projector"]):
+        calls = [row for row in obligations.values()
+                 if row["callerImplHash"] == regenerated[caller]
+                 and row.get("calleeImplHash") == field_end["implHash"]]
+        assert len(calls) == 1, calls
+        assert calls[0]["callerRequiredContractHash"] == field_end["providedContractHash"]
     observer = make_byte_observer(client, imports["bootstrap_spg_framing"])
     original = pins(functions[VALIDATOR_PROJECTORS["row_projector"]])
     updated = (regenerated[original[0]], *original[1:])
-    frame = observe_functions(observer, Path(published["package_path"]), {"projector": updated})["projector"]
+    selections = {"projector": updated}
+    if cold is not None:
+        offset_row, = (row for row in functions.values()
+                       if signatures[row["functionSignatureHash"]]["functionSignatureContent"] == "(index: I32) -> I32")
+        selections["offset"] = pins(offset_row)
+    frames = observe_functions(observer, Path(published["package_path"]), selections)
+    frame = frames["projector"]
     links = (imports["builtin"]["snapshot_id"], imports["stdlib"]["snapshot_id"])
-    rust = invoke(built["artifact"], updated + links, frame, 0)
+    if cold is None:
+        built = client.call("build_package", {"snapshot_id": published["snapshot_id"],
+                                             "target": TARGET, "optimize": False})
+        artifact = built["artifact"]
+    else:
+        stage0, work, level = cold
+        artifact, seed_rust = restore_compiler(stage0, work, level, published, regenerated, links)
+    rust = invoke(artifact, updated + links, frame, 0)
     assert re.search(rb"\bfn project_row\(", rust)
-    invoke(built["artifact"], updated + (links[0], STDLIB_ARCHIVE), frame, 1)
-    invoke(built["artifact"], original + links, frame, 1)
-    return {"historical_spelling_rehearsal": published["snapshot_id"], "implementations": regenerated}
+    invoke(artifact, updated + (links[0], STDLIB_ARCHIVE), frame, 1)
+    invoke(artifact, original + links, frame, 1)
+    result = {"historical_spelling_rehearsal": published["snapshot_id"], "implementations": regenerated,
+              "field_end": field_end["implHash"]}
+    if cold is not None:
+        from bootstrap_scalar_call_projection_e2e import field_spans
+        from bootstrap_spg_framing_e2e import field_bytes
+
+        spans = field_spans(frame)
+        first, source, *_ = spans
+        reordered = frame[first.stop:source.stop] + frame[:first.stop] + frame[source.stop:]
+        values = [frame[span] for span in spans]
+        assert values[4:6] == [b"", b""]
+        wrong_platform = field_bytes([*values[:4], b"x86_64", b"linux", *values[6:]])
+        for changed in (frame[:-1], b"\xff\xff\xff\xff" + frame[4:], reordered, wrong_platform, frame + b"\x00"):
+            invoke(artifact, updated + links, changed, 1)
+        offset_rust = execute_projector(artifact, work, level, selections["offset"], frames["offset"])
+        proof_runs = json.loads((Path(published["package_path"]) / "verification_runs.json").read_bytes())
+        subjects = sorted((row["obligationHash"], row["toolchainDigest"], row["status"]) for row in proof_runs)
+        result.update(stage1_rust_sha256=hashlib.sha256(seed_rust).hexdigest(),
+                      projector_rust_sha256=hashlib.sha256(rust).hexdigest(),
+                      offset_rust_sha256=hashlib.sha256(offset_rust).hexdigest(),
+                      proof_subjects_sha256=hashlib.sha256(json.dumps(subjects).encode()).hexdigest())
+    return result
+
+
+def execute_projector(artifact, work, level, offset_pins, frame):
+    from bootstrap_scalar_call_projection_e2e import field_spans
+    from bootstrap_scalar_own_frame_loop_e2e import emit as project
+    from bootstrap_spg_framing_e2e import field_bytes
+
+    rust = project(artifact, "project-helper", offset_pins, frame)
+    fields = [frame[span] for span in field_spans(frame)]
+    assert fields[4:6] == [b"", b""]
+    for changed in (frame[:-1], field_bytes([*fields[:4], b"x86_64", b"linux", *fields[6:]])):
+        project(artifact, "project-helper", offset_pins, changed, status=1)
+    implementation, contract, _signature = offset_pins
+    symbol = f"pinned_{implementation}_{contract}"
+    runner = rust + f"""
+fn main() {{
+    for index in (-2..=257).chain([i32::MIN, i32::MAX]) {{
+        let expected = if (0..=255).contains(&index) {{ 4 + 5 * index }} else {{ -1 }};
+        assert_eq!({symbol}(index), Some(expected));
+    }}
+}}
+""".encode()
+    test = work / "offset"
+    test.mkdir()
+    subprocess.run([link_kernel(test, runner, level=level)], check=True, timeout=10)
+    return rust
+
+
+def restore_compiler(stage0, work, level, published, regenerated, links):
+    from bootstrap_scalar_e2e import COMPILER_BINDINGS, COMPILER_CONTRACT
+
+    work.mkdir()
+    checkout = clean_git_package(work, {**published, "package_name": COMPILER})
+    bundle = work / "bundle"
+    index = prepare_bundle(bundle, checkout, packages=PACKAGES)
+    assert index["package"]["snapshot_id"] == published["snapshot_id"]
+    selected = {row["path"]: row["snapshot_id"] for row in index["dependencies"]}
+    assert (selected["builtin"], selected["stdlib"]) == links
+    bindings = [{"interface": interface, "required_contract": COMPILER_CONTRACT,
+                 "implementation": regenerated.get(old, old)} for interface, old in COMPILER_BINDINGS.items()]
+    if level == 3:
+        bindings.reverse()
+    selection = work / "binding-selection.json"
+    selection.write_text(json.dumps({"entry_point": f"{COMPILER}.main", "bindings": bindings}), encoding="utf-8")
+    output = emit(stage0, bundle, index, "--binding-selection", selection)
+    assert (output.returncode, output.stderr) == (0, b""), output.stderr
+    return link_kernel(work, output.stdout, level=level), output.stdout
+
+
+def prove_table_bounds(graph):
+    """Check the eight-slot invariant against the exact source and field reader."""
+    functions = graph["tables"]["functions"]
+    projector = functions[VALIDATOR_PROJECTORS["row_projector"]]
+    signature = graph["tables"]["function_signatures"][projector["functionSignatureHash"]]
+    source = projector["canonicalBody"]
+    assert function_hash(signature["functionSignatureContent"], source.encode(),
+                         projector["providedContractHash"]) == projector["implHash"]
+    from bootstrap_scalar_recursive_emitter_e2e import PROJECTOR
+
+    field_end = functions[PROJECTOR["field_end"]]
+    field_signature = graph["tables"]["function_signatures"][field_end["functionSignatureHash"]]
+    assert function_hash(field_signature["functionSignatureContent"], field_end["canonicalBody"].encode(),
+                         field_end["providedContractHash"]) == field_end["implHash"]
+    assert f'call("{field_end["implHash"]}", "{field_end["providedContractHash"]}", input, offset)' in source
+    assert "while field < 8 {" in source and "if end > length {" in source
+    assert source.index("offset += 4;") < source.index("starts[field] = offset;")
+    assert source.index("ends[field] = end;") < source.index("offset = end;")
+    assert "if count > length - start - 4 {" in field_end["canonicalBody"]
+    assert "start + 4 + count" in field_end["canonicalBody"]
+
+    prelude = """
+(set-logic QF_LIA)
+(declare-const length Int)
+(declare-const offset Int)
+(declare-const count Int)
+(declare-const field Int)
+(assert (<= 0 length 9223372036854775807))
+(assert (<= 0 offset length))
+(assert (<= 0 count 4294967295))
+(assert (<= 0 field))
+(define-fun header_ok () Bool (>= (- length offset) 4))
+(define-fun payload () Int (+ offset 4))
+(define-fun fits () Bool (and header_ok (<= count (- length payload))))
+(define-fun end () Int (ite fits (+ payload count) (+ length 1)))
+"""
+    checks = (
+        ("header-bytes", "header_ok", "(< (+ offset 3) length)", "unsat"),
+        ("table-write", "(and (< field 8) (<= end length))",
+         "(and (<= 0 field 7) (<= 0 payload end length) (<= (+ field 1) 8))", "unsat"),
+        ("scan-byte", "(and (<= end length) (<= payload field) (< field end))",
+         "(and (<= 0 field) (< field length))", "unsat"),
+        ("accepted-truncation", "(not header_ok)", "(> end length)", "unsat"),
+        ("accepted-unbounded-end", "(< field 8)", "(<= payload end length)", "sat"),
+        ("stored-before-header", "(and (<= end length) (= field 0))", "(< offset payload)", "unsat"),
+    )
+    # Every continuing iteration writes one new ordered pair and advances
+    # the offset to its upper bound. On normal exit all eight pairs were written.
+    statements = ["(set-logic QF_LIA)", "(declare-const length Int)", "(assert (>= length 0))"]
+    guarantees = []
+    for index in range(8):
+        statements.extend((f"(declare-const start{index} Int)", f"(declare-const end{index} Int)",
+                           f"(assert (<= start{index} end{index} length))"))
+        prior = "0" if index == 0 else f"end{index - 1}"
+        statements.append(f"(assert (= start{index} (+ {prior} 4)))")
+        guarantees.append(f"(<= 0 start{index} end{index} length)")
+    queries = [(name, f"{prelude}(assert {premise})\n(assert (not {guarantee}))", expected)
+               for name, premise, guarantee, expected in checks]
+    queries.append(("eight-initialized-windows",
+                    "\n".join(statements + [f"(assert (not (and {' '.join(guarantees)})))"]), "unsat"))
+    observed = {}
+    for name, query, expected in queries:
+        solver = subprocess.run([os.environ.get("Z3", "z3"), "-in", "-smt2"],
+                                input=query + "\n(check-sat)\n", text=True, capture_output=True,
+                                check=True, timeout=10)
+        observed[name] = solver.stdout.strip()
+        assert observed[name] == expected, (name, solver.stdout, solver.stderr)
+    return observed
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("server", type=Path)
+    parser.add_argument("--stage0", type=Path)
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="llmlang-u149-repin-") as root:
-        with session(args.server.resolve(strict=True), Path(root)) as client:
-            imports = {name: client.call("import_package", {"path": str(PACKAGES / name)})
-                       for name in ("builtin", "syscalls", "darwin_io", "stdlib", COMPILER, "bootstrap_spg_framing")}
-            graph = client.call("inspect_spg", {"snapshot_id": imports[COMPILER]["snapshot_id"], "mode": "raw"})
-            carriers, closure = obsolete_pin_closure(graph["tables"]["functions"])
-            interfaces = compare_stdlib(client, imports["stdlib"], graph, carriers)
-            authoring = check_authoring(client, imports, graph)
-            result = {"stdlib": interfaces, "authoring": authoring}
-            print(json.dumps(result, sort_keys=True), flush=True)
-            print(json.dumps(rehearse_metadata_closure(client, imports, graph, closure), sort_keys=True))
+        observations = []
+        for level in ((0, 3) if args.stage0 else (0,)):
+            work = Path(root) / f"o{level}"
+            work.mkdir()
+            with session(args.server.resolve(strict=True), work / "state") as client:
+                imports = {name: client.call("import_package", {"path": str(PACKAGES / name)})
+                           for name in ("builtin", "syscalls", "darwin_io", "stdlib", COMPILER, "bootstrap_spg_framing")}
+                graph = client.call("inspect_spg", {"snapshot_id": imports[COMPILER]["snapshot_id"], "mode": "raw"})
+                carriers, closure = obsolete_pin_closure(graph["tables"]["functions"])
+                interfaces = compare_stdlib(client, imports["stdlib"], graph, carriers)
+                if level == 0:
+                    result = {"stdlib": interfaces, "authoring": check_authoring(client, imports, graph)}
+                    if args.stage0:
+                        result["bounds_proof"] = prove_table_bounds(graph)
+                    print(json.dumps(result,
+                                     sort_keys=True), flush=True)
+                cold = (args.stage0.resolve(strict=True), work / "cold", level) if args.stage0 else None
+                observations.append(rehearse_metadata_closure(client, imports, graph, closure, cold=cold))
+        if args.stage0:
+            # The historical snapshot also commits verification run IDs
+            # and times. Keep both exact snapshots and compare the selected
+            # implementations, proof subjects and emitted sources.
+            snapshots = [result.pop("historical_spelling_rehearsal") for result in observations]
+            assert observations[0] == observations[1], observations
+            print(json.dumps({"historical_snapshots": dict(zip(("O0", "O3"), snapshots)),
+                              **observations[0]}, sort_keys=True))
+        else:
+            print(json.dumps(observations[0], sort_keys=True))
 
 
 if __name__ == "__main__":

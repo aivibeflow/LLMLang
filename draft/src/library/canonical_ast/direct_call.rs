@@ -357,6 +357,14 @@ mod tests {
         let mut changed = body.clone();
         changed["body"]["statements"][0]["value"]["operator"] = json!("less");
         assert!(body_hash(&changed).is_err());
+
+        let mut literal = body.clone();
+        literal["body"]["statements"][0]["value"]["right"] =
+            json!({"kind":"byte_string","length":5,"bytes":[108,105,110,117,120]});
+        check_blocked(literal.clone());
+        literal["body"]["statements"][0]["value"]["right"]["length"] = json!(4);
+        assert!(body_hash(&literal).is_err());
+
         body["body"]["parameters"] = json!(["Sequence<U16>", "Sequence<U16>"]);
         assert!(body_hash(&body).is_err());
     }

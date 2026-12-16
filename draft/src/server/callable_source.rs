@@ -542,7 +542,10 @@ impl Lower<'_> {
                         Expr::If(choice) if self.bootstrap_comparison => {
                             match self.bootstrap_minimum(choice)? {
                                 Some(minimum) => Ok(minimum),
-                                None => self.borrowed_byte_choice(choice),
+                                None => match self.bootstrap_boolean_choice(choice)? {
+                                    Some(boolean) => Ok(boolean),
+                                    None => self.borrowed_byte_choice(choice),
+                                },
                             }
                         }
                         Expr::Cast(cast) if self.bootstrap_comparison =>
@@ -2465,8 +2468,48 @@ impl Lower<'_> {
         }, ty))
     }
 
+    fn bootstrap_boolean_choice(&mut self, choice: &ExprIf) -> Result<Option<(AuthoredExpression, BodyType)>> {
+        let Some((_, otherwise)) = &choice.else_branch else { return Ok(None); };
+        let Expr::Block(otherwise) = unparenthesized(otherwise) else { return Ok(None); };
+        if !choice.attrs.is_empty() || !otherwise.attrs.is_empty() || otherwise.label.is_some() {
+            return Ok(None);
+        }
+        let ([Stmt::Expr(then_value, None)], [Stmt::Expr(else_value, None)]) =
+            (choice.then_branch.stmts.as_slice(), otherwise.block.stmts.as_slice())
+        else { return Ok(None); };
+        if ![then_value, else_value].into_iter().all(|value| matches!(unparenthesized(value),
+            Expr::Binary(test) if matches!(test.op, BinOp::And(_) | BinOp::Or(_))))
+        {
+            return Ok(None);
+        }
+        let (condition, condition_type) = self.expr(&choice.cond)?;
+        let (then_value, then_type) = self.expr(then_value)?;
+        let (else_value, else_type) = self.expr(else_value)?;
+        let ty = BodyType::Scalar(ScalarType::Bool);
+        if condition_type != ty || then_type != ty || else_type != ty {
+            return Err(diagnostic(choice.span(), "a Boolean conditional requires two Boolean branches"));
+        }
+        Ok(Some((AuthoredExpression::ValueIf {
+            ty: ty.clone(), condition: Box::new(condition),
+            then_statements: Vec::new(), then_value: Box::new(then_value),
+            else_statements: Vec::new(), else_value: Box::new(else_value),
+        }, ty)))
+    }
+
     fn binary(&mut self, binary: &syn::ExprBinary) -> Result<(AuthoredExpression, BodyType)> {
         let (left, left_type) = self.expr(&binary.left)?;
+        if self.bootstrap_comparison && binary.attrs.is_empty()
+            && matches!(binary.op, BinOp::Eq(_) | BinOp::Ne(_))
+            && matches!(left, AuthoredExpression::RangeSlice { end: Some(_), .. })
+            && left_type == canonical::parse_body_type_annotation("ByteSlice").map_err(validation)?
+        {
+            if let Some(bytes) = shared_byte_string(unparenthesized(&binary.right)) {
+                return Ok((AuthoredExpression::Compare {
+                    operator: comparison(&binary.op)?, left: Box::new(left),
+                    right: Box::new(AuthoredExpression::ByteString(bytes)),
+                }, BodyType::Scalar(ScalarType::Bool)));
+            }
+        }
         let (right, right_type) = self.expr(&binary.right)?;
         if self.bootstrap_comparison && matches!(left_type, BodyType::Scalar(ScalarType::Usize | ScalarType::U64))
             && matches!(binary.op, BinOp::Shl(_) | BinOp::Shr(_)) && binary.attrs.is_empty()

@@ -1,6 +1,6 @@
 //! Structural proof for the bounded shared-byte comparison fragment.
 use super::{
-    BodyType, BorrowRole, Comparison, Expression, ScalarBody, ScalarCallableForm,
+    BodyType, Comparison, Expression, ScalarBody, ScalarCallableForm,
     ScalarCallableKind, ScalarType, Statement,
 };
 
@@ -8,6 +8,7 @@ use super::{
 pub enum GuardedByteRange<'a> {
     ProperPrefix(&'a [u8]),
     Bounded(&'a [u8]),
+    BoundedInline(&'a [u8]),
     OpenSuffix(&'a [u8]),
 }
 
@@ -60,43 +61,42 @@ impl<'a> GuardedByteRange<'a> {
                     });
                     // A zero lower bound is ordered even for an empty literal.
                     let guard = compare(Comparison::LessOrEqual, length(0), end.clone());
-                    ((1, prefix), zero, Some(end), guard, rest)
+                    (Some((1, prefix)), zero, Some(end), guard, rest)
                 }
                 ([start], [prefix, rest @ ..]) if *start == word => {
                     let start = binding(1);
                     let guard = compare(Comparison::Greater, start.clone(), length(0));
-                    ((2, prefix), start, None, guard, rest)
+                    (Some((2, prefix)), start, None, guard, rest)
                 }
-                ([start, end], [prefix, rest @ ..]) if *start == word && *end == word => {
+                ([start, end], statements) if *start == word && *end == word => {
+                    let (prefix, rest) = match statements {
+                        [prefix @ Statement::Let { .. }, rest @ ..] => (Some((3, prefix)), rest),
+                        _ => (None, statements),
+                    };
                     let start = binding(1);
                     let end = binding(2);
                     let guard = either(
                         compare(Comparison::Greater, start.clone(), end.clone()),
                         compare(Comparison::Greater, end.clone(), length(0)),
                     );
-                    ((3, prefix), start, Some(end), guard, rest)
+                    (prefix, start, Some(end), guard, rest)
                 }
                 _ => return None,
             };
-        let (
-            literal_id,
-            Statement::Let {
-                id,
-                ty,
-                initializer: Expression::ByteString { length, bytes },
-            },
-        ) = prefix
-        else {
-            return None;
+        let (literal, operand) = if let Some((literal_id, declaration)) = prefix {
+            let Statement::Let { id, ty, initializer } = declaration else { return None; };
+            if *id != literal_id || !super::direct_call::shared_bytes(ty) {
+                return None;
+            }
+            (initializer, binding(literal_id))
+        } else {
+            let [Statement::If { condition: Expression::LogicalOr { right, .. }, .. }, Statement::Return { .. }] =
+                rest else { return None; };
+            let Expression::Compare { right: literal, .. } = right.as_ref() else { return None; };
+            (literal.as_ref(), literal.clone())
         };
-        if *id != literal_id
-            || *length != u64::try_from(bytes.len()).ok()?
-            || *ty
-                != (BodyType::Sequence {
-                    element: Box::new(BodyType::Scalar(ScalarType::U8)),
-                    role: BorrowRole::Shared,
-                })
-        {
+        let Expression::ByteString { length, bytes } = literal else { return None; };
+        if *length != u64::try_from(bytes.len()).ok()? {
             return None;
         }
 
@@ -107,7 +107,7 @@ impl<'a> GuardedByteRange<'a> {
                 start: range_start,
                 end: range_end,
             }),
-            binding(literal_id),
+            operand,
         );
         // Preserve the source's left-associated short circuit for the two
         // variable bounds, then the comparison.
@@ -133,6 +133,7 @@ impl<'a> GuardedByteRange<'a> {
         match body.parameters.len() {
             1 => Some(Self::ProperPrefix(bytes)),
             2 => Some(Self::OpenSuffix(bytes)),
+            3 if prefix.is_none() => Some(Self::BoundedInline(bytes)),
             3 => Some(Self::Bounded(bytes)),
             _ => None,
         }

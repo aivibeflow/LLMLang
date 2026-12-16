@@ -2276,6 +2276,10 @@ ordered `argument_roles` to the parameter and result types. Keep the
 scalar encoding unchanged. Preserve every site in evaluation order
 when several calls share an obligation. The linked comparison checks
 the guarded equality of a bounded shared byte range and a shared slice.
+The admitted bounded byte guard also accepts an inline byte literal
+after checking `start <= end <= len(input)` on the same buffer. The
+stored named text keeps the three parameter names and round-trips the
+complete literal bytes and short-circuit guard order.
 For a scanner's conditional initializer, two complete immutable U8
 literal views bind a shared sequence temporary through the existing
 `if` and `temp_let` nodes. Keep the exact bytes and length in each arm

@@ -244,6 +244,11 @@ bounded window requires `start <= end <= len`. An open suffix requires
 `start <= len`; an empty suffix at `start == len` is valid. These are
 exclusive-ended slices with the existing range node. The publication
 check rejects unguarded comparisons and preserves short-circuit order.
+The bounded guard may compare directly to a complete byte literal.
+Its versioned named text retains the buffer and both bound names and
+reconstructs the exact literal, its byte length and the ordered guards.
+When the bounds come from a field table, the caller still has to prove
+that the table entries enclose a window of that same buffer.
 The bootstrap decimal comparison keeps the digit guards, U64 checked
 multiply and add, and the I32 maximum check in their original order.
 Existing `word_cast` nodes zero-extend the U8 digit into U64 and keep the

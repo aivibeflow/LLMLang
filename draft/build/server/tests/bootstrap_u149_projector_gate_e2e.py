@@ -36,7 +36,6 @@ def function_hash(signature_text, body, contract):
     args, result = signature_text.removeprefix("(").split(") -> ")
     parameters = [dict(zip(("name", "type"), parameter.split(": ")))
                   for parameter in args.split(", ")]
-    assert len(parameters) == 6
     content = {"signature": {"parameters": parameters, "result": result},
                "body": body.decode(), "provided_contract_hash": contract}
     encoded = json.dumps({"key": "llmlang-server-implementation-v1", "content": content},

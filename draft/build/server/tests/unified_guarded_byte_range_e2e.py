@@ -11,6 +11,7 @@ from mcp_e2e import DRAFT, local, scope
 from unified_cycle_e2e import publish, verify
 from unified_duplicates_e2e import create, session
 from unified_size_spelling_e2e import apply, binding, digest, public_function
+from unified_stdlib_byte_sequence_e2e import clean_git_package
 
 
 PACKAGE = "guarded_byte_ranges"
@@ -38,6 +39,7 @@ BOUNDED_SOURCE = r"""{
 SUFFIX_SOURCE = BOUNDED_SOURCE.replace("start > end || end >", "start >").replace("start..end", "start..")
 EMPTY_SUFFIX_SOURCE = SUFFIX_SOURCE.replace(r"\0\xff\x00", "")
 EMPTY_SOURCE = BOUNDED_SOURCE.replace(r'\0\xff\x00', '')
+INLINE_SOURCE = BOUNDED_SOURCE.replace(r'    let marker = b"\0\xff\x00";' + "\n", "").replace("!= marker", '!= b"linux"')
 BUILD = {"target": "linux-x86_64", "package_name": PACKAGE}
 
 
@@ -101,6 +103,10 @@ def controls(client, workspace):
         ("wrong-upper-bound", BOUNDED_SIG, BOUNDED_SOURCE.replace("end > slice::len(source) || ", "")),
         ("wrong-lower-bound", BOUNDED_SIG, BOUNDED_SOURCE.replace("start > end || ", "")),
         ("reversed-range", BOUNDED_SIG, BOUNDED_SOURCE.replace("source[start..end]", "source[end..start]")),
+        ("inline-unbounded", BOUNDED_SIG, INLINE_SOURCE.replace("end > slice::len(source) || ", "")),
+        ("inline-too-late", BOUNDED_SIG,
+         INLINE_SOURCE.replace('start > end || end > slice::len(source) || &source[start..end] != b"linux"',
+                               '&source[start..end] != b"linux" || start > end || end > slice::len(source)')),
         ("unguarded-suffix", SUFFIX_SIG, SUFFIX_SOURCE.replace("start > slice::len(source) || ", "")),
         ("wrong-suffix-guard", SUFFIX_SIG, SUFFIX_SOURCE.replace("start >", "start >=")),
         ("too-late", BOUNDED_SIG,
@@ -137,13 +143,14 @@ def author(client):
     staged = apply(client, workspace, "author", [
         PLAIN, *public_function(PACKAGE, "prefix", PREFIX_SIG, PREFIX_SOURCE),
         *public_function(PACKAGE, "bounded", BOUNDED_SIG, BOUNDED_SOURCE),
+        *public_function(PACKAGE, "inline", BOUNDED_SIG, INLINE_SOURCE),
         *public_function(PACKAGE, "empty", BOUNDED_SIG, EMPTY_SOURCE),
         *public_function(PACKAGE, "suffix", SUFFIX_SIG, SUFFIX_SOURCE),
         *public_function(PACKAGE, "empty_suffix", SUFFIX_SIG, EMPTY_SUFFIX_SOURCE),
     ])
     verify(client, staged)
     committed = publish(client, staged)
-    return committed, {name: staged["identities"][name] for name in ("prefix", "bounded", "empty", "suffix", "empty_suffix")}
+    return committed, {name: staged["identities"][name] for name in ("prefix", "bounded", "inline", "empty", "suffix", "empty_suffix")}
 
 
 def inspect(client, identities):
@@ -151,10 +158,20 @@ def inspect(client, identities):
     bodies = {"prefix": expected(PREFIX, "prefix"), "bounded": expected(MARKER, "bounded"),
               "empty": expected(b"", "bounded"),
               "suffix": expected(MARKER, "suffix"), "empty_suffix": expected(b"", "suffix")}
+    inline = expected(b"linux", "bounded")
+    init, guard, _ = inline["body"]["statements"]
+    guard["condition"]["right"]["right"] = init["initializer"]
+    inline["body"]["statements"].pop(0)
+    bodies["inline"] = inline
     hashes = {}
     for name, body in bodies.items():
         row = graph["functions"][identities[name]]
-        assert row["canonicalBody"] == body, (name, row["canonicalBody"], body)
+        if name == "inline":
+            assert row["canonicalTextVersion"] == 1
+            assert row["canonicalBody"] == INLINE_SOURCE
+            assert row["semanticBody"] == body
+        else:
+            assert row["canonicalBody"] == body, (name, row["canonicalBody"], body)
         hashes[name] = digest("llmlang-semantic-ast/v1", body)
         assert row["bodyHash"] == hashes[name]
     return hashes
@@ -162,7 +179,7 @@ def inspect(client, identities):
 
 def check_native(work, built, level):
     source = work / f"guarded_range_{level}.rs"
-    prefix, bounded, empty, suffix, empty_suffix = (built["exports"][f"{PACKAGE}.{name}"] for name in ("prefix", "bounded", "empty", "suffix", "empty_suffix"))
+    prefix, bounded, inline, empty, suffix, empty_suffix = (built["exports"][f"{PACKAGE}.{name}"] for name in ("prefix", "bounded", "inline", "empty", "suffix", "empty_suffix"))
     source.write_text(fr"""fn main() {{
     let literal = b"pub fn scalar";
     for length in 0..=literal.len() {{
@@ -196,6 +213,15 @@ def check_native(work, built, level):
             }}
         }}
     }}
+    for window in [b"linux".as_slice(), b"_linux_".as_slice(), b"linu".as_slice()] {{
+        for start in 0..=8u64 {{
+            for end in 0..=8u64 {{
+                assert_eq!(llmlang_native::{inline}(window, start, end).unwrap(),
+                           window.get(start as usize..end as usize) == Some(b"linux".as_slice()));
+            }}
+        }}
+        assert!(!llmlang_native::{inline}(window, 0, u64::MAX).unwrap());
+    }}
 }}
 """, encoding="utf-8")
     executable = work / f"guarded_range_{level}"
@@ -214,9 +240,10 @@ def exercise(server, work, store):
         receipts = {level: client.call("build_package", {
             **BUILD, "optimize": bool(level), "expected_version_hash": package["version_hash"],
         })["build_inputs"] for level in (0, 3)}
+    checkout = clean_git_package(work, package)
     with session(server, work / "cold", "file" if store == "sqlite" else "sqlite") as client:
         assert client.call("inspect_spg", {})["packages"] == []
-        imported = client.call("import_package", {"path": package["package_path"]})
+        imported = client.call("import_package", {"path": str(checkout)})
         assert imported["version_hash"] == package["version_hash"]
         assert inspect(client, identities) == hashes
         error = client.call("build_package", {**BUILD, "expected_version_hash": "f" * 64}, succeeds=False)
@@ -228,7 +255,7 @@ def exercise(server, work, store):
             assert built["build_inputs"] == receipt
             check_native(work, built, level)
     return {"version_hash": package["version_hash"], "implementations": identities, "body_hashes": hashes,
-            "checks_per_build": len(PREFIX) + 2 + len(PREFIX) * 256 + 3 * 9 * 10 * 2}
+              "checks_per_build": len(PREFIX) + 2 + len(PREFIX) * 256 + 3 * 9 * 10 * 2 + 3 * (9 * 9 + 1)}
 
 
 if __name__ == "__main__":

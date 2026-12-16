@@ -38,6 +38,7 @@ enum Form {
     Update,
     SignedRead,
     FieldEnd,
+    BoundedLiteral,
     VectorExtend,
     VectorClone,
 }
@@ -56,6 +57,7 @@ impl Form {
     if __count > __length - __start - 4 { return __length + 1; }
     __start + 4 + __count
 }"#,
+            Self::BoundedLiteral => r#"{ if __start > __end || __end > slice::len(__input) || &__input[__start..__end] != b"__bounded_literal" { return false; } true }"#,
             Self::SignedRead => "{ if __offset < 0_i32 { return -1_i32; } let __index = __offset as USize; if __index >= slice::len(__bytes) { return -1_i32; } return __bytes[__index] as I32; }",
             Self::Update => "{ let __length = slice::len(__bytes); if __index < __length { __bytes[__index] = __value; __index + 1 } else { __index } }",
         }
@@ -92,11 +94,18 @@ impl Form {
                 "    {start} + 4 + {count}\n}}"
             ), input = input, start = start, length = length, count = count);
         }
+        if matches!(self, Self::BoundedLiteral) {
+            let input = &names["__input"];
+            let start = &names["__start"];
+            let end = &names["__end"];
+            let literal = &names["__bounded_literal"];
+            return format!("{{\n    if {start} > {end} || {end} > slice::len({input}) || &{input}[{start}..{end}] != {literal} {{\n        return false;\n    }}\n    true\n}}");
+        }
         let bytes = &names["__bytes"];
         let index = &names["__index"];
         let length = || &names["__length"];
         match self {
-            Self::VectorExtend | Self::VectorClone | Self::FieldEnd => unreachable!("rendered above"),
+            Self::VectorExtend | Self::VectorClone | Self::FieldEnd | Self::BoundedLiteral => unreachable!("rendered above"),
             Self::Search => {
                 let length = length();
                 let needle = &names["__needle"];
@@ -167,6 +176,7 @@ impl Form {
             ),
             Self::SignedRead => (&[("__bytes", "ByteSlice"), ("__offset", "I32")], "I32"),
             Self::FieldEnd => (&[("__input", "ByteSlice"), ("__start", "USize")], "USize"),
+            Self::BoundedLiteral => (&[("__input", "ByteSlice"), ("__start", "USize"), ("__end", "USize")], "Bool"),
             Self::Update => (
                 &[
                     ("__bytes", "&mut [U8]"),
@@ -178,13 +188,16 @@ impl Form {
         }
     }
 
-    fn body(self) -> ScalarBody {
+    fn body(self, names: &BTreeMap<String, String>) -> ScalarBody {
         match self {
             Self::VectorExtend | Self::VectorClone => unreachable!("generic projection checked separately"),
             Self::Search => byte_search_body(),
             Self::Update => byte_update_body(),
             Self::SignedRead => signed_read_body(),
             Self::FieldEnd => field_end_body(),
+            Self::BoundedLiteral => bounded_literal_body(
+                syn::parse_str::<syn::LitByteStr>(&names["__bounded_literal"]).expect("parsed literal").value(),
+            ),
         }
     }
 }
@@ -216,6 +229,13 @@ fn match_tokens(
             (TokenTree::Ident(a), TokenTree::Ident(b)) if a == b => {}
             (TokenTree::Punct(a), TokenTree::Punct(b))
                 if a.as_char() == b.as_char() && a.spacing() == b.spacing() => {}
+            (TokenTree::Literal(a), TokenTree::Literal(b)) if a.to_string() == "b\"__bounded_literal\"" => {
+                let Ok(literal) = syn::parse_str::<syn::LitByteStr>(&b.to_string()) else { return false; };
+                if !literal.suffix().is_empty() {
+                    return false;
+                }
+                names.insert("__bounded_literal".into(), proc_macro2::Literal::byte_string(&literal.value()).to_string());
+            }
             (TokenTree::Literal(a), TokenTree::Literal(b)) if a.to_string() == b.to_string() => {}
             _ => return false,
         }
@@ -307,7 +327,7 @@ impl NamedFunctionText {
     }
 
     fn parse_tokens(tokens: TokenStream) -> Result<(Form, BTreeMap<String, String>)> {
-        for form in [Form::Search, Form::Update, Form::SignedRead, Form::FieldEnd, Form::VectorExtend, Form::VectorClone] {
+        for form in [Form::Search, Form::Update, Form::SignedRead, Form::FieldEnd, Form::BoundedLiteral, Form::VectorExtend, Form::VectorClone] {
             let mut names = BTreeMap::new();
             if match_tokens(
                 form.source().parse().expect("fixed byte sequence grammar"),
@@ -468,7 +488,7 @@ impl NamedFunctionText {
         if let Some(envelope) = self.byte_control_body()? {
             return Ok(serde_json::to_value(envelope)?);
         }
-        let (form, _) = self.parse()?;
+        let (form, names) = self.parse()?;
         if matches!(form, Form::VectorExtend) {
             return Ok(crate::canonical_ast::vector_extend_body());
         }
@@ -477,7 +497,7 @@ impl NamedFunctionText {
         }
         Ok(serde_json::to_value(AstEnvelope {
             encoding_version: crate::canonical_ast::AST_ENCODING_VERSION,
-            body: form.body(),
+            body: form.body(&names),
         })?)
     }
 
@@ -617,6 +637,39 @@ pub fn field_end_body() -> ScalarBody {
                 then_branch: vec![sentinel()], else_branch: vec![],
             },
             S::Return { value: *add(add(bind(1), int(4)), bind(3)) },
+        ],
+    }
+}
+
+fn bounded_literal_body(bytes: Vec<u8>) -> ScalarBody {
+    use Expression as E;
+    let binding = |id| Box::new(E::Binding { id });
+    let length = Box::new(E::SliceLen { operand: binding(0) });
+    let compare = |operator, left, right| Box::new(E::Compare { operator, left, right });
+    let bounds = E::LogicalOr {
+        left: compare(Comparison::Greater, binding(1), binding(2)),
+        right: compare(Comparison::Greater, binding(2), length),
+    };
+    let window = Box::new(E::RangeSlice { base: binding(0), start: binding(1), end: Some(binding(2)) });
+    let literal = Box::new(E::ByteString { length: bytes.len() as u64, bytes });
+    ScalarBody {
+        callable_form: ScalarCallableForm::Ordinary,
+        callable_kind: ScalarCallableKind::Synchronous,
+        parameters: vec![
+            BodyType::Sequence { role: BorrowRole::Shared, element: Box::new(BodyType::Scalar(ScalarType::U8)) },
+            BodyType::Scalar(ScalarType::Usize), BodyType::Scalar(ScalarType::Usize),
+        ],
+        result: BodyType::Scalar(ScalarType::Bool),
+        statements: vec![
+            Statement::If {
+                condition: E::LogicalOr {
+                    left: Box::new(bounds),
+                    right: compare(Comparison::NotEqual, window, literal),
+                },
+                then_branch: vec![Statement::Return { value: E::Bool { value: false } }],
+                else_branch: vec![],
+            },
+            Statement::Return { value: E::Bool { value: true } },
         ],
     }
 }

@@ -265,6 +265,56 @@ fn proposed_range_if_preserves_single_read_and_fallback_in_the_byte_domain() {
 }
 
 #[test]
+fn projector_platform_choice_preserves_bounded_views_and_short_circuit_order() -> Result<()> {
+    use super::{bootstrap_tokens::OWNER, native_projection::PACKAGES, Server};
+    use serde_json::json;
+
+    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(OWNER))?.0.package();
+    let row = &package.tables["functions"]["3f6971a5ebc9e96b7cc94b585a44592ab9b6feea39e5c503915f3ecedaae50d5"];
+    let raw: syn::Block = syn::parse_str(row["canonical_body"].as_str().unwrap()).map_err(validation)?;
+    let platform = raw.stmts.iter().find_map(|statement| match statement {
+        syn::Stmt::Local(local) if matches!(&local.pat, syn::Pat::Ident(name) if name.ident == "platform_ok") =>
+            Some(local),
+        _ => None,
+    }).expect("the shipped row has a platform check");
+    let signature = llmlang_spg::parse_function_signature(&package.manifest,
+        "(input: ByteSlice, source_mode: U8) -> Bool").map_err(validation)?;
+    let source = quote::quote!({
+        let starts = [0 as Usize; 8];
+        let ends = [0 as Usize; 8];
+        #platform
+        platform_ok
+    }).to_string();
+    let project = |source| callable_source::project_with_imports(&package, signature.clone(), source, &Default::default());
+    let body = project(&source)?;
+    let canonical = serde_json::to_value(&body)?;
+    let branch = &canonical["statements"][2];
+    let condition = &branch["condition"];
+    assert_eq!(condition["operator"], "equal");
+    assert_eq!(condition["left"], json!({"kind":"binding","id":1}));
+    assert_eq!(condition["right"], json!({"kind":"integer","ty":"u8","value":"4"}));
+    let success = &branch["then_branch"][0]["initializer"];
+    assert_eq!(success["kind"], "logical_and");
+    for (side, index, bytes) in [("left", "4", b"x86_64".as_slice()), ("right", "5", b"linux".as_slice())] {
+        assert_eq!(success[side]["operator"], "equal");
+        let window = &success[side]["left"];
+        assert_eq!(window["kind"], "range_slice");
+        assert_eq!(window["base"]["id"], 0);
+        assert_eq!(window["start"]["base"]["id"], 2);
+        assert_eq!(window["end"]["base"]["id"], 3);
+        assert_eq!(window["start"]["index"]["value"], index);
+        assert_eq!(window["end"]["index"]["value"], index);
+        assert_eq!(success[side]["right"]["bytes"], json!(bytes));
+    }
+    assert_eq!(branch["else_branch"][0]["initializer"]["kind"], "logical_and");
+    let changed = source.replace("&&", "||");
+    assert_ne!(project(&changed)?.body_hash().map_err(validation)?, body.body_hash().map_err(validation)?);
+    let unsupported = source.replace("..", "..=");
+    assert!(project(&unsupported).is_err());
+    Ok(())
+}
+
+#[test]
 fn exact_framing_binary_search_projects_the_shared_window_and_loop_measure() -> Result<()> {
     use super::{native_projection::PACKAGES, Server};
     use llmlang_spg::canonical_ast::BOOTSTRAP_LENGTH_CONTRACT;
