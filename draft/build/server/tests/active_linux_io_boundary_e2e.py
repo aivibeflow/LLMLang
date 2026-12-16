@@ -7,11 +7,12 @@ from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 
+from bootstrap_u149_repin_e2e import run_bound_queries
 from mcp_e2e import DRAFT, local, scope
 from unified_cycle_e2e import publish
 from unified_duplicates_e2e import create, session
 from unified_named_syscall_e2e import BODY, SIGNATURE
-from unified_size_spelling_e2e import public_function
+from unified_size_spelling_e2e import apply, public_function
 
 
 TARGET = "linux-x86_64"
@@ -27,6 +28,138 @@ HELLO_SNAPSHOT = "f4bc8826897d71c6dd6c8a14d2278a97eb1158052af500e57162b76c381dea
 ENTRY = "d410c6577582f3ae3d005fe518b1a0a328fb5c84887350d0f61c04b7b06026e3"
 WRITE = "964206d68d5b014cbed8f8e84a1e256e89f3202e777b22cabbf7836c662edc88"
 READ = "3c031b9d4aeaeabca997a31c3b7210f6c4631d06176e3a1ed3ca1d73007ee04e"
+
+LINUX_IO = {
+    "stdin": "ec321dcc12dcdf629e856354e2145c2ecde1e96db20d6be3b00e836f736581a1",
+    "read": "b128be45aa0496db2f3997e016f6f233849db009edcfa47c3a380fe94b7bcfcc",
+    "stdout": "4716a49894069082456fea7cfebe68a87fcb1781996dc5f88aae2b87011c48cb",
+    "write_all": "c3b81edff18abd50f7afe0b2351a5b8a975c51ba86597dba0ecbe72120d52504",
+}
+LINUX_FILE = "b696c03cf5606543546a390abcc5e9ae1c8aff95d2b5482c293ae75ba6c437ae"
+TRANSFER_ERROR = "8d4877a2a761915f823c768bbc0aec04b211a6fb56f1257baec5ca1f6b39eb8f"
+
+
+def stage_launcher_io(client, historical):
+    """Restamp the real Linux interface requirements without admitting their bodies."""
+    workspace = create(client, "stdlib")
+    enums = [row for row in historical["constants"].values()
+             if row["name"] in {"stdlib.FileAccess", "stdlib.IoError", "stdlib.ReadOutcome"}]
+    assert len(enums) == 3
+    workspace = apply(client, workspace, "io-enums", [
+        {"op": "put_enum", "id": row["name"].split(".")[-1], "name": row["name"],
+         "copy_policy": "copyable", "variants": [
+             {"payload": [], **variant} for variant in row["canonicalDeclaration"]["enumeration"]["variants"]
+         ]} for row in enums
+    ])
+    assert set(workspace["identities"].values()) == {row["constantHash"] for row in enums}
+
+    structures = [historical["structures"][pin]["canonicalDeclaration"]
+                  for pin in (LINUX_FILE, TRANSFER_ERROR)]
+    operations = []
+    for declaration in structures:
+        fields = []
+        for field in declaration["fields"]:
+            kind = field["kind"]
+            shape = {"constant_hash": kind["constantHash"]} if "constantHash" in kind else kind["scalar"]
+            fields.append({"name": field["name"], "type": shape})
+        operations.append({
+            "op": "put_structure", "id": declaration["name"].split(".")[-1], "name": declaration["name"],
+            "fields": fields, "parents": [], "copy_policy": declaration["copyPolicy"],
+            **{key: declaration[key] for key in ("cleanup", "resource") if key in declaration},
+        })
+    workspace = apply(client, workspace, "io-resources", operations)
+    pins = {LINUX_FILE: workspace["identities"]["File"], TRANSFER_ERROR: workspace["identities"]["TransferError"]}
+    assert all(prior != active for prior, active in pins.items())
+
+    protos = {}
+    for name, pin in LINUX_IO.items():
+        row = historical["functions"][pin]
+        interface, = (historical["interfaces"][binding["interfaceHash"]]
+                      for binding in historical["bindings"].values()
+                      if binding["implHash"] == pin and historical["interfaces"][binding["interfaceHash"]]["name"] == f"stdlib.io.{name}")
+        contract = interface["publicContractHash"]
+        assert contract == row["providedContractHash"] and (row["arch"], row["os"]) == ("x86_64", "linux")
+        rules = [{"kind": rule["kind"], "predicate": rule["predicate"]["expression"]}
+                 for rule in historical["contract_rules"].values() if rule["contractHash"] == contract]
+        assert rules == ([{"kind": "ensures", "predicate": "read_writes_prefix(dst)"}] if name == "read" else [])
+        signature = historical["function_signatures"][row["functionSignatureHash"]]["functionSignatureContent"]
+        body = row["canonicalBody"].replace("Usize", "USize")
+        for prior, active in pins.items():
+            signature = signature.replace(prior, active)
+            body = body.replace(prior, active)
+        workspace = apply(client, workspace, f"retain-{name}", [
+            {"op": "put_contract", "id": "exact", "rules": rules},
+            {"op": "put_interface", "id": name, "name": f"stdlib.io.{name}",
+             "signature": signature, "public_contract": local("exact")},
+        ])
+        assert workspace["identities"]["exact"] == contract
+        staged_pin = workspace["identities"][name]
+        assert staged_pin != interface["interfaceHash"]
+        graph = client.call("inspect_spg", {"workspace_id": workspace["workspace_id"], "mode": "raw"})["tables"]
+        proto = graph["interfaces"][staged_pin]
+        signature_pin = proto["functionSignatureHash"]
+        assert graph["function_signatures"][signature_pin]["functionSignatureContent"] == signature
+        assert signature_pin != row["functionSignatureHash"]
+        refusal = apply(client, workspace, f"body-{name}", [{
+            "op": "put_function", "id": name, "signature": signature, "canonical_body": body,
+            "provided_contract": contract, "arch": "x86_64", "os": "linux",
+        }], succeeds=False)
+        assert refusal == {"code": "InvalidArguments", "message": "missing function result"}, refusal
+        protos[name] = {"interface": staged_pin, "signature": signature_pin, "contract": contract}
+
+    current = client.call("inspect_workspace", {"workspace_id": workspace["workspace_id"]})
+    graph = client.call("inspect_spg", {"workspace_id": workspace["workspace_id"], "mode": "raw"})["tables"]
+    assert current["revision"] == workspace["revision"] and not current["exports"]
+    assert not graph["functions"] and not graph["bindings"]
+    print(f"Four staged launcher I/O prototypes: {protos}; structures: {pins}; structural result body refused")
+
+
+def check_launcher_io_proofs(client, historical):
+    """Keep historical proof subjects separate from the new prototypes."""
+    read = historical["functions"][LINUX_IO["read"]]
+    workspace = client.call("open_workspace", {"snapshot_id": PINS["stdlib"][1]})
+    verified = client.call("verify_workspace", scope(workspace))["report"]
+    assert verified["ok"], verified
+    report = verified["report"]
+    boundaries = [boundary for boundary in report["syscall_boundaries"]
+                  if boundary["syscall_contract"]["entry"]["syscall"] == "read"
+                  and boundary["status"] == "ASSUMED"]
+    boundary, = boundaries
+    checks = [check for check in report["syscall_checks"]
+              if check["implementation_hash"] == read["implHash"] and check["predicate"] == "read_writes_prefix(dst)"]
+    assert {check["kind"] for check in checks} >= {"body_conformance", "public_refinement"}
+    assert all(check["status"] == "PROVED_UNDER_ASSUMPTION"
+               and check["syscall_contract_hash"] == boundary["syscall_contract_hash"] for check in checks)
+
+    write = "".join(historical["functions"][LINUX_IO["write_all"]]["canonicalBody"].split())
+    for exact in ("whiletransferred<length", "&src[transferredasUsize..]", "Ok(count)=>transferred+=count",
+                  "::Interrupted)=>continue", "{cause,transferred}"):
+        assert exact in write, exact
+    # The success count comes from the provider's transfer bound. Retry
+    # and other errors keep the previous count because their arms never
+    # assign to `transferred`. No kernel fact is added by these queries.
+    prelude = """
+(set-logic QF_LIA)
+(declare-const length Int)
+(declare-const transferred Int)
+(declare-const count Int)
+(assert (<= 0 transferred))
+(assert (< transferred length))
+(define-fun suffix () Int (- length transferred))
+(define-fun success () Bool (<= 1 count suffix))
+"""
+    queries = [
+        ("shared-suffix", "true", "(<= 0 transferred length)", "unsat"),
+        ("positive-write-progress", "success", "(< transferred (+ transferred count) (+ length 1))", "unsat"),
+        ("remaining-suffix-after-write", "success", "(= (- length (+ transferred count)) (- suffix count))", "unsat"),
+        ("interrupted-keeps-suffix", "(= count 0)", "(= (- length (+ transferred count)) suffix)", "unsat"),
+        ("oversized-success-escapes-suffix", "(> count suffix)", "(<= (+ transferred count) length)", "sat"),
+    ]
+    outcomes = run_bound_queries([
+        (name, f"{prelude}\n(assert {premise})\n(assert (not {goal}))", result)
+        for name, premise, goal, result in queries
+    ])
+    print(f"Historical read prefix on {boundary['syscall_contract_hash']}; conditional write obligations: {outcomes}")
 
 
 def restore(client):
@@ -199,6 +332,9 @@ def exercise(binary):
             expect_authoring_boundary(client, HELLO_SNAPSHOT, ENTRY, "stdlib", "retained package requirements")
             expect_authoring_boundary(client, PINS["syscalls"][1], WRITE, "builtin",
                                       "unified scalar signatures require USize")
+            historical = inspect(client, PINS["stdlib"][1])["tables"]
+            stage_launcher_io(client, historical)
+            check_launcher_io_proofs(client, historical)
             check_current_buffer_prototypes(client)
         with session(binary, root / "active") as client:
             check_active_adapter_gate(client, provider_body=BODY,

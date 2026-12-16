@@ -1011,24 +1011,30 @@ external calls. The original signature and the reconstructed typed
 body both participate in identity as before.
 
 The [startup dispatch test](draft/build/server/tests/unified_launch_arguments_e2e.py)
-publishes the argument selector extracted from the exact Linux launcher
-`006411aad9003952729bc9d717a10e96c6988a4e37dbd81de493d90fd37dc7c4`
-with the selected mode exposed as a process exit status. Its BodyHash is
-`5dc70c4cc0ab4f833335bdbd12e813101c5975805e1a70be686f9c9cb1330080`
-and its ImplHash is
-`009f38d115040868070359e51e6351527ee294c430872ceab87769aa325f029e`.
-File and SQLite each run 36 process cases at O0 and O3 from clean Git
-with the exact native receipt. Separate cases cover non-UTF-8 bytes,
-empty arguments and order when guards overlap.
+uses the exact `let mode: U8 = match …` and metadata guard from the Linux
+launcher `006411aad9003952729bc9d717a10e96c6988a4e37dbd81de493d90fd37dc7c4`.
+Successful arms bind the same U8 join temporary, consumed by `mode`.
+The wildcard returns the I32 error before reaching the binding.
+The checker preserves ordered guards, the source names and exact byte
+comparisons. It derives a minimum argument count from every arm that
+can select the guarded mode. In particular, every read through index
+five in the `full_lowerer` guard requires all mode-11 arms to have at
+least six arguments. Named text replays the same canonical AST. Both
+optimization levels restore the exact native receipts in cold File and
+SQLite stores. The test observes the selected mode through the process
+exit status and independently changes each preflight input. All 43
+cases pass at each optimization level and storage backend. The witness
+ImplHash is `bf4f8df9d1b8af772ef5e3996e20eac9c4ce12d7e5c231a1c228e3b1b5b45047`
+and its BodyHash is `50c0042e3c52cc837db73b7bd5b8e0ef353704ecc64b5dc13723d3031a56c16b`.
 
-Unified Stage 2 remains open. Authoring the full launcher now gets past
-the signature and stops at the body shape. The next body needs the
-resource acquisition and transfer loop, including the four exact
-`stdlib.io` requirements below. The launcher witness also checks four
-range/progress implications for its exclusive receive buffer and a
-counterexample for a reported success of nine on a request of eight.
-These checks use the transfer bound as a premise and leave the
-ADR-059 admission decision open.
+Unified Stage 2 remains open. Authoring the stock launcher now recognizes
+the initial mode binding and stops at the continuation calling the exact
+`bootstrap_rust_compiller.run_frame` provider `55968948…`. That provider
+and the later launcher branches need the resource acquisition and transfer
+loop. The argument witness also checks four range/progress implications
+for the exclusive receive buffer and a counterexample for a reported
+success of nine on a request of eight. These checks are conditional on the
+transfer bound and leave the ADR-059 admission decision open.
 
 | Historical Linux interface | Implementation under stdlib 0.9.42 |
 | --- | --- |
@@ -1040,9 +1046,32 @@ ADR-059 admission decision open.
 With the historical stdlib present, MCP still rejects the old exact
 VersionHash `252c0f5b…` for a unified import. The projector's active
 stdlib `250f2931…` resolves, and its export set lacks all four historical I/O
-interfaces. The launcher needs unified
-definitions for all four before the full compiler closure and Stage 2
-can satisfy U128/U149/U150.
+interfaces.
+
+The [Linux I/O staging test](draft/build/server/tests/active_linux_io_boundary_e2e.py)
+retains the exact `FileAccess`, `IoError` and `ReadOutcome` enum identities
+and regenerates the Linux `File` declaration as `123cf934…` and
+`TransferError` as `35214237…`. The `File` declaration remains move-only
+with `dispose` and `linux_file_descriptor`. The four prototypes reach the
+workspace with their original public contracts and exact current
+signatures.
+
+| Unified prototype | InterfaceHash | FunctionSignatureHash |
+| --- | --- | --- |
+| `stdlib.io.stdin` | `e8bfb47b0494d2c58c54ae90de625193d03f17fd1f3d29c79f35ab186a17d6ee` | `2d2d20145503bf32f9de402c99a0e1d887fb3662acd1d03f5aade188ed593046` |
+| `stdlib.io.read` | `6b0c837ec4153365f82379cde86c322649c3dfe09f0961c212a25e64cdace5c8` | `eec74cdfed96840264c98700426a5ec5862d09074308f59e438b5c76abd0ac7d` |
+| `stdlib.io.stdout` | `ea116a2333f25d735a6ad66630855490f9d9b548c77e8f1df3b4f91c5093fb5f` | `2d2d20145503bf32f9de402c99a0e1d887fb3662acd1d03f5aade188ed593046` |
+| `stdlib.io.write_all` | `4a2b6245b65d3e47af6882ceadd52f9a1b540a1e4c3e5713ade058dbf5783ccd` | `74e1970aaa67a7dca7c6c971f4b819be5006daa32be49c329395f199ee13c374` |
+
+Authoring the four original bodies reaches the same structural result
+boundary (`missing function result`). The workspace retains the interface
+declarations and contains no bodies or bindings. A fresh verification
+replays the historical `read_writes_prefix(dst)` body and refinement
+checks under the exact historical Linux read assumption. The write loop
+has a separate conditional suffix/progress check and an oversized-count
+counterexample. New implementation evidence still needs structural
+results, resource cleanup and exact admitted providers. U128/U149/U150
+remain open.
 
 The [named-text reuse control](draft/build/server/tests/unified_stdlib_byte_sequence_e2e.py)
 independently publishes `capacity` and `limit` in empty catalogs. The

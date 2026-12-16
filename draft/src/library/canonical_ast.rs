@@ -7276,7 +7276,7 @@ impl ScalarBody {
 
     pub fn validate(&self) -> Result<()> {
         if self.parameters == [BodyType::LaunchArgs] {
-            return launch_arguments::Dispatch::from_body(self).map(|_| ());
+            return launch_arguments::EntryDispatch::from_body(self).map(|_| ());
         }
         // Historical special types remain decodable. An active I64 tail
         // primitive must use the same exact wrapper mechanics.

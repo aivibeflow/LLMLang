@@ -1,6 +1,8 @@
 //! Parse and print the name-preserving read-only startup dispatch.
 use super::*;
-use crate::canonical_ast::launch_arguments::{ArgumentGuard, Arm, Dispatch};
+use crate::canonical_ast::launch_arguments::{
+    ArgumentGuard, Arm, Dispatch, EntryDispatch, Preflight,
+};
 use syn::{
     braced, bracketed, parenthesized,
     parse::{Parse, ParseStream},
@@ -9,7 +11,9 @@ use syn::{
 
 pub(super) struct LaunchArguments {
     pub(super) parameter: Ident,
-    pub(super) dispatch: Dispatch,
+    pub(super) dispatch: EntryDispatch,
+    mode_name: Option<Ident>,
+    preflight_name: Option<Ident>,
 }
 
 fn unsigned(input: ParseStream<'_>) -> syn::Result<u64> {
@@ -21,7 +25,6 @@ fn unsigned(input: ParseStream<'_>) -> syn::Result<u64> {
 }
 
 fn status(input: ParseStream<'_>) -> syn::Result<i32> {
-    input.parse::<Token![=>]>()?;
     input.parse::<Token![return]>()?;
     let sign = if input.parse::<Option<Token![-]>>()?.is_some() {
         -1
@@ -36,8 +39,11 @@ fn status(input: ParseStream<'_>) -> syn::Result<i32> {
         .map_err(|_| input.error("startup exit status is outside I32"))
 }
 
-fn guard(input: ParseStream<'_>, parameter: &Ident) -> syn::Result<ArgumentGuard> {
-    input.parse::<Token![if]>()?;
+fn argument_test(
+    input: ParseStream<'_>,
+    parameter: &Ident,
+    equal: bool,
+) -> syn::Result<ArgumentGuard> {
     input.parse::<Token![&]>()?;
     let argument: Ident = input.parse()?;
     let index;
@@ -46,7 +52,11 @@ fn guard(input: ParseStream<'_>, parameter: &Ident) -> syn::Result<ArgumentGuard
     let range;
     bracketed!(range in input);
     range.parse::<Token![..]>()?;
-    input.parse::<Token![==]>()?;
+    if equal {
+        input.parse::<Token![==]>()?;
+    } else {
+        input.parse::<Token![!=]>()?;
+    }
     let bytes: LitByteStr = input.parse()?;
     if argument != *parameter
         || !index.is_empty()
@@ -61,10 +71,75 @@ fn guard(input: ParseStream<'_>, parameter: &Ident) -> syn::Result<ArgumentGuard
     })
 }
 
+fn parse_preflight(
+    input: ParseStream<'_>,
+    parameter: &Ident,
+    mode_name: &Ident,
+) -> syn::Result<(Ident, Preflight)> {
+    input.parse::<Token![let]>()?;
+    let name: Ident = input.parse()?;
+    if name == *parameter || name == *mode_name {
+        return Err(input.error("startup preflight cannot shadow its argument or mode binding"));
+    }
+    input.parse::<Token![=]>()?;
+    if input.parse::<Ident>()? != *mode_name {
+        return Err(input.error("startup preflight must read the selected mode"));
+    }
+    input.parse::<Token![==]>()?;
+    let mode = input.parse::<LitInt>()?;
+    if !matches!(mode.suffix(), "" | "u8") {
+        return Err(input.error("startup preflight mode requires a U8 literal"));
+    }
+    let mode = mode.base10_parse()?;
+    input.parse::<Token![&&]>()?;
+    let selector = argument_test(input, parameter, true)?;
+    input.parse::<Token![;]>()?;
+    input.parse::<Token![if]>()?;
+    if input.parse::<Ident>()? != name {
+        return Err(input.error("startup preflight guard must read its binding"));
+    }
+    input.parse::<Token![&&]>()?;
+    let checks;
+    parenthesized!(checks in input);
+    let mut required = vec![argument_test(&checks, parameter, false)?];
+    while !checks.is_empty() {
+        checks.parse::<Token![||]>()?;
+        required.push(argument_test(&checks, parameter, false)?);
+    }
+    let reject;
+    braced!(reject in input);
+    let failure = status(&reject)?;
+    reject.parse::<Token![;]>()?;
+    if !reject.is_empty() {
+        return Err(reject.error("unexpected startup preflight failure continuation"));
+    }
+    Ok((
+        name,
+        Preflight {
+            mode,
+            selector,
+            required,
+            failure,
+        },
+    ))
+}
+
 impl Parse for LaunchArguments {
     fn parse(input: ParseStream<'_>) -> syn::Result<Self> {
         let body;
         braced!(body in input);
+        let mode_name = if body.peek(Token![let]) {
+            body.parse::<Token![let]>()?;
+            let name = body.parse::<Ident>()?;
+            body.parse::<Token![:]>()?;
+            if body.parse::<Ident>()? != "U8" {
+                return Err(body.error("startup mode binding requires U8"));
+            }
+            body.parse::<Token![=]>()?;
+            Some(name)
+        } else {
+            None
+        };
         body.parse::<Token![match]>()?;
         let namespace: Ident = body.parse()?;
         body.parse::<Token![::]>()?;
@@ -81,26 +156,78 @@ impl Parse for LaunchArguments {
         while !branches.peek(Token![_]) {
             let count = unsigned(&branches)?;
             let guard = if branches.peek(Token![if]) {
-                Some(guard(&branches, &parameter)?)
+                branches.parse::<Token![if]>()?;
+                Some(argument_test(&branches, &parameter, true)?)
             } else {
                 None
+            };
+            branches.parse::<Token![=>]>()?;
+            let value = if mode_name.is_some() {
+                let literal = branches.parse::<LitInt>()?;
+                if !matches!(literal.suffix(), "" | "u8") {
+                    return Err(branches.error("startup mode arm requires a U8 literal"));
+                }
+                i32::from(literal.base10_parse::<u8>()?)
+            } else {
+                status(&branches)?
             };
             arms.push(Arm {
                 count,
                 guard,
-                status: status(&branches)?,
+                status: value,
             });
             branches.parse::<Token![,]>()?;
         }
         branches.parse::<Token![_]>()?;
+        branches.parse::<Token![=>]>()?;
         let fallback = status(&branches)?;
         branches.parse::<Option<Token![,]>>()?;
-        if !branches.is_empty() || !body.is_empty() {
+        if !branches.is_empty() {
+            return Err(branches.error("unexpected arm after the startup fallback"));
+        }
+        let dispatch = Dispatch { arms, fallback };
+        let mut preflight_name = None;
+        let dispatch = if let Some(name) = &mode_name {
+            body.parse::<Token![;]>()?;
+            if *name == parameter {
+                return Err(body.error("startup mode cannot shadow its argument binding"));
+            }
+            let preflight = if body.peek(Token![let]) {
+                let (name, preflight) = parse_preflight(&body, &parameter, name)?;
+                preflight_name = Some(name);
+                Some(preflight)
+            } else {
+                None
+            };
+            if !body.peek(Token![return]) {
+                return Err(body.error("startup mode continuation requires a checked body"));
+            }
+            body.parse::<Token![return]>()?;
+            if body.parse::<Ident>()? != *name {
+                return Err(body.error("startup result must read the selected mode binding"));
+            }
+            body.parse::<Token![as]>()?;
+            if body.parse::<Ident>()? != "I32" {
+                return Err(
+                    body.error("startup mode result requires a lossless U8 to I32 conversion")
+                );
+            }
+            body.parse::<Token![;]>()?;
+            EntryDispatch::BindMode {
+                dispatch,
+                preflight,
+            }
+        } else {
+            EntryDispatch::Exit(dispatch)
+        };
+        if !body.is_empty() {
             return Err(body.error("unexpected statements after the startup dispatch"));
         }
         Ok(Self {
             parameter,
-            dispatch: Dispatch { arms, fallback },
+            dispatch,
+            mode_name,
+            preflight_name,
         })
     }
 }
@@ -120,22 +247,60 @@ impl LaunchArguments {
     pub(super) fn render(&self) -> String {
         use std::fmt::Write;
         let parameter = &self.parameter;
-        let mut text = format!("{{\n    match slice::len({parameter}) {{\n");
-        for arm in &self.dispatch.arms {
+        let (head, selected, dispatch) = match &self.dispatch {
+            EntryDispatch::Exit(dispatch) => ("".to_owned(), "return ", dispatch),
+            EntryDispatch::BindMode { dispatch, .. } => {
+                let name = self.mode_name.as_ref().expect("parsed mode binding");
+                (format!("let {name}: U8 = "), "", dispatch)
+            }
+        };
+        let mut text = format!("{{\n    {head}match slice::len({parameter}) {{\n");
+        for arm in &dispatch.arms {
             write!(text, "        {}", arm.count).expect("write to string");
             if let Some(guard) = &arm.guard {
                 let bytes = proc_macro2::Literal::byte_string(&guard.bytes);
                 write!(text, " if &{parameter}[{}][..] == {bytes}", guard.index)
                     .expect("write to string");
             }
-            writeln!(text, " => return {},", arm.status).expect("write to string");
+            writeln!(text, " => {selected}{},", arm.status).expect("write to string");
         }
-        write!(
-            text,
-            "        _ => return {},\n    }}\n}}",
-            self.dispatch.fallback
-        )
-        .expect("write to string");
+        write!(text, "        _ => return {},\n    }}", dispatch.fallback)
+            .expect("write to string");
+        if let Some(name) = &self.mode_name {
+            text.push(';');
+            if let EntryDispatch::BindMode {
+                preflight: Some(preflight),
+                ..
+            } = &self.dispatch
+            {
+                let gate = self
+                    .preflight_name
+                    .as_ref()
+                    .expect("parsed preflight binding");
+                let mode = preflight.mode;
+                let selector = &preflight.selector;
+                let selector_bytes = proc_macro2::Literal::byte_string(&selector.bytes);
+                write!(text, "\n    let {gate} = {name} == {mode} && &{parameter}[{}][..] == {selector_bytes};", selector.index)
+                    .expect("write to string");
+                let checks = preflight
+                    .required
+                    .iter()
+                    .map(|check| {
+                        let bytes = proc_macro2::Literal::byte_string(&check.bytes);
+                        format!("&{parameter}[{}][..] != {bytes}", check.index)
+                    })
+                    .collect::<Vec<_>>()
+                    .join(" || ");
+                write!(
+                    text,
+                    "\n    if {gate} && ({checks}) {{ return {}; }}",
+                    preflight.failure
+                )
+                .expect("write to string");
+            }
+            write!(text, "\n    return {name} as I32;").expect("write to string");
+        }
+        text.push_str("\n}");
         text
     }
 }

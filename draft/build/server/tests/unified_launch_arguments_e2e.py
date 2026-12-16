@@ -6,6 +6,7 @@ import re
 import subprocess
 from tempfile import TemporaryDirectory
 
+from active_linux_io_boundary_e2e import LINUX_IO
 from bootstrap_u149_repin_e2e import run_bound_queries
 from unified_cycle_e2e import publish, verify
 from unified_duplicates_e2e import create, session
@@ -17,12 +18,7 @@ PACKAGE = "startup_dispatch"
 SIGNATURE = "(args: LaunchArgs) -> ExitStatus"
 LAUNCHER = "006411aad9003952729bc9d717a10e96c6988a4e37dbd81de493d90fd37dc7c4"
 STDLIB_VERSION = "252c0f5bbba1e3932c75d8ec7c3ffbb1f323c39f7717bb759cb94b507824d1f1"
-LINUX_IO = {
-    "stdin": "ec321dcc12dcdf629e856354e2145c2ecde1e96db20d6be3b00e836f736581a1",
-    "read": "b128be45aa0496db2f3997e016f6f233849db009edcfa47c3a380fe94b7bcfcc",
-    "stdout": "4716a49894069082456fea7cfebe68a87fcb1781996dc5f88aae2b87011c48cb",
-    "write_all": "c3b81edff18abd50f7afe0b2351a5b8a975c51ba86597dba0ecbe72120d52504",
-}
+
 DISPATCH = r"""{
     match slice::len(args) {
         0 => return 3,
@@ -32,8 +28,18 @@ DISPATCH = r"""{
         _ => return 1,
     }
 }"""
+MODE = r"""{
+    let mode: U8 = match slice::len(args) {
+        0 => 3,
+        1 if &args[0][..] == b"\xff" => 255,
+        2 if &args[1][..] == b"" => 9,
+        2 if &args[1][..] == b"" => 12,
+        _ => return 1,
+    };
+    return mode as I32;
+}"""
 CASES = [
-    ([], 3), ([b""], 1), ([b"\xff"], 7), ([b"\xc3\xbf"], 1),
+    ([], 3), ([b""], 1), ([b"\xff"], 255), ([b"\xc3\xbf"], 1),
     ([b"\xff", b""], 9), ([b"", b"\xff"], 1), ([b"x", b"", b"x"], 1),
 ]
 
@@ -81,16 +87,26 @@ def exact_mode_dispatch(package):
         assert binding["versionHash"] == STDLIB_VERSION
         assert interfaces[binding["interfaceHash"]]["publicContractHash"] == function["providedContractHash"]
     print(json.dumps({"historical_linux_io": LINUX_IO, "stdlib_version": STDLIB_VERSION}, sort_keys=True))
-    mode = re.search(r"let mode\s*:\s*U8\s*=\s*(match\s+slice\s*::\s*len\s*\(args\)\s*\{.*?\})\s*;", source, re.S)[1]
+    mode = re.search(r"let mode\s*:\s*U8\s*=\s*match\s+slice\s*::\s*len\s*\(args\)\s*\{.*?\}\s*;", source, re.S)[0]
     # Observe the selected mode as an exit status. The stock launcher's
     # subsequent processing and I/O stay outside this dispatch witness.
-    mode = re.sub(r"=>\s*([0-9]+)", r"=> return \1", mode)
     cases = [([], 0), ([b"project-call"], 1), ([b"bad"], 1)]
-    for length, flag, status in re.findall(r'(\d+) if &\s*args\s*\[0\]\s*\[\.\.\]\s*== b"([^"]+)"\s*=>\s*return (\d+)', mode):
+    for length, flag, status in re.findall(r'(\d+) if &\s*args\s*\[0\]\s*\[\.\.\]\s*== b"([^"]+)"\s*=>\s*(\d+)', mode):
         args = [flag.encode(), *([b"\xff"] * (int(length) - 1))]
         cases.extend(((args, int(status)), (args + [b""], 1), ([b"?" + args[0], *args[1:]], 1)))
     assert len(cases) == 36, cases
-    return "{ " + mode + " }", cases, source
+    start, stop = source.index("let full_lowerer ="), source.index("let mut input")
+    preflight = source[start:stop]
+    exact_pins = [value.encode() for value in re.findall(r'b"([0-9a-f]{64})"', preflight)]
+    assert len(exact_pins) == 5
+    arguments = [b"project-launcher-projector", *exact_pins]
+    cases.append((arguments, 11))
+    for offset in range(1, len(arguments)):
+        modified = arguments.copy()
+        modified[offset] = b"f" * 64
+        cases.append((modified, 11 if offset == 1 else 1))
+    cases.append(([b"project-validator-projector", *exact_pins], 10))
+    return "{ " + mode + " " + preflight + " return mode as I32; }", cases, source
 
 
 def check_launcher_read_window(source):
@@ -126,25 +142,30 @@ def check_launcher_read_window(source):
 
 
 def exercise(server, work, launcher):
-    source, cases, full = exact_mode_dispatch(launcher) if launcher else (DISPATCH, CASES, None)
+    source, cases, full = exact_mode_dispatch(launcher) if launcher else (MODE, CASES, None)
     native = {"package_name": PACKAGE, "target": "linux-x86_64"}
     with session(server, work / "author", "file") as client:
         assert client.call("inspect_spg", {})["packages"] == []
         workspace = create(client, PACKAGE)
-        for label, changes, reason in (
-            ("out-of-bounds", operations(DISPATCH.replace("args[0]", "args[1]")), "below the matched count"),
-            ("mutable-borrow", operations(DISPATCH.replace("&args[0]", "&mut args[0]")), "ordered LaunchArgs"),
-            ("different-owner", operations(DISPATCH.replace("args[0]", "other[0]")), "ordered LaunchArgs"),
-            ("wrong-target", operations(DISPATCH, arch="aarch64", os_name="macos"), "Linux x86-64 scope"),
-            ("fabricated-contract", operations(DISPATCH, rules=[{"kind": "ensures", "predicate": "false"}]),
-             "empty provided contract"),
+        for label, candidate, reason in (
+            ("out-of-bounds", MODE.replace("args[0]", "args[1]"), "below the matched count"),
+            ("mutable-borrow", MODE.replace("&args[0]", "&mut args[0]"), "ordered LaunchArgs"),
+            ("wrong-mode-type", MODE.replace("mode: U8", "mode: USize"), "requires U8"),
+            ("mode-overflow", MODE.replace("=> 255", "=> 256"), "too large to fit"),
+            ("wrong-binding", MODE.replace("return mode", "return unbound_mode"), "selected mode binding"),
+            ("wrong-result", MODE.replace("mode as I32", "mode as U8"), "lossless U8 to I32"),
         ):
-            error = apply(client, workspace, label, changes, succeeds=False)
+            error = apply(client, workspace, label, operations(candidate), succeeds=False)
             assert reason in error["message"], (label, error)
 
         if full is not None:
+            arm = '6 if &args[0][..] == b"project-launcher-projector"'
+            assert source.count(arm) == 1
+            shortened = source.replace(arm, "4" + arm[1:])
+            error = apply(client, workspace, "insufficient-mode-count", operations(shortened), succeeds=False)
+            assert "exceeds a selected mode's count" in error["message"], error
             error = apply(client, workspace, "original-full-launcher", operations(full), succeeds=False)
-            assert "ordered LaunchArgs" in error["message"], error
+            assert "startup mode continuation requires a checked body" in error["message"], error
             print(f"Exact launcher {LAUNCHER}: {error['message']}", flush=True)
             print(json.dumps({"conditional_read_window": check_launcher_read_window(full)}, sort_keys=True))
         stage = apply(client, workspace, "startup-dispatch", operations(source))
@@ -153,8 +174,32 @@ def exercise(server, work, launcher):
         pin = stage["identities"]["main"]
         original = stored(client, pin)
         assert original["canonicalTextVersion"] == 1
-        assert "match slice::len(args)" in original["canonicalBody"]
-        assert original["semanticBody"]["body"]["parameters"] == ["LaunchArgs"]
+        assert "let mode: U8 = match slice::len(args)" in original["canonicalBody"]
+        body = original["semanticBody"]["body"]
+        assert body["parameters"] == ["LaunchArgs"]
+        count, decision, mode, *preflight, result = body["statements"]
+        assert count == {"kind": "let", "id": 1, "ty": "usize",
+                         "initializer": {"kind": "slice_len", "operand": {"kind": "binding", "id": 0}}}
+        assert mode == {"kind": "let", "id": 2, "ty": "u8",
+                        "initializer": {"kind": "binding", "id": 2**31}}
+        assert result == {"kind": "return", "value": {"kind": "integer_conversion", "source": "u8",
+                          "target": "i32", "mode": "proof", "operand": {"kind": "binding", "id": 2}}}
+        selected = []
+        while decision["kind"] == "if":
+            arm, = decision["then_branch"]
+            assert arm["kind"] == "temp_let" and arm["id"] == 2**31 and arm["ty"] == "u8"
+            selected.append(int(arm["initializer"]["value"]))
+            decision, = decision["else_branch"]
+        assert decision == {"kind": "return", "value": {"kind": "integer", "ty": "i32", "value": "1"}}
+        if full:
+            binding, guard = preflight
+            assert binding["kind"] == "let" and binding["id"] == 3 and binding["ty"] == "bool"
+            assert binding["initializer"]["kind"] == "logical_and"
+            assert guard["kind"] == "if" and guard["condition"]["left"] == {"kind": "binding", "id": 3}
+            assert "let full_lowerer = mode == 11" in original["canonicalBody"]
+        else:
+            assert not preflight
+        assert selected == (list(range(12)) if full else [3, 255, 9, 12])
         assert original["bodyHash"] == digest("llmlang-semantic-ast/v1", original["semanticBody"])
         receipts = {level: client.call("build_package", {**native, "optimize": bool(level),
                    "expected_version_hash": package["version_hash"]})["build_inputs"] for level in (0, 3)}

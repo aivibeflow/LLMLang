@@ -454,7 +454,9 @@ impl NamedFunctionText {
 
     fn launch_arguments(&self) -> Result<Option<LaunchArguments>> {
         // Only attempt a syntax parse for the top-level dispatch head.
-        if !self.text.starts_with("{\n    match slice::len(") {
+        if !self.text.starts_with("{\n    match slice::len(")
+            && !(self.text.starts_with("{\n    let ") && self.text.contains(": U8 = match slice::len("))
+        {
             return Ok(None);
         }
         if self.version != TEXT_VERSION || self.text.len() > 4096 {

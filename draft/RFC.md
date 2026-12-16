@@ -2229,6 +2229,13 @@ uses the selected ordinary `main` binding and the existing Unix runtime
 argument sequence from ADR-032. The specialized dispatch carries no
 external calls and requires an empty provided contract.
 
+A value-position startup match carries the U8 join and the named local
+separately from the I32 return. An exiting fallback never binds the join.
+A subsequent mode-gated argument check uses the minimum argument count
+of all arms producing that mode. The selector and the ordered byte
+comparisons are reconstructed from the named body and retain their
+short-circuit evaluation order.
+
 The provisional bootstrap byte-window consumers preserve
 `consume_byte_window` measures in the semantic projection. The
 reader re-derives progress and bounds from the complete source

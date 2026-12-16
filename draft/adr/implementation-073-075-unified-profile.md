@@ -375,6 +375,13 @@ body validator accepts this shape only. The native build emits it at
 the selected ordinary `main` binding. This form has an empty provided
 contract and no external call requirements.
 
+A value-position startup match carries the U8 join and the named local
+separately from the I32 return. An exiting fallback never binds the join.
+A subsequent mode-gated argument check uses the minimum argument count
+of all arms producing that mode. The selector and the ordered byte
+comparisons are reconstructed from the named body and retain their
+short-circuit evaluation order.
+
 Relationships: section 4.8.
 
 Excluded: the V15 `c_import` body and the V17 `CanonicalFunctionBody`, which remain available to their own profiles only.
