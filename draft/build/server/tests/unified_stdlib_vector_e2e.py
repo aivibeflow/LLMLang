@@ -969,10 +969,10 @@ def execute_row_projector(work, artifact, level):
     symbol = artifact["exports"][f"{COMPILER}.row_projector"]
     capacity = historical_row(CAPACITY)
     signatures = json.loads((DRAFT / "packages" / COMPILER / "function_signatures.json").read_bytes())
-    signature, = (row["functionSignatureContent"] for row in signatures
-                  if row["functionSignatureHash"] == capacity["functionSignatureHash"])
+    capacity_signature, = (row["functionSignatureContent"] for row in signatures
+                           if row["functionSignatureHash"] == capacity["functionSignatureHash"])
     assert (capacity["arch"], capacity["os"]) == ("", "")
-    assert signature == "(length: I32, capacity: I32) -> I32"
+    assert capacity_signature == "(length: I32, capacity: I32) -> I32"
     routes = []
     for mode, (name, body, links, _) in enumerate(link_fixtures(), 1):
         subject = (b"(input: ByteSlice, count: I32) -> I32" if mode == 1 else
@@ -1051,9 +1051,9 @@ fn main() {
 """
     replacements = {
         "PROJECT": symbol, "EXPECTED": str(list(CAPACITY_LSX)), "ROUTES": "\n".join(routes),
-        "IMPLEMENTATION": f' *b"{CAPACITY}"', "CONTRACT": f' *b"{capacity["providedContractHash"]}"',
-        "SIGNATURE": f' *b"{capacity["functionSignatureHash"]}"',
-        "SOURCE": f'&{list(capacity["canonicalBody"].encode())}', "SUBJECT": f'b"{signature}"',
+        "IMPLEMENTATION": f'*b"{CAPACITY}"', "CONTRACT": f'*b"{capacity["providedContractHash"]}"',
+        "SIGNATURE": f'*b"{capacity["functionSignatureHash"]}"',
+        "SOURCE": f'&{list(capacity["canonicalBody"].encode())}', "SUBJECT": f'b"{capacity_signature}"',
     }
     function = re.sub(r"\b[A-Z_]+\b", lambda match: replacements.get(match[0], match[0]), function)
     run_native_witness(work, artifact, level, "projector", function)
