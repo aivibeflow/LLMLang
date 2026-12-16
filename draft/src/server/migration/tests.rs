@@ -1795,43 +1795,60 @@ fn an_unregistered_target_scope_refuses_the_state() {
 
 #[test]
 fn identical_converted_payloads_collapse_into_one_implementation() {
-    let directory = private_state_directory();
-    let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
-    // Two source spellings of one body: the canonical AST normalizes binding
-    // spellings, so both historical rows project to one BodyHash and one
-    // ImplHash under the same signature, contract and scope.
-    let package = author_fixture(&mut server, "fixture_collapse", &[], &[
-        json!({"op": "put_function", "id": "first", "signature": "(a: I64) -> I64",
-               "canonical_body": "{ let x = a; return x; }",
-               "provided_contract": {"local": "plain"}}),
-        json!({"op": "put_function", "id": "second", "signature": "(a: I64) -> I64",
-               "canonical_body": "{ let y = a; return y; }",
-               "provided_contract": {"local": "plain"}}),
-    ]);
-    let old_impls: Vec<String> = package.tables["functions"].keys().cloned().collect();
-    assert_eq!(old_impls.len(), 2);
-    publish_fixture(&mut server, package);
-    seal_fixture(&server);
-    drop(server);
-    let report = Server::migrate_unified_copy(directory.path(), None, None).unwrap();
-    let new_id = unified_key(report["converted"][0].as_str().unwrap());
-    let reopened = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
-    let functions = &reopened.state.snapshots[&new_id].tables["functions"];
-    // ID-5: the two rows map to one new ImplHash with identical payloads.
-    assert_eq!(functions.len(), 1, "{functions:?}");
-    let (new_impl, row) = functions.iter().next().unwrap();
-    assert!(row.get("named_text").is_none(), "ambiguous source names must not select a winner");
-
-    assert!(old_impls.iter().all(|old| *old != *new_impl));
-    let mapping: Value = read_object(&directory.path().join(MAPPING_FILE)).unwrap();
-    let records = mapping["packages"][0]["functions"].as_array().unwrap();
-    assert_eq!(records.len(), 2);
-    assert!(records.iter().all(|record| record["new_impl_hash"] == new_impl.as_str()));
-    assert!(records.iter().all(|record| record["new_body_hash"] == row["body_hash"]));
-    let mapped_old: Vec<&Value> = records.iter().map(|record| &record["old_impl_hash"]).collect();
-    for old in &old_impls {
-        assert!(mapped_old.contains(&&json!(old)), "{old}");
-    }
+    let convert = |reverse: bool| {
+        let directory = private_state_directory();
+        let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+        let sources = [
+            ("first", "{ let x = a; return x; }"),
+            ("second", "{ let y = a; return y; }"),
+            ("addition", "{ let z = a + a; return z; }"),
+            ("subtraction", "{ let z = a - a; return z; }"),
+        ];
+        let mut operations = sources.map(|(id, body)| {
+            json!({"op": "put_function", "id": id, "signature": "(a: I64) -> I64",
+                   "canonical_body": body, "provided_contract": {"local": "plain"}})
+        });
+        if reverse {
+            operations.reverse();
+        }
+        let package = author_fixture(&mut server, "fixture_collapse", &[], &operations);
+        let pins = sources.map(|(_, body)| package.tables["functions"].iter()
+            .find(|(_, row)| row["canonical_body"] == body).unwrap().0.clone());
+        let old_id = publish_fixture(&mut server, package);
+        seal_fixture(&server);
+        let original = directory.path().join("packages/fixture_collapse/1");
+        let files = digest_tree(&original);
+        drop(server);
+        let report = Server::migrate_unified_copy(directory.path(), None, None).unwrap();
+        let new_id = unified_key(report["converted"][0].as_str().unwrap());
+        let reopened = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+        let functions = &reopened.state.snapshots[&new_id].tables["functions"];
+        let common = mapping_impl(directory.path(), &pins[0]);
+        let addition = mapping_impl(directory.path(), &pins[2]);
+        let subtraction = mapping_impl(directory.path(), &pins[3]);
+        assert_eq!(common, mapping_impl(directory.path(), &pins[1]));
+        assert_ne!(addition, subtraction);
+        assert_eq!(functions.len(), 3);
+        assert!(functions[&common].get("named_text").is_none());
+        for control in [&addition, &subtraction] {
+            assert_eq!(functions[control]["named_text"]["version"], 1);
+            assert_ne!(functions[&common]["body_hash"], functions[control]["body_hash"]);
+        }
+        let expected = BTreeMap::from([
+            (pins[0].clone(), sources[0].1),
+            (pins[1].clone(), sources[1].1),
+        ]);
+        let conflicts = &report["named_text_conflicts"];
+        assert_eq!(conflicts, &json!({old_id: {(common.as_str()): expected}}));
+        let mapping: Value = read_object(&directory.path().join(MAPPING_FILE)).unwrap();
+        assert!(mapping["packages"][0].get("named_text_conflicts").is_none());
+        assert_eq!(mapping["packages"][0]["functions"].as_array().unwrap().len(), 4);
+        assert_eq!(digest_tree(&original), files);
+        (conflicts.clone(), addition, subtraction)
+    };
+    let forward = convert(false);
+    assert_eq!(forward, convert(true));
+    println!("{}", serde_json::to_string_pretty(&forward.0).unwrap());
 }
 
 #[test]

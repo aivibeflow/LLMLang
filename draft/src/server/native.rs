@@ -4757,6 +4757,13 @@ pub(super) fn lower(
         let wrapper = primitive.is_some();
         let unified = !wrapper && super::unified_source::is_unified_row(package, row);
         let native_type = |kind: &Value, parameter: bool| {
+            if outcome.is_some() && super::structural_result::covers_sum_try(&signature) {
+                return match kind.as_str() {
+                    Some("Option<Bool>") => Ok(parse_quote!(Option<bool>)),
+                    Some("Result<Bool, I32>") => Ok(parse_quote!(Result<bool, i32>)),
+                    _ => Err(invalid("unsupported exact sum propagation type")),
+                };
+            }
             if unified && kind == "USize" {
                 // The source size type has a fixed width independent of the host.
                 return Ok(parse_quote!(u64));

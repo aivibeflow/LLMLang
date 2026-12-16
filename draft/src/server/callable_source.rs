@@ -1458,7 +1458,7 @@ impl Lower<'_> {
             }
             Expr::Call(call) => {
                 if let Some(name) = constructor_name(call) {
-                    return self.sum_constructor(call, name);
+                    return self.sum_constructor(call, name, expected);
                 }
                 if slice_len_path(call).is_some() {
                     return self.slice_len(call);
@@ -1498,6 +1498,17 @@ impl Lower<'_> {
             Expr::Array(array) => self.array_literal(array, None),
             Expr::Repeat(repeated) => self.array_repeat(repeated),
             Expr::Field(field) => self.field_access(field),
+            Expr::Try(propagation) if propagation.attrs.is_empty() && self.closure_depth == 0 => {
+                let (operand, ty) = self.expr(&propagation.expr)?;
+                let payload = match (ty, &self.result) {
+                    (BodyType::Option(payload), BodyType::Option(_)) => payload,
+                    (BodyType::Result(payload, error), BodyType::Result(_, returned))
+                        if &error == returned => payload,
+                    _ => return Err(diagnostic(propagation.span(),
+                        "propagation requires the same sum family and exact error payload")),
+                };
+                Ok((AuthoredExpression::Try { operand: Box::new(operand) }, *payload))
+            }
             Expr::Await(awaited) => self.await_expr(awaited),
             Expr::Closure(closure) => self.closure(closure),
             Expr::Binary(binary) => self.binary(binary),
@@ -1531,17 +1542,26 @@ impl Lower<'_> {
         }
     }
 
-    /// The `Some` constructor: the payload is the operand's own type.
-    /// `ok`/`err` type by their result context and fail closed here.
-    fn sum_constructor(&mut self, call: &ExprCall, name: &str) -> Result<(AuthoredExpression, BodyType)> {
-        if name != "Some" {
-            return Err(diagnostic(call.span(),
-                "ok and err constructors type by their result context and are outside this projection"));
-        }
+    /// `Some` infers its payload. `Ok` and `Err` require an exact result context.
+    fn sum_constructor(&mut self, call: &ExprCall, name: &str, expected: Option<&BodyType>) -> Result<(AuthoredExpression, BodyType)> {
         if call.args.len() != 1 {
-            return Err(diagnostic(call.span(), "the Some constructor takes exactly one argument"));
+            return Err(diagnostic(call.span(), "the sum constructor takes exactly one argument"));
         }
         let argument = call.args.iter().next().expect("one argument");
+        if name != "Some" {
+            let Some(result @ BodyType::Result(ok, error)) = expected else {
+                return Err(diagnostic(call.span(), "Ok and Err require a Result return context"));
+            };
+            let success = name == "Ok";
+            let required = if success { ok } else { error };
+            let (operand, actual) = self.expr_in(argument, Some(required))?;
+            if &actual != required.as_ref() {
+                return Err(diagnostic(call.span(), "Result constructor payload type mismatch"));
+            }
+            let operand = Box::new(operand);
+            let expression = if success { AuthoredExpression::Ok { operand } } else { AuthoredExpression::Err { operand } };
+            return Ok((expression, result.clone()));
+        }
         let (operand, payload) = self.expr(argument)?;
         // The canonical sum surface keeps the dedicated integer forms: an
         // integer payload constructs through some_integer, everything else

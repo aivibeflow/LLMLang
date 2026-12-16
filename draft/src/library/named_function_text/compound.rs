@@ -114,6 +114,8 @@ fn expr(expr_: &Expr) -> Result<String> {
             Ok(proc_macro2::Literal::byte_string(&value.value()).to_string()),
         Expr::Let(value) if value.attrs.is_empty() =>
             Ok(format!("let {} = {}", pattern(&value.pat)?, expr(&value.expr)?)),
+        Expr::Try(value) if value.attrs.is_empty() =>
+            Ok(format!("{}?", expr(&value.expr)?)),
         Expr::Match(branch) if branch.attrs.is_empty() => {
             let arms = branch.arms.iter().map(|arm| {
                 if !arm.attrs.is_empty() || arm.guard.is_some() {

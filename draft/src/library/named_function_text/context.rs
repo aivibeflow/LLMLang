@@ -1,12 +1,13 @@
 //! Exact source context for compound bodies that cannot infer parameter types.
 use super::{owned, range};
-use crate::{canonical_ast::ScalarBody, invalid, Result};
-use syn::{Block, Ident};
+use crate::{canonical_ast::{AuthoredExpression as Expr, AuthoredStatement as Stmt, BodyType, ScalarBody, ScalarType}, invalid, Result};
+use syn::{Block, Ident, Pat};
 
 pub(super) enum Context {
     Move(Ident),
     Append { output: Ident, input: Ident },
     Range(Vec<Ident>),
+    SumTry { input: Ident, result: BodyType },
 }
 
 impl Context {
@@ -16,6 +17,14 @@ impl Context {
         }
         let Some((parameters, result)) = signature.strip_prefix('(').and_then(|text| text.split_once(") -> "))
             else { return Ok(None) };
+        if let Some((input, parameter)) = parameters.split_once(": ") {
+            if parameter == result && matches!(result, "Option<Bool>" | "\"Result<Bool, I32>\"") {
+                return Ok(Some(Self::SumTry {
+                    input: ident(input)?,
+                    result: crate::canonical_ast::parse_body_type_annotation(result.trim_matches('"'))?,
+                }));
+            }
+        }
         if result == "ByteVec" {
             if let Some(input) = parameters.strip_suffix(": ByteVec") {
                 return Ok(Some(Self::Move(ident(input)?)));
@@ -48,6 +57,38 @@ impl Context {
             Self::Move(input) => owned::moved(block, input),
             Self::Append { output, input } => owned::append(block, output, input),
             Self::Range(parameters) => range::project(block, parameters),
+            Self::SumTry { input, result } => sum_try(block, input, result),
         }
     }
+}
+
+fn sum_try(block: &Block, input: &Ident, result: &BodyType) -> Result<ScalarBody> {
+    let unsupported = || invalid("expected one by-value propagation and return of its success payload");
+    let [syn::Stmt::Local(local), _] = block.stmts.as_slice() else { return Err(unsupported()); };
+    let Pat::Ident(payload) = &local.pat else { return Err(unsupported()); };
+    let payload = &payload.ident;
+    let constructor: Ident = syn::parse_str(if matches!(result, BodyType::Option(_)) { "Some" } else { "Ok" })
+        .expect("sum constructor");
+    let expected: Block = syn::parse_quote!({ let #payload = #input?; #constructor(#payload) });
+    if [input, payload].iter().any(|name| {
+        let name = name.to_string();
+        name.starts_with("r#") || matches!(name.as_str(), "Some" | "None" | "Ok" | "Err")
+    }) || super::compound::render(block)? != super::compound::render(&expected)? {
+        return Err(unsupported());
+    }
+    let value = Box::new(Expr::Name(payload.to_string()));
+    let returned = match result {
+        BodyType::Option(_) => Expr::Some { operand: value },
+        _ => Expr::Ok { operand: value },
+    };
+    ScalarBody::normalize(
+        &[(input.to_string(), result.clone())], result.clone(),
+        &[
+            Stmt::Let {
+                name: payload.to_string(), ty: BodyType::Scalar(ScalarType::Bool),
+                initializer: Expr::Try { operand: Box::new(Expr::Name(input.to_string())) },
+            },
+            Stmt::Return(returned),
+        ],
+    )
 }

@@ -10,6 +10,28 @@ use llmlang_spg::{
 use serde_json::Value;
 use std::collections::BTreeMap;
 
+pub(super) fn covers_sum_try(typed: &Value) -> bool {
+    let Some([input]) = typed["parameters"].as_array().map(Vec::as_slice) else { return false; };
+    matches!(typed["result"].as_str(), Some("Option<Bool>" | "Result<Bool, I32>"))
+        && input["type"] == typed["result"]
+        && ["type_parameters", "callable_kind", "safety"].iter().all(|key| typed.get(key).is_none())
+}
+
+pub(super) fn project_sum_try(
+    package: &Package, signature: &FunctionSignature, provided: &str, source: &str,
+) -> Result<(NamedFunctionText, AstEnvelope)> {
+    changes::check_exact_function_contract(package, provided)?;
+    if package.tables["contract_rules"].values().any(|rule| rule["contract_hash"] == provided) {
+        return Err(validation("pure sum propagation requires an empty provided contract"));
+    }
+    let body = super::callable_source::project_callable_source(package, signature.clone(), source)?;
+    let envelope = AstEnvelope { encoding_version: canonical_ast::AST_ENCODING_VERSION, body };
+    let text = NamedFunctionText::from_typed_compound(source, signature, &envelope)
+        .map_err(validation)?
+        .ok_or_else(|| validation("expected one by-value propagation and return of its success payload"))?;
+    Ok((text, envelope))
+}
+
 pub(super) fn check_payloads(package: &Package, typed: &Value) -> Result<()> {
     let payloads = typed["result"]["result"]
         .as_array()
@@ -251,6 +273,19 @@ pub(super) struct CheckedRow {
 
 pub(super) fn checked_row(package: &Package, row: &Value) -> Result<Option<CheckedRow>> {
     let signature = package.function_signature(row).map_err(validation)?;
+    if covers_sum_try(&signature.typed) && !row["named_text"].is_null() {
+        let text: NamedFunctionText = serde_json::from_value(row["named_text"].clone()).map_err(validation)?;
+        let provided = row["provided_contract_hash"].as_str()
+            .ok_or_else(|| validation("missing pure sum propagation contract"))?;
+        let (checked_text, body) = project_sum_try(package, &signature, provided, &text.text)?;
+        if text != checked_text || row["canonical_body"] != serde_json::to_value(body)? {
+            return Err(validation("stored sum propagation does not match its exact typed body"));
+        }
+        return Ok(Some(CheckedRow {
+            body: syn::parse_str(&text.text).map_err(validation)?,
+            layouts: BTreeMap::new(),
+        }));
+    }
     if !row["named_text"]["record_field_type"].is_null() {
         let text: NamedFunctionText = serde_json::from_value(row["named_text"].clone()).map_err(validation)?;
         let provided = row["provided_contract_hash"].as_str()

@@ -98,11 +98,14 @@ def compound_projections(client, workspace, owner):
     ordinary = {"op": "put_contract", "id": "plain", "rules": []}
     signature, source, contract = stock_body("0f467c51")
     read = "{ return digits.digit_19; }"
+    moved = "{ let owned = digits; return owned.digit_19; }"
     for label, operations, diagnostic in (
         ("wrong-structure-pin", [ordinary, *projection("field", field("a" * 64), read)], "missing structure pin"),
         ("wrong-member", [ordinary, *projection("field", field(owner), read.replace("digit_19", "digit_20"))],
          "unknown record member"),
         ("wrong-result", [ordinary, *projection("field", field(owner, "U16"), read)], "return type mismatch"),
+        ("wrong-move", [ordinary, *projection("moved_field", field(owner), moved.replace("owned.digit", "digits.digit"))],
+         "moved alias"),
         ("wrong-match", [ordinary, *projection("result_ok", signature, source.replace("Some(item)", "None"))],
          "by-value match"),
         ("borrowed-payload", [ordinary, *projection("result_ok", signature, source.replace("Ok(item)", "Ok(ref item)"))],
@@ -118,10 +121,14 @@ def compound_projections(client, workspace, owner):
         assert state["revision"] == workspace["revision"]
         assert not state["exports"]
 
-    source_operations = [*projection("result_ok", signature, source), *projection("field", field(owner), read)]
+    source_operations = [
+        *projection("result_ok", signature, source), *projection("field", field(owner), read),
+        *projection("moved_field", field(owner), moved),
+    ]
     spaced_operations = [
         projection("result_ok", signature, source.replace("match value", "match /* trivia */ value"))[0],
         projection("field", field(owner), "{ return  digits . digit_19 ; }")[0],
+        projection("moved_field", field(owner), "{ let owned=digits; return  owned . digit_19 ; }")[0],
     ]
     return source_operations, spaced_operations, contract
 
@@ -129,6 +136,7 @@ def compound_projections(client, workspace, owner):
 def check_compound_projections(tables, staged, contract, owner_type):
     result = tables["functions"][staged["identities"]["result_ok"]]
     field = tables["functions"][staged["identities"]["field"]]
+    moved = tables["functions"][staged["identities"]["moved_field"]]
     binding = lambda id_: {"kind": "binding", "id": id_}
     def arm(pattern, value):
         return {"pattern": pattern, "statements": [{"kind": "return", "value": value}]}
@@ -147,13 +155,20 @@ def check_compound_projections(tables, staged, contract, owner_type):
         ],
     }}
     assert result["providedContractHash"] == contract
-    for row, projected in ((result, expected), (field, expected_field)):
+    expected_move = json.loads(json.dumps(expected_field))
+    read = expected_move["body"]["statements"][0]
+    read["value"]["base"] = binding(1)
+    expected_move["body"]["statements"].insert(0, {
+        "kind": "let", "id": 1, "ty": f"Record_{owner_type}", "initializer": binding(0),
+    })
+    for row, projected in ((result, expected), (field, expected_field), (moved, expected_move)):
         assert row["canonicalTextVersion"] == 1
         assert row["semanticBody"] == projected, row
         assert row["bodyHash"] == digest("llmlang-semantic-ast/v1", projected)
         print(f"Named compound {row['implHash']} BodyHash {row['bodyHash']}", flush=True)
     assert result["canonicalBody"] == "{\n    match value { Ok(item) => Some(item), Err(_) => None }\n}"
     assert field["canonicalBody"] == "{\n    return digits.digit_19;\n}"
+    assert moved["canonicalBody"] == "{\n    let owned = digits;\n    return owned.digit_19;\n}"
 
 
 def check_structural_result(server, work, stock=False):
@@ -240,7 +255,7 @@ def check_structural_result(server, work, stock=False):
                       [*operations(body.replace("let kept:", "\n  let    kept :"))[:2], *spaced_projections])
         assert spaced["identities"]["choose"] == pin
         if stock:
-            for id_ in ("result_ok", "field"):
+            for id_ in ("result_ok", "field", "moved_field"):
                 assert spaced["identities"][id_] == staged["identities"][id_]
         assert publish(client, spaced)["version_hash"] == package["version_hash"]
         assert dump.read_bytes() == first
@@ -283,6 +298,7 @@ def check_structural_result(server, work, stock=False):
                 if stock:
                     result_symbol = built["exports"]["stdlib.result_ok"]
                     field_symbol = built["exports"]["stdlib.field"]
+                    moved_symbol = built["exports"]["stdlib.moved_field"]
                     extra = f"""
     use std::rc::Rc;
     let token = Rc::new(37);
@@ -293,6 +309,7 @@ def check_structural_result(server, work, stock=False):
     assert!(llmlang_native::{result_symbol}::<Rc<u8>, Rc<u8>>(Err(Rc::clone(&token))).is_none());
     assert_eq!(Rc::strong_count(&token), 1);
     assert_eq!(llmlang_native::{field_symbol}(Owner {{ {fields} }}), 19);
+    assert_eq!(llmlang_native::{moved_symbol}(Owner {{ {fields} }}), 19);
 """
                 run_native_witness(work, built, level, backend, f"""
 use llmlang_native::{{Record_{owner} as Owner, Record_{failure} as Failure, Constant_{cause} as Cause}};
@@ -316,6 +333,91 @@ fn main() {{
     print(f"Owned structural Result {pin}, BodyHash {entry['bodyHash']}, verified both branches through File and SQLite O0/O3")
 
 
+def check_sum_try(server, work):
+    name = "pure_sum_propagation"
+    cases = {
+        "option": ("Option<Bool>", "Option<Bool>", "Some"),
+        "result": ('"Result<Bool, I32>"', "Result<Bool, I32>", "Ok"),
+    }
+    with session(server, work / "author") as client:
+        workspace = create(client, name)
+        plain = {"op": "put_contract", "id": "plain", "rules": []}
+        operations = {}
+        for label, (signature_type, _, constructor) in cases.items():
+            signature = f"(candidate: {signature_type}) -> {signature_type}"
+            source = f"{{ let payload = candidate?; {constructor}(payload) }}"
+            operations[label] = public_function(name, label, signature, source)
+        option, result = (operations[label][0] for label in cases)
+        for label, function, diagnostic in (
+            ("discard-payload", {**option, "canonical_body": "{ let payload = candidate?; Some(false) }"},
+             "return of its success payload"),
+            ("change-variant", {**result, "canonical_body": "{ let payload = candidate?; Err(0i32) }"},
+             "return of its success payload"),
+            ("change-error-type", {**result, "signature": '(candidate: "Result<Bool, Bool>") -> "Result<Bool, I32>"'},
+             "unified profile does not admit"),
+        ):
+            error = apply(client, workspace, label, [plain, function], succeeds=False)
+            assert diagnostic in error["message"], error
+            assert client.call("inspect_workspace", {"workspace_id": workspace["workspace_id"]})["revision"] == workspace["revision"]
+        staged = apply(client, workspace, "sum-propagation", [plain, *operations["option"], *operations["result"]])
+        verify(client, staged)
+        publication = publish(client, staged)
+        package = {"package_name": name}
+        rows = client.call("inspect_spg", {**package, "mode": "raw"})["tables"]["functions"]
+        binding = lambda id_: {"kind": "binding", "id": id_}
+        for label, (_, ty, constructor) in cases.items():
+            row = rows[staged["identities"][label]]
+            expected = {"encoding_version": 1, "body": {
+                "parameters": [ty], "result": ty, "statements": [
+                    {"kind": "let", "id": 1, "ty": "bool",
+                     "initializer": {"kind": "try", "operand": binding(0)}},
+                    {"kind": "return", "value": {"kind": constructor.lower(), "operand": binding(1)}},
+                ],
+            }}
+            assert row["semanticBody"] == expected, row
+            assert row["bodyHash"] == digest("llmlang-semantic-ast/v1", expected)
+            assert row["implHash"] == digest("llmlang-implementation/v2", {
+                "function_signature_hash": row["functionSignatureHash"],
+                "body_hash": row["bodyHash"],
+                "provided_contract_hash": row["providedContractHash"],
+            })
+            assert row["canonicalTextVersion"] == 1
+            assert row["canonicalBody"] == f"{{\n    let payload = candidate?;\n    {constructor}(payload)\n}}"
+        dump = Path(publication["package_path"]) / "functions.dump"
+        original = dump.read_bytes()
+        reopened = client.call("open_workspace", package)
+        spaced = apply(client, reopened, "trivia-only", [plain, *(
+            {**changes[0], "canonical_body": changes[0]["canonical_body"].replace("candidate?", "candidate /* trivia */ ?")}
+            for changes in operations.values()
+        )])
+        assert all(spaced["identities"][label] == staged["identities"][label] for label in cases)
+        assert publish(client, spaced)["version_hash"] == publication["version_hash"]
+        assert dump.read_bytes() == original
+        checkout = clean_git_package(work / "git", publication)
+    for backend in ("file", "sqlite"):
+        with session(server, work / backend, backend) as client:
+            assert client.call("inspect_spg", {})["packages"] == []
+            restored = client.call("import_package", {"path": str(checkout)})
+            assert restored["version_hash"] == publication["version_hash"]
+            assert client.call("inspect_spg", {**package, "mode": "raw"})["tables"]["functions"] == rows
+            for level in (0, 3):
+                built = client.call("build_package", {**package, "target": TARGET, "optimize": bool(level)})
+                option_symbol, result_symbol = (built["exports"][f"{name}.{label}"] for label in cases)
+                run_native_witness(work, built, level, backend, f"""
+fn main() {{
+    for value in [false, true] {{
+        assert_eq!(llmlang_native::{option_symbol}(Some(value)), Some(value));
+        assert_eq!(llmlang_native::{result_symbol}(Ok(value)), Ok(value));
+    }}
+    assert_eq!(llmlang_native::{option_symbol}(None), None);
+    for error in [i32::MIN, -1, 0, i32::MAX] {{
+        assert_eq!(llmlang_native::{result_symbol}(Err(error)), Err(error));
+    }}
+}}
+""")
+    print("Pure Option and Result propagation verified through File and SQLite O0/O3", flush=True)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("server", type=Path)
@@ -330,3 +432,4 @@ if __name__ == "__main__":
             print(f"Stock first_byte from {backend}: {result}", flush=True)
         check_structural_result(binary, work / "owned-result")
         check_structural_result(binary, work / "stock-records", stock=True)
+        check_sum_try(binary, work / "sum-try")

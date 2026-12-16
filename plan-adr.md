@@ -118,6 +118,18 @@ after reload. Reversing its arguments fails verification and leaves the
 state and package tree unchanged. This evidence uses fixed fixture inputs
 under ADR-079.
 Display conflicts across independently published packages remain open.
+The offline rehearsal reports within-package name collisions in
+`named_text_conflicts`, ordered by historical snapshot, converted ImplHash
+and historical ImplHash. Each value is a rendered candidate text. The report
+is separate from the durable migration mapping and from FUNCTIONS. The
+`identical_converted_payloads_collapse_into_one_implementation` fixture
+submits both orders of the same two named bodies, checks the separate
+operator control, and prints the sorted report for reproduction.
+
+```sh
+cargo test --locked --features unified-conformance --manifest-path draft/build/server/Cargo.toml \
+  --lib identical_converted_payloads_collapse_into_one_implementation -- --nocapture
+```
 
 The existing [pure MCP entry example](draft/build/server/tests/unified_cycle_e2e.py)
 also runs through the [named-text replay](draft/build/server/tests/unified_ordinary_scalar_e2e.py).
@@ -126,6 +138,16 @@ and File/SQLite import. The independently projected I32 body keeps both
 call requirements and their argument order. All four native builds at
 O0/O3 exit with status 3.
 
+The [compound replay](draft/build/server/tests/unified_compound_text_e2e.py)
+checks a move into a local followed by a read of the exact shipped
+`DecimalDigits` field. It also checks closed `Option<Bool>` and
+`Result<Bool, I32>` propagation with `?`, exact payload types and named
+`Some`/`Ok` construction. The typed projection and named-text replay agree
+through MCP authoring, verification, publication, cold Git import and
+native File/SQLite O0/O3 execution. The fixtures check empty/error paths,
+including unchanged negative and boundary I32 values, and reject changed
+payloads, variants and record ownership. General record construction and
+resource-bearing sum propagation remain open.
 
 ### Implementation batches
 
@@ -141,7 +163,7 @@ five rows below track the gap between component evidence and those witnesses.
 | 2. Arrays, byte literals, ranges, indexed reads and exclusive writes | Bounded shared slices and open suffixes have a dominating bounds check. The shipped shared `stdlib.first_byte` read and exclusive `stdlib.append_byte` write have separate sequence proofs. The write preserves every other byte and leaves an exhausted buffer unchanged. The unified operand guard proves all four writes through its exclusive byte-slice parameter. The full projector reaches the exact generic append pin and retains its eight call proofs. | The shipped launcher still needs the checked exclusive receive buffer and the exact shared frame windows in its real transfer path. |
 | 3. Matches, destructuring, assignment and loops | The canonical while validator can rederive `high - low` for the midpoint update on both continuing edges. Raw measure and nonprogress mutations fail closed. Three historical byte-match subtrees preserve their ordered inclusive intervals and exact fallback. The unified token scanner and operand guard publish their named matches and measured loops. | The two full `bootstrap_spg_framing` searches still require the pinned comparator and the exclusive status write. The real launcher needs the transfer loop and outcome branches across the resource calls. |
 | 4. Linux read/write | I64 and the target-scoped raw primitive remain the existing accepted pieces. The shipped consumer and dependent buffer checks have separate historical evidence. | The ordinary unified frontend projects both exact dependent bodies and reaches the ADR-059 catalog gate. The exact re-keyed adapter facts and buffer proof must precede authoritative publication and restore. See [the admission alternatives](#linux-io-admission-decision-and-remaining-criteria-124-126-127). |
-| 5. Structures, layout, resources, Option/Result, `?` and exact nonscalar calls | The shipped `stdlib.first_byte` publishes with its existing contract, the active `Option<USize>` spelling and proof of first match or absence. The operand guard retains the exact local nonscalar scanner obligation through a cold restore. Plain owned record results use exact host layouts and verified Ok/Err moves. The shipped File and TransferError have independently checked enum-field layouts. | The File outcome still requires a verified resource cleanup path. The shipped read body requires an active exact syscalls pin. |
+| 5. Structures, layout, resources, Option/Result, `?` and exact nonscalar calls | The shipped `stdlib.first_byte` publishes with its existing contract, the active `Option<USize>` spelling and proof of first match or absence. Plain owned records use exact host layouts, verified Ok/Err moves and named reads through a moved local. Pure Boolean payloads have named Option and Result propagation through cold native replay. The operand guard retains the exact local nonscalar scanner obligation through a cold restore. The shipped File and TransferError have independently checked enum-field layouts. | General exact record construction remains open. The File outcome still requires verified resource cleanup and propagation. The shipped read body requires an active exact syscalls pin. |
 
 The [stdlib byte-sequence replay](draft/build/server/tests/unified_stdlib_byte_sequence_e2e.py)
 selects the exact two source bindings from `stdlib@0.9.42`, keeps their

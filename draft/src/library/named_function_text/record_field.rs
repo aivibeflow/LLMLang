@@ -22,11 +22,16 @@ pub fn parameter(typed: &Value) -> Option<(&str, &str, ScalarType)> {
     Some((input["name"].as_str()?, pin, result))
 }
 
-pub(super) fn member(syntax: &Block) -> Result<(&Ident, &Ident)> {
-    let unsupported = || invalid("expected one direct read of a named scalar record member");
-    let field = match syntax.stmts.as_slice() {
-        [Stmt::Expr(Expr::Field(field), None)] => field,
-        [Stmt::Expr(Expr::Return(ret), Some(_))] if ret.attrs.is_empty() => {
+pub(super) fn member(syntax: &Block) -> Result<(&Ident, Option<&Ident>, &Ident)> {
+    let unsupported = || invalid("expected a scalar record member read from the parameter or its moved alias");
+    let (alias, read) = match syntax.stmts.as_slice() {
+        [read] => (None, read),
+        [Stmt::Local(local), read] if local.attrs.is_empty() => (Some(local), read),
+        _ => return Err(unsupported()),
+    };
+    let field = match read {
+        Stmt::Expr(Expr::Field(field), None) => field,
+        Stmt::Expr(Expr::Return(ret), Some(_)) if ret.attrs.is_empty() => {
             let Some(Expr::Field(field)) = ret.expr.as_deref() else { return Err(unsupported()) };
             field
         }
@@ -37,21 +42,41 @@ pub(super) fn member(syntax: &Block) -> Result<(&Ident, &Ident)> {
     if !field.attrs.is_empty() || base.qself.is_some() || !base.attrs.is_empty() {
         return Err(unsupported());
     }
-    Ok((base.path.get_ident().ok_or_else(unsupported)?, field_name))
+    let base = base.path.get_ident().ok_or_else(unsupported)?;
+    let Some(local) = alias else { return Ok((base, None, field_name)); };
+    let syn::Pat::Ident(binding) = &local.pat else { return Err(unsupported()); };
+    if &binding.ident != base || binding.mutability.is_some() || binding.by_ref.is_some()
+        || binding.subpat.is_some() || !binding.attrs.is_empty() || base.to_string().starts_with("r#")
+    {
+        return Err(unsupported());
+    }
+    let init = local.init.as_ref().filter(|init| init.diverge.is_none()).ok_or_else(unsupported)?;
+    let Expr::Path(path) = init.expr.as_ref() else { return Err(unsupported()); };
+    let parameter = path.path.get_ident().filter(|parameter| *parameter != base
+        && path.qself.is_none() && path.attrs.is_empty()).ok_or_else(unsupported)?;
+    Ok((parameter, Some(base), field_name))
 }
 
 pub(super) fn body(syntax: &Block, reference: &RecordFieldType) -> Result<ScalarBody> {
     crate::check_hash(&reference.type_hash)?;
-    let (base, field) = member(syntax)?;
-    let name = base.to_string();
+    let (input, alias, field) = member(syntax)?;
+    let name = input.to_string();
+    let record = BodyType::Record(reference.type_hash.clone());
     let result = BodyType::Scalar(reference.result);
+    let mut statements = Vec::new();
+    if let Some(alias) = alias {
+        statements.push(AuthoredStatement::Let {
+            name: alias.to_string(),
+            ty: record.clone(),
+            initializer: AuthoredExpression::Name(name.clone()),
+        });
+    }
+    statements.push(AuthoredStatement::Return(AuthoredExpression::FieldAccess {
+        base: Box::new(AuthoredExpression::Name(alias.unwrap_or(input).to_string())),
+        field: field.to_string(),
+        ty: result.clone(),
+    }));
     ScalarBody::normalize(
-        &[(name.clone(), BodyType::Record(reference.type_hash.clone()))],
-        result.clone(),
-        &[AuthoredStatement::Return(AuthoredExpression::FieldAccess {
-            base: Box::new(AuthoredExpression::Name(name)),
-            field: field.to_string(),
-            ty: result,
-        })],
+        &[(name, record)], result, &statements,
     )
 }

@@ -793,6 +793,7 @@ struct PackageOutcome {
     new_version_hash: String,
     program: Program,
     mapping_record: Value,
+    named_text_conflicts: BTreeMap<String, BTreeMap<String, String>>,
 }
 
 /// The migration run: S1 preconditions are enforced by the entry point; this
@@ -844,6 +845,7 @@ pub(super) fn run(
     // At most one unified output per name across the entire closure.
     let mut outputs = BTreeMap::new();
     let mut records: Vec<Value> = Vec::new();
+    let mut named_text_conflicts = BTreeMap::new();
     // BD-4: the run catalog of the converted declarations and rows. A
     // provider is completely converted before any importer is converted
     // (OR-2, OR-4), so the catalog of the importer's conversion always
@@ -891,6 +893,9 @@ pub(super) fn run(
         let mut inputs = outcome.program.publication_inputs()?;
         inputs["package"] = json!(outcome.package_name);
         publications.insert(ready.clone(), inputs);
+        if !outcome.named_text_conflicts.is_empty() {
+            named_text_conflicts.insert(ready.clone(), outcome.named_text_conflicts);
+        }
         server.state.activate(&key, outcome.program);
         // BD-4: the converted declarations of this package join the run
         // catalog before any importer is converted (OR-2, OR-4).
@@ -941,11 +946,15 @@ pub(super) fn run(
         }
         return Err(error);
     }
-    Ok(json!({
+    let mut report = json!({
         "converted": converted,
         "reused": reused,
         "publications": publications,
-    }))
+    });
+    if !named_text_conflicts.is_empty() {
+        report["named_text_conflicts"] = json!(named_text_conflicts);
+    }
+    Ok(report)
 }
 
 /// SC-2: the explicit scope names `(package, label)` pairs and resolves to
@@ -1194,7 +1203,11 @@ fn convert_package(
     // item 112, BD-3) and a construct the projection does not admit refuses
     // the whole package (RF-32, D-2).
     let projection_view = converted.clone();
-    let (impl_map, function_records) = if !converted.tables["functions"].is_empty() {
+    let FunctionConversions {
+        impl_map,
+        records: function_records,
+        named_text_conflicts,
+    } = if !converted.tables["functions"].is_empty() {
         convert_functions(
             &original_manifest,
             &legacy_rows,
@@ -1205,7 +1218,7 @@ fn convert_package(
             &mut converted.tables,
         )?
     } else {
-        (BTreeMap::new(), Vec::new())
+        FunctionConversions::default()
     };
     for old in signature_map.keys() {
         if converted.tables["functions"].values().any(|row| row["function_signature_hash"] == *old)
@@ -1498,6 +1511,7 @@ fn convert_package(
         new_version_hash,
         program: candidate,
         mapping_record,
+        named_text_conflicts,
     })
 }
 
@@ -1508,14 +1522,18 @@ fn mapped_identity(map: &BTreeMap<String, String>, old: &str) -> Result<String> 
         .ok_or_else(|| validation(format!("no migration mapping for identity {old}")))
 }
 
-/// S7 (OR-7): classify the legacy function rows, order them by their local
-/// direct-call pins and convert. A foreign declaration passes the baseline
-/// FG-2/FG-3 checks and converts at the FG-4 ABI-compatibility proof (D-4,
-/// plan item 111); a local source body converts through the production
-/// unified authoring projection (plan item 112, BD-3), an unrecognized shape
-/// refuses (RF-31) and a pin cycle refuses with its chain (RF-33). Returns
-/// the old-to-new ImplHash mapping of the converted declarations (ID-3)
-/// beside their MP-1 mapping records.
+#[derive(Default)]
+struct FunctionConversions {
+    impl_map: IdentityMap,
+    records: Vec<Value>,
+    named_text_conflicts: BTreeMap<String, BTreeMap<String, String>>,
+}
+
+/// S7 (OR-7): convert legacy functions after their local callees. Foreign
+/// declarations require the FG-4 ABI proof. Local source uses the unified
+/// authoring projection (BD-3). Refuse unknown shapes and cycles (RF-31, RF-33).
+/// Return the identity mapping and durable mapping records separately from
+/// any conflicting named candidates for the run report.
 fn convert_functions(
     manifest: &Manifest,
     legacy_rows: &Rows,
@@ -1524,7 +1542,7 @@ fn convert_functions(
     run_catalog: &RunCatalog,
     projection_view: &Package,
     tables: &mut Tables,
-) -> Result<(BTreeMap<String, String>, Vec<Value>)> {
+) -> Result<FunctionConversions> {
     /// The stored shape of one legacy row after the IM-6 materialization.
     enum Shape {
         Local,
@@ -1567,11 +1585,14 @@ fn convert_functions(
     // declarations carry no pins and convert first.
     let local: BTreeSet<String> = pending.keys().cloned().collect();
     let mut converted_set: BTreeSet<String> = BTreeSet::new();
-    let mut impl_map: BTreeMap<String, String> = BTreeMap::new();
-    let mut records: Vec<Value> = Vec::new();
+    let mut output = FunctionConversions::default();
     loop {
         if pending.is_empty() {
-            return Ok((impl_map, records));
+            output.named_text_conflicts.retain(|_, variants| {
+                let mut texts = variants.values();
+                texts.next().is_some_and(|first| texts.any(|candidate| candidate != first))
+            });
+            return Ok(output);
         }
         let ready = pending
             .iter()
@@ -1599,26 +1620,30 @@ fn convert_functions(
         converted_set.insert(ready.clone());
         match shape {
             Shape::Local => {
-                let (new_impl, record) = convert_local_source_body(
+                let (new_impl, record, candidate_text) = convert_local_source_body(
                     manifest,
                     projection_view,
                     run_catalog,
-                    &impl_map,
+                    &output.impl_map,
                     &admission_view,
                     tables,
                     &ready,
                     &row,
                     &pins,
                 )?;
-                impl_map.insert(ready, new_impl);
-                records.push(record);
+                if let Some(text) = candidate_text {
+                    output.named_text_conflicts.entry(new_impl.clone()).or_default()
+                        .insert(ready.clone(), text);
+                }
+                output.impl_map.insert(ready, new_impl);
+                output.records.push(record);
             }
             Shape::Foreign => {
                 let (new_impl, record) = convert_foreign_declaration(
                     manifest, legacy_rows, migrated, evidence, tables, &ready, &row,
                 )?;
-                impl_map.insert(ready, new_impl);
-                records.push(record);
+                output.impl_map.insert(ready, new_impl);
+                output.records.push(record);
             }
         }
     }
@@ -1745,7 +1770,7 @@ fn convert_local_source_body(
     old_impl: &str,
     row: &Value,
     pins: &[(std::ops::Range<usize>, String)],
-) -> Result<(String, Value)> {
+) -> Result<(String, Value, Option<String>)> {
     let source = row["canonical_body"]
         .as_str()
         .ok_or_else(|| validation("missing legacy function body"))?
@@ -1983,7 +2008,7 @@ fn finish_local_conversion(
     scope: (&str, &str),
     ast: Value,
     named_text: Option<llmlang_spg::named_function_text::NamedFunctionText>,
-) -> Result<(String, Value)> {
+) -> Result<(String, Value, Option<String>)> {
     let mut function = llmlang_spg::semantic_identity::SemanticFunction::new(
         signature_hash,
         ast,
@@ -1993,6 +2018,9 @@ fn finish_local_conversion(
     )
     .map_err(validation)?;
     function.named_text = named_text;
+    // Keep the renderer's candidate for the run report, even when the
+    // immutable staged row must retain its AST representation.
+    let candidate_text = function.named_text.as_ref().map(|named| named.text.clone());
     let new_impl = function.impl_hash.clone();
     let mut new_row = function.to_row().map_err(validation)?;
     let record = json!({
@@ -2027,7 +2055,7 @@ fn finish_local_conversion(
     }
     functions.remove(old_impl);
     functions.insert(new_impl.clone(), new_row);
-    Ok((new_impl, record))
+    Ok((new_impl, record, candidate_text))
 }
 
 /// FG-1 to FG-6 for one historical foreign declaration (plan item 111). The

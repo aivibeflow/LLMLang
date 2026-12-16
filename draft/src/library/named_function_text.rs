@@ -635,7 +635,7 @@ impl NamedFunctionText {
     pub fn record_projection_body(&self) -> Result<Option<AstEnvelope>> {
         self.record_field_type.as_ref().map(|reference| {
             let syntax = self.record_projection_syntax()?;
-            let body = if syntax.stmts.len() == 1 {
+            let body = if syntax.stmts.len() <= 2 {
                 record_field::body(&syntax, reference)?
             } else {
                 record_suffix::Suffix::parse(&syntax)?.body(reference)?
@@ -1282,10 +1282,10 @@ impl NamedFunctionText {
     pub(crate) fn check_signature(&self, signature: &FunctionSignature) -> Result<()> {
         if let Some(reference) = &self.record_field_type {
             let syntax = self.record_projection_syntax()?;
-            if syntax.stmts.len() != 1 {
+            if syntax.stmts.len() > 2 {
                 return record_suffix::Suffix::parse(&syntax)?.check(&signature.typed, reference);
             }
-            let (base, _) = record_field::member(&syntax)?;
+            let (base, _, _) = record_field::member(&syntax)?;
             if !record_field_parameter(&signature.typed).is_some_and(|(name, _, result)| {
                 base == name && result == reference.result
             }) {
