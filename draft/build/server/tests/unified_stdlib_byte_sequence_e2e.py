@@ -129,6 +129,75 @@ def clean_git_package(work, package):
     return checkout / name
 
 
+def check_named_text_identity(server, work):
+    _, signature, source = fixture("append_byte", UPDATE)
+    renamed = source.replace("capacity", "limit")
+    assert renamed != source
+
+    def row(client, pin):
+        return client.call("inspect_spg", {"package_name": PACKAGE, "mode": "raw"})["tables"]["functions"][pin]
+
+    spellings = (source, renamed)
+    stored = []
+    packages = []
+    for index, body in enumerate(spellings):
+        other = spellings[1 - index]
+        with session(server, work / f"author-{index}", "file") as client:
+            assert client.call("inspect_spg", {})["packages"] == []
+            workspace = create(client, PACKAGE)
+            change = apply(client, workspace, "first", operations("append_byte", signature, body, UPDATE_RULE))
+            verify(client, change)
+            package = publish(client, change)
+            pin = change["identities"]["append_byte"]
+            first = row(client, pin)
+            dump = Path(package["package_path"]) / "functions.dump"
+            first_bytes = dump.read_bytes()
+            stored.append((pin, first))
+            packages.append(clean_git_package(work / f"package-{index}", package))
+
+            workspace = client.call("open_workspace", {"package_name": PACKAGE})
+            spaced = " \n" + body.replace("{", "{\n  ", 1) + "\n "
+            same = apply(client, workspace, "whitespace-only",
+                         operations("append_byte", signature, spaced, UPDATE_RULE)[:2])
+            assert same["identities"]["append_byte"] == pin
+            verify(client, same)
+            assert publish(client, same)["version_hash"] == package["version_hash"]
+            assert row(client, pin) == first and dump.read_bytes() == first_bytes
+
+            workspace = client.call("open_workspace", {"package_name": PACKAGE})
+            refusal = apply(client, workspace, "rename-conflict",
+                            operations("append_byte", signature, other, UPDATE_RULE), succeeds=False)
+            assert refusal["code"] == "InvalidArguments" and "conflicting immutable implementation" in refusal["message"]
+            assert row(client, pin) == first and dump.read_bytes() == first_bytes
+
+    (pin, capacity), (renamed_pin, limit) = stored
+    assert renamed_pin == pin
+    assert capacity["bodyHash"] == limit["bodyHash"]
+    assert "let capacity" in capacity["canonicalBody"] and "let limit" in limit["canonicalBody"]
+    assert capacity["canonicalBody"].replace("capacity", "limit") == limit["canonicalBody"]
+    assert (packages[0] / "functions.dump").read_bytes() != (packages[1] / "functions.dump").read_bytes()
+    for index, (_, first) in enumerate(stored):
+        with session(server, work / f"restore-{index}", "file") as client:
+            assert client.call("inspect_spg", {})["packages"] == []
+            client.call("import_package", {"path": str(packages[index])})
+            refusal = client.call("import_package", {"path": str(packages[1 - index])}, succeeds=False)
+            assert refusal == {"code": "Conflict", "message": f"stale unified publication for {PACKAGE}"}, refusal
+            assert row(client, pin) == first
+
+    with session(server, work / "operators", "file") as client:
+        workspace = create(client, PACKAGE)
+        signature = "(bits: USize) -> USize"
+        edits = [{"op": "put_contract", "id": "plain", "rules": []}]
+        for operator, name in (("<<", "shift_left"), (">>", "shift_right")):
+            edits.extend(public_function(PACKAGE, name, signature, f"{{ bits {operator} 1 }}"))
+        change = apply(client, workspace, "different-operator", edits)
+        verify(client, change)
+        publish(client, change)
+        left, right = (row(client, change["identities"][name]) for name in ("shift_left", "shift_right"))
+        assert left["bodyHash"] != right["bodyHash"]
+    return {"same_implementation": pin, "same_body": capacity["bodyHash"], "orders_checked": 2}
+
+
 def exercise(server, work, store):
     original, signature, source = fixture("first_byte", ORIGINAL)
     update, update_signature, update_source = fixture("append_byte", UPDATE)
@@ -244,6 +313,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("server", type=Path)
     parser.add_argument("--state-store", choices=("file", "sqlite"), default="file")
+    parser.add_argument("--named-text-only", action="store_true")
     args = parser.parse_args()
     with TemporaryDirectory(prefix="llmlang-first-byte-") as directory:
-        print(json.dumps(exercise(args.server.resolve(strict=True), Path(directory), args.state_store), sort_keys=True))
+        server = args.server.resolve(strict=True)
+        work = Path(directory)
+        named = check_named_text_identity(server, work)
+        result = named if args.named_text_only else {**exercise(server, work, args.state_store), "named_text": named}
+        print(json.dumps(result, sort_keys=True))

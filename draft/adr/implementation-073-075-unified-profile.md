@@ -366,6 +366,15 @@ Primary key: `impl_hash`. Logical AST validation and both identity formulas rema
 | U-FN-10 | A foreign declaration carries `library`, `type`, `symbol` and `callingConvention`. `library` is nonempty, `type` is one of the four native-library types, `symbol` is an identifier, and `callingConvention` is `C`, the only supported value. A missing or unsupported convention is rejected, with no fallback. | A073, baseline `ForeignDeclaration::validate` |
 | U-FN-11 | A `primitive_call` node is admitted only under the rules of section 5.11: its `reference` is the content hash of a registration the reader holds and re-derives at admission, it carries no verification-context input (no runtime digest, language version, registry digest or build target), its owning package is `builtin`, and its result surface is one the family admits for the entry's outcome class. | Owner decision, 2026-12-15; A034, A040; details proposed |
 
+The Linux x86-64 ADR-032 startup dispatch uses a distinct `LaunchArgs`
+body parameter and projects `ExitStatus` to I32. The reader reconstructs
+one count evaluation, the ordered branches with shared argument byte
+views guarded by the matched count, and the final exit status. The
+named text preserves the parameter and byte literals. The canonical
+body validator accepts this shape only. The native build emits it at
+the selected ordinary `main` binding. This form has an empty provided
+contract and no external call requirements.
+
 Relationships: section 4.8.
 
 Excluded: the V15 `c_import` body and the V17 `CanonicalFunctionBody`, which remain available to their own profiles only.

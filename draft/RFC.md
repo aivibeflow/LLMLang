@@ -2219,6 +2219,16 @@ ImplHash = Hash(FunctionSignatureHash, BodyHash, ProvidedContractHash, arch, os)
 
 Preserve ADR-050 portable versus restricted encoding distinctions in the new versioned, domain-separated codec. Declared arch/os remain in FUNCTIONS and ImplHash, not BodyHash merely as scope fields. Canonicalization removes trivia and normalizes bound names without altering capture, scoping, evaluation order, types, constants, ownership/effects, control flow, exact direct callee pins, external interface references or foreign declaration fields. Preserve all hash-relevant dependencies. Verify hashes by recomputation and reject collisions or unsupported codecs. Equal BodyHash alone is neither proof of behavioral equivalence nor evidence of target compatibility. An identical immutable row is an idempotent insertion. If name-preserving body text differs under the same ImplHash, preserve the existing row. Different scopes, signatures or contracts may yield distinct ImplHashes with the same BodyHash. Preserve historical identities and target restrictions during migration.
 
+For the provisional Linux x86-64 startup dispatch, the canonical body
+keeps the `LaunchArgs` parameter distinct and projects the
+`ExitStatus` result to I32. The checked subset reads the argument count
+once, tests arms in source order, and permits a whole shared byte view
+only after the matched count proves its index is in bounds. The stored
+text retains the parameter name and exact byte literals. Native emission
+uses the selected ordinary `main` binding and the existing Unix runtime
+argument sequence from ADR-032. The specialized dispatch carries no
+external calls and requires an empty provided contract.
+
 The provisional bootstrap byte-window consumers preserve
 `consume_byte_window` measures in the semantic projection. The
 reader re-derives progress and bounds from the complete source

@@ -3572,6 +3572,9 @@ fn lower_body(
             let signature = package.function_signature(row).map_err(validation)?.typed;
             return Ok((super::token_guard::lower_quoted(&signature, &call)?, BTreeSet::from([call])));
         }
+        if super::launch_arguments::checked_row(package, row)?.is_some() {
+            return Err(validation("LaunchArgs dispatch requires the selected ordinary main binding"));
+        }
         if let Some(body) = super::unified_source::checked_byte_read(package, row)? {
             return Ok((body, BTreeSet::new()));
         }
@@ -4447,21 +4450,29 @@ pub(super) fn lower(
             continue;
         }
         if export == &main_name {
-            let (body, resolved) = lower_body(
-                package,
-                row,
-                bindings,
-                target,
-                &mut reachable,
-                &mut pending,
-                &mut requirements,
-                exact_graph.as_ref(),
-                owners,
-            )?;
-            resolved_calls.insert(implementation.clone(), resolved);
-            // A unified body has no source text: the AST is the only body,
-            // and the lowered main body was produced by the converter.
             let unified = super::unified_source::is_unified_row(package, row);
+            let launch = if unified { super::launch_arguments::checked_row(package, row)? } else { None };
+            let (body, resolved) = if let Some((parameter, dispatch)) = launch {
+                if target != LINUX_X86_64 || !bindings.interfaces.get(implementation).is_some_and(|catalog| {
+                    slice_len_is_intrinsic(&package.manifest.language_version, catalog)
+                }) {
+                    return Err(validation("LaunchArgs dispatch requires the Linux x86-64 intrinsic slice length"));
+                }
+                (super::launch_arguments::lower(&parameter, &dispatch), BTreeSet::new())
+            } else {
+                lower_body(
+                    package,
+                    row,
+                    bindings,
+                    target,
+                    &mut reachable,
+                    &mut pending,
+                    &mut requirements,
+                    exact_graph.as_ref(),
+                    owners,
+                )?
+            };
+            resolved_calls.insert(implementation.clone(), resolved);
             let source = if unified {
                 None
             } else {

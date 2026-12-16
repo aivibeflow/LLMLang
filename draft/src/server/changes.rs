@@ -1493,6 +1493,18 @@ fn put_unified_function(
     let Some(source) = source.as_str() else {
         return Err(invalid("a unified-profile function requires a braced source body"));
     };
+    if llmlang_spg::named_function_text::launch_args_parameter(&parsed.typed).is_some() {
+        if (arch, os) != native::LINUX_X86_64 {
+            return Err(invalid("LaunchArgs dispatch requires explicit Linux x86-64 scope"));
+        }
+        super::launch_arguments::check_contract(package, provided)?;
+        let text = llmlang_spg::named_function_text::NamedFunctionText::from_launch_arguments(source, parsed)
+            .map_err(crate::validation)?;
+        let body = text.launch_arguments_body().map_err(crate::validation)?
+            .ok_or_else(|| invalid("missing named LaunchArgs dispatch"))?;
+        return stage_unified_function(package, parsed, serde_json::to_value(body)?,
+            provided, (arch, os), Some(text));
+    }
     if let Some(ast) = super::unified_source::project_primitive(source, &parsed.typed, provided)? {
         let named_text = if parsed.typed["result"] == "I64" {
             let named: syn::Block = syn::parse_str(source).map_err(crate::validation)?;

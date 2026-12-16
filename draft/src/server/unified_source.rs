@@ -287,6 +287,9 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
         return Ok(json!([{"callee_impl_hash": call.callee_impl_hash,
                           "required_contract_hash": call.required_contract_hash}]));
     }
+    if super::launch_arguments::checked_row(package, row)?.is_some() {
+        return Ok(json!([]));
+    }
     if checked_byte_read(package, row)?.is_some() || checked_owned_byte_vec(package, row)?.is_some() {
         // The structural check discharges the range and ownership obligations.
         // These bodies have no call references and stay outside scalar IR.

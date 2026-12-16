@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 
+pub mod launch_arguments;
 pub mod syscall_adapter;
 pub mod prefix_rewrite;
 pub(crate) mod source_rewrite;
@@ -179,6 +180,8 @@ impl ScalarType {
 /// failures stay `Fail`/outcome semantics.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum BodyType {
+    /// The immutable argument owner supplied by ordinary ADR-032 startup.
+    LaunchArgs,
     Scalar(ScalarType),
     Float(FloatType),
     U128,
@@ -364,7 +367,7 @@ impl BodyType {
             Self::Float(_) | Self::U128 | Self::Option(_) | Self::Result(_, _)
             | Self::Sequence { .. } | Self::Array { .. } | Self::Vector { .. }
             | Self::Owner { .. } | Self::Record(_) | Self::Callable { .. }
-            | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
+            | Self::LaunchArgs | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
             | Self::Iterator { .. } | Self::TypeVar { .. } => None,
         }
     }
@@ -375,7 +378,7 @@ impl BodyType {
             Self::Scalar(_) | Self::U128 | Self::Option(_) | Self::Result(_, _)
             | Self::Sequence { .. } | Self::Array { .. } | Self::Vector { .. }
             | Self::Owner { .. } | Self::Record(_) | Self::Callable { .. }
-            | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
+            | Self::LaunchArgs | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
             | Self::Iterator { .. } | Self::TypeVar { .. } => None,
         }
     }
@@ -398,7 +401,7 @@ impl BodyType {
             Self::Scalar(_) | Self::Float(_) | Self::U128 | Self::Option(_)
             | Self::Result(_, _) | Self::Array { .. } | Self::Vector { .. }
             | Self::Owner { .. } | Self::Record(_) | Self::Callable { .. }
-            | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
+            | Self::LaunchArgs | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
             | Self::Iterator { .. } | Self::TypeVar { .. } => None,
         }
     }
@@ -440,7 +443,7 @@ impl BodyType {
             Self::Float(_) | Self::Option(_) | Self::Result(_, _)
             | Self::Sequence { .. } | Self::Array { .. } | Self::Vector { .. }
             | Self::Owner { .. } | Self::Record(_) | Self::Callable { .. }
-            | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
+            | Self::LaunchArgs | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
             | Self::Iterator { .. } | Self::TypeVar { .. } => None,
         }
     }
@@ -480,6 +483,7 @@ impl BodyType {
             // The no-value surface rides the wire as the push result's ok
             // payload and the trap primitive's result; binding, parameter
             // and result surfaces reject it in validation.
+            "LaunchArgs" => return Ok(Self::LaunchArgs),
             "Unit" => return Ok(Self::Unit),
             "AbiResult" => return Ok(Self::AbiResult),
             "Never" => return Ok(Self::Never),
@@ -603,6 +607,7 @@ impl BodyType {
                 if *kind == OwnerKind::Allocation { "Allocation" } else { "Vector" },
                 element.annotation_name(),
             ),
+            Self::LaunchArgs => "LaunchArgs".to_owned(),
             Self::Unit => "Unit".to_owned(),
             Self::AbiResult => "AbiResult".to_owned(),
             Self::Never => "Never".to_owned(),
@@ -645,7 +650,7 @@ impl BodyType {
         Self::Scalar(_) | Self::Float(_) | Self::U128 | Self::Sequence { .. }
         | Self::Array { .. } | Self::Vector { .. } | Self::Owner { .. } | Self::Record(_)
         | Self::Callable { .. } | Self::Unit | Self::Iterator { .. }
-        | Self::AbiResult | Self::Never | Self::CMutPtrI32 | Self::TypeVar { .. } => None,
+        | Self::LaunchArgs | Self::AbiResult | Self::Never | Self::CMutPtrI32 | Self::TypeVar { .. } => None,
     }
     }
 
@@ -1227,7 +1232,7 @@ impl Serialize for BodyType {
             )),
             // The unit payload carries no value; its spelling is exact.
             Self::Unit => serializer.serialize_str("Unit"),
-            Self::AbiResult | Self::Never | Self::CMutPtrI32 => serializer.serialize_str(&self.annotation_name()),
+            Self::LaunchArgs | Self::AbiResult | Self::Never | Self::CMutPtrI32 => serializer.serialize_str(&self.annotation_name()),
             // The type variable serializes under its canonical spelling:
             // the canonical sequence name of its declaration position. The
             // authored spelling never reaches the wire, so the decode-side
@@ -5597,6 +5602,7 @@ impl BoundaryFacts {
 /// BodyHash for it would be a hash over an unrepresentable body.
 fn check_type_variable_tree(ty: &BodyType) -> Result<()> {
     match ty {
+        BodyType::LaunchArgs => Err(invalid("LaunchArgs is restricted to ordinary startup dispatch")),
         BodyType::AbiResult | BodyType::Never | BodyType::CMutPtrI32 => {
             Err(invalid("primitive result types are restricted to their registered wrapper"))
         }
@@ -7269,6 +7275,9 @@ impl ScalarBody {
     }
 
     pub fn validate(&self) -> Result<()> {
+        if self.parameters == [BodyType::LaunchArgs] {
+            return launch_arguments::Dispatch::from_body(self).map(|_| ());
+        }
         // Historical special types remain decodable. An active I64 tail
         // primitive must use the same exact wrapper mechanics.
         // The normal type-tree walk below rejects them in every other

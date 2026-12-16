@@ -29,6 +29,9 @@ pub use crate::canonical_ast::source_rewrite::SourceRewrite;
 pub use read_emitter::tokens as read_emitter_tokens;
 pub use offset_emitter::SIGNATURE as OFFSET_EMITTER_SIGNATURE;
 
+mod launch_arguments;
+pub use launch_arguments::launch_args_parameter;
+use launch_arguments::LaunchArguments;
 use byte_control::ByteControl;
 
 const TEXT_VERSION: u32 = 1;
@@ -428,6 +431,59 @@ fn match_tokens(
 }
 
 impl NamedFunctionText {
+    pub fn from_launch_arguments(source: &str, signature: &FunctionSignature) -> Result<Self> {
+        if source.len() > crate::MAX_RECORD {
+            return Err(invalid("named LaunchArgs dispatch exceeds the record budget"));
+        }
+        let parsed: LaunchArguments = syn::parse_str(source)
+            .map_err(|err| invalid(format!("expected ordered LaunchArgs count and byte dispatch: {err}")))?;
+        parsed.check_signature(signature)?;
+        let text = parsed.render();
+        if text.len() > 4096 {
+            return Err(invalid("named LaunchArgs dispatch exceeds its text budget"));
+        }
+        Ok(Self {
+            version: TEXT_VERSION,
+            text,
+            primitive_reference: None,
+            adapter_reference: None,
+            vector_clone_trap: None,
+            package_references: Vec::new(),
+        })
+    }
+
+    fn launch_arguments(&self) -> Result<Option<LaunchArguments>> {
+        // Only attempt a syntax parse for the top-level dispatch head.
+        if !self.text.starts_with("{\n    match slice::len(") {
+            return Ok(None);
+        }
+        if self.version != TEXT_VERSION || self.text.len() > 4096 {
+            return Err(invalid("invalid named LaunchArgs dispatch text encoding or size"));
+        }
+        let parsed: LaunchArguments = syn::parse_str(&self.text)
+            .map_err(|err| invalid(format!("invalid LaunchArgs text: {err}")))?;
+        if parsed.render() != self.text {
+            return Err(invalid("noncanonical named LaunchArgs dispatch text"));
+        }
+        Ok(Some(parsed))
+    }
+
+    pub(crate) fn launch_arguments_signature(&self) -> Result<String> {
+        let parsed = self.launch_arguments()?
+            .ok_or_else(|| invalid("missing named LaunchArgs dispatch"))?;
+        Ok(format!("({}: LaunchArgs) -> ExitStatus", parsed.parameter))
+    }
+
+    pub fn launch_arguments_body(&self) -> Result<Option<AstEnvelope>> {
+        let Some(parsed) = self.launch_arguments()? else { return Ok(None); };
+        let envelope = AstEnvelope {
+            encoding_version: crate::canonical_ast::AST_ENCODING_VERSION,
+            body: parsed.dispatch.project()?,
+        };
+        envelope.validate()?;
+        Ok(Some(envelope))
+    }
+
     pub fn from_byte_control(tokens: TokenStream, signature: &FunctionSignature) -> Result<Option<Self>> {
         let Ok(parsed) = syn::parse2::<ByteControl>(tokens) else { return Ok(None); };
         parsed.check_signature(signature)?;
@@ -823,6 +879,9 @@ impl NamedFunctionText {
         if self.text.starts_with("extern ") {
             return self.foreign()?.canonical_body();
         }
+        if let Some(envelope) = self.launch_arguments_body()? {
+            return Ok(serde_json::to_value(envelope)?);
+        }
         if let Some(envelope) = self.byte_control_body()? {
             return Ok(serde_json::to_value(envelope)?);
         }
@@ -870,6 +929,9 @@ impl NamedFunctionText {
         if self.text.starts_with("extern ") {
             self.foreign()?;
             return Ok(());
+        }
+        if let Some(parsed) = self.launch_arguments()? {
+            return parsed.check_signature(signature);
         }
         if let Some(parsed) = self.byte_control()? {
             return parsed.check_signature(signature);

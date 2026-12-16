@@ -1000,13 +1000,58 @@ length and requires a different identity. Seventeen solver queries
 cover verification and counterexamples for the literal tables,
 field windows and token loop progress.
 
-Unified Stage 2 remains open. The stock Linux launcher
+The unified Linux x86-64 entry point now supports an ADR-032
+`(args: LaunchArgs) -> ExitStatus` dispatch. It evaluates the argument
+count once and tests guards in source order. Each whole shared byte
+view is behind an exact count check that proves its index is valid.
+The ordinary native entry wrapper preserves the order, byte content
+and boundaries of Unix user arguments and excludes the executable
+name. This checked form requires an empty provided contract and no
+external calls. The original signature and the reconstructed typed
+body both participate in identity as before.
+
+The [startup dispatch test](draft/build/server/tests/unified_launch_arguments_e2e.py)
+publishes the argument selector extracted from the exact Linux launcher
 `006411aad9003952729bc9d717a10e96c6988a4e37dbd81de493d90fd37dc7c4`
-first reaches the active signature gate at `(args: LaunchArgs) -> ExitStatus`.
-It also depends on the exact `stdlib.io` stdin/read/stdout/write_all
-chain. The projector publication covers those 13 compiler rows for
-U150. The remaining launcher and compiler closure still need
-named-text authoring, proof and cold execution for U128/U149/U150.
+with the selected mode exposed as a process exit status. Its BodyHash is
+`5dc70c4cc0ab4f833335bdbd12e813101c5975805e1a70be686f9c9cb1330080`
+and its ImplHash is
+`009f38d115040868070359e51e6351527ee294c430872ceab87769aa325f029e`.
+File and SQLite each run 36 process cases at O0 and O3 from clean Git
+with the exact native receipt. Separate cases cover non-UTF-8 bytes,
+empty arguments and order when guards overlap.
+
+Unified Stage 2 remains open. Authoring the full launcher now gets past
+the signature and stops at the body shape. The next body needs the
+resource acquisition and transfer loop, including the four exact
+`stdlib.io` requirements below. The launcher witness also checks four
+range/progress implications for its exclusive receive buffer and a
+counterexample for a reported success of nine on a request of eight.
+These checks use the transfer bound as a premise and leave the
+ADR-059 admission decision open.
+
+| Historical Linux interface | Implementation under stdlib 0.9.42 |
+| --- | --- |
+| `stdlib.io.stdin` | `ec321dcc12dcdf629e856354e2145c2ecde1e96db20d6be3b00e836f736581a1` |
+| `stdlib.io.read` | `b128be45aa0496db2f3997e016f6f233849db009edcfa47c3a380fe94b7bcfcc` |
+| `stdlib.io.stdout` | `4716a49894069082456fea7cfebe68a87fcb1781996dc5f88aae2b87011c48cb` |
+| `stdlib.io.write_all` | `c3b81edff18abd50f7afe0b2351a5b8a975c51ba86597dba0ecbe72120d52504` |
+
+With the historical stdlib present, MCP still rejects the old exact
+VersionHash `252c0f5b…` for a unified import. The projector's active
+stdlib `250f2931…` resolves, and its export set lacks all four historical I/O
+interfaces. The launcher needs unified
+definitions for all four before the full compiler closure and Stage 2
+can satisfy U128/U149/U150.
+
+The [named-text reuse control](draft/build/server/tests/unified_stdlib_byte_sequence_e2e.py)
+independently publishes `capacity` and `limit` in empty catalogs. The
+two rows keep the same BodyHash and ImplHash and retain their respective
+names. Whitespace reuses the same bytes. Existing staging refuses the
+other spelling with `conflicting immutable implementation`; import
+refuses it with `stale unified publication`. Each order preserves the
+first inspected row. Separate left/right shift bodies with the same
+signature have different BodyHashes.
 
 ```sh
 RUSTUP_TOOLCHAIN=1.85.1 python3 -B draft/build/server/tests/bootstrap_u149_repin_e2e.py \
