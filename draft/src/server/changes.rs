@@ -1668,21 +1668,23 @@ fn put_unified_function(
         }
         let body = super::callable_source::project_named_byte_body(package, parsed.clone(), &named)?;
         super::guarded_byte_read::checked_lowering(package, provided, &parsed.typed, &body)?;
-        let inline = matches!(llmlang_spg::canonical_ast::GuardedByteRange::check(&body),
-            Some(llmlang_spg::canonical_ast::GuardedByteRange::BoundedInline(_)));
-        let ast = serde_json::to_value(llmlang_spg::canonical_ast::AstEnvelope {
-            encoding_version: 1, body,
-        })?;
+        let range = llmlang_spg::canonical_ast::GuardedByteRange::check(&body);
+        let inline = matches!(range, Some(llmlang_spg::canonical_ast::GuardedByteRange::BoundedInline(_)));
+        let guarded_window = range.is_some();
+        let ast = llmlang_spg::canonical_ast::AstEnvelope { encoding_version: 1, body };
         let named_text = if inline || super::guarded_byte_read::is_field_end(&parsed.typed)
             || super::guarded_byte_read::is_token_scan(&parsed.typed)
             || (parsed.typed["result"] == "I32" && parsed.typed["parameters"][1]["type"] == "I32") {
             Some(llmlang_spg::named_function_text::NamedFunctionText::from_source_tokens(
                 named.to_token_stream(),
             ).map_err(crate::validation)?)
+        } else if guarded_window {
+            llmlang_spg::named_function_text::NamedFunctionText::from_typed_compound(source, parsed, &ast)
+                .map_err(crate::validation)?
         } else {
             None
         };
-        return stage_unified_function(package, parsed, ast, provided, (arch, os), named_text);
+        return stage_unified_function(package, parsed, serde_json::to_value(ast)?, provided, (arch, os), named_text);
     }
     if super::bootstrap_byte_emitter::signature(parsed)
         && package.tables["imports"].values().any(|row| row["library"] == "stdlib")
@@ -1709,28 +1711,32 @@ fn put_unified_function(
     if super::owned_byte_vec::covers(&parsed.typed) {
         let body = super::callable_source::project_byte_collection(package, parsed.clone(), source)?;
         super::owned_byte_vec::checked_lowering(package, provided, &parsed.typed, &body)?;
-        let text = llmlang_spg::named_function_text::NamedFunctionText::from_byte_copy(source, parsed)
-            .map_err(crate::validation)?;
-        if let Some(text) = &text {
-            let replayed = text.byte_copy_body().map_err(crate::validation)?
-                .ok_or_else(|| invalid("missing named ByteVec copy"))?;
-            if replayed.body != body {
-                return Err(invalid("named ByteVec copy changes the checked typed AST"));
+        let ast = llmlang_spg::canonical_ast::AstEnvelope { encoding_version: 1, body };
+        let text = if parsed.typed["parameters"][0]["type"] == "ByteVec" {
+            llmlang_spg::named_function_text::NamedFunctionText::from_typed_compound(source, parsed, &ast)
+                .map_err(crate::validation)?
+        } else {
+            let text = llmlang_spg::named_function_text::NamedFunctionText::from_byte_copy(source, parsed)
+                .map_err(crate::validation)?;
+            if let Some(text) = &text {
+                let replayed = text.byte_copy_body().map_err(crate::validation)?
+                    .ok_or_else(|| invalid("missing named ByteVec copy"))?;
+                if replayed.body != ast.body {
+                    return Err(invalid("named ByteVec copy changes the checked typed AST"));
+                }
             }
-        }
-        let ast = serde_json::to_value(llmlang_spg::canonical_ast::AstEnvelope {
-            encoding_version: 1, body,
-        })?;
-        return stage_unified_function(package, parsed, ast, provided, (arch, os), text);
+            text
+        };
+        return stage_unified_function(package, parsed, serde_json::to_value(ast)?, provided, (arch, os), text);
     }
     if super::bounded_byte_append::covers(&parsed.typed) {
         let body = super::callable_source::project_byte_collection(package, parsed.clone(), source)?;
         super::bounded_byte_append::check_contract(package, provided, &parsed.typed)?;
         super::bounded_byte_append::byte(&body)?;
-        let ast = serde_json::to_value(llmlang_spg::canonical_ast::AstEnvelope {
-            encoding_version: 1, body,
-        })?;
-        return stage_unified_function(package, parsed, ast, provided, (arch, os), None);
+        let ast = llmlang_spg::canonical_ast::AstEnvelope { encoding_version: 1, body };
+        let text = llmlang_spg::named_function_text::NamedFunctionText::from_typed_compound(source, parsed, &ast)
+            .map_err(crate::validation)?;
+        return stage_unified_function(package, parsed, serde_json::to_value(ast)?, provided, (arch, os), text);
     }
     if source.contains("total_scalar") || source.contains("try_arithmetic") {
         return Err(invalid(

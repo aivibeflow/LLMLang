@@ -121,12 +121,9 @@ def inspect(client, identities):
     hashes = {}
     for name, body in expected_bodies().items():
         row = graph["functions"][identities[name]]
-        if name == "copy":
-            assert row["canonicalTextVersion"] == 1
-            assert row["canonicalBody"] == COPY
-            assert row["semanticBody"] == body
-        else:
-            assert row["canonicalBody"] == body, (name, row["canonicalBody"])
+        assert row["canonicalTextVersion"] == 1
+        assert row["canonicalBody"] == (COPY if name == "copy" else "{\n    let moved = value;\n    return moved;\n}")
+        assert row["semanticBody"] == body
         hashes[name] = digest("llmlang-semantic-ast/v1", body)
         assert row["bodyHash"] == hashes[name]
     return hashes
@@ -171,9 +168,10 @@ def exercise(server, work, store):
         original = (package_path / "functions.dump").read_bytes()
         reopened = client.call("open_workspace", {"package_name": PACKAGE})
         spaced = apply(client, reopened, "copy-trivia", [
-            COPY_CONTRACT, copy_function(PACKAGE, COPY.replace("let mut", "let /* trivia */ mut"))[0],
+            PLAIN, COPY_CONTRACT, copy_function(PACKAGE, COPY.replace("let mut", "let /* trivia */ mut"))[0],
+            public_function(PACKAGE, "move", SIGNATURES["move"], MOVE.replace("let moved", "let /* trivia */ moved"))[0],
         ])
-        assert spaced["identities"]["copy"] == identities["copy"]
+        assert all(spaced["identities"][name] == pin for name, pin in identities.items())
         assert publish(client, spaced)["version_hash"] == package["version_hash"]
         assert (package_path / "functions.dump").read_bytes() == original
         receipts = {level: client.call("build_package", {

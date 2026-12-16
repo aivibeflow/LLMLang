@@ -208,7 +208,7 @@ message CanonicalFunctionText {
   FunctionPackageReference vector_clone_trap = 5;
   // Required references in the named body's fixed semantic order.
   repeated FunctionPackageReference package_references = 6;
-  // Scalar parameter names and types needed to retype the body before graph loading.
+  // Exact named signature for scalar and compound bodies that need it before graph loading.
   optional string scalar_signature = 7;
   repeated NamedScalarReference scalar_references = 8;
   // Resolved record type and scalar result required before the graph is loaded.

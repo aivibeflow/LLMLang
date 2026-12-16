@@ -17,6 +17,9 @@ pub use ordinary_scalar::{render as render_scalar_ir, ScalarReference};
 mod byte_control;
 mod compound;
 mod byte_copy;
+mod owned;
+mod range;
+mod context;
 mod token_guard;
 mod token_decimal;
 mod offset_emitter;
@@ -493,6 +496,33 @@ impl NamedFunctionText {
             package_references: Vec::new(),
             scalar_signature: Some(signature),
             scalar_references: references,
+        }))
+    }
+
+    /// Use the common compound printer and exact signature context. A
+    /// spelling outside the current text subset retains its validated AST.
+    pub fn from_typed_compound(
+        source: &str, signature: &FunctionSignature, expected: &AstEnvelope,
+    ) -> Result<Option<Self>> {
+        let signature = crate::function_signature_text(&signature.typed)?;
+        let Some(context) = context::Context::parse(&signature)? else { return Ok(None); };
+        let syntax = compound::parse(source)?;
+        let Ok(text) = compound::render(&syntax) else { return Ok(None); };
+        let replay = compound::parse(&text)?;
+        let Ok(body) = context.body(&replay) else { return Ok(None); };
+        if body != expected.body {
+            return Err(invalid("named compound text changes its checked typed AST"));
+        }
+        Ok(Some(Self {
+            version: TEXT_VERSION,
+            text,
+            primitive_reference: None,
+            adapter_reference: None,
+            vector_clone_trap: None,
+            package_references: Vec::new(),
+            scalar_signature: Some(signature),
+            scalar_references: Vec::new(),
+            record_field_type: None,
         }))
     }
 
@@ -1177,6 +1207,17 @@ impl NamedFunctionText {
             {
                 return Err(invalid("invalid ordinary scalar named-text envelope"));
             }
+            if let Some(context) = context::Context::parse(signature)? {
+                if !self.scalar_references.is_empty() {
+                    return Err(invalid("named compound body cannot have scalar references"));
+                }
+                let syntax = compound::parse(&self.text)?;
+                compound::check_canonical(&syntax, &self.text)?;
+                return Ok(serde_json::to_value(AstEnvelope {
+                    encoding_version: crate::canonical_ast::AST_ENCODING_VERSION,
+                    body: context.body(&syntax)?,
+                })?);
+            }
             return ordinary_scalar::replay(signature, &self.text, &self.scalar_references);
         }
         if !self.scalar_references.is_empty() {
@@ -1253,8 +1294,13 @@ impl NamedFunctionText {
             return Ok(());
         }
         if let Some(expected) = &self.scalar_signature {
-            if ordinary_scalar::signature_text(signature)? != *expected {
-                return Err(invalid("named ordinary scalar body disagrees with its exact signature"));
+            let actual = if context::Context::parse(expected)?.is_some() {
+                crate::function_signature_text(&signature.typed)?
+            } else {
+                ordinary_scalar::signature_text(signature)?
+            };
+            if actual != *expected {
+                return Err(invalid("named body disagrees with its exact signature"));
             }
             return Ok(());
         }

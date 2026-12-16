@@ -17,13 +17,13 @@ fn render_body(value: &Value, packages: bool) -> Result<String> {
     fn expr(value: &Value, packages: bool) -> Result<String> {
         match value.as_array().map(Vec::as_slice) {
             Some([tag, literal])
-                if tag == "i64" && literal.is_i64() || tag == "bool" && literal.is_boolean() =>
+                if (tag == "i64" && literal.is_i64()) || (tag == "bool" && literal.is_boolean()) =>
             {
                 Ok(literal.to_string())
             }
             Some([tag, value])
-                if matches!(tag.as_str(), Some("i8" | "i16" | "i32" | "i64" | "u8" | "u16" | "u32" | "u64"))
-                    && (value.is_i64() || value.is_u64()) =>
+                if (matches!(tag.as_str(), Some("i8" | "i16" | "i32" | "i64" | "u8" | "u16" | "u32" | "u64"))
+                    || packages && tag == "usize") && (value.is_i64() || value.is_u64()) =>
             {
                 Ok(format!("{value}{}", tag.as_str().unwrap()))
             }
@@ -47,6 +47,11 @@ fn render_body(value: &Value, packages: bool) -> Result<String> {
                     op.as_str().unwrap(),
                     expr(right, packages)?
                 ))
+            }
+            Some([tag, target, mode, _, _, operand])
+                if packages && tag == "integer_conversion" && target == "usize" && mode == "proof" =>
+            {
+                Ok(format!("({} as USize)", expr(operand, packages)?))
             }
             _ if value.is_object() => {
                 let (callee, mut arguments) = if packages && value.get("package_call").is_some() {
@@ -78,7 +83,26 @@ fn render_body(value: &Value, packages: bool) -> Result<String> {
             let statement = match item.as_array().map(Vec::as_slice) {
                 Some([tag, name, value]) if tag == "let" => {
                     let name = expr(&json!(["var", name]), packages)?;
-                    format!("let {name} = {};", expr(value, packages)?)
+                    if let Some([tag, target, mode, _, _, operand]) =
+                        value.as_array().map(Vec::as_slice).filter(|_| packages)
+                    {
+                        if tag == "integer_conversion" {
+                            let spelling = integer_type_name(target.as_str().ok_or_else(|| invalid("missing conversion type"))?)?;
+                            let operand = expr(operand, packages)?;
+                            let initializer = match mode.as_str() {
+                                Some("proof") => operand,
+                                Some(mode @ ("runtime" | "disable")) if target != "usize" => {
+                                    format!("narrow_{}({operand}, {mode})", target.as_str().unwrap())
+                                }
+                                _ => return Err(invalid("unsupported named conversion policy")),
+                            };
+                            format!("let {name}: {spelling} = {initializer};")
+                        } else {
+                            format!("let {name} = {};", expr(value, packages)?)
+                        }
+                    } else {
+                        format!("let {name} = {};", expr(value, packages)?)
+                    }
                 }
                 Some([tag, value]) if tag == "return" => format!("return {};", expr(value, packages)?),
                 Some([tag, name]) if tag == "fail" => {
@@ -211,15 +235,45 @@ fn statements(block: &Block, paths: &PackagePaths<'_>) -> Result<Vec<Value>> {
     block.stmts.iter().map(|statement| {
         match statement {
             Stmt::Local(local) => {
-                let Pat::Ident(pattern) = &local.pat else {
+                let (pattern, target) = match &local.pat {
+                    Pat::Type(pat) => {
+                        let syn::Type::Path(ty) = pat.ty.as_ref() else {
+                            return Err(invalid("expected a scalar conversion type"));
+                        };
+                        let name = ty.path.get_ident().filter(|_| ty.qself.is_none())
+                            .ok_or_else(|| invalid("expected a named scalar conversion type"))?;
+                        let name = name.to_string();
+                        let target = if name == "USize" { Some("usize") } else { crate::scalar_integer_kind(&name) }
+                            .ok_or_else(|| invalid("unsupported named scalar conversion type"))?;
+                        (pat.pat.as_ref(), Some(target))
+                    }
+                    pat => (pat, None),
+                };
+                let Pat::Ident(pattern) = pattern else {
                     return Err(invalid("expected an immutable scalar binding"));
                 };
-                let value = local.init.as_ref().ok_or_else(|| invalid("missing scalar initializer"))?;
-                Ok(json!(["let", pattern.ident.to_string(), expression(&value.expr, paths)?]))
+                let init = &local.init.as_ref().ok_or_else(|| invalid("missing scalar initializer"))?.expr;
+                let value = match target {
+                    Some(target) => initializer(init, target, paths)?,
+                    None => expression(init, paths)?,
+                };
+                Ok(json!([ "let", pattern.ident.to_string(), value ]))
             }
             Stmt::Expr(Expr::Return(value), Some(_)) => {
                 let value = value.expr.as_ref().ok_or_else(|| invalid("missing scalar return value"))?;
-                Ok(json!(["return", expression(value, paths)?]))
+                if let Expr::Call(call) = value.as_ref() {
+                    if matches!(call.func.as_ref(), Expr::Path(path) if path.path.is_ident("builtin__fail")) {
+                        let mut arguments = call.args.iter();
+                        let (Some(argument), None) = (arguments.next(), arguments.next()) else {
+                            return Err(invalid("expected a single named scalar error label"));
+                        };
+                        let Expr::Lit(syn::ExprLit { lit: Lit::Str(label), .. }) = argument else {
+                            return Err(invalid("expected a literal scalar error label"));
+                        };
+                        return Ok(json!([ "fail", label.value() ]));
+                    }
+                }
+                Ok(json!([ "return", expression(value, paths)? ]))
             }
             Stmt::Expr(Expr::If(branch), None) => {
                 let otherwise = match branch.else_branch.as_ref().map(|(_, value)| value.as_ref()) {
@@ -234,9 +288,47 @@ fn statements(block: &Block, paths: &PackagePaths<'_>) -> Result<Vec<Value>> {
     }).collect()
 }
 
+fn integer_type_name(tag: &str) -> Result<&'static str> {
+    Ok(match tag {
+        "i8" => "I8", "i16" => "I16", "i32" => "I32", "i64" => "I64",
+        "u8" => "U8", "u16" => "U16", "u32" => "U32", "u64" => "U64",
+        "usize" => "USize",
+        _ => return Err(invalid("unsupported named scalar integer tag")),
+    })
+}
+
+fn initializer(expr: &Expr, target: &str, paths: &PackagePaths<'_>) -> Result<Value> {
+    if let Expr::Call(call) = expr {
+        if matches!(call.func.as_ref(), Expr::Path(path)
+            if path.path.is_ident(&format!("narrow_{target}")))
+        {
+            let mut arguments = call.args.iter();
+            if let (Some(operand), Some(Expr::Path(mode)), None) =
+                (arguments.next(), arguments.next(), arguments.next())
+            {
+                let policy = mode.path.get_ident().map(ToString::to_string)
+                    .filter(|name| matches!(name.as_str(), "runtime" | "disable"))
+                    .ok_or_else(|| invalid("invalid named scalar conversion policy"))?;
+                return Ok(conversion(target, &policy, expression(operand, paths)?));
+            }
+            return Err(invalid("invalid named scalar conversion operands"));
+        }
+    }
+    Ok(conversion(target, "proof", expression(expr, paths)?))
+}
+
+fn conversion(target: &str, mode: &str, operand: Value) -> Value {
+    // Source locations are diagnostics supplied to the IR. Canonical
+    // projection deliberately excludes them from semantic identity.
+    json!(["integer_conversion", target, mode, 1, 1, operand])
+}
+
 fn expression(value: &Expr, paths: &PackagePaths<'_>) -> Result<Value> {
     match value {
         Expr::Paren(value) => expression(&value.expr, paths),
+        Expr::Cast(value) if matches!(value.ty.as_ref(), syn::Type::Path(path)
+            if path.qself.is_none() && path.path.is_ident("USize")) =>
+            Ok(conversion("usize", "proof", expression(&value.expr, paths)?)),
         Expr::Path(value) if value.qself.is_none() => value.path.get_ident()
             .map(|name| json!(["var", name.to_string()]))
             .ok_or_else(|| invalid("expected a scalar binding name")),

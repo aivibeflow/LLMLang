@@ -432,6 +432,21 @@ The name-preserving reader reconstructs the existing ownership
 projection. Its exact copy contract and native lowering follow the
 same verification path as the AST-stored form.
 
+The same versioned text envelope stores consuming owned `ByteVec`
+moves and the bounded allocation append. The exact source signature
+identifies owned, shared and exclusive parameters before graph loading.
+The move checks one live owner through aliases to the single return.
+The append still checks capacity before any write and preserves the
+source order of the loop and the returned success or failure.
+Guarded shared byte windows use that same signature context and
+recheck each bound and the order of short-circuit evaluation.
+
+The synchronous scalar reader reconstructs fixed-width integer
+literals, contextual conversion policies, ordered conditionals and
+declared error returns. It uses the exact names and call requirements
+from the existing text context. Diagnostic coordinates are outside the
+semantic projection. Existing AST rows retain their storage encoding.
+
 The bootstrap frame-layout scan observes the checked stride call as
 `Result<I32, CheckedScalarError>` within the match. The declared
 function signature remains `(index: I32) -> I32`. The checked

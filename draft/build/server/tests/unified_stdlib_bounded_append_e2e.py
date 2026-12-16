@@ -15,6 +15,7 @@ from mcp_e2e import DRAFT, scope
 from unified_cycle_e2e import publish, verify
 from unified_duplicates_e2e import create, session
 from unified_size_spelling_e2e import apply, binding, digest, public_function
+from unified_stdlib_byte_sequence_e2e import clean_git_package
 
 
 PACKAGE = "stdlib"
@@ -113,7 +114,9 @@ def author(client):
 def inspect(client, implementation):
     graph = client.call("inspect_spg", {"package_name": PACKAGE, "mode": "raw"})["tables"]
     row = graph["functions"][implementation]
-    assert row["canonicalBody"] == expected(), row["canonicalBody"]
+    assert row["canonicalTextVersion"] == 1
+    assert "let room = allocation::capacity(output) - allocation::len(output);" in row["canonicalBody"]
+    assert row["semanticBody"] == expected(), row
     independent = digest("llmlang-semantic-ast/v1", expected())
     assert row["bodyHash"] == independent
     return independent
@@ -178,11 +181,12 @@ os.execv({rustc!r}, [{rustc!r}, *sys.argv[1:]])
             **BUILD, "optimize": bool(level), "expected_version_hash": package["version_hash"],
         })["build_inputs"] for level in (0, 3)}
 
+    checkout = clean_git_package(work, package)
     with patch.dict(os.environ, {"RUSTC": str(wrapper)}), session(
         server, work / "cold", "file" if store == "sqlite" else "sqlite",
     ) as client:
         assert client.call("inspect_spg", {})["packages"] == []
-        imported = client.call("import_package", {"path": package["package_path"]})
+        imported = client.call("import_package", {"path": str(checkout)})
         assert imported["version_hash"] == package["version_hash"]
         assert inspect(client, implementation) == body_hash
         error = client.call("build_package", {**BUILD, "expected_version_hash": BINDING}, succeeds=False)

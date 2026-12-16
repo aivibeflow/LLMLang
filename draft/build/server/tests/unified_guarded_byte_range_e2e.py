@@ -166,12 +166,12 @@ def inspect(client, identities):
     hashes = {}
     for name, body in bodies.items():
         row = graph["functions"][identities[name]]
+        assert row["canonicalTextVersion"] == 1
+        assert row["semanticBody"] == body
         if name == "inline":
-            assert row["canonicalTextVersion"] == 1
             assert row["canonicalBody"] == INLINE_SOURCE
-            assert row["semanticBody"] == body
         else:
-            assert row["canonicalBody"] == body, (name, row["canonicalBody"], body)
+            assert "source[" in row["canonicalBody"] and "return false;" in row["canonicalBody"]
         hashes[name] = digest("llmlang-semantic-ast/v1", body)
         assert row["bodyHash"] == hashes[name]
     return hashes
@@ -225,7 +225,7 @@ def check_native(work, built, level):
 }}
 """, encoding="utf-8")
     executable = work / f"guarded_range_{level}"
-    compiled = subprocess.run([os.environ.get("RUSTC", "rustc"), "--edition=2021", str(source),
+    compiled = subprocess.run([os.environ.get("RUSTC", "rustc"), "--edition=2021", "-C", f"opt-level={level}", str(source),
                                "--extern", f"llmlang_native={built['artifact']}", "-o", str(executable)],
                               timeout=60, capture_output=True)
     assert compiled.returncode == 0, compiled.stderr.decode()

@@ -108,6 +108,12 @@ fn expr(expr_: &Expr) -> Result<String> {
     match expr_ {
         Expr::Path(value) if value.attrs.is_empty() && value.qself.is_none() => name(&value.path),
         Expr::Lit(syn::ExprLit { attrs, lit: Lit::Int(value) }) if attrs.is_empty() => Ok(value.to_string()),
+        Expr::Lit(syn::ExprLit { attrs, lit: Lit::Bool(value) }) if attrs.is_empty() => Ok(value.value.to_string()),
+        Expr::Lit(syn::ExprLit { attrs, lit: Lit::ByteStr(value) })
+            if attrs.is_empty() && value.suffix().is_empty() =>
+            Ok(proc_macro2::Literal::byte_string(&value.value()).to_string()),
+        Expr::Let(value) if value.attrs.is_empty() =>
+            Ok(format!("let {} = {}", pattern(&value.pat)?, expr(&value.expr)?)),
         Expr::Match(branch) if branch.attrs.is_empty() => {
             let arms = branch.arms.iter().map(|arm| {
                 if !arm.attrs.is_empty() || arm.guard.is_some() {
@@ -138,6 +144,11 @@ fn expr(expr_: &Expr) -> Result<String> {
         Expr::Unary(value) if value.attrs.is_empty() && matches!(value.op, syn::UnOp::Deref(_)) =>
             Ok(format!("*{}", expr(&value.expr)?)),
         Expr::Paren(value) if value.attrs.is_empty() => Ok(format!("({})", expr(&value.expr)?)),
+        Expr::Range(value) if value.attrs.is_empty() && matches!(value.limits, syn::RangeLimits::HalfOpen(_)) => {
+            let start = value.start.as_deref().map(expr).transpose()?.unwrap_or_default();
+            let end = value.end.as_deref().map(expr).transpose()?.unwrap_or_default();
+            Ok(format!("{start}..{end}"))
+        }
         Expr::Index(value) if value.attrs.is_empty() =>
             Ok(format!("{}[{}]", expr(&value.expr)?, expr(&value.index)?)),
         Expr::Binary(value) if value.attrs.is_empty() => {
@@ -145,8 +156,12 @@ fn expr(expr_: &Expr) -> Result<String> {
                 BinOp::Add(_) => "+",
                 BinOp::Sub(_) => "-",
                 BinOp::And(_) => "&&",
+                BinOp::Or(_) => "||",
                 BinOp::Lt(_) => "<",
+                BinOp::Gt(_) => ">",
                 BinOp::Eq(_) => "==",
+                BinOp::Ne(_) => "!=",
+                BinOp::Le(_) => "<=",
                 _ => return Err(invalid("unsupported named compound operator")),
             };
             Ok(format!("{} {operator} {}", expr(&value.left)?, expr(&value.right)?))

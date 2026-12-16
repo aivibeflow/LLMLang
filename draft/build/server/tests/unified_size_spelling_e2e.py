@@ -84,6 +84,36 @@ def check_frontend(client):
         "fixed": ("(value: U64) -> U64", "{ return value; }",
                   body(["u64"], "u64", binding(0))),
     }
+    def returned(value):
+        return {"kind": "return", "value": value}
+
+    literal = lambda ty, value: {"kind": "integer", "ty": ty, "value": str(value)}
+    choose = {"encoding_version": 1, "body": {"parameters": ["u8", "i32"], "result": "usize",
+        "statements": [{"kind": "if",
+            "condition": {"kind": "compare", "operator": "equal", "left": binding(1), "right": literal("i32", 0)},
+            "then_branch": [{"kind": "fail", "error": "InvalidInput"}],
+            "else_branch": [{"kind": "if",
+                "condition": {"kind": "compare", "operator": "greater", "left": binding(1), "right": literal("i32", 0)},
+                "then_branch": [{"kind": "let", "id": 2, "ty": "usize", "initializer": widen(binding(0))},
+                                returned(binding(2))],
+                "else_branch": [returned(size_literal(MAX_SIZE))],
+            }],
+        }],
+    }}
+    cases["choose"] = ("(value: U8, mode: I32) -> USize", """{
+        if mode == 0i32 { return builtin__fail("InvalidInput"); }
+        else if mode > 0i32 { let selected: USize = value; return selected; }
+        else { return 18446744073709551615usize; }
+    }""", choose)
+    cases["narrow"] = ("(value: I64) -> U8", "{ let digit: U8 = narrow_u8(value, runtime); return digit; }", {
+        "encoding_version": 1, "body": {"parameters": ["i64"], "result": "u8", "statements": [
+            {"kind": "let", "id": 1, "ty": "u8", "initializer": {
+                "kind": "integer_conversion", "source": "i64", "target": "u8", "mode": "runtime",
+                "operand": binding(0),
+            }},
+            returned(binding(1)),
+        ]},
+    })
     plain = {"op": "put_contract", "id": "plain", "rules": []}
     workspace = create(client, PACKAGE)
     controls = [
@@ -109,7 +139,17 @@ def check_frontend(client):
 
     operations = [plain]
     for name, (signature, source, _) in cases.items():
-        operations.extend(public_function(PACKAGE, name, signature, source))
+        items = public_function(PACKAGE, name, signature, source)
+        error = {"choose": "InvalidInput", "narrow": "ArithmeticOverflow"}.get(name)
+        if error:
+            rule = f"{name}_contract"
+            rules = [{"kind": "error_declaration", "error_label": error}]
+            if name == "narrow":
+                rules.append({"kind": "conversion_check", "predicate": {"binding": "v1", "level": "runtime"}})
+            operations.append({"op": "put_contract", "id": rule, "rules": rules})
+            items[0]["provided_contract"] = local(rule)
+            items[1]["public_contract"] = local(rule)
+        operations.extend(items)
     staged = apply(client, workspace, "author", operations)
     verified = client.call("verify_workspace", scope(staged))["report"]
     assert verified["ok"], verified
@@ -119,11 +159,17 @@ def check_frontend(client):
     for name, (signature, _, expected) in cases.items():
         row = graph["functions"][staged["identities"][name]]
         assert graph["function_signatures"][row["functionSignatureHash"]]["functionSignatureContent"] == signature
+        assert row["canonicalTextVersion"] == 1
         if name in ("identity", "fixed"):
-            assert row["canonicalTextVersion"] == 1 and row["canonicalBody"] == "{ return value; }"
-            projected = row["semanticBody"]
-        else:
-            projected = row["canonicalBody"]
+            assert row["canonicalBody"] == "{ return value; }"
+        if name == "local":
+            assert "let size: USize = value;" in row["canonicalBody"]
+        if name == "choose":
+            assert 'builtin__fail("InvalidInput")' in row["canonicalBody"]
+            assert "let selected: USize = value;" in row["canonicalBody"]
+        if name == "narrow":
+            assert "let digit: U8 = narrow_u8(value, runtime);" in row["canonicalBody"]
+        projected = row["semanticBody"]
         assert projected == expected, (name, projected, expected)
         hashes[name] = digest("llmlang-semantic-ast/v1", expected)
         assert row["bodyHash"] == hashes[name]
@@ -149,7 +195,7 @@ def check_frontend(client):
     error = client.call("commit_workspace", scope(rejected), succeeds=False)
     assert error["code"] == "VerificationFailed", error
     print(json.dumps({"version_hash": published["version_hash"], "body_hashes": hashes}), flush=True)
-    return published["version_hash"]
+    return published, {name: graph["functions"][staged["identities"][name]] for name in cases}
 
 
 def check_native(client, directory, version, capture, rustc):
@@ -176,10 +222,21 @@ fn main() {{
     }}
     assert_eq!({names['zero']}().unwrap(), 0);
     assert_eq!({names['maximum']}().unwrap(), u64::MAX);
+    for value in [0u8, 1, 255] {{
+        assert_eq!({names['choose']}(value, 1).unwrap(), u64::from(value));
+        assert_eq!({names['choose']}(value, -1).unwrap(), u64::MAX);
+        assert_eq!(format!("{{:?}}", {names['choose']}(value, 0).unwrap_err()), "InvalidInput");
+    }}
+    for value in [i64::MIN, -1, 0, 1, 255, 256, i64::MAX] {{
+        assert_eq!({names['narrow']}(value).ok(), u8::try_from(value).ok());
+        if u8::try_from(value).is_err() {{
+            assert_eq!(format!("{{:?}}", {names['narrow']}(value).unwrap_err()), "ArithmeticOverflow");
+        }}
+    }}
 }}
 """, encoding="utf-8")
         runner = directory / "size_native"
-        subprocess.run([rustc, "--edition=2021", str(source), "--extern", f"llmlang_native={built['artifact']}",
+        subprocess.run([rustc, "--edition=2021", "-C", f"opt-level={3 if optimize else 0}", str(source), "--extern", f"llmlang_native={built['artifact']}",
                         "-o", str(runner)], check=True)
         subprocess.run([runner], check=True)
         print(f"Linux native execution passed at O{3 if optimize else 0}", flush=True)
@@ -210,7 +267,21 @@ os.execv({rustc!r}, [{rustc!r}, *sys.argv[1:]])
                     env={**os.environ, "RUSTC": str(compiler)}) as (url, token):
             with connect_http(url, token=token) as connected:
                 client = TestSession(connected, state)
-                check_native(client, directory, check_frontend(client), capture, rustc)
+                publication, rows = check_frontend(client)
+        from unified_stdlib_byte_sequence_e2e import clean_git_package
+        for backend in ("file", "sqlite"):
+            restored = clean_git_package(directory / backend, publication)
+            state = directory / f"cold-{backend}"
+            with daemon(args.server.resolve(strict=True), "--state-store", backend, "--state-dir", state,
+                        env={**os.environ, "RUSTC": str(compiler)}) as (url, token):
+                with connect_http(url, token=token) as connected:
+                    client = TestSession(connected, state)
+                    assert client.call("inspect_spg", {})["packages"] == []
+                    result = client.call("import_package", {"path": str(restored)})
+                    assert result["version_hash"] == publication["version_hash"]
+                    restored_rows = client.call("inspect_spg", {"package_name": PACKAGE, "mode": "raw"})["tables"]["functions"]
+                    assert all(restored_rows[row["implHash"]] == row for row in rows.values())
+                    check_native(client, directory, publication["version_hash"], capture, rustc)
 
 
 if __name__ == "__main__":
