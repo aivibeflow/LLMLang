@@ -21,6 +21,7 @@ pub(super) enum Emitter {
     GuardRewrite(llmlang_spg::canonical_ast::guard_projector::GuardRewrite),
     GuardDispatch([ResolvedCall; 2]),
     FramingDecimal,
+    FramingJson { text: String, direct: [ResolvedCall; 1] },
     CommandRewrite(String),
     CommandDispatch { text: String, direct: Vec<ResolvedCall> },
     Concat(Vec<VectorConcatInput>),
@@ -41,6 +42,7 @@ impl Emitter {
             Self::Token { direct, .. }
             | Self::LinkJoin { direct, .. }
             | Self::LinkValidator { direct, .. } | Self::GuardDispatch(direct) => direct,
+            Self::FramingJson { direct, .. } => direct,
             Self::Rewrite(_) | Self::AuthenticatedRewrite(_) | Self::Concat(_) | Self::GuardRewrite(_) | Self::FramingDecimal | Self::CommandRewrite(_) => &[],
             Self::RowProjector(direct) | Self::CommandDispatch { direct, .. } => direct,
         }
@@ -59,6 +61,7 @@ pub(super) fn signature(signature: &FunctionSignature) -> bool {
         matches!(
             text.as_str(),
             OFFSET_EMITTER_SIGNATURE | LINK_JOIN_SIGNATURE | ROW_PROJECTOR_SIGNATURE | DISPATCH_SIGNATURE | REWRITE_SIGNATURE | DECIMAL_SIGNATURE | MULTI_SIGNATURE | LEAF_SIGNATURE | llmlang_spg::canonical_ast::command_dispatch::SIGNATURE
+                | llmlang_spg::canonical_ast::framing_utf8::RENDER_SIGNATURE
         )
     })
 }
@@ -92,6 +95,23 @@ pub(super) fn check(
         }
         let direct = super::bootstrap_command_lowering::resolve(package, provided, refs)?;
         return Ok(Calls { emitter: Emitter::CommandDispatch { text: text.text.clone(), direct }, vectors });
+    }
+    if let Some(scan) = text.framing_json_call().map_err(validation)? {
+        super::unified_source::check_prefix_rewrite_contract(package, provided)?;
+        let scanner = package.tables["functions"].get(&scan.impl_hash)
+            .filter(|row| row["provided_contract_hash"] == provided && scan.required_contract_hash == provided)
+            .ok_or_else(|| validation("missing exact UTF-8 scanner implementation or contract"))?;
+        native::check_direct_target(scanner)?;
+        let scanner_signature = package.function_signature(scanner).map_err(validation)?;
+        let function = SemanticFunction::from_row(&scan.impl_hash, scanner).map_err(validation)?;
+        if vectors.len() != 3
+            || llmlang_spg::function_signature_text(&scanner_signature.typed).map_err(validation)?
+                != llmlang_spg::canonical_ast::framing_utf8::SCAN_SIGNATURE
+            || !function.named_text.is_some_and(|text| text.framing_utf8_scan()) {
+            return Err(validation("JSON renderer requires the exact named shared UTF-8 scanner"));
+        }
+        let direct = [ResolvedCall { callee_impl_hash: scan.impl_hash, required_contract_hash: scan.required_contract_hash, binding: None }];
+        return Ok(Calls { emitter: Emitter::FramingJson { text: text.text.clone(), direct }, vectors });
     }
     if vectors.len() != 2 {
         return Err(validation("bootstrap emitter requires exactly two vector references"));
@@ -240,6 +260,10 @@ pub(super) fn lower(
     if let Emitter::CommandDispatch { text, direct } = emitter {
         let [clone] = vectors else { return Err(validation("missing command dispatcher vector clone")); };
         return super::bootstrap_command_lowering::lower_dispatch(text, direct, clone);
+    }
+    if let Emitter::FramingJson { text, direct: [scan] } = emitter {
+        let [clone, append, push] = vectors else { return Err(validation("missing JSON vector providers")); };
+        return super::bootstrap_command_lowering::lower_json(text, scan, clone, append, push);
     }
     let vectors: &[ResolvedCall; 2] = vectors.try_into()
         .map_err(|_| validation("bootstrap emitter requires two selected vector calls"))?;

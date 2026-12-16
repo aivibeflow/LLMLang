@@ -11,8 +11,9 @@ from mcp_test_daemon import daemon
 
 
 @contextmanager
-def session(binary, state, store="file"):
-    with daemon(binary, "--state-store", store, "--state-dir", state) as (url, token):
+def session(binary, state, store="file", *, shutdown_timeout=10):
+    with daemon(binary, "--state-store", store, "--state-dir", state,
+                shutdown_timeout=shutdown_timeout) as (url, token):
         with connect_http(url, token=token) as connected:
             yield TestSession(connected, state)
 

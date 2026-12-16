@@ -1715,6 +1715,15 @@ fn put_unified_function(
             super::frame_layout::calls(package, provided, &calls)?;
             return stage_unified_function(package, parsed, serde_json::to_value(envelope)?, provided, (arch, os), Some(text));
         }
+        if let Ok(text) = llmlang_spg::named_function_text::NamedFunctionText::from_source_tokens(named.to_token_stream()) {
+            if text.framing_utf8_scan() {
+                let body = llmlang_spg::canonical_ast::framing_utf8::scan();
+                super::guarded_byte_read::checked_lowering(package, provided, &parsed.typed, &body)?;
+                let ast = llmlang_spg::canonical_ast::AstEnvelope { encoding_version: 1, body };
+                ast.validate().map_err(crate::validation)?;
+                return stage_unified_function(package, parsed, serde_json::to_value(ast)?, provided, (arch, os), Some(text));
+            }
+        }
         let body = super::callable_source::project_named_byte_body(package, parsed.clone(), &named)?;
         super::guarded_byte_read::checked_lowering(package, provided, &parsed.typed, &body)?;
         let range = llmlang_spg::canonical_ast::GuardedByteRange::check(&body);
@@ -1742,14 +1751,19 @@ fn put_unified_function(
         use llmlang_spg::named_function_text::NamedFunctionText;
         if let Ok(named) = syn::parse_str::<syn::Block>(source) {
             let tokens = named.to_token_stream();
-            if NamedFunctionText::from_source_tokens(tokens.clone())
-                .is_ok_and(|text| text.has_bootstrap_emitter_shape())
+            if let Some(named) = NamedFunctionText::from_source_tokens(tokens.clone())
+                .ok()
+                .filter(NamedFunctionText::has_bootstrap_emitter_shape)
             {
                 if (arch, os) != native::LINUX_X86_64 {
                     return Err(invalid("the exact bootstrap byte emitter requires Linux x86-64 scope"));
                 }
                 let clone = pinned_package_requirement(package, "stdlib", "stdlib.to_vec")?;
-                let (text, envelope) = if llmlang_spg::function_signature_text(&parsed.typed)
+                let (text, envelope) = if named.framing_json_call().map_err(crate::validation)?.is_some() {
+                    let append = pinned_package_requirement(package, "stdlib", "stdlib.extend_from_slice")?;
+                    let push = pinned_package_requirement(package, "stdlib", "stdlib.push_value")?;
+                    named.from_framing_json(parsed, [clone, append, push])
+                } else if llmlang_spg::function_signature_text(&parsed.typed)
                     .is_ok_and(|text| text == llmlang_spg::canonical_ast::guard_projector::DISPATCH_SIGNATURE
                         || text == llmlang_spg::canonical_ast::command_dispatch::SIGNATURE)
                 {

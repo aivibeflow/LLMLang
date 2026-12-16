@@ -262,7 +262,8 @@ authors the checked compiler and framing components against one
 selected unified stdlib publication. The compiler publishes the
 row projector, field scanner, guarded dispatcher and the two
 project-call arithmetic helpers in one package. The framing package
-publishes five read-only helpers and the decimal byte emitter. Its call graph does
+publishes five read-only helpers, the decimal byte emitter, the UTF-8 scan
+and its JSON string renderer. Its call graph does
 not import the compiler. The stdlib publication combines the
 original vector providers with bounded byte access, the shipped
 `result_ok` and the decimal record, writer and caller.
@@ -330,13 +331,50 @@ applied byte rewrite and the historical executable. Each build rejects
 distinguishes active behavior from historical canonical equality and leaves the U018 counts at 529 of 684 executable bodies,
 with 132 open projections and 23 historical proof-reader refusals.
 
+The framing JSON string renderer `8506c451…` selects the exact
+read-only UTF-8 scanner `a80b34f9…`. The scanner checks the remaining
+window before reading a continuation byte. Its lead ranges exclude
+overlong forms, surrogate code points and values above U+10FFFF. The
+renderer preserves the caller's byte prefix on success and returns an
+empty vector on invalid UTF-8. It borrows the six-byte escape array only
+for the exact U8 append call. Named LLMLang text carries the original
+bindings and the active scanner pin. BodyHash is computed from the
+typed projection.
+
+| Archived row | Active ImplHash | BodyHash |
+| --- | --- | --- |
+| `a80b34f9…` | `8d4e0032b360c5398f43736f8840d0de6fdb6b3d18ec35d908e33ce4d40e6f73` | `c4f7df033320dbc1af886b7a2299206e2c4e87aba393ec4fa74d38f6ea462895` |
+| `8506c451…` | `71dcb4a30ee8f617fac6f5a0f6a35c3e7bd35932f2cd3e10e917e138016a8bce` | `01b8bbd024ffbea25fcd2b4269a638fe474d7b0c6fb5e9712db73aabe2f3446b` |
+
+The independent Python oracle supplies 65,812 strict decoding and
+JSON cases, including every one- and two-byte input, boundary code
+points, truncated multibyte sequences and mixed text. The native
+checks also exercise a binary prefix and compare the emitted bytes.
+Authoring refuses altered scan bounds, the archived scanner pin and
+an altered JSON control range. The framing publication has eight
+function rows at VersionHash
+`aab26d5b48021f5b6f527a2bcbd2e817d20b7a2ce3bb57255fe133a97d65999c`.
+This evidence leaves the historical canonical equality totals under
+U018 at the recorded baseline.
+
+The existing hosted [text and C-string semantics](draft/docs/lang.md)
+define different ownership outcomes. The UTF-8 conversion consumes the
+allocation on success and returns the original allocation on error.
+The hosted C-string error owns the input bytes and reports the first
+embedded NUL through the historical Rust ABI. The ordinary MCP
+authoring controls submit the original decimal and C-string wrappers
+with their stored contracts. Unified authoring refuses `12fb5c46…` at
+`Text` and `b4199476…` at `CStringResult`. The closed unified owner
+family separately lists `allocation::into_utf8` outside its admitted
+operations. See the [sequence profile](draft/adr/implementation-073-075-sequences-loop-family.md).
+
 | First-block item | Remaining shipped boundary |
 | --- | --- |
-| 1. Generics and exact calls | Framing `4c2f64de…` exercises the exact `push_value<U8>` provider as a shipped consumer. A shipped non-U8 vector caller is still open. Other generic integer edges in the calculator and balance example reach I/O or iterator and higher-order boundaries. |
-| 2. Arrays, slices and ownership | Framing `5afdaf52… → 01cca030…` takes table offsets and lengths from its arguments. The shipped leaf has no internal bounds guard. A complete caller-backed proof is still needed for the table and both record bounds. Digest leaf `b137446b…` first refuses the named exclusive-output body. The separate `9e616d92…` route needs an exclusive status update. |
-| 3. Control flow and destructuring | The pure `6f7374de…` closure reaches both `820eee7c…` and `8c5b6bfe… → bf5eb11b…`. The separately stopped `64e3911b… → 407de300…` and `71620684… → 8dc9f7c8…` execution routes remain open. |
+| 1. Generics and exact calls | Framing `8506c451…` selects the exact UTF-8 scanner and the three U8 vector providers. `4c2f64de…` exercises the same `push_value<U8>` provider. A shipped non-U8 vector caller is still open. Other generic integer edges in the calculator and balance example reach I/O or iterator and higher-order boundaries. |
+| 2. Arrays, slices and ownership | The two real calls to `5afdaf52… → 01cca030…` are in `4ed2e20c…` and use fields produced by `c0c639f3…`. Both reads need that proof. With the stored empty contracts, a count of one and an empty table already makes the first read invalid. An eight-byte table with start zero and length one likewise exceeds an empty record. Digest leaf `b137446b…` first refuses the named exclusive-output body. The separate `9e616d92…` route needs an exclusive status update. |
+| 3. Control flow and destructuring | The pure `6f7374de…` closure reaches both `820eee7c…` and `8c5b6bfe… → bf5eb11b…`. The downstream framing renderers `0fbbeeab…`, `c9fc831d…` and `c1d64056…` still require packed wire readers. `eb670e00…` uses bitwise accumulation and dynamic shifts over USize. `49990f8e…` needs a checked dynamic shift with a USize count, and `55e78dd9…` needs its caller’s varint width proof. The separately stopped `64e3911b… → 407de300…` and `71620684… → 8dc9f7c8…` execution routes remain open. |
 | 4. Linux syscall path | The stock launcher `217293a4…` calls the real `55968948…` run-frame and exact stdlib I/O edges `4716a498…`, `ec321dcc…`, `b128be45…` and `c3b81edf…`. The Linux trust decision is pending. The independently verified source projectors do not establish a unified launcher or Stage 2. |
-| 5. Aggregate and sum types | The real decimal composition preserves exact layout and its three shipped function contracts. The next owned result consumers `12fb5c46…` and `b4199476…` still need the respective `Text` and `CStringResult` surfaces. The shipped compiler packages declare no nested value record. The resource-bearing results remain gated through the stdlib I/O dependency. |
+| 5. Aggregate and sum types | The real decimal composition preserves exact layout and its three shipped function contracts. The exact decimal caller `12fb5c46…` reaches the unified `Text` gate. The exact `b4199476…` contract reaches the `CStringResult` gate and its historical hosted Rust ABI. The shipped compiler packages declare no nested value record. The resource-bearing results remain gated through the stdlib I/O dependency. |
 
 ### Shipped nested-record inventory and project-call helpers
 

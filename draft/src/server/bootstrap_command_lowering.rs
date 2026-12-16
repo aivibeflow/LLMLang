@@ -20,6 +20,7 @@ pub(super) fn lower_rewrite(text: &str, vectors: &[ResolvedCall; 2]) -> Result<s
         RewriteLowering {
             clone,
             append: Some(append),
+            push: None,
             direct: BTreeMap::new(),
         },
     )
@@ -116,7 +117,29 @@ pub(super) fn lower_dispatch(
         RewriteLowering {
             clone: native::source_symbol(&clone.callee_impl_hash),
             append: None,
+            push: None,
             direct,
+        },
+    )
+}
+
+pub(super) fn lower_json(
+    text: &str,
+    scan: &ResolvedCall,
+    clone: &ResolvedCall,
+    append: &ResolvedCall,
+    push: &ResolvedCall,
+) -> Result<syn::Block> {
+    lower(
+        text,
+        RewriteLowering {
+            clone: native::source_symbol(&clone.callee_impl_hash),
+            append: Some(native::source_symbol(&append.callee_impl_hash)),
+            push: Some(native::source_symbol(&push.callee_impl_hash)),
+            direct: BTreeMap::from([(
+                scan.callee_impl_hash.clone(),
+                (native::source_symbol(&scan.callee_impl_hash), false),
+            )]),
         },
     )
 }
@@ -134,6 +157,7 @@ fn lower(text: &str, mut lower: RewriteLowering) -> Result<syn::Block> {
 struct RewriteLowering {
     clone: syn::Ident,
     append: Option<syn::Ident>,
+    push: Option<syn::Ident>,
     direct: BTreeMap<String, (syn::Ident, bool)>,
 }
 
@@ -205,6 +229,16 @@ impl VisitMut for RewriteLowering {
                         let output = args.next().expect("checked command vector destination");
                         let input = args.next().expect("checked command append input");
                         *expr = parse_quote!(#append::<u8>(&mut #output, #input));
+                    }
+                    [namespace, name] if namespace == "stdlib" && name == "push_value" => {
+                        let push = self
+                            .push
+                            .as_ref()
+                            .expect("checked byte-vector push binding");
+                        let mut args = call.args.iter();
+                        let output = args.next().expect("checked JSON destination");
+                        let value = args.next().expect("checked JSON byte");
+                        *expr = parse_quote!(#push::<u8>(&mut #output, #value));
                     }
                     [namespace, name] if namespace == "slice" && name == "len" => {
                         let input = call.args.first().expect("checked command slice operand");

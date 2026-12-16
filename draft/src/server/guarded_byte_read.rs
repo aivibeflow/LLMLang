@@ -149,6 +149,12 @@ pub(super) fn checked_lowering(
         }));
     }
     if signature["result"] == "Bool" {
+        if body.parameters == [sequence()] && *body == llmlang_spg::canonical_ast::framing_utf8::scan() {
+            let input = parameter(signature, 0)?;
+            // The checked lead ranges, first continuation restrictions, and
+            // remaining continuation loop recognize precisely valid UTF-8.
+            return Ok(syn::parse_quote!({ Ok(core::str::from_utf8(#input).is_ok()) }));
+        }
         if let Some(range) = GuardedByteRange::check(body) {
             return bounded_range(signature, range);
         }

@@ -76,7 +76,7 @@ impl DirectCallSignature {
             [a, b, c, d, e, BodyType::Scalar(ScalarType::Bool)]
                 if [a, b, c, d, e].into_iter().all(shared_bytes) && byte_vector(&result)
                 => vec![Shared, Shared, Shared, Shared, Shared, Value],
-            [input] if shared_bytes(input) && byte_vector(&result) => vec![Shared],
+            [input] if shared_bytes(input) && (byte_vector(&result) || result == BodyType::boolean()) => vec![Shared],
             [input, BodyType::Sequence { element, role: BorrowRole::Exclusive }]
                 if shared_bytes(input) && **element == BodyType::Scalar(ScalarType::U8)
                     && result == BodyType::boolean() => vec![Shared, Exclusive],

@@ -114,6 +114,18 @@ def author_stdlib(client):
     assert {(check["kind"], check["status"]) for check in checks} == {
         ("body_conformance", "VERIFIED"), ("public_refinement", "VERIFIED"),
     }, checks
+    for name, old in (("decimal_text", "12fb5c46"), ("owned_c_string", "b4199476")):
+        signature, body, contract = stock_body(old)
+        ops = public_function(STDLIB, name, current_spelling(signature), current_spelling(body))
+        ops[0]["provided_contract"] = local("historical_contract")
+        rules = [{"kind": row["kind"], "predicate": row["predicate"]["expression"]}
+                 for row in archived("contract_rules") if row["contractHash"] == contract]
+        error = apply(client, wrapper, "unified-ownership-gate-" + name, [
+            {"op": "put_contract", "id": "historical_contract", "rules": rules}, ops[0],
+        ], succeeds=False)
+        assert error["code"] in ("InvalidArguments", "ValidationFailed"), error
+        assert signature.rsplit(" ", 1)[-1] in error["message"], error
+        print(f"Shipped {old} refusal: {error['message']}", flush=True)
     package = publish(client, wrapper)
     inspect(client, result["identities"]["first_byte"], search)
     inspect_update(client, result["identities"]["append_byte"], update)
@@ -353,6 +365,121 @@ def author_framing_decimal(client):
     return published
 
 
+FRAMING_UTF8 = "a80b34f9f6c5025beaeda5747b1e8a1006c609118f090df8f1067a322a09b10b"
+FRAMING_JSON = "8506c4516fc1cd90a0cf6ff3eb0f69052d85a9aa742e18665dff440d52b5cbc4"
+
+
+def author_framing_utf8(client):
+    workspace = open_workspace(client, FRAMING)
+    scan, scan_signature, scan_body = source(FRAMING, FRAMING_UTF8)
+    renderer, renderer_signature, renderer_body = source(FRAMING, FRAMING_JSON)
+    scan_body, renderer_body = map(current_spelling, (scan_body, renderer_body))
+
+    def refuses(at, label, ops):
+        error = apply(client, at, label, [PLAIN, *ops], succeeds=False)
+        assert error["code"] in ("InvalidArguments", "ValidationFailed", "MissingDependency"), error
+
+    for label, candidate in (
+        ("frame-utf8-overlong", scan_body.replace("lead >= 194", "lead >= 192")),
+        ("frame-utf8-surrogate", scan_body.replace("first > 159", "first > 191")),
+        ("frame-utf8-short-window", scan_body.replace("extra > limit - cursor", "extra > limit")),
+    ):
+        assert candidate != scan_body
+        refuses(workspace, label, public_function(FRAMING, "utf8_scan", scan_signature, candidate))
+
+    workspace = apply(client, workspace, "shipped-framing-utf8", [
+        PLAIN, *public_function(FRAMING, "utf8_scan", scan_signature, scan_body),
+    ])
+    scan_pin = workspace["identities"]["utf8_scan"]
+    assert renderer_body.count(FRAMING_UTF8) == 1
+    refuses(workspace, "frame-json-archived-provider",
+            scoped_framing_function("render_json", renderer_signature, renderer_body))
+    renderer_body = renderer_body.replace(FRAMING_UTF8, scan_pin)
+    wrong = renderer_body.replace("0..=31", "0..=32")
+    assert wrong != renderer_body
+    refuses(workspace, "frame-json-wrong-control-range",
+            scoped_framing_function("render_json", renderer_signature, wrong))
+    workspace = apply(client, workspace, "shipped-framing-json", [
+        PLAIN, *scoped_framing_function("render_json", renderer_signature, renderer_body),
+    ])
+    verify(client, workspace)
+    published = publish(client, workspace)
+    graph = package_tables(client, FRAMING)
+    renderer_pin = workspace["identities"]["render_json"]
+    for historical_row, implementation in ((scan, scan_pin), (renderer, renderer_pin)):
+        stored = graph["functions"][implementation]
+        assert stored["canonicalTextVersion"] == 1 and "input" in stored["canonicalBody"]
+        for field in ("functionSignatureHash", "providedContractHash"):
+            assert stored[field] == historical_row[field]
+        assert digest("llmlang-semantic-ast/v1", stored["semanticBody"]) == stored["bodyHash"]
+        identity = {
+            "function_signature_hash": stored["functionSignatureHash"],
+            "body_hash": stored["bodyHash"],
+            "provided_contract_hash": stored["providedContractHash"],
+        }
+        if stored["arch"] or stored["os"]:
+            identity.update(arch=stored["arch"], os=stored["os"])
+        assert implementation == digest("llmlang-implementation/v2", identity)
+        print(f"{historical_row['implHash']} -> {implementation}, BodyHash {stored['bodyHash']}", flush=True)
+    stored = graph["functions"][renderer_pin]
+    assert [ref["qualified_interface"] for ref in stored["packageReferences"]] == [
+        "stdlib.to_vec", "stdlib.extend_from_slice", "stdlib.push_value",
+    ]
+    edges = {edge["calleeImplHash"] for edge in graph["verification_obligations"].values()
+             if edge["kind"] == "call_compatibility" and edge["callerImplHash"] == renderer_pin}
+    assert edges == {scan_pin}
+    return published
+
+
+def framing_utf8_oracle(work):
+    boundaries = (
+        "é", "ࠀ", "\ud7ff", "\ue000", "\uffff", "\U00010000", "\U0010ffff",
+        "𝄞漢🙂", "\0\b\t\n\f\r\"\\\x1f\u2028",
+    )
+    samples = [
+        b"", bytes(range(128)), b"\xe0\x9f\xbf", b"\xed\xa0\x80", b"\xf0\x8f\xbf\xbf",
+        b"\xf4\x90\x80\x80", b"\xf5\x80\x80\x80", b"\xf0\x90\x80", b"\xe2\x82",
+        b"first valid then \x80", b"\xe1x\x80",
+    ]
+    samples.extend(case.encode("utf-8") for case in boundaries)
+    samples.extend(bytes([value]) for value in range(256))
+    samples.extend(value.to_bytes(2, "big") for value in range(65536))
+    path = work / "framing-json-oracle.bin"
+    with path.open("wb") as output:
+        for sample in samples:
+            try:
+                encoded = json.dumps(sample.decode("utf-8"), ensure_ascii=False).encode("utf-8")
+            except UnicodeDecodeError:
+                encoded = b""
+            output.write(len(sample).to_bytes(2, "little"))
+            output.write(len(encoded).to_bytes(2, "little"))
+            output.write(sample)
+            output.write(encoded)
+    print(f"Independent UTF-8 / JSON oracle: {len(samples)} samples", flush=True)
+    return path
+
+
+def execute_framing_utf8(work, artifact, level, oracle):
+    scan, render = (artifact["exports"][f"{FRAMING}.{name}"] for name in ("utf8_scan", "render_json"))
+    run_native_witness(work, artifact, level, "framing-utf8-json", f"""
+fn main() {{
+    let mut cases: &[u8] = include_bytes!({json.dumps(str(oracle))});
+    while !cases.is_empty() {{
+        let size = u16::from_le_bytes([cases[0], cases[1]]) as usize;
+        let width = u16::from_le_bytes([cases[2], cases[3]]) as usize;
+        let input = &cases[4..4 + size];
+        let expected = &cases[4 + size..4 + size + width];
+        cases = &cases[4 + size + width..];
+        assert_eq!(llmlang_native::{scan}(input).unwrap(), width != 0, "{{input:?}}");
+        for prefix in [b"".as_slice(), &[0, 0xff, b'\\\\']] {{
+            let expected = if width == 0 {{ Vec::new() }} else {{ [prefix, expected].concat() }};
+            assert_eq!(llmlang_native::{render}(input, prefix).unwrap(), expected, "{{input:?}}");
+        }}
+    }}
+}}
+""")
+
+
 def execute_framing_decimal(work, artifact, level):
     symbol = artifact["exports"][f"{FRAMING}.emit_decimal"]
     run_native_witness(work, artifact, level, "framing-decimal-control", f"""
@@ -478,12 +605,14 @@ def exercise(server, stage0, work):
     oracle = inputs_and_expected()
     cases, _ = header_cases()
     catalog = "".join(sorted({row["functionSignatureHash"] for row in rows(COMPILER, "function_signatures")}))
-    with session(server, work / "author", "file") as client:
+    # The assembled publication can take longer than the default daemon shutdown budget.
+    with session(server, work / "author", "file", shutdown_timeout=60) as client:
         builtin, _, vector_specs, vector_pins = author_providers(client)
         stdlib = author_stdlib(client)
         compiler = author_compiler(client, stdlib, vector_specs)
         author_callers(client, stdlib, vector_specs, vector_pins)
-        framing = author_framing_decimal(client)
+        author_framing_decimal(client)
+        framing = author_framing_utf8(client)
         packages = (builtin, stdlib, compiler, framing)
         versions = {package["package_name"]: package["version_hash"] for package in packages}
         records = {name: package_tables(client, name)["functions"] for name in versions}
@@ -494,6 +623,7 @@ def exercise(server, stage0, work):
         })["build_inputs"] for name in targets for level in LEVELS}
     paths = [clean_git_package(work / package["package_name"], package) for package in packages]
     command_cases = command_oracle(work, oracle[3])
+    utf8_oracle = framing_utf8_oracle(work)
     archived_guard = historical(stage0, work, LEVELS, f"""
 pub fn command(input: &[u8], implementation: &[u8], contract: &[u8], signature: &[u8],
                links: &[u8], full: bool) -> Vec<u8> {{
@@ -501,7 +631,7 @@ pub fn command(input: &[u8], implementation: &[u8], contract: &[u8], signature: 
 }}
 """)
     for backend in ("file", "sqlite"):
-        with session(server, work / f"cold-{backend}", backend) as client:
+        with session(server, work / f"cold-{backend}", backend, shutdown_timeout=60) as client:
             assert client.call("inspect_spg", {})["packages"] == []
             for path in paths[2:]:
                 assert client.call("import_package", {"path": str(path)}, succeeds=False)["code"] == "MissingDependency"
@@ -521,6 +651,7 @@ pub fn command(input: &[u8], implementation: &[u8], contract: &[u8], signature: 
                 execute_stdlib(work, built[STDLIB], level)
                 execute_framing(work, built[FRAMING], level, cases)
                 execute_framing_decimal(work, built[FRAMING], level)
+                execute_framing_utf8(work, built[FRAMING], level, utf8_oracle)
                 check_search(work, built[FRAMING], level, backend, catalog)
                 artifact = built[COMPILER]
                 execute_offset_emitter(work, artifact, level)

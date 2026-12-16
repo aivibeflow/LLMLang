@@ -13,6 +13,7 @@ pub mod syscall_adapter;
 pub mod prefix_rewrite;
 pub(crate) mod source_rewrite;
 pub mod framing_decimal;
+pub mod framing_utf8;
 pub mod command_rewrite;
 pub mod command_dispatch;
 mod command_dispatch_rows;
