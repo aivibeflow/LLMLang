@@ -17,7 +17,7 @@ use super::{
 const READ_EMITTER: &str = "085319a7ec07a29227c9e628076f0a42bd3e182910a1d9c4c562fb846b3ee7b6";
 const COMPILER: &str = "bootstrap_rust_compiller";
 
-const PROJECTOR: &str = "3f6971a5ebc9e96b7cc94b585a44592ab9b6feea39e5c503915f3ecedaae50d5";
+pub(super) const PROJECTOR: &str = "3f6971a5ebc9e96b7cc94b585a44592ab9b6feea39e5c503915f3ecedaae50d5";
 const PROJECTOR_EDGES: [(&str, &str); 8] = [
     (
         LENGTH_FIELD,
@@ -77,7 +77,7 @@ impl VisitMut for HistoricalSizes {
     }
 }
 
-fn translate(source: &str) -> (proc_macro2::TokenStream, usize) {
+pub(super) fn translate(source: &str) -> (proc_macro2::TokenStream, usize) {
     let mut syntax = syn::parse_str::<syn::Block>(source).expect("historical body syntax");
     let mut sizes = HistoricalSizes::default();
     sizes.visit_block_mut(&mut syntax);

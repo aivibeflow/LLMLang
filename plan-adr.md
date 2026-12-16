@@ -327,7 +327,7 @@ do not block regeneration of current development packages.
 | 015 | Integrate BodyHash with the new typed canonical AST. Prevent valid BodyHash computation for arbitrary, unvalidated objects. | BodyHash is computed only from a valid canonical semantic AST. | DONE | BodyHash requires the validated canonical envelope and rejects arbitrary JSON, source payloads and malformed semantic nodes. [semantic_identity.rs](draft/src/library/semantic_identity.rs) `body_hash` [canonical_ast.rs](draft/src/library/canonical_ast.rs) `encode_body` | 014 | library/canonical_ast.rs, semantic_identity.rs, unified_imports.rs; frontend and identity tests |
 | 016 | Integrate the new ImplHash formula using FunctionSignatureHash, BodyHash, ProvidedContractHash and target scope. Preserve the ADR-050 rules for portable, partially restricted and target-specific functions. | Identical bodies with different target scopes have the same BodyHash but different ImplHash values. | DONE | Portable, architecture-only, OS-only and fully restricted scopes share one BodyHash and produce distinct ImplHash values with fixed signature and contract. [semantic_identity.rs](draft/src/library/semantic_identity.rs) `canonical_scalar_and_target_scope_vectors` [graph.rs](draft/build/library/tests/graph.rs) `a_binding_cannot_widen_or_contradict_a_unified_function_scope` | 015 | library/canonical_ast.rs, semantic_identity.rs, unified_imports.rs; frontend and identity tests |
 | 017 | Create fixed canonical hash test vectors for ASTs, BodyHash and ImplHash. Cover name normalization, scope, shadowing, capture, semantic references, foreign declarations, ownership and target scopes. | The hash vectors are reproducible across platforms, field orders and Toolchain runs. | DONE | The same 11 persisted records and three capture vectors agree across Rust and two Python versions, reversed field orders and both registered target profiles. Both toolchains ran on Linux. [unified_vectors.rs](draft/build/library/tests/support/unified_vectors.rs) [check_unified_vectors.py](tools/check_unified_vectors.py) | 016 | library/canonical_ast.rs, semantic_identity.rs, unified_imports.rs; frontend and identity tests |
-| 018 | Check semantic equivalence between the old frontend representation and the new canonical AST on existing programs. | All supported programs pass without any detected change in semantics. | PARTIAL | The [bootstrap field reader](#bootstrap-length-field-reader-and-ordered-byte-dispatch-018-128-149-150) matches historical emission, active source and an independent hash. Of 684 bodies, 527 agree, 134 lack a comparison and 23 are unsupported by the historical frontend. Ten declarations require separate ABI evidence. [simd_projection.rs](draft/src/server/simd_projection.rs) [stdlib_projection.rs](draft/src/server/stdlib_projection.rs) [package_equivalence_snapshot.json](draft/build/server/tests/fixtures/package_equivalence_snapshot.json) | 017 | library/canonical_ast.rs, semantic_identity.rs, unified_imports.rs; frontend and identity tests |
+| 018 | Check semantic equivalence between the old frontend representation and the new canonical AST on existing programs. | All supported programs pass without any detected change in semantics. | PARTIAL | The [offset and span projection closure](#offset-and-span-projection-closure-018) compares two additional shipped compiler dependencies by their original call keys. Of 684 bodies, 529 agree, 132 lack a comparison and 23 are unsupported by the historical frontend. Ten declarations require separate ABI evidence. [simd_projection.rs](draft/src/server/simd_projection.rs) [stdlib_projection.rs](draft/src/server/stdlib_projection.rs) [package_equivalence_snapshot.json](draft/build/server/tests/fixtures/package_equivalence_snapshot.json) | 017 | library/canonical_ast.rs, semantic_identity.rs, unified_imports.rs; frontend and identity tests |
 | 019 | **ADR-075.** Inventory every existing SPG object type involved in package publication. Define the complete set of semantic roots and the rules for selected object membership. Account separately for internal functions, structures, constants, static variables, contracts, exports and lifecycle roots. | The membership specification omits no semantically significant objects. | DONE | The [membership inventory](plan-adr.md#publication-membership-inventory-019) covers all 17 tables, five explicit root kinds, callback and lifecycle roles and exclusions. U035, U045 and U057 track implementation gaps. [selected_manifest.rs](draft/src/library/selected_manifest.rs) [graph_membership.rs](draft/src/library/graph_membership.rs) [publication.rs](draft/src/server/publication.rs) | 005,006 | library/selected_manifest.rs, graph.rs, graph_membership.rs; server/publication.rs; catalog/publication design |
 | 020 | Specify the canonical representation of SelectedManifest. Define the exact fields and keys for each record type, sorting, identical-duplicate removal, conflict handling and exclusion of derived fields. | SelectedManifest has a strict versioned schema and does not rely on arbitrary JSON objects. | DONE | The typed v1 schema sorts entries, collapses identical duplicates, rejects conflicting keys and excludes provider pins and the enclosing version from the digest. [selected_manifest.rs](draft/src/library/selected_manifest.rs) `SelectedManifest` [graph_membership.rs](draft/src/library/graph_membership.rs) `validate_membership_closure` | 019 | library/selected_manifest.rs, graph_membership.rs, graph.rs; server/publication.rs; catalog/publication design |
 | 021 | Specify the inputs of VersionHash, Content Hash, BodyHash, ImplHash, build receipts and verification contexts. Preserve historical formulas. | A table of identity dependencies is saved. Cycles and self-reference are excluded. | DONE | The [identity table](#identity-dependencies-021) separates semantic identities, exact build inputs and the premises of each proof. [Profile](draft/adr/implementation-073-075-unified-profile.md) | 020 | library/selected_manifest.rs, graph.rs; catalog/publication design |
@@ -1014,8 +1014,8 @@ also retains the three complete five-byte frame fragments, including
 the four guarded reads and their order. The independent encoding of
 the full projector agrees on BodyHash
 `ff5fa6cedba43252e8e9256ded1e040798970635391f6559eb2026ef3920a63a`.
-The inventory records this as a candidate comparison. Of 684 bodies, 527
-have full comparisons, 134 await comparison and 23 have separate
+The inventory records this as a candidate comparison. Of 684 bodies, 529
+have full comparisons, 132 await comparison and 23 have separate
 historical reader refusals.
 
 The original scanner `5dad9395…` used by this callee now
@@ -1177,6 +1177,47 @@ position. The archive and active read emitters derived from `085319a7…`
 use distinct literal spellings for their input grammar (`Usize` and
 `USize`). That row has no full-body equivalence result here. The 23
 historical proof-reader refusals retain their separate status.
+
+#### Offset and span projection closure (018)
+
+The shipped row projector `3f6971a5…` directly calls the offset emitter
+`e9b8e772…` and the span link emitter `b4baed71…`. The
+[comparison](draft/src/server/bootstrap_projector_equivalence.rs) checks
+the original contracts, scopes, signatures and complete historical call
+keys. It reverses the specific Rust lowering for shared slices,
+exclusive vector append and pinned direct calls before independently
+projecting the full emitted and archived named bodies. Both comparisons
+agree with their original exact references. A separate typed mapping
+recomputes the active BodyHashes `8a45544d…` and `a2bcbb51…` for the
+published implementations `b8d905f9…` and `c9ec9c11…` with their active
+pins. The original-key equality does not assert equality after repinning.
+
+The [cold process replay](draft/build/server/tests/unified_stdlib_vector_e2e.py)
+runs the historical and active projector on the archived offset and
+span inputs. Its independent oracle checks the complete 79-byte offset
+result. For the span input it checks the emitted Rust against historical
+emission, links the exact scalar providers and verifies 1,029 executions
+per store and optimization level against the expected results. Changed
+link keys, a wrong row pin and truncated input refuse. The active
+projector restores with File and SQLite and executes at O0 and O3.
+The span input remains an archived payload with historical pins.
+
+The three bootstrap packages contain 92 rows. After these two
+comparisons, 67 rows remain outside exact U018 equality. The
+[coverage inventory](draft/build/server/tests/fixtures/package_equivalence_snapshot.json)
+records each row. Run `python3 tools/check_unified_coverage.py --bootstrap-gaps`
+from the repository root for the first-diagnostic counts and the
+candidate-only projections.
+
+| Package | Open | First comparison barriers |
+| --- | ---: | --- |
+| `bootstrap_rust_compiller` | 17 | Sixteen comparison gaps include four callee signatures, four unsupported expressions, three binding shapes, one loop pattern, one range start, one type annotation, one match form and the candidate-only projector. One historical reader refusal `55968948…` is separate. |
+| `bootstrap_spg_framing` | 46 | Fourteen callee signatures, sixteen unsupported expressions, four discarded statements, two operators and two match forms. Eight other stops are a qualified call, a type annotation, a missing provider, a counted loop, a byte pattern, an exclusive view, a mixed-type array and one candidate-only projection. |
+| `bootstrap_scalar_stdio` | 4 | Explicit callable safety is the first comparison stop for all four. The exact active `stdlib.io` resource imports and Linux admission remain open downstream. |
+
+The compiler's edition-specific read emitter `085319a7…` remains open
+for exact comparison, as does the literal-dependent launcher rewrite
+`460809f3…`. This closure does not self-rebuild the unified compiler.
 
 #### Projector size-spelling boundary (149)
 

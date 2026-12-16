@@ -88,6 +88,8 @@ mod bootstrap_direct;
 #[cfg(test)]
 mod bootstrap_rewrite_equivalence;
 #[cfg(test)]
+mod bootstrap_projector_equivalence;
+#[cfg(test)]
 mod bootstrap_tokens;
 #[cfg(test)]
 mod balance_projection;

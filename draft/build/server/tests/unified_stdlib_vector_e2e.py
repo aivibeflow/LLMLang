@@ -9,7 +9,8 @@ import re
 import subprocess
 from tempfile import TemporaryDirectory
 
-from bootstrap_project_subcommands_e2e import CAPACITY, CAPACITY_LSX, emit_compiler
+from bootstrap_project_subcommands_e2e import CAPACITY, CAPACITY_LSX, OFFSET as FRAME_OFFSET, emit_compiler
+from bootstrap_spg_framing_e2e import field_bytes
 from bootstrap_offset_reference import offset_hash
 from bootstrap_read_reference import TABLE, quoted_hash, read_hash
 from bootstrap_u149_repin_e2e import run_bound_queries
@@ -152,6 +153,7 @@ def author_offset_emitter(client, prefix_pin):
 READ = "085319a7ec07a29227c9e628076f0a42bd3e182910a1d9c4c562fb846b3ee7b6"
 SIZE_READER = "bootstrap_size_boundary"
 SIGNED_READ = "c9a88278ef7f90135613ec97fd04e9b72b4a1e0fa30ca75d4006778351fa150c"
+FRAME_SPAN = "5719c493aed854c2dff5b4cdd11f541cdacd00f8639f7f709dac159558f0f274"
 
 
 def assert_size_row(row, evidence):
@@ -678,6 +680,8 @@ def exercise(server, work, stage0=None, size_boundary=None):
                 execute_source_rewrites(work, prefix_built, level, historical.get(level))
                 execute_link_emitters(work, prefix_built, level)
                 execute_row_projector(work, prefix_built, level)
+                if stage0 is not None:
+                    execute_projector_cluster(work, prefix_built, level, historical[level])
                 if size_boundary:
                     execute_read_size_boundary(work, prefix_built, level, historical[level], signed_row)
                     signed_build = client.call("build_package", {
@@ -946,8 +950,12 @@ def compile_historical_routes(work, emitted, level):
     wrappers += f"""
 pub fn emit_read(input: &[u8]) -> Vec<u8> {{ llmlang_source_{READ}(input) }}
 pub fn signed_read(input: &[u8], offset: i32) -> i32 {{ llmlang_source_{SIGNED_READ}(input, offset) }}
+pub fn frame_offset(index: i32) -> Option<i32> {{ llmlang_source_{FRAME_OFFSET}(index).ok() }}
+pub fn project_row(input: &[u8], implementation: &[u8], contract: &[u8], signature: &[u8], mode: u8, links: &[u8]) -> Vec<u8> {{
+    llmlang_source_{PROJECTOR}(input, implementation, contract, signature, mode, links)
+}}
 pub fn row_projector(input: &[u8], implementation: &[u8], contract: &[u8], signature: &[u8]) -> Vec<u8> {{
-    llmlang_source_{PROJECTOR}(input, implementation, contract, signature, 0, b"")
+    project_row(input, implementation, contract, signature, 0, b"")
 }}
 """
     source.write_bytes(emitted + b"\n" + wrappers.encode())
@@ -1184,6 +1192,89 @@ fn main() {
     }
     function = re.sub(r"\b[A-Z_]+\b", lambda match: replacements.get(match[0], match[0]), function)
     run_native_witness(work, artifact, level, "projector", function)
+
+
+def execute_projector_cluster(work, artifact, level, historical):
+    signatures = {row["functionSignatureHash"]: row["functionSignatureContent"] for row in json.loads(
+        (DRAFT / "packages" / COMPILER / "function_signatures.json").read_bytes()
+    )}
+    def row_frame(row):
+        pin, contract, signature = (row[k].encode() for k in ("implHash", "providedContractHash", "functionSignatureHash"))
+        assert (row["arch"], row["os"]) == ("", "")
+        return field_bytes([pin, row["canonicalBody"].encode(), contract, signature, b"", b"", signature,
+                            signatures[row["functionSignatureHash"]].encode()])
+
+    stride, read, span = (historical_row(pin) for pin in (FRAME_OFFSET, SIGNED_READ, FRAME_SPAN))
+    contract = span["providedContractHash"]
+    assert stride["providedContractHash"] == read["providedContractHash"] == contract
+    assert span["canonicalBody"].count(FRAME_OFFSET) == 1
+    assert span["canonicalBody"].count(SIGNED_READ) == 2
+    assert span["canonicalBody"].count(contract) == 3
+    links = (FRAME_OFFSET + contract + SIGNED_READ + contract).encode()
+    offset_name = f"pinned_{FRAME_OFFSET}_{contract}"
+    read_name = f"pinned_{SIGNED_READ}_{contract}"
+    # The stride's two guards, three constants and final checked operations.
+    expected_offset = bytes.fromhex(
+        "4c535801 7000000000 6300000000 3c00010000 6202060000 63ffffffff "
+        "7204000000 63000000ff 3c06000000 62070b0000 63ffffffff 7209000000 "
+        "6300000004 6300000005 2a000c0000 2b0b0d0000"
+    )
+    join_source = work / f"projected_span_{level}.rs"
+    project = artifact["exports"][f"{COMPILER}.row_projector"]
+    run_native_witness(work, artifact, level, "projector-cluster", f"""
+fn main() {{
+    let contract = &{list(contract.encode())};
+    let offset = &{list(row_frame(stride))};
+    let stride = &{list(FRAME_OFFSET.encode())};
+    let stride_signature = &{list(stride["functionSignatureHash"].encode())};
+    let expected = &{list(expected_offset)};
+    let active = |row: &[u8], pin: &[u8], signature: &[u8], mode, links: &[u8]| {{
+        llmlang_native::{project}(row, pin, contract, signature, mode, links).unwrap()
+    }};
+    let archived = |row: &[u8], pin: &[u8], signature: &[u8], mode, links: &[u8]| {{
+        llmlang_historical::project_row(row, pin, contract, signature, mode, links)
+    }};
+    assert_eq!(archived(offset, stride, stride_signature, 0, b""), *expected);
+    assert_eq!(active(offset, stride, stride_signature, 0, b""), *expected);
+    assert!(active(&offset[..offset.len() - 1], stride, stride_signature, 0, b"").is_empty());
+
+    let source = &{list(row_frame(span))};
+    let span = &{list(FRAME_SPAN.encode())};
+    let span_signature = &{list(span["functionSignatureHash"].encode())};
+    let links = &{list(links)};
+    let new = active(source, span, span_signature, 1, links);
+    assert!(!new.is_empty());
+    assert_eq!(archived(source, span, span_signature, 1, links), new);
+    for index in [0, 64, 128, 192] {{
+        let mut wrong = *links;
+        wrong[index] = if wrong[index] == b'0' {{ b'1' }} else {{ b'0' }};
+        assert!(archived(source, span, span_signature, 1, &wrong).is_empty());
+        assert!(active(source, span, span_signature, 1, &wrong).is_empty());
+    }}
+    assert!(active(source, stride, span_signature, 1, links).is_empty());
+    std::fs::write({json.dumps(str(join_source))}, new).unwrap();
+}}
+""", historical=historical)
+    # Execute the actual generated span body with the two archived providers
+    # named by its shipped source. They are payload pins, not active imports.
+    run_native_witness(work, artifact, level, "projected-span", join_source.read_text() + f"""
+fn {offset_name}(index: i32) -> Option<i32> {{ llmlang_historical::frame_offset(index) }}
+fn {read_name}(input: &[u8], offset: i32) -> Option<i32> {{ Some(llmlang_historical::signed_read(input, offset)) }}
+fn main() {{
+    let bytes = [0; 1285];
+    for count in 1..=256 {{
+        let expected_end = 4 + 5 * count as usize;
+        for length in [0, expected_end - 1, expected_end, expected_end + 1] {{
+            let expected = i32::from(length == expected_end);
+            assert_eq!(scalar(&bytes[..length], count), Some(expected));
+        }}
+    }}
+    for count in [i32::MIN, -1, 0, 257, i32::MAX] {{
+        assert_eq!(scalar(&bytes, count), Some(0));
+    }}
+}}
+""", historical=historical)
+    print(f"Exact offset and span ran through both projectors at O{level}, 1029 linked span cases", flush=True)
 
 
 def execute_read_size_boundary(work, artifact, level, historical, signed_row):
