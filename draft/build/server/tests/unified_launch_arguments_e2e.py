@@ -7,11 +7,14 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 from active_linux_io_boundary_e2e import LINUX_IO
+from bootstrap_decimal_reference import binding, compare, guard, integer, return_value
+from bootstrap_length_reference import fingerprint
 from bootstrap_u149_repin_e2e import run_bound_queries
 from unified_cycle_e2e import publish, verify
 from unified_duplicates_e2e import create, session
 from unified_size_spelling_e2e import apply, digest, public_function
 from unified_stdlib_byte_sequence_e2e import clean_git_package
+from unified_stdlib_vector_e2e import run_native_witness
 
 
 PACKAGE = "startup_dispatch"
@@ -120,6 +123,174 @@ def exact_mode_dispatch(package):
         cases.append((modified, 11 if offset == 1 else 1))
     cases.append(([b"project-validator-projector", *exact_pins], 10))
     return "{ " + mode + " " + preflight + " return mode as I32; }", cases, source
+
+
+def check_file_resource_dependencies(launcher):
+    stdlib = launcher.parent / "stdlib"
+    syscalls = launcher.parent / "syscalls"
+    if not (syscalls / "contract_rules.json").exists():
+        raise AssertionError("stock frame evidence requires the exact adjacent syscalls package")
+    functions = {row["implHash"]: row for row in json.loads((stdlib / "functions.json").read_text())}
+    rules = json.loads((syscalls / "contract_rules.json").read_text())
+    boundaries = {rule["predicate"]["syscallBoundary"]["entry"]["recorded"]["syscall"]:
+                  (rule["contractHash"], rule["predicate"]["syscallBoundary"])
+                  for rule in rules if "recorded" in rule["predicate"].get("syscallBoundary", {}).get("entry", {})}
+    fcntl_hash, fcntl = boundaries["fcntl"]
+    close_hash, close = boundaries["close"]
+    assert fcntl_hash == "afe38c12c55ab7b2e28a13d8dff242329c55aa5295c4d2c31704a9660c4a483a"
+    assert close_hash == "83e947b82534fa4e8700e0efc081f956d5aee0d3d39795dc4da274a0d5a165e3"
+    assert fcntl["implementationHash"] == "c930fee5b24eff685fac413254799c9a87339c1d349b5158a92ec136194830ed"
+    assert close["implementationHash"] == "f110cded299a0c02ce07b3155baa9b8967a466786208f8aa0d16841fbf6b1fdd"
+    fcntl_row = fcntl["entry"]["recorded"]
+    close_row = close["entry"]["recorded"]
+    assert (fcntl_row["number"], close_row["number"]) == (72, 3)
+    assert "control_descriptor" in fcntl_row["effects"] and "may_close_descriptor" in close_row["effects"]
+    assert close_row["outcome"] == {"kind": "value_range", "minSuccess": "0", "maxSuccess": "0",
+                                    "meaning": "status", "canFail": True}
+    commands = {name: value for group in fcntl_row["outcome"]["groups"]
+                for name, value in group["commands"].items()}
+    assert commands["F_DUPFD_CLOEXEC"] == 1030 and commands["F_GETFL"] == 3
+
+    for name, fd in (("stdin", 0), ("stdout", 1)):
+        source = "".join(functions[LINUX_IO[name]]["canonicalBody"].split())
+        assert f"syscalls::fcntl({fd}u32,1030u32,3u64)" in source
+        assert "syscalls::fcntl(resource::get(&stream)asU32,3u32,0u64)" in source
+        assert source.index("resource::acquire(") < source.index("letflags=") < source.index("Ok(stream)}")
+        assert "ifflags<0i64" in source and "letmode=flags&3i64" in source
+        assert f"flags&0x200000i64!=0i64||(mode!={fd}i64&&mode!=2i64)" in source
+    cleanup = functions["c5a8150dd3cedc57b118bd05ccf800ddfbe32a73f5aff0b76f18ae68eb35d7ac"]["canonicalBody"]
+    assert "".join(cleanup.split()) == "{let_=resource::release(self,|fd|unsafe{syscalls::close(fd)});}"
+    print("Exact historical File path uses F_DUPFD_CLOEXEC, F_GETFL and close")
+
+
+def check_stock_frame_receive(server, work, launcher):
+    check_file_resource_dependencies(launcher)
+    compiler = {row["implHash"]: row for row in json.loads((launcher / "functions.json").read_text())}
+    row = compiler[RUN_FRAME]
+    original = row["canonicalBody"]
+    source = re.sub(r"\bUsize\b", "USize", original)
+    assert source != original and row["providedContractHash"] == EMPTY_CONTRACT
+    cases = [
+        ("exact", source, "exact stdlib version pin"),
+        ("old-spelling", original, "exact owned file, bounded buffer and shared prefix"),
+        ("wrong-capacity", source.replace("let limit: USize = 1285", "let limit: USize = 1286"),
+         "exact owned file, bounded buffer and shared prefix"),
+        ("wrong-prefix", re.sub(r"buffer\s*\[\s*\.\.\s*used\s*\]", "buffer[..limit]", source),
+         "exact owned file, bounded buffer and shared prefix"),
+        ("shared-input", re.sub(r"&\s*mut input", "&input", source),
+         "preserve exclusive bounds, progress and outcome order"),
+        ("wrong-advance", source.replace("used += count", "used += 1 + count"),
+         "preserve exclusive bounds, progress and outcome order"),
+        ("retry-becomes-break", source.replace("Interrupted) => continue", "Interrupted) => break"),
+         "preserve exclusive bounds, progress and outcome order"),
+        ("short-header", source.replace("used < 5", "used < 4"),
+         "preserve the ordered header and both bounded record windows"),
+        ("wrong-window", source.replace("used - split < 9", "used - split < 8"),
+         "preserve the ordered header and both bounded record windows"),
+        ("write-wrong-result", source.replace("Ok (()) => 0", "Ok (()) => 2"),
+         "preserve its exclusive file and both exit outcomes"),
+        ("write-shared-file", re.sub(r"&\s*mut stdout", "&stdout", source),
+         "preserve its exclusive file and both exit outcomes"),
+    ]
+    for backend in ("file", "sqlite"):
+        with session(server, work / backend, backend) as client:
+            assert client.call("inspect_spg", {})["packages"] == []
+            workspace = create(client, "bootstrap_rust_compiller")
+            for name, text, boundary in cases:
+                assert name == "exact" or text != source, name
+                error = apply(client, workspace, name, [
+                    {"op": "put_contract", "id": "plain", "rules": []},
+                    {"op": "put_function", "id": "run_frame", "signature": "() -> U8",
+                     "canonical_body": text, "provided_contract": {"local": "plain"},
+                     "arch": "x86_64", "os": "linux"},
+                ], succeeds=False)
+                assert boundary in error["message"], (name, error)
+            current = client.call("inspect_workspace", {"workspace_id": workspace["workspace_id"]})
+            assert current["revision"] == workspace["revision"] and not current["exports"]
+    print(f"Exact stock receive {RUN_FRAME}: {len(cases)} authoring conditions per cold backend")
+
+
+def check_frame_scalar_dependencies(server, work, launcher):
+    rows = {row["implHash"]: row for row in json.loads((launcher / "functions.json").read_text())}
+    signatures = {row["functionSignatureHash"]: row["functionSignatureContent"]
+                  for row in json.loads((launcher / "function_signatures.json").read_text())}
+
+    def number(value):
+        return integer(value, "i32")
+
+    def checked(operator, left, right):
+        return {"kind": "checked_arithmetic", "operator": operator, "left": left, "right": right}
+
+    index, limit = binding(0), binding(1)
+    failed = return_value(number(-1))
+    expectations = {
+        "bounded_capacity": (
+            "5209a0ce2db345ef13c44c84f1e1237b682b60036da2162b67f29a4a9338be90",
+            fingerprint(["i32", "i32"], "i32", guard(compare("less", limit, index), return_value(number(0))),
+                        return_value(number(1))),
+        ),
+        "stride_offset": (
+            "40241c204762e55e99cf2df233668edabb2bb669f8d7d4f87aa52c7fdc827139",
+            fingerprint(["i32"], "i32", guard(compare("less", index, number(0)), failed),
+                        guard(compare("less", number(255), index), failed),
+                        return_value(checked("add", number(4), checked("multiply", index, number(5))))),
+        ),
+    }
+    name = "frame_scalar_prerequisites"
+    with session(server, work / "author") as client:
+        workspace = create(client, name)
+        changes = [{"op": "put_contract", "id": "plain", "rules": []}]
+        for leaf, (pin, _) in expectations.items():
+            row = rows[pin]
+            assert row["providedContractHash"] == EMPTY_CONTRACT and not row["arch"] and not row["os"]
+            changes.extend(public_function(name, leaf, signatures[row["functionSignatureHash"]], row["canonicalBody"]))
+        staged = apply(client, workspace, "frame-scalar-prerequisites", changes)
+        verify(client, staged)
+        package = publish(client, staged)
+        table_rows = client.call("inspect_spg", {"package_name": name, "mode": "raw"})["tables"]["functions"]
+        for leaf, (_, expected) in expectations.items():
+            row = table_rows[staged["identities"][leaf]]
+            assert row["canonicalTextVersion"] == 1 and row["bodyHash"] == expected, (leaf, row, expected)
+            assert row["providedContractHash"] == EMPTY_CONTRACT
+        offset_row = rows[expectations["stride_offset"][0]]
+        changed = offset_row["canonicalBody"].replace("* 5_i32", "* 6_i32")
+        assert changed != offset_row["canonicalBody"]
+        changed_workspace = create(client, "changed_frame_stride")
+        changed_staged = apply(client, changed_workspace, "changed-stride", [
+            changes[0],
+            *public_function("changed_frame_stride", "stride_offset",
+                             signatures[offset_row["functionSignatureHash"]], changed),
+        ])
+        changed_graph = client.call("inspect_spg", {"workspace_id": changed_workspace["workspace_id"],
+                                                   "mode": "raw"})["tables"]["functions"]
+        assert changed_graph[changed_staged["identities"]["stride_offset"]]["bodyHash"] != expectations["stride_offset"][1]
+        build = {"package_name": name, "target": "linux-x86_64"}
+        receipts = {level: client.call("build_package", {**build, "optimize": bool(level)})["build_inputs"]
+                    for level in (0, 3)}
+
+    for backend in ("file", "sqlite"):
+        restored = clean_git_package(work / backend, package)
+        with session(server, work / f"cold-{backend}", backend) as client:
+            assert client.call("inspect_spg", {})["packages"] == []
+            assert client.call("import_package", {"path": str(restored)})["version_hash"] == package["version_hash"]
+            for level, receipt in receipts.items():
+                artifact = client.call("build_package", {**build, "optimize": bool(level),
+                                                         "expected_build_inputs": receipt})
+                capacity, stride = (artifact["exports"][f"{name}.{leaf}"] for leaf in expectations)
+                run_native_witness(work, artifact, level, f"{backend}_frame_scalars", f"""
+fn main() {{
+    for length in [i32::MIN, -1, 0, 9, 1284, 1285, i32::MAX] {{
+        for capacity in [i32::MIN, 0, 9, 1284, i32::MAX] {{
+            assert_eq!(llmlang_native::{capacity}(length, capacity).unwrap(), i32::from(length <= capacity));
+        }}
+    }}
+    for index in [i32::MIN, -1, 256, i32::MAX].into_iter().chain(0..=255) {{
+        let expected = if (0..=255).contains(&index) {{ 4 + 5 * index }} else {{ -1 }};
+        assert_eq!(llmlang_native::{stride}(index).unwrap(), expected);
+    }}
+}}
+""")
+    print(f"Exact frame scalar prerequisites {package['version_hash']}: {expectations}; 295 cases per build")
 
 
 def verify_frame_windows(source):
@@ -301,6 +472,14 @@ if __name__ == "__main__":
     parser.add_argument("server", type=Path)
     parser.add_argument("--launcher-package", type=Path)
     parser.add_argument("--frame-control", action="store_true")
+    parser.add_argument("--stock-receive", action="store_true")
     args = parser.parse_args()
     with TemporaryDirectory(prefix="llmlang-launch-arguments-") as directory:
-        print(json.dumps(exercise(args.server.resolve(strict=True), Path(directory), args.launcher_package, args.frame_control), sort_keys=True))
+        if args.stock_receive:
+            if args.launcher_package is None:
+                parser.error("--stock-receive requires --launcher-package")
+            server = args.server.resolve(strict=True)
+            check_stock_frame_receive(server, Path(directory) / "receive", args.launcher_package)
+            check_frame_scalar_dependencies(server, Path(directory) / "prerequisites", args.launcher_package)
+        else:
+            print(json.dumps(exercise(args.server.resolve(strict=True), Path(directory), args.launcher_package, args.frame_control), sort_keys=True))

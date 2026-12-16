@@ -1,0 +1,364 @@
+//! Authoring checks for the compiler's framed input and output path.
+use super::{changes, invalid, launch_arguments, native, validation, Package, Result};
+use llmlang_spg::canonical_ast::PackageCall;
+use llmlang_spg::structure::{receiver_type, ReceiverMode};
+use quote::ToTokens;
+use serde_json::Value;
+use syn::{parse_quote, Block, Expr, Ident, Pat, Stmt};
+
+fn path_is(expression: &Expr, name: &str) -> bool {
+    matches!(expression, Expr::Path(path) if path.qself.is_none()
+        && path.path.leading_colon.is_none() && native::call_spelling(&path.path) == name)
+}
+
+fn initializer(statement: &Stmt) -> Option<(&Pat, &Expr)> {
+    let Stmt::Local(local) = statement else {
+        return None;
+    };
+    let init = local.init.as_ref()?;
+    init.diverge.is_none().then_some((&local.pat, &init.expr))
+}
+
+fn binding(pattern: &Pat) -> Option<&Ident> {
+    match pattern {
+        Pat::Ident(binding) if binding.by_ref.is_none() && binding.subpat.is_none() => {
+            Some(&binding.ident)
+        }
+        Pat::Type(annotation) => binding(&annotation.pat),
+        _ => None,
+    }
+}
+
+fn same_statement(actual: &Stmt, expected: Stmt) -> bool {
+    actual.to_token_stream().to_string() == expected.to_token_stream().to_string()
+}
+
+fn is_stdin_acquisition(statement: &Stmt) -> bool {
+    matches!(initializer(statement), Some((_, Expr::Match(matched)))
+        if matches!(matched.expr.as_ref(), Expr::Call(call) if path_is(&call.func, "stdlib::io::stdin")))
+}
+
+fn local_name(statement: &Stmt) -> Result<&Ident> {
+    initializer(statement)
+        .and_then(|(pattern, _)| binding(pattern))
+        .ok_or_else(|| validation("frame receive requires a named local"))
+}
+
+fn acquisition_binding(statement: &Stmt) -> Result<&Ident> {
+    let Some((_, Expr::Match(matched))) = initializer(statement) else {
+        return Err(validation("frame acquisition requires an owned outcome"));
+    };
+    let Some(Pat::TupleStruct(success)) = matched.arms.first().map(|arm| &arm.pat) else {
+        return Err(validation(
+            "frame acquisition requires its successful owner binding",
+        ));
+    };
+    success
+        .elems
+        .first()
+        .and_then(binding)
+        .ok_or_else(|| validation("frame acquisition requires a named successful owner"))
+}
+
+fn check_frame_windows(statements: &[Stmt]) -> Result<()> {
+    let [_, _, _, used, _, view, fallback, output, ..] = statements else {
+        return Err(validation("incomplete frame window dispatch"));
+    };
+    let used = local_name(used)?;
+    let bytes = local_name(view)?;
+    let fallback_name = local_name(fallback)?;
+    let Some((_, Expr::If(dispatch))) = initializer(output) else {
+        return Err(validation(
+            "frame dispatch requires a value from either input format",
+        ));
+    };
+    let [short, split, bounds, helper, caller, tags, arity, ..] =
+        dispatch.then_branch.stmts.as_slice()
+    else {
+        return Err(validation("incomplete two-record frame branch"));
+    };
+    let end = local_name(split)?;
+    let helper_name = local_name(helper)?;
+    let caller_name = local_name(caller)?;
+    let arity_name = local_name(arity)?;
+    let condition: Expr = parse_quote!(
+        #used >= 3 && #bytes[0] == b'L' && #bytes[1] == b'S' && #bytes[2] == b'C'
+    );
+    if dispatch.cond.to_token_stream().to_string() != condition.to_token_stream().to_string()
+        || dispatch.else_branch.is_none()
+        || !same_statement(fallback, parse_quote!(let #fallback_name = 255_u8;))
+        || !same_statement(short, parse_quote!(if #used < 5 { return 1; }))
+        || !same_statement(
+            split,
+            parse_quote! {
+                let #end = 5 + (#bytes[3] as USize) * 256 + (#bytes[4] as USize);
+            },
+        )
+        || !same_statement(
+            bounds,
+            parse_quote! {
+                if #end < 14 || #end > #used || #used - #end < 9 { return 1; }
+            },
+        )
+        || !same_statement(helper, parse_quote!(let #helper_name = &#bytes[5..#end];))
+        || !same_statement(caller, parse_quote!(let #caller_name = &#bytes[#end..];))
+        || !same_statement(
+            tags,
+            parse_quote! {
+                if #helper_name[2] != b'W' || #caller_name[2] != b'W' { return 1; }
+            },
+        )
+        || !same_statement(arity, parse_quote!(let #arity_name = #helper_name[3];))
+        || [
+            used,
+            bytes,
+            fallback_name,
+            end,
+            helper_name,
+            caller_name,
+            arity_name,
+        ]
+        .into_iter()
+        .collect::<std::collections::BTreeSet<_>>()
+        .len()
+            != 7
+    {
+        return Err(validation(
+            "frame dispatch must preserve the ordered header and both bounded record windows",
+        ));
+    }
+    Ok(())
+}
+
+fn check_send(statements: &[Stmt]) -> Result<()> {
+    let [.., result, nonempty, stdout, write] = statements else {
+        return Err(validation("incomplete frame output body"));
+    };
+    let stdout_name = local_name(stdout)?;
+    let file = acquisition_binding(stdout)?;
+    let Some((pattern, _)) = initializer(result) else {
+        return Err(validation("frame write requires the selected owned output"));
+    };
+    let output =
+        binding(pattern).ok_or_else(|| validation("frame write requires a named output"))?;
+    if output == stdout_name
+        || !same_statement(
+            nonempty,
+            parse_quote! {
+                if slice::len(&#output[..]) == 0 { return 1; }
+            },
+        )
+        || !same_statement(
+            stdout,
+            parse_quote! {
+                let mut #stdout_name = match stdlib::io::stdout() { Ok(#file) => #file, Err(_) => return 2, };
+            },
+        )
+        || !same_statement(
+            write,
+            parse_quote! {
+                match stdlib::io::write_all(&mut #stdout_name, &#output[..]) { Ok(()) => 0, Err(_) => 2, }
+            },
+        )
+    {
+        return Err(validation(
+            "frame write must preserve its exclusive file and both exit outcomes",
+        ));
+    }
+    Ok(())
+}
+
+fn receive_loop(statements: &[Stmt]) -> Result<[String; 2]> {
+    let [stdin, buffer, limit, used, read, view, ..] = statements else {
+        return Err(validation("incomplete frame receive body"));
+    };
+    let owner = local_name(stdin)?;
+    let file = acquisition_binding(stdin)?;
+    let buffer_name = local_name(buffer)?;
+    let limit_name = local_name(limit)?;
+    let used_name = local_name(used)?;
+    let view_name = local_name(view)?;
+    // The owner can only be exclusively borrowed by read. Full capacity
+    // exits before the next read; EOF is the only edge reaching the view.
+    if !same_statement(
+        stdin,
+        parse_quote! {
+            let mut #owner = match stdlib::io::stdin() { Ok(#file) => #file, Err(_) => return 2, };
+        },
+    ) || !same_statement(buffer, parse_quote!(let mut #buffer_name = [0_u8; 1285];))
+        || !same_statement(limit, parse_quote!(let #limit_name: USize = 1285;))
+        || !same_statement(used, parse_quote!(let mut #used_name: USize = 0;))
+        || !same_statement(
+            view,
+            parse_quote!(let #view_name = &#buffer_name[..#used_name];),
+        )
+        || [owner, buffer_name, limit_name, used_name, view_name]
+            .into_iter()
+            .collect::<std::collections::BTreeSet<_>>()
+            .len()
+            != 5
+    {
+        return Err(validation(
+            "frame receive requires the exact owned file, bounded buffer and shared prefix",
+        ));
+    }
+    let Stmt::Expr(Expr::Loop(receive), _) = read else {
+        return Err(validation("frame receive requires an ordered read loop"));
+    };
+    let [Stmt::Expr(Expr::Match(matched), _)] = receive.body.stmts.as_slice() else {
+        return Err(validation("frame read must match its exact outcome"));
+    };
+    let [progress, _, interrupted, _] = matched.arms.as_slice() else {
+        return Err(validation(
+            "frame read requires progress, EOF, interrupted and error outcomes",
+        ));
+    };
+    let Pat::TupleStruct(progress) = &progress.pat else {
+        return Err(validation("missing successful frame read variant"));
+    };
+    let Pat::TupleStruct(interrupted) = &interrupted.pat else {
+        return Err(validation("missing interrupted frame read variant"));
+    };
+    let Some(Pat::TupleStruct(bytes)) = progress.elems.first() else {
+        return Err(validation("missing exact frame read byte count"));
+    };
+    let Some(Pat::Path(interrupted)) = interrupted.elems.first() else {
+        return Err(validation("missing exact frame read error enum"));
+    };
+    let (Some(kind), Some(error), Some(count)) = (
+        bytes.path.segments.first().map(|item| &item.ident),
+        interrupted.path.segments.first().map(|item| &item.ident),
+        bytes.elems.first().and_then(binding),
+    ) else {
+        return Err(validation("missing frame read enum or count binding"));
+    };
+    let kind_name = kind.to_string();
+    let error_name = error.to_string();
+    let enum_pin = |name| {
+        llmlang_spg::constant::source_constant_pin(name)
+            .map(str::to_owned)
+            .ok_or_else(|| validation("frame outcomes require exact enum declaration pins"))
+    };
+    let pins = [enum_pin(&kind_name)?, enum_pin(&error_name)?];
+    if [owner, buffer_name, limit_name, used_name, view_name].contains(&count)
+        || !same_statement(
+            read,
+            parse_quote! {
+                loop {
+                    match stdlib::io::read(&mut #owner, &mut #buffer_name[#used_name..#limit_name]) {
+                        Ok(#kind::Bytes(#count)) => {
+                            #used_name += #count as USize;
+                            if #used_name == #limit_name { return 1; }
+                        }
+                        Ok(#kind::Eof) => break,
+                        Err(#error::Interrupted) => continue,
+                        _ => return 2,
+                    }
+                }
+            },
+        )
+    {
+        return Err(validation(
+            "frame read must preserve exclusive bounds, progress and outcome order",
+        ));
+    }
+    Ok(pins)
+}
+
+/// Check the closed receive prefix against the stock compiler's source
+/// semantics. Transfer facts and cleanup evidence still have to come from
+/// the selected providers before a full frame body can be staged.
+pub(super) fn check_requirements(
+    package: &Package,
+    signature: &Value,
+    source: &str,
+    provided: &str,
+    target: native::Target<'_>,
+) -> Result<()> {
+    if signature["result"] != "U8"
+        || !signature["parameters"]
+            .as_array()
+            .is_some_and(Vec::is_empty)
+        || !source.contains("stdin")
+    {
+        return Ok(());
+    }
+    let Ok(body) = syn::parse_str::<Block>(source) else {
+        return Ok(());
+    };
+    if !body.stmts.first().is_some_and(is_stdin_acquisition) {
+        return Ok(());
+    }
+    if target != native::LINUX_X86_64 {
+        return Err(invalid(
+            "compiler frame requires explicit Linux x86-64 scope",
+        ));
+    }
+    launch_arguments::check_contract(package, provided)?;
+    let pins = receive_loop(&body.stmts)?;
+    check_frame_windows(&body.stmts)?;
+    check_send(&body.stmts)?;
+    let acquire = changes::pinned_package_requirement(package, "stdlib", "stdlib.io.stdin")?;
+    let read = changes::pinned_package_requirement(package, "stdlib", "stdlib.io.read")?;
+    let stdout = changes::pinned_package_requirement(package, "stdlib", "stdlib.io.stdout")?;
+    let write = changes::pinned_package_requirement(package, "stdlib", "stdlib.io.write_all")?;
+    check_io_signatures(package, &acquire, &read, &stdout, &write, &pins)?;
+    Err(validation("compiler frame requires verified resource transfer, cleanup and validator/renderer providers"))
+}
+
+fn check_io_signatures(
+    package: &Package,
+    acquire: &PackageCall,
+    read: &PackageCall,
+    stdout: &PackageCall,
+    write: &PackageCall,
+    pins: &[String; 2],
+) -> Result<()> {
+    let resolve = |call: &PackageCall| {
+        package
+            .function_signature(&serde_json::json!({
+                "function_signature_hash": call.function_signature_hash,
+            }))
+            .map(|signature| signature.typed)
+            .map_err(validation)
+    };
+    let acquired = resolve(acquire)?;
+    let file = acquired["result"]["result"][0]["struct_impl_hash"]
+        .as_str()
+        .ok_or_else(|| validation("frame acquisition must return an owned File"))?;
+    let plain_error = |payload: &Value| payload["constant_hash"] == pins[1];
+    if !acquired["parameters"].as_array().is_some_and(Vec::is_empty)
+        || !plain_error(&acquired["result"]["result"][1])
+        || acquire.function_signature_hash != stdout.function_signature_hash
+        || acquire.required_contract_hash != stdout.required_contract_hash
+    {
+        return Err(validation(
+            "frame stdin and stdout require the same exact owned acquisition signature",
+        ));
+    }
+    let borrow = |signature: &Value, slice: &str| {
+        signature["parameters"]
+            .as_array()
+            .is_some_and(|parameters| {
+                matches!(parameters.as_slice(), [owner, bytes]
+                if receiver_type(&owner["type"]) == Some((file, ReceiverMode::Exclusive))
+                && bytes["type"] == slice)
+            })
+    };
+    let read_signature = resolve(read)?;
+    let write_signature = resolve(write)?;
+    let read_payloads = &read_signature["result"]["result"];
+    let write_payloads = &write_signature["result"]["result"];
+    if !borrow(&read_signature, "&mut [U8]")
+        || !borrow(&write_signature, "&[U8]")
+        || read_payloads[0]["constant_hash"] != pins[0]
+        || !plain_error(&read_payloads[1])
+        || write_payloads[0] != "Unit"
+        || write_payloads[1]["struct_impl_hash"].as_str().is_none()
+    {
+        return Err(validation(
+            "frame transfer requires exact exclusive File loans and declared outcome pins",
+        ));
+    }
+    Ok(())
+}

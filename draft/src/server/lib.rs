@@ -35,6 +35,7 @@ mod token_guard;
 mod bootstrap_byte_emitter;
 mod bootstrap_row_projector;
 mod launch_arguments;
+mod startup_frame;
 mod inspection;
 mod live_publication;
 #[cfg(test)]

@@ -1430,7 +1430,7 @@ fn put_foreign_function(
     Ok(identity)
 }
 
-fn pinned_package_requirement(
+pub(super) fn pinned_package_requirement(
     package: &Package, slot: &str, name: &str,
 ) -> Result<llmlang_spg::canonical_ast::PackageCall> {
     use llmlang_spg::unified_imports::{from_rows, ImportType};
@@ -1515,6 +1515,7 @@ fn put_unified_function(
         return stage_unified_function(package, parsed, serde_json::to_value(body)?,
             provided, (arch, os), Some(text));
     }
+    super::startup_frame::check_requirements(package, &parsed.typed, source, provided, (arch, os))?;
     if let Some(ast) = super::unified_source::project_primitive(source, &parsed.typed, provided)? {
         let named_text = if parsed.typed["result"] == "I64" {
             let named: syn::Block = syn::parse_str(source).map_err(crate::validation)?;
@@ -1819,7 +1820,14 @@ fn put_unified_function(
     let ast = serde_json::to_value(llmlang_spg::canonical_ast::AstEnvelope {
         encoding_version: 1, body,
     })?;
-    stage_unified_function(package, parsed, ast, provided, (arch, os), None)
+    let named_text = if parsed.typed["result"] == "I32" && pins.is_empty() && requirement.is_none() {
+        syn::parse_str::<syn::Block>(source).ok().map(|named| {
+            llmlang_spg::named_function_text::NamedFunctionText::from_frame_scalar(named.to_token_stream(), parsed)
+        }).transpose().map_err(crate::validation)?.flatten()
+    } else {
+        None
+    };
+    stage_unified_function(package, parsed, ast, provided, (arch, os), named_text)
 }
 
 fn stage_unified_function(

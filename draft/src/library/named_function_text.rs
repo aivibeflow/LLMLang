@@ -60,6 +60,8 @@ enum Form {
     Search,
     Update,
     SignedRead,
+    FrameCapacity,
+    FrameOffset,
     FieldEnd,
     TokenScan,
     TokenGuard,
@@ -83,6 +85,8 @@ impl Form {
         match self {
             Self::VectorClone => "{ let mut __output = allocation::values(slice::len(__source)); for __element in __source { if let Err(_) = allocation::push(&mut __output, value::clone(__element)) { builtin::trap(); } } allocation::into_values(__output) }",
             Self::VectorExtend => "{ vector::reserve(__output, slice::len(__source)); for __element in __source { vector::push(__output, value::clone(__element)); } }",
+            Self::FrameCapacity => "{ if __capacity < __length { return 0_i32; } return 1_i32; }",
+            Self::FrameOffset => "{ if __index < 0_i32 { return -1_i32; } if 255_i32 < __index { return -1_i32; } return 4_i32 + __index * 5_i32; }",
             Self::Search => "{ let mut __index: USize = 0; let __length = slice::len(__bytes); while __index < __length { if __bytes[__index] == __needle { return Some(__index); } __index = __index + 1; } None }",
             Self::FieldEnd => r#"{
     let __length = slice::len(__input);
@@ -188,11 +192,14 @@ impl Form {
         if matches!(self, Self::TokenScan | Self::TokenGuard | Self::TokenDecimal | Self::QuotedPin | Self::PrefixRewrite | Self::OffsetEmitter | Self::ReadEmitter | Self::RewriteValidator | Self::RewriteRenderer | Self::LinkJoin | Self::LinkValidator | Self::RowProjector) {
             return render_bindings(self.source().parse().expect("fixed bootstrap byte grammar"), names).to_string();
         }
+        if matches!(self, Self::FrameCapacity | Self::FrameOffset) {
+            return render_bindings(self.source().parse().expect("fixed frame scalar grammar"), names).to_string();
+        }
         let bytes = &names["__bytes"];
         let index = &names["__index"];
         let length = || &names["__length"];
         match self {
-            Self::VectorExtend | Self::VectorClone | Self::FieldEnd | Self::BoundedLiteral | Self::TokenScan | Self::TokenGuard | Self::TokenDecimal | Self::QuotedPin | Self::PrefixRewrite | Self::OffsetEmitter | Self::ReadEmitter | Self::RewriteValidator | Self::RewriteRenderer | Self::LinkJoin | Self::LinkValidator | Self::RowProjector => unreachable!("rendered above"),
+            Self::FrameCapacity | Self::FrameOffset | Self::VectorExtend | Self::VectorClone | Self::FieldEnd | Self::BoundedLiteral | Self::TokenScan | Self::TokenGuard | Self::TokenDecimal | Self::QuotedPin | Self::PrefixRewrite | Self::OffsetEmitter | Self::ReadEmitter | Self::RewriteValidator | Self::RewriteRenderer | Self::LinkJoin | Self::LinkValidator | Self::RowProjector => unreachable!("rendered above"),
             Self::Search => {
                 let length = length();
                 let needle = &names["__needle"];
@@ -262,6 +269,8 @@ impl Form {
                 "Option<USize>",
             ),
             Self::SignedRead => (&[("__bytes", "ByteSlice"), ("__offset", "I32")], "I32"),
+            Self::FrameCapacity => (&[("__length", "I32"), ("__capacity", "I32")], "I32"),
+            Self::FrameOffset => (&[("__index", "I32")], "I32"),
             Self::FieldEnd => (&[("__input", "ByteSlice"), ("__start", "USize")], "USize"),
             Self::RowProjector => (&[
                 ("__input", "ByteSlice"), ("__implementation", "ByteSlice"), ("__contract", "ByteSlice"),
@@ -292,6 +301,7 @@ impl Form {
             Self::Search => byte_search_body(),
             Self::Update => byte_update_body(),
             Self::SignedRead => signed_read_body(),
+            Self::FrameCapacity | Self::FrameOffset => frame_scalar_body(matches!(self, Self::FrameOffset)),
             Self::FieldEnd => field_end_body(),
             Self::TokenGuard => token_guard::body(scanner_reference(names)),
             Self::TokenDecimal => token_decimal::body(scanner_reference(names)),
@@ -433,6 +443,23 @@ fn match_tokens(
 }
 
 impl NamedFunctionText {
+    /// Preserve source names in the compiler's checked capacity and offset helpers.
+    pub fn from_frame_scalar(tokens: TokenStream, signature: &FunctionSignature) -> Result<Option<Self>> {
+        let Ok((form, names)) = Self::parse_tokens(tokens) else { return Ok(None); };
+        if !matches!(form, Form::FrameCapacity | Form::FrameOffset) {
+            return Ok(None);
+        }
+        let text = Self {
+            version: TEXT_VERSION,
+            text: form.render(&names),
+            primitive_reference: None,
+            adapter_reference: None,
+            vector_clone_trap: None,
+            package_references: Vec::new(),
+        };
+        Ok(text.check_signature(signature).is_ok().then_some(text))
+    }
+
     pub fn from_record_outcome(source: &str, signature: &FunctionSignature) -> Result<Self> {
         if source.len() > 4096 {
             return Err(invalid("named structural Result exceeds its text budget"));
@@ -762,7 +789,7 @@ impl NamedFunctionText {
     }
 
     fn parse_tokens(tokens: TokenStream) -> Result<(Form, BTreeMap<String, String>)> {
-        for form in [Form::Search, Form::Update, Form::SignedRead, Form::FieldEnd, Form::TokenScan, Form::TokenGuard, Form::TokenDecimal, Form::QuotedPin, Form::PrefixRewrite, Form::OffsetEmitter, Form::ReadEmitter, Form::RewriteValidator, Form::RewriteRenderer, Form::LinkJoin, Form::LinkValidator, Form::RowProjector, Form::BoundedLiteral, Form::VectorExtend, Form::VectorClone] {
+        for form in [Form::FrameCapacity, Form::FrameOffset, Form::Search, Form::Update, Form::SignedRead, Form::FieldEnd, Form::TokenScan, Form::TokenGuard, Form::TokenDecimal, Form::QuotedPin, Form::PrefixRewrite, Form::OffsetEmitter, Form::ReadEmitter, Form::RewriteValidator, Form::RewriteRenderer, Form::LinkJoin, Form::LinkValidator, Form::RowProjector, Form::BoundedLiteral, Form::VectorExtend, Form::VectorClone] {
             let mut names = BTreeMap::new();
             if match_tokens(
                 form.source().parse().expect("fixed byte sequence grammar"),
@@ -1332,6 +1359,43 @@ pub fn byte_update_body() -> ScalarBody {
             BodyType::Scalar(U8),
         ],
         result: word,
+        statements,
+    }
+}
+
+fn frame_scalar_body(offset: bool) -> ScalarBody {
+    use crate::canonical_ast::CheckedArithmetic;
+    use ScalarType::I32;
+    let parameter = |id| Box::new(Expression::Binding { id });
+    let integer = |value: &str| Expression::Integer { ty: I32, value: value.into() };
+    let constant = |value| Box::new(integer(value));
+    let guard = |left, right, failure| Statement::If {
+        condition: Expression::Compare { operator: Comparison::Less, left, right },
+        then_branch: vec![Statement::Return { value: integer(failure) }],
+        else_branch: Vec::new(),
+    };
+    let (parameters, statements) = if offset {
+        let stride = Expression::CheckedArithmetic {
+            operator: CheckedArithmetic::Multiply, left: parameter(0), right: constant("5"),
+        };
+        (vec![BodyType::Scalar(I32)], vec![
+            guard(parameter(0), constant("0"), "-1"),
+            guard(constant("255"), parameter(0), "-1"),
+            Statement::Return { value: Expression::CheckedArithmetic {
+                operator: CheckedArithmetic::Add, left: constant("4"), right: Box::new(stride),
+            } },
+        ])
+    } else {
+        (vec![BodyType::Scalar(I32); 2], vec![
+            guard(parameter(1), parameter(0), "0"),
+            Statement::Return { value: integer("1") },
+        ])
+    };
+    ScalarBody {
+        callable_kind: ScalarCallableKind::Synchronous,
+        callable_form: ScalarCallableForm::Ordinary,
+        parameters,
+        result: BodyType::Scalar(I32),
         statements,
     }
 }

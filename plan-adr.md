@@ -1044,6 +1044,39 @@ and transfer. The argument witness checks four implications for the
 exclusive receive buffer and a counterexample for a reported success of
 nine on a request of eight, conditional on the transfer bound.
 
+The [stock frame authoring check](draft/build/server/tests/unified_launch_arguments_e2e.py)
+uses the full shipped `55968948…` source with active `USize` spelling.
+The receive prefix checks the 1,285-byte buffer, exclusive suffix
+loan, positive-progress update, full-capacity exit, EOF with a shared
+prefix and the interrupted retry. The paired frame branch checks
+the header bytes in order and both subframe bounds before their tag
+and arity reads. The output path checks the empty-output rejection,
+exclusive stdout loan and both write exit codes. The workspace
+requires the exact selected stdlib version and the four declared
+interfaces. The receive check relies on a proved bounded transfer for
+any eventual publication. It cannot establish that fact or authorize
+cleanup on its own. In the cold File and SQLite authoring probes the
+stock body stops at `operation requires an exact stdlib version pin`.
+Each of the 11 authoring checks per backend leaves the workspace
+revision unchanged.
+
+Two exact private validator dependencies now have named text and retain
+their source signatures and empty contracts. The capacity helper
+`5209a0ce…` has BodyHash `1ea40dc9…`, and the checked stride helper
+`40241c20…` has BodyHash `bd54fe05…`. The test independently encodes
+both complete bodies, verifies the arithmetic, checks that a changed
+stride has a different identity, and restores and executes both rows at
+O0 and O3 from cold File and SQLite stores. The temporary witness makes
+the private helpers callable for 295 independent observations per
+build. The complete validator, renderer and frame publication remain
+separate integration requirements.
+
+```sh
+RUSTUP_TOOLCHAIN=1.85.1 python3 -B draft/build/server/tests/unified_launch_arguments_e2e.py \
+  draft/build/server/target/debug/llmlang-server \
+  --launcher-package draft/packages/bootstrap_rust_compiller --stock-receive
+```
+
 | Historical Linux interface | Implementation under stdlib 0.9.42 |
 | --- | --- |
 | `stdlib.io.stdin` | `ec321dcc12dcdf629e856354e2145c2ecde1e96db20d6be3b00e836f736581a1` |
@@ -1086,6 +1119,25 @@ and descriptor-closing effect. Historical boundary `83e947b8…` records
 these facts under the existing exact identities. The two proposed
 read/write catalog entries do not cover this cleanup edge.
 [Historical syscall rules](draft/packages/syscalls/contract_rules.json)
+
+The shipped stdio acquisitions both use Linux `syscalls.fcntl`
+`c930fee5…` under the historical boundary `afe38c12…`. The first
+command is `F_DUPFD_CLOEXEC` (1030), with minimum descriptor 3 and
+input descriptor 0 or 1. It acquires a fresh owner. `F_GETFL` (3)
+reads the duplicated descriptor's access flags with zero as the third
+operand. A negative result or unacceptable mode exits after
+acquisition, so the owner must be released on those branches. The
+source rejects `O_PATH` and requires the requested access or
+read/write access. Cleanup calls `close` once on the taken descriptor
+and never retries a descriptor that may already have been released.
+
+For an active provider, compare the new I64 wrapper with the historical
+number, operand order, Linux target and exact raw primitive. Verify the
+command-specific acquisition and flag outcomes plus the close effect
+at the new exact identities. Reuse historical facts as comparison
+evidence. Admission of re-keyed `fcntl` and `close` requires its own
+review. The proposed read/write entries cover neither command profile
+nor cleanup. Keep the original source and catalog bytes immutable.
 
 | Unified prototype | InterfaceHash | FunctionSignatureHash |
 | --- | --- | --- |
