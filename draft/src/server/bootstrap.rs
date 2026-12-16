@@ -128,6 +128,10 @@ fn check_unified_library_body(package: &Package, implementation: &str, row: &Val
     let signature = package.function_signature(row).map_err(validation)?;
     let checked_byte_operation = if super::token_guard::quoted_call(package, row)
         .map_err(|error| unsupported(error.message))?.is_some()
+        || super::token_guard::checked_binary(package, row)
+            .map_err(|error| unsupported(error.message))?.is_some()
+        || super::shared_byte_order::checked_row(package, row)
+            .map_err(|error| unsupported(error.message))?.is_some()
     {
         true
     } else if super::token_guard::covers(&signature.typed) {

@@ -9,6 +9,7 @@ import re
 import subprocess
 from tempfile import TemporaryDirectory
 
+from bootstrap_project_subcommands_e2e import CAPACITY, CAPACITY_LSX
 from bootstrap_offset_reference import offset_hash
 from bootstrap_read_reference import TABLE, quoted_hash, read_hash
 from bootstrap_u149_repin_e2e import run_bound_queries
@@ -966,7 +967,12 @@ def execute_link_emitters(work, artifact, level):
 
 def execute_row_projector(work, artifact, level):
     symbol = artifact["exports"][f"{COMPILER}.row_projector"]
-    expected = bytes.fromhex("4c535802700000000070010000003c010000006202060000630000000072040000006300000001")
+    capacity = historical_row(CAPACITY)
+    signatures = json.loads((DRAFT / "packages" / COMPILER / "function_signatures.json").read_bytes())
+    signature, = (row["functionSignatureContent"] for row in signatures
+                  if row["functionSignatureHash"] == capacity["functionSignatureHash"])
+    assert (capacity["arch"], capacity["os"]) == ("", "")
+    assert signature == "(length: I32, capacity: I32) -> I32"
     routes = []
     for mode, (name, body, links, _) in enumerate(link_fixtures(), 1):
         subject = (b"(input: ByteSlice, count: I32) -> I32" if mode == 1 else
@@ -1016,13 +1022,13 @@ fn frame(fields: &[&[u8]]) -> Vec<u8> {
     bytes
 }
 fn main() {
-    let implementation = [b'a'; 64];
-    let contract = [b'b'; 64];
-    let signature = [b'c'; 64];
-    let source = b"{ if capacity < length { return 0_i32; } return 1_i32; }";
+    let implementation = IMPLEMENTATION;
+    let contract = CONTRACT;
+    let signature = SIGNATURE;
+    let source = SOURCE;
     let expected: &[u8] = &EXPECTED;
     let fields = [implementation.as_slice(), source, &contract, &signature, b"", b"", &signature,
-        b"(length: I32, capacity: I32) -> I32"];
+        SUBJECT];
     let full = frame(&fields);
     let project = llmlang_native::PROJECT;
     let observed = project(&full, &implementation, &contract, &signature, 0, b"").unwrap();
@@ -1042,7 +1048,14 @@ fn main() {
     }
     ROUTES
 }
-""".replace("PROJECT", symbol).replace("EXPECTED", str(list(expected))).replace("ROUTES", "\n".join(routes))
+"""
+    replacements = {
+        "PROJECT": symbol, "EXPECTED": str(list(CAPACITY_LSX)), "ROUTES": "\n".join(routes),
+        "IMPLEMENTATION": f' *b"{CAPACITY}"', "CONTRACT": f' *b"{capacity["providedContractHash"]}"',
+        "SIGNATURE": f' *b"{capacity["functionSignatureHash"]}"',
+        "SOURCE": f'&{list(capacity["canonicalBody"].encode())}', "SUBJECT": f'b"{signature}"',
+    }
+    function = re.sub(r"\b[A-Z_]+\b", lambda match: replacements.get(match[0], match[0]), function)
     run_native_witness(work, artifact, level, "projector", function)
 
 

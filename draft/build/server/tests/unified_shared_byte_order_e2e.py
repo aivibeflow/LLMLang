@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import re
+import subprocess
 from tempfile import TemporaryDirectory
 
 from bootstrap_decimal_reference import arithmetic, binding, compare, integer, local, return_value
@@ -12,6 +13,7 @@ from bootstrap_interval_measure_reference import COMPARE, CONTRACT, SEARCHES, pr
 from bootstrap_length_reference import fingerprint
 from bootstrap_order_reference import comparator_hash
 from mcp_e2e import DRAFT
+from stage0_kernel_e2e import link_kernel
 from unified_bootstrap_token_e2e import PLAIN
 from unified_cycle_e2e import publish, verify
 from unified_duplicates_e2e import create, session
@@ -21,6 +23,9 @@ from unified_stdlib_vector_e2e import run_native_witness
 
 PACKAGE = "bootstrap_spg_framing"
 SEARCH = SEARCHES[0][0]
+FRAMING_MAIN = "22859e6a9267a081c41faca9d6fa8d8fe66e7e8a5a9770a4d2cbf691f768f47d"
+FRAMING_CATALOG = "4ed2e20c22700e7f68553dc7c4360d8fc218a4fb8ff84046a30732d891db97bc"
+STATUS_UPDATE = "9e616d9252f2494f1b2561072b6d384566c9d45d00009c8f4485ffb5883c0eb8"
 CMP_SIGNATURE = "(left: ByteSlice, right: ByteSlice) -> I32"
 FIND_SIGNATURE = "(signatures: ByteSlice, key: ByteSlice) -> Bool"
 TARGET = {"target": "linux-x86_64", "package_name": PACKAGE}
@@ -62,9 +67,9 @@ def search_hash(pin):
     )
 
 
-def probe_native(work, artifact, level, storage, catalog):
+def probe_native(work, artifact, level, storage, catalog, *, seed=None):
     order, find = (artifact["exports"][f"{PACKAGE}.{name}"] for name in ("compare", "find"))
-    run_native_witness(work, artifact, level, storage, rf"""
+    program = rf"""
 use std::cmp::Ordering;
 fn expect(left: &[u8], right: &[u8]) -> i32 {{
     match left.cmp(right) {{ Ordering::Less => -1, Ordering::Equal => 0, Ordering::Greater => 1 }}
@@ -114,10 +119,17 @@ fn main() {{
     }}
     assert!(!llmlang_native::{find}(stock, &[b'z'; 64]).unwrap());
 }}
-""")
+"""
+    if seed is None:
+        run_native_witness(work, artifact, level, storage, program)
+    else:
+        directory = work / f"seed-o{level}"
+        directory.mkdir()
+        rust = seed + program.replace("llmlang_native::", "").encode()
+        subprocess.run([link_kernel(directory, rust, level=level)], check=True, timeout=15)
 
 
-def exercise(server, work):
+def exercise(server, work, stage0=None):
     archive = DRAFT / "packages" / PACKAGE
     rows = {row["implHash"]: row for row in json.loads((archive / "functions.json").read_bytes())}
     signatures = {row["functionSignatureHash"]: row["functionSignatureContent"]
@@ -125,6 +137,13 @@ def exercise(server, work):
     assert signatures[rows[COMPARE]["functionSignatureHash"]] == CMP_SIGNATURE
     assert signatures[rows[SEARCH]["functionSignatureHash"]] == FIND_SIGNATURE
     assert rows[COMPARE]["providedContractHash"] == rows[SEARCH]["providedContractHash"] == CONTRACT
+    def calls(caller, callee):
+        return re.search(r'\bcall\s*\(\s*"' + callee + r'"\s*,\s*"' + CONTRACT + '"',
+                         rows[caller]["canonicalBody"])
+
+    assert calls(FRAMING_MAIN, FRAMING_CATALOG)
+    assert calls(FRAMING_CATALOG, SEARCH) and calls(FRAMING_CATALOG, STATUS_UPDATE)
+    assert calls(SEARCH, COMPARE) and calls(STATUS_UPDATE, COMPARE)
     cmp_source = rows[COMPARE]["canonicalBody"].replace("Usize", "USize")
     initial_search = rows[SEARCH]["canonicalBody"].replace("Usize", "USize")
     compiler = DRAFT / "packages" / "bootstrap_rust_compiller" / "function_signatures.json"
@@ -216,6 +235,7 @@ def exercise(server, work):
                                                    tables["functions"][cmp_pin]["canonicalBody"])
 
     goals = prove(os.environ.get("Z3", "z3"), 64, 64)
+    stage0_exports = None
     for storage in ("file", "sqlite"):
         with session(server, work / storage, storage) as client:
             assert client.call("inspect_spg", {})["packages"] == []
@@ -232,6 +252,13 @@ def exercise(server, work):
                                        "expected_build_inputs": receipt})
                 assert artifact["build_inputs"] == receipt
                 probe_native(work, artifact, level, storage, catalog)
+                stage0_exports = artifact["exports"]
+    if stage0 is not None:
+        seed = subprocess.check_output([stage0, checkout], timeout=60)
+        seed_build = {"exports": stage0_exports}
+        for level in (0, 3):
+            probe_native(work, seed_build, level, "seed", catalog, seed=seed)
+        print("Cold Stage 0 Rust seed replay passed at O0/O3.")
     print(f"Comparator {cmp_pin} / {cmp_body}; search {find_pin} / {search_hash(cmp_pin)}.")
     print(f"Cold publication {publication['version_hash']} verified on File/SQLite O0/O3, "
           f"with {len(keys)} shipped compiler signatures. Bounds: {goals}.")
@@ -240,6 +267,7 @@ def exercise(server, work):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("server", type=Path)
+    parser.add_argument("--stage0", type=Path)
     args = parser.parse_args()
     with TemporaryDirectory(prefix="llmlang-shared-order-") as directory:
-        exercise(args.server.resolve(strict=True), Path(directory))
+        exercise(args.server.resolve(strict=True), Path(directory), args.stage0)

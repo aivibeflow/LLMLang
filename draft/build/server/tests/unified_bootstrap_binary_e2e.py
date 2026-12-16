@@ -2,11 +2,13 @@
 
 import argparse
 from pathlib import Path
+import subprocess
 from tempfile import TemporaryDirectory
 
 from bootstrap_decimal_reference import binding, integer, local as let, return_value
 from bootstrap_length_reference import fingerprint
 from mcp_e2e import local
+from stage0_kernel_e2e import link_kernel
 from unified_bootstrap_token_e2e import ORIGINAL, PLAIN, QUOTED, QUOTED_SIGNATURE, SIGNATURE, historical_row
 from unified_cycle_e2e import publish, verify
 from unified_duplicates_e2e import create, session
@@ -20,6 +22,7 @@ BINARY = "a1109f16d71323ca0097f4150f6e8d7a6996835a260b3af8344a8ad4ae68e2d9"
 OPERATOR_SIGNATURE = "(input: ByteSlice, start: USize) -> U8"
 BINARY_SIGNATURE = "(input: ByteSlice) -> U8"
 CALLER = "407de3000b6f5a0a1e18bc79a6453c7e61b51da63f3b01ddefb746bebfcc6690"
+PROJECT_CALL = "64e3911b7d6c8311a51622eae824ff5afd55ba5dd795e55428dd510db9013bd0"
 CALLER_SIGNATURE = '(input: ByteSlice, implementation: ByteSlice, contract: ByteSlice, result: "&mut [U8]") -> Bool'
 SLICE = "Sequence<U8>"
 TARGET = {"target": "linux-x86_64", "package_name": PACKAGE}
@@ -68,9 +71,9 @@ def body_hashes(scanner, operator, contract):
     return operator_hash, binary_hash
 
 
-def witness(work, built, level, backend):
+def witness(work, built, level, backend, *, seed=None):
     choose, body = (built["exports"][f"{PACKAGE}.{name}"] for name in ("operator", "binary"))
-    run_native_witness(work, built, level, backend, rf"""
+    program = rf"""
 fn main() {{
     for value in 0..=255u8 {{
         let input = [b'x', b'\t', value];
@@ -102,10 +105,17 @@ fn main() {{
         assert_eq!(llmlang_native::{body}(escaped.as_bytes()).unwrap(), *op);
     }}
 }}
-""")
+"""
+    if seed is None:
+        run_native_witness(work, built, level, backend, program)
+    else:
+        directory = work / f"seed-o{level}"
+        directory.mkdir()
+        rust = seed + program.replace("llmlang_native::", "").encode()
+        subprocess.run([link_kernel(directory, rust, level=level)], check=True, timeout=15)
 
 
-def exercise(server, work):
+def exercise(server, work, stage0=None):
     def operations(name, signature, body):
         return [PLAIN, *public_function(PACKAGE, name, signature, body)]
 
@@ -123,6 +133,10 @@ def exercise(server, work):
         scanner = historical_row(ORIGINAL)
         operator = historical_row(OPERATOR)
         binary = historical_row(BINARY)
+        caller_source = historical_row(CALLER)["canonicalBody"]
+        projector = historical_row(PROJECT_CALL)["canonicalBody"]
+        assert projector.count(BINARY) == 2 and projector.count(CALLER) == 1
+        assert all(pin in caller_source for pin in (ORIGINAL, OPERATOR, QUOTED))
         workspace = create(client, PACKAGE)
         staged = apply(client, workspace, "scanner", operations("scan", SIGNATURE, scanner["canonicalBody"]))
         verify(client, staged)
@@ -201,6 +215,7 @@ def exercise(server, work):
         receipts = {level: client.call("build_package", {**TARGET, "optimize": bool(level)})["build_inputs"]
                     for level in (0, 3)}
 
+    stage0_exports = None
     for backend in ("file", "sqlite"):
         with session(server, work / backend, backend) as client:
             assert client.call("inspect_spg", {})["packages"] == []
@@ -214,7 +229,7 @@ def exercise(server, work):
             error = refuse(client, workspace, "binary", "cold-old-operator", BINARY_SIGNATURE,
                            body.replace(op_pin, OPERATOR))
             assert "missing exact bootstrap operator" in error["message"], error
-            caller = historical_row(CALLER)["canonicalBody"].replace("Usize", "USize")
+            caller = caller_source.replace("Usize", "USize")
             for old, active in ((ORIGINAL, scan_pin), (OPERATOR, op_pin), (QUOTED, quoted_pin)):
                 assert old in caller
                 caller = caller.replace(old, active)
@@ -226,6 +241,13 @@ def exercise(server, work):
                                     "expected_build_inputs": receipt})
                 assert built["build_inputs"] == receipt
                 witness(work, built, level, backend)
+                stage0_exports = built["exports"]
+    if stage0 is not None:
+        seed = subprocess.check_output([stage0, checkout], timeout=60)
+        seed_build = {"exports": stage0_exports}
+        for level in (0, 3):
+            witness(work, seed_build, level, "seed", seed=seed)
+        print("Cold Stage 0 Rust seed replay passed at O0/O3.")
     print(f"Operator: {op_pin} / {expected[0]}; consumer: {binary_pin} / {expected[1]}")
     print(f"Cold compiler helper publication {publication['version_hash']} verified on File/SQLite O0/O3.")
 
@@ -233,6 +255,7 @@ def exercise(server, work):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("server", type=Path)
+    parser.add_argument("--stage0", type=Path)
     args = parser.parse_args()
     with TemporaryDirectory(prefix="llmlang-binary-helpers-") as work:
-        exercise(args.server.resolve(strict=True), Path(work))
+        exercise(args.server.resolve(strict=True), Path(work), args.stage0)

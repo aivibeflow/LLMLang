@@ -229,6 +229,32 @@ shape, write proof and named-text admission before the call-pair projector
 can publish. The normal launcher still needs the real `run_frame`, its I/O
 closure and clean unified Stage 2.
 
+The clean Git [launcher replay](draft/build/server/tests/bootstrap_project_subcommands_e2e.py)
+uses the shipped hosted entry `217293a4…` and its selected bindings.
+`project-guard` sends the exact `5209a0ce…` row through `3f6971a5…`
+and emits the expected 39-byte LSX program. The
+[unified row-projector replay](draft/build/server/tests/unified_stdlib_vector_e2e.py)
+restores the 13 named compiler rows and the exact vector imports from Git
+and checks the same row and bytes through cold File/SQLite MCP builds.
+`project-helper` passes the shipped `40241c20…` offset row through the
+launcher and executes its emitted Rust against `4 + 5 × index` on
+`0..=255` and `-1` outside it. Both subcommands reject a truncated
+row and a wrong contract pin. The hosted outputs agree across O0/O3.
+
+The [Stage 0 library check](draft/src/server/bootstrap.rs) now uses the
+existing exact body and call checks for the four-function project-call
+helper component and the separate two-function framing component.
+Previously the two cold publications reached Stage 0's scalar fallback
+at `7064c024…` and `713442eb…`. The cold MCP replays now also execute
+both components as Stage 0 Rust libraries at O0/O3. The scopes, original
+contracts, named text and semantic hashes are unchanged.
+
+| Route | Remaining edge and reason |
+| --- | --- |
+| `project-call` | `217293a4… → 64e3911b… → 407de300…`. The three-byte exclusive output loan blocks the lower helper's typed authoring and write proof. The outer projector still needs its complete input and result proof once that provider is available. |
+| Framing catalog | `22859e6a… → 4ed2e20c… → 39f16c96…` reaches the admitted read-only component. The same catalog body reaches `9e616d92…` for the separate status update with exclusive output and also uses file operations. The exact framing closure does not supply a provider for `project-call`. |
+| Unified Stage 2 | The no-argument launcher resolves `55968948…` (`run_frame`), whose exact `stdlib.io` closure still requires an admissible active stdlib VersionHash. The Linux fact review and previously stopped validator remain separate open criteria. The two hosted subcommands and the unified projector establish their respective routes through execution. |
+
 The [stdlib byte-sequence replay](draft/build/server/tests/unified_stdlib_byte_sequence_e2e.py)
 selects the exact two source bindings from `stdlib@0.9.42`, keeps their
 contracts and derives new signature and implementation identities for
