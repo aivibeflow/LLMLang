@@ -182,6 +182,50 @@ five rows below track the gap between component evidence and those witnesses.
 | 4. Linux read/write | I64 and the target-scoped raw primitive remain the existing accepted pieces. The shipped consumer and dependent buffer checks have separate historical evidence. | The ordinary unified frontend projects both exact dependent bodies and reaches the ADR-059 catalog gate. The exact re-keyed adapter facts and buffer proof must precede authoritative publication and restore. See [the admission alternatives](#linux-io-admission-decision-and-remaining-criteria-124-126-127). |
 | 5. Structures, layout, resources, Option/Result, `?` and exact nonscalar calls | Shipped `stdlib.decimal_digits` constructs its exact record and passes the original field proof and cold native replay. A separate noncopyable control returns the literal through a named local. Plain records support named field reads through a moved local and verified Ok/Err moves. Pure Boolean payloads have named Option and Result propagation. The shipped `stdlib.first_byte` and operand guard retain their exact nonscalar obligations through cold restore. File and TransferError have independently checked enum-field layouts. | Nested and general record construction remains open. The File outcome still requires verified resource cleanup and propagation. The shipped read body requires an active exact syscalls pin. |
 
+### Shipped nested-record inventory and project-call helpers
+
+At the `39e8f165` baseline the shipped [compiler](draft/packages/bootstrap_rust_compiller/structures.json),
+[scalar stdio](draft/packages/bootstrap_scalar_stdio/structures.json) and
+[SPG framing](draft/packages/bootstrap_spg_framing/structures.json) packages
+contain zero structure declarations. The five [stdlib declarations](draft/packages/stdlib/structures.json)
+contain 25 scalar fields and five exact enum fields. The shipped examples
+declare no records. The stock compiler represents its field tables with
+arrays and byte slices. This leaves no shipped nested value-record constructor
+or projection in the requested inputs. Nested named-text admission remains
+open under batch 1 and U150.
+
+On the ordinary `project-call` route, `64e3911b` invokes `a1109f16`
+twice. That callee uses `8b99b6db` to select the operator. The
+[cold MCP replay](draft/build/server/tests/unified_bootstrap_binary_e2e.py)
+now publishes both exact shipped helpers with the current token scanner
+and their original empty contracts. The operator preserves the three
+ordered attempts from the original offset. The consumer preserves all
+eight scans and the shared one-byte view of the selected operator. The
+independent canonical encoder reproduces the original comparison hashes
+with the archived pins and the following BodyHashes with active pins.
+
+| Shipped helper | Active ImplHash | Active BodyHash |
+| --- | --- | --- |
+| `8b99b6db` | `7064c024c63163b5c86c10b4eeeccd130bbc810a374f9ec4287faf3ca07351c1` | `9dd87f123c184382278aee5316d5d49f494518d6cc78e72e546a20e9f16ee96b` |
+| `a1109f16` | `dc03f74b0334f275a80c039cfebaecfec7732d1545208027f98bbd52c3e15e94` | `efb3050e55fa372f976876ae6f974c4787e7314fadd6e524b29da530c3b7e3aa` |
+
+The saved names and three exact call obligations survive Git and File/SQLite
+restore. Trivia-only authoring preserves the Protobuf dump. Native O0/O3
+builds reproduce the receipts, exercise every operator byte and suffix,
+and reject truncated bodies and changed token boundaries. Authoring rejects
+old pins, changed contracts, an incorrect offset type and changed token
+roles or order. The component VersionHash is
+`0089eb8779b591a90c0ee0f721fe59474ab6903bf87eab0bf7db2c21a5178adf`.
+
+The next independent blocker on this route is `407de300`, which
+`64e3911b` invokes with three shared inputs and an exclusive three-byte
+destination. Restoring all three of its exact providers and remapping the
+shipped source still produces `the unified profile does not admit the
+ByteSlice type` in cold File and SQLite authoring. The whole operand writer
+needs that signature, the exact write proof and named-text admission before
+the call-pair projector can publish. The separate normal launcher still needs
+the real `run_frame`, its I/O closure and clean unified Stage 2.
+
 The [stdlib byte-sequence replay](draft/build/server/tests/unified_stdlib_byte_sequence_e2e.py)
 selects the exact two source bindings from `stdlib@0.9.42`, keeps their
 contracts and derives new signature and implementation identities for

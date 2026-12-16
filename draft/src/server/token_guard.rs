@@ -1,4 +1,4 @@
-//! Admission and native lowering of the two closed bootstrap token consumers.
+//! Admission and native lowering of closed bootstrap token consumers.
 use super::{changes, native, obligations::ResolvedCall, validation, Package, Result};
 use llmlang_spg::{
     canonical_ast::DirectCall,
@@ -20,6 +20,110 @@ pub(super) fn covers(signature: &Value) -> bool {
             matches!(parameters.as_slice(), [input, output]
                 if input["type"] == "ByteSlice" && output["type"] == "&mut [U8]")
         }))
+}
+
+pub(super) fn is_binary_helper(signature: &Value) -> bool {
+    signature["result"] == "U8" && signature["parameters"].as_array().is_some_and(|parameters| {
+        matches!(parameters.as_slice(), [input] if input["type"] == "ByteSlice")
+            || matches!(parameters.as_slice(), [input, start]
+                if input["type"] == "ByteSlice" && start["type"] == "USize")
+    })
+}
+
+pub(super) struct BinaryCalls {
+    scanner: ResolvedCall,
+    operator: Option<ResolvedCall>,
+}
+
+impl BinaryCalls {
+    pub(super) fn references(self) -> impl Iterator<Item = ResolvedCall> {
+        std::iter::once(self.scanner).chain(self.operator)
+    }
+}
+
+pub(super) fn resolve_binary(
+    package: &Package, provided: &str, scanner: &DirectCall, operator: Option<DirectCall>,
+) -> Result<BinaryCalls> {
+    let scan = resolve(package, provided, scanner)?;
+    let operator = operator.map(|reference| -> Result<ResolvedCall> {
+        let row = package.tables["functions"].get(&reference.impl_hash)
+            .ok_or_else(|| validation("missing exact bootstrap operator provider"))?;
+        native::check_direct_target(row)?;
+        if reference.required_contract_hash != scan.required_contract_hash
+            || row["provided_contract_hash"] != reference.required_contract_hash
+        {
+            return Err(validation("bootstrap operator requires the exact empty contract"));
+        }
+        let signature = package.function_signature(row).map_err(validation)?;
+        let function = SemanticFunction::from_row(&reference.impl_hash, row).map_err(validation)?;
+        let text = function.named_text.ok_or_else(|| validation("expected a named bootstrap operator provider"))?;
+        let (envelope, used_scanner, nested) = text.binary_helper(&signature).map_err(validation)?;
+        if nested.is_some() || &used_scanner != scanner
+            || super::unified_source::decode_row(package, row)? != envelope
+        {
+            return Err(validation("bootstrap operator requires the same exact scanner and its checked body"));
+        }
+        Ok(ResolvedCall {
+            callee_impl_hash: reference.impl_hash,
+            required_contract_hash: reference.required_contract_hash,
+            binding: None,
+        })
+    }).transpose()?;
+    Ok(BinaryCalls { scanner: scan, operator })
+}
+
+pub(super) fn checked_binary(package: &Package, row: &Value) -> Result<Option<BinaryCalls>> {
+    if row["named_text"].is_null() {
+        return Ok(None);
+    }
+    let signature = package.function_signature(row).map_err(validation)?;
+    if !is_binary_helper(&signature.typed) {
+        return Ok(None);
+    }
+    let text: NamedFunctionText = serde_json::from_value(row["named_text"].clone()).map_err(validation)?;
+    let (body, scanner, operator) = text.binary_helper(&signature).map_err(validation)?;
+    if super::unified_source::decode_row(package, row)? != body {
+        return Err(validation("bootstrap binary helper text changes its canonical body"));
+    }
+    let provided = row["provided_contract_hash"].as_str()
+        .ok_or_else(|| validation("missing bootstrap binary helper contract"))?;
+    resolve_binary(package, provided, &scanner, operator).map(Some)
+}
+
+pub(super) fn lower_binary(signature: &Value, calls: &BinaryCalls) -> Result<syn::Block> {
+    let parameter = |index: usize| {
+        syn::parse_str::<syn::Ident>(signature["parameters"][index]["name"].as_str()
+            .ok_or_else(|| validation("missing bootstrap binary helper parameter"))?).map_err(validation)
+    };
+    let input = parameter(0)?;
+    let scan = native::source_symbol(&calls.scanner.callee_impl_hash);
+    if let Some(operator) = &calls.operator {
+        let choose = native::source_symbol(&operator.callee_impl_hash);
+        // Only shared slices (including a one-byte local) reach the scanner.
+        // Keep the eight calls in source order through the final whitespace scan.
+        return Ok(syn::parse_quote!({
+            let __source = #input;
+            let mut __at = #scan(__source, 0, b"{")?;
+            __at = #scan(__source, __at, b"return")?;
+            __at = #scan(__source, __at, b"left")?;
+            let __op = #choose(__source, __at)?;
+            __at = #scan(__source, __at, &[__op])?;
+            __at = #scan(__source, __at, b"right")?;
+            __at = #scan(__source, __at, b";")?;
+            __at = #scan(__source, __at, b"}")?;
+            __at = #scan(__source, __at, b"")?;
+            Ok(if __at == __source.len() as u64 { __op } else { 0 })
+        }));
+    }
+    let start = parameter(1)?;
+    Ok(syn::parse_quote!({
+        let (__source, __start) = (#input, #start);
+        let __length = __source.len() as u64;
+        Ok(if #scan(__source, __start, b"+")? <= __length { b'+' }
+            else if #scan(__source, __start, b"-")? <= __length { b'-' }
+            else if #scan(__source, __start, b"*")? <= __length { b'*' }
+            else { 0 })
+    }))
 }
 
 pub(super) fn resolve(

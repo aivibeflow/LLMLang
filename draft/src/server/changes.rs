@@ -1655,6 +1655,17 @@ fn put_unified_function(
         ).map_err(crate::validation)?;
         return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text));
     }
+    if super::token_guard::is_binary_helper(&parsed.typed) {
+        let named: syn::Block = syn::parse_str(source).map_err(crate::validation)?;
+        let text = llmlang_spg::named_function_text::NamedFunctionText::from_source_tokens(
+            named.to_token_stream(),
+        ).map_err(crate::validation)?;
+        let (body, scanner, operator) = text.binary_helper(parsed).map_err(crate::validation)?;
+        super::token_guard::resolve_binary(package, provided, &scanner, operator)?;
+        return stage_unified_function(
+            package, parsed, serde_json::to_value(body)?, provided, (arch, os), Some(text),
+        );
+    }
     let quoted_pin = super::guarded_byte_read::is_token_scan(&parsed.typed)
         && syn::parse_str::<syn::Block>(source).ok().and_then(|named|
             llmlang_spg::named_function_text::NamedFunctionText::from_source_tokens(named.to_token_stream()).ok())

@@ -3572,6 +3572,17 @@ fn lower_body(
             let signature = package.function_signature(row).map_err(validation)?.typed;
             return Ok((super::token_guard::lower_quoted(&signature, &call)?, BTreeSet::from([call])));
         }
+        if let Some(calls) = super::token_guard::checked_binary(package, row)? {
+            let signature = package.function_signature(row).map_err(validation)?.typed;
+            let implementation = row["impl_hash"].as_str().expect("admitted binary helper");
+            if !bindings.interfaces.get(implementation).is_some_and(|catalog| {
+                slice_len_is_intrinsic(&package.manifest.language_version, catalog)
+            }) {
+                return Err(validation("binary helper requires intrinsic slice length in its exact call catalog"));
+            }
+            let body = super::token_guard::lower_binary(&signature, &calls)?;
+            return Ok((body, calls.references().collect()));
+        }
         if super::launch_arguments::checked_row(package, row)?.is_some() {
             return Err(validation("LaunchArgs dispatch requires the selected ordinary main binding"));
         }
