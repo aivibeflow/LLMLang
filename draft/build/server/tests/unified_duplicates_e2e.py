@@ -169,6 +169,7 @@ def check_direct_scope(client):
 
 def exercise(binary, state, store="file"):
     body = "{ let result = 7i32; return result; }"
+    same_names = "{let result = (7i32); return (result);}"
     alternate = "{let value = (7i32); return (value);}"
     with session(binary, state, store) as client:
         arch, os = {"arch": "x86_64"}, {"os": "linux"}
@@ -179,7 +180,7 @@ def exercise(binary, state, store="file"):
         check_stricter_contract(client)
         package = create(client, "duplicates")
         batch = request(
-            package, "original", proposal("z", body), proposal("a", alternate),
+            package, "original", proposal("z", body), proposal("a", same_names),
             {"op": "put_interface", "id": "api", "name": "duplicates.value",
              "signature": "() -> I32", "public_contract": local("plain")},
             {"op": "bind", "interface": local("api"), "implementation": local("z"),
@@ -203,7 +204,7 @@ def exercise(binary, state, store="file"):
 
     with session(binary, state, store) as client:
         reopened = create(client, "consumer")
-        batch = request(reopened, "after-reopen", proposal("original", alternate))
+        batch = request(reopened, "after-reopen", proposal("original", same_names))
         first = client.call("apply_change_set", batch)
         row, = candidates(first, exact)
         assert row["context"] == {"package": "duplicates", "interface": "duplicates.value",

@@ -12,6 +12,8 @@ use proc_macro2::{Group, Ident, TokenStream, TokenTree};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 
+mod ordinary_scalar;
+pub use ordinary_scalar::render as render_scalar_ir;
 mod byte_control;
 mod token_guard;
 mod token_decimal;
@@ -53,6 +55,8 @@ pub struct NamedFunctionText {
     pub vector_clone_trap: Option<PackageCall>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub package_references: Vec<PackageCall>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub scalar_signature: Option<String>,
 }
 
 #[derive(Clone, Copy)]
@@ -480,8 +484,31 @@ impl NamedFunctionText {
             adapter_reference: None,
             vector_clone_trap: None,
             package_references: Vec::new(),
+            scalar_signature: None,
         };
         Ok(text.check_signature(signature).is_ok().then_some(text))
+    }
+
+    /// Use the existing formatter over the name-preserving scalar IR. The
+    /// reconstructed body must agree with the semantic AST produced in authoring.
+    pub fn from_ordinary_scalar(
+        ir: &Value, signature: &FunctionSignature, expected: &Value,
+    ) -> Result<Option<Self>> {
+        let Ok(signature) = ordinary_scalar::signature_text(signature) else { return Ok(None); };
+        let Ok(text) = ordinary_scalar::render(ir) else { return Ok(None); };
+        let Ok(body) = ordinary_scalar::replay(&signature, &text) else { return Ok(None); };
+        if body != *expected {
+            return Err(invalid("named ordinary scalar text changes its typed AST"));
+        }
+        Ok(Some(Self {
+            version: TEXT_VERSION,
+            text,
+            primitive_reference: None,
+            adapter_reference: None,
+            vector_clone_trap: None,
+            package_references: Vec::new(),
+            scalar_signature: Some(signature),
+        }))
     }
 
     pub fn from_frame_layout(
@@ -497,6 +524,7 @@ impl NamedFunctionText {
             adapter_reference: None,
             vector_clone_trap: None,
             package_references: Vec::new(),
+            scalar_signature: None,
         };
         text.check_signature(signature)?;
         Ok(Some(text))
@@ -536,6 +564,7 @@ impl NamedFunctionText {
             adapter_reference: None,
             vector_clone_trap: None,
             package_references: Vec::new(),
+            scalar_signature: None,
         })
     }
 
@@ -583,6 +612,7 @@ impl NamedFunctionText {
             adapter_reference: None,
             vector_clone_trap: None,
             package_references: Vec::new(),
+            scalar_signature: None,
         })
     }
 
@@ -630,6 +660,7 @@ impl NamedFunctionText {
             adapter_reference: None,
             vector_clone_trap: None,
             package_references: Vec::new(),
+            scalar_signature: None,
         }))
     }
 
@@ -657,6 +688,7 @@ impl NamedFunctionText {
             adapter_reference: None,
             vector_clone_trap: None,
             package_references: Vec::new(),
+            scalar_signature: None,
         })
     }
 
@@ -883,6 +915,7 @@ impl NamedFunctionText {
             adapter_reference: None,
             vector_clone_trap: None,
             package_references: Vec::new(),
+            scalar_signature: None,
         };
         text.project(contract)?;
         Ok(text)
@@ -910,6 +943,7 @@ impl NamedFunctionText {
             adapter_reference: None,
             vector_clone_trap: None,
             package_references: Vec::new(),
+            scalar_signature: None,
         })
     }
 
@@ -969,6 +1003,7 @@ impl NamedFunctionText {
             adapter_reference: Some(reference),
             vector_clone_trap: None,
             package_references: Vec::new(),
+            scalar_signature: None,
         })
     }
 
@@ -993,6 +1028,15 @@ impl NamedFunctionText {
     }
 
     pub(crate) fn project(&self, contract: &str) -> Result<Value> {
+        if let Some(signature) = &self.scalar_signature {
+            if self.version != TEXT_VERSION || self.primitive_reference.is_some()
+                || self.adapter_reference.is_some() || self.vector_clone_trap.is_some()
+                || !self.package_references.is_empty()
+            {
+                return Err(invalid("invalid ordinary scalar named-text envelope"));
+            }
+            return ordinary_scalar::replay(signature, &self.text);
+        }
         if !self.package_references.is_empty() {
             return Ok(serde_json::to_value(self.byte_vector_projection()?)?);
         }
@@ -1044,6 +1088,12 @@ impl NamedFunctionText {
     }
 
     pub(crate) fn check_signature(&self, signature: &FunctionSignature) -> Result<()> {
+        if let Some(expected) = &self.scalar_signature {
+            if ordinary_scalar::signature_text(signature)? != *expected {
+                return Err(invalid("named ordinary scalar body disagrees with its exact signature"));
+            }
+            return Ok(());
+        }
         if self.vector_clone_trap.is_some() {
             let (form, names) = self.parse()?;
             return if matches!(form, Form::VectorClone)

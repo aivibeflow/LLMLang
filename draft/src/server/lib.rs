@@ -9467,8 +9467,8 @@ mod tests {
         })).unwrap();
         let id = workspace["workspace_id"].as_str().unwrap();
         // The resolver can visit local IDs in a different order. The
-        // contract is a forward reference and the second spelling renames
-        // the local variable, but both proposals select the same object.
+        // contract is a forward reference. Both proposals retain the same
+        // local name and format to the same immutable text.
         let request = json!({
             "workspace_id": id, "expected_revision": 0, "idempotency_key": "aliases",
             "operations": [
@@ -9477,7 +9477,7 @@ mod tests {
                  "canonical_body": "{ let result = 7i32; return result; }",
                  "provided_contract": {"local": "plain"}},
                 {"op": "put_function", "id": "a", "signature": "() -> I32",
-                 "canonical_body": "{let value = (7i32); return (value);}",
+                 "canonical_body": "{let result = (7i32); return (result);}",
                  "provided_contract": {"local": "plain"}},
                 {"op": "put_contract", "id": "plain", "rules": []},
                 {"op": "put_interface", "id": "left", "signature": "() -> I32",
@@ -9507,7 +9507,8 @@ mod tests {
         })).unwrap();
         let published = &server.state.snapshots[published_slot(&committed).as_str()];
         assert_eq!(published.tables["functions"].len(), 1);
-        assert!(published.tables["functions"].contains_key(identity));
+        assert_eq!(published.tables["functions"][identity]["named_text"]["text"],
+                   "{ let result = 7i32; return result; }");
         assert_eq!(published.tables["bindings"].len(), 2);
     }
 

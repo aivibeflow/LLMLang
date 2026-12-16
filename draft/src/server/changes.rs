@@ -1849,6 +1849,12 @@ fn put_unified_function(
     } else {
         None
     };
+    let named_text = if named_text.is_none() && pins.is_empty() && requirement.is_none() {
+        llmlang_spg::named_function_text::NamedFunctionText::from_ordinary_scalar(&ir, parsed, &ast)
+            .map_err(crate::validation)?
+    } else {
+        named_text
+    };
     stage_unified_function(package, parsed, ast, provided, (arch, os), named_text)
 }
 

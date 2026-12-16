@@ -730,7 +730,13 @@ carry an ordered pair of package requirements in field 6 of
 signature and contract. The selected implementation and version remain
 in the separately verified graph and native build inputs. The reader
 requires both references in the printed call order and rejects unrelated
-metadata. The reader permits one body field per record. The remaining experimental entries still use their AST field.
+metadata. For ordinary pure scalar bodies, field 7 carries the canonical
+signature text with parameter names and types. This lets the independent
+FUNCTIONS reader retype the body before it can resolve the signature row.
+Graph load checks that the carried prototype exactly matches
+FunctionSignatureHash through the retained signature row. The reader
+permits one body field per record. Experimental entries outside the
+implemented text forms still use their AST field.
 The original nested-AST fixtures and Content Hashes describe the unfinished
 draft codec and establish no released compatibility requirement. Published
 historical profiles retain their own schemas and exact bytes.

@@ -119,7 +119,12 @@ def check_frontend(client):
     for name, (signature, _, expected) in cases.items():
         row = graph["functions"][staged["identities"][name]]
         assert graph["function_signatures"][row["functionSignatureHash"]]["functionSignatureContent"] == signature
-        assert row["canonicalBody"] == expected, (name, row["canonicalBody"], expected)
+        if name in ("identity", "fixed"):
+            assert row["canonicalTextVersion"] == 1 and row["canonicalBody"] == "{ return value; }"
+            projected = row["semanticBody"]
+        else:
+            projected = row["canonicalBody"]
+        assert projected == expected, (name, projected, expected)
         hashes[name] = digest("llmlang-semantic-ast/v1", expected)
         assert row["bodyHash"] == hashes[name]
         assert row["implHash"] == digest("llmlang-implementation/v2", {

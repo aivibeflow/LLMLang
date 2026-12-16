@@ -160,6 +160,7 @@ pub(crate) fn encode_unified_function_row(key: &str, row: &Value) -> Result<Vec<
             adapter_reference: text.adapter_reference.map(wire_package_reference),
             vector_clone_trap: text.vector_clone_trap.map(wire_package_reference),
             package_references: text.package_references.into_iter().map(wire_package_reference).collect(),
+            scalar_signature: text.scalar_signature,
         })),
         None => (Some(wire_ast(&function.canonical_body)?), None),
     };
@@ -193,6 +194,7 @@ pub(crate) fn decode_unified_function_row(raw: &[u8]) -> Result<(String, Value)>
                 adapter_reference: text.adapter_reference.map(logical_package_reference),
                 vector_clone_trap: text.vector_clone_trap.map(logical_package_reference),
                 package_references: text.package_references.into_iter().map(logical_package_reference).collect(),
+                scalar_signature: text.scalar_signature,
             };
             (text.project(&provided_contract_hash)?, Some(text))
         }
@@ -418,6 +420,49 @@ mod unified_function_wire_tests {
     fn scalar_envelope(value: i64) -> Value {
         json!({"encoding_version":1,"body":{"parameters":[],"result":"i64",
             "statements":[{"kind":"return","value":{"kind":"i64","value":value}}]}})
+    }
+
+    #[test]
+    fn named_ordinary_scalar_wire_replays_the_carried_prototype() {
+        use crate::{canonical_ast, named_function_text::NamedFunctionText, FunctionSignature};
+        let ir = json!([["let", "total", ["bin", "+", ["var", "left"], ["var", "right"]]],
+                        ["return", ["var", "total"]]]);
+        let signature = FunctionSignature { typed: json!({
+            "parameters": [{"name": "left", "type": "I64"}, {"name": "right", "type": "I64"}],
+            "result": "I64",
+        }) };
+        let body = canonical_ast::project_scalar_ir(
+            &[("left".into(), canonical_ast::ScalarType::I64), ("right".into(), canonical_ast::ScalarType::I64)],
+            canonical_ast::ScalarType::I64, &ir,
+        ).unwrap();
+        let ast = serde_json::to_value(canonical_ast::AstEnvelope { encoding_version: 1, body }).unwrap();
+        let text = NamedFunctionText::from_ordinary_scalar(&ir, &signature, &ast).unwrap().unwrap();
+        assert_eq!(text.text, "{ let total = (left + right); return total; }");
+        let mut function = new_function(&"ab".repeat(32), &ast, &"cd".repeat(32), "", "");
+        let old = encode_unified_function_row(&function.impl_hash, &function.to_row().unwrap()).unwrap();
+        function.named_text = Some(text.clone());
+        let row = function.to_row().unwrap();
+        let bytes = encode_unified_function_row(&function.impl_hash, &row).unwrap();
+        let record = wire::SemanticFunctionRecord::decode(bytes.as_slice()).unwrap();
+        assert!(record.canonical_body.is_none());
+        assert_eq!(decode_unified_function_row(&bytes).unwrap(), (function.impl_hash.clone(), row.clone()));
+        assert_eq!(decode_unified_function_row(&old).unwrap().1["canonical_body"], row["canonical_body"]);
+        assert_eq!(decode_unified_function_row(&old).unwrap().1["impl_hash"], row["impl_hash"]);
+        for replacement in ["{ let total = (left - right); return total; }", "{  let total = (left + right); return total; }"] {
+            let mut invalid = record.clone();
+            invalid.canonical_text.as_mut().unwrap().text = Some(replacement.into());
+            assert!(decode_unified_function_row(&invalid.encode_to_vec()).is_err());
+        }
+        let mut invalid = record.clone();
+        invalid.canonical_text.as_mut().unwrap().scalar_signature = Some("(left: I32, right: I32) -> I32".into());
+        assert!(decode_unified_function_row(&invalid.encode_to_vec()).is_err());
+        let mut invalid = record.clone();
+        invalid.canonical_text.as_mut().unwrap().scalar_signature = None;
+        assert!(decode_unified_function_row(&invalid.encode_to_vec()).is_err());
+
+        let mut renamed = signature;
+        renamed.typed["parameters"][0]["name"] = json!("first");
+        assert!(text.check_signature(&renamed).is_err());
     }
 
     #[test]

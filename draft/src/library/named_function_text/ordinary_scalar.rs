@@ -1,0 +1,216 @@
+//! The stored, closed, pure scalar subset of the named scalar IR.
+use super::*;
+use serde_json::json;
+use syn::{BinOp, Block, Expr, Lit, Pat, Stmt, UnOp};
+
+/// Normalize the structured Change Set shorthand to the source stored in SPG.
+pub fn render(value: &Value) -> Result<String> {
+    fn expr(value: &Value) -> Result<String> {
+        match value.as_array().map(Vec::as_slice) {
+            Some([tag, literal])
+                if tag == "i64" && literal.is_i64() || tag == "bool" && literal.is_boolean() =>
+            {
+                Ok(literal.to_string())
+            }
+            Some([tag, value])
+                if matches!(tag.as_str(), Some("i8" | "i16" | "i32" | "i64" | "u8" | "u16" | "u32" | "u64"))
+                    && (value.is_i64() || value.is_u64()) =>
+            {
+                Ok(format!("{value}{}", tag.as_str().unwrap()))
+            }
+            Some([tag, name]) if tag == "var" => {
+                let name = name
+                    .as_str()
+                    .ok_or_else(|| invalid("missing local name"))?;
+                syn::parse_str::<syn::Ident>(name).map_err(|error| invalid(error.to_string()))?;
+                Ok(name.to_owned())
+            }
+            Some([tag, op, left, right])
+                if tag == "bin"
+                    && matches!(
+                        op.as_str(),
+                        Some("+" | "-" | "*" | "/" | "==" | "!=" | "<" | "<=" | ">" | ">=")
+                    ) =>
+            {
+                Ok(format!(
+                    "({} {} {})",
+                    expr(left)?,
+                    op.as_str().unwrap(),
+                    expr(right)?
+                ))
+            }
+            _ if value.is_object() => {
+                let callee = value["callee_impl_hash"]
+                    .as_str()
+                    .ok_or_else(|| invalid("missing callee identity"))?;
+                let contract = value["required_contract_hash"]
+                    .as_str()
+                    .ok_or_else(|| invalid("missing required contract identity"))?;
+                let arguments = value["arguments"]
+                    .as_array()
+                    .ok_or_else(|| invalid("missing call arguments"))?
+                    .iter()
+                    .map(expr)
+                    .collect::<Result<Vec<_>>>()?;
+                let suffix = if arguments.is_empty() {
+                    String::new()
+                } else {
+                    format!(", {}", arguments.join(", "))
+                };
+                Ok(format!("call({callee:?}, {contract:?}{suffix})"))
+            }
+            _ => Err(invalid("invalid scalar expression")),
+        }
+    }
+    fn block(value: &Value, allow_empty: bool) -> Result<String> {
+        let items = value
+            .as_array()
+            .filter(|items| allow_empty || !items.is_empty())
+            .ok_or_else(|| invalid("expected a nonempty scalar body"))?;
+        let mut statements = Vec::new();
+        for item in items {
+            let statement = match item.as_array().map(Vec::as_slice) {
+                Some([tag, name, value]) if tag == "let" => {
+                    let name = expr(&json!(["var", name]))?;
+                    format!("let {name} = {};", expr(value)?)
+                }
+                Some([tag, value]) if tag == "return" => format!("return {};", expr(value)?),
+                Some([tag, name]) if tag == "fail" => {
+                    let name = name
+                        .as_str()
+                        .ok_or_else(|| invalid("missing error label"))?;
+                    format!("return builtin__fail({name:?});")
+                }
+                Some([tag, condition, yes, no]) if tag == "if" => {
+                    let tail = if no.as_array().is_some_and(Vec::is_empty) {
+                        String::new()
+                    } else {
+                        format!(" else {}", block(no, false)?)
+                    };
+                    format!("if {} {}{tail}", expr(condition)?, block(yes, false)?)
+                }
+                _ => return Err(invalid("invalid scalar statement")),
+            };
+            statements.push(statement);
+        }
+        Ok(format!("{{ {} }}", statements.join(" ")))
+    }
+    block(value, false)
+}
+
+pub(super) fn signature_text(signature: &FunctionSignature) -> Result<String> {
+    signature.clone().into_unified_scalar()?;
+    crate::function_signature_text(&signature.typed)
+}
+
+fn parse_signature(text: &str) -> Result<(Vec<(String, ScalarType)>, ScalarType)> {
+    let (parameters, result) = text.strip_prefix('(')
+        .and_then(|text| text.split_once(") -> "))
+        .ok_or_else(|| invalid("missing ordinary scalar signature"))?;
+    let parameters = parameters.split(", ").filter(|item| !item.is_empty()).map(|item| {
+        let (name, ty) = item.split_once(": ")
+            .ok_or_else(|| invalid("missing scalar parameter type"))?;
+        Ok(json!({"name": name, "type": ty}))
+    }).collect::<Result<Vec<_>>>()?;
+    let signature = FunctionSignature { typed: json!({"parameters": parameters, "result": result}) };
+    if signature_text(&signature)? != text {
+        return Err(invalid("noncanonical ordinary scalar signature"));
+    }
+    let typed = signature.into_unified_scalar()?.typed;
+    let parameters = typed["params"].as_array().unwrap().iter().map(|parameter| {
+        Ok((parameter[0].as_str().unwrap().to_owned(), serde_json::from_value(parameter[1].clone())?))
+    }).collect::<Result<Vec<_>>>()?;
+    Ok((parameters, serde_json::from_value(typed["result"].clone())?))
+}
+
+pub(super) fn replay(signature: &str, text: &str) -> Result<Value> {
+    let (parameters, result) = parse_signature(signature)?;
+    let block: Block = syn::parse_str(text).map_err(|error| invalid(error.to_string()))?;
+    let ir = json!(statements(&block)?);
+    if render(&ir)? != text {
+        return Err(invalid("noncanonical ordinary scalar body text"));
+    }
+    let body = crate::canonical_ast::project_scalar_ir(&parameters, result, &ir)?;
+    Ok(serde_json::to_value(AstEnvelope {
+        encoding_version: crate::canonical_ast::AST_ENCODING_VERSION,
+        body,
+    })?)
+}
+
+fn statements(block: &Block) -> Result<Vec<Value>> {
+    block.stmts.iter().map(|statement| {
+        match statement {
+            Stmt::Local(local) => {
+                let Pat::Ident(pattern) = &local.pat else {
+                    return Err(invalid("expected an immutable scalar binding"));
+                };
+                let value = local.init.as_ref().ok_or_else(|| invalid("missing scalar initializer"))?;
+                Ok(json!(["let", pattern.ident.to_string(), expression(&value.expr)?]))
+            }
+            Stmt::Expr(Expr::Return(value), Some(_)) => {
+                let value = value.expr.as_ref().ok_or_else(|| invalid("missing scalar return value"))?;
+                Ok(json!(["return", expression(value)?]))
+            }
+            Stmt::Expr(Expr::If(branch), None) => {
+                let otherwise = match branch.else_branch.as_ref().map(|(_, value)| value.as_ref()) {
+                    None => Vec::new(),
+                    Some(Expr::Block(block)) => statements(&block.block)?,
+                    _ => return Err(invalid("expected a formatted scalar else block")),
+                };
+                Ok(json!(["if", expression(&branch.cond)?, statements(&branch.then_branch)?, otherwise]))
+            }
+            _ => Err(invalid("unsupported named scalar statement")),
+        }
+    }).collect()
+}
+
+fn expression(value: &Expr) -> Result<Value> {
+    match value {
+        Expr::Paren(value) => expression(&value.expr),
+        Expr::Path(value) if value.qself.is_none() => value.path.get_ident()
+            .map(|name| json!(["var", name.to_string()]))
+            .ok_or_else(|| invalid("expected a scalar binding name")),
+        Expr::Lit(value) => match &value.lit {
+            Lit::Bool(literal) => Ok(json!(["bool", literal.value])),
+            Lit::Int(literal) => integer(literal, false),
+            _ => Err(invalid("unsupported named scalar literal")),
+        },
+        Expr::Unary(value) if matches!(value.op, UnOp::Neg(_)) => {
+            if let Expr::Lit(syn::ExprLit { lit: Lit::Int(literal), .. }) = value.expr.as_ref() {
+                return integer(literal, true);
+            }
+            Err(invalid("expected a signed scalar literal"))
+        }
+        Expr::Binary(value) => {
+            let operator = match value.op {
+                BinOp::Add(_) => "+",
+                BinOp::Sub(_) => "-",
+                BinOp::Mul(_) => "*",
+                BinOp::Div(_) => "/",
+                BinOp::Eq(_) => "==",
+                BinOp::Ne(_) => "!=",
+                BinOp::Lt(_) => "<",
+                BinOp::Le(_) => "<=",
+                BinOp::Gt(_) => ">",
+                BinOp::Ge(_) => ">=",
+                _ => return Err(invalid("unsupported named scalar operator")),
+            };
+            Ok(json!(["bin", operator, expression(&value.left)?, expression(&value.right)?]))
+        }
+        _ => Err(invalid("unsupported named scalar expression")),
+    }
+}
+
+fn integer(literal: &syn::LitInt, negative: bool) -> Result<Value> {
+    let tag = match literal.suffix() {
+        "" => "i64",
+        tag => tag,
+    };
+    let magnitude = literal.base10_parse::<u64>().map_err(|error| invalid(error.to_string()))?;
+    if tag.starts_with('u') && !negative {
+        return Ok(json!([tag, magnitude]));
+    }
+    let value = if negative { -i128::from(magnitude) } else { i128::from(magnitude) };
+    let value = i64::try_from(value).map_err(|_| invalid("signed scalar literal out of range"))?;
+    Ok(json!([tag, value]))
+}
