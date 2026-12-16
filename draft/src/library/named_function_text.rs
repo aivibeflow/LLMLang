@@ -15,6 +15,7 @@ use std::collections::{BTreeMap, BTreeSet};
 mod ordinary_scalar;
 pub use ordinary_scalar::{render as render_scalar_ir, ScalarReference};
 mod binary_helpers;
+mod shared_order;
 mod byte_control;
 mod compound;
 mod byte_copy;
@@ -95,6 +96,8 @@ enum Form {
     QuotedPin,
     BinaryOperator,
     BinaryBody,
+    SharedOrder,
+    SharedWindowSearch,
     PrefixRewrite,
     OffsetEmitter,
     ReadEmitter,
@@ -147,6 +150,8 @@ impl Form {
             Self::QuotedPin => quoted_pin::SOURCE,
             Self::BinaryOperator => binary_helpers::OPERATOR,
             Self::BinaryBody => binary_helpers::BINARY,
+            Self::SharedOrder => shared_order::ORDER,
+            Self::SharedWindowSearch => shared_order::SEARCH,
             Self::OffsetEmitter => offset_emitter::SOURCE,
             Self::ReadEmitter => read_emitter::SOURCE,
             Self::RewriteValidator => source_rewrite::VALIDATOR,
@@ -246,7 +251,7 @@ impl Form {
             let literal = &names["__bounded_literal"];
             return format!("{{\n    if {start} > {end} || {end} > slice::len({input}) || &{input}[{start}..{end}] != {literal} {{\n        return false;\n    }}\n    true\n}}");
         }
-        if matches!(self, Self::TokenScan | Self::TokenGuard | Self::TokenDecimal | Self::QuotedPin | Self::BinaryOperator | Self::BinaryBody | Self::PrefixRewrite | Self::OffsetEmitter | Self::ReadEmitter | Self::RewriteValidator | Self::RewriteRenderer | Self::LinkJoin | Self::LinkValidator | Self::RowProjector) {
+        if matches!(self, Self::TokenScan | Self::TokenGuard | Self::TokenDecimal | Self::QuotedPin | Self::BinaryOperator | Self::BinaryBody | Self::SharedOrder | Self::SharedWindowSearch | Self::PrefixRewrite | Self::OffsetEmitter | Self::ReadEmitter | Self::RewriteValidator | Self::RewriteRenderer | Self::LinkJoin | Self::LinkValidator | Self::RowProjector) {
             return render_bindings(self.source().parse().expect("fixed bootstrap byte grammar"), names).to_string();
         }
         if matches!(self, Self::FrameCapacity | Self::FrameOffset | Self::FrameLayout) {
@@ -255,7 +260,7 @@ impl Form {
         let bytes = &names["__bytes"];
         let index = &names["__index"];
         match self {
-            Self::FrameCapacity | Self::FrameOffset | Self::FrameLayout | Self::VectorExtend | Self::VectorClone | Self::FieldEnd | Self::BoundedLiteral | Self::TokenScan | Self::TokenGuard | Self::TokenDecimal | Self::QuotedPin | Self::BinaryOperator | Self::BinaryBody | Self::PrefixRewrite | Self::OffsetEmitter | Self::ReadEmitter | Self::RewriteValidator | Self::RewriteRenderer | Self::LinkJoin | Self::LinkValidator | Self::RowProjector => unreachable!("rendered above"),
+            Self::FrameCapacity | Self::FrameOffset | Self::FrameLayout | Self::VectorExtend | Self::VectorClone | Self::FieldEnd | Self::BoundedLiteral | Self::TokenScan | Self::TokenGuard | Self::TokenDecimal | Self::QuotedPin | Self::BinaryOperator | Self::BinaryBody | Self::SharedOrder | Self::SharedWindowSearch | Self::PrefixRewrite | Self::OffsetEmitter | Self::ReadEmitter | Self::RewriteValidator | Self::RewriteRenderer | Self::LinkJoin | Self::LinkValidator | Self::RowProjector => unreachable!("rendered above"),
             Self::Search | Self::Update => unreachable!("compound renderer"),
             Self::SignedRead => {
                 let offset = &names["__offset"];
@@ -296,6 +301,8 @@ impl Form {
             Self::OffsetEmitter | Self::ReadEmitter | Self::RewriteValidator | Self::RewriteRenderer => (&[("__input", "ByteSlice")], "ByteVec"),
             Self::PrefixRewrite => (&[("__source", "ByteSlice"), ("__implementation", "ByteSlice"), ("__contract", "ByteSlice")], "ByteVec"),
             Self::BinaryOperator => (&[("__input", "ByteSlice"), ("__start", "USize")], "U8"),
+            Self::SharedOrder => (&[("__left", "ByteSlice"), ("__right", "ByteSlice")], "I32"),
+            Self::SharedWindowSearch => (&[("__signatures", "ByteSlice"), ("__key", "ByteSlice")], "Bool"),
             Self::BinaryBody => (&[("__input", "ByteSlice")], "U8"),
             Self::QuotedPin => (&[("__input", "ByteSlice"), ("__start", "USize"), ("__expected", "ByteSlice")], "USize"),
             Self::TokenDecimal => (&[("__input", "ByteSlice"), ("__start", "USize"), ("__result", "&mut [U8]")], "USize"),
@@ -327,6 +334,8 @@ impl Form {
             Self::QuotedPin => quoted_pin::body(scanner_reference(names)),
             Self::BinaryOperator => binary_helpers::operator(&scanner_reference(names)),
             Self::BinaryBody => binary_helpers::binary(&scanner_reference(names), binary_operator_reference(names)),
+            Self::SharedOrder => shared_order::order_body(),
+            Self::SharedWindowSearch => shared_order::search_body(byte_order_reference(names)),
             Self::TokenScan => token_scan_body(),
             Self::BoundedLiteral => bounded_literal_body(
                 syn::parse_str::<syn::LitByteStr>(&names["__bounded_literal"]).expect("parsed literal").value(),
@@ -369,6 +378,7 @@ fn pin_placeholder(literal: &proc_macro2::Literal) -> Option<&'static str> {
     match literal.to_string().as_str() {
         "\"__scanner\"" => Some("__scanner"),
         "\"__binary_operator\"" => Some("__binary_operator"),
+        "\"__byte_order\"" => Some("__byte_order"),
         "\"__frame_stride\"" => Some("__frame_stride"),
         "\"__frame_read\"" => Some("__frame_read"),
         "\"__frame_contract\"" => Some("__frame_contract"),
@@ -390,6 +400,13 @@ fn scanner_reference(names: &BTreeMap<String, String>) -> crate::canonical_ast::
 fn binary_operator_reference(names: &BTreeMap<String, String>) -> crate::canonical_ast::DirectCall {
     crate::canonical_ast::DirectCall {
         impl_hash: names["__binary_operator"].clone(),
+        required_contract_hash: names["__scan_contract"].clone(),
+    }
+}
+
+fn byte_order_reference(names: &BTreeMap<String, String>) -> crate::canonical_ast::DirectCall {
+    crate::canonical_ast::DirectCall {
+        impl_hash: names["__byte_order"].clone(),
         required_contract_hash: names["__scan_contract"].clone(),
     }
 }
@@ -921,8 +938,8 @@ impl NamedFunctionText {
         })
     }
 
-    pub(crate) fn has_token_consumer_shape(&self) -> bool {
-        self.parse().is_ok_and(|(form, _)| matches!(form, Form::TokenGuard | Form::TokenDecimal | Form::QuotedPin | Form::BinaryOperator | Form::BinaryBody))
+    pub(crate) fn has_checked_borrowed_shape(&self) -> bool {
+        self.parse().is_ok_and(|(form, _)| matches!(form, Form::TokenGuard | Form::TokenDecimal | Form::QuotedPin | Form::BinaryOperator | Form::BinaryBody | Form::SharedWindowSearch))
     }
 
     pub fn is_quoted_pin(&self) -> bool {
@@ -959,6 +976,22 @@ impl NamedFunctionText {
         body.validate()?;
         Ok((body, scanner_reference(&names), matches!(form, Form::BinaryBody)
             .then(|| binary_operator_reference(&names))))
+    }
+
+    pub fn shared_order(
+        &self, signature: &FunctionSignature,
+    ) -> Result<(AstEnvelope, Option<crate::canonical_ast::DirectCall>)> {
+        let (form, names) = self.parse()?;
+        if !matches!(form, Form::SharedOrder | Form::SharedWindowSearch) {
+            return Err(invalid("expected the closed shared-byte comparator or window search"));
+        }
+        self.check_signature(signature)?;
+        let body = AstEnvelope {
+            encoding_version: crate::canonical_ast::AST_ENCODING_VERSION,
+            body: form.body(&names),
+        };
+        body.validate()?;
+        Ok((body, matches!(form, Form::SharedWindowSearch).then(|| byte_order_reference(&names))))
     }
 
     pub fn from_prefix_rewrite(
@@ -1132,7 +1165,7 @@ impl NamedFunctionText {
     }
 
     fn parse_tokens(tokens: TokenStream) -> Result<(Form, BTreeMap<String, String>)> {
-        for form in [Form::FrameLayout, Form::FrameCapacity, Form::FrameOffset, Form::Search, Form::Update, Form::SignedRead, Form::FieldEnd, Form::TokenScan, Form::TokenGuard, Form::TokenDecimal, Form::QuotedPin, Form::BinaryOperator, Form::BinaryBody, Form::PrefixRewrite, Form::OffsetEmitter, Form::ReadEmitter, Form::RewriteValidator, Form::RewriteRenderer, Form::LinkJoin, Form::LinkValidator, Form::RowProjector, Form::BoundedLiteral, Form::VectorExtend, Form::VectorClone] {
+        for form in [Form::FrameLayout, Form::FrameCapacity, Form::FrameOffset, Form::Search, Form::Update, Form::SignedRead, Form::FieldEnd, Form::TokenScan, Form::TokenGuard, Form::TokenDecimal, Form::QuotedPin, Form::BinaryOperator, Form::BinaryBody, Form::SharedOrder, Form::SharedWindowSearch, Form::PrefixRewrite, Form::OffsetEmitter, Form::ReadEmitter, Form::RewriteValidator, Form::RewriteRenderer, Form::LinkJoin, Form::LinkValidator, Form::RowProjector, Form::BoundedLiteral, Form::VectorExtend, Form::VectorClone] {
             let mut names = BTreeMap::new();
             if match_tokens(
                 form.source().parse().expect("fixed byte sequence grammar"),

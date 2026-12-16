@@ -33,6 +33,9 @@ pub const ACTIVE_BOOTSTRAP_FRAME_LAYOUT: &str =
 /// The exact signed lexicographic comparator used by the framing search.
 pub const BOOTSTRAP_BYTE_ORDER: &str =
     "9923e5d411d550274da51ad6103e2cfb84d7798761e446739cbd85813401cdda";
+/// The same comparator with the unified body identity and original signature.
+pub const ACTIVE_BOOTSTRAP_BYTE_ORDER: &str =
+    "b61ca2e6bb0226e2703e924b3df0352a143035c3cfd9a695e0d4194b1bf1f5f2";
 pub const BOOTSTRAP_GUARD_OPERANDS: &str =
     "dbde2abec20c3207e4e4362d71770c61f1497a5f84acae86f177f03a94e839e9";
 
@@ -174,7 +177,7 @@ impl DirectCallSignature {
             else {
                 return Err(invalid("byte order requires the exact 64-byte signature window"));
             };
-            if reference.impl_hash != BOOTSTRAP_BYTE_ORDER
+            if !matches!(reference.impl_hash.as_str(), BOOTSTRAP_BYTE_ORDER | ACTIVE_BOOTSTRAP_BYTE_ORDER)
                 || reference.required_contract_hash != BOOTSTRAP_LENGTH_CONTRACT
                 || !active.get(base).is_some_and(shared_bytes)
                 || !active.get(key).is_some_and(shared_bytes)

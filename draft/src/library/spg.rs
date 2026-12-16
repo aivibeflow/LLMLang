@@ -681,7 +681,7 @@ fn check_semantic_record(
                         .is_ok_and(|ast| canonical_ast::GuardedByteRange::check(&ast.body).is_some()
                             || (function.named_text.is_some()
                                 && ast.body == crate::named_function_text::token_scan_body())
-                            || function.named_text.as_ref().is_some_and(|text| text.has_token_consumer_shape()))
+                            || function.named_text.as_ref().is_some_and(|text| text.has_checked_borrowed_shape()))
                 {
                     return Err(invalid("functions: borrowed direct calls and byte sequence comparisons are comparison-only"));
                 }

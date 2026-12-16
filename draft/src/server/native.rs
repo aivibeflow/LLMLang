@@ -3583,6 +3583,17 @@ fn lower_body(
             let body = super::token_guard::lower_binary(&signature, &calls)?;
             return Ok((body, calls.references().collect()));
         }
+        if let Some(call) = super::shared_byte_order::checked_row(package, row)? {
+            let signature = package.function_signature(row).map_err(validation)?.typed;
+            let implementation = row["impl_hash"].as_str().expect("admitted shared-byte comparison");
+            if !bindings.interfaces.get(implementation).is_some_and(|catalog| {
+                slice_len_is_intrinsic(&package.manifest.language_version, catalog)
+            }) {
+                return Err(validation("shared-byte comparison requires intrinsic slice length in its exact call catalog"));
+            }
+            let body = super::shared_byte_order::lower(&signature, call.as_ref())?;
+            return Ok((body, call.into_iter().collect()));
+        }
         if super::launch_arguments::checked_row(package, row)?.is_some() {
             return Err(validation("LaunchArgs dispatch requires the selected ordinary main binding"));
         }

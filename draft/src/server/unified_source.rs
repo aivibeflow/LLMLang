@@ -292,6 +292,11 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
             "callee_impl_hash": call.callee_impl_hash, "required_contract_hash": call.required_contract_hash,
         })).collect::<Vec<_>>()));
     }
+    if let Some(call) = super::shared_byte_order::checked_row(package, row)? {
+        return Ok(json!(call.into_iter().map(|call| json!({
+            "callee_impl_hash": call.callee_impl_hash, "required_contract_hash": call.required_contract_hash,
+        })).collect::<Vec<_>>()));
+    }
     if let Some((_, dispatch)) = super::launch_arguments::checked_row(package, row)? {
         let references: Vec<_> = super::launch_arguments::frame_ref(&dispatch, package)?.into_iter().map(|call| json!({
             "callee_impl_hash": call.callee_impl_hash,

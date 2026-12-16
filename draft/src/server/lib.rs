@@ -32,6 +32,7 @@ mod generic_arithmetic;
 mod graph_validation;
 mod guarded_byte_read;
 mod token_guard;
+mod shared_byte_order;
 mod bootstrap_byte_emitter;
 mod bootstrap_row_projector;
 mod launch_arguments;

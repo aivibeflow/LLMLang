@@ -1655,6 +1655,17 @@ fn put_unified_function(
         ).map_err(crate::validation)?;
         return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text));
     }
+    if super::shared_byte_order::covers(&parsed.typed) {
+        let named: syn::Block = syn::parse_str(source).map_err(crate::validation)?;
+        let text = llmlang_spg::named_function_text::NamedFunctionText::from_source_tokens(
+            named.to_token_stream(),
+        ).map_err(crate::validation)?;
+        let (body, reference) = text.shared_order(parsed).map_err(crate::validation)?;
+        super::shared_byte_order::resolve(package, provided, reference)?;
+        return stage_unified_function(
+            package, parsed, serde_json::to_value(body)?, provided, (arch, os), Some(text),
+        );
+    }
     if super::token_guard::is_binary_helper(&parsed.typed) {
         let named: syn::Block = syn::parse_str(source).map_err(crate::validation)?;
         let text = llmlang_spg::named_function_text::NamedFunctionText::from_source_tokens(

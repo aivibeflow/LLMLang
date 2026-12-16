@@ -217,14 +217,17 @@ old pins, changed contracts, an incorrect offset type and changed token
 roles or order. The component VersionHash is
 `0089eb8779b591a90c0ee0f721fe59474ab6903bf87eab0bf7db2c21a5178adf`.
 
-The next independent blocker on this route is `407de300`, which
-`64e3911b` invokes with three shared inputs and an exclusive three-byte
-destination. Restoring all three of its exact providers and remapping the
-shipped source still produces `the unified profile does not admit the
-ByteSlice type` in cold File and SQLite authoring. The whole operand writer
-needs that signature, the exact write proof and named-text admission before
-the call-pair projector can publish. The separate normal launcher still needs
-the real `run_frame`, its I/O closure and clean unified Stage 2.
+The blocker on this route is `407de300`, which `64e3911b` invokes with
+`(ByteSlice, ByteSlice, ByteSlice, &mut [U8]) -> Bool` and an exclusive
+three-byte destination. Its typed signature has no enabled body path for
+those three shared parameters plus the output loan. Authoring therefore
+reaches the scalar fallback and refuses the first `ByteSlice`, even with
+all three providers restored and the source re-pinned. The two-input
+[read-only comparison and search](#binary-search-interval-and-borrowed-comparator-018)
+close a separate signature family. The operand writer still needs its output
+shape, write proof and named-text admission before the call-pair projector
+can publish. The normal launcher still needs the real `run_frame`, its I/O
+closure and clean unified Stage 2.
 
 The [stdlib byte-sequence replay](draft/build/server/tests/unified_stdlib_byte_sequence_e2e.py)
 selects the exact two source bindings from `stdlib@0.9.42`, keeps their
@@ -239,13 +242,9 @@ unguarded read. Each replay restores a component publication into cold
 storage and checks matching O0/O3 receipts. These are isolated component
 publications and supply no new entries in the full shipped-body inventory.
 
-The framing binary search `39f16c96` has a complete candidate AST with
-the `high - low` measure and the exact borrowed call to `9923e5d4`. Its
-64-byte shared window, comparison order and branch updates match a
-separately built AST. Replacing the contract pin, changing the width, or
-omitting the increment on the low edge fails. The borrowed call remains
-comparison-only. The 41-byte status-update search also needs an exclusive
-reborrow and the status mutation in its full projection.
+The framing binary search `39f16c96` now publishes with its exact
+borrowed comparator and `high - low` measure. The 41-byte status-update
+search still requires a separate exclusive reborrow and status mutation.
 
 Offline conversion of the actual historical builtin and foreign
 declarations now writes the named Protobuf body for the admitted syscall
@@ -2405,32 +2404,36 @@ RUSTUP_TOOLCHAIN=1.85.1 python3 -B draft/build/server/tests/generic_checked_arit
 
 ### Binary-search interval and borrowed comparator (018)
 
-Two framing rows, `39f16c96…` and `9e616d92…`, use the independently
-compared `9923e5d4…` byte comparator. Its exact signature takes two shared
-byte slices and returns I32. Both callers currently refuse at the direct
-callee signature. The existing borrowed comparison family does not
-admit this signature. The source loops also move both ends of their
-search interval, so the existing increment-to-bound measure cannot
-record their termination argument.
+The shipped `9923e5d4…` comparator takes two shared byte slices and returns
+signed I32 order. The [cold MCP test](draft/build/server/tests/unified_shared_byte_order_e2e.py)
+publishes it and its actual read-only consumer `39f16c96…` with their
+original signatures and empty contracts. The canonical comparator keeps
+the minimum-length join, ordered unsigned byte comparisons and signed
+length fallback. The search retains the shared 64-byte window, exact
+comparator call and ordered updates of the decreasing interval.
+
+| Shipped body | Active ImplHash | BodyHash |
+| --- | --- | --- |
+| `9923e5d4` | `b61ca2e6bb0226e2703e924b3df0352a143035c3cfd9a695e0d4194b1bf1f5f2` | `0fcb7145e36fcb8dd23b7522fc7da7e2899e579c788e01d196c679e649c3d4ed` |
+| `39f16c96` | `713442eb0453e7cba0e954f76b7d469fec0343fd5f0e5ad6b6db3568f55008ad` | `2e258ad827be591d184f295a639f489e2b19e165643ed14f9985f378c2962854` |
+
+The publication is `4afb0bfb591e92b1cbc6a58bd62c2025ad82735778b30b64bb5df8804a086e18`.
+File and SQLite restore the named text and the direct-call obligation from
+Git. O0/O3 executables check all single-byte pairs, unequal lengths,
+incomplete table tails and all 25 shipped compiler signature keys. The
+search retains its input order, including the tested unsorted table.
+Changed loans, order, offset progression, width and pins refuse. Trivia
+leaves the dump unchanged. An independent publication preserves the
+renamed local in text and keeps the same semantic identity.
 
 The [interval witness](draft/build/server/tests/bootstrap_interval_measure_reference.py)
-checks both exact source digests and their comparator and contract pins.
-For a stride of 64 or 41 it discharges five integer obligations under the
-source loop invariant `0 ≤ low < high ≤ length / stride`. The midpoint
-and both access ranges stay inside the current record, and both continuing
-branches strictly decrease `high - low`. Removing the upper-bound
-assumption gives an out-of-buffer counterexample for each stride. The
-test covers these arithmetic obligations. The full canonical bodies
-and their equivalence entries remain pending.
-
-An interval measure would preserve the existing `while` condition,
-both mutations and early exit. It needs an accepted canonical identity
-and verification rule. A lowering to an existing counted loop would
-also need an approved identity choice and evidence that it preserves
-the comparator call, offset check and single status-byte write. The
-interval form follows the original control flow and the checked
-decrease. Either choice still requires the exact borrowed comparator
-signature and, for `9e616d92…`, its exclusive byte update.
+checks the 64-byte case with five integer obligations under
+`0 ≤ low < high ≤ length / 64`. The midpoint and the shared slice fit
+inside a complete record, and both continuing edges decrease
+`high - low`. Removing the bound produces a counterexample. The scope of
+this publication ends at the read-only search. The higher framing caller
+`4ed2e20c…`, the separate 41-byte status-update search `9e616d92…` and
+the normal unified compiler launcher remain open.
 
 ## Publication membership inventory (019)
 
