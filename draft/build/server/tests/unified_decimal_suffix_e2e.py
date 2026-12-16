@@ -76,19 +76,22 @@ def exercise(server, work):
         workspace, pin, type_hash, layout_hash = author_layout(client)
         missing = apply(client, workspace, "unselected-writer", wrapper(wrapper_source), succeeds=False)
         assert "missing exact stdlib.write_decimal_digits binding" in missing["message"], missing
-        for label, archive_pin, unsupported in (
-            ("owned-c-string", "b4199476", "CStringResult"),
-            ("owned-decimal-text", "12fb5c46", "Text"),
+        for label, archive_pin, expected in (
+            ("owned-c-string", "b4199476", "the unified profile does not admit the CStringResult type"),
+            ("owned-decimal-text-unbound", "12fb5c46", "missing exact stdlib.write_decimal binding"),
         ):
             blocked_signature, blocked_body, blocked_contract = stock_body(archive_pin)
             rules = [{"kind": rule["kind"], "predicate": rule["predicate"]["expression"]}
                      for rule in archived("contract_rules") if rule["contractHash"] == blocked_contract]
+            operations = public_function(name, "owned_boundary", blocked_signature, blocked_body)
+            for operation in operations:
+                if operation["op"] in ("put_function", "bind"):
+                    operation.update(arch="x86_64", os="linux")
             error = apply(client, workspace, label, [
-                {"op": "put_contract", "id": "plain", "rules": rules},
-                *public_function(name, "owned_boundary", blocked_signature, blocked_body),
+                {"op": "put_contract", "id": "plain", "rules": rules}, *operations,
             ], succeeds=False)
             assert error["code"] in ("InvalidArguments", "ValidationFailed", "UnsupportedProfile"), error
-            assert error["message"] == f"the unified profile does not admit the {unsupported} type", error
+            assert error["message"] == expected, error
             print(f"{archive_pin} ({label}) refuses: {error['message']}", flush=True)
         state = client.call("inspect_workspace", {"workspace_id": workspace["workspace_id"]})
         assert state["revision"] == workspace["revision"], state

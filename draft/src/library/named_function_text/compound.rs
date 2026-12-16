@@ -157,6 +157,8 @@ fn expr(expr_: &Expr) -> Result<String> {
             }
             Ok(format!("{} as {}", expr(&value.expr)?, name(&ty.path)?))
         }
+        Expr::Repeat(value) if value.attrs.is_empty() =>
+            Ok(format!("[{}; {}]", expr(&value.expr)?, expr(&value.len)?)),
         Expr::Array(value) if value.attrs.is_empty() => {
             let elements = value.elems.iter().map(expr).collect::<Result<Vec<_>>>()?;
             Ok(format!("[{}]", elements.join(", ")))
@@ -165,6 +167,8 @@ fn expr(expr_: &Expr) -> Result<String> {
             let mode = if value.mutability.is_some() { "mut " } else { "" };
             Ok(format!("&{mode}{}", expr(&value.expr)?))
         }
+        Expr::Unary(value) if value.attrs.is_empty() && matches!(value.op, syn::UnOp::Not(_)) =>
+            Ok(format!("!{}", expr(&value.expr)?)),
         Expr::Unary(value) if value.attrs.is_empty() && matches!(value.op, syn::UnOp::Deref(_)) =>
             Ok(format!("*{}", expr(&value.expr)?)),
         Expr::Paren(value) if value.attrs.is_empty() => Ok(format!("({})", expr(&value.expr)?)),

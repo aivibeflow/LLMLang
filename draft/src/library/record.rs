@@ -169,11 +169,11 @@ fn wire_scalar_reference(reference: crate::named_function_text::ScalarReference)
     Ok(wire::NamedScalarReference { reference: Some(reference), parameters, result: Some(result) })
 }
 
-fn logical_scalar_reference(record: wire::NamedScalarReference) -> Result<crate::named_function_text::ScalarReference> {
+fn logical_scalar_reference(record: wire::NamedScalarReference, typed_text: bool) -> Result<crate::named_function_text::ScalarReference> {
     use crate::{canonical_ast::{DirectCall, RecordCallSignature, ScalarCallSignature}, named_function_text::ScalarReference};
     use wire::named_scalar_reference::Reference;
     let result = record.result.ok_or_else(|| invalid("functions: missing named reference result"))?;
-    if result.starts_with("Record_") || record.parameters.iter().any(|ty| ty.starts_with("Record_")) {
+    if typed_text || result.starts_with("Record_") || record.parameters.iter().any(|ty| ty.starts_with("Record_")) {
         let Some(Reference::Direct(reference)) = record.reference else {
             return Err(invalid("functions: record references require an exact direct pin"));
         };
@@ -254,6 +254,7 @@ pub(crate) fn decode_unified_function_row(raw: &[u8]) -> Result<(String, Value)>
     let (canonical_body, named_text) = match (record.canonical_body, record.canonical_text) {
         (Some(ast), None) => (logical_ast(ast)?, None),
         (None, Some(text)) => {
+            let typed_text = text.scalar_signature.as_deref().is_some_and(|signature| signature.ends_with(") -> Text"));
             let text = crate::named_function_text::NamedFunctionText {
                 version: text.version.ok_or_else(|| invalid("functions: missing text version"))?,
                 text: text.text.ok_or_else(|| invalid("functions: missing named text"))?,
@@ -269,7 +270,7 @@ pub(crate) fn decode_unified_function_row(raw: &[u8]) -> Result<(String, Value)>
                 }).transpose()?,
                 record_constructor_type_hash: text.record_constructor_type_hash,
                 scalar_signature: text.scalar_signature,
-                scalar_references: text.scalar_references.into_iter().map(logical_scalar_reference).collect::<Result<Vec<_>>>()?,
+                scalar_references: text.scalar_references.into_iter().map(|reference| logical_scalar_reference(reference, typed_text)).collect::<Result<Vec<_>>>()?,
             };
             (text.project(&provided_contract_hash)?, Some(text))
         }

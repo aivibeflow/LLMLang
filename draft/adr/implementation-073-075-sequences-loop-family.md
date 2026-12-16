@@ -191,7 +191,7 @@ Every rejection carries a precise diagnostic; the map below is the cumulative co
 | iterating a borrowed owner | `iterating a borrowed owner is outside this projection` |
 | non-byte owner elements | `owner elements must be bytes in this increment` |
 | shared owner-borrow parameters | `unsupported body type` (the shared mode has no parameter spelling) |
-| allocation operations beyond the closed list (`prefix`, `reserve`, `bytes_mut`, `try_bytes`, `into_utf8`) | `allocation::<op> is outside this increment; the admitted operations are values, try_values, push, pop, len, capacity and into_values` |
+| allocation operations beyond the closed list (`prefix`, `reserve`, `bytes_mut`, `try_bytes`, general `into_utf8`) | `allocation::<op> is outside this increment; the admitted operations are values, try_values, push, pop, len, capacity and into_values` |
 | reservations without an owner binding context | `values requires an owned owner binding annotation` / `try_values requires an optional owner binding annotation` |
 | unit bindings, parameters and results; `ok` over a unit payload | `the unit surface carries no value and is not admitted as a binding type` / `ok cannot construct a unit payload; only push produces one` |
 | inclusive range bounds; mutable range views | `inclusive range bounds are outside this projection` / `a mutable reference is outside this projection` |
@@ -220,7 +220,22 @@ Every rejection carries a precise diagnostic; the map below is the cumulative co
 1. **Increment 1 (implemented).** Counted `while` with the measure field in identity; `Assign` with local and element places; `Break`/`Continue`; `SliceLen`, `Index`, `ArrayLiteral`; `Usize`; the sequence and array body surfaces with the collapse spellings; the callable-source adapter forms; byte-exact vectors; the loop-aware estimators.
 2. **Increment 2 (implemented, owner decision, 2026-12-12).** The `for` primitive node with the derived element role (decision E); the range view read; the borrowed-argument roles of interface calls with the role-compatible table (decision F); the closed allocation-owner family with its seven operations and the unit payload (decision G); the trap boundary as a registered primitive call in discard positions; the byte-owner sequence elements; the published `append_bytes` and `join` fixtures with the owner-aware estimators; byte-exact vectors.
 3. **Increment 3 (implemented).** The unconditional `Loop` node with the structural rustc `!` divergence rule and `loop` as a `break`/`continue` target; the `Iterator` body surfaces (`Iterator<{element}>`, `Iterator<Shared<{element}>>`, `Iterator<Exclusive<{element}>>`) with scalar-only elements; the `FromFn` constructor whose pull is the zero-argument closure — the one admitted typed closure position beyond the discarded statement — typed by its iterator binding or result context with the pull payload cross-checked against the context element; the `IntoIter` consumption of owned iterables typed bottom-up; the source-adapter interception of the exact `iterator::from_fn`/`iterator::into_iter` spellings; the pull-step estimator harness with the limited unroll; byte-exact vectors. The boundary: the published stdlib `from_fn` bodies stay fail closed — they are generic over the element type, yield borrowed elements and segment views, and compose `option::take`/`slice::split_first_mut`, none of which the fragment states; the monomorphic shared-cursor fixture is the honest analog.
-4. **Increment 4 (not implemented).** Allocation operations beyond the closed list (`prefix`, `reserve`, `bytes_mut`, `try_bytes`, `into_utf8`) and non-byte owner elements; the remaining control forms (match statements over sequence shapes) with their ownership and cleanup semantics; iterator consumption (a `next` surface and `for` over an iterator value) with the pull-state semantics that unlocks; the proof-lowering integration for termination and element bounds.
+4. **Increment 4 (not implemented).** Allocation operations beyond the closed list (`prefix`, `reserve`, `bytes_mut`, `try_bytes`, general `into_utf8`) and non-byte owner elements; the remaining control forms (match statements over sequence shapes) with their ownership and cleanup semantics; iterator consumption (a `next` surface and `for` over an iterator value) with the pull-state semantics that unlocks; the proof-lowering integration for termination and element bounds.
+
+The synchronous Linux x86-64 `(U64) -> Text` decimal composition admits
+the shipped `stdlib.to_string` body. Its typed projection checks the
+20-byte initialized buffer, the exclusive loan to the exact decimal
+writer and the shared view of the returned suffix. The reservation
+equals the length of that view. The exact bounded append must copy the
+view in order and release the exclusive allocation loan before
+`allocation::into_utf8` consumes the owner. The conversion validates
+the initialized prefix and returns the same backing allocation on
+failure. This composition returns the successful text and preserves
+the exact registered `builtin.trap` requirement on both failure paths.
+The Protobuf row stores formatted source from the named AST and its
+typed reference context. The separate name-independent projection
+commits to operations, loan roles, order and semantic references.
+General authored allocation-to-Text conversion remains outside this fragment.
 
 ## Limitations and unresolved questions
 

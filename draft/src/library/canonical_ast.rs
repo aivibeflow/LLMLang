@@ -9,6 +9,7 @@ use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 
 pub mod launch_arguments;
+pub mod decimal_text;
 pub mod syscall_adapter;
 pub mod prefix_rewrite;
 pub(crate) mod source_rewrite;
@@ -99,6 +100,8 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         vector_extend_body()
     } else if ast["body"]["kind"] == "generic_vector_push" {
         vector_push_body()
+    } else if ast["body"]["kind"] == "decimal_text" {
+        decimal_text::canonical_body(ast)?
     } else if ast["body"]["kind"] == "generic_vector_clone" {
         vector_clone_body(serde_json::from_value(ast["body"]["on_push_failure"]["reference"].clone())?)?
     } else {

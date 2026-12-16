@@ -335,6 +335,9 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
         })).collect();
         return Ok(json!(references));
     }
+    if super::decimal_text::applies(row) {
+        return super::decimal_text::reference_ir(package, row);
+    }
     if let Some(calls) = super::decimal_write::checked_calls(package, row)? {
         return Ok(json!(calls.iter().map(|call| json!({
             "callee_impl_hash": call.callee_impl_hash,
@@ -412,7 +415,9 @@ pub(super) fn decode_row(package: &Package, row: &Value) -> Result<AstEnvelope> 
 /// Whether the unified body is a total callable form (the scalar-IR
 /// counterpart of [`scalar_source::is_total_source`]).
 pub(super) fn is_total_row(package: &Package, row: &Value) -> Result<bool> {
-    if is_vector_extend(row) || is_vector_clone(row) || is_vector_push(row) { return Ok(false); }
+    if is_vector_extend(row) || is_vector_clone(row) || is_vector_push(row) || super::decimal_text::applies(row) {
+        return Ok(false);
+    }
     Ok(decode_row(package, row)?.body.callable_form
         == llmlang_spg::canonical_ast::ScalarCallableForm::Total)
 }

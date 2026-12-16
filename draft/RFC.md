@@ -2357,6 +2357,19 @@ when a later scan fails. An unsuffixed literal index on such a write
 adopts Usize in the comparison. Candidate and published unified
 admission and scalar lowering reject these comparison forms.
 
+The Linux x86-64 unified profile also admits the shipped synchronous
+`stdlib.to_string` composition from U64 to owned Text. The exact
+decimal writer borrows a 20-byte initialized buffer exclusively. The
+exact bounded append copies its returned suffix through a shared
+loan into an allocation reserved for that suffix. After the append
+loan ends, UTF-8 conversion consumes the owner. Success transfers
+the initialized bytes and reservation to Text. Failure returns the
+original allocation to the error arm, which uses the exact registered
+trap, as does append refusal. The same named AST supplies formatted
+LLMLang for storage and a separate semantic projection for BodyHash.
+This admits the closed composition. General allocation-to-Text
+authoring is still open.
+
 The bootstrap decimal comparison retains U64 checked arithmetic and
 the I32 upper bound. A U8 digit widens to U64 by zero extension. The
 U64 logical right shift keeps its constant count below 64, and the

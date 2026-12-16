@@ -101,6 +101,7 @@ def author_stdlib(client):
         *operations("first_byte", search_signature, search_source, SEARCH_RULE),
         *operations("append_byte", update_signature, update_source, UPDATE_RULE),
         *shipped_value("result_ok", "0f467c51"),
+        *shipped_value("append_bytes", "b2328050"),
         *shipped_value("decimal_digits", "9d5c2d55"),
         *shipped_value("write_decimal_digits", "45e131cf"),
     ])
@@ -114,19 +115,50 @@ def author_stdlib(client):
     assert {(check["kind"], check["status"]) for check in checks} == {
         ("body_conformance", "VERIFIED"), ("public_refinement", "VERIFIED"),
     }, checks
-    for name, old in (("decimal_text", "12fb5c46"), ("owned_c_string", "b4199476")):
-        signature, body, contract = stock_body(old)
-        ops = public_function(STDLIB, name, current_spelling(signature), current_spelling(body))
-        ops[0]["provided_contract"] = local("historical_contract")
-        rules = [{"kind": row["kind"], "predicate": row["predicate"]["expression"]}
-                 for row in archived("contract_rules") if row["contractHash"] == contract]
-        error = apply(client, wrapper, "unified-ownership-gate-" + name, [
-            {"op": "put_contract", "id": "historical_contract", "rules": rules}, ops[0],
-        ], succeeds=False)
-        assert error["code"] in ("InvalidArguments", "ValidationFailed"), error
-        assert signature.rsplit(" ", 1)[-1] in error["message"], error
-        print(f"Shipped {old} refusal: {error['message']}", flush=True)
-    package = publish(client, wrapper)
+    text_contract, text_body, text_api, text_bind = shipped_value("to_string", "12fb5c46")
+    for label, prior, replacement in (
+        ("short-buffer", "[0u8; 20]", "[0u8; 19]"),
+        ("changed-suffix", "buffer[start..]", "buffer[..]"),
+        ("changed-append", "stdlib::append_bytes", "stdlib::append_byte"),
+        ("changed-utf8-error", "Err(_) => builtin::trap()", "Err(_) => text"),
+        ("reused-owner", "Ok(text) => text", "Ok(text) => { allocation::into_utf8(owner); text }"),
+    ):
+        changed = text_body["canonical_body"].replace(prior, replacement)
+        assert changed != text_body["canonical_body"], label
+        error = apply(client, wrapper, label, [text_contract, {**text_body, "canonical_body": changed}],
+                      succeeds=False)
+        assert error["code"] == "ValidationFailed", error
+    false_claim = apply(client, wrapper, "decimal-text-changed-contract", [
+        {**text_contract, "rules": [{"kind": "ensures", "predicate": "true"}]}, text_body,
+    ], succeeds=False)
+    assert "requires its original empty contract" in false_claim["message"], false_claim
+    interfaces = client.call("inspect_spg", {"workspace_id": wrapper["workspace_id"], "mode": "raw"})["tables"]["interfaces"]
+    append_interface, = (pin for pin, interface in interfaces.items() if interface["name"] == "stdlib.append_bytes")
+    old_append, = (row["implHash"] for row in archived("functions") if row["implHash"].startswith("b2328050"))
+    wrong = apply(client, wrapper, "decimal-text-wrong-append-pin", [
+        {"op": "bind", "interface": append_interface,
+         "implementation": old_append,
+         "expected_implementation": result["identities"]["append_bytes"], "arch": "x86_64", "os": "linux"},
+    ], succeeds=False)
+    assert wrong["code"] == "ValidationFailed" and old_append in wrong["message"], wrong
+    text = apply(client, wrapper, "stock-owned-decimal-text", [text_contract, text_body, text_api, text_bind])
+    text_pin = text["identities"]["to_string"]
+    verified = verify(client, text)
+    text_proof = verified["report"]["report"]
+    trap, = package_tables(client, "builtin")["functions"]
+    trap_checks = [check for check in verified["dependency_upgrade"]["checks"] if check["caller_impl_hash"] == text_pin]
+    assert len(trap_checks) == 2 and all(
+        check["status"] == "VERIFIED" and check["impl_hash"] == trap
+        and check["qualified_interface"] == "builtin.trap"
+        and check["implementation_proof"]["backend"] == "primitive_registry"
+        for check in trap_checks
+    ), trap_checks
+    assert all(row["status"] == "VERIFIED" for row in text_proof["sequence_checks"]), text_proof
+    refusal = apply(client, text, "unified-ownership-gate-owned-c-string",
+                    shipped_value("cstring_from_bytes", "b4199476"), succeeds=False)
+    assert refusal["code"] in ("InvalidArguments", "ValidationFailed") and "CStringResult" in refusal["message"], refusal
+    print(f"Shipped b4199476 refusal: {refusal['message']}", flush=True)
+    package = publish(client, text)
     inspect(client, result["identities"]["first_byte"], search)
     inspect_update(client, result["identities"]["append_byte"], update)
     stored = package_tables(client, STDLIB)["functions"]
@@ -135,6 +167,33 @@ def author_stdlib(client):
         active = wrapper_pin if name == "write_decimal" else result["identities"][name]
         assert stored[active]["providedContractHash"] == stock_body(pin)[2]
         assert stored[active]["canonicalTextVersion"] == 1
+    text_row = stored[text_pin]
+    original = next(row for row in archived("functions") if row["implHash"].startswith("12fb5c46"))
+    assert text_row["providedContractHash"] == original["providedContractHash"]
+    assert text_row["functionSignatureHash"] == original["functionSignatureHash"]
+    assert text_row["canonicalTextVersion"] == 1
+    for spelling in (
+        "let mut buffer = [0u8; 20]", "let start = stdlib::write_decimal(&mut buffer, value)",
+        "let digits = &buffer[start..]", "let mut owner: Allocation<U8>",
+        "allocation::into_utf8(owner)", "Ok(text) => text",
+    ):
+        assert spelling in text_row["canonicalBody"], text_row
+    transfer = text_row["semanticBody"]["body"]["statements"][-1]
+    assert transfer["scrutinee"] == {
+        "kind": "allocation_into_utf8", "owner": 4, "role": "move", "result": "Result<Text, Allocation<U8>>",
+    }
+    assert transfer["arms"][1]["pattern"] == {"kind": "err", "payload": {"kind": "wildcard"}}
+    assert text_row["bodyHash"] == digest("llmlang-semantic-ast/v1", text_row["semanticBody"])
+    assert text_pin == digest("llmlang-implementation/v2", {
+        "function_signature_hash": text_row["functionSignatureHash"], "body_hash": text_row["bodyHash"],
+        "provided_contract_hash": text_row["providedContractHash"], "arch": text_row["arch"], "os": text_row["os"],
+    })
+    expected = {wrapper_pin, result["identities"]["append_bytes"]}
+    edges = [edge for edge in package_tables(client, STDLIB)["verification_obligations"].values()
+             if edge["kind"] == "call_compatibility" and edge["callerImplHash"] == text_pin]
+    assert {edge["calleeImplHash"] for edge in edges} == expected, edges
+    print(f"Shipped 12fb5c46 -> {text_pin}, BodyHash {text_row['bodyHash']}, local providers {sorted(expected)}",
+          flush=True)
     push_row = stored[push_pin]
     assert push_row["providedContractHash"] == stock_body("9ec49a7e")[2]
     assert push_row["canonicalTextVersion"] == 1 and "vector::push(output, value)" in push_row["canonicalBody"]
@@ -234,11 +293,11 @@ def author_command_component(client, field):
 
 
 def execute_stdlib(work, artifact, level):
-    first, append, result, decimal, push = [artifact["exports"][f"{STDLIB}.{name}"]
-                                     for name in ("first_byte", "append_byte", "result_ok", "write_decimal", "push_value")]
+    first, append, result, decimal, text, push = [artifact["exports"][f"{STDLIB}.{name}"]
+                                     for name in ("first_byte", "append_byte", "result_ok", "write_decimal", "to_string", "push_value")]
     check_vectors(work, artifact, level)
     run_native_witness(work, artifact, level, "assembled-stdlib", f"""
-use llmlang_native::{{{first} as first, {append} as append, {result} as result_ok, {decimal} as decimal, {push} as push}};
+use llmlang_native::{{{first} as first, {append} as append, {result} as result_ok, {decimal} as decimal, {text} as decimal_text, {push} as push}};
 fn main() {{
     assert_eq!(result_ok(Ok::<u64, u8>(7)), Some(7));
     assert_eq!(result_ok(Err::<u64, u8>(12)), None);
@@ -271,8 +330,14 @@ fn main() {{
             assert_eq!(guarded, expected);
         }}
     }}
-    for value in [0, 1, 9, 10, 42_987, i64::MAX as u64, (i64::MAX as u64) + 1, u64::MAX] {{
+    let thresholds = (1..=19).flat_map(|power| {{
+        let boundary = 10u64.pow(power);
+        [boundary - 1, boundary, boundary + 1]
+    }});
+    for value in [0, 1, 9, 10, 42_987, i64::MAX as u64, (i64::MAX as u64) + 1, u64::MAX]
+        .into_iter().chain(thresholds) {{
         let digits = value.to_string().into_bytes();
+        assert_eq!(decimal_text(value).unwrap().as_bytes(), digits);
         for capacity in [0usize, 1, 18, 19, 20, 21, 39, 64] {{
             let mut output = vec![29; capacity];
             let offset = if capacity < 20 {{ capacity }} else {{ capacity - digits.len() }};

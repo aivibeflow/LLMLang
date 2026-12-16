@@ -1586,6 +1586,10 @@ fn put_unified_function(
         })?;
         return stage_unified_function(package, parsed, ast, provided, (arch, os), None);
     }
+    if llmlang_spg::named_function_text::NamedFunctionText::decimal_text_signature(parsed) {
+        let (text, body) = super::decimal_text::project(package, parsed, provided, source, (arch, os))?;
+        return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));
+    }
     if llmlang_spg::named_function_text::NamedFunctionText::decimal_write_signature(parsed) {
         let (text, body) = super::decimal_write::project(package, parsed, provided, source, (arch, os))?;
         return stage_unified_function(package, parsed, serde_json::to_value(body)?, provided, (arch, os), Some(text));

@@ -38,6 +38,7 @@ mod command_rewrite;
 mod command_dispatch;
 mod vector_concat;
 mod decimal_write;
+mod decimal_text;
 pub use vector_concat::Input as VectorConcatInput;
 pub use crate::canonical_ast::row_projector::SIGNATURE as ROW_PROJECTOR_SIGNATURE;
 pub use crate::canonical_ast::link_validator::LinkValidator;
@@ -1651,6 +1652,7 @@ impl NamedFunctionText {
     }
 
     pub(crate) fn project(&self, contract: &str) -> Result<Value> {
+        if let Some(body) = self.decimal_text_body()? { return Ok(body); }
         if let Some(body) = self.decimal_write()? { return Ok(serde_json::to_value(body)?); }
         if let Some((body, _)) = self.vector_concat()? {
             return Ok(serde_json::to_value(body)?);

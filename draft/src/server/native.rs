@@ -3613,6 +3613,12 @@ fn lower_body(
         if super::launch_arguments::checked_row(package, row)?.is_some() {
             return Err(validation("LaunchArgs dispatch requires the selected ordinary main binding"));
         }
+        if super::decimal_text::applies(row) {
+            let (body, resolved) = super::decimal_text::lower(package, row, bindings)?;
+            pending.extend(resolved.iter().map(|call| call.callee_impl_hash.clone()));
+            requirements.requires_std = true;
+            return Ok((body, resolved.into_iter().collect()));
+        }
         if let Some(calls) = super::decimal_write::checked_calls(package, row)? {
             let implementation = row["impl_hash"].as_str().ok_or_else(|| validation("missing decimal caller pin"))?;
             let catalog = bindings.interfaces.get(implementation)

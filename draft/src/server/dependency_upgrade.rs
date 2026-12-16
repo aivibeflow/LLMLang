@@ -200,9 +200,8 @@ fn prove(
     Ok(())
 }
 
-/// A Vec clone's sole abort branch uses the registered primitive boundary.
-/// Its proof premise is derived on the selected Linux implementation.
-fn prove_vector_clone_trap(
+/// An admitted abort branch uses the existing registered Linux premise.
+fn prove_registered_trap(
     owner: &Program,
     call: &PackageCall,
     provider: &Program,
@@ -213,7 +212,7 @@ fn prove_vector_clone_trap(
     if target != native::LINUX_X86_64
         || unified_source::registered_builtin_selection(provider, call, "builtin__trap", ("", ""))? != implementation
     {
-        return Err(validation("vector clone requires the exact registered Linux trap selection"));
+        return Err(validation("abort branch requires the exact registered Linux trap selection"));
     }
     let package = provider.package();
     changes::check_exact_function_contract(&owner.package(), &call.required_contract_hash)?;
@@ -221,11 +220,11 @@ fn prove_vector_clone_trap(
     if owner.tables["contract_rules"].values().any(|rule| rule["contract_hash"] == call.required_contract_hash)
         || provider.tables["contract_rules"].values().any(|rule| rule["contract_hash"] == call.required_contract_hash)
     {
-        return Err(validation("vector clone requires the trap's exact empty public contract"));
+        return Err(validation("abort branch requires the trap's exact empty public contract"));
     }
     let boundaries = primitive_contracts::resolve(&package, &BTreeSet::from([implementation]), &BTreeMap::new(), target)?;
     let [boundary] = boundaries.rows.as_slice() else {
-        return Err(validation("missing exact abort premise for vector clone"));
+        return Err(validation("missing registered abort premise"));
     };
     if !boundaries.missing.is_empty() || boundary["status"] != "ASSUMED"
         || boundary["primitive"] != "builtin__trap"
@@ -728,8 +727,14 @@ impl Gate<'_> {
                             return Err(ServerError::new("UnsupportedProfile",
                                 "the calling convention has no scalar proof of the required precondition"));
                         }
-                        if unified_source::is_vector_clone(row) && path == "/canonical_body/body/on_push_failure" {
-                            return prove_vector_clone_trap(owner, &call, provider, implementation, target, &mut check);
+                        let checked_trap = (unified_source::is_vector_clone(row)
+                            && path == "/canonical_body/body/on_push_failure")
+                            || (super::decimal_text::applies(row) && matches!(path.as_str(),
+                                "/canonical_body/body/statements/4/then_branch/0"
+                                | "/canonical_body/body/statements/5/arms/1/statements/0"
+                            ));
+                        if checked_trap {
+                            return prove_registered_trap(owner, &call, provider, implementation, target, &mut check);
                         }
                         let key = hash(&(slot, &inputs, implementation, &binding.pin, &call, bootstrap_vectors))?;
                         let (evidence, result) = self.proofs.entry(key).or_insert_with(|| {

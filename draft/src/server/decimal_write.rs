@@ -20,13 +20,48 @@ const CONSTRUCTOR_CONTRACT: &str =
     "7acae13825412d0d98d8332c2dd50b2339bfc4d554834df08611aeb393b0a2f7";
 
 pub(super) fn applies(row: &Value) -> bool {
-    row["named_text"]["scalar_references"]
+    !super::decimal_text::applies(row) && row["named_text"]["scalar_references"]
         .as_array()
         .is_some_and(|references| {
             references
                 .iter()
                 .any(|reference| reference["kind"] == "record_direct")
         })
+}
+
+pub(super) fn provider<'a>(package: &'a Package, name: &str, contract: &str) -> Result<&'a Value> {
+    let table = &package.tables;
+    let mut matches = table["bindings"].values().filter_map(|binding| {
+        let interface = table["interfaces"].get(binding["interface_hash"].as_str()?)?;
+        (interface["name"] == name
+            && interface["public_contract_hash"] == contract
+            && binding["arch"] == "x86_64"
+            && binding["os"] == "linux")
+            .then_some((binding, interface))
+    });
+    let (binding, interface) = matches
+        .next()
+        .ok_or_else(|| validation(format!("missing exact {name} binding")))?;
+    if matches.next().is_some() {
+        return Err(validation(format!("ambiguous exact {name} binding")));
+    }
+    let pin = binding["impl_hash"]
+        .as_str()
+        .ok_or_else(|| validation("missing decimal provider pin"))?;
+    let row = table["functions"]
+        .get(pin)
+        .ok_or_else(|| validation("missing bound decimal provider row"))?;
+    if row["impl_hash"] != pin
+        || row["provided_contract_hash"] != contract
+        || row["function_signature_hash"] != interface["function_signature_hash"]
+        || llmlang_spg::target_scope(row).map_err(validation)? != native::LINUX_X86_64
+    {
+        return Err(validation(format!(
+            "changed exact {name} provider contract or scope"
+        )));
+    }
+    changes::check_exact_function_contract(package, contract)?;
+    Ok(row)
 }
 
 pub(super) fn project(
@@ -50,42 +85,8 @@ pub(super) fn project(
             "decimal write composition requires its original empty contract",
         ));
     }
-    let table = &package.tables;
-    let provider = |name, contract: &str| -> Result<&Value> {
-        let mut matches = table["bindings"].values().filter_map(|binding| {
-            let interface = table["interfaces"].get(binding["interface_hash"].as_str()?)?;
-            (interface["name"] == name
-                && interface["public_contract_hash"] == contract
-                && binding["arch"] == "x86_64"
-                && binding["os"] == "linux")
-                .then_some((binding, interface))
-        });
-        let (binding, interface) = matches
-            .next()
-            .ok_or_else(|| validation(format!("missing exact {name} binding")))?;
-        if matches.next().is_some() {
-            return Err(validation(format!("ambiguous exact {name} binding")));
-        }
-        let pin = binding["impl_hash"]
-            .as_str()
-            .ok_or_else(|| validation("missing decimal provider pin"))?;
-        let row = table["functions"]
-            .get(pin)
-            .ok_or_else(|| validation("missing bound decimal provider row"))?;
-        if row["impl_hash"] != pin
-            || row["provided_contract_hash"] != contract
-            || row["function_signature_hash"] != interface["function_signature_hash"]
-            || llmlang_spg::target_scope(row).map_err(validation)? != native::LINUX_X86_64
-        {
-            return Err(validation(format!(
-                "changed exact {name} provider contract or scope"
-            )));
-        }
-        changes::check_exact_function_contract(package, contract)?;
-        Ok(row)
-    };
-    let writer = provider(WRITER, WRITER_CONTRACT)?;
-    let constructor = provider(CONSTRUCTOR, CONSTRUCTOR_CONTRACT)?;
+    let writer = provider(package, WRITER, WRITER_CONTRACT)?;
+    let constructor = provider(package, CONSTRUCTOR, CONSTRUCTOR_CONTRACT)?;
     let signature_writer = package
         .function_signature(writer)
         .map_err(validation)?
@@ -200,9 +201,13 @@ pub(super) fn select_bindings(
     catalog: &native::Catalog,
     calls: [ResolvedCall; 2],
 ) -> Result<Vec<ResolvedCall>> {
-    calls
-        .into_iter()
-        .zip([WRITER, CONSTRUCTOR])
+    select_named_bindings(package, catalog, calls, [WRITER, CONSTRUCTOR])
+}
+
+pub(super) fn select_named_bindings(
+    package: &Package, catalog: &native::Catalog, calls: [ResolvedCall; 2], names: [&str; 2],
+) -> Result<Vec<ResolvedCall>> {
+    calls.into_iter().zip(names)
         .map(|(mut call, name)| {
             let binding = catalog
                 .get(name)

@@ -135,6 +135,7 @@ mod read_prefix;
 mod record_result;
 mod structural_result;
 mod decimal_write;
+mod decimal_text;
 mod record_source;
 mod upgrade;
 mod verification_report;
@@ -1699,7 +1700,13 @@ impl Server {
         let catalogs = self.native_catalogs(program)?;
         let (mut calls, package_calls) = obligations::from_ir(&program.package())?;
         for (caller, references) in &mut calls {
-            if let Some(decimal) = decimal_write::checked_calls(package, &program.tables["functions"][caller])? {
+            let row = &program.tables["functions"][caller];
+            if decimal_text::applies(row) {
+                let (calls, _) = decimal_text::checked_row(package, row)?;
+                let catalog = catalogs.interfaces.get(caller)
+                    .ok_or_else(|| validation("missing owned decimal Text binding catalog"))?;
+                *references = decimal_text::select(package, catalog, calls)?.into_iter().collect();
+            } else if let Some(decimal) = decimal_write::checked_calls(package, row)? {
                 let catalog = catalogs.interfaces.get(caller)
                     .ok_or_else(|| validation("missing exact decimal caller binding catalog"))?;
                 *references = decimal_write::select_bindings(package, catalog, decimal)?.into_iter().collect();
@@ -1766,6 +1773,9 @@ impl Server {
                     .map_err(validation)?;
                 if unified_source::is_vector_clone(row) {
                     unified_source::vector_clone_call(row, &self.dependency_packages(program)?)?;
+                } else if decimal_text::applies(row) {
+                    let (_, trap) = decimal_text::checked_row(package, row)?;
+                    decimal_text::verify_trap(trap, &self.dependency_packages(program)?)?;
                 }
                 continue;
             }
@@ -2031,28 +2041,37 @@ impl Server {
         dependencies: &BTreeMap<String, &Program>,
         prove_provider_roots: bool,
     ) -> Result<VerificationPlan> {
-        // A named clone retains only the abort requirement. Resolve the
+        // The named compositions retain the abort requirement. Resolve the
         // selected wrapper in the linked proof view, where its implementation
         // and its admission evidence are available together.
-        let mut clone_calls = obligations::CallsByCaller::new();
+        let mut abort_calls = obligations::CallsByCaller::new();
         if action == "verify" {
             for (identity, row) in &program.tables["functions"] {
-                if unified_source::is_vector_clone(row) && roots.is_none_or(|roots| roots.contains(identity.as_str())) {
-                    clone_calls.insert(identity.clone(), BTreeSet::from([
-                        unified_source::vector_clone_call(row, dependencies)?,
-                    ]));
+                if roots.is_some_and(|roots| !roots.contains(identity.as_str())) {
+                    continue;
+                }
+                let trap = if unified_source::is_vector_clone(row) {
+                    Some(unified_source::vector_clone_call(row, dependencies)?)
+                } else if decimal_text::applies(row) {
+                    let (_, trap) = decimal_text::checked_row(package, row)?;
+                    Some(decimal_text::verify_trap(trap, dependencies)?)
+                } else {
+                    None
+                };
+                if let Some(trap) = trap {
+                    abort_calls.insert(identity.clone(), BTreeSet::from([trap]));
                 }
             }
         }
-        let clone_proof_view = if clone_calls.is_empty() {
+        let abort_proof_view = if abort_calls.is_empty() {
             None
         } else {
             let mut view = package.clone();
             view.tables.get_mut("verification_obligations").expect("obligation table")
-                .extend(obligations::rows(package, &clone_calls)?);
+                .extend(obligations::rows(package, &abort_calls)?);
             Some(view)
         };
-        let package = clone_proof_view.as_ref().unwrap_or(package);
+        let package = abort_proof_view.as_ref().unwrap_or(package);
         let version_hash = program.tables["versions"]
             .values()
             .find(|row| row["version"].as_str() == program.selection.binding_version.as_deref())
