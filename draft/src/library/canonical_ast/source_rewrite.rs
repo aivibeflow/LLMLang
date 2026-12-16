@@ -97,7 +97,7 @@ impl SourceRewrite {
     /// The slot loop can select only a nonempty operand. A match proves
     /// its extent before slicing and appending. The quote walk checks
     /// remaining input before the second byte of an escaped pair.
-    pub(crate) fn project(&self, clone: &PackageCall, append: &PackageCall) -> Result<ScalarBody> {
+    pub fn project(&self, clone: &PackageCall, append: &PackageCall) -> Result<ScalarBody> {
         use Comparison::{Equal, Less, LessOrEqual, NotEqual};
         let count = if self.preserve_quotes { 4 } else { 13 };
         if self.operands.len() != count

@@ -2915,13 +2915,10 @@
       "status": "EQUIVALENT"
     },
     {
-      "callable_probe": {
-        "diagnostic": "callable body line 9, column 48: a range view requires a start bound"
-      },
       "impl_hash": "abb97c4ecefe44358fc5f26f6bf903e85df2e6f6b5afb24a6fe967e334e96338",
       "package": "packages/bootstrap_rust_compiller",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "callable_probe": {
@@ -3698,13 +3695,10 @@
       "status": "EQUIVALENT"
     },
     {
-      "callable_probe": {
-        "diagnostic": "callable body line 7, column 34: a range view requires a start bound"
-      },
       "impl_hash": "d5f79482a5e0eacb22931e917090eef116215f2824d4f10325e92df0a180bd26",
       "package": "packages/bootstrap_rust_compiller",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "d63150ee5d46c1f3fd9f89f8fd580328cbfe4f94c04d79dcb69446a01dbf3926",

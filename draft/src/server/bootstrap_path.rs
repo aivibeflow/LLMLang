@@ -194,6 +194,10 @@ pub(super) fn literal(bytes: &[u8]) -> E {
 }
 
 impl ByteVectors {
+    pub(super) fn into_requirements(self) -> (PackageCall, PackageCall) {
+        (self.clone, self.extend)
+    }
+
     pub(super) fn clone_bytes(&self, input: E) -> E {
         E::PackageCall {
             reference: self.clone.clone(),

@@ -234,6 +234,7 @@ pub(super) fn compiler(package: &Package) -> Result<BTreeMap<String, (String, St
     pairs.insert(super::bootstrap_prefix::PREFIX_REWRITE.into(), prefix);
     let field = super::bootstrap_lengths::compare_field(package, &bootstrap, &file)?;
     pairs.insert(super::bootstrap_lengths::LENGTH_FIELD.into(), field);
+    pairs.extend(super::bootstrap_rewrite_equivalence::compare(package, &bootstrap, &file)?);
     Ok(pairs)
 }
 

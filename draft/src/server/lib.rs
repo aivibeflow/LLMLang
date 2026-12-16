@@ -84,6 +84,8 @@ mod bootstrap_delimiters;
 #[cfg(test)]
 mod bootstrap_direct;
 #[cfg(test)]
+mod bootstrap_rewrite_equivalence;
+#[cfg(test)]
 mod bootstrap_tokens;
 #[cfg(test)]
 mod balance_projection;

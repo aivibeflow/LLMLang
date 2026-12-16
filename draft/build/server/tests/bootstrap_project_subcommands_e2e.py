@@ -16,6 +16,20 @@ OFFSET = "40241c204762e55e99cf2df233668edabb2bb669f8d7d4f87aa52c7fdc827139"
 CAPACITY_LSX = bytes.fromhex("4c535802700000000070010000003c010000006202060000630000000072040000006300000001")
 
 
+def emit_compiler(stage0, work):
+    bundle = work / "bundle"
+    index = prepare_bundle(bundle, PACKAGES / COMPILER)
+    selection = work / "bindings.json"
+    selection.write_text(json.dumps({
+        "entry_point": f"{COMPILER}.main",
+        "bindings": [{"interface": name, "implementation": pin, "required_contract": COMPILER_CONTRACT}
+                     for name, pin in COMPILER_BINDINGS.items()],
+    }), encoding="utf-8")
+    output = emit(stage0, bundle, index, "--binding-selection", selection)
+    assert (output.returncode, output.stderr) == (0, b""), output.stderr
+    return output.stdout
+
+
 def exercise(stage0, work):
     compiler = PACKAGES / COMPILER
     rows = {row["implHash"]: row for row in json.loads((compiler / "functions.json").read_bytes())}
@@ -34,17 +48,8 @@ def exercise(stage0, work):
     outputs = []
     for level in (0, 3):
         cold = work / f"o{level}"
-        bundle = cold / "bundle"
-        index = prepare_bundle(bundle, compiler)
-        selection = cold / "bindings.json"
-        selection.write_text(json.dumps({
-            "entry_point": f"{COMPILER}.main",
-            "bindings": [{"interface": name, "implementation": pin, "required_contract": COMPILER_CONTRACT}
-                         for name, pin in COMPILER_BINDINGS.items()],
-        }), encoding="utf-8")
-        emitted = emit(stage0, bundle, index, "--binding-selection", selection)
-        assert (emitted.returncode, emitted.stderr) == (0, b""), emitted.stderr
-        launcher = link_kernel(cold, emitted.stdout, level=level)
+        emitted = emit_compiler(stage0, cold)
+        launcher = link_kernel(cold, emitted, level=level)
         guard = project(launcher, "project-guard", capacity_pins, capacity_frame)
         assert guard == CAPACITY_LSX, guard
         offset = project(launcher, "project-helper", offset_pins, offset_frame)
@@ -64,7 +69,7 @@ fn main() {{
         helper = cold / "helper"
         helper.mkdir()
         subprocess.run([link_kernel(helper, runner, level=level)], check=True, timeout=10)
-        outputs.append((emitted.stdout, guard, offset))
+        outputs.append((emitted, guard, offset))
     assert outputs[0] == outputs[1]
     print(f"Shipped {COMPILER}.main: project-guard emitted {len(CAPACITY_LSX)} bytes "
           "and project-helper matched the offset oracle at O0/O3.")
