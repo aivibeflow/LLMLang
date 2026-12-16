@@ -36,6 +36,7 @@ mod bootstrap_byte_emitter;
 mod bootstrap_row_projector;
 mod launch_arguments;
 mod startup_frame;
+mod frame_layout;
 mod inspection;
 mod live_publication;
 #[cfg(test)]
@@ -1550,6 +1551,12 @@ impl Server {
         }).collect::<BTreeSet<_>>();
         let buffer_requirements = sequence_proof::buffer_proof_requirements(package, &emitted);
         let integral_admission = float_verification::integral_admission(package, &output.calls)?;
+        let mut frame_requirements = BTreeSet::new();
+        for &id in &emitted {
+            if frame_layout::checked_row(package, &package.tables["functions"][id])?.is_some() {
+                frame_requirements.insert(id);
+            }
+        }
         let requires_proof = || -> Result<bool> {
             for hash in output.calls.keys() {
                 let row = &package.tables["functions"][hash];
@@ -1570,6 +1577,7 @@ impl Server {
         let scoped_proof_roots = current_errno_requirements.iter().copied()
             .chain(buffer_requirements.iter().map(|(implementation, _)| *implementation))
             .chain(integral_admission.roots())
+            .chain(frame_requirements.iter().copied())
             .collect::<BTreeSet<_>>();
         if needs_existing_proofs || !scoped_proof_roots.is_empty() {
             let roots = if needs_existing_proofs { &emitted } else { &scoped_proof_roots };
@@ -2586,8 +2594,16 @@ impl Server {
                     pending.extend(edges.get(hash).into_iter().flatten().copied());
                 }
             }
+            let mut frame_proofs = BTreeSet::new();
+            for &hash in &checked {
+                if let Some(job) = frame_layout::proof_job(package, &package.tables["functions"][hash])? {
+                    frame_proofs.insert(hash);
+                    sequence_checks.push(job);
+                }
+            }
             no_behavioral_obligations.extend(checked.iter().copied().filter(|hash| {
                 !obligations.contains_key(hash)
+                    && !frame_proofs.contains(hash)
                     && !generic_providers.contains(hash)
                     && !proof_scope.contains(hash)
                     && !state_checks.contains(hash)

@@ -14,10 +14,11 @@ pub mod prefix_rewrite;
 pub(crate) mod source_rewrite;
 pub(crate) mod link_join;
 pub(crate) mod link_validator;
+pub(crate) mod frame_layout;
 pub(crate) mod row_projector;
 pub(crate) mod direct_call;
 pub use direct_call::{
-    DirectCallSignature, ACTIVE_BOOTSTRAP_SIGNED_READ, BOOTSTRAP_BYTE_ORDER, BOOTSTRAP_GUARD_OPERANDS,
+    DirectCallSignature, ACTIVE_BOOTSTRAP_SIGNED_READ, ACTIVE_BOOTSTRAP_STRIDE, BOOTSTRAP_BYTE_ORDER, BOOTSTRAP_GUARD_OPERANDS,
     BOOTSTRAP_LENGTH_CONTRACT, BOOTSTRAP_LENGTH_FIELD,
 };
 pub(crate) mod package_call;
@@ -182,6 +183,9 @@ impl ScalarType {
 pub enum BodyType {
     /// The immutable argument owner supplied by ordinary ADR-032 startup.
     LaunchArgs,
+    /// The existing checked scalar error payload. Inferred only when
+    /// matching a checked call; it cannot be declared in a signature.
+    CheckedScalarError,
     Scalar(ScalarType),
     Float(FloatType),
     U128,
@@ -367,7 +371,7 @@ impl BodyType {
             Self::Float(_) | Self::U128 | Self::Option(_) | Self::Result(_, _)
             | Self::Sequence { .. } | Self::Array { .. } | Self::Vector { .. }
             | Self::Owner { .. } | Self::Record(_) | Self::Callable { .. }
-            | Self::LaunchArgs | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
+            | Self::LaunchArgs | Self::CheckedScalarError | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
             | Self::Iterator { .. } | Self::TypeVar { .. } => None,
         }
     }
@@ -378,7 +382,7 @@ impl BodyType {
             Self::Scalar(_) | Self::U128 | Self::Option(_) | Self::Result(_, _)
             | Self::Sequence { .. } | Self::Array { .. } | Self::Vector { .. }
             | Self::Owner { .. } | Self::Record(_) | Self::Callable { .. }
-            | Self::LaunchArgs | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
+            | Self::LaunchArgs | Self::CheckedScalarError | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
             | Self::Iterator { .. } | Self::TypeVar { .. } => None,
         }
     }
@@ -401,7 +405,7 @@ impl BodyType {
             Self::Scalar(_) | Self::Float(_) | Self::U128 | Self::Option(_)
             | Self::Result(_, _) | Self::Array { .. } | Self::Vector { .. }
             | Self::Owner { .. } | Self::Record(_) | Self::Callable { .. }
-            | Self::LaunchArgs | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
+            | Self::LaunchArgs | Self::CheckedScalarError | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
             | Self::Iterator { .. } | Self::TypeVar { .. } => None,
         }
     }
@@ -443,7 +447,7 @@ impl BodyType {
             Self::Float(_) | Self::Option(_) | Self::Result(_, _)
             | Self::Sequence { .. } | Self::Array { .. } | Self::Vector { .. }
             | Self::Owner { .. } | Self::Record(_) | Self::Callable { .. }
-            | Self::LaunchArgs | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
+            | Self::LaunchArgs | Self::CheckedScalarError | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
             | Self::Iterator { .. } | Self::TypeVar { .. } => None,
         }
     }
@@ -608,6 +612,7 @@ impl BodyType {
                 element.annotation_name(),
             ),
             Self::LaunchArgs => "LaunchArgs".to_owned(),
+            Self::CheckedScalarError => "CheckedScalarError".to_owned(),
             Self::Unit => "Unit".to_owned(),
             Self::AbiResult => "AbiResult".to_owned(),
             Self::Never => "Never".to_owned(),
@@ -650,7 +655,7 @@ impl BodyType {
         Self::Scalar(_) | Self::Float(_) | Self::U128 | Self::Sequence { .. }
         | Self::Array { .. } | Self::Vector { .. } | Self::Owner { .. } | Self::Record(_)
         | Self::Callable { .. } | Self::Unit | Self::Iterator { .. }
-        | Self::LaunchArgs | Self::AbiResult | Self::Never | Self::CMutPtrI32 | Self::TypeVar { .. } => None,
+        | Self::LaunchArgs | Self::CheckedScalarError | Self::AbiResult | Self::Never | Self::CMutPtrI32 | Self::TypeVar { .. } => None,
     }
     }
 
@@ -1238,7 +1243,7 @@ impl Serialize for BodyType {
             )),
             // The unit payload carries no value; its spelling is exact.
             Self::Unit => serializer.serialize_str("Unit"),
-            Self::LaunchArgs | Self::AbiResult | Self::Never | Self::CMutPtrI32 => serializer.serialize_str(&self.annotation_name()),
+            Self::LaunchArgs | Self::CheckedScalarError | Self::AbiResult | Self::Never | Self::CMutPtrI32 => serializer.serialize_str(&self.annotation_name()),
             // The type variable serializes under its canonical spelling:
             // the canonical sequence name of its declaration position. The
             // authored spelling never reaches the wire, so the decode-side
@@ -4172,6 +4177,9 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
         Expression::DirectCall { reference, signature, arguments } => {
             reference.validate()?;
             let DirectCallSignature::Scalar(signature) = signature else {
+                if matches!(signature, DirectCallSignature::Checked { .. }) {
+                    return Err(invalid("a checked call outcome must be matched explicitly"));
+                }
                 return signature.check_borrows(reference, arguments, active, next);
             };
             if arguments.len() != signature.parameters.len() {
@@ -5609,6 +5617,7 @@ impl BoundaryFacts {
 fn check_type_variable_tree(ty: &BodyType) -> Result<()> {
     match ty {
         BodyType::LaunchArgs => Err(invalid("LaunchArgs is restricted to ordinary startup dispatch")),
+        BodyType::CheckedScalarError => Err(invalid("checked error payloads are inferred only at an outcome match")),
         BodyType::AbiResult | BodyType::Never | BodyType::CMutPtrI32 => {
             Err(invalid("primitive result types are restricted to their registered wrapper"))
         }
@@ -6956,7 +6965,31 @@ fn validate_block(
                 returned = true;
             }
             Statement::Match { scrutinee, arms, temporary } => {
-                let scrutinee_type = expr_type(scrutinee, active, next)?;
+                let scrutinee_type = if let Expression::DirectCall {
+                    reference, signature: DirectCallSignature::Checked { checked_scalar }, arguments,
+                } = scrutinee {
+                    reference.validate()?;
+                    let i32_ty = BodyType::Scalar(ScalarType::I32);
+                    let [argument] = arguments.as_slice() else {
+                        return Err(invalid("checked stride requires one I32 operand"));
+                    };
+                    if reference.impl_hash != ACTIVE_BOOTSTRAP_STRIDE
+                        || reference.required_contract_hash != BOOTSTRAP_LENGTH_CONTRACT
+                        || checked_scalar.parameters != [ScalarType::I32]
+                        || checked_scalar.result != ScalarType::I32
+                        || expr_type(argument, active, next)? != i32_ty
+                        || temporary.is_some()
+                        || !matches!(arms.as_slice(), [
+                            MatchArm { pattern: Pattern::Ok { payload: ok }, .. },
+                            MatchArm { pattern: Pattern::Err { payload: err }, .. },
+                        ] if matches!(ok.as_ref(), Pattern::Binding { .. }) && **err == Pattern::Wildcard)
+                    {
+                        return Err(invalid("checked stride must match its exact success and error outcomes in order"));
+                    }
+                    BodyType::Result(Box::new(i32_ty), Box::new(BodyType::CheckedScalarError))
+                } else {
+                    expr_type(scrutinee, active, next)?
+                };
                 check_try_context(scrutinee, active, next, result)?;
                 let byte_match = scrutinee_type == BodyType::Scalar(ScalarType::U8)
                     && temporary.is_none()

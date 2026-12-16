@@ -401,6 +401,20 @@ layouts, a field pinned to an ADR-066 unit-only enum has the geometry of
 its U32 discriminant. Admission rederives that geometry from the exact
 enum declaration. The C ABI continues to reject enum fields by value.
 
+The bootstrap frame-layout scan observes the checked stride call as
+`Result<I32, CheckedScalarError>` within the match. The declared
+function signature remains `(index: I32) -> I32`. The checked
+direct-call form commits to the exact callee and required contract,
+the scalar signature, and the argument order. The ordinary success
+branch receives the I32 payload. The error branch observes the
+existing checked error tag and payload and rejects the frame. Only
+the exact named scan with the two ordered arms can use this form in
+the unified profile. The checked error type is inferred for that
+match and cannot appear in a declaration. The ordinary borrowed
+signed reader remains a separate direct call with its shared input
+role and error propagation.
+
+
 Relationships: section 4.8.
 
 Excluded: the V15 `c_import` body and the V17 `CanonicalFunctionBody`, which remain available to their own profiles only.

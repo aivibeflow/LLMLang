@@ -3578,6 +3578,12 @@ fn lower_body(
         if let Some(outcome) = super::structural_result::checked_row(package, row)? {
             return Ok((outcome.body, BTreeSet::new()));
         }
+        if let Some(calls) = super::frame_layout::checked_row(package, row)? {
+            pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));
+            let signature = package.function_signature(row).map_err(validation)?;
+            let body = super::frame_layout::lower(&signature.typed, &calls)?;
+            return Ok((body, BTreeSet::from(calls)));
+        }
         if let Some(body) = super::unified_source::checked_byte_read(package, row)? {
             return Ok((body, BTreeSet::new()));
         }

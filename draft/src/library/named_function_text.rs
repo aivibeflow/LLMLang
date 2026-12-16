@@ -62,6 +62,7 @@ enum Form {
     SignedRead,
     FrameCapacity,
     FrameOffset,
+    FrameLayout,
     FieldEnd,
     TokenScan,
     TokenGuard,
@@ -85,6 +86,24 @@ impl Form {
         match self {
             Self::VectorClone => "{ let mut __output = allocation::values(slice::len(__source)); for __element in __source { if let Err(_) = allocation::push(&mut __output, value::clone(__element)) { builtin::trap(); } } allocation::into_values(__output) }",
             Self::VectorExtend => "{ vector::reserve(__output, slice::len(__source)); for __element in __source { vector::push(__output, value::clone(__element)); } }",
+            Self::FrameLayout => r#"{
+    if __count < 1_i32 || __count > 256_i32 { return 0_i32; }
+    let mut __index = 0_i32;
+    let mut __end = 4_i32;
+    while __index < __count {
+        let __offset = match call("__frame_stride", "__frame_contract", __index) {
+            Ok(__result) => __result,
+            Err(_) => return 0_i32,
+        };
+        if __offset < 0_i32 || __offset > 1279_i32 { return 0_i32; }
+        let __last = __offset + 4_i32;
+        if call("__frame_read", "__frame_contract", __input, __last) < 0_i32 { return 0_i32; }
+        __end = __last + 1_i32;
+        __index += 1_i32;
+    }
+    if call("__frame_read", "__frame_contract", __input, __end) >= 0_i32 { return 0_i32; }
+    return 1_i32;
+}"#,
             Self::FrameCapacity => "{ if __capacity < __length { return 0_i32; } return 1_i32; }",
             Self::FrameOffset => "{ if __index < 0_i32 { return -1_i32; } if 255_i32 < __index { return -1_i32; } return 4_i32 + __index * 5_i32; }",
             Self::Search => "{ let mut __index: USize = 0; let __length = slice::len(__bytes); while __index < __length { if __bytes[__index] == __needle { return Some(__index); } __index = __index + 1; } None }",
@@ -192,14 +211,14 @@ impl Form {
         if matches!(self, Self::TokenScan | Self::TokenGuard | Self::TokenDecimal | Self::QuotedPin | Self::PrefixRewrite | Self::OffsetEmitter | Self::ReadEmitter | Self::RewriteValidator | Self::RewriteRenderer | Self::LinkJoin | Self::LinkValidator | Self::RowProjector) {
             return render_bindings(self.source().parse().expect("fixed bootstrap byte grammar"), names).to_string();
         }
-        if matches!(self, Self::FrameCapacity | Self::FrameOffset) {
+        if matches!(self, Self::FrameCapacity | Self::FrameOffset | Self::FrameLayout) {
             return render_bindings(self.source().parse().expect("fixed frame scalar grammar"), names).to_string();
         }
         let bytes = &names["__bytes"];
         let index = &names["__index"];
         let length = || &names["__length"];
         match self {
-            Self::FrameCapacity | Self::FrameOffset | Self::VectorExtend | Self::VectorClone | Self::FieldEnd | Self::BoundedLiteral | Self::TokenScan | Self::TokenGuard | Self::TokenDecimal | Self::QuotedPin | Self::PrefixRewrite | Self::OffsetEmitter | Self::ReadEmitter | Self::RewriteValidator | Self::RewriteRenderer | Self::LinkJoin | Self::LinkValidator | Self::RowProjector => unreachable!("rendered above"),
+            Self::FrameCapacity | Self::FrameOffset | Self::FrameLayout | Self::VectorExtend | Self::VectorClone | Self::FieldEnd | Self::BoundedLiteral | Self::TokenScan | Self::TokenGuard | Self::TokenDecimal | Self::QuotedPin | Self::PrefixRewrite | Self::OffsetEmitter | Self::ReadEmitter | Self::RewriteValidator | Self::RewriteRenderer | Self::LinkJoin | Self::LinkValidator | Self::RowProjector => unreachable!("rendered above"),
             Self::Search => {
                 let length = length();
                 let needle = &names["__needle"];
@@ -271,6 +290,7 @@ impl Form {
             Self::SignedRead => (&[("__bytes", "ByteSlice"), ("__offset", "I32")], "I32"),
             Self::FrameCapacity => (&[("__length", "I32"), ("__capacity", "I32")], "I32"),
             Self::FrameOffset => (&[("__index", "I32")], "I32"),
+            Self::FrameLayout => (&[("__input", "ByteSlice"), ("__count", "I32")], "I32"),
             Self::FieldEnd => (&[("__input", "ByteSlice"), ("__start", "USize")], "USize"),
             Self::RowProjector => (&[
                 ("__input", "ByteSlice"), ("__implementation", "ByteSlice"), ("__contract", "ByteSlice"),
@@ -301,6 +321,7 @@ impl Form {
             Self::Search => byte_search_body(),
             Self::Update => byte_update_body(),
             Self::SignedRead => signed_read_body(),
+            Self::FrameLayout => unreachable!("checked call outcome validates exact pins separately"),
             Self::FrameCapacity | Self::FrameOffset => frame_scalar_body(matches!(self, Self::FrameOffset)),
             Self::FieldEnd => field_end_body(),
             Self::TokenGuard => token_guard::body(scanner_reference(names)),
@@ -347,6 +368,9 @@ fn render_bindings(tokens: TokenStream, names: &BTreeMap<String, String>) -> Tok
 fn pin_placeholder(literal: &proc_macro2::Literal) -> Option<&'static str> {
     match literal.to_string().as_str() {
         "\"__scanner\"" => Some("__scanner"),
+        "\"__frame_stride\"" => Some("__frame_stride"),
+        "\"__frame_read\"" => Some("__frame_read"),
+        "\"__frame_contract\"" => Some("__frame_contract"),
         "\"__decimal\"" => Some("__decimal"),
         "\"__quoted\"" => Some("__quoted"),
         "\"__scan_contract\"" => Some("__scan_contract"),
@@ -458,6 +482,44 @@ impl NamedFunctionText {
             package_references: Vec::new(),
         };
         Ok(text.check_signature(signature).is_ok().then_some(text))
+    }
+
+    pub fn from_frame_layout(
+        tokens: TokenStream, signature: &FunctionSignature,
+    ) -> Result<Option<Self>> {
+        let Ok((Form::FrameLayout, names)) = Self::parse_tokens(tokens) else {
+            return Ok(None);
+        };
+        let text = Self {
+            version: TEXT_VERSION,
+            text: Form::FrameLayout.render(&names),
+            primitive_reference: None,
+            adapter_reference: None,
+            vector_clone_trap: None,
+            package_references: Vec::new(),
+        };
+        text.check_signature(signature)?;
+        Ok(Some(text))
+    }
+
+    pub(crate) fn frame_layout_signature(&self) -> Result<String> {
+        let (Form::FrameLayout, names) = self.parse()? else {
+            return Err(invalid("missing named frame layout"));
+        };
+        Ok(format!("({}: ByteSlice, {}: I32) -> I32", names["__input"], names["__count"]))
+    }
+
+    pub fn frame_layout_body(&self) -> Result<Option<(AstEnvelope, [crate::canonical_ast::DirectCall; 2])>> {
+        if !self.text.contains("1279_i32") || !self.text.contains("Err") {
+            return Ok(None);
+        }
+        let Ok((Form::FrameLayout, names)) = self.parse() else { return Ok(None); };
+        let [stride, read] = ["__frame_stride", "__frame_read"].map(|key| crate::canonical_ast::DirectCall {
+            impl_hash: names[key].clone(),
+            required_contract_hash: names["__frame_contract"].clone(),
+        });
+        let envelope = crate::canonical_ast::frame_layout::project(stride.clone(), read.clone())?;
+        Ok(Some((envelope, [stride, read])))
     }
 
     pub fn from_record_outcome(source: &str, signature: &FunctionSignature) -> Result<Self> {
@@ -789,7 +851,7 @@ impl NamedFunctionText {
     }
 
     fn parse_tokens(tokens: TokenStream) -> Result<(Form, BTreeMap<String, String>)> {
-        for form in [Form::FrameCapacity, Form::FrameOffset, Form::Search, Form::Update, Form::SignedRead, Form::FieldEnd, Form::TokenScan, Form::TokenGuard, Form::TokenDecimal, Form::QuotedPin, Form::PrefixRewrite, Form::OffsetEmitter, Form::ReadEmitter, Form::RewriteValidator, Form::RewriteRenderer, Form::LinkJoin, Form::LinkValidator, Form::RowProjector, Form::BoundedLiteral, Form::VectorExtend, Form::VectorClone] {
+        for form in [Form::FrameLayout, Form::FrameCapacity, Form::FrameOffset, Form::Search, Form::Update, Form::SignedRead, Form::FieldEnd, Form::TokenScan, Form::TokenGuard, Form::TokenDecimal, Form::QuotedPin, Form::PrefixRewrite, Form::OffsetEmitter, Form::ReadEmitter, Form::RewriteValidator, Form::RewriteRenderer, Form::LinkJoin, Form::LinkValidator, Form::RowProjector, Form::BoundedLiteral, Form::VectorExtend, Form::VectorClone] {
             let mut names = BTreeMap::new();
             if match_tokens(
                 form.source().parse().expect("fixed byte sequence grammar"),
@@ -952,6 +1014,9 @@ impl NamedFunctionText {
         }
         if self.text.starts_with("extern ") {
             return self.foreign()?.canonical_body();
+        }
+        if let Some((envelope, _)) = self.frame_layout_body()? {
+            return Ok(serde_json::to_value(envelope)?);
         }
         if let Some(envelope) = self.record_outcome_body()? {
             return Ok(serde_json::to_value(envelope)?);

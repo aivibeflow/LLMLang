@@ -657,7 +657,23 @@ fn check_semantic_record(
                     resolve_function_signature(manifest, &function.function_signature_hash,
                         &text.launch_arguments_signature()?)?;
                 }
-                if !prefix_rewrite && !bootstrap_emitter && !launch_arguments && canonical_ast::direct_call::comparison_only(&function.canonical_body)
+                let frame_layout = if let Some(text) = function.named_text.as_ref() {
+                    if text.frame_layout_body()?.is_some() {
+                        if manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION {
+                            return Err(invalid("frame layout requires callable-effects types"));
+                        }
+                        resolve_function_signature(
+                            manifest, &function.function_signature_hash, &text.frame_layout_signature()?,
+                        )?;
+                        true
+                    } else {
+                        false
+                    }
+                } else {
+                    false
+                };
+                if !prefix_rewrite && !bootstrap_emitter && !launch_arguments && !frame_layout
+                    && canonical_ast::direct_call::comparison_only(&function.canonical_body)
                     && !serde_json::from_value::<canonical_ast::AstEnvelope>(function.canonical_body.clone())
                         .is_ok_and(|ast| canonical_ast::GuardedByteRange::check(&ast.body).is_some()
                             || (function.named_text.is_some()

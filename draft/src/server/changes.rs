@@ -1642,6 +1642,14 @@ fn put_unified_function(
     }
     if super::guarded_byte_read::covers(&parsed.typed) {
         let named: syn::Block = syn::parse_str(source).map_err(crate::validation)?;
+        if let Some(text) = llmlang_spg::named_function_text::NamedFunctionText::from_frame_layout(
+            named.to_token_stream(), parsed,
+        ).map_err(crate::validation)? {
+            let (envelope, calls) = text.frame_layout_body().map_err(crate::validation)?
+                .ok_or_else(|| invalid("missing named frame layout body"))?;
+            super::frame_layout::calls(package, provided, &calls)?;
+            return stage_unified_function(package, parsed, serde_json::to_value(envelope)?, provided, (arch, os), Some(text));
+        }
         let body = super::callable_source::project_named_byte_body(package, parsed.clone(), &named)?;
         super::guarded_byte_read::checked_lowering(package, provided, &parsed.typed, &body)?;
         let inline = matches!(llmlang_spg::canonical_ast::GuardedByteRange::check(&body),

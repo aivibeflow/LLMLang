@@ -1087,19 +1087,36 @@ call reaches its arithmetic return, `offset <= 1279`, `last <= 1283`,
 and `end <= 1284`. Losing the count bound or shortening the input
 makes the corresponding negative path reachable.
 
-The full loop next stops at the value-position `match` of the checked
-stride call. The declaration exposes I32. The historical source
-explicitly handles the checked failure as `Err(_) => return 0_i32`.
-The current unified canonical direct call supplies a scalar value and
-the current value-match path here accepts a Boolean byte-range form.
-Choose a canonical checked-call outcome before publishing this body:
-retain both observable branches by representing the checked completion
-as the match operand, or explicitly revise the source and obtain a new
-BodyHash after proving the failure branch unreachable. The first
-preserves the requested source and its recovery path. A proof that the
-stride is bounded is useful on either route. It does not authorize
-erasing the source branch or changing the hash preimage. The full body
-has no published identity or cold native receipt.
+The full `5719c493…` scan now captures the checked stride outcome in
+the existing Result match. The ordinary stride declaration still returns
+I32. The checked direct-call signature commits to observing its success
+or checked error. The Ok arm binds the I32 offset, and the Err arm
+returns zero before the reader can run. Native lowering matches the
+provider's actual checked result. The stock bounds make the stride
+failure unreachable. The native lowering test injects an overflow
+result at that branch to check recovery independently of the stock
+provider's arithmetic proof.
+
+The stock scan publishes as
+`e73407dc02d4c2c0644b34e186a58d2eac39d07c5179fe86afee709efbc6546c`
+with independent BodyHash
+`246af525d052d995242c13824ce545d272bf0146480b897f4c55a7e720d21ac8`
+and VersionHash
+`f104b2f2a7b003d43e72b3da656bd37e46fafbbcd178cbea8ea679f4a5d24971`.
+MCP verifies the exact named projection and two call-compatibility
+edges. The layout proof checks the initial cursor, the continuing
+invariant, the checked arithmetic bounds and the final exact length.
+Native build requires that proof under the current toolchain. Cold
+File and SQLite restores retain the named text and the same O0/O3
+build inputs. Each build runs 1,029 independent length/count cases.
+Changed pins, altered overflow behavior, removed or changed Err arms,
+changed bounds and a false contract fail closed.
+
+The next real consumer `8dc9f7c8…` was submitted with all four active
+pins (capacity, layout, stride and read). Its `(ByteSlice, U8) -> Bool`
+body still stops at the unified ByteSlice frontend boundary. Its
+ordered pair of checked capacity outcomes, arrays and validation
+loops remain to be projected before the validator can publish.
 
 ```sh
 RUSTUP_TOOLCHAIN=1.85.1 python3 -B draft/build/server/tests/unified_launch_arguments_e2e.py \

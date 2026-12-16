@@ -20,6 +20,9 @@ const ACTIVE_BOOTSTRAP_GUARD_OPERANDS: &str =
 pub const BOOTSTRAP_LENGTH_CONTRACT: &str =
     "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509";
 /// The ordinary unified implementation of the bootstrap signed-offset reader.
+pub const ACTIVE_BOOTSTRAP_STRIDE: &str =
+    "37de9364406ac9ae8346eb35557242d30784be671f5a2d6ece265a380c28f0a3";
+
 pub const ACTIVE_BOOTSTRAP_SIGNED_READ: &str =
     "7e78603ed7132d8b439a73660e497eab5f9fbee3197ef57f8c4bdbfd9ff812cd";
 
@@ -33,6 +36,8 @@ pub const BOOTSTRAP_GUARD_OPERANDS: &str =
 #[serde(untagged, deny_unknown_fields)]
 pub enum DirectCallSignature {
     Scalar(ScalarCallSignature),
+    /// Observe the ordinary checked error channel instead of propagating it.
+    Checked { checked_scalar: ScalarCallSignature },
     Borrowed { parameters: Vec<BodyType>, argument_roles: Vec<ArgumentRole>, result: BodyType },
 }
 
@@ -218,7 +223,9 @@ impl DirectCallSignature {
 pub(crate) fn comparison_only(value: &Value) -> bool {
     match value {
         Value::Object(fields) => {
-            (value["kind"] == "direct_call" && value["signature"].get("argument_roles").is_some())
+            (value["kind"] == "direct_call"
+                && (value["signature"].get("argument_roles").is_some()
+                    || value["signature"].get("checked_scalar").is_some()))
                 || (value["kind"] == "compare"
                     && (value["left"]["kind"] == "range_slice"
                         || matches!(value["right"]["kind"].as_str(), Some("range_slice" | "byte_string"))))
