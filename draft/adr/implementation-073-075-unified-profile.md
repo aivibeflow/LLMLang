@@ -401,6 +401,23 @@ layouts, a field pinned to an ADR-066 unit-only enum has the geometry of
 its U32 discriminant. Admission rederives that geometry from the exact
 enum declaration. The C ABI continues to reject enum fields by value.
 
+The pure generic conversion `Result<T,E> → Option<T>` consumes its input
+with an exhaustive by-value match. The success arm transfers its payload
+once. The error arm discards its payload according to ordinary value
+destruction and returns `None`. Both variants and their order stay in
+the typed body. Native compilation and cold text replay use the same
+checked projection. This increment requires an empty provided contract.
+
+A plain Linux x86-64 record can return a scalar field by value. The
+source signature pins the declaration and the Protobuf text record
+carries the exact resolved `TypeHash` and scalar result tag. The
+canonical body commits to the field and type, and the common text printer
+preserves the source parameter. Verification rederives the member type
+and default SysV layout from that declaration and checks the exact
+selected layout. This path excludes resource cleanup, field borrows
+and writes. The decimal writer still requires the exclusive destination
+slice and its suffix proof in the unified path.
+
 The bootstrap frame-layout scan observes the checked stride call as
 `Result<I32, CheckedScalarError>` within the match. The declared
 function signature remains `(index: I32) -> I32`. The checked

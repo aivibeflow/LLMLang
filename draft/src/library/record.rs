@@ -199,6 +199,13 @@ pub(crate) fn encode_unified_function_row(key: &str, row: &Value) -> Result<Vec<
             adapter_reference: text.adapter_reference.map(wire_package_reference),
             vector_clone_trap: text.vector_clone_trap.map(wire_package_reference),
             package_references: text.package_references.into_iter().map(wire_package_reference).collect(),
+            record_field_type: text.record_field_type.map(|field| -> Result<_> {
+                let result = serde_json::to_value(field.result)?;
+                Ok(wire::NamedRecordFieldType {
+                    type_hash: field.type_hash,
+                    result: result.as_str().ok_or_else(|| invalid("functions: missing field result tag"))?.into(),
+                })
+            }).transpose()?,
             scalar_signature: text.scalar_signature,
             scalar_references: text.scalar_references.into_iter().map(wire_scalar_reference).collect::<Result<Vec<_>>>()?,
         })),
@@ -234,6 +241,12 @@ pub(crate) fn decode_unified_function_row(raw: &[u8]) -> Result<(String, Value)>
                 adapter_reference: text.adapter_reference.map(logical_package_reference),
                 vector_clone_trap: text.vector_clone_trap.map(logical_package_reference),
                 package_references: text.package_references.into_iter().map(logical_package_reference).collect(),
+                record_field_type: text.record_field_type.map(|field| -> Result<_> {
+                    Ok(crate::named_function_text::RecordFieldType {
+                        type_hash: field.type_hash,
+                        result: serde_json::from_value(Value::String(field.result))?,
+                    })
+                }).transpose()?,
                 scalar_signature: text.scalar_signature,
                 scalar_references: text.scalar_references.into_iter().map(logical_scalar_reference).collect::<Result<Vec<_>>>()?,
             };

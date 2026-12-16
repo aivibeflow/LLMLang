@@ -32,6 +32,11 @@ pub use crate::canonical_ast::source_rewrite::SourceRewrite;
 pub use read_emitter::tokens as read_emitter_tokens;
 pub use offset_emitter::SIGNATURE as OFFSET_EMITTER_SIGNATURE;
 
+mod result_option;
+pub use result_option::parameter as result_option_parameter;
+use result_option::ResultOption;
+mod record_field;
+pub use record_field::{parameter as record_field_parameter, RecordFieldType};
 mod record_outcome;
 use record_outcome::RecordOutcome;
 mod launch_arguments;
@@ -60,6 +65,8 @@ pub struct NamedFunctionText {
     pub scalar_signature: Option<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub scalar_references: Vec<ScalarReference>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub record_field_type: Option<RecordFieldType>,
 }
 
 #[derive(Clone, Copy)]
@@ -449,6 +456,7 @@ impl NamedFunctionText {
         }
         let text = Self {
             version: TEXT_VERSION,
+            record_field_type: None,
             text: form.render(&names)?,
             primitive_reference: None,
             adapter_reference: None,
@@ -474,6 +482,7 @@ impl NamedFunctionText {
         }
         Ok(Some(Self {
             version: TEXT_VERSION,
+            record_field_type: None,
             text,
             primitive_reference: None,
             adapter_reference: None,
@@ -492,6 +501,7 @@ impl NamedFunctionText {
         };
         let text = Self {
             version: TEXT_VERSION,
+            record_field_type: None,
             text: Form::FrameLayout.render(&names)?,
             primitive_reference: None,
             adapter_reference: None,
@@ -524,6 +534,90 @@ impl NamedFunctionText {
         Ok(Some((envelope, [stride, read])))
     }
 
+    pub fn from_record_field(
+        source: &str, signature: &FunctionSignature, reference: RecordFieldType,
+    ) -> Result<Self> {
+        if source.len() > 4096 {
+            return Err(invalid("named record field exceeds its text budget"));
+        }
+        let syntax = compound::parse(source)?;
+        let text = Self {
+            version: TEXT_VERSION,
+            text: compound::render(&syntax)?,
+            primitive_reference: None,
+            adapter_reference: None,
+            vector_clone_trap: None,
+            package_references: Vec::new(),
+            scalar_signature: None,
+            scalar_references: Vec::new(),
+            record_field_type: Some(reference),
+        };
+        text.check_signature(signature)?;
+        Ok(text)
+    }
+
+    pub fn record_field_body(&self) -> Result<Option<AstEnvelope>> {
+        self.record_field_type.as_ref().map(|reference| {
+            Ok(AstEnvelope {
+                encoding_version: crate::canonical_ast::AST_ENCODING_VERSION,
+                body: record_field::body(&self.record_field_syntax()?, reference)?,
+            })
+        }).transpose()
+    }
+
+    fn record_field_syntax(&self) -> Result<syn::Block> {
+        if self.version != TEXT_VERSION || self.text.len() > 4096
+            || self.primitive_reference.is_some() || self.adapter_reference.is_some()
+            || self.vector_clone_trap.is_some() || !self.package_references.is_empty()
+            || self.scalar_signature.is_some() || !self.scalar_references.is_empty()
+        {
+            return Err(invalid("invalid named record field metadata"));
+        }
+        let syntax = compound::parse(&self.text)?;
+        compound::check_canonical(&syntax, &self.text)?;
+        Ok(syntax)
+    }
+
+    pub fn from_result_option(source: &str, signature: &FunctionSignature) -> Result<Self> {
+        if source.len() > 4096 {
+            return Err(invalid("named Result projection exceeds its text budget"));
+        }
+        let syntax = compound::parse(source)?;
+        ResultOption::from_block(&syntax)?.check(&signature.typed)?;
+        Ok(Self {
+            version: TEXT_VERSION,
+            record_field_type: None,
+            text: compound::render(&syntax)?,
+            primitive_reference: None,
+            adapter_reference: None,
+            vector_clone_trap: None,
+            package_references: Vec::new(),
+            scalar_signature: None,
+            scalar_references: Vec::new(),
+        })
+    }
+
+    fn result_option(&self) -> Result<Option<ResultOption>> {
+        if !self.text.starts_with("{\n    match ") || self.text.len() > 4096 {
+            return Ok(None);
+        }
+        let syntax = compound::parse(&self.text)?;
+        let Ok(result) = ResultOption::from_block(&syntax) else { return Ok(None); };
+        if self.version != TEXT_VERSION {
+            return Err(invalid("unsupported named Result projection text version"));
+        }
+        compound::check_canonical(&syntax, &self.text)?;
+        Ok(Some(result))
+    }
+
+    pub fn result_option_body(&self) -> Result<Option<AstEnvelope>> {
+        let Some(result) = self.result_option()? else { return Ok(None); };
+        Ok(Some(AstEnvelope {
+            encoding_version: crate::canonical_ast::AST_ENCODING_VERSION,
+            body: result.body()?,
+        }))
+    }
+
     pub fn from_record_outcome(source: &str, signature: &FunctionSignature) -> Result<Self> {
         if source.len() > 4096 {
             return Err(invalid("named structural Result exceeds its text budget"));
@@ -534,6 +628,7 @@ impl NamedFunctionText {
         parsed.check_signature(signature)?;
         Ok(Self {
             version: TEXT_VERSION,
+            record_field_type: None,
             text: compound::render(&syntax).map_err(unsupported)?,
             primitive_reference: None,
             adapter_reference: None,
@@ -585,6 +680,7 @@ impl NamedFunctionText {
         }
         Ok(Self {
             version: TEXT_VERSION,
+            record_field_type: None,
             text,
             primitive_reference: None,
             adapter_reference: None,
@@ -634,6 +730,7 @@ impl NamedFunctionText {
         parsed.check_signature(signature)?;
         Ok(Some(Self {
             version: TEXT_VERSION,
+            record_field_type: None,
             text: parsed.render(),
             primitive_reference: None,
             adapter_reference: None,
@@ -663,6 +760,7 @@ impl NamedFunctionText {
         let (form, names) = Self::parse_tokens(tokens)?;
         Ok(Self {
             version: TEXT_VERSION,
+            record_field_type: None,
             text: form.render(&names)?,
             primitive_reference: None,
             adapter_reference: None,
@@ -894,6 +992,7 @@ impl NamedFunctionText {
             .ok_or_else(|| invalid("missing registered syscall reference"))?;
         let text = Self {
             version: TEXT_VERSION,
+            record_field_type: None,
             text: SYSCALL_TAIL.to_owned(),
             primitive_reference: Some(reference.into()),
             adapter_reference: None,
@@ -923,6 +1022,7 @@ impl NamedFunctionText {
         let policy = declaration.kind.as_str();
         Ok(Self {
             version: TEXT_VERSION,
+            record_field_type: None,
             text: format!("extern \"C\" from {library} using {policy} symbol {symbol};"),
             primitive_reference: None,
             adapter_reference: None,
@@ -984,6 +1084,7 @@ impl NamedFunctionText {
         tail.check_byte_transfer_signature(typed)?;
         Ok(Self {
             version: TEXT_VERSION,
+            record_field_type: None,
             text: tail.render_byte_transfer()?,
             primitive_reference: None,
             adapter_reference: Some(reference),
@@ -1015,6 +1116,9 @@ impl NamedFunctionText {
     }
 
     pub(crate) fn project(&self, contract: &str) -> Result<Value> {
+        if let Some(field) = self.record_field_body()? {
+            return Ok(serde_json::to_value(field)?);
+        }
         if let Some(signature) = &self.scalar_signature {
             if self.version != TEXT_VERSION || self.primitive_reference.is_some()
                 || self.adapter_reference.is_some() || self.vector_clone_trap.is_some()
@@ -1052,6 +1156,9 @@ impl NamedFunctionText {
         if let Some((envelope, _)) = self.frame_layout_body()? {
             return Ok(serde_json::to_value(envelope)?);
         }
+        if let Some(envelope) = self.result_option_body()? {
+            return Ok(serde_json::to_value(envelope)?);
+        }
         if let Some(envelope) = self.record_outcome_body()? {
             return Ok(serde_json::to_value(envelope)?);
         }
@@ -1078,6 +1185,16 @@ impl NamedFunctionText {
     }
 
     pub(crate) fn check_signature(&self, signature: &FunctionSignature) -> Result<()> {
+        if let Some(reference) = &self.record_field_type {
+            let syntax = self.record_field_syntax()?;
+            let (base, _) = record_field::member(&syntax)?;
+            if !record_field_parameter(&signature.typed).is_some_and(|(name, _, result)| {
+                base == name && result == reference.result
+            }) {
+                return Err(invalid("named record field disagrees with its exact signature"));
+            }
+            return Ok(());
+        }
         if let Some(expected) = &self.scalar_signature {
             if ordinary_scalar::signature_text(signature)? != *expected {
                 return Err(invalid("named ordinary scalar body disagrees with its exact signature"));
@@ -1111,6 +1228,9 @@ impl NamedFunctionText {
         if self.text.starts_with("extern ") {
             self.foreign()?;
             return Ok(());
+        }
+        if let Some(parsed) = self.result_option()? {
+            return parsed.check(&signature.typed);
         }
         if let Some(parsed) = self.record_outcome()? {
             return parsed.check_signature(signature);

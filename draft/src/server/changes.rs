@@ -1575,6 +1575,20 @@ fn put_unified_function(
         })?;
         return stage_unified_function(package, parsed, ast, provided, (arch, os), None);
     }
+    if llmlang_spg::named_function_text::record_field_parameter(&parsed.typed).is_some() {
+        let (text, body, _) = super::structural_result::project_record_field(
+            package, parsed, provided, source, (arch, os),
+        )?;
+        return stage_unified_function(package, parsed, serde_json::to_value(body)?,
+            provided, (arch, os), Some(text));
+    }
+    if llmlang_spg::named_function_text::result_option_parameter(&parsed.typed).is_some() {
+        let text = llmlang_spg::named_function_text::NamedFunctionText::from_result_option(source, parsed)
+            .map_err(crate::validation)?;
+        let body = super::structural_result::check_option_projection(package, parsed, provided, &text)?;
+        return stage_unified_function(package, parsed, serde_json::to_value(body)?,
+            provided, (arch, os), Some(text));
+    }
     if parsed.typed["result"]["result"].is_array() {
         super::structural_result::check_payloads(package, &parsed.typed)?;
         if (arch, os) == native::LINUX_X86_64 && source.contains("acquire")

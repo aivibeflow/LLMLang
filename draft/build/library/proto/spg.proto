@@ -211,6 +211,13 @@ message CanonicalFunctionText {
   // Scalar parameter names and types needed to retype the body before graph loading.
   optional string scalar_signature = 7;
   repeated NamedScalarReference scalar_references = 8;
+  // Resolved record type and scalar result required before the graph is loaded.
+  NamedRecordFieldType record_field_type = 9;
+}
+
+message NamedRecordFieldType {
+  string type_hash = 1;
+  string result = 2;
 }
 
 message NamedScalarReference {

@@ -1,9 +1,9 @@
-//! Resolve a named structural Result and lower its checked record moves.
+//! Verify named value projections and prepare their native lowering.
 use super::{changes, native, native_constant, native_record, validation, Package, Result};
 use llmlang_spg::{
-    canonical_ast::BodyType,
+    canonical_ast::{self, AstEnvelope, BodyType},
     constant::Declaration as Constant,
-    named_function_text::NamedFunctionText,
+    named_function_text::{self, NamedFunctionText, RecordFieldType},
     structure_layout::{unit_enum_geometry, ExactLayout},
     FunctionSignature,
 };
@@ -124,6 +124,88 @@ pub(super) fn check_moves(
     Ok(selected)
 }
 
+/// Prove the closed projection against the ordinary typed source pipeline.
+pub(super) fn check_option_projection(
+    package: &Package,
+    signature: &FunctionSignature,
+    provided: &str,
+    text: &NamedFunctionText,
+) -> Result<AstEnvelope> {
+    changes::check_exact_function_contract(package, provided)?;
+    if package.tables["contract_rules"].values().any(|rule| rule["contract_hash"] == provided) {
+        return Err(validation("Result-to-Option projection requires an empty provided contract"));
+    }
+    let envelope = text.result_option_body().map_err(validation)?
+        .ok_or_else(|| validation("missing named Result-to-Option body"))?;
+    let checked = super::callable_source::project_callable_source(package, signature.clone(), &text.text)?;
+    if checked != envelope.body {
+        return Err(validation("named Result-to-Option body changes the typed AST"));
+    }
+    Ok(envelope)
+}
+
+/// Resolve a plain by-value record and compare its canonical member read
+/// with the ordinary typed projector using the layout that native code emits.
+pub(super) fn project_record_field(
+    package: &Package,
+    signature: &FunctionSignature,
+    provided: &str,
+    source: &str,
+    target: native::Target<'_>,
+) -> Result<(NamedFunctionText, AstEnvelope, CheckedRow)> {
+    let (_, pin, result) = named_function_text::record_field_parameter(&signature.typed)
+        .ok_or_else(|| validation("missing exact record field signature"))?;
+    changes::check_exact_function_contract(package, provided)?;
+    if package.tables["contract_rules"].values().any(|rule| rule["contract_hash"] == provided) {
+        return Err(validation("record field projection requires an empty provided contract"));
+    }
+    if target != native::LINUX_X86_64 {
+        return Err(validation("record field projection requires Linux x86-64 scope"));
+    }
+    let declaration = native_record::declaration(package, pin)?;
+    if !declaration.parents.is_empty() || declaration.variants.is_some()
+        || declaration.resource.is_some() || declaration.cleanup.is_some()
+        || declaration.contract_hash.is_some()
+    {
+        return Err(validation("record field projection requires a plain record without cleanup"));
+    }
+    let members = declaration.fields.iter().map(|field| {
+        let llmlang_spg::structure::MemberType::Scalar(kind) = &field.kind else {
+            return Err(validation("record field projection requires scalar members"));
+        };
+        Ok(canonical_ast::ExactRecordMember {
+            name: field.name.clone(),
+            ty: canonical_ast::parse_body_type_annotation(kind).map_err(validation)?,
+        })
+    }).collect::<Result<Vec<_>>>()?;
+    let abi = llmlang_spg::structure_layout::TargetAbiProfile {
+        abi: llmlang_spg::LINUX_X86_64_C_ABI.into(), version: 1,
+    };
+    let expected = ExactLayout::derive_record(pin, &declaration, abi, Default::default(), |_| None)
+        .map_err(validation)?;
+    let type_hash = expected.type_hash().map_err(validation)?;
+    let layout = package.tables["structure_types"].get(&type_hash)
+        .and_then(|row| row["layout_hash"].as_str())
+        .ok_or_else(|| validation("missing exact record field layout"))?;
+    if changes::exact_layouts(package, &[])?.get(layout) != Some(&expected) {
+        return Err(validation("record field type does not match the declared host layout"));
+    }
+    let text = NamedFunctionText::from_record_field(source, signature, RecordFieldType {
+        type_hash: type_hash.clone(), result,
+    }).map_err(validation)?;
+    let body: syn::Block = syn::parse_str(&text.text).map_err(validation)?;
+    let records = BTreeMap::from([(pin.into(), canonical_ast::ExactRecordRevision {
+        type_hash, members, constructible: false,
+    })]);
+    let checked = super::callable_source::project_named_record_field(package, signature.clone(), &body, records)?;
+    let envelope = text.record_field_body().map_err(validation)?
+        .ok_or_else(|| validation("missing named record field body"))?;
+    if checked != envelope.body {
+        return Err(validation("named record field changes the typed AST or selected field type"));
+    }
+    Ok((text, envelope, CheckedRow { body, layouts: BTreeMap::from([(pin.into(), expected)]) }))
+}
+
 pub(super) struct CheckedRow {
     pub body: syn::Block,
     pub layouts: BTreeMap<String, ExactLayout>,
@@ -131,6 +213,34 @@ pub(super) struct CheckedRow {
 
 pub(super) fn checked_row(package: &Package, row: &Value) -> Result<Option<CheckedRow>> {
     let signature = package.function_signature(row).map_err(validation)?;
+    if !row["named_text"]["record_field_type"].is_null() {
+        let text: NamedFunctionText = serde_json::from_value(row["named_text"].clone()).map_err(validation)?;
+        let provided = row["provided_contract_hash"].as_str()
+            .ok_or_else(|| validation("missing record field contract"))?;
+        let target = llmlang_spg::target_scope(row).map_err(validation)?;
+        let (checked_text, checked_body, checked) = project_record_field(
+            package, &signature, provided, &text.text, target,
+        )?;
+        if text != checked_text || row["canonical_body"] != serde_json::to_value(checked_body)? {
+            return Err(validation("stored record field does not match its exact typed projection"));
+        }
+        return Ok(Some(checked));
+    }
+    if llmlang_spg::named_function_text::result_option_parameter(&signature.typed).is_some()
+        && !row["named_text"].is_null()
+    {
+        let text: NamedFunctionText = serde_json::from_value(row["named_text"].clone()).map_err(validation)?;
+        let provided = row["provided_contract_hash"].as_str()
+            .ok_or_else(|| validation("missing Result-to-Option contract"))?;
+        let body = check_option_projection(package, &signature, provided, &text)?;
+        if row["canonical_body"] != serde_json::to_value(body)? {
+            return Err(validation("stored Result projection does not match its exact typed body"));
+        }
+        return Ok(Some(CheckedRow {
+            body: syn::parse_str(&text.text).map_err(validation)?,
+            layouts: BTreeMap::new(),
+        }));
+    }
     if !signature.typed["result"]["result"].is_array() || row["named_text"].is_null() {
         return Ok(None);
     }

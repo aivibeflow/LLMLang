@@ -133,7 +133,7 @@ fn project_body(
     bootstrap_comparison: bool,
     size_cast: &'static str,
 ) -> Result<canonical::ScalarBody> {
-    project_body_with_syntax(package, signature, imports, bootstrap_comparison, size_cast, || {
+    project_body_with_syntax(package, signature, imports, bootstrap_comparison, size_cast, None, || {
         syn::parse_str(source).map_err(|error| diagnostic(error.span(), error))
     })
 }
@@ -143,7 +143,17 @@ pub(super) fn project_named_byte_body(
     signature: llmlang_spg::FunctionSignature,
     syntax: &Block,
 ) -> Result<canonical::ScalarBody> {
-    project_body_with_syntax(package, signature, &BTreeMap::new(), true, "USize", || Ok(syntax.clone()))
+    project_body_with_syntax(package, signature, &BTreeMap::new(), true, "USize", None, || Ok(syntax.clone()))
+}
+
+pub(super) fn project_named_record_field(
+    package: &Package,
+    signature: llmlang_spg::FunctionSignature,
+    syntax: &Block,
+    records: canonical::ScalarRecordCatalog,
+) -> Result<canonical::ScalarBody> {
+    project_body_with_syntax(package, signature, &BTreeMap::new(), false, "USize",
+        Some(records), || Ok(syntax.clone()))
 }
 
 fn project_body_with_syntax(
@@ -152,6 +162,7 @@ fn project_body_with_syntax(
     imports: &BTreeMap<String, canonical::PackageCall>,
     bootstrap_comparison: bool,
     size_cast: &'static str,
+    exact_records: Option<canonical::ScalarRecordCatalog>,
     parse: impl FnOnce() -> Result<Block>,
 ) -> Result<canonical::ScalarBody> {
     if package.manifest.language_version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
@@ -210,9 +221,12 @@ fn project_body_with_syntax(
         .filter_map(|parameter| parameter["type"].get("struct_impl_hash").and_then(Value::as_str))
         .map(str::to_owned)
         .collect();
-    let record_catalog = canonical::build_exact_record_catalog(
-        &package.tables["structures"], &record_pins, |_| Ok(()),
-    ).map_err(validation)?;
+    let record_catalog = match exact_records {
+        Some(records) => records,
+        None => canonical::build_exact_record_catalog(
+            &package.tables["structures"], &record_pins, |_| Ok(()),
+        ).map_err(validation)?,
+    };
     let mut records: BTreeMap<String, canonical::ExactRecordRevision> = BTreeMap::new();
     for revision in record_catalog.values() {
         records.insert(revision.type_hash.clone(), revision.clone());

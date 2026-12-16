@@ -92,9 +92,24 @@ fn expr(expr_: &Expr) -> Result<String> {
     match expr_ {
         Expr::Path(value) if value.attrs.is_empty() && value.qself.is_none() => name(&value.path),
         Expr::Lit(syn::ExprLit { attrs, lit: Lit::Int(value) }) if attrs.is_empty() => Ok(value.to_string()),
+        Expr::Match(branch) if branch.attrs.is_empty() => {
+            let arms = branch.arms.iter().map(|arm| {
+                if !arm.attrs.is_empty() || arm.guard.is_some() {
+                    return Err(invalid("unsupported named compound match arm"));
+                }
+                Ok(format!("{} => {}", pattern(&arm.pat)?, expr(&arm.body)?))
+            }).collect::<Result<Vec<_>>>()?;
+            Ok(format!("match {} {{ {} }}", expr(&branch.expr)?, arms.join(", ")))
+        }
         Expr::Call(value) if value.attrs.is_empty() => {
             let operands = value.args.iter().map(expr).collect::<Result<Vec<_>>>()?;
             Ok(format!("{}({})", expr(&value.func)?, operands.join(", ")))
+        }
+        Expr::Field(value) if value.attrs.is_empty() => {
+            let syn::Member::Named(member) = &value.member else {
+                return Err(invalid("expected a named compound field"));
+            };
+            Ok(format!("{}.{member}", expr(&value.base)?))
         }
         Expr::Index(value) if value.attrs.is_empty() =>
             Ok(format!("{}[{}]", expr(&value.expr)?, expr(&value.index)?)),
@@ -108,5 +123,18 @@ fn expr(expr_: &Expr) -> Result<String> {
             Ok(format!("{} {operator} {}", expr(&value.left)?, expr(&value.right)?))
         }
         _ => Err(invalid("unsupported named compound expression")),
+    }
+}
+
+fn pattern(value: &Pat) -> Result<String> {
+    match value {
+        Pat::Ident(binding) if binding.attrs.is_empty() && binding.by_ref.is_none()
+            && binding.mutability.is_none() && binding.subpat.is_none() => Ok(binding.ident.to_string()),
+        Pat::Wild(wildcard) if wildcard.attrs.is_empty() => Ok("_".into()),
+        Pat::TupleStruct(tuple) if tuple.attrs.is_empty() && tuple.qself.is_none() => {
+            let items = tuple.elems.iter().map(pattern).collect::<Result<Vec<_>>>()?;
+            Ok(format!("{}({})", name(&tuple.path)?, items.join(", ")))
+        }
+        _ => Err(invalid("unsupported named compound pattern")),
     }
 }
