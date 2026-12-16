@@ -15,6 +15,7 @@ use std::collections::{BTreeMap, BTreeSet};
 mod ordinary_scalar;
 pub use ordinary_scalar::{render as render_scalar_ir, ScalarReference};
 mod byte_control;
+mod compound;
 mod token_guard;
 mod token_decimal;
 mod offset_emitter;
@@ -176,7 +177,16 @@ impl Form {
         }
     }
 
-    fn render(self, names: &BTreeMap<String, String>) -> String {
+    fn render(self, names: &BTreeMap<String, String>) -> Result<String> {
+        if matches!(self, Self::Search | Self::Update) {
+            let tokens = render_bindings(self.source().parse().expect("fixed sequence syntax"), names);
+            let syntax = syn::parse2(tokens).map_err(|error| invalid(error.to_string()))?;
+            return compound::render(&syntax);
+        }
+        Ok(self.render_other(names))
+    }
+
+    fn render_other(self, names: &BTreeMap<String, String>) -> String {
         if matches!(self, Self::VectorExtend) {
             let output = &names["__output"];
             let source = &names["__source"];
@@ -222,51 +232,9 @@ impl Form {
         }
         let bytes = &names["__bytes"];
         let index = &names["__index"];
-        let length = || &names["__length"];
         match self {
             Self::FrameCapacity | Self::FrameOffset | Self::FrameLayout | Self::VectorExtend | Self::VectorClone | Self::FieldEnd | Self::BoundedLiteral | Self::TokenScan | Self::TokenGuard | Self::TokenDecimal | Self::QuotedPin | Self::PrefixRewrite | Self::OffsetEmitter | Self::ReadEmitter | Self::RewriteValidator | Self::RewriteRenderer | Self::LinkJoin | Self::LinkValidator | Self::RowProjector => unreachable!("rendered above"),
-            Self::Search => {
-                let length = length();
-                let needle = &names["__needle"];
-                format!(
-                    concat!(
-                        "{{\n",
-                        "    let mut {index}: USize = 0;\n",
-                        "    let {length} = slice::len({bytes});\n",
-                        "    while {index} < {length} {{\n",
-                        "        if {bytes}[{index}] == {needle} {{ return Some({index}); }}\n",
-                        "        {index} = {index} + 1;\n",
-                        "    }}\n",
-                        "    None\n",
-                        "}}"
-                    ),
-                    index = index,
-                    length = length,
-                    bytes = bytes,
-                    needle = needle
-                )
-            }
-            Self::Update => {
-                let length = length();
-                let value = &names["__value"];
-                format!(
-                    concat!(
-                        "{{\n",
-                        "    let {length} = slice::len({bytes});\n",
-                        "    if {index} < {length} {{\n",
-                        "        {bytes}[{index}] = {value};\n",
-                        "        {index} + 1\n",
-                        "    }} else {{\n",
-                        "        {index}\n",
-                        "    }}\n",
-                        "}}"
-                    ),
-                    index = index,
-                    length = length,
-                    bytes = bytes,
-                    value = value
-                )
-            }
+            Self::Search | Self::Update => unreachable!("compound renderer"),
             Self::SignedRead => {
                 let offset = &names["__offset"];
                 format!(
@@ -481,7 +449,7 @@ impl NamedFunctionText {
         }
         let text = Self {
             version: TEXT_VERSION,
-            text: form.render(&names),
+            text: form.render(&names)?,
             primitive_reference: None,
             adapter_reference: None,
             vector_clone_trap: None,
@@ -524,7 +492,7 @@ impl NamedFunctionText {
         };
         let text = Self {
             version: TEXT_VERSION,
-            text: Form::FrameLayout.render(&names),
+            text: Form::FrameLayout.render(&names)?,
             primitive_reference: None,
             adapter_reference: None,
             vector_clone_trap: None,
@@ -560,12 +528,13 @@ impl NamedFunctionText {
         if source.len() > 4096 {
             return Err(invalid("named structural Result exceeds its text budget"));
         }
-        let parsed: RecordOutcome = syn::parse_str(source)
-            .map_err(|error| invalid(format!("unsupported structural Result body: {error}")))?;
+        let unsupported = |error| invalid(format!("unsupported structural Result body: {error}"));
+        let syntax = compound::parse(source).map_err(unsupported)?;
+        let parsed = RecordOutcome::from_block(&syntax).map_err(unsupported)?;
         parsed.check_signature(signature)?;
         Ok(Self {
             version: TEXT_VERSION,
-            text: parsed.render(),
+            text: compound::render(&syntax).map_err(unsupported)?,
             primitive_reference: None,
             adapter_reference: None,
             vector_clone_trap: None,
@@ -579,10 +548,12 @@ impl NamedFunctionText {
         if !self.text.starts_with("{\n    let ") || !self.text.contains(": Record_") {
             return Ok(None);
         }
-        let Ok(parsed) = syn::parse_str::<RecordOutcome>(&self.text) else { return Ok(None); };
-        if self.version != TEXT_VERSION || self.text.len() > 4096 || parsed.render() != self.text {
+        let Ok(syntax) = compound::parse(&self.text) else { return Ok(None); };
+        let Ok(parsed) = RecordOutcome::from_block(&syntax) else { return Ok(None); };
+        if self.version != TEXT_VERSION || self.text.len() > 4096 {
             return Err(invalid("noncanonical named structural Result text"));
         }
+        compound::check_canonical(&syntax, &self.text)?;
         Ok(Some(parsed))
     }
 
@@ -692,7 +663,7 @@ impl NamedFunctionText {
         let (form, names) = Self::parse_tokens(tokens)?;
         Ok(Self {
             version: TEXT_VERSION,
-            text: form.render(&names),
+            text: form.render(&names)?,
             primitive_reference: None,
             adapter_reference: None,
             vector_clone_trap: None,
@@ -886,7 +857,10 @@ impl NamedFunctionText {
         if self.text.len() > limit {
             return Err(invalid("unsupported named function text size"));
         }
-        if form.render(&names) != self.text {
+        if matches!(form, Form::Search | Form::Update) {
+            let syntax = compound::parse(&self.text)?;
+            compound::check_canonical(&syntax, &self.text)?;
+        } else if form.render(&names)? != self.text {
             return Err(invalid("noncanonical named function text"));
         }
         Ok((form, names))

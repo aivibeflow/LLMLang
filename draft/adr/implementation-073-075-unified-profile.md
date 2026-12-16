@@ -742,8 +742,11 @@ required contract. The selected version and implementation stay outside that
 requirement. The reader rejects missing, duplicate, unused or noncanonical
 entries. It reprojects each call in source order and compares the types
 against the exact signature during lowering. The reader permits one body
-field per record. Experimental entries outside the
-implemented text forms still use their AST field.
+field per record. The admitted byte search, byte update and owned-record
+Result use the same named syntax reader and deterministic formatter.
+Their typed projections and admission checks remain specific to the
+operation. Existing version 1 text bytes are stable. Experimental entries
+outside the implemented text forms still use their AST field.
 The original nested-AST fixtures and Content Hashes describe the unfinished
 draft codec and establish no released compatibility requirement. Published
 historical profiles retain their own schemas and exact bytes.

@@ -1,0 +1,112 @@
+//! Shared named-syntax printer for the admitted compound body shapes.
+//! The shape-specific projections and graph checks still establish semantics.
+use crate::{invalid, Result};
+use syn::{BinOp, Block, Expr, Lit, Pat, Path, Stmt, Type};
+
+pub(super) fn parse(source: &str) -> Result<Block> {
+    syn::parse_str(source).map_err(|error| invalid(error.to_string()))
+}
+
+pub(super) fn render(body: &Block) -> Result<String> {
+    block(body, 0)
+}
+
+pub(super) fn check_canonical(body: &Block, text: &str) -> Result<()> {
+    if render(body)? != text {
+        return Err(invalid("noncanonical named compound body text"));
+    }
+    Ok(())
+}
+
+fn block(body: &Block, depth: usize) -> Result<String> {
+    let indent = "    ".repeat(depth);
+    let inner = format!("{indent}    ");
+    let mut text = String::from("{\n");
+    for statement in &body.stmts {
+        text.push_str(&inner);
+        text.push_str(&render_statement(statement, depth + 1)?);
+        text.push('\n');
+    }
+    text.push_str(&indent);
+    text.push('}');
+    Ok(text)
+}
+
+fn name(path: &Path) -> Result<String> {
+    if path.leading_colon.is_some() || path.segments.iter().any(|part| !part.arguments.is_empty()) {
+        return Err(invalid("expected a plain compound body path"));
+    }
+    Ok(path.segments.iter().map(|part| part.ident.to_string()).collect::<Vec<_>>().join("::"))
+}
+
+fn render_statement(statement: &Stmt, depth: usize) -> Result<String> {
+    match statement {
+        Stmt::Local(local) if local.attrs.is_empty() => {
+            let (pat, annotation) = match &local.pat {
+                Pat::Type(typed) if typed.attrs.is_empty() => {
+                    let Type::Path(ty) = typed.ty.as_ref() else { return Err(invalid("expected a named compound type")); };
+                    if ty.qself.is_some() {
+                        return Err(invalid("expected a named compound type"));
+                    }
+                    (typed.pat.as_ref(), format!(": {}", name(&ty.path)?))
+                }
+                pat => (pat, String::new()),
+            };
+            let Pat::Ident(binding) = pat else { return Err(invalid("expected a named compound binding")); };
+            if !binding.attrs.is_empty() || binding.by_ref.is_some() || binding.subpat.is_some() {
+                return Err(invalid("expected a plain compound binding"));
+            }
+            let init = local.init.as_ref().filter(|init| init.diverge.is_none())
+                .ok_or_else(|| invalid("missing compound initializer"))?;
+            let mode = if binding.mutability.is_some() { "mut " } else { "" };
+            Ok(format!("let {mode}{}{annotation} = {};", binding.ident, expr(&init.expr)?))
+        }
+        Stmt::Expr(Expr::While(loop_), None) if loop_.attrs.is_empty() && loop_.label.is_none() =>
+            Ok(format!("while {} {}", expr(&loop_.cond)?, block(&loop_.body, depth)?)),
+        Stmt::Expr(Expr::If(branch), None) if branch.attrs.is_empty() => {
+            let arm = match branch.then_branch.stmts.as_slice() {
+                [statement @ Stmt::Expr(Expr::Return(_), Some(_))] if branch.else_branch.is_none() =>
+                    format!("{{ {} }}", render_statement(statement, depth)?),
+                _ => block(&branch.then_branch, depth)?,
+            };
+            let tail = match branch.else_branch.as_ref().map(|(_, expr)| expr.as_ref()) {
+                None => String::new(),
+                Some(Expr::Block(other)) if other.attrs.is_empty() && other.label.is_none() =>
+                    format!(" else {}", block(&other.block, depth)?),
+                _ => return Err(invalid("expected a named compound else block")),
+            };
+            Ok(format!("if {} {arm}{tail}", expr(&branch.cond)?))
+        }
+        Stmt::Expr(Expr::Return(output), Some(_)) if output.attrs.is_empty() => {
+            let output = output.expr.as_ref().ok_or_else(|| invalid("missing compound result"))?;
+            Ok(format!("return {};", expr(output)?))
+        }
+        Stmt::Expr(Expr::Assign(update), Some(_)) if update.attrs.is_empty() =>
+            Ok(format!("{} = {};", expr(&update.left)?, expr(&update.right)?)),
+        Stmt::Expr(value, None) => expr(value),
+        _ => Err(invalid("unsupported named compound statement")),
+    }
+}
+
+fn expr(expr_: &Expr) -> Result<String> {
+    match expr_ {
+        Expr::Path(value) if value.attrs.is_empty() && value.qself.is_none() => name(&value.path),
+        Expr::Lit(syn::ExprLit { attrs, lit: Lit::Int(value) }) if attrs.is_empty() => Ok(value.to_string()),
+        Expr::Call(value) if value.attrs.is_empty() => {
+            let operands = value.args.iter().map(expr).collect::<Result<Vec<_>>>()?;
+            Ok(format!("{}({})", expr(&value.func)?, operands.join(", ")))
+        }
+        Expr::Index(value) if value.attrs.is_empty() =>
+            Ok(format!("{}[{}]", expr(&value.expr)?, expr(&value.index)?)),
+        Expr::Binary(value) if value.attrs.is_empty() => {
+            let operator = match value.op {
+                BinOp::Add(_) => "+",
+                BinOp::Lt(_) => "<",
+                BinOp::Eq(_) => "==",
+                _ => return Err(invalid("unsupported named compound operator")),
+            };
+            Ok(format!("{} {operator} {}", expr(&value.left)?, expr(&value.right)?))
+        }
+        _ => Err(invalid("unsupported named compound expression")),
+    }
+}

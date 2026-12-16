@@ -16,7 +16,7 @@ from unified_cycle_e2e import publish, verify
 from unified_duplicates_e2e import create, session
 from unified_named_syscall_e2e import BODY, SIGNATURE
 from unified_size_spelling_e2e import apply, public_function
-from unified_stdlib_byte_sequence_e2e import clean_git_package
+from unified_compound_text_e2e import check_structural_result, record_choice
 
 
 TARGET = "linux-x86_64"
@@ -260,105 +260,6 @@ def check_launcher_io_proofs(client, historical):
         for name, premise, goal, result in queries
     ])
     print(f"Historical read prefix on {boundary['syscall_contract_hash']}; conditional write obligations: {outcomes}")
-
-
-def record_choice(owner, failure, types=None):
-    ok = f'{{"struct_impl_hash":"{owner}"}}'
-    err = f'{{"struct_impl_hash":"{failure}"}}'
-    signature = f'(keep: Bool, file: {ok}, failure: {err}) -> {{"result":[{ok},{err}]}}'
-    owner_type, failure_type = types or (owner, failure)
-    body = f"""{{ let kept: Record_{owner_type} = file;
-        let rejected: Record_{failure_type} = failure;
-        if keep {{ return Ok(kept); }} Err(rejected) }}"""
-    return signature, body
-
-
-def check_structural_result(server, work):
-    name = "record_outcome"
-    with session(server, work / "author") as client:
-        workspace = create(client, name)
-        workspace = apply(client, workspace, "failure-kind", [{
-            "op": "put_enum", "id": "cause", "name": f"{name}.Cause", "copy_policy": "copyable",
-            "variants": [{"name": "Interrupted", "payload": []}, {"name": "WriteZero", "payload": []}],
-        }])
-        cause = workspace["identities"]["cause"]
-        declarations = [
-            {"op": "put_structure", "id": "Owner", "name": f"{name}.Owner",
-             "fields": [{"name": "token", "type": "I32"}], "parents": [], "copy_policy": "forbidden"},
-            {"op": "put_structure", "id": "Failure", "name": f"{name}.Failure",
-             "fields": [{"name": "cause", "type": {"constant_hash": cause}},
-                        {"name": "transferred", "type": "U64"}],
-             "parents": [], "copy_policy": "forbidden"},
-        ]
-        workspace = apply(client, workspace, "owned-declarations", declarations)
-        owner, failure = (workspace["identities"][kind] for kind in ("Owner", "Failure"))
-        abi = {"abi": "linux-x86_64-sysv", "version": 1}
-        layouts = []
-        for kind, declaration in (("owner", owner), ("failure", failure)):
-            layouts.extend([
-                {"op": "put_structure_layout", "id": kind + "_layout", "structure": declaration,
-                 "target_abi_profile": abi, "fields": []},
-                {"op": "put_structure_type", "id": kind + "_type", "layout": local(kind + "_layout")},
-            ])
-        workspace = apply(client, workspace, "owned-layouts", layouts)
-        types = tuple(workspace["identities"][kind] for kind in ("owner_type", "failure_type"))
-        signature, body = record_choice(owner, failure, types)
-
-        def operations(text):
-            changes = public_function(name, "choose", signature, text)
-            for change in changes:
-                if change["op"] in ("put_function", "bind"):
-                    change.update(arch="x86_64", os="linux")
-            return [{"op": "put_contract", "id": "plain", "rules": []}, *changes]
-
-        for label, text, diagnostic in (
-            ("wrong-type", body.replace(f"Record_{types[0]}", f"Record_{types[1]}"), "declared host layout"),
-            ("wrong-variant", body.replace("Ok(kept)", "Err(kept)"), "declared variant"),
-            ("wrong-owner", body.replace("Err(rejected)", "Err(kept)"), "move its declared record"),
-            ("reused-binding", body.replace("= failure", "= file"), "reused binding"),
-        ):
-            refused = apply(client, workspace, label, operations(text), succeeds=False)
-            assert diagnostic in refused["message"], refused
-        staged = apply(client, workspace, "move-result", operations(body))
-        verify(client, staged)
-        package = publish(client, staged)
-        pin = staged["identities"]["choose"]
-        entry = client.call("inspect_spg", {"package_name": name, "mode": "raw"})["tables"]["functions"][pin]
-        assert entry["canonicalTextVersion"] == 1
-        assert "Ok(kept)" in entry["canonicalBody"] and "Err(rejected)" in entry["canonicalBody"]
-        assert entry["semanticBody"]["body"]["result"] == f"Result<Record_{types[0]}, Record_{types[1]}>"
-        build_args = {"target": TARGET, "package_name": name}
-        receipts = {level: client.call("build_package", {**build_args, "optimize": bool(level)})["build_inputs"]
-                    for level in (0, 3)}
-
-    for backend in ("file", "sqlite"):
-        restored = clean_git_package(work / backend, package)
-        with session(server, work / f"cold-{backend}", backend) as client:
-            assert client.call("inspect_spg", {})["packages"] == []
-            assert client.call("import_package", {"path": str(restored)})["version_hash"] == package["version_hash"]
-            assert client.call("inspect_spg", {"package_name": name, "mode": "raw"})["tables"]["functions"][pin] == entry
-            for level, receipt in receipts.items():
-                built = client.call("build_package", {**build_args, "optimize": bool(level),
-                                    "expected_build_inputs": receipt})
-                symbol = built["exports"][f"{name}.choose"]
-                test = work / f"{backend}-{level}.rs"
-                test.write_text(f"""
-use library::{{Record_{owner} as Owner, Record_{failure} as Failure, Constant_{cause} as Cause}};
-fn main() {{
-    let result = library::{symbol}(true, Owner {{ token: 17 }}, Failure {{ cause: Cause::Interrupted, transferred: 9 }});
-    assert_eq!(result.ok().unwrap().token, 17);
-    let result = library::{symbol}(false, Owner {{ token: 21 }}, Failure {{ cause: Cause::WriteZero, transferred: 19 }});
-    let failure = result.err().unwrap();
-    assert_eq!(failure.transferred, 19);
-    assert_eq!(failure.cause, Cause::WriteZero);
-}}
-""")
-                executable = test.with_suffix("")
-                subprocess.run([os.environ.get("RUSTC", "rustc"), "--edition=2021", str(test),
-                                "--extern", f"library={built['artifact']}", "-o", str(executable)],
-                               check=True, timeout=60)
-                subprocess.run([executable], check=True, timeout=10)
-    print(f"Owned structural Result {pin}, BodyHash {entry['bodyHash']}, verified both branches through File and SQLite O0/O3")
 
 
 def restore(client):

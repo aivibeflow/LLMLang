@@ -1,10 +1,6 @@
 //! A closed Result branch transferring one of two exact owned records.
 use super::*;
-use syn::{
-    braced, parenthesized,
-    parse::{Parse, ParseStream},
-    Ident, Token,
-};
+use syn::{Block, Expr, Ident, Pat, Stmt, Type};
 
 pub(super) struct RecordOutcome {
     records: [RecordMove; 2],
@@ -17,75 +13,63 @@ struct RecordMove {
     pin: String,
 }
 
-impl Parse for RecordMove {
-    fn parse(input: ParseStream<'_>) -> syn::Result<Self> {
-        input.parse::<Token![let]>()?;
-        let local = input.parse()?;
-        input.parse::<Token![:]>()?;
-        let annotation: Ident = input.parse()?;
-        let annotation = annotation.to_string();
-        let pin = annotation
-            .strip_prefix("Record_")
-            .ok_or_else(|| input.error("Result requires an exact owned record"))?;
-        crate::check_hash(pin).map_err(|error| input.error(error.to_string()))?;
-        input.parse::<Token![=]>()?;
-        let parameter = input.parse()?;
-        input.parse::<Token![;]>()?;
-        Ok(Self {
-            local,
-            parameter,
-            pin: pin.into(),
-        })
+fn binding(expr: &Expr) -> Option<&Ident> {
+    let Expr::Path(path) = expr else { return None; };
+    if path.qself.is_some() || !path.attrs.is_empty() {
+        return None;
+    }
+    path.path.get_ident()
+}
+
+impl RecordMove {
+    fn from_local(local: &syn::Local) -> Result<Self> {
+        let Pat::Type(typed) = &local.pat else { return Err(invalid("Result requires an exact owned record")); };
+        let (Pat::Ident(name), Type::Path(annotation)) = (typed.pat.as_ref(), typed.ty.as_ref())
+        else { return Err(invalid("Result requires an exact owned record")); };
+        if annotation.qself.is_some() || name.mutability.is_some() {
+            return Err(invalid("Result requires an exact owned record"));
+        }
+        let pin = annotation.path.get_ident().map(Ident::to_string)
+            .and_then(|value| value.strip_prefix("Record_").map(str::to_owned))
+            .ok_or_else(|| invalid("Result requires an exact owned record"))?;
+        crate::check_hash(&pin)?;
+        let parameter = local.init.as_ref().and_then(|init| binding(&init.expr)).cloned()
+            .ok_or_else(|| invalid("Result requires a named owned parameter"))?;
+        Ok(Self { local: name.ident.clone(), parameter, pin })
     }
 }
 
-fn consume(input: ParseStream<'_>, variant: &str, local: &Ident) -> syn::Result<()> {
-    if input.parse::<Ident>()? != variant {
-        return Err(input.error("Result branch requires its declared variant"));
+fn consume(expr: &Expr, variant: &str, local: &Ident) -> Result<()> {
+    let Expr::Call(call) = expr else { return Err(invalid("Result branch requires its declared variant")); };
+    if !binding(&call.func).is_some_and(|name| name == variant) {
+        return Err(invalid("Result branch requires its declared variant"));
     }
-    let arguments;
-    parenthesized!(arguments in input);
-    if arguments.parse::<Ident>()? != *local || !arguments.is_empty() {
-        return Err(arguments.error("Result branch must move its declared record exactly once"));
+    if call.args.len() != 1 || call.args.trailing_punct() || call.args.first().and_then(binding) != Some(local) {
+        return Err(invalid("Result branch must move its declared record exactly once"));
     }
     Ok(())
 }
 
-impl Parse for RecordOutcome {
-    fn parse(input: ParseStream<'_>) -> syn::Result<Self> {
-        let body;
-        braced!(body in input);
-        let ok: RecordMove = body.parse()?;
-        let err: RecordMove = body.parse()?;
-        body.parse::<Token![if]>()?;
-        let choice: Ident = body.parse()?;
-        let arm;
-        braced!(arm in body);
-        arm.parse::<Token![return]>()?;
-        consume(&arm, "Ok", &ok.local)?;
-        arm.parse::<Token![;]>()?;
-        consume(&body, "Err", &err.local)?;
-        let identifiers = [
-            &choice,
-            &ok.parameter,
-            &err.parameter,
-            &ok.local,
-            &err.local,
-        ];
-        if !arm.is_empty()
-            || !body.is_empty()
-            || identifiers.into_iter().collect::<BTreeSet<_>>().len() != identifiers.len()
-        {
-            return Err(body.error("Result branch has an unexpected statement or reused binding"));
-        }
-        Ok(Self {
-            records: [ok, err],
-            choice,
-        })
-    }
-}
-
 impl RecordOutcome {
+    pub(super) fn from_block(body: &Block) -> Result<Self> {
+        let [Stmt::Local(ok), Stmt::Local(err), Stmt::Expr(Expr::If(branch), None), Stmt::Expr(tail, None)]
+            = body.stmts.as_slice()
+        else { return Err(invalid("Result branch has an unexpected statement")); };
+        let ok = RecordMove::from_local(ok)?;
+        let err = RecordMove::from_local(err)?;
+        let choice = binding(&branch.cond).cloned().ok_or_else(|| invalid("Result requires a named branch condition"))?;
+        let [Stmt::Expr(Expr::Return(output), Some(_))] = branch.then_branch.stmts.as_slice()
+        else { return Err(invalid("Result branch requires an owned return")); };
+        let output = output.expr.as_deref().ok_or_else(|| invalid("Result branch requires an owned return"))?;
+        consume(output, "Ok", &ok.local)?;
+        consume(tail, "Err", &err.local)?;
+        let identifiers = [&choice, &ok.parameter, &err.parameter, &ok.local, &err.local];
+        if branch.else_branch.is_some() || identifiers.into_iter().collect::<BTreeSet<_>>().len() != identifiers.len() {
+            return Err(invalid("Result branch has an unexpected statement or reused binding"));
+        }
+        Ok(Self { records: [ok, err], choice })
+    }
+
     pub(super) fn check_signature(&self, signature: &FunctionSignature) -> Result<()> {
         let [ok, err] = &self.records;
         let typed = &signature.typed;
@@ -115,9 +99,4 @@ impl RecordOutcome {
         crate::canonical_ast::owned_record_result_body(&self.records[0].pin, &self.records[1].pin)
     }
 
-    pub(super) fn render(&self) -> String {
-        let [ok, err] = &self.records;
-        format!("{{\n    let {}: Record_{} = {};\n    let {}: Record_{} = {};\n    if {} {{ return Ok({}); }}\n    Err({})\n}}",
-            ok.local, ok.pin, ok.parameter, err.local, err.pin, err.parameter, self.choice, ok.local, err.local)
-    }
 }

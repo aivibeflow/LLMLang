@@ -78,7 +78,7 @@ def inspect(client, pin, original):
         ]}}
     assert row["semanticBody"] == expected, row["semanticBody"]
     assert row["canonicalTextVersion"] == 1
-    assert "let mut index" in row["canonicalBody"] and "needle" in row["canonicalBody"]
+    assert row["canonicalBody"] == original["canonicalBody"].replace(": Usize", ": USize")
     body_hash = digest("llmlang-semantic-ast/v1", expected)
     assert row["bodyHash"] == body_hash
     return body_hash
@@ -106,7 +106,7 @@ def inspect_update(client, pin, original):
         ]}}
     assert row["semanticBody"] == expected, row["semanticBody"]
     assert row["canonicalTextVersion"] == 1
-    assert "capacity" in row["canonicalBody"] and "dst[prefix] = byte" in row["canonicalBody"]
+    assert row["canonicalBody"] == original["canonicalBody"].replace(": Usize", ": USize")
     body_hash = digest("llmlang-semantic-ast/v1", expected)
     assert row["bodyHash"] == body_hash
     return body_hash
@@ -251,6 +251,14 @@ os.execv({rustc!r}, [{rustc!r}, *sys.argv[1:]])
         body_hash = inspect(client, pin, original)
         update_pin = staged["identities"]["append_byte"]
         update_hash = inspect_update(client, update_pin, update)
+        dump = Path(package["package_path"]) / "functions.dump"
+        stored = dump.read_bytes()
+        reopened = client.call("open_workspace", {"package_name": PACKAGE})
+        restaged = apply(client, reopened, "first-byte-formatting",
+                         operations("first_byte", signature, source.replace("let mut index", "\n  let   mut index"), SEARCH_RULE)[:2])
+        assert restaged["identities"]["first_byte"] == pin
+        assert publish(client, restaged)["version_hash"] == package["version_hash"]
+        assert dump.read_bytes() == stored
         receipts = {
             level: client.call("build_package", {**BUILD, "optimize": bool(level),
                 "expected_version_hash": package["version_hash"]})["build_inputs"]
