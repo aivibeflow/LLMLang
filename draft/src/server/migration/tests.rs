@@ -3486,23 +3486,25 @@ fn unselected_rows_and_toolchain_literals_are_checked_before_conversion() {
 fn verification_fixture(directory: &Path, valid: bool) -> String {
     let mut server = Server::open_with_store(directory, StateStore::Json).unwrap();
     let package = author_fixture(&mut server, "fixture_proof", &[], &[
-        json!({"op":"put_contract","id":"identity","rules":[
-            {"kind":"ensures","predicate":"result == a"}
+        json!({"op":"put_contract","id":"difference","rules":[
+            {"kind":"requires","predicate":"left == 10"},
+            {"kind":"requires","predicate":"right == 3"},
+            {"kind":"ensures","predicate":"result == 7"}
         ]}),
-        json!({"op":"put_function","id":"callee","signature":"(a: I32) -> I32",
-            "canonical_body":"{ return a; }","provided_contract":{"local":"identity"}}),
-        json!({"op":"put_contract","id":"zero","rules":[
-            {"kind":"ensures","predicate":"result == 0"}
+        json!({"op":"put_function","id":"callee","signature":"(left: I32, right: I32) -> I32",
+            "canonical_body":"{ return left - right; }","provided_contract":{"local":"difference"}}),
+        json!({"op":"put_contract","id":"seven","rules":[
+            {"kind":"ensures","predicate":"result == 7"}
         ]}),
         json!({"op":"put_function","id":"caller","signature":"() -> I32",
-            "canonical_body":"{ return 0i32; }","provided_contract":{"local":"zero"}}),
+            "canonical_body":"{ return 7i32; }","provided_contract":{"local":"seven"}}),
     ]);
     let (callee, row) = package.tables["functions"].iter()
-        .find(|(_, row)| row["canonical_body"] == "{ return a; }").unwrap();
+        .find(|(_, row)| row["canonical_body"] == "{ return left - right; }").unwrap();
     let caller = package.tables["functions"].keys().find(|id| *id != callee).unwrap().clone();
     let contract = row["provided_contract_hash"].as_str().unwrap();
-    let argument = if valid { "0i32" } else { "1i32" };
-    let body = format!(r#"{{ return call("{callee}", "{contract}", {argument}); }}"#);
+    let arguments = if valid { "10i32, 3i32" } else { "3i32, 10i32" };
+    let body = format!(r#"{{ return call("{callee}", "{contract}", {arguments}); }}"#);
     let (mut program, caller) = rebody_fixture(package, &caller, body, ("", ""));
     program.selection.entry_point = Some(caller);
     let old = publish_fixture(&mut server, program);
@@ -3556,6 +3558,9 @@ fn certified_historical_program(server: &mut Server) -> Program {
 fn migration_records_a_proved_call_and_refuses_a_counterexample() {
     let directory = private_state_directory();
     let old = verification_fixture(directory.path(), true);
+    let original_path = directory.path().join("packages/fixture_proof/1");
+    let original_files = digest_tree(&original_path);
+    assert!(!original_files.is_empty());
     let report = Server::migrate_unified_copy(directory.path(), None, None).unwrap();
     let id = mapped_key(&report, &old);
     let server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
@@ -3574,14 +3579,59 @@ fn migration_records_a_proved_call_and_refuses_a_counterexample() {
     for call in calls {
         assert_eq!(obligations[call.as_str().unwrap()]["kind"], "call_compatibility");
     }
+    let historical = &server.state.snapshots[&old];
+    let old_caller = historical.selection.entry_point.as_ref().unwrap();
+    let old_callee = historical.tables["functions"].keys().find(|key| *key != old_caller).unwrap();
+    let new_caller = mapping_impl(directory.path(), old_caller);
+    let new_callee = mapping_impl(directory.path(), old_callee);
+    assert_ne!(&new_callee, old_callee);
+    let contract = &historical.tables["functions"][old_callee]["provided_contract_hash"];
+    let (loaded, loaded_id) = Server::load_snapshot(&server.package_path(program).unwrap()).unwrap();
+    assert_eq!(loaded_id, id);
+    let caller = &loaded.tables["functions"][&new_caller];
+    let expected = json!({"encoding_version": 1, "body": {
+        "parameters": [], "result": "i32", "statements": [
+            {"kind": "return", "value": {"kind": "direct_call",
+                "reference": {"impl_hash": new_callee, "required_contract_hash": contract},
+                "signature": {"parameters": ["i32", "i32"], "result": "i32"},
+                "arguments": [
+                    {"kind": "integer", "ty": "i32", "value": "10"},
+                    {"kind": "integer", "ty": "i32", "value": "3"}
+                ]}}
+        ],
+    }});
+    assert_eq!(caller["canonical_body"], expected);
+    assert_eq!(caller["named_text"]["version"], 1);
+    assert_eq!(caller["named_text"]["text"], format!(
+        r#"{{ return call("{new_callee}", "{}", 10i32, 3i32); }}"#,
+        contract.as_str().unwrap(),
+    ));
+    let digest = |domain: &str, preimage: &Value| {
+        let mut hash = Sha256::new();
+        hash.update(domain.as_bytes());
+        hash.update([0]);
+        hash.update(serde_json::to_vec(preimage).unwrap());
+        format!("{:x}", hash.finalize())
+    };
+    let expected_body = digest("llmlang-semantic-ast/v1", &expected);
+    assert_eq!(caller["body_hash"], expected_body);
+    assert_eq!(new_caller, digest("llmlang-implementation/v2", &json!({
+        "function_signature_hash": caller["function_signature_hash"],
+        "body_hash": expected_body,
+        "provided_contract_hash": caller["provided_contract_hash"],
+    })));
+    assert_eq!(digest_tree(&original_path), original_files);
     drop(server);
 
     let directory = private_state_directory();
     verification_fixture(directory.path(), false);
+    let original_path = directory.path().join("packages/fixture_proof/1");
+    let original_files = digest_tree(&original_path);
     let state = file_digest(&directory.path().join("state.json"));
     let error = Server::migrate_unified_copy(directory.path(), None, None).unwrap_err();
     assert!(error.message.starts_with("mandatory obligation ") && error.message.ends_with(" is REJECTED"), "{error}");
     assert_nothing_written(directory.path(), &state);
+    assert_eq!(digest_tree(&original_path), original_files);
 
     // U117. Convert a revision with actual historical evidence. Only fresh
     // runs may survive, and the retired iterator's certificate cannot migrate.

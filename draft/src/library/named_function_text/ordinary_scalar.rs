@@ -128,8 +128,17 @@ fn render_body(value: &Value, packages: bool) -> Result<String> {
     block(value, false, packages)
 }
 
+fn body_signature(mut signature: FunctionSignature) -> Result<FunctionSignature> {
+    // Entry bodies project their status as i32. Keep ExitStatus in the
+    // stored signature and use I32 only to recover the body projection.
+    if signature.typed["result"] == "ExitStatus" {
+        signature.typed["result"] = json!("I32");
+    }
+    signature.into_unified_scalar()
+}
+
 pub(super) fn signature_text(signature: &FunctionSignature) -> Result<String> {
-    signature.clone().into_unified_scalar()?;
+    body_signature(signature.clone())?;
     crate::function_signature_text(&signature.typed)
 }
 
@@ -146,7 +155,7 @@ fn parse_signature(text: &str) -> Result<(Vec<(String, ScalarType)>, ScalarType)
     if signature_text(&signature)? != text {
         return Err(invalid("noncanonical ordinary scalar signature"));
     }
-    let typed = signature.into_unified_scalar()?.typed;
+    let typed = body_signature(signature)?.typed;
     let parameters = typed["params"].as_array().unwrap().iter().map(|parameter| {
         Ok((parameter[0].as_str().unwrap().to_owned(), serde_json::from_value(parameter[1].clone())?))
     }).collect::<Result<Vec<_>>>()?;

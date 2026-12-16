@@ -1959,9 +1959,10 @@ fn convert_local_source_body(
         encoding_version: 1,
         body,
     })?;
-    let named_text = if catalog_pins.is_empty() && requirement.is_none() {
-        // The same named IR and decoder as live authoring, after the
-        // historical source has passed all existing projection checks.
+    // Named direct references must resolve in the package's own rows. Keep
+    // the checked projection for cross-package direct pins so the existing
+    // publication gate can diagnose the mapped provider and refuse it.
+    let named_text = if catalog_pins.iter().all(|(callee, _)| tables["functions"].contains_key(callee)) {
         llmlang_spg::named_function_text::NamedFunctionText::from_ordinary_scalar(&ir, &signature, &ast)
             .map_err(validation)?
     } else {
@@ -2003,10 +2004,15 @@ fn finish_local_conversion(
     if let Some(prior) = functions.get(&new_impl).filter(|prior| **prior != new_row) {
         use llmlang_spg::semantic_identity::SemanticFunction;
         let mut prior = SemanticFunction::from_row(&new_impl, prior).map_err(validation)?;
-        let pin_free_scalar = |row: &SemanticFunction| row.named_text.as_ref().is_none_or(|text| {
-            text.scalar_signature.is_some() && text.scalar_references.is_empty()
+        let ordinary_scalar_or_ast = |row: &SemanticFunction| row.named_text.as_ref().is_none_or(|text| {
+            text.scalar_signature.is_some()
+                && text.primitive_reference.is_none()
+                && text.adapter_reference.is_none()
+                && text.vector_clone_trap.is_none()
+                && text.package_references.is_empty()
+                && text.record_field_type.is_none()
         });
-        if !pin_free_scalar(&prior) || !pin_free_scalar(&function) {
+        if !ordinary_scalar_or_ast(&prior) || !ordinary_scalar_or_ast(&function) {
             return Err(validation("legacy implementations map to conflicting rows"));
         }
         // No source spelling has precedence. Check the complete logical

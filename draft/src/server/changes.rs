@@ -1815,9 +1815,9 @@ fn put_unified_function(
         .collect::<Result<Vec<_>>>()?;
     // Plan item 102: qualified package/interface calls lower through the
     // candidate's exact retained requirement catalog over its own IMPORTS
-    // slots. This scalar branch still uses the experimental AST encoding
-    // pending its named-text reader (U150). Provider versions stay outside
-    // the identity (ADR-073). Unknown spellings, ambiguous slots and ambiguous
+    // slots. The named-text reader retains those semantic requirements.
+    // Provider versions stay outside the identity (ADR-073).
+    // Unknown spellings, ambiguous slots and ambiguous
     // requirement revisions fail closed here.
     let requirement = if super::scalar_source::has_qualified_calls(source) {
         Some(

@@ -444,14 +444,21 @@ recheck each bound and the order of short-circuit evaluation.
 The synchronous scalar reader reconstructs fixed-width integer
 literals, contextual conversion policies, ordered conditionals and
 declared error returns. It uses the exact names and call requirements
-from the existing text context. Diagnostic coordinates are outside the
-semantic projection. Existing AST rows retain their storage encoding.
+from the existing text context. An ordinary scalar entry carries its
+exact `ExitStatus` signature in that context and uses the existing I32
+body projection for verification and hashing. Diagnostic coordinates
+are outside the semantic projection. Existing AST rows retain their
+storage encoding.
 
-The offline converter reuses the scalar text renderer and reader for
-the pin-free synchronous fixtures. When several source rows in the
-same conversion have identical semantic identity and conflicting display
+The offline converter reuses the scalar text renderer and reader on
+the checked source projection after remapping local direct callee pins.
+Cross-package direct pins still fail the existing publication check. The
+named context retains the required contracts and the ordered arguments
+in the reconstructed body. When several source rows in the same
+conversion have identical semantic identity and conflicting display
 spellings, the staged output retains the previous experimental AST
-representation for that group. Existing catalog rows retain their immutable bytes. The fixtures
+representation for that group. This fallback remains an open part of
+U150. Existing catalog rows retain their immutable bytes. The fixtures
 demonstrate conversion behavior under ADR-079 and carry no release
 designation.
 

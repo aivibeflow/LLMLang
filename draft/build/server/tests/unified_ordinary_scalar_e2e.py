@@ -3,12 +3,13 @@
 import argparse
 import json
 from pathlib import Path
+import subprocess
 from tempfile import TemporaryDirectory
 
-from bootstrap_decimal_reference import arithmetic, binding, local as ast_local, return_value
+from bootstrap_decimal_reference import arithmetic, binding, integer, local as ast_local, return_value
 from bootstrap_length_reference import fingerprint
 from mcp_e2e import DRAFT, local, scope
-from unified_cycle_e2e import publish, verify
+from unified_cycle_e2e import author as author_pure_entry, publish, verify
 from unified_duplicates_e2e import create, session
 from unified_size_spelling_e2e import apply, digest, public_function
 from unified_stdlib_byte_sequence_e2e import clean_git_package
@@ -131,6 +132,71 @@ fn main() {{
 """)
 
 
+def check_exit_status(executable, work):
+    # Reuse the existing published MCP cycle example. Its entry performs
+    # only two scalar calls and exits with 2 + 1.
+    with session(executable, work / "entry-author") as client:
+        provider, publication = author_pure_entry(client)
+        name = publication["package_name"]
+        package = {"package_name": name}
+        view = client.call("inspect_spg", {**package, "mode": "raw"})["tables"]
+        entry, = (row for row in view["functions"].values()
+                  if view["function_signatures"][row["functionSignatureHash"]]["functionSignatureContent"]
+                  == "() -> ExitStatus")
+        direct, = (row for row in view["functions"].values()
+                   if row["providedContractHash"] == entry["providedContractHash"]
+                   and row["implHash"] != entry["implHash"])
+        required = client.call("inspect_spg", {
+            "package_name": provider["package_name"], "mode": "raw",
+        })["tables"]
+        interface_hash, interface = next(iter(required["interfaces"].items()))
+        reference = {
+            "package_slot": provider["package_name"],
+            "qualified_interface": f'{provider["package_name"]}.value',
+            "required_interface_hash": interface_hash,
+            "required_contract_hash": entry["providedContractHash"],
+            "function_signature_hash": interface["functionSignatureHash"],
+        }
+        assert entry["canonicalTextVersion"] == 1 and "let n =" in entry["canonicalBody"], entry
+        assert entry["bodyHash"] == fingerprint([], "i32",
+            ast_local(0, "i32", {
+                "kind": "package_call", "reference": reference,
+                "signature": {"parameters": [], "result": "i32"}, "arguments": [],
+            }),
+            return_value({
+                "kind": "direct_call", "reference": {
+                    "impl_hash": direct["implHash"],
+                    "required_contract_hash": direct["providedContractHash"],
+                },
+                "signature": {"parameters": ["i32", "i32"], "result": "i32"},
+                "arguments": [binding(0), integer(1, "i32")],
+            }),
+        )
+        assert entry["implHash"] == digest("llmlang-implementation/v2", {
+            "function_signature_hash": entry["functionSignatureHash"],
+            "body_hash": entry["bodyHash"], "provided_contract_hash": entry["providedContractHash"],
+        })
+        checkouts = [(item, clean_git_package(work / item["package_name"], item))
+                     for item in (provider, publication)]
+
+    for backend in ("file", "sqlite"):
+        with session(executable, work / f"entry-restore-{backend}", backend) as client:
+            assert client.call("inspect_spg", {})["packages"] == []
+            for item, checkout in checkouts:
+                imported = client.call("import_package", {"path": str(checkout)})
+                assert imported["version_hash"] == item["version_hash"]
+                assert imported["imports"] == item["imports"]
+            rows = client.call("inspect_spg", {**package, "mode": "raw"})["tables"]["functions"]
+            assert rows[entry["implHash"]] == entry
+            for level in (0, 3):
+                artifact = client.call("build_package", {
+                    **package, "target": "linux-x86_64", "optimize": bool(level),
+                })
+                process = subprocess.run([artifact["artifact"]], capture_output=True, timeout=10)
+                assert process.returncode == 3 and process.stdout == process.stderr == b"", process
+    return entry["implHash"]
+
+
 def exercise(executable, work):
     stock = stock_calculator()
     saved = []
@@ -189,7 +255,8 @@ def exercise(executable, work):
                 **target, "optimize": bool(level), "snapshot_id": published["snapshot_id"],
             })
             native(work, artifact, level, "historical")
-    print(json.dumps({"version_hash": first[0]["version_hash"],
+    entry = check_exit_status(executable, work)
+    print(json.dumps({"version_hash": first[0]["version_hash"], "exit_status_impl": entry,
                       "bodies": {name: row["bodyHash"] for name, row in first[2].items()},
                       "operand_pairs_per_operation_per_build": 81}, sort_keys=True))
 
