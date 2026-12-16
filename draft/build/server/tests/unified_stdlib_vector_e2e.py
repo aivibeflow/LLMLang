@@ -151,6 +151,7 @@ def author_offset_emitter(client, prefix_pin):
 
 READ = "085319a7ec07a29227c9e628076f0a42bd3e182910a1d9c4c562fb846b3ee7b6"
 SIZE_READER = "bootstrap_size_boundary"
+SIGNED_READ = "c9a88278ef7f90135613ec97fd04e9b72b4a1e0fa30ca75d4006778351fa150c"
 
 
 def assert_size_row(row, evidence):
@@ -186,7 +187,14 @@ def publish_size_reader(server, work, evidence):
             "provided_contract_hash": row["providedContractHash"],
             "body_hash": row["bodyHash"],
         })
-        return clean_git_package(work / "signed-reader-git", publication), publication, row
+        receipts = {
+            level: client.call("build_package", {
+                "package_name": SIZE_READER, "target": "linux-x86_64", "optimize": bool(level),
+                "expected_version_hash": publication["version_hash"],
+            })["build_inputs"]
+            for level in (0, 3)
+        }
+        return clean_git_package(work / "signed-reader-git", publication), publication, row, receipts
 
 
 def author_read_emitter(client):
@@ -521,7 +529,8 @@ def prove_projector_windows():
 def exercise(server, work, stage0=None, size_boundary=None):
     prove_projector_windows()
     if size_boundary is not None:
-        signed_path, signed_public, signed_row = publish_size_reader(server, work, size_boundary["signed_read"])
+        signed_path, signed_public, signed_row, signed_receipts = publish_size_reader(
+            server, work, size_boundary["signed_read"])
     historical = {}
     if stage0 is not None:
         directory = work / "historical"
@@ -671,6 +680,12 @@ def exercise(server, work, stage0=None, size_boundary=None):
                 execute_row_projector(work, prefix_built, level)
                 if size_boundary:
                     execute_read_size_boundary(work, prefix_built, level, historical[level], signed_row)
+                    signed_build = client.call("build_package", {
+                        "package_name": SIZE_READER, "target": "linux-x86_64", "optimize": bool(level),
+                        "expected_build_inputs": signed_receipts[level],
+                    })
+                    assert signed_build["build_inputs"] == signed_receipts[level]
+                    execute_signed_reads(work, signed_build, level, historical[level])
     print(f"Restored {pin} and {clone_pin} as {package['version_hash']}")
     print(f"Restored {prefix_pin} as {compiler['version_hash']} and executed the original prefix rewrite at O0/O3")
 
@@ -818,10 +833,10 @@ fn main() {
     subprocess.run([executable], check=True, timeout=10)
 
 
-def execute_read_emitter(work, artifact, level):
-    symbol = artifact["exports"][f"{COMPILER}.emit_read"]
-    source = work / f"read_{level}.rs"
-    source.write_text(r"""
+# Independent byte oracle for the fixed two-argument guarded-read format.
+READ_GRAMMAR_ORACLE = r"""
+const READ_FALLBACKS: [i32; 7] = [i32::MIN + 1, -258, -1, 0, 1, 0x12345678, i32::MAX];
+
 fn input(first: &str, second: &str, size: &str) -> String {
     format!("{{ if offset < 0_i32 {{ return {first}_i32; }}
         let index = offset as {size};
@@ -829,12 +844,23 @@ fn input(first: &str, second: &str, size: &str) -> String {
         return input[index] as I32; }}")
 }
 
+fn lsr(fallback: i32) -> Vec<u8> {
+    let mut frame = b"LSR\x02p\0\0\0\0p\x01\0\0\0c".to_vec();
+    frame.extend_from_slice(&fallback.to_be_bytes());
+    frame.extend_from_slice(b"G\0\x01\x02\0");
+    frame
+}
+"""
+
+
+def execute_read_emitter(work, artifact, level):
+    symbol = artifact["exports"][f"{COMPILER}.emit_read"]
+    source = work / f"read_{level}.rs"
+    source.write_text(READ_GRAMMAR_ORACLE + r"""
 fn main() {
-    for number in [-2147483647_i32, -258, -1, 0, 1, 0x12345678, i32::MAX] {
+    for number in READ_FALLBACKS {
         let text = input(&number.to_string(), &number.to_string(), "USize");
-        let mut expected = b"LSR\x02p\0\0\0\0p\x01\0\0\0c".to_vec();
-        expected.extend_from_slice(&number.to_be_bytes());
-        expected.extend_from_slice(b"G\0\x01\x02\0");
+        let expected = lsr(number);
         let mut output = llmlang_native::EMIT(text.as_bytes()).unwrap();
         assert_eq!(output.len(), 24);
         assert_eq!(output, expected);
@@ -919,6 +945,7 @@ def compile_historical_routes(work, emitted, level):
     )
     wrappers += f"""
 pub fn emit_read(input: &[u8]) -> Vec<u8> {{ llmlang_source_{READ}(input) }}
+pub fn signed_read(input: &[u8], offset: i32) -> i32 {{ llmlang_source_{SIGNED_READ}(input, offset) }}
 pub fn row_projector(input: &[u8], implementation: &[u8], contract: &[u8], signature: &[u8]) -> Vec<u8> {{
     llmlang_source_{PROJECTOR}(input, implementation, contract, signature, 0, b"")
 }}
@@ -1160,7 +1187,7 @@ fn main() {
 
 
 def execute_read_size_boundary(work, artifact, level, historical, signed_row):
-    original = historical_row("c9a88278ef7f90135613ec97fd04e9b72b4a1e0fa30ca75d4006778351fa150c")
+    original = historical_row(SIGNED_READ)
     assert original["functionSignatureHash"] == signed_row["functionSignatureHash"]
     assert original["providedContractHash"] == signed_row["providedContractHash"]
     signature = b"(input: ByteSlice, offset: I32) -> I32"
@@ -1171,7 +1198,7 @@ def execute_read_size_boundary(work, artifact, level, historical, signed_row):
     assert b"as Usize" in old_source and b"as USize" in active_source
     project = artifact["exports"][f"{COMPILER}.row_projector"]
     emit_read = artifact["exports"][f"{COMPILER}.emit_read"]
-    run_native_witness(work, artifact, level, "read-size", f"""
+    run_native_witness(work, artifact, level, "read-size", READ_GRAMMAR_ORACLE + f"""
 fn frame(implementation: &[u8], body: &[u8], contract: &[u8], signature_hash: &[u8]) -> Vec<u8> {{
     let fields = [implementation, body, contract, signature_hash, b"", b"", signature_hash, &{list(signature)}];
     let mut framed = Vec::new();
@@ -1188,11 +1215,31 @@ fn main() {{
     let active_impl = &{list(active_impl)};
     let contract = &{list(contract)};
     let signature_hash = &{list(signature_hash)};
-    let expected = b"LSR\\x02p\\0\\0\\0\\0p\\x01\\0\\0\\0c\\xff\\xff\\xff\\xffG\\0\\x01\\x02\\0";
-    assert_eq!(llmlang_historical::emit_read(old), expected);
-    assert_eq!(llmlang_native::{emit_read}(active).unwrap(), expected);
-    assert!(llmlang_historical::emit_read(active).is_empty());
-    assert!(llmlang_native::{emit_read}(old).unwrap().is_empty());
+    let expected = lsr(-1);
+    let historical_emit = llmlang_historical::emit_read;
+    let unified_emit = |source: &[u8]| llmlang_native::{emit_read}(source).unwrap();
+    assert_eq!(historical_emit(old), expected);
+    assert_eq!(unified_emit(active), expected);
+    assert!(historical_emit(active).is_empty());
+    assert!(unified_emit(old).is_empty());
+
+    // Grammar-only samples go to the emitters without claiming a published row
+    // identity for a body with a different fallback.
+    for number in READ_FALLBACKS {{
+        let fallback = number.to_string();
+        let old = input(&fallback, &fallback, "Usize");
+        let current = input(&fallback, &fallback, "USize");
+        let expected = lsr(number);
+        assert_eq!(historical_emit(old.as_bytes()), expected);
+        assert_eq!(unified_emit(current.as_bytes()), expected);
+        assert!(historical_emit(current.as_bytes()).is_empty());
+        assert!(unified_emit(old.as_bytes()).is_empty());
+        for spelling in ["usize", "Isize", "ISize", "IWord", "UWord"] {{
+            let wrong = input(&fallback, &fallback, spelling);
+            assert!(historical_emit(wrong.as_bytes()).is_empty());
+            assert!(unified_emit(wrong.as_bytes()).is_empty());
+        }}
+    }}
 
     let original = frame(old_impl, old, contract, signature_hash);
     let current = frame(active_impl, active, contract, signature_hash);
@@ -1210,7 +1257,33 @@ fn main() {{
     assert!(unified(&current, active_impl, old_impl).is_empty());
 }}
 """, historical=historical)
-    print(f"Signed reader and projector crossed the edition boundary at O{level}", flush=True)
+    print(f"Seven fallback encodings and the exact projector passed at O{level}", flush=True)
+
+
+def execute_signed_reads(work, artifact, level, historical):
+    read = artifact["exports"][f"{SIZE_READER}.read"]
+    run_native_witness(work, artifact, level, "signed-read", f"""
+fn main() {{
+    let compare = |bytes: &[u8], offset: i32, expected: i32| {{
+        assert_eq!(llmlang_historical::signed_read(bytes, offset), expected);
+        assert_eq!(llmlang_native::{read}(bytes, offset).unwrap(), expected);
+    }};
+    for byte in 0..=255u8 {{
+        compare(&[byte], 0, i32::from(byte));
+    }}
+    let bytes = [0u8, 127, 128, 255];
+    for (offset, byte) in bytes.iter().enumerate() {{
+        compare(&bytes, offset as i32, i32::from(*byte));
+    }}
+    for offset in [i32::MIN, -1, 4, 5, i32::MAX] {{
+        compare(&bytes, offset, -1);
+    }}
+    for offset in [-1, 0, 1] {{
+        compare(&[], offset, -1);
+    }}
+}}
+""", historical=historical)
+    print(f"268 exact signed-reader observations passed at O{level}", flush=True)
 
 
 def run_native_witness(work, artifact, level, name, program, *, historical=None):

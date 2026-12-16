@@ -1199,12 +1199,23 @@ The [process replay](draft/build/server/tests/unified_stdlib_vector_e2e.py)
 feeds the real archived signed reader to the historical emitter and
 projector, and the typed and formatted current reader to the unified
 versions. Each produces the same independently specified 24-byte LSR
-frame within its own grammar. Swapping just the input spelling causes
-rejection on both paths. The named row and exact dependencies restore
-from clean Git into File and SQLite and execute at O0 and O3. Wrong
-metadata pins and truncated frames refuse. U018 retains both reader
-comparisons already established in the inventory and leaves the read
-emitter open. This is development evidence under ADR-079.
+frame within its own grammar. Separate grammar inputs cover seven
+fallback constants, from `I32::MIN + 1` to `I32::MAX`. The oracle
+encodes the signed fallback directly as four big-endian bytes. Both
+emitters refuse the other edition's token, lowercase Rust `usize`,
+both signed-size spellings and both ABI word spellings. These inputs
+exercise the emitters without claiming published identities for the
+changed source bodies.
+
+The exact signed-reader row and projector closure restore from clean
+Git into File and SQLite and execute at O0 and O3. Wrong metadata
+pins and truncated frames refuse. A separate build receipt for the
+signed reader confirms 268 native observations per store and
+optimization level against the shipped historical reader and fixed
+expected results, including all 256 byte values, negative offsets,
+the first out-of-range offset and empty input. U018 retains both
+reader comparisons already established in the inventory and leaves
+the read emitter open. This is development evidence under ADR-079.
 
 From the repository root, with the conformance server and Stage 0 built:
 
