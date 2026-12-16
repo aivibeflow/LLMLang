@@ -1377,7 +1377,7 @@ fn main() {{
     print(f"268 exact signed-reader observations passed at O{level}", flush=True)
 
 
-def run_native_witness(work, artifact, level, name, program, *, historical=None):
+def run_native_witness(work, artifact, level, name, program, *, historical=None, expected_error=None):
     source = work / f"{name}_{level}.rs"
     source.write_text(program, encoding="utf-8")
     executable = source.with_suffix("")
@@ -1388,6 +1388,9 @@ def run_native_witness(work, artifact, level, name, program, *, historical=None)
         os.environ.get("RUSTC", "rustc"), "--edition=2021", "-C", f"opt-level={level}",
         str(source), *externs, "-o", str(executable),
     ], capture_output=True, timeout=60)
+    if expected_error is not None:
+        assert compilation.returncode != 0 and expected_error in compilation.stderr.decode(), compilation.stderr.decode()
+        return
     assert compilation.returncode == 0, compilation.stderr.decode()
     subprocess.run([executable], check=True, timeout=15)
 

@@ -10,6 +10,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 pub mod launch_arguments;
 pub mod decimal_text;
+pub mod owned_text;
 pub mod syscall_adapter;
 pub mod prefix_rewrite;
 pub(crate) mod source_rewrite;
@@ -100,6 +101,8 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         vector_extend_body()
     } else if ast["body"]["kind"] == "generic_vector_push" {
         vector_push_body()
+    } else if let Some(form) = owned_text::Form::of_body(ast) {
+        form.rebuild(ast)?
     } else if ast["body"]["kind"] == "decimal_text" {
         decimal_text::canonical_body(ast)?
     } else if ast["body"]["kind"] == "generic_vector_clone" {
@@ -203,6 +206,8 @@ impl ScalarType {
 pub enum BodyType {
     /// The immutable argument owner supplied by ordinary ADR-032 startup.
     LaunchArgs,
+    Utf8,
+    MutText,
     /// The existing checked scalar error payload. Inferred only when
     /// matching a checked call; it cannot be declared in a signature.
     CheckedScalarError,
@@ -391,7 +396,7 @@ impl BodyType {
             Self::Float(_) | Self::U128 | Self::Option(_) | Self::Result(_, _)
             | Self::Sequence { .. } | Self::Array { .. } | Self::Vector { .. }
             | Self::Owner { .. } | Self::Record(_) | Self::Callable { .. }
-            | Self::LaunchArgs | Self::CheckedScalarError | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
+            | Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::CheckedScalarError | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
             | Self::Iterator { .. } | Self::TypeVar { .. } => None,
         }
     }
@@ -402,7 +407,7 @@ impl BodyType {
             Self::Scalar(_) | Self::U128 | Self::Option(_) | Self::Result(_, _)
             | Self::Sequence { .. } | Self::Array { .. } | Self::Vector { .. }
             | Self::Owner { .. } | Self::Record(_) | Self::Callable { .. }
-            | Self::LaunchArgs | Self::CheckedScalarError | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
+            | Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::CheckedScalarError | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
             | Self::Iterator { .. } | Self::TypeVar { .. } => None,
         }
     }
@@ -425,7 +430,7 @@ impl BodyType {
             Self::Scalar(_) | Self::Float(_) | Self::U128 | Self::Option(_)
             | Self::Result(_, _) | Self::Array { .. } | Self::Vector { .. }
             | Self::Owner { .. } | Self::Record(_) | Self::Callable { .. }
-            | Self::LaunchArgs | Self::CheckedScalarError | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
+            | Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::CheckedScalarError | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
             | Self::Iterator { .. } | Self::TypeVar { .. } => None,
         }
     }
@@ -467,7 +472,7 @@ impl BodyType {
             Self::Float(_) | Self::Option(_) | Self::Result(_, _)
             | Self::Sequence { .. } | Self::Array { .. } | Self::Vector { .. }
             | Self::Owner { .. } | Self::Record(_) | Self::Callable { .. }
-            | Self::LaunchArgs | Self::CheckedScalarError | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
+            | Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::CheckedScalarError | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
             | Self::Iterator { .. } | Self::TypeVar { .. } => None,
         }
     }
@@ -507,6 +512,8 @@ impl BodyType {
             // The no-value surface rides the wire as the push result's ok
             // payload and the trap primitive's result; binding, parameter
             // and result surfaces reject it in validation.
+            "Utf8" => return Ok(Self::Utf8),
+            "&mut Text" => return Ok(Self::MutText),
             "LaunchArgs" => return Ok(Self::LaunchArgs),
             "Unit" => return Ok(Self::Unit),
             "AbiResult" => return Ok(Self::AbiResult),
@@ -631,6 +638,8 @@ impl BodyType {
                 if *kind == OwnerKind::Allocation { "Allocation" } else { "Vector" },
                 element.annotation_name(),
             ),
+            Self::Utf8 => "Utf8".to_owned(),
+            Self::MutText => "&mut Text".to_owned(),
             Self::LaunchArgs => "LaunchArgs".to_owned(),
             Self::CheckedScalarError => "CheckedScalarError".to_owned(),
             Self::Unit => "Unit".to_owned(),
@@ -675,7 +684,7 @@ impl BodyType {
         Self::Scalar(_) | Self::Float(_) | Self::U128 | Self::Sequence { .. }
         | Self::Array { .. } | Self::Vector { .. } | Self::Owner { .. } | Self::Record(_)
         | Self::Callable { .. } | Self::Unit | Self::Iterator { .. }
-        | Self::LaunchArgs | Self::CheckedScalarError | Self::AbiResult | Self::Never | Self::CMutPtrI32 | Self::TypeVar { .. } => None,
+        | Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::CheckedScalarError | Self::AbiResult | Self::Never | Self::CMutPtrI32 | Self::TypeVar { .. } => None,
     }
     }
 
@@ -1263,7 +1272,7 @@ impl Serialize for BodyType {
             )),
             // The unit payload carries no value; its spelling is exact.
             Self::Unit => serializer.serialize_str("Unit"),
-            Self::LaunchArgs | Self::CheckedScalarError | Self::AbiResult | Self::Never | Self::CMutPtrI32 => serializer.serialize_str(&self.annotation_name()),
+            Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::CheckedScalarError | Self::AbiResult | Self::Never | Self::CMutPtrI32 => serializer.serialize_str(&self.annotation_name()),
             // The type variable serializes under its canonical spelling:
             // the canonical sequence name of its declaration position. The
             // authored spelling never reaches the wire, so the decode-side
@@ -5644,6 +5653,7 @@ impl BoundaryFacts {
 /// BodyHash for it would be a hash over an unrepresentable body.
 fn check_type_variable_tree(ty: &BodyType) -> Result<()> {
     match ty {
+        BodyType::Utf8 | BodyType::MutText => Err(invalid("text borrows require a checked text composition")),
         BodyType::LaunchArgs => Err(invalid("LaunchArgs is restricted to ordinary startup dispatch")),
         BodyType::CheckedScalarError => Err(invalid("checked error payloads are inferred only at an outcome match")),
         BodyType::AbiResult | BodyType::Never | BodyType::CMutPtrI32 => {

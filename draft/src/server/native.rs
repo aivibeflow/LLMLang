@@ -3581,6 +3581,12 @@ fn lower_body(
                 }
             }), BTreeSet::new()));
         }
+        if super::owned_text::form(row).is_some() {
+            let (body, resolved) = super::owned_text::lower(package, row, bindings)?;
+            pending.extend(resolved.iter().map(|call| call.callee_impl_hash.clone()));
+            requirements.requires_std = true;
+            return Ok((body, resolved.into_iter().collect()));
+        }
         if let Some([destination, value]) = super::unit_simd_store::checked_row(package, row)? {
             return Ok((parse_quote!({ *#destination = #value.to_array(); Ok(()) }), BTreeSet::new()));
         }

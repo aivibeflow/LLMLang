@@ -12,7 +12,7 @@ use serde_json::{json, Value};
 use std::collections::BTreeMap;
 
 const PROVIDERS: [&str; 2] = ["stdlib.write_decimal", "stdlib.append_bytes"];
-const APPEND_CONTRACT: &str = "531a0d6392db57590c802b73207d45fad215f9df1dd2465c4cd1b0b9d9a4f127";
+pub(super) const APPEND_CONTRACT: &str = "531a0d6392db57590c802b73207d45fad215f9df1dd2465c4cd1b0b9d9a4f127";
 const EMPTY_CONTRACT: &str = "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509";
 
 pub(super) fn applies(row: &Value) -> bool {
@@ -149,7 +149,7 @@ pub(super) fn verify_trap(
     let provider = dependencies
         .values()
         .find(|provider| provider.name == trap.package_slot)
-        .ok_or_else(|| validation("owned decimal Text requires the pinned builtin package"))?;
+        .ok_or_else(|| validation("text ownership requires the pinned builtin package"))?;
     Ok(ResolvedCall {
         callee_impl_hash: unified_source::registered_builtin_selection(
             provider,
@@ -176,29 +176,11 @@ pub(super) fn lower(
         .get(caller)
         .ok_or_else(|| validation("missing owned decimal Text catalog"))?;
     let mut calls = select(package, catalog, calls)?;
-    let trap_pin = bindings
-        .package_links
-        .get(&(caller.to_owned(), trap.clone()))
-        .ok_or_else(|| validation("missing selected owned decimal Text trap"))?;
-    let trap_row = package.tables["functions"]
-        .get(trap_pin)
-        .ok_or_else(|| validation("missing owned decimal Text trap row"))?;
-    if unified_source::primitive_name(trap_row)? != Some("builtin__trap")
-        || trap_row["function_signature_hash"] != trap.function_signature_hash
-        || trap_row["provided_contract_hash"] != trap.required_contract_hash
-    {
-        return Err(validation(
-            "owned decimal Text requires the exact registered trap",
-        ));
-    }
+    let trap = linked_trap(package, bindings, caller, &trap)?;
     let writer = native::source_symbol(&calls[0].callee_impl_hash);
     let append = native::source_symbol(&calls[1].callee_impl_hash);
-    let trap_symbol = native::source_symbol(trap_pin);
-    calls.push(ResolvedCall {
-        callee_impl_hash: trap_pin.clone(),
-        required_contract_hash: trap.required_contract_hash,
-        binding: None,
-    });
+    let trap_symbol = native::source_symbol(&trap.callee_impl_hash);
+    calls.push(trap);
     let signature = package.function_signature(row).map_err(validation)?;
     let value: syn::Ident = syn::parse_str(
         signature.typed["parameters"][0]["name"]
@@ -221,4 +203,27 @@ pub(super) fn lower(
         }),
         calls,
     ))
+}
+
+pub(super) fn linked_trap(package: &Package, bindings: &native::CallBindings, caller: &str, trap: &PackageCall) -> Result<ResolvedCall> {
+    let trap_pin = bindings
+        .package_links
+        .get(&(caller.to_owned(), trap.clone()))
+        .ok_or_else(|| validation("missing selected text ownership trap"))?;
+    let trap_row = package.tables["functions"]
+        .get(trap_pin)
+        .ok_or_else(|| validation("missing text ownership trap row"))?;
+    if unified_source::primitive_name(trap_row)? != Some("builtin__trap")
+        || trap_row["function_signature_hash"] != trap.function_signature_hash
+        || trap_row["provided_contract_hash"] != trap.required_contract_hash
+    {
+        return Err(validation(
+            "text ownership requires the exact registered trap",
+        ));
+    }
+    Ok(ResolvedCall {
+        callee_impl_hash: trap_pin.clone(),
+        required_contract_hash: trap.required_contract_hash.clone(),
+        binding: None,
+    })
 }

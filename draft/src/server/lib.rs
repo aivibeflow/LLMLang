@@ -104,6 +104,7 @@ mod migration;
 mod size_spelling;
 mod obligations;
 mod owned_byte_vec;
+mod owned_text;
 mod primitive_contracts;
 mod proof_certificates;
 mod proof_derivations;
@@ -1701,7 +1702,12 @@ impl Server {
         let (mut calls, package_calls) = obligations::from_ir(&program.package())?;
         for (caller, references) in &mut calls {
             let row = &program.tables["functions"][caller];
-            if decimal_text::applies(row) {
+            if owned_text::form(row).is_some() {
+                let (shape, call, _) = owned_text::checked_row(package, row)?;
+                let catalog = catalogs.interfaces.get(caller)
+                    .ok_or_else(|| validation("missing UTF-8 ownership binding catalog"))?;
+                *references = owned_text::select(package, catalog, shape, call)?.into_iter().collect();
+            } else if decimal_text::applies(row) {
                 let (calls, _) = decimal_text::checked_row(package, row)?;
                 let catalog = catalogs.interfaces.get(caller)
                     .ok_or_else(|| validation("missing owned decimal Text binding catalog"))?;
@@ -1776,6 +1782,10 @@ impl Server {
                 } else if decimal_text::applies(row) {
                     let (_, trap) = decimal_text::checked_row(package, row)?;
                     decimal_text::verify_trap(trap, &self.dependency_packages(program)?)?;
+                } else if owned_text::form(row).is_some() {
+                    if let Some(trap) = owned_text::checked_row(package, row)?.2 {
+                        decimal_text::verify_trap(trap, &self.dependency_packages(program)?)?;
+                    }
                 }
                 continue;
             }
@@ -2055,6 +2065,9 @@ impl Server {
                 } else if decimal_text::applies(row) {
                     let (_, trap) = decimal_text::checked_row(package, row)?;
                     Some(decimal_text::verify_trap(trap, dependencies)?)
+                } else if owned_text::form(row).is_some() {
+                    owned_text::checked_row(package, row)?.2
+                        .map(|trap| decimal_text::verify_trap(trap, dependencies)).transpose()?
                 } else {
                     None
                 };

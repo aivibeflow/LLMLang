@@ -39,6 +39,7 @@ mod command_dispatch;
 mod vector_concat;
 mod decimal_write;
 mod decimal_text;
+mod owned_text;
 pub use vector_concat::Input as VectorConcatInput;
 pub use crate::canonical_ast::row_projector::SIGNATURE as ROW_PROJECTOR_SIGNATURE;
 pub use crate::canonical_ast::link_validator::LinkValidator;
@@ -1652,6 +1653,7 @@ impl NamedFunctionText {
     }
 
     pub(crate) fn project(&self, contract: &str) -> Result<Value> {
+        if let Some(body) = self.owned_text_body()? { return Ok(body); }
         if let Some(body) = self.decimal_text_body()? { return Ok(body); }
         if let Some(body) = self.decimal_write()? { return Ok(serde_json::to_value(body)?); }
         if let Some((body, _)) = self.vector_concat()? {
@@ -1767,7 +1769,7 @@ impl NamedFunctionText {
             return Ok(());
         }
         if let Some(expected) = &self.scalar_signature {
-            let actual = if !self.package_references.is_empty() || self.decimal_write()?.is_some() || context::Context::parse(expected)?.is_some() {
+            let actual = if !self.package_references.is_empty() || self.owned_text_body()?.is_some() || self.decimal_write()?.is_some() || context::Context::parse(expected)?.is_some() {
                 crate::function_signature_text(&signature.typed)?
             } else {
                 ordinary_scalar::signature_text(signature)?

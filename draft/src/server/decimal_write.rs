@@ -20,7 +20,7 @@ const CONSTRUCTOR_CONTRACT: &str =
     "7acae13825412d0d98d8332c2dd50b2339bfc4d554834df08611aeb393b0a2f7";
 
 pub(super) fn applies(row: &Value) -> bool {
-    !super::decimal_text::applies(row) && row["named_text"]["scalar_references"]
+    !super::decimal_text::applies(row) && super::owned_text::form(row).is_none() && row["named_text"]["scalar_references"]
         .as_array()
         .is_some_and(|references| {
             references
@@ -204,8 +204,8 @@ pub(super) fn select_bindings(
     select_named_bindings(package, catalog, calls, [WRITER, CONSTRUCTOR])
 }
 
-pub(super) fn select_named_bindings(
-    package: &Package, catalog: &native::Catalog, calls: [ResolvedCall; 2], names: [&str; 2],
+pub(super) fn select_named_bindings<const N: usize>(
+    package: &Package, catalog: &native::Catalog, calls: [ResolvedCall; N], names: [&str; N],
 ) -> Result<Vec<ResolvedCall>> {
     calls.into_iter().zip(names)
         .map(|(mut call, name)| {

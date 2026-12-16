@@ -303,6 +303,9 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
     if primitive_name(row)?.is_some() {
         return Ok(row["canonical_body"].clone());
     }
+    if super::owned_text::form(row).is_some() {
+        return super::owned_text::reference_ir(package, row);
+    }
     if super::unit_simd_store::checked_row(package, row)?.is_some() {
         return Ok(row["canonical_body"].clone());
     }
@@ -415,7 +418,7 @@ pub(super) fn decode_row(package: &Package, row: &Value) -> Result<AstEnvelope> 
 /// Whether the unified body is a total callable form (the scalar-IR
 /// counterpart of [`scalar_source::is_total_source`]).
 pub(super) fn is_total_row(package: &Package, row: &Value) -> Result<bool> {
-    if is_vector_extend(row) || is_vector_clone(row) || is_vector_push(row) || super::decimal_text::applies(row) {
+    if is_vector_extend(row) || is_vector_clone(row) || is_vector_push(row) || super::decimal_text::applies(row) || super::owned_text::form(row).is_some() {
         return Ok(false);
     }
     Ok(decode_row(package, row)?.body.callable_form

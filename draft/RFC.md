@@ -2367,8 +2367,14 @@ the initialized bytes and reservation to Text. Failure returns the
 original allocation to the error arm, which uses the exact registered
 trap, as does append refusal. The same named AST supplies formatted
 LLMLang for storage and a separate semantic projection for BodyHash.
-This admits the closed composition. General allocation-to-Text
-authoring is still open.
+The same profile admits the shipped `to_owned`, `push_str` and
+`push_char` bodies with their public contracts. The shared `Utf8`
+source stays live through the complete byte copy. `push_str` takes
+and restores the owner through a disjoint exclusive `&mut Text` loan.
+A successful reserve preserves the old prefix and covers the entire
+suffix. The scalar form keeps its encoded view within the lifetime
+of its four-byte scratch array and calls the exact verified text append.
+General standalone allocation-to-Text authoring is still open.
 
 The bootstrap decimal comparison retains U64 checked arithmetic and
 the I32 upper bound. A U8 digit widens to U64 by zero extension. The

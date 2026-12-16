@@ -158,7 +158,53 @@ def author_stdlib(client):
                     shipped_value("cstring_from_bytes", "b4199476"), succeeds=False)
     assert refusal["code"] in ("InvalidArguments", "ValidationFailed") and "CStringResult" in refusal["message"], refusal
     print(f"Shipped b4199476 refusal: {refusal['message']}", flush=True)
-    package = publish(client, text)
+    owned = shipped_value("to_owned", "a99aa235")
+    append_text = shipped_value("push_str", "a7cedd43")
+    append_char = shipped_value("push_char", "fa1dcbe1")
+    for key, before, after, text_ops in (
+        ("text-self-alias", "text::bytes(other)", "text::bytes(value)", append_text),
+        ("zero-text-reservation", "reserve(&mut owner, slice::len(bytes))", "reserve(&mut owner, 0)", append_text),
+        ("repeat-text-move", "Ok(text) => text", "Ok(text) => { allocation::into_utf8(owner); text }", owned),
+    ):
+        edited = text_ops[1]["canonical_body"].replace(before, after)
+        assert edited != text_ops[1]["canonical_body"], key
+        rejected = apply(client, text, key, [text_ops[0], {**text_ops[1], "canonical_body": edited}], succeeds=False)
+        assert rejected["code"] == "ValidationFailed", rejected
+    false_claim = apply(client, text, "different-text-contract", [
+        {**owned[0], "rules": [{"kind": "ensures", "predicate": "true"}]}, owned[1],
+    ], succeeds=False)
+    assert "original public contract" in false_claim["message"], false_claim
+    text_providers = apply(client, text, "stock-text-copy-and-append", [*owned, *append_text])
+    bad_call = append_char[1]["canonical_body"].replace("stdlib::push_str", "stdlib::push_char")
+    assert bad_call != append_char[1]["canonical_body"]
+    rejected = apply(client, text_providers, "wrong-text-provider",
+                     [append_char[0], {**append_char[1], "canonical_body": bad_call}], succeeds=False)
+    assert "checked UTF-8 transfer" in rejected["message"], rejected
+    text_append_pin = text_providers["identities"]["push_str"]
+    text_interfaces = client.call("inspect_spg", {"workspace_id": text_providers["workspace_id"], "mode": "raw"})["tables"]["interfaces"]
+    current_push_interface, = (key for key, interface in text_interfaces.items() if interface["name"] == "stdlib.push_str")
+    archived_push, = (row["implHash"] for row in archived("functions") if row["implHash"].startswith("a7cedd43"))
+    wrong = apply(client, text_providers, "old-text-provider-pin", [{
+        "op": "bind", "interface": current_push_interface, "implementation": archived_push,
+        "expected_implementation": text_append_pin, "arch": "x86_64", "os": "linux",
+    }], succeeds=False)
+    assert wrong["code"] == "ValidationFailed" and archived_push in wrong["message"], wrong
+    text_caller = apply(client, text_providers, "shipped-text-caller", append_char)
+    text_ids = {
+        "a99aa235": (text_providers["identities"]["to_owned"], result["identities"]["append_bytes"]),
+        "a7cedd43": (text_append_pin, result["identities"]["append_bytes"]),
+        "fa1dcbe1": (text_caller["identities"]["push_char"], text_append_pin),
+    }
+    assembled = verify(client, text_caller)
+    for archived_pin, (current, provider) in text_ids.items():
+        sequence_checks = [check for check in assembled["report"]["report"]["sequence_checks"]
+                           if check["implementation_hash"] == current]
+        assert {"body_conformance", "public_refinement"} <= {check["kind"] for check in sequence_checks}, sequence_checks
+        assert all(check["status"] == "VERIFIED" for check in sequence_checks), sequence_checks
+        trap_checks = [check for check in assembled["dependency_upgrade"]["checks"] if check["caller_impl_hash"] == current]
+        assert len(trap_checks) == (0 if archived_pin == "fa1dcbe1" else 2), trap_checks
+        assert all(check["impl_hash"] == trap and check["status"] == "VERIFIED" for check in trap_checks), trap_checks
+    package = publish(client, text_caller)
     inspect(client, result["identities"]["first_byte"], search)
     inspect_update(client, result["identities"]["append_byte"], update)
     stored = package_tables(client, STDLIB)["functions"]
@@ -167,6 +213,26 @@ def author_stdlib(client):
         active = wrapper_pin if name == "write_decimal" else result["identities"][name]
         assert stored[active]["providedContractHash"] == stock_body(pin)[2]
         assert stored[active]["canonicalTextVersion"] == 1
+    obligations = package_tables(client, STDLIB)["verification_obligations"]
+    for archived_pin, (current, provider) in text_ids.items():
+        row = stored[current]
+        original_text = next(row for row in archived("functions") if row["implHash"].startswith(archived_pin))
+        assert all(row[field] == original_text[field] for field in ("functionSignatureHash", "providedContractHash")), row
+        assert row["canonicalTextVersion"] == 1
+        spelling = {
+            "a99aa235": ("let bytes = text::bytes(value)", "Ok(text) => text"),
+            "a7cedd43": ("let bytes = text::bytes(other)", "*value = match allocation::into_utf8(owner)"),
+            "fa1dcbe1": ("let encoded = text::encode_scalar(other, &mut buffer)", "stdlib::push_str(value, encoded)"),
+        }
+        assert all(fragment in row["canonicalBody"] for fragment in spelling[archived_pin]), row
+        assert row["bodyHash"] == digest("llmlang-semantic-ast/v1", row["semanticBody"])
+        assert current == digest("llmlang-implementation/v2", {
+            "function_signature_hash": row["functionSignatureHash"], "body_hash": row["bodyHash"],
+            "provided_contract_hash": row["providedContractHash"], "arch": row["arch"], "os": row["os"],
+        })
+        assert {edge["calleeImplHash"] for edge in obligations.values()
+                if edge["kind"] == "call_compatibility" and edge["callerImplHash"] == current} == {provider}
+        print(f"Shipped {archived_pin} -> {current}, BodyHash {row['bodyHash']}, provider {provider}", flush=True)
     text_row = stored[text_pin]
     original = next(row for row in archived("functions") if row["implHash"].startswith("12fb5c46"))
     assert text_row["providedContractHash"] == original["providedContractHash"]
@@ -295,9 +361,20 @@ def author_command_component(client, field):
 def execute_stdlib(work, artifact, level):
     first, append, result, decimal, text, push = [artifact["exports"][f"{STDLIB}.{name}"]
                                      for name in ("first_byte", "append_byte", "result_ok", "write_decimal", "to_string", "push_value")]
+    copy, append_text, append_char = [artifact["exports"][f"{STDLIB}.{name}"]
+                                     for name in ("to_owned", "push_str", "push_char")]
     check_vectors(work, artifact, level)
-    run_native_witness(work, artifact, level, "assembled-stdlib", f"""
-use llmlang_native::{{{first} as first, {append} as append, {result} as result_ok, {decimal} as decimal, {text} as decimal_text, {push} as push}};
+    run_native_witness(work, artifact, level, "text-self-alias", f"""
+use llmlang_native::{append_text} as append;
+fn main() {{
+    let mut target = String::from("η");
+    let suffix = target.as_str();
+    let _ = append(&mut target, suffix);
+}}
+""", expected_error="E0502")
+    run_native_witness(work, artifact, level, "assembled-stdlib", fr"""
+use llmlang_native::{{{first} as first, {append} as append, {result} as result_ok, {decimal} as decimal, {text} as decimal_text, {push} as push,
+    {copy} as copy, {append_text} as append_text, {append_char} as append_char}};
 fn main() {{
     assert_eq!(result_ok(Ok::<u64, u8>(7)), Some(7));
     assert_eq!(result_ok(Err::<u64, u8>(12)), None);
@@ -328,6 +405,40 @@ fn main() {{
             }} else {{ index }};
             assert_eq!(append(&mut guarded[1..6], index, byte).unwrap(), next);
             assert_eq!(guarded, expected);
+        }}
+    }}
+    let texts = ["", "abc", "é界", "e\u{{301}}", "𐀀🧪", "\0界"];
+    for source in texts {{
+        let owned = {{
+            let borrowed = String::from(source);
+            copy(&borrowed).unwrap()
+        }};
+        assert_eq!(owned.as_bytes(), source.as_bytes());
+        for suffix in texts {{
+            for reserved in [0, 256] {{
+                let mut target = String::with_capacity(reserved);
+                target.push_str(source);
+                if reserved == 0 {{ target.shrink_to_fit(); }}
+                let before = target.capacity();
+                let backing = target.as_ptr();
+                let expected = [source, suffix].concat();
+                let mut suffix_owner = String::from(suffix);
+                append_text(&mut target, suffix_owner.as_str()).unwrap();
+                assert_eq!(suffix_owner.as_bytes(), suffix.as_bytes());
+                suffix_owner.clear();
+                assert_eq!(target.as_bytes(), expected.as_bytes());
+                assert_eq!(&target.as_bytes()[..source.len()], source.as_bytes());
+                if expected.len() <= before {{ assert_eq!(target.as_ptr(), backing); }}
+                else {{ assert!(target.capacity() > before); }}
+            }}
+        }}
+        for scalar in ['\0', '\u{{7f}}', '\u{{80}}', '\u{{7ff}}', '\u{{800}}', '\u{{d7ff}}',
+                       '\u{{e000}}', '\u{{ffff}}', '\u{{10000}}', '\u{{10ffff}}'] {{
+            let mut target = String::from(source);
+            let mut expected = target.clone();
+            expected.push(scalar);
+            append_char(&mut target, scalar).unwrap();
+            assert_eq!(target.as_bytes(), expected.as_bytes());
         }}
     }}
     let thresholds = (1..=19).flat_map(|power| {{

@@ -1996,8 +1996,12 @@ fn text_copy_conditions(
     // A normal target reserve leaves at least the requested spare capacity.
     // The verified byte append leaves all old bytes intact and appends the
     // selected input in order. String constructors only publish valid UTF-8.
-    let initial = if other.is_some() { "old_len" } else { "0" };
-    Ok(format!(
+    Ok(text_copy_query(other.is_some(), &length, &content))
+}
+
+fn text_copy_query(append: bool, length: &str, content: &str) -> String {
+    let initial = if append { "old_len" } else { "0" };
+    format!(
         "(declare-const old_len Int)
          (declare-const source_len Int)
          (declare-const index Int)
@@ -2013,7 +2017,34 @@ fn text_copy_conditions(
                       (<= expected_end 18446744073709551615)))
          (assert (or (distinct actual_end expected_end)
              (and (<= 0 index) (< index expected_end) (distinct actual expected))))"
-    ))
+    )
+}
+
+// The provider's checked append preserves the occupied prefix and copies
+// the shared bytes in order when spare capacity covers the view. Successful
+// reserve preserves that prefix and provides at least the requested space.
+// Allocation failure retains the hosted policy without a successful result.
+fn checked_utf8_copy_query(append: bool) -> String {
+    let initial = if append { "old_len" } else { "0" };
+    format!(
+        "(declare-const old_len Int)
+         (declare-const source_len Int)
+         (declare-const capacity Int)
+         (declare-const index Int)
+         (declare-fun before (Int) Int)
+         (declare-fun source (Int) Int)
+         (define-fun start () Int {initial})
+         (define-fun end () Int (+ start source_len))
+         (define-fun copied_len () Int (ite (<= source_len (- capacity start)) end start))
+         (define-fun result () Int
+           (ite (< index start) (before index)
+             (ite (< index copied_len) (source (- index start)) 0)))
+         (assert (and (<= 0 old_len) (<= 0 source_len) (<= end capacity)
+                      (<= capacity 18446744073709551615)))
+         (assert (or (distinct copied_len end)
+             (and (<= 0 index) (< index start) (distinct (before index) result))
+             (and (<= start index) (< index end) (distinct (source (- index start)) result))))"
+    )
 }
 
 fn text_copy_job(
@@ -2484,6 +2515,24 @@ pub(super) fn job(
         .typed;
     if signature.get("callable_kind").is_some() || signature.get("safety").is_some() {
         return Ok(None);
+    }
+    if let ([rule], Some(catalog), Some(_)) = (rules, catalog, super::owned_text::form(row)) {
+        use llmlang_spg::canonical_ast::owned_text::Form;
+        let (form, provider, _) = super::owned_text::checked_row(package, row)?;
+        super::owned_text::select(package, catalog, form, provider)?;
+        let (query, trap) = if form == Form::PushChar {
+            // The checked body encodes the original Unicode scalar into a
+            // live four-byte buffer, then reborrows the complete UTF-8 view
+            // into the exact append provider. Its public proof is a call
+            // obligation of this row.
+            (checked_utf8_copy_query(true), None)
+        } else {
+            let Some(trap) = abort_assumption(implementation, boundaries) else { return Ok(None); };
+            (checked_utf8_copy_query(form == Form::Append), Some(trap))
+        };
+        let mut evidence = sequence_job(check, implementation, rule, query);
+        if let Some(trap) = trap { evidence["primitive_assumptions"] = json!([trap]); }
+        return Ok(Some(evidence));
     }
     if let [rule] = rules {
         if super::unified_source::is_vector_clone(row)

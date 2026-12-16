@@ -235,7 +235,23 @@ the exact registered `builtin.trap` requirement on both failure paths.
 The Protobuf row stores formatted source from the named AST and its
 typed reference context. The separate name-independent projection
 commits to operations, loan roles, order and semantic references.
-General authored allocation-to-Text conversion remains outside this fragment.
+The sibling text forms admit the shipped Linux x86-64 `to_owned`,
+`push_str` and `push_char` compositions. `Utf8` is a shared UTF-8
+borrow and `&mut Text` is an exclusive loan of the owning value. The
+copy allocates space for the entire borrowed view. String append takes
+the backing allocation from the exclusive target and reserves room for
+the suffix while retaining the initialized prefix. Both operations
+check the exact ordered byte append and end its loan before moving the
+allocation into the existing checked UTF-8 conversion. The failure
+arms use the exact registered trap. The exclusive form writes the
+successful owner back to its target. Scalar append lends a local
+four-byte buffer to the existing UTF-8 encoder, passes the complete
+borrow to the exact `push_str` provider and ends the loan before the
+buffer leaves scope. The caller cannot use its exclusive target as the
+simultaneous shared suffix. The named-text record preserves the written
+names and retained references. BodyHash uses the separate typed
+projection. The general standalone conversion remains outside this
+fragment.
 
 ## Limitations and unresolved questions
 
