@@ -35,6 +35,7 @@ mod token_guard;
 mod shared_byte_order;
 mod bootstrap_byte_emitter;
 mod bootstrap_row_projector;
+mod bootstrap_guard_projector;
 mod launch_arguments;
 mod startup_frame;
 mod frame_layout;
@@ -1701,7 +1702,9 @@ impl Server {
                 let catalog = catalogs.interfaces.get(caller)
                     .ok_or_else(|| validation("missing exact decimal caller binding catalog"))?;
                 *references = decimal_write::select_bindings(package, catalog, decimal)?.into_iter().collect();
-            } else if bootstrap_row_projector::is_row_projector(&program.tables["functions"][caller])? {
+            } else if bootstrap_row_projector::is_row_projector(&program.tables["functions"][caller])?
+                || bootstrap_guard_projector::is_dispatch(&program.tables["functions"][caller])?
+            {
                 let catalog = catalogs.interfaces.get(caller)
                     .ok_or_else(|| validation("missing exact row-projector binding catalog"))?;
                 *references = bootstrap_row_projector::select_bindings(package, catalog, std::mem::take(references))?

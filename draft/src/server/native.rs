@@ -3374,37 +3374,32 @@ fn link_package_calls(ir: &mut Value, caller: &str, bindings: &CallBindings) -> 
 }
 
 fn bootstrap_vector_providers(
-    package: &Package, row: &Value, references: [llmlang_spg::canonical_ast::PackageCall; 2],
+    package: &Package, row: &Value, references: impl IntoIterator<Item = llmlang_spg::canonical_ast::PackageCall>,
     bindings: &CallBindings, target: Target<'_>, pending: &mut BTreeSet<String>,
-) -> Result<[ResolvedCall; 2]> {
+) -> Result<Vec<ResolvedCall>> {
     let caller = row["impl_hash"].as_str().ok_or_else(|| validation("missing bootstrap vector caller"))?;
-    let select = |reference, is_clone| -> Result<ResolvedCall> {
+    references.into_iter().map(|reference| {
+        let interface = reference.qualified_interface.clone();
+        let signature = reference.function_signature_hash.clone();
+        let contract = reference.required_contract_hash.clone();
         let pin = bindings.package_links.get(&(caller.to_owned(), reference))
             .ok_or_else(|| validation("missing selected bootstrap byte-vector implementation"))?;
         let provider = package.tables["functions"].get(pin)
             .ok_or_else(|| validation("missing selected byte-vector row"))?;
         require_function_target(provider, target)?;
-        if (is_clone && !super::unified_source::is_vector_clone(provider))
-            || (!is_clone && !super::unified_source::is_vector_extend(provider))
-        {
-            return Err(validation("bootstrap rewrite requires exact verified vector providers"));
-        }
-        let required = provider["provided_contract_hash"].as_str()
-            .ok_or_else(|| validation("missing selected byte-vector contract"))?;
-        Ok(ResolvedCall { callee_impl_hash: pin.clone(), required_contract_hash: required.into(), binding: None })
-    };
-    let [clone, append] = references;
-    let picked = [select(clone.clone(), true)?, select(append.clone(), false)?];
-    for (call, reference) in picked.iter().zip([clone, append]) {
-        let provider = &package.tables["functions"][&call.callee_impl_hash];
-        if provider["function_signature_hash"] != reference.function_signature_hash
-            || call.required_contract_hash != reference.required_contract_hash
+        let checked = match interface.as_str() {
+            "stdlib.to_vec" => super::unified_source::is_vector_clone(provider),
+            "stdlib.extend_from_slice" => super::unified_source::is_vector_extend(provider),
+            _ => false,
+        };
+        if !checked || provider["function_signature_hash"] != signature
+            || provider["provided_contract_hash"] != contract
         {
             return Err(validation("bootstrap rewrite requires exact verified vector requirements"));
         }
-        pending.insert(call.callee_impl_hash.clone());
-    }
-    Ok(picked)
+        pending.insert(pin.clone());
+        Ok(ResolvedCall { callee_impl_hash: pin.clone(), required_contract_hash: contract, binding: None })
+    }).collect()
 }
 
 fn lower_body(
@@ -3638,7 +3633,7 @@ fn lower_body(
             let vectors = bootstrap_vector_providers(package, row, calls.vectors, bindings, target, pending)?;
             let body = super::bootstrap_byte_emitter::lower(&declaration, &calls.emitter, &vectors)?;
             requirements.requires_std = true;
-            let direct = if matches!(calls.emitter, super::bootstrap_byte_emitter::Emitter::RowProjector(_)) {
+            let direct = if matches!(calls.emitter, super::bootstrap_byte_emitter::Emitter::RowProjector(_) | super::bootstrap_byte_emitter::Emitter::GuardDispatch(_)) {
                 let caller = row["impl_hash"].as_str().ok_or_else(|| validation("missing row projector identity"))?;
                 let catalog = bindings.interfaces.get(caller)
                     .ok_or_else(|| validation("missing row projector binding catalog"))?;

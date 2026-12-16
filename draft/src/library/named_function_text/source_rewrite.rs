@@ -71,6 +71,12 @@ pub(super) fn literal_marker(literal: &Literal) -> Option<&'static str> {
         "b\"__join_chunk_2\"" => Some("__join_chunk_2"),
         "b\"__join_chunk_3\"" => Some("__join_chunk_3"),
         "b\"__validator_shape\"" => Some("__validator_shape"),
+        "b\"__guard_epilogue\"" => Some("__guard_epilogue"),
+        "b\"__guard_prologue\"" => Some("__guard_prologue"),
+        "b\"__guard_source_signature\"" => Some("__guard_source_signature"),
+        "b\"__guard_signature\"" => Some("__guard_signature"),
+        "b\"__guard_implementation\"" => Some("__guard_implementation"),
+        "b\"__guard_links\"" => Some("__guard_links"),
         _ => None,
     }
 }

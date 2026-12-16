@@ -298,6 +298,21 @@ bootstrap token scanner, the bounds on both reads and the shared
 comparison window justify the native lowering. The versioned text
 replay preserves the names of its cursors and the Boolean binding.
 
+The guarded bootstrap source projector uses a closed tuple-match
+form. It compares an immutable shared byte slice with one byte-string
+pattern. A wildcard and the selected arm's failed metadata checks
+each return before the two immutable bindings are introduced. The
+typed projection emits those checks in source order, followed by the
+shared literal slice and Boolean bindings. The tuple does not escape.
+The source-text renderer retains both binding names and the original
+match syntax. The two transducer windows are bounded by equality with
+the checked input literal. Argument order and the exact vector
+requirements are retained in the projection. The dispatcher uses the
+same checked eight-field scanner as the row projector, then passes
+the two views and three shared parameters to the selected exact
+projector binding.
+
+
 The original bootstrap operand guard admits the closed
 `(ByteSlice, &mut [U8]) -> Bool` shape with a shared input and
 exclusive output loan. The guard checks for length four before

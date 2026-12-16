@@ -204,47 +204,11 @@ pub(super) fn lower(
     // offset+4..=length. On success both tables keep offsets inside input.
     // Shared field windows live across the dispatch. Only the operand
     // guard borrows mutable storage, from its own local four-byte array.
+    let scan = scan_fields(field, &clone);
     Ok(syn::parse_quote!({
         let (input, implementation, contract, signature, source_mode, links) =
             (#input, #implementation, #contract, #signature, #mode, #links);
-        let length = input.len() as u64;
-        let mut starts = [0_usize; 8];
-        let mut ends = [0_usize; 8];
-        let mut offset = 0_u64;
-        let mut field = 0_usize;
-        while field < 8 {
-            let end = #field(input, offset)?;
-            if end > length { return Ok(#clone::<u8>(b"")); }
-            offset += 4;
-            if matches!(field, 0 | 2 | 3 | 6) {
-                if end - offset != 64 { return Ok(#clone::<u8>(b"")); }
-                let mut byte = offset as usize;
-                while byte < end as usize {
-                    match input[byte] {
-                        b'0'..=b'9' | b'a'..=b'f' => (),
-                        _ => return Ok(#clone::<u8>(b"")),
-                    }
-                    byte += 1;
-                }
-            }
-            starts[field] = offset as usize;
-            ends[field] = end as usize;
-            offset = end;
-            field += 1;
-        }
-        let platform_ok = if source_mode == 4 {
-            &input[starts[4]..ends[4]] == b"x86_64" && &input[starts[5]..ends[5]] == b"linux"
-        } else {
-            starts[4] == ends[4] && starts[5] == ends[5]
-        };
-        if offset != length || !platform_ok
-            || &input[starts[0]..ends[0]] != implementation || &input[starts[2]..ends[2]] != contract
-            || &input[starts[3]..ends[3]] != signature || &input[starts[6]..ends[6]] != signature
-        {
-            return Ok(#clone::<u8>(b""));
-        }
-        let source_signature = &input[starts[7]..ends[7]];
-        let body = &input[starts[1]..ends[1]];
+        #scan
         if source_mode == 4 {
             if source_signature != b"() -> U8" || implementation != b"55968948544817feadaeddee8153768c8cfa004bdd3e35ba8aefce0b8b4d9c45"
                 || contract != b"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
@@ -290,4 +254,47 @@ pub(super) fn lower(
         #append::<u8>(&mut frame, &[b'c', 0, 0, 0, operands[3]]);
         Ok(frame)
     }))
+}
+
+pub(super) fn scan_fields(field: &syn::Ident, clone: &syn::Ident) -> proc_macro2::TokenStream {
+    quote::quote! {
+        let length = input.len() as u64;
+        let mut starts = [0_usize; 8];
+        let mut ends = [0_usize; 8];
+        let mut offset = 0_u64;
+        let mut field = 0_usize;
+        while field < 8 {
+            let end = #field(input, offset)?;
+            if end > length { return Ok(#clone::<u8>(b"")); }
+            offset += 4;
+            if matches!(field, 0 | 2 | 3 | 6) {
+                if end - offset != 64 { return Ok(#clone::<u8>(b"")); }
+                let mut byte = offset as usize;
+                while byte < end as usize {
+                    match input[byte] {
+                        b'0'..=b'9' | b'a'..=b'f' => (),
+                        _ => return Ok(#clone::<u8>(b"")),
+                    }
+                    byte += 1;
+                }
+            }
+            starts[field] = offset as usize;
+            ends[field] = end as usize;
+            offset = end;
+            field += 1;
+        }
+        let platform_ok = if source_mode == 4 {
+            &input[starts[4]..ends[4]] == b"x86_64" && &input[starts[5]..ends[5]] == b"linux"
+        } else {
+            starts[4] == ends[4] && starts[5] == ends[5]
+        };
+        if offset != length || !platform_ok
+            || &input[starts[0]..ends[0]] != implementation || &input[starts[2]..ends[2]] != contract
+            || &input[starts[3]..ends[3]] != signature || &input[starts[6]..ends[6]] != signature
+        {
+            return Ok(#clone::<u8>(b""));
+        }
+        let source_signature = &input[starts[7]..ends[7]];
+        let body = &input[starts[1]..ends[1]];
+    }
 }

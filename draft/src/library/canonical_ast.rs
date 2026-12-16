@@ -16,6 +16,7 @@ pub(crate) mod link_join;
 pub(crate) mod link_validator;
 pub(crate) mod frame_layout;
 pub(crate) mod row_projector;
+pub mod guard_projector;
 pub(crate) mod direct_call;
 pub use direct_call::{
     DirectCallSignature, ACTIVE_BOOTSTRAP_BYTE_ORDER, ACTIVE_BOOTSTRAP_FRAME_LAYOUT, ACTIVE_BOOTSTRAP_SIGNED_READ, ACTIVE_BOOTSTRAP_STRIDE, BOOTSTRAP_BYTE_ORDER, BOOTSTRAP_GUARD_OPERANDS,
@@ -7474,7 +7475,7 @@ impl ScalarBody {
         }
         check_body_type_variables(&self.parameters, &self.result, &self.statements)?;
         let mut next = BindingIds {
-            checked_source_rewrite: source_rewrite::checked_body(self),
+            checked_source_rewrite: source_rewrite::checked_body(self) || guard_projector::checked_body(self),
             checked_link_join: link_join::checked_body(self),
             checked_link_validator: link_validator::checked_body(self),
             ..BindingIds::default()

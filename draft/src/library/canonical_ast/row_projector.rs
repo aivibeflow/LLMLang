@@ -42,8 +42,7 @@ pub(crate) fn project(
     clone: &PackageCall,
     append: &PackageCall,
 ) -> Result<ScalarBody> {
-    use Comparison::{Equal, Greater, Less, NotEqual};
-    let size = BodyType::Scalar(ScalarType::Usize);
+    use Comparison::{Equal, NotEqual};
     let shared = BodyType::Sequence {
         element: Box::new(BodyType::Scalar(ScalarType::U8)),
         role: BorrowRole::Shared,
@@ -57,10 +56,6 @@ pub(crate) fn project(
         element: Box::new(BodyType::Scalar(ScalarType::U8)),
         kind: OwnerKind::Vector,
         borrow: OwnerBorrow::Owned,
-    };
-    let indices = BodyType::Array {
-        element: Box::new(size.clone()),
-        length: 8,
     };
     let clone_type = PackageCallSignature::byte_vector(clone)?;
     let append_type = PackageCallSignature::byte_vector(append)?;
@@ -110,45 +105,6 @@ pub(crate) fn project(
         base: Box::new(bind(array)),
         index: Box::new(integer(slot)),
     };
-    let field = |slot| window(bind(0), element(7, slot), Some(element(8, slot)));
-    let slot = 10;
-    let cursor = 9;
-    let end = 11;
-    let digit = 12;
-    let set_field = |table, value| S::Assign {
-        place: Place::Element {
-            base: Box::new(bind(table)),
-            index: Box::new(bind(slot)),
-        },
-        value,
-    };
-    let step = |id, count| assign(id, add(bind(id), integer(count)));
-    let temp = |initializer| S::TempLet {
-        id: TEMPORARY_ID_BASE,
-        ty: bool_type.clone(),
-        initializer,
-    };
-    let platform = S::If {
-        condition: comparison(Equal, bind(4), byte(4)),
-        then_branch: vec![temp(both(
-            comparison(Equal, field(4), literal(b"x86_64")),
-            comparison(Equal, field(5), literal(b"linux")),
-        ))],
-        else_branch: vec![temp(both(
-            comparison(Equal, element(7, 4), element(8, 4)),
-            comparison(Equal, element(7, 5), element(8, 5)),
-        ))],
-    };
-    let unsupported = union([
-        comparison(NotEqual, bind(cursor), bind(6)),
-        E::LogicalNot {
-            operand: Box::new(bind(13)),
-        },
-        comparison(NotEqual, field(0), bind(1)),
-        comparison(NotEqual, field(2), bind(2)),
-        comparison(NotEqual, field(3), bind(3)),
-        comparison(NotEqual, field(6), bind(3)),
-    ]);
     let unless = |id, value| comparison(NotEqual, bind(id), literal(value));
     let contract = b"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509";
     let dispatch = |mode, refuse, slot| {
@@ -160,48 +116,8 @@ pub(crate) fn project(
             ],
         )
     };
-    let statements = vec![
-        local(6, size.clone(), length(0)),
-        local(7, indices.clone(), array(integer(0), 8)),
-        local(8, indices, array(integer(0), 8)),
-        local(cursor, size.clone(), integer(0)),
-        local(slot, size.clone(), integer(0)),
-        S::While {
-            condition: comparison(Less, bind(slot), integer(8)),
-            measure: LoopMeasure { counter: slot, bound: integer(8), direction: LoopDirection::IncrementToBound },
-            body: vec![
-                local(end, size.clone(), direct(0, vec![shared.clone(), size.clone()],
-                    vec![ArgumentRole::Shared, ArgumentRole::Value], size.clone(), vec![bind(0), bind(cursor)])),
-                branch(comparison(Greater, bind(end), bind(6)), vec![reject()]),
-                step(cursor, 4),
-                branch(union([0, 2, 3, 6].map(|i| comparison(Equal, bind(slot), integer(i)))), vec![
-                    branch(comparison(NotEqual, E::CheckedArithmetic {
-                        operator: CheckedArithmetic::Subtract, left: Box::new(bind(end)), right: Box::new(bind(cursor)),
-                    }, integer(64)), vec![reject()]),
-                    local(digit, size.clone(), bind(cursor)),
-                    S::While {
-                        condition: comparison(Less, bind(digit), bind(end)),
-                        measure: LoopMeasure { counter: digit, bound: bind(end), direction: LoopDirection::IncrementToBound },
-                        body: vec![
-                            S::Match { scrutinee: index(0, digit), temporary: None, arms: vec![
-                                MatchArm { pattern: Pattern::ByteRanges { ranges: vec![
-                                    ByteRange { start: b'0', end: b'9' }, ByteRange { start: b'a', end: b'f' },
-                                ]}, statements: vec![] },
-                                MatchArm { pattern: Pattern::Wildcard, statements: vec![reject()] },
-                            ]},
-                            step(digit, 1),
-                        ],
-                    },
-                ]),
-                set_field(7, bind(cursor)), set_field(8, bind(end)),
-                assign(cursor, bind(end)), step(slot, 1),
-            ],
-        },
-        platform,
-        local(13, bool_type.clone(), bind(TEMPORARY_ID_BASE)),
-        branch(unsupported, vec![reject()]),
-        local(14, shared.clone(), field(7)),
-        local(15, shared.clone(), field(1)),
+    let mut statements = checked_fields(&calls[0], 4, reject());
+    statements.extend([
         dispatch(4, union([
             unless(14, b"() -> U8"),
             unless(1, b"55968948544817feadaeddee8153768c8cfa004bdd3e35ba8aefce0b8b4d9c45"),
@@ -236,7 +152,7 @@ pub(crate) fn project(
         append(literal(b"r\x04\x00\x00\x00")),
         append(E::ArrayLiteral { length: 5, elements: vec![byte(b'c'), byte(0), byte(0), byte(0), element(16, 3)] }),
         S::Return { value: bind(17) },
-    ];
+    ]);
     Ok(ScalarBody {
         callable_form: Default::default(),
         callable_kind: Default::default(),
@@ -251,4 +167,109 @@ pub(crate) fn project(
         result: vector,
         statements,
     })
+}
+
+/// Check the eight length-prefixed windows before passing the two shared views.
+pub(super) fn checked_fields(reader: &DirectCall, mode: u32, reject: S) -> Vec<S> {
+    use Comparison::{Equal, Greater, Less, NotEqual};
+    let size = BodyType::Scalar(ScalarType::Usize);
+    let bool_type = BodyType::Scalar(ScalarType::Bool);
+    let shared = BodyType::Sequence {
+        element: Box::new(BodyType::Scalar(ScalarType::U8)), role: BorrowRole::Shared,
+    };
+    let element = |array, slot| E::Index {
+        base: Box::new(bind(array)), index: Box::new(integer(slot)),
+    };
+    let field = |slot| window(bind(0), element(7, slot), Some(element(8, slot)));
+    let indices = BodyType::Array {
+        element: Box::new(size.clone()),
+        length: 8,
+    };
+    let slot = 10;
+    let cursor = 9;
+    let end = 11;
+    let digit = 12;
+    let set_field = |table, value| S::Assign {
+        place: Place::Element {
+            base: Box::new(bind(table)),
+            index: Box::new(bind(slot)),
+        },
+        value,
+    };
+    let step = |id, count| assign(id, add(bind(id), integer(count)));
+    let temp = |initializer| S::TempLet {
+        id: TEMPORARY_ID_BASE,
+        ty: bool_type.clone(),
+        initializer,
+    };
+    let platform = S::If {
+        condition: comparison(Equal, bind(mode), byte(4)),
+        then_branch: vec![temp(both(
+            comparison(Equal, field(4), literal(b"x86_64")),
+            comparison(Equal, field(5), literal(b"linux")),
+        ))],
+        else_branch: vec![temp(both(
+            comparison(Equal, element(7, 4), element(8, 4)),
+            comparison(Equal, element(7, 5), element(8, 5)),
+        ))],
+    };
+    let unsupported = union([
+        comparison(NotEqual, bind(cursor), bind(6)),
+        E::LogicalNot {
+            operand: Box::new(bind(13)),
+        },
+        comparison(NotEqual, field(0), bind(1)),
+        comparison(NotEqual, field(2), bind(2)),
+        comparison(NotEqual, field(3), bind(3)),
+        comparison(NotEqual, field(6), bind(3)),
+    ]);
+    vec![
+        local(6, size.clone(), length(0)),
+        local(7, indices.clone(), array(integer(0), 8)),
+        local(8, indices, array(integer(0), 8)),
+        local(cursor, size.clone(), integer(0)),
+        local(slot, size.clone(), integer(0)),
+        S::While {
+            condition: comparison(Less, bind(slot), integer(8)),
+            measure: LoopMeasure { counter: slot, bound: integer(8), direction: LoopDirection::IncrementToBound },
+            body: vec![
+                local(end, size.clone(), E::DirectCall {
+                    reference: reader.clone(),
+                    signature: DirectCallSignature::Borrowed {
+                        parameters: vec![shared.clone(), size.clone()],
+                        argument_roles: vec![ArgumentRole::Shared, ArgumentRole::Value], result: size.clone(),
+                    },
+                    arguments: vec![bind(0), bind(cursor)],
+                }),
+                branch(comparison(Greater, bind(end), bind(6)), vec![reject.clone()]),
+                step(cursor, 4),
+                branch(union([0, 2, 3, 6].map(|i| comparison(Equal, bind(slot), integer(i)))), vec![
+                    branch(comparison(NotEqual, E::CheckedArithmetic {
+                        operator: CheckedArithmetic::Subtract, left: Box::new(bind(end)), right: Box::new(bind(cursor)),
+                    }, integer(64)), vec![reject.clone()]),
+                    local(digit, size.clone(), bind(cursor)),
+                    S::While {
+                        condition: comparison(Less, bind(digit), bind(end)),
+                        measure: LoopMeasure { counter: digit, bound: bind(end), direction: LoopDirection::IncrementToBound },
+                        body: vec![
+                            S::Match { scrutinee: index(0, digit), temporary: None, arms: vec![
+                                MatchArm { pattern: Pattern::ByteRanges { ranges: vec![
+                                    ByteRange { start: b'0', end: b'9' }, ByteRange { start: b'a', end: b'f' },
+                                ]}, statements: vec![] },
+                                MatchArm { pattern: Pattern::Wildcard, statements: vec![reject.clone()] },
+                            ]},
+                            step(digit, 1),
+                        ],
+                    },
+                ]),
+                set_field(7, bind(cursor)), set_field(8, bind(end)),
+                assign(cursor, bind(end)), step(slot, 1),
+            ],
+        },
+        platform,
+        local(13, bool_type.clone(), bind(TEMPORARY_ID_BASE)),
+        branch(unsupported, vec![reject.clone()]),
+        local(14, shared.clone(), field(7)),
+        local(15, shared.clone(), field(1)),
+    ]
 }

@@ -215,7 +215,45 @@ same record layout and original contracts as the two provider checks.
 | Option / Result | `92393a11… → b4199476…` is the provider-to-caller route from `first_byte` to the owned C-string result. The exact caller stops at the unsupported `CStringResult` surface before it can check either outcome or the allocation calls. The `0f467c51…` Result-to-Option provider has only `c67c12d4…` as a stored caller, inside the calculator's I/O and higher-order path. |
 | Decimal record to owned text | `12fb5c46… → 7ecf5a08…` now has the checked decimal record provider chain. The original `12fb5c46…` still refuses its `Text` return surface before proving the allocation-to-UTF-8 move and trap branches. This is unsupported language functionality. |
 | Linux resource chains | The `stdlib.io` Result clients still require the exact active read/write adapters and cleanup. The two proposed ADR-059 facts remain an owner decision. The real catalog and compiler require that admitted dependency before their top-level entries can publish. |
-| Independent bootstrap frontier | `557e374a… → b87a1e99…` reaches a byte-slice tuple-valued match with a guarded early return. The next ordinary type work is named reconstruction and proof of that tuple and window selection. The separate exclusive-output path `64e3911b… → 407de300…` stays outside this pass. |
+| Independent bootstrap frontier | The shipped `557e374a… → b87a1e99…` tuple-match closure has a unified publication. Its next actual caller is the `217293a4…` launcher, whose command path needs exact stdlib I/O. The separate exclusive-output path is `64e3911b… → 407de300…`. |
+
+### Guarded source-projector tuple match (018, 128, 150)
+
+The actual `557e374a…` mode-three dispatcher calls the shipped
+`b87a1e99…` rewrite and the bounded field reader. The rewrite
+evaluates the implementation match once, rejects the wildcard
+or failed metadata checks, then binds the shared header slice and
+Boolean together. The named text stores the authored names and
+the match syntax. The typed hash projection records the ordered
+early returns and two immutable bindings, followed by the verified
+scan of the two exact windows. It reuses the original U8
+`to_vec` and `extend_from_slice` contract requirements. The
+dispatcher uses only `to_vec` and its two direct pins.
+
+| Shipped row | Active ImplHash | Active BodyHash |
+| --- | --- | --- |
+| `b87a1e99…` | `b7f82aa2127d03b92feab8b1a7cc61722d143661ea4512087ff77c181d6d6249` | `8079670481664555236dbcd5acdb944bbc0d4093db7e030cc49257ac67308ed6` |
+| `557e374a…` | `e1ed67dce170c2d9e8f763d7f41d719c9adff1f16098b2d6ef8e82bb2e232a6c` | `9210602291e4a1e100a9accc9298b2aa9b4c72fc832c48d029d06779e1899504` |
+
+The [cold replay](draft/build/server/tests/unified_bootstrap_guard_projector_e2e.py)
+verifies the original signatures and contracts, exact field reader
+`bbfb4499…`, and both active identity formulas. It checks the
+archived metadata and body as literal payload bytes, including
+the historical spelling inside those literals. It rejects a
+mixed tuple type, duplicate binding and archived provider pin.
+The closure publishes VersionHash
+`a8d9192c3c03869dfa6cbddb86810a0b075c1c8e10332aac59ec1f0ab4ab435a`.
+Each clean-Git File and SQLite build at O0 and O3 preserves its
+exact build inputs and matches the historical result and the
+2,334-byte independent oracle. All four builds refuse ten controls,
+including truncation, altered metadata and a wildcard miss. The
+historical launcher also returns the expected bytes from its
+`project-projector` subcommand at O0 and O3.
+U018 retains the existing exact-equality counts. This evidence
+establishes behavior and active identity separately from a full
+historical canonical projection. The next direct caller
+`217293a4…` requires its production I/O and launcher closure, so
+the full unified Stage 2 remains open.
 
 ### Shipped nested-record inventory and project-call helpers
 

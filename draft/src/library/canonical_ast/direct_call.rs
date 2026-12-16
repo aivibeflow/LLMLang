@@ -71,6 +71,8 @@ impl DirectCallSignature {
     pub fn borrowed(parameters: Vec<BodyType>, result: BodyType) -> Result<Self> {
         use ArgumentRole::{Exclusive, Shared, Value};
         let roles = match parameters.as_slice() {
+            [a, b, c, d, e] if [a, b, c, d, e].into_iter().all(shared_bytes) && byte_vector(&result)
+                => vec![Shared; 5],
             [input] if shared_bytes(input) && byte_vector(&result) => vec![Shared],
             [input, BodyType::Sequence { element, role: BorrowRole::Exclusive }]
                 if shared_bytes(input) && **element == BodyType::Scalar(ScalarType::U8)

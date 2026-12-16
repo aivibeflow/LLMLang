@@ -1,7 +1,7 @@
 //! Exact graph admission and lowering for the bootstrap byte emitters.
 use super::{native, obligations::ResolvedCall, token_guard, validation, Package, Result};
 use llmlang_spg::{
-    canonical_ast::{DirectCall, PackageCall},
+    canonical_ast::{DirectCall, PackageCall, guard_projector::{DISPATCH_SIGNATURE, REWRITE_SIGNATURE}},
     named_function_text::{
         LinkJoin, LinkValidator, NamedFunctionText, SourceRewrite, VectorConcatInput, LINK_JOIN_SIGNATURE,
         OFFSET_EMITTER_SIGNATURE, ROW_PROJECTOR_SIGNATURE,
@@ -17,6 +17,8 @@ pub(super) enum Emitter {
         read: bool,
     },
     Rewrite(SourceRewrite),
+    GuardRewrite(llmlang_spg::canonical_ast::guard_projector::GuardRewrite),
+    GuardDispatch([ResolvedCall; 2]),
     Concat(Vec<VectorConcatInput>),
     RowProjector(Vec<ResolvedCall>),
     LinkJoin {
@@ -34,8 +36,8 @@ impl Emitter {
         match self {
             Self::Token { direct, .. }
             | Self::LinkJoin { direct, .. }
-            | Self::LinkValidator { direct, .. } => direct,
-            Self::Rewrite(_) | Self::Concat(_) => &[],
+            | Self::LinkValidator { direct, .. } | Self::GuardDispatch(direct) => direct,
+            Self::Rewrite(_) | Self::Concat(_) | Self::GuardRewrite(_) => &[],
             Self::RowProjector(direct) => direct,
         }
     }
@@ -43,14 +45,14 @@ impl Emitter {
 
 pub(super) struct Calls {
     pub emitter: Emitter,
-    pub vectors: [PackageCall; 2],
+    pub vectors: Vec<PackageCall>,
 }
 
 pub(super) fn signature(signature: &FunctionSignature) -> bool {
     NamedFunctionText::vector_concat_signature(signature) || llmlang_spg::function_signature_text(&signature.typed).is_ok_and(|text| {
         matches!(
             text.as_str(),
-            OFFSET_EMITTER_SIGNATURE | LINK_JOIN_SIGNATURE | ROW_PROJECTOR_SIGNATURE
+            OFFSET_EMITTER_SIGNATURE | LINK_JOIN_SIGNATURE | ROW_PROJECTOR_SIGNATURE | DISPATCH_SIGNATURE | REWRITE_SIGNATURE
         )
     })
 }
@@ -61,11 +63,22 @@ pub(super) fn check(
     provided: &str,
     text: &NamedFunctionText,
 ) -> Result<Calls> {
-    let vectors: [PackageCall; 2] = text
-        .package_references
-        .clone()
-        .try_into()
-        .map_err(|_| validation("bootstrap emitter requires exactly two vector references"))?;
+    let vectors = text.package_references.clone();
+    if let Some(refs) = text.guard_dispatch_calls().map_err(validation)? {
+        super::unified_source::check_prefix_rewrite_contract(package, provided)?;
+        if vectors.len() != 1 {
+            return Err(validation("guard dispatcher requires exactly one vector provider"));
+        }
+        let resolved = super::bootstrap_guard_projector::resolve(package, provided, refs)?;
+        return Ok(Calls { emitter: Emitter::GuardDispatch(resolved), vectors });
+    }
+    if vectors.len() != 2 {
+        return Err(validation("bootstrap emitter requires exactly two vector references"));
+    }
+    if let Some(rewrite) = text.guard_rewrite().map_err(validation)? {
+        super::unified_source::check_prefix_rewrite_contract(package, provided)?;
+        return Ok(Calls { emitter: Emitter::GuardRewrite(rewrite), vectors });
+    }
     if let Some((_, inputs)) = text.vector_concat().map_err(validation)? {
         super::unified_source::check_prefix_rewrite_contract(package, provided)?;
         return Ok(Calls { emitter: Emitter::Concat(inputs), vectors });
@@ -189,8 +202,17 @@ pub(super) fn row_calls(
 pub(super) fn lower(
     signature: &FunctionSignature,
     emitter: &Emitter,
-    vectors: &[ResolvedCall; 2],
+    vectors: &[ResolvedCall],
 ) -> Result<syn::Block> {
+    if let Emitter::GuardDispatch(direct) = emitter {
+        let [clone] = vectors else { return Err(validation("missing guard dispatcher vector clone")); };
+        return super::bootstrap_guard_projector::lower_dispatch(signature, direct, clone);
+    }
+    let vectors: &[ResolvedCall; 2] = vectors.try_into()
+        .map_err(|_| validation("bootstrap emitter requires two selected vector calls"))?;
+    if let Emitter::GuardRewrite(rewrite) = emitter {
+        return super::bootstrap_guard_projector::lower_rewrite(signature, rewrite, vectors);
+    }
     if let Emitter::Concat(inputs) = emitter {
         let [clone, append] = vectors.each_ref().map(|call| native::source_symbol(&call.callee_impl_hash));
         let parameters = signature.typed["parameters"].as_array()

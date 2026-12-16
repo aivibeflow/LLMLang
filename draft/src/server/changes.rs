@@ -1738,9 +1738,14 @@ fn put_unified_function(
                     return Err(invalid("the exact bootstrap byte emitter requires Linux x86-64 scope"));
                 }
                 let clone = pinned_package_requirement(package, "stdlib", "stdlib.to_vec")?;
-                let append = pinned_package_requirement(package, "stdlib", "stdlib.extend_from_slice")?;
-                let (text, envelope) = NamedFunctionText::from_bootstrap_emitter(tokens, parsed, clone, append)
-                    .map_err(crate::validation)?;
+                let (text, envelope) = if llmlang_spg::function_signature_text(&parsed.typed)
+                    .is_ok_and(|text| text == llmlang_spg::canonical_ast::guard_projector::DISPATCH_SIGNATURE)
+                {
+                    NamedFunctionText::from_guard_dispatch(tokens, parsed, clone)
+                } else {
+                    let append = pinned_package_requirement(package, "stdlib", "stdlib.extend_from_slice")?;
+                    NamedFunctionText::from_bootstrap_emitter(tokens, parsed, clone, append)
+                }.map_err(crate::validation)?;
                 super::bootstrap_byte_emitter::check(package, parsed, provided, &text)?;
                 return stage_unified_function(package, parsed, serde_json::to_value(envelope)?,
                     provided, (arch, os), Some(text));
