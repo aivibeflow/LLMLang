@@ -1959,14 +1959,21 @@ fn convert_local_source_body(
         encoding_version: 1,
         body,
     })?;
-    finish_local_conversion(tables, old_impl, &signature_hash, provided, scope, ast, None)
+    let named_text = if catalog_pins.is_empty() && requirement.is_none() {
+        // The same named IR and decoder as live authoring, after the
+        // historical source has passed all existing projection checks.
+        llmlang_spg::named_function_text::NamedFunctionText::from_ordinary_scalar(&ir, &signature, &ast)
+            .map_err(validation)?
+    } else {
+        None
+    };
+    finish_local_conversion(tables, old_impl, &signature_hash, provided, scope, ast, named_text)
 }
 
-/// BD-8: the projected body becomes the canonical AST envelope, the row is
-/// built and validated as a `SemanticFunction` under the unified identity
-/// formulas, and the old row is replaced so no old ImplHash remains. Two
-/// historical rows that map to one new ImplHash carry identical payloads by
-/// construction; anything else is a crafted archive (ID-5, RF-38).
+/// BD-8: validate the canonical projection under the unified identity
+/// formulas and replace the historical row in the candidate. An identical
+/// projection with ambiguous source names retains the existing AST
+/// representation inside this one offline conversion (ID-5, RF-38).
 fn finish_local_conversion(
     tables: &mut Tables,
     old_impl: &str,
@@ -1986,21 +1993,34 @@ fn finish_local_conversion(
     .map_err(validation)?;
     function.named_text = named_text;
     let new_impl = function.impl_hash.clone();
-    let new_row = function.to_row().map_err(validation)?;
+    let mut new_row = function.to_row().map_err(validation)?;
     let record = json!({
         "old_impl_hash": old_impl,
         "new_impl_hash": new_impl,
         "new_body_hash": function.body_hash,
     });
     let functions = tables.get_mut("functions").expect("unified table set");
-    functions.remove(old_impl);
-    if let Some(prior) = functions.insert(new_impl.clone(), new_row.clone()) {
-        if prior != new_row {
-            // ID-5: rows mapping to one new identity carry identical
-            // payloads by construction; anything else is a crafted archive.
+    if let Some(prior) = functions.get(&new_impl).filter(|prior| **prior != new_row) {
+        use llmlang_spg::semantic_identity::SemanticFunction;
+        let mut prior = SemanticFunction::from_row(&new_impl, prior).map_err(validation)?;
+        let pin_free_scalar = |row: &SemanticFunction| row.named_text.as_ref().is_none_or(|text| {
+            text.scalar_signature.is_some() && text.scalar_references.is_empty()
+        });
+        if !pin_free_scalar(&prior) || !pin_free_scalar(&function) {
             return Err(validation("legacy implementations map to conflicting rows"));
         }
+        // No source spelling has precedence. Check the complete logical
+        // row without display names, then retain the pre-existing AST form
+        // for this ambiguous group. This touches only the staged candidate.
+        prior.named_text = None;
+        function.named_text = None;
+        if prior != function {
+            return Err(validation("legacy implementations map to conflicting rows"));
+        }
+        new_row = function.to_row().map_err(validation)?;
     }
+    functions.remove(old_impl);
+    functions.insert(new_impl.clone(), new_row);
     Ok((new_impl, record))
 }
 

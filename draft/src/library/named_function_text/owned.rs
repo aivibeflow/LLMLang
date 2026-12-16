@@ -8,7 +8,7 @@ use crate::canonical_ast::{
 use crate::{invalid, Result};
 use syn::{Block, Expr, Ident, Lit, Stmt};
 
-fn plain_name(value: &Expr) -> Option<&Ident> {
+pub(super) fn plain_name(value: &Expr) -> Option<&Ident> {
     match value {
         Expr::Path(path) if path.attrs.is_empty() && path.qself.is_none() => path.path.get_ident(),
         Expr::Paren(paren) if paren.attrs.is_empty() => plain_name(&paren.expr),
@@ -78,6 +78,7 @@ pub(super) fn append(block: &Block, output: &Ident, input: &Ident) -> Result<Sca
         Expr::Lit(syn::ExprLit { lit: Lit::Int(literal), .. }) if literal.suffix() == "u8" =>
             E::Integer { ty: ScalarType::U8, value: literal.base10_parse::<u8>().map_err(|_| unsupported())?.to_string() },
         Expr::Unary(unary) if matches!(unary.op, syn::UnOp::Deref(_)) && plain_name(&unary.expr) == Some(item) => name(item),
+        _ if plain_name(value) == Some(item) => name(item),
         _ => return Err(unsupported()),
     };
     let result: Stmt = match tail {

@@ -447,6 +447,14 @@ declared error returns. It uses the exact names and call requirements
 from the existing text context. Diagnostic coordinates are outside the
 semantic projection. Existing AST rows retain their storage encoding.
 
+The offline converter reuses the scalar text renderer and reader for
+the pin-free synchronous fixtures. When several source rows in the
+same conversion have identical semantic identity and conflicting display
+spellings, the staged output retains the previous experimental AST
+representation for that group. Existing catalog rows retain their immutable bytes. The fixtures
+demonstrate conversion behavior under ADR-079 and carry no release
+designation.
+
 The bootstrap frame-layout scan observes the checked stride call as
 `Result<I32, CheckedScalarError>` within the match. The declared
 function signature remains `(index: I32) -> I32`. The checked

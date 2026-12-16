@@ -99,12 +99,12 @@ def reject_shapes(client, workspace):
     assert error["code"] == "VerificationFailed", error
 
 
-def author(client):
+def author(client, copy_source, move_source):
     workspace = create(client, PACKAGE)
     reject_shapes(client, workspace)
     staged = apply(client, workspace, "publish-owned", [
-        PLAIN, COPY_CONTRACT, *copy_function(PACKAGE),
-        *public_function(PACKAGE, "move", SIGNATURES["move"], MOVE),
+        PLAIN, COPY_CONTRACT, *copy_function(PACKAGE, copy_source),
+        *public_function(PACKAGE, "move", SIGNATURES["move"], move_source),
     ])
     proof = verify(client, staged)["report"]["report"]["sequence_checks"]
     assert {check["kind"] for check in proof} == {"body_conformance", "public_refinement"}, proof
@@ -116,13 +116,13 @@ def author(client):
     return committed, {name: staged["identities"][name] for name in SIGNATURES}
 
 
-def inspect(client, identities):
+def inspect(client, identities, expected_text):
     graph = client.call("inspect_spg", {"package_name": PACKAGE, "mode": "raw"})["tables"]
     hashes = {}
     for name, body in expected_bodies().items():
         row = graph["functions"][identities[name]]
         assert row["canonicalTextVersion"] == 1
-        assert row["canonicalBody"] == (COPY if name == "copy" else "{\n    let moved = value;\n    return moved;\n}")
+        assert row["canonicalBody"] == expected_text[name]
         assert row["semanticBody"] == body
         hashes[name] = digest("llmlang-semantic-ast/v1", body)
         assert row["bodyHash"] == hashes[name]
@@ -159,17 +159,25 @@ fn main() {{
     subprocess.run([executable], check=True, timeout=10)
 
 
-def exercise(server, work, store):
+def exercise(server, work, store, equivalent=False):
+    copy_source, move_source = COPY, MOVE
+    move_text = "{\n    let moved = value;\n    return moved;\n}"
+    if equivalent:
+        copy_source = COPY.replace("*byte", "byte").replace("return allocation::into_values(storage);",
+                                                          "allocation::into_values(storage)")
+        move_source = "{ let moved = (value); moved }"
+        move_text = "{\n    let moved = (value);\n    moved\n}"
+    expected_text = {"copy": copy_source, "move": move_text}
     with session(server, work / "author", store) as client:
-        package, identities = author(client)
-        hashes = inspect(client, identities)
+        package, identities = author(client, copy_source, move_source)
+        hashes = inspect(client, identities, expected_text)
         package_path = Path(package["package_path"])
         assert (package_path / "manifest.pb").is_file()
         original = (package_path / "functions.dump").read_bytes()
         reopened = client.call("open_workspace", {"package_name": PACKAGE})
         spaced = apply(client, reopened, "copy-trivia", [
-            PLAIN, COPY_CONTRACT, copy_function(PACKAGE, COPY.replace("let mut", "let /* trivia */ mut"))[0],
-            public_function(PACKAGE, "move", SIGNATURES["move"], MOVE.replace("let moved", "let /* trivia */ moved"))[0],
+            PLAIN, COPY_CONTRACT, copy_function(PACKAGE, copy_source.replace("let mut", "let /* trivia */ mut"))[0],
+            public_function(PACKAGE, "move", SIGNATURES["move"], move_source.replace("let moved", "let /* trivia */ moved"))[0],
         ])
         assert all(spaced["identities"][name] == pin for name, pin in identities.items())
         assert publish(client, spaced)["version_hash"] == package["version_hash"]
@@ -184,7 +192,7 @@ def exercise(server, work, store):
         assert client.call("inspect_spg", {})["packages"] == []
         imported = client.call("import_package", {"path": str(restored)})
         assert imported["version_hash"] == package["version_hash"]
-        assert inspect(client, identities) == hashes
+        assert inspect(client, identities, expected_text) == hashes
         bad_pin = client.call("build_package", {**BUILD, "expected_version_hash": "f" * 64}, succeeds=False)
         assert bad_pin["code"] == "MissingDependency", bad_pin
         for level, receipt in receipts.items():
@@ -202,6 +210,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("server", type=Path)
     parser.add_argument("--state-store", choices=("file", "sqlite"), default="file")
+    parser.add_argument("--equivalent-source", action="store_true")
     args = parser.parse_args()
     with TemporaryDirectory(prefix="llmlang-owned-bytes-") as directory:
-        print(json.dumps(exercise(args.server.resolve(strict=True), Path(directory), args.state_store), sort_keys=True))
+        print(json.dumps(exercise(args.server.resolve(strict=True), Path(directory), args.state_store, args.equivalent_source), sort_keys=True))

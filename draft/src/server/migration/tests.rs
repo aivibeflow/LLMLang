@@ -1283,13 +1283,18 @@ fn a_refused_body_publishes_no_converted_imports() {
         json!({"op": "put_function", "id": "half", "signature": "(a: I32) -> I32",
                "canonical_body": "{ return a; }",
                "provided_contract": {"local": "plain"}}),
+        json!({"op": "put_function", "id": "plain_data", "signature": "() -> U8",
+               "canonical_body": "{ let count = 7u8; return count; }",
+               "provided_contract": {"local": "plain"}}),
     ]);
-    let old_impl = package.tables["functions"].keys().next().unwrap().clone();
+    let old_impl = package.tables["functions"].iter().find(|(_, row)| row["canonical_body"] == "{ return a; }")
+        .unwrap().0.clone();
     let (program, rebodied_impl) =
         rebody_fixture(package, &old_impl, "{ return 1.0; }".to_owned(), ("", ""));
     publish_fixture(&mut server, program);
     seal_fixture(&server);
     let state = file_digest(&server.root.join("state.json"));
+    let package_files = digest_tree(&directory.path().join("packages"));
     drop(server);
     let error = Server::migrate_unified_copy(directory.path(), None, None).unwrap_err();
     assert_eq!(
@@ -1301,6 +1306,7 @@ fn a_refused_body_publishes_no_converted_imports() {
         "{error}"
     );
     assert_nothing_written(directory.path(), &state);
+    assert_eq!(digest_tree(&directory.path().join("packages")), package_files);
 }
 
 #[test]
@@ -1386,12 +1392,15 @@ fn bodies_fixture(directory: &Path) -> (String, BTreeMap<String, String>, String
 }
 
 #[test]
-fn migrates_local_source_bodies_into_the_canonical_ast() {
+fn converts_pin_free_scalars_to_named_text_with_the_same_semantic_ast() {
     let directory = private_state_directory();
     let (old_id, old_impls, scoped_old) = bodies_fixture(directory.path());
     let double_old = old_impls["double"].clone();
     let guarded_old = old_impls["guarded"].clone();
 
+    let original_path = directory.path().join("packages/builtin/1");
+    let original_files = digest_tree(&original_path);
+    assert!(!original_files.is_empty());
     let report = Server::migrate_unified_copy(directory.path(), None, None).unwrap();
     let converted = report["converted"].as_array().unwrap();
     assert_eq!(converted.len(), 1, "{report}");
@@ -1408,23 +1417,72 @@ fn migrates_local_source_bodies_into_the_canonical_ast() {
     assert!(program.selection.publication_projection);
     assert!(llmlang_spg::unified_table_layout(&program.tables));
 
-    // U-FN-6 and BD-8: the unified rows carry the canonical AST envelope —
-    // never source text — and every row re-derives as a SemanticFunction
-    // under the unified identity formulas.
+    // The unified Protobuf reader reconstructs the same logical bodies
+    // from their named source, and the historical package remains intact.
     let functions = &program.tables["functions"];
     assert_eq!(functions.len(), 4, "{functions:?}");
     for (key, row) in functions {
-        assert!(row["canonical_body"].is_object(), "{key}");
+        assert_eq!(row["named_text"]["version"], 1, "{key}");
         assert_eq!(row["canonical_body"]["encoding_version"], json!(1));
         assert!(row["canonical_body"].get("foreign").is_none());
         let stored = llmlang_spg::semantic_identity::SemanticFunction::from_row(key, row).unwrap();
         assert_eq!(stored.body_hash, row["body_hash"]);
     }
+    let package_path = reopened.package_path(program).unwrap();
+    let (loaded, loaded_id) = Server::load_snapshot(&package_path).unwrap();
+    assert_eq!(loaded_id, new_id);
+    assert_eq!(loaded.tables["functions"], *functions);
+    let resaved = directory.path().join("scalar-roundtrip");
+    llmlang_spg::save(&resaved, &loaded.package(), SaveOptions { write_text_dump: false }).unwrap();
+    assert_eq!(fs::read(package_path.join("functions.dump")).unwrap(),
+        fs::read(resaved.join("functions.dump")).unwrap());
+    assert_eq!(digest_tree(&original_path), original_files);
     // The projected arithmetic body: the scalar surface of the row's own
     // signature.
     let double_new = &functions[&mapping_impl(directory.path(), &double_old)];
     assert_eq!(double_new["canonical_body"]["body"]["parameters"], json!(["i32"]));
     assert_eq!(double_new["canonical_body"]["body"]["result"], json!("i32"));
+    assert_eq!(double_new["named_text"]["text"], "{ return (a + a); }");
+    let expected = json!({"encoding_version": 1, "body": {
+        "parameters": ["i32"], "result": "i32", "statements": [
+            {"kind": "return", "value": {"kind": "checked_arithmetic", "operator": "add",
+                "left": {"kind": "binding", "id": 0}, "right": {"kind": "binding", "id": 0}}},
+        ],
+    }});
+    assert_eq!(double_new["canonical_body"], expected);
+    let digest = |domain: &str, preimage: &Value| {
+        let mut hash = Sha256::new();
+        hash.update(domain.as_bytes());
+        hash.update([0]);
+        hash.update(serde_json::to_vec(preimage).unwrap());
+        format!("{:x}", hash.finalize())
+    };
+    let expected_body = digest("llmlang-semantic-ast/v1", &expected);
+    assert_eq!(double_new["body_hash"], expected_body);
+    assert_eq!(double_new["impl_hash"], digest("llmlang-implementation/v2", &json!({
+        "function_signature_hash": double_new["function_signature_hash"],
+        "body_hash": expected_body,
+        "provided_contract_hash": double_new["provided_contract_hash"],
+    })));
+    let old = &historical.tables["functions"][&double_old];
+    let old_body = scalar_source::lower(old["canonical_body"].as_str().unwrap(), EDITION).unwrap();
+    let new_body = unified_source::scalar_ir(&loaded.package(), double_new).unwrap();
+    let evaluate = |body: &Value, a| {
+        let input = json!({"schema": "llmlang-spg/v1", "functions": {"double": {
+            "params": [["a", "i32"]], "result": "i32", "body": body,
+        }}});
+        crate::scalar_replay::evaluate(&input, "double",
+            json!({"a": a}).as_object().unwrap(), |_, _, _| unreachable!("pure scalar fixture"))
+            .unwrap_or_else(|error| panic!("{}", error.diagnostic()))
+    };
+    for a in [i32::MIN, i32::MIN / 2, -17, 0, 21, i32::MAX / 2, i32::MAX] {
+        let expected = match a.checked_add(a) {
+            Some(value) => json!({"value": value, "error": null}),
+            None => json!({"value": null, "error": "ArithmeticOverflow"}),
+        };
+        assert_eq!(evaluate(&old_body, a), expected);
+        assert_eq!(evaluate(&new_body, a), expected);
+    }
     // The fail slot survives the projection: the converted guarded body
     // carries the recorded error label.
     let guarded_new = &functions[&mapping_impl(directory.path(), &guarded_old)];
@@ -1762,6 +1820,8 @@ fn identical_converted_payloads_collapse_into_one_implementation() {
     // ID-5: the two rows map to one new ImplHash with identical payloads.
     assert_eq!(functions.len(), 1, "{functions:?}");
     let (new_impl, row) = functions.iter().next().unwrap();
+    assert!(row.get("named_text").is_none(), "ambiguous source names must not select a winner");
+
     assert!(old_impls.iter().all(|old| *old != *new_impl));
     let mapping: Value = read_object(&directory.path().join(MAPPING_FILE)).unwrap();
     let records = mapping["packages"][0]["functions"].as_array().unwrap();

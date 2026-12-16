@@ -24,7 +24,7 @@ pub(super) struct ByteCopy<'a> {
 impl<'a> ByteCopy<'a> {
     pub(super) fn parse(block: &'a Block) -> Result<Self> {
         let unsupported = || invalid("expected the named local ByteVec copy");
-        let [Stmt::Local(storage), Stmt::Expr(Expr::ForLoop(loop_), None), _] = block.stmts.as_slice()
+        let [Stmt::Local(storage), Stmt::Expr(Expr::ForLoop(loop_), None), tail] = block.stmts.as_slice()
         else { return Err(unsupported()) };
         let pat = match &storage.pat { Pat::Type(typed) => typed.pat.as_ref(), pat => pat };
         let (Pat::Ident(owner), Pat::Ident(byte), Expr::Path(input)) =
@@ -41,10 +41,24 @@ impl<'a> ByteCopy<'a> {
         } else {
             proc_macro2::TokenStream::new()
         };
-        let expected: Block = syn::parse_quote!({
+        let [Stmt::Expr(Expr::Call(push), Some(_))] = loop_.body.stmts.as_slice() else {
+            return Err(unsupported());
+        };
+        let operand = push.args.iter().nth(1).ok_or_else(unsupported)?;
+        if super::owned::plain_name(operand) != Some(byte)
+            && !matches!(operand, Expr::Unary(unary)
+                if matches!(unary.op, syn::UnOp::Deref(_)) && super::owned::plain_name(&unary.expr) == Some(byte))
+        {
+            return Err(unsupported());
+        }
+        let mut expected: Block = syn::parse_quote!({
             let mut #owner #annotation = allocation::values(slice::len(#input));
-            for #byte in #input { allocation::push(&mut #owner, *#byte); }
-            return allocation::into_values(#owner);
+            for #byte in #input { allocation::push(&mut #owner, #operand); }
+        });
+        let result = syn::parse_quote!(allocation::into_values(#owner));
+        expected.stmts.push(match tail {
+            Stmt::Expr(Expr::Return(_), Some(_)) => syn::parse_quote!(return #result;),
+            _ => Stmt::Expr(result, None),
         });
         if compound::render(block)? != compound::render(&expected)? {
             return Err(unsupported());

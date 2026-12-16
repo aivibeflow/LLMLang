@@ -78,7 +78,7 @@ def stage(client, key, signature, source):
     ])
 
 
-def author(client):
+def author(client, equivalent=False):
     signature, source, contract = shipped_append()
     refused = create(client, PACKAGE)
     for key, changed_signature, changed_source, message in (
@@ -101,6 +101,9 @@ def author(client):
     checks = error["verification"]["report"]["report"]["sequence_checks"]
     assert checks and all(check["reason"] == "a verification condition has a countermodel" for check in checks), checks
 
+    if equivalent:
+        source = source.replace("allocation::push(output, *byte)", "allocation::push(output, byte)")
+        source = source.replace("\n    true\n", "\n    return true;\n")
     staged = stage(client, "shipped-append", signature, source)
     assert staged["identities"]["plain"] == contract
     proof = verify(client, staged)["report"]["report"]["sequence_checks"]
@@ -111,12 +114,15 @@ def author(client):
     return publish(client, staged), staged["identities"][NAME]
 
 
-def inspect(client, implementation):
+def inspect(client, implementation, equivalent=False):
     graph = client.call("inspect_spg", {"package_name": PACKAGE, "mode": "raw"})["tables"]
     row = graph["functions"][implementation]
     assert row["canonicalTextVersion"] == 1
     assert "let room = allocation::capacity(output) - allocation::len(output);" in row["canonicalBody"]
     assert row["semanticBody"] == expected(), row
+    if equivalent:
+        assert "allocation::push(output, byte)" in row["canonicalBody"]
+        assert "return true;" in row["canonicalBody"]
     independent = digest("llmlang-semantic-ast/v1", expected())
     assert row["bodyHash"] == independent
     return independent
@@ -159,7 +165,7 @@ fn main() {{
     subprocess.run([executable], check=True, timeout=10)
 
 
-def exercise(server, work, store):
+def exercise(server, work, store, equivalent=False):
     rustc = shutil.which(os.environ.get("RUSTC", "rustc"))
     assert rustc
     captured = work / "captured.rs"
@@ -175,8 +181,8 @@ os.execv({rustc!r}, [{rustc!r}, *sys.argv[1:]])
 """, encoding="utf-8")
     wrapper.chmod(0o700)
     with session(server, work / "author", store) as client:
-        package, implementation = author(client)
-        body_hash = inspect(client, implementation)
+        package, implementation = author(client, equivalent)
+        body_hash = inspect(client, implementation, equivalent)
         receipts = {level: client.call("build_package", {
             **BUILD, "optimize": bool(level), "expected_version_hash": package["version_hash"],
         })["build_inputs"] for level in (0, 3)}
@@ -188,7 +194,7 @@ os.execv({rustc!r}, [{rustc!r}, *sys.argv[1:]])
         assert client.call("inspect_spg", {})["packages"] == []
         imported = client.call("import_package", {"path": str(checkout)})
         assert imported["version_hash"] == package["version_hash"]
-        assert inspect(client, implementation) == body_hash
+        assert inspect(client, implementation, equivalent) == body_hash
         error = client.call("build_package", {**BUILD, "expected_version_hash": BINDING}, succeeds=False)
         assert error["code"] == "MissingDependency", error
         for level, receipt in receipts.items():
@@ -203,6 +209,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("server", type=Path)
     parser.add_argument("--state-store", choices=("file", "sqlite"), default="file")
+    parser.add_argument("--equivalent-source", action="store_true")
     args = parser.parse_args()
     with TemporaryDirectory(prefix="llmlang-stdlib-bounded-append-") as directory:
-        print(json.dumps(exercise(args.server.resolve(strict=True), Path(directory), args.state_store), sort_keys=True))
+        print(json.dumps(exercise(args.server.resolve(strict=True), Path(directory), args.state_store, args.equivalent_source), sort_keys=True))
