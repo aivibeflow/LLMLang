@@ -251,10 +251,11 @@ impl SyscallTail {
         {
             return Err(invalid("read/write requires the exact ordered dependent signature and operands"));
         }
-        let [buffer] = buffers.as_slice() else {
+        if buffers.len() != 1 {
             return Err(invalid("read/write requires a single dependent byte buffer"));
-        };
-        buffer.check_forwarded(1, 2, access)
+        }
+        let required = crate::DependentByteBuffer { parameter: 1, length_parameter: 2, access };
+        crate::check_forwarded_byte_buffers(&buffers, &[required], &[Some(0), Some(1), Some(2)])
             .map_err(|_| invalid("read/write requires the exact ordered dependent signature and operands"))
     }
 

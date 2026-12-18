@@ -1215,7 +1215,10 @@ the relationship before using the prototype. The derived view records
 the zero-based buffer and extent positions and the access mode. The
 existing signature row and hash still use the canonical signature text.
 Direct forwarding must retain the corresponding buffer, extent and
-access mode. A computed extent or conversion requires its own evidence.
+access mode after mapping each callee position to a caller parameter.
+The same exclusive buffer may occupy only one argument of a call.
+Repeated forwarding of a shared initialized buffer is permitted.
+A computed extent or conversion requires its own evidence.
 This signature check does not authorize a memory access or change
 FUNCTIONS admission.
 

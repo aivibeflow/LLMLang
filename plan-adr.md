@@ -2332,7 +2332,9 @@ The authoring and SPG record paths reject missing or mistyped extents,
 nested dependent buffers and escaping results. The exact existing
 transfer projection checks forwarding against the same relation. The
 first checker tests separate source and destination extents, renamed
-parameters, incorrect count operands and access mismatches.
+parameters, permuted caller and callee slots, incorrect count operands
+and access mismatches. It refuses a repeated exclusive loan and permits
+repeated forwarding of a shared initialized buffer.
 
 The remaining steps are ordinary-body call-site projection, borrow
 lifetimes and extent evidence, verified outcome and frame composition,

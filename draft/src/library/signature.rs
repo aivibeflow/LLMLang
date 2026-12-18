@@ -803,17 +803,32 @@ pub struct DependentByteBuffer {
     pub access: ByteBufferAccess,
 }
 
-impl DependentByteBuffer {
-    /// Check a direct forwarding call. Computing a different count requires
-    /// evidence about the new extent before the call can be checked.
-    pub fn check_forwarded(
-        self, buffer: usize, count: usize, access: ByteBufferAccess,
-    ) -> Result<()> {
-        if self.parameter != buffer || self.length_parameter != count || self.access != access {
+/// Check forwarded dependent loans against the callee's resolved prototype.
+/// Each argument slot names a caller parameter or is `None` for an expression
+/// without direct forwarding evidence. Type checking of other arguments is separate.
+pub fn check_forwarded_byte_buffers(
+    caller: &[DependentByteBuffer],
+    callee: &[DependentByteBuffer],
+    arguments: &[Option<usize>],
+) -> Result<()> {
+    let mut exclusive = BTreeSet::new();
+    for required in callee {
+        let resolve = |slot| {
+            arguments.get(slot).copied().flatten()
+                .ok_or_else(|| invalid("dependent byte buffer and extent require direct forwarding evidence"))
+        };
+        let buffer = resolve(required.parameter)?;
+        let count = resolve(required.length_parameter)?;
+        let actual = caller.iter().find(|loan| loan.parameter == buffer)
+            .ok_or_else(|| invalid("dependent byte buffer operand has no declared borrow"))?;
+        if actual.length_parameter != count || actual.access != required.access {
             return Err(invalid("dependent byte buffer access or length operand differs from its declared borrow"));
         }
-        Ok(())
+        if actual.access == ByteBufferAccess::Write && !exclusive.insert(buffer) {
+            return Err(invalid("an exclusive dependent byte buffer cannot be forwarded twice in one call"));
+        }
     }
+    Ok(())
 }
 
 /// Detect the reserved buffer constructors inside canonical type descriptors.
@@ -1046,10 +1061,20 @@ mod tests {
             DependentByteBuffer { parameter: 2, length_parameter: 3, access: ByteBufferAccess::Read },
         ]);
         assert_eq!(resolve("(limit: USize, output: WriteBuffer<limit>, input: ReadBuffer<len>, len: USize) -> I64").unwrap(), buffers);
-        assert!(buffers[0].check_forwarded(1, 0, ByteBufferAccess::Write).is_ok());
-        assert!(buffers[0].check_forwarded(1, 3, ByteBufferAccess::Write).is_err());
-        assert!(buffers[0].check_forwarded(1, 0, ByteBufferAccess::Read).is_err());
-        assert!(buffers[0].check_forwarded(2, 0, ByteBufferAccess::Write).is_err());
+        let callee = resolve("(input: ReadBuffer<length>, output: WriteBuffer<capacity>, length: USize, capacity: USize) -> I64").unwrap();
+        assert!(check_forwarded_byte_buffers(&buffers, &callee, &[Some(2), Some(1), Some(3), Some(0)]).is_ok());
+        for arguments in [
+            [Some(2), Some(1), Some(0), Some(3)],
+            [Some(1), Some(2), Some(0), Some(3)],
+            [Some(2), Some(1), Some(3), None],
+        ] {
+            assert!(check_forwarded_byte_buffers(&buffers, &callee, &arguments).is_err());
+        }
+
+        let twice = resolve("(a: WriteBuffer<limit>, b: WriteBuffer<limit>, limit: USize) -> I64").unwrap();
+        assert!(check_forwarded_byte_buffers(&buffers, &twice, &[Some(1), Some(1), Some(0)]).is_err());
+        let twice = resolve("(a: ReadBuffer<length>, b: ReadBuffer<length>, length: USize) -> I64").unwrap();
+        assert!(check_forwarded_byte_buffers(&buffers, &twice, &[Some(2), Some(2), Some(3)]).is_ok());
 
         let mut unified = Package::empty(manifest.clone()).as_unified_profile().unwrap();
         for text in [

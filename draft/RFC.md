@@ -1885,7 +1885,9 @@ parameter in the same prototype. Signature validation rejects a missing
 or differently typed extent and buffers nested inside other types or
 returned as results. It resolves the dependency to parameter positions
 while retaining the signature text for identity. Direct forwarding
-checks the actual operand positions and required access. The native
+checks the actual operand positions and required access. One exclusive
+buffer can fill only one argument position of a call. A shared
+initialized buffer can be forwarded to multiple shared arguments. The native
 verification path must still establish extent, result bounds, and the
 success-prefix frame from admitted operation facts, with the exact
 provider and Linux assumptions recorded.

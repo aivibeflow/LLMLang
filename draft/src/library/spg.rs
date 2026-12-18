@@ -40,7 +40,7 @@ pub use simd_type::{is_simd_constructor, simd_type, SimdType};
 mod signature;
 pub use signature::{managed_option_type, managed_read_type, ManagedReadType};
 pub use signature::{
-    authored_constant_names, authored_structure_names, decode_v9_signature, function_signature_text,
+    authored_constant_names, authored_structure_names, check_forwarded_byte_buffers, decode_v9_signature, function_signature_text,
     parse_authored_function_signature, parse_authored_function_signature_with_constants, parse_function_signature,
     resolve_function_signature, scalar_integer_kind, ByteBufferAccess, CallableKind,
     DependentByteBuffer, FunctionSignature,
