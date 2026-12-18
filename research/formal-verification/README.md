@@ -16,6 +16,8 @@ This direction groups related research studies without changing their RT identif
 - [Loop and call correspondence](RT-34/RT-34-LOOP-CALL-CORRESPONDENCE-2026-11-25.md) · Generated loops, decreasing recursion and exact proof dependencies
 - [Resource inference vectors](RT-34/RT-34-INFERENCE-VECTORS-2026-11-25.md) · Provisional comparison with exact kernel claims and an explicit finite-sample limit
 
+The [native VCG research protocol](RT-33/NATIVE-VCG-RESEARCH.md) implements the research direction from [ADR-082](../../draft/adr/082-native-verification-ir-and-vcg.md): canonical VIR, native obligation generation, direct solver adapters, independent proof checking, and a gated migration. Existing studies and pinned source revisions remain intact.
+
 ## Studies
 
 | ID | Scope |

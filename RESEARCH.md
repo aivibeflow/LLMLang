@@ -159,6 +159,7 @@ Prototype role-review counts are not reconciled: the inventory aggregate says 24
 **Status:** partially researched. The existing Scenario 15/17/18 work supplies important building blocks, but reconstruction fidelity, semantic-difference detection, and human-review effectiveness have not yet been experimentally validated. The linked research proposal includes a worked order-confirmation example and an experiment plan; it is not a normative architecture decision.
 ### 1.1 Semantic Program Graph and program representation
 
+- Compare protected specifications in Pactern with contract refinement and exact call pins in LLMLang. A source review identifies an external approval check in Pactern and scopes the corresponding LLMLang question to the MCP publication path. [Pactern and LLMLang comparison](research/language-design/RT-01/COMPARISON-PACTERN-LLMLANG.md).
 - Compare pinned active requirements, per-edge witnesses and composed refinement. A finite sweep finds 462 locally witnessed designs with no common allowed outcome. Lean checks coverage composition and the missing-requirement counterexample. Production applicability, feasibility and authorization remain open. [Multiple requirement coverage](research/semantic-representation/RT-05/RT-05-MULTI-REQUIREMENT-COVERAGE-2026-11-24.md).
 - Compare exact cross-layer hashing and scoped checked judgments on a closed approval rule. Scoped evidence preserves two values and one judgment on a compatible requirement edit. Stale or missing evidence blocks release, and a trace-only control admits three incompatible cases. Multi-requirement coverage and production release policy remain open. [Layered refinement evidence](research/semantic-representation/RT-05/RT-05-LAYERED-REFINEMENT-EVIDENCE-2026-11-24.md).
 - Compare a typed mutable-array graph, generated Dafny contracts and 5,663 executions per source profile. Snapshot and directional routes preserve all final arrays but differ in 1,505 ordered traces. A coarse object frame allows an extra indexed write in 4,045 cases. General graph and effect semantics remain open. [Dafny mapping for overlapping copy and frames](research/semantic-representation/RT-05/RT-05-DAFNY-SPG-COPY-FRAME-2026-11-25.md)
@@ -428,6 +429,11 @@ The [balanced recursion pilot](research/formal-verification/RT-34/RT-34-MERGE-RE
 - Verify a bounded table lookup in Dafny with two Z3 versions and compare its generated caller with four native C/ABI routes on 1,836 input triples per configuration. The exact bridge matches all inputs. Three incompatible providers or bindings leave the Dafny verification result unchanged and alter native observations. Production C and binary correspondence, hardware assumptions and adoption remain open. [Dafny kernel-style lookup and foreign boundary](research/formal-verification/RT-07/RT-07-DAFNY-KERNEL-FOREIGN-BOUNDARY-2026-11-25.md)
 
 **Status:** scoped experiments cover a foreign-provider boundary, an SPG-to-Dafny copy contract, concurrent frames and observed histories, and modular source proof closure with Lean and Logos comparisons. The broader construct mapping, candidate source syntax, general translation validation and transfer decision remain open.
+### 2.7 Native Verification IR and certified VCG
+
+- [ADR-082](draft/adr/082-native-verification-ir-and-vcg.md) adopts the target architecture and amends the original Boogie-first decision. Native generation, proof of soundness, independent certificate admission and dependency-free migration have not been demonstrated.
+- [RT-33 native VCG research protocol](research/formal-verification/RT-33/NATIVE-VCG-RESEARCH.md) defines the open experiments and benchmark gates; [plan §2.7](PLAN.md#27-native-verification-ir-and-certified-vcg) tracks them. Existing scoped relational IR, Lean and Boogie/Why3 experiments remain evidence only for their pinned subjects.
+
 ## Stage 3 — Dependency graph, incremental computation, and cache
 
 ### 3.1 Semantic dependency model
@@ -763,6 +769,8 @@ The [balanced recursion pilot](research/formal-verification/RT-34/RT-34-MERGE-RE
 
 **Evidence:** [RT-20 Candidate Call-Site Validation](research/toolchain-and-collaboration/RT-20/RT-20-CANDIDATE-CALL-SITE-VALIDATION.md), [RT-20 Candidate Graph Audit](research/toolchain-and-collaboration/RT-20/RT-20-CANDIDATE-GRAPH-AUDIT.md), and tests under `research/PROTOTYPES/DEPENDENCY-GRAPH-01/tests/`.
 ### 7.9 AI-oriented syntax experimentation and MCP session observability (RT-31)
+
+- Compare SGLang generation constraints with LLMLang workspace and contract checks. The RT-01 source review shows how a well-formed scalar edit can fail verification and why a matching token prefix cannot establish revision identity. Effects on agent performance remain unmeasured. [SGLang and LLMLang](research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md) · [Follow-up studies](PLAN.md#41-model-assisted-authoring)
 
 - Implement three versioned expression parsers and generators and check all nine conversions against an independent value/trace oracle on 4,032 observations. Frontend, binding, typing and trace controls distinguish validation stages. Broader syntax coverage and human/model evaluation remain open. [Cross-profile SPG](research/language-design/RT-31/RT-31-CROSS-PROFILE-SPG-2026-11-24.md).
 

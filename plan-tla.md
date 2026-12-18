@@ -1,5 +1,7 @@
 # Implementation plan for TLA+ scheduler verification
 
+**Architecture boundary:** [ADR-082](draft/adr/082-native-verification-ir-and-vcg.md) permits optional TLA+ temporal/model-checking tools, including JVM-based tools, but they must not be a required dependency of the core verification pipeline. A requested property without an eligible route remains unresolved under its publication policy; the model must preserve correspondence to LLMLang-owned semantics.
+
 **Status:** Planned; implementation and evidence pending  
 **First task:** [0012 — Task queue with cancellation](examples/0012-scheduler-cancellation.md)  
 **Runtime dependencies:** [T08 scheduler](plan-threads.md#t08-implement-the-common-scheduler-and-local-executor)

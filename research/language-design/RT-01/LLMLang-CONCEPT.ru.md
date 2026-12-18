@@ -1,5 +1,7 @@
 # LLMLang — концепция AI-native языка программирования
 
+> Architecture update (2026-12-18): [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md) amends the backend policy; this earlier translation is retained for reference. The current core architecture requires native typed VIR and VCG, optional external frameworks, independent evidence checking and a gated transition from Boogie. See the English edition for the current architecture.
+
 Англоязычная версия концепции: [LLMLang-CONCEPT.md](LLMLang-CONCEPT.md). Наличие взаимных ссылок не подтверждает полноту или синхронность перевода; документы остаются самостоятельными материалами.
 
 **Статус:** концептуальный документ  

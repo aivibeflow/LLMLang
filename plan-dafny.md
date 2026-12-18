@@ -1,5 +1,7 @@
 # LLMLang implementation plan for sequential verification parity with Dafny
 
+**Architecture boundary:** [ADR-082](draft/adr/082-native-verification-ir-and-vcg.md) requires the eventual default parity route to use native typed VIR and VCG, not Dafny or Boogie as a mandatory dependency. Existing Boogie verification remains a legacy transition and comparison baseline. Compare equal source semantics and evidence strength, not identical generated Boogie text; track the migration in [PLAN §2.7](PLAN.md#27-native-verification-ir-and-certified-vcg).
+
 **Status:** Planned; implementation and comparative results are not claimed.  
 **First target:** Five representative programs through the ordinary LLMLang authoring, verification, publication, and build path.  
 **Baseline:** Existing scalar contracts, limited modular-call proofs, bounded buffer/record checks, and accepted structure and domain contracts. These are starting points, not general coverage.

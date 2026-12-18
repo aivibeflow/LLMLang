@@ -69,6 +69,7 @@
 - [ADR-079 — Support package migration only between releases](adr/079-release-only-package-migration.md) — Accepted on 2026-12-15.
 - [ADR-080 — Target ABI word integers](adr/080-target-abi-word-integers.md) — Accepted on 2026-12-15.
 - [ADR-081 — Size-aware optimization policy for the LLMLang LLVM backend](adr/081-size-aware-llvm-optimization.md) — Accepted on 2026-12-15.
+- [ADR-082 — Own the Verification IR and verification condition generator](adr/082-native-verification-ir-and-vcg.md) — Accepted on 2026-12-18.
 <!-- end ADR list -->
 
 ## Adoption of the unified SPG profile

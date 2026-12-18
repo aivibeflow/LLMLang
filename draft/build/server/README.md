@@ -1,5 +1,7 @@
 # LLMLang Server MVP
 
+> Architecture target: [ADR-082](../../adr/082-native-verification-ir-and-vcg.md) makes Boogie/.NET optional after migration to native VCG and direct SMT. The installation and required checks below still describe the current legacy implementation. Do not skip them until the native parity and dependency-free CI gates pass.
+
 This Linux server edits, verifies, publishes, imports, and compiles packages
 over MCP Streamable HTTP. A long-running daemon serves multiple MCP sessions
 from one state store and serializes Toolchain operations. It holds an

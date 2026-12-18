@@ -1,5 +1,7 @@
 # RT-36 — Formal Verification Assumptions, Trust Boundaries and Conditional Proof Management
 
+> [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md) adds native VCG soundness and exact source/VIR/query correspondence to the verification boundary. Track the generator, lowering, parser, checker, solver policy and explicit assumptions per claim. Independent certificate validity alone cannot discharge source correspondence or foreign premises; a theorem with open assumptions remains conditional. See [native VCG research](../RT-33/NATIVE-VCG-RESEARCH.md).
+
 **Status:** Candidate general trust architecture; scoped native assumptions and verification-run rules are accepted
 **Priority:** P0  
 **Date:** 2026-11-24  

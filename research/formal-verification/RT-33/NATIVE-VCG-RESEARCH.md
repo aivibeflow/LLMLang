@@ -1,0 +1,113 @@
+# RT-33 — Native Verification IR and certified VCG research
+
+**Status:** Planned; architecture accepted in [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md).
+**Tracking:** [#1091](https://github.com/aivibeflow/LLMLang/issues/1091) (architecture documentation), [PLAN §2.7](../../../PLAN.md#27-native-verification-ir-and-certified-vcg) (implementation).
+**Related:** RT-07 semantics and correspondence, RT-32 Lean, RT-33 orchestration and cache, RT-36 assumptions.
+
+## Objective and existing evidence
+
+Make the native generator an independently justifiable stage between the
+resolved SPG and solver-independent formula, initially for the existing
+sequential scalar profile. Preserve the current proof/admission behavior,
+not Boogie-specific syntax. Existing [canonical query IR](../RT-07/RESEARCH-SCENARIO-32-CANONICAL-TYPED-RELATIONAL-QUERY-IR.md)
+and [source-to-query correspondence](../RT-07/RESEARCH-SCENARIO-34-SOURCE-TO-QUERY-SEMANTIC-CORRESPONDENCE.md)
+are scoped foundations. The [named goals comparison](RT-33-WHY3-BOOGIE-ADAPTER-2026-11-25.md)
+shows why exact obligation binding matters; the [batch comparison](RT-33-WHY3-BOOGIE-BATCH-2026-12-02.md)
+shows configuration-specific costs, not native VCG performance. No new
+measurements or checked theorems are reported here.
+
+## Candidate algorithm and proof work
+
+Compare weakest precondition (WP), strongest postcondition (SP), SSA/passification
+and typed transition relations for exact semantic coverage and query size.
+Reuse the existing typed relational query layer where appropriate; choose
+internal representations in research rather than add a duplicate canonical SPG.
+For a first pure sequential slice, define operational semantics for assignment,
+branching, checked operations and errors. In mathematical-integer notation
+only, WP for assignment `x := e` substitutes e for x in the postcondition;
+an assertion conjoins its predicate, an assumption adds an implication.
+Checked fixed-width operations need distinct success/error branches and
+range checks; substitution alone is insufficient. A call checks the actual
+precondition, models all permitted outcomes and effects, and depends on
+the exact provider conformance and caller/public refinement. For an annotated
+loop generate initiation, preservation and exit obligations with a sound
+frame; generate well-founded decrease separately if total correctness is
+claimed. Unsupported constructs must produce explicit non-admission.
+
+```mermaid
+flowchart TD
+    S[Exact source and semantic profile] --> I[Typed VIR semantics]
+    I --> V[Native generation and obligation ledger]
+    V --> Q[Canonical typed VCs]
+    Q --> D[Direct SMT query]
+    Q --> L[Lean or independent checking]
+    D --> E[Solver result and certificate]
+    E --> L
+    E --> P[Policy gate]
+    L --> P
+    S --> O[Independent source evaluator or reference theorem]
+    O --> R[Compare source properties and replay witnesses]
+    P --> R
+    I -. optional paired translation .-> B[Boogie or Why3]
+    B --> R
+```
+
+The proof target is soundness, not decidability or completeness of SMT:
+under explicit profile/assumptions, if every VC emitted by a complete native
+generation pass is valid, the source property follows. Prove structural
+rules and their composition in Lean, including control-flow and supported
+observable outcomes. Separate well-formedness, source-to-VIR correspondence,
+VC enumeration/VCG soundness, VIR-to-query correctness, checker soundness
+and proof closure. Establish a link to the actual implementation (verified
+extraction, refinement, or per-output independently checked translation).
+A proof of a mathematical VCG without that link cannot certify production.
+Source proof does not establish machine-code, foreign-provider or temporal
+properties beyond the declared scope. The initial outcome is a fragment-level
+theorem with explicit premises; extend only by proving new semantic rules.
+
+## Paired benchmark requirements
+
+Use the existing [proof obligation benchmark](PROOF-OBLIGATION-BENCHMARK.md)
+and [case template](PROOF-OBLIGATION-BENCHMARK-TEMPLATE.md). For each case pin
+subject, expected obligations, profile, assumptions, oracle, query polarity,
+tool versions and limits. Author expected properties and witnesses
+independently of both generators. A Boogie/Why3 disagreement is a finding,
+not an automatic failure of the native implementation; judge against the
+reference semantics or a separate checked theorem.
+
+| Family | Required contrasting cases |
+| --- | --- |
+| Local rules and errors | Valid and invalid assert/assume, assignment/branch, checked integer overflow/division/narrowing, missing error branch, impossible input domain |
+| Composition | Valid provider, wrong provider, strengthened public precondition, changed exact callee, omitted frame, unproved foreign premise |
+| Control and termination | Invariant initiation/preservation/exit failures, missing invariant, non-decreasing measure, partial correctness with nontermination, unsupported recursion |
+| Generation completeness | Dropped obligation, wrong quantifier/polarity, changed source and query, dead or infeasible branch, altered numeric model |
+| Evidence admission | UNSAT without certificate under strict policy, valid independently checked certificate, corrupt/truncated/mismatched certificate, wrong assumptions, stale proof, timeout/unknown/crash |
+| Incremental | Same cold/warm verdicts, source-only and provider/contract/profile/VCG/checker/policy edits, cache poisoning attempt, full rebuild oracle |
+| Dependency and deployment | Core positive/negative publish and verify cases in a clean environment lacking Boogie, Why3, .NET and JVM; optional external jobs isolated |
+
+Report counts separately for expected obligations generated, missed,
+extra/incorrect and unsupported; source-validity and counterexample replay;
+solver-only, independent checked, conditional and bounded evidence; false
+admissions and false rejections; unknown/timeout/error. Report generation,
+encoding, solving, certificate checking and end-to-end wall time separately,
+along with peak memory, VC size/count, cache hits and invalidation,
+diagnostic binding and process/runtime dependencies. Pin hardware, runs,
+limits, warmups, data and versions; report raw times and ranges rather than
+inventing throughput. Compare cold/warm and incremental/full with same
+source subject and stated supported scope. Separate optional oracle costs
+from mandatory core cost. Never use a green legacy run as sole ground truth.
+
+## Exit gates and open questions
+
+Follow VCG-01–10 in the plan. No required obligation may regress silently.
+Require independent review of the semantic coverage inventory, soundness
+theorem scope and proof assumptions, checker binding, and migration gate.
+Do not promote any route merely because a benchmark passes. Before cutover
+prove parity or stronger evidence on the current required scope and
+demonstrate clean dependency-free required CI; leave old CI intact until then.
+
+Research open questions: ideal VIR shape, SP/SSA versus WP trade-offs,
+solver theories and proof formats, reference evaluator coverage,
+production/model correspondence mechanism, scalable diagnostics,
+cache completeness and certificate overhead. Decide after reproducible
+experiments; these choices do not reopen the independence requirement.

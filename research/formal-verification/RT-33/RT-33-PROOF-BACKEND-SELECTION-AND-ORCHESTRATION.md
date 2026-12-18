@@ -1,5 +1,7 @@
 # RT-33 — Proof Backend Selection and Verification Orchestration
 
+> Current decision: [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md) amends the original backend allocation below. Native typed VIR and VCG now own core obligation generation; Boogie/Why3 remain optional and legacy-transition routes. The capability planner remains responsible for selecting eligible evidence adapters. See [native VCG research](NATIVE-VCG-RESEARCH.md) for open implementation gates.
+
 **Status:** Initial verification backend policy accepted; full orchestration, adapters and evaluation remain research
 **Priority:** P0  
 **Primary area:** RT-07 — Formal semantics and verification architecture  
@@ -23,7 +25,7 @@ The system must choose based on the semantic shape of an obligation, the capabil
 
 1. **Source intent and clarifications:** retain original requirements, provenance, and explicit ambiguity resolutions.
 2. **Backend-independent Contract IR:** represent preconditions, postconditions, invariants, frame/effect constraints, state-transition properties, termination/resource properties, assumptions, and provenance with typed semantics.
-3. **Proof-obligation decomposition:** derive independently identifiable obligations from the contract and relevant implementation/semantic model. Preserve dependencies and the exact source/contract snapshot.
+3. **Native VCG and proof-obligation decomposition:** derive independently identifiable obligations from LLMLang-owned typed VIR from the contract and relevant implementation/semantic model. Preserve dependencies and the exact source/contract snapshot.
 4. **Backend capability analysis:** compare each obligation's semantic features with versioned backend capability profiles, including supported theories, finite/infinite-state limits, arithmetic domains, concurrency/temporal constructs, evidence formats, and soundness boundaries.
 5. **Backend planning:** select one or more eligible backends per obligation, or explicitly report that no available backend can handle it. A plan may use complementary analyses rather than forcing a single engine.
 6. **Translation and checking:** generate backend-specific artifacts and establish the required correspondence between each artifact and the authoritative obligation. A solver's answer is not automatically a proof of the original LLMLang claim.

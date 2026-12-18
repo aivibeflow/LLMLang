@@ -1,5 +1,7 @@
 # RT-33 / RT-32 / RT-11 — Multi-backend integration and verification artifact cache
 
+> [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md) establishes the native typed VIR/VCG as the core; the backend inventory below remains useful for optional adapters and historical replay. Include VIR and VCG versions, exact canonical obligation and query identities, assumption closure and evidence policy in cache admission. Compare incremental generation and checking with full recomputation; a reused solver verdict is not a checked certificate. See [native VCG research](NATIVE-VCG-RESEARCH.md).
+
 **Status:** Candidate architecture and research execution brief; no new experiment executed, no normative decision.  
 **Date:** 2026-11-25. **Priority:** P0 for exact local reuse and independently checked evidence; P1 for advanced reuse.  
 **Branch baseline:** `43a84b9ea0375561838d45b80ca822fb02c725df`.  

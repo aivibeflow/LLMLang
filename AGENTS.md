@@ -29,6 +29,12 @@ ambiguity before publishing.
 
 When adding or changing an ADR under `draft/adr/`, follow the [contribution rule for updating the RFC in the same change](CONTRIBUTING.md#keep-the-rfc-in-sync-with-adrs). Make each ADR and the RFC self-contained within its scope. Include the complete design information in the document, including columns, types, keys, and constraints for any schema it defines. Keep ADR links in the RFC's Sources section.
 
+## Verification architecture independence
+
+Apply [ADR-082](draft/adr/082-native-verification-ir-and-vcg.md) to every verification change. LLMLang MUST own its formal semantics, derived typed Verification IR and VCG; external verifiers and solver-specific formats MUST NOT become canonical or mandatory. New core work MUST NOT introduce .NET, JVM, Boogie, Why3 or other mandatory external VCG dependencies. Keep the current legacy verification and CI gates until documented migration acceptance; never bypass evidence to remove a dependency. Optional tools MUST be isolated and explicit.
+
+Preserve the correspondence between source, VIR, generated obligations and exact solver query. Distinguish solver verdicts from independently checked evidence, explicit conditional premises and bounded observations. Record TCB and exact dependency/assumption identities; fail closed on missing, unsupported, stale or inconclusive required evidence. Design toward machine-checked VCG soundness, including correspondence to the implementation, and require independent semantic oracles and negative cases for changes to obligation generation or admission.
+
 ## Function descriptions and contract provenance
 
 When the repository profile and authoring API support the fields described

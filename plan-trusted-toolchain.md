@@ -1,5 +1,7 @@
 # Independent checks for the self-hosted toolchain
 
+**Verification independence:** [ADR-082](draft/adr/082-native-verification-ir-and-vcg.md) adds migration and soundness obligations. Pin the native VIR/VCG, correspondence and checker identities, audit solver-trust configurations, and require an independently reviewed dependency-free core CI run at cutover. Preserve existing gates in the legacy transition and reject stale or substituted proof inputs. See [VCG-06–10](PLAN.md#27-native-verification-ir-and-certified-vcg).
+
 **Proposed implementation plan.** A compiler can reproduce the same erroneous lowering in two generations. A verifier can omit the obligation that would expose its own bug. A server can report a failed commit after changing the active package. Each case needs a decision made outside the candidate's control.
 
 Start protecting contributions while the Rust seed and server are still in use. Require the LLMLang implementations of the compiler and server to pass their own contract and behavior checks before broad distribution. The [bootstrap plan](plan-bootstrap.md) supplies the builds. Here B4a denotes the native self-rebuild in §4, B4b the full compiler release checks in §4 and B5 the native server in §5. The [contract quality plan](plan-contract-quality.md) supplies the independent rules and checks for contract adequacy.
