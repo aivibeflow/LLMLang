@@ -647,7 +647,7 @@ struct ReturnModel {
 
 enum ReturnDomain {
     ByteCount {
-        cap: u32,
+        result: ByteCountResult,
         successful_read: Option<ReadFrame>,
     },
     Intervals(Vec<(i64, i64)>),
@@ -658,6 +658,31 @@ struct ReadFrame {
     count_parameter: String,
 }
 
+/// Result values admitted by a registered byte-count operation. Success is
+/// between zero and the smaller of the requested extent and the cap.
+#[derive(Clone, Copy, Serialize)]
+pub(super) struct ByteCountResult {
+    success_cap: u32,
+    errno_range: (i64, i64),
+}
+
+impl ByteCountResult {
+    fn success_limit(self, requested: Option<u64>) -> u64 {
+        let cap = u64::from(self.success_cap);
+        requested.unwrap_or(cap).min(cap)
+    }
+
+    pub(super) fn ranges(self, requested: Option<u64>) -> [(i64, i64); 2] {
+        [self.errno_range, (0, self.success_limit(requested) as i64)]
+    }
+
+    /// Return the potentially changed prefix on successful reads only.
+    pub(super) fn read_prefix(self, requested: u64, result: i64) -> Option<Range<u64>> {
+        let bytes = u64::try_from(result).ok()?;
+        (bytes <= self.success_limit(Some(requested))).then_some(0..bytes)
+    }
+}
+
 /// A dependent result domain attributed to an exact provider and ABI premise.
 /// Positions identify the provider's declared parameters.
 #[derive(Serialize)]
@@ -665,7 +690,8 @@ pub(super) struct ByteTransferPremise {
     pub buffer_parameter: usize,
     pub count_parameter: usize,
     pub requires_writable_buffer: bool,
-    pub success_cap: u32,
+    #[serde(flatten)]
+    pub result: ByteCountResult,
     pub successful_read_prefix: bool,
     pub syscall_contract_hash: String,
     pub primitive_contract_hash: String,
@@ -711,10 +737,7 @@ impl ReturnDomain {
     /// Unknown counts use the registered cap. Errno is independent of count.
     fn ranges(&self, requested: Option<u64>) -> Vec<(i64, i64)> {
         match self {
-            Self::ByteCount { cap, .. } => {
-                let cap = u64::from(*cap);
-                vec![ERRNO_WORDS, (0, requested.unwrap_or(cap).min(cap) as i64)]
-            }
+            Self::ByteCount { result, .. } => result.ranges(requested).to_vec(),
             Self::Intervals(ranges) => ranges.clone(),
         }
     }
@@ -722,11 +745,10 @@ impl ReturnDomain {
     /// Return the potentially changed prefix for a successful read.
     /// Model an errno as having no successful-read frame.
     fn read_prefix(&self, requested: u64, result: i64) -> Option<Range<u64>> {
-        let Self::ByteCount { cap, successful_read: Some(_), .. } = self else {
+        let Self::ByteCount { result: domain, successful_read: Some(_), .. } = self else {
             return None;
         };
-        let bytes = u64::try_from(result).ok()?;
-        (bytes <= requested.min(u64::from(*cap))).then_some(0..bytes)
+        domain.read_prefix(requested, result)
     }
 }
 
@@ -1018,7 +1040,8 @@ impl Outcome {
                     buffer_parameter: buffer_parameter.clone(),
                     count_parameter: count_parameter.clone(),
                 });
-                return ReturnDomain::ByteCount { cap: *max_success, successful_read };
+                let result = ByteCountResult { success_cap: *max_success, errno_range: ERRNO_WORDS };
+                return ReturnDomain::ByteCount { result, successful_read };
             }
             Self::ValueRange {
                 min_success,
@@ -1161,7 +1184,7 @@ impl Boundaries<'_> {
         &self, package: &Package, implementation: &str,
     ) -> Result<Option<ByteTransferPremise>> {
         let Some(model) = self.models.get(implementation) else { return Ok(None) };
-        let ReturnDomain::ByteCount { cap, successful_read } = &model.domain else { return Ok(None) };
+        let ReturnDomain::ByteCount { result, successful_read } = &model.domain else { return Ok(None) };
         let Some(row) = self.rows.iter().find(|row| {
             row["implementation_hash"] == implementation && row["status"] == "ASSUMED"
                 && row["syscall_contract_hash"] == model.assumption_hash
@@ -1187,7 +1210,7 @@ impl Boundaries<'_> {
             buffer_parameter: position(&buffer_parameter)?,
             count_parameter: position(&count_parameter)?,
             requires_writable_buffer: matches!(buffer_access, Access::Writable),
-            success_cap: *cap,
+            result: *result,
             successful_read_prefix: successful_read.is_some(),
             syscall_contract_hash: model.assumption_hash.clone(),
             primitive_contract_hash: row["primitive_contract_hash"].as_str()
@@ -1330,10 +1353,10 @@ mod tests {
             assert_eq!(premise.syscall_contract_hash, model.assumption_hash);
             assert_eq!(exact.rows[0]["primitive_contract_hash"], premise.primitive_contract_hash);
             assert_eq!((premise.buffer_parameter, premise.count_parameter), (1, 2));
-            assert_eq!(premise.success_cap, cap as u32);
+            assert_eq!(premise.result.success_cap, cap as u32);
             assert_eq!(premise.requires_writable_buffer, name == "read");
             assert_eq!(premise.successful_read_prefix, name == "read");
-            let mut forwarding = json!({
+            let forwarding = json!({
                 "argument_parameters": [1, 0, 3],
                 "extent_obligations": [{
                     "callee_parameter": 1, "callee_extent_parameter": 2,
@@ -1341,14 +1364,46 @@ mod tests {
                     "requires": if name == "read" { "exclusive_writable_range" } else { "initialized_readable_range" },
                 }],
             });
-            let forward = |transfer: &Value| super::super::dependent_buffer_source::forward_premise(&premise, transfer);
+            use super::super::dependent_buffer_source::{forward_premise, ForwardedFrame};
+            let forward = |transfer: &Value| forward_premise(&premise, transfer);
             let attributed = forward(&forwarding).unwrap();
-            assert_eq!(attributed["status"], "ASSUMED");
-            assert_eq!(attributed["provider_premise"]["syscall_contract_hash"], model.assumption_hash);
-            assert_eq!(attributed["caller_buffer_parameter"], 0);
-            assert_eq!(attributed["caller_count_parameter"], 3);
-            forwarding["argument_parameters"][2] = json!(2);
-            assert!(forward(&forwarding).is_err());
+            let reported = serde_json::to_value(&attributed).unwrap();
+            assert_eq!(reported["status"], "ASSUMED");
+            assert_eq!(reported["provider_premise"]["syscall_contract_hash"], model.assumption_hash);
+            assert_eq!(reported["provider_premise"]["primitive_contract_hash"], premise.primitive_contract_hash);
+            assert_eq!(reported["caller_buffer_parameter"], 0);
+            assert_eq!(reported["caller_count_parameter"], 3);
+            assert_eq!(reported["caller_result"], json!({
+                "count_parameter": 3, "success_cap": cap, "errno_range": [-4095, -1],
+            }));
+            assert_eq!(attributed.caller_result.count_parameter, 3);
+            assert_eq!(attributed.caller_result.domain.ranges(Some(u64::MAX)), [(-4095, -1), (0, cap)]);
+            if name == "read" {
+                assert!(matches!(attributed.successful_read_frame, Some(ForwardedFrame::PreserveReadSuffix {
+                    buffer_parameter: 0, count_parameter: 3,
+                })));
+                assert_eq!(reported["successful_read_frame"], json!({
+                    "kind": "preserve_read_suffix", "buffer_parameter": 0, "count_parameter": 3,
+                }));
+            } else {
+                assert!(attributed.successful_read_frame.is_none());
+                assert_eq!(reported["successful_read_frame"], Value::Null);
+            }
+            let mut wrong_extent = forwarding.clone();
+            wrong_extent["argument_parameters"][2] = json!(2);
+            assert!(forward(&wrong_extent).is_err());
+            let mut wrong_access = forwarding.clone();
+            wrong_access["extent_obligations"][0]["requires"] = if name == "read" {
+                json!("initialized_readable_range")
+            } else {
+                json!("exclusive_writable_range")
+            };
+            assert!(forward(&wrong_access).is_err());
+            let mut ambiguous = forwarding.clone();
+            let mut duplicate = forwarding["extent_obligations"][0].clone();
+            duplicate["callee_extent_parameter"] = json!(0);
+            ambiguous["extent_obligations"].as_array_mut().unwrap().push(duplicate);
+            assert!(forward(&ambiguous).is_err());
             assert_eq!(model.domain.ranges(None), [(-4095, -1), (0, cap)]);
             assert_eq!(model.domain.ranges(Some(u64::MAX)), [(-4095, -1), (0, cap)]);
             // Independent small oracle: a read may change each byte before
@@ -1356,8 +1411,20 @@ mod tests {
             // Negative outcomes supply no successful-read frame.
             for requested in 0..=8 {
                 assert_eq!(model.domain.ranges(Some(requested)), [(-4095, -1), (0, requested as i64)]);
-                for result in -2..=9 {
+                let caller = [32, 0, 0, requested];
+                let bound = caller[attributed.caller_result.count_parameter];
+                let actual = attributed.caller_result.domain.ranges(Some(bound));
+                for result in [-4096, -4095, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9] {
+                    let allowed = (-4095..=-1).contains(&result) || (0..=requested as i64).contains(&result);
+                    assert_eq!(actual.iter().any(|(low, high)| (*low..=*high).contains(&result)), allowed);
                     let possible_read = name == "read" && result >= 0 && result as u64 <= requested;
+                    let relocated_prefix = attributed.successful_read_frame.as_ref().and_then(|frame| match frame {
+                        ForwardedFrame::PreserveReadSuffix { buffer_parameter, count_parameter } => {
+                            assert_eq!(caller[*buffer_parameter], 32);
+                            attributed.caller_result.domain.read_prefix(caller[*count_parameter], result)
+                        }
+                    });
+                    assert_eq!(relocated_prefix, possible_read.then(|| 0..result as u64));
                     let may_change: Vec<_> = (0..requested)
                         .map(|index| possible_read && (index as i64) < result)
                         .collect();

@@ -2455,10 +2455,14 @@ EOF permits an empty changed prefix. The existing Linux suffix-store
 counterexample is reported only when this model admits its short result and
 preserves the affected byte. The bounded test compares the shipped read
 and write entries with an independent byte-by-byte oracle and checks
-missing registry evidence. A substitution control maps each shipped read
-and write premise to a permuted caller prototype and rejects a changed
-length operand. These diagnostics leave the unified catalog, caller proof
-and composition gates open.
+missing registry evidence. The typed caller projection substitutes the
+count position in the success bound and the buffer and count positions
+in the optional read frame. It carries the signed errno interval and
+both premise hashes. The substitution control maps each shipped read
+and write premise to a permuted caller prototype. It distinguishes EOF,
+short success and errno, checks the cap and preserved suffix and rejects
+a mismapped extent, wrong access or ambiguous loan. These diagnostics
+leave the unified catalog, caller proof and composition gates open.
 
 The remaining steps include deriving the same call sites from the resolved
 SPG in the typed Verification IR, borrow lifetimes and extent evidence,

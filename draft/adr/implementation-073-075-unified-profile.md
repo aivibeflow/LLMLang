@@ -1222,6 +1222,27 @@ A computed extent or conversion requires its own evidence.
 This signature check does not authorize a memory access or change
 FUNCTIONS admission.
 
+**Forwarded transfer premises.** The authoring diagnostic projects an
+already checked historical ABI premise into the caller's parameter space
+for each returning call. The selected provider supplies the wrapper and
+primitive assumption identities. Its buffer must correspond to exactly
+one forwarded loan with the same access, and its count must map to that
+loan's extent. Branches retain their own selected providers and premises.
+The diagnostic adds these typed fields to the existing assumption:
+
+| Field | Type and constraints |
+| --- | --- |
+| `caller_result.count_parameter` | Zero-based caller parameter index of the mapped `USize` extent |
+| `caller_result.success_cap` | Unsigned 32-bit cap from the selected provider fact. Success is in the inclusive interval from zero to the smaller of this cap and the mapped extent. |
+| `caller_result.errno_range` | Inclusive ordered pair of signed 64-bit endpoints from the selected boundary. The Linux byte-count model uses `[-4095, -1]`. |
+| `successful_read_frame` | `null` when no successful-read frame was registered. Otherwise an object containing `kind: preserve_read_suffix` and the zero-based caller `buffer_parameter` and `count_parameter`. On success, every index in `[result, count)` retains its prior byte. |
+
+The result domain contains the union of the success and errno intervals.
+The read frame applies only to the success interval, including the empty
+changed prefix at EOF. The assumption keeps its `ASSUMED` status.
+Caller contract refinement, proof over the resolved SPG and publication
+still require separate evidence.
+
 **Wire shape for comparison.** The envelope contains only
 `encoding_version` equal to 1 and `body` with the following required
 fields. All objects are closed. Unknown fields, alternate spellings,

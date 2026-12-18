@@ -1892,6 +1892,19 @@ verification path must still establish extent, result bounds, and the
 success-prefix frame from admitted operation facts, with the exact
 provider and Linux assumptions recorded.
 
+For checked historical ABI facts, an authoring diagnostic can substitute
+the selected provider's result domain and successful-read frame at the
+caller. The diagnostic requires exactly one forwarded loan for the
+provider's buffer and uses the caller's mapped extent. Success ranges
+from zero through the smaller of the extent and the registered cap.
+Linux errors occupy the separate inclusive interval `[-4095, -1]`.
+For a successful read each in-bounds byte at or beyond the result is
+preserved. The frame retains the caller's buffer and count positions
+and applies only to admitted successful results. A checked historical
+provider can supply an explicit assumption for its branch. Unified
+proof checking and publication still require the resolved SPG and
+applicable evidence.
+
 Compare the historical native and candidate projections by canonical
 bytes and BodyHash. Recompute each ImplHash using its own signature,
 provided contract and target scope. Rebuild the boundary contracts and

@@ -1,6 +1,10 @@
 //! Call-site checks for direct forwarding of dependent byte-buffer loans.
 
-use super::{changes::pinned_package_requirement, validation, Package, Program, Result, Server, ServerError};
+use super::{
+    changes::pinned_package_requirement,
+    syscall_contracts::{ByteCountResult, ByteTransferPremise},
+    validation, Package, Program, Result, Server, ServerError,
+};
 use llmlang_spg::{
     canonical_ast::PackageCall,
     check_forwarded_byte_buffers, resolve_function_signature,
@@ -150,7 +154,10 @@ fn selected_provider(
     let function = &provider.tables["functions"][selected.implementation_hash];
     let premise = match super::syscall_contracts::selected_transfer_premise(
         server, provider, selected.implementation_hash, target,
-    ).and_then(|premise| premise.as_ref().map(|premise| forward_premise(premise, transfer)).transpose()) {
+    ).and_then(|premise| {
+        let Some(premise) = premise.as_ref() else { return Ok(None) };
+        Ok(Some(serde_json::to_value(forward_premise(premise, transfer)?)?))
+    }) {
         Ok(Some(premise)) => premise,
         Ok(None) => json!({"status": "UNAVAILABLE"}),
         Err(error) => json!({
@@ -171,24 +178,59 @@ fn selected_provider(
 
 /// Substitute the exact call operands in the registered transfer premise.
 /// The caller must still prove extent, contract refinement and composition.
-pub(super) fn forward_premise(
-    premise: &super::syscall_contracts::ByteTransferPremise, transfer: &Value,
-) -> Result<Value> {
+pub(super) fn forward_premise<'a>(
+    premise: &'a ByteTransferPremise, transfer: &Value,
+) -> Result<ForwardedTransferPremise<'a>> {
     let slots: Vec<usize> = serde_json::from_value(transfer["argument_parameters"].clone())?;
     let loans: Vec<ExtentObligation> = serde_json::from_value(transfer["extent_obligations"].clone())?;
-    let loan = loans.iter().find(|loan| {
-        loan.callee_parameter == premise.buffer_parameter
-            && loan.callee_extent_parameter == premise.count_parameter
-            && slots.get(premise.buffer_parameter) == Some(&loan.buffer_parameter)
-            && slots.get(premise.count_parameter) == Some(&loan.extent_parameter)
-            && matches!(loan.requires, ExtentAccess::ExclusiveWritableRange) == premise.requires_writable_buffer
-    }).ok_or_else(|| validation("registered transfer extent does not match the forwarded loan"))?;
-    Ok(json!({
-        "status": "ASSUMED",
-        "provider_premise": premise,
-        "caller_buffer_parameter": loan.buffer_parameter,
-        "caller_count_parameter": loan.extent_parameter,
-    }))
+    let mut matching = loans.iter().filter(|loan| loan.callee_parameter == premise.buffer_parameter);
+    let (Some(loan), None) = (matching.next(), matching.next()) else {
+        return Err(validation("registered transfer requires exactly one forwarded buffer loan"));
+    };
+    if loan.callee_extent_parameter != premise.count_parameter
+        || slots.get(premise.buffer_parameter) != Some(&loan.buffer_parameter)
+        || slots.get(premise.count_parameter) != Some(&loan.extent_parameter)
+        || matches!(loan.requires, ExtentAccess::ExclusiveWritableRange) != premise.requires_writable_buffer
+    {
+        return Err(validation("registered transfer extent does not match the forwarded loan"));
+    }
+    Ok(ForwardedTransferPremise {
+        status: "ASSUMED",
+        provider_premise: premise,
+        caller_buffer_parameter: loan.buffer_parameter,
+        caller_count_parameter: loan.extent_parameter,
+        caller_result: ForwardedByteCount { count_parameter: loan.extent_parameter, domain: premise.result },
+        successful_read_frame: premise.successful_read_prefix.then_some(ForwardedFrame::PreserveReadSuffix {
+            buffer_parameter: loan.buffer_parameter, count_parameter: loan.extent_parameter,
+        }),
+    })
+}
+
+/// The selected provider's premise substituted into the caller's parameter
+/// space. This projection carries an open assumption for each returning call.
+#[derive(Serialize)]
+pub(super) struct ForwardedTransferPremise<'a> {
+    status: &'static str,
+    provider_premise: &'a ByteTransferPremise,
+    caller_buffer_parameter: usize,
+    caller_count_parameter: usize,
+    pub(super) caller_result: ForwardedByteCount,
+    pub(super) successful_read_frame: Option<ForwardedFrame>,
+}
+
+#[derive(Serialize)]
+pub(super) struct ForwardedByteCount {
+    pub(super) count_parameter: usize,
+    #[serde(flatten)]
+    pub(super) domain: ByteCountResult,
+}
+
+/// The successful-read frame preserves in-bounds indices at or after the
+/// returned byte count. The result domain must admit that count as success.
+#[derive(Serialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub(super) enum ForwardedFrame {
+    PreserveReadSuffix { buffer_parameter: usize, count_parameter: usize },
 }
 
 fn tail(block: &Block) -> Result<&Expr> {
