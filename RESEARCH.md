@@ -22,6 +22,8 @@ The register is textual because its primary purpose is to locate evidence by wor
 
 **Current pinned reconciliation (2026-12-18):** The [corpus audit](research/research-management/RT-00/RT-00-CORPUS-RECONCILIATION-2026-12-18.md) inventories 4,266 files at `9176a014`, restores three historical source citations and indexes the thread-publication study. The study records a scoped translation gap, external retrieval results and snapshot identity. Semantic relationship coverage remains partial.
 
+**Bilingual companion review (2026-12-18):** The [translation study](research/research-management/RT-00/RT-00-BILINGUAL-COMPANION-PARITY-2026-12-18.md) records the concept's RT-36 and public-interface evidence differences, aligned proof boundaries in the verification overview, and the paired scope and limits for all 38 feasibility directions.
+
 **Scenario 16 archival search (2026-12-18):** The [archival audit](research/research-management/RT-00/RT-00-SCENARIO-16-ARCHIVE-2026-12-18.md) recovers both neighboring reports and their historical paths at two pinned refs. Prototype 16 refers to Scenario 15 in its original publication. The public records searched leave the missing scenario's intended subject unknown.
 
 **Historical run provenance (2026-12-18):** The [publication audit and fresh replays](research/research-management/RT-00/RT-00-HISTORICAL-RUN-PROVENANCE-2026-12-18.md) verify all eight report blobs and trees and twelve associated source blobs. Five Python/C cases reproduced their bounded counts and Scenario 133 matched 125,952 native Rust observations at the publication snapshot on macOS arm64. Source-only studies retain their recorded scope and original run linkage remains unverified.

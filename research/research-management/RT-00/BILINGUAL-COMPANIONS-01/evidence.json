@@ -1,0 +1,124 @@
+{
+  "baseline": "9176a0144c43833b77511af6c1c71bdcea6d6797",
+  "russian_files": [
+    "research/formal-verification/RT-07/LLMLang-FORMAL-VERIFICATION.ru.md",
+    "research/formal-verification/VERIFICATION-COVERAGE.ru.md",
+    "research/language-design/RT-01/LLMLang-CONCEPT.ru.md",
+    "research/research-management/LLMLANG-FEASIBILITY-SUMMARY.ru.md"
+  ],
+  "no_same_stem_english": [
+    {
+      "path": "research/formal-verification/VERIFICATION-COVERAGE.ru.md",
+      "blob": "6c1a649b5d4560d5227cb470ca82190baa90ea37"
+    }
+  ],
+  "pairs": {
+    "concept": {
+      "english": {
+        "path": "research/language-design/RT-01/LLMLang-CONCEPT.md",
+        "blob": "2f592de203f5ae38529b8e539f79bf9279b5f1dd"
+      },
+      "russian": {
+        "path": "research/language-design/RT-01/LLMLang-CONCEPT.ru.md",
+        "blob": "afa27041670e0d295bd7e0d9d0a3c96c2c584d62"
+      },
+      "numbered_headings": {
+        "shared": 85,
+        "english_only": [
+          "18A.9"
+        ],
+        "russian_only": []
+      },
+      "unnumbered_headings": [
+        [],
+        []
+      ],
+      "equal_numbered_section_bodies": [
+        "1",
+        "3",
+        "3.4",
+        "6",
+        "9",
+        "10.1",
+        "10.2",
+        "15",
+        "18A",
+        "20"
+      ],
+      "local_relative_link_occurrences": {
+        "english": 4,
+        "russian": 3,
+        "english_excess": {
+          "../../formal-verification/RT-36/RT-36-FORMAL-VERIFICATION-ASSUMPTIONS-AND-TRUST.md": 1
+        },
+        "russian_excess": {}
+      }
+    },
+    "verification": {
+      "english": {
+        "path": "research/formal-verification/RT-07/LLMLang-FORMAL-VERIFICATION.md",
+        "blob": "0deb6541cb0704681747b151d7415ac4cf0b2c0b"
+      },
+      "russian": {
+        "path": "research/formal-verification/RT-07/LLMLang-FORMAL-VERIFICATION.ru.md",
+        "blob": "58a8bd7716130a86ddce7f1a91e3eb2c341248ae"
+      },
+      "numbered_headings": {
+        "shared": 18,
+        "english_only": [],
+        "russian_only": []
+      },
+      "unnumbered_headings": [
+        [
+          "Public-interface integration (2026-11-24; proposed)",
+          "Explicit Assumptions and Conditional Proofs (RT-36 Research Proposal)"
+        ],
+        [
+          "Public-interface integration (2026-11-24; proposed)",
+          "Явные допущения и условные доказательства (исследовательское предложение RT-36)"
+        ]
+      ],
+      "equal_numbered_section_bodies": [],
+      "local_relative_link_occurrences": {
+        "english": 4,
+        "russian": 4,
+        "english_excess": {},
+        "russian_excess": {}
+      }
+    },
+    "feasibility": {
+      "english": {
+        "path": "research/research-management/LLMLANG-FEASIBILITY-SUMMARY.md",
+        "blob": "53d4fcbdc1087c340ca922159be0a57b56a8e2f3"
+      },
+      "russian": {
+        "path": "research/research-management/LLMLANG-FEASIBILITY-SUMMARY.ru.md",
+        "blob": "97e411efe371d227d014ad1d71470275c233c88e"
+      },
+      "numbered_headings": {
+        "shared": 38,
+        "english_only": [],
+        "russian_only": []
+      },
+      "unnumbered_headings": [
+        [
+          "Feasible Scope for a First End-to-End Profile",
+          "Guarantees to Exclude",
+          "Summary by Research Direction"
+        ],
+        [
+          "Совместимый максимум для первого сквозного профиля",
+          "Какие гарантии исключить",
+          "Сводки по направлениям"
+        ]
+      ],
+      "equal_numbered_section_bodies": [],
+      "local_relative_link_occurrences": {
+        "english": 91,
+        "russian": 91,
+        "english_excess": {},
+        "russian_excess": {}
+      }
+    }
+  }
+}
