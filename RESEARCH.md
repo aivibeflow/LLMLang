@@ -743,6 +743,7 @@ The [balanced recursion pilot](research/formal-verification/RT-34/RT-34-MERGE-RE
 ### 7.2 Libraries, packages, templates, and artifact ecosystem
 
 - [Distribution envelope and rights replay](research/packages-and-ecosystem/RT-12/RT-12-DISTRIBUTION-ENVELOPE-REPLAY.md) compares exact JSON and CBOR bytes and two digest algorithms across two implementations, rechecks the TOML manifest and conditional package selection, and reproduces 192 synthetic rights decisions plus retention controls.
+- [Public snapshot scale](research/packages-and-ecosystem/RT-12/RT-12-PUBLIC-SNAPSHOT-SCALE.md) uses 60 fresh processes at three generated workload sizes. The SQLite and in-memory Providers produce identical archives. The study compares codec size, sorting budget, verified timings and worker memory.
 
 #### Package indexes and dynamic package delivery
 
