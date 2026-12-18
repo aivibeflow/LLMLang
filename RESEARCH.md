@@ -670,6 +670,8 @@ The [balanced recursion pilot](research/formal-verification/RT-34/RT-34-MERGE-RE
 **Status:** partially researched; selection semantics and policy remain open.
 ### 6.5 OS kernels and verified microkernel feasibility (RT-38)
 
+**Planned extension (not a result):** [X64 end-to-end verification research](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-END-TO-END.md) defines X64-M0–M7 and benchmark families for proof preservation, binary correctness, policy, SMP and virtualization/DMA. Existing RV64 evidence remains scoped; no new result is claimed.
+
 **Status:** Bounded RV64 boot, scheduling, local Sv39 visibility and isolated IPC checked in QEMU. **Priority:** P1. [Research brief](research/runtime-and-systems/RT-38/README.md) · [Issue #441](https://github.com/aivibeflow/LLMLang/issues/441).
 
 - Compare RV64 bare PMP and Sv39 protections in five exact single-hart QEMU images. The same U-mode code distinguishes a protected read, a store to an RX page and trap recovery. Split PMP and correct Sv39 deny both accesses. An exposed Sv39 leaf restores the protected read. [RV64 PMP and Sv39 isolation](research/runtime-and-systems/RT-38/RT-38-RV64-PMP-SV39-TRAP-ISOLATION-2026-11-24.md).

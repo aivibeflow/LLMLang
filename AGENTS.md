@@ -24,6 +24,10 @@ Preserve the correspondence between source, VIR, generated obligations and exact
 
 Apply [ADR-083](draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) to solver, checker and theory code. Keep search and checking separate. Bind proof/model evidence to exact canonical query, polarity, scope, assumptions and versions. Reject invalid or unsupported rules and unresolved evidence under strict policy; never accept a theorem solely because the new solver proves its own correctness. Include independent semantic oracles, malformed certificates, scope/cache mutations, resource-limit checks, and source-to-artifact correspondence when claiming executable guarantees. Use external solvers as optional alternatives and comparison routes; no existing verification gate may be bypassed to promote the native solver.
 
+## Kernel verification evidence
+
+For RT-38 work, follow the [X64 research roadmap](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-END-TO-END.md) and distinguish the proposed [ADR-084](draft/adr/084-sel4-x64-end-to-end-verification.md) from accepted decisions. Do not treat the host architecture, supported platform, bounded model, upstream proof or source contract as proof of an LLMLang kernel binary. Pin upstream revision/theorems, resolved SPG, target profile, exact linked and loaded artifact, policy, machine model and TCB. Keep source, translation, security, SMP, virtualization, DMA, boot and physical observations separate; compose only matching scopes. Require independent positive and negative controls, reject missing or stale required evidence, and retain open gates until checked. No mandatory Isabelle/JVM/.NET dependency or relaxed verification gate is introduced.
+
 ## Function descriptions and contract provenance
 
 When the repository profile and authoring API support the fields described

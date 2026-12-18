@@ -614,6 +614,21 @@ Compare implementation selection policies under concurrent updates. Include stal
 
 **Dependencies:** RT-37 profile/pilot, RT-03/04/07/08/09/10/13/16/32/33/34/36 and Stage 6 lowering. **Research exit.** Report which kernel properties the bounded pilot supports, falsifies or leaves unresolved. Document reproduction steps and gaps in proof or trusted components. Reserve physical timing, SMP and DMA claims for matching hardware evidence. The pilot cannot establish full-kernel verification or production readiness.
 
+### 6.5.1 seL4 x86-64 end-to-end verification (RT-38 extension)
+
+**Status:** Planned; [proposed ADR-084](draft/adr/084-sel4-x64-end-to-end-verification.md) · [X64 end-to-end verification research](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-END-TO-END.md) · [#1095](https://github.com/aivibeflow/LLMLang/issues/1095). Reuse KRN-01–14; do not replace the RV64 pilot or count this as a new RT direction. Proof work remains open.
+
+- [ ] X64-M0: Pin and replay upstream X64 specification/design/C refinement for PC99, recording scope and actual results.
+- [ ] X64-M1: Qualify a freestanding privileged machine model, ABI, features, MMU/TLB, trap/context, boot and ELF closure with independent negative cases.
+- [ ] X64-M2: Check source refinement for components and then the full admitted reachable kernel; discharge or enumerate exact premises.
+- [ ] X64-M3: Compose checked source and translation proofs to the exact linked and loaded single-core image.
+- [ ] X64-M4: Check integrity, access-control availability and confidentiality separately under explicit policy and observation models.
+- [ ] X64-M5: Prove SMP refinement/security with x86-TSO, atomics, interrupts and remote translation acknowledgement.
+- [ ] X64-M6: Verify separate VT-x/EPT and VT-d/DMA profiles; assess AMD variants separately.
+- [ ] X64-M7: Verify any claimed combined profile, optional startup/fast path/features, independently replay and publish coverage and residual assumptions.
+
+**Dependencies:** RT-37, RT-03/04/07/08/09/10/13/16/32/33/34/36, Stage 6 lowering, native VCG and certified checking, Lean and trusted Toolchain plans. M0 and M1 enable M2/M3; M3 precedes M4; M4 precedes M5/M6; M7 requires composition. See the roadmap for exact exit criteria and SEL4-X64-B01–B12 mutations. A source proof or emulator success is not a binary or hardware theorem.
+
 ## 6.6 Cross-platform native interoperability and bidirectional FFI (cross-cutting)
 
 [ADR-019 — Bidirectional native library interoperability](draft/adr/019-bidirectional-native-library-abi.md) records the accepted architecture for this requirement.

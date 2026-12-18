@@ -207,3 +207,7 @@ first unsupported node or unknown machine dependency. In parallel,
 prepare the artifact and ABI inventory from LEAN-03; do not wait for
 compiler self-hosting. The first checkpoint is a replayable Lean source
 claim bound to an exact SPG package, not an end-to-end binary claim.
+
+## Related kernel research
+
+[X64 end-to-end verification research](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-END-TO-END.md) extends the source-to-binary proof approach to an explicitly privileged kernel profile. The hosted copy milestone remains unchanged and does not certify the kernel. Reuse checked source and translation machinery; separate machine semantics, policy, initialization, concurrency and optional external l4v replay.

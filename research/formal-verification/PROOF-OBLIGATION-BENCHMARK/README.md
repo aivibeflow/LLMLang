@@ -76,6 +76,10 @@ Add the required [native VCG evaluation families](../RT-33/NATIVE-VCG-RESEARCH.m
 
 [ADR-083](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) requires a [solver/checker evaluation cohort](../RT-33/SELF-HOSTED-SMT-RESEARCH.md#required-solver-and-checker-benchmark-cohort) spanning search, mathematical theories, independent certificates/models, mutated evidence and incremental/cache controls. Preserve existing corpus counts and historical observations; no new executable cases or measurements are claimed.
 
+## Kernel binary/security cohort (planned)
+
+The [SEL4-X64-B01–B12 requirements](../../runtime-and-systems/RT-38/RT-38-SEL4-X64-END-TO-END.md#5-required-benchmark-cohort-sel4-x64-planned) extend this corpus with privileged ISA, linked correspondence, policy, concurrency, virtualization and DMA assumptions and mutations. Reuse case identity, reference oracle and evidence composition rules; no new executable fixtures or coverage totals are claimed.
+
 ## Remaining work
 
 - [#394: corpus expansion and independent oracle adjudication](https://github.com/aivibeflow/LLMLang/issues/394).
