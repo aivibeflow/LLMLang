@@ -222,7 +222,7 @@ The [finite Contract IR review comparison](research/formal-verification/CONTRACT
 
 **Estimated research complexity:** **7/10** — substantial remaining work on source correspondence, effects, paths, calls, cancellation, resources, and independent review.
 
-- [ ] Compare profiles A–D on identical programs. For each profile, connect typed calls, resource returns, cleanup, bounded recursion, actor progress and branch conditions to the parsed source. Check branch coverage against the extracted control flow and expose effect order and payloads.
+- [x] Compare profiles A–D on identical programs. For each profile, connect typed calls, resource returns, cleanup, bounded recursion, actor progress and branch conditions to the parsed source. Check branch coverage against the extracted control flow and expose effect order and payloads. [Bounded parsed source comparison](research/language-design/RT-03/RT-03-PARSED-RESOURCE-PROFILES.md).
 The [hosted semantic evidence recheck](research/language-design/RT-03/RT-03-04-HOSTED-SEMANTIC-EVIDENCE-RECHECK.md) replays exact solver resource limits, source cleanup and independent interpreter comparisons. Complete the remaining source composition for cross-call ownership, asynchronous cancellation, divergent cleanup and termination budgets, preserving unknowns.
 
 ### 1.4.1 Type, effect, ownership, and capability alternatives (RT-04)
