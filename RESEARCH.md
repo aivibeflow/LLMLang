@@ -824,6 +824,8 @@ The [balanced recursion pilot](research/formal-verification/RT-34/RT-34-MERGE-RE
 **Evidence:** [RT-20 Candidate Call-Site Validation](research/toolchain-and-collaboration/RT-20/RT-20-CANDIDATE-CALL-SITE-VALIDATION.md), [RT-20 Candidate Graph Audit](research/toolchain-and-collaboration/RT-20/RT-20-CANDIDATE-GRAPH-AUDIT.md), and tests under `research/PROTOTYPES/DEPENDENCY-GRAPH-01/tests/`.
 ### 7.9 AI-oriented syntax experimentation and MCP session observability (RT-31)
 
+- [Synthetic capture and retention audit](research/language-design/RT-31/RT-31-ATTRIBUTION-CAPTURE-LIMITS.md) compares 17,280 attribution observations. A bounded omission marker preserves unknown under truncation, with zero unsupported causes in the guarded cases. At six records per attempt, both modes match the full oracle while their records are retained.
+
 - Compare SGLang generation constraints with LLMLang workspace and contract checks. The RT-01 source review shows how a well-formed scalar edit can fail verification and why a matching token prefix cannot establish revision identity. Effects on agent performance remain unmeasured. [SGLang and LLMLang](research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md) · [Follow-up studies](PLAN.md#41-model-assisted-authoring)
 
 - Implement three versioned expression parsers and generators and check all nine conversions against an independent value/trace oracle on 4,032 observations. Frontend, binding, typing and trace controls distinguish validation stages. Broader syntax coverage and human/model evaluation remain open. [Cross-profile SPG](research/language-design/RT-31/RT-31-CROSS-PROFILE-SPG-2026-11-24.md).
