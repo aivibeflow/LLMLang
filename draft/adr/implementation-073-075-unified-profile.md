@@ -1225,7 +1225,7 @@ FUNCTIONS admission.
 **Ordinary dependent-call comparison.** For a synchronous, safe,
 monomorphic source with scalar value parameters and result, the
 authoring diagnostic can emit `canonical_candidate`, an object with
-`ast` and its lowercase SHA-256 `body_hash`. `ast` is the version 1
+`ast`, its lowercase SHA-256 `body_hash` and `call_sites`. `ast` is the version 1
 ordinary canonical body envelope. The body has `parameters`, scalar
 `result` and `statements`. A buffer uses the exact spelling
 `ReadBuffer<N>` or `WriteBuffer<N>`. Here `N` is the canonical
@@ -1255,6 +1255,22 @@ declared provider VersionHash and authoring site digests remain in the
 diagnostic and outside BodyHash. A candidate with this comparison body
 is rejected at FUNCTIONS admission until extent, result and frame
 evidence can be checked. It has no scalar or native lowering.
+
+The call-site array is derived from the decoded body in depth-first,
+then-before-else order, including paths with contradictory conditions.
+Its positions identify sites within the enclosing BodyHash.
+
+| Call-site field | Type and constraints |
+| --- | --- |
+| `path_conditions` | Ordered array of `{condition, expected}` objects, one per enclosing branch. Each condition is `{literal: Bool}` or `{parameter: index}` for a zero-based Bool caller parameter. The Boolean `expected` is true for the then arm and false for the else arm. |
+| `requirement` | Exact retained `PackageCall` from the call node. |
+| `argument_parameters` | Array of zero-based caller parameter indices, in callee argument order. |
+| `extent_obligations` | Array of objects ordered by callee buffer position. Their zero-based indices `callee_parameter`, `callee_extent_parameter`, `buffer_parameter` and `extent_parameter` identify the callee and substituted caller operands. `requires` is `initialized_readable_range` or `exclusive_writable_range`. |
+
+The diagnostic checks one-to-one correspondence of these fields to
+the authored calls before reporting provider selection. The decoder,
+resolved prototype reader and typed traversal supply this correspondence
+check. The derived obligations remain pending proof.
 
 **Forwarded transfer premises.** The authoring diagnostic projects an
 already checked historical ABI premise into the caller's parameter space

@@ -7,14 +7,16 @@ use super::{
 };
 use llmlang_spg::{
     canonical_ast::{
-        dependent_call, AstEnvelope, BodyType, Expression, PackageCall, PackageCallSignature,
+        decode_body, encode_body,
+        dependent_call::{self, BooleanOperand, BranchCondition, CallSite, ExtentAccess, ExtentObligation},
+        AstEnvelope, BodyType, Expression, PackageCall, PackageCallSignature,
         ScalarBody, Statement, AST_ENCODING_VERSION,
     },
     check_forwarded_byte_buffers, resolve_function_signature,
     unified_imports::{from_rows, resolve_qualified_interface, slot_prefixes_interface, Import, ImportType},
-    ByteBufferAccess, DependentByteBuffer, FunctionSignature,
+    DependentByteBuffer, FunctionSignature,
 };
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 use serde_json::{json, Value};
 use syn::{Block, Expr, Stmt};
 
@@ -64,12 +66,19 @@ pub(super) fn project_forwarding<'a>(
                 result: BodyType::Scalar(caller.result),
                 statements: vec![statement],
             };
-            dependent_call::check_prototypes(&body, signature, |reference| {
+            let ast = serde_json::to_value(AstEnvelope { encoding_version: AST_ENCODING_VERSION, body })?;
+            let bytes = encode_body(&ast).map_err(validation)?;
+            let decoded: AstEnvelope = serde_json::from_value(decode_body(&bytes).map_err(validation)?)?;
+            let call_sites = dependent_call::call_sites(&decoded.body, signature, |reference| {
                 super::changes::exact_package_requirement_admission(package)(reference)?;
                 retained_signature(package, reference)
             }).map_err(validation)?;
-            let body_hash = body.body_hash().map_err(validation)?;
-            Some(ComparisonBody { body_hash, ast: AstEnvelope { encoding_version: AST_ENCODING_VERSION, body } })
+            let mut sites = call_sites.iter();
+            if !transfer.matches_sites(&mut sites) || sites.next().is_some() {
+                return Err(validation("dependent call obligations differ between source and decoded body"));
+            }
+            let body_hash = decoded.body.body_hash().map_err(validation)?;
+            Some(ComparisonBody { body_hash, ast: decoded, call_sites })
         }
         _ => None,
     };
@@ -102,6 +111,7 @@ pub(super) struct ForwardingProjection<'a> {
 struct ComparisonBody {
     body_hash: String,
     ast: AstEnvelope,
+    call_sites: Vec<CallSite>,
 }
 
 /// Typed source projection for diagnostics. Positions refer to the caller
@@ -128,6 +138,19 @@ enum ReturningTransfer {
 }
 
 impl ReturningTransfer {
+    /// Check one-to-one, ordered correspondence to decoded call sites.
+    fn matches_sites<'a>(&self, sites: &mut impl Iterator<Item = &'a CallSite>) -> bool {
+        match self {
+            Self::Call { path_conditions, requirement, argument_parameters, extent_obligations, .. } =>
+                sites.next().is_some_and(|site| {
+                    &site.path_conditions == path_conditions && &site.requirement == requirement
+                        && &site.argument_parameters == argument_parameters && &site.extent_obligations == extent_obligations
+                }),
+            Self::If { then_transfer, else_transfer, .. } =>
+                then_transfer.matches_sites(sites) && else_transfer.matches_sites(sites),
+        }
+    }
+
     /// Build the ordinary canonical call tree from the checked projection.
     /// A prototype outside the comparison subset leaves the diagnostic intact.
     fn comparison_statement(&self) -> Result<Option<Statement>> {
@@ -155,36 +178,6 @@ impl ReturningTransfer {
         };
         Ok(Some(statement))
     }
-}
-
-#[derive(Clone, Copy, Serialize)]
-#[serde(rename_all = "snake_case")]
-enum BooleanOperand {
-    Literal(bool),
-    Parameter(usize),
-}
-
-/// A branch is taken when this operand equals the expected Boolean.
-#[derive(Clone, Copy, Serialize)]
-struct BranchCondition {
-    condition: BooleanOperand,
-    expected: bool,
-}
-
-#[derive(Deserialize, Serialize)]
-pub(super) struct ExtentObligation {
-    callee_parameter: usize,
-    callee_extent_parameter: usize,
-    buffer_parameter: usize,
-    extent_parameter: usize,
-    requires: ExtentAccess,
-}
-
-#[derive(Deserialize, Serialize)]
-#[serde(rename_all = "snake_case")]
-enum ExtentAccess {
-    InitializedReadableRange,
-    ExclusiveWritableRange,
 }
 
 /// Add the actual target binding to each projected call on authoring refusal.
@@ -453,16 +446,9 @@ impl Forwarding<'_> {
                 return Err(validation("dependent forwarding requires matching direct argument types"));
             }
         }
-        let extent_obligations: Vec<_> = loans.into_iter().map(|loan| ExtentObligation {
-            callee_parameter: loan.parameter,
-            callee_extent_parameter: loan.length_parameter,
-            buffer_parameter: argument_parameters[loan.parameter],
-            extent_parameter: argument_parameters[loan.length_parameter],
-            requires: match loan.access {
-                ByteBufferAccess::Read => ExtentAccess::InitializedReadableRange,
-                ByteBufferAccess::Write => ExtentAccess::ExclusiveWritableRange,
-            },
-        }).collect();
+        let extent_obligations = loans.into_iter()
+            .map(|loan| dependent_call::extent_obligation(loan, &argument_parameters))
+            .collect::<llmlang_spg::Result<Vec<_>>>().map_err(validation)?;
         let call_site_hash = hash(&(
             "llmlang-dependent-forwarding-site/v1", self.origin, path, &reference, &version,
             &argument_parameters, &extent_obligations,

@@ -1906,7 +1906,7 @@ extent operands and access modes, and unique use of each exclusive
 borrow in the call. The caller and each callee have at least one buffer.
 
 The diagnostic's `canonical_candidate` contains the version 1
-`ast` and its `body_hash`. The retained interface pins the
+`ast`, its `body_hash` and `call_sites`. The retained interface pins the
 signature and required contract, while the selected provider version
 stays outside BodyHash. After the isolated decoder checks the
 representation, the prototype check re-resolves each call against the
@@ -1914,6 +1914,18 @@ authorized signature rows and compares the caller and callee types to
 their exact prototypes. Verification also requires the selected provider.
 FUNCTIONS admission requires checked extent, outcome and frame
 evidence for this body form.
+
+The call-site array follows the decoded body in depth-first branch
+order, then arm before else arm. Each entry carries the ordered path
+conditions, the exact retained `PackageCall`, caller parameter indices
+in argument order and an extent obligation for each dependent loan.
+Each obligation identifies the callee and caller buffer and extent
+positions and requires an initialized readable range or an exclusive
+writable range. Path conditions pair a Boolean literal or caller Bool
+parameter index with the truth value required to enter its arm. The
+diagnostic checks all these fields against the source projection, even
+on a path whose guards are contradictory. The obligations remain pending
+proof.
 
 For checked historical ABI facts, an authoring diagnostic can substitute
 the selected provider's result domain and successful-read frame at the

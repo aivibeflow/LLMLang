@@ -2502,6 +2502,14 @@ retained signature rows and rejects a structurally valid substituted
 callee prototype. Selected proof evidence and native lowering still
 require separate work.
 
+The typed call-site projection derives guards, exact requirements,
+operand positions and extent obligations from the decoded comparison
+AST. It compares them in order with the source projection before
+selecting providers. A bounded branch oracle checks both Boolean inputs
+and a contradictory path. Replacing a parameter guard with a literal
+changes the decoded conditions even when both required prototypes stay
+the same. The derived conditions remain pending proof.
+
 The remaining steps include deriving the same call sites from the resolved
 SPG in the typed Verification IR, borrow lifetimes and extent evidence,
 verified outcome and frame composition, native lowering, and cold

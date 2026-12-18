@@ -3635,22 +3635,29 @@ mod tests {
             &package.manifest, "(data: WriteBuffer<size>, fd: U32, size: USize, other: USize, choose: Bool) -> I64",
             |_| unreachable!(),
         ).unwrap();
-        let check_prototypes = |ast: &Value| {
+        let derive_calls = |ast: &Value| {
             let envelope: llmlang_spg::canonical_ast::AstEnvelope = serde_json::from_value(ast.clone()).unwrap();
-            llmlang_spg::canonical_ast::dependent_call::check_prototypes(&envelope.body, &caller_signature, |reference| {
+            llmlang_spg::canonical_ast::dependent_call::call_sites(&envelope.body, &caller_signature, |reference| {
                 exact_package_requirement_admission(&package)(reference)?;
                 let row = &package.tables["function_signatures"][&reference.function_signature_hash];
                 llmlang_spg::resolve_function_signature(&package.manifest, &reference.function_signature_hash,
                     row["function_signature_content"].as_str().unwrap())
             })
         };
-        check_prototypes(ast).unwrap();
+        let sites = derive_calls(ast).unwrap();
+        assert_eq!(comparison["call_sites"], json!(sites));
+        let mut flipped_guard = ast.clone();
+        flipped_guard["body"]["statements"][0]["condition"] = json!({"kind":"bool","value":false});
+        let flipped_sites = serde_json::to_value(derive_calls(&flipped_guard).unwrap()).unwrap();
+        assert_eq!(flipped_sites[0]["path_conditions"], json!([{"condition":{"literal":false},"expected":true}]));
+        assert_eq!(flipped_sites[1]["path_conditions"], json!([{"condition":{"literal":false},"expected":false}]));
+        assert_ne!(flipped_sites, comparison["call_sites"]);
         let mut substituted = ast.clone();
         let first = &mut substituted["body"]["statements"][0]["then_branch"][0]["value"];
         first["signature"]["dependent_parameters"] = json!(["u32", "WriteBuffer<2>", "usize"]);
         first["arguments"].as_array_mut().unwrap().swap(0, 2);
         assert!(llmlang_spg::semantic_identity::body_hash(&substituted).is_ok());
-        let mismatch = check_prototypes(&substituted).unwrap_err();
+        let mismatch = derive_calls(&substituted).unwrap_err();
         assert!(mismatch.to_string().contains("differs from its resolved prototype"), "{mismatch}");
         for (branch, interface, arguments, callee_extent, expected) in [
             ("then_transfer", "first", [2, 0, 1], 0, true),
@@ -3678,12 +3685,21 @@ mod tests {
         let nested = expect_refusal(package.clone(), nested_source, "checked extent, outcome and frame evidence").unwrap();
         let tree = &nested["dependent_buffer_forwarding"]["transfer"];
         let leaves = [&tree["then_transfer"]["then_transfer"], &tree["then_transfer"]["else_transfer"], &tree["else_transfer"]];
+        let canonical_sites = nested["dependent_buffer_forwarding"]["canonical_candidate"]["call_sites"].as_array().unwrap();
+        assert_eq!(canonical_sites.len(), 3);
+        for (site, (leaf, expected)) in canonical_sites.iter().zip(leaves.iter().zip([&[true, true][..], &[true, false], &[false]])) {
+            let path: Vec<_> = expected.iter().map(|truth| json!({"condition":{"parameter":4},"expected":truth})).collect();
+            assert_eq!(site["path_conditions"], json!(path));
+            assert_eq!(site["requirement"], leaf["requirement"]);
+            assert_eq!(site["extent_obligations"], leaf["extent_obligations"]);
+            assert_eq!(site["argument_parameters"], leaf["argument_parameters"]);
+        }
         let ids: BTreeSet<_> = leaves.iter().map(|call| call["call_site_hash"].as_str().unwrap()).collect();
         assert_eq!(ids.len(), 3);
         assert_eq!(leaves[0]["requirement"], leaves[2]["requirement"]);
         assert_eq!(leaves[0]["argument_parameters"], leaves[2]["argument_parameters"]);
         for choose in [false, true] {
-            let reachable: Vec<_> = leaves.iter().enumerate().filter_map(|(index, call)| {
+            let reachable: Vec<_> = canonical_sites.iter().enumerate().filter_map(|(index, call)| {
                 let path = call["path_conditions"].as_array().unwrap();
                 path.iter().all(|guard| {
                     assert_eq!(guard["condition"], json!({"parameter": 4}));

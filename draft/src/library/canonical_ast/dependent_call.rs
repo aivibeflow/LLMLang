@@ -5,7 +5,65 @@ use super::{
     ScalarCallableKind, ScalarType, Statement,
 };
 use crate::{check_forwarded_byte_buffers, invalid, ByteBufferAccess, DependentByteBuffer, FunctionSignature, Result};
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
+
+/// A Boolean input expression in the dependent-call verification fragment.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum BooleanOperand {
+    Literal(bool),
+    Parameter(usize),
+}
+
+/// A predicate on entry parameters required to reach a call site.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+pub struct BranchCondition {
+    pub condition: BooleanOperand,
+    pub expected: bool,
+}
+
+/// The memory precondition carried by a dependent byte loan.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ExtentAccess {
+    InitializedReadableRange,
+    ExclusiveWritableRange,
+}
+
+/// Callee and caller parameter positions for one required byte range.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+pub struct ExtentObligation {
+    pub callee_parameter: usize,
+    pub callee_extent_parameter: usize,
+    pub buffer_parameter: usize,
+    pub extent_parameter: usize,
+    pub requires: ExtentAccess,
+}
+
+/// A returning call and its obligations derived from the canonical body.
+#[derive(Debug, PartialEq, Eq, Serialize)]
+pub struct CallSite {
+    pub path_conditions: Vec<BranchCondition>,
+    pub requirement: PackageCall,
+    pub argument_parameters: Vec<usize>,
+    pub extent_obligations: Vec<ExtentObligation>,
+}
+
+/// Substitute checked caller operands into a resolved callee loan.
+pub fn extent_obligation(loan: DependentByteBuffer, arguments: &[usize]) -> Result<ExtentObligation> {
+    let slot = |id| arguments.get(id).copied().ok_or_else(|| invalid("missing dependent operand"));
+    Ok(ExtentObligation {
+        callee_parameter: loan.parameter,
+        callee_extent_parameter: loan.length_parameter,
+        buffer_parameter: slot(loan.parameter)?,
+        extent_parameter: slot(loan.length_parameter)?,
+        requires: match loan.access {
+            ByteBufferAccess::Read => ExtentAccess::InitializedReadableRange,
+            ByteBufferAccess::Write => ExtentAccess::ExclusiveWritableRange,
+        },
+    })
+}
 
 /// A prototype projected from a resolved signature for body comparison.
 pub struct Prototype {
@@ -100,7 +158,7 @@ fn loans(parameters: &[BodyType]) -> Result<Vec<DependentByteBuffer>> {
 
 /// Check all returning paths in the ordinary synchronous comparison form.
 pub(super) fn validate_body(body: &ScalarBody) -> Result<()> {
-    validate_with(body, &mut |_, _, _| Ok(()))
+    validate_with(body, &mut |_| Ok(()))
 }
 
 /// Bind a decoded body to the caller and the exact signatures authorized
@@ -108,24 +166,55 @@ pub(super) fn validate_body(body: &ScalarBody) -> Result<()> {
 /// signatures it returns belong to the requested references in the SPG.
 pub fn check_prototypes(
     body: &ScalarBody, caller: &FunctionSignature,
-    mut resolve: impl FnMut(&PackageCall) -> Result<FunctionSignature>,
+    resolve: impl FnMut(&PackageCall) -> Result<FunctionSignature>,
 ) -> Result<()> {
+    call_sites(body, caller, resolve).map(|_| ())
+}
+
+/// Derive pending call obligations from a decoded body in branch order.
+/// The resolver authenticates each retained signature against the SPG.
+pub fn call_sites(
+    body: &ScalarBody, caller: &FunctionSignature,
+    mut resolve: impl FnMut(&PackageCall) -> Result<FunctionSignature>,
+) -> Result<Vec<CallSite>> {
     let caller = prototype(caller)?.ok_or_else(|| invalid("unsupported dependent caller prototype"))?;
     if body.parameters != caller.parameters || body.result != BodyType::Scalar(caller.result) {
         return Err(invalid("dependent caller differs from its resolved prototype"));
     }
-    validate_with(body, &mut |reference, parameters, result| {
-        let callee = prototype(&resolve(reference)?)?.ok_or_else(|| invalid("unsupported dependent callee prototype"))?;
-        if parameters != callee.parameters || result != callee.result {
+    let mut sites = Vec::new();
+    validate_with(body, &mut |call| {
+        let callee = prototype(&resolve(call.reference)?)?.ok_or_else(|| invalid("unsupported dependent callee prototype"))?;
+        if call.parameters != callee.parameters || call.result != callee.result {
             return Err(invalid("dependent call differs from its resolved prototype"));
         }
+        let arguments = call.slots.iter().copied().collect::<Option<Vec<_>>>()
+            .ok_or_else(|| invalid("dependent call requires direct parameter operands"))?;
+        let extents = call.loans.iter().copied().map(|loan| extent_obligation(loan, &arguments))
+            .collect::<Result<Vec<_>>>()?;
+        sites.push(CallSite {
+            path_conditions: call.path.to_vec(),
+            requirement: call.reference.clone(),
+            argument_parameters: arguments,
+            extent_obligations: extents,
+        });
         Ok(())
-    })
+    })?;
+    Ok(sites)
+}
+
+/// The call data that passed structural and loan validation.
+struct CheckedCall<'a> {
+    reference: &'a PackageCall,
+    parameters: &'a [BodyType],
+    result: ScalarType,
+    slots: &'a [Option<usize>],
+    loans: &'a [DependentByteBuffer],
+    path: &'a [BranchCondition],
 }
 
 /// Apply structural typing and, when supplied, resolved prototype checks.
 fn validate_with(
-    body: &ScalarBody, check: &mut impl FnMut(&PackageCall, &[BodyType], ScalarType) -> Result<()>,
+    body: &ScalarBody, check: &mut impl FnMut(CheckedCall<'_>) -> Result<()>,
 ) -> Result<()> {
     let BodyType::Scalar(result) = body.result else {
         return Err(invalid("dependent call comparison requires a scalar result"));
@@ -134,23 +223,29 @@ fn validate_with(
         return Err(invalid("dependent call comparison requires an ordinary synchronous body"));
     }
     let caller = loans(&body.parameters)?;
-    validate_branch(&body.statements, &body.parameters, result, &caller, check)
+    validate_branch(&body.statements, &body.parameters, result, &caller, &mut Vec::new(), check)
 }
 
 /// Type-check the condition or the exact returning call at the end of an arm.
 fn validate_branch(
     statements: &[Statement], parameters: &[BodyType], result: ScalarType, caller: &[DependentByteBuffer],
-    check: &mut impl FnMut(&PackageCall, &[BodyType], ScalarType) -> Result<()>,
+    path: &mut Vec<BranchCondition>, check: &mut impl FnMut(CheckedCall<'_>) -> Result<()>,
 ) -> Result<()> {
     match statements {
         [Statement::If { condition, then_branch, else_branch }] => {
-            match condition {
-                Expression::Bool { .. } => (),
-                Expression::Binding { id } if parameters.get(*id as usize) == Some(&BodyType::Scalar(ScalarType::Bool)) => (),
+            let condition = match condition {
+                Expression::Bool { value } => BooleanOperand::Literal(*value),
+                Expression::Binding { id } if parameters.get(*id as usize) == Some(&BodyType::Scalar(ScalarType::Bool)) =>
+                    BooleanOperand::Parameter(*id as usize),
                 _ => return Err(invalid("dependent call branch requires a Boolean operand")),
-            }
-            validate_branch(then_branch, parameters, result, caller, check)?;
-            validate_branch(else_branch, parameters, result, caller, check)
+            };
+            path.push(BranchCondition { condition, expected: true });
+            validate_branch(then_branch, parameters, result, caller, path, check)?;
+            path.pop();
+            path.push(BranchCondition { condition, expected: false });
+            validate_branch(else_branch, parameters, result, caller, path, check)?;
+            path.pop();
+            Ok(())
         }
         [Statement::Return { value: Expression::PackageCall {
             reference, signature: PackageCallSignature::Dependent { dependent_parameters, result: returned }, arguments,
@@ -177,7 +272,10 @@ fn validate_branch(
                 Ok(Some(id))
             }).collect::<Result<Vec<_>>>()?;
             check_forwarded_byte_buffers(caller, &callee, &slots)?;
-            check(reference, dependent_parameters, *returned)
+            check(CheckedCall {
+                reference, parameters: dependent_parameters, result: *returned,
+                slots: &slots, loans: &callee, path,
+            })
         }
         _ => Err(invalid("dependent call body requires a returning call on every path")),
     }
