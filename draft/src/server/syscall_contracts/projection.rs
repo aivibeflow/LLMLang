@@ -787,12 +787,13 @@ mod tests {
         assert_eq!(write.parameters[1].1, "ReadBuffer<count>");
         for witness in [read, write] {
             let fact: Outcome = serde_json::from_value(witness.outcome.clone()).unwrap();
-            let ranges = fact.ranges(Some(8));
+            let domain = fact.return_domain(&witness.syscall, witness.number);
+            let ranges = domain.ranges(Some(8));
             assert_eq!(ranges, [(-4095, -1), (0, 8)]);
             let admits = |result| ranges.iter().any(|(lower, upper)| (*lower..=*upper).contains(&result));
             assert!(admits(-9) && admits(0) && admits(6) && admits(8));
             assert!(!admits(9), "request 8 cannot succeed with 9 bytes");
-            assert_eq!(fact.ranges(Some(0)), [(-4095, -1), (0, 0)]);
+            assert_eq!(domain.ranges(Some(0)), [(-4095, -1), (0, 0)]);
         }
     }
 

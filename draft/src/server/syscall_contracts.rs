@@ -5,6 +5,7 @@ pub(crate) mod projection;
 use super::{hash, native, primitive_contracts, validation, BTreeMap, BTreeSet, Package, Result};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
+use std::ops::Range;
 use std::sync::Arc;
 
 const SCHEMA: &str = "llmlang-linux-syscall-contracts/v3";
@@ -636,7 +637,48 @@ pub(super) fn parse_range(predicate: &Value) -> Result<(i64, i64)> {
 pub(super) struct Boundaries<'a> {
     pub rows: Vec<Value>,
     pub missing: Vec<Value>,
-    models: BTreeMap<&'a str, (Vec<(i64, i64)>, String)>,
+    models: BTreeMap<&'a str, ReturnModel>,
+}
+
+struct ReturnModel {
+    domain: ReturnDomain,
+    assumption_hash: String,
+}
+
+enum ReturnDomain {
+    ByteCount {
+        cap: u32,
+        successful_read: Option<ReadFrame>,
+    },
+    Intervals(Vec<(i64, i64)>),
+}
+
+struct ReadFrame {
+    buffer_parameter: String,
+    count_parameter: String,
+}
+
+impl ReturnDomain {
+    /// Unknown counts use the registered cap. Errno is independent of count.
+    fn ranges(&self, requested: Option<u64>) -> Vec<(i64, i64)> {
+        match self {
+            Self::ByteCount { cap, .. } => {
+                let cap = u64::from(*cap);
+                vec![ERRNO_WORDS, (0, requested.unwrap_or(cap).min(cap) as i64)]
+            }
+            Self::Intervals(ranges) => ranges.clone(),
+        }
+    }
+
+    /// Return the potentially changed prefix for a successful read.
+    /// Model an errno as having no successful-read frame.
+    fn read_prefix(&self, requested: u64, result: i64) -> Option<Range<u64>> {
+        let Self::ByteCount { cap, successful_read: Some(_), .. } = self else {
+            return None;
+        };
+        let bytes = u64::try_from(result).ok()?;
+        (bytes <= requested.min(u64::from(*cap))).then_some(0..bytes)
+    }
 }
 
 pub(super) fn resolve<'a>(
@@ -794,23 +836,17 @@ fn resolve_bodies<'a, 'r>(
                         fact["trap_primitive_contract_hash"] =
                             auxiliary["primitive_contract_hash"].clone();
                     }
-                    // The pinned Linux read contract describes stores of the bytes
-                    // transferred. Keep the successful destination frame explicit
-                    // in the assumption used to prove an adapter's postcondition.
-                    if syscall == "read" && *number == 0 {
-                        if let Outcome::ByteCount {
-                            count_parameter, buffer_parameter, buffer_access: Access::Writable, ..
-                        } = outcome {
-                            fact["successful_buffer_effect"] = json!({
-                                "kind": "returned_prefix",
-                                "buffer_parameter": buffer_parameter,
-                                "count_parameter": count_parameter,
-                                "result_min": 0,
-                                "result_max_parameter": count_parameter,
-                                "remaining_bytes": "unchanged",
-                                "sources": fact["entry"]["declaration"]["observable_effects"]["sources"],
-                            });
-                        }
+                    let domain = outcome.return_domain(syscall, *number);
+                    if let ReturnDomain::ByteCount { successful_read: Some(frame), .. } = &domain {
+                        fact["successful_buffer_effect"] = json!({
+                            "kind": "returned_prefix",
+                            "buffer_parameter": frame.buffer_parameter,
+                            "count_parameter": frame.count_parameter,
+                            "result_min": 0,
+                            "result_max_parameter": frame.count_parameter,
+                            "remaining_bytes": "unchanged",
+                            "sources": fact["entry"]["declaration"]["observable_effects"]["sources"],
+                        });
                     }
                     let identity = format!(
                         "sha256:{}",
@@ -826,9 +862,10 @@ fn resolve_bodies<'a, 'r>(
                     row["syscall_contract_hash"] = json!(identity);
                     row["primitive_contract_hash"] = primitive["primitive_contract_hash"].clone();
                     row["status"] = json!("ASSUMED");
-                    let ranges = outcome.ranges(None);
-                    if !ranges.is_empty() {
-                        result.models.insert(implementation, (ranges, identity));
+                    if !matches!(&domain, ReturnDomain::Intervals(ranges) if ranges.is_empty()) {
+                        result.models.insert(implementation, ReturnModel {
+                            domain, assumption_hash: identity,
+                        });
                     }
                 } else {
                     row["reason"] =
@@ -922,15 +959,17 @@ impl Outcome {
         }
     }
 
-    // Without a concrete request the safe overapproximation is the
-    // registered cap. A concrete byte request can only narrow success;
-    // errno is independent of the number of requested bytes.
-    fn ranges(&self, requested: Option<u64>) -> Vec<(i64, i64)> {
-        match self {
-            Self::ByteCount { max_success, .. } => {
-                let cap = u64::from(*max_success);
-                let limit = requested.unwrap_or(cap).min(cap);
-                vec![ERRNO_WORDS, (0, limit as i64)]
+    /// Preserve the dependent request and the successful read frame in the
+    /// model built from a checked catalog entry.
+    fn return_domain(&self, syscall: &str, number: u16) -> ReturnDomain {
+        let ranges = match self {
+            Self::ByteCount { max_success, count_parameter, buffer_parameter, buffer_access } => {
+                let successful_read = (syscall == "read" && number == 0
+                    && matches!(buffer_access, Access::Writable)).then(|| ReadFrame {
+                    buffer_parameter: buffer_parameter.clone(),
+                    count_parameter: count_parameter.clone(),
+                });
+                return ReturnDomain::ByteCount { cap: *max_success, successful_read };
             }
             Self::ValueRange {
                 min_success,
@@ -957,7 +996,8 @@ impl Outcome {
             | Self::DedicatedContinuation { .. }
             | Self::ProfiledCommands { .. }
             | Self::ContextualControl { .. } => Vec::new(),
-        }
+        };
+        ReturnDomain::Intervals(ranges)
     }
 
     fn matches_operation(&self, syscall: &str, number: u16) -> bool {
@@ -1068,10 +1108,25 @@ pub(super) fn attach(boundaries: &[Value], reply: &mut Value, checks: &[Value]) 
 impl Boundaries<'_> {
     pub(super) fn read_prefix_assumption(&self, caller: &str) -> Option<&Value> {
         self.rows.iter().find(|row| {
-            row["status"] == "ASSUMED"
-                && row["syscall_contract"]["successful_buffer_effect"]["kind"] == "returned_prefix"
-                && records_call_from(row, caller)
+            if row["status"] != "ASSUMED" || !records_call_from(row, caller) {
+                return false;
+            }
+            row["implementation_hash"].as_str().and_then(|id| self.models.get(id))
+                .is_some_and(|model| {
+                    row["syscall_contract_hash"] == model.assumption_hash
+                        && matches!(model.domain, ReturnDomain::ByteCount { successful_read: Some(_), .. })
+                })
         })
+    }
+
+    /// Check whether the registered read permits the witness result and
+    /// preserves the indicated in-bounds destination byte.
+    pub(super) fn read_preserves_byte(
+        &self, implementation: &str, requested: u64, result: i64, index: u64,
+    ) -> bool {
+        self.models.get(implementation)
+            .and_then(|model| model.domain.read_prefix(requested, result))
+            .is_some_and(|changed| index < requested && !changed.contains(&index))
     }
 
     // This establishes implication between closed intervals under the recorded
@@ -1082,7 +1137,7 @@ impl Boundaries<'_> {
         rules: &[&Value],
         check: &Value,
     ) -> Result<Option<Value>> {
-        let Some((ranges, identity)) = self.models.get(implementation) else {
+        let Some(model) = self.models.get(implementation) else {
             return Ok(None);
         };
         if rules.is_empty()
@@ -1094,8 +1149,9 @@ impl Boundaries<'_> {
         }
         let mut evidence = check.clone();
         evidence["implementation_hash"] = json!(implementation);
-        evidence["syscall_contract_hash"] = json!(identity);
+        evidence["syscall_contract_hash"] = json!(model.assumption_hash);
         evidence["status"] = json!("PROVED_UNDER_ASSUMPTION");
+        let ranges = model.domain.ranges(None);
         for rule in rules {
             let (lower, upper) = parse_range(&rule["predicate"])?;
             let witness = ranges.iter().find_map(|&(min, max)| {
@@ -1155,6 +1211,56 @@ mod tests {
         rule["predicate"]["syscall_boundary"]["entry"]["number"] = json!(u16::MAX);
         let error = Registry::from_rules(&package.tables["contract_rules"]).err().unwrap();
         assert!(error.message.contains("untrusted package syscall contracts"));
+    }
+
+    #[test]
+    fn exact_read_and_write_boundaries_distinguish_result_range_from_buffer_frame() {
+        let package = package();
+        let registry = Registry::from_rules(&package.tables["contract_rules"]).unwrap().unwrap();
+        for name in ["read", "write"] {
+            let (id, _) = registry.wrappers.iter().find(|(_, entry)| {
+                matches!(entry, Entry::Recorded { syscall, .. } if syscall == name)
+            }).unwrap();
+            let wrappers = BTreeSet::from([id.as_str()]);
+            let mut reachable = wrappers.clone();
+            for call in package.tables["verification_obligations"].values() {
+                if call["caller_impl_hash"] == id.as_str() && call["kind"] == "call_compatibility" {
+                    reachable.insert(call["callee_impl_hash"].as_str().unwrap());
+                }
+            }
+            let primitives = primitive_contracts::resolve(
+                &package, &reachable, &BTreeMap::new(), native::LINUX_X86_64,
+            ).unwrap();
+            let exact = resolve_with_registry(&package, &reachable, &wrappers, &primitives,
+                |_| Some(&registry)).unwrap();
+            assert_eq!(exact.rows[0]["status"], "ASSUMED");
+            let model = &exact.models[id.as_str()];
+            assert_eq!(exact.rows[0]["syscall_contract_hash"], model.assumption_hash);
+            let cap = 0x7fff_f000;
+            assert_eq!(model.domain.ranges(None), [(-4095, -1), (0, cap)]);
+            assert_eq!(model.domain.ranges(Some(u64::MAX)), [(-4095, -1), (0, cap)]);
+            // Independent small oracle: a read may change each byte before
+            // the returned count. Every other in-bounds byte stays unchanged.
+            // Negative outcomes supply no successful-read frame.
+            for requested in 0..=8 {
+                assert_eq!(model.domain.ranges(Some(requested)), [(-4095, -1), (0, requested as i64)]);
+                for result in -2..=9 {
+                    let possible_read = name == "read" && result >= 0 && result as u64 <= requested;
+                    let may_change: Vec<_> = (0..requested)
+                        .map(|index| possible_read && (index as i64) < result)
+                        .collect();
+                    for (index, may_change) in may_change.into_iter().enumerate() {
+                        assert_eq!(exact.read_preserves_byte(id, requested, result, index as u64),
+                            possible_read && !may_change, "{name}: {requested}, {result}, {index}");
+                    }
+                    assert!(!exact.read_preserves_byte(id, requested, result, requested));
+                }
+            }
+            assert!(!exact.read_preserves_byte("unknown", 8, 6, 6));
+            let unselected = resolve_with_registry(&package, &reachable, &wrappers, &primitives,
+                |_| None).unwrap();
+            assert!(!unselected.read_preserves_byte(id, 8, 6, 6));
+        }
     }
 
     #[test]

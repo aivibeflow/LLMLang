@@ -2266,6 +2266,13 @@ impl Server {
                 };
                 let foreign_read = read_name.map(|symbol| read_prefix::DarwinRead { symbol, errno: errno_name });
                 if let Some(proof) = read_prefix::check(package, row, profile, foreign_read)? {
+                    let (len, result, index) = read_prefix::SUFFIX_WITNESS;
+                    if profile == ResourceProfile::LinuxFileDescriptor
+                        && matches!(proof, read_prefix::Proof::WritesSuffix { .. })
+                        && !syscalls.read_preserves_byte(read_id, len, result, index)
+                    {
+                        continue;
+                    }
                     prefix_proofs.insert(implementation, (proof, premise_kind, native_read, errno_boundary, fact));
                 }
             }
@@ -2545,8 +2552,9 @@ impl Server {
                                 }
                                 read_prefix::Proof::WritesSuffix { value } => {
                                     check["status"] = json!("REJECTED");
+                                    let (len, result, index) = read_prefix::SUFFIX_WITNESS;
                                     check["counterexample"] = json!({
-                                        "dst_len": 2, "bytes_read": 1, "index": 1,
+                                        "dst_len": len, "bytes_read": result, "index": index,
                                         "value_before": u8::from(*value == 0), "value_after": value,
                                     });
                                 }

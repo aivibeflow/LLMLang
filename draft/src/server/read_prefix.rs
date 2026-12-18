@@ -14,6 +14,9 @@ pub(super) enum Proof {
     WritesSuffix { value: u8 },
 }
 
+/// The short-read observation used for the suffix-store counterexample.
+pub(super) const SUFFIX_WITNESS: (u64, i64, u64) = (2, 1, 1);
+
 pub(super) struct DarwinRead<'a> {
     pub symbol: &'a str,
     pub errno: Option<&'a str>,

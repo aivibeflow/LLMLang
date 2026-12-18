@@ -2354,6 +2354,19 @@ requirements against the declared prototypes. The diagnostic describes
 pending obligations. Provider selection, proof checking and publication
 remain open.
 
+The [Linux syscall resolver](draft/src/server/syscall_contracts.rs) retains
+the request-dependent result domain and successful read frame after it
+matches the registered wrapper, its provided contract, target and primitive
+dependency. The result domain permits errno and bounds success by the
+smaller of the request and the registered cap. The frame only covers an
+in-bounds destination byte at or beyond the returned count on success.
+EOF permits an empty changed prefix. The existing Linux suffix-store
+counterexample is reported only when this model admits its short result and
+preserves the affected byte. The bounded test compares the shipped read
+and write entries with an independent byte-by-byte oracle and checks
+missing registry evidence. The source projection still needs provider
+resolution and composition with these facts in unified verification.
+
 The remaining steps include deriving the same call sites from the resolved
 SPG in the typed Verification IR, borrow lifetimes and extent evidence,
 verified outcome and frame composition, native lowering, and cold
