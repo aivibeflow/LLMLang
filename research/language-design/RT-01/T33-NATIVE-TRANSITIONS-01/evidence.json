@@ -1,0 +1,93 @@
+{
+  "python": "3.12.14",
+  "kernel": "6.18.64",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "sources": {
+    "run.py": "661d498656bc1d6f80d9f45f940a99ce5df87055aa6d46b2c616836c139d1fb9",
+    "step.llmlang": "6dfc639d24325ed57388b60c13c86615badb94b88ee8f96135646487c5146ef9",
+    "oracle.py": "6d6b1eccde7a862b241b3bc411e9d6226ea8afa7fa396554d05c2c40ca70d463",
+    "evidence.json": "5443fde140d3aed9afe12901d399785e3a3d5bd8916a891923cdd9b3dbac4d68"
+  },
+  "native": {
+    "impl_hashes": {
+      "step": "9052563b055df7c4b041887a0c97c67b8f1b9dc35c956897ec347e1a54316975",
+      "lost_wake": "2cb2f120e11e625d209f58e07018a9b419314e25ec731c889b18f7773f8529e9",
+      "early_publish": "056f4d569b00cf6ddf560d0bdcc2fc3e1cc9225b24fe8a9ae1bb6b019a49025a"
+    },
+    "toolchain_verification": "NO_OBLIGATIONS",
+    "source_sha256": {
+      "step": "838446ff14f1cd6dd424cdef2add94a6a3539c93e8addb30a8dd1220fbb2b15d",
+      "lost_wake": "a51143c96b287daec32c947d83c6293917465bae223772ff8f1df51c66aeee5c",
+      "early_publish": "2dc93b81f2a47439c3e6a1cc6d9c802ae780ab05bf10c0a689895c201de1a4b2"
+    }
+  },
+  "artifacts": {
+    "0": "140f8e363ae90d6c48eb28844ffda1872f8808420e38a7874061508ce4d6b4f9",
+    "3": "d6a04c86e8a4c4259840cbfdf9f7822022d8894bffa81439573c99ff7b7a58fc"
+  },
+  "check": {
+    "states": 10152,
+    "requests_per_state": 152,
+    "checks_per_optimization": 1543104,
+    "response_counts": {
+      "admit/0": 20068,
+      "admit/1": 236,
+      "arm/0": 160360,
+      "arm/1": 2072,
+      "body_exit/0": 485520,
+      "body_exit/1": 1776,
+      "cancel/0": 236,
+      "cancel/1": 1932,
+      "cancel/3": 18136,
+      "cleanup/0": 480192,
+      "cleanup/1": 7104,
+      "dispatch/0": 13024,
+      "dispatch/1": 2960,
+      "dispatch/2": 4320,
+      "park/0": 157696,
+      "park/1": 4736,
+      "poll/0": 236,
+      "poll/4": 17236,
+      "poll/5": 1888,
+      "poll/6": 944,
+      "wake/0": 1888,
+      "wake/1": 4020,
+      "wake/3": 156524
+    },
+    "trace_sha256": "8562ecdd9ba68843b009331a4682fe6c2200a1511a818421fdfa199ee278248c",
+    "mutant_differing_cases": {
+      "lost_wake": 2368,
+      "early_publish": 3552
+    },
+    "first_mutant_differences": {
+      "lost_wake": {
+        "args": [
+          4697,
+          4,
+          0,
+          1,
+          0,
+          1,
+          1,
+          0
+        ],
+        "expected": 53961,
+        "actual": 37579
+      },
+      "early_publish": {
+        "args": [
+          32858,
+          7,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1
+        ],
+        "expected": 262864,
+        "actual": 262681
+      }
+    }
+  }
+}

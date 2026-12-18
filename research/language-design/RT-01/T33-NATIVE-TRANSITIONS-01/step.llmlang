@@ -1,0 +1,96 @@
+{
+    if operation < 0 || operation > 8 || task < 0 || task > 1 || worker < 1 || worker > 2 {
+        return state * 8;
+    }
+    let mut queue = state / 17179869184;
+    let mut index = task;
+    if operation == 1 {
+        if state / 16 % 4 == worker || state / 2097152 % 4 == worker {
+            return state * 8;
+        }
+        if queue == 0 { return state * 8 + 2; }
+        if queue == 1 || queue == 3 { index = 0; } else { index = 1; }
+    }
+    let mut lane = 1;
+    if index == 1 { lane = 131072; }
+    let old = state / lane % 131072;
+    let mut phase = old % 4;
+    let mut location = old / 4 % 4;
+    let mut owner = old / 16 % 4;
+    let mut claims = old / 64 % 4;
+    let mut cancelled = old / 256 % 2;
+    let mut generation = old / 512 % 4;
+    let mut pending = old / 2048 % 2;
+    let mut waited = old / 4096 % 4;
+    let mut cleaned = old / 16384 % 2;
+    let mut outcome = old / 32768 % 4;
+    let mut enqueue = 0;
+    if operation == 8 {
+        if phase == 3 { return state * 8 + 4 + outcome; }
+        if phase != 0 { return state * 8 + 4; }
+        return state * 8;
+    }
+    if operation == 0 {
+        if phase != 0 { return state * 8; }
+        phase = 1; location = 1; enqueue = 1;
+    } else if operation == 1 {
+        if queue == 3 { queue = 2; }
+        else if queue == 4 { queue = 1; }
+        else { queue = 0; }
+        owner = worker; claims += 1; location = 2;
+        if phase == 1 && cancelled == 1 { phase = 2; outcome = 2; }
+    } else if operation == 2 {
+        if phase == 0 { return state * 8; }
+        if phase != 1 || cancelled == 1 { return state * 8 + 3; }
+        cancelled = 1;
+        if location == 3 { location = 1; generation = 0; enqueue = 1; }
+    } else if operation == 4 {
+        if phase == 0 { return state * 8; }
+        if ready == 0 || generation == 0 || generation != wait || pending == 1 {
+            return state * 8 + 3;
+        }
+        if location == 2 {
+            pending = 1;
+        } else if location == 3 {
+            location = 1; generation = 0; enqueue = 1;
+        } else { return state * 8 + 3; }
+    } else {
+        if location != 2 || owner != worker || claims != right { return state * 8; }
+        if operation == 5 {
+            if generation == 0 { return state * 8; }
+            owner = 0;
+            if pending == 1 || (phase == 1 && cancelled == 1) {
+                location = 1; generation = 0; pending = 0; enqueue = 1;
+            } else { location = 3; }
+        } else {
+            if generation != 0 { return state * 8; }
+            if operation == 3 {
+                if phase == 1 && cancelled == 0 && waited % 2 == 0 {
+                    generation = 1; waited += 1;
+                } else if phase == 2 && cleaned == 0 && waited < 2 {
+                    generation = 2; waited += 2;
+                } else { return state * 8; }
+            } else if operation == 6 {
+                if phase != 1 || (choice != 1 && !(choice == 2 && cancelled == 1)) {
+                    return state * 8;
+                }
+                phase = 2; outcome = choice;
+            } else {
+                if phase != 2 { return state * 8; }
+                if choice == 0 && cleaned == 0 { cleaned = 1; }
+                else if choice == 1 && cleaned == 1 {
+                    phase = 3; location = 0; owner = 0;
+                } else { return state * 8; }
+            }
+        }
+    }
+    if enqueue == 1 {
+        if queue == 0 { queue = index + 1; }
+        else if queue == 1 { queue = 3; }
+        else { queue = 4; }
+    }
+    let packed = phase + location * 4 + owner * 16 + claims * 64 + cancelled * 256
+        + generation * 512 + pending * 2048 + waited * 4096 + cleaned * 16384 + outcome * 32768;
+    let updated = state % 17179869184 + (packed - old) * lane + queue * 17179869184;
+    return updated * 8 + 1;
+}
