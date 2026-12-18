@@ -6,6 +6,7 @@ This direction groups related research studies without changing their RT identif
 
 ## Browse by topic
 
+- [RT-19 macOS recovery and publication replay](RT-19/RT-19-DARWIN-RECOVERY-REPLAY-2026-12-18.md) checks local SQLite/Git process recovery and generation schedules.
 - [Build, cache and bootstrap](build-and-bootstrap/README.md) · RT-11, RT-21
 - [Git, worktrees and semantic storage](git-and-storage/README.md) · RT-15, RT-22, RT-23, RT-24, RT-27
 - [Toolchain API, diagnostics and agent workflows](api-and-workflows/README.md) · RT-14, RT-17, RT-19, RT-20
