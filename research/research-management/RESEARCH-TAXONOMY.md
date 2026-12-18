@@ -110,6 +110,8 @@ RT-11 tests metadata reuse against exact ELF load, artifact and native self-insp
 RT-11 checks typed build input/output roles and exact independent test and proof evidence requests. [Typed action receipts](../toolchain-and-collaboration/RT-11/RT-11-TYPED-ACTION-RECEIPTS-2026-11-25.md)
 RT-11 compares exact startup ELF mappings and ordered lookup prefixes with native action-cache eligibility. [Native runtime closure](../toolchain-and-collaboration/RT-11/RT-11-NATIVE-RUNTIME-CLOSURE-2026-11-25.md)
 RT-11 compares optional cache delivery for five result families with exact package identity, selective read metrics and offline controls. [Package cache delivery](../toolchain-and-collaboration/RT-11/RT-11-PACKAGE-CACHE-DELIVERY-2026-11-25.md)
+RT-01 compares typed and handwritten Outlines scalar constraints against a separate JSON reader and actual Toolchain admission. [Outlines scalar replay](../language-design/RT-01/RT-01-OUTLINES-SCALAR-REPLAY.md)
+
 RT-11 tests authenticated merge, byte-exact artifact admission, and independent native rebuilds. [Signed cache admission](../toolchain-and-collaboration/RT-11/RT-11-SIGNED-REBUILD-ADMISSION-2026-11-25.md)
 RT-11 replays persistent cache promotion, offline restart, provenance-preserving fallback, and transactional artifact lifetime. [Persistent cache layers](../toolchain-and-collaboration/RT-11/RT-11-PERSISTENT-LAYERED-CACHE-2026-11-25.md)
 RT-11 checks directional C/Rust compatibility at exact action, closure, input and observation scope. [Cross-language closure receipts](../toolchain-and-collaboration/RT-11/RT-11-CROSS-LANGUAGE-RECEIPTS-2026-11-25.md)

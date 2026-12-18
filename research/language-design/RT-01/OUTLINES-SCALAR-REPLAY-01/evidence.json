@@ -1,0 +1,3357 @@
+{
+  "python": "3.12.14",
+  "packages": {
+    "outlines": "1.3.3",
+    "outlines-core": "0.2.14",
+    "pydantic": "2.12.5",
+    "pydantic-core": "2.41.5"
+  },
+  "source_sha256": {
+    "edit.schema.json": "b745373318c3f039d722cd5e29c0fc481bf5851710ad0a97c2c19391f1c57627",
+    "evidence.json": "7fab453e55720bb02ea44fc415f550e009dc6c92476cadbe96abe41d983278bc",
+    "run.py": "b150c8199de264825b7362230bffbded241f633071833a15d92bf5c6666b2d33"
+  },
+  "stop": 128,
+  "schemas": {
+    "handwritten": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "enum": [
+            "replace_body"
+          ]
+        },
+        "expected_revision": {
+          "enum": [
+            "r0",
+            "r1"
+          ]
+        },
+        "body": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "op",
+        "expected_revision",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "model": {
+      "additionalProperties": false,
+      "description": "A closed scalar reply shape for use as an Outlines output constraint.",
+      "properties": {
+        "op": {
+          "const": "replace_body",
+          "title": "Op",
+          "type": "string"
+        },
+        "expected_revision": {
+          "enum": [
+            "r0",
+            "r1"
+          ],
+          "title": "Expected Revision",
+          "type": "string"
+        },
+        "body": {
+          "title": "Body",
+          "type": "string"
+        }
+      },
+      "required": [
+        "op",
+        "expected_revision",
+        "body"
+      ],
+      "title": "ScalarEdit",
+      "type": "object"
+    }
+  },
+  "regex_sha256": {
+    "handwritten": "04925ccd6d86d075c31082481c34282a3917cfea6fbf3b9a063f75e084d6452b",
+    "model": "f9968f1d9fb228fcf8115c90676e337c25e7b03cd4befc8259815851f012b09a"
+  },
+  "by_family": {
+    "handwritten": {
+      "field_order": {
+        "same_accept": 4,
+        "extra_reject": 44
+      },
+      "escapes": {
+        "extra_reject": 5,
+        "same_accept": 1
+      },
+      "suffix": {
+        "extra_reject": 3,
+        "same_reject": 3
+      },
+      "truncated": {
+        "same_reject": 70
+      },
+      "delete": {
+        "same_reject": 56,
+        "same_accept": 14
+      },
+      "replace": {
+        "same_reject": 56,
+        "same_accept": 14
+      },
+      "insert": {
+        "same_reject": 56,
+        "same_accept": 15
+      },
+      "schema_controls": {
+        "same_reject": 9
+      }
+    },
+    "model": {
+      "field_order": {
+        "same_accept": 4,
+        "extra_reject": 44
+      },
+      "escapes": {
+        "extra_reject": 5,
+        "same_accept": 1
+      },
+      "suffix": {
+        "extra_reject": 3,
+        "same_reject": 3
+      },
+      "truncated": {
+        "same_reject": 70
+      },
+      "delete": {
+        "same_reject": 56,
+        "same_accept": 14
+      },
+      "replace": {
+        "same_reject": 56,
+        "same_accept": 14
+      },
+      "insert": {
+        "same_reject": 56,
+        "same_accept": 15
+      },
+      "schema_controls": {
+        "same_reject": 9
+      }
+    },
+    "typed_parser": {
+      "field_order": {
+        "same_accept": 48
+      },
+      "escapes": {
+        "same_accept": 6
+      },
+      "suffix": {
+        "same_accept": 3,
+        "same_reject": 3
+      },
+      "truncated": {
+        "same_reject": 70
+      },
+      "delete": {
+        "same_reject": 56,
+        "same_accept": 14
+      },
+      "replace": {
+        "same_reject": 56,
+        "same_accept": 14
+      },
+      "insert": {
+        "same_reject": 56,
+        "same_accept": 15
+      },
+      "schema_controls": {
+        "same_reject": 8,
+        "extra_accept": 1
+      }
+    },
+    "archived_xgrammar": {
+      "field_order": {
+        "same_accept": 8,
+        "extra_reject": 40
+      },
+      "escapes": {
+        "extra_reject": 3,
+        "same_accept": 3
+      },
+      "suffix": {
+        "extra_reject": 3,
+        "same_reject": 3
+      },
+      "truncated": {
+        "same_reject": 70
+      },
+      "delete": {
+        "same_reject": 56,
+        "same_accept": 14
+      },
+      "replace": {
+        "same_reject": 56,
+        "same_accept": 14
+      },
+      "insert": {
+        "same_reject": 56,
+        "same_accept": 15
+      },
+      "schema_controls": {
+        "same_reject": 9
+      }
+    }
+  },
+  "records": [
+    {
+      "family": "field_order",
+      "payload": "{\"op\": \"replace_body\", \"expected_revision\": \"r0\", \"body\": \"{ return 42; }\"}",
+      "reference": true,
+      "handwritten": true,
+      "model": true,
+      "typed_parser": true,
+      "archived_xgrammar": true
+    },
+    {
+      "family": "field_order",
+      "payload": "{\n  \"op\": \"replace_body\",\n  \"expected_revision\": \"r0\",\n  \"body\": \"{ return 42; }\"\n}",
+      "reference": true,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": true,
+      "archived_xgrammar": true
+    },
+    {
+      "family": "field_order",
+      "payload": "{\"op\": \"replace_body\", \"expected_revision\": \"r0\", \"body\": \"{ return 41; }\"}",
+      "reference": true,
+      "handwritten": true,
+      "model": true,
+      "typed_parser": true,
+      "archived_xgrammar": true
+    },
+    {
+      "family": "field_order",
+      "payload": "{\n  \"op\": \"replace_body\",\n  \"expected_revision\": \"r0\",\n  \"body\": \"{ return 41; }\"\n}",
+      "reference": true,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": true,
+      "archived_xgrammar": true
+    },
+    {
+      "family": "field_order",
+      "payload": "{\"op\": \"replace_body\", \"expected_revision\": \"r1\", \"body\": \"{ return 42; }\"}",
+      "reference": true,
+      "handwritten": true,
+      "model": true,
+      "typed_parser": true,
+      "archived_xgrammar": true
+    },
+    {
+      "family": "field_order",
+      "payload": "{\n  \"op\": \"replace_body\",\n  \"expected_revision\": \"r1\",\n  \"body\": \"{ return 42; }\"\n}",
+      "reference": true,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": true,
+      "archived_xgrammar": true
+    },
+    {
+      "family": "field_order",
+      "payload": "{\"op\": \"replace_body\", \"expected_revision\": \"r1\", \"body\": \"{ return 41; }\"}",
+      "reference": true,
+      "handwritten": true,
+      "model": true,
+      "typed_parser": true,
+      "archived_xgrammar": true
+    },
+    {
+      "family": "field_order",
+      "payload": "{\n  \"op\": \"replace_body\",\n  \"expected_revision\": \"r1\",\n  \"body\": \"{ return 41; }\"\n}",
+      "reference": true,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": true,
+      "archived_xgrammar": true
+    },
+    {
+      "family": "field_order",
+      "payload": "{\"op\": \"replace_body\", \"body\": \"{ return 42; }\", \"expected_revision\": \"r0\"}",
+      "reference": true,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": true,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "field_order",
+      "payload": "{\n  \"op\": \"replace_body\",\n  \"body\": \"{ return 42; }\",\n  \"expected_revision\": \"r0\"\n}",
+      "reference": true,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": true,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "field_order",
+      "payload": "{\"op\": \"replace_body\", \"body\": \"{ return 41; }\", \"expected_revision\": \"r0\"}",
+      "reference": true,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": true,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "field_order",
+      "payload": "{\n  \"op\": \"replace_body\",\n  \"body\": \"{ return 41; }\",\n  \"expected_revision\": \"r0\"\n}",
+      "reference": true,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": true,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "field_order",
+      "payload": "{\"op\": \"replace_body\", \"body\": \"{ return 42; }\", \"expected_revision\": \"r1\"}",
+      "reference": true,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": true,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "field_order",
+      "payload": "{\n  \"op\": \"replace_body\",\n  \"body\": \"{ return 42; }\",\n  \"expected_revision\": \"r1\"\n}",
+      "reference": true,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": true,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "field_order",
+      "payload": "{\"op\": \"replace_body\", \"body\": \"{ return 41; }\", \"expected_revision\": \"r1\"}",
+      "reference": true,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": true,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "field_order",
+      "payload": "{\n  \"op\": \"replace_body\",\n  \"body\": \"{ return 41; }\",\n  \"expected_revision\": \"r1\"\n}",
+      "reference": true,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": true,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "field_order",
+      "payload": "{\"expected_revision\": \"r0\", \"op\": \"replace_body\", \"body\": \"{ return 42; }\"}",
+      "reference": true,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": true,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "field_order",
+      "payload": "{\n  \"expected_revision\": \"r0\",\n  \"op\": \"replace_body\",\n  \"body\": \"{ return 42; }\"\n}",
+      "reference": true,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": true,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "field_order",
+      "payload": "{\"expected_revision\": \"r0\", \"op\": \"replace_body\", \"body\": \"{ return 41; }\"}",
+      "reference": true,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": true,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "field_order",
+      "payload": "{\n  \"expected_revision\": \"r0\",\n  \"op\": \"replace_body\",\n  \"body\": \"{ return 41; }\"\n}",
+      "reference": true,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": true,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "field_order",
+      "payload": "{\"expected_revision\": \"r1\", \"op\": \"replace_body\", \"body\": \"{ return 42; }\"}",
+      "reference": true,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": true,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "field_order",
+      "payload": "{\n  \"expected_revision\": \"r1\",\n  \"op\": \"replace_body\",\n  \"body\": \"{ return 42; }\"\n}",
+      "reference": true,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": true,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "field_order",
+      "payload": "{\"expected_revision\": \"r1\", \"op\": \"replace_body\", \"body\": \"{ return 41; }\"}",
+      "reference": true,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": true,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "field_order",
+      "payload": "{\n  \"expected_revision\": \"r1\",\n  \"op\": \"replace_body\",\n  \"body\": \"{ return 41; }\"\n}",
+      "reference": true,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": true,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "field_order",
+      "payload": "{\"expected_revision\": \"r0\", \"body\": \"{ return 42; }\", \"op\": \"replace_body\"}",
+      "reference": true,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": true,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "field_order",
+      "payload": "{\n  \"expected_revision\": \"r0\",\n  \"body\": \"{ return 42; }\",\n  \"op\": \"replace_body\"\n}",
+      "reference": true,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": true,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "field_order",
+      "payload": "{\"expected_revision\": \"r0\", \"body\": \"{ return 41; }\", \"op\": \"replace_body\"}",
+      "reference": true,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": true,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "field_order",
+      "payload": "{\n  \"expected_revision\": \"r0\",\n  \"body\": \"{ return 41; }\",\n  \"op\": \"replace_body\"\n}",
+      "reference": true,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": true,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "field_order",
+      "payload": "{\"expected_revision\": \"r1\", \"body\": \"{ return 42; }\", \"op\": \"replace_body\"}",
+      "reference": true,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": true,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "field_order",
+      "payload": "{\n  \"expected_revision\": \"r1\",\n  \"body\": \"{ return 42; }\",\n  \"op\": \"replace_body\"\n}",
+      "reference": true,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": true,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "field_order",
+      "payload": "{\"expected_revision\": \"r1\", \"body\": \"{ return 41; }\", \"op\": \"replace_body\"}",
+      "reference": true,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": true,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "field_order",
+      "payload": "{\n  \"expected_revision\": \"r1\",\n  \"body\": \"{ return 41; }\",\n  \"op\": \"replace_body\"\n}",
+      "reference": true,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": true,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "field_order",
+      "payload": "{\"body\": \"{ return 42; }\", \"op\": \"replace_body\", \"expected_revision\": \"r0\"}",
+      "reference": true,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": true,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "field_order",
+      "payload": "{\n  \"body\": \"{ return 42; }\",\n  \"op\": \"replace_body\",\n  \"expected_revision\": \"r0\"\n}",
+      "reference": true,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": true,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "field_order",
+      "payload": "{\"body\": \"{ return 41; }\", \"op\": \"replace_body\", \"expected_revision\": \"r0\"}",
+      "reference": true,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": true,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "field_order",
+      "payload": "{\n  \"body\": \"{ return 41; }\",\n  \"op\": \"replace_body\",\n  \"expected_revision\": \"r0\"\n}",
+      "reference": true,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": true,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "field_order",
+      "payload": "{\"body\": \"{ return 42; }\", \"op\": \"replace_body\", \"expected_revision\": \"r1\"}",
+      "reference": true,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": true,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "field_order",
+      "payload": "{\n  \"body\": \"{ return 42; }\",\n  \"op\": \"replace_body\",\n  \"expected_revision\": \"r1\"\n}",
+      "reference": true,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": true,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "field_order",
+      "payload": "{\"body\": \"{ return 41; }\", \"op\": \"replace_body\", \"expected_revision\": \"r1\"}",
+      "reference": true,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": true,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "field_order",
+      "payload": "{\n  \"body\": \"{ return 41; }\",\n  \"op\": \"replace_body\",\n  \"expected_revision\": \"r1\"\n}",
+      "reference": true,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": true,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "field_order",
+      "payload": "{\"body\": \"{ return 42; }\", \"expected_revision\": \"r0\", \"op\": \"replace_body\"}",
+      "reference": true,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": true,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "field_order",
+      "payload": "{\n  \"body\": \"{ return 42; }\",\n  \"expected_revision\": \"r0\",\n  \"op\": \"replace_body\"\n}",
+      "reference": true,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": true,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "field_order",
+      "payload": "{\"body\": \"{ return 41; }\", \"expected_revision\": \"r0\", \"op\": \"replace_body\"}",
+      "reference": true,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": true,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "field_order",
+      "payload": "{\n  \"body\": \"{ return 41; }\",\n  \"expected_revision\": \"r0\",\n  \"op\": \"replace_body\"\n}",
+      "reference": true,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": true,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "field_order",
+      "payload": "{\"body\": \"{ return 42; }\", \"expected_revision\": \"r1\", \"op\": \"replace_body\"}",
+      "reference": true,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": true,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "field_order",
+      "payload": "{\n  \"body\": \"{ return 42; }\",\n  \"expected_revision\": \"r1\",\n  \"op\": \"replace_body\"\n}",
+      "reference": true,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": true,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "field_order",
+      "payload": "{\"body\": \"{ return 41; }\", \"expected_revision\": \"r1\", \"op\": \"replace_body\"}",
+      "reference": true,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": true,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "field_order",
+      "payload": "{\n  \"body\": \"{ return 41; }\",\n  \"expected_revision\": \"r1\",\n  \"op\": \"replace_body\"\n}",
+      "reference": true,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": true,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "escapes",
+      "payload": "{\"\\u006fp\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": true,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": true,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "escapes",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r\\u0031\",\"body\":\"{ return 42; }\"}",
+      "reference": true,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": true,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "escapes",
+      "payload": "{\"op\":\"replace_\\u0062ody\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": true,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": true,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "escapes",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 4\\u0032; }\"}",
+      "reference": true,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": true,
+      "archived_xgrammar": true
+    },
+    {
+      "family": "escapes",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return \\u2603; }\"}",
+      "reference": true,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": true,
+      "archived_xgrammar": true
+    },
+    {
+      "family": "escapes",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return \\n42; }\"}",
+      "reference": true,
+      "handwritten": true,
+      "model": true,
+      "typed_parser": true,
+      "archived_xgrammar": true
+    },
+    {
+      "family": "suffix",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"} ",
+      "reference": true,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": true,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "suffix",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}\r\n",
+      "reference": true,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": true,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "suffix",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}\t",
+      "reference": true,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": true,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "suffix",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"} extra",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "suffix",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}{}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "suffix",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"},",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "!\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "{",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "{!op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"p\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "{\"!p\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"o",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"o\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "{\"o!\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op:\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op!:\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\"",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\"\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\"!\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":!replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"eplace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"!eplace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"r",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"rplace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"r!place_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"re",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"relace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"re!lace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"rep",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"repace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"rep!ace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"repl",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replce_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"repl!ce_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"repla",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replae_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"repla!e_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replac",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replac_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replac!_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replacebody\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace!body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace_",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replace_ody\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace_!ody\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace_b",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replace_bdy\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace_b!dy\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace_bo",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replace_boy\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace_bo!y\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace_bod",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replace_bod\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace_bod!\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace_body",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replace_body,\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace_body!,\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace_body\"",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replace_body\"\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace_body\"!\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace_body\",",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replace_body\",expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace_body\",!expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace_body\",\"",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replace_body\",\"xpected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace_body\",\"!xpected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace_body\",\"e",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replace_body\",\"epected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace_body\",\"e!pected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace_body\",\"ex",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replace_body\",\"exected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace_body\",\"ex!ected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace_body\",\"exp",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replace_body\",\"expcted_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace_body\",\"exp!cted_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace_body\",\"expe",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replace_body\",\"expeted_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace_body\",\"expe!ted_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace_body\",\"expec",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replace_body\",\"expeced_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace_body\",\"expec!ed_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace_body\",\"expect",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replace_body\",\"expectd_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace_body\",\"expect!d_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace_body\",\"expecte",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replace_body\",\"expecte_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace_body\",\"expecte!_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace_body\",\"expected",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replace_body\",\"expectedrevision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace_body\",\"expected!revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace_body\",\"expected_",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replace_body\",\"expected_evision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace_body\",\"expected_!evision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace_body\",\"expected_r",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replace_body\",\"expected_rvision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace_body\",\"expected_r!vision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace_body\",\"expected_re",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replace_body\",\"expected_reision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace_body\",\"expected_re!ision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace_body\",\"expected_rev",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replace_body\",\"expected_revsion\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace_body\",\"expected_rev!sion\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace_body\",\"expected_revi",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replace_body\",\"expected_reviion\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace_body\",\"expected_revi!ion\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace_body\",\"expected_revis",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replace_body\",\"expected_revison\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace_body\",\"expected_revis!on\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace_body\",\"expected_revisi",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replace_body\",\"expected_revisin\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace_body\",\"expected_revisi!n\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace_body\",\"expected_revisio",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replace_body\",\"expected_revisio\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace_body\",\"expected_revisio!\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision:\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision!:\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\"",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\"\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\"!\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":!r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"!1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r!\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1,\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1!,\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\"",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\"\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\"!\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",!body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"ody\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"!ody\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"b",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"bdy\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"b!dy\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"bo",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"boy\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"bo!y\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"bod",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"bod\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"bod!\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body:\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body!:\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\"",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\"\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\"!\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":!{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\" return 42; }\"}",
+      "reference": true,
+      "handwritten": true,
+      "model": true,
+      "typed_parser": true,
+      "archived_xgrammar": true
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"! return 42; }\"}",
+      "reference": true,
+      "handwritten": true,
+      "model": true,
+      "typed_parser": true,
+      "archived_xgrammar": true
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{return 42; }\"}",
+      "reference": true,
+      "handwritten": true,
+      "model": true,
+      "typed_parser": true,
+      "archived_xgrammar": true
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{!return 42; }\"}",
+      "reference": true,
+      "handwritten": true,
+      "model": true,
+      "typed_parser": true,
+      "archived_xgrammar": true
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ ",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ eturn 42; }\"}",
+      "reference": true,
+      "handwritten": true,
+      "model": true,
+      "typed_parser": true,
+      "archived_xgrammar": true
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ !eturn 42; }\"}",
+      "reference": true,
+      "handwritten": true,
+      "model": true,
+      "typed_parser": true,
+      "archived_xgrammar": true
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ r",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ rturn 42; }\"}",
+      "reference": true,
+      "handwritten": true,
+      "model": true,
+      "typed_parser": true,
+      "archived_xgrammar": true
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ r!turn 42; }\"}",
+      "reference": true,
+      "handwritten": true,
+      "model": true,
+      "typed_parser": true,
+      "archived_xgrammar": true
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ re",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ reurn 42; }\"}",
+      "reference": true,
+      "handwritten": true,
+      "model": true,
+      "typed_parser": true,
+      "archived_xgrammar": true
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ re!urn 42; }\"}",
+      "reference": true,
+      "handwritten": true,
+      "model": true,
+      "typed_parser": true,
+      "archived_xgrammar": true
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ ret",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ retrn 42; }\"}",
+      "reference": true,
+      "handwritten": true,
+      "model": true,
+      "typed_parser": true,
+      "archived_xgrammar": true
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ ret!rn 42; }\"}",
+      "reference": true,
+      "handwritten": true,
+      "model": true,
+      "typed_parser": true,
+      "archived_xgrammar": true
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ retu",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ retun 42; }\"}",
+      "reference": true,
+      "handwritten": true,
+      "model": true,
+      "typed_parser": true,
+      "archived_xgrammar": true
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ retu!n 42; }\"}",
+      "reference": true,
+      "handwritten": true,
+      "model": true,
+      "typed_parser": true,
+      "archived_xgrammar": true
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ retur",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ retur 42; }\"}",
+      "reference": true,
+      "handwritten": true,
+      "model": true,
+      "typed_parser": true,
+      "archived_xgrammar": true
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ retur! 42; }\"}",
+      "reference": true,
+      "handwritten": true,
+      "model": true,
+      "typed_parser": true,
+      "archived_xgrammar": true
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return42; }\"}",
+      "reference": true,
+      "handwritten": true,
+      "model": true,
+      "typed_parser": true,
+      "archived_xgrammar": true
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return!42; }\"}",
+      "reference": true,
+      "handwritten": true,
+      "model": true,
+      "typed_parser": true,
+      "archived_xgrammar": true
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return ",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 2; }\"}",
+      "reference": true,
+      "handwritten": true,
+      "model": true,
+      "typed_parser": true,
+      "archived_xgrammar": true
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return !2; }\"}",
+      "reference": true,
+      "handwritten": true,
+      "model": true,
+      "typed_parser": true,
+      "archived_xgrammar": true
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 4",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 4; }\"}",
+      "reference": true,
+      "handwritten": true,
+      "model": true,
+      "typed_parser": true,
+      "archived_xgrammar": true
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 4!; }\"}",
+      "reference": true,
+      "handwritten": true,
+      "model": true,
+      "typed_parser": true,
+      "archived_xgrammar": true
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42 }\"}",
+      "reference": true,
+      "handwritten": true,
+      "model": true,
+      "typed_parser": true,
+      "archived_xgrammar": true
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42! }\"}",
+      "reference": true,
+      "handwritten": true,
+      "model": true,
+      "typed_parser": true,
+      "archived_xgrammar": true
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42;",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42;}\"}",
+      "reference": true,
+      "handwritten": true,
+      "model": true,
+      "typed_parser": true,
+      "archived_xgrammar": true
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42;!}\"}",
+      "reference": true,
+      "handwritten": true,
+      "model": true,
+      "typed_parser": true,
+      "archived_xgrammar": true
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; ",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; \"}",
+      "reference": true,
+      "handwritten": true,
+      "model": true,
+      "typed_parser": true,
+      "archived_xgrammar": true
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; !\"}",
+      "reference": true,
+      "handwritten": true,
+      "model": true,
+      "typed_parser": true,
+      "archived_xgrammar": true
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }!}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "truncated",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "delete",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "replace",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"!",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": ",{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": "{,\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": "{\",op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": "{\"o,p\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op,\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\",:\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":,\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\",replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"r,eplace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"re,place_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"rep,lace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"repl,ace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"repla,ce_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replac,e_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace,_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_,body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_b,ody\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_bo,dy\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_bod,y\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_body,\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_body\",,\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_body\",,\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_body\",\",expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_body\",\"e,xpected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_body\",\"ex,pected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_body\",\"exp,ected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_body\",\"expe,cted_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_body\",\"expec,ted_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_body\",\"expect,ed_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_body\",\"expecte,d_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_body\",\"expected,_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_body\",\"expected_,revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_body\",\"expected_r,evision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_body\",\"expected_re,vision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_body\",\"expected_rev,ision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_body\",\"expected_revi,sion\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_body\",\"expected_revis,ion\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_body\",\"expected_revisi,on\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_body\",\"expected_revisio,n\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision,\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\",:\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":,\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\",r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r,1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1,\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",,\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",,\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\",body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"b,ody\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"bo,dy\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"bod,y\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body,\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\",:\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":,\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\",{ return 42; }\"}",
+      "reference": true,
+      "handwritten": true,
+      "model": true,
+      "typed_parser": true,
+      "archived_xgrammar": true
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{, return 42; }\"}",
+      "reference": true,
+      "handwritten": true,
+      "model": true,
+      "typed_parser": true,
+      "archived_xgrammar": true
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ ,return 42; }\"}",
+      "reference": true,
+      "handwritten": true,
+      "model": true,
+      "typed_parser": true,
+      "archived_xgrammar": true
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ r,eturn 42; }\"}",
+      "reference": true,
+      "handwritten": true,
+      "model": true,
+      "typed_parser": true,
+      "archived_xgrammar": true
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ re,turn 42; }\"}",
+      "reference": true,
+      "handwritten": true,
+      "model": true,
+      "typed_parser": true,
+      "archived_xgrammar": true
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ ret,urn 42; }\"}",
+      "reference": true,
+      "handwritten": true,
+      "model": true,
+      "typed_parser": true,
+      "archived_xgrammar": true
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ retu,rn 42; }\"}",
+      "reference": true,
+      "handwritten": true,
+      "model": true,
+      "typed_parser": true,
+      "archived_xgrammar": true
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ retur,n 42; }\"}",
+      "reference": true,
+      "handwritten": true,
+      "model": true,
+      "typed_parser": true,
+      "archived_xgrammar": true
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return, 42; }\"}",
+      "reference": true,
+      "handwritten": true,
+      "model": true,
+      "typed_parser": true,
+      "archived_xgrammar": true
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return ,42; }\"}",
+      "reference": true,
+      "handwritten": true,
+      "model": true,
+      "typed_parser": true,
+      "archived_xgrammar": true
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 4,2; }\"}",
+      "reference": true,
+      "handwritten": true,
+      "model": true,
+      "typed_parser": true,
+      "archived_xgrammar": true
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42,; }\"}",
+      "reference": true,
+      "handwritten": true,
+      "model": true,
+      "typed_parser": true,
+      "archived_xgrammar": true
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42;, }\"}",
+      "reference": true,
+      "handwritten": true,
+      "model": true,
+      "typed_parser": true,
+      "archived_xgrammar": true
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; ,}\"}",
+      "reference": true,
+      "handwritten": true,
+      "model": true,
+      "typed_parser": true,
+      "archived_xgrammar": true
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; },\"}",
+      "reference": true,
+      "handwritten": true,
+      "model": true,
+      "typed_parser": true,
+      "archived_xgrammar": true
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\",}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "insert",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"},",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "schema_controls",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r2\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "schema_controls",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":1,\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "schema_controls",
+      "payload": "{\"op\":\"update_contract\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "schema_controls",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"unknown\":\"{ return 42; }\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "schema_controls",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\",\"op\":\"replace_body\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": true,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "schema_controls",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\",\"extra\":false}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "schema_controls",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":null}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "schema_controls",
+      "payload": "{\"op\":\"replace_body\",\"body\":\"\"}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    },
+    {
+      "family": "schema_controls",
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":[]}",
+      "reference": false,
+      "handwritten": false,
+      "model": false,
+      "typed_parser": false,
+      "archived_xgrammar": false
+    }
+  ]
+}

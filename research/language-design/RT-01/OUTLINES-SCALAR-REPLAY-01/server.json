@@ -1,0 +1,26 @@
+{
+  "baseline": "75dbc5799c6b82d2e81448c49f9605ce4f098fde",
+  "source_sha256": {
+    "shared_replay": "afb7c091d35837692ca808cbbc16e4c11a67ad79e8dcad06fec2ab5f182e0fb6",
+    "input_ledger": "2ee659809b26551a19d0a276f39e202bf7999eff4bc8c508b237c44457701aca",
+    "runner": "9ab5698e0fb5ebfe1b23d03ce531acbf90b38c124b44ceecfcb7dba0092f7f5b",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9"
+  },
+  "observations": {
+    "valid": {
+      "payload": "{\"op\": \"replace_body\", \"expected_revision\": \"r1\", \"body\": \"{ return 42; }\"}",
+      "edit": "accepted",
+      "commit": "published"
+    },
+    "wrong": {
+      "payload": "{\"op\": \"replace_body\", \"expected_revision\": \"r1\", \"body\": \"{ return 41; }\"}",
+      "edit": "accepted",
+      "commit": "VerificationFailed"
+    },
+    "stale": {
+      "payload": "{\"op\": \"replace_body\", \"expected_revision\": \"r0\", \"body\": \"{ return 42; }\"}",
+      "edit": "StaleRevision",
+      "commit": null
+    }
+  }
+}
