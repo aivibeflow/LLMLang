@@ -50,6 +50,10 @@ All six forms and ten domains have at least one labeled seed, but label presence
 
 Still required: actual concurrency history linearizability, weak-memory litmus tests, distributed partitions/crash recovery and consensus, unbounded progress and fairness, dependent typing and memory ownership, IEEE semantics, randomized algorithms with explicit distributions, resource growth, incompatible contracts, stale evidence, unsupported/unknown/error and backend conflict controls (coordinate #395 and #397). Add cases only where they discriminate new failures.
 
+## Native VCG review extension (planned)
+
+For the [native cohort](../RT-33/NATIVE-VCG-RESEARCH.md#paired-benchmark-requirements), reviewers independently derive expected obligations and source counterexamples; challenge completeness, incorrect encodings and proof/cache binding. Backend agreement is not an independent correctness oracle. Require scope-compatible parity or stronger evidence before legacy cutover and a clean core CI run without managed runtime dependencies. This adds future acceptance criteria without changing past review records.
+
 ## Independent review gate
 
 A reviewer not authoring the candidate/oracle must record exact case revision and content hash, reviewer identity, review date, separately derived oracle or proof, positive/negative witness replay, scope/assumptions review, equivalent allowed solutions, discrepancies and adjudication. Use a second reviewer to resolve conflicts. A status may become reviewed only after that evidence is committed; preserve older revisions. Hold-out cases must be privately curated and frozen before experiments, with family separation from public examples. Do not call the public seed held-out or claim training contamination is absent.

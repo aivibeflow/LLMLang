@@ -44,6 +44,10 @@ Do not assume a candidate backend is eligible merely because it is listed.
 
 Describe the source-to-backend relation that must be justified, the trusted computing base, evidence format, and assumptions that remain trusted.
 
+### Native VCG comparison fields
+
+Pin VIR/VCG and canonical formula identities, exact source mapping, independent expected obligation ledger (including omissions and mutations), adapter/query identity and polarity, assumptions and provider closure, evidence policy and checker/parser versions. Record direct native and optional external routes separately, independently validate counterexamples and checked certificates, and state whether the core path was run without .NET/JVM/Boogie/Why3. See [native VCG protocol](NATIVE-VCG-RESEARCH.md#paired-benchmark-requirements).
+
 ## 8. Expected result and aggregation
 
 Specify expected per-obligation statuses (proven, disproven, unknown, unsupported, error), conditionality, boundedness, and the only valid overall aggregation.

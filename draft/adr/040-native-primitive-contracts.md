@@ -117,7 +117,7 @@ changes to the input layout or serialization require a distinct versioned
 domain and replay tests. An edit to the contents of a listed file simply
 changes the digest.
 
-Boogie does not consume these assumptions as axioms. The floating-point
+The legacy Boogie route does not consume these assumptions as axioms. The native VCG under [ADR-082](082-native-verification-ir-and-vcg.md) must preserve this trust boundary; explicitly modeled premises remain tracked and cannot silently discharge native conformance. The floating-point
 verifier can use a matched registry entry with an empty `requires` and
 `effects` and a single `floating_square_root` or supported floating
 `source_operation` outcome to model a call to that exact wrapper.

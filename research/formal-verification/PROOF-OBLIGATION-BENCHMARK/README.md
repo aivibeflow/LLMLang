@@ -68,6 +68,10 @@ See [recursive and higher-order contract generator](RECURSIVE-GENERATOR.md) for 
 
 [Case schema](case.schema.json), [taxonomy](taxonomy.json), [experiment protocol](EXPERIMENT-PROTOCOL.md), and [human case template](../RT-33/PROOF-OBLIGATION-BENCHMARK-TEMPLATE.md). Each case has a stable ID/revision, contract, assumptions, scope, obligation IDs/dependencies, variants and independent expected outcomes. Preserve old revisions and change logs before replacing an accepted oracle. The current Python runner checks the v1 finite-seed subset and dependency closure; the JSON schema documents the interchange shape, not a normative Contract IR. New oracle implementations require independent review of contract and mutant, at least one distinguishing counterexample, alternative valid implementations where meaningful, and explicit bound/assumption reporting. Do not silently expand a model's claimed scope.
 
+## Native VCG migration cohort (planned)
+
+Add the required [native VCG evaluation families](../RT-33/NATIVE-VCG-RESEARCH.md#paired-benchmark-requirements) under [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md). Existing corpus counts and results remain scoped historical observations. The new cohort compares native generation and direct SMT against optional Boogie/Why3 with an independent source oracle, exact proof binding, cache invalidation and dependency-free core admission. No new measurements or implemented cases are claimed.
+
 ## Remaining work
 
 - [#394: corpus expansion and independent oracle adjudication](https://github.com/aivibeflow/LLMLang/issues/394).
