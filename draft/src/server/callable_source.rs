@@ -1389,15 +1389,16 @@ impl Lower<'_> {
                     BodyType::Scalar(ScalarType::I32)));
             }
         }
-        match expr {
-            Expr::Lit(literal) if self.bootstrap_comparison
-                && expected == Some(&BodyType::Scalar(ScalarType::U64))
-                && literal.attrs.is_empty()
-                && matches!(&literal.lit, Lit::Int(n) if n.suffix().is_empty() && n.base10_digits() == "0") =>
-            {
-                Ok((AuthoredExpression::Integer { ty: ScalarType::U64, value: "0".into() },
-                    BodyType::Scalar(ScalarType::U64)))
+        if self.bootstrap_comparison {
+            if let Some(BodyType::Scalar(ty @ (ScalarType::U64 | ScalarType::Usize))) = expected {
+                if matches!(expr, Expr::Lit(syn::ExprLit { attrs, lit: Lit::Int(number) })
+                    if attrs.is_empty() && number.suffix().is_empty() && number.base10_digits() == "0")
+                {
+                    return Ok((AuthoredExpression::Integer { ty: *ty, value: "0".into() }, BodyType::Scalar(*ty)));
+                }
             }
+        }
+        match expr {
             Expr::Lit(literal) => self.literal(literal),
             Expr::Cast(cast) if self.bootstrap_comparison && cast.attrs.is_empty()
                 && expected == Some(&BodyType::Scalar(ScalarType::I32))

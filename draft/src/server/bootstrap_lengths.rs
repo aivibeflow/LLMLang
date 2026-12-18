@@ -18,13 +18,152 @@ pub(super) const SPAN: &str = "01cca030fe351f004c417ec74325ed53c2699ad6b96271bff
 pub(super) const VARINT: &str = "55e78dd951522e79c08aa5f8cffb519b20e67079b7346fd5585002f7c5ac5086";
 pub(super) const WIRE_FIELD: &str = "49990f8e8880d104d1dbb6e0ab15953b4729c50f6143494ee2b44e049dd89c89";
 pub(super) const WIRE_SPAN: &str = "eb670e00848743aa4ecd7b6b6e7fa7f31833160097b7edbd0c6be3a8d5b88384";
+pub(super) const QUOTED_LENGTH: &str = "51a0864a628730dcc647caf7cbecc8d2d4bebeaa67119b8557897ba8bb276812";
 const SPAN_HASH: &str = "2dd9973a064148e8f110bd9473b04721de3e78a963feee1ead27df1a567752bf";
 const VARINT_HASH: &str = "3b1f315af7d305e2b3051d692b0da3f2c8a2c3265416cca4be5eef1b869cf408";
 const WIRE_FIELD_HASH: &str = "a3d366d94a29ff6cbbb36f109ae80385585758780f89f2377f4679006e34d2b7";
 const WIRE_SPAN_HASH: &str = "0cc1522ae5faa814d34a73b8bff81a742cc1ddac302a0ca1d79c6233e0aa6a5c";
+const QUOTED_LENGTH_HASH: &str = "b29c8e5e4ac36b511d0d59d5c3a464d1afd37f30d7683373dd966f652844f1dd";
 const HEADER_HASH: &str = "09487f7ca1bee673e0825e600d0f1442ed34fab0ef1f36673d50c992410b6ea3";
 const CALL_HASH: &str = "7f861cc056e508575dcc919f9042f834de9cfb71c958c39063d75045b5177548";
 const FIELD_HASH: &str = "04be7ddec148ce3928f8d9b121f36eb0a54b848060818a47c40f9d6de1661fdc";
+
+/// Compare the quoted length scanner reached by the published reader.
+pub(super) fn compare_quoted_length(
+    package: &Package, bootstrap: &Bootstrap, file: &syn::File,
+) -> Result<(String, String)> {
+    check_private(package, bootstrap, framing_projection::OWNER, QUOTED_LENGTH,
+        "(bytes: ByteSlice) -> Usize", 1, 0)?;
+    let name = native::source_symbol(QUOTED_LENGTH);
+    let emitted = framing_projection::emitted(file, name.clone())?;
+    let historical = historical_quoted_length(emitted, name)?;
+    let candidate = source_quoted_length(package, &package.tables["functions"][QUOTED_LENGTH])?;
+    let historical_hash = historical.body_hash().map_err(validation)?;
+    assert_eq!(historical_hash, QUOTED_LENGTH_HASH, "independently encoded quoted length scanner");
+    Ok((historical_hash, candidate.body_hash().map_err(validation)?))
+}
+
+/// Reconstruct the whole emitted scanner with its second short-circuit
+/// condition expressed as a break before the indexed read.
+fn historical_quoted_length(emitted: &syn::ItemFn, name: syn::Ident) -> Result<ScalarBody> {
+    let expected: syn::ItemFn = syn::parse_quote! {
+        fn #name(bytes: &[u8]) -> Usize {
+            let mut length: Usize = 0;
+            while length < <[_]>::len(&(bytes)[..]) && length <= 128 {
+                let byte = bytes[length];
+                if byte == b'"' {
+                    if length == 0 || &bytes[..length] == b"." || &bytes[..length] == b".." {
+                        return 0;
+                    }
+                    return length;
+                }
+                if !(byte >= b'a' && byte <= b'z') && !(byte >= b'A' && byte <= b'Z')
+                    && !(byte >= b'0' && byte <= b'9') && byte != b'.' && byte != b'_' && byte != b'-' {
+                    return 0;
+                }
+                length += 1;
+            }
+            0
+        }
+    };
+    if expected.to_token_stream().to_string() != emitted.to_token_stream().to_string() {
+        return Err(validation(format!("changed quoted length emission: {}", emitted.to_token_stream())));
+    }
+
+    use Comparison::{Equal, GreaterOrEqual, Less, LessOrEqual, NotEqual};
+    let binding = |id| E::Binding { id };
+    let integer = |ty, n: u8| E::Integer { ty, value: n.to_string() };
+    let cmp = |operator, left, right| E::Compare { operator, left: Box::new(left), right: Box::new(right) };
+    let byte = |operator, value| cmp(operator, binding(2), integer(U8, value));
+    let and = |left, right| E::LogicalAnd { left: Box::new(left), right: Box::new(right) };
+    let or = |left, right| E::LogicalOr { left: Box::new(left), right: Box::new(right) };
+    let not = |operand| E::LogicalNot { operand: Box::new(operand) };
+    let guard = |condition, then_branch| S::If { condition, then_branch, else_branch: vec![] };
+    let zero = || S::Return { value: integer(Usize, 0) };
+    let bound = E::SliceLen { operand: Box::new(binding(0)) };
+    let dot = |literal: &[u8]| cmp(Equal, E::RangeSlice {
+        base: Box::new(binding(0)), start: Box::new(integer(Usize, 0)), end: Some(Box::new(binding(1))),
+    }, E::ByteString { length: literal.len() as u64, bytes: literal.to_vec() });
+    let reserved = or(or(cmp(Equal, binding(1), integer(Usize, 0)), dot(b".")), dot(b".."));
+    let outside_range = |first, last| not(and(byte(GreaterOrEqual, first), byte(LessOrEqual, last)));
+    let invalid_byte = [
+        outside_range(b'a', b'z'), outside_range(b'A', b'Z'), outside_range(b'0', b'9'),
+        byte(NotEqual, b'.'), byte(NotEqual, b'_'), byte(NotEqual, b'-'),
+    ].into_iter().reduce(and).expect("nonempty byte predicates");
+    Ok(ScalarBody {
+        callable_form: Default::default(), callable_kind: Default::default(),
+        parameters: vec![BodyType::Sequence { element: Box::new(BodyType::Scalar(U8)), role: BorrowRole::Shared }],
+        result: BodyType::Scalar(Usize),
+        statements: vec![
+            S::Let { id: 1, ty: BodyType::Scalar(Usize), initializer: integer(Usize, 0) },
+            S::While {
+                condition: cmp(Less, binding(1), bound.clone()),
+                measure: LoopMeasure { counter: 1, bound, direction: LoopDirection::IncrementToBound },
+                body: vec![
+                    guard(not(cmp(LessOrEqual, binding(1), integer(Usize, 128))), vec![S::Break]),
+                    S::Let { id: 2, ty: BodyType::Scalar(U8), initializer: E::Index {
+                        base: Box::new(binding(0)), index: Box::new(binding(1)),
+                    } },
+                    guard(byte(Equal, b'"'), vec![guard(reserved, vec![zero()]), S::Return { value: binding(1) }]),
+                    guard(invalid_byte, vec![zero()]),
+                    S::Assign { place: Place::Local { id: 1 }, value: E::CheckedArithmetic {
+                        operator: CheckedArithmetic::Add, left: Box::new(binding(1)), right: Box::new(integer(Usize, 1)),
+                    } },
+                ],
+            },
+            zero(),
+        ],
+    })
+}
+
+/// Preserve short-circuit evaluation while giving the counted loop one
+/// structural progress bound and a separate early exit.
+fn source_quoted_length(package: &Package, row: &serde_json::Value) -> Result<ScalarBody> {
+    use syn::{BinOp, Expr, Stmt};
+
+    let source = row["canonical_body"].as_str().ok_or_else(|| validation("missing quoted length source"))?;
+    let mut block: syn::Block = syn::parse_str(source).map_err(validation)?;
+    let [_, Stmt::Expr(Expr::While(loop_expr), None), _] = block.stmts.as_mut_slice() else {
+        return Err(validation("changed quoted length loop shape"));
+    };
+    let Expr::Binary(condition) = loop_expr.cond.as_ref() else {
+        return Err(validation("missing quoted length loop conditions"));
+    };
+    if !condition.attrs.is_empty() || !matches!(condition.op, BinOp::And(_)) {
+        return Err(validation("missing ordered quoted length loop conditions"));
+    }
+    let limit = &condition.right;
+    loop_expr.body.stmts.insert(0, syn::parse_quote!(if !(#limit) { break; }));
+    loop_expr.cond = condition.left.clone();
+    callable_source::project_with_imports(package, package.function_signature(row).map_err(validation)?,
+        &block.to_token_stream().to_string(), &Default::default())
+}
+
+/// Distinguish mutations of the early exit, dot names and identifier alphabet.
+#[test]
+fn quoted_length_scan_keeps_cap_and_reserved_names() -> Result<()> {
+    use super::{native_projection::PACKAGES, Server};
+
+    let package = Server::load_snapshot(
+        &std::path::Path::new(PACKAGES).join(framing_projection::OWNER),
+    )?.0.package();
+    let mut row = package.tables["functions"][QUOTED_LENGTH].clone();
+    let original = row["canonical_body"].as_str().unwrap().to_owned();
+    assert_eq!(source_quoted_length(&package, &row)?.body_hash().map_err(validation)?, QUOTED_LENGTH_HASH);
+    for (before, after) in [
+        ("length <= 128", "length < 128"),
+        ("length < slice::len(bytes)", "length <= slice::len(bytes)"),
+        ("b\"..\"", "b\".\""),
+        ("byte != b'-'", "byte != b'+'"),
+    ] {
+        assert!(original.contains(before));
+        row["canonical_body"] = original.replacen(before, after, 1).into();
+        assert_ne!(source_quoted_length(&package, &row)?.body_hash().map_err(validation)?, QUOTED_LENGTH_HASH);
+    }
+    row["canonical_body"] = original.replace("&& length <= 128", "|| length <= 128").into();
+    assert!(source_quoted_length(&package, &row).is_err());
+    Ok(())
+}
 
 /// Compare the decoder in the shipped reader's private call closure.
 pub(super) fn compare_varint(

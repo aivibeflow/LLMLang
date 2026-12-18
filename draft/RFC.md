@@ -2478,6 +2478,15 @@ length in the lower half. The native comparison checks the one
 recorded direct call and the complete helper. Unified admission
 requires separate evidence.
 
+The historical quoted-name scanner tests the slice length before
+checking whether the index is at most 128. Its canonical comparison
+uses the slice length as the loop bound and tests the cap in a break
+before reading the byte. It preserves the order of the terminator
+check, the empty and reserved dot-name checks, and the byte predicates
+for ASCII letters, digits, dot, underscore and hyphen. A successful
+scan returns the number of bytes preceding the quote. The comparison
+covers the complete emitted function and its one direct caller.
+
 The bootstrap byte comparator selects its loop bound by joining two
 Usize bindings through a value-position conditional. The comparison
 preserves the order of the length test, both arms, and the byte tests

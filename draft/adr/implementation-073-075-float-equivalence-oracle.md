@@ -326,6 +326,15 @@ the stride increment. The comparison also preserves the remaining-input
 guard and both packed results. The independent encoder pins the full
 BodyHash. Unified verification still needs separate evidence for the
 dynamic shift and the guarded reads.
+The [quoted length scanner](../src/server/bootstrap_lengths.rs)
+compares its original emitted body and sole direct caller. The
+canonical loop tests the slice length in its condition and moves the
+right-hand cap check to a break before the first indexed read. This
+preserves the short-circuit order and gives the counted loop one
+progress bound. The comparison includes the empty-name exit, both
+reserved dot names, the ordered byte predicates and the success length.
+The independent encoder pins the full BodyHash. The comparison still
+requires separate unified proof and admission.
 The [bounded wire-span reader](../src/server/bootstrap_lengths.rs)
 matches the target tag and verifies the remaining input before packing
 its Usize offset and length into U64. The comparison checks its sole

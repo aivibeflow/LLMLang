@@ -206,10 +206,52 @@ def wire_span_hash():
     )
 
 
+def quoted_length_hash():
+    """Encode the bounded quoted-name scanner with an early loop exit."""
+    def negated(operand):
+        return dict(kind="logical_not", operand=operand)
+
+    def dot(literal):
+        window = dict(kind="range_slice", base=binding(0), start=integer(0), end=binding(1))
+        expected = dict(kind="byte_string", length=len(literal), bytes=list(literal))
+        return compare("equal", window, expected)
+
+    def byte(operator, value):
+        return compare(operator, binding(2), integer(value, "u8"))
+
+    def outside(first, last):
+        return negated(logical("logical_and", byte("greater_or_equal", first), byte("less_or_equal", last)))
+
+    def branch(condition, *statements):
+        return dict(kind="if", condition=condition, then_branch=list(statements), else_branch=[])
+
+    zero = return_value(integer(0))
+    length = binding(1)
+    bound = dict(kind="slice_len", operand=binding(0))
+    reserved = logical("logical_or",
+                       logical("logical_or", compare("equal", length, integer(0)), dot(b".")), dot(b".."))
+    invalid = outside(ord("a"), ord("z"))
+    for test in (outside(ord("A"), ord("Z")), outside(ord("0"), ord("9")),
+                 *(byte("not_equal", value) for value in b"._-")):
+        invalid = logical("logical_and", invalid, test)
+    increment = dict(kind="assign", place=dict(kind="local", id=1),
+                     value=arithmetic("add", length, integer(1)))
+    loop = dict(kind="while", condition=compare("less", length, bound),
+                measure=dict(counter=1, bound=bound, direction="increment_to_bound"), body=[
+                    guard(negated(compare("less_or_equal", length, integer(128))), dict(kind="break")),
+                    local(2, "u8", index(binding(0), length)),
+                    branch(byte("equal", ord('"')), guard(reserved, zero), return_value(length)),
+                    guard(invalid, zero),
+                    increment,
+                ])
+    return fingerprint([SLICE], "usize", local(1, "usize", integer(0)), loop, zero)
+
+
 if __name__ == "__main__":
     print("29f94a3a", header_hash())
     print("01cca030", span_hash())
     print("55e78dd9", varint_hash())
     print("49990f8e", wire_field_hash())
     print("eb670e00", wire_span_hash())
+    print("51a0864a", quoted_length_hash())
     print("d74cc35d call site", field_call_hash())

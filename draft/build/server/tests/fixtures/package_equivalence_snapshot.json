@@ -1529,13 +1529,11 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
-      "callable_probe": {
-        "diagnostic": "a counted while condition must contain exactly one comparison of its incremented counter with the bound"
-      },
+      "body_hash": "b29c8e5e4ac36b511d0d59d5c3a464d1afd37f30d7683373dd966f652844f1dd",
       "impl_hash": "51a0864a628730dcc647caf7cbecc8d2d4bebeaa67119b8557897ba8bb276812",
       "package": "packages/bootstrap_spg_framing",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "51daa8c2aa95d672aeeb9414ffc80c1ccdcea9f181c710265066085aa7cddaad",
