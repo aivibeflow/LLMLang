@@ -245,6 +245,8 @@ Prototype role-review counts are not reconciled: the inventory aggregate says 24
 **Research output (2026-11-21)** · Python and Node agree on a typed UTF-8 identity fixture across 127 cases. The corpus distinguishes exact integers, Unicode, map order and identity domains. [Portable identity bytes](research/semantic-representation/RT-05/RT-05-PORTABLE-IDENTITY-BYTES.md)
 ### 1.3 Contracts and compatible implementations
 
+- [Finite Contract IR review comparison](research/formal-verification/CONTRACT-CNL-REVIEW-PROFILE.md) compares controlled sentences with typed trace rows over three source-bound slices, tests exact revision checking and records the unsupported contract families.
+
 - [Plan-baseline public profile check](research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md#plan-baseline-check-of-public-profiles-and-exact-binding) replays four exact ledgers and independently recounts conformance for all 320 native observations.
 **Existing evidence:** global semantic artifact store research; operation identity and analogue-discovery questions LL-001–LL-003; requirement/contract work in scenarios 15–19.
 

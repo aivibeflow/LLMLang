@@ -208,6 +208,8 @@ For each family, publish exact versioned coverage entries for the constructs, ob
 
 #### 1.3.2.3 Review and verification gates
 
+The [finite Contract IR review comparison](research/formal-verification/CONTRACT-CNL-REVIEW-PROFILE.md) supplies typed sentence and hybrid trace-row profiles for CF-002, POB-006 and POB-009, a mutation comparison, timed round trips and a coverage boundary for every family. Broader grammar and Toolchain evidence admission remain open.
+
 - [ ] Use the [contract formalization corpus](research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/README.md) to test fidelity to requirements and the [proof-obligation benchmark](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/README.md) to test obligation generation, routing and evidence admission.
 - [ ] For every supported clause form, test omitted and inserted clauses, changed quantifiers or polarity, shifted deadlines, wrong pre-state or post-state references, swapped assumptions and guarantees, and silently weakened effects. Reject partial or lossy rendering as a complete review packet. A correct rendering of a wrong contract must still fail any applicable comparison with approved requirements or scenario oracles.
 - [ ] Verify implementation conformance and refinement separately. Check that the provider accepts all inputs and states admitted by the public contract, preserves its guarantees, and carries applicable assumptions. Bind evidence to both Contracts, the interface revision, the selected `ImplHash`, the semantic profile and relevant tool versions.
