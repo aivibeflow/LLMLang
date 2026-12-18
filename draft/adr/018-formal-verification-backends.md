@@ -44,6 +44,8 @@ The diagram shows the selected workflow. A backend result supports a source clai
 
 Report a claim as proved once its mandatory obligations and assumptions are discharged. Report open premises as conditional when the implication has been established. Confirm a counterexample against source semantics before reporting a source violation. Use `UNKNOWN` for inconclusive runs, including exhausted solver limits, `UNSUPPORTED` when no eligible route exists, and `ERROR` for tool or pipeline failures. Report finite-model results with their bounds.
 
+[ADR-083](083-self-hosted-sat-smt-and-certified-proof-checking.md) adds a future self-hosted solver and certified checker route, selected on the same versioned capabilities and evidence rules. Direct external solvers remain eligible during and after migration; no change to the admission rules above.
+
 ## Alternatives and consequences
 
 The original Boogie + Z3-only alternative would simplify the initial integration and rely on the admitted translator and solver. A Lean-only profile would give a uniform kernel-checking interface and require more proof construction and semantic modeling for routine checks. The selected combination gives routine checks and semantic proofs separate routes. It requires validating each translation, documenting its trust assumptions, and defining how evidence composes.

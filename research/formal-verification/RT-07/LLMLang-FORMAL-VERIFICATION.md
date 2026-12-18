@@ -73,6 +73,10 @@ flowchart LR
 
 The native route is the target core and external VCG frameworks are optional. Preserve the legacy Boogie route until parity and managed-runtime-free core CI are demonstrated. The required soundness theorem must connect validity of all generated VCs under explicit assumptions to the exact source property, including complete enumeration, lowering and query correspondence. Independently check certificates against the exact query; retain solver-only trust as a distinct evidence level. Termination and source-to-machine preservation remain separate claims. See the [native VCG research protocol](../RT-33/NATIVE-VCG-RESEARCH.md).
 
+### 4.4. Self-hosted SAT/SMT solver and proof checking
+
+[ADR-083](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) extends the native VCG with a strategic LLMLang-authored solver and independently certified checker, using canonical typed queries. The checker verifies exact models/refutations, independent of search; VCG correspondence and source-to-binary preservation remain separate. External Z3/cvc5 routes remain eligible and do not block independent checker or VCG rollout. [Research protocol](../RT-33/SELF-HOSTED-SMT-RESEARCH.md) defines theory, proof and migration scope.
+
 ## 5. Preventing Semantic Divergence
 
 A shared AST is not sufficient in itself: identical syntax trees do not establish identical semantics.

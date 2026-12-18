@@ -1,5 +1,7 @@
 # Accepted ADRs and the research plan
 
+> Post-baseline extension (2026-12-18): [ADR-083](../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) sets the strategic native SAT/SMT solver and independently certified checker target, retaining ADR-082 and external alternatives. [plan-smt.md](../../plan-smt.md) tracks the open implementation and proof scope.
+
 > Post-baseline amendment (2026-12-18): [ADR-082](../../draft/adr/082-native-verification-ir-and-vcg.md) changes the Boogie-first allocation of ADR-018 to the native typed VIR/VCG target. The pinned decisions and experimental evidence below remain historical; capability selection, exact run history, trust and source correspondence remain required. Migration and certified generation remain open in [PLAN §2.7](../../PLAN.md#27-native-verification-ir-and-certified-vcg).
 
 **Reconciled:** 2026-12-08  

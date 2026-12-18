@@ -18,6 +18,8 @@ This direction groups related research studies without changing their RT identif
 
 The [native VCG research protocol](RT-33/NATIVE-VCG-RESEARCH.md) implements the research direction from [ADR-082](../../draft/adr/082-native-verification-ir-and-vcg.md): canonical VIR, native obligation generation, direct solver adapters, independent proof checking, and a gated migration. Existing studies and pinned source revisions remain intact.
 
+The [self-hosted solver research protocol](RT-33/SELF-HOSTED-SMT-RESEARCH.md) follows [ADR-083](../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md): independent proof checks first, SAT/search and theory modules next, then profile-by-profile qualification and independent bootstrap. See [implementation plan](../../plan-smt.md).
+
 ## Studies
 
 | ID | Scope |

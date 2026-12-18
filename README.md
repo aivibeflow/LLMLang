@@ -90,6 +90,8 @@ If you're building an LLM-native programming language, a semantic IR for coding 
 
 The [native verification architecture decision](draft/adr/082-native-verification-ir-and-vcg.md) establishes an LLMLang-owned typed Verification IR and VCG, optional external verification frameworks and independently checkable evidence. The existing Boogie-based implementation is retained during a gated migration; [research and implementation work](PLAN.md#27-native-verification-ir-and-certified-vcg) remains open.
 
+The [self-hosted SAT/SMT decision](draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) adds a strategic LLMLang-authored solver and independently certified checker, not a mandatory replacement of Z3/cvc5. See [plan-smt.md](plan-smt.md) for the open roadmap.
+
 ## Documents
 
 - [LLMLang-CONCEPT.md](research/language-design/RT-01/LLMLang-CONCEPT.md) — full concept, architecture, design principles, proposed toolchain, development stages, and open questions.

@@ -434,6 +434,10 @@ The [balanced recursion pilot](research/formal-verification/RT-34/RT-34-MERGE-RE
 - [ADR-082](draft/adr/082-native-verification-ir-and-vcg.md) adopts the target architecture and amends the original Boogie-first decision. Native generation, proof of soundness, independent certificate admission and dependency-free migration have not been demonstrated.
 - [RT-33 native VCG research protocol](research/formal-verification/RT-33/NATIVE-VCG-RESEARCH.md) defines the open experiments and benchmark gates; [plan §2.7](PLAN.md#27-native-verification-ir-and-certified-vcg) tracks them. Existing scoped relational IR, Lean and Boogie/Why3 experiments remain evidence only for their pinned subjects.
 
+### 2.8 Self-hosted SAT/SMT solver and certified proof checking
+
+[ADR-083](draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) adopts the strategic native solver and checker goal. The [research protocol](research/formal-verification/RT-33/SELF-HOSTED-SMT-RESEARCH.md) and [plan-smt.md](plan-smt.md) define open work. Prior typed-query/Lean/CPC experiments remain scoped; no implementation or newly checked theorem is claimed.
+
 ## Stage 3 — Dependency graph, incremental computation, and cache
 
 ### 3.1 Semantic dependency model

@@ -1,5 +1,7 @@
 # Bootstrap plan for C11 and direct LLVM IR
 
+**Solver bootstrap extension:** [ADR-083](draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) targets LLMLang-authored solver and checker, independently justified from a pinned seed/root. [SMT-38–40](plan-smt.md) require exact compiled artifact correspondence and scoped migration; this strategic goal does not block or relax the existing compiler and server bootstrap gates. External solvers remain eligible.
+
 Build `llmlang-compiler-bootstrap` through generated C11 on Linux x86-64 first. Then use that compiler to build `llmlang-compiler-full` through direct LLVM IR and prove the full compiler's independent self-rebuild. The accepted Rust bootstrap remains the initial seed and comparison route. The source subset used to write the bootstrap tools is distinct from the input language the bootstrap compiler must handle and from the full compiler's release profile. [ADR-016](draft/adr/016-compiler-bootstrap.md) · [v24 package-directory evidence](tools/bootstrap/v24-own-directory.md)
 
 ## Final state

@@ -170,6 +170,10 @@ Do not collapse these into a single accuracy number. Report per-class/domain cov
 
 [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md) requires native generation and solver-independent formulas. The [native VCG research protocol](NATIVE-VCG-RESEARCH.md#paired-benchmark-requirements) is a required benchmark extension: compare source-derived expected obligation coverage, direct SMT, optional Boogie/Why3 and independent semantic witnesses; independently check exact certificate/query binding. Include negative generation completeness, non-vacuity, provider/refinement, control/termination, stale cache, malformed evidence and dependency-removal cases. Report generation, solving, checker and end-to-end cost independently. Distinguish solver-only validity, independently checked evidence and conditional assumptions; no consensus on backend results replaces source correctness. This is a requirement, not a completed cohort.
 
+## Self-hosted solver evaluation requirement
+
+Under [ADR-083](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md), extend the benchmark with the [solver and checker cohort](SELF-HOSTED-SMT-RESEARCH.md#required-solver-and-checker-benchmark-cohort): proof/model validity, per-theory and composition coverage, malformed or stale evidence, incremental scope, resource limits, cache/full-replay equality and exact-artifact correspondence. Compare against pinned Z3/cvc5 with independent semantic oracles; report coverage, uncertainty, solver/checker cost and proof strength separately. This is a planned cohort, not new empirical evidence.
+
 ## 9. Scope and non-decisions
 
 This document establishes an evaluation plan, not an accepted LLMLang architecture or language rule. It does not:

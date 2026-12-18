@@ -648,6 +648,8 @@ Results must have at least the following statuses:
 
 The accepted [native verification architecture](../../../draft/adr/082-native-verification-ir-and-vcg.md) requires an LLMLang-owned typed Verification IR derived from the shared SPG and a native verification condition generator. Solver adapters discharge canonical obligations rather than define the language. External frameworks are optional research/specialized routes; the default required core path will not require .NET or JVM after a gated migration from the current Boogie route. Independently checked evidence and solver-only verdicts remain distinct, with explicit assumptions and a long-term machine-checked VCG soundness goal. This is a target architecture, not a claim that the current implementation has migrated.
 
+[ADR-083](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) adds the strategic goal of an LLMLang-authored SAT/SMT solver and independently justified proof checker. This is a self-hosting workload and trust improvement, not a mandatory universal solver replacement. Preserve external alternatives and prove exact artifact correspondence before claims of executable correctness.
+
 ### 12.5. Dependency Analyzer
 
 Tracks dependencies between:
