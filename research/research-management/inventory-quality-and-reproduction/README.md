@@ -13,6 +13,7 @@
 - [Scenario 16 archival search](../RT-00/RT-00-SCENARIO-16-ARCHIVE-2026-12-18.md) · historical paths, neighboring controls and repository archive results.
 - [Eight historical records and fresh replays](../RT-00/RT-00-HISTORICAL-RUN-PROVENANCE-2026-12-18.md) · publication identities and separately identified executable results.
 - [Current claim checks](../RT-00/RT-00-CLAIM-DELTA-2026-12-18.md) · RT-08, RT-35 and the RT-13 browser proposal.
+- [24-document technical audit](../RT-00/RT-00-QUEUE-TECHNICAL-AUDIT-2026-12-18.md) · archived identities, per-item gates and replay receipts.
 
 ## Related evidence and topics
 
