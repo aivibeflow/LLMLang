@@ -1,6 +1,6 @@
 //! U018. A resolved edge is a set member. Repeated sites in a body
 //! still have to survive emission with their own operands and order.
-//! The comparison catalog is limited to two byte vector operations.
+//! The comparison selects the historical stdlib byte-vector bindings.
 use super::{
     callable_source, changes,
     framing_projection::{emitted, lower_entry, Bootstrap, HEX, IDENT, OWNER},
@@ -17,6 +17,7 @@ use syn::visit_mut::{self, VisitMut};
 
 const TO_VEC: &str = "5e4ebcf68ee3c297ad5e16fd0fe6b421587212dedc598b04a1dc05a73925a832";
 const REQUIRED: &str = "77536620875eca013366ee649bb4c55271bd8163ed4702e774a018146adb940f";
+const BYTE_VECTORS: &[&str] = &["stdlib.to_vec", "stdlib.extend_from_slice"];
 
 const UNREACHABLE: &str = "184ee0382ceda231744b3f3fe8e0b4f7876466bf3461b099bec057ba1a61acb9";
 
@@ -25,10 +26,16 @@ const UNREACHABLE: &str = "184ee0382ceda231744b3f3fe8e0b4f7876466bf3461b099bec05
 /// the reference projection reconstructs its pins from emitted sites.
 pub(super) fn byte_vectors(package: &Package) -> Result<BTreeMap<String, PackageCall>> {
     let provider = Server::load_snapshot(&Path::new(PACKAGES).join("stdlib"))?.0;
-    resolve(package, &provider)
+    resolve(package, &provider, BYTE_VECTORS)
 }
 
-fn resolve(package: &Package, provider: &Program) -> Result<BTreeMap<String, PackageCall>> {
+/// Resolve the byte writers used by the historical verification record.
+pub(super) fn verification_vectors(package: &Package) -> Result<BTreeMap<String, PackageCall>> {
+    let provider = Server::load_snapshot(&Path::new(PACKAGES).join("stdlib"))?.0;
+    resolve(package, &provider, &["stdlib.to_vec", "stdlib.extend_from_slice", "stdlib.push_value"])
+}
+
+fn resolve(package: &Package, provider: &Program, names: &[&str]) -> Result<BTreeMap<String, PackageCall>> {
     let version = package
         .manifest
         .dependencies
@@ -54,7 +61,7 @@ fn resolve(package: &Package, provider: &Program) -> Result<BTreeMap<String, Pac
     }
     let catalog = Server::native_catalog(provider)?;
     let mut imports = BTreeMap::new();
-    for name in ["stdlib.to_vec", "stdlib.extend_from_slice"] {
+    for &name in names {
         let binding = catalog.get(name).ok_or_else(|| validation(format!("missing {name}")))?;
         let (scope, id) = binding.select(native::LINUX_X86_64, &library.tables["functions"])?;
         let row = &library.tables["functions"][id];
@@ -306,7 +313,7 @@ fn site_comparison_detects_argument_borrow_order_and_multiplicity_changes() {
 fn byte_vector_projection_keeps_the_selected_prototype_and_order() -> Result<()> {
     let mut package = Server::load_snapshot(&Path::new(PACKAGES).join(OWNER))?.0.package();
     let mut provider = Server::load_snapshot(&Path::new(PACKAGES).join("stdlib"))?.0;
-    let imports = resolve(&package, &provider)?;
+    let imports = resolve(&package, &provider, BYTE_VECTORS)?;
     let row = &package.tables["functions"][super::bootstrap_path::PATH];
     let signature = package.function_signature(row).map_err(validation)?;
     let source = row["canonical_body"].as_str().unwrap();
@@ -337,15 +344,15 @@ fn byte_vector_projection_keeps_the_selected_prototype_and_order() -> Result<()>
         let mut changed = provider.clone();
         changed.tables.get_mut("functions").unwrap().get_mut(id).unwrap()["provided_contract_hash"] =
             serde_json::json!("ab".repeat(32));
-        assert!(resolve(&package, &changed).is_err());
+        assert!(resolve(&package, &changed, BYTE_VECTORS).is_err());
         let mut changed = provider.clone();
         let binding =
             changed.tables.get_mut("bindings").unwrap().values_mut().find(|row| row["impl_hash"] == id).unwrap();
         binding["impl_hash"] = serde_json::json!("ab".repeat(32));
-        assert!(resolve(&package, &changed).is_err());
+        assert!(resolve(&package, &changed, BYTE_VECTORS).is_err());
     }
     provider.selection.binding_version = None;
-    assert!(resolve(&package, &provider).is_err());
+    assert!(resolve(&package, &provider, BYTE_VECTORS).is_err());
     package.manifest.dependencies.remove("stdlib");
     assert!(byte_vectors(&package).is_err());
     assert_eq!(hash, "348af19351d9cf143732446229531a80728a3571288b8ef7c953972f5f14d534");

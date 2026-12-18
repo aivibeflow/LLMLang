@@ -17,6 +17,10 @@ PROVIDERS = {
         "c1a92bcb814947fea9a792e3da58c59f46d457ea22f7cb3419f28fca68a4a08c",
         "1c868a1b9c782b1736a53640039707febbb1019c304390a71cac47c544fe0fb0",
     ),
+    "stdlib.push_value": (
+        "75b2cd30fae106516f98523cf2cdf25bd7cb979ce0a1737a66ac4f9585916f37",
+        "ce24e1f1be9278e71215da70f87cd544b29f9f68b4fd8c489ec4af59b2e6f8b8",
+    ),
 }
 
 
@@ -33,6 +37,8 @@ def package_call(name, *arguments):
                      required_contract_hash=contract, function_signature_hash=generic)
     if name == "stdlib.to_vec":
         signature = dict(parameters=[SLICE], argument_roles=["shared"], result=VECTOR)
+    elif name == "stdlib.push_value":
+        signature = dict(parameters=["&mut " + VECTOR, "u8"], argument_roles=["exclusive", "value"], result="Unit")
     else:
         signature = dict(parameters=["&mut " + VECTOR, SLICE], argument_roles=["exclusive", "shared"], result="Unit")
     signature["type_arguments"] = ["u8"]

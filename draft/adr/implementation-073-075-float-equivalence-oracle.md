@@ -354,6 +354,18 @@ sites retain their bounded shared ranges and original stdlib
 specialization. The independent encoder reproduces the full BodyHash.
 The borrowed call and specialized appends require separate unified
 admission. The comparison leaves range and effect proof open.
+
+The [verification-record writer](../src/server/bootstrap_path.rs) uses
+that span for fields one through four. Its comparison retains the
+versioned label, delimiter, payload view, closing quote and closing
+bracket in order. The exact stdlib push has an exclusive byte-vector
+operand and a U8 value. The final private check receives record range
+`2..66` as its key and the assembled vector as a complete shared view.
+The comparison checks all five outgoing dependencies and the incoming
+caller. An independent encoder reproduces the full BodyHash. Admission
+still requires effect, bounds and borrow evidence for the writes and
+final verification call.
+
 The [compiler row projector](../src/server/bootstrap_projector_equivalence.rs)
 reverses the historical emitter's call adaptations for its eight exact
 direct calls and its two stdlib vector bindings. The historical and

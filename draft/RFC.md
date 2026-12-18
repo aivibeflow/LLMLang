@@ -2497,6 +2497,15 @@ comparison preserves both append sites, the U8 counter and the exact
 direct and stdlib argument roles. The bounded views and specialized
 appends still require separate unified admission and proof.
 
+The verification-record writer uses the same packed span helper for
+fields one through four. It starts with the versioned verification-run
+label, appends a delimiter and the selected payload bytes for each
+field, inserts the closing quote with the exact generic byte push, and
+then inserts the closing bracket. The final direct check receives a
+shared key view of record bytes 2 through 65 and a complete shared view
+of the assembled material. The comparison preserves both operands, the
+order of the writes, and the exact historical dependencies.
+
 The bootstrap byte comparator selects its loop bound by joining two
 Usize bindings through a value-position conditional. The comparison
 preserves the order of the length test, both arms, and the byte tests

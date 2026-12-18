@@ -184,6 +184,35 @@ def field_bytes_hash():
                        local(4, "u8", integer(0, "u8")), loop, return_value(output))
 
 
+def verification_material_hash():
+    """Encode the ordered verification record construction and final check."""
+    record, fields, data, field, packed, start, length = map(binding, range(7))
+    span_id = "01cca030fe351f004c417ec74325ed53c2699ad6b96271bff00ef171e908f30e"
+    check_id = "6a0fa31ef87dc43af8c98282f5bf61cbc9839223319c4bca5f3251a914a989b7"
+    byte = lambda value: integer(value, "u8")
+    emit = lambda name, value: dict(kind="discard", value=package_call("stdlib." + name, data, value))
+    window = lambda first, last: dict(kind="range_slice", base=record, start=first, end=last)
+    widen = lambda source, value: dict(kind="integer_conversion", source=source, target=WORD, mode="proof", operand=value)
+    bound = byte(5)
+    loop = dict(kind="while", condition=compare("less", field, bound),
+                measure=dict(counter=3, bound=bound, direction="increment_to_bound"), body=[
+                    local(4, "u64", direct(span_id, "u64", [SLICE, "u8"], ["shared", "value"], fields, field)),
+                    local(5, WORD, widen("u64", dict(kind="word_shift", operand=packed, count=32, left_shift=False))),
+                    local(6, WORD, widen("u32", cast("u64", "u32", packed))),
+                    emit("extend_from_slice", literal(b',"')),
+                    emit("extend_from_slice", window(start, arithmetic("add", start, length))),
+                    emit("push_value", byte(34)),
+                    store(3, arithmetic("add", field, byte(1))),
+                ])
+    return fingerprint(
+        [SLICE, SLICE], "bool",
+        local(2, VECTOR, package_call("stdlib.to_vec", literal(b'["llmlang-verification-run/v2"'))),
+        local(3, "u8", byte(1)), loop, emit("push_value", byte(93)),
+        return_value(direct(check_id, "bool", [SLICE, SLICE], ["shared", "shared"], window(integer(2), integer(66)), data)),
+    )
+
+
 if __name__ == "__main__":
     print("3f6971a5", projector_body_hash())
     print("5afdaf52", field_bytes_hash())
+    print("f6045add", verification_material_hash())

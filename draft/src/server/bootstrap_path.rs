@@ -20,6 +20,9 @@ pub(super) const TO_VEC: &str = "5e4ebcf68ee3c297ad5e16fd0fe6b421587212dedc598b0
 pub(super) const EXTEND: &str = "729888786a26312b7a48f4f9b94054d1e15eb2d20ea743e8cc5ad5351acc4ea1";
 pub(super) const FIELD_BYTES: &str = "5afdaf521125f45334465401962548574ecb08fed2642580764b07f167987c37";
 const FIELD_BYTES_HASH: &str = "8bf276cbf32f5ab687e7ff11664e05ca525b66ae9edbc5eeb61c030b10988a62";
+pub(super) const VERIFICATION_RECORD: &str = "f6045add4c817073f1fa4da5e1ed56e5131d2efe516fb486d51604c821f3aa76";
+const PUSH: &str = "9ec49a7e4d5c1fc2c79604042ec41ba723a9532a66b01eb0d360fc1accaa23b5";
+const VERIFICATION_RECORD_HASH: &str = "5793a0f82f99ddb46659668a44f216d4022d91fe05f65066ed5308e6b9220860";
 
 /// Compare the full caller of the packed field-span helper.
 pub(super) fn compare_field_bytes(
@@ -124,6 +127,145 @@ fn source_field_bytes(package: &Package, row: &serde_json::Value) -> Result<Scal
         row["canonical_body"].as_str().ok_or_else(|| validation("missing field-byte source"))?,
         &imports,
     )
+}
+
+/// Compare the historical verification record writer and its final check.
+pub(super) fn compare_verification_record(
+    package: &Package, bootstrap: &Bootstrap, file: &syn::File,
+) -> Result<(String, String)> {
+    use llmlang_spg::canonical_ast::{BOOTSTRAP_FIELD_SPAN, BOOTSTRAP_VERIFY_MATERIAL};
+
+    check_private(package, bootstrap, OWNER, VERIFICATION_RECORD, "(record: ByteSlice, fields: ByteSlice) -> Bool", 1, 5)?;
+    if !direct(bootstrap, CONTENT_CALLER, VERIFICATION_RECORD)
+        || !direct(bootstrap, VERIFICATION_RECORD, BOOTSTRAP_FIELD_SPAN)
+        || !direct(bootstrap, VERIFICATION_RECORD, BOOTSTRAP_VERIFY_MATERIAL)
+    {
+        return Err(validation("changed verification record call sequence"));
+    }
+    let item = framing_projection::emitted(file, native::source_symbol(VERIFICATION_RECORD))?;
+    let vectors = byte_vectors(bootstrap, VERIFICATION_RECORD)?;
+    let push = requirement(bootstrap, VERIFICATION_RECORD, PUSH,
+        "stdlib.push_value", "<T>(output: MutVector<T>, value: T) -> Unit")?;
+    let old = historical_verification_record(item, &vectors, &push)?.body_hash().map_err(validation)?;
+    assert_eq!(old, VERIFICATION_RECORD_HASH, "independently encoded verification record");
+    let row = &package.tables["functions"][VERIFICATION_RECORD];
+    let source = row["canonical_body"].as_str().ok_or_else(|| validation("missing verification record source"))?;
+    let candidate = verification_record_source(package, row, source)?.body_hash().map_err(validation)?;
+    Ok((old, candidate))
+}
+
+/// Project the source using the caller's original stdlib version.
+fn verification_record_source(package: &Package, row: &serde_json::Value, source: &str) -> Result<ScalarBody> {
+    super::callable_source::project_with_imports(
+        package, package.function_signature(row).map_err(validation)?, source,
+        &super::bootstrap_calls::verification_vectors(package)?,
+    )
+}
+
+/// Match the complete emitted Rust before rebuilding its canonical operations.
+fn historical_verification_record(item: &syn::ItemFn, calls: &ByteVectors, push: &PackageCall) -> Result<ScalarBody> {
+    use llmlang_spg::canonical_ast::{
+        ArgumentRole::Value, CheckedArithmetic::Add, Comparison::Less, ConversionMode::Proof,
+        DirectCall, DirectCallSignature, LoopDirection::IncrementToBound, LoopMeasure, Place,
+        ScalarType::{Bool, U32, U64, Usize}, WordType, BOOTSTRAP_FIELD_SPAN, BOOTSTRAP_VERIFY_MATERIAL,
+    };
+    let [name, clone, extend, push_symbol, span, check] = [
+        VERIFICATION_RECORD, TO_VEC, EXTEND, PUSH, BOOTSTRAP_FIELD_SPAN, BOOTSTRAP_VERIFY_MATERIAL,
+    ].map(native::source_symbol);
+    let expected = quote! {
+        fn #name(record: &[u8], fields: &[u8]) -> bool {
+            let mut data = #clone(&(&b"[\"llmlang-verification-run/v2\""[..])[..]);
+            let mut field: u8 = 1;
+            while field < 5 {
+                let span = #span(fields, field);
+                let start = (span >> 32) as Usize;
+                let length = (span as u32) as Usize;
+                #extend(&mut (data), &(b",\"")[..]);
+                #extend(&mut (data), &(&record[start..start + length])[..]);
+                #push_symbol(&mut (data), b'"');
+                field += 1;
+            }
+            #push_symbol(&mut (data), b']');
+            #check(&record[2..66], &data[..])
+        }
+    };
+    if item.to_token_stream().to_string() != expected.to_string() {
+        return Err(validation(format!("changed verification record emission: {}", item.to_token_stream())));
+    }
+
+    let v = |id| E::Binding { id };
+    let n = |ty, value: u8| E::Integer { ty, value: value.to_string() };
+    let local = |id, ty, initializer| S::Let { id, ty: BodyType::Scalar(ty), initializer };
+    let window = |start, end| E::RangeSlice { base: Box::new(v(0)), start: Box::new(start), end: Some(Box::new(end)) };
+    let widen = |source, operand| E::IntegerConversion { source, target: Usize, mode: Proof, operand: Box::new(operand) };
+    let add = |left, right| E::CheckedArithmetic { operator: Add, left: Box::new(left), right: Box::new(right) };
+    let direct_call = |id: &str, parameters, argument_roles, result, arguments| E::DirectCall {
+        reference: DirectCall { impl_hash: id.into(), required_contract_hash: CONTRACT.into() },
+        signature: DirectCallSignature::Borrowed { parameters, argument_roles, result },
+        arguments,
+    };
+    let push_signature = PackageCallSignature::byte_vector(push).map_err(validation)?;
+    let push_byte = |byte| S::Discard { value: E::PackageCall {
+        reference: push.clone(),
+        signature: push_signature.clone(),
+        arguments: vec![v(2), n(U8, byte)],
+    } };
+    Ok(ScalarBody {
+        callable_form: Default::default(), callable_kind: Default::default(),
+        parameters: vec![slice(), slice()],
+        result: BodyType::Scalar(Bool),
+        statements: vec![
+            S::Let { id: 2, ty: vector(OwnerBorrow::Owned),
+                initializer: calls.clone_bytes(literal(b"[\"llmlang-verification-run/v2\"")) },
+            local(3, U8, n(U8, 1)),
+            S::While {
+                condition: E::Compare { operator: Less, left: Box::new(v(3)), right: Box::new(n(U8, 5)) },
+                measure: LoopMeasure { counter: 3, bound: n(U8, 5), direction: IncrementToBound },
+                body: vec![
+                    local(4, U64, direct_call(BOOTSTRAP_FIELD_SPAN, vec![slice(), BodyType::Scalar(U8)],
+                        vec![Shared, Value], BodyType::Scalar(U64), vec![v(1), v(3)])),
+                    local(5, Usize, widen(U64, E::WordShift { left_shift: false, operand: Box::new(v(4)), count: 32 })),
+                    local(6, Usize, widen(U32, E::WordCast { source: WordType::U64, target: WordType::U32, operand: Box::new(v(4)) })),
+                    calls.append(2, literal(b",\"")),
+                    calls.append(2, window(v(5), add(v(5), v(6)))),
+                    push_byte(b'"'),
+                    S::Assign { place: Place::Local { id: 3 }, value: add(v(3), n(U8, 1)) },
+                ],
+            },
+            push_byte(b']'),
+            S::Return { value: direct_call(BOOTSTRAP_VERIFY_MATERIAL, vec![slice(), slice()],
+                vec![Shared, Shared], BodyType::Scalar(Bool), vec![window(n(Usize, 2), n(Usize, 66)), v(2)]) },
+        ],
+    })
+}
+
+/// Distinguish the ordered writes, exact key range and pinned final checker.
+#[test]
+fn verification_record_preserves_bytes_window_and_checker() -> Result<()> {
+    use super::{native_projection::PACKAGES, Server};
+    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(OWNER))?.0.package();
+    let row = &package.tables["functions"][VERIFICATION_RECORD];
+    let source = row["canonical_body"].as_str().unwrap();
+    let project = |source: &str| verification_record_source(&package, row, source)?.body_hash().map_err(validation);
+    assert_eq!(project(source)?, VERIFICATION_RECORD_HASH);
+    for (before, after) in [
+        ("field < 5", "field < 4"),
+        ("data, b'\"'", "data, b'!'"),
+        ("data, b']'", "data, b'}'"),
+        ("&record[2..66]", "&record[3..67]"),
+    ] {
+        assert!(source.contains(before), "{before}");
+        assert_ne!(project(&source.replace(before, after))?, VERIFICATION_RECORD_HASH, "{after}");
+    }
+    for (before, after) in [
+        ("data, b']'", "data, 93"),
+        ("&record[2..66]", "&mut record[2..66]"),
+        (llmlang_spg::canonical_ast::BOOTSTRAP_VERIFY_MATERIAL, CONTENT),
+    ] {
+        assert!(source.contains(before), "{before}");
+        assert!(project(&source.replace(before, after)).is_err(), "{after}");
+    }
+    Ok(())
 }
 
 /// Distinguish changes to the caller's packed halves, inputs and borrows.

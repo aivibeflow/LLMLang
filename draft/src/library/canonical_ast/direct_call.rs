@@ -15,6 +15,9 @@ pub const BOOTSTRAP_LENGTH_FIELD: &str =
 /// The exact framing helper that returns the packed start and length.
 pub const BOOTSTRAP_FIELD_SPAN: &str =
     "01cca030fe351f004c417ec74325ed53c2699ad6b96271bff00ef171e908f30e";
+/// The historical verifier that consumes a shared key and serialized material.
+pub const BOOTSTRAP_VERIFY_MATERIAL: &str =
+    "6a0fa31ef87dc43af8c98282f5bf61cbc9839223319c4bca5f3251a914a989b7";
 const ACTIVE_BOOTSTRAP_LENGTH_FIELD: &str =
     "bbfb4499c22449c9ec2f20b8f6e98608aec26163eb2052c6d04403e51f582c74";
 const ACTIVE_BOOTSTRAP_GUARD_OPERANDS: &str =
@@ -208,7 +211,7 @@ impl DirectCallSignature {
             }
             return Ok(result.clone());
         }
-        for ((argument, ty), role) in arguments.iter().zip(parameters).zip(argument_roles) {
+        for (position, ((argument, ty), role)) in arguments.iter().zip(parameters).zip(argument_roles).enumerate() {
             let valid = match argument {
                 Expression::Binding { id } => active.get(id).is_some_and(|actual| {
                     role_compatible(ty, actual, *role)
@@ -230,6 +233,16 @@ impl DirectCallSignature {
                 Expression::RangeSlice { .. } if (ids.checked_link_join || ids.checked_link_validator) && *role == ArgumentRole::Shared => {
                     let actual = super::expr_type(argument, active, ids)?;
                     shared_bytes(&actual) && role_compatible(ty, &actual, *role)
+                }
+                Expression::RangeSlice { base, end: Some(_), .. }
+                    if position == 0 && *role == ArgumentRole::Shared
+                    && reference.impl_hash == BOOTSTRAP_VERIFY_MATERIAL
+                    && reference.required_contract_hash == BOOTSTRAP_LENGTH_CONTRACT
+                    && *result == BodyType::Scalar(ScalarType::Bool)
+                    && parameters.len() == 2
+                    && matches!(base.as_ref(), Expression::Binding { id } if active.get(id).is_some_and(shared_bytes)) =>
+                {
+                    super::expr_type(argument, active, ids)? == *ty
                 }
                 Expression::ByteString { length, bytes } => {
                     *role == ArgumentRole::Shared && *length == bytes.len() as u64

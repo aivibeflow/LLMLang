@@ -95,6 +95,9 @@ impl Lower<'_> {
         let packed_span = implementation == canonical::BOOTSTRAP_FIELD_SPAN
             && required == canonical::BOOTSTRAP_LENGTH_CONTRACT
             && (kinds.as_slice(), result) == (&["ByteSlice", "U8"][..], "U64");
+        let verification_material = implementation == canonical::BOOTSTRAP_VERIFY_MATERIAL
+            && required == canonical::BOOTSTRAP_LENGTH_CONTRACT
+            && (kinds.as_slice(), result) == (&["ByteSlice", "ByteSlice"][..], "Bool");
         if !length_field && !framing_order && !guard_operands && !packed_span && !matches!(
             (kinds.as_slice(), result),
             (["ByteSlice"], "ByteVec")
@@ -138,6 +141,19 @@ impl Lower<'_> {
                 let (window, actual) = self.expr(operand)?;
                 if actual != *expected || !matches!(&window, AuthoredExpression::RangeSlice { end: Some(_), .. }) {
                     return Err(diagnostic(operand.span(), "byte order requires a bounded shared signature window"));
+                }
+                arguments.push(window);
+                continue;
+            }
+            if verification_material && position == 0
+                && matches!(operand, Expr::Reference(view)
+                    if view.attrs.is_empty() && view.mutability.is_none()
+                    && matches!(unparenthesized(&view.expr), Expr::Index(index)
+                        if matches!(unparenthesized(&index.index), Expr::Range(range) if range.end.is_some())))
+            {
+                let (window, actual) = self.expr(operand)?;
+                if actual != *expected {
+                    return Err(diagnostic(operand.span(), "verification requires a bounded shared key"));
                 }
                 arguments.push(window);
                 continue;

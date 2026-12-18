@@ -2195,6 +2195,17 @@ impl Lower<'_> {
         let mut arguments = Vec::new();
         for ((argument, parameter), role) in call.args.iter().zip(parameters).zip(argument_roles) {
             let argument = unparenthesized(argument);
+            if self.bootstrap_comparison && *role == ArgumentRole::Value
+                && reference.qualified_interface == "stdlib.push_value"
+                && matches!(argument, Expr::Lit(literal) if literal.attrs.is_empty())
+            {
+                let (value, ty) = self.expr(argument)?;
+                if ty != *parameter {
+                    return Err(diagnostic(argument.span(), "expected a U8 value for push_value"));
+                }
+                arguments.push(value);
+                continue;
+            }
             if *role == ArgumentRole::Shared {
                 if let Some(bytes) = shared_byte_string(argument) {
                     arguments.push(AuthoredExpression::ByteString(bytes));
