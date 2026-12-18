@@ -308,6 +308,14 @@ Changing the final packing shift changes BodyHash. The independent
 reproduces the reference hash. This comparison covers the helper in
 the historical Linux x86-64 closure. The callers still owe slice
 bounds and active-package verification.
+The [varint decoder](../src/server/bootstrap_lengths.rs) compares its
+complete emitted loop under eleven direct obligations. It preserves the
+indexed read, seven-bit mask, computed shift, OR update and increment in
+that order. The canonical count uses a lossless Usize-to-U64 conversion
+after multiplication. That conversion leaves the shift result and its
+range requirement intact. The independent encoder reproduces BodyHash.
+The comparison leaves validation of the varint field and the native
+verification of a dynamic shift to separate checks.
 The [compiler row projector](../src/server/bootstrap_projector_equivalence.rs)
 reverses the historical emitter's call adaptations for its eight exact
 direct calls and its two stdlib vector bindings. The historical and

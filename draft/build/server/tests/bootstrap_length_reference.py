@@ -81,7 +81,29 @@ def span_hash():
     )
 
 
+def varint_hash():
+    """Encode the ordered decoder loop from its byte and index operands."""
+    byte = index(binding(0), binding(2))
+    payload = dict(kind="bitwise_and", left=byte, right=integer(127, "u8"))
+    multiplied = arithmetic("multiply", integer(7), binding(2))
+    count = dict(kind="integer_conversion", source="usize", target="u64",
+                 mode="proof", operand=multiplied)
+    shifted = dict(kind="dynamic_word_shift", left_shift=True,
+                   operand=cast("u8", "u64", payload), count=count)
+    length = dict(kind="slice_len", operand=binding(0))
+    update = dict(kind="assign", place=dict(kind="local", id=1),
+                  value=combine(binding(1), shifted))
+    increment = dict(kind="assign", place=dict(kind="local", id=2),
+                     value=arithmetic("add", binding(2), integer(1)))
+    loop = dict(kind="while", condition=compare("less", binding(2), length),
+                measure=dict(counter=2, bound=length, direction="increment_to_bound"),
+                body=[update, increment])
+    return fingerprint([SLICE], "u64", local(1, "u64", integer(0, "u64")),
+                       local(2, "usize", integer(0)), loop, return_value(binding(1)))
+
+
 if __name__ == "__main__":
     print("29f94a3a", header_hash())
     print("01cca030", span_hash())
+    print("55e78dd9", varint_hash())
     print("d74cc35d call site", field_call_hash())

@@ -2445,6 +2445,16 @@ before the start moves into the upper 32 bits. The comparison checks
 the complete historical emission and the exact incoming obligations.
 The slice bounds remain obligations of the callers.
 
+The historical varint helper accumulates seven payload bits per byte in
+a U64 word. Each iteration reads at the current Usize index, masks the
+byte, shifts it by seven times the index, updates the accumulator with
+bitwise OR and then increments the index. The comparison keeps the
+dynamic count and converts it losslessly to U64 after multiplication.
+Valid inputs require field validation, including the ten-byte limit and
+the restriction to a single payload bit in the tenth byte. The
+comparison checks the complete emitted loop and its eleven direct caller
+obligations. Unified admission of the dynamic shift remains open.
+
 The bootstrap byte comparator selects its loop bound by joining two
 Usize bindings through a value-position conditional. The comparison
 preserves the order of the length test, both arms, and the byte tests

@@ -9,16 +9,148 @@ use super::{
 pub(super) use llmlang_spg::canonical_ast::BOOTSTRAP_LENGTH_FIELD as LENGTH_FIELD;
 use quote::ToTokens;
 use llmlang_spg::canonical_ast::{
-    BodyType, BorrowRole, CheckedArithmetic, ConversionMode, Expression as E,
-    ScalarBody, ScalarType::{Usize, U64, U8}, Statement as S,
+    BodyType, BorrowRole, CheckedArithmetic, Comparison, ConversionMode, Expression as E,
+    LoopDirection, LoopMeasure, Place, ScalarBody, ScalarType::{Usize, U64, U8}, Statement as S, WordType,
 };
 
 pub(super) const HEADER: &str = "29f94a3a42a2441fc0587a5fc365f719cf00c968b373dfb19b6a7ac832d636e3";
 pub(super) const SPAN: &str = "01cca030fe351f004c417ec74325ed53c2699ad6b96271bff00ef171e908f30e";
+pub(super) const VARINT: &str = "55e78dd951522e79c08aa5f8cffb519b20e67079b7346fd5585002f7c5ac5086";
 const SPAN_HASH: &str = "2dd9973a064148e8f110bd9473b04721de3e78a963feee1ead27df1a567752bf";
+const VARINT_HASH: &str = "3b1f315af7d305e2b3051d692b0da3f2c8a2c3265416cca4be5eef1b869cf408";
 const HEADER_HASH: &str = "09487f7ca1bee673e0825e600d0f1442ed34fab0ef1f36673d50c992410b6ea3";
 const CALL_HASH: &str = "7f861cc056e508575dcc919f9042f834de9cfb71c958c39063d75045b5177548";
 const FIELD_HASH: &str = "04be7ddec148ce3928f8d9b121f36eb0a54b848060818a47c40f9d6de1661fdc";
+
+/// Compare the decoder in the shipped reader's private call closure.
+pub(super) fn compare_varint(
+    package: &Package, bootstrap: &Bootstrap, file: &syn::File,
+) -> Result<(String, String)> {
+    check_private(package, bootstrap, framing_projection::OWNER, VARINT,
+        "(bytes: ByteSlice) -> U64", 11, 0)?;
+    let name = native::source_symbol(VARINT);
+    let emitted = framing_projection::emitted(file, name.clone())?;
+    let reference = historical_varint(emitted, name)?;
+    let candidate = source_varint(package, &package.tables["functions"][VARINT])?;
+    let historical_hash = reference.body_hash().map_err(validation)?;
+    assert_eq!(historical_hash, VARINT_HASH, "independently encoded varint decoder");
+    Ok((historical_hash, candidate.body_hash().map_err(validation)?))
+}
+
+/// Rebuild the loop from the matched emitted Rust. The count remains a
+/// dynamic expression whose range is an obligation of the caller.
+fn historical_varint(emitted: &syn::ItemFn, name: syn::Ident) -> Result<ScalarBody> {
+    let expected: syn::ItemFn = syn::parse_quote! {
+        fn #name(bytes: &[u8]) -> u64 {
+            let mut value: u64 = 0;
+            let mut index: Usize = 0;
+            while index < <[_]>::len(&(bytes)[..]) {
+                value |= ((bytes[index] & 127) as u64) << (7 * index);
+                index += 1;
+            }
+            value
+        }
+    };
+    if expected.to_token_stream().to_string() != emitted.to_token_stream().to_string() {
+        return Err(validation(format!("changed varint emission: {}", emitted.to_token_stream())));
+    }
+    let binding = |id| E::Binding { id };
+    let integer = |ty, value: u8| E::Integer { ty, value: value.to_string() };
+    let bound = E::SliceLen { operand: Box::new(binding(0)) };
+    let read = E::Index { base: Box::new(binding(0)), index: Box::new(binding(2)) };
+    let payload = E::BitwiseAnd { left: Box::new(read), right: Box::new(integer(U8, 127)) };
+    let stride = E::CheckedArithmetic {
+        operator: CheckedArithmetic::Multiply,
+        left: Box::new(integer(Usize, 7)), right: Box::new(binding(2)),
+    };
+    let shifted = E::DynamicWordShift {
+        left_shift: true,
+        operand: Box::new(E::WordCast { source: WordType::U8, target: WordType::U64, operand: Box::new(payload) }),
+        count: Box::new(E::IntegerConversion {
+            source: Usize, target: U64, mode: ConversionMode::Proof, operand: Box::new(stride),
+        }),
+    };
+    Ok(ScalarBody {
+        callable_form: Default::default(), callable_kind: Default::default(),
+        parameters: vec![BodyType::Sequence { element: Box::new(BodyType::Scalar(U8)), role: BorrowRole::Shared }],
+        result: BodyType::Scalar(U64),
+        statements: vec![
+            S::Let { id: 1, ty: BodyType::Scalar(U64), initializer: integer(U64, 0) },
+            S::Let { id: 2, ty: BodyType::Scalar(Usize), initializer: integer(Usize, 0) },
+            S::While {
+                condition: E::Compare {
+                    operator: Comparison::Less, left: Box::new(binding(2)), right: Box::new(bound.clone()),
+                },
+                measure: LoopMeasure { counter: 2, bound, direction: LoopDirection::IncrementToBound },
+                body: vec![
+                    S::Assign { place: Place::Local { id: 1 }, value: E::BitwiseOr {
+                        left: Box::new(binding(1)), right: Box::new(shifted),
+                    } },
+                    S::Assign { place: Place::Local { id: 2 }, value: E::CheckedArithmetic {
+                        operator: CheckedArithmetic::Add,
+                        left: Box::new(binding(2)), right: Box::new(integer(Usize, 1)),
+                    } },
+                ],
+            },
+            S::Return { value: binding(1) },
+        ],
+    })
+}
+
+/// Expand the compound update of the single local and make the inferred
+/// byte mask and the lossless shift-count conversion explicit.
+fn source_varint(package: &Package, row: &serde_json::Value) -> Result<ScalarBody> {
+    use quote::quote;
+    use syn::{BinOp, Expr, Stmt};
+
+    let source = row["canonical_body"].as_str().ok_or_else(|| validation("missing varint source"))?;
+    let mut block: syn::Block = syn::parse_str(source).map_err(validation)?;
+    let [_, _, Stmt::Expr(Expr::While(loop_expr), None), _] = block.stmts.as_mut_slice() else {
+        return Err(validation("changed varint loop shape"));
+    };
+    let [Stmt::Expr(update, Some(_)), _] = loop_expr.body.stmts.as_mut_slice() else {
+        return Err(validation("changed varint loop updates"));
+    };
+    let Expr::Binary(assign) = update else { return Err(validation("missing varint OR update")) };
+    let Expr::Binary(shift) = assign.right.as_ref() else { return Err(validation("missing varint shift")) };
+    if !assign.attrs.is_empty() || !shift.attrs.is_empty()
+        || !matches!(assign.op, BinOp::BitOrAssign(_)) || !matches!(shift.op, BinOp::Shl(_))
+        || assign.left.to_token_stream().to_string() != quote!(value).to_string()
+        || shift.left.to_token_stream().to_string() != quote!(((bytes[index] & 127) as U64)).to_string()
+    {
+        return Err(validation("changed varint mask, accumulator or shift"));
+    }
+    let count = &shift.right;
+    *update = syn::parse_quote!(value = value | (((bytes[index] & 127u8) as U64) << (#count as U64)));
+    callable_source::project_with_imports(package, package.function_signature(row).map_err(validation)?,
+        &block.to_token_stream().to_string(), &Default::default())
+}
+
+/// Keep the payload mask, the dynamic count and both ordered updates
+/// observable to the equivalence comparison.
+#[test]
+fn varint_decoder_checks_mask_stride_and_updates() -> Result<()> {
+    use super::{native_projection::PACKAGES, Server};
+
+    let package = Server::load_snapshot(
+        &std::path::Path::new(PACKAGES).join(framing_projection::OWNER),
+    )?.0.package();
+    let mut row = package.tables["functions"][VARINT].clone();
+    let original = row["canonical_body"].as_str().unwrap().to_owned();
+    assert_eq!(source_varint(&package, &row)?.body_hash().map_err(validation)?, VARINT_HASH);
+    for (before, after) in [
+        ("& 127", "& 63"),
+        ("value |=", "value ^="),
+        ("index += 1", "index += 2"),
+    ] {
+        assert!(original.contains(before));
+        row["canonical_body"] = original.replace(before, after).into();
+        assert!(source_varint(&package, &row).is_err());
+    }
+    row["canonical_body"] = original.replace("7 * index", "6 * index").into();
+    assert_ne!(source_varint(&package, &row)?.body_hash().map_err(validation)?, VARINT_HASH);
+    Ok(())
+}
 
 /// Compare the eight-byte little-endian span reader as emitted by the
 /// shipped framing package. Keep the original index type and lane order.

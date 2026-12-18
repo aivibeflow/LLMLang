@@ -1638,13 +1638,11 @@
       "status": "UNSUPPORTED_BY_OLD_FRONTEND"
     },
     {
-      "callable_probe": {
-        "diagnostic": "callable body line 7, column 9: only calls, awaits and closures are admitted as discarded statements"
-      },
+      "body_hash": "3b1f315af7d305e2b3051d692b0da3f2c8a2c3265416cca4be5eef1b869cf408",
       "impl_hash": "55e78dd951522e79c08aa5f8cffb519b20e67079b7346fd5585002f7c5ac5086",
       "package": "packages/bootstrap_spg_framing",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "d5ec26039f9cfb1270ef712cfcaa98af68d65d9ff33bfcbcdf48275720e39a29",

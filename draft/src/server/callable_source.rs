@@ -2663,6 +2663,15 @@ impl Lower<'_> {
         if self.bootstrap_comparison && matches!(left_type, BodyType::Scalar(ScalarType::Usize | ScalarType::U64))
             && matches!(binary.op, BinOp::Shl(_) | BinOp::Shr(_)) && binary.attrs.is_empty()
         {
+            if left_type == BodyType::Scalar(ScalarType::U64) && right_type == left_type
+                && matches!(unparenthesized(&binary.right), Expr::Cast(_))
+            {
+                return Ok((AuthoredExpression::DynamicWordShift {
+                    left_shift: matches!(binary.op, BinOp::Shl(_)),
+                    operand: Box::new(left),
+                    count: Box::new(right),
+                }, left_type));
+            }
             let Expr::Lit(syn::ExprLit { attrs, lit: Lit::Int(n) }) = unparenthesized(&binary.right)
             else { return Err(diagnostic(binary.right.span(), "expected a literal shift count")); };
             let count = n.base10_parse::<u32>().map_err(validation)?;
