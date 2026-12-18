@@ -36,6 +36,7 @@ This direction groups related research studies without changing their RT identif
 - [RT-02 fail-closed evidence gates](RT-02/RT-02-FAIL-CLOSED-EVIDENCE-GATES-2026-11-25.md) — composes independent intent, formal-contract and implementation gates.
 - [RT-02 property revision impact](RT-02/RT-02-PROPERTY-REVISION-IMPACT-2026-11-25.md) — distinguishes property evidence reuse and exact package review renewal.
 - [RT-02 requirement class and risk coverage](RT-02/RT-02-REQUIREMENT-CLASS-AND-RISK-COVERAGE-2026-11-25.md) — compares three bounded requirement classes under distinct evidence policies.
+- [RT-01 formal pilot qualification](RT-01/RT-01-FORMAL-PILOT-QUALIFICATION.md) checks T33, T42 and T51 reference discriminators and preserves correspondence limits.
 - [RT-01 native T04 qualification](RT-01/RT-01-T04-NATIVE-QUALIFICATION.md) checks seeded rebate defects through exact contracts, native execution and the independent helper oracle.
 - [RT-02 source-blind reconstruction routing](RT-02/RT-02-SOURCE-BLIND-RECONSTRUCTION-ROUTING-2026-11-25.md) — compares checked deterministic rendering, independent check and fallback on seeded drafts.
 - [RT-02 scoped clarification overrides](RT-02/RT-02-SCOPED-CLARIFICATION-OVERRIDES-2026-11-25.md) — checks overlapping sources and exact local supersession across a finite scope.
