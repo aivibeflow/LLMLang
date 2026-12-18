@@ -210,7 +210,7 @@ For each family, publish exact versioned coverage entries for the constructs, ob
 
 The [finite Contract IR review comparison](research/formal-verification/CONTRACT-CNL-REVIEW-PROFILE.md) supplies typed sentence and hybrid trace-row profiles for CF-002, POB-006 and POB-009, a mutation comparison, timed round trips and a coverage boundary for every family. Broader grammar and Toolchain evidence admission remain open.
 
-- [ ] Use the [contract formalization corpus](research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/README.md) to test fidelity to requirements and the [proof-obligation benchmark](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/README.md) to test obligation generation, routing and evidence admission.
+- [x] Use the [contract formalization corpus](research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/README.md) to test fidelity to requirements and the [proof-obligation benchmark](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/README.md) to test obligation generation, routing and evidence admission. [Scoped corpus and composition qualification](research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/COMPOSITION-QUALIFICATION.md).
 - [ ] For every supported clause form, test omitted and inserted clauses, changed quantifiers or polarity, shifted deadlines, wrong pre-state or post-state references, swapped assumptions and guarantees, and silently weakened effects. Reject partial or lossy rendering as a complete review packet. A correct rendering of a wrong contract must still fail any applicable comparison with approved requirements or scenario oracles.
 - [ ] Verify implementation conformance and refinement separately. Check that the provider accepts all inputs and states admitted by the public contract, preserves its guarantees, and carries applicable assumptions. Bind evidence to both Contracts, the interface revision, the selected `ImplHash`, the semantic profile and relevant tool versions.
 - [ ] Keep `UNKNOWN`, `UNSUPPORTED`, tool errors, conditional evidence and source-confirmed counterexamples distinguishable. Require a checked correspondence between each backend translation and the source claim. Test invalidation after changes to the contract, binding, assumptions and applicable renderer or verifier versions.
@@ -270,7 +270,7 @@ The [CX-19 independent adjudication](research/formal-verification/RT-34/RT-34-CX
 
 **Estimated research complexity:** **8/10** — requires a precise executable semantics and correspondence with source programs.
 
-Specify candidate rules for composing language fragments. Compare the source, reference semantics and backend observations for the same programs and isolate mismatches.
+Specify candidate rules for composing language fragments. Compare the source, reference semantics and backend observations for the same programs and isolate mismatches. The [CF-007 and CF-008 qualification](research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/COMPOSITION-QUALIFICATION.md) checks scoped composition laws and discriminating source-model mutations. Actual lowering and foreign assumptions remain separate.
 
 ## 2.2 Proof architecture and proof boundary
 
