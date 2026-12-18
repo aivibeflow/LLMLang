@@ -7,7 +7,7 @@ use llmlang_spg::{
     unified_imports::{from_rows, resolve_qualified_interface, slot_prefixes_interface, Import, ImportType},
     ByteBufferAccess, DependentByteBuffer, FunctionSignature,
 };
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use syn::{Block, Expr, Stmt};
 
@@ -64,7 +64,7 @@ pub(super) enum BooleanOperand {
     Parameter(usize),
 }
 
-#[derive(Serialize)]
+#[derive(Deserialize, Serialize)]
 pub(super) struct ExtentObligation {
     callee_parameter: usize,
     callee_extent_parameter: usize,
@@ -73,7 +73,7 @@ pub(super) struct ExtentObligation {
     requires: ExtentAccess,
 }
 
-#[derive(Serialize)]
+#[derive(Deserialize, Serialize)]
 #[serde(rename_all = "snake_case")]
 enum ExtentAccess {
     InitializedReadableRange,
@@ -91,8 +91,8 @@ pub(super) fn with_provider_selection(server: &Server, caller: &Program, mut err
         return error;
     };
     let (arch, os) = (arch.to_owned(), os.to_owned());
-    annotate_transfer(&mut report["transfer"], &|reference, pin| {
-        selected_provider(server, caller, reference, pin, (&arch, &os))
+    annotate_transfer(&mut report["transfer"], &|reference, pin, transfer| {
+        selected_provider(server, caller, reference, pin, (&arch, &os), transfer)
     });
     error
 }
@@ -100,7 +100,7 @@ pub(super) fn with_provider_selection(server: &Server, caller: &Program, mut err
 /// Preserve branch placement when attaching a provider selection or refusal.
 fn annotate_transfer(
     transfer: &mut Value,
-    select: &impl Fn(&PackageCall, &str) -> Result<Value>,
+    select: &impl Fn(&PackageCall, &str, &Value) -> Result<Value>,
 ) {
     match transfer["kind"].as_str() {
         Some("if") => {
@@ -112,7 +112,7 @@ fn annotate_transfer(
                 let reference: PackageCall = serde_json::from_value(transfer["requirement"].clone())?;
                 let pin = transfer["pinned_version_hash"].as_str()
                     .ok_or_else(|| validation("missing dependent forwarding version pin"))?;
-                select(&reference, pin)
+                select(&reference, pin, transfer)
             })();
             transfer["provider_selection"] = match result {
                 Ok(selection) => selection,
@@ -132,6 +132,7 @@ fn selected_provider(
     reference: &PackageCall,
     pin: &str,
     target: super::native::Target<'_>,
+    transfer: &Value,
 ) -> Result<Value> {
     reference.validate().map_err(validation)?;
     let import = Import {
@@ -147,6 +148,15 @@ fn selected_provider(
         provider, reference, &reference.qualified_interface, target,
     )?;
     let function = &provider.tables["functions"][selected.implementation_hash];
+    let premise = match super::syscall_contracts::selected_transfer_premise(
+        server, provider, selected.implementation_hash, target,
+    ).and_then(|premise| premise.as_ref().map(|premise| forward_premise(premise, transfer)).transpose()) {
+        Ok(Some(premise)) => premise,
+        Ok(None) => json!({"status": "UNAVAILABLE"}),
+        Err(error) => json!({
+            "status": "UNAVAILABLE", "code": error.code, "message": error.message,
+        }),
+    };
     Ok(json!({
         "status": "SELECTED",
         "version_hash": pin,
@@ -155,6 +165,29 @@ fn selected_provider(
         "binding_arch": selected.binding_target.0,
         "binding_os": selected.binding_target.1,
         "provided_contract_hash": function["provided_contract_hash"],
+        "transfer_premise": premise,
+    }))
+}
+
+/// Substitute the exact call operands in the registered transfer premise.
+/// The caller must still prove extent, contract refinement and composition.
+pub(super) fn forward_premise(
+    premise: &super::syscall_contracts::ByteTransferPremise, transfer: &Value,
+) -> Result<Value> {
+    let slots: Vec<usize> = serde_json::from_value(transfer["argument_parameters"].clone())?;
+    let loans: Vec<ExtentObligation> = serde_json::from_value(transfer["extent_obligations"].clone())?;
+    let loan = loans.iter().find(|loan| {
+        loan.callee_parameter == premise.buffer_parameter
+            && loan.callee_extent_parameter == premise.count_parameter
+            && slots.get(premise.buffer_parameter) == Some(&loan.buffer_parameter)
+            && slots.get(premise.count_parameter) == Some(&loan.extent_parameter)
+            && matches!(loan.requires, ExtentAccess::ExclusiveWritableRange) == premise.requires_writable_buffer
+    }).ok_or_else(|| validation("registered transfer extent does not match the forwarded loan"))?;
+    Ok(json!({
+        "status": "ASSUMED",
+        "provider_premise": premise,
+        "caller_buffer_parameter": loan.buffer_parameter,
+        "caller_count_parameter": loan.extent_parameter,
     }))
 }
 
@@ -324,11 +357,12 @@ mod tests {
             required_contract_hash: interface["public_contract_hash"].as_str().unwrap().into(),
             function_signature_hash: interface["function_signature_hash"].as_str().unwrap().into(),
         };
-        assert_eq!(selected_provider(&server, caller, &reference, &pin, ("x86_64", "linux")).unwrap(), json!({
+        assert_eq!(selected_provider(&server, caller, &reference, &pin, ("x86_64", "linux"), &Value::Null).unwrap(), json!({
             "status": "SELECTED", "version_hash": pin, "interface_hash": interface_hash,
             "implementation_hash": implementation,
             "binding_arch": "", "binding_os": "",
             "provided_contract_hash": provider.tables["functions"][implementation]["provided_contract_hash"],
+            "transfer_premise": {"status": "UNAVAILABLE"},
         }));
 
         let error = server.call("apply_change_set", json!({

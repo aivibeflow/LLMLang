@@ -8633,6 +8633,20 @@ mod tests {
         for name in ["syscalls", "libm"] {
             let imported = server.import(&draft.join("packages").join(name)).unwrap();
             assert_eq!(imported["verification_status"], json!("unchecked"));
+            if name == "syscalls" {
+                let provider = &server.state.snapshots[imported["snapshot_id"].as_str().unwrap()];
+                let catalog = Server::native_catalog(provider).unwrap();
+                let (_, read) = catalog["syscalls.read"]
+                    .select(native::LINUX_X86_64, &provider.tables["functions"]).unwrap();
+                let premise = syscall_contracts::selected_transfer_premise(
+                    &server, provider, read, native::LINUX_X86_64,
+                ).unwrap().unwrap();
+                assert!(premise.successful_read_prefix);
+                assert_eq!((premise.buffer_parameter, premise.count_parameter), (1, 2));
+                assert!(syscall_contracts::selected_transfer_premise(
+                    &server, provider, read, native::MACOS_AARCH64,
+                ).unwrap().is_none());
+            }
         }
     }
 

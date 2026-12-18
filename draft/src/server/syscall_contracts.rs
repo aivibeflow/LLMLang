@@ -658,6 +658,55 @@ struct ReadFrame {
     count_parameter: String,
 }
 
+/// A dependent result domain attributed to an exact provider and ABI premise.
+/// Positions identify the provider's declared parameters.
+#[derive(Serialize)]
+pub(super) struct ByteTransferPremise {
+    pub buffer_parameter: usize,
+    pub count_parameter: usize,
+    pub requires_writable_buffer: bool,
+    pub success_cap: u32,
+    pub successful_read_prefix: bool,
+    pub syscall_contract_hash: String,
+    pub primitive_contract_hash: String,
+}
+
+/// Resolve the selected wrapper's own ABI premise for diagnostics. Imported
+/// catalogs cannot authorize a wrapper in the selected provider.
+pub(super) fn selected_transfer_premise(
+    server: &super::Server,
+    provider: &super::Program,
+    implementation: &str,
+    target: native::Target<'_>,
+) -> Result<Option<ByteTransferPremise>> {
+    if target != native::LINUX_X86_64 {
+        return Ok(None);
+    }
+    let mut catalogs = Catalogs::default();
+    catalogs.insert(&provider.tables["functions"], &provider.tables["contract_rules"])?;
+    if catalogs.get(implementation).is_none()
+        || !native::is_syscall_wrapper(&provider.name, &provider.tables["functions"][implementation])
+    {
+        return Ok(None);
+    }
+    let mut package = server.combined_package(provider)?;
+    let bindings = server.native_catalogs(provider)?;
+    let resolved_calls = native::resolved_calls(
+        &provider.name, &package, &provider.tables["functions"][implementation], &bindings,
+    )?;
+    let calls = BTreeMap::from([(implementation.to_owned(), resolved_calls)]);
+    package.tables.insert("verification_obligations".into(), super::obligations::rows(
+        &package, &calls,
+    )?);
+    let callees = calls[implementation].iter().map(|call| call.callee_impl_hash.as_str()).collect::<Vec<_>>();
+    let reachable = std::iter::once(implementation).chain(callees.iter().copied()).collect();
+    let edges = BTreeMap::from([(implementation, callees)]);
+    let primitives = primitive_contracts::resolve(&package, &reachable, &edges, target)?;
+    let wrappers = BTreeSet::from([implementation]);
+    resolve(&package, &reachable, &wrappers, &primitives, &catalogs)?
+        .byte_transfer_premise(&package, implementation)
+}
+
 impl ReturnDomain {
     /// Unknown counts use the registered cap. Errno is independent of count.
     fn ranges(&self, requested: Option<u64>) -> Vec<(i64, i64)> {
@@ -1106,6 +1155,46 @@ pub(super) fn attach(boundaries: &[Value], reply: &mut Value, checks: &[Value]) 
 }
 
 impl Boundaries<'_> {
+    /// Recover the exact signature positions from an already checked
+    /// byte-count model. The ABI assumption remains an open premise.
+    fn byte_transfer_premise(
+        &self, package: &Package, implementation: &str,
+    ) -> Result<Option<ByteTransferPremise>> {
+        let Some(model) = self.models.get(implementation) else { return Ok(None) };
+        let ReturnDomain::ByteCount { cap, successful_read } = &model.domain else { return Ok(None) };
+        let Some(row) = self.rows.iter().find(|row| {
+            row["implementation_hash"] == implementation && row["status"] == "ASSUMED"
+                && row["syscall_contract_hash"] == model.assumption_hash
+        }) else { return Ok(None) };
+        let entry: Entry = serde_json::from_value(row["syscall_contract"]["entry"].clone())?;
+        let Entry::Recorded {
+            outcome: Outcome::ByteCount { buffer_parameter, count_parameter, buffer_access, .. },
+            provided_contract_hash, ..
+        } = entry else {
+            return Err(validation("resolved transfer premise is missing its exact byte-count entry"));
+        };
+        let function = &package.tables["functions"][implementation];
+        if function["provided_contract_hash"] != provided_contract_hash {
+            return Err(validation("resolved transfer premise has a different provider contract"));
+        }
+        let signature = package.function_signature(function).map_err(validation)?;
+        let parameters = signature.typed["parameters"].as_array()
+            .ok_or_else(|| validation("missing byte-transfer prototype parameters"))?;
+        let position = |name: &str| parameters.iter()
+            .position(|parameter| parameter["name"] == name)
+            .ok_or_else(|| validation(format!("missing byte-transfer parameter {name}")));
+        Ok(Some(ByteTransferPremise {
+            buffer_parameter: position(&buffer_parameter)?,
+            count_parameter: position(&count_parameter)?,
+            requires_writable_buffer: matches!(buffer_access, Access::Writable),
+            success_cap: *cap,
+            successful_read_prefix: successful_read.is_some(),
+            syscall_contract_hash: model.assumption_hash.clone(),
+            primitive_contract_hash: row["primitive_contract_hash"].as_str()
+                .ok_or_else(|| validation("missing transfer primitive assumption"))?.into(),
+        }))
+    }
+
     pub(super) fn read_prefix_assumption(&self, caller: &str) -> Option<&Value> {
         self.rows.iter().find(|row| {
             if row["status"] != "ASSUMED" || !records_call_from(row, caller) {
@@ -1237,6 +1326,29 @@ mod tests {
             let model = &exact.models[id.as_str()];
             assert_eq!(exact.rows[0]["syscall_contract_hash"], model.assumption_hash);
             let cap = 0x7fff_f000;
+            let premise = exact.byte_transfer_premise(&package, id).unwrap().unwrap();
+            assert_eq!(premise.syscall_contract_hash, model.assumption_hash);
+            assert_eq!(exact.rows[0]["primitive_contract_hash"], premise.primitive_contract_hash);
+            assert_eq!((premise.buffer_parameter, premise.count_parameter), (1, 2));
+            assert_eq!(premise.success_cap, cap as u32);
+            assert_eq!(premise.requires_writable_buffer, name == "read");
+            assert_eq!(premise.successful_read_prefix, name == "read");
+            let mut forwarding = json!({
+                "argument_parameters": [1, 0, 3],
+                "extent_obligations": [{
+                    "callee_parameter": 1, "callee_extent_parameter": 2,
+                    "buffer_parameter": 0, "extent_parameter": 3,
+                    "requires": if name == "read" { "exclusive_writable_range" } else { "initialized_readable_range" },
+                }],
+            });
+            let forward = |transfer: &Value| super::super::dependent_buffer_source::forward_premise(&premise, transfer);
+            let attributed = forward(&forwarding).unwrap();
+            assert_eq!(attributed["status"], "ASSUMED");
+            assert_eq!(attributed["provider_premise"]["syscall_contract_hash"], model.assumption_hash);
+            assert_eq!(attributed["caller_buffer_parameter"], 0);
+            assert_eq!(attributed["caller_count_parameter"], 3);
+            forwarding["argument_parameters"][2] = json!(2);
+            assert!(forward(&forwarding).is_err());
             assert_eq!(model.domain.ranges(None), [(-4095, -1), (0, cap)]);
             assert_eq!(model.domain.ranges(Some(u64::MAX)), [(-4095, -1), (0, cap)]);
             // Independent small oracle: a read may change each byte before
@@ -1260,6 +1372,7 @@ mod tests {
             let unselected = resolve_with_registry(&package, &reachable, &wrappers, &primitives,
                 |_| None).unwrap();
             assert!(!unselected.read_preserves_byte(id, 8, 6, 6));
+            assert!(unselected.byte_transfer_premise(&package, id).unwrap().is_none());
         }
     }
 

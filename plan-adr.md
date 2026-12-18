@@ -2354,8 +2354,12 @@ requirements against the declared prototypes. On the MCP authoring path,
 each call also reports the exact provider version, scoped interface and
 implementation selected by the build's binding selector, or its reason
 for refusal. Selection checks the retained prototype and reports the
-provider's own contract identity. It supplies one input to contract
-refinement and memory-effect checking. A two-arm test distinguishes a
+provider's own contract identity. For a registered transfer it can pair
+the exact wrapper and primitive assumption hashes with the caller slots
+for the buffer and length. The resolver uses the selected provider's own
+approved catalog and ABI boundary. The default result for an ordinary
+unified provider with no registered transfer premise is unavailable.
+A two-arm test distinguishes a
 published provider with the wrong prototype from a stale VersionHash
 without advancing the workspace revision. Proof checking and publication
 remain open.
@@ -2370,8 +2374,10 @@ EOF permits an empty changed prefix. The existing Linux suffix-store
 counterexample is reported only when this model admits its short result and
 preserves the affected byte. The bounded test compares the shipped read
 and write entries with an independent byte-by-byte oracle and checks
-missing registry evidence. The source projection still needs provider
-resolution and composition with these facts in unified verification.
+missing registry evidence. A substitution control maps each shipped read
+and write premise to a permuted caller prototype and rejects a changed
+length operand. These diagnostics leave the unified catalog, caller proof
+and composition gates open.
 
 The remaining steps include deriving the same call sites from the resolved
 SPG in the typed Verification IR, borrow lifetimes and extent evidence,
