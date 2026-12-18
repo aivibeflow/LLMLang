@@ -72,7 +72,7 @@ The last column describes what goes into synthesis. Use the detailed tests in ea
 
 - [ ] Rebuild the inventory from a pinned Git tree. Check duplicate and superseded material, missing links, contradictions, translation parity, external URLs and upstream snapshot completeness. Identify the revision and the claims affected by each discrepancy or inaccessible source. See the [pinned inventory and scoped discrepancy review](research/research-management/RT-00/RT-00-CORPUS-RECONCILIATION-2026-12-18.md). Corpus-wide semantic and translation review remains open.
 - [x] Search available history, references and archives for [Scenario 16](research/research-management/RT-00/RT-00-SCENARIO-16-ARCHIVE-2026-12-18.md). The two pinned histories and the GitHub archive yielded no authoritative subject assignment. The numbering gap remains open.
-- [ ] Audit the [eight historical runs](research/quality-audit/2026-11-23-publication-provenance.json) and other missing provenance. Separate publication snapshots, original execution records and fresh reruns. Assign each rerun a new identity and mark missing original-run evidence explicitly.
+- [x] Audit the [eight historical records](research/research-management/RT-00/RT-00-HISTORICAL-RUN-PROVENANCE-2026-12-18.md). Verify publication and source identities, preserve the two source-only dispositions and give the six executable replays fresh run identities. Original run linkage remains unverified. Consult the [broader provenance census](research/research-management/RT-00/RT-00-STRUCTURED-PROVENANCE-CENSUS-2026-11-25.md) for other residual corpus gaps.
 
 ### 0.2 Establish research quality and decision rules
 

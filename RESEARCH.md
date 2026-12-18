@@ -24,6 +24,8 @@ The register is textual because its primary purpose is to locate evidence by wor
 
 **Scenario 16 archival search (2026-12-18):** The [archival audit](research/research-management/RT-00/RT-00-SCENARIO-16-ARCHIVE-2026-12-18.md) recovers both neighboring reports and their historical paths at two pinned refs. Prototype 16 refers to Scenario 15 in its original publication. The public records searched leave the missing scenario's intended subject unknown.
 
+**Historical run provenance (2026-12-18):** The [publication audit and fresh replays](research/research-management/RT-00/RT-00-HISTORICAL-RUN-PROVENANCE-2026-12-18.md) verify all eight report blobs and trees and twelve associated source blobs. Five Python/C cases reproduced their bounded counts and Scenario 133 matched 125,952 native Rust observations at the publication snapshot on macOS arm64. Source-only studies retain their recorded scope and original run linkage remains unverified.
+
 - Enumerate every tracked file under `research/` from the recursive Git tree; record its path, Git blob SHA, byte size, coarse artifact category, and path-based research-item traceability in [the corpus inventory snapshot](research/research-management/RESEARCH-CORPUS-INVENTORY-2026-11-20.json).
 - Perform first-pass content/heading/reference triage of all 36 previously low-confidence root-level entries; add explicit RT/Stage 0 mappings, candidate plan-stage metadata, and review basis in the inventory and [semantic traceability report](research/research-management/RESEARCH-CORPUS-SEMANTIC-TRACEABILITY-2026-11-20.md). This is triage, not full claim-level validation.
 - Map 63 Scenario reports from explicit links/ranges in `RESEARCH-TAXONOMY.md`.
