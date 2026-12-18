@@ -1403,6 +1403,9 @@ fn authored_signature(
     {
         return Err(invalid("unified scalar signatures require USize"));
     }
+    if package.is_unified_profile() {
+        parsed.dependent_byte_buffers().map_err(|error| invalid(error.to_string()))?;
+    }
     Ok(parsed)
 }
 

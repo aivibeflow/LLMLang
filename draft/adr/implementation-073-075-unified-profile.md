@@ -1205,6 +1205,20 @@ hashes. The candidate checker also validates the selected builtin
 implementation beyond its declared prototype. The ADR-059 catalog gate
 still refuses publication of both adapters.
 
+**Dependent byte-buffer prototypes.** In unified signatures
+`ReadBuffer<count>` denotes a shared initialized byte range and
+`WriteBuffer<count>` denotes an exclusive writable byte range. A buffer
+appears as a direct parameter. Its extent name must resolve to one
+`USize` parameter in the same prototype, before or after the buffer.
+Nested buffers and buffer results are invalid. Readers and authors check
+the relationship before using the prototype. The derived view records
+the zero-based buffer and extent positions and the access mode. The
+existing signature row and hash still use the canonical signature text.
+Direct forwarding must retain the corresponding buffer, extent and
+access mode. A computed extent or conversion requires its own evidence.
+This signature check does not authorize a memory access or change
+FUNCTIONS admission.
+
 **Wire shape for comparison.** The envelope contains only
 `encoding_version` equal to 1 and `body` with the following required
 fields. All objects are closed. Unknown fields, alternate spellings,

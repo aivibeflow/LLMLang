@@ -1877,6 +1877,19 @@ and the transfer. The unbound `rt_sigreturn` retains its fallback trap,
 current wrappers use the ordinary transfer. Section 5.13 of the unified
 profile implementation specification defines the closed codec.
 
+The general Linux byte-transfer path uses dependent buffer borrows in
+ordinary function bodies. A direct prototype parameter `ReadBuffer<count>`
+requires a shared initialized byte range. `WriteBuffer<count>` requires
+exclusive access to a writable range. `count` names a unique `USize`
+parameter in the same prototype. Signature validation rejects a missing
+or differently typed extent and buffers nested inside other types or
+returned as results. It resolves the dependency to parameter positions
+while retaining the signature text for identity. Direct forwarding
+checks the actual operand positions and required access. The native
+verification path must still establish extent, result bounds, and the
+success-prefix frame from admitted operation facts, with the exact
+provider and Linux assumptions recorded.
+
 Compare the historical native and candidate projections by canonical
 bytes and BodyHash. Recompute each ImplHash using its own signature,
 provided contract and target scope. Rebuild the boundary contracts and

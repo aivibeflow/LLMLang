@@ -717,7 +717,7 @@ do not block regeneration of current development packages.
 | 121 | For supported release inputs test original hashes, recorded pins, builds and applicability of historical proofs. Keep this release replay separate from the codec vectors in 031. | Release cases cover replay and failed restoration. No prior development build is required to exercise a codec vector. | PARTIAL | The historical fixture checks 113 signatures and reopens a callable-effects consumer with the original snapshot and call obligation after refusal. Release build and proof replay require a qualifying release pair and provider mapping. [tests.rs](draft/src/server/migration/tests.rs) `registered_system_signatures_replay_only_in_the_historical_profile` [079-release-only-package-migration.md](draft/adr/079-release-only-package-migration.md) | 120 | historical SPG readers, migration, mapping, verification, replay tests |
 | 122 | Update the bootstrap Toolchain: readers, builders, package generation, publication, resolver, compiler and verification pipeline. Enable new-profile package creation without manual intervention. | Bootstrap reproducibly creates and verifies the new SPG profile. | PARTIAL | The conformance daemon publishes and reimports a scalar program with repeatable Stage 0 emission. The ordinary daemon and full toolchain closure remain outside this path. [unified_profile_gate.py](tools/bootstrap/unified_profile_gate.py) [lib.rs](draft/src/server/lib.rs) `unified_vertical_path_runs_a_minimal_package` | 023,039,068 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
 | 123 | Update builtin for the new profile with new identities and content-addressed publication. Use the supported migrator for release transitions. Agents regenerate development packages with the current tools. | The new-profile builtin builds, verifies and publishes. | PARTIAL | The registered wrappers lower and publish in the fixture with recorded primitive assumptions. The active builtin package still has its V15 manifest. [lib.rs](draft/src/server/lib.rs) `unified_builtin_wrappers_author_verify_publish_and_lower_without_scalar_substitution` [manifest.json](draft/packages/builtin/manifest.json) | 122 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
-| 124 | Migrate the syscalls package and required Linux-specific dependencies. Use the new IMPORTS and exact VersionHash values. | The new-profile Linux backend builds and verifies. | PARTIAL | All 358 projections and 359 obligations agree offline and 355 ordinary wrappers compile. The [Linux I/O admission decision](#linux-io-admission-decision-still-needed-124-126-127) covers the missing catalog and verification of non-scalar sites that block publication. [closure.rs](draft/src/server/syscall_projection/closure.rs) [check_syscall_projections.py](tools/check_syscall_projections.py) | 123 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
+| 124 | Migrate the syscalls package and required Linux-specific dependencies. Use the new IMPORTS and exact VersionHash values. | The new-profile Linux backend builds and verifies. | PARTIAL | All 358 projections and 359 obligations agree offline and 355 ordinary wrappers compile. The [Linux I/O admission decision](#linux-io-admission-decision-and-remaining-criteria-124-126-127) covers the missing catalog and verification of non-scalar sites that block publication. [closure.rs](draft/src/server/syscall_projection/closure.rs) [check_syscall_projections.py](tools/check_syscall_projections.py) | 123 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
 | 125 | Migrate the darwin_io package and required macOS-specific dependencies. Use foreign declarations with callingConvention and the new native resolver. | The new-profile macOS backend builds and verifies. | PARTIAL | All ten [Darwin declaration checks](#darwin-declarations-and-simd-store-boundary-018-125) preserve their signatures and resolve to the exact System slot. All ten ABI model results agree with the reference under Darwin formula 2. The [separate unified System smoke](#unified-system-smoke-and-clean-git-stage-0-125-128) records the native work deferred under the [Darwin review scope](#darwin-native-evidence-deferred-for-pr-1069-055-125-126-129-147-149). [tests.rs](draft/src/server/migration/tests.rs) `the_shipped_darwin_io_converts_with_its_foreign_contract_rules` [manifest.json](draft/packages/darwin_io/manifest.json) | 124 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
 | 126 | Migrate stdlib to the new profile. Preserve separate Linux and macOS target bindings. Remove manifest.dependencies from the new stdlib and use IMPORTS. | stdlib has a content-addressed version and correct target-reachable dependencies. | PARTIAL | A [regenerated public stdlib leaf](#active-stdlib-digit-leaf-on-linux-126) builds through an exact unified package pin and agrees with the shipped Linux implementation on every byte. The [Linux I/O witness](#linux-read-and-write-dependency-boundary-126-127) reaches the exact unified builtin in the private comparison harness. The [framing vector callers](#exact-u8-vector-calls-in-framing-012-126-150) select the original generic stdlib declarations with verified U8 call sites. The full active stdlib and its target-specific dependency closures still require regeneration. The publication guard remains in force under the [Darwin review scope](#darwin-native-evidence-deferred-for-pr-1069-055-125-126-129-147-149). [manifest.json](draft/packages/stdlib/manifest.json) | 125 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
 | 127 | Migrate the remaining active packages, fixtures, examples and programs in dependency-graph order. Leave historical archive packages unchanged. | All supported active packages are compatible with the new profile. | NOT VERIFIED | All ten active package and ten example manifests still use V15 or V17. The [shipped Linux hello-world](#linux-read-and-write-dependency-boundary-126-127) runs from a cold catalog; its unchanged entry stops at retained stdlib package requirements in unified authoring. The [balance-transfer replay](#balance-transfer-provider-replacement-127-130) covers two private helpers and their exact contracts. [package_equivalence_snapshot.json](draft/build/server/tests/fixtures/package_equivalence_snapshot.json) [check_unified_coverage.py](tools/check_unified_coverage.py) | 126 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
@@ -2318,18 +2318,28 @@ reproduction compares the complete canonical bodies and keeps the
 assumption about Linux kernel behavior separate from approval of the
 new profile. The packet carries no catalog admission.
 
-Two routes require an explicit admission decision. The narrow route
-authorizes exactly Linux x86-64 read and write against the exact raw
-`builtin.syscall` provider. A checked rule would bind the buffer slot to
-the `USize` count, preserve its access mode and prove the result and
-write extent from those two facts. The general route admits dependent
-borrows in ordinary unified AST bodies and derives the same obligations
-at raw syscall call sites. That route also needs the full non-scalar
-proof and native lowering surfaces. Start with the two exact transfer
-facts if approved. Require the observed short read with untouched bytes,
-EOF, errno, rejection of success 9 for count 8, exact operand and
-provider pin refusal, and receipt replay from a cold catalog. The
-general route remains necessary for other structured I/O providers.
+The owner selected the general route. Ordinary unified bodies will carry
+dependent byte-buffer borrows. At each call derive the extent and access
+obligations from the declared prototype and the actual operands. Derive
+the result bound and memory frame from the selected operation, exact
+provider and admitted assumptions. Use the LLMLang-owned Verification IR
+and obligation generation under [ADR-082](draft/adr/082-native-verification-ir-and-vcg.md).
+The dedicated read/write adapter remains comparison evidence.
+
+The [prototype checker](draft/src/library/signature.rs) now resolves the
+extent to a unique `USize` parameter position and retains the access mode.
+The authoring and SPG record paths reject missing or mistyped extents,
+nested dependent buffers and escaping results. The exact existing
+transfer projection checks forwarding against the same relation. The
+first checker tests separate source and destination extents, renamed
+parameters, incorrect count operands and access mismatches.
+
+The remaining steps are ordinary-body call-site projection, borrow
+lifetimes and extent evidence, verified outcome and frame composition,
+native lowering, and cold artifact replay. Require short read with
+untouched suffix, EOF, errno, refusal of success 9 for count 8 and a write
+beyond the returned prefix. Check rejection when the selected provider,
+its prototype, the operand mapping or the catalog facts differ.
 
 A provider that returns `9_i64` for an eight-byte request satisfies
 the scalar result type and violates the successful transfer bound.

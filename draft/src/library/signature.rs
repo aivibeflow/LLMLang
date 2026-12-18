@@ -786,7 +786,78 @@ pub fn scalar_integer_kind(name: &str) -> Option<&'static str> {
     }
 }
 
+/// Access granted by a dependent byte-buffer parameter during a call.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ByteBufferAccess {
+    /// A shared initialized byte range.
+    Read,
+    /// An exclusive writable byte range.
+    Write,
+}
+
+/// A dependent borrow in a resolved prototype, using zero-based positions.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct DependentByteBuffer {
+    pub parameter: usize,
+    pub length_parameter: usize,
+    pub access: ByteBufferAccess,
+}
+
+impl DependentByteBuffer {
+    /// Check a direct forwarding call. Computing a different count requires
+    /// evidence about the new extent before the call can be checked.
+    pub fn check_forwarded(
+        self, buffer: usize, count: usize, access: ByteBufferAccess,
+    ) -> Result<()> {
+        if self.parameter != buffer || self.length_parameter != count || self.access != access {
+            return Err(invalid("dependent byte buffer access or length operand differs from its declared borrow"));
+        }
+        Ok(())
+    }
+}
+
+/// Detect the reserved buffer constructors inside canonical type descriptors.
+fn contains_dependent_buffer(ty: &Value) -> bool {
+    match ty {
+        Value::String(name) => name.split(|c: char| !c.is_ascii_alphanumeric() && c != '_')
+            .any(|part| matches!(part, "ReadBuffer" | "WriteBuffer")),
+        Value::Array(children) => children.iter().any(contains_dependent_buffer),
+        Value::Object(children) => children.values().any(contains_dependent_buffer),
+        _ => false,
+    }
+}
+
 impl FunctionSignature {
+    /// Resolve a byte-buffer borrow's extent to a parameter position. Names
+    /// remain in signature text; call checks consume the resolved positions.
+    pub fn dependent_byte_buffers(&self) -> Result<Vec<DependentByteBuffer>> {
+        let parameters = self.typed["parameters"].as_array()
+            .ok_or_else(|| invalid("missing dependent-buffer signature parameters"))?;
+        if contains_dependent_buffer(&self.typed["result"]) {
+            return Err(invalid("a dependent byte buffer cannot escape as a result"));
+        }
+        parameters.iter().enumerate().filter_map(|(parameter, entry)| {
+            let kind = &entry["type"];
+            contains_dependent_buffer(kind).then(|| {
+                let (name, access) = kind.as_str()
+                    .and_then(|kind| {
+                        kind.strip_prefix("ReadBuffer<").map(|name| (name, ByteBufferAccess::Read))
+                            .or_else(|| kind.strip_prefix("WriteBuffer<").map(|name| (name, ByteBufferAccess::Write)))
+                    })
+                    .and_then(|(name, access)| name.strip_suffix('>').map(|name| (name, access)))
+                    .filter(|(name, _)| identifier(name))
+                    .ok_or_else(|| invalid("expected a direct ReadBuffer or WriteBuffer parameter"))?;
+                let mut lengths = parameters.iter().enumerate().filter(|(_, entry)| entry["name"] == name);
+                let (length_parameter, length) = lengths.next()
+                    .ok_or_else(|| invalid("dependent byte buffer length must name a parameter"))?;
+                if length["type"] != "USize" || lengths.next().is_some() {
+                    return Err(invalid("dependent byte buffer length requires one USize parameter"));
+                }
+                Ok(DependentByteBuffer { parameter, length_parameter, access })
+            })
+        }).collect()
+    }
+
     /// Return the execution mode of a validated canonical signature.
     pub fn callable_kind(&self) -> CallableKind {
         match self.typed["callable_kind"].as_str() {
@@ -906,6 +977,9 @@ impl Package {
         super::check_manifest(&self.manifest, super::SUPPORTED_LANGUAGE_VERSIONS)?;
         let text = function_signature_text(typed)?;
         check_signature_types(&self.manifest, typed)?;
+        if self.is_unified_profile() {
+            FunctionSignature { typed: typed.clone() }.dependent_byte_buffers()?;
+        }
         let hash = digest(&self.manifest, &text);
         let rows = self
             .tables
@@ -957,6 +1031,46 @@ pub(crate) fn validate_block(source: &str) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn dependent_byte_buffers_resolve_separate_slots_for_access_and_extent() {
+        let manifest = Manifest {
+            language_version: crate::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: crate::language_component_registry_digest(),
+            dependencies: Default::default(),
+        };
+        let resolve = |text| parse_function_signature(&manifest, text).unwrap().dependent_byte_buffers();
+        let buffers = resolve("(capacity: USize, dst: WriteBuffer<capacity>, src: ReadBuffer<initialized>, initialized: USize) -> I64").unwrap();
+        assert_eq!(buffers, [
+            DependentByteBuffer { parameter: 1, length_parameter: 0, access: ByteBufferAccess::Write },
+            DependentByteBuffer { parameter: 2, length_parameter: 3, access: ByteBufferAccess::Read },
+        ]);
+        assert_eq!(resolve("(limit: USize, output: WriteBuffer<limit>, input: ReadBuffer<len>, len: USize) -> I64").unwrap(), buffers);
+        assert!(buffers[0].check_forwarded(1, 0, ByteBufferAccess::Write).is_ok());
+        assert!(buffers[0].check_forwarded(1, 3, ByteBufferAccess::Write).is_err());
+        assert!(buffers[0].check_forwarded(1, 0, ByteBufferAccess::Read).is_err());
+        assert!(buffers[0].check_forwarded(2, 0, ByteBufferAccess::Write).is_err());
+
+        let mut unified = Package::empty(manifest.clone()).as_unified_profile().unwrap();
+        for text in [
+            "(count: USize, buf: WriteBuffer<missing>) -> I64",
+            "(count: I64, buf: WriteBuffer<count>) -> I64",
+            "(count: Usize, buf: WriteBuffer<count>) -> I64",
+            "(count: USize, buf: Option<ReadBuffer<count>>) -> I64",
+            "(count: USize) -> ReadBuffer<count>",
+        ] {
+            let signature = parse_function_signature(&manifest, text).unwrap();
+            assert!(signature.dependent_byte_buffers().is_err(), "{text}");
+            assert!(unified.stage_function_signature(&signature.typed).is_err(), "{text}");
+            let hash = digest(&manifest, text);
+            let row = json!({"function_signature_hash": hash, "function_signature_content": text});
+            assert!(crate::check_semantic_record(
+                crate::record::WireProfile::Unified, &manifest, "function_signatures", &hash, &row, true,
+            ).is_err(), "{text}");
+        }
+        assert!(unified.tables["function_signatures"].is_empty());
+        assert!(resolve("(count: USize, value: OtherReadBuffer) -> I64").unwrap().is_empty());
+    }
 
     #[test]
     fn managed_signatures_require_distinct_role_members() {

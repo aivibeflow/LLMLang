@@ -42,7 +42,8 @@ pub use signature::{managed_option_type, managed_read_type, ManagedReadType};
 pub use signature::{
     authored_constant_names, authored_structure_names, decode_v9_signature, function_signature_text,
     parse_authored_function_signature, parse_authored_function_signature_with_constants, parse_function_signature,
-    resolve_function_signature, scalar_integer_kind, CallableKind, FunctionSignature,
+    resolve_function_signature, scalar_integer_kind, ByteBufferAccess, CallableKind,
+    DependentByteBuffer, FunctionSignature,
 };
 
 pub use record::content_hash;
@@ -611,6 +612,12 @@ fn check_semantic_record(
             }
             "interfaces" => {
                 crate::semantic_identity::UnifiedInterface::from_row(key, row)?;
+                return Ok(());
+            }
+            "function_signatures" => {
+                let text = row["function_signature_content"].as_str()
+                    .ok_or_else(|| invalid("missing function signature content"))?;
+                resolve_function_signature(manifest, key, text)?.dependent_byte_buffers()?;
                 return Ok(());
             }
             "functions" => {

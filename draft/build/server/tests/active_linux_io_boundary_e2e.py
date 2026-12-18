@@ -323,6 +323,12 @@ def check_current_buffer_prototypes(client):
         historical = syscalls["function_signatures"][row["functionSignatureHash"]]["functionSignatureContent"]
         assert historical == f"(fd: U32, buf: {kind}<count>, count: Usize) -> AbiResult"
         signature = f"(fd: U32, buf: {kind}<count>, count: USize) -> I64"
+        malformed = client.call("apply_change_set", {
+            **scope(staged), "idempotency_key": f"{name}-bad-prototype",
+            "operations": [{"op": "put_interface", "id": name, "name": f"syscalls.{name}",
+                            "signature": signature.replace("<count>", "<fd>"), "public_contract": plain}],
+        }, succeeds=False)
+        assert "length requires one USize parameter" in malformed["message"], malformed
         staged = client.call("apply_change_set", {
             **scope(staged), "idempotency_key": f"{name}-prototype",
             "operations": [{"op": "put_interface", "id": name, "name": f"syscalls.{name}",
@@ -336,7 +342,7 @@ def check_current_buffer_prototypes(client):
         refusals = (
             ("historical-result", historical.replace("Usize", "USize"), "exact ordered dependent signature"),
             ("exact-count", signature, "exact builtin version pin"),
-            ("wrong-count", signature.replace("<count>", "<fd>"), "exact ordered dependent signature"),
+            ("wrong-count", signature.replace("<count>", "<fd>"), "length requires one USize parameter"),
         )
         for label, candidate, diagnostic in refusals:
             error = client.call("apply_change_set", {
@@ -455,7 +461,7 @@ def check_active_adapter_gate(client, *, provider_body, expected_boundary):
         }
         for label, changes, diagnostic in (
             ("exact", {}, expected_boundary),
-            ("wrong-count", {"signature": signature.replace("<size>", "<handle>")}, "exact ordered dependent signature"),
+            ("wrong-count", {"signature": signature.replace("<size>", "<handle>")}, "length requires one USize parameter"),
             ("swapped", {"canonical_body": body.replace("data, size", "size, data")}, "exact ordered dependent signature"),
             ("other-number", {"canonical_body": body.replace(str(number), "3")}, "single returning Linux read/write"),
             ("wrong-mode", {"canonical_body": body.replace(str(number), str(1 - number))}, "exact ordered dependent signature"),

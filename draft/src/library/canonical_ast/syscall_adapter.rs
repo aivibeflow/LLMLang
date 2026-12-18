@@ -237,21 +237,25 @@ impl SyscallTail {
 
     pub fn check_byte_transfer_signature(&self, typed: &Value) -> Result<()> {
         let names = self.byte_transfer_names()?;
-        let buffer_type = if self.number == 0 { "WriteBuffer" } else { "ReadBuffer" };
-        let dependent = format!("{buffer_type}<{}>", names[2]);
-        let types = ["U32", dependent.as_str(), "USize"];
+        let access = if self.number == 0 { crate::ByteBufferAccess::Write } else { crate::ByteBufferAccess::Read };
+        let signature = crate::FunctionSignature { typed: typed.clone() };
+        let buffers = signature.dependent_byte_buffers()?;
         if typed["result"] != "I64"
             || typed.get("safety").is_some()
             || typed.get("callable_kind").is_some()
             || typed.get("type_parameters").is_some()
             || !typed["parameters"].as_array().is_some_and(|parameters| {
-                parameters.len() == 3 && parameters.iter().zip(names.iter().zip(types))
-                    .all(|(param, (name, ty))| param["name"] == *name && param["type"] == ty)
+                parameters.len() == 3 && parameters[0]["type"] == "U32"
+                    && parameters.iter().zip(&names).all(|(param, name)| param["name"] == *name)
             })
         {
             return Err(invalid("read/write requires the exact ordered dependent signature and operands"));
         }
-        Ok(())
+        let [buffer] = buffers.as_slice() else {
+            return Err(invalid("read/write requires a single dependent byte buffer"));
+        };
+        buffer.check_forwarded(1, 2, access)
+            .map_err(|_| invalid("read/write requires the exact ordered dependent signature and operands"))
     }
 
     pub fn render_byte_transfer(&self) -> Result<String> {
