@@ -35,6 +35,10 @@ Apply [ADR-082](draft/adr/082-native-verification-ir-and-vcg.md) to every verifi
 
 Preserve the correspondence between source, VIR, generated obligations and exact solver query. Distinguish solver verdicts from independently checked evidence, explicit conditional premises and bounded observations. Record TCB and exact dependency/assumption identities; fail closed on missing, unsupported, stale or inconclusive required evidence. Design toward machine-checked VCG soundness, including correspondence to the implementation, and require independent semantic oracles and negative cases for changes to obligation generation or admission.
 
+## Native solver and independently checked evidence
+
+Apply [ADR-083](draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) to solver, checker and theory code. Keep search and checking separate. Bind proof/model evidence to exact canonical query, polarity, scope, assumptions and versions. Reject invalid or unsupported rules and unresolved evidence under strict policy; never accept a theorem solely because the new solver proves its own correctness. Include independent semantic oracles, malformed certificates, scope/cache mutations, resource-limit checks, and source-to-artifact correspondence when claiming executable guarantees. Use external solvers as optional alternatives and comparison routes; no existing verification gate may be bypassed to promote the native solver.
+
 ## Function descriptions and contract provenance
 
 When the repository profile and authoring API support the fields described

@@ -70,6 +70,7 @@
 - [ADR-080 — Target ABI word integers](adr/080-target-abi-word-integers.md) — Accepted on 2026-12-15.
 - [ADR-081 — Size-aware optimization policy for the LLMLang LLVM backend](adr/081-size-aware-llvm-optimization.md) — Accepted on 2026-12-15.
 - [ADR-082 — Own the Verification IR and verification condition generator](adr/082-native-verification-ir-and-vcg.md) — Accepted on 2026-12-18.
+- [ADR-083 — Self-hosted SAT/SMT solver and certified proof checking](adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) — Accepted on 2026-12-18.
 <!-- end ADR list -->
 
 ## Adoption of the unified SPG profile

@@ -1,5 +1,7 @@
 # Implementation plan for Lean-checked source-to-binary guarantees
 
+**SAT/SMT proof work:** [ADR-083](draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) and [SMT-08/14/38](plan-smt.md) require independent checker and solver theorems for admitted fragments, exact source/query/proof binding and executable correspondence. Audit axioms, parser and proof rules; never use the new solver's self-approval as its root of trust. Source-to-binary verification stages remain distinct.
+
 **Architecture dependency:** [ADR-082](draft/adr/082-native-verification-ir-and-vcg.md) and [VCG-09](PLAN.md#27-native-verification-ir-and-certified-vcg) add a machine-checked soundness theorem for native VIR/VC generation with source and query correspondence. Bind the actual generator to the theorem through verified implementation or independent per-artifact checking. State assumptions, allowed axioms, fragment and partial/total correctness explicitly. The copy proof may use direct source-level Lean reasoning before this general VCG proof exists; a solver verdict alone cannot satisfy an independent proof policy. Neither VCG soundness nor copy correctness establishes linked-machine preservation without the separate stages below.
 
 **Status:** Planned. This document does not claim a verified compiler,

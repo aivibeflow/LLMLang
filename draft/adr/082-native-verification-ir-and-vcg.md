@@ -122,6 +122,10 @@ Reject stale, substituted or incomplete results. Compare incremental results
 and invalidation with full regeneration/rechecking; do not treat a cache hit
 as additional proof.
 
+### Self-hosted solver extension
+
+[ADR-083](083-self-hosted-sat-smt-and-certified-proof-checking.md) adds the strategic native SAT/SMT solver and independently certified LLMLang checker. It does not change the solver-independent canonical query or native VCG migration gate: direct external SMT remains eligible, and native solver promotion proceeds within independently justified profiles without circular trust or reduced evidence policy.
+
 ## Migration and acceptance
 
 This decision changes the target, not the implementation overnight. Preserve

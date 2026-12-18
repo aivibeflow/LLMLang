@@ -1,5 +1,7 @@
 # Independent checks for the self-hosted toolchain
 
+**Solver trust extension:** [ADR-083](draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) and [plan-smt.md](plan-smt.md) require independent proof checker soundness, parser/query binding, audited theory composition and exact executable correspondence. Distinguish SAT/UNSAT evidence from unresolved results, preserve independent root and policy, invalidate stale search/cache state, and qualify only reviewed profiles.
+
 **Verification independence:** [ADR-082](draft/adr/082-native-verification-ir-and-vcg.md) adds migration and soundness obligations. Pin the native VIR/VCG, correspondence and checker identities, audit solver-trust configurations, and require an independently reviewed dependency-free core CI run at cutover. Preserve existing gates in the legacy transition and reject stale or substituted proof inputs. See [VCG-06–10](PLAN.md#27-native-verification-ir-and-certified-vcg).
 
 **Proposed implementation plan.** A compiler can reproduce the same erroneous lowering in two generations. A verifier can omit the obligation that would expose its own bug. A server can report a failed commit after changing the active package. Each case needs a decision made outside the candidate's control.
