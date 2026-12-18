@@ -1,0 +1,128 @@
+{
+  "python": "3.12.14",
+  "kernel": "6.18.64",
+  "tools_sha256": {
+    "historical": "40b1558b2d08b0789f5dc104521ba5ba921e02232fdda4be1922a88b9991a763",
+    "current": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "cxx": "6b3696e4dcb85e1c949c732a02befa50e3983ecf94ce7e8e58d9d503b954b79d",
+    "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+    "go": "309fc42328fbde1e2e57f9f464c0114f7c2a87cd9096c054ea7fb258894168c9"
+  },
+  "source_sha256": {
+    "run.py": "2ed539aa60290284e02da20c8ad91e15e1710ed30f75df52677a52ed227b5949",
+    "hello.go": "630e4bd8d08909f77c3ca98a33b818174fef41e6a470afb94f0d0d276c315235",
+    "hello.rs": "a0702640d42bec75d2e4cae9e2eb0f2e8f3e73015d58bdc4fdab754d14e9afdd",
+    "hello.cc": "d94e0d0c9cd252d6b0b0cd14c3ddac4d4ea0eda6ea6aacbf619ec94d0fe26186"
+  },
+  "historical_packages": {
+    "before": {
+      "revision": "4974ba56a5b1b61172349c66a8053b6b13cae845",
+      "exact_file_count": 147,
+      "file_manifest_sha256": "b782cbc5e3a01aa5061540f8ac573387b401c7688da358221159049e29456764",
+      "function": {
+        "arch": "",
+        "canonicalBody": "{\n    let stdout = 1;\n    let message = b\"Hello, world!\\n\";\n    let mut sent = 0;\n    while sent < builtin::len(message) {\n        let remaining = &message[sent..];\n        let written = unsafe { write(stdout, remaining, builtin::len(remaining)) };\n        if written == -EINTR { continue; }\n        if written <= 0 { return 1; }\n        sent += written as Usize;\n    }\n    return 0;\n}",
+        "functionSignatureHash": "d2b7b1e4cf2da8dd72357b07d33b41a272c5770015e917ac85fdcd25dd83827c",
+        "implHash": "42f4f7d710ba52734b97f8d131cfe43042559f2e8dbaacdd401dcaf17c4f8817",
+        "os": "",
+        "providedContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+      },
+      "dependencies": {
+        "builtin": "0.4.21",
+        "syscalls": "v6.12-28"
+      },
+      "snapshot": "7c4dacbde982b74281b3a7c5691da1f36755c7411d2f54aa5ceb4e6860b491f8"
+    },
+    "after": {
+      "revision": "3030a92c533500fd02012a62acadc0a19cf3994d",
+      "exact_file_count": 147,
+      "file_manifest_sha256": "e5329e7151fa7e61076c7d6213d704cd86d59a0d3e7d9b332e70a600307c2efc",
+      "function": {
+        "arch": "",
+        "canonicalBody": "{\n    let stdout = 1;\n    let message = b\"Hello, world!\\n\";\n    let mut sent = 0;\n    while sent < slice::len(message) {\n        let remaining = &message[sent..];\n        let written = unsafe { write(stdout, remaining, slice::len(remaining)) };\n        if written == -EINTR { continue; }\n        if written <= 0 { return 1; }\n        sent += written as Usize;\n    }\n    return 0;\n}",
+        "functionSignatureHash": "d2b7b1e4cf2da8dd72357b07d33b41a272c5770015e917ac85fdcd25dd83827c",
+        "implHash": "de50acaf4cc8402e6f8f147e43c49d919d35a95a7020b5022009beecca274c1f",
+        "os": "",
+        "providedContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+      },
+      "dependencies": {
+        "builtin": "0.4.22",
+        "syscalls": "v6.12-29"
+      },
+      "snapshot": "ff4cf4fedf17a51ccbd639ca73a09ee1fe078520e670899f0b5417b61764e2de"
+    }
+  },
+  "toolchain": {
+    "historical_before": {
+      "imports": [
+        "ba63190eeb1f4b268301c1b576d4c4a0e733709812c666639d6004d1adb523cc",
+        "ac37284c011a59bb00b5f100a9862dabffce406b0f83d748d3e34d645a66f6af",
+        "7c4dacbde982b74281b3a7c5691da1f36755c7411d2f54aa5ceb4e6860b491f8"
+      ],
+      "observation": {
+        "stdout": "Hello, world!\n",
+        "exit": 0,
+        "full_exit": 1
+      }
+    },
+    "current_before_refused": {
+      "imports": [
+        "ba63190eeb1f4b268301c1b576d4c4a0e733709812c666639d6004d1adb523cc",
+        "ac37284c011a59bb00b5f100a9862dabffce406b0f83d748d3e34d645a66f6af",
+        "7c4dacbde982b74281b3a7c5691da1f36755c7411d2f54aa5ceb4e6860b491f8"
+      ],
+      "observation": {
+        "code": "MissingImplementation",
+        "message": "builtin__len has been retired. Use slice::len"
+      }
+    },
+    "current_after": {
+      "imports": [
+        "f3bbc3a22b6e2f79b0dbbade61d80cbde8c8ec51bfba1f3116afd6caea8d654d",
+        "c8720bb95cd5f491715c201b4f2e13fbe50c4ccec566e9711c2f19ace6acbff1",
+        "ff4cf4fedf17a51ccbd639ca73a09ee1fe078520e670899f0b5417b61764e2de"
+      ],
+      "observation": {
+        "stdout": "Hello, world!\n",
+        "exit": 0,
+        "full_exit": 1
+      }
+    }
+  },
+  "language_controls": {
+    "before": {
+      "C++": {
+        "stdout": "Hello, world!\n",
+        "exit": 0,
+        "full_exit": 1
+      },
+      "Rust": {
+        "stdout": "Hello, world!\n",
+        "exit": 0,
+        "full_exit": 1
+      },
+      "Go": {
+        "stdout": "Hello, world!\n",
+        "exit": 0,
+        "full_exit": 1
+      }
+    },
+    "after": {
+      "C++": {
+        "stdout": "Hello, world!\n",
+        "exit": 0,
+        "full_exit": 1
+      },
+      "Rust": {
+        "stdout": "Hello, world!\n",
+        "exit": 0,
+        "full_exit": 1
+      },
+      "Go": {
+        "stdout": "Hello, world!\n",
+        "exit": 0,
+        "full_exit": 1
+      }
+    }
+  }
+}
