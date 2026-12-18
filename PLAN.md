@@ -237,6 +237,8 @@ The [hosted semantic evidence recheck](research/language-design/RT-03/RT-03-04-H
 
 Compare the candidate models to published alternatives on the same rename, recursive-call and replacement cases. Identify the assumptions needed to transfer a result.
 
+The [Unison identity replay](research/toolchain-and-collaboration/RT-15/RT-15-UNISON-IDENTITY-REPLAY.md) checks term identity across renames, replacement and recursive-component edits. It links the matching LLMLang scalar rebind evidence and records a symmetry case rejected by the pinned UCM.
+
 **Exit criteria:** publish the cross-checked semantic object model, identity table, canonicalization proposal, contract compatibility vocabulary and evidence model. Link remaining choices and recommendations to [open design questions](PLAN.md#open-design-questions).
 
 ---
@@ -576,7 +578,9 @@ Compare implementation selection policies under concurrent updates. Include stal
 
 **Priority:** P1. [Research brief](research/runtime-and-systems/RT-38/README.md) · [Issue #441](https://github.com/aivibeflow/LLMLang/issues/441).
 
-- [ ] Document which RT-37 assumptions transfer and run the pinned single-core RV64 emulator pilot. If the emulator is unavailable, audit the build inputs and recheck [archived traces](research/runtime-and-systems/RT-38/RV64-LIVE-FRAME-IPC-01/evidence.json). Compare frame allocation, isolation and IPC traces with an independent model. Analyze ordering under symmetric multiprocessing (SMP) and DMA in separate bounded models. Supply hardware replay cases for timing, cross-core visibility and device effects where native measurements are unavailable.
+- [x] Document which RT-37 assumptions transfer and run the pinned single-core RV64 emulator pilot. If the emulator is unavailable, audit the build inputs and recheck [archived traces](research/runtime-and-systems/RT-38/RV64-LIVE-FRAME-IPC-01/evidence.json). Compare frame allocation, isolation and IPC traces with an independent model. Analyze ordering under symmetric multiprocessing (SMP) and DMA in separate bounded models. Supply hardware replay cases for timing, cross-core visibility and device effects where native measurements are unavailable.
+
+The [cohort audit and physical replay cases](research/research-management/RT-00/RT-00-RV64-COHORT-REPLAY-2026-11-25.md) record the 25 QEMU configurations, independent trace checks and separate CPU and device receipt conditions. Actual native SMP and DMA observations remain open.
 
 **Dependencies:** RT-37 profile/pilot, RT-03/04/07/08/09/10/13/16/32/33/34/36 and Stage 6 lowering. **Research exit.** Report which kernel properties the bounded pilot supports, falsifies or leaves unresolved. Document reproduction steps and gaps in proof or trusted components. Reserve physical timing, SMP and DMA claims for matching hardware evidence. The pilot cannot establish full-kernel verification or production readiness.
 

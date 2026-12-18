@@ -342,6 +342,8 @@ Prototype role-review counts are not reconciled: the inventory aggregate says 24
 **Foreign cleanup and descriptor aliases (2026-11-24):** The [Linux FFI probe](research/language-design/RT-04/RT-04-LINUX-OWNED-CLEANUP-2026-11-24.md) checks 64 native traces with a real `fclose` error and an independently opened lock contender. A surviving duplicate can preserve the underlying lock after staged cleanup closes the original descriptor. General source correspondence, cross-platform behavior and concurrent alias reconciliation remain open.
 ### 1.5 Prior-art study for semantic representation and identity
 
+- The [Unison identity replay](research/toolchain-and-collaboration/RT-15/RT-15-UNISON-IDENTITY-REPLAY.md) uses UCM 2.0.2 to compare 20 exact term references across five stages. Renames retain identities, provider replacement rewrites the named dependent, and editing a recursive member changes the shared hash. The symmetric component fails ordering. The linked LLMLang scalar fixture distinguishes stable exact pins from explicit snapshot rebinding.
+
 - Compare Unison's content-addressed code identity and codebase model.
 - Compare Git's object model and DAG with semantic object identity.
 - Compare LLVM IR identity and canonicalization limits.
@@ -713,6 +715,8 @@ The [balanced recursion pilot](research/formal-verification/RT-34/RT-34-MERGE-RE
 
 **Status:** partially researched; selection semantics and policy remain open.
 ### 6.5 OS kernels and verified microkernel feasibility (RT-38)
+
+- The [RV64 cohort audit](research/research-management/RT-00/RT-00-RV64-COHORT-REPLAY-2026-11-25.md) reproduces the ordered observations for 25 single-hart guest configurations on Linux 6.18.64. The audit compares allocation and IPC traces and records proposed physical timing, SMP and DMA replay cases.
 
 **Status:** Bounded RV64 boot, scheduling, local Sv39 visibility and isolated IPC checked in QEMU. **Priority:** P1. [Research brief](research/runtime-and-systems/RT-38/README.md) · [Issue #441](https://github.com/aivibeflow/LLMLang/issues/441).
 
