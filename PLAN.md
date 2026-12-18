@@ -15,6 +15,7 @@ The following proposed plans connect contribution checks to broad distribution. 
 | Plan | Deliverable |
 | --- | --- |
 | [Contract quality](plan-contract-quality.md) | CQ01–CQ07 cover requirement fidelity, completeness, mutation controls, independent author and auditor studies and coverage of critical contributions. |
+| [Self-hosted SAT/SMT](plan-smt.md) | SMT-01–40 cover independent checking, native search and theory modules, integration, measured parity and independently justified bootstrap. |
 | [Trusted toolchain](plan-trusted-toolchain.md) | TT01–TT07 protect the checker and independently qualify the compiler, the native server and release recovery. |
 | [Adoption](plan-adoption.md) | A01–A09 progress from experiments and limited trials to independent evidence and a decision on broad distribution. |
 
@@ -334,6 +335,20 @@ Extend source, graph and backend correspondence and integrated CI coverage. Comp
 - [ ] VCG-10: independent migration review and clean required build/install/verify/publication CI without .NET, JVM, Boogie or Why3, preserving previously supported obligations and evidence strength. Move legacy tooling to opt-in jobs only after acceptance.
 
 **Exit:** each stage records exact revisions, profile, reproducible commands, results, unresolved assumptions and review. No implementation is considered complete by adopting the ADR. Do not replace the existing required verification gate before VCG-10; preserve exact historical receipts.
+
+## 2.8 Self-hosted SAT/SMT solver and certified proof checking
+
+**Decision:** [ADR-083](draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) accepted; all implementation and proof work remains open.
+**Coordination:** RT-07, RT-32, RT-33, RT-36 and §2.7. Follow the [40-task implementation plan](plan-smt.md) and [research protocol](research/formal-verification/RT-33/SELF-HOSTED-SMT-RESEARCH.md).
+
+- [ ] SMT-01–06: formalize supported semantics, query binding, proof formats, TCB and independent corpus.
+- [ ] SMT-07–12: implement and independently justify the LLMLang proof checker, including external evidence and malformed-proof controls.
+- [ ] SMT-13–19: implement and verify SAT search, proof/model production and incrementality.
+- [ ] SMT-20–31: extend admitted mathematical theories and prove valid composition; unsupported or undecided queries fail closed under required policy.
+- [ ] SMT-32–37: direct typed API, SMT-LIB compatibility, cache/incremental and parallel integration, and differential evaluation.
+- [ ] SMT-38–40: qualify exact artifacts, promote per profile and establish independently justified self-hosting without circular trust.
+
+External solvers remain eligible, and the ADR-082 VCG migration is not blocked pending completion of the native solver. No existing required evidence or CI gate is relaxed.
 
 # Stage 3 — Dependency graph, incremental computation, and cache
 
