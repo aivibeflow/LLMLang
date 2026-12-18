@@ -151,27 +151,47 @@ fn selected_provider(
     let selected = super::publication::select_package_binding(
         provider, reference, &reference.qualified_interface, target,
     )?;
-    let function = &provider.tables["functions"][selected.implementation_hash];
-    let premise = match super::syscall_contracts::selected_transfer_premise(
-        server, provider, selected.implementation_hash, target,
-    ).and_then(|premise| {
-        let Some(premise) = premise.as_ref() else { return Ok(None) };
-        Ok(Some(serde_json::to_value(forward_premise(premise, transfer)?)?))
-    }) {
-        Ok(Some(premise)) => premise,
-        Ok(None) => json!({"status": "UNAVAILABLE"}),
-        Err(error) => json!({
-            "status": "UNAVAILABLE", "code": error.code, "message": error.message,
-        }),
+    let provider_package = provider.package();
+    let public = provider.tables["interfaces"][&selected.interface_hash]["public_contract_hash"]
+        .as_str().ok_or_else(|| validation("missing selected public contract"))?;
+    let provided = provider.tables["functions"][selected.implementation_hash]["provided_contract_hash"]
+        .as_str().ok_or_else(|| validation("missing selected provided contract"))?;
+    super::changes::check_exact_function_contract(&provider_package, public)?;
+    if provided != public {
+        super::changes::check_exact_function_contract(&provider_package, provided)?;
+    }
+    let exact_contract = selected.interface_hash == reference.required_interface_hash
+        && public == reference.required_contract_hash && provided == public;
+    let premise = if exact_contract {
+        match super::syscall_contracts::selected_transfer_premise(
+            server, provider, selected.implementation_hash, target,
+        ).and_then(|premise| {
+            let Some(premise) = premise.as_ref() else { return Ok(None) };
+            Ok(Some(serde_json::to_value(forward_premise(premise, transfer)?)?))
+        }) {
+            Ok(Some(premise)) => premise,
+            Ok(None) => json!({"status": "UNAVAILABLE"}),
+            Err(error) => json!({
+                "status": "UNAVAILABLE", "code": error.code, "message": error.message,
+            }),
+        }
+    } else {
+        json!({"status": "UNAVAILABLE", "message": "selected transfer requires caller contract refinement"})
     };
     Ok(json!({
         "status": "SELECTED",
         "version_hash": pin,
+        "provider_imports": provider.publication_inputs()?["imports"],
         "interface_hash": selected.interface_hash,
         "implementation_hash": selected.implementation_hash,
         "binding_arch": selected.binding_target.0,
         "binding_os": selected.binding_target.1,
-        "provided_contract_hash": function["provided_contract_hash"],
+        "provided_contract_hash": provided,
+        "contract_match": {
+            "status": if exact_contract { "EXACT" } else { "REFINEMENT_REQUIRED" },
+            "required_contract_hash": reference.required_contract_hash,
+            "public_contract_hash": public,
+        },
         "transfer_premise": premise,
     }))
 }
@@ -400,11 +420,32 @@ mod tests {
             function_signature_hash: interface["function_signature_hash"].as_str().unwrap().into(),
         };
         assert_eq!(selected_provider(&server, caller, &reference, &pin, ("x86_64", "linux"), &Value::Null).unwrap(), json!({
-            "status": "SELECTED", "version_hash": pin, "interface_hash": interface_hash,
+            "status": "SELECTED", "version_hash": pin, "provider_imports": {}, "interface_hash": interface_hash,
             "implementation_hash": implementation,
             "binding_arch": "", "binding_os": "",
             "provided_contract_hash": provider.tables["functions"][implementation]["provided_contract_hash"],
+            "contract_match": {
+                "status": "EXACT",
+                "required_contract_hash": reference.required_contract_hash,
+                "public_contract_hash": reference.required_contract_hash,
+            },
             "transfer_premise": {"status": "UNAVAILABLE"},
+        }));
+        let required_contract_hash = "ab".repeat(32);
+        let required_interface_hash = llmlang_spg::semantic_identity::interface_hash(
+            &reference.qualified_interface, &required_contract_hash, &reference.function_signature_hash,
+        ).unwrap();
+        let changed_requirement = PackageCall { required_contract_hash, required_interface_hash, ..reference.clone() };
+        let selected = selected_provider(&server, caller, &changed_requirement, &pin,
+            ("x86_64", "linux"), &Value::Null).unwrap();
+        assert_eq!(selected["implementation_hash"], implementation.as_str());
+        assert_eq!(selected["contract_match"], json!({
+            "status": "REFINEMENT_REQUIRED",
+            "required_contract_hash": changed_requirement.required_contract_hash,
+            "public_contract_hash": reference.required_contract_hash,
+        }));
+        assert_eq!(selected["transfer_premise"], json!({
+            "status": "UNAVAILABLE", "message": "selected transfer requires caller contract refinement",
         }));
 
         let error = server.call("apply_change_set", json!({
@@ -436,5 +477,50 @@ mod tests {
         let workspace = &server.state.workspaces[workspace_id];
         assert_eq!(workspace.revision, 0);
         assert!(workspace.program.tables["functions"].is_empty());
+    }
+
+    /// A same-version provider repin changes the exact publication inputs
+    /// in the diagnostic while keeping the selected implementation.
+    #[test]
+    fn forwarding_reports_provider_pins_at_the_same_version() {
+        use super::super::tests::{
+            private_state_directory, publish_unified_provider, replace_unified_provider, republish_with_changed_pin,
+        };
+
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let (_, initial_leaf) = publish_unified_provider(&mut server, "forward_leaf", "1", 7);
+        let (slot, _) = publish_unified_provider(&mut server, "forward_middle", "1", 1);
+        let initial = republish_with_changed_pin(&mut server, &slot, "forward_leaf", &initial_leaf, "initial-pin");
+        let version = initial["version_hash"].as_str().unwrap();
+        let workspace = server.call("create_package", json!({
+            "name": "forward_root", "unified": true,
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+        })).unwrap();
+        let workspace_id = workspace["workspace_id"].as_str().unwrap();
+        let provider = &server.state.snapshots[&slot];
+        let (interface_hash, interface) = provider.tables["interfaces"].iter().next().unwrap();
+        let reference = PackageCall {
+            package_slot: "forward_middle".into(),
+            qualified_interface: "forward_middle.value".into(),
+            required_interface_hash: interface_hash.clone(),
+            required_contract_hash: interface["public_contract_hash"].as_str().unwrap().into(),
+            function_signature_hash: interface["function_signature_hash"].as_str().unwrap().into(),
+        };
+        let select = |server: &Server| {
+            let caller = &server.state.workspaces[workspace_id].program;
+            selected_provider(server, caller, &reference, version, ("x86_64", "linux"), &Value::Null).unwrap()
+        };
+        let first = select(&server);
+        let (_, next_leaf) = replace_unified_provider(&mut server, "forward_leaf", "2", 8);
+        let next = republish_with_changed_pin(&mut server, &slot, "forward_leaf", &next_leaf, "replacement-pin");
+        let second = select(&server);
+
+        assert_eq!(next["version_hash"], version);
+        assert_eq!(first["version_hash"], second["version_hash"]);
+        assert_eq!(first["implementation_hash"], second["implementation_hash"]);
+        assert_eq!(first["provider_imports"]["forward_leaf:native_package"], initial_leaf);
+        assert_eq!(second["provider_imports"]["forward_leaf:native_package"], next_leaf);
+        assert_eq!(second["contract_match"]["status"], "EXACT");
     }
 }

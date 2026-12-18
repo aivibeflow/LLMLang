@@ -5306,7 +5306,7 @@ mod tests {
 
     /// Author the new contents on a separate server. Replacing a live
     /// publication by import requires the previously observed inputs.
-    fn replace_unified_provider(
+    pub(super) fn replace_unified_provider(
         server: &mut Server, name: &str, label: &str, result: i64,
     ) -> (String, String) {
         let directory = private_state_directory();
@@ -6786,7 +6786,7 @@ mod tests {
 
     /// Change the selected import pin while preserving the version
     /// projection when the same slot was already declared.
-    fn republish_with_changed_pin(
+    pub(super) fn republish_with_changed_pin(
         server: &mut Server, snapshot: &str, slot: &str, new_pin: &str, key: &str,
     ) -> Value {
         let reopened = server.call("open_workspace", json!({"package_name": slot_name(&snapshot)})).unwrap();

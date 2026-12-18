@@ -1224,8 +1224,14 @@ FUNCTIONS admission.
 
 **Forwarded transfer premises.** The authoring diagnostic projects an
 already checked historical ABI premise into the caller's parameter space
-for each returning call. The selected provider supplies the wrapper and
-primitive assumption identities. Resolve the wrapper's outgoing calls
+for each returning call. The selected provider must have the exact
+required interface and prototype. Its public and implementation
+contracts must both match the retained required contract before the
+diagnostic can attribute a transfer premise. Recompute the selected
+contract identities from their complete rule membership. A difference
+keeps the selection visible and records a requirement for refinement
+evidence. The selected provider supplies the wrapper and primitive
+assumption identities. Resolve the wrapper's outgoing calls
 from its package and selected dependencies. Require the resulting
 compatibility rows, including their keys and verification contexts, to
 equal the outgoing rows retained in the provider's own SPG snapshot.
@@ -1233,10 +1239,13 @@ For a byte-count wrapper the resulting premise identifies its one
 primitive call. Its buffer must correspond to exactly one forwarded
 loan with the same access, and its count must map to that loan's extent.
 Branches retain their own selected providers and premises.
-The diagnostic adds these typed fields to the existing assumption:
+The diagnostic records these fields in the provider selection and
+assumption:
 
 | Field | Type and constraints |
 | --- | --- |
+| `provider_selection.provider_imports` | Map from each selected provider import's structural key to its exact VersionHash or `null` when the import carries no pin. The provider's `version_hash` is recorded separately because changing import pins can preserve it. |
+| `provider_selection.contract_match` | Object with `status`, `required_contract_hash` and `public_contract_hash`. The hashes are the retained caller requirement and selected public contract. Status is `EXACT` when the selected interface and both provider contract identities match, or `REFINEMENT_REQUIRED` when they differ. The selected implementation contract remains in `provided_contract_hash`. |
 | `provider_premise.primitive_call` | Object with four exact digest strings: `callee_impl_hash`, `caller_required_contract_hash`, `obligation_hash` and `verification_context_hash`. Each value comes from the matching retained call-compatibility row, scoped to the selected wrapper and its primitive. |
 | `caller_result.count_parameter` | Zero-based caller parameter index of the mapped `USize` extent |
 | `caller_result.success_cap` | Unsigned 32-bit cap from the selected provider fact. Success is in the inclusive interval from zero to the smaller of this cap and the mapped extent. |

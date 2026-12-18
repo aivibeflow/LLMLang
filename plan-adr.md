@@ -2437,11 +2437,16 @@ implementation selected by the build's binding selector, or its reason
 for refusal. Selection checks the retained prototype and reports the
 provider's own contract identity. For a registered transfer it can pair
 the exact wrapper and primitive assumption hashes with the caller slots
-for the buffer and length. The resolver uses the selected provider's own
+for the buffer and length. The diagnostic records the selected provider's
+declared import pins alongside its VersionHash and identifies when
+contract refinement is required. The exact-identity path requires the
+retained interface and the selected public and provided contract
+identities to match. The resolver uses the selected provider's own
 approved catalog and ABI boundary. The default result for an ordinary
 unified provider with no registered transfer premise is unavailable.
-A two-arm test distinguishes a
-published provider with the wrong prototype from a stale VersionHash
+The tests distinguish a changed requirement with the same prototype,
+track both exact import pins across a same-VersionHash republish and
+separate a wrong prototype from a stale VersionHash across two arms
 without advancing the workspace revision. Proof checking and publication
 remain open.
 

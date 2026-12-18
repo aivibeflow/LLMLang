@@ -1894,14 +1894,20 @@ provider and Linux assumptions recorded.
 
 For checked historical ABI facts, an authoring diagnostic can substitute
 the selected provider's result domain and successful-read frame at the
-caller. First resolve the wrapper's outgoing calls in its exact provider
+caller. It records the provider's VersionHash and declared import pins.
+An unchanged VersionHash can have different exact pins. A transfer
+premise requires an exact interface and prototype and identical
+required, selected public and provided contract identities. Recompute
+the selected contract identities from their rule membership. A contract
+difference requires refinement evidence before a premise can be
+attributed. Resolve the wrapper's outgoing calls in its exact provider
 closure. The derived compatibility rows must equal those retained in
 the provider's SPG. A byte-count premise identifies the primitive
 implementation, required contract, obligation and verification context
 from its single matching row. The diagnostic requires exactly one
 forwarded loan for the provider's buffer and uses the caller's mapped
-extent. Success ranges
-from zero through the smaller of the extent and the registered cap.
+extent. Success ranges from zero through the smaller of the extent and
+the registered cap.
 Linux errors occupy the separate inclusive interval `[-4095, -1]`.
 For a successful read each in-bounds byte at or beyond the result is
 preserved. The frame retains the caller's buffer and count positions
