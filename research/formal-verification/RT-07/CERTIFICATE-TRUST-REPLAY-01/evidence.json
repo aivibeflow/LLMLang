@@ -1,0 +1,829 @@
+{
+  "runner_sha256": "74ca7c2c161133a972d89eb59fe1624097638fc680f074b8c934c7ebcac45c24",
+  "cpc": {
+    "exact_archived_outputs": {
+      "absolute-cvc5.txt": "1c2c3637942e501818f64c3a8250a7569e1ba2e9a619b0885578d3ffe0562ce8",
+      "zero-final-cvc5.txt": "ec4bae55dc361da96a07039bb151a3c99e8367fb93939b6112ef02ba9396260c",
+      "summary.json": "d9e4fec04569a8f73fd02da6e17e5d6c87768dde08afaa42d46311594746b00e",
+      "axioms.txt": "8e773b764667e3d5371bcf88e8bb52e81ced89f17377b537800f25df63f0f542",
+      "wrong-certificate-diagnostic.txt": "4259fc0e6c8885c370cbf99ca83218bc3be171a2fc25426a39e923e564501567",
+      "sat-without-certificate-diagnostic.txt": "2ab73b57b3bbef5b6b7eef21f36873fe5473f5ae3062a02f7327e5fe530ff45c",
+      "used-omitted-declaration-diagnostic.txt": "c6076fd528be7390bc54ce599bb4d7c8cd2cf79558dfc676c2104eb3e204598e"
+    },
+    "refused_mutations": {
+      "unclosed_command_list": {
+        "proof_sha256": "a50cc34bfcd22200ef8a74a5c8d0257dcead5c381ee7b7c9b47e991a1fa7e5be",
+        "exit": 1,
+        "diagnostic": "uncaught exception: offset 33353: expected ')'"
+      },
+      "missing_last_step": {
+        "proof_sha256": "8c1b7cc5b46e300aafdeee3ab07092525cea30bdf00a1b5443b81ff7e061736b",
+        "exit": 1,
+        "diagnostic": "uncaught exception: Logos returned incorrect"
+      },
+      "wrong_last_conclusion": {
+        "proof_sha256": "ffacad04ffb41d31d8b67eb6e6caea73b41f6fb5102afb5d01b00868c41c1509",
+        "exit": 1,
+        "diagnostic": "uncaught exception: Logos returned incorrect"
+      }
+    }
+  },
+  "restricted_affine_receipt_sha256": "67850b9d9ea3833c3552189645396395652a1be16a7bac63e13119392daec2a8",
+  "full_verdict_boundary": {
+    "status": "archived_compiled_axiom_inventory",
+    "archive_sha256": "5da335e43e75eb76cb37a3ff7fb73c0b39323b693790eeef28affc6f9f7f9ac2",
+    "upstream_revision": "cf18742973861b3718d04c5f25775448098ff474",
+    "modules": {
+      "Cpc.Proofs.Canonical.Basic": {
+        "native_axioms": 3,
+        "source_sha256": "720b159943ebb6139d03fe60560932b173bae9747073ba244dcbba14826283c4"
+      },
+      "Cpc.Proofs.CheckerCore": {
+        "native_axioms": 2,
+        "source_sha256": "27d525566aa891b7af85217ae7d1fc4fee24cefc9727b7ba0805719a469786d7"
+      },
+      "Cpc.Proofs.CheckerState": {
+        "native_axioms": 1,
+        "source_sha256": "47e9a454c40d93d45c00c56335fd13fdf0e016ec4bbad694b9ba08c8bcccbd31"
+      },
+      "Cpc.Proofs.Closed.IsClosedRec": {
+        "native_axioms": 169,
+        "source_sha256": "5d3ddc09a6248af6ca034b61e3542d534bf3386ed5b254bb619b2b36bcf23d49"
+      },
+      "Cpc.Proofs.RuleSupport.ArithModOverModSupport": {
+        "native_axioms": 4,
+        "source_sha256": "63094029a00f42e811a6535f01cd27cc69307e034d84216b5565e595e129fa49"
+      },
+      "Cpc.Proofs.RuleSupport.ArithMultSupport": {
+        "native_axioms": 4,
+        "source_sha256": "0a522cdab7a59386c0b4a794afce77d8d5518d8d40dd5232338c317dc585370d"
+      },
+      "Cpc.Proofs.RuleSupport.ArithPolyNormRelSupport": {
+        "native_axioms": 2,
+        "source_sha256": "6647bd9de6fd683be80901c857c40f162dc33200b12d6a94cc33813597570031"
+      },
+      "Cpc.Proofs.RuleSupport.ArithPolyNormSupport": {
+        "native_axioms": 5,
+        "source_sha256": "9686a7c64bb01108b96a50e7e79f4ead6faee9ce0643f39a77a931eeaf529464"
+      },
+      "Cpc.Proofs.RuleSupport.ArithStringEntailSupport": {
+        "native_axioms": 6,
+        "source_sha256": "6e20fb33e083d112ae0d817decf028a199a74fc1e79a3c40f70f3d52cf2a232c"
+      },
+      "Cpc.Proofs.RuleSupport.BvBitblastSupport": {
+        "native_axioms": 2,
+        "source_sha256": "f43bfbb00b1afb1217dc682cb8b8358d7aa2424ac6629e7f32253fa80a418d77"
+      },
+      "Cpc.Proofs.RuleSupport.BvBitwiseElimSupport": {
+        "native_axioms": 3,
+        "source_sha256": "d23e2bbb8b23b37391633a04e11664a466f6009eea397de1be2a33431554cf75"
+      },
+      "Cpc.Proofs.RuleSupport.BvCommutativeXorSupport": {
+        "native_axioms": 7,
+        "source_sha256": "b44a0de59a9212a0504ca337e44b5853c9f43cd38e5bed0e2b38486c311e808b"
+      },
+      "Cpc.Proofs.RuleSupport.BvConcatPullupSupport": {
+        "native_axioms": 2,
+        "source_sha256": "d67310eeb43b0585bc7f17fdf6b7c5db3d6c36a65893f39a3bf3034220455473"
+      },
+      "Cpc.Proofs.RuleSupport.BvDivPow2Support": {
+        "native_axioms": 4,
+        "source_sha256": "dfdde11f524192853acdca86d802f045370e08a005df00c7c17f783c7a478234"
+      },
+      "Cpc.Proofs.RuleSupport.BvEqExtractElimSupport": {
+        "native_axioms": 1,
+        "source_sha256": "2413e266b6c535ffb052e252f04f40f423f0e2fe6116be5d60c81d78d4e231dc"
+      },
+      "Cpc.Proofs.RuleSupport.BvExtractMultLeadingBitSupport": {
+        "native_axioms": 1,
+        "source_sha256": "4dc068becb1cb4863199d8257e5164a582bb7d5f8b3998e935570cb733628a69"
+      },
+      "Cpc.Proofs.RuleSupport.BvExtractSignExtend3Support": {
+        "native_axioms": 1,
+        "source_sha256": "55af9c1d8dd5aa3523ff27748bab6bc4fc9a4e2453c61beb74cb041fa5ebacd1"
+      },
+      "Cpc.Proofs.RuleSupport.BvExtractSignExtendSupport": {
+        "native_axioms": 1,
+        "source_sha256": "cfaf2f9ea4d51634bbc229f5a1db8aea129184073eabdb136320a33bb6a8222f"
+      },
+      "Cpc.Proofs.RuleSupport.BvIteConstCondSupport": {
+        "native_axioms": 4,
+        "source_sha256": "cc163dfb5aa3cfb116201e23d71d455d918843769f33a2d69a2910d77b31142d"
+      },
+      "Cpc.Proofs.RuleSupport.BvIteEqualCond1Support": {
+        "native_axioms": 1,
+        "source_sha256": "f529a425985ef53ec5bdd5b56f32decad54bcbb6e96460f071756b7ace2428a0"
+      },
+      "Cpc.Proofs.RuleSupport.BvMultPow2Support": {
+        "native_axioms": 2,
+        "source_sha256": "2308a06c48e337f39f81c075ec8353655e5003addbc25f787bb1586088971463"
+      },
+      "Cpc.Proofs.RuleSupport.BvMultSltMultSupport": {
+        "native_axioms": 1,
+        "source_sha256": "ff6d8804e45b6cdf3844e93542d7d02eb76e63eb219d103393396d57e3235390"
+      },
+      "Cpc.Proofs.RuleSupport.BvNegoEliminateSupport": {
+        "native_axioms": 5,
+        "source_sha256": "edeebe46387c5dde75bd1e982ef70aa60f51a1553e46bd3a19ca5f542c1d254d"
+      },
+      "Cpc.Proofs.RuleSupport.BvOverflowSupport": {
+        "native_axioms": 5,
+        "source_sha256": "383f8f89f812e2d8169010b299089dfd6a1096211d77170365de919bcb998c4f"
+      },
+      "Cpc.Proofs.RuleSupport.BvRotateDecompSupport": {
+        "native_axioms": 1,
+        "source_sha256": "dd116c402255578e044165de8fca2afae44a348c0661876450252c7963af6b6d"
+      },
+      "Cpc.Proofs.RuleSupport.BvSaddoElimSupport": {
+        "native_axioms": 9,
+        "source_sha256": "a16a1d516143669a5fdda3fb16400fd9dfca1d6d9b44da1aaccb3fe147ef793a"
+      },
+      "Cpc.Proofs.RuleSupport.BvShiftByConst1Support": {
+        "native_axioms": 5,
+        "source_sha256": "c0b0904562ff754bdf813e63f33351404dfbe6c6c27401487078be0fce969571"
+      },
+      "Cpc.Proofs.RuleSupport.BvShiftByConst2Support": {
+        "native_axioms": 2,
+        "source_sha256": "30d6fc15e81a49f7345e0b4d0e50fa9ac5f03efacf89e18a5b0fb3b8f0de23d9"
+      },
+      "Cpc.Proofs.RuleSupport.BvSsuboElimSupport": {
+        "native_axioms": 8,
+        "source_sha256": "cae712b5bba93aa9fe03b64466d5923156bb6c1ab9a37d5daf5a2ebcbdd88505"
+      },
+      "Cpc.Proofs.RuleSupport.BvSubElimSupport": {
+        "native_axioms": 3,
+        "source_sha256": "3cd4cefdf88ab34e6acb5b0ef01cd8d0eb7339ab1ccd06320b803870492abe6d"
+      },
+      "Cpc.Proofs.RuleSupport.BvUaddoElimSupport": {
+        "native_axioms": 4,
+        "source_sha256": "dcb71535c4890ce1180a78ac68e433dfe3f307e21bc6a93f9d1ccd6912f44f04"
+      },
+      "Cpc.Proofs.RuleSupport.BvUsuboElimSupport": {
+        "native_axioms": 1,
+        "source_sha256": "de8ae62c87791efa8d1b601a37970715ef59555331fa23b56a7a52e02e6de636"
+      },
+      "Cpc.Proofs.RuleSupport.CnfSupport": {
+        "native_axioms": 4,
+        "source_sha256": "744e8ac4e24ea59cadfe61c6ef4a7e4c9c88c7c69f7e411c2a5cc5783c4abbb0"
+      },
+      "Cpc.Proofs.RuleSupport.Cong.TupleBvSeq": {
+        "native_axioms": 3,
+        "source_sha256": "0c0f6f86ada28207c468cbbf4f95a72d53f229cb0c7809505aa45a4264d1f2ba"
+      },
+      "Cpc.Proofs.RuleSupport.Contract": {
+        "native_axioms": 1,
+        "source_sha256": "25a865d33ad2a01fdf60d3a6c1248eeb2692df8a33887a9528d580f17ab0d8fb"
+      },
+      "Cpc.Proofs.RuleSupport.DistinctTermsSupport": {
+        "native_axioms": 1,
+        "source_sha256": "dfb5191fea3badb2f28bdd7f9b829d2a3923ec2745c37afc9b25916ce92818b2"
+      },
+      "Cpc.Proofs.RuleSupport.DtCollapseTesterSupport": {
+        "native_axioms": 3,
+        "source_sha256": "bae428de271c8cdc404210f60f5a4d97cf9c0d0861ec0b0956d05deb63446604"
+      },
+      "Cpc.Proofs.RuleSupport.DtConsEqSupport": {
+        "native_axioms": 2,
+        "source_sha256": "815052ab4bed3f0ba0060c51a4757ad172f1bc9cdb69fd6ed9f577e4ce4b49c7"
+      },
+      "Cpc.Proofs.RuleSupport.Evaluate.Prelude.BitVecShift": {
+        "native_axioms": 9,
+        "source_sha256": "0d701dc470bed490d565276198737b66e81472a43f298bc7a3b766b16d709055"
+      },
+      "Cpc.Proofs.RuleSupport.Evaluate.Prelude.BitVecSignExtend": {
+        "native_axioms": 29,
+        "source_sha256": "6b0c8c8c291e16a304787be8a4fb332a0ea87845e62937760eceb8ebbae8d619"
+      },
+      "Cpc.Proofs.RuleSupport.Evaluate.Prelude.BitVecSignedComparison": {
+        "native_axioms": 5,
+        "source_sha256": "cc5abc5cc0003ab2ff59e2568d9db7de451d09b2657e8cbba0c8fe314855e71b"
+      },
+      "Cpc.Proofs.RuleSupport.Evaluate.Prelude.BitVecToInt": {
+        "native_axioms": 6,
+        "source_sha256": "b217d2db38ac8d35bf2bc8fd4e194030ee15e6061673e678b7cdc39908519e20"
+      },
+      "Cpc.Proofs.RuleSupport.Evaluate.Prelude.StringFromInt": {
+        "native_axioms": 1,
+        "source_sha256": "38a0370d8f6c487cf8690b1253a4195342676e8453398481c89453ef5df66edc"
+      },
+      "Cpc.Proofs.RuleSupport.Evaluate.SoundBitVec": {
+        "native_axioms": 39,
+        "source_sha256": "775efe0b0ae89fa5e1c7d131f4e6b92f3f180833ff425cb229ccecbc2b9ab506"
+      },
+      "Cpc.Proofs.RuleSupport.IntTightSupport": {
+        "native_axioms": 1,
+        "source_sha256": "1c76222524e95d72932b3249797223964fef430ed9e52666779b498b8b0d393c"
+      },
+      "Cpc.Proofs.RuleSupport.QdsCtor": {
+        "native_axioms": 24,
+        "source_sha256": "2774a0389d0cc8fc1b5756ad792c41b733fbb867a1b74151fd802037b2a92460"
+      },
+      "Cpc.Proofs.RuleSupport.QuantDtSplitSupport": {
+        "native_axioms": 5,
+        "source_sha256": "c4af742492f960be343109b99a72da3fd09b21da02e1228259c4c44cac283689"
+      },
+      "Cpc.Proofs.RuleSupport.ReInclusionSupport": {
+        "native_axioms": 1,
+        "source_sha256": "7b9204de958345d2583931937edfe5bd6e037b201d4aced3bd0e5827b26bc460"
+      },
+      "Cpc.Proofs.RuleSupport.RegexRewriteSupport": {
+        "native_axioms": 1,
+        "source_sha256": "6a004d5438444572370926ae34297587267e7822d6d30205f76c386af954fc3f"
+      },
+      "Cpc.Proofs.RuleSupport.SetsEvalOpSupport": {
+        "native_axioms": 1,
+        "source_sha256": "b97253111c656822eaee57254d226b7c1db7a848a16c05b718fd2197f3ae7467"
+      },
+      "Cpc.Proofs.RuleSupport.SkolemizeSupport": {
+        "native_axioms": 2,
+        "source_sha256": "ca33c0d24df643653fd36daf8a377150d919f1cb7a2c26cc01b3060b5786c8f0"
+      },
+      "Cpc.Proofs.RuleSupport.StrConcatClashSupport": {
+        "native_axioms": 1,
+        "source_sha256": "6b4e4207e27fc218a395566b25c64bbdcaac304c07803d6e32cbe27bb0bd2888"
+      },
+      "Cpc.Proofs.RuleSupport.StrInReEvalSupport": {
+        "native_axioms": 17,
+        "source_sha256": "a0b713c0c6730555c2518f7c4ee645c84f786f84389be3b493d84c8e40ad76ef"
+      },
+      "Cpc.Proofs.RuleSupport.StrInReFromIntDigRangeSupport": {
+        "native_axioms": 18,
+        "source_sha256": "794e3e122babe2f6e6001088953c9b3467ba378d0e55fc7a48f14b87ad815fe4"
+      },
+      "Cpc.Proofs.RuleSupport.StrOverlapSupport": {
+        "native_axioms": 1,
+        "source_sha256": "137c2e008cca635df2682f67b77057ac585de9ec3bdcd0c72ca0e77ebf1529e8"
+      },
+      "Cpc.Proofs.RuleSupport.Substitute.SubstitutePreservationShared": {
+        "native_axioms": 2,
+        "source_sha256": "f6141e6bb0f956f7ed71921f7c173cd938b90fa2c1aace3cee794d9074d85341"
+      },
+      "Cpc.Proofs.RuleSupport.Substitute.SubstitutePreservationUOp1": {
+        "native_axioms": 1,
+        "source_sha256": "965ec568b37e1ce6b5bf48ec069fb98e6888c53affa2979454b8a9a849a0cc1e"
+      },
+      "Cpc.Proofs.Rules.Absorb": {
+        "native_axioms": 6,
+        "source_sha256": "662ee17a5d399df245639c65aa628dd775b1b1df7eb9cb8f12008fb07be7f23e"
+      },
+      "Cpc.Proofs.Rules.Aci_norm": {
+        "native_axioms": 5,
+        "source_sha256": "4730c64d7da92f0c5dcdc28872733ad5fb62260e1e5da7b82903fcbd0ce89ab9"
+      },
+      "Cpc.Proofs.Rules.Arith_divisible_elim": {
+        "native_axioms": 1,
+        "source_sha256": "58d6b532e5ebda9b12ec416530720b6c2338de4d2be266189aab3407f4704518"
+      },
+      "Cpc.Proofs.Rules.Arith_int_div_total_one": {
+        "native_axioms": 1,
+        "source_sha256": "ddbeaa50e431183f6a24c19135ed0930d5fe31a011dea0a2dfb036d9c40733e1"
+      },
+      "Cpc.Proofs.Rules.Arith_int_div_total_zero": {
+        "native_axioms": 1,
+        "source_sha256": "d84a247070cccc948374150913fa0d4bf63337fa013fcb8c714a3262072d1890"
+      },
+      "Cpc.Proofs.Rules.Arith_int_mod_total_one": {
+        "native_axioms": 2,
+        "source_sha256": "34ccb808ce8632b95e0098882b2d28c8250ee087937db4546fd04eed727ab210"
+      },
+      "Cpc.Proofs.Rules.Arith_int_mod_total_zero": {
+        "native_axioms": 1,
+        "source_sha256": "1e2567e14ea729645cee96a03b38252dbb7db95c8d77cb352770e6fb8756c277"
+      },
+      "Cpc.Proofs.Rules.Arith_mult_tangent": {
+        "native_axioms": 21,
+        "source_sha256": "a61242bba32b4b5b4e1bb6505f4a0a5a7db6b599e5b6616ece7bc7c25026959c"
+      },
+      "Cpc.Proofs.Rules.Arith_reduction": {
+        "native_axioms": 1,
+        "source_sha256": "cc932ecb11939b7c6ed5b6b2350071c6a0119fcb90c9c23ea47c68938e8fd960"
+      },
+      "Cpc.Proofs.Rules.Arith_sum_ub": {
+        "native_axioms": 6,
+        "source_sha256": "20dcffb6e80e3f8f316f1d88d1a3322f9c38aadf29be587c2b56354dab7aafa7"
+      },
+      "Cpc.Proofs.Rules.Bool_and_de_morgan": {
+        "native_axioms": 1,
+        "source_sha256": "5cb77dbda5371e6346b92bdd5a46aba715870a99be74429f30c34faee1a1fc11"
+      },
+      "Cpc.Proofs.Rules.Bool_double_not_elim": {
+        "native_axioms": 1,
+        "source_sha256": "65d5b7903d83621609856d52873add2b89cb669f4d59e4e91f4b34a1ac769aae"
+      },
+      "Cpc.Proofs.Rules.Bool_dual_impl_eq": {
+        "native_axioms": 2,
+        "source_sha256": "b7ffcf4cb869549dd0a65724af7b750e39790c5c880f3a4a971cbe079788c4f0"
+      },
+      "Cpc.Proofs.Rules.Bool_eq_false": {
+        "native_axioms": 1,
+        "source_sha256": "879784ea6e838ed04636f4305e753b89c6480c01e71096e11d93a12ac905507c"
+      },
+      "Cpc.Proofs.Rules.Bool_eq_nrefl": {
+        "native_axioms": 1,
+        "source_sha256": "365c16f8e471e0f25e073173414c9f56c2b0ae4901766b50ba197192af759ff0"
+      },
+      "Cpc.Proofs.Rules.Bool_eq_true": {
+        "native_axioms": 1,
+        "source_sha256": "2ff6b319287f38fbfe0b6126fd2f19defc030ee910fff6975f1ff51fa8eb6992"
+      },
+      "Cpc.Proofs.Rules.Bool_impl_elim": {
+        "native_axioms": 2,
+        "source_sha256": "e5cf50f4abb522999c0422d8d0cd3ecf1c1d287ea9530b66da103072493f8bb6"
+      },
+      "Cpc.Proofs.Rules.Bool_impl_false1": {
+        "native_axioms": 1,
+        "source_sha256": "8c5ce7d021f2b10a8f44977fb58d75ca1420c95609a9ef63e3c2190f8ab6f89a"
+      },
+      "Cpc.Proofs.Rules.Bool_impl_false2": {
+        "native_axioms": 1,
+        "source_sha256": "ae9dbb79686513235b85af616bdc97905cc0dcdca7f27c89f36f8fde8a3c969c"
+      },
+      "Cpc.Proofs.Rules.Bool_impl_true1": {
+        "native_axioms": 1,
+        "source_sha256": "cfe304f180f76f2c3e7ee5f415cb323f1ddc731159fddeefbb509ca0383244cc"
+      },
+      "Cpc.Proofs.Rules.Bool_impl_true2": {
+        "native_axioms": 1,
+        "source_sha256": "93925f699222a08873efbbab46d14c41591b7f122b1722992d3dffb09c3b9794"
+      },
+      "Cpc.Proofs.Rules.Bool_implies_de_morgan": {
+        "native_axioms": 2,
+        "source_sha256": "527424251efe356ab06b8019e50de0ba5826cd35e239880f9c1e0aa0de900d4e"
+      },
+      "Cpc.Proofs.Rules.Bool_not_eq_elim1": {
+        "native_axioms": 2,
+        "source_sha256": "5861383ec8a72ecdfae74c9c8de0c9795071473bd2974701edd68d5c4fbd60a3"
+      },
+      "Cpc.Proofs.Rules.Bool_not_eq_elim2": {
+        "native_axioms": 2,
+        "source_sha256": "e3bdc07c66ac85ad936401eb8694620e272089eed711b81aa9ec23cc1c9b2336"
+      },
+      "Cpc.Proofs.Rules.Bool_not_ite_elim": {
+        "native_axioms": 601,
+        "source_sha256": "cff6adf1f9eb6fbc2323df52f5cfce89a2a21ed6852c7137316fb68f628010ab"
+      },
+      "Cpc.Proofs.Rules.Bool_not_xor_elim": {
+        "native_axioms": 2,
+        "source_sha256": "22db53b18abd3a11c6f91c4f7c06dc8963e4d6db81d6145de175381e555f22ae"
+      },
+      "Cpc.Proofs.Rules.Bool_or_de_morgan": {
+        "native_axioms": 1,
+        "source_sha256": "8cc51dd13ac7c1e017256c405078fd9ec6fbe431dea07fa79afcd3e73e0344cb"
+      },
+      "Cpc.Proofs.Rules.Bool_xor_comm": {
+        "native_axioms": 2,
+        "source_sha256": "f8a4c7d94a7494dddc23789931c343ff6e342ec6bbae6a13a371712b97735ff5"
+      },
+      "Cpc.Proofs.Rules.Bool_xor_elim": {
+        "native_axioms": 2,
+        "source_sha256": "3cc8b7ecad3f388ab99610dcd2cb00dd678ade6f472a83301a09920143edc49c"
+      },
+      "Cpc.Proofs.Rules.Bool_xor_false": {
+        "native_axioms": 1,
+        "source_sha256": "236c89dd221a135aa3aa087a1bdcff350aeec7f5578f82f403c7e08c1acd8922"
+      },
+      "Cpc.Proofs.Rules.Bool_xor_nrefl": {
+        "native_axioms": 1,
+        "source_sha256": "39dd0c8a364adbde3a1e19d3ee2065b8546518c06f578ee4055b5a7c2313f43a"
+      },
+      "Cpc.Proofs.Rules.Bool_xor_refl": {
+        "native_axioms": 1,
+        "source_sha256": "906461507684663dd8a4571d3e86626e4374237ba6a4a48bc0ee09bd8b0a01e6"
+      },
+      "Cpc.Proofs.Rules.Bool_xor_true": {
+        "native_axioms": 1,
+        "source_sha256": "7ade1d8d28703fb9619127ebd1d5ab25e31c170e47a25ce070132dc4c5937022"
+      },
+      "Cpc.Proofs.Rules.Bv_ashr_by_const_0": {
+        "native_axioms": 25,
+        "source_sha256": "5a6e7100e1d86632e15d3e457b62155593276e53b1430ac7bee4056b06787d93"
+      },
+      "Cpc.Proofs.Rules.Bv_ashr_zero": {
+        "native_axioms": 25,
+        "source_sha256": "4aa127548fe69841fe005b22bcf1ec94a24ed1f2e6675a7c4f280fa7dc99ec3b"
+      },
+      "Cpc.Proofs.Rules.Bv_bitwise_slicing": {
+        "native_axioms": 1,
+        "source_sha256": "77ccf51b4d6b4c7dc405a715344596ca7da3ba7fe88b8583045afa73223d11ed"
+      },
+      "Cpc.Proofs.Rules.Bv_commutative_comp": {
+        "native_axioms": 25,
+        "source_sha256": "717df1935c9651bb5f53b82747b4b2f2fb7c11adb34b7e87ceda1dc35f11d611"
+      },
+      "Cpc.Proofs.Rules.Bv_comp_eliminate": {
+        "native_axioms": 31,
+        "source_sha256": "123b2e991cb00037f8ed460cdd8f6bfeb6f7e3ce2ee3dce13ce2a253e2cfbc4c"
+      },
+      "Cpc.Proofs.Rules.Bv_ite_const_children_1": {
+        "native_axioms": 10,
+        "source_sha256": "f49a4a69aeef7c690bc51080b2ed9211e2f950a6bbe5b850125ce685c84c0322"
+      },
+      "Cpc.Proofs.Rules.Bv_ite_const_children_2": {
+        "native_axioms": 10,
+        "source_sha256": "df0287d3a4b89dbb649a661a1a81936508f60340931417c14cf5473f096a6a72"
+      },
+      "Cpc.Proofs.Rules.Bv_ite_equal_children": {
+        "native_axioms": 26,
+        "source_sha256": "a8731b62a6fc4e8c2bd12d115aff4f604c07cbe5a795f526a668b456054bce74"
+      },
+      "Cpc.Proofs.Rules.Bv_ite_merge_else_else": {
+        "native_axioms": 1,
+        "source_sha256": "2850dec49b40ce38ed0bfdb701a02d5353ab1eae11d15beffe226b4e4289e009"
+      },
+      "Cpc.Proofs.Rules.Bv_ite_merge_else_if": {
+        "native_axioms": 1,
+        "source_sha256": "9857bf6f2512a6d34fe27bd23c859dd2c1ec0bd7c73f59d0630089c99a679d61"
+      },
+      "Cpc.Proofs.Rules.Bv_ite_merge_then_else": {
+        "native_axioms": 1,
+        "source_sha256": "d33debb4b19d94902bf9f3c5d6b694c70fb619b6df2d7f531218712b16a7a0e9"
+      },
+      "Cpc.Proofs.Rules.Bv_ite_merge_then_if": {
+        "native_axioms": 1,
+        "source_sha256": "542391d590ccec89caf011e160bd57fbe9a635035dfca6ffbe59402fbf69b991"
+      },
+      "Cpc.Proofs.Rules.Bv_ite_width_one": {
+        "native_axioms": 10,
+        "source_sha256": "c429f36e767a4d3cc0d820a3bd7460dd56269e41225ea407fedc1c46a14c5696"
+      },
+      "Cpc.Proofs.Rules.Bv_ite_width_one_not": {
+        "native_axioms": 10,
+        "source_sha256": "5540f82f9b684848cf06643de122f0f3dd55e3fee6348332876f7b7cde4b9ae0"
+      },
+      "Cpc.Proofs.Rules.Bv_lshr_by_const_0": {
+        "native_axioms": 25,
+        "source_sha256": "cc623b70f70766acfc77f517a1b2dc8ee01bf62b0d91d14dba1dd325bf06496f"
+      },
+      "Cpc.Proofs.Rules.Bv_lshr_zero": {
+        "native_axioms": 25,
+        "source_sha256": "bbc61639d509247cdfde638816d04f822dc2adc016d0a802cc54cf01d848004e"
+      },
+      "Cpc.Proofs.Rules.Bv_lt_self": {
+        "native_axioms": 1,
+        "source_sha256": "34a31214bf47bce173bd3cb12d1d74aa42fcbbf3f2c6dc9d29dd567443ea02a4"
+      },
+      "Cpc.Proofs.Rules.Bv_not_idemp": {
+        "native_axioms": 1,
+        "source_sha256": "12c5d3b12f77ae017f93a6e5335c6ae281208011cafa200c860092f4cff6b4d2"
+      },
+      "Cpc.Proofs.Rules.Bv_not_ult": {
+        "native_axioms": 25,
+        "source_sha256": "515a9820fa85d7ac9a4a54c6c3ef4f640db5912a8b7905ab34db65ea33254886"
+      },
+      "Cpc.Proofs.Rules.Bv_sge_eliminate": {
+        "native_axioms": 25,
+        "source_sha256": "5b6c93d4e654379ffc7c3b784a34cd4a2cb058be4b0fa9faa6c15f023c2802a4"
+      },
+      "Cpc.Proofs.Rules.Bv_sgt_eliminate": {
+        "native_axioms": 25,
+        "source_sha256": "ae16c53d7a08792eef5964342e9cbaa284b5b72150f5fe7628be2489a049ce4a"
+      },
+      "Cpc.Proofs.Rules.Bv_shl_by_const_0": {
+        "native_axioms": 25,
+        "source_sha256": "d8b1f44b660ce4cfe38201720a01c3a6521c160b65b4ddeb3f52546ab64a77d5"
+      },
+      "Cpc.Proofs.Rules.Bv_shl_zero": {
+        "native_axioms": 25,
+        "source_sha256": "46f23eb742ef0105c96be0baf43e570876814e74593327bb84f9060e949a3e65"
+      },
+      "Cpc.Proofs.Rules.Bv_sign_extend_eliminate_0": {
+        "native_axioms": 2,
+        "source_sha256": "bdfa55c5807027f35fefec35703771696c4524dca278493b0fccaa71a6575e3f"
+      },
+      "Cpc.Proofs.Rules.Bv_sle_eliminate": {
+        "native_axioms": 25,
+        "source_sha256": "cd6e835f6cbfe5ed9cb656e223727d3274fae662e080128c963875b1e3c428a9"
+      },
+      "Cpc.Proofs.Rules.Bv_sle_self": {
+        "native_axioms": 1,
+        "source_sha256": "28a6aaa6bfbf9ebaf304038ef30bd8d04629ca68aa1faa32862ed17c56ca54c3"
+      },
+      "Cpc.Proofs.Rules.Bv_smod_eliminate": {
+        "native_axioms": 2,
+        "source_sha256": "ad692cf55b93ac2f1bd97e6d2b566b2a0c305000c0f3d3aac9eba517c46be5b5"
+      },
+      "Cpc.Proofs.Rules.Bv_smulo_elim": {
+        "native_axioms": 35,
+        "source_sha256": "30f935fc2bc0774be0e70b47174c0be5d1af24cff7adb4a92818e7a08ee68adc"
+      },
+      "Cpc.Proofs.Rules.Bv_udiv_one": {
+        "native_axioms": 25,
+        "source_sha256": "b06f2b72347cb0ef7c297d6d42b30a890b03035c4fa126c0c213f635406a8087"
+      },
+      "Cpc.Proofs.Rules.Bv_udiv_zero": {
+        "native_axioms": 25,
+        "source_sha256": "7752fecda02567673df58f1831c82b1209e6f0dca7356ab1a0ab9f08617c1a48"
+      },
+      "Cpc.Proofs.Rules.Bv_uge_eliminate": {
+        "native_axioms": 25,
+        "source_sha256": "49e6c2db168c0f84b54cc052f088e5ba10246723a0f97cb96137c4a7161cb006"
+      },
+      "Cpc.Proofs.Rules.Bv_ugt_eliminate": {
+        "native_axioms": 25,
+        "source_sha256": "fbbec6e87a0a2e82806d77e0ed446df50e3ef02a5c68f1deb170c798afe23c43"
+      },
+      "Cpc.Proofs.Rules.Bv_ule_eliminate": {
+        "native_axioms": 25,
+        "source_sha256": "0cffd09dc8f3d0cdb9ff8c62e109da8da75db9f23c6acdcf13e2900fef5e0753"
+      },
+      "Cpc.Proofs.Rules.Bv_ule_self": {
+        "native_axioms": 1,
+        "source_sha256": "27c5d02f1740c8a3be4c63a3051fe4fbc69c94881c32b7d13d8fc2135170e80b"
+      },
+      "Cpc.Proofs.Rules.Bv_ule_zero": {
+        "native_axioms": 25,
+        "source_sha256": "27b9168baeff48c2615fcb2fc444c96616d5f49d2a44c5fbad0713f36d0b84ae"
+      },
+      "Cpc.Proofs.Rules.Bv_ult_self": {
+        "native_axioms": 1,
+        "source_sha256": "14f74720c8419b3e82daa9de5416daf4bd79844ab268e401d16c3b971446e977"
+      },
+      "Cpc.Proofs.Rules.Bv_ult_zero_1": {
+        "native_axioms": 25,
+        "source_sha256": "96e6d931bc4b1ed943af9aa30f82731da28ad97e540ea4c2a7b6ea47d3a892d0"
+      },
+      "Cpc.Proofs.Rules.Bv_ult_zero_2": {
+        "native_axioms": 25,
+        "source_sha256": "2ce35f11adb18e8c43d2179c6b579a2e34ee58dfc4dda11c71a305f31b7f855d"
+      },
+      "Cpc.Proofs.Rules.Bv_umulo_elim": {
+        "native_axioms": 2,
+        "source_sha256": "baa1a18a63388f4c22843a72b081490b0ae9bf03b0a11af7ec5b3d8e5004654d"
+      },
+      "Cpc.Proofs.Rules.Bv_urem_one": {
+        "native_axioms": 25,
+        "source_sha256": "3760386ae89721301c2e93935abb8f6fd3cb9ffa6fef0387e6177d2d2776d630"
+      },
+      "Cpc.Proofs.Rules.Bv_zero_extend_eliminate": {
+        "native_axioms": 2,
+        "source_sha256": "9114996846c0827a7758636d761fe6e5ab668255ece854c69e6f5800a888c15d"
+      },
+      "Cpc.Proofs.Rules.Bv_zero_extend_eliminate_0": {
+        "native_axioms": 1,
+        "source_sha256": "9620e2cfbd503ea4722406afcddf314f6ea46d5c76d58fe695f675605ebdf414"
+      },
+      "Cpc.Proofs.Rules.Bv_zero_ule": {
+        "native_axioms": 25,
+        "source_sha256": "113cc4e2be72ef81d0ddf14d30afcea5bfaac4092a5259e884b682b1bb2c4844"
+      },
+      "Cpc.Proofs.Rules.Dt_collapse_updater": {
+        "native_axioms": 1,
+        "source_sha256": "4cba6dc0fdbb6473618690a83f8a3f1820809cf25ab7f0b897c46838f8896136"
+      },
+      "Cpc.Proofs.Rules.Dt_cycle": {
+        "native_axioms": 1,
+        "source_sha256": "657c21b452adfa472e2864e4b8b4386539523070770bee828ef365600f831b52"
+      },
+      "Cpc.Proofs.Rules.Dt_inst": {
+        "native_axioms": 1,
+        "source_sha256": "d4daa23e5e6ba7be7aff926856d42ca8c0ac3c994f6344a2dfbe4c906c095e32"
+      },
+      "Cpc.Proofs.Rules.Dt_updater_elim": {
+        "native_axioms": 1,
+        "source_sha256": "19b0c6325ffe1b1d55bca13b869e85746b9b58afe55c2a3aa5a8313b7e47abcf"
+      },
+      "Cpc.Proofs.Rules.Int_tight_lb": {
+        "native_axioms": 3,
+        "source_sha256": "5a36aba055373f0409888ab2f5fe2f3e93ac8fc0ad1b23e404808912d87b7f1c"
+      },
+      "Cpc.Proofs.Rules.Int_tight_ub": {
+        "native_axioms": 3,
+        "source_sha256": "8c0ab64571368d042035038573b1a423bc737f0b863047192f51c298ff9a620b"
+      },
+      "Cpc.Proofs.Rules.Ite_else_false": {
+        "native_axioms": 2,
+        "source_sha256": "c7b81ef929c2552975e0bb68b2270cd16f961ce6340d2fdac6cc870ae4ec3471"
+      },
+      "Cpc.Proofs.Rules.Ite_else_lookahead_not_self": {
+        "native_axioms": 2,
+        "source_sha256": "43651dffdb8aac781cbe37f1af6d75f25355fbc583692d02e5cfa004513a36b7"
+      },
+      "Cpc.Proofs.Rules.Ite_else_lookahead_self": {
+        "native_axioms": 2,
+        "source_sha256": "b50544edfe80a40c83de90cafa3e54f4d36ce478ce50687b204742dad58de96b"
+      },
+      "Cpc.Proofs.Rules.Ite_else_true": {
+        "native_axioms": 2,
+        "source_sha256": "aaacaf682652945c4b00073bfb60fbe2dc9675dec7b356e7db08ae821f4f0c9c"
+      },
+      "Cpc.Proofs.Rules.Ite_then_false": {
+        "native_axioms": 2,
+        "source_sha256": "e57be51981690f70b3d18e80d2988a54563d85283bbca485d555184c09d52bea"
+      },
+      "Cpc.Proofs.Rules.Ite_then_lookahead_not_self": {
+        "native_axioms": 2,
+        "source_sha256": "5562925b71e15bbd1195b6e84a1d7ac7cc4c551dfe925ee1e56e4d7804062846"
+      },
+      "Cpc.Proofs.Rules.Ite_then_lookahead_self": {
+        "native_axioms": 2,
+        "source_sha256": "ea03576fed5a455fa0936fec7ea76c12733ca97766c1182a8f2943ba7370df7e"
+      },
+      "Cpc.Proofs.Rules.Ite_then_true": {
+        "native_axioms": 2,
+        "source_sha256": "e82b469a4128fd437c3116d46e0c0921b0657323abcfdefcb9dec56d10f22dea"
+      },
+      "Cpc.Proofs.Rules.Re_all_elim": {
+        "native_axioms": 2,
+        "source_sha256": "25d1ab58e736f46e626e5c7069d53c55d38b208027222c3f0abfacece2a9e563"
+      },
+      "Cpc.Proofs.Rules.Re_diff_elim": {
+        "native_axioms": 4,
+        "source_sha256": "17ee571d6e219fec10039e0702ecf35838e85eb828746cdc084b00d7af87309d"
+      },
+      "Cpc.Proofs.Rules.Re_in_comp": {
+        "native_axioms": 5,
+        "source_sha256": "bb398bf3af7af7a4dc59210f1c03dbfa5f74173d0dbfb8bc8aa22aceec35c947"
+      },
+      "Cpc.Proofs.Rules.Re_in_cstring": {
+        "native_axioms": 6,
+        "source_sha256": "8406e3885e31a6b7ef644aa6f02092ac61f47a133641f6c87d46fb6112c72aca"
+      },
+      "Cpc.Proofs.Rules.Re_in_empty": {
+        "native_axioms": 2,
+        "source_sha256": "70dcbfca43ca66c16855a96f247cbdea664628d758166d4da941fc26248e4273"
+      },
+      "Cpc.Proofs.Rules.Re_in_sigma": {
+        "native_axioms": 2,
+        "source_sha256": "bc78462ad6f1e5a3ccf37450a56f16cd633ac3404c02254a5acd7d0710956cb3"
+      },
+      "Cpc.Proofs.Rules.Re_in_sigma_star": {
+        "native_axioms": 3,
+        "source_sha256": "8e2765359cea0966d0bd91996b2c0871b7cbe1fffd2b8d08092921738da94d00"
+      },
+      "Cpc.Proofs.Rules.Re_inter_all": {
+        "native_axioms": 1,
+        "source_sha256": "9fdc172271076762d9d88e59c4a9566da23b5f3c42d48dcb2329cda6d2c4d39e"
+      },
+      "Cpc.Proofs.Rules.Re_inter_inclusion": {
+        "native_axioms": 1,
+        "source_sha256": "d491d9e684b0c4bc8342e7c49f3788eda874415d186e1f5a8e24b52d1d5f756a"
+      },
+      "Cpc.Proofs.Rules.Re_loop_neg": {
+        "native_axioms": 1,
+        "source_sha256": "a7a98963e6c4569891a4a3e217ebe08b23b510a0101037b22f12c5b7df2b27dc"
+      },
+      "Cpc.Proofs.Rules.Re_opt_elim": {
+        "native_axioms": 3,
+        "source_sha256": "08eb8e601cf50af1c585f57c5458fb55c51bb8ccce904c79bddbed288eca02d8"
+      },
+      "Cpc.Proofs.Rules.Re_plus_elim": {
+        "native_axioms": 2,
+        "source_sha256": "d4ec4b7599eb8ff37e1cb80112967504ced772daa0b9fc78ed699e827ff5a14d"
+      },
+      "Cpc.Proofs.Rules.Re_repeat_elim": {
+        "native_axioms": 25,
+        "source_sha256": "d9f10c9d3208b6c964abf00b9e01f868e16047f8dc3659a41dd45af20d9e68b4"
+      },
+      "Cpc.Proofs.Rules.Re_star_emp": {
+        "native_axioms": 2,
+        "source_sha256": "66f5a9af98e9fb4d2361218a6ebeb42fbaea808daea07a55fa850120a2a3f9a1"
+      },
+      "Cpc.Proofs.Rules.Re_star_none": {
+        "native_axioms": 2,
+        "source_sha256": "6530fb96f19022e8a3691136e1f03207a6f2c829550029deeb03569e8ea41900"
+      },
+      "Cpc.Proofs.Rules.Re_star_star": {
+        "native_axioms": 2,
+        "source_sha256": "02d8e7cb6a582aa7eeda86d638bcabf58a780410a8c9ce893c392f1039fb5613"
+      },
+      "Cpc.Proofs.Rules.Re_star_union_char": {
+        "native_axioms": 1,
+        "source_sha256": "12df2421773266a1091ee67d68137ae32bb9d3263d1a56010959a89b9159dc2c"
+      },
+      "Cpc.Proofs.Rules.Re_star_union_drop_emp": {
+        "native_axioms": 1,
+        "source_sha256": "462c1861709cc7fb243ec73a45ae75d9c3015ce49be001365fb1f208cfb3dc90"
+      },
+      "Cpc.Proofs.Rules.Re_union_all": {
+        "native_axioms": 1,
+        "source_sha256": "e6f5c85a562b19f5191beaaa1ee9554696e2946ef9de0bafa7afcc2039cdd332"
+      },
+      "Cpc.Proofs.Rules.Re_union_inclusion": {
+        "native_axioms": 1,
+        "source_sha256": "8ec17a4e2de825264168e168c886c9e1f3003fd3da0656729494d613e3c32dea"
+      },
+      "Cpc.Proofs.Rules.Str_in_re_contains": {
+        "native_axioms": 6,
+        "source_sha256": "cb07224ec6d26537150203bb4fe452eb99025fbaaeb9033a93eec37f6913b68b"
+      },
+      "Cpc.Proofs.Rules.Str_in_re_from_int_nemp_dig_range": {
+        "native_axioms": 1,
+        "source_sha256": "cb904979541ff97335a81040e0bec3a551ee74d805a2d1b7a543ba783fee5fca"
+      },
+      "Cpc.Proofs.Rules.Str_in_re_inter_elim": {
+        "native_axioms": 1,
+        "source_sha256": "930912efafa955276227b1fb8fc69821ba0bf5afc0cd48f8f0991cb4f1af719e"
+      },
+      "Cpc.Proofs.Rules.Str_in_re_union_elim": {
+        "native_axioms": 1,
+        "source_sha256": "a49357f967dde692796baae593a3e805bf6d5b5ee52d83f16fb95538d9ce0937"
+      },
+      "Cpc.Proofs.Rules.Str_indexof_re_none": {
+        "native_axioms": 4,
+        "source_sha256": "86a6af9fba95f4d43127f7ef03d496b458e43867a246f673ce6e25dd187d78f4"
+      },
+      "Cpc.Proofs.Rules.Str_replace_re_all_none": {
+        "native_axioms": 4,
+        "source_sha256": "54295291d742ffc2b66cb9dbf2309e06ffce6f4f601a6b8ecfff4a1464f06352"
+      },
+      "Cpc.Proofs.Rules.Str_replace_re_none": {
+        "native_axioms": 4,
+        "source_sha256": "c63ee4c3e0c64d3f2122d29a69005914c66aa47d77f39138271c726bd70c6a55"
+      },
+      "Cpc.Proofs.Rules.Str_to_lower_concat": {
+        "native_axioms": 1,
+        "source_sha256": "2ff8823f211e2c326558fff1e6deea2078b06ad2276d98c218cda28789db4fee"
+      },
+      "Cpc.Proofs.Rules.Str_to_lower_from_int": {
+        "native_axioms": 1,
+        "source_sha256": "ff14679c552d87731183be4677bc4ecfbbf4f333e14d47258cd78cb7be33bf68"
+      },
+      "Cpc.Proofs.Rules.Str_to_upper_concat": {
+        "native_axioms": 1,
+        "source_sha256": "ea471e17d2ebf361fc1b9c6b0e3a5a6b37b8634091a06c282c238713e84e6183"
+      },
+      "Cpc.Proofs.Rules.Str_to_upper_from_int": {
+        "native_axioms": 1,
+        "source_sha256": "2e5e758af36fb00db18ce5f746a76d1b78b98156311dab99265fad781d253579"
+      },
+      "Cpc.Proofs.Rules.String_ext": {
+        "native_axioms": 1,
+        "source_sha256": "716633746f818b6a6a9124e3621ae3470ab98c3aeab1fb58b2b6ae327673dad3"
+      },
+      "Cpc.Proofs.Rules.String_length_pos": {
+        "native_axioms": 49,
+        "source_sha256": "0d202298f116a66caf147740362da8051fc068576af83cf46da68d98fcadeff2"
+      },
+      "Cpc.Proofs.Rules.String_reduction": {
+        "native_axioms": 33,
+        "source_sha256": "ffde0018e40b5a70d7b95ec714acc69ddc9c0e7bf1f5cb2df210e1e842a891ed"
+      },
+      "Cpc.Proofs.Rules.Ubv_to_int_elim": {
+        "native_axioms": 1,
+        "source_sha256": "b3f58a2da35dc998ef5c4c704c3bb63e8500e6311fd4c4aefb727f966b3ea330"
+      },
+      "Cpc.Proofs.Rules.Uf_int2bv_bv2nat": {
+        "native_axioms": 25,
+        "source_sha256": "49cb149ea29058a3122c0b9dadd7478bdca020a55bdd07588d83c2fe15b905b9"
+      },
+      "Cpc.Proofs.Rules.Uf_int2bv_bvule_equiv": {
+        "native_axioms": 25,
+        "source_sha256": "96661c568456c907bb0bcda363ca1d213d6ad45e9fdd572032ad95d29881bbab"
+      },
+      "Cpc.Proofs.Rules.Uf_int2bv_bvult_equiv": {
+        "native_axioms": 25,
+        "source_sha256": "aa09654acc45670ee41a85dc48f7886003a3c34b0a9b95145451f5933a92e404"
+      },
+      "Cpc.Proofs.Rules.Uf_sbv_to_int_elim": {
+        "native_axioms": 5,
+        "source_sha256": "cf06273be3fa9efb2b24cc62c130abe455a768b29c5d35cbd658086f66baed42"
+      },
+      "Cpc.Proofs.Translation.Apply": {
+        "native_axioms": 7,
+        "source_sha256": "fa161edd300fc71e644f22d9375f8cbde5560e5c295e543a7be02c70180e897a"
+      },
+      "Cpc.Proofs.Translation.Base": {
+        "native_axioms": 19,
+        "source_sha256": "c82b4242f2c0eb63e3f2598f17981f972635de60dbf08e4b1a2169e121b4b7bd"
+      },
+      "Cpc.Proofs.Translation.Datatypes": {
+        "native_axioms": 2,
+        "source_sha256": "2cb04cdc0c5c1975bb80b25c2e5e40de8f78a55514013eb1b0070e747431a545"
+      },
+      "Cpc.Proofs.Translation.Full": {
+        "native_axioms": 1,
+        "source_sha256": "3977168633b9e7fa9707636d3f8814fee915205e05bd63e8cd26c60405312072"
+      },
+      "Cpc.Proofs.Translation.Inversions": {
+        "native_axioms": 2,
+        "source_sha256": "9ad2a261f0c577efab4e2a2d21650827ba365b9b5c959c90bad38835a8f35395"
+      },
+      "Cpc.Proofs.TypePreservation.Base": {
+        "native_axioms": 1,
+        "source_sha256": "b52f7e69ad1d07635428998e435a908af715d6d8beab637287b03ce188114676"
+      },
+      "Cpc.Proofs.TypePreservation.BitVecCore": {
+        "native_axioms": 4,
+        "source_sha256": "9b9db3ded2130af50048bf180cf7e25179697cbc7bdf68ae3390ebc05257caab"
+      },
+      "Cpc.Proofs.TypePreservation.Common": {
+        "native_axioms": 1,
+        "source_sha256": "77335c0bdb1f31d1a348d5fa48b1332fa534ec04abe87e7038d9437b0efbb42d"
+      }
+    },
+    "policy_comparison": {
+      "standard_only": {
+        "model_witness_unadmitted_native_axioms": 1,
+        "pinned_verdict_unadmitted_native_axioms": 2118
+      },
+      "standard_plus_model_witness": {
+        "model_witness_unadmitted_native_axioms": 0,
+        "pinned_verdict_unadmitted_native_axioms": 2117
+      },
+      "standard_plus_pinned_verdict": {
+        "model_witness_unadmitted_native_axioms": 0,
+        "pinned_verdict_unadmitted_native_axioms": 0
+      }
+    }
+  }
+}

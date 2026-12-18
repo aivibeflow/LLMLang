@@ -282,7 +282,7 @@ Check frontend correspondence and enumerate trusted dependencies for each proof 
 
 **Estimated research complexity:** **8/10** — solver behavior, proof evidence, timeout/UNKNOWN handling, and source binding must be validated.
 
-Extend source correspondence and exercise each certificate profile with valid, mismatched and malformed proofs. Record exactly which upstream assumptions each verdict requires and how the verdict changes when trust is withheld.
+Extend source correspondence and exercise each certificate profile with valid, mismatched and malformed proofs. Record exactly which upstream assumptions each verdict requires and how the verdict changes when trust is withheld. The [bounded CPC and affine replay](research/formal-verification/RT-07/RT-07-CERTIFICATE-TRUST-REPLAY.md) records exact valid, mismatched and malformed outcomes, and compares the archived full verdict assumptions under three explicit policies.
 
 ## 2.4 Verified SPG-to-Lean pipeline (RT-32)
 
