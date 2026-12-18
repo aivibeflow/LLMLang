@@ -12,6 +12,8 @@ This direction groups related research studies without changing their RT identif
 
 ## Studies
 
+- [Integrated SPG and identity recheck](RT-05/RT-05-INTEGRATED-IDENTITY-REPLAY.md) compares graph and evidence layouts and replays the exact identity and lifecycle fixtures.
+
 | ID | Scope |
 |---|---|
 | [RT-05](RT-05/) | Canonical program representation and semantic identity |

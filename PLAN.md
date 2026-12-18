@@ -116,7 +116,7 @@ The [fixed-packet and CF-006 evidence](research/language-design/RT-02/RT-02-REVI
 
 - [ ] Compare storing operations, interfaces, contracts, types, implementation components, tests, models and proofs separately or in groups. Measure the effect on reuse and invalidation under common edits. [ADR-020](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/020-immutable-objects-and-implhash-calls.md), [ADR-027](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/027-scalar-spg-relational-projection.md), [ADR-028](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/028-structure-relational-projection.md), [ADR-069](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/069-package-verification-run-history.md) settle the scoped profiles. The general artifact model remains open.
 
-Propose a canonical schema and identity rules. Test mapping to the language and repository by reconstructing the same typed graph after export and import.
+The [integrated RT-05 recheck](research/semantic-representation/RT-05/RT-05-INTEGRATED-IDENTITY-REPLAY.md) validates the existing closed graph layouts and verification receipt formats at the plan baseline. Compare the remaining artifact roles in a common candidate schema and validate their mapping to the language and repository through exact export and import.
 
 ## 1.2 Semantic identity, hashes, and canonical encoding
 
@@ -136,9 +136,7 @@ Compare contract and operation semantics against native behavior. Report which a
 
 ### 1.3.1 Public interfaces and verified provider binding (RT-05/20; proposed)
 
-- [ ] Replay bindings with matching and mismatched signatures, strengthened preconditions, changed effects and stale conformance records. Compare the public contract and the actual provider behavior independently. [ADR-020](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/020-immutable-objects-and-implhash-calls.md) already adopts exact binding and separate body/refinement checks.
-
-**Research output:** extend the [public-interface research](research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md) with positive and negative outcomes for each profile, a separate technical check, and recommendations on unresolved identity and compatibility rules. Preserve the accepted single-Toolchain compatibility decision.
+The [plan-baseline public profile check](research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md#plan-baseline-check-of-public-profiles-and-exact-binding) completes the bounded signature, precondition, ordered-effect and stale-evidence cases with finite Lean and native C comparisons. General protocol, liveness and resource semantics retain separate coverage requirements.
 
 <a name="contract-ir-and-controlled-natural-language-rendering"></a>
 
