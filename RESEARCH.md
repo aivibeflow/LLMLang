@@ -429,6 +429,11 @@ The [balanced recursion pilot](research/formal-verification/RT-34/RT-34-MERGE-RE
 - Verify a bounded table lookup in Dafny with two Z3 versions and compare its generated caller with four native C/ABI routes on 1,836 input triples per configuration. The exact bridge matches all inputs. Three incompatible providers or bindings leave the Dafny verification result unchanged and alter native observations. Production C and binary correspondence, hardware assumptions and adoption remain open. [Dafny kernel-style lookup and foreign boundary](research/formal-verification/RT-07/RT-07-DAFNY-KERNEL-FOREIGN-BOUNDARY-2026-11-25.md)
 
 **Status:** scoped experiments cover a foreign-provider boundary, an SPG-to-Dafny copy contract, concurrent frames and observed histories, and modular source proof closure with Lean and Logos comparisons. The broader construct mapping, candidate source syntax, general translation validation and transfer decision remain open.
+### 2.7 Native Verification IR and certified VCG
+
+- [ADR-082](draft/adr/082-native-verification-ir-and-vcg.md) adopts the target architecture and amends the original Boogie-first decision. Native generation, proof of soundness, independent certificate admission and dependency-free migration have not been demonstrated.
+- [RT-33 native VCG research protocol](research/formal-verification/RT-33/NATIVE-VCG-RESEARCH.md) defines the open experiments and benchmark gates; [plan §2.7](PLAN.md#27-native-verification-ir-and-certified-vcg) tracks them. Existing scoped relational IR, Lean and Boogie/Why3 experiments remain evidence only for their pinned subjects.
+
 ## Stage 3 — Dependency graph, incremental computation, and cache
 
 ### 3.1 Semantic dependency model
