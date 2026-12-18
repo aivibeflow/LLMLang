@@ -334,7 +334,7 @@ The [guarded server call replay](research/semantic-representation/RT-06/RT-06-SE
 
 **Estimated research complexity:** **5/10** — focused binding/invalidation experiments are tractable, though production completeness remains difficult.
 
-Integrate candidate invalidation policies with the compiler. Compare the results and costs of partial and full recomputation on representative changes.
+Integrate candidate invalidation policies with the compiler. Compare the results and costs of partial and full recomputation on representative changes. The [guarded-call invalidation replay](research/toolchain-and-collaboration/RT-11/RT-11-TOOLCHAIN-INVALIDATION.md) compares 28 paired production verification calls on four edit types and confirms refusal of the invalid rebind.
 
 ## 3.3 Semantic build and cache graph
 

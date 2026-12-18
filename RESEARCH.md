@@ -504,6 +504,8 @@ The [balanced recursion pilot](research/formal-verification/RT-34/RT-34-MERGE-RE
 **Research output (2026-11-21)** · A closed scoped-lookup fixture distinguishes absent and present binding reads. Per-key projection reuses 216 results with zero observed false reuse, conditional on whole-layer admission. [Negative binding reads](research/semantic-representation/RT-06/RT-06-SCOPED-BINDING-READ-DEPENDENCIES.md)
 ### 3.2 Incremental analysis and invalidation
 
+- [Guarded-call invalidation replay](research/toolchain-and-collaboration/RT-11/RT-11-TOOLCHAIN-INVALIDATION.md) checks exact dispositions against fresh daemon verification after four edits. Primed verification reuses three verdicts after an interface rebind and still refuses the source-confirmed invalid provider.
+
 **Existing evidence:** `research/SEMANTIC-COMPILATION-CACHE.md`, scenarios 18–28, and dependency graph prototypes.
 
 **Status:** researched and prototyped in parts; full compiler integration and empirical validation are not implemented.
