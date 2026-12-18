@@ -1,0 +1,1426 @@
+{
+  "baseline": "9176a0144c43833b77511af6c1c71bdcea6d6797",
+  "fixture_sha256": "c16d1cd72a6d5d2476c5bfb18eee1ee275f55ec15f79b4877040354631b9e92b",
+  "inputs": {
+    "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/persistence.py": "9a3aaeae773808d2195253e2cb0e3f2c39cc140a53c94080b7644f1854ac7da3",
+    "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/semantic_graph.py": "7bd76ce205ae9b569421856bb5379141103f0aa31d203cf41deecdac4fadf0ea",
+    "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/spg_admission.py": "052548b2741958aebd9e5cd6faffc7ca83dae41792db8fed8ea55b54669bae0e",
+    "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/spg_representation.py": "44c61db14a6b4bd467c85382174020216dacdb5749dfd436f162cd3e053e1517"
+  },
+  "negative_controls": {
+    "absent": "artifact role or presence",
+    "checker": "unchecked verifier",
+    "missing-block": "missing physical block",
+    "outcome": "receipt observation mismatch",
+    "replaced-block": "block integrity",
+    "stale": "stale receipt",
+    "wrong-kind": "artifact role or presence"
+  },
+  "python": "3.12.14",
+  "records": [
+    {
+      "changed_rows_by_kind": {},
+      "edit": "baseline",
+      "entries": 1,
+      "layout": "whole",
+      "new_bytes": 0,
+      "new_objects": 0,
+      "observed": 3,
+      "receipts": 1,
+      "root": "40bc3eca2955a2724d6ae535785002e39be42fa666c29bc647069b4730d01424",
+      "total_bytes": 4578,
+      "total_objects": 1
+    },
+    {
+      "changed_rows_by_kind": {},
+      "edit": "baseline",
+      "entries": 1,
+      "layout": "by-kind",
+      "new_bytes": 0,
+      "new_objects": 0,
+      "observed": 3,
+      "receipts": 1,
+      "root": "40bc3eca2955a2724d6ae535785002e39be42fa666c29bc647069b4730d01424",
+      "total_bytes": 5262,
+      "total_objects": 11
+    },
+    {
+      "changed_rows_by_kind": {},
+      "edit": "baseline",
+      "entries": 1,
+      "layout": "by-record",
+      "new_bytes": 0,
+      "new_objects": 0,
+      "observed": 3,
+      "receipts": 1,
+      "root": "40bc3eca2955a2724d6ae535785002e39be42fa666c29bc647069b4730d01424",
+      "total_bytes": 5332,
+      "total_objects": 12
+    },
+    {
+      "changed_rows_by_kind": {},
+      "edit": "rename-parameter",
+      "entries": 1,
+      "layout": "whole",
+      "new_bytes": 0,
+      "new_objects": 0,
+      "observed": 3,
+      "receipts": 1,
+      "root": "40bc3eca2955a2724d6ae535785002e39be42fa666c29bc647069b4730d01424",
+      "total_bytes": 4578,
+      "total_objects": 1
+    },
+    {
+      "changed_rows_by_kind": {},
+      "edit": "rename-parameter",
+      "entries": 1,
+      "layout": "by-kind",
+      "new_bytes": 0,
+      "new_objects": 0,
+      "observed": 3,
+      "receipts": 1,
+      "root": "40bc3eca2955a2724d6ae535785002e39be42fa666c29bc647069b4730d01424",
+      "total_bytes": 5262,
+      "total_objects": 11
+    },
+    {
+      "changed_rows_by_kind": {},
+      "edit": "rename-parameter",
+      "entries": 1,
+      "layout": "by-record",
+      "new_bytes": 0,
+      "new_objects": 0,
+      "observed": 3,
+      "receipts": 1,
+      "root": "40bc3eca2955a2724d6ae535785002e39be42fa666c29bc647069b4730d01424",
+      "total_bytes": 5332,
+      "total_objects": 12
+    },
+    {
+      "changed_rows_by_kind": {
+        "graph-header": 1,
+        "proof": 1,
+        "rt05-definition-v1": 1,
+        "rt05-spg-binding-v1": 1,
+        "rt05-spg-interface-v1": 1,
+        "rt05-spg-operation-v1": 1,
+        "test": 1
+      },
+      "edit": "interface",
+      "entries": 1,
+      "layout": "whole",
+      "new_bytes": 4579,
+      "new_objects": 1,
+      "observed": 3,
+      "receipts": 1,
+      "root": "b1b3c0ab059f20237e1520397bbf9aec6c3ac95e9f1d888b7388df5438a6d777",
+      "total_bytes": 4579,
+      "total_objects": 1
+    },
+    {
+      "changed_rows_by_kind": {
+        "graph-header": 1,
+        "proof": 1,
+        "rt05-definition-v1": 1,
+        "rt05-spg-binding-v1": 1,
+        "rt05-spg-interface-v1": 1,
+        "rt05-spg-operation-v1": 1,
+        "test": 1
+      },
+      "edit": "interface",
+      "entries": 1,
+      "layout": "by-kind",
+      "new_bytes": 4391,
+      "new_objects": 8,
+      "observed": 3,
+      "receipts": 1,
+      "root": "b1b3c0ab059f20237e1520397bbf9aec6c3ac95e9f1d888b7388df5438a6d777",
+      "total_bytes": 5263,
+      "total_objects": 11
+    },
+    {
+      "changed_rows_by_kind": {
+        "graph-header": 1,
+        "proof": 1,
+        "rt05-definition-v1": 1,
+        "rt05-spg-binding-v1": 1,
+        "rt05-spg-interface-v1": 1,
+        "rt05-spg-operation-v1": 1,
+        "test": 1
+      },
+      "edit": "interface",
+      "entries": 1,
+      "layout": "by-record",
+      "new_bytes": 4460,
+      "new_objects": 8,
+      "observed": 3,
+      "receipts": 1,
+      "root": "b1b3c0ab059f20237e1520397bbf9aec6c3ac95e9f1d888b7388df5438a6d777",
+      "total_bytes": 5333,
+      "total_objects": 12
+    },
+    {
+      "changed_rows_by_kind": {
+        "graph-header": 1,
+        "proof": 1,
+        "rt05-definition-v1": 1,
+        "rt05-spg-binding-v1": 1,
+        "rt05-spg-contract-v1": 1,
+        "rt05-spg-operation-v1": 1,
+        "test": 1
+      },
+      "edit": "contract",
+      "entries": 1,
+      "layout": "whole",
+      "new_bytes": 4937,
+      "new_objects": 1,
+      "observed": 3,
+      "receipts": 1,
+      "root": "f0f58c17f2de1d4ac02a9693ffaaee5a9ed17c2efe71a99ee6d3ffc3e2ad7dfa",
+      "total_bytes": 4937,
+      "total_objects": 1
+    },
+    {
+      "changed_rows_by_kind": {
+        "graph-header": 1,
+        "proof": 1,
+        "rt05-definition-v1": 1,
+        "rt05-spg-binding-v1": 1,
+        "rt05-spg-contract-v1": 1,
+        "rt05-spg-operation-v1": 1,
+        "test": 1
+      },
+      "edit": "contract",
+      "entries": 1,
+      "layout": "by-kind",
+      "new_bytes": 4303,
+      "new_objects": 8,
+      "observed": 3,
+      "receipts": 1,
+      "root": "f0f58c17f2de1d4ac02a9693ffaaee5a9ed17c2efe71a99ee6d3ffc3e2ad7dfa",
+      "total_bytes": 5621,
+      "total_objects": 11
+    },
+    {
+      "changed_rows_by_kind": {
+        "graph-header": 1,
+        "proof": 1,
+        "rt05-definition-v1": 1,
+        "rt05-spg-binding-v1": 1,
+        "rt05-spg-contract-v1": 1,
+        "rt05-spg-operation-v1": 1,
+        "test": 1
+      },
+      "edit": "contract",
+      "entries": 1,
+      "layout": "by-record",
+      "new_bytes": 4171,
+      "new_objects": 8,
+      "observed": 3,
+      "receipts": 1,
+      "root": "f0f58c17f2de1d4ac02a9693ffaaee5a9ed17c2efe71a99ee6d3ffc3e2ad7dfa",
+      "total_bytes": 5759,
+      "total_objects": 13
+    },
+    {
+      "changed_rows_by_kind": {
+        "graph-header": 1,
+        "model": 1,
+        "proof": 1,
+        "rt05-definition-v1": 1,
+        "rt05-spg-binding-v1": 1,
+        "rt05-spg-interface-v1": 1,
+        "rt05-spg-operation-v1": 1,
+        "test": 1
+      },
+      "edit": "result-type",
+      "entries": 1,
+      "layout": "whole",
+      "new_bytes": 4589,
+      "new_objects": 1,
+      "observed": 3,
+      "receipts": 1,
+      "root": "01a490160f29de44ef88457efd841ea0ac57e216f43dd356b527dcd27b80e278",
+      "total_bytes": 4589,
+      "total_objects": 1
+    },
+    {
+      "changed_rows_by_kind": {
+        "graph-header": 1,
+        "model": 1,
+        "proof": 1,
+        "rt05-definition-v1": 1,
+        "rt05-spg-binding-v1": 1,
+        "rt05-spg-interface-v1": 1,
+        "rt05-spg-operation-v1": 1,
+        "test": 1
+      },
+      "edit": "result-type",
+      "entries": 1,
+      "layout": "by-kind",
+      "new_bytes": 4492,
+      "new_objects": 9,
+      "observed": 3,
+      "receipts": 1,
+      "root": "01a490160f29de44ef88457efd841ea0ac57e216f43dd356b527dcd27b80e278",
+      "total_bytes": 5273,
+      "total_objects": 11
+    },
+    {
+      "changed_rows_by_kind": {
+        "graph-header": 1,
+        "model": 1,
+        "proof": 1,
+        "rt05-definition-v1": 1,
+        "rt05-spg-binding-v1": 1,
+        "rt05-spg-interface-v1": 1,
+        "rt05-spg-operation-v1": 1,
+        "test": 1
+      },
+      "edit": "result-type",
+      "entries": 1,
+      "layout": "by-record",
+      "new_bytes": 4561,
+      "new_objects": 9,
+      "observed": 3,
+      "receipts": 1,
+      "root": "01a490160f29de44ef88457efd841ea0ac57e216f43dd356b527dcd27b80e278",
+      "total_bytes": 5343,
+      "total_objects": 12
+    },
+    {
+      "changed_rows_by_kind": {
+        "graph-header": 1,
+        "model": 1,
+        "proof": 1,
+        "rt05-definition-v1": 1,
+        "rt05-spg-binding-v1": 1
+      },
+      "edit": "body",
+      "entries": 1,
+      "layout": "whole",
+      "new_bytes": 4578,
+      "new_objects": 1,
+      "observed": 3,
+      "receipts": 1,
+      "root": "ff82f999d2ffe6c5e1ace5be4b3ad19a8a991ff212bbd9c7e8fcea34a34bd1ea",
+      "total_bytes": 4578,
+      "total_objects": 1
+    },
+    {
+      "changed_rows_by_kind": {
+        "graph-header": 1,
+        "model": 1,
+        "proof": 1,
+        "rt05-definition-v1": 1,
+        "rt05-spg-binding-v1": 1
+      },
+      "edit": "body",
+      "entries": 1,
+      "layout": "by-kind",
+      "new_bytes": 3098,
+      "new_objects": 6,
+      "observed": 3,
+      "receipts": 1,
+      "root": "ff82f999d2ffe6c5e1ace5be4b3ad19a8a991ff212bbd9c7e8fcea34a34bd1ea",
+      "total_bytes": 5262,
+      "total_objects": 11
+    },
+    {
+      "changed_rows_by_kind": {
+        "graph-header": 1,
+        "model": 1,
+        "proof": 1,
+        "rt05-definition-v1": 1,
+        "rt05-spg-binding-v1": 1
+      },
+      "edit": "body",
+      "entries": 1,
+      "layout": "by-record",
+      "new_bytes": 3167,
+      "new_objects": 6,
+      "observed": 3,
+      "receipts": 1,
+      "root": "ff82f999d2ffe6c5e1ace5be4b3ad19a8a991ff212bbd9c7e8fcea34a34bd1ea",
+      "total_bytes": 5332,
+      "total_objects": 12
+    },
+    {
+      "changed_rows_by_kind": {
+        "proof": 1,
+        "test": 1
+      },
+      "edit": "test-domain",
+      "entries": 1,
+      "layout": "whole",
+      "new_bytes": 4603,
+      "new_objects": 1,
+      "observed": 4,
+      "receipts": 1,
+      "root": "40bc3eca2955a2724d6ae535785002e39be42fa666c29bc647069b4730d01424",
+      "total_bytes": 4603,
+      "total_objects": 1
+    },
+    {
+      "changed_rows_by_kind": {
+        "proof": 1,
+        "test": 1
+      },
+      "edit": "test-domain",
+      "entries": 1,
+      "layout": "by-kind",
+      "new_bytes": 1364,
+      "new_objects": 3,
+      "observed": 4,
+      "receipts": 1,
+      "root": "40bc3eca2955a2724d6ae535785002e39be42fa666c29bc647069b4730d01424",
+      "total_bytes": 5287,
+      "total_objects": 11
+    },
+    {
+      "changed_rows_by_kind": {
+        "proof": 1,
+        "test": 1
+      },
+      "edit": "test-domain",
+      "entries": 1,
+      "layout": "by-record",
+      "new_bytes": 1433,
+      "new_objects": 3,
+      "observed": 4,
+      "receipts": 1,
+      "root": "40bc3eca2955a2724d6ae535785002e39be42fa666c29bc647069b4730d01424",
+      "total_bytes": 5357,
+      "total_objects": 12
+    },
+    {
+      "changed_rows_by_kind": {
+        "model": 1,
+        "proof": 1
+      },
+      "edit": "model-profile",
+      "entries": 1,
+      "layout": "whole",
+      "new_bytes": 4588,
+      "new_objects": 1,
+      "observed": 3,
+      "receipts": 1,
+      "root": "40bc3eca2955a2724d6ae535785002e39be42fa666c29bc647069b4730d01424",
+      "total_bytes": 4588,
+      "total_objects": 1
+    },
+    {
+      "changed_rows_by_kind": {
+        "model": 1,
+        "proof": 1
+      },
+      "edit": "model-profile",
+      "entries": 1,
+      "layout": "by-kind",
+      "new_bytes": 1303,
+      "new_objects": 3,
+      "observed": 3,
+      "receipts": 1,
+      "root": "40bc3eca2955a2724d6ae535785002e39be42fa666c29bc647069b4730d01424",
+      "total_bytes": 5272,
+      "total_objects": 11
+    },
+    {
+      "changed_rows_by_kind": {
+        "model": 1,
+        "proof": 1
+      },
+      "edit": "model-profile",
+      "entries": 1,
+      "layout": "by-record",
+      "new_bytes": 1372,
+      "new_objects": 3,
+      "observed": 3,
+      "receipts": 1,
+      "root": "40bc3eca2955a2724d6ae535785002e39be42fa666c29bc647069b4730d01424",
+      "total_bytes": 5342,
+      "total_objects": 12
+    },
+    {
+      "changed_rows_by_kind": {
+        "proof": 1
+      },
+      "edit": "checker",
+      "entries": 1,
+      "layout": "whole",
+      "new_bytes": 4578,
+      "new_objects": 1,
+      "observed": 3,
+      "receipts": 1,
+      "root": "40bc3eca2955a2724d6ae535785002e39be42fa666c29bc647069b4730d01424",
+      "total_bytes": 4578,
+      "total_objects": 1
+    },
+    {
+      "changed_rows_by_kind": {
+        "proof": 1
+      },
+      "edit": "checker",
+      "entries": 1,
+      "layout": "by-kind",
+      "new_bytes": 1202,
+      "new_objects": 2,
+      "observed": 3,
+      "receipts": 1,
+      "root": "40bc3eca2955a2724d6ae535785002e39be42fa666c29bc647069b4730d01424",
+      "total_bytes": 5262,
+      "total_objects": 11
+    },
+    {
+      "changed_rows_by_kind": {
+        "proof": 1
+      },
+      "edit": "checker",
+      "entries": 1,
+      "layout": "by-record",
+      "new_bytes": 1271,
+      "new_objects": 2,
+      "observed": 3,
+      "receipts": 1,
+      "root": "40bc3eca2955a2724d6ae535785002e39be42fa666c29bc647069b4730d01424",
+      "total_bytes": 5332,
+      "total_objects": 12
+    },
+    {
+      "changed_rows_by_kind": {},
+      "edit": "baseline",
+      "entries": 16,
+      "layout": "whole",
+      "new_bytes": 0,
+      "new_objects": 0,
+      "observed": 48,
+      "receipts": 16,
+      "root": "f77011245e1a4be272b8b66a96098ea140c538ba2109ff4425cef6482741c563",
+      "total_bytes": 54294,
+      "total_objects": 1
+    },
+    {
+      "changed_rows_by_kind": {},
+      "edit": "baseline",
+      "entries": 16,
+      "layout": "by-kind",
+      "new_bytes": 0,
+      "new_objects": 0,
+      "observed": 48,
+      "receipts": 16,
+      "root": "f77011245e1a4be272b8b66a96098ea140c538ba2109ff4425cef6482741c563",
+      "total_bytes": 54978,
+      "total_objects": 11
+    },
+    {
+      "changed_rows_by_kind": {},
+      "edit": "baseline",
+      "entries": 16,
+      "layout": "by-record",
+      "new_bytes": 0,
+      "new_objects": 0,
+      "observed": 48,
+      "receipts": 16,
+      "root": "f77011245e1a4be272b8b66a96098ea140c538ba2109ff4425cef6482741c563",
+      "total_bytes": 62188,
+      "total_objects": 117
+    },
+    {
+      "changed_rows_by_kind": {},
+      "edit": "rename-parameter",
+      "entries": 16,
+      "layout": "whole",
+      "new_bytes": 0,
+      "new_objects": 0,
+      "observed": 48,
+      "receipts": 16,
+      "root": "f77011245e1a4be272b8b66a96098ea140c538ba2109ff4425cef6482741c563",
+      "total_bytes": 54294,
+      "total_objects": 1
+    },
+    {
+      "changed_rows_by_kind": {},
+      "edit": "rename-parameter",
+      "entries": 16,
+      "layout": "by-kind",
+      "new_bytes": 0,
+      "new_objects": 0,
+      "observed": 48,
+      "receipts": 16,
+      "root": "f77011245e1a4be272b8b66a96098ea140c538ba2109ff4425cef6482741c563",
+      "total_bytes": 54978,
+      "total_objects": 11
+    },
+    {
+      "changed_rows_by_kind": {},
+      "edit": "rename-parameter",
+      "entries": 16,
+      "layout": "by-record",
+      "new_bytes": 0,
+      "new_objects": 0,
+      "observed": 48,
+      "receipts": 16,
+      "root": "f77011245e1a4be272b8b66a96098ea140c538ba2109ff4425cef6482741c563",
+      "total_bytes": 62188,
+      "total_objects": 117
+    },
+    {
+      "changed_rows_by_kind": {
+        "graph-header": 1,
+        "proof": 1,
+        "rt05-definition-v1": 1,
+        "rt05-spg-binding-v1": 1,
+        "rt05-spg-interface-v1": 1,
+        "rt05-spg-operation-v1": 1,
+        "test": 1
+      },
+      "edit": "interface",
+      "entries": 16,
+      "layout": "whole",
+      "new_bytes": 54295,
+      "new_objects": 1,
+      "observed": 48,
+      "receipts": 16,
+      "root": "1e1144bb7129c11269e2a5721b5510c010f12d4645f9ac39a023f979ba194d02",
+      "total_bytes": 54295,
+      "total_objects": 1
+    },
+    {
+      "changed_rows_by_kind": {
+        "graph-header": 1,
+        "proof": 1,
+        "rt05-definition-v1": 1,
+        "rt05-spg-binding-v1": 1,
+        "rt05-spg-interface-v1": 1,
+        "rt05-spg-operation-v1": 1,
+        "test": 1
+      },
+      "edit": "interface",
+      "entries": 16,
+      "layout": "by-kind",
+      "new_bytes": 52744,
+      "new_objects": 8,
+      "observed": 48,
+      "receipts": 16,
+      "root": "1e1144bb7129c11269e2a5721b5510c010f12d4645f9ac39a023f979ba194d02",
+      "total_bytes": 54979,
+      "total_objects": 11
+    },
+    {
+      "changed_rows_by_kind": {
+        "graph-header": 1,
+        "proof": 1,
+        "rt05-definition-v1": 1,
+        "rt05-spg-binding-v1": 1,
+        "rt05-spg-interface-v1": 1,
+        "rt05-spg-operation-v1": 1,
+        "test": 1
+      },
+      "edit": "interface",
+      "entries": 16,
+      "layout": "by-record",
+      "new_bytes": 15518,
+      "new_objects": 8,
+      "observed": 48,
+      "receipts": 16,
+      "root": "1e1144bb7129c11269e2a5721b5510c010f12d4645f9ac39a023f979ba194d02",
+      "total_bytes": 62189,
+      "total_objects": 117
+    },
+    {
+      "changed_rows_by_kind": {
+        "graph-header": 1,
+        "proof": 1,
+        "rt05-definition-v1": 1,
+        "rt05-spg-binding-v1": 1,
+        "rt05-spg-contract-v1": 1,
+        "rt05-spg-operation-v1": 1,
+        "test": 1
+      },
+      "edit": "contract",
+      "entries": 16,
+      "layout": "whole",
+      "new_bytes": 54653,
+      "new_objects": 1,
+      "observed": 48,
+      "receipts": 16,
+      "root": "88ec355be1c485c230a38ef60d08c8ec8134cd3e7cb886f7a2c72b7ce6901f4c",
+      "total_bytes": 54653,
+      "total_objects": 1
+    },
+    {
+      "changed_rows_by_kind": {
+        "graph-header": 1,
+        "proof": 1,
+        "rt05-definition-v1": 1,
+        "rt05-spg-binding-v1": 1,
+        "rt05-spg-contract-v1": 1,
+        "rt05-spg-operation-v1": 1,
+        "test": 1
+      },
+      "edit": "contract",
+      "entries": 16,
+      "layout": "by-kind",
+      "new_bytes": 41940,
+      "new_objects": 8,
+      "observed": 48,
+      "receipts": 16,
+      "root": "88ec355be1c485c230a38ef60d08c8ec8134cd3e7cb886f7a2c72b7ce6901f4c",
+      "total_bytes": 55337,
+      "total_objects": 11
+    },
+    {
+      "changed_rows_by_kind": {
+        "graph-header": 1,
+        "proof": 1,
+        "rt05-definition-v1": 1,
+        "rt05-spg-binding-v1": 1,
+        "rt05-spg-contract-v1": 1,
+        "rt05-spg-operation-v1": 1,
+        "test": 1
+      },
+      "edit": "contract",
+      "entries": 16,
+      "layout": "by-record",
+      "new_bytes": 15229,
+      "new_objects": 8,
+      "observed": 48,
+      "receipts": 16,
+      "root": "88ec355be1c485c230a38ef60d08c8ec8134cd3e7cb886f7a2c72b7ce6901f4c",
+      "total_bytes": 62615,
+      "total_objects": 118
+    },
+    {
+      "changed_rows_by_kind": {
+        "graph-header": 1,
+        "model": 1,
+        "proof": 1,
+        "rt05-definition-v1": 1,
+        "rt05-spg-binding-v1": 1,
+        "rt05-spg-interface-v1": 1,
+        "rt05-spg-operation-v1": 1,
+        "test": 1
+      },
+      "edit": "result-type",
+      "entries": 16,
+      "layout": "whole",
+      "new_bytes": 54305,
+      "new_objects": 1,
+      "observed": 48,
+      "receipts": 16,
+      "root": "02be094551085ed0faf067e03245e6599935fe0c3cbd755068f0f8a3b92b7225",
+      "total_bytes": 54305,
+      "total_objects": 1
+    },
+    {
+      "changed_rows_by_kind": {
+        "graph-header": 1,
+        "model": 1,
+        "proof": 1,
+        "rt05-definition-v1": 1,
+        "rt05-spg-binding-v1": 1,
+        "rt05-spg-interface-v1": 1,
+        "rt05-spg-operation-v1": 1,
+        "test": 1
+      },
+      "edit": "result-type",
+      "entries": 16,
+      "layout": "by-kind",
+      "new_bytes": 54208,
+      "new_objects": 9,
+      "observed": 48,
+      "receipts": 16,
+      "root": "02be094551085ed0faf067e03245e6599935fe0c3cbd755068f0f8a3b92b7225",
+      "total_bytes": 54989,
+      "total_objects": 11
+    },
+    {
+      "changed_rows_by_kind": {
+        "graph-header": 1,
+        "model": 1,
+        "proof": 1,
+        "rt05-definition-v1": 1,
+        "rt05-spg-binding-v1": 1,
+        "rt05-spg-interface-v1": 1,
+        "rt05-spg-operation-v1": 1,
+        "test": 1
+      },
+      "edit": "result-type",
+      "entries": 16,
+      "layout": "by-record",
+      "new_bytes": 15619,
+      "new_objects": 9,
+      "observed": 48,
+      "receipts": 16,
+      "root": "02be094551085ed0faf067e03245e6599935fe0c3cbd755068f0f8a3b92b7225",
+      "total_bytes": 62199,
+      "total_objects": 117
+    },
+    {
+      "changed_rows_by_kind": {
+        "graph-header": 1,
+        "model": 1,
+        "proof": 1,
+        "rt05-definition-v1": 1,
+        "rt05-spg-binding-v1": 1
+      },
+      "edit": "body",
+      "entries": 16,
+      "layout": "whole",
+      "new_bytes": 54294,
+      "new_objects": 1,
+      "observed": 48,
+      "receipts": 16,
+      "root": "0c9c787da223d4e8662572271f4c87a9771f97007d28ca3cb892e7c854af3176",
+      "total_bytes": 54294,
+      "total_objects": 1
+    },
+    {
+      "changed_rows_by_kind": {
+        "graph-header": 1,
+        "model": 1,
+        "proof": 1,
+        "rt05-definition-v1": 1,
+        "rt05-spg-binding-v1": 1
+      },
+      "edit": "body",
+      "entries": 16,
+      "layout": "by-kind",
+      "new_bytes": 32102,
+      "new_objects": 6,
+      "observed": 48,
+      "receipts": 16,
+      "root": "0c9c787da223d4e8662572271f4c87a9771f97007d28ca3cb892e7c854af3176",
+      "total_bytes": 54978,
+      "total_objects": 11
+    },
+    {
+      "changed_rows_by_kind": {
+        "graph-header": 1,
+        "model": 1,
+        "proof": 1,
+        "rt05-definition-v1": 1,
+        "rt05-spg-binding-v1": 1
+      },
+      "edit": "body",
+      "entries": 16,
+      "layout": "by-record",
+      "new_bytes": 14225,
+      "new_objects": 6,
+      "observed": 48,
+      "receipts": 16,
+      "root": "0c9c787da223d4e8662572271f4c87a9771f97007d28ca3cb892e7c854af3176",
+      "total_bytes": 62188,
+      "total_objects": 117
+    },
+    {
+      "changed_rows_by_kind": {
+        "proof": 1,
+        "test": 1
+      },
+      "edit": "test-domain",
+      "entries": 16,
+      "layout": "whole",
+      "new_bytes": 54319,
+      "new_objects": 1,
+      "observed": 49,
+      "receipts": 16,
+      "root": "f77011245e1a4be272b8b66a96098ea140c538ba2109ff4425cef6482741c563",
+      "total_bytes": 54319,
+      "total_objects": 1
+    },
+    {
+      "changed_rows_by_kind": {
+        "proof": 1,
+        "test": 1
+      },
+      "edit": "test-domain",
+      "entries": 16,
+      "layout": "by-kind",
+      "new_bytes": 10431,
+      "new_objects": 3,
+      "observed": 49,
+      "receipts": 16,
+      "root": "f77011245e1a4be272b8b66a96098ea140c538ba2109ff4425cef6482741c563",
+      "total_bytes": 55003,
+      "total_objects": 11
+    },
+    {
+      "changed_rows_by_kind": {
+        "proof": 1,
+        "test": 1
+      },
+      "edit": "test-domain",
+      "entries": 16,
+      "layout": "by-record",
+      "new_bytes": 8468,
+      "new_objects": 3,
+      "observed": 49,
+      "receipts": 16,
+      "root": "f77011245e1a4be272b8b66a96098ea140c538ba2109ff4425cef6482741c563",
+      "total_bytes": 62213,
+      "total_objects": 117
+    },
+    {
+      "changed_rows_by_kind": {
+        "model": 1,
+        "proof": 1
+      },
+      "edit": "model-profile",
+      "entries": 16,
+      "layout": "whole",
+      "new_bytes": 54304,
+      "new_objects": 1,
+      "observed": 48,
+      "receipts": 16,
+      "root": "f77011245e1a4be272b8b66a96098ea140c538ba2109ff4425cef6482741c563",
+      "total_bytes": 54304,
+      "total_objects": 1
+    },
+    {
+      "changed_rows_by_kind": {
+        "model": 1,
+        "proof": 1
+      },
+      "edit": "model-profile",
+      "entries": 16,
+      "layout": "by-kind",
+      "new_bytes": 9687,
+      "new_objects": 3,
+      "observed": 48,
+      "receipts": 16,
+      "root": "f77011245e1a4be272b8b66a96098ea140c538ba2109ff4425cef6482741c563",
+      "total_bytes": 54988,
+      "total_objects": 11
+    },
+    {
+      "changed_rows_by_kind": {
+        "model": 1,
+        "proof": 1
+      },
+      "edit": "model-profile",
+      "entries": 16,
+      "layout": "by-record",
+      "new_bytes": 8407,
+      "new_objects": 3,
+      "observed": 48,
+      "receipts": 16,
+      "root": "f77011245e1a4be272b8b66a96098ea140c538ba2109ff4425cef6482741c563",
+      "total_bytes": 62198,
+      "total_objects": 117
+    },
+    {
+      "changed_rows_by_kind": {
+        "proof": 1
+      },
+      "edit": "checker",
+      "entries": 16,
+      "layout": "whole",
+      "new_bytes": 54294,
+      "new_objects": 1,
+      "observed": 48,
+      "receipts": 16,
+      "root": "f77011245e1a4be272b8b66a96098ea140c538ba2109ff4425cef6482741c563",
+      "total_bytes": 54294,
+      "total_objects": 1
+    },
+    {
+      "changed_rows_by_kind": {
+        "proof": 1
+      },
+      "edit": "checker",
+      "entries": 16,
+      "layout": "by-kind",
+      "new_bytes": 8223,
+      "new_objects": 2,
+      "observed": 48,
+      "receipts": 16,
+      "root": "f77011245e1a4be272b8b66a96098ea140c538ba2109ff4425cef6482741c563",
+      "total_bytes": 54978,
+      "total_objects": 11
+    },
+    {
+      "changed_rows_by_kind": {
+        "proof": 1
+      },
+      "edit": "checker",
+      "entries": 16,
+      "layout": "by-record",
+      "new_bytes": 8306,
+      "new_objects": 2,
+      "observed": 48,
+      "receipts": 16,
+      "root": "f77011245e1a4be272b8b66a96098ea140c538ba2109ff4425cef6482741c563",
+      "total_bytes": 62188,
+      "total_objects": 117
+    },
+    {
+      "changed_rows_by_kind": {},
+      "edit": "baseline",
+      "entries": 64,
+      "layout": "whole",
+      "new_bytes": 0,
+      "new_objects": 0,
+      "observed": 192,
+      "receipts": 64,
+      "root": "6fd11d0a64ef45acf6a07fd6ce6febad738980c85c7b2b68061e11bea4ce10a5",
+      "total_bytes": 213702,
+      "total_objects": 1
+    },
+    {
+      "changed_rows_by_kind": {},
+      "edit": "baseline",
+      "entries": 64,
+      "layout": "by-kind",
+      "new_bytes": 0,
+      "new_objects": 0,
+      "observed": 192,
+      "receipts": 64,
+      "root": "6fd11d0a64ef45acf6a07fd6ce6febad738980c85c7b2b68061e11bea4ce10a5",
+      "total_bytes": 214386,
+      "total_objects": 11
+    },
+    {
+      "changed_rows_by_kind": {},
+      "edit": "baseline",
+      "entries": 64,
+      "layout": "by-record",
+      "new_bytes": 0,
+      "new_objects": 0,
+      "observed": 192,
+      "receipts": 64,
+      "root": "6fd11d0a64ef45acf6a07fd6ce6febad738980c85c7b2b68061e11bea4ce10a5",
+      "total_bytes": 244444,
+      "total_objects": 453
+    },
+    {
+      "changed_rows_by_kind": {},
+      "edit": "rename-parameter",
+      "entries": 64,
+      "layout": "whole",
+      "new_bytes": 0,
+      "new_objects": 0,
+      "observed": 192,
+      "receipts": 64,
+      "root": "6fd11d0a64ef45acf6a07fd6ce6febad738980c85c7b2b68061e11bea4ce10a5",
+      "total_bytes": 213702,
+      "total_objects": 1
+    },
+    {
+      "changed_rows_by_kind": {},
+      "edit": "rename-parameter",
+      "entries": 64,
+      "layout": "by-kind",
+      "new_bytes": 0,
+      "new_objects": 0,
+      "observed": 192,
+      "receipts": 64,
+      "root": "6fd11d0a64ef45acf6a07fd6ce6febad738980c85c7b2b68061e11bea4ce10a5",
+      "total_bytes": 214386,
+      "total_objects": 11
+    },
+    {
+      "changed_rows_by_kind": {},
+      "edit": "rename-parameter",
+      "entries": 64,
+      "layout": "by-record",
+      "new_bytes": 0,
+      "new_objects": 0,
+      "observed": 192,
+      "receipts": 64,
+      "root": "6fd11d0a64ef45acf6a07fd6ce6febad738980c85c7b2b68061e11bea4ce10a5",
+      "total_bytes": 244444,
+      "total_objects": 453
+    },
+    {
+      "changed_rows_by_kind": {
+        "graph-header": 1,
+        "proof": 1,
+        "rt05-definition-v1": 1,
+        "rt05-spg-binding-v1": 1,
+        "rt05-spg-interface-v1": 1,
+        "rt05-spg-operation-v1": 1,
+        "test": 1
+      },
+      "edit": "interface",
+      "entries": 64,
+      "layout": "whole",
+      "new_bytes": 213703,
+      "new_objects": 1,
+      "observed": 192,
+      "receipts": 64,
+      "root": "5c3fc6c4b94e4748848bd2e1c31dbce9f33f61122be8bc8c6794e7592a0420fd",
+      "total_bytes": 213703,
+      "total_objects": 1
+    },
+    {
+      "changed_rows_by_kind": {
+        "graph-header": 1,
+        "proof": 1,
+        "rt05-definition-v1": 1,
+        "rt05-spg-binding-v1": 1,
+        "rt05-spg-interface-v1": 1,
+        "rt05-spg-operation-v1": 1,
+        "test": 1
+      },
+      "edit": "interface",
+      "entries": 64,
+      "layout": "by-kind",
+      "new_bytes": 207736,
+      "new_objects": 8,
+      "observed": 192,
+      "receipts": 64,
+      "root": "5c3fc6c4b94e4748848bd2e1c31dbce9f33f61122be8bc8c6794e7592a0420fd",
+      "total_bytes": 214387,
+      "total_objects": 11
+    },
+    {
+      "changed_rows_by_kind": {
+        "graph-header": 1,
+        "proof": 1,
+        "rt05-definition-v1": 1,
+        "rt05-spg-binding-v1": 1,
+        "rt05-spg-interface-v1": 1,
+        "rt05-spg-operation-v1": 1,
+        "test": 1
+      },
+      "edit": "interface",
+      "entries": 64,
+      "layout": "by-record",
+      "new_bytes": 50990,
+      "new_objects": 8,
+      "observed": 192,
+      "receipts": 64,
+      "root": "5c3fc6c4b94e4748848bd2e1c31dbce9f33f61122be8bc8c6794e7592a0420fd",
+      "total_bytes": 244445,
+      "total_objects": 453
+    },
+    {
+      "changed_rows_by_kind": {
+        "graph-header": 1,
+        "proof": 1,
+        "rt05-definition-v1": 1,
+        "rt05-spg-binding-v1": 1,
+        "rt05-spg-contract-v1": 1,
+        "rt05-spg-operation-v1": 1,
+        "test": 1
+      },
+      "edit": "contract",
+      "entries": 64,
+      "layout": "whole",
+      "new_bytes": 214061,
+      "new_objects": 1,
+      "observed": 192,
+      "receipts": 64,
+      "root": "60ea59df386ee785cf8ff4df6021cccdf7bd279c57ded53f160f991b71981635",
+      "total_bytes": 214061,
+      "total_objects": 1
+    },
+    {
+      "changed_rows_by_kind": {
+        "graph-header": 1,
+        "proof": 1,
+        "rt05-definition-v1": 1,
+        "rt05-spg-binding-v1": 1,
+        "rt05-spg-contract-v1": 1,
+        "rt05-spg-operation-v1": 1,
+        "test": 1
+      },
+      "edit": "contract",
+      "entries": 64,
+      "layout": "by-kind",
+      "new_bytes": 162612,
+      "new_objects": 8,
+      "observed": 192,
+      "receipts": 64,
+      "root": "60ea59df386ee785cf8ff4df6021cccdf7bd279c57ded53f160f991b71981635",
+      "total_bytes": 214745,
+      "total_objects": 11
+    },
+    {
+      "changed_rows_by_kind": {
+        "graph-header": 1,
+        "proof": 1,
+        "rt05-definition-v1": 1,
+        "rt05-spg-binding-v1": 1,
+        "rt05-spg-contract-v1": 1,
+        "rt05-spg-operation-v1": 1,
+        "test": 1
+      },
+      "edit": "contract",
+      "entries": 64,
+      "layout": "by-record",
+      "new_bytes": 50701,
+      "new_objects": 8,
+      "observed": 192,
+      "receipts": 64,
+      "root": "60ea59df386ee785cf8ff4df6021cccdf7bd279c57ded53f160f991b71981635",
+      "total_bytes": 244871,
+      "total_objects": 454
+    },
+    {
+      "changed_rows_by_kind": {
+        "graph-header": 1,
+        "model": 1,
+        "proof": 1,
+        "rt05-definition-v1": 1,
+        "rt05-spg-binding-v1": 1,
+        "rt05-spg-interface-v1": 1,
+        "rt05-spg-operation-v1": 1,
+        "test": 1
+      },
+      "edit": "result-type",
+      "entries": 64,
+      "layout": "whole",
+      "new_bytes": 213713,
+      "new_objects": 1,
+      "observed": 192,
+      "receipts": 64,
+      "root": "d10119bf876829ea7e17641cf1a36e73455b9a9d421f83b00d000b98cdd20c5e",
+      "total_bytes": 213713,
+      "total_objects": 1
+    },
+    {
+      "changed_rows_by_kind": {
+        "graph-header": 1,
+        "model": 1,
+        "proof": 1,
+        "rt05-definition-v1": 1,
+        "rt05-spg-binding-v1": 1,
+        "rt05-spg-interface-v1": 1,
+        "rt05-spg-operation-v1": 1,
+        "test": 1
+      },
+      "edit": "result-type",
+      "entries": 64,
+      "layout": "by-kind",
+      "new_bytes": 213616,
+      "new_objects": 9,
+      "observed": 192,
+      "receipts": 64,
+      "root": "d10119bf876829ea7e17641cf1a36e73455b9a9d421f83b00d000b98cdd20c5e",
+      "total_bytes": 214397,
+      "total_objects": 11
+    },
+    {
+      "changed_rows_by_kind": {
+        "graph-header": 1,
+        "model": 1,
+        "proof": 1,
+        "rt05-definition-v1": 1,
+        "rt05-spg-binding-v1": 1,
+        "rt05-spg-interface-v1": 1,
+        "rt05-spg-operation-v1": 1,
+        "test": 1
+      },
+      "edit": "result-type",
+      "entries": 64,
+      "layout": "by-record",
+      "new_bytes": 51091,
+      "new_objects": 9,
+      "observed": 192,
+      "receipts": 64,
+      "root": "d10119bf876829ea7e17641cf1a36e73455b9a9d421f83b00d000b98cdd20c5e",
+      "total_bytes": 244455,
+      "total_objects": 453
+    },
+    {
+      "changed_rows_by_kind": {
+        "graph-header": 1,
+        "model": 1,
+        "proof": 1,
+        "rt05-definition-v1": 1,
+        "rt05-spg-binding-v1": 1
+      },
+      "edit": "body",
+      "entries": 64,
+      "layout": "whole",
+      "new_bytes": 213702,
+      "new_objects": 1,
+      "observed": 192,
+      "receipts": 64,
+      "root": "60fb177bda3846c864f194f03bac81a2be7883c62d443f84d455cf580318ee38",
+      "total_bytes": 213702,
+      "total_objects": 1
+    },
+    {
+      "changed_rows_by_kind": {
+        "graph-header": 1,
+        "model": 1,
+        "proof": 1,
+        "rt05-definition-v1": 1,
+        "rt05-spg-binding-v1": 1
+      },
+      "edit": "body",
+      "entries": 64,
+      "layout": "by-kind",
+      "new_bytes": 125174,
+      "new_objects": 6,
+      "observed": 192,
+      "receipts": 64,
+      "root": "60fb177bda3846c864f194f03bac81a2be7883c62d443f84d455cf580318ee38",
+      "total_bytes": 214386,
+      "total_objects": 11
+    },
+    {
+      "changed_rows_by_kind": {
+        "graph-header": 1,
+        "model": 1,
+        "proof": 1,
+        "rt05-definition-v1": 1,
+        "rt05-spg-binding-v1": 1
+      },
+      "edit": "body",
+      "entries": 64,
+      "layout": "by-record",
+      "new_bytes": 49697,
+      "new_objects": 6,
+      "observed": 192,
+      "receipts": 64,
+      "root": "60fb177bda3846c864f194f03bac81a2be7883c62d443f84d455cf580318ee38",
+      "total_bytes": 244444,
+      "total_objects": 453
+    },
+    {
+      "changed_rows_by_kind": {
+        "proof": 1,
+        "test": 1
+      },
+      "edit": "test-domain",
+      "entries": 64,
+      "layout": "whole",
+      "new_bytes": 213727,
+      "new_objects": 1,
+      "observed": 193,
+      "receipts": 64,
+      "root": "6fd11d0a64ef45acf6a07fd6ce6febad738980c85c7b2b68061e11bea4ce10a5",
+      "total_bytes": 213727,
+      "total_objects": 1
+    },
+    {
+      "changed_rows_by_kind": {
+        "proof": 1,
+        "test": 1
+      },
+      "edit": "test-domain",
+      "entries": 64,
+      "layout": "by-kind",
+      "new_bytes": 39567,
+      "new_objects": 3,
+      "observed": 193,
+      "receipts": 64,
+      "root": "6fd11d0a64ef45acf6a07fd6ce6febad738980c85c7b2b68061e11bea4ce10a5",
+      "total_bytes": 214411,
+      "total_objects": 11
+    },
+    {
+      "changed_rows_by_kind": {
+        "proof": 1,
+        "test": 1
+      },
+      "edit": "test-domain",
+      "entries": 64,
+      "layout": "by-record",
+      "new_bytes": 30980,
+      "new_objects": 3,
+      "observed": 193,
+      "receipts": 64,
+      "root": "6fd11d0a64ef45acf6a07fd6ce6febad738980c85c7b2b68061e11bea4ce10a5",
+      "total_bytes": 244469,
+      "total_objects": 453
+    },
+    {
+      "changed_rows_by_kind": {
+        "model": 1,
+        "proof": 1
+      },
+      "edit": "model-profile",
+      "entries": 64,
+      "layout": "whole",
+      "new_bytes": 213712,
+      "new_objects": 1,
+      "observed": 192,
+      "receipts": 64,
+      "root": "6fd11d0a64ef45acf6a07fd6ce6febad738980c85c7b2b68061e11bea4ce10a5",
+      "total_bytes": 213712,
+      "total_objects": 1
+    },
+    {
+      "changed_rows_by_kind": {
+        "model": 1,
+        "proof": 1
+      },
+      "edit": "model-profile",
+      "entries": 64,
+      "layout": "by-kind",
+      "new_bytes": 36663,
+      "new_objects": 3,
+      "observed": 192,
+      "receipts": 64,
+      "root": "6fd11d0a64ef45acf6a07fd6ce6febad738980c85c7b2b68061e11bea4ce10a5",
+      "total_bytes": 214396,
+      "total_objects": 11
+    },
+    {
+      "changed_rows_by_kind": {
+        "model": 1,
+        "proof": 1
+      },
+      "edit": "model-profile",
+      "entries": 64,
+      "layout": "by-record",
+      "new_bytes": 30919,
+      "new_objects": 3,
+      "observed": 192,
+      "receipts": 64,
+      "root": "6fd11d0a64ef45acf6a07fd6ce6febad738980c85c7b2b68061e11bea4ce10a5",
+      "total_bytes": 244454,
+      "total_objects": 453
+    },
+    {
+      "changed_rows_by_kind": {
+        "proof": 1
+      },
+      "edit": "checker",
+      "entries": 64,
+      "layout": "whole",
+      "new_bytes": 213702,
+      "new_objects": 1,
+      "observed": 192,
+      "receipts": 64,
+      "root": "6fd11d0a64ef45acf6a07fd6ce6febad738980c85c7b2b68061e11bea4ce10a5",
+      "total_bytes": 213702,
+      "total_objects": 1
+    },
+    {
+      "changed_rows_by_kind": {
+        "proof": 1
+      },
+      "edit": "checker",
+      "entries": 64,
+      "layout": "by-kind",
+      "new_bytes": 30783,
+      "new_objects": 2,
+      "observed": 192,
+      "receipts": 64,
+      "root": "6fd11d0a64ef45acf6a07fd6ce6febad738980c85c7b2b68061e11bea4ce10a5",
+      "total_bytes": 214386,
+      "total_objects": 11
+    },
+    {
+      "changed_rows_by_kind": {
+        "proof": 1
+      },
+      "edit": "checker",
+      "entries": 64,
+      "layout": "by-record",
+      "new_bytes": 30818,
+      "new_objects": 2,
+      "observed": 192,
+      "receipts": 64,
+      "root": "6fd11d0a64ef45acf6a07fd6ce6febad738980c85c7b2b68061e11bea4ce10a5",
+      "total_bytes": 244444,
+      "total_objects": 453
+    }
+  ]
+}

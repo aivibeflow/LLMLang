@@ -1,0 +1,248 @@
+{
+  "baseline": "9176a0144c43833b77511af6c1c71bdcea6d6797",
+  "controls": {
+    "cases": [
+      {
+        "case": "coefficient-incomplete",
+        "expected": "proved",
+        "symbolic": "unknown",
+        "witness": null
+      },
+      {
+        "case": "late-square",
+        "expected": "refuted",
+        "symbolic": "unknown",
+        "witness": 71
+      }
+    ],
+    "lean_axioms": [
+      "'linear_le_square' depends on axioms: [propext, Quot.sound]",
+      "'late_square_violation' does not depend on any axioms"
+    ]
+  },
+  "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "metrics": {
+    "finite": {
+      "abstentions": 3,
+      "conditional": 0,
+      "empirical_agreements": 7,
+      "exclusions": 0,
+      "false_proofs": 0,
+      "false_proofs_on_refuted_cases": 0,
+      "missed_violations": 1,
+      "refutation_precision": [
+        4,
+        4
+      ],
+      "unconditional_proof_precision": [
+        0,
+        0
+      ]
+    },
+    "manual": {
+      "abstentions": 6,
+      "conditional": 1,
+      "empirical_agreements": 0,
+      "exclusions": 4,
+      "false_proofs": 0,
+      "false_proofs_on_refuted_cases": 0,
+      "missed_violations": 5,
+      "refutation_precision": [
+        0,
+        0
+      ],
+      "unconditional_proof_precision": [
+        3,
+        3
+      ]
+    },
+    "symbolic": {
+      "abstentions": 1,
+      "conditional": 1,
+      "empirical_agreements": 0,
+      "exclusions": 4,
+      "false_proofs": 0,
+      "false_proofs_on_refuted_cases": 0,
+      "missed_violations": 0,
+      "refutation_precision": [
+        5,
+        5
+      ],
+      "unconditional_proof_precision": [
+        3,
+        3
+      ]
+    },
+    "unsafe_finite_promotion": {
+      "abstentions": 3,
+      "conditional": 0,
+      "empirical_agreements": 0,
+      "exclusions": 0,
+      "false_proofs": 4,
+      "false_proofs_on_refuted_cases": 1,
+      "missed_violations": 1,
+      "refutation_precision": [
+        4,
+        4
+      ],
+      "unconditional_proof_precision": [
+        3,
+        7
+      ]
+    }
+  },
+  "python": "3.12.14",
+  "rows": [
+    {
+      "case": "CXB-001-exact",
+      "finite": "finite-agreement",
+      "independent_label": "proved",
+      "kernel": "kernel-checked",
+      "least_violation": null,
+      "manual": "kernel-checked",
+      "symbolic": "proved"
+    },
+    {
+      "case": "CXB-001-too-low",
+      "finite": "visible-witness",
+      "independent_label": "refuted",
+      "kernel": "kernel-checked",
+      "least_violation": {
+        "budget": 0,
+        "cost": 1,
+        "size": 1
+      },
+      "manual": "unknown",
+      "symbolic": "refuted"
+    },
+    {
+      "case": "CXB-008-rectangle",
+      "finite": "finite-agreement",
+      "independent_label": "proved",
+      "kernel": "kernel-checked",
+      "least_violation": null,
+      "manual": "kernel-checked",
+      "symbolic": "proved"
+    },
+    {
+      "case": "CXB-008-linear-claim",
+      "finite": "visible-witness",
+      "independent_label": "refuted",
+      "kernel": "kernel-checked",
+      "least_violation": {
+        "budget": 2,
+        "cost": 4,
+        "size": 2
+      },
+      "manual": "unknown",
+      "symbolic": "refuted"
+    },
+    {
+      "case": "CXB-016-size-preserved",
+      "finite": "finite-agreement",
+      "independent_label": "proved",
+      "kernel": "kernel-checked",
+      "least_violation": null,
+      "manual": "kernel-checked",
+      "symbolic": "proved"
+    },
+    {
+      "case": "CXB-016-size-expanded",
+      "finite": "visible-witness",
+      "independent_label": "refuted",
+      "kernel": "kernel-checked",
+      "least_violation": {
+        "budget": 4,
+        "cost": 6,
+        "size": 2
+      },
+      "manual": "unknown",
+      "symbolic": "refuted"
+    },
+    {
+      "case": "CXB-022-missing",
+      "finite": "abstain",
+      "independent_label": "unknown",
+      "kernel": "unknown",
+      "least_violation": null,
+      "manual": "unknown",
+      "symbolic": "unknown"
+    },
+    {
+      "case": "CXB-022-conditional",
+      "finite": "finite-agreement",
+      "independent_label": "conditional",
+      "kernel": "kernel-checked",
+      "least_violation": null,
+      "manual": "kernel-checked-under-foreign-assumption",
+      "symbolic": "conditional"
+    },
+    {
+      "case": "CXB-024-extra-work",
+      "finite": "visible-witness",
+      "independent_label": "refuted",
+      "kernel": "kernel-checked",
+      "least_violation": {
+        "budget": 2,
+        "cost": 4,
+        "size": 2
+      },
+      "manual": "unknown",
+      "symbolic": "refuted"
+    },
+    {
+      "case": "CXB-026-finite-parent",
+      "finite": "finite-agreement",
+      "independent_label": "unsupported",
+      "kernel": "unsupported",
+      "least_violation": null,
+      "manual": "unsupported",
+      "symbolic": "unsupported"
+    },
+    {
+      "case": "CXB-026-empty-parent",
+      "finite": "abstain",
+      "independent_label": "unsupported",
+      "kernel": "unsupported",
+      "least_violation": null,
+      "manual": "unsupported",
+      "symbolic": "unsupported"
+    },
+    {
+      "case": "CXB-029-threshold",
+      "finite": "finite-agreement",
+      "independent_label": "refuted",
+      "kernel": "kernel-checked",
+      "least_violation": {
+        "budget": 33,
+        "cost": 161,
+        "size": 33
+      },
+      "manual": "unknown",
+      "symbolic": "refuted"
+    },
+    {
+      "case": "CXB-029-bounded-domain",
+      "finite": "finite-agreement",
+      "independent_label": "unsupported",
+      "kernel": "unsupported",
+      "least_violation": null,
+      "manual": "unsupported",
+      "symbolic": "unsupported"
+    },
+    {
+      "case": "CXB-030-wrong-projection",
+      "finite": "abstain",
+      "independent_label": "unsupported",
+      "kernel": "unsupported",
+      "least_violation": null,
+      "manual": "unsupported",
+      "symbolic": "unsupported"
+    }
+  ],
+  "source_sha256": {
+    "boundaries.lean": "1f3ef42eb661eac0c0b0b14fefe2fbb308d7b757f5d89fb0b6a56b71d9aa01d6",
+    "evidence.json": "42182828c3ab70f1f2e111513159b877116c69b18dd114aa43d4ff487e0f4864",
+    "run.py": "5b088f3e4b579ee39cce88d10dfe7ec7cc32f651b36c3328649f41cd896c38de"
+  }
+}

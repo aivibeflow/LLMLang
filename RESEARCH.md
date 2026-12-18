@@ -194,6 +194,8 @@ Prototype role-review counts are not reconciled: the inventory aggregate says 24
 **Status:** partially researched. The existing Scenario 15/17/18 work supplies important building blocks, but reconstruction fidelity, semantic-difference detection, and human-review effectiveness have not yet been experimentally validated. The linked research proposal includes a worked order-confirmation example and an experiment plan; it is not a normative architecture decision.
 ### 1.1 Semantic Program Graph and program representation
 
+- [Mixed SPG and evidence archive](research/semantic-representation/RT-05/RT-05-MIXED-ARTIFACT-ARCHIVE.md) compares three physical layouts, checks all 81 closed scalar round trips and rejects stale receipts after exact re-encoding.
+
 - [Integrated SPG and identity recheck](research/semantic-representation/RT-05/RT-05-INTEGRATED-IDENTITY-REPLAY.md) reproduces the storage and typed admission fixtures and identifies the exact boundaries of graph, physical block and proof receipt reuse.
 - Compare protected specifications in Pactern with contract refinement and exact call pins in LLMLang. A source review identifies an external approval check in Pactern and scopes the corresponding LLMLang question to the MCP publication path. [Pactern and LLMLang comparison](research/language-design/RT-01/COMPARISON-PACTERN-LLMLANG.md).
 - Compare pinned active requirements, per-edge witnesses and composed refinement. A finite sweep finds 462 locally witnessed designs with no common allowed outcome. Lean checks coverage composition and the missing-requirement counterexample. Production applicability, feasibility and authorization remain open. [Multiple requirement coverage](research/semantic-representation/RT-05/RT-05-MULTI-REQUIREMENT-COVERAGE-2026-11-24.md).
@@ -228,6 +230,8 @@ Prototype role-review counts are not reconciled: the inventory aggregate says 24
 
 **Status** · Partially validated for the closed scalar and ordered-event fixture. The canonical schema, wider language and repository correspondence, and identity rules remain open.
 ### 1.2 Semantic identity, hashes, and canonical encoding
+
+- The [deterministic JSON and CBOR comparison](research/semantic-representation/RT-05/RT-05-CBOR-IDENTITY-AND-MIGRATION.md) independently encodes 374 vectors with SHA-256 and SHA-512, re-encodes the original typed bytes after migration and refuses ten controls.
 
 - The [integrated identity recheck](research/semantic-representation/RT-05/RT-05-INTEGRATED-IDENTITY-REPLAY.md#resolve-operation-identity-conformance-and-lifecycle-separately) compares the native operation and implementation addresses, typed wire, exact digest migration, recursive boundaries and managed lifetime evidence under the same plan baseline.
 - Compare guarded execution keys across 19,200 scope and edit pairs. The exact possible-provider set still allows 1,708 stale reuses when the selection relation changes. A per-state projection preserves all scoped observations in the fixture and permits 3,187 safe reuses. General guards and identity envelopes remain open. [Guarded dispatch identity](research/semantic-representation/RT-05/RT-05-GUARDED-DISPATCH-IDENTITY-2026-11-25.md).
@@ -1357,6 +1361,7 @@ The entries below incorporate the completed work recorded on the main branch thr
 
 - Check 1,056 generated-native observations and five Lean propositions for a loop over decreasing mutual recursion. An exact evidence graph detects omitted dependencies and stale provider binding. A new provider can violate the previous symbolic budget at unchanged caller bytes. [Loop and call correspondence](research/formal-verification/RT-34/RT-34-LOOP-CALL-CORRESPONDENCE-2026-11-25.md)
 
+- [Independent CX-19 adjudication](research/formal-verification/RT-34/RT-34-CX19-INDEPENDENT-ADJUDICATION.md) derives all 14 dispositions separately, measures proof and refutation precision, and checks two new controls outside the analyzer's coefficient and witness rules.
 - Compare 14 provisional cases across manual, finite, symbolic and kernel-checked evidence. Nine eligible claims or counterexamples check, one remains conditional on a foreign summary, and one violation only appears beyond the finite window. [Resource inference vectors](research/formal-verification/RT-34/RT-34-INFERENCE-VECTORS-2026-11-25.md)
 
 - Study problem lower bounds, optimality, amortization, memory, parallel/probabilistic and multivariate complexity (CX-08–14).

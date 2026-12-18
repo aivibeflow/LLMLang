@@ -12,6 +12,8 @@ This direction groups related research studies without changing their RT identif
 
 ## Studies
 
+- [Mixed SPG and evidence archive](RT-05/RT-05-MIXED-ARTIFACT-ARCHIVE.md) compares physical partitions of the same typed values, tests, models and exact receipts.
+- [Deterministic JSON and CBOR identity comparison](RT-05/RT-05-CBOR-IDENTITY-AND-MIGRATION.md) publishes cross-runtime exact bytes, digests and migration vectors.
 - [Integrated SPG and identity recheck](RT-05/RT-05-INTEGRATED-IDENTITY-REPLAY.md) compares graph and evidence layouts and replays the exact identity and lifecycle fixtures.
 
 | ID | Scope |

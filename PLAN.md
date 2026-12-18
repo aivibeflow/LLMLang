@@ -117,9 +117,7 @@ The [fixed-packet and CF-006 evidence](research/language-design/RT-02/RT-02-REVI
 
 **Estimated research complexity:** **10/10** — the complete SPG model must reconcile graph structure, object lifecycle, identity, evolution, and downstream consumers.
 
-- [ ] Compare storing operations, interfaces, contracts, types, implementation components, tests, models and proofs separately or in groups. Measure the effect on reuse and invalidation under common edits. [ADR-020](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/020-immutable-objects-and-implhash-calls.md), [ADR-027](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/027-scalar-spg-relational-projection.md), [ADR-028](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/028-structure-relational-projection.md), [ADR-069](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/069-package-verification-run-history.md) settle the scoped profiles. The general artifact model remains open.
-
-The [integrated RT-05 recheck](research/semantic-representation/RT-05/RT-05-INTEGRATED-IDENTITY-REPLAY.md) validates the existing closed graph layouts and verification receipt formats at the plan baseline. Compare the remaining artifact roles in a common candidate schema and validate their mapping to the language and repository through exact export and import.
+The [mixed artifact archive](research/semantic-representation/RT-05/RT-05-MIXED-ARTIFACT-ARCHIVE.md) completes the closed scalar comparison across all listed artifact roles and exact export/import. The [integrated replay](research/semantic-representation/RT-05/RT-05-INTEGRATED-IDENTITY-REPLAY.md) covers the existing identity and recursive group fixtures. A production schema, arbitrary proof and foreign artifacts, and native storage cost remain open.
 
 ## 1.2 Semantic identity, hashes, and canonical encoding
 
@@ -127,9 +125,7 @@ The [integrated RT-05 recheck](research/semantic-representation/RT-05/RT-05-INTE
 
 **Terminology prerequisite:** Review [`draft/GLOSSARY.md`](draft/GLOSSARY.md) before changing this section or related RT-20/RT-24/package identity work. Use the glossary spelling `ImplHash` and preserve the distinct proposed identities `OpHash`, `ImplHash`, `CCHash`, optional `CandidateSetHash`, and conformance-evidence identity. The glossary is a proposal, not an accepted schema or hash-envelope decision.
 
-- [ ] LL-004. Compare candidate wire formats and digest suites with independent encoders. Publish test vectors for exact bytes, digests and migration from earlier revisions. [ADR-030](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/030-per-table-package-dumps.md) settles the repository dump profile only.
-- [ ] LL-002. Compare identifier allocation, namespace and retention policies under rename, split, merge and replay of historical versions. Document who would issue identifiers and which executions each policy can reproduce.
-- [ ] LL-001 and related questions. Specify candidate `OpHash` and `ImplHash` payloads and dependency boundaries. Compare their behavior on recursive groups, equivalent renames and provider changes. Report trade-offs and a conditional recommendation for synthesis. [ADR-020](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/020-immutable-objects-and-implhash-calls.md) fixes the scoped concrete implementation identity. The general `OpHash` envelope and Stable ID lifecycle remain open.
+The [JSON and CBOR comparison](research/semantic-representation/RT-05/RT-05-CBOR-IDENTITY-AND-MIGRATION.md) supplies exact dual-suite vectors and reversible typed migration for LL-004. The [integrated identity and lifetime comparison](research/semantic-representation/RT-05/RT-05-INTEGRATED-IDENTITY-REPLAY.md#identity-policy-comparison-at-lifetimes-and-recursive-edges) records scoped LL-001 and LL-002 payload, authority, recursion, rename and archive-policy evidence. The corresponding architecture questions remain open, including production encoding, historical retention and the general OpHash envelope.
 
 ## 1.3 Contracts and compatible implementations
 
@@ -261,8 +257,7 @@ Compare the candidate models to published alternatives on the same rename, recur
 
 **Priority:** P0 foundations and pilot, P1 advanced domains. Compare candidate cost models and check how closely they describe the implementation. [RT-34](research/formal-verification/RT-34/RT-34-AUTOMATIC-COMPLEXITY-INFERENCE.md) · [Benchmark plan](research/formal-verification/RT-34/RT-34-COMPLEXITY-BENCHMARK.md) · [Issue #412](https://github.com/aivibeflow/LLMLang/issues/412).
 
-- [ ] For CX-19, start with the [14 provisional cases](research/formal-verification/RT-34/RT-34-INFERENCE-VECTORS-2026-11-25.md). Independently derive expected labels from the cost rules, assumptions, proofs and counterexamples before comparing analyzer outputs. Record disagreements, unresolved labels and shared assumptions.
-- [ ] Compare inference methods on cases with independently supported labels. Report exclusions, precision, false proofs, missed violations and abstentions separately. Include a violation outside the sampled range. Keep finite measurements distinct from asymptotic proofs.
+The [CX-19 independent adjudication](research/formal-verification/RT-34/RT-34-CX19-INDEPENDENT-ADJUDICATION.md) completes the 14-case pointwise comparison and records two additional checked incompleteness controls. Cost extraction for real programs and broader profile correspondence remain open.
 
 **Dependencies:** RT-03/04 semantics and types, RT-07/08 evidence, RT-05/11 identities and caching, RT-26 enforcement and RT-32/33 proof generation and orchestration.
 

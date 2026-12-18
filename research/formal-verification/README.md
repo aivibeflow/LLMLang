@@ -15,6 +15,7 @@ This direction groups related research studies without changing their RT identif
 - [Parallel, expected and output costs](RT-34/RT-34-PARALLEL-EXPECTED-OUTPUT-2026-11-25.md) · Work, span, distribution-dependent probes and multivariate output
 - [Typed resource contracts](RT-34/RT-34-RESOURCE-CONTRACT-IR-2026-11-25.md) · Affine size constraints and exact Lean evidence identity
 - [Loop and call correspondence](RT-34/RT-34-LOOP-CALL-CORRESPONDENCE-2026-11-25.md) · Generated loops, decreasing recursion and exact proof dependencies
+- [Independent CX-19 adjudication](RT-34/RT-34-CX19-INDEPENDENT-ADJUDICATION.md) · Pointwise labels, analytic witnesses and analyzer completeness controls
 - [Resource inference vectors](RT-34/RT-34-INFERENCE-VECTORS-2026-11-25.md) · Provisional comparison with exact kernel claims and an explicit finite-sample limit
 
 ## Studies
