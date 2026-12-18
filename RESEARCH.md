@@ -264,6 +264,8 @@ Prototype role-review counts are not reconciled: the inventory aggregate says 24
 **Modular scalar caller theorem (2026-11-24):** The [Lean pilot](research/semantic-representation/RT-05/PUBLIC-INTERFACE-MODULAR-CALLER-2026-11-24.md) proves a caller contract from the abstract provider contract for every integer in a handwritten model. Two provider witnesses discharge the same theorem and three controls fail conformance. The 100 typed-SPG observations check finite source correspondence. General source correspondence, failure and ownership semantics, and authorization remain open.
 ### 1.4 Core language semantics (RT-03)
 
+- [Hosted RT-03/04 semantic recheck](research/language-design/RT-03/RT-03-04-HOSTED-SEMANTIC-EVIDENCE-RECHECK.md) replays the four profiles, source CFG, exact QF_LIA route gate, grant revocation and proof identity cases. The [native visibility discriminator](research/language-design/RT-04/RT-04-CANCELLATION-VISIBILITY.md) distinguishes transactional rollback from compensating an already observed debit across 144 cases.
+
 - Survey the principal semantic dimensions: value/computation model, evaluation strategy, purity and state, errors and cancellation, determinism, effects and observations, concurrency, termination/resources, and module composition.
 - Compare four coherent candidate profiles: pure functional (A), imperative/linear (B), concurrent/actor (C), and effectful functional (D).
 - Record major compatibility tensions and cross-aspect implications for types, SPG/identity, dependency analysis, proofs, compiler/IR, runtime, cache, semantic merge, security, and conformance.

@@ -221,15 +221,14 @@ For each family, publish exact versioned coverage entries for the constructs, ob
 **Estimated research complexity:** **7/10** — substantial remaining work on source correspondence, effects, paths, calls, cancellation, resources, and independent review.
 
 - [ ] Compare profiles A–D on identical programs. For each profile, connect typed calls, resource returns, cleanup, bounded recursion, actor progress and branch conditions to the parsed source. Check branch coverage against the extracted control flow and expose effect order and payloads.
-- [ ] Vary satisfiable and unsatisfiable formulas. Preserve timeouts and unknown outcomes. Model mutation and version boundaries. Cover unwinding across calls, transfer and return of ownership, asynchronous cancellation, divergent cleanup and exhausted termination budgets before extending the expression fragment.
-- [ ] Cross-check observations with an independent interpreter or formal model. Report disagreements and recommend an evaluation strategy and effect model under explicit assumptions. Keep the alternatives open for synthesis.
+The [hosted semantic evidence recheck](research/language-design/RT-03/RT-03-04-HOSTED-SEMANTIC-EVIDENCE-RECHECK.md) replays exact solver resource limits, source cleanup and independent interpreter comparisons. Complete the remaining source composition for cross-call ownership, asynchronous cancellation, divergent cleanup and termination budgets, preserving unknowns.
 
 ### 1.4.1 Type, effect, ownership, and capability alternatives (RT-04)
 
 **Estimated research complexity:** **8/10** — several mutually constraining systems must form one coherent static and runtime model.
 
 - [ ] Compare candidate capability issuers and trust policies on platform-specific grant, transfer and concurrent revocation scenarios. Identify operations each policy would admit or reject.
-- [ ] Test RT-03 and RT-04 together. Check the completeness of call graphs, control flow and path conditions against the pinned source and snapshot. Validate ordered effects, row unification and handler coverage. Inject cancellation between related writes and check what observers see before and after rollback.
+- [ ] Test complete parsed call graphs, control flow and path conditions jointly with effect-row unification and handler coverage. The [native cancellation visibility comparison](research/language-design/RT-04/RT-04-CANCELLATION-VISIBILITY.md) completes the bounded before/after rollback discriminator, and the [hosted semantics recheck](research/language-design/RT-03/RT-03-04-HOSTED-SEMANTIC-EVIDENCE-RECHECK.md) records current source and scope evidence.
 - [ ] Vary candidate hash-bearing fields one at a time. Compare proof reuse against fresh checks and report unsafe reuse or unnecessary invalidation. Reconcile the findings with RT-05 identity and RT-07 proof boundaries, then recommend which fields and proof-transfer rules to retain.
 
 ## 1.5 Prior-art study for semantic representation and identity

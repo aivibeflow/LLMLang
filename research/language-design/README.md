@@ -43,6 +43,7 @@ This direction groups related research studies without changing their RT identif
 
 ## Dedicated research artifacts
 
+- [Hosted RT-03/04 semantic evidence recheck](RT-03/RT-03-04-HOSTED-SEMANTIC-EVIDENCE-RECHECK.md) and [native cancellation visibility](RT-04/RT-04-CANCELLATION-VISIBILITY.md) delimit source, authorization and isolation claims.
 - [RT-04 identity and proof boundaries](RT-04/RT-04-IDENTITY-AND-PROOF-BOUNDARIES-2026-11-25.md) checks semantic field roles and exact observation receipts.
 - [RT-04 reconciliation and guard coverage](RT-04/RT-04-RECONCILIATION-AND-GUARD-COVERAGE-2026-11-25.md) checks restored terminal subjects and alias, reentry and effect coverage.
 - [RT-04 source ownership and grant boundaries](RT-04/RT-04-SOURCE-OWNERSHIP-AND-GRANT-BOUNDARIES-2026-11-25.md) checks exact call coverage, ownership paths and current capability ancestry.
