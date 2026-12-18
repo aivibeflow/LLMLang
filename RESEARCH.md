@@ -742,6 +742,8 @@ The [balanced recursion pilot](research/formal-verification/RT-34/RT-34-MERGE-RE
 - Cross-check existing results against RT-01 workload coverage and RT-25 acceptance gates; the bounded comparison does not select an allocator. [Workload-fit recheck (2026-11-24)](research/runtime-and-systems/RT-25/RT-25-WORKLOAD-FIT-RECHECK-2026-11-24.md)
 ### 7.2 Libraries, packages, templates, and artifact ecosystem
 
+- [Distribution envelope and rights replay](research/packages-and-ecosystem/RT-12/RT-12-DISTRIBUTION-ENVELOPE-REPLAY.md) compares exact JSON and CBOR bytes and two digest algorithms across two implementations, rechecks the TOML manifest and conditional package selection, and reproduces 192 synthetic rights decisions plus retention controls.
+
 #### Package indexes and dynamic package delivery
 
 - Draft a human-readable TOML manifest schema candidate and an illustrative manifest fixture; keep binary encoding for machine indexes and object payloads where their formats require it.
