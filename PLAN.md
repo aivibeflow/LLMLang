@@ -915,7 +915,7 @@ See the [research register](RESEARCH.md#results-reconciled-from-main) for comple
 | Normalize vectors and validate compatibility | **In progress** | Extend normalization and validate constraints across workstreams. |
 | Generate candidate specification space | **In progress** | Enumerate compatible integrated candidates or document constraints and representative sampling. |
 | Compare complete candidate specifications | **In progress** | Compare the same pinned workloads, record independent technical checks and show how unknowns and weights affect the ranking. |
-| Report architecture questions and recommendations | **Not started** | Link the final compatibility audit and compare viable options, conditional recommendations and unresolved risks. Project adoption remains separate. |
+| Report architecture questions and recommendations | **In progress** | The [four-profile compatibility audit](research/research-management/planning-and-synthesis/PROFILE-PUBLICATION-COMPATIBILITY-AUDIT.md) records scoped publication results and conditional recommendations. Complete the remaining aspect and full-candidate checks before the final audit. |
 
 # 7. Cross-stage invariants
 

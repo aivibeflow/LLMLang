@@ -881,6 +881,8 @@ Subsequent Scenarios 92–122 extend the coverage through atomic execution, type
 
 ## Specification synthesis evidence
 
+The [four-profile publication audit](research/research-management/planning-and-synthesis/PROFILE-PUBLICATION-COMPATIBILITY-AUDIT.md) compares 1,024 exact Git/SQLite gate observations and 256 publication history rows. It distinguishes one declared ordered observation from the complete actor schedule set and leaves integrated candidate ratings open.
+
 The [scoped comparisons](research/research-management/RESEARCH-OPTION-MATRIX-01.md#52-comparisons-supported-by-the-november-24-reproductions) and [bounded toolchain route comparisons](research/research-management/RESEARCH-OPTION-MATRIX-01.md#53-bounded-toolchain-route-comparisons) record verified conditions for later whole-candidate comparison. The toolchain ledger checks shared integer source across three emitters and keeps measured JIT, verification, Git publication and runtime limits attached to their exact profiles.
 
 | Activity | Status | Exit condition |
