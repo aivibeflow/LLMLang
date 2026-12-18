@@ -114,6 +114,8 @@ RT-01 compares typed and handwritten Outlines scalar constraints against a separ
 
 RT-36 checks separate conformance and refinement obligations, assumption dispositions and exact proof-tool applicability at the server boundary. [Toolchain verdict replay](../formal-verification/RT-36/RT-36-TOOLCHAIN-VERDICT-REPLAY.md)
 
+RT-09 compares a direct typed SPG emitter with normalized ordered IR using native outputs, effect and call obligations, source diagnostics and measured stage costs. [Native lowering boundaries](../compiler-and-translation/RT-09/RT-09-NATIVE-LOWERING-BOUNDARIES.md)
+
 RT-11 tests authenticated merge, byte-exact artifact admission, and independent native rebuilds. [Signed cache admission](../toolchain-and-collaboration/RT-11/RT-11-SIGNED-REBUILD-ADMISSION-2026-11-25.md)
 RT-11 replays persistent cache promotion, offline restart, provenance-preserving fallback, and transactional artifact lifetime. [Persistent cache layers](../toolchain-and-collaboration/RT-11/RT-11-PERSISTENT-LAYERED-CACHE-2026-11-25.md)
 RT-11 checks directional C/Rust compatibility at exact action, closure, input and observation scope. [Cross-language closure receipts](../toolchain-and-collaboration/RT-11/RT-11-CROSS-LANGUAGE-RECEIPTS-2026-11-25.md)
