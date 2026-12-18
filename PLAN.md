@@ -308,7 +308,7 @@ Extend source, graph and backend correspondence and integrated CI coverage. Comp
 
 ## 2.6 Dafny language and verification transfer study (cross-cutting; Stage 2)
 
-- [ ] Use [P01–P05](plan-dafny.md#3-shared-acceptance-corpus) to compare equivalent obligations and proof guidance. Run matched agent trials with pinned settings where available. Always compare the required annotations, diagnostics and ability to reject the supplied mutations. Record unsupported cases. Report agent performance separately. Leave human readability unmeasured.
+- [ ] Use [P01–P05](plan-dafny.md#3-shared-acceptance-corpus) to compare equivalent obligations and proof guidance. Run matched agent trials with pinned settings where available. Always compare the required annotations, diagnostics and ability to reject the supplied mutations. Record unsupported cases. Report agent performance separately. Leave human readability unmeasured. The [Dafny reference corpus](research/formal-verification/RT-07/RT-07-DAFNY-ACCEPTANCE-CORPUS.md) checks all five cases and their faults with both bundled Z3 versions. Matched LLMLang proofs for P02–P05 and agent comparisons remain open.
 
 **Deliverable:** construct-by-construct transfer matrix, candidate contract and syntax proposal, reproducible example corpus, and recommendation on Dafny reuse versus an independent LLMLang verifier. Show which translations preserve the properties of each example and identify the assumptions behind each recommended transfer.
 
