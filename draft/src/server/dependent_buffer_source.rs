@@ -1,14 +1,14 @@
 //! Call-site checks for direct forwarding of dependent byte-buffer loans.
 
-use super::{changes::pinned_package_requirement, validation, Package, Result};
+use super::{changes::pinned_package_requirement, validation, Package, Program, Result, Server, ServerError};
 use llmlang_spg::{
     canonical_ast::PackageCall,
     check_forwarded_byte_buffers, resolve_function_signature,
-    unified_imports::{from_rows, resolve_qualified_interface, slot_prefixes_interface, ImportType},
+    unified_imports::{from_rows, resolve_qualified_interface, slot_prefixes_interface, Import, ImportType},
     ByteBufferAccess, DependentByteBuffer, FunctionSignature,
 };
 use serde::Serialize;
-use serde_json::Value;
+use serde_json::{json, Value};
 use syn::{Block, Expr, Stmt};
 
 /// Project a returning call or both branches of a returning Boolean choice.
@@ -78,6 +78,84 @@ pub(super) struct ExtentObligation {
 enum ExtentAccess {
     InitializedReadableRange,
     ExclusiveWritableRange,
+}
+
+/// Add the actual target binding to each projected call on authoring refusal.
+/// This only follows the declared pin. Proof and publication remain gated.
+pub(super) fn with_provider_selection(server: &Server, caller: &Program, mut error: ServerError) -> ServerError {
+    let Some(report) = error.verification.as_deref_mut()
+        .and_then(|verification| verification.get_mut("dependent_buffer_forwarding")) else {
+        return error;
+    };
+    let (Some(arch), Some(os)) = (report["arch"].as_str(), report["os"].as_str()) else {
+        return error;
+    };
+    let (arch, os) = (arch.to_owned(), os.to_owned());
+    annotate_transfer(&mut report["transfer"], &|reference, pin| {
+        selected_provider(server, caller, reference, pin, (&arch, &os))
+    });
+    error
+}
+
+/// Preserve branch placement when attaching a provider selection or refusal.
+fn annotate_transfer(
+    transfer: &mut Value,
+    select: &impl Fn(&PackageCall, &str) -> Result<Value>,
+) {
+    match transfer["kind"].as_str() {
+        Some("if") => {
+            annotate_transfer(&mut transfer["then_transfer"], select);
+            annotate_transfer(&mut transfer["else_transfer"], select);
+        }
+        Some("call") => {
+            let result = (|| {
+                let reference: PackageCall = serde_json::from_value(transfer["requirement"].clone())?;
+                let pin = transfer["pinned_version_hash"].as_str()
+                    .ok_or_else(|| validation("missing dependent forwarding version pin"))?;
+                select(&reference, pin)
+            })();
+            transfer["provider_selection"] = match result {
+                Ok(selection) => selection,
+                Err(error) => json!({
+                    "status": "UNRESOLVED", "code": error.code, "message": error.message,
+                }),
+            };
+        }
+        _ => (),
+    }
+}
+
+/// Select the same published implementation used by the target build.
+fn selected_provider(
+    server: &Server,
+    caller: &Program,
+    reference: &PackageCall,
+    pin: &str,
+    target: super::native::Target<'_>,
+) -> Result<Value> {
+    reference.validate().map_err(validation)?;
+    let import = Import {
+        library: reference.package_slot.clone(),
+        kind: ImportType::NativePackage,
+        version: Some(pin.to_owned()),
+    };
+    let mut pins = super::unified_resolution::RequiredPins::default();
+    pins.path.push(caller.name.clone());
+    let (_, provider) = pins.select(server, caller, &import)?
+        .ok_or_else(|| pins.missing.expect("unresolved exact pin"))?;
+    let selected = super::publication::select_package_binding(
+        provider, reference, &reference.qualified_interface, target,
+    )?;
+    let function = &provider.tables["functions"][selected.implementation_hash];
+    Ok(json!({
+        "status": "SELECTED",
+        "version_hash": pin,
+        "interface_hash": selected.interface_hash,
+        "implementation_hash": selected.implementation_hash,
+        "binding_arch": selected.binding_target.0,
+        "binding_os": selected.binding_target.1,
+        "provided_contract_hash": function["provided_contract_hash"],
+    }))
 }
 
 fn tail(block: &Block) -> Result<&Expr> {
@@ -212,5 +290,75 @@ impl Forwarding<'_> {
         let signature = resolve_function_signature(&self.package.manifest, &reference.function_signature_hash, text)
             .map_err(validation)?;
         Ok((reference, version, signature))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The live authoring path distinguishes stale pins and incompatible
+    /// prototypes on separate arms, while leaving the candidate atomic.
+    #[test]
+    fn forwarding_reports_exact_provider_selection_without_admission() {
+        use super::super::tests::publish_unified_provider;
+
+        let state = tempfile::tempdir().unwrap();
+        let mut server = Server::open(state.path()).unwrap();
+        let (provider_id, pin) = publish_unified_provider(&mut server, "forward_provider", "1", 7);
+        let (_, other_pin) = publish_unified_provider(&mut server, "other_provider", "1", 11);
+        assert_ne!(pin, other_pin);
+        let workspace = server.call("create_package", json!({
+            "name": "forward_consumer", "unified": true,
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+        })).unwrap();
+        let workspace_id = workspace["workspace_id"].as_str().unwrap();
+        let caller = &server.state.workspaces[workspace_id].program;
+        let provider = &server.state.snapshots[&provider_id];
+        let (interface_hash, interface) = provider.tables["interfaces"].iter().next().unwrap();
+        let implementation = provider.tables["functions"].keys().next().unwrap();
+        let reference = PackageCall {
+            package_slot: provider.name.clone(),
+            qualified_interface: "forward_provider.value".into(),
+            required_interface_hash: interface_hash.clone(),
+            required_contract_hash: interface["public_contract_hash"].as_str().unwrap().into(),
+            function_signature_hash: interface["function_signature_hash"].as_str().unwrap().into(),
+        };
+        assert_eq!(selected_provider(&server, caller, &reference, &pin, ("x86_64", "linux")).unwrap(), json!({
+            "status": "SELECTED", "version_hash": pin, "interface_hash": interface_hash,
+            "implementation_hash": implementation,
+            "binding_arch": "", "binding_os": "",
+            "provided_contract_hash": provider.tables["functions"][implementation]["provided_contract_hash"],
+        }));
+
+        let error = server.call("apply_change_set", json!({
+            "workspace_id": workspace_id, "expected_revision": 0, "idempotency_key": "forward-dependent",
+            "operations": [
+                {"op":"put_import","library":"forward_provider","type":"native_package","version":pin},
+                {"op":"put_import","library":"other_provider","type":"native_package","version":pin},
+                {"op":"put_contract","id":"plain","rules":[]},
+                {"op":"put_interface","id":"bad","name":"forward_provider.value",
+                 "signature":"(dst: WriteBuffer<n>, n: USize) -> I64","public_contract":{"local":"plain"}},
+                {"op":"put_interface","id":"stale","name":"other_provider.value",
+                 "signature":"(n: USize, dst: WriteBuffer<n>) -> I64","public_contract":{"local":"plain"}},
+                {"op":"put_function","id":"zz_forward","arch":"x86_64","os":"linux",
+                 "signature":"(dst: WriteBuffer<n>, n: USize, choose: Bool) -> I64",
+                 "canonical_body":"{ if choose { forward_provider::value(dst, n) } else { other_provider::value(n, dst) } }",
+                 "provided_contract":{"local":"plain"}},
+            ],
+        })).unwrap_err();
+        let verification = error.verification.as_ref().unwrap_or_else(|| panic!("{error}"));
+        let report = &verification["dependent_buffer_forwarding"];
+        assert_eq!(report["status"], "UNPROVED");
+        let left = &report["transfer"]["then_transfer"]["provider_selection"];
+        assert_eq!(left["status"], "UNRESOLVED");
+        assert_eq!(left["message"], "selected prototype differs for forward_provider.value");
+        let right = &report["transfer"]["else_transfer"]["provider_selection"];
+        assert_eq!(right["status"], "UNRESOLVED");
+        assert_eq!(right["code"], "MissingDependency");
+        assert!(right["message"].as_str().unwrap().contains(&format!("active version {other_pin}")));
+        let workspace = &server.state.workspaces[workspace_id];
+        assert_eq!(workspace.revision, 0);
+        assert!(workspace.program.tables["functions"].is_empty());
     }
 }

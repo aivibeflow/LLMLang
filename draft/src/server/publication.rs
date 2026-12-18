@@ -608,25 +608,11 @@ fn visit_implementation<'a>(
                 )))?;
             string(interface, "name")?
         };
-        let catalog = Server::native_catalog(provider)?;
-        let Some(binding) = catalog.get(name) else {
-            return Err(validation(format!(
-                "the build closure has no binding for interface {name}"
-            )));
-        };
-        let (_, implementation) = binding
-            .select(target, &provider.tables["functions"])
-            .map_err(validation)?;
+        let selected = select_package_binding(provider, reference, name, target)?;
+        let implementation = selected.implementation_hash;
         if provider.unified {
-            let interface = &provider.tables["interfaces"][&binding.pin.interface_hash];
-            let function = &provider.tables["functions"][implementation];
-            if interface["function_signature_hash"] != reference.function_signature_hash
-                || function["function_signature_hash"] != reference.function_signature_hash
-            {
-                return Err(validation(format!("selected prototype differs for {name}")));
-            }
             members.bindings.insert((provider.name.clone(),
-                binding.pin.interface_hash.clone(), implementation.to_owned()));
+                selected.interface_hash, implementation.to_owned()));
             let key = (impl_hash.to_owned(), reference.clone());
             if members.links.insert(key, implementation.to_owned())
                 .is_some_and(|earlier| earlier != implementation)
@@ -646,6 +632,47 @@ fn visit_implementation<'a>(
         members.required.path.pop();
     }
     Ok(())
+}
+
+pub(super) struct SelectedPackageBinding<'a> {
+    pub interface_hash: String,
+    pub implementation_hash: &'a str,
+    pub binding_target: (String, String),
+}
+
+/// Select the target implementation and check its prototype against the
+/// retained unified requirement. Contract refinement is a separate check.
+pub(super) fn select_package_binding<'a>(
+    provider: &'a Program,
+    reference: &PackageCall,
+    name: &str,
+    target: super::native::Target<'_>,
+) -> Result<SelectedPackageBinding<'a>> {
+    let catalog = Server::native_catalog(provider)?;
+    let binding = catalog.get(name).ok_or_else(|| validation(format!(
+        "the build closure has no binding for interface {name}"
+    )))?;
+    let (binding_target, implementation) = binding.select(target, &provider.tables["functions"])
+        .map_err(validation)?;
+    let interface_hash = &binding.pin.interface_hash;
+    if provider.unified {
+        let interface = &provider.tables["interfaces"][interface_hash];
+        let function = &provider.tables["functions"][implementation];
+        if interface["function_signature_hash"] != reference.function_signature_hash
+            || function["function_signature_hash"] != reference.function_signature_hash
+        {
+            return Err(validation(format!("selected prototype differs for {name}")));
+        }
+    }
+    // The catalog borrows its implementation spelling from the binding.
+    // Return the equal key from the selected provider's function table.
+    let (implementation, _) = provider.tables["functions"].get_key_value(implementation)
+        .ok_or_else(|| validation(format!("missing selected implementation for {name}")))?;
+    Ok(SelectedPackageBinding {
+        interface_hash: interface_hash.clone(),
+        implementation_hash: implementation,
+        binding_target: (binding_target.0.to_owned(), binding_target.1.to_owned()),
+    })
 }
 
 /// Resolve only the slot of the reached caller in the owner's own scope.

@@ -2350,8 +2350,14 @@ each arm's exact requirement and declared VersionHash, the argument-slot
 map, and the extent and access required by each call after substitution.
 A readable extent requires initialized bytes. A writable extent requires
 exclusive access. The authoring tests compare the reported slots and
-requirements against the declared prototypes. The diagnostic describes
-pending obligations. Provider selection, proof checking and publication
+requirements against the declared prototypes. On the MCP authoring path,
+each call also reports the exact provider version, scoped interface and
+implementation selected by the build's binding selector, or its reason
+for refusal. Selection checks the retained prototype and reports the
+provider's own contract identity. It supplies one input to contract
+refinement and memory-effect checking. A two-arm test distinguishes a
+published provider with the wrong prototype from a stale VersionHash
+without advancing the workspace revision. Proof checking and publication
 remain open.
 
 The [Linux syscall resolver](draft/src/server/syscall_contracts.rs) retains

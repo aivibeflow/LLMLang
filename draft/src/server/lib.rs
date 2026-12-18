@@ -774,7 +774,7 @@ impl Server {
                     Ok(())
                 },
             )
-        })?;
+        }).map_err(|error| dependent_buffer_source::with_provider_selection(self, current, error))?;
         workspace.program.manifest = package.manifest;
         workspace.program.tables = package.tables;
         run_timing::measure("mcp-stage", "apply_change_set/validate edited program", || {
