@@ -634,8 +634,8 @@ The diagram describes proposed import and export paths, not an implemented pipel
 
 ### 6.6.3 Work packages and acceptance gates
 
-- [ ] Inventory SDKs, compilers and runners by target and mode. Exercise imports and exports on available systems with independently compiled callers and negative ABI checks. Where native execution is unavailable, inspect cross-compiled artifacts, run emulated cases or compare versioned ABI specifications. Record the strongest evidence obtained for each direction.
-- [ ] Audit the matrix against all 16 hosted pairs and the separate freestanding profiles. For every unavailable or restricted mode, record the reason, required SDK or device and a concrete validation procedure. Recommend priorities for production evaluation.
+- [x] Inventory SDKs, compilers and runners by target and mode. Exercise imports and exports on available systems with independently compiled callers and negative ABI checks. Where native execution is unavailable, inspect cross-compiled artifacts, run emulated cases or compare versioned ABI specifications. Record the strongest evidence obtained for each direction.
+- [x] Audit the matrix against all 16 hosted pairs and the separate freestanding profiles. For every unavailable or restricted mode, record the reason, required SDK or device and a concrete validation procedure. Recommend priorities for production evaluation. The [hosted closure recheck](research/compiler-and-translation/RT-13/RT-13-FFI-HOSTED-CLOSURE-RECHECK.md) reproduces the 16-cell matrix and the freestanding pilot, adds eight BSD/Android ELF closure and dependency controls, and supplies target-specific SDK and loader follow-ups. Full platform execution and production admission remain open.
 
 **Dependencies:** RT-03/04 (source semantics, effects, ownership), RT-05/20 (public interface identity and provider binding), RT-09 (C ABI/layout), RT-10 (OS/runtime boundary), RT-11 (cache identity/invalidation), RT-12 (libraries/packages), RT-13/29/30 (translation and backend alternatives), RT-16 (security), RT-18 (versioning), RT-32/33/36 (proof/evidence and foreign assumptions), RT-37/38 (freestanding profiles).
 

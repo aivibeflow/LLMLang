@@ -68,6 +68,7 @@ This direction groups related research studies without changing their RT identif
 - [RT-13 incremental Cranelift provider](RT-13/RT-13-CRANELIFT-INCREMENTAL-PROVIDER-2026-11-25.md) compares direct and indirect native calls through provider replacement and release.
 - [RT-13 typed header imports](RT-13/RT-13-FFI-TYPED-HEADER-IMPORT-2026-11-25.md) checks C declarations, exact symbol providers and separate behavior contracts.
 - [RT-13 foreign-thread callbacks](RT-13/RT-13-FFI-LOADED-CALLBACK-2026-11-25.md) checks reentry, join, cancellation and contained callback failures.
+- [RT-13 hosted FFI closure recheck](RT-13/RT-13-FFI-HOSTED-CLOSURE-RECHECK.md) checks all 16 hosted tuples and adds explicit BSD and Android loader and SDK gaps.
 - [RT-13 Windows COFF profiles](RT-13/RT-13-FFI-WINDOWS-COFF-PROFILES-2026-11-25.md) checks target-specific call lowering and import-library identity on two cross-builds.
 - [RT-13 Mach-O profiles](RT-13/RT-13-FFI-MACHO-PROFILES-2026-11-25.md) checks exact platform, architecture and minimum OS claims in three cross-builds.
 - [RT-13 Linux FFI triple replay](RT-13/RT-13-FFI-LINUX-TRIPLE-REPLAY-2026-11-25.md) checks the same provider and callback behavior on three CPU and runtime profiles.

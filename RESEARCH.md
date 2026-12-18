@@ -2600,6 +2600,7 @@ The entries below incorporate the completed work recorded on the main branch thr
 ### Work packages and acceptance gates
 
 - FFI-01 Define all 16 hosted target cells, declared deployment, ABI, data layout, system library and toolchain boundary. Exact cross-builds check each object and refuse all 16 wrong data models. The matrix records native, user-emulated, cross-linked and object-only scopes with SDK and execution gaps. [Hosted FFI profile matrix](research/compiler-and-translation/RT-13/RT-13-FFI-HOSTED-PROFILE-MATRIX-2026-11-25.md)
+- Reproduce six interoperability ledgers, including all 16 cross-linked hosted cells and the freestanding pilot. Eight BSD/Android ELF link comparisons show identical shared consumers when provider behavior changes under the same library name. OpenBSD defaults have separately recorded compiler and runtime dependency limits. [Hosted closure recheck](research/compiler-and-translation/RT-13/RT-13-FFI-HOSTED-CLOSURE-RECHECK.md)
 
 - Record native Linux x86-64 and QEMU Linux-user AArch64 and RV64 LP64D with exact glibc, interpreter, startup and provider identities. Physical cross-target execution remains open. [RT-13 Linux FFI triple replay](research/compiler-and-translation/RT-13/RT-13-FFI-LINUX-TRIPLE-REPLAY-2026-11-25.md)
 
