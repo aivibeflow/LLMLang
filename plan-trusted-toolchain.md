@@ -86,3 +86,7 @@ Rehearse withdrawal of a faulty candidate and restoration from the last approved
 | TT05 | planned | TT04, B4b | 016, 039, 040, 076 | Release compiler | Replay the shipping matrix | Reject stale provider evidence | - | Qualify exact artifacts |
 | TT06 | planned | TT05, B5 | 015, 031, 061, 069, 075 | Native server | Replay publication, isolation and recovery | Detect state changes on failed commit | - | Compare disk and catalog after recovery |
 | TT07 | planned | TT05, TT06 | 016, 031, 069 | Public distribution | Reproduce release and restore prior state | Reject substituted binary | - | Exercise independent promotion and withdrawal |
+
+## Related kernel research
+
+[X64 end-to-end verification research](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-END-TO-END.md) is a downstream consumer of the same exact-artifact, native VCG and independent evidence checks. A hosted compiler qualification alone cannot establish privileged kernel correctness. The kernel-specific scope and mutation gates are defined in RT-38; no existing trusted Toolchain gate is replaced.
