@@ -166,6 +166,10 @@ Report separate scores for:
 
 Do not collapse these into a single accuracy number. Report per-class/domain coverage, positive/negative balance, boundary coverage, unsupported coverage, and the number of obligations left unresolved. Preserve raw outputs and versioned benchmark runs; never overwrite prior runs when a model, prompt, contract, translator, or backend changes.
 
+## Native VCG evaluation requirement
+
+[ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md) requires native generation and solver-independent formulas. The [native VCG research protocol](NATIVE-VCG-RESEARCH.md#paired-benchmark-requirements) is a required benchmark extension: compare source-derived expected obligation coverage, direct SMT, optional Boogie/Why3 and independent semantic witnesses; independently check exact certificate/query binding. Include negative generation completeness, non-vacuity, provider/refinement, control/termination, stale cache, malformed evidence and dependency-removal cases. Report generation, solving, checker and end-to-end cost independently. Distinguish solver-only validity, independently checked evidence and conditional assumptions; no consensus on backend results replaces source correctness. This is a requirement, not a completed cohort.
+
 ## 9. Scope and non-decisions
 
 This document establishes an evaluation plan, not an accepted LLMLang architecture or language rule. It does not:
