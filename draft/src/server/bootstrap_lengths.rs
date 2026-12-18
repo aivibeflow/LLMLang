@@ -8,11 +8,142 @@ use super::{
 };
 pub(super) use llmlang_spg::canonical_ast::BOOTSTRAP_LENGTH_FIELD as LENGTH_FIELD;
 use quote::ToTokens;
+use llmlang_spg::canonical_ast::{
+    BodyType, BorrowRole, CheckedArithmetic, ConversionMode, Expression as E,
+    ScalarBody, ScalarType::{Usize, U64, U8}, Statement as S,
+};
 
 pub(super) const HEADER: &str = "29f94a3a42a2441fc0587a5fc365f719cf00c968b373dfb19b6a7ac832d636e3";
+pub(super) const SPAN: &str = "01cca030fe351f004c417ec74325ed53c2699ad6b96271bff00ef171e908f30e";
+const SPAN_HASH: &str = "2dd9973a064148e8f110bd9473b04721de3e78a963feee1ead27df1a567752bf";
 const HEADER_HASH: &str = "09487f7ca1bee673e0825e600d0f1442ed34fab0ef1f36673d50c992410b6ea3";
 const CALL_HASH: &str = "7f861cc056e508575dcc919f9042f834de9cfb71c958c39063d75045b5177548";
 const FIELD_HASH: &str = "04be7ddec148ce3928f8d9b121f36eb0a54b848060818a47c40f9d6de1661fdc";
+
+/// Compare the eight-byte little-endian span reader as emitted by the
+/// shipped framing package. Keep the original index type and lane order.
+pub(super) fn compare_span(
+    package: &Package, bootstrap: &Bootstrap, file: &syn::File,
+) -> Result<(String, String)> {
+    check_private(package, bootstrap, framing_projection::OWNER, SPAN,
+        "(fields: ByteSlice, field: U8) -> U64", 4, 0)?;
+    let name = native::source_symbol(SPAN);
+    let emitted = framing_projection::emitted(file, name.clone())?;
+    let reference = historical_span(emitted, name)?;
+    let row = &package.tables["functions"][SPAN];
+    let candidate = source_span(package, row)?;
+    let historical_hash = reference.body_hash().map_err(validation)?;
+    assert_eq!(historical_hash, SPAN_HASH, "independently encoded span reader");
+    Ok((historical_hash, candidate.body_hash().map_err(validation)?))
+}
+
+/// A changed lane must refuse the disjointness rewrite. A changed packing
+/// operation remains representable but must yield a different BodyHash.
+#[test]
+fn span_reader_keeps_lane_layout_and_packed_result() -> Result<()> {
+    use super::{native_projection::PACKAGES, Server};
+    let package = Server::load_snapshot(
+        &std::path::Path::new(PACKAGES).join(framing_projection::OWNER),
+    )?.0.package();
+    let mut row = package.tables["functions"][SPAN].clone();
+    let source = row["canonical_body"].as_str().unwrap().to_owned();
+    for (before, after) in [
+        ("<< 24", "<< 16"),
+        ("fields[base + 7]", "fields[base + 6]"),
+    ] {
+        assert!(source.contains(before));
+        row["canonical_body"] = source.replacen(before, after, 1).into();
+        assert!(source_span(&package, &row).is_err());
+    }
+    row["canonical_body"] = source.replace("<< 32", "<< 33").into();
+    assert_ne!(source_span(&package, &row)?.body_hash().map_err(validation)?, SPAN_HASH);
+    Ok(())
+}
+
+/// Reconstruct checked SPG arithmetic from the complete emitted function.
+fn historical_span(emitted: &syn::ItemFn, name: syn::Ident) -> Result<ScalarBody> {
+    let expected: syn::ItemFn = syn::parse_quote! {
+        fn #name(fields: &[u8], field: u8) -> u64 {
+            let base = (field as Usize) * 8;
+            let start = (fields[base] as Usize) | ((fields[base + 1] as Usize) << 8)
+                | ((fields[base + 2] as Usize) << 16) | ((fields[base + 3] as Usize) << 24);
+            let length = (fields[base + 4] as Usize) | ((fields[base + 5] as Usize) << 8)
+                | ((fields[base + 6] as Usize) << 16) | ((fields[base + 7] as Usize) << 24);
+            ((start as u64) << 32) | (length as u64)
+        }
+    };
+    if expected.to_token_stream().to_string() != emitted.to_token_stream().to_string() {
+        return Err(validation(format!("changed span reader emission: {}", emitted.to_token_stream())));
+    }
+    let binding = |id| E::Binding { id };
+    let word = |number: u8| E::Integer { ty: Usize, value: number.to_string() };
+    let arithmetic = |operator, left, right| E::CheckedArithmetic {
+        operator, left: Box::new(left), right: Box::new(right),
+    };
+    let widen = |source, target, operand| E::IntegerConversion {
+        source, target, mode: ConversionMode::Proof, operand: Box::new(operand),
+    };
+    let shift = |operand, count| E::WordShift { left_shift: true, operand: Box::new(operand), count };
+    let lane = |offset: u8, count| {
+        let index = if offset == 0 { binding(2) } else {
+            arithmetic(CheckedArithmetic::Add, binding(2), word(offset))
+        };
+        let byte = widen(U8, Usize, E::Index { base: Box::new(binding(0)), index: Box::new(index) });
+        if count == 0 { byte } else { shift(byte, count) }
+    };
+    // The shifted U8 lanes occupy disjoint bit ranges within 32 bits.
+    // Their OR equals checked addition in the 64-bit Usize domain.
+    let unpack = |first| (1_u8..4).fold(lane(first, 0), |acc, step| {
+        arithmetic(CheckedArithmetic::Add, acc, lane(first + step, u32::from(step) * 8))
+    });
+    Ok(ScalarBody {
+        callable_form: Default::default(), callable_kind: Default::default(),
+        parameters: vec![
+            BodyType::Sequence { element: Box::new(BodyType::Scalar(U8)), role: BorrowRole::Shared },
+            BodyType::Scalar(U8),
+        ],
+        result: BodyType::Scalar(U64),
+        statements: vec![
+            S::Let { id: 2, ty: BodyType::Scalar(Usize), initializer:
+                arithmetic(CheckedArithmetic::Multiply, widen(U8, Usize, binding(1)), word(8)) },
+            S::Let { id: 3, ty: BodyType::Scalar(Usize), initializer: unpack(0) },
+            S::Let { id: 4, ty: BodyType::Scalar(Usize), initializer: unpack(4) },
+            S::Return { value: E::BitwiseOr {
+                left: Box::new(shift(widen(Usize, U64, binding(3)), 32)),
+                right: Box::new(widen(Usize, U64, binding(4))),
+            } },
+        ],
+    })
+}
+
+/// Project the authored helper after checking the disjoint lane spelling.
+/// Only the two unpack expressions are replaced by checked addition.
+fn source_span(package: &Package, row: &serde_json::Value) -> Result<ScalarBody> {
+    use quote::quote;
+    let source = row["canonical_body"].as_str().ok_or_else(|| validation("missing span reader source"))?;
+    let mut block: syn::Block = syn::parse_str(source).map_err(validation)?;
+    let [_, syn::Stmt::Local(start), syn::Stmt::Local(length), _] = block.stmts.as_mut_slice() else {
+        return Err(validation("changed span reader statement count"));
+    };
+    for (local, lanes, sum) in [
+        (start, quote!((fields[base] as Usize) | ((fields[base + 1] as Usize) << 8)
+            | ((fields[base + 2] as Usize) << 16) | ((fields[base + 3] as Usize) << 24)),
+            syn::parse_quote!((fields[base] as Usize) + ((fields[base + 1] as Usize) << 8)
+            + ((fields[base + 2] as Usize) << 16) + ((fields[base + 3] as Usize) << 24))),
+        (length, quote!((fields[base + 4] as Usize) | ((fields[base + 5] as Usize) << 8)
+            | ((fields[base + 6] as Usize) << 16) | ((fields[base + 7] as Usize) << 24)),
+            syn::parse_quote!((fields[base + 4] as Usize) + ((fields[base + 5] as Usize) << 8)
+            + ((fields[base + 6] as Usize) << 16) + ((fields[base + 7] as Usize) << 24))),
+    ] {
+        let initializer = local.init.as_mut().ok_or_else(|| validation("missing span lane initializer"))?;
+        if initializer.diverge.is_some() || initializer.expr.to_token_stream().to_string() != lanes.to_string() {
+            return Err(validation("span reader requires four disjoint little-endian byte lanes"));
+        }
+        initializer.expr = Box::new(sum);
+    }
+    callable_source::project_with_imports(package, package.function_signature(row).map_err(validation)?,
+        &block.to_token_stream().to_string(), &Default::default())
+}
 
 pub(super) fn compare_field(
     package: &Package, bootstrap: &Bootstrap, file: &syn::File,

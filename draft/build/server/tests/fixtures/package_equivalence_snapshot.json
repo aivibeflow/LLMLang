@@ -9,13 +9,11 @@
       "status": "EQUIVALENT"
     },
     {
-      "callable_probe": {
-        "diagnostic": "callable body line 4, column 17: operator outside the callable-source fragment"
-      },
+      "body_hash": "2dd9973a064148e8f110bd9473b04721de3e78a963feee1ead27df1a567752bf",
       "impl_hash": "01cca030fe351f004c417ec74325ed53c2699ad6b96271bff00ef171e908f30e",
       "package": "packages/bootstrap_spg_framing",
-      "reason": "no admission mechanism selects the row: the signature surface (fields: ByteSlice, field: U8) -> U64 and the body \"\\n{\\n    let base = (field as Usize) * 8;\\n    let start = (fields[base] as Usize) \" stay outside the scalar and float fragments (AG-3)",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "902f6daa0af5a2e582e18e7c405000f2706256862fd2972a8c01692a30d2448e",

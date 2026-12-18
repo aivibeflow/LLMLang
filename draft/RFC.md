@@ -2435,6 +2435,16 @@ logical left shifts and bitwise OR in the existing word nodes, and
 checks the header size and both decoded lengths before returning the
 packed word. On rejection it returns U64 zero.
 
+The historical packed span helper reads eight bytes at the Usize offset
+`8 * field`. It decodes the first four bytes as the start and the
+next four as the length, both little-endian. The comparison preserves
+index computations and replaces the disjoint lane OR operations with
+checked Usize addition. Each lane is a widened byte and the sum fits
+in 32 bits. Lossless Usize-to-U64 conversions preserve both values
+before the start moves into the upper 32 bits. The comparison checks
+the complete historical emission and the exact incoming obligations.
+The slice bounds remain obligations of the callers.
+
 The bootstrap byte comparator selects its loop bound by joining two
 Usize bindings through a value-position conditional. The comparison
 preserves the order of the length test, both arms, and the byte tests

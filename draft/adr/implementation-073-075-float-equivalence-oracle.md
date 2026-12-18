@@ -296,6 +296,18 @@ obligations. The signature search matches its complete emitted function
 and the published path through the catalog caller. Its canonical witness
 keeps the width of the shared window, the comparator pin, and both
 continuing updates of the decreasing interval.
+The [packed span reader](../src/server/bootstrap_lengths.rs) reconstructs
+all four original incoming obligations and compares the entire emitted
+function. Its two groups of four U8 lanes occupy disjoint bit ranges
+after shifting. The comparison canonicalizes each OR chain as checked
+Usize addition. The sum of the lanes fits in 32 bits. It preserves the
+Usize index computations, both lossless U64 conversions and the final
+high-word placement. Repeated or misplaced lanes fail the rewrite.
+Changing the final packing shift changes BodyHash. The independent
+[encoder](../build/server/tests/bootstrap_length_reference.py)
+reproduces the reference hash. This comparison covers the helper in
+the historical Linux x86-64 closure. The callers still owe slice
+bounds and active-package verification.
 The [compiler row projector](../src/server/bootstrap_projector_equivalence.rs)
 reverses the historical emitter's call adaptations for its eight exact
 direct calls and its two stdlib vector bindings. The historical and

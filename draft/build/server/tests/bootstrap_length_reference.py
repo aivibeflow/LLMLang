@@ -1,9 +1,9 @@
-"""Independently encode the U018 header reader and the pinned field-call probe."""
+"""Independently encode the U018 header, span reader, and pinned field call."""
 
 from hashlib import sha256
 import json
 
-from bootstrap_decimal_reference import binding, cast, compare, guard, index, integer, local, logical, return_value
+from bootstrap_decimal_reference import arithmetic, binding, cast, compare, guard, index, integer, local, logical, return_value
 
 SLICE = "Sequence<U8>"
 FIELD = "d74cc35d3f9fd456f7b22395c5c273a73a082250aef8b1162da4ff2199bb75bc"
@@ -59,6 +59,29 @@ def field_call_hash():
     return fingerprint([SLICE, "usize"], "usize", return_value(call))
 
 
+def span_hash():
+    def widen(source, target, operand):
+        return dict(kind="integer_conversion", source=source, target=target, mode="proof", operand=operand)
+
+    def decode(first):
+        lanes = []
+        for lane in range(4):
+            offset = first + lane
+            position = arithmetic("add", binding(2), integer(offset)) if offset else binding(2)
+            byte = widen("u8", "usize", index(binding(0), position))
+            lanes.append(shift_left(byte, lane * 8) if lane else byte)
+        return arithmetic("add", arithmetic("add", arithmetic("add", lanes[0], lanes[1]), lanes[2]), lanes[3])
+
+    return fingerprint(
+        [SLICE, "u8"], "u64",
+        local(2, "usize", arithmetic("multiply", widen("u8", "usize", binding(1)), integer(8))),
+        local(3, "usize", decode(0)),
+        local(4, "usize", decode(4)),
+        return_value(combine(shift_left(widen("usize", "u64", binding(3)), 32), widen("usize", "u64", binding(4)))),
+    )
+
+
 if __name__ == "__main__":
     print("29f94a3a", header_hash())
+    print("01cca030", span_hash())
     print("d74cc35d call site", field_call_hash())

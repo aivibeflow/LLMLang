@@ -1439,6 +1439,12 @@ impl Lower<'_> {
                 use canonical::WordType::{U64, U8};
                 let (operand, ty) = self.expr(&cast.expr)?;
                 let to_u64 = matches!(cast.ty.as_ref(), syn::Type::Path(p) if p.path.is_ident("U64"));
+                if ty == BodyType::Scalar(ScalarType::Usize) && to_u64 {
+                    return Ok((AuthoredExpression::IntegerConversion {
+                        source: ScalarType::Usize, target: ScalarType::U64,
+                        mode: canonical::ConversionMode::Proof, operand: Box::new(operand),
+                    }, BodyType::Scalar(ScalarType::U64)));
+                }
                 let (source, target, result) = match (ty, to_u64) {
                     (BodyType::Scalar(ScalarType::U8), true) => (U8, U64, ScalarType::U64),
                     (BodyType::Scalar(ScalarType::U64), false) => (U64, U8, ScalarType::U8),
