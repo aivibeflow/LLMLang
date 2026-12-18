@@ -83,6 +83,10 @@ Start with [Research State 2026-11-19](research-management/RESEARCH-STATE-2026-1
 
 [ADR-082](../draft/adr/082-native-verification-ir-and-vcg.md) sets the target architecture; [RT-33 native VCG protocol](formal-verification/RT-33/NATIVE-VCG-RESEARCH.md) and [PLAN §2.7](../PLAN.md#27-native-verification-ir-and-certified-vcg) track open work. Existing Boogie/Why3 results remain scoped comparative evidence.
 
+## Self-hosted SAT/SMT and certified proof checking
+
+[ADR-083](../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) adds a strategic native solver and independently certified checker. [Research protocol](formal-verification/RT-33/SELF-HOSTED-SMT-RESEARCH.md) and [plan-smt.md](../plan-smt.md) track the open work.
+
 ## Formal verification assumptions and trust boundaries
 
 - [RT-36 — Formal Verification Assumptions, Trust Boundaries and Conditional Proof Management](formal-verification/RT-36/RT-36-FORMAL-VERIFICATION-ASSUMPTIONS-AND-TRUST.md) — P0 research on typed assumptions, foreign bindings, proof closure and discharge, independent evidence/status dimensions, policy-controlled admission and adversarial benchmark. [Issue #436](https://github.com/aivibeflow/LLMLang/issues/436).

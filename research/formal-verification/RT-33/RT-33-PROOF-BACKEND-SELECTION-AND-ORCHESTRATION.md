@@ -1,5 +1,7 @@
 # RT-33 — Proof Backend Selection and Verification Orchestration
 
+> [ADR-083](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) adds future native solver/checker capabilities, admitted under exactly the same versioned profile and evidence policy as external adapters. The planner must not prefer native origin over evidence strength or conceal unknown cases. See [solver research](SELF-HOSTED-SMT-RESEARCH.md).
+
 > Current decision: [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md) amends the original backend allocation below. Native typed VIR and VCG now own core obligation generation; Boogie/Why3 remain optional and legacy-transition routes. The capability planner remains responsible for selecting eligible evidence adapters. See [native VCG research](NATIVE-VCG-RESEARCH.md) for open implementation gates.
 
 **Status:** Initial verification backend policy accepted; full orchestration, adapters and evaluation remain research

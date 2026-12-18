@@ -1,5 +1,7 @@
 # RT-33 / RT-32 / RT-11 — Multi-backend integration and verification artifact cache
 
+> [ADR-083](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) adds a native solver and checker. For internal incremental solver state, bind exact assertions, assumption stack, theory and algorithm version, scope and recovery identity; replay or independently revalidate restored state. Cached proof/model admission remains separate. See [solver benchmarks](SELF-HOSTED-SMT-RESEARCH.md#required-solver-and-checker-benchmark-cohort).
+
 > [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md) establishes the native typed VIR/VCG as the core; the backend inventory below remains useful for optional adapters and historical replay. Include VIR and VCG versions, exact canonical obligation and query identities, assumption closure and evidence policy in cache admission. Compare incremental generation and checking with full recomputation; a reused solver verdict is not a checked certificate. See [native VCG research](NATIVE-VCG-RESEARCH.md).
 
 **Status:** Candidate architecture and research execution brief; no new experiment executed, no normative decision.  
