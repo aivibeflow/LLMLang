@@ -662,7 +662,7 @@ the public or caller-required precondition must imply the provided precondition,
 and every outcome allowed by the provider on that domain must meet the
 public or caller-required guarantees. Actual call arguments must meet the
 pinned required precondition. Each checked input domain must be inhabited.
-The scalar proof route uses Boogie and Z3. The server replays scalar
+The target scalar proof route uses the native VCG and direct SMT adapters. The current draft implementation uses Boogie and Z3 during migration. The server replays scalar
 counterexample candidates when supported. The revision-bound report
 relates the evidence to the exact functions and contracts. A missing or
 inconclusive proof supplies insufficient evidence for publication.
@@ -2901,6 +2901,71 @@ flowchart LR
 
 This example permits MMIO and interrupts through the selected bare-metal interfaces. It does not permit direct port I/O; a kernel that needs it must add `hw.port_io` and separately pass machine and access checks. The example kernel entry-point clause rejects a reachable stackful suspension even when it is hidden in a helper or generated cleanup. A freestanding profile separately rejects an unresolved file, clock, networking or allocator provider reached through a static initializer; a feature allowlist does not prove absence of those effects. A project that forbids heap allocation or filesystem access even when a provider exists must set an exact dependency or effect policy in addition to the allowlist. Neither check rejects a package merely because an unreachable export requires different capabilities. Checked success applies only to the exact reachable image and target. The machine still needs compatible startup, ABI, linker, interrupt/MMIO support and every other exact build requirement.
 
+### Native verification architecture
+
+LLMLang owns the versioned typed Verification IR (VIR) derived from the
+resolved SPG and its verification condition generator (VCG). Compilation
+and verification share the same language semantics, call and provider
+identities, and target profiles. VIR is a derived view, not a second
+source of truth. Generate and identify all required obligations in a
+solver-independent representation. Include source provenance, typed
+numeric and effect models, assumptions, error paths, frames, non-vacuity,
+call conformance and refinement; termination requires separate obligations.
+Unsupported semantics must not be weakened to fit a solver.
+
+The target core path (generation, direct solver/proof adapters,
+evidence admission and required CI) must not require Boogie, Why3,
+.NET or JVM, directly or transitively. External frameworks may be
+explicitly selected for research, legacy replay, specialized verification
+or differential checks, but may not define core semantics. Direct Z3 and
+cvc5 are candidates behind versioned capability interfaces.
+
+A solver result is not an independently checked proof. Check the
+certificate against the exact formula, polarity, assumptions, declarations
+and query, and establish source-to-VIR and VIR-to-query correspondence.
+Lean or another qualified independent checker may be used for supported
+evidence. Solver-only validity is admissible only under explicit
+trusted-solver policy; keep it distinguishable from checked evidence,
+conditional implications and bounded observations. A source violation
+requires witness replay or a justified refutation. Missing, unknown,
+unsupported or failed required evidence blocks admission.
+
+The long-term target is a machine-checked theorem: for a well-formed
+resolved subject in an admitted profile, complete native generation,
+source-to-VIR correspondence and validity of every generated VC under
+the declared assumptions imply the specified source property under those
+assumptions. Prove or independently validate query correspondence and
+bind the implemented VCG to the formal definition. Total correctness also
+requires termination; machine-code preservation is separate. Record TCB
+and all undischarged assumptions. Cache and invalidate by exact subject,
+provider closure, profile, assumptions, VIR/VCG versions, VC and query
+identity, tool/checker versions and policy; compare with full recomputation.
+
+```mermaid
+flowchart LR
+    S[Resolved SPG] --> V[Typed VIR]
+    V --> G[Native VCG]
+    G --> C[Canonical VCs]
+    C --> A[Solver or proof adapter]
+    A --> E[Evidence]
+    C --> K[Independent checker]
+    E --> K
+    E --> R[Policy admission]
+    K --> R
+    V -. optional .-> X[External verification framework]
+    X -. scoped evidence .-> R
+```
+
+The current Boogie/Z3 scalar route and required CI remain a legacy
+transition, not the target default. Before cutover, run matched native
+and legacy cases with independent semantic oracles, cover existing
+mandatory obligations and failure/admission cases without weakening
+evidence, validate certificate binding and cache freshness, and obtain
+independent review. Demonstrate clean required build/install/verification
+and CI without the prohibited dependencies. Move legacy tools to opt-in
+jobs only after these gates; preserve pinned historical results. After
+cutover there is no implicit fallback to managed runtimes.
+
 ### Verification routes
 
 Typed obligations retain backend-independent meaning. Select an eligible
@@ -2910,8 +2975,8 @@ to the source obligation before admitting its evidence.
 
 | Obligation | Route and scope |
 | --- | --- |
-| Preconditions, postconditions, arithmetic, and overflow | Boogie generates verification conditions from the supported sequential scalar code and its numeric model. Z3 solves them. |
-| Loop invariants, read/write frames, and termination | Extend the Boogie and Z3 route after the scalar fragment. Use declared invariants and frames where relevant, and an explicit bounded-below, strictly decreasing measure for termination. |
+| Preconditions, postconditions, arithmetic, and overflow | The native VCG generates typed conditions from supported sequential scalar code and its numeric model. A direct SMT adapter discharges them; Boogie + Z3 is the legacy comparison route. |
+| Loop invariants, read/write frames, and termination | Extend the native VCG and direct SMT route after the scalar fragment. Use declared invariants and frames where relevant, and an explicit bounded-below, strictly decreasing measure for termination. |
 | Modular calls | Check the caller using the required callee contract, and check the exact provider separately. Use Lean when the composition proof must be kernel-checked. |
 | Semantic equivalence, translation, and ordered effects | Use Lean against the reference semantics for a supported fragment. |
 | Ownership, cleanup, recursive termination, and resource bounds | Extend the Lean route as semantic and cost models become available. |
@@ -3100,7 +3165,7 @@ changes to the input layout or serialization require a distinct versioned
 domain and replay tests. An edit to the contents of a listed file simply
 changes the digest.
 
-Boogie does not consume native primitive facts as axioms. The floating
+The legacy Boogie route does not consume native primitive facts as axioms. The native VCG must preserve that trust boundary and record any explicitly modeled primitive assumptions. The floating
 proof route uses an exact registered square-root or supported floating
 source operation with one supported outcome and empty `requires` and
 `effects`. It lists the exact model digests in `primitive_assumptions`.
@@ -3909,6 +3974,7 @@ heavy stacks remain separate capabilities.
 - [ADR-077 — Pin the required contract in a callback type](adr/077-checked-callback-contract-syntax.md) — Accepted on 2026-12-10.
 - [ADR-078 — Function descriptions and caller contract derivations](adr/078-function-descriptions-and-caller-derivations.md) — Accepted on 2026-12-10.
 - [ADR-081 — Size-aware optimization policy for the LLMLang LLVM backend](adr/081-size-aware-llvm-optimization.md) — Accepted on 2026-12-15.
+- [ADR-082 — Own the Verification IR and verification condition generator](adr/082-native-verification-ir-and-vcg.md) — Accepted on 2026-12-18.
 <!-- end ADR list -->
 - [IEEE Std 754-2019](https://standards.ieee.org/ieee/754/6210/)
 - [OCP 8-bit Floating Point Specification, revision 1.1](https://www.opencompute.org/documents/ocp-8-bit-floating-point-specification-ofp8-revision-1-1-final-pdf/)
