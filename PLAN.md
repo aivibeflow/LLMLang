@@ -787,8 +787,8 @@ Research a typed, versioned object describing the task an agent is expected to p
 
 **Estimated research complexity:** **8/10** — requires a canonical semantic description, retrieval-quality benchmarks, sound compatibility checks, snapshot-consistent indexes, and safe ambiguity handling.
 
-- [ ] Replay [scoped retrieval](research/semantic-representation/RT-35/RT-35-SCOPED-RETRIEVAL-2026-11-25.md) in isolated local tenants. Compare shortlist decisions with exhaustive selection over each authorized snapshot. Include ambiguous, missing and stale candidates and record any isolation failures.
-- [ ] Measure recall, false unique selections, latency and index update costs across catalog sizes and held-out query families. Recommend quality and coverage thresholds with deployment assumptions and unresolved trade-offs.
+- [x] Replay [scoped retrieval](research/semantic-representation/RT-35/RT-35-SCOPED-RETRIEVAL-2026-11-25.md) in isolated local tenants. Compare shortlist decisions with exhaustive selection over each authorized snapshot. Include ambiguous, missing and stale candidates and record any isolation failures.
+- [x] Measure recall, false unique selections, latency and index update costs across catalog sizes and held-out query families. Recommend quality and coverage thresholds with deployment assumptions and unresolved trade-offs. The [local catalog study](research/semantic-representation/RT-35/RT-35-LOCAL-CATALOG-SCALE.md) checks three sizes, two isolated fixtures and five held-out families. Production authorization and performance thresholds remain open.
 
 **Research brief:** [RT-35 — Semantic Function Discovery and Retrieval](research/semantic-representation/RT-35/RT-35-SEMANTIC-FUNCTION-DISCOVERY-AND-RETRIEVAL.md).
 
