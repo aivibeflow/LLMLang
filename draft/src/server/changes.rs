@@ -3687,8 +3687,20 @@ mod tests {
         let leaves = [&tree["then_transfer"]["then_transfer"], &tree["then_transfer"]["else_transfer"], &tree["else_transfer"]];
         let canonical_sites = nested["dependent_buffer_forwarding"]["canonical_candidate"]["call_sites"].as_array().unwrap();
         let path_checks = nested["dependent_buffer_forwarding"]["canonical_candidate"]["path_checks"].as_array().unwrap();
+        let candidate = &nested["dependent_buffer_forwarding"]["canonical_candidate"];
+        assert_eq!(candidate["entry_loans"], json!([{
+            "buffer_parameter":0, "extent_parameter":2, "requires":"exclusive_writable_range",
+        }]));
+        let extent_checks = candidate["extent_checks"].as_array().unwrap();
         assert_eq!(canonical_sites.len(), 3);
         assert_eq!(path_checks.len(), 3);
+        assert_eq!(extent_checks.len(), 3);
+        let extent_ids: BTreeSet<_> = extent_checks.iter().map(|checks| {
+            assert_eq!(checks.as_array().unwrap().len(), 1);
+            assert_eq!(checks[0]["entry_loan_index"], 0);
+            checks[0]["query_hash"].as_str().unwrap()
+        }).collect();
+        assert_eq!(extent_ids.len(), 3);
         assert_eq!(path_checks[0]["witness"], json!({
             "kind":"satisfying_assignment", "assignments":[{"parameter":4,"value":true}],
         }));
@@ -3745,6 +3757,9 @@ mod tests {
         assert_eq!(shared["transfer"]["path_conditions"], json!([]));
         assert_eq!(shared["transfer"]["extent_obligations"], json!([{
             "callee_parameter":1, "callee_extent_parameter":0,
+            "buffer_parameter":1, "extent_parameter":0, "requires":"initialized_readable_range",
+        }]));
+        assert_eq!(shared["canonical_candidate"]["entry_loans"], json!([{
             "buffer_parameter":1, "extent_parameter":0, "requires":"initialized_readable_range",
         }]));
         let extended_signature = parse_authored_function_signature_with_constants(

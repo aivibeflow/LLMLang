@@ -1939,6 +1939,19 @@ and call-site ordinal. The checked profile covers up to 128 guards.
 The provided contract contributes no premise to the guard query.
 Extent, outcome and frame evidence still require separate checking.
 
+The comparison derives entry loan premises from the caller's exact
+signature. Each premise requires an initialized readable or an
+exclusive writable buffer range from zero up to the entry extent
+value, excluding the upper bound. The direct-return fragment preserves
+these parameter values before the call. An extent check uses the
+callee's actual buffer and count operands to identify a required
+predicate in caller positions. A separate checker accepts the
+identity rule only when an indexed entry loan requires the same
+access for the same range and operand slots. The diagnostic records
+the entry premises and an exact scoped query digest with the selected
+premise index for each extent obligation. It leaves the entry
+capabilities, provider guarantees and publication requirements open.
+
 For checked historical ABI facts, an authoring diagnostic can substitute
 the selected provider's result domain and successful-read frame at the
 caller. It records the provider's VersionHash and declared import pins.

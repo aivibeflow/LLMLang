@@ -9,7 +9,7 @@ use llmlang_spg::{
     canonical_ast::{
         decode_body, encode_body,
         dependent_call::{self, BooleanOperand, BranchCondition, CallSite, ExtentAccess, ExtentObligation},
-        dependent_call::reachability,
+        dependent_call::{extent, reachability},
         AstEnvelope, BodyType, Expression, PackageCall, PackageCallSignature,
         ScalarBody, Statement, AST_ENCODING_VERSION,
     },
@@ -79,7 +79,8 @@ pub(super) fn project_forwarding<'a>(
                 return Err(validation("dependent call obligations differ between source and decoded body"));
             }
             let body_hash = decoded.body.body_hash().map_err(validation)?;
-            let path_checks = call_sites.iter().enumerate().map(|(call_site, site)| {
+            let entry_loans = extent::entry_loans(signature).map_err(validation)?;
+            let (path_checks, extent_checks) = call_sites.iter().enumerate().map(|(call_site, site)| {
                 let scope = reachability::Scope {
                     caller_package: origin.caller_package,
                     body_hash: &body_hash,
@@ -91,9 +92,15 @@ pub(super) fn project_forwarding<'a>(
                 };
                 let evidence = reachability::construct(scope, &site.path_conditions)?;
                 reachability::check(scope, &site.path_conditions, &evidence)?;
-                Ok(evidence)
-            }).collect::<llmlang_spg::Result<Vec<_>>>().map_err(validation)?;
-            Some(ComparisonBody { body_hash, ast: decoded, call_sites, path_checks })
+                let extents = (0..site.extent_obligations.len()).map(|extent_index| {
+                    let query = extent::Query { scope, entry_loans: &entry_loans, site, extent_index };
+                    let proof = extent::construct(&query)?;
+                    extent::check(&query, &proof)?;
+                    Ok(proof)
+                }).collect::<llmlang_spg::Result<Vec<_>>>()?;
+                Ok((evidence, extents))
+            }).collect::<llmlang_spg::Result<Vec<_>>>().map_err(validation)?.into_iter().unzip();
+            Some(ComparisonBody { body_hash, ast: decoded, call_sites, path_checks, entry_loans, extent_checks })
         }
         _ => None,
     };
@@ -128,6 +135,8 @@ struct ComparisonBody {
     ast: AstEnvelope,
     call_sites: Vec<CallSite>,
     path_checks: Vec<reachability::Evidence>,
+    entry_loans: Vec<extent::EntryLoan>,
+    extent_checks: Vec<Vec<extent::Evidence>>,
 }
 
 /// Typed source projection for diagnostics. Positions refer to the caller

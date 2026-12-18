@@ -2521,6 +2521,16 @@ order, incomplete assignments, invalid contradiction indices, unknown
 witness fields and excess guards. This check covers the positive
 Boolean conjunction. Memory and provider obligations remain open.
 
+The conditional extent checker derives explicit entry loan premises
+from the exact caller signature. It checks identity of the callee's
+substituted range and access requirement with the indexed entry
+premise. The query binds the exact site, callee requirement, guards,
+argument map, premise set and selected extent. A separate bounded
+memory oracle checks readable and writable capabilities, including
+zero length and counterexamples for substituted counts and access.
+The entry capabilities remain premises. Actual memory validity,
+provider conformance and publication remain open.
+
 The remaining steps include deriving the same call sites from the resolved
 SPG in the typed Verification IR, borrow lifetimes and extent evidence,
 verified outcome and frame composition, native lowering, and cold

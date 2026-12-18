@@ -8,7 +8,34 @@ use crate::{check_forwarded_byte_buffers, invalid, ByteBufferAccess, DependentBy
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+pub mod extent;
 pub mod reachability;
+
+/// Exact subject of a comparison query. The ordinal follows the decoded
+/// body's call-site order. The contract hash identifies the subject.
+#[derive(Clone, Copy, Serialize)]
+pub struct SiteScope<'a> {
+    pub caller_package: &'a str,
+    pub body_hash: &'a str,
+    pub function_signature_hash: &'a str,
+    pub provided_contract_hash: &'a str,
+    pub arch: &'a str,
+    pub os: &'a str,
+    pub call_site: usize,
+}
+
+impl SiteScope<'_> {
+    /// Check the structural scope shared by the dependent-call queries.
+    fn validate(self) -> Result<()> {
+        for digest in [self.body_hash, self.function_signature_hash, self.provided_contract_hash] {
+            crate::check_hash(digest)?;
+        }
+        if self.caller_package.is_empty() || !crate::valid_binding_target(self.arch, self.os) {
+            return Err(invalid("invalid dependent call scope"));
+        }
+        Ok(())
+    }
+}
 
 /// A Boolean input expression in the dependent-call verification fragment.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]

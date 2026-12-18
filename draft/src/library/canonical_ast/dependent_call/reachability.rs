@@ -5,33 +5,16 @@ use std::collections::{BTreeMap, BTreeSet};
 use serde::{Deserialize, Serialize};
 
 use super::{BooleanOperand, BranchCondition};
-use crate::{check_hash, invalid, semantic_identity, valid_binding_target, Result};
+use crate::{invalid, semantic_identity, Result};
 
 const MAX_GUARDS: usize = 128;
 const DOMAIN: &str = "llmlang-dependent-path-satisfiability/v1";
 
-/// Exact subject of a comparison query. The ordinal follows the decoded
-/// body's call-site order. The provided contract identifies the subject
-/// but contributes no premises to this Boolean-only query.
-#[derive(Clone, Copy, Serialize)]
-pub struct Scope<'a> {
-    pub caller_package: &'a str,
-    pub body_hash: &'a str,
-    pub function_signature_hash: &'a str,
-    pub provided_contract_hash: &'a str,
-    pub arch: &'a str,
-    pub os: &'a str,
-    pub call_site: usize,
-}
+pub use super::SiteScope as Scope;
 
 /// Bind evidence to the exact positive conjunction and its comparison scope.
 fn query_hash(scope: Scope<'_>, guards: &[BranchCondition]) -> Result<String> {
-    for digest in [scope.body_hash, scope.function_signature_hash, scope.provided_contract_hash] {
-        check_hash(digest)?;
-    }
-    if scope.caller_package.is_empty() || !valid_binding_target(scope.arch, scope.os) {
-        return Err(invalid("invalid dependent path scope"));
-    }
+    scope.validate()?;
     if guards.len() > MAX_GUARDS {
         return Err(invalid("dependent path guard limit exceeded"));
     }

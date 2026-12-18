@@ -1301,6 +1301,41 @@ guards. Unsupported input or invalid evidence leaves the check unresolved.
 | `contradictory_literal` | `guard`, the zero-based position of a literal guard whose value differs from its expected value. |
 | `contradictory_parameter` | `first_guard` and `second_guard`, zero-based positions in strictly increasing order. Both refer to the same Boolean parameter and require opposite values. |
 
+**Conditional extent evidence.** The direct-return fragment performs
+no memory operation before reaching its call. The comparison uses the
+caller signature to state explicit entry loan premises. An entry loan
+requires an initialized readable or an exclusive writable range
+`[0, extent)` of the given buffer, where the extent is its parameter's
+entry value. A zero extent has an empty range. At the call, substitute
+the actual buffer and length operands into the callee extent
+requirement. The identity rule checks the same range and access
+predicate with the same caller slots against an indexed entry premise.
+The checker verifies actual operand positions and checks the
+substituted predicate directly. Even for a contradictory path, the
+identity rule requires the premise.
+
+| Comparison field | Type and constraints |
+| --- | --- |
+| `canonical_candidate.entry_loans` | Array derived from the exact caller prototype, strictly ordered by unique zero-based `buffer_parameter`. Each object also has a different zero-based `extent_parameter` and `requires` equal to `initialized_readable_range` or `exclusive_writable_range`. |
+| `canonical_candidate.extent_checks` | Array in call-site order. Each element is an array of `{query_hash, entry_loan_index}` objects in that site's extent-obligation order. The index selects a premise from `entry_loans`. |
+
+The lowercase SHA-256 query digest covers
+`llmlang-dependent-extent-implication/v1`, a NUL and the canonical
+JSON tuple `[scope, entry_loans, call_site, extent_index]`. The
+`scope` has the same subject fields as the guard query. The
+`call_site` entry binds its exact required interface, operands,
+path conditions and extent obligations. `extent_index` is the
+zero-based ordinal of the conclusion in that entry. The antecedent
+includes the declared entry loans and the path conditions. The rule
+does not use guard satisfiability or provider assumptions. It leaves
+the caller's entry premises open.
+
+The trust boundary includes signature and canonical-body decoding,
+validated call-site extraction, query identity and the extent checker.
+Actual memory validity, aliasing between distinct entry capabilities,
+provider conformance, outcomes and effects still require their own
+evidence. This conditional check leaves the FUNCTIONS gate in force.
+
 **Forwarded transfer premises.** The authoring diagnostic projects an
 already checked historical ABI premise into the caller's parameter space
 for each returning call. The selected provider must have the exact
