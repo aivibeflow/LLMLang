@@ -15,6 +15,7 @@
 - [Current claim checks](../RT-00/RT-00-CLAIM-DELTA-2026-12-18.md) · RT-08, RT-35 and the RT-13 browser proposal.
 - [24-document technical audit](../RT-00/RT-00-QUEUE-TECHNICAL-AUDIT-2026-12-18.md) · archived identities, per-item gates and replay receipts.
 - [Eight-claim technical audit](../RT-00/RT-00-HANDOFF-TECHNICAL-AUDIT-2026-12-18.md) · proof, proposal, experimental and provenance boundaries.
+- [Evidence labels and warning limits](../RT-00/RT-00-QUALITY-LABELS-AND-WARNINGS-2026-12-18.md) · false alarms, missed reproduction differences and exact claim transfer.
 
 ## Related evidence and topics
 
