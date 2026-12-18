@@ -4,6 +4,8 @@
 
 This direction groups related research studies without changing their RT identifiers, research status, or accepted decisions.
 
+- [RT-33 Why3 and Boogie scalar batches](RT-33/RT-33-WHY3-BOOGIE-BATCH-2026-12-02.md) compares the pinned standalone command-line routes and their solver launches.
+
 ## Browse by topic
 
 - [Formal semantics and program verification](program-semantics-and-verification/README.md) · RT-07, RT-32
