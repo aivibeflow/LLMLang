@@ -695,6 +695,16 @@ pub(super) struct ByteTransferPremise {
     pub successful_read_prefix: bool,
     pub syscall_contract_hash: String,
     pub primitive_contract_hash: String,
+    pub primitive_call: PrimitiveCallEvidence,
+}
+
+/// The primitive dependency selected for this provider's byte-count body.
+#[derive(Deserialize, Serialize)]
+pub(super) struct PrimitiveCallEvidence {
+    pub callee_impl_hash: String,
+    pub caller_required_contract_hash: String,
+    pub obligation_hash: String,
+    pub verification_context_hash: String,
 }
 
 /// Resolve the selected wrapper's own ABI premise for diagnostics. Imported
@@ -721,9 +731,15 @@ pub(super) fn selected_transfer_premise(
         &provider.name, &package, &provider.tables["functions"][implementation], &bindings,
     )?;
     let calls = BTreeMap::from([(implementation.to_owned(), resolved_calls)]);
-    package.tables.insert("verification_obligations".into(), super::obligations::rows(
-        &package, &calls,
-    )?);
+    let expected = super::obligations::rows(&package, &calls)?;
+    let stored = provider.tables["verification_obligations"].iter()
+        .filter(|(_, row)| row["kind"] == "call_compatibility" && row["caller_impl_hash"] == implementation)
+        .map(|(key, row)| (key.clone(), row.clone()))
+        .collect();
+    if expected != stored {
+        return Err(validation("selected transfer call obligations differ from the provider snapshot"));
+    }
+    package.tables.insert("verification_obligations".into(), stored);
     let callees = calls[implementation].iter().map(|call| call.callee_impl_hash.as_str()).collect::<Vec<_>>();
     let reachable = std::iter::once(implementation).chain(callees.iter().copied()).collect();
     let edges = BTreeMap::from([(implementation, callees)]);
@@ -1206,6 +1222,13 @@ impl Boundaries<'_> {
         let position = |name: &str| parameters.iter()
             .position(|parameter| parameter["name"] == name)
             .ok_or_else(|| validation(format!("missing byte-transfer parameter {name}")));
+        // Boundary resolution already checked the single outgoing call and
+        // its primitive assumption for this byte-count model.
+        let mut outgoing = package.tables["verification_obligations"].values()
+            .filter(|row| row["kind"] == "call_compatibility" && row["caller_impl_hash"] == implementation);
+        let (Some(call), None) = (outgoing.next(), outgoing.next()) else {
+            return Err(validation("resolved byte transfer requires one primitive call"));
+        };
         Ok(Some(ByteTransferPremise {
             buffer_parameter: position(&buffer_parameter)?,
             count_parameter: position(&count_parameter)?,
@@ -1215,6 +1238,7 @@ impl Boundaries<'_> {
             syscall_contract_hash: model.assumption_hash.clone(),
             primitive_contract_hash: row["primitive_contract_hash"].as_str()
                 .ok_or_else(|| validation("missing transfer primitive assumption"))?.into(),
+            primitive_call: serde_json::from_value(call.clone())?,
         }))
     }
 

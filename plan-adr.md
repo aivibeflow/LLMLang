@@ -2464,6 +2464,16 @@ short success and errno, checks the cap and preserved suffix and rejects
 a mismapped extent, wrong access or ambiguous loan. These diagnostics
 leave the unified catalog, caller proof and composition gates open.
 
+The selected boundary rederives the wrapper's call obligations using the
+provider's dependency closure. It compares the complete outgoing
+compatibility rows with the retained provider SPG before attributing any
+byte-count premise. The report includes the matched primitive
+implementation, required contract, obligation and context identities.
+The cold import test pins the historical read and write rows and checks
+refusal after removing, adding or changing a stored call obligation.
+These rows establish dependency correspondence. The ABI premise remains
+conditional.
+
 The remaining steps include deriving the same call sites from the resolved
 SPG in the typed Verification IR, borrow lifetimes and extent evidence,
 verified outcome and frame composition, native lowering, and cold

@@ -1894,8 +1894,13 @@ provider and Linux assumptions recorded.
 
 For checked historical ABI facts, an authoring diagnostic can substitute
 the selected provider's result domain and successful-read frame at the
-caller. The diagnostic requires exactly one forwarded loan for the
-provider's buffer and uses the caller's mapped extent. Success ranges
+caller. First resolve the wrapper's outgoing calls in its exact provider
+closure. The derived compatibility rows must equal those retained in
+the provider's SPG. A byte-count premise identifies the primitive
+implementation, required contract, obligation and verification context
+from its single matching row. The diagnostic requires exactly one
+forwarded loan for the provider's buffer and uses the caller's mapped
+extent. Success ranges
 from zero through the smaller of the extent and the registered cap.
 Linux errors occupy the separate inclusive interval `[-4095, -1]`.
 For a successful read each in-bounds byte at or beyond the result is

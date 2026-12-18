@@ -8636,16 +8636,52 @@ mod tests {
             if name == "syscalls" {
                 let provider = &server.state.snapshots[imported["snapshot_id"].as_str().unwrap()];
                 let catalog = Server::native_catalog(provider).unwrap();
-                let (_, read) = catalog["syscalls.read"]
-                    .select(native::LINUX_X86_64, &provider.tables["functions"]).unwrap();
-                let premise = syscall_contracts::selected_transfer_premise(
-                    &server, provider, read, native::LINUX_X86_64,
-                ).unwrap().unwrap();
-                assert!(premise.successful_read_prefix);
-                assert_eq!((premise.buffer_parameter, premise.count_parameter), (1, 2));
-                assert!(syscall_contracts::selected_transfer_premise(
-                    &server, provider, read, native::MACOS_AARCH64,
-                ).unwrap().is_none());
+                for (interface, obligation, read) in [
+                    ("syscalls.read", "4f9e96aa6aea003f336036ff54fa34668309ef93f321eaf5f0dc8ef150430433", true),
+                    ("syscalls.write", "b0f0256c90fc90ac9cba5a5c457bdaa3c2bd7b4bd3e3bdc7466587d693bd3dca", false),
+                ] {
+                    let (_, wrapper) = catalog[interface]
+                        .select(native::LINUX_X86_64, &provider.tables["functions"]).unwrap();
+                    let premise = |provider: &Program| syscall_contracts::selected_transfer_premise(
+                        &server, provider, wrapper, native::LINUX_X86_64,
+                    );
+                    let checked = premise(provider).unwrap().unwrap();
+                    assert_eq!(checked.successful_read_prefix, read);
+                    assert_eq!((checked.buffer_parameter, checked.count_parameter), (1, 2));
+                    assert_eq!(checked.primitive_call.obligation_hash, obligation);
+                    assert_eq!(
+                        checked.primitive_call.verification_context_hash,
+                        "63a42a220eb38ffe778cc72927143746e8cd00d6f8294c0e28ac8ab8c599552b",
+                    );
+                    assert_eq!(
+                        checked.primitive_call.callee_impl_hash,
+                        "19658493cb4c10f2de01323bd32426b74f36e3e869b080e9de3f50b26b3fded7",
+                    );
+                    assert_eq!(
+                        checked.primitive_call.caller_required_contract_hash,
+                        "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                    );
+                    assert!(syscall_contracts::selected_transfer_premise(
+                        &server, provider, wrapper, native::MACOS_AARCH64,
+                    ).unwrap().is_none());
+                    for field in ["verification_context_hash", "callee_impl_hash", "caller_required_contract_hash"] {
+                        let mut changed = provider.clone();
+                        changed.tables.get_mut("verification_obligations").unwrap()
+                            .get_mut(obligation).unwrap()[field] = json!("00".repeat(32));
+                        let Err(error) = premise(&changed) else { panic!("accepted changed {field}") };
+                        assert!(error.message.contains("differ from the provider snapshot"), "{error}");
+                    }
+                    let mut changed = provider.clone();
+                    let rows = changed.tables.get_mut("verification_obligations").unwrap();
+                    let original = rows.remove(obligation).unwrap();
+                    let Err(error) = premise(&changed) else { panic!("accepted absent obligation") };
+                    assert!(error.message.contains("differ from the provider snapshot"), "{error}");
+                    let rows = changed.tables.get_mut("verification_obligations").unwrap();
+                    rows.insert(obligation.into(), original.clone());
+                    rows.insert("00".repeat(32), original);
+                    let Err(error) = premise(&changed) else { panic!("accepted an extra obligation") };
+                    assert!(error.message.contains("differ from the provider snapshot"), "{error}");
+                }
             }
         }
     }
