@@ -1467,22 +1467,19 @@ pub(super) fn pinned_package_requirement(
 fn project_unified_byte_transfer(
     package: &Package,
     parsed: &llmlang_spg::FunctionSignature,
-    source: &str,
+    tail: &llmlang_spg::canonical_ast::syscall_adapter::SyscallTail,
     target: native::Target<'_>,
 ) -> Result<llmlang_spg::named_function_text::NamedFunctionText> {
-    use llmlang_spg::canonical_ast::syscall_adapter::SyscallTail;
-
     if target != ("x86_64", "linux") {
         return Err(invalid("dependent read/write requires Linux x86-64 scope"));
     }
-    let tail: SyscallTail = syn::parse_str(source).map_err(crate::validation)?;
     tail.check_byte_transfer_signature(&parsed.typed).map_err(crate::validation)?;
     let reference = pinned_package_requirement(package, "builtin", "builtin.syscall")?;
     llmlang_spg::resolve_function_signature(
         &package.manifest, &reference.function_signature_hash, llmlang_spg::primitive::SYSCALL_I64_SIGNATURE,
     ).map_err(|_| invalid("dependent read/write requires the exact registered builtin.syscall signature"))?;
     llmlang_spg::named_function_text::NamedFunctionText::from_syscall_adapter(
-        &tail, &parsed.typed, reference,
+        tail, &parsed.typed, reference,
     ).map_err(crate::validation)
 }
 
@@ -1530,14 +1527,20 @@ fn put_unified_function(
         };
         return stage_unified_function(package, parsed, ast, provided, (arch, os), named_text);
     }
-    if parsed.typed["parameters"].as_array().is_some_and(|parameters| {
-        parameters.iter().any(|parameter| parameter["type"].as_str().is_some_and(|ty| {
-            ty.starts_with("ReadBuffer<") || ty.starts_with("WriteBuffer<")
-        }))
-    }) {
-        let text = project_unified_byte_transfer(package, parsed, source, (arch, os))?;
-        let ast = text.syscall_adapter_body().map_err(crate::validation)?;
-        return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text));
+    if !parsed.dependent_byte_buffers().map_err(crate::validation)?.is_empty() {
+        use llmlang_spg::canonical_ast::syscall_adapter::SyscallTail;
+
+        if let Ok(tail) = syn::parse_str::<SyscallTail>(source) {
+            if tail.main == "builtin::syscall" {
+                let text = project_unified_byte_transfer(package, parsed, &tail, (arch, os))?;
+                let ast = text.syscall_adapter_body().map_err(crate::validation)?;
+                return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text));
+            }
+        }
+        super::dependent_buffer_source::check_forwarding(package, parsed, source)?;
+        return Err(crate::validation(
+            "ordinary dependent byte-buffer calls require checked extent, outcome and frame evidence",
+        ));
     }
     if llmlang_spg::named_function_text::vector_clone_parameter(&parsed.typed).is_some() {
         if (arch, os) != native::LINUX_X86_64 {
@@ -3570,6 +3573,61 @@ mod tests {
             operation["version"] = json!(version);
         }
         operation
+    }
+
+    #[test]
+    fn ordinary_dependent_calls_check_exact_prototypes_and_each_branch_before_refusing_publication() {
+        let mut package = unified_package();
+        let mut selection = Selection::default();
+        let retained = apply("test", &mut package, &mut selection, json!([
+            import_op("org.io", "native_package", Some(&"ab".repeat(32))),
+            {"op":"put_contract","id":"public","rules":[]},
+            {"op":"put_interface","id":"first","name":"org.io.first",
+             "signature":"(count: USize, dst: WriteBuffer<count>, fd: U32) -> I64",
+             "public_contract":{"local":"public"}},
+            {"op":"put_interface","id":"second","name":"org.io.second",
+             "signature":"(fd: U32, dst: WriteBuffer<limit>, limit: USize) -> I64",
+             "public_contract":{"local":"public"}},
+            {"op":"put_interface","id":"shared","name":"org.io.shared",
+             "signature":"(count: USize, src: ReadBuffer<count>, fd: U32) -> I64",
+             "public_contract":{"local":"public"}}
+        ]), |_| Ok(Vec::new())).unwrap();
+        let expect_refusal = |mut candidate: Package, source: &str, diagnostic: &str| {
+            let before = candidate.clone();
+            let error = apply("test", &mut candidate, &mut selection.clone(), json!([
+                {"op":"put_function","id":"forward",
+                 "signature":"(data: WriteBuffer<size>, fd: U32, size: USize, other: USize, choose: Bool) -> I64",
+                 "canonical_body":source,"arch":"x86_64","os":"linux",
+                 "provided_contract":retained.identities["public"]}
+            ]), |_| Ok(Vec::new())).unwrap_err();
+            assert!(error.message.contains(diagnostic), "{}", error.message);
+            assert_eq!(candidate, before);
+        };
+        for (source, diagnostic) in [
+            ("{ org::io::first(size, data, fd) }", "checked extent, outcome and frame evidence"),
+            ("{ if choose { org::io::first(size, data, fd) } else { org::io::second(fd, data, size) } }",
+             "checked extent, outcome and frame evidence"),
+            ("{ if true { org::io::first(size, data, fd) } else { org::io::second(fd, data, other) } }",
+             "access or length operand differs"),
+            ("{ org::io::first(other, data, fd) }", "access or length operand differs"),
+            ("{ org::io::shared(size, data, fd) }", "access or length operand differs"),
+            ("{ org::io::first(size, data, other) }", "matching direct argument types"),
+            ("{ org::io::first(size + other, data, fd) }", "direct forwarding evidence"),
+            ("{ let size = other; org::io::first(size, data, fd) }", "one tail expression per block"),
+            ("{ org::io::unknown(size, data, fd) }", "missing qualified package interface"),
+        ] {
+            expect_refusal(package.clone(), source, diagnostic);
+        }
+        let mut unpinned = package.clone();
+        unpinned.tables.get_mut("imports").unwrap().get_mut("org.io:native_package").unwrap()
+            .as_object_mut().unwrap().remove("version");
+        expect_refusal(unpinned, "{ org::io::first(size, data, fd) }", "exact org.io version pin");
+
+        let prototype = package.tables["interfaces"][&retained.identities["first"]]
+            ["function_signature_hash"].as_str().unwrap().to_owned();
+        package.tables.get_mut("function_signatures").unwrap().get_mut(&prototype).unwrap()
+            ["function_signature_content"] = json!("() -> Bool");
+        expect_refusal(package, "{ org::io::first(size, data, fd) }", "function signature hash mismatch");
     }
 
     /// All five ADR-073 import types author through one change set and land

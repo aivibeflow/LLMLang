@@ -2336,9 +2336,20 @@ parameters, permuted caller and callee slots, incorrect count operands
 and access mismatches. It refuses a repeated exclusive loan and permits
 repeated forwarding of a shared initialized buffer.
 
-The remaining steps are ordinary-body call-site projection, borrow
-lifetimes and extent evidence, verified outcome and frame composition,
-native lowering, and cold artifact replay. Require short read with
+The [ordinary-source checker](draft/src/server/dependent_buffer_source.rs)
+derives caller parameter slots and callee loan requirements for direct
+qualified tail calls and both arms of a returning Boolean branch. It
+resolves the exact retained interface, contract and signature under a
+native package version pin. The checker admits only direct parameter
+operands, with no local rebinding or mutation in this subset. Authoring
+tests cover permuted operands, differing parameter names, wrong count and
+access, an invalid operand in an unselected arm, missing pins and stale
+prototype rows. Calls that pass these checks still refuse publication
+while the extent and effect evidence is missing.
+
+The remaining steps include retaining the checked call sites in typed
+Verification IR, borrow lifetimes and extent evidence, verified outcome
+and frame composition, native lowering, and cold artifact replay. Require short read with
 untouched suffix, EOF, errno, refusal of success 9 for count 8 and a write
 beyond the returned prefix. Check rejection when the selected provider,
 its prototype, the operand mapping or the catalog facts differ.

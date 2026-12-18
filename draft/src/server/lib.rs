@@ -124,6 +124,7 @@ mod scalar_replay;
 mod scalar_source;
 mod sequence_proof;
 mod unified_source;
+mod dependent_buffer_source;
 mod unit_simd_store;
 mod unified_native;
 mod unified_resolution;
