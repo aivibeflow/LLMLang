@@ -96,6 +96,8 @@ Prototype role-review counts are not reconciled: the inventory aggregate says 24
 
 **24-document queue (2026-12-18):** The [technical audit](research/research-management/RT-00/RT-00-QUEUE-TECHNICAL-AUDIT-2026-12-18.md) verifies the original 24 blobs, records Q1–Q5 for each scoped claim, and preserves targeted archived replays and independent calculations. Human review fields retain their historical state.
 
+**Eight-claim handoff (2026-12-18):** The [technical review](research/research-management/RT-00/RT-00-HANDOFF-TECHNICAL-AUDIT-2026-12-18.md) records independent fixture/source checks for all eight claim boundaries, with fresh evidence for the finite JSON, scheduler and clean-merge counterexamples. The historical human handoff remains pending.
+
 **Recent claim checks (2026-12-18):** The [three-report audit](research/research-management/RT-00/RT-00-CLAIM-DELTA-2026-12-18.md) reproduces T04 helper reachability and RT-35 cutoff outcomes, records a Python-version difference in the RT-35 receipt, and checks the browser proposal's JavaScript number example without claiming target implementation evidence.
 
 **Research output (2026-11-20):** [Research Quality and Decision Rules](research/research-management/RESEARCH-QUALITY-AND-DECISION-RULES-2026-11-20.md) proposes a claim-level evidence vocabulary, report structure, traceability fields, and five review gates. This is a partial result; conventions are not yet accepted and existing artifacts have not been fully audited.
