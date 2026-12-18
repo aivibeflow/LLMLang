@@ -29,6 +29,7 @@ This direction groups related research studies without changing their RT identif
 
 ## Recent bounded rechecks
 
+- [RT-25 macOS concurrent allocator replay](RT-25/RT-25-DARWIN-CONCURRENT-REPLAY-2026-12-18.md) runs the packet ownership fixture with Darwin's system provider.
 - [Thread publication and join](pthread-publication/README.md) models handle ownership, result visibility and competing join callers. See the [model and replay files](pthread-publication/).
 - [RT-37 cross-MCU pilot](RT-37/RT-37-CROSS-MCU-GPIO-TIMER-UART-2026-11-25.md) checks separate STM32 and ESP32 firmware paths against one independent C trace.
 - [RT-37 MCU target manifests](RT-37/RT-37-MCU-TARGET-MANIFESTS-2026-11-25.md) pins STM32F103, STM32F407 and ESP32 research profiles and checks their ABI objects.
