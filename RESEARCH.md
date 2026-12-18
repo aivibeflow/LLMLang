@@ -738,6 +738,8 @@ The [balanced recursion pilot](research/formal-verification/RT-34/RT-34-MERGE-RE
 
 ### 7.1 Performance and scalability
 
+- [Allocator host and link replay](research/runtime-and-systems/RT-25/RT-25-ALLOCATOR-HOST-LINK-REPLAY.md) reproduces 100 exact Linux transfer outcomes and verifies static archive ownership on three link configurations using mimalloc 3.7.2. The scoped replay compares the five Linux library builds and links the independent macOS result.
+
 - [Four-language T04 build comparison](research/language-design/RT-01/RT-01-MATCHED-SCALAR-BUILDS.md) checks 26,887,056 native ABI calls across LLMLang, Rust, C++ and Go for two rate configurations. It retains per-phase build cost, artifact sizes and call-loop timings. Project migrations and incremental builds remain open.
 
 - The first graph-shaped Rust workload compares glibc and jemalloc on one pinned configuration. [Allocator benchmark](research/runtime-and-systems/RT-25/RT-25-DEPENDENCY-GRAPH-ALLOCATOR-BENCHMARK.md)
@@ -768,6 +770,8 @@ The [balanced recursion pilot](research/formal-verification/RT-34/RT-34-MERGE-RE
 
 **Existing evidence:** requirement evolution and semantic impact scenarios 18–19; Git semantic merge research.
 ### 7.4 Security, trust, and reproducibility
+
+- [Signed publication ledger](research/security/RT-16/RT-16-SIGNED-PUBLICATION-LEDGER.md) compares eight local scenarios across signature, exact authority and witnessed membership. Reopening after an interrupted append preserves the original head, and stale or wrong-role checkpoints cannot authorize release.
 
 - A native cross-store experiment separates stale grant admission, scope-aware serialization and external-effect recovery. In a 45-case matrix the SQLite writer gate has no stale rename, while a process stop after rename leaves a file without a receipt under every tested policy. General external and issuer guarantees remain open. [External-effect revocation](research/language-design/RT-04/RT-04-EXTERNAL-EFFECT-REVOCATION-2026-11-25.md)
 
