@@ -3,6 +3,31 @@
 **Status:** Working research-management document; not a language specification or an architecture decision  
 **Updated:** 2026-11-23
 
+## Evidence updates for the active research plan
+
+| Topics | Scoped evidence |
+| --- | --- |
+| RT-03, RT-04, RT-16 and RT-19 | The shared publication gate binds ordered observations, exact provider and current selection across four finite semantic profiles. [Report](planning-and-synthesis/PROFILE-PUBLICATION-COMPATIBILITY-AUDIT.md) |
+| RT-16 and RT-19 | Signed publication controls distinguish exact subject, current issuer authority and witnessed membership in an isolated ledger. [Report](../security/RT-16/RT-16-SIGNED-PUBLICATION-LEDGER.md) |
+| RT-19, RT-22, RT-23 and RT-24 | Separate Git clients rehearse exact approval, refusal and recovery after updating a local head. [Report](../toolchain-and-collaboration/RT-24/RT-24-ISOLATED-COLLABORATION-REPLAY.md) |
+| RT-05 and RT-15 | Unison's executed rename and replacement cases preserve namespace-independent term identity and distinguish a symmetric recursive component that fails ordering. [Report](../toolchain-and-collaboration/RT-15/RT-15-UNISON-IDENTITY-REPLAY.md) |
+| RT-05 and RT-24 | Common Git histories separate mutable names, immutable values, managed scopes and explicitly approved lineage. [Report](../toolchain-and-collaboration/RT-24/RT-24-COMMON-IDENTITY-HISTORIES.md) |
+| RT-06 and RT-11 | Full and primed Toolchain checks agree across exact guarded edits and reject an invalid provider while reusing unchanged proof inputs. [Report](../toolchain-and-collaboration/RT-11/RT-11-TOOLCHAIN-INVALIDATION.md) |
+| RT-05, RT-12 and RT-16 | Independent encoders reproduce package distribution identities, while exact target scope and current roles determine admissibility. [Report](../packages-and-ecosystem/RT-12/RT-12-DISTRIBUTION-ENVELOPE-REPLAY.md) |
+| RT-12 and RT-27 | The same public snapshot contract produces identical stored archives from a persistent and an in-memory provider at three sizes. [Report](../packages-and-ecosystem/RT-12/RT-12-PUBLIC-SNAPSHOT-SCALE.md) |
+| RT-02, RT-07 and RT-33 | The corpus closes scoped composition laws for finance and typed pipe histories under the exact modeled premises. [Report](../formal-verification/CONTRACT-FORMALIZATION-CORPUS/COMPOSITION-QUALIFICATION.md) |
+| RT-07, RT-33 and RT-36 | Valid and malformed certificate replays preserve the gap between a checked verdict and archived native proof premises. [Report](../formal-verification/RT-07/RT-07-CERTIFICATE-TRUST-REPLAY.md) |
+| RT-09 and RT-13 | The LLVM AOT and ORC modes preserve the same finite integer and ordered-effect observations. [Report](../compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md) |
+| RT-01, RT-10 and RT-25 | Dynamic allocator and executable-linked probes preserve the checked owner/release boundary under separate host and link conditions. [Report](../runtime-and-systems/RT-25/RT-25-ALLOCATOR-HOST-LINK-REPLAY.md) |
+| RT-01 and RT-08 | The common native T04 contract and value harness compares four build paths and both exact rate versions. [Report](../language-design/RT-01/RT-01-MATCHED-SCALAR-BUILDS.md) |
+| RT-01, RT-16 and RT-19 | Clean authoring, native review and staged rollback exercise a scoped Toolchain workflow. [Report](../language-design/RT-01/RT-01-CLEAN-WORKFLOW-AND-ROLLBACK.md) |
+| RT-02 and RT-31 | The bounded CNL mutation matrix separates parser fidelity, independent scenario checks and exact packet revision. [Report](../formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md) |
+| RT-14 and RT-19 | Exact context and completion receipts distinguish old authorization and current task scopes across pinned Git sources. [Report](../toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md) |
+| RT-16 and RT-31 | A checked omission marker preserves unknown attribution under capture limits, with independently measured retention boundaries. [Report](../language-design/RT-31/RT-31-ATTRIBUTION-CAPTURE-LIMITS.md) |
+| RT-01, RT-19 and RT-31 | The real grammar matcher and independent Toolchain controls separate output shape, revision authority and verification. [Report](../language-design/RT-01/RT-01-XGRAMMAR-SCALAR-REPLAY.md) |
+
+The directed register below links these findings to the affected evidence boundaries. Several integrated comparisons still use narrowed profiles.
+
 The bounded cross-aspect synthesis connects RT-03/04, RT-05/07/08/11/13/16/19 with exact provider binding, ordered observations, current authority and publication preconditions. The cross-product and independent constraint relation preserve scope and withheld cases. [Integrated candidate enumeration](planning-and-synthesis/INTEGRATED-SOURCE-PUBLICATION-CANDIDATES-2026-11-25.md)
 
 The integrated comparison audit aligns core semantic alternatives with common runtime, identity, verification, authority and adoption requirements. [Candidate comparison evidence](planning-and-synthesis/CANDIDATE-COMPARISON-2026-11-25.md)
