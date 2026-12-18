@@ -2,6 +2,7 @@
   "generator": "every_shipped_row_has_an_explicit_equivalence_classification",
   "rows": [
     {
+      "body_hash": "0c94b68a0b855537882f925f18937011df36f624da91b667c9f219a29a0f906b",
       "impl_hash": "00bc4640f1dd9fccd2440d7d7896606d5b505c82aed5d0cd376eea6493dbc5e8",
       "package": "packages/libm",
       "reason": "",
@@ -17,12 +18,14 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "902f6daa0af5a2e582e18e7c405000f2706256862fd2972a8c01692a30d2448e",
       "impl_hash": "0359c02f8a363cc62af11bbd830ccee23a038b8b6600295ad82673e16ef1127c",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "cf072a6ef3de9100e93c52a8c8ec25540edea90658ec3d49f98ad0525c0f1d2b",
       "impl_hash": "03d2d50e9d78209f09e5e87464fbcecb482b7d0b650cfacf303681673c2befa2",
       "package": "packages/syscalls",
       "reason": "",
@@ -35,12 +38,14 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "329234ef9632912ecea8337c9bc849207e718caa25cd1af565d55ccec1b4a9d8",
       "impl_hash": "03fffc354655a03f394b8c03e3baad77bebb46d55783b08dc4e10820b3ac9cf6",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "ae1c05b271966fa0e569619332b9a6b29347786aa9a2e2dbb04e9c40afb06844",
       "impl_hash": "055bda6d9adbab632e300b77ae97431ef2f427090d0fc00325860b4474777704",
       "package": "packages/syscalls",
       "reason": "",
@@ -53,18 +58,21 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "79c92e830622b81ede9539f809f2ebee28202d5d60645828a52bdbd4dd05d1d7",
       "impl_hash": "0604719ac7407d4902022621c169a2cfe22d5422a9fd28dfda4ce5b9c8e2ec74",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "5de8412bd81a00a3462439470e2a7210e85d4c4546693184589e8188e25f2f0b",
       "impl_hash": "070e89208dccb337fd2b880264ddc976775969027a19a4d51876ae9a7d7053b2",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "2bb1cb4afb1191d7eb45704634cfd68d2902a41b4b096012b2c4b898edff41a6",
       "impl_hash": "0756e862e9a37b17a7c71094d5c7d71418faa34c8c61fe7945f4c12868631418",
       "package": "packages/libm",
       "reason": "",
@@ -77,6 +85,7 @@
       "status": "UNSUPPORTED_BY_OLD_FRONTEND"
     },
     {
+      "body_hash": "10ff8d2d79142c692e0ba876d65f1df03c06b1ffaf5f3b9d3ad7be488e128f16",
       "impl_hash": "07ee89ce75ff536ea73fff508edd3e8030fd5c0043c3b529df533ea5eca9e4f2",
       "package": "packages/syscalls",
       "reason": "",
@@ -92,36 +101,42 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "86adecff5f610276da04466eaf22078b8f1875c18c7cb6d78c13f5765a84f6f1",
       "impl_hash": "085a1793fa2717c966d61d87b2153ed7412b939cb63a207300c7a4d130b990cd",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "aa22d461dceec037aeedde965c68b42fc89b48e8926e91f132fe2a8b31e0c58b",
       "impl_hash": "089264b117d46e52d64ecaea865c3bd336d29286dfdbd85d58999c4c8d0db26b",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "2c6caa7d2d2ab98044531ee7aa908f05913aa1e0b8500f34f501eb885209b0ea",
       "impl_hash": "08d2131c70f04f48ae20b6e63e3b889e979312b764668db6dd4b04d5d64b6036",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "a6109e9941dda743c819f4e23548f8726821153262ff427e46575b156cfcbe00",
       "impl_hash": "09142780503d94654cc4e200819157a570a23e9fc3a42b84e816c71699bfd5ec",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "46c23112ad74d7dd891b0bc35c70ac74eccd172ee45c995d77d26c63a029742d",
       "impl_hash": "0931c7d02d01db84ef3e8e354afcb46d3b1cc9d13b015bcfddb8f70aeb4246da",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "e2c3013b442461bb6ef077a04b4f08656148f6d50114b98fdc903f9cfb805bb3",
       "impl_hash": "0946333205b23a3f95bd1c4d0b19bbf4b7b3767e18b1df6220bd37064d409dc9",
       "package": "packages/syscalls",
       "reason": "",
@@ -134,30 +149,35 @@
       "status": "DECLARATION"
     },
     {
+      "body_hash": "e9b26e755548fe8004ce5f2ab3ef9fe45c47e3dbe9c0ff687e31683450d745b7",
       "impl_hash": "0b04f60fef313af9a9e12450b18010a1f57b4f2a94b561bc5f73123dacae4b44",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "1e5b66619183653dafe8cca066b1dc4b73eb59b82e5ceb92ce5ca2d0b58ce480",
       "impl_hash": "0beab44e4124afd0fcee2b2564e524b36d7ba53fd07d375297111050af6c672b",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "deb87eb0eba5f2768d7d703e52b19797c4455100af3a70156b8bfb1cf2b3b0f4",
       "impl_hash": "0c1145040067f65a9c6cf803f2ec35daff13071fb00f2d61a91938e225486ed0",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "9844a5927f307d4a317a7249fcf4abc716a57d8a42ffd1a33d8327e2da509efc",
       "impl_hash": "0c76e47dac802a3464121a487ea13e00144d3c4e1c11fb62eaff8b01fa61a114",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "876e6f8af5f58dcc320fb55e23ad78112f6ac4420d9a9e5084cb066abb986444",
       "impl_hash": "0cbed18024e9f41454aabf284274f1b0f049bf9cba1139bf308f35be95b5a87e",
       "package": "packages/syscalls",
       "reason": "",
@@ -176,18 +196,21 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "d5bc985fe26e8abccb954ef477f999aee3a3f4605eb9b63fc5f6609af6cc648b",
       "impl_hash": "0eadcd7c35d878123930235bec7aa826f4a78545ca0f4c409ab1f0a74e8e006d",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "6e71e8098101a7e7d63b8cd15bda765218b0a88a28a31b7fdc065d1842a7fa76",
       "impl_hash": "0f200c5c69b858b64a595d9f4f6ced558336d4105ca5209d2d5f1dc983bb6852",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "6dec79c355349146c4145bcefc83e65e4bf2177fb6c38ee584175fbfcf29b227",
       "impl_hash": "0f467c51513bf4048e65f9486d336700bf5cf49ad382b6788d6c016a55cbbff1",
       "package": "packages/stdlib",
       "reason": "",
@@ -212,60 +235,70 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "61ff77d946d7e740501288a23ea634be7feffa90ab241dd30cac1269a030c66d",
       "impl_hash": "101523a1897bf87ecfbafdc2fa70a6b4f74d9a8e1142f7ae405dfe7694b85056",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "26b53771a0cea2ff912d6c712dd099c041f8a14b4e09bfdf65185b1c72a43cba",
       "impl_hash": "103b0aada3d4d4f517887a61815dd072dcd1acca869cd112a5229038708e4af5",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "f453d19fa6083951756e687c7a7de5560c6773bea164c2dddfd09c1a67063874",
       "impl_hash": "10aaa9a64560aa1b3e7d2e1ecc21cbf0dc77dc51dea8092919dcad2c0da0ab0c",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "f09d1d385b2737da540ef45c2002bc58354b6de9677c26e89ebb61bbe81afd7c",
       "impl_hash": "10efff259d3ec98c6495e9145920ce6ceaad6cbceae66dedea92b4012a40c7b7",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "28df3d44e336b31b2c18ba9a25f26e384286ff5e9544e6ce7387a0cae4e3049f",
       "impl_hash": "1146387fcf04e930aa9cc422033b896b6d69ba88d6b3f8411f02cc5c5fe4ca61",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "1c3ee34cec748cd4e0db36167c36e9526cc86e18f298d007d504a86c4841ce4e",
       "impl_hash": "114b5a50ef92f09d267db51c61833e99e6f5acbe696833a5898f71ccd7af662f",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "16eeaad08f70e52dbb6bd72b600506dda1e2c3dc43333304f8f183675eabc424",
       "impl_hash": "1168e82c42dbe8a323631d44d449e576756cb94a00bf71ef1b3a3fac67cc67eb",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "b8bea35749848bce4495e2d5afe3c41b52b7a5fa27ff8f1916f1695290982d3f",
       "impl_hash": "12385841dc1056e8ef9af84574457f30ed858f81d5742660f2996b7ce38ba72b",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "eac91cdebe3b9dcbf5d50c060ab33a78addf3f5dfa7b2484142c6ab2ef17b2ce",
       "impl_hash": "125c9bcbc82d6c39cfb4eec6552b731ef101ea48527af514e39073fedf452caf",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "ecf2ab094bb6a3f79582e0d719cd593c7c83f0d00927d73e8fab0666e8ca578c",
       "impl_hash": "12eb9c4f69d1a294e710f5f848b8db355d38596629185355a4ce952e26f95f8a",
       "package": "packages/libm",
       "reason": "",
@@ -278,6 +311,7 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "82c638bc98ba1295b11b933d9263ac95ccc66748f7ed3e625151c461472db95e",
       "impl_hash": "13a3eac072bf61264f6b4fef3a84c74404ed3456ded34c9e7d0b4218f7d8b480",
       "package": "packages/syscalls",
       "reason": "",
@@ -296,18 +330,21 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "c45ae3c1565bcd64c79acddb0ef499087e0d447b1683928a7c669513e68f53cf",
       "impl_hash": "140709dc4a8a3cef546aeb641425385f03757ab465d7b5003ec0aa367bfc8c96",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "07f33469c6a0552e64c7e3ce734a63ab428c0a37fa1056d5e6d7dee549e26cca",
       "impl_hash": "1435084e645f4a8ce0cd2d0ef3d35cf10f511e4588da675ccfb6d5bd77745e7d",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "224f56c7ec9180e5e837f8010f9da891ca44f4e2a1f0e1515cf9e41fba34603f",
       "impl_hash": "145da6986b627545e4285ba252bed9433338a52df178afb616f7bc240b42b73f",
       "package": "packages/syscalls",
       "reason": "",
@@ -320,12 +357,14 @@
       "status": "UNSUPPORTED_BY_OLD_FRONTEND"
     },
     {
+      "body_hash": "eb4161b49295ec7ee1e2b44f836aa7307ca7bc9ed4dd89aa0b588a6c99cfbc34",
       "impl_hash": "1697f588b013af649fd01b1b5b6492a1a5fa15ab044212ea12aeb2224d8c3c77",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "f67d515c010420d28e7099515a3750ee5f381743717b5e035b45a4356e0693b9",
       "impl_hash": "182cb729535f9633f6e20aea6a40c9c5a32fc8e54816fc313a6af5772af4879a",
       "package": "packages/syscalls",
       "reason": "",
@@ -347,78 +386,91 @@
       "status": "UNSUPPORTED_BY_OLD_FRONTEND"
     },
     {
+      "body_hash": "bf1694bab12cd2bd747307cefd534bd68fb2427a18e11d1362053f5c86a376c3",
       "impl_hash": "18b42045a1bb03a0978047a7309cc97c331e7daf4597991c86328f5e83403b32",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "774be31f4269c225285fef50e013732e1a9048fc99ac87c354943af4baef8ec1",
       "impl_hash": "1948d4896938e2d8abf46c18da92b2e37e70021fa0093e0d40cbd53a0d0805f5",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "c529afadfe2b2a3ef29b3ddc6d942192c74f802d9c3394d9ef701a800b235abd",
       "impl_hash": "19658493cb4c10f2de01323bd32426b74f36e3e869b080e9de3f50b26b3fded7",
       "package": "packages/builtin",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "56d080a1184fe32adbd873375e6c62169b6b3d19813c1c5c90e1bd9a696eee98",
       "impl_hash": "1a2747ef1eb0f81bf586ff125e4da94f17fe6c54dcf4a4a4a4a07fc514d0b15a",
       "package": "packages/linux_net",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "899a98aebb6974c94011b58eb128ff92c2e79a19a8ab9354c3fa7275f2435e63",
       "impl_hash": "1b39d9649836936ff121c32d46464ef38d1adfe0be4dac8a85e24275150e2f06",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "48148ebdcfedc8b3473848509f258efe4e5b7c800e0f3e30d234df2468eb1daa",
       "impl_hash": "1b5d0714c46ba04514692ffb3af5725d77d39531e6af2abd3b85e1b31fa056b8",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "7ba662eeec84b2c130dc5968848131b1d94453ac7b7343e8103c8e7eeaca8df8",
       "impl_hash": "1b9eb2e9db987d8fcc4568b87e40ce51003355feb56ca69d21ea4b37f46e76ec",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "b0f31406cb5e7d4b5d1d2dd6ec7aa1e697c494ddb9409cc6ee1b0f3d2eb9e804",
       "impl_hash": "1bb7ed1c3b8fe18b8b33b682112a1807adc8615983655014c96852587d62288f",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "155a46a74be30134766c6e0faf37f82bd5550e7679497b00f7fff1ce5cce4e7e",
       "impl_hash": "1be424dcb182d512d4a883d731d9694f1960fa8dfdee1aad1eb78bae0b766a5b",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "39e94c86e7a949002023fcbdfe6c408fd6304e0bca6d1d6c7b2d613702a05a5d",
       "impl_hash": "1bfc054e2e885d0346d9f222a2fa40d055249806c03bd27c3dcae9efc94de644",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "6d8c5bfd78555c927a0c479ab4c5eb04958638af8e48f29a60b694aeffb1118e",
       "impl_hash": "1c133b59f19e99eed0291eec9668cba8930f2e08a1f4a4bdf57d6c7f27508943",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "0d35a96e7054bcc3797b7fe7e122aa164c123f8fcdc8892e0abcbfee32de7041",
       "impl_hash": "1cb431f5dd37a76f25b7e9003e58facfb03aeeb3ceb17440e01ff220ccf0e4d1",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "f652b1c4839c1fa521ea0fefd8fcecc53f4a6e3333bf3f87054260349fd5e0ae",
       "impl_hash": "1d21a85e44130f0fb7b1f557d885cb1730fe0d9611692edeb042379be3afaa88",
       "package": "packages/syscalls",
       "reason": "",
@@ -434,12 +486,14 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "8de0345231214e42227d5b54e330f2a5b1c7091eb25928b54999384905917ba6",
       "impl_hash": "1d55674ace7465736f159f4c24bb9f29e5a678bcc7011716212c128157d918ec",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "e4122fb0714422f52749adf5fd620fe17a7add61f0bcd0970d7c2cf67251bea1",
       "impl_hash": "1dc00cc78c461e6e0041598e4da77e34642da171e6fde1c7a38b8610a21255dc",
       "package": "packages/syscalls",
       "reason": "",
@@ -452,18 +506,21 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "130238dd1d2e526322ed5cc1d2ccee0302f7e566b162a28f5699436727707653",
       "impl_hash": "1e925daa876db42c5dec79f13259f514f7d7f604470807eaf3b01b7f68d13aa2",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "a4ef3e725e9690012d839d33f6bd05ac82212b5259d42b52b60881b94b9e30c5",
       "impl_hash": "1f15eab971e08e6339cdaa77cd4f7179f553122a7285d1577f4208853b8b04b5",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "06ddb3d7c5ed452dba2c7619f4d61950b78500e3c48002abc2f750bb21915803",
       "impl_hash": "1f63fa44f1c3221fde39201798c6e20910f573cb5cc89bce11e299db6d0ac8e9",
       "package": "packages/syscalls",
       "reason": "",
@@ -479,12 +536,14 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "ea8b371e37982a97a92c24cac4cfd1356b5ff52bd007090e8e7a8f96e5cbea84",
       "impl_hash": "1fd6c43780195209a1d982507f15e89835ae121de31c7ac60017b030a61e0c38",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "005b8978aac41cd29f7c7da26d700cbfa42db551b9209b8ef5fed6b5cec548f9",
       "impl_hash": "2005618122dd975231483b2a41081641a8fe3e6347e3a1e436f207a1d1753cfc",
       "package": "packages/syscalls",
       "reason": "",
@@ -497,12 +556,14 @@
       "status": "UNSUPPORTED_BY_OLD_FRONTEND"
     },
     {
+      "body_hash": "aa99e2b7b018fcf5d187e40e616b6f98961157e4aa0f5757b36236a843254eb4",
       "impl_hash": "20c1a37ebe60c912f629d0409c56067e0a45678ef0d734471bcc73a6bab589ce",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "5cfe6a52eb037a482de7f71584ab731f8ffa32ce692299c25b849d3f60d1354a",
       "impl_hash": "20e8194f9f7f3c8a75fa8b61ce361c295af23531a469224ec0da9a34e6a86387",
       "package": "packages/syscalls",
       "reason": "",
@@ -518,12 +579,14 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "59a831d151a3be67763febc0b74ad485779e0585d9b629a1f67d4d0d63563542",
       "impl_hash": "21f4ee485ed81e703ec77c5ae971e4216cedc42ea12479f2f1faa939cf7b0c51",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "c0a454ced279d41416f91c26f09fc5075141783ccb26e36849e82f6963f8f54b",
       "impl_hash": "220209579f7d3422318ab655afc1b63a05a14659e44c3fce45daacfb99953d7b",
       "package": "packages/syscalls",
       "reason": "",
@@ -539,60 +602,70 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "6dcfbf1e02559097d6a1d17ec0c31ad93b0f72b8f89bc17146a46bf51ee292e3",
       "impl_hash": "22a00e1514e6e7092d1e74356daf40d1706ff5952fe21112c92455088403d548",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "8fdc5ec236ad4d4a2fec2afbb226089ff3b2179200513528ca154fad17fec25f",
       "impl_hash": "22bf7c0c1b9469beeeca9afd3ef9158d811a21a463c0c31826b23037688e2323",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "82cdcfd5ae1380a9e3417c3a06f8f4312ffc15129a442de7177ca5fbdbd71aff",
       "impl_hash": "2350a2a519a28d1d1ad290cf4d95ba8099c9f4cc66311c50777d17b456eda951",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "11443474700489c7e1ab36b52a8549ba2570df08dddc528630289b33a836b901",
       "impl_hash": "23eba764b8cc11f46e7b414b8c196aca9ce2aa414426d126c2e809d551c80f68",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "133e9e0c9cafbac042048827a46b0aab6e8f1165ea8019a93c906347868c5dab",
       "impl_hash": "23ebfa60544ce9b86b9ae5fee6660c0bd9967e3ac0525b5fd4f0b8092f64fc0d",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "157168e3163093968f62d9c09ea65f5ec4ba41ff1a8392d8fcd56b0fe5001bbc",
       "impl_hash": "2506377b750c6173760ae88560301af1bc3c2e4f30f2cd4179e0ab24dce80e03",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "78fab3bc80de06f38eefe7b35d8dd71d0264e84fbcb2f1c0fde82bad32537a25",
       "impl_hash": "26015ed6a238e444a08bcac7a186956d19ad9be8f700365b1021dc292df2a320",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "207d818a0ecf9bfbc8233fa0c5ac978dcf2a04140dc518e47fdd11b35b7664ce",
       "impl_hash": "26032c13019a7b3aa787422d9e1f4449cd90a9280e8756dd3ddcabb2d58caa30",
       "package": "packages/stdlib",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "13b28edb7eaf13b18094ec340d8d9f1bcb5285cb9b8ea3c08c1fdbf4b6f1e458",
       "impl_hash": "2650c9b3d67cde37093cf7388a597f9dec524d1e044290e1d6ac27e8c46e404c",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "e8e82defc0b926f2d73024f0ffd46899a2747a8e0c66e491532b12693d5e6504",
       "impl_hash": "26542a5a175732d0d664785d72446d5345a616ad870ffea7956526be9295e51f",
       "package": "packages/syscalls",
       "reason": "",
@@ -605,12 +678,14 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "8f948f5a36f751ca308de597fe10a099518cd11189ae01645269e1c76eb5a02e",
       "impl_hash": "2746b7f7ab91c46b0a6514a5f98111844ca5bfc2fe04259bfdbf20932e7291bc",
       "package": "packages/bootstrap_spg_framing",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "c234118091beae5e8fa93afea41b5154faa004da5720b611845edc1e294ca1c4",
       "impl_hash": "274f5079a6211ebd4853368db88f6d55c4f7c68df7005d4de13147607e685679",
       "package": "packages/syscalls",
       "reason": "",
@@ -623,108 +698,126 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "8744f47c6fa00fd6d63d2c48e1a4a781f8bdfb45431df4249d331965a9f60a02",
       "impl_hash": "28b05dfb34254982006e91d877e44f45e6455458f41bd77add8e1b53d82b2655",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "11ad87b7f563cc90ce638e901225ff06980a08c45603bfb8d8ccc5356e265f75",
       "impl_hash": "294b005c2bca0071f6f1f3f533d81ce8a34a73357a49cdc9785e56d5faa92bf1",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "bc9dc9e62930c28a4693d1df1378758ce7f34b0bdb28559505d40d7e267c1680",
       "impl_hash": "296aebda885faa8e7a0933f7cebe27d1b3d6677c08d5addeee7b45d1b097a170",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "64636d950d244ddb52f6c93cd098e01e75f8a6f0db0913844d7d4fa434720cb9",
       "impl_hash": "29b71b77b0ede32e25c033e311c3646ace3a67f19ccee3e2870770abe413d3a9",
       "package": "packages/libc",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "09487f7ca1bee673e0825e600d0f1442ed34fab0ef1f36673d50c992410b6ea3",
       "impl_hash": "29f94a3a42a2441fc0587a5fc365f719cf00c968b373dfb19b6a7ac832d636e3",
       "package": "packages/bootstrap_spg_framing",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "767035df2f8f79b16d6ab82f2239a28aa84bb6e3306f2054af69dcf15f9d5a57",
       "impl_hash": "2acf7b27301a70de44faadb361e9d06a31fdd3eda329ce15fb79e5a06edec93f",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "c64273cde4e12fa0b7331b84e3103506a16adfe5fe993bfb459de267a1ab4fe4",
       "impl_hash": "2ade6c536a355d38fea7a4118c57a1041d0b2b569d71f1eb3123085b094fcc2f",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "2b1fd29973961816aeb8a206ecada74b675c7982486dcb22dc6b1a0a710c36ec",
       "impl_hash": "2b6784bf194eb33efd7f1801b6f1bf6b3e2354362345fbcd9ad086f1995340e7",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "cb4e62e777d52dc8dd76cfdd56d4c81ba84b38cc25af469876bc431cae747115",
       "impl_hash": "2c1076ef915777b6b008b70b082b3020d9c07d788447db4e354a86ade251bd98",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "e4bd135017fbfb6c989eec854c8d2edc3fc29f5f363e165a19c6eb36759fe022",
       "impl_hash": "2d3bb95f0f7069781b1bdb24cbbf4ad98dbee421953b8da1ab457c66461f508f",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "fb572276fbae58dbb1e517740f8d6f9876a6d0d2705991e62de5569fe60707aa",
       "impl_hash": "2dcbae7d85452729b833a9d2aa562d4903c28b901951478dc0c83622648a12fd",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "5b94db7d8e387e32457b940dfe91ae0429983fcc6b3b2aa672d64aad90b38a61",
       "impl_hash": "2dd555081723f62138755ff1b533c40c04ab84a46b92793389d47733cf535f7b",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "6ba90f9e25bb232711a14ec8aeda2a6c93468460c3b5129cb260752438676347",
       "impl_hash": "2de6cdf8aefe679ecd658dde994d359d5ea0c713ed374ddf1ad07cc308c2f632",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "e628db214249bbe0e5f684ec48b524ab236afc22e784c86fa8c019e226277fb7",
       "impl_hash": "2df9c08ea9f776ca31b7b71785e4f0dbbce2f13f12dddb1e317a71de743f23f0",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "83ddc89ae2ad8640730bf1152c021691890d124da214deb7159448b220c2e38c",
       "impl_hash": "2e12c91ae634812b680c3ea6a821f725ed553b6983cb2ea312321532be263240",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "3214f5e40c1c212a352e1d0fd5eb3c0ce11bda6c163a6c80df7aff1ac5e9d282",
       "impl_hash": "2e3743f00d005efd91f310fe46b77fb9b9f52f90ffd72ec0bb5e7134c951696f",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "e4db6aeb0675b1d2f562708040e81f6be48bda0ac94a17a767903999fdb4d535",
       "impl_hash": "2f5b5f50e3164636fe0043e24d43bd27ae720e022d92b4a13b27f1a3ef57fe49",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "cbb94e4a1ace025c87aacfdec0acd6eba4fcb9773de70a55c1466a49f14a02f5",
       "impl_hash": "2ff389bf4c687ff16c2953d8f270083d7e0f42165f8fcffeca1e687a559a5f99",
       "package": "packages/syscalls",
       "reason": "",
@@ -740,48 +833,56 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "0511f285d99b02d9be4c985a4982893abdf128f65462f5bfafdcf4164ce17003",
       "impl_hash": "31278a39b01bb86c47d6e93a5a1bf03bf7b23062780bc288aca617fdc55fd92e",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "e465e9fb35b1214b4941750eb68e7698460fd0f51333a6ef7a1e4064efae3d98",
       "impl_hash": "3144287fbac2a50baf814eb96649dba649df256a946ee166364cfccfc1a8fd08",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "25034e168a787cf9abe4e0155b477c78f463d0cf4f1b3dbfbc09411cfa72e670",
       "impl_hash": "31c8c153d1997844d172be205e391444cadc2e6ebd82e080f727f8865b86e4d1",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "408d03c1dd54283379fc2c6b9ad72f3bd541014a79296d32aa4a479c4b92dca8",
       "impl_hash": "3301f0b110ed66de7b8be9b76f55934fb8d56a56f36d740a21ce2f3a458071ab",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "9ea898127de7e1c11ef11ae2331762945f9dc9f7a58e91ddf08cafa7ea125bb0",
       "impl_hash": "335b4c0b3bc731d24645102dd4c15c13c8d037db54ae2a10f9359bdc2c97d05d",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "e7d5207de7afaa4c9594ded50abb05479487058e182d2b65972c4af942019ee8",
       "impl_hash": "3398809500d28559399e5f3769c4f9de9ca797b7dbccdf0f306cb6acd0ee03be",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "cc0ddcbf2eacb576a9b5191f881ea27255fba54fa17e40d0272d07277fb948df",
       "impl_hash": "33aec9e9c8845ed5f23713f094a232f252bfe37974e21671bd589021a1779bf4",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "0d2e010a993e0679dfa4d52933ee9ec893300d0f0799d234e95991c29d46d035",
       "impl_hash": "3455cc15cc594aac7fa435fedb68c9faef710f9322c21420a268d29c7363c356",
       "package": "packages/libm",
       "reason": "",
@@ -800,48 +901,56 @@
       "status": "UNSUPPORTED_BY_OLD_FRONTEND"
     },
     {
+      "body_hash": "fb5af163bba4af6978d46ebdc40912e69ce2f3ea5e1365164fc8d0873c13852a",
       "impl_hash": "35e3f4468573d7b62be01490a005228241898132d303d5644a0217b3e91d8b03",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "ee98a247838a7cc75775895be220136a038f915c8dbfd291bcb6eeb21cbabd50",
       "impl_hash": "35ea98a4f22cbbcbfae66bc2ff1fb541436e8068cd5dbb6e6e09870adf388015",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "e13e6d09490391a49080c7f18271206012726dfa7929f8fba0a0ac98a0c55506",
       "impl_hash": "360b4c7d24b3e7039884bdc09b0269ab8733d7000c08a377bea0b7194e129947",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "1d826e1d69eb145b1d8866592cefbd4812b36aeebedd351669e97fec801e42b1",
       "impl_hash": "36b47b83db92769df36959fae00d86a9bf0a52ab51196d7d36446eba0f8a9598",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "ddd021dabccbd98a39fb16bb8a2e887d335a8cc08a0d109264decf9f6fe35a13",
       "impl_hash": "36cd34f9f822878a5655ca5ebef7f23e5cb45e224d6f49886ecf195ee656dc21",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "f98cd1f66ea62b80ec1fff3d835c7cd29aada513b35cc3d6db1f9ab2cc7d7152",
       "impl_hash": "37704ad79e8f72f40eda95b2736f4da1f4639547b268115973035c08e96686af",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "b29bed39d2e8d1b7320d6dd6d668610c7a3d375a66ec1f21739b2a6c2038a5ac",
       "impl_hash": "378bd73ad6620ba68a5c4ccd7d7784c9480f0104871e6b6b6ca8104eddc823f3",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "1040026bc1af2ff6d12d7ac048a5121f073a56f33e0152c28c1b668abaec3af4",
       "impl_hash": "3912647d7852a35cef22c805b0a6b1ec1a46f6d841579163fe246240a1e1b58e",
       "package": "packages/syscalls",
       "reason": "",
@@ -854,18 +963,21 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "45aae15c882d0608ff19345363126d8f9dfdfa7f0f2019b116a2b1fdb3ca360d",
       "impl_hash": "3960261551541dae989fa55a2e81be54522fab4aca1e5012e35391eef5b23ff6",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "aa73c2c5d16a27e000438db9c5772f49fa29616f38f051a096225839872e6ea8",
       "impl_hash": "39a7c6d62db2386a1f21887b507656f270135f330675c3963ea34eb795acd6e7",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "c086bead01c2f6cfd712d9e26d1e0ccc1ca3acef538bf4995e312c5e8417803e",
       "impl_hash": "39c2bac38cc6a404e0448efeb1113004c3089fd70c1ea3a3e3e82f9fae774324",
       "package": "packages/builtin",
       "reason": "",
@@ -881,54 +993,63 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "d142841b5f47760618cd6c1f1ec98c6a68fb80067f21c7f4f4c35ead945afaf2",
       "impl_hash": "39f4c11fd4526199048ed2a41eccb3c5cf235a2e8ba6ccadc4f03a4a4fc89b89",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "a616e441659e81ccb345175d3ff8da2a0ddc9ba355226213945c3ef98a2ad0be",
       "impl_hash": "3aafe9c4554db022bf2d77cab71646a395617993f41fd5ad523be010e3f681da",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "453574a7294fc0f8582595e67686b1d79a2ecf5034114aa28718f52c227358db",
       "impl_hash": "3ae8314154968e778ad700a35d723fd57b3df06b918b84769360af2a23045ed4",
       "package": "packages/libm",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
+      "body_hash": "f10da9f8dac263b0781914b15b881e2819b83d00dd60008ba3bb2198585ac991",
       "impl_hash": "3b0fb325a07f80c3a098a96e8fddbe2ea0e8ec0cc6758c42f0e0ff601e5d6249",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "7788e269ab8a59f227f4308cbfbce77b0f2799c2f6efc53cae03da9a4ee9e107",
       "impl_hash": "3b912e761dd1323382e9053ae3daad1b8a15f068d409c30d6b7ca1b693342753",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "08dcb0f09a30be148e05a92fa84429bfbe77cd751ffb4914a8577de3a8b0dc1b",
       "impl_hash": "3c031b9d4aeaeabca997a31c3b7210f6c4631d06176e3a1ed3ca1d73007ee04e",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "8db1894597ab92c895d80ac4c2d43d615e4a1d151e5f07a905a77d7c57d2568b",
       "impl_hash": "3c7d8a242c587b1f459453af53ba31654cf4b4e4831f6639eb3ea019d4b92f1d",
       "package": "packages/bootstrap_spg_framing",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "2b2b77304a8662f24d145d29eb89389fd5a309252c5ec0aaa541de765a231b22",
       "impl_hash": "3d222642a05ffc922e7db6910618bd28ed733bf305325e7a2187452ba6670842",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "592912324985d386d1e9fd394f5ac013dbe3dc2507b86358e5cfa9425d27a649",
       "impl_hash": "3d3f466df610c30d16cdcfc8898a425c7d3e904daea14c29fa5713205fd57a4a",
       "package": "packages/syscalls",
       "reason": "",
@@ -941,18 +1062,21 @@
       "status": "DECLARATION"
     },
     {
+      "body_hash": "5f9d13d0257191e5c283551791aa8a8442cbf2d2a4deea03ff94cbe0c5f8fffc",
       "impl_hash": "3e1c114f1b552c1d033faf8aab5cd806d80c25289958363d1f8aacc9dc1a0ead",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "e7300e7344c94edbc4fc5a864e427704909b40523c09dc4bfc2e37af34dcec59",
       "impl_hash": "3e5e69fc68bf924b8f1c50e322e0e391c681c5ef17388fa78e50b1da1a74770a",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "5198289794943c369f667972a59d069d22312ac177cda93b547f4f99e075b840",
       "impl_hash": "3e78a8ba0047e84f8ba9b9bffadcca8b2c41289ec9595bb421c8cf138215d817",
       "package": "packages/syscalls",
       "reason": "",
@@ -965,6 +1089,7 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "b83ce6ea15fe884694f471a3882c8eb92f201af3f442634c6ea61b387388b71a",
       "impl_hash": "3f1cb476211d4d615cc7407fad48364c796fc0c7a4db50c03d2ca97fab13acd4",
       "package": "examples/0010-balance-transfer",
       "reason": "",
@@ -980,72 +1105,84 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "9910cca22fefff837aeb0d6a6373d6cd184a8163fdb5cc2c49f8de6526eb5abf",
       "impl_hash": "3f91b4454a9235691409281cdd21274a66d15200e93de3bd7bc0ae2f17dce61b",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "75107390742d9d7abd0116163637a94bed8363bc43bee982ea1efdc9181355cb",
       "impl_hash": "402379ae65f2410e483ca0bcd42214783b0b43573fe9a7920b57b6a3901c59a2",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "bd54fe05c66a7883d85b89a30318d4fbfa697f04ec1629d9c9ec82fd07e6e703",
       "impl_hash": "40241c204762e55e99cf2df233668edabb2bb669f8d7d4f87aa52c7fdc827139",
       "package": "packages/bootstrap_rust_compiller",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "1ec27f59f18c0186b85f55ceec5b292e00b95b2b3ed1f39f46f77ce493c2570f",
       "impl_hash": "407de3000b6f5a0a1e18bc79a6453c7e61b51da63f3b01ddefb746bebfcc6690",
       "package": "packages/bootstrap_rust_compiller",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "16450d95ff9e8ef8e21d55688f4d7204623d34b6837374806b598067cb8b2655",
       "impl_hash": "40994a976899e427ee46dc66252b9b38e4e644f43b1746a19dad692f86496c8a",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "63e11703dc986c658642a89e3121e94da63744093ff2649035e83ea7ce866eaa",
       "impl_hash": "40a2574efec64955c9d14c379ce26cbd5ff140f2f3d722a42b74d5b61bb0ad13",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "6ef5535db6431be4e6b725a3e8bd68f796a766d9b31068dcdf04e60fad6ecaa9",
       "impl_hash": "41002c669fd70e489f66c4027b9ff241206cf232098e3482b1601aae7e60a9e7",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "439aa24ff4dfb0598dbf24944845f57131ac8094ac263c923963bcb3a3ea9205",
       "impl_hash": "4105b493a0b71da6bb2ee13adae541f24dee3c153855aeceaef18c654b1acb53",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "78e7f774e02a63eaab784c81a2a1695a35c128cc16791b2ed47bf6e28cc72fda",
       "impl_hash": "41104ab6f2e81324c9e1cc03ce760d4d190db132a463cdbb1b1712eae2c6dfb1",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "fe11c732ab694e3e130436449720d24ae1d79924136dac4bdec3737e9dace696",
       "impl_hash": "41b8763240a62af9d78a5c973c0388676813d868c5e9123136403a14857ef9a7",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "7ad4222da6daeaf5d31bfe7fa64f22c8366c6298f51dcb71f537990bee085523",
       "impl_hash": "41c6960e24b69be4dd7eb030ae55aa25d2b8be26a8d86b0f8e87438f25112b1d",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "6f40d55765ad4765869265c883dc82ff26b5b9b0ca8c0996498eba9161a81ec4",
       "impl_hash": "41e5383549ce3b41dabbe9b00f09be5a339416b7ff4aab798b4de380445fc675",
       "package": "packages/syscalls",
       "reason": "",
@@ -1058,36 +1195,42 @@
       "status": "UNSUPPORTED_BY_OLD_FRONTEND"
     },
     {
+      "body_hash": "98d5715d019a4ae7e0942dbf8b8aa2051bdc12d745b891a295e28686098f246c",
       "impl_hash": "4265de94a835a9225e386969cd7fa421dd10c36117eb39ed4e6b01aca102f613",
       "package": "examples/0010-balance-transfer",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "bdbd5da51e469dbd1c7e89005dcca6a46ff236775cddd0787d2d01a6b5b75210",
       "impl_hash": "4318a36093fcc76b39259fdcbfd363408f69b990fbea43c45c7178ecb8bc3bc8",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "7f77c08b1f265a8092eb23d94f7114d33e18e9bc0b2f213140e8e7e7a4968282",
       "impl_hash": "43813e9fe80affe43d1436237d3cb2d1591b34c9802a374f2cda4fd0a830419f",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "d4e3093a5a3d53cd10bb272b03a02f258814c0625bb1c265aa5a248dac7538c2",
       "impl_hash": "439ef23460b69d840dfa4a7f26c5e2b16532d3686f5332f5b26a2cb33710254e",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "42bcdafb21ac16343ddc485a94675216c0fedd27186c249ec73a017311184c0f",
       "impl_hash": "43fcdefbac4e4f5b1693fa69fa4ce0a630a3707fde526b7b9d3d3ac401c1ffa6",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "8abcc361c6766a39626cbdec5e4677a96cc67dd682f8797c7781f9067616ac1f",
       "impl_hash": "4454e4d239fb0b1d665c68f67315bd30cd271e171ec92490af16dd0e8cdf7c98",
       "package": "packages/syscalls",
       "reason": "",
@@ -1103,24 +1246,28 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "bc7d473c492c42233af49ebcd043fe1ed4899990c652eaa9b4d95e33ec2382b1",
       "impl_hash": "44817bf71dc483f896ba1c9540f6ef0ad2ea722112bc5d0cd4012ad241a228ae",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "4d1955f7bf892080aaa89d29e8211a3b6edcf355130d1ee28f59b3829b2bff8c",
       "impl_hash": "45cd9d6be43546dc4f5137047f15cd3985a271506d2202868bbd91a48ac2aa33",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "ec68e2b79267d110423b21a40fcbf5132b43b03fb2905ba11ed3982ce70498b6",
       "impl_hash": "45e131cf8d505ee46648823a68726e9e23516321bc9dafb952566985965cfcb4",
       "package": "packages/stdlib",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "6fd43efd3e50de2f78aa0242cd3527bc45525d99e54d406951a6142f5036e800",
       "impl_hash": "45ede43999693e5eaedb4dcd6ff9615dd0ba39fcda04c144a130dc12b617c889",
       "package": "packages/libm",
       "reason": "",
@@ -1142,12 +1289,14 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "e0bc787dfb2bb92125a13f10d2ba1783934df82e439b9274b3d3fbfd18d32aac",
       "impl_hash": "464bb09ef968cba57738025f760cecc9d59a956dd7798d245829efc3841530f5",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "a1d883673d35b8c59d363780be5bdde1792f9c7f55ada56013ff5170e069a2ad",
       "impl_hash": "46562934e31af236067ace2375d9f8b436740a16b4279fdeee1f621f550ca295",
       "package": "packages/syscalls",
       "reason": "",
@@ -1169,36 +1318,42 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "18b9f35525bd938966afc09fdb7a608531c4a41875761f53e6e57e823f7af69d",
       "impl_hash": "4719134cf3dc6a7625ab516ee7d6f9498906047cff3c9b78d33671aaab4d099a",
       "package": "packages/stdlib",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "9bc174d311057ec1262f7191d1fac47ecf0caa891af43562e6e6130c32dbd2b9",
       "impl_hash": "47514abee0f807da7ba7f6d076b609b5d929f7b23b60223ec9dbf6a4a79edb7c",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "b1c255874bc482be6b256fd5fa5b574a820b3d525ff30a852665cc116f778df9",
       "impl_hash": "47ab10b8cff94ecf988b54577a39325444b33868d407a5f70ab7ca49c2966e6e",
       "package": "packages/stdlib",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "cbc116752644aa1d06efe090a4f7aa5e5eb9eb00edcae7e9c73e413dc59773db",
       "impl_hash": "4808942c2916fd3fd0b39a4ba1339f62302c67384bf2ff159e5d0c23c6bfcf80",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "457901ee0646fc040263f693e7163c0b325c45d9b60da0337f7e23be8f432160",
       "impl_hash": "488f713798256ad71d9ac7c7b3c7f0010b0b796abea3a0e58e744ae14193b668",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "f156589487f5f67d133213cab0ad1804cd0d6e0466fb6aa860ee5225e3b95b7d",
       "impl_hash": "48bff9309148a52e3c703a7db9e80cf4b509161bdf9ac9cab7b4af02afb31df7",
       "package": "packages/syscalls",
       "reason": "",
@@ -1214,42 +1369,49 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "3e30c0357e55df67f694c63e6591878ea0d993c4f9b2cc314c2e5f8f48d677ed",
       "impl_hash": "49bddd6ffdf63eb0e67187cd461c70c3a49b3c030c8074f9c0edb53c0b8f981d",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "d023013af64209c8cc4ea21a65540eac8f03519fabec0d3c1e749720e069e4eb",
       "impl_hash": "49befc5895fdca0a34dc987e5e477c48824f9bff21909bded110f866eb6e838e",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "0afedf35340f31ddef7bfd0b685ca6002df4867c2d449e1aa9b8e3fc05174ce1",
       "impl_hash": "4a004859c7e05761a297df87e479e8b2eb73d9d3f20ba9e93ccc191a11df575c",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "da906b67e1c1a610736fe70c09c3dbe728d84a0a2f11aecfe46c6b4f1f485394",
       "impl_hash": "4a2c2d45c33bcd8fa41fcfede45b95753e403600e4d5f02206888b6b851abdcf",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "290a48e0b71f3eaafca15e186a4c3c63ea708fc5124abb2c523ca6748998c0b1",
       "impl_hash": "4af07ed55d3ef3ecb17ade7f5ef91d0496f9decd06bd65a9f63ce1e444f11b9b",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "b9353f18e26a2676fca02e363e86308105ae5040f05c48e22502679f0e7ded7c",
       "impl_hash": "4b11c8386e68bb6fb0f7a53fb830632eed901d61612110de7735d9179e6c31d1",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "f85d5c973b48a165fc50e854ce9c5a5aec6872d907bb1830cb77e628acefc5fd",
       "impl_hash": "4c26b5e641fc6c7621e977128fb61361121ecd9397c000e1bf4c4c2e5546ab32",
       "package": "packages/syscalls",
       "reason": "",
@@ -1265,30 +1427,35 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "2dc91098843be40111177ad56fda1ea1afb301488bd6da7ebd00e2b90db9627c",
       "impl_hash": "4c33fc7219be00c3fd997fc3ac9991559e0cb66a1e6bbda6850220f200eac2c8",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "54ccee2ca953a413a426e3272d7edfb8363c5ab9688ceb2629c6852ec02e9238",
       "impl_hash": "4c5f5f6fc420f591ded2c8883ced694ca2596d4db1da0ee0dbccc0ab08b0592c",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "88e0b57b7a4342a59d17759f5652db3764efac69ddcdc840ccf69b43cd976789",
       "impl_hash": "4c74ec350510221ac751f74740f0ffb4943a5f0264351cfe6d7da22ee2b63b08",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "81d0d358bfa9a83ef0317b459752dcbc3f068faabe11356896dc4602ae1d55db",
       "impl_hash": "4cacf0de7c23d67b4f43c467a12d255cb803c01afcb120feff7cae10e0184f62",
       "package": "examples/0003-calculator",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "33cd40fe007a7ee0f110ce819751cc8e08924b166e3e5d49dc98399d4c4ad063",
       "impl_hash": "4cd5dae0153852237481a609792002ca7ed2218baab7273a2300c1f6e5c59d7b",
       "package": "packages/syscalls",
       "reason": "",
@@ -1301,6 +1468,7 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "44d4f4ef1cdf9c1e13da34c8ba0afe4b0ab6a9f69fc248c0adf618eca26a69d1",
       "impl_hash": "4e4e07db8c5e546735c3bb4895c2c8b1389cd6a7e054b9c7c2e87aadd667e789",
       "package": "packages/syscalls",
       "reason": "",
@@ -1325,30 +1493,35 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "5f9cd942e1132ff83eed9265e60de9ac5d3c6393963f4a0f34e8f6654854bc23",
       "impl_hash": "4edea0972554a6fd32e023458300dbaa1fd3bfacfd3860a24914cb4d8da1ea6b",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "a4b73209f8db6199fa90fe278dd4dcbdaa462dad584a98cbc600b811572bcf3c",
       "impl_hash": "4fc014e96660f2956c36c00e2f2b998499a384919e355f1efbe444277378a0f1",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "bcbf238918052ae48613448d03602dfc9e2f447a051bc628b18faed263ff00d6",
       "impl_hash": "4fd05be559864c6abc86bc1ebb3dea235fc4ba497f0de4abe72758117bfa48a3",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "774ffb25b3bd53a7781a6e3bb74daddbbfd6c887acae5bbe9415d1d73147d931",
       "impl_hash": "507db3c4e002153baf031401628a6fa66a0e0d43c55492db6bdc7b15111ba93f",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "79c46935ab78686d019be1816c88cbc89b1b1c2f3430f81dc863810bb4a36e03",
       "impl_hash": "50b37dc88233d17722645f8e7f778259e0d61bee4e72ea55e79abf9d4775c09b",
       "package": "packages/syscalls",
       "reason": "",
@@ -1379,18 +1552,21 @@
       "status": "DECLARATION"
     },
     {
+      "body_hash": "db2a50f6ccd3c52d551f92ff149f21864f8eb65e349666c38e00d290ca0d31b9",
       "impl_hash": "51f6c87900f31550c966b4f123e8a924036dd4bb6fcab2b4339930c1e248d717",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "1ea40dc936004c5dab06fb9265007d9a89c0ffeab152363488ee4365186eafee",
       "impl_hash": "5209a0ce2db345ef13c44c84f1e1237b682b60036da2162b67f29a4a9338be90",
       "package": "packages/bootstrap_rust_compiller",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "d82f1b9c2393e9512afc482231f961f930937ee0e53985413057bd05113b2edc",
       "impl_hash": "5235be144a798fe03e668e290b71b90045dc6b758f5eab89784fd61349fb4c47",
       "package": "packages/syscalls",
       "reason": "",
@@ -1403,30 +1579,35 @@
       "status": "DECLARATION"
     },
     {
+      "body_hash": "314576b5c6637da4cfd768a031a49a5fa1476b0bfa171153f6c1ed7d621621fe",
       "impl_hash": "52acebefaef2b32b3b863059291a98c104348ece224eb95fb56e6d6d5044bfc2",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "692554436acf2dd663ca7af499eb0df012ee5ae21f92558328add0c8ecb24e73",
       "impl_hash": "532877e6e48ad0da0c7a611f2db10f36499c29c8a7f57ceee20a63bbb7d009d2",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "dc35350fd4f0eebfd9c146c50da242f83223e27afe95e0784b00130a0dd102bc",
       "impl_hash": "535e4a58e7788f6aeee69d838c0bf30377b5ad4183d857f20ea29bf0510f94df",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "b9a9cede3537ed2b9d9746ea0548019c0246bcc8b3b0b19d10c39c442e553a5a",
       "impl_hash": "5376a8da0d60bb2059fd2d1295796242ab7610ad136834b5d84041b09d2a49c0",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "1a6a5b9a5b66f5b8cf9e0a5a36b6926bcaa3198d5111ad6358ade9dccf03b1d7",
       "impl_hash": "53d3fb3a11290b0cac49a7ba7ca8591de08b7620504d4c44258fb3bd514a8901",
       "package": "packages/syscalls",
       "reason": "",
@@ -1472,42 +1653,49 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "d5ec26039f9cfb1270ef712cfcaa98af68d65d9ff33bfcbcdf48275720e39a29",
       "impl_hash": "5666c8ce8de24d590135a0277872ae1b756a4c3147b632987e58b06eb69b4147",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "d9338dcc8848f6c0498422f767033610214628d85b8571f96968bb6202188fa1",
       "impl_hash": "566d79c23705423e5c4defc49f28612aab9d2ba859b2f3d16a43ca99d48f511e",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "2ec258f21bdab2b33fb89b63ae245fa429ad03edfcfff75bb6f6d45ec1ec55a5",
       "impl_hash": "56802f5b2f4dc573935965c193f04d39a2936ff53d19c5c3cb17977eaf1bf954",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "eb77d09ae605779cceb7a01bfca1c633f723dcc83564a6a64e1e7e6bceee7ede",
       "impl_hash": "56adfcfbc610b734123b587eb3fb78282a89952f48e0f524e094be86da5e8263",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "b552ec3680a7cf9e476cbd79a117f96411a7330bc588f0a8a020ac2fa736dddf",
       "impl_hash": "56ff62f55d392d4be77edec3e89fa487cff530ef7aa198042c6a698ce4bc3052",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "ce5a81f9a86a2fe7144f1016e3fee199ce964f5b0511a78560398c6b1d1aa57a",
       "impl_hash": "57035cb9807b4007c2544fa0728fb569e6c9208f2e0a7711b0bcd23e7af059ab",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "18935f1dc32d1c9b1b1e90512f5c17a4973bb00a9ee86db7bdf667c84cf5e100",
       "impl_hash": "5717d19ba46d31fb9e36da48918fb4f447c0093de964ad664081ffb5b458ecde",
       "package": "packages/syscalls",
       "reason": "",
@@ -1529,12 +1717,14 @@
       "status": "UNSUPPORTED_BY_OLD_FRONTEND"
     },
     {
+      "body_hash": "d1eab5aa0db378fe456cd220bd63d285d051f231b80db725aad24e500b1c5f69",
       "impl_hash": "583d42cf0693ac2db82f3cb8bfb64a7404b926bf63238cf8e0f1305128836e6e",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "a004af430d16ddcb8275bd98d9fb79ac83294122fdf4fad3ce4a6a877dacd43b",
       "impl_hash": "5841bb8a8c4ac00d0d36b920e68772574f0e2dab352f20d926681fb5cffa5495",
       "package": "packages/libm",
       "reason": "",
@@ -1547,6 +1737,7 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "84f196f07fa4369613a5088eccb1aa19ceef32ab76029ff3f21fb0a9ed2dc55e",
       "impl_hash": "5a84a8260e527e2099dade9dc4c5c4338198893ee3af8b500e4c504c6f9f01a0",
       "package": "packages/syscalls",
       "reason": "",
@@ -1568,6 +1759,7 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "1fc7b6768419d70640b589620104567b524a36c6280fb9453566ca7b37578195",
       "impl_hash": "5c526d0fe2d18b5966d95aacfc1966e6d0bf67eb9c0510350ddf3204e76b47e4",
       "package": "packages/syscalls",
       "reason": "",
@@ -1580,6 +1772,7 @@
       "status": "UNSUPPORTED_BY_OLD_FRONTEND"
     },
     {
+      "body_hash": "2e275d91cb7d6b3fbfcd7e1eaaa4b2f4dc6e49ed696669a4625c71e8f1bd38f3",
       "impl_hash": "5cc4c25bf4f249dfa12d8f8bc08ab3c4d085cfc6f25a1b2c6774d5bcda00b730",
       "package": "packages/syscalls",
       "reason": "",
@@ -1592,12 +1785,14 @@
       "status": "DECLARATION"
     },
     {
+      "body_hash": "f3df7643d615f21861c58286608439026da9f776249663bfcfe09af98ca86a63",
       "impl_hash": "5dad93959202b6b098b93e5258a0e90de7b3e59100b7d8cface773361a6df48f",
       "package": "packages/bootstrap_rust_compiller",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "755edfc53f39d2eae79426a19a0a428afe4d3a986aedffc71ec41745a5b66343",
       "impl_hash": "5e3cd3764acd2abbb6169b806f76bd53f27aedfb3ba9ff48bd021c8d88e9efbf",
       "package": "packages/syscalls",
       "reason": "",
@@ -1616,60 +1811,70 @@
       "status": "DECLARATION"
     },
     {
+      "body_hash": "f4f73566c5ccd293936ca1f5151505580ebb28864ef7a4a2c970c4593dc87fa9",
       "impl_hash": "6121008297685be57652cac617f2d4255960a08e6e4d03f1f532c011bacfef85",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "d2565a87eff4c1da6f5797d5051b960062e80168573fc77ea7622a3712d40e1c",
       "impl_hash": "61b537d420b730c082061829f50b9555a3363a6602d252979f674ef429de5dbf",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "d83c90f793cbb3fa3b3a17d45c30bfd0da53a0d6b272991b805d46537ada7de5",
       "impl_hash": "61b56c9fc9c4b3f1b2d6c05833f8c3569c2ebd4844b5133b59cd5cf978c042bd",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "825f546b9bded513922160f3870710773b37be5d58dd81d503c875dcfd1ec983",
       "impl_hash": "61dcd9f7f01917f86fed65c2acc30948eb81978a107699e82ebebfdbb36dd068",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "ef6118ce06215836572efaaffac3d2588654551ae635ebdfbf90e3b5534ea52b",
       "impl_hash": "621056b1c8ffc32f7a60ed2ef42d138057f725a20baa8165f018b91bd6e93e2e",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "ebc3c6f1d32e5b71e4e0142362d93f2a401a51ef9318e3a7180057f81be425e1",
       "impl_hash": "623aaba259121ba05c1bebf54628862d7b2739d3ca44d3eebc44feee37a7d24e",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "a2b4eac4a17856e4d0a1a93abd7a1889be86aad887f41f765593435d9720ff3e",
       "impl_hash": "62c20b6a3dbc5e47b76639caa92d9b2c4726ff62d96bf3fbb75f21d633a51415",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "1c2bc913d9bb6d35f5d8282ae2a9cea0a2d2dcd3421d4ce96b8e196ca778a03e",
       "impl_hash": "62e184006595d511e96196fd22a262c542e3c014bbf8f4fcff144e72b95a57da",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "d09dfc4eb9ae0f5d44c24f9bf59d734738fcc381c3596a2db5aa5b07c7166f48",
       "impl_hash": "62e7e02f2c232422a2b97168223e1ad670473535f18efd570e72ebe7fcfaac17",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "366732eb85c94b3f2dfed9367963eb916d4266fd90607d441e18baee1fa5ccc6",
       "impl_hash": "62e8fd65b92dd6da9bab91cf197e955199131abe7e5c507fe84afffe447e3a82",
       "package": "packages/syscalls",
       "reason": "",
@@ -1682,36 +1887,42 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "e0cbac452b65ff64b6ce9a832208a6f494e38158441f669effbdb17d154b139e",
       "impl_hash": "634d474e2fd86232510d15f9e8d87248d0c77f6d1bf96ebc10ccaf143ee9a374",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "3bcc6b466e640bfbbbeda74a8139009a8602a94129ef653b9a3ce9fbc1df81da",
       "impl_hash": "6370a9949b26164e4e49706871e6e64710d2fc42b6fe67044d0c59187adc7aff",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "c3060b0c05c175afa92692099668d7f50ab63b19b353dd50310b47a1bb5deb83",
       "impl_hash": "63bd0480034156ee3818ff58e8ce11c664d79adae7a80f52a32de1da1d38d384",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "fb501bb2e0cf0ee3cc58f3b929deea29899c4ade6232198963c9e6743ea1b025",
       "impl_hash": "642caf410cf095c1413c484641da378b79cab562d9ec34fb8bba5ab52f106f37",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "56799f7ab90f7f0fd93a40bd8dde6524d69d5d58cce3a749c8913aec76583b9b",
       "impl_hash": "644b3e2ca28d6475ab2e97d138b002e1d6fa09f272c3bcd1e5d555ed2a1b94bc",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "1ed3c73d8086b12483c3fb2c2a0e792984437b4ac731f51bb03abf45ca972401",
       "impl_hash": "648bcd7d6b9efcef774bf8de45a7b535ce373edddeafe371806e490860161a57",
       "package": "packages/syscalls",
       "reason": "",
@@ -1733,102 +1944,119 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "c75b33d3502723ddada2f74fb111c6c65d74dbe27fe9c75434e8cd8593c04605",
       "impl_hash": "651773c85c255987cebb397d4af7219ac9ef5dc6988d39fef1409cc230a12fc1",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "1e9961dae5020a50cd3d567acdec6c67924344f1f0b91786ce7620377f32ac5b",
       "impl_hash": "655670bc98d440ab4b5ff7d999788aa95fa47e20186f2917f1acb66cde40fe94",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "29c478fbc6e2aa80a96cbb0f82b1b31de83b0f5a571e06ee11a06fc12bc386e9",
       "impl_hash": "658b1195fa42ec7904b80e27aee04d63c210d58045ed4c302e7023ddb17ba8c2",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "757d38a4559a0e6ec6d24a8d2e03c298785d90f3343196cf51c553b489252dc0",
       "impl_hash": "65c4527afdd16d7aa815089597f0683e7d02ab76df4b3b0db4ec81777ad647a2",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "cfd79aabdafa97adad9a6dcdba8698759db35703abf71f6173250037e9d00471",
       "impl_hash": "65e8ed89e08442c345b0db2992923604480c0a13ae122fabae358478410b4bdd",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "8c527547df031150bbe4679ef63328f6824bd77e92f8db746421c9c41167d387",
       "impl_hash": "669521851295104897aa4389aff48d830b7224c774c14e827e1e6a874db1875b",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "d846ba3f9a7f324e735e8403f535e21788d79b7075c20f9228b6332b9752d4df",
       "impl_hash": "66f4af00444f1354b9cbabe90ee3fd5854c8d42b195062fe4371292b93de9e4d",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "399c13d7dde87ef637a411ced927883d8e54af35ac556b8eee26e24ea2a092c4",
       "impl_hash": "67a87174ca7c49e058b7101d83ef3d87c0587dd1a4c380471d0b8a99bba22f91",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "d401dbde65901b4cab69c656c2a688c7e9a714e894cbdd74158b4daa4d865efd",
       "impl_hash": "67c4f293d5e359217e1bc3f526b143554040fa38e605b69b0554085b26761fc2",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "9c9db685165615c2da5087f1d2e45026ee7d32ef8a13021a097d69ddcd2a4dcf",
       "impl_hash": "6805bc772cb5f179f46d1298b3d4be42bbcef6e34692ebd4c223eab204fe53f7",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "f0c0015e5047bad34eac16301f814aa58b0a41e09c9e4ce0a8e82757189b907b",
       "impl_hash": "684966313a46a300cb4bb5ee49ba2885c483ad659d0065198dce03281d45876f",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "8f69d50aa12e15f7971ddd366e7dfc3eeb0157a5ece694e37295e85d413ed237",
       "impl_hash": "689caad2cee30394a4b7ca2855e1d18cae3e53f2b561f20f0aedce7d0409bcd0",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "67108d6058aa138fc0e90c93577c9cb996c3939a61b417ffbdbc05e07631a7b1",
       "impl_hash": "68dfc381a341102c65bc3fc3f3fb37f46e6c1647d8e3f73fa500f0ca68a747c2",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "14ed36c3cc90aec9c429f839642ddd1275e69b5b9d8770f259d04f602f36759e",
       "impl_hash": "6900548a8b754c06e165efd3db58b43d8cbd626da6deeac42694f30e6b97c4aa",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "49efa82027d1a8a680a1591ebf48120f2ae22887fc676ae4d4fe9fe9e5e3d972",
       "impl_hash": "69da0dc8dc149918b5e7e2652be7c0428f2827a4d7f0ff9790d932e65cfd10e5",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "44d0aca105a58b7852b329f2965cb946d46019ad7c4277c6efc5cba00f5ca175",
       "impl_hash": "69eb6e3b6a8d7a19bd681436e1825fdb70b58fb4fb3ca65f6b3690552b29cd98",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "a2e2728629223b8de98e4185dc225484cb94061244d05c0c633c407fc83b450f",
       "impl_hash": "69fbc5a1878bb32d9bd16aab579c45d7c5df6ab95a84b9100ac3cdc43f2d912e",
       "package": "packages/syscalls",
       "reason": "",
@@ -1844,6 +2072,7 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "e1621d41b039d5dd7196c7046689643d5680735f20d78a6848c19f2402bed5bf",
       "impl_hash": "6bdc9a9f7662e922812f58f65d836562e0e4dde886ab856f2027698cbbc85431",
       "package": "packages/syscalls",
       "reason": "",
@@ -1856,30 +2085,35 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "9ca4849f23853ac3537b48a27f0130ab5c7aa484bfb5e751ebd028b25ce34b20",
       "impl_hash": "6c7ccb963e4f80ab3d31a0d2a85148497085397342ffdace10b920841cdbcd37",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "f57ad966d6ca1fe0dd93073a4a4ef9811251465953b436f6f9a89fcbdfd57108",
       "impl_hash": "6d4fe3fa6dfa02e5915a06a8adf8e4757ec95301bfe4013d9f84c2fc426b507a",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "9e9a3e1696c5c51545fd970aba30ea34fd7f5b07dbcdbc4a4c1f104df08f78a4",
       "impl_hash": "6de5a3f147ecaef899369416ab8dcd2077d91c4fe58c95acb88b65445653fac4",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "6c58a24a7568892220f0e0871c210b9147c4177e06f3863b85231877310729ee",
       "impl_hash": "6e0e8ec9156d6158484c30d33e2a08256cd0d955d33ffc9b624e01750305c05e",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "e94193c4f881fc226faf4e55290c9b771b3e71c3d1027fedc1295875f1638e1a",
       "impl_hash": "6ea29c4a6ec35e769430ecaa2e74ff1c8b0a93865d23525e2cd8cbdc92751606",
       "package": "packages/libm",
       "reason": "",
@@ -1895,6 +2129,7 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "7c227e276027fda7ee76bcbef39276d68ea180b255e1cf8d77c98c19d450e7e6",
       "impl_hash": "6f5fa2286c209f19e781f4e0ee26ea1963115b025353250b2931670f503452fb",
       "package": "packages/syscalls",
       "reason": "",
@@ -1910,48 +2145,56 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "b49a33ec080cd83914ee521275a17ecb422b0fd7a1776befcc13d437a089daf5",
       "impl_hash": "70178e46399cd7028cc0f51f58cbe2b74dd841a519d452cdfe71a3d2126e6a0c",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "41738f5a0fd3a25978501f4dea2c0f5ec66256e6571216ccd65226c1642f9721",
       "impl_hash": "701a916799f32582090850cf536299a522d2d4227dca5812e7f7e8f288acfe3e",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "8c707950767de6f08b20cf5282849b1c7520a2ad6f6a992c808382d66a902822",
       "impl_hash": "702ca0a20c160294aa47a1652f83b14037cec0b97d83ea8a36ab087d087306d5",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "718ac83ba9d054347ca61e36744284c3c9d95ae175c2bfb6e9b75f1f6d0045e6",
       "impl_hash": "70c03ec0d7eb4122bfcbd0fdb6b0f472b2b141c30396087179983c2a402efc7d",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "a626bf0b49e35f0a783786ef5256083ff1640171674174b6029c05e6366df737",
       "impl_hash": "70f8d75740581816786db9f79b726abaa5710bbb107c8dc74b0f14374aeb01d6",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "7ccf755f35b95d404b03025b7085924c2ba28dad61e2ba88e1e2a832a85e8174",
       "impl_hash": "710231a9a83c865dd95d7177641377343f2b947ef3820109e96fbfa68690683f",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "c554dc5ba3d1be9173396c6f908093189a39ca187ecb2f66ece4405b54fb9af3",
       "impl_hash": "712233beb81a4704cc47c815c96964324f36c763a0c23924f67e0eef63b4793c",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "aea7f5b844a71654e8fbaaeefe3e79d6877169295dcb086b68a8e29b3dc17c49",
       "impl_hash": "715cb3b739a12ac586f9a5764c3d549eba799f48f64b51fe96158f12c9dc2476",
       "package": "packages/syscalls",
       "reason": "",
@@ -1991,78 +2234,91 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "99c9f7139e64d99b7ebcafce664fe3113c32b9ce49a6ff1bcdbc038c402c3156",
       "impl_hash": "732c0ed5a366f0645da4899ce3d56bd66cfb4d2b0f21932e2d2803fcdeaddf83",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "4e82ddcb14c2e275efc65c7b765585b2ec403d0317f386db2baf3461e2cb0f1c",
       "impl_hash": "737073bfe3f3ad66ff9e1edd954d9641f3c3ba0d763306f50147f96139047bb2",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "b86918aef2e565554296aeeb7ca0a5064936ab0f8c70c02ae0d8b8c4233ac827",
       "impl_hash": "73e4e2a03f9f13aa1d37d480db4b6f2c27fdeeb939da7213eda6032977c34be1",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "aacb60ec7fa4d6ee9f3c53738abc1a1498fb75860a6c3b0ae328b454cb5bdddd",
       "impl_hash": "743283faa99e8ff7d56f55c6668610a4c3e08663aaceb8b3983e441655e02d9c",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "0f3407aaa2426a5301dc8994a440acb938655ca608d8f691a69015f3d0c92c40",
       "impl_hash": "746ce2547c84e349fabd9a6a531ce240a20dc0e63d665114aeda4367c82f178f",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "874765e44454c4511e4cc4dfcc4caf51add974e4ff66a35830c25eec2bfa7f34",
       "impl_hash": "747fc02618aa2c07932188f96f05a74bb17533af69db641c7905717361ace868",
       "package": "packages/bootstrap_rust_compiller",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "4414e9aadff255f57d3f3b41bd80561169bc83d60807631bdcab997f128ee60b",
       "impl_hash": "7488a0d3c32cc69c44f774d590d2f10d4e31d7aa35360100345ccfd701d2c8a4",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "276d557729c5b8ea3220e3aed57c14a46fd5e8d5046087517e96f0c06fad56be",
       "impl_hash": "74a32d523a265ccde785bb8482af97a859804c2b9e2b5c73127ebe6ebd8e39dd",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "60dff10d4a224418b12ef88113db04101caf4c40cf5ec1e691bda1f6b28c1222",
       "impl_hash": "74ba89d6f2f27898042118a2a8c66fd4fc3e42d9a0426e4bb65983bee5c0e2e7",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "dd29e2f594386e446ccb00a6a64333b90e35db33f3fa738622f491d9c0bf2a6d",
       "impl_hash": "74c06c8302e64fb1da909ca652ac11746cbfe80fc6ab0f7bb5f2345a1d151470",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "9f32409e8a394d597fa1eec5d8179ebcaaf63010c44029f016ed6086c595b81e",
       "impl_hash": "75702386506f2b2f89ff981926440333db31fcbe584ce167609ca4422abf1649",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "907ff9db9139adf3191457a629b4addeec81bd223b990453d2818e3394675f8a",
       "impl_hash": "766263b3af88720bb74492afeae2a8a4bdaeec1dfefa4be3d48f4bebba11e0bb",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "4ba6ffd0dc08c3d7a724f23fd5177ce9b69aeeaf8ea5d306dd4d05526fe2fdcd",
       "impl_hash": "766da7c90fda0713c2f8f1e30069f32ade063ca689368d65664c44e074f16467",
       "package": "packages/syscalls",
       "reason": "",
@@ -2075,90 +2331,105 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "6d9ea0fb02d398dceb8da5e6843636b59643faedb24811c40214c3fb441b66a0",
       "impl_hash": "76aed48d04d83a9dd0a54e349415a5cb4d3706d40a1ae4905b0386946749e851",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "cf3a703149df60a89d24051ab56651b0fa89184aa0ef16a1e75270cbaaf499f1",
       "impl_hash": "76e819efa7c4706e8530d63d65846027afc8a020fe73d6629ae1f91a5c1c5d1d",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "1155f0ddda4ad42d575e5dd2a59584620a804b1c19cf56ca35611b215e5d6600",
       "impl_hash": "7722c9760e5e959f8e3ec933ee13eb3462928d9fc6deb62fa393dd404214036b",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "53ab3d27bcd8fd412b8b9857aa671f1fb93eed1f511ad1fe5c20f0497362c86b",
       "impl_hash": "78367bcb07de8607bcadef57bb8f639ed3b250b47852aac2d0dffc3ccf9d8ee0",
       "package": "packages/bootstrap_spg_framing",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "6cac9b23dda5cd32e29f581710198d1e497ce4e2035fa60cf9e0765c947c70d3",
       "impl_hash": "78bcf8b9bfb4b3e3922ebd9b7907846a9452dcf08a5e179cbc73fa14f6e14fc8",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "cd2cccec363ebe65b44fe9edd503418d642f3fceffce132f625aee0b3fc7fd5c",
       "impl_hash": "79522bd2d17f84b046b1a8295a2a4d3fcf33dc176162de2bdad76253149a8d22",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "0c1df450ae7531921300f32655bd1e0dbef820918f824ab0980ed2831ecce2d1",
       "impl_hash": "795a4793bb67a2bb114c4864e525587a69ab5cffead43bbcd5e793acd9774c23",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "dcfb491cae967b96d8ac60538758c2ff6f96e87f93837a60e39ecd3f4c788dcf",
       "impl_hash": "796d4563d4c314bd25e1a6cb9cc61f16bf836836bcd9cc22d69c82ab90b72583",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "7b09cd926dfe11c96b8f64668a7a274633aa608f3c0b0c62f0dc6279c2f3928a",
       "impl_hash": "797cc388da4eaa494745119b309d5f2a36877830e9835e47da4ba66cdb853a9b",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "016798c63e0769e4a7bb165b453f949c362e4d406dc4043a1df635155870f04e",
       "impl_hash": "7a0b15b1c24ab4aae0cdc50d8d7875b3870cfb7139f246949b6579e7dba5bffd",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "f29623ea5552d75ae38d82c696600e99c073e0366487bfd6bfde7ef4928ca160",
       "impl_hash": "7a5f01cff804ac7e5199a4fb99853be3f418d7d8d009f0428f210b243c2f815a",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "ee8990963ecd90342c81e161b91efbb52e7a3246cd07a7858c96740832356aaa",
       "impl_hash": "7abb0e5742f37cf8161fa4d7801ef191cfa29178a029a2679e83f0e1fb2b50da",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "3327ef292b39a7a9dfcbceb53d2ee23e9de1a512d82ef15d02147f0499404e22",
       "impl_hash": "7b6c69717cdb2a7aed06b7d705e5bace8cb7955bd6759b420862cb4ede3de44f",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "c9fd1ee17ecedbb8e24ed8324a01f419250a37d601fd297100473a316840cb57",
       "impl_hash": "7bbc855f7986a692b38a98965957b876989249fe42a64be48d715e7e08f5a33e",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "10e830696d0289b8258b6ee119fb73d36d904c3058c31ec86c7bb79656294a7f",
       "impl_hash": "7ea4031f04aab3e4eba87174777e10a57bf6721f2151b16c825b3f288c5ad8a2",
       "package": "packages/syscalls",
       "reason": "",
@@ -2171,24 +2442,28 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "b563268f8b765561abdcc09cba54b76f43b44d6ca0cfe26718f9396d5ee97a14",
       "impl_hash": "7ee66dc6cce25c15c1f4e928c1de5456693f028251592ad9e98e8e2d39087f34",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "ff26b8df70fabcab5686292613577192dee28e8be98fbaf53dfaa948e0b1280c",
       "impl_hash": "7eeae4c4cc60246e2e8f16e27d969419d273e9692a0aaa72b1f402520b9d9cc0",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "064cad81b3454fd532b711d07b7bfb29997c5edfbef251228a09d05270056fcd",
       "impl_hash": "7ef20b72f95931ad2252fb96ac34e0750fc24c2bd8704449f9d6236004a39b67",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "be72e7e7e47eba761ee3b1bb33af78241f57dc388ea898d34c915977c2d74810",
       "impl_hash": "7f8970918f697f1b846519981acd7ad5c47b97cff34cc205aef2035bf5156edc",
       "package": "packages/syscalls",
       "reason": "",
@@ -2210,24 +2485,28 @@
       "status": "UNSUPPORTED_BY_OLD_FRONTEND"
     },
     {
+      "body_hash": "f1edac8ed5bd1bf12abea6d23a41c6ebf6d4682a9f638f65f410b11735063cfb",
       "impl_hash": "80565129d28878a071d902b43ad30814d555b3afd30a5b5a74c242e6e23b7465",
       "package": "packages/bootstrap_rust_compiller",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "77cb0778d5dcf6d9bcae15e5cc4bda7118b4e59f3e3ed9fb2e167dcdc7f94048",
       "impl_hash": "811dc30a11c420355d3d7e646177b3f668c095f6a9143c976922da27574d5441",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "de9fa632d939a4fbc030f3285e187b02a8e315e8ecaa3f4f7783e3e2849a7cf4",
       "impl_hash": "813ce46e06bb9a15e5cc464eca65bd4456bd99b40791ff99204f78b2e3c8b7c2",
       "package": "examples/0003-calculator",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "3f60f7170a3084d972f55811fbafd04668f52b3d58a46b08c510b48c6b1a8d90",
       "impl_hash": "81fa92a7ea9ad86539db01202bdc26a370ec5dd47594c7b2e07223f96ba1485f",
       "package": "packages/syscalls",
       "reason": "",
@@ -2255,18 +2534,21 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "df3039471cb895aeca35580387b23ede662959b2dd864a668c4215d62c449d22",
       "impl_hash": "84092c11d4e563302ff4312484e975a604f5d187b5a24b892abc094fe1f8bd94",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "2294eb4aa3f471d970df68d20609f5aeebd615bae7539f24b783ba1ee5b4ea72",
       "impl_hash": "8419a135b5c9f8cf48c318189c67eb44516a89d02904e3a707e601446dd1b668",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "7e52a7299ab134ec9662342e6d78f62173d38bede500965f069baf44dcd7fb4f",
       "impl_hash": "84baeafc13d807fae6b23448bba78dcff6a7e5f4b9e45f46f4cfa083e50856dc",
       "package": "packages/syscalls",
       "reason": "",
@@ -2288,6 +2570,7 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "39eba4396b0e9f34e3d962bea2899f2f0d356701e7f73fb9be66d8afc00f734a",
       "impl_hash": "86236ceac52aaed6abee75067dd9f35245deecdfa8f74689fc80ad378571e729",
       "package": "packages/libm",
       "reason": "",
@@ -2309,18 +2592,21 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "bfa18cc2ae5131a26a18b8b0188abe46b053409ffb72c6f3c0dc41b5f4209937",
       "impl_hash": "8739a785637f3f8786c9ea374dcb181a1d0cdc7628a5b60ddfac97e61bcf39a9",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "1e1663d5487ab021989b972c214b97fae00d213526f7f8306155708bb8d33e7b",
       "impl_hash": "8761a8f981e3eed82196084f4ecad4cca488517bdc29c723f72afbb80bad9884",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "bb0691ee8b1349011dafcec5992701dc3f1f65199fc38541e8f680a1677aec4b",
       "impl_hash": "8779a1bcd4a66cc3f0cbc815fe34df4270d0cc25759f764ba71a4554b207e931",
       "package": "packages/libm",
       "reason": "",
@@ -2336,96 +2622,112 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "2db09b6d94dada9c53f450eda9b2ddc9ddf61cc65d67b57da784edb537cc94b8",
       "impl_hash": "8784cfa6c6a954ec9aa233f162b9458b026ae4b6309fe88496ea8588fa3be319",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "e707902952e34532b43bc6eafc3dc951b29e5166d7890a2bd0a6f7da7a9efb77",
       "impl_hash": "8865d4b131b80d723f1afade69eb95f3b9f8afc4df8abaddcc092e3e01a93950",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "d0559999cef5d4553db775ca26229e54b406906c0c6fe38ec9762eec9ae06a71",
       "impl_hash": "88768cbf5fcc807e06d5d88e190bee9509cf96306ab10a8ebf0a1d601c031b85",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "7908a698028e3555a08c1fdb6833ae0716be96fb4c39206bd888cbb3bb6c52b2",
       "impl_hash": "887b517a1eb6a153e11339c608b41b738c021148257b8003ee59ec4311e83a85",
       "package": "examples/0003-calculator",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "4b24c6a3a2493ddb22d11c1dd093ee9e1deb5d2169f4229110314a0d99b7a1a0",
       "impl_hash": "89afafdef2dddc5c49c78ed46495dc3b30282121ec29c27abcd7767a8f66c431",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "e3a647c8d975b0482d2712081701724ac0346c41a73b8c7532e57b9045eaf272",
       "impl_hash": "89b46aac850156bf6a55fe11050a0cba873d71564f49795012318f9571cba0a4",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "23ed00fec13f7be71ea323b93558faf584540c2e1dc8d8b53f332741acf2606b",
       "impl_hash": "89cc7fecca1707ff9238c5a54cd75762fff68acc2138d1ed21794b9adbf79cb9",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "cccf2ea921cf27fdeaf4934bd0af44944c0794e6cf5ad28a1ea220a22a097875",
       "impl_hash": "89f31b264e44ac67b68547b3677c2b8f4c3c5c1151b3a5342ede3ffde1959ae2",
       "package": "examples/0010-balance-transfer",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "21f87f0e3d96e57550320fa1e6fd71fb9bc68305697fac95c1e7f4f989eb51ae",
       "impl_hash": "89fb1f28092281cbf1fb8ed8d20e9bce3d06f06555c3ab1da3dbbb2b544db757",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "5017e634632ca789d7137016566db2d62effde7eeefd401097dcd4e25eade679",
       "impl_hash": "8a62873f02b13eded1ae9169c4b36517c0ffbac9d12e5e590125458fdae15023",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "a8c7420c57f548870f32125cc117109240004a64cd473222aa992b3c4c54a518",
       "impl_hash": "8ad1413a63e4d5031989b4320756f7187f8c508da27f185c2a0347ea19c92057",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "61a124d68447b5274495a979504ad93159d23356d0b69b434a5d9f94cbcb1081",
       "impl_hash": "8afe4333e8bbbed049ce7a1175cbf8be30d467186379e4faf7720a54aa34f688",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "646485c7a0efcfffe630979ec18f0d844c2bc5bbe825c27d9677f278c28ceb2d",
       "impl_hash": "8b39e22aa7a3756117f57266f29cfa417ad51b43ed43715eaa8eca18762cab7f",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "aa3aa53a9d4c7bd7d56bc90d8f9607c43d3148308adc4a6fb9ec2b0143335c65",
       "impl_hash": "8b99b6dbe6fb0ccaaf7d5271ec30c056cb8a42b4eb4ac134fec212b1266a94e4",
       "package": "packages/bootstrap_rust_compiller",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "bbfd1002722f41ea92acbf764260afc826c8386d2994bb5f19fbbbea0266df71",
       "impl_hash": "8bc77cf4c4cfa63ba8fc5582bd932af5a8735c01dda2bb7deb803f7ed5da3854",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "7549938d3ee6e993cfa1e79952dd8d291445c4e5593200d87aaf0c6f6363754f",
       "impl_hash": "8bdc7bd57c5b438bbf3539d97d4c634ba853788f06de41d98d436ccd40d6d559",
       "package": "packages/syscalls",
       "reason": "",
@@ -2441,6 +2743,7 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "006e99ba3ae9e2a1c513d93bf56038066491075fb61016a72e518a07acb44507",
       "impl_hash": "8cc947bbb886f591bc2f6458fb62d9ba3d14169218129ea9e23d4a6ad5da86bd",
       "package": "packages/syscalls",
       "reason": "",
@@ -2456,12 +2759,14 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "6495e456bd9e836a9e9a4ee06d5fb95c5d2755eb03f27f08e8c2b5d8cbdf770e",
       "impl_hash": "8d714f129e37cce91fdcf0e6c4854ac36a83684e3648a2cc61a54a34f6ff9db8",
       "package": "packages/libm",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
+      "body_hash": "9f1f6ac86ce13c51919270b15ff00d4a320e4ea56b94e6eb8c259108d0c79c24",
       "impl_hash": "8dc7124611a58763e6219ac5c9baee792d64590e42788fb9251e28bd76b6fde1",
       "package": "packages/syscalls",
       "reason": "",
@@ -2477,84 +2782,98 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "47d7c90a59b672a6ed20e17f8fad8433e886a2f672ef3747174bffc67acab831",
       "impl_hash": "8e133cc74938e6f9a18900356f1bcac47705dcce2217dee0c0f25b86fcb7d465",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "ace0a0a16955f37592cdc77dfb7617c1da4d5a807dec15659acfaba342fe28ff",
       "impl_hash": "8e5f20ecd6245c8b2bc0d5b4938f2120d11b3bb4031fece5a4a43a2b7f63dc7e",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "261a5ef59d7055c707bc7f820d75fc18b49ea383b743d5398c8d7eb80c11b52e",
       "impl_hash": "8f1c2869b1faa5aaf4c4d68eb537157487b5f9a978cde5f92e46da2b6e431b6d",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "0b9d4ca6f18d3110e86d95a34fa6704e1153ed2c4fd43c0476b197d0cc3932a6",
       "impl_hash": "904d336b4c9d83afe69b4a89ffd3303e1eed1d8cf7c06d2e23529f42e6a59a6b",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "c22e549d18d174af8e8f3fad3a35d11903f3ada8203e5e75104a70f44ac52e8b",
       "impl_hash": "90688b943e21d997f474676f0c2da5422e326567616320139e5e2b8476277aa7",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "e62b51db774f53300e46dd2e1200b9560012bd56371129489354f9e2b0e47aa8",
       "impl_hash": "91eee0920ae340f1ef7774492749c73a25047c08eeb02a789a7b9ad2fe321585",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "96b92200ad27ac6a06708ac0a91a45a1edf44c8bf7a55a342b423601b16af670",
       "impl_hash": "92393a1195a5c28ed2637f49e08fa837a85508c86706fd42ac58521af22d1e4a",
       "package": "packages/stdlib",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "b76d2c40322ce5a3c20678bb18d60de029f242a90483f455a01a3f034bd6495f",
       "impl_hash": "924a494ce8c193c461c431ea68b7d903ac5eb0c73de35c62e0fa0ef7ced01570",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "d8a37911ca61413534e7d4f89d501ec52270e8da282c1ada81f3c5c078059435",
       "impl_hash": "927931a66e05fb91501981ee1d71573682a7e386bbcfa8e7247b322750b05ab7",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "79af15366f61b42319ad3f98c277056ab3b680e3828170137d3e05bdc2ada5e8",
       "impl_hash": "92840ea75d62a03c1b4a4779969d5002b5988c285fbbb0e66801fb68e0d73859",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "d0f0e6aecf6b37c85ae06e5f10b20eb3ae26240b77edaed236dceb858cbd1219",
       "impl_hash": "934baa3042c5ee659cddf94252674cfff608ecfdda115f6785f18576999d597e",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "0c948026aa5a335ce18aab8b332fad098d7b3140b601e9e9cfde537ad8ef842a",
       "impl_hash": "936628cd916e0bbf3ba10dc3df7cc9af356c6f16ac354272d5f9ac670c04b436",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "252b3a804374b5a0a43f7563f4ba408586e2bb6dd418ff21a7b8fa33d5e41f7d",
       "impl_hash": "93ed3191329d47c034ae5c1f76ff27ed5ccebe1680aeb07fcfb43d131ec5aa5c",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "c5c5b1f0c2d68802fb0755056f02e8eded6f10b7f7cb871e264aa35197630dfb",
       "impl_hash": "93f07ee013bb9a986ecb0d22c83588fc4c8264a3c20651b1897717c5d3a370c0",
       "package": "packages/libm",
       "reason": "",
@@ -2567,18 +2886,21 @@
       "status": "UNSUPPORTED_BY_OLD_FRONTEND"
     },
     {
+      "body_hash": "4e31519afcc286b956caaa368e4018717ca16c3d6cdbe8a47e298abd133a6d51",
       "impl_hash": "947140b71e76c21484ed6ec4840685750c753e19d53442537b5a8e5d2baeefa3",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "63abf7ce4ccbe9a5c681b36fda1edb9602104451f6d736761d64acf184d38a79",
       "impl_hash": "94d1a30ee042720429c6d6e9a14e2b5203511bf2aca51a38c72f08861a3b0fb0",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "3861b6a6c0cec4965487bf79ff9d560a2a335f9f160aefd85ed0d9105e7b35af",
       "impl_hash": "94f2f41eeff2cc92aedf5dd81400eec8830a2f9a67bed0b8c9dfd7fc3b428405",
       "package": "packages/syscalls",
       "reason": "",
@@ -2594,18 +2916,21 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "c0182f6fb720d28158905b0827b585b369f8cb3f13d4e4515b0efa4235b636cb",
       "impl_hash": "9599fc3a2869873c923906b74266d959f75e528befba62fcc6623c4668644acc",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "7eeadd3a184d924f04efcee333cdbdc06aff79f9b0aff6f9510133617fca0294",
       "impl_hash": "964206d68d5b014cbed8f8e84a1e256e89f3202e777b22cabbf7836c662edc88",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "e7c675073eff9869c863ace3e8cefc85be4d49319eac44e3fb34bd14ca7b3853",
       "impl_hash": "96e862260d6238854a3abd33938d6950e454e3076357a2d9520c9f257d2e7013",
       "package": "packages/syscalls",
       "reason": "",
@@ -2621,30 +2946,35 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "052c1cddf715562b39980ad03a23ddde6f757d882413f771dc5a500e8b04b409",
       "impl_hash": "97dc9d7d3a2e4b22490b616ac7eb0fd04532dd4a8bc7eb389ea9ed2ba6bc331f",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "15737bfe11e374b7eff4310484857ed148c9b9efc4735f751c9cfc7661c34fd8",
       "impl_hash": "984786e697ed2984b9eec019eb9739b3bbcdd5badc63774efc8e7e04735e8f44",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "348af19351d9cf143732446229531a80728a3571288b8ef7c953972f5f14d534",
       "impl_hash": "987d54e8780cd92bda863e5242f2c2f41a9ceb6a8b067a516002976794a8dc0c",
       "package": "packages/bootstrap_spg_framing",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "0fcb7145e36fcb8dd23b7522fc7da7e2899e579c788e01d196c679e649c3d4ed",
       "impl_hash": "9923e5d411d550274da51ad6103e2cfb84d7798761e446739cbd85813401cdda",
       "package": "packages/bootstrap_spg_framing",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "7cceeb993c283342c1ed2d1d3bc5c4e99caa4da36aee4938b7fb968fba329405",
       "impl_hash": "9935862d991a9ec13001eec79c8abe917926b8f2aa4735416944a6151f3c1db4",
       "package": "packages/syscalls",
       "reason": "",
@@ -2657,18 +2987,21 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "5a1a5c778a0d0fcf821a9b73f5feef394ab9c599b892b8ab6a431c997927bd90",
       "impl_hash": "99667d8dc3f47f333791a6b8de8e7920dcab0561e3258ced77aed74f0a030678",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "927b806af90bce8e9fa61edf11476367716d041a4f2f7092ca16e6003df1d2fc",
       "impl_hash": "99c2cb4445539489518fec5216603d56241a386dbe02dac0b2079954a2975b13",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "79ab49490a780de351bc4766e9b916ff4523db7aa7f59be34a61e1e8d24092f1",
       "impl_hash": "9a879cdf9cf2166110d715042f8b9e527f1babd4bcbd1991d1a5957ff4998fa0",
       "package": "packages/syscalls",
       "reason": "",
@@ -2681,36 +3014,42 @@
       "status": "UNSUPPORTED_BY_OLD_FRONTEND"
     },
     {
+      "body_hash": "14a35e71475a0da47236a9c59918e255ec42378718d900816909fae24a68abb6",
       "impl_hash": "9b8cf65f99e93d1d011085dad1bd9d1e6a8c6a510d262b2a10634e5d36188926",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "57dd187a7a81ba823b5fc43fd637efae0ef7077a3e1dc561c4fc5e02b5d01017",
       "impl_hash": "9bbfc7d1463337a8d639b22539d6359a7354318cecb1c33bc2b35f3d5166ce9b",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "cf23b6bd76071f40b80a8b5c91bd8fb48d8d5f92357b503f7aae57bf0f7233bf",
       "impl_hash": "9c359961798b41862effbb0093273a1522cde196a3a55519110675e35db8dc3c",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "455867e827c2d23bb69de9200afe371a57a5b140bab268ee2e221d72d0b52fcd",
       "impl_hash": "9c7e0997429d55f4467f941b2ef9de4d0f427dde159e0cef9b1e1ed04249385e",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "3724cb15ebb39b60ac8e4eac9b81c3e94e0d8fd888b166c7fcbab2d74a1f1c0c",
       "impl_hash": "9c9693094827cb59d24daf10c6e2bcb35fdb5a3e640c2ae8e1ce23ef562b5e29",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "9314ea9d221ad0f978866747cff860f0877926da13a24f1aa94678cb45e4d2ed",
       "impl_hash": "9c9715458c8d1f15126f981e65c4e5391388bd8f6caf3f9110a58aefaec6057a",
       "package": "packages/libm",
       "reason": "",
@@ -2723,12 +3062,14 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "373aef2d62f45631a402e051bb38019724e7718b47844f0c750b57f8abfd53a0",
       "impl_hash": "9dd90c46fe90c2e49e7f766898c47a93d586ee6e411b0d490b6d7fcea84ddd95",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "5aff2a194216bf64c0da390e03255abe1eb5536acd1787cde9ec5f0933ea7513",
       "impl_hash": "9e40bb996232aac501026237d02433ceeede0b96dcf4fa95ae01d79db65e1f89",
       "package": "packages/syscalls",
       "reason": "",
@@ -2750,12 +3091,14 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "cbbb3918639f75f1c590d53ed86dd53816e58eaa3838e5aad3e476c1ea624819",
       "impl_hash": "9f208844eb7002047ebe7423a647986bf14f00eff466ce87b6a59028893d2830",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "a8c239b0881e11646d743e441d372cdc476e4942499fa21edf48c1f0972e0f6a",
       "impl_hash": "9f7ae7b0059efb7020e8a4c38267d8afa8fed9d5b2cc53ebb2901c842f3d0fbf",
       "package": "packages/libc",
       "reason": "",
@@ -2771,72 +3114,84 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "06b9a6f7be5686b6684fe087aa8809cf1024f24b775342d13a0a74061d125f05",
       "impl_hash": "a014baa85d69f823037ea0a421441fc56034405151f59a964f8b76b31c8acab1",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "73b0d63995200e5281c5a965b050177abb9a7c99699ae077300de398fd84fd16",
       "impl_hash": "a0eaaf218e5a472e39ee248d5cd79c60b4df216a67949f991fa7772a7a57af99",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "2635bdd106da5b73f0c18f7d7dab11e250cebba864e8266460211fec15de59c5",
       "impl_hash": "a1109f16d71323ca0097f4150f6e8d7a6996835a260b3af8344a8ad4ae68e2d9",
       "package": "packages/bootstrap_rust_compiller",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "bdfef4f86fe62fefafbedbb69f10546af517f8bfc9d648176f9ca1b025f40a0a",
       "impl_hash": "a246a01f3868551ab647f287e69881b4dd12cf93932ee1e103110a21cc68fac8",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "7a95a52b7749a064dea57636257944921e877aa9a49e1cb8fa7061fd9e7b4e7d",
       "impl_hash": "a4447b285fc30addfebf5e87a1c85b7b152bb35c46e9c61e2ee8cb4c4a27f7e5",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "03e0879d77a085c55e4d8aad6710bfa8891a8be5a72ee8aae57e2c5e6e6d4ea2",
       "impl_hash": "a462452e990ba510dd99515c6a7c0d5f3d4926a10fbd1371ffbccd8fb00a0a44",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "68152b8de41179d4e6eb4a57a3b2909841f2569a8c3ae5f13143568cc6c05ef8",
       "impl_hash": "a4a69c6cb551d3c3675afeae00a15f7e6c730d00656da5b21c37ad2bcbbcbf2c",
       "package": "packages/bootstrap_spg_framing",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "6a8f4678fa7d5ff5fd8ebd38a7e878b116ef36141795f60416738370e540f4dd",
       "impl_hash": "a4f3579d09b2ce3014c1eede75225a2e76b6356095abf08da33562b02d19e4d2",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "8655a4918a0dbf4259268c41dcb3811d5390edee041dd9780bdbe40260fb6027",
       "impl_hash": "a4f65743009947d7afc095d5c4854b08b5b366780d21c8ab8dc2e484fc869439",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "36f31e10193d1f0d7a071d97c93a6d30285e42f033f0b05b178b91079f9ac6a5",
       "impl_hash": "a564d65717d031982d631687f43d1d6eedd44ec2b8413ca7aca21799a0dbac28",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "887634026c29203a8c79371d54b104a4ef5648661e75594b4a7cf2475edeb06b",
       "impl_hash": "a6bf71db63f4a57ab7a98722b55d1db0a79b89124c027960422b5915a8eafe84",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "f06e0a965266ff142ef6ed1b092f2ec7150073ee717cee2e29ddd33036ab15e8",
       "impl_hash": "a6f56f5e3d756afa5bcf46ae46352e7762f56e3845e468cbf9586138027d75ea",
       "package": "packages/syscalls",
       "reason": "",
@@ -2849,6 +3204,7 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "3ade2a5ef23377e115f7e9d457500839661bfaf84faabe0a5c4f7e3586265972",
       "impl_hash": "a7e9b1f7461c518243e2a8387423f201e7812aedbc6d87f9f53ef9131b739073",
       "package": "packages/libm",
       "reason": "",
@@ -2873,24 +3229,28 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "d075a9b7633ec57bda4d60cc41108ae520b0bf8fdff35bc0beb0267b7f2a3289",
       "impl_hash": "a853116f1857a2f90f49eec211b6fe472838626950b80be6dbf3176aca13353f",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "6e7fad53516623a1c9227f409e3049ac8fa897b309538ae37c5a45c48b98f6a9",
       "impl_hash": "a89451eab30b154c4ad45870a410e5b9a920d98cdd67257a5596d8e063d55b6c",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "9d151c989d7bd3d017c25e4700ca1732347f27b4f6ff83c2525bb498656d89ad",
       "impl_hash": "a8ae6c219a1f0e8b5f38d5dd0daf359e683aef318a62bdf19fde103a14be3860",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "4a12548ed95d8cc94a2e7e8caa92c2badd48c849d2427198f8e1bf3ecc74176c",
       "impl_hash": "a8bd71fd84113b5e13e122f5f57d9777453ab44bc964f8f863c1e6fd33599554",
       "package": "packages/syscalls",
       "reason": "",
@@ -2903,18 +3263,21 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "5d3138f550de7a962340c42c151c2eeebee4fb68ca2b54a27c3ee08cc2d558e9",
       "impl_hash": "aae223588350af4e3086f1fcec0778ad948711be4b2836d7e801ca9bf9c60ba9",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "8b67f335faaeac565734a9bc44e6aa068edb812cc7e606b5fbc07407c1d60233",
       "impl_hash": "ab7eb74e5954cd7415c5d07f4612e70fab26d81e9bd9354cefab42cad0d16582",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "6daffe5a02127b4e6ce2c69b9e39f05911d975e64cf2938357f583957a91dc55",
       "impl_hash": "abb97c4ecefe44358fc5f26f6bf903e85df2e6f6b5afb24a6fe967e334e96338",
       "package": "packages/bootstrap_rust_compiller",
       "reason": "",
@@ -2930,42 +3293,49 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "ac1502fc7f215f10e7b14918e1797f4c889e111f743ad309c0857805a5b32778",
       "impl_hash": "acc86080dc77143d8a2f6f6de67d033bb406d39b2baddaad13e123245acbf800",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "ac2a4d2e616e717061f2b77d6713b0621b014e50445dc6922252cf582138205a",
       "impl_hash": "ada48855cbb7ce8cf365aca9f8b29fce2c9d239cc914dbe169a78e41a0d30191",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "bd0c0d67ad09f0e8f4b253608848a46569a917ab7b17589d3a40869a3504bf9b",
       "impl_hash": "aedefea87976f1564405c011707a79eb0663ece422a0599ce495952395573a2a",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "7cd80513a5ddf370aab48e398cf54d83066e624d8c1ca831237b59fae25a3c9b",
       "impl_hash": "aeff512073626fb3a8316766aa94848e23030f0df96c908f2dfc33c893364256",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "84dbf34315e75408014ddad5e40a38d1d21de139155f9305243db31f5fda77bc",
       "impl_hash": "af1942dd1a2bb7a8058e708c2bbcbeb21b169b08f3ffd29968c0951732b9bc2f",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "8a71d8d43b99f2a3ba7267793e14a64311bb74ee3be08bd5702a6c38171f56ec",
       "impl_hash": "af2167ff3e68136ed5bc78359721f8ae2309715d455251050553675bfd9a0ddc",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "4623aab417870d894a0707d148c69294ec66a1139d1af5ff4c53031422b11e0a",
       "impl_hash": "af32827c4a2dd1904dd9ac1543d6644323cd976dca46fa8792168c944b739bed",
       "package": "packages/bootstrap_spg_framing",
       "reason": "",
@@ -2987,12 +3357,14 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "82e091c107c5cee05b1340271c0131d6f02ee156da5bd17bce39c625bef419f3",
       "impl_hash": "af6205ccea9302a52ea61f6542699ea40f3b8455331162906ca7bf8e6a3c4fa8",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "0e1f47117a23f8a0e15d0d3edf6d952f6a26dec9651e5e274376a4140fe25075",
       "impl_hash": "afe79b9e5d421a12ceebfe01f7dd0f5d0ec166d74da6d50e4448fa0fa1fc90b0",
       "package": "packages/syscalls",
       "reason": "",
@@ -3008,12 +3380,14 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "0b1ae7dc139bbc6c68d4835c41ca47413cbf67f12b1eb9075325d48b5fee37d6",
       "impl_hash": "b0f8828deb56e2e34ef6c259de4c452128046fc3f2e9642d08495fcf4be2809c",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "fbd3f03402f7a77e6ca32662e110b21d080eb6d4f42463ab020cef3419dc3bff",
       "impl_hash": "b11d4590427e8687e52c626143e929195b01f136bf48079f46ff39a0befdd279",
       "package": "packages/syscalls",
       "reason": "",
@@ -3026,6 +3400,7 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "fb795d808bedd285f06ef7d7780552db076c7727cc0c963512375ee2a347aafe",
       "impl_hash": "b12a665879d7d74e955f3832dd57c4e5bb60ac699559c07465a48198440ec1f6",
       "package": "packages/syscalls",
       "reason": "",
@@ -3041,48 +3416,56 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "c4666063a69f002521c4507c7e06ad703aa2f4449e60ecce5fe347b2ccd8486e",
       "impl_hash": "b145316b23862d39f67c4828469747d8ea42b863b095b6dd72ae26b4f12d9cc0",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "5ec9b76ef3195ba907c66efab63d3fad408cfe1e66eeb8b41ebf1fb93ba9890e",
       "impl_hash": "b1f36eccc3c4331d3ddc0c58b127fd5325e71ab8dfe9ba12ba687c56cbbfad0c",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "637374302b9617dbbbec39b4c93866cd0ef462aecb4643b6a0c9875e9a93a6cd",
       "impl_hash": "b207de7423d5015fbc58dc2137d31b182ad625ac0be5e5e7847b981e2437c887",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "7ea2c01795104b5f5c2e0ca5c396b6afcef1876498cb5bdc2d17c2a8cf0c5f3f",
       "impl_hash": "b2088197fdc28a4ded5759721cc0142b17b1cd24031b7c94c09be52da19a355c",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "06e724c4360757768d041dba50ee530a6d77c3cd279865dae9ad3c928b53535f",
       "impl_hash": "b23280508fb94aa9e484831ecc5b76f51b1895066df417c0315121ff3dfb327b",
       "package": "packages/stdlib",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "eff6a5d678af121141175732b6c1a433a09e648fc52a06b67a55545508cbf760",
       "impl_hash": "b24a4e4ce731004da1191abadeb139f9cd57327002385527dad61059a225b48a",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "ee51a413da6185304d32bcd8fb4ff5aa04084ce6ba0a0dd57d55ddb19ce2757b",
       "impl_hash": "b2571049f7124d66c3bf6c2e85bc8a50ebddbc888b989f124a5f73aaac84214b",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "52ebf76da27051df72d78b8b986250d8862e6cf5dcb6712d4c8cc9914b3959d8",
       "impl_hash": "b27ae42b046598cb3f66c51841eb2801e47bf62f55cbc0308debbca1f5321017",
       "package": "examples/0010-balance-transfer",
       "reason": "",
@@ -3104,18 +3487,21 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "8c283295887785a69c1acfae7b3c00e72e3d22f0ae78c410e333d3518198b6ec",
       "impl_hash": "b2f89653ba26a3fd3cdef168373e81c0b5deebc480dc437806499d6d064fdc88",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "0045d2469bbc78ba45f9004c6b524f6312111059834a308bba43e5e6633f24e7",
       "impl_hash": "b3922babfa59d46d5c4347f8b3b4b39e5db59f4b031884e4314cf4350aa1c13a",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "7ab81af0fbea82db2ee68e7eb203523b2b9f50d514fb95f893ec4d3b239a897f",
       "impl_hash": "b3c247e7344991b784db58c745e7fb89a71de785703e5d49271ecd9395133251",
       "package": "packages/syscalls",
       "reason": "",
@@ -3140,48 +3526,56 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "237da9f710ffcd6d2c4663617d691c753acd320a7bf439ee1e5b6162cc2ea5be",
       "impl_hash": "b46616d87774efe46ba0f2bebd2ed63bab4b712429ef67f368c4246d2b7aacc7",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "37b8f8fd7254ad05249007cb175b5da8adf67b994e472a73e5422f39673b360a",
       "impl_hash": "b4baed718adaec96b3344f867b57e544f51b92098e15b0d15fbf5e314ac0ad06",
       "package": "packages/bootstrap_rust_compiller",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "e22c19f70aa0802686736fab691165710248ffc9e0a2a5fb310a08802763312c",
       "impl_hash": "b51ec7d387fbd1e536231db41f23f931ac3c7d9092ee6aa91d3e00422d5b1550",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "4ff6cbd899f167bc8bd5c65a7e49a40e912ef2e8b6ee41502f710e6033bf8cb0",
       "impl_hash": "b6bbedd557bab576f08eaeb904ddfe8338bf49512b8e25eb85245012f76bc7ae",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "34c9bf485d92f65e9057afe524cd9a6996a43a8d8699324fcb2691eb0244fc5e",
       "impl_hash": "b6d54c41086c956721544b77365366fe10f889058654060daee0bbf5c9e07a47",
       "package": "packages/builtin",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "30e10a75f341c173631c8c0f921f1abd1871e5c2e6f59c25b40696b198102976",
       "impl_hash": "b7c86986ec12a8c8e00f25d5b6d31832efd6ee5eab20e684e7a3fc3f2ef08ec8",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "f8c111cfa84ed2cbc52e278d39ffb6b896b2c49af88bfe2dba4f0325d4a650d0",
       "impl_hash": "b7cd27a3177c6d8663b6e25830d54b7248b69076540d13b52ddf6f40fa695fd1",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "68e9b6216bda6306b17de38147d39ed2697c3e103b5bbc65bc01387fcade4dc8",
       "impl_hash": "b7e5c0b2eda1476dee4ad82567ad75412048dba6e3a46d78761efa20724b8b1b",
       "package": "packages/libm",
       "reason": "",
@@ -3197,6 +3591,7 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "20f9d335e69a7a4b9bce9c5487653a9006b8788fbf902834457f93f499906a5b",
       "impl_hash": "b87b0802c8a7949268b8305f66534b4324fd58f52815dcc7f72a4f580a45b95e",
       "package": "packages/libm",
       "reason": "",
@@ -3212,18 +3607,21 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "b87926ea96b8977d3c54a8f60497bd2d4c24f8eeafe9a7add2c35dab6855ffb3",
       "impl_hash": "b8edab436fe799998ddaa22c8535918ff04ea3995bd43cc4aa2d8c4fdc7a5729",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "743823ed0c49cac3ee31d012d6b22bb66eb169a7bc96c611df9b449792c2919d",
       "impl_hash": "b9c0ba5da262d42d4bdbb2e99fe01ab177d5c7a01ed8f3b75722c4f694dc5f11",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "0ed267bbb521bbc94f18756ff5dec063ed67de5e66205f829da4c4593577fdfd",
       "impl_hash": "ba0b2bcf53836f77a9bd7156cfbabc9205ca9537a0353e5c4edb5eecced0276e",
       "package": "packages/syscalls",
       "reason": "",
@@ -3242,12 +3640,14 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "ddd1d27e263d576674c268e11e88ba7c008007eb2fcaca4163086179415f9b3a",
       "impl_hash": "bb6c3a34b2bed893969300d4f517626aa9d7ba2db5eb2dc6369a4ee1c607d260",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "fe2a4737d6e531e0c899c822df3fe71c0da2681b66ff7e761384622c478ce9c5",
       "impl_hash": "bc218ac71bcd2839162e12801713d3ad0e5bad3bdd260e011cc2c21dafb20aeb",
       "package": "packages/syscalls",
       "reason": "",
@@ -3263,36 +3663,42 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "178fe20db732ab26b3e4454b895d35f2c3b702ee78eea1705c02feb53100bb63",
       "impl_hash": "bd6d2f027caeeb3defc1accd509e250a00055137eff428e0892c86cc61344761",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "93c668462d5135544ee73b7e61d7f5c463041fca4b249056ccc5a41dc6a69454",
       "impl_hash": "bd6f5293bc506b2ce2cf238fffcc9dd05c599a43126afe85303a4597b1e844a1",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "5fc739e3a45e14c38404a5fb4392cf9c9153f451ff0368bd99b1206c56aea8c0",
       "impl_hash": "be42031636ef3b61a26eca8c02dc755fdfb908543bb444233269558294dcd9ee",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "487afcd4ed0c362cf299d76867e94c4317f97a394dcbf021aed82a55e730718b",
       "impl_hash": "be674e358640b3dedc47b4984ed7a0e051199ee3a7904ff5b2d0efdb5d0da61e",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "9f4f28a776767232cea9e622e20ca1a25ee5d392d9c82ddc022d46f3b5d32a49",
       "impl_hash": "be8970e13a3f68d147e439a75a415bc5510d9b676eeb98d441a3272e2c00f4e5",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "18cc8c2db060ec64c2185f132acd832f010f2066788eef35c0ca3d3ac14444e9",
       "impl_hash": "bef3f66e2c7e4fae51ab0373842ab14d17c15d4f24d5f2a0dfbb228668814884",
       "package": "packages/syscalls",
       "reason": "",
@@ -3308,6 +3714,7 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "ae0e1554b36aeb23263a2202473c991358d416b991ad55cf9a650c190702881d",
       "impl_hash": "bfe991a602a11e4599508f6753dae6d64ddf59611899de38b43aafaec67c098f",
       "package": "packages/libm",
       "reason": "",
@@ -3320,6 +3727,7 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "e3de5773ce98f53b552518da80ff32cceb106ac4f770716f889cbf0e75bda09c",
       "impl_hash": "c07f29fb78a6eed87faad4ddd6e07958c36730d5bc8e6fe4d3b2d406985286dc",
       "package": "packages/libm",
       "reason": "",
@@ -3335,6 +3743,7 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "6ffd680a5a8f749f4a0d9d72eec33996da443ddf6ce183e82a60f79cc66009e7",
       "impl_hash": "c116e27d358d8110eb8fb88a17fd174609a396b33927421e72286c488154744e",
       "package": "packages/syscalls",
       "reason": "",
@@ -3353,6 +3762,7 @@
       "status": "UNSUPPORTED_BY_OLD_FRONTEND"
     },
     {
+      "body_hash": "aaddbaf03fd228e68a9035a11bba357b8df983b03de89a9e4e19f0cb65d53ee4",
       "impl_hash": "c1a4dcc9322c55cf6799af226ffc8ee766d7164e1f8fd26b5b9521e6defa97d4",
       "package": "packages/syscalls",
       "reason": "",
@@ -3377,18 +3787,21 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "2062f1cadb84999b256e7b7624a72a4c40ae2b853458602af5587400fa0b7bf5",
       "impl_hash": "c2876375019b6bf3ae275638bee56fcd43c154a50061e3d1af1f58822d94826d",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "6c100a50303fac75daba2aae351e21be3f2d4b3e86542a7f3daa9cfbea10b908",
       "impl_hash": "c2d0536497111704ede9736ff014fc4f8cf2b5c73b1762fa79a3473143bded53",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "6326f4db6a01940a081e3b67a29c56cf8a2f5fecf1de6d487f782c57489483e1",
       "impl_hash": "c3b1e3b6d4e4b61792b0c12a52de47336aab3507a46d044aa6737d2fe7b1636d",
       "package": "packages/stdlib",
       "reason": "",
@@ -3401,12 +3814,14 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "4ac08cea88f6635d5f74b8349a867ce96dcb13c55ee0c27a453539a0a707ad5e",
       "impl_hash": "c506c27b75cbaf59eb3bc6db02482ede3ea85cb33ab1bafcdfa12106f0c909be",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "b961f99f1457108f9c35440ea191287fd6a92631bfb227869c391dd5050d9765",
       "impl_hash": "c5a6873725661f6a12fe6a4c99f2c78a6c6b06e7937a549f9882f5296b122d13",
       "package": "packages/libm",
       "reason": "",
@@ -3419,12 +3834,14 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "210989a1c6f8c0f1a01f2e10909b41b190a35808a7ae900171854cbde028d36f",
       "impl_hash": "c6531d960c22115130b90d4c6981b1c97a029b4e46ccf00704338839a44fb67f",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "464d73df482835408308f2e3b74311d9c9076368b59958a76c554dfa9e09565a",
       "impl_hash": "c6796d78a593a94d147deb4d88755ba37aecbbd5058fbdd6a9009c772f5f2f22",
       "package": "packages/syscalls",
       "reason": "",
@@ -3443,18 +3860,21 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "f1ea353eaf6021b190123b897fc13537c04ffde7a559d313cf303b991437731b",
       "impl_hash": "c7345ca69ac4f47c7aaf3b074328ff4d5821f003e956ea2c7e3ce7c35caed5a8",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "0b51ac2bc01e6ac07cfff69c7959c99e4a41f69cd908b8044ccc0d27a81f4a2f",
       "impl_hash": "c7621f5e7599d272262f61991672dd777390a1334cdcbd901a6cc7136bbba10b",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "c06dd62b6983fc04292b13570c37dd36b35e59530cc9c6fa6511c871bae381a5",
       "impl_hash": "c79cb5e5d853bae7840390e8feb475abefd34af0dc27b1bbb90c2f4c470fb955",
       "package": "packages/syscalls",
       "reason": "",
@@ -3467,18 +3887,21 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "85d49f3020c48f541229218498057a76e93a8c9d89289612140fb35942fd85a6",
       "impl_hash": "c930fee5b24eff685fac413254799c9a87339c1d349b5158a92ec136194830ed",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "6609de78e235a0667a5a89e1c925f9085cde802f96c01903c2f07c02912b82e8",
       "impl_hash": "c9a88278ef7f90135613ec97fd04e9b72b4a1e0fa30ca75d4006778351fa150c",
       "package": "packages/bootstrap_rust_compiller",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "4a0f9ed43ca35e91479250c1e0d705c960196d2ef68c4f8b5862f514ed42a260",
       "impl_hash": "c9ccb8783932e3d65977df657e3a1f92189a86a01b238c5b321be190467e13e5",
       "package": "packages/syscalls",
       "reason": "",
@@ -3494,10 +3917,11 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "7286da471e43a66e974d17a6208b9c825eefdddeae37559dbc59419e2b4bcbff",
       "impl_hash": "ca35a9900fc59adbb51266d92b5a1ace7bc4d50eeee570c9781abc6713d3d73d",
       "package": "packages/libm",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "ca5e3364efc5310a787e901672e3c530960f787d75d6c38e84c7b281feba8265",
@@ -3506,36 +3930,42 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "da607756197900f4242c1f77afd9f628a3e98c3409aa5942d5624224a20330ba",
       "impl_hash": "ca7b974cdb5efc1eb2fe04914c8124ca2e0b9fdce38a3674a24e305ea7bea908",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "831d5eb4163cb8bbba64a24f3deaf49e4c6c882adc1991332b5611a1f21c1c3e",
       "impl_hash": "caaf1217b1fbb63214a03c64bfc0b2b7193b8bbe8ab8e860ea3f3b86be739fcc",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "4592834ee5ca34fb2273f113c9b973e58ff923d533cfa8be6639a52781f6610b",
       "impl_hash": "caca43e3dfbf11d2f024981cf13136a0e957a32d22e5aed2c0e1721c8a2c8edf",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "33c877c9a3005035d08da19c05f6ae20c1140c112c350b5ec583c6204fbb1651",
       "impl_hash": "cb11c8ab523f347315eb9e0b47b120596a006cd119492662076a9d6a750d627f",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "80cbcfc65dc4ab6672c6758dabf3f2945fde3d70dfb3c7418f8bc7693aafc90b",
       "impl_hash": "cb3a49bf5ebd19a5916c0cdc24188c3d73e3b2e548c82da003675d4f1f74d0ee",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "2ad4ee6c953796a815b550a398f4ee79f7882416a7243da02a78365433786d6c",
       "impl_hash": "cb3eda519b91d489a8cf6d9f9bdedd537fafc5965665e562fc848a837e7c999b",
       "package": "packages/syscalls",
       "reason": "",
@@ -3548,12 +3978,14 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "3674ea5dc679917d548760efb7d48022c1354624780b9cf1e66f6e0a9c74be50",
       "impl_hash": "cc3de1096efdaff8cfe1677fbec5b9103b33be654b38031f0503a2527cd62ec4",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "355fb590010902b50a03b0debb869bf588058c9653953cedc7b15a20622f1f4f",
       "impl_hash": "cd1fc4b42b7003e0e244e8458c0a35459870d7cfa01ef8287a12c7184d672a1c",
       "package": "packages/libm",
       "reason": "",
@@ -3566,72 +3998,84 @@
       "status": "UNSUPPORTED_BY_OLD_FRONTEND"
     },
     {
+      "body_hash": "c96e85a5b58e3a2165ff695f58daf5bf85e9213190a29bcb651d70d37289df2f",
       "impl_hash": "cd50a469d965f6106b51f11afb9c80918775a9b438eec234da89c373bf3e444b",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "aaa576aacd08d6e433d22eafb99e1cb0fc63b29d1dc69d9f94c7d475a91bd01f",
       "impl_hash": "ce9b206068f3e980ddde81b3d91b2ef04a46e59e404d50da2dc86db29b206d82",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "7c117f0321ef54ea22816c577a0d31997939e0f69d8b51d22014c1bd82e02ec4",
       "impl_hash": "cf609c00ca8770b2ad99ed9e0e00bbac91232ba58301ac35c69749160df75ce1",
       "package": "packages/bootstrap_rust_compiller",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "63be0ca5d4e34e07a85e0f06088df854f7a90d35ce4638e67b3321bc5f490a71",
       "impl_hash": "cfe162147695c3344901c05c8cd3388e73ec9485e2a5e61dec8392ad4586159a",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "1e2d862baf5c9d28a2fac4c6da74f13b38ae02e14997226bc86bb0cb412bcf65",
       "impl_hash": "d00515566ea113c4c3ea282fda2edd70f4f93dcc1918c3d1ea4fa23cb21a8723",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "f05032ce0630ba689c119511fa690ff94b0090fae9bb10816a2e3421c14bf9a7",
       "impl_hash": "d16444f4ae7ba772dd8ad237363cf1e5efdeda15c902ee6164f9dbe9c275a852",
       "package": "packages/bootstrap_spg_framing",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "f66839e80dba80cd5e7f394c111cfaf404a64a08698c4ea47bd2708bc94d4ae4",
       "impl_hash": "d167e9a1140380ed3e91a66214d5f637aba6751ad26ef366fa3e24a4ec8e19a2",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "4e4bea3a5dd77fc2059119e081446562a3fff14310de9ecb7dbf0c323366c37a",
       "impl_hash": "d1b29ace031c704fa15ddd25527bdbd3701344a6352b9b309b0934d991561f39",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "84b757d87ffe6f17e8596a76af67a53061d19d55e61f8c7e4c0ab1c8d448c9cb",
       "impl_hash": "d22d7a26b3c5602e5fd4136226efdccd166021ab5ae05be3832ae0cf2fa1311b",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "b34b072c90f4020a81dedf1b9c0339727dbcbfff85aa4aea8be33f97730a590d",
       "impl_hash": "d2968b776320d0831e5feed50860e9efe4021baaeb09b642cf5fda06eb0fba26",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "b2b3422a9ac30c81df4f4656333a615911c621b708420741e5324fe2a184852e",
       "impl_hash": "d2d53bb101b351f3389ef748421b043a333c775a060d63acdd955f5563c4160c",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "04b6a6bd8085a230b2456d7ce38c2a2c0624bc65f9f42676b04eb9a0f84b6403",
       "impl_hash": "d406b0708c55e2d847f1b6db8f25034da4a0cb34000cd34c528ad4dd6e21a0ab",
       "package": "packages/syscalls",
       "reason": "",
@@ -3644,60 +4088,70 @@
       "status": "UNSUPPORTED_BY_OLD_FRONTEND"
     },
     {
+      "body_hash": "34db7f0b91e3b10eb4e039f2367eb21b23d9c6cbb5ab2792eeb59161e0ad3b52",
       "impl_hash": "d416ae873ff61a4ceb9ced6e3484974ac482343ebd9e8d50411c3132c6cc75b6",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "29da87d8f55aa96f40b75692d292641d1be3d81f3f5f92763a9198b51ec92993",
       "impl_hash": "d42a47defe9464c2a2f413f2bd24f6299bfc39b40d2b0a633fbb757ebd5cf4b2",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "eb2c7d74831d769e13b00856b8dc349353fdb4bf87a405973b99801d99560377",
       "impl_hash": "d44c606ed27240d5b3df38b9609273938ef458cd6b71ed9191117c96ea9d8f1a",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "a8b620a4f40d7e34a57dd16d8ee9adbacf184e0bca02c27ac3b2dc6dc8567d83",
       "impl_hash": "d49498276c8f0cac582cb1970ad8f2c9cf78e2188dee23bb0d267f4f52152214",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "fb3444f6796634512c2a7fd2048761f9ae47027e64f6a66cf7e1602fefba8443",
       "impl_hash": "d4f064b27c7ba77231fde134d2a754cdd984b4b07d2de2a42e8164b4ac7c9311",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "51ccffeeab2a3434f58a471be7dc7a413db2f6bae57f2a6a528018e87d1106f0",
       "impl_hash": "d598d233d2f674e60bc15a676b47f3a1ae48985c10bac6ee0d8e65a1bbec6b8f",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "5d3638adb1384a761950871007d4611703eacc4dad1cedb611912a32a04314b2",
       "impl_hash": "d59ab4c6f82f621cb2e0ce0e9c0b78178f7e9f117738ff9d66e67c3ff76a54cb",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "c6be7778b7699b2f8108148a13ddb49870422c36dc9a91cea1b9025b8d401605",
       "impl_hash": "d5a2c46cdafa6452a767de8c072a6ec2c2f6684c320116c70f027cd20115efc7",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "051c83ff0b7cf6849cc1616e9556f93b6075394cf417c3e3e87a22ad62a25c06",
       "impl_hash": "d5f79482a5e0eacb22931e917090eef116215f2824d4f10325e92df0a180bd26",
       "package": "packages/bootstrap_rust_compiller",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "5e3af5f321b2f7606ffe4a0d064263b7a6b5b61b4c85df6baa8c37d3f7e16f06",
       "impl_hash": "d63150ee5d46c1f3fd9f89f8fd580328cbfe4f94c04d79dcb69446a01dbf3926",
       "package": "packages/syscalls",
       "reason": "",
@@ -3710,60 +4164,70 @@
       "status": "DECLARATION"
     },
     {
+      "body_hash": "04be7ddec148ce3928f8d9b121f36eb0a54b848060818a47c40f9d6de1661fdc",
       "impl_hash": "d74cc35d3f9fd456f7b22395c5c273a73a082250aef8b1162da4ff2199bb75bc",
       "package": "packages/bootstrap_rust_compiller",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "7a9500604bd62b1ccd6b0851f22f71bf1b2b809d1d127c87708966579e2023b6",
       "impl_hash": "d7eb7986f85cc8dc85bdbf15c9709595bb553b520036f108d3ea7e55158b013a",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "9d860ae0b16ed1666c2db45a34531087bba87af839f7a6e433a92247dc6c3d26",
       "impl_hash": "d846fd96e6557af5c970aeae297b1f7406c944c7c9718b988c8e787daf33e662",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "e39af3f9e7e937c1e8a53e08c95c7e530dff3428fd75049ad49d0f43343e09d5",
       "impl_hash": "d9d8526df25c8fa8f4ed871dd714570b89b6f8332c99850f1b2eba6319261b89",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "71fac1d32f0e7f1682e049b0cad678ad8348b2780b476408898d19709d17e89a",
       "impl_hash": "da76ccebec313bd8cd59bfaf97ff588c7001696d2b1d736549c97835ba8d072c",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "97510e4900b76fab4811cd2f789c8d93c39b396ac091176b6395d1f298b09e91",
       "impl_hash": "dae614eb03247796fad7ac1569180722f9782ae4d77137de4d591feab11d5205",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "a1f9c39ae3351ec3f58802db1d7014786d40f21b11cd29994d1ddec7457a1afb",
       "impl_hash": "db4c776fb8e3fe4766996fb852706050b68d292557909a53282cd5d1057bee38",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "c29c34b58d9aadf02f99b00d25d5c9edf66542195ee31fb79b20ccbc5e367360",
       "impl_hash": "db6e8de6c611bcdd12b2e2be5ead2e56416a01691de17ae93c1b0aebbb103424",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "73838ffaa0ee83adb4d4775e273ee5d5b9c840cf88e2de35ed755b62c1035a94",
       "impl_hash": "dbde2abec20c3207e4e4362d71770c61f1497a5f84acae86f177f03a94e839e9",
       "package": "packages/bootstrap_rust_compiller",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "d93e9be5b5027be1a30fcd1888ea1c274b70935e1ed13fdaef3a892479f10c44",
       "impl_hash": "dc88686d0615f351374c85b5f95153896d207605eb6e34d6885305572a942d24",
       "package": "packages/syscalls",
       "reason": "",
@@ -3788,12 +4252,14 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "f39a24d04414dc9508d0ae07f12f45701e4c0fc148f3a2d718effd1f84e13f6e",
       "impl_hash": "dd699dbe02cc81242aafe223605f2865417fd1baf650b3345b068a3a320c3a07",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "8f6fa5f59630be6aefa897672e25654ec9c8ef90817e3841c1c853c0a0969b53",
       "impl_hash": "ddeb152d99d04e3ca1464a8fb247ec6263f152a5932981a889a6cbdb5eade4da",
       "package": "packages/syscalls",
       "reason": "",
@@ -3812,6 +4278,7 @@
       "status": "UNSUPPORTED_BY_OLD_FRONTEND"
     },
     {
+      "body_hash": "69ad23244bf1b7fcaa9d9a8d25d4578760016aafd180f00bdaa0e2202fb0689a",
       "impl_hash": "deba30fc030cbdf63c088e8f4cc86176c1788ae035dce56777218d772b841f04",
       "package": "packages/syscalls",
       "reason": "",
@@ -3827,42 +4294,49 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "98cadb15fe332ae026b7393e1350fb817b5b4902e9803c0d5a25fe4950e63e4d",
       "impl_hash": "df6aa92eb8b14fc0ff685a021cfa88378b63442751a58a8b02e556fb9fe1be9d",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "51a980bc28c7d33a722a0b8ae34a7690ba62c2f56e306d834029ec6c151aab37",
       "impl_hash": "df7a7a72a46ceff169466c8edd311da3da6a392c833757d31126bb467de5a072",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "f3bafad0bd070c11f11ed3ae00bf788e8e0f37acf7f214c24557411542b8c4ae",
       "impl_hash": "dfb8a945f4a75b3f198af19425a56f89f10abe873e09432b0d43df6b3d94a1db",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "662b5afdb9d37ff9fcfd835cd938d6f43e88f5868979f3af5e98f2b889267521",
       "impl_hash": "e0551e8974a2fed32a1955dab591c269a34ad6eb4f8f3484b24210743a4038e9",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "230f69f95b3f187fd7be476927f282dd478ee057bd9b277829a825c190abcba5",
       "impl_hash": "e0b81e57415fdca554f26003a8c4d0a9298fb99e3ef1bab4783ff5e329c06a6b",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "236e1d856b2b03b12b40c9e6d1b36adf05d53abad6c1f58d0d4c9cebd13bb907",
       "impl_hash": "e1a72bb3398142968fab0cd4a0729605a94424884b2d880c09ad18ae9fb21da0",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "c26d46fb1696807ff98e388c6c85d919c46ceec080e32eaeb7e2475b52f2015c",
       "impl_hash": "e20d4a4065798b36bc9903360cf6b36763dd1a276e8d6086ab793ab5e7e7eb17",
       "package": "packages/syscalls",
       "reason": "",
@@ -3878,30 +4352,35 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "5d125c77da7dc3a79cd2f81c0d00d200ff2ed7bb14a378e8e5d4f39ecfbf5933",
       "impl_hash": "e2d87546fb7fd3e3dbaad11df18f7f8717b5cc8c691a7d9c88bead4a19a48c38",
       "package": "packages/linux_net",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "24689573f88aa9747f86ba7c9cfbcd4ab590f0dacff177f2b7dfcc432eac9ee2",
       "impl_hash": "e2fdd76c6f1dbc48c29b4e031620c6616bfc93cccb4eea141d1369ccab41e602",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "81ef0d3ca9c9bce79794360e5614993667b8a7b24de22fa20e63896067d96627",
       "impl_hash": "e37c599c78264d6e974eb9e1a4b85445e875d03dd8ea48a6985778631358c4e0",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "1e2a44498eaf8fc5367018e79aec2c543004f75cfb7ff8739a60f5ded5798d96",
       "impl_hash": "e40800388fcf61d137f0563ba7c12dd67cee71123553eea085a007d274e4857d",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "3b20a7565bd1b231a8762e26db3bb20dd79d0462b3d79879b57f56beadbdb6fe",
       "impl_hash": "e49f8b8e99d4bf48f14fa1d1e5d95647cdf6531b9611492259813fd918bf5b17",
       "package": "packages/syscalls",
       "reason": "",
@@ -3914,6 +4393,7 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "c860d7b144aabaf1270b3726e95f5aaeb287d82e432a2261cbd0045c9c8eda02",
       "impl_hash": "e613226155d3e369e06e3133356d396e56a8423507dab07a3c5dfe6ff31eddad",
       "package": "packages/syscalls",
       "reason": "",
@@ -3926,6 +4406,7 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "df236b464de6c856e81d6c318164453869124b7968088a8421c261ae39542271",
       "impl_hash": "e6f3fa4496d157f847686950371e47503eecb1056807e99703c8b71268e69556",
       "package": "packages/libm",
       "reason": "",
@@ -3938,30 +4419,35 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "91f02489ec817f9299152762a23224013fc9ac8114018ac1cf35e15504213cef",
       "impl_hash": "e72cff0645c9ff149adeb33ddc72038e3613632c52596644c76bbfc0096f4d41",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "0e27b58b63e4c57e38c9ceb1cef3b5c3bfaabaa7c0d3d52ac71a0283bf7c6a68",
       "impl_hash": "e7627beddeee91a9cd4504ba10f28460e5f3f0c9c9a25e751084838a37c5d8d5",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "3977123cc0a728f02b2022dd6d3d8af0999018b34957f1a61573fe87f58fc036",
       "impl_hash": "e78b6380ba0a86359751d4646e2c0caa499f63c6ca91201e9321f6b9ff67dbe3",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "7c6ed87727886e5dd1036a4a1be3dd8f6881eac269b64506ddace4e886815c19",
       "impl_hash": "e7d8864b683f4f50c4e4b0a82f79b4b7cdd47ff8487045f9a42562c172e27e23",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "39a79dd274e20fcf4c15a388f7a4eb0b9f5de5a206f99bfd9b8ad4e96259e535",
       "impl_hash": "e827d34bac56008887365ff5a854f5f9248e122597ab060f1d04b114a2bad39b",
       "package": "packages/syscalls",
       "reason": "",
@@ -3974,18 +4460,21 @@
       "status": "UNSUPPORTED_BY_OLD_FRONTEND"
     },
     {
+      "body_hash": "a88d1b4e6c37029f567719625ad16ac445823a38b52325e21c3a504e2db02d12",
       "impl_hash": "e8f017830ba31cd92a24fa3fae7f66de7b904158809c98757afddaf0f2510b06",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "f5d27d00aac41863b26306a775e7c731119e95fb2fc95e865f9319b075778c8c",
       "impl_hash": "e9181be73074d601ba2169df26ba43308ba2b97457d06f6a9817f1acc35c0073",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "1bb065115d5a51e65e60b32143516c0372ae099300f473f50d6e6e2f807311f1",
       "impl_hash": "e95e48cf7854db96ad95138f03c057a6ad7a9941c6c2494616bf687adf6fc28e",
       "package": "packages/libm",
       "reason": "",
@@ -3998,12 +4487,14 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "2b6fa7c338c51d4ce22255cca7c8c481f109f6e7cee8f6f7238f8ede86160e1e",
       "impl_hash": "e9b8e77253a3fb88ad473a107b201143a8002ed17975c9da3c55c677e59ff7de",
       "package": "packages/bootstrap_rust_compiller",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "b98fdb54d22356986cd2824c01822cc45ba8f94c822c29ab459f74d0291ad7f5",
       "impl_hash": "e9e6fd94e7d880d9acfd2db277fbd8ecf97d6859292d2da13608152826e926d2",
       "package": "packages/syscalls",
       "reason": "",
@@ -4022,24 +4513,28 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "d45148d73ade0bc7573e6a2d0901eab9ece18e5f23658248dd2909976529d6dc",
       "impl_hash": "ea5f5609649bf5809fa6d9a9f356c18460cc38fd1d97326d902638ddf02cf912",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "cd0914e54d57a713d048c699ff93f98c68ee027410bd013490dda4dbd751563a",
       "impl_hash": "eb500bc722d251c6256e79ef6f4cd5abb326ffa4ff11c269399b2af21d722d4f",
       "package": "packages/libc",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "1a79b8081d319d4a50f3fa210376ca14917c087cd7b9be192e48d3c5c38b3281",
       "impl_hash": "eb58057f5743ea75c79d4b591a801ba2533b9314bd66dfb90d505f5deb098696",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "9a66f940579b5bc4ad02288fffaa458433b903735eed14177b73857b131d91ad",
       "impl_hash": "eb5fd9f896223fa048c1d00a5560e7980b06ffd81bab97b73d8848331389c58f",
       "package": "packages/stdlib",
       "reason": "",
@@ -4061,18 +4556,21 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "bf5c651656b80222d6eedbf013f645569ce6a42158ee561f066983c0372c4f25",
       "impl_hash": "ec7d43f58a2d09574da087121311f90c623f875bfc4799d72cf3c4df966b0edd",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "8e46cea50d94cf7483328ab9b7e6135a0d51042e6cce6b80a09da2b2c54aef2b",
       "impl_hash": "ecdb493f3195c70e468f4deba6839dc0575f549894a945b14a22eb602fb9a050",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "63b63f6d3cca24c7fbd995a69e126cff7085494be65ac783a98f19bd388acb10",
       "impl_hash": "ed7ed64ba1900183119360417180748c4dc045480edfedd9541ed647f2a70b07",
       "package": "packages/syscalls",
       "reason": "",
@@ -4085,6 +4583,7 @@
       "status": "UNSUPPORTED_BY_OLD_FRONTEND"
     },
     {
+      "body_hash": "6d226c2ab8d0afdc3c9bbac047d49b7e717b617581133e0c314bc5a7026f4812",
       "impl_hash": "ee28307faab25672c453e4c09e56aa192384a9fd17251c12f3d9f9cd626cf8d0",
       "package": "packages/syscalls",
       "reason": "",
@@ -4097,36 +4596,42 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "171f861c1343a1ee8c8875eb036305d21b11a0a23222e47577ce705a430c6a80",
       "impl_hash": "ef596becd62a818e3d355a91a6eb4c3602dde7210861471fbee82fbc521ce5ee",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "b48c2a28a98d3ae09851d4aa4c4581e9d79d22cd3fe642df15ad84388b49377e",
       "impl_hash": "f110cded299a0c02ce07b3155baa9b8967a466786208f8aa0d16841fbf6b1fdd",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "912ed85b7afeba8f4e1aafb6280646ce834eabab3e19c8519b2b24e29edbd2cc",
       "impl_hash": "f22e0804575ef5580ba2bb28e6e34dfd9dfb14a404dc6d5c47f72c73242e4504",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "5f07ec23394183925667a6f9633a1d3ff31d1b62858c8c3ca2866d0dce9ce953",
       "impl_hash": "f25d35f370e974eb5736c2fd7f5e8aad03a41047f43bd16a477563abfd27b9e9",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "2b5d19768997e32bed6121d732b2c26adf06b3d57c9c62634b30833abf5a5e44",
       "impl_hash": "f27ec01958eefb6b9f4bfe21d502d8abeffcc4e9abc5a81b462fdb6bab4efc7c",
       "package": "packages/stdlib",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "3c3f4813067ce7c355d90bb5c39f68a08e110141c63540c01ccf27302f463e15",
       "impl_hash": "f3cc4a28d37a4af343cf421eb66ff19846fcc11b032688fae443ee81e61bba0e",
       "package": "packages/builtin",
       "reason": "",
@@ -4142,30 +4647,35 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "488a70f89928d923f3dc5bc40dbe5cfebaf2e553706820bd6cddee2d500b7d9c",
       "impl_hash": "f417776c7f74a19b2e71c3d1554e14dacdf7f9e58b3a1daf3dcc2ceb8528c36b",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "9a6f7f28e1abe5403ef726253ad977a4bd97110865d42abdea81a2411da85409",
       "impl_hash": "f42eeecaf6e328a63eef4519ef4ddb0691c0b914088c4e44d7ff8eedc17d5a09",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "0158170d687d98488a8c235b2bc5005474aa0d9a2829ae19def8f568f2129299",
       "impl_hash": "f4dbd7bfbb46d02e203f3c2a94a4c8c5a6e25db00f0b464309881a789c7711a3",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "33d601aba564c614bd6682c215e46e2f84ebe39ecff0bdadd073dfb5a34ca03a",
       "impl_hash": "f58660b9d1c6a670b4e4547177504d7d16a5b0df0fb6c684833d5326866c8830",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "c2905adc73af6a5c13b6c5bc0353bcc3b67c2f9e6d42131e9798388ba413a656",
       "impl_hash": "f5d2ba631749a5b23f15ade303527c580116f396e741e14d10d8774a8eb8af47",
       "package": "packages/syscalls",
       "reason": "",
@@ -4181,6 +4691,7 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "8fc809e782ea21ae3a099bdd599f7aaaca6be3ce708399af7fd0a573ca6b2e40",
       "impl_hash": "f68e951a37dc079ba329c99ea05cb45a24a49439b4ac697d8d8057e3625f6e57",
       "package": "packages/libm",
       "reason": "",
@@ -4193,36 +4704,42 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "9e0f3d21d47e46672f994731b3663c752a60f2869fb443e5cd57d177ad07f0e1",
       "impl_hash": "f79b3f7568cdeca2b2e3563f0e8510d242a8db27868832fc12dd88d800ecc078",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "4905b57b662deeb39db17c7a40dbc51ff11a1d5f60c55046058d89fb832ccd29",
       "impl_hash": "f79babb2005d1b4e598bdf57fdc84273e119f44d4941475d1492256960ec4130",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "e774c06aab70d3fc01d89c392b7d02301e9e9a9a9923892181fc159126cf983e",
       "impl_hash": "f817e90400d7a197f0c03727814b4c67d8b01620dd1ba968f229bfce9d0f8321",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "a4994d509db881a839060c572ac2e71b4749a1388d143146472182eae873755b",
       "impl_hash": "f832c5273acb984fae7c91baaae23aa9ca914eae593fc2b72a4dfc810012aae2",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "2cd140c41a4fa02934d38b209313ae875d0f3b3ccbddc35bb196d0b1cb03d32a",
       "impl_hash": "f85b2f1c0434a99a28a516d94d51625eb1ee09be1d71d5cf67113afda6053c95",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "0c921bf920b117a41d185323282655cd10ebfac2e1ff50fedc340ebc55768f1b",
       "impl_hash": "f88dc7d0860b403c015ea6fb5a3c092fbf184097d4e33b3dc40b89a83a51370c",
       "package": "packages/syscalls",
       "reason": "",
@@ -4238,6 +4755,7 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "cb1672a5ecfaefc22e4b0d010e9723ae661773d84722750575675e680b8752a0",
       "impl_hash": "f944876ef39dd12f0903f4898164c92c3b2f8e15a5ecb022f40d3fc54a2376fb",
       "package": "packages/libm",
       "reason": "",
@@ -4250,6 +4768,7 @@
       "status": "UNSUPPORTED_BY_OLD_FRONTEND"
     },
     {
+      "body_hash": "2f30b72e01c2d60a0c1aa1437fe94ffdcb1666e94a0983f01718634dc79e648c",
       "impl_hash": "f992d7dfb371f92769929603842f36f7ef46eccb8d163ed5eb6ec4f5271b4af2",
       "package": "packages/libm",
       "reason": "",
@@ -4262,24 +4781,28 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "deb11851e9221d7bb583f7e65d0f4a9adf5b799853462a65c412ec58e8da3d9c",
       "impl_hash": "fa63d5a6d86aa364261c2cc0c272322ffcb0219d0046211f5d234cde1b401e67",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "56a1a0737e5cb6a0574e2324e83dc7866462f95935a90e4c6f1d1efdd3c14839",
       "impl_hash": "fa77b305bd864a312db5b1ba699d24d711ba523adccb5919e8c589d5168d725b",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "8bf33cac7b158bb19eb6900eb2fb94de5243490df2842a4766c2ae15698d7d2b",
       "impl_hash": "fa97818ae89eba81f3c44d2db8b03baed9492dd072a49bc48d99d0dc93f47b07",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "4818c6e5baca545b2335b4b28b77e93657f45b0e22625b26c2e526b2de9a551b",
       "impl_hash": "fb1fb72265243dbd0d9b790e8509456f9496e6f91645bf5fb97ed80af3fea23f",
       "package": "packages/syscalls",
       "reason": "",
@@ -4298,24 +4821,28 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "1d323a1741d351ba402698399b396aabc5de92ca632b313ed23617d5bf6c938f",
       "impl_hash": "fbd91733e0b1fa4a2bd09ec032002dd37e98905757cd05df035802079372c895",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "bf888f2aeb0c4b20d07b03f1ccdf26b270829f925e7a02d4939a60e2ea013ab5",
       "impl_hash": "fc24b3eb8d8971c995ceabfd812b0bd689281fff33d79bcd510dc161b006f4fd",
       "package": "examples/0003-calculator",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "5585d27cec8cc0644b6230a9a5c09e0bc2a01a96f067304463c9e56da7e45541",
       "impl_hash": "fcb562038383765545221cf65e25e356b07049a34fdf56a33b1cb708c524bb96",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "f26b3ff2b54dae37162afb57197d589f714fa55f8fd9d1bbe1e883bc8a08f91c",
       "impl_hash": "fce02e86a9e8c531bbd833eae8ab23a188920dbd611efd544e8225fe0a386c49",
       "package": "packages/syscalls",
       "reason": "",
@@ -4328,18 +4855,21 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "e864d6859a948cae1d2ec6b85d6fa4740a5efb5f48b059654a0b646c513777af",
       "impl_hash": "fcf809962445be9b00e5245feca016527ce2c2ec7c6ec39d2dde615abfe453b3",
       "package": "packages/syscalls",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "6bc0824b2c04f09adcb2d951f607d07d857a1e9ce6e6787c966431adf90e01a7",
       "impl_hash": "fdb2039d510c5c2aacb436ef4cd008212e46136a658034950446a3e56ac895b8",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "fcc83271f447c8b57f70e88a8b4aea18d83441c5e37bbeb8c9a5b96980d1ffd5",
       "impl_hash": "fdd9b2a78b435f18bdba762baddcd3b991f38e458eaf270c60a8f42d36646d19",
       "package": "packages/libm",
       "reason": "",
@@ -4355,12 +4885,14 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "649f7316c199ae8fbb5eb119fdbf3930226dc47c8be34abd1161dccfc282cb16",
       "impl_hash": "ffcf42e4a6fa67823971037d22c4d8cb9da8d556fb25dce1114cb7835d8df956",
       "package": "packages/libm",
       "reason": "",
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "4a7242e415b6b97d30b4b3d518b3fdb76e388af2668e777604f2f80a88d87596",
       "impl_hash": "ffef331a3769da2b60a9e0282d6d9d0c463949435202bfae554971b53fa13c90",
       "package": "packages/syscalls",
       "reason": "",

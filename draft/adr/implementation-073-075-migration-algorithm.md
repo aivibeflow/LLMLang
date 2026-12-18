@@ -220,6 +220,14 @@ a VersionHash for an already unified provider of another edition, RF-18
 still applies. That record identifies content but does not authorize a
 new cross-edition pairing. D-6 remains open pending adoption of an exact
 immutable provider mapping for applicable release endpoints under ADR-079.
+Keep a registered historical consumer and provider in their original
+profiles for replay. Build active system providers in the unified
+consumer's edition with the current toolchain and pin their admitted
+VersionHashes. The historical label and Snapshot ID do not select these
+active providers. Before enabling a release migration for a registered
+cross-edition edge, qualify both release endpoints and the exact provider
+mapping. The conformance rehearsal checks that refusal preserves the
+historical caller, its exact call obligation and its dependency selection.
 
 | Historical row | Unified row | Rule |
 |---|---|---|

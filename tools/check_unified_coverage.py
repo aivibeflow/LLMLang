@@ -37,6 +37,12 @@ def account(functions, inventory):
             raise ValueError(f"declaration/body mismatch for {key}")
         if bool(row["reason"].strip()) != (status != "EQUIVALENT"):
             raise ValueError(f"inconsistent reason for {key}")
+        if status == "EQUIVALENT":
+            digest = row.get("body_hash")
+            if not isinstance(digest, str) or not re.fullmatch("[0-9a-f]{64}", digest):
+                raise ValueError(f"missing or invalid matched BodyHash for {key}")
+        elif "body_hash" in row:
+            raise ValueError(f"unexpected matched BodyHash for {key}")
         counts[status] += 1
         if status in GAPS:
             gaps[key[0]] += 1

@@ -947,7 +947,15 @@ fn registered_system_signatures_replay_only_in_the_historical_profile() {
     )).unwrap();
     assert_eq!(snapshot_id(&provider).unwrap(), ARCHIVED_BUILTIN_0_3_4);
     assert_eq!(provider.manifest.language_version, SIMD);
-    let mut consumer = author_fixture(&mut server, "fixture_consumer", &[], &[]);
+    let callee = "cc68ebd0dec2bd53dbfbfdfea443c14d49770252dae4255e25d52c30661f9aba";
+    let source = "{ if code < 0i32 { builtin::trap(); } return code; }";
+    assert_eq!(publish_fixture(&mut server, provider.clone()), ARCHIVED_BUILTIN_0_3_4);
+    let consumer = author_fixture(&mut server, "fixture_consumer", &[], &[
+        json!({"op": "put_function", "id": "caller", "signature": "(code: I32) -> I32",
+               "canonical_body": "{ return code; }", "provided_contract": {"local": "plain"}}),
+    ]);
+    let original = consumer.tables["functions"].keys().next().unwrap().clone();
+    let (mut consumer, caller) = rebody_fixture(consumer, &original, source.into(), ("", ""));
     consumer.manifest.dependencies.insert(BUILTIN.into(), "0.3.4".into());
     // A real snapshot with a different digest cannot acquire the exception
     // by copying the name, label and edition.
@@ -961,13 +969,15 @@ fn registered_system_signatures_replay_only_in_the_historical_profile() {
     }
     let other_id = snapshot_id(&replacement).unwrap();
     assert_eq!(other_id, "dfda566ba6e5739afaee3354e02c9f5112b954a70e73c92d28b703f26ebfa3ee");
+    server.state.snapshots.remove(ARCHIVED_BUILTIN_0_3_4).unwrap();
     server.state.snapshots.insert(other_id.clone(), replacement);
     let error = server.dependency_packages(&consumer).err().unwrap();
     assert_eq!(error.code, "UnsupportedProfile");
     server.state.snapshots.remove(&other_id);
+    server.state.snapshots.insert(ARCHIVED_BUILTIN_0_3_4.into(), provider.clone());
 
-    // Check linked signatures independently of native code generation for
-    // retired SIMD operations. ADR-079 does not promise a development build.
+    // Check linked signatures and the selected call in isolation from code
+    // generation for the archive's other operations.
     let check_link = |server: &Server, consumer: &Program| {
         let dependencies = server.dependency_packages(consumer).unwrap();
         let selected = dependencies[ARCHIVED_BUILTIN_0_3_4];
@@ -987,9 +997,25 @@ fn registered_system_signatures_replay_only_in_the_historical_profile() {
             assert!(linked.is_legacy_signature(hash));
             assert_eq!(linked.function_signature(function).unwrap(), original.function_signature(function).unwrap());
         }
+        assert_eq!(consumer.tables["functions"][&caller]["canonical_body"], source);
+        let target = &selected.tables["functions"][callee];
+        let required = target["provided_contract_hash"].as_str().unwrap();
+        linked.tables.get_mut("functions").unwrap().insert(callee.into(), target.clone());
+        linked.tables.get_mut("contracts").unwrap()
+            .insert(required.into(), selected.tables["contracts"][required].clone());
+        let calls = native::resolved_calls(
+            &consumer.name, &linked, &consumer.tables["functions"][&caller],
+            &server.native_catalogs(consumer).unwrap(),
+        ).unwrap();
+        assert_eq!(calls.len(), 1);
+        let call = calls.first().unwrap();
+        assert_eq!(call.callee_impl_hash, callee);
+        assert_eq!(call.required_contract_hash, required);
+        obligations::rows(&linked, &BTreeMap::from([(caller.clone(), calls)])).unwrap()
     };
-    assert_eq!(publish_fixture(&mut server, provider.clone()), ARCHIVED_BUILTIN_0_3_4);
-    check_link(&server, &consumer);
+    let calls = check_link(&server, &consumer);
+    assert_eq!(calls.len(), 1);
+    *consumer.tables.get_mut("verification_obligations").unwrap() = calls.clone();
     let caller_id = publish_fixture(&mut server, consumer);
     seal_fixture(&server);
     let state = file_digest(&server.root.join("state.json"));
@@ -1005,7 +1031,10 @@ fn registered_system_signatures_replay_only_in_the_historical_profile() {
     assert_nothing_written(directory.path(), &state);
     assert_eq!(digest_tree(&directory.path().join("packages")), packages);
     let reopened = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
-    check_link(&reopened, &reopened.state.snapshots[&caller_id]);
+    let replay = &reopened.state.snapshots[&caller_id];
+    assert_eq!(snapshot_id(replay).unwrap(), caller_id);
+    assert_eq!(check_link(&reopened, replay), calls);
+    assert_eq!(replay.tables["verification_obligations"], calls);
 }
 
 #[test]

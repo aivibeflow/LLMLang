@@ -7,9 +7,10 @@ class CoverageTests(unittest.TestCase):
     def setUp(self):
         self.body = ("p", {"implHash": "a", "canonicalBody": "{ return 1; }"})
         self.row = {"package": "p", "impl_hash": "a", "status": "EQUIVALENT", "reason": ""}
+        self.match = dict(self.row, body_hash="ad" * 32)
 
     def test_exact_body_coverage(self):
-        _, gaps = account([self.body], [self.row])
+        _, gaps = account([self.body], [self.match])
         self.assertFalse(gaps)
         for status in ("NOT_REPRESENTABLE", "UNSUPPORTED_BY_OLD_FRONTEND"):
             _, gaps = account([self.body], [dict(self.row, status=status, reason="unsupported")])
@@ -22,13 +23,21 @@ class CoverageTests(unittest.TestCase):
         foreign = ("p", {"implHash": "a", "canonicalBody": {"foreign": {}}})
         self.assertFalse(account([foreign], [declaration])[1])
         with self.assertRaisesRegex(ValueError, "declaration/body"):
-            account([foreign], [self.row])
+            account([foreign], [self.match])
 
     def test_missing_duplicate_unexplained_or_unknown_status_fails(self):
-        for rows in ([], [self.row, self.row], [dict(self.row, status="NOT_REPRESENTABLE")],
+        for rows in ([], [self.match, self.match], [dict(self.row, status="NOT_REPRESENTABLE")],
                      [dict(self.row, status="NATIVE_ROW", reason="ran")]):
             with self.assertRaises(ValueError):
                 account([self.body], rows)
+
+    def test_only_a_matched_body_hash_can_support_equivalence(self):
+        candidate = {"body_hash": "bc" * 32}
+        for row in [self.row, dict(self.row, body_hash="bad"),
+                    dict(self.row, callable_probe=candidate),
+                    dict(self.match, status="NOT_REPRESENTABLE", reason="missing")]:
+            with self.assertRaisesRegex(ValueError, "matched BodyHash"):
+                account([self.body], [row])
 
     def test_bootstrap_diagnostic_counts_and_one_sided_hashes_do_not_close_gaps(self):
         package = "packages/bootstrap_demo"

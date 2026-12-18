@@ -1831,9 +1831,15 @@ interface and an imported one. Sharing the candidate edition does not
 switch a historical caller to unified reference resolution.
 
 The U018 inventory compares validated BodyHash values in the same edition.
+An equivalent executable row records the shared digest. CI rederives it
+from both paths and checks it against the pinned inventory. Missing
+projections block the completeness check. Foreign declarations have
+separate ABI and linkage evidence.
 The historical check matches complete emitted functions for five
-direct SIMD additions, three scalar splats, three shared loads and
-two shuffles. The stdlib checks include sequence operations, the
+direct SIMD additions, three scalar splats, three shared loads,
+three exclusive whole-block stores and two shuffles. The stores retain
+their exact lane shapes, destination and value operands, and Unit
+completion. The stdlib checks include sequence operations, the
 generic tail matches in `ok` and `and_then` and both passes of `join`
 with their exact call obligations. The callable reader projects the
 stored source separately.
@@ -1886,7 +1892,12 @@ The ADR-061 exception for historical system dependencies requires the
 registered Snapshot ID as well as the package name, binding label,
 edition pair and registry digest. It grants no cross-edition mapping to
 a unified provider. An offline rehearsal refuses such a conversion even
-when a previous run recorded a VersionHash. See the
+when a previous run recorded a VersionHash. Historical replay retains the
+original snapshot and call pins. Active development builds regenerate
+system providers in the consumer's edition and pin the admitted
+VersionHashes. A supported cross-edition release migration requires
+explicit release endpoints and an approved immutable provider mapping.
+See the
 provider conversion rules in section 5.3 of the unified profile migration algorithm under Sources.
 
 The new profile removes the manifest `dependencies` field (prohibited, empty or not) and represents package and native-library imports in one flat `IMPORTS` table. Read supported historical inputs under their own profiles and original labels. By the owner decision of 2026-12-12 the profile is identified by the manifest's `language_version` without a separate mark: a unified-profile manifest carries exactly `profile`, `language_version` and `language_component_registry_digest`, and its `profile` member equals its `language_version`; a registered historical profile name selects the historical reader, and anything else is rejected before any table is read. The tables, codec, validators and enablement gates of the profile follow the unified profile implementation specification in Sources. The registered v15–v17 encodings retain their historical rules.

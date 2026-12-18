@@ -4277,7 +4277,7 @@ mod published_rows_tests {
     #[derive(Clone, Debug, PartialEq, Eq)]
     enum RowStatus {
         /// Both lowerings produce the same canonical BodyHash.
-        Equivalent,
+        Equivalent(String),
         /// At least one projection cannot produce a validated hash.
         NotRepresentable(String),
         /// The old frontend has no form for the body.
@@ -4287,7 +4287,7 @@ mod published_rows_tests {
     impl RowStatus {
         fn code(&self) -> &'static str {
             match self {
-                Self::Equivalent => "EQUIVALENT",
+                Self::Equivalent(_) => "EQUIVALENT",
                 Self::NotRepresentable(_) => "NOT_REPRESENTABLE",
                 Self::UnsupportedByOldFrontend(_) => "UNSUPPORTED_BY_OLD_FRONTEND",
             }
@@ -4295,7 +4295,7 @@ mod published_rows_tests {
 
         fn reason(&self) -> &str {
             match self {
-                Self::Equivalent => "",
+                Self::Equivalent(_) => "",
                 Self::NotRepresentable(reason) | Self::UnsupportedByOldFrontend(reason) => reason,
             }
         }
@@ -4548,7 +4548,7 @@ mod published_rows_tests {
             assert_eq!(historical_hash, canonical_hash,
                 "row {hash} diverges between the historical lowering and the canonical projection");
             let derived = derive_status_with_calls(body, &signature, Some((&package_calls, hash)));
-            assert_eq!(derived, RowStatus::Equivalent, "row {hash} changed status: {derived:?}");
+            assert_eq!(derived, RowStatus::Equivalent(historical_hash), "row {hash} changed status");
         }
         assert_eq!(matched, compared, "every inventory EQUIVALENT row is compared explicitly");
     }
@@ -4655,7 +4655,10 @@ mod published_rows_tests {
                     right: masked("sign", Expr::Name("mask".into())),
                 })),
             ]).unwrap();
-            assert_eq!(require_matching_body_hashes(&expected, &actual), RowStatus::Equivalent);
+            assert_eq!(
+                require_matching_body_hashes(&expected, &actual),
+                RowStatus::Equivalent(expected.body_hash().unwrap()),
+            );
             let callees = calls.closure_for(&calls.sources[&calls.definitions[&name]]).unwrap();
             let float = |bits| Value::Float(FloatVal::exact(ty, Bits::Word(bits)));
             for (magnitude, sign, output) in [
@@ -4776,7 +4779,7 @@ mod published_rows_tests {
         let status = |calls: &PackageFloatCalls| {
             derive_status_with_calls(source, "(value: F64) -> F64", Some((calls, &sqrt.0)))
         };
-        assert_eq!(status(&calls), RowStatus::Equivalent);
+        assert!(matches!(status(&calls), RowStatus::Equivalent(_)));
         calls.edges.get_mut(&sqrt.0).unwrap().pop_first().unwrap();
         assert!(matches!(status(&calls), RowStatus::NotRepresentable(reason)
             if reason.contains("missing exact caller")));
@@ -4970,7 +4973,10 @@ mod published_rows_tests {
         };
         let base = project("{ return x; }");
         let mutant = project("{ return x + 1.0; }");
-        assert_eq!(require_matching_body_hashes(&base, &base), RowStatus::Equivalent);
+        assert_eq!(
+            require_matching_body_hashes(&base, &base),
+            RowStatus::Equivalent(base.body_hash().unwrap()),
+        );
         // The same classifier feeds snapshot regeneration. A mismatch
         // must never return a status that could enter a new snapshot.
         let _ = require_matching_body_hashes(&base, &mutant);
@@ -4992,7 +4998,10 @@ mod published_rows_tests {
         let historical = crate::scalar_source::project_historical_scalar_source(
             signature("I64"), ordinary, edition).unwrap();
         assert_eq!(canonical.body_hash().unwrap(), historical.body_hash().unwrap());
-        assert_eq!(require_matching_body_hashes(&historical, &canonical), RowStatus::Equivalent);
+        assert_eq!(
+            require_matching_body_hashes(&historical, &canonical),
+            RowStatus::Equivalent(historical.body_hash().unwrap()),
+        );
 
         let total_source = "{ total_scalar({ return a + 1; }) }";
         let canonical_total = crate::scalar_source::project_canonical_source(
@@ -5000,7 +5009,10 @@ mod published_rows_tests {
         let historical_total = crate::scalar_source::project_historical_scalar_source(
             signature("I64"), total_source, edition).unwrap();
         assert_eq!(canonical_total.body_hash().unwrap(), historical_total.body_hash().unwrap());
-        assert_eq!(require_matching_body_hashes(&historical_total, &canonical_total), RowStatus::Equivalent);
+        assert_eq!(
+            require_matching_body_hashes(&historical_total, &canonical_total),
+            RowStatus::Equivalent(historical_total.body_hash().unwrap()),
+        );
 
         let option_source = "{ return try_arithmetic(a + 1); }";
         let canonical_option = crate::scalar_source::project_canonical_source(
@@ -5008,7 +5020,10 @@ mod published_rows_tests {
         let historical_option = crate::scalar_source::project_historical_scalar_source(
             signature("Option<I64>"), option_source, edition).unwrap();
         assert_eq!(canonical_option.body_hash().unwrap(), historical_option.body_hash().unwrap());
-        assert_eq!(require_matching_body_hashes(&historical_option, &canonical_option), RowStatus::Equivalent);
+        assert_eq!(
+            require_matching_body_hashes(&historical_option, &canonical_option),
+            RowStatus::Equivalent(historical_option.body_hash().unwrap()),
+        );
     }
 
 
@@ -5022,7 +5037,7 @@ mod published_rows_tests {
         match (historical, canonical) {
             (Ok(left), Ok(right)) => {
                 assert_eq!(left, right, "BodyHash mismatch between historical and canonical projections");
-                RowStatus::Equivalent
+                RowStatus::Equivalent(left)
             }
             (Err(error), _) | (_, Err(error)) => RowStatus::NotRepresentable(format!(
                 "the canonical AST hash of one path is unavailable: {error}"
@@ -5099,7 +5114,7 @@ mod published_rows_tests {
         let status = require_matching_body_hashes(&historical_body, &canonical);
         // Both readers share the name resolver. Independently check the
         // resulting exact pins against the stored caller obligations.
-        if status != RowStatus::Equivalent {
+        if !matches!(status, RowStatus::Equivalent(_)) {
             return status;
         }
         if let Some((calls, caller)) = calls {
@@ -5184,7 +5199,7 @@ mod published_rows_tests {
     #[derive(Clone, Debug, PartialEq, Eq)]
     enum ShippedStatus {
         /// Both lowerings produce the same canonical BodyHash.
-        Equivalent,
+        Equivalent(String),
         /// At least one projection cannot produce a validated hash.
         NotRepresentable(String),
         /// The old frontend has no form for the stored body.
@@ -5196,7 +5211,7 @@ mod published_rows_tests {
     impl From<RowStatus> for ShippedStatus {
         fn from(status: RowStatus) -> Self {
             match status {
-                RowStatus::Equivalent => Self::Equivalent,
+                RowStatus::Equivalent(hash) => Self::Equivalent(hash),
                 RowStatus::NotRepresentable(reason) => Self::NotRepresentable(reason),
                 RowStatus::UnsupportedByOldFrontend(reason) => Self::UnsupportedByOldFrontend(reason),
             }
@@ -5206,7 +5221,7 @@ mod published_rows_tests {
     impl ShippedStatus {
         fn code(&self) -> &'static str {
             match self {
-                Self::Equivalent => "EQUIVALENT",
+                Self::Equivalent(_) => "EQUIVALENT",
                 Self::NotRepresentable(_) => "NOT_REPRESENTABLE",
                 Self::UnsupportedByOldFrontend(_) => "UNSUPPORTED_BY_OLD_FRONTEND",
                 Self::Declaration(_) => "DECLARATION",
@@ -5215,7 +5230,7 @@ mod published_rows_tests {
 
         fn reason(&self) -> &str {
             match self {
-                Self::Equivalent => "",
+                Self::Equivalent(_) => "",
                 Self::NotRepresentable(reason)
                 | Self::UnsupportedByOldFrontend(reason)
                 | Self::Declaration(reason) => reason,
@@ -5467,7 +5482,7 @@ mod published_rows_tests {
             let name = path.file_name().and_then(|name| name.to_str()).expect("an example name");
             directories.push((format!("examples/{name}"), path.clone()));
         }
-        let mut classified: BTreeMap<String, (String, &'static str, String)> = BTreeMap::new();
+        let mut classified = BTreeMap::new();
         let mut counts: BTreeMap<&str, BTreeMap<&str, BTreeMap<String, usize>>> = BTreeMap::new();
         let mut libm_signature_texts: BTreeMap<String, String> = BTreeMap::new();
         let mut probes = BTreeMap::new();
@@ -5541,7 +5556,7 @@ mod published_rows_tests {
                     .or_insert(0) += 1;
                 let previous = classified.insert(
                     impl_hash.clone(),
-                    (label.clone(), status.code(), status.reason().to_owned()),
+                    (label.clone(), status),
                 );
                 assert!(
                     previous.is_none(),
@@ -5553,12 +5568,9 @@ mod published_rows_tests {
             }
             assert!(native_hashes.is_empty(), "comparison for a missing implementation");
         }
-        for (impl_hash, (_, code, reason)) in &classified {
-            if *code != "EQUIVALENT" {
-                assert!(
-                    !reason.is_empty(),
-                    "row {impl_hash} ({code}) carries no reason"
-                );
+        for (impl_hash, (_, status)) in &classified {
+            if !matches!(status, ShippedStatus::Equivalent(_)) {
+                assert!(!status.reason().is_empty(), "row {impl_hash} carries no reason");
             }
         }
         // The increment-1 cross-check: every libm float row keeps its
@@ -5570,7 +5582,7 @@ mod published_rows_tests {
                 continue;
             }
             float_rows += 1;
-            let (label, code, reason) = classified
+            let (label, status) = classified
                 .get(impl_hash)
                 .expect("the libm float row is classified");
             assert_eq!(label, "packages/libm");
@@ -5580,11 +5592,11 @@ mod published_rows_tests {
                 .find(|(hash, _, _)| *hash == impl_hash.as_str())
                 .unwrap_or_else(|| panic!("libm float row {impl_hash} left the pinned inventory"));
             assert_eq!(
-                *code, inventory.1,
+                status.code(), inventory.1,
                 "libm float row {impl_hash} changed status under the package-wide classifier"
             );
             assert_eq!(
-                reason, inventory.2,
+                status.reason(), inventory.2,
                 "libm float row {impl_hash} changed reason under the package-wide classifier"
             );
         }
@@ -5597,13 +5609,16 @@ mod published_rows_tests {
         let snapshot_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(SNAPSHOT_PATH);
         let snapshot_rows: Vec<Json> = classified
             .iter()
-            .map(|(impl_hash, (label, code, reason))| {
+            .map(|(impl_hash, (label, status))| {
                 let mut row = serde_json::json!({
                     "package": label,
                     "impl_hash": impl_hash,
-                    "status": code,
-                    "reason": reason,
+                    "status": status.code(),
+                    "reason": status.reason(),
                 });
+                if let ShippedStatus::Equivalent(hash) = status {
+                    row["body_hash"] = serde_json::json!(hash);
+                }
                 if let Some(probe) = probes.get(impl_hash) {
                     row["callable_probe"] = probe.clone();
                 }
@@ -5632,45 +5647,15 @@ mod published_rows_tests {
             &std::fs::read_to_string(&snapshot_path).expect("the committed snapshot"),
         )
         .expect("a JSON snapshot");
-        let mut pinned: BTreeMap<String, (String, String, String)> = BTreeMap::new();
-        for row in snapshot["rows"].as_array().expect("snapshot rows") {
-            let impl_hash = row["impl_hash"].as_str().expect("a snapshot impl hash");
-            assert_eq!(row.get("callable_probe"), probes.get(impl_hash),
-                "callable projection changed for {impl_hash}");
-            let previous = pinned.insert(
-                impl_hash.to_owned(),
-                (
-                    row["package"].as_str().expect("a snapshot package").to_owned(),
-                    row["status"].as_str().expect("a snapshot status").to_owned(),
-                    row["reason"].as_str().unwrap_or_default().to_owned(),
-                ),
-            );
-            assert!(previous.is_none(), "snapshot impl hash {impl_hash} labels two rows");
-        }
-        for (impl_hash, (label, code, reason)) in &classified {
-            let (pinned_label, pinned_code, pinned_reason) = pinned
-                .get(impl_hash)
-                .unwrap_or_else(|| panic!("row {label}/{impl_hash} is not in the snapshot; classify it explicitly and regenerate the snapshot"));
+        let pinned = snapshot["rows"].as_array().expect("snapshot rows");
+        assert_eq!(snapshot_rows.len(), pinned.len(), "the snapshot covers every row exactly once");
+        for (actual, expected) in snapshot_rows.iter().zip(pinned) {
             assert_eq!(
-                pinned_label, label,
-                "row {label}/{impl_hash} moved between packages; review the drift and regenerate the snapshot deliberately"
-            );
-            assert_eq!(
-                pinned_code, code,
-                "row {label}/{impl_hash} changed its equivalence classification; review the drift and regenerate the snapshot deliberately"
-            );
-            assert_eq!(
-                pinned_reason, reason,
-                "row {label}/{impl_hash} changed its classification reason; review the drift and regenerate the snapshot deliberately"
+                actual, expected,
+                "row {}/{} changed its equivalence evidence; review the drift before regenerating",
+                actual["package"], actual["impl_hash"],
             );
         }
-        for impl_hash in pinned.keys() {
-            assert!(
-                classified.contains_key(impl_hash),
-                "snapshot row {impl_hash} is no longer a shipped row; remove it from the snapshot deliberately"
-            );
-        }
-        assert_eq!(classified.len(), pinned.len(), "the snapshot covers every row exactly once");
         for (label, statuses) in &counts {
             let summary: Vec<String> = statuses
                 .iter()

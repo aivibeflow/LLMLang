@@ -125,7 +125,7 @@ The profile is independent of the edition: every edition in `SUPPORTED_LANGUAGE_
 | C-2 | Every rule that is keyed on `language_version` at the baseline keeps applying with the same edition strings: signature resolution, `float_kind`, `supports_simd`, `constant::supports`, state-contract validation and structure resolution. | baseline |
 | C-3 | A body, signature or declaration that its edition does not admit is rejected, whether or not the codec could represent it. Representability is not legality. | proposed |
 | C-4 | Require equal registry digests and equal editions for unified dependencies. The exception for registered historical system packages requires their exact historical identities and applies only to those inputs. | A061, baseline `supports_legacy_system_dependency` |
-| C-5 | A provider selected through `IMPORTS.version` is selected by `VersionHash`, which only the unified profile defines. A historical provider is reachable only after migration (section 8.4). | A073, A075 |
+| C-5 | A provider selected through `IMPORTS.version` is selected by the `VersionHash` of a unified publication. Build active providers with the current toolchain. For a supported release transition, publish the provider through migration before converting its consumer (section 8.4). | A073, A075, A079 |
 | C-6 | Enabling the profile for an edition requires that every construct the edition admits is representable and admitted (gate AG-3) and that the edition admission of AST families is written down (open boundary O-2). Until then the combination is defined but not enabled. By owner decision of 2026-12-12 the initially enabled edition is `2.5.8.1.1`; the edition-family admission matrix (O-2 to O-4) is deferred to a separate owner decision. | proposed; initial scope: Owner decision, 2026-12-12 |
 
 **Adoption scope.** Recognition of a registered format permits inspection
@@ -1435,7 +1435,12 @@ and discard inapplicable evidence.
 
 - A historical package is re-published, not reinterpreted: new `FUNCTIONS` rows through the canonical projection, a `VERSIONS` row with its `VersionHash`, stamped tables, `IMPORTS` built from the manifest dependencies and the legacy imports, and a manifest whose `profile` member equals its `language_version` (section 2.2).
 - Migration emits the mapping from (package, old version, old snapshot) to the package name, new `VersionHash` and import pins. Archived inputs stay immutable, and stale proofs are not reused.
-- Until a provider is migrated, no unified-profile importer can select it, because `IMPORTS.version` of a `native_package` row is a `VersionHash` (C-5).
+- In a release migration, convert providers before their consumers. Every
+  `native_package` import must pin an admitted unified provider of the
+  consumer's edition and registry. Preserve the registered ADR-061
+  exception during historical replay. An exact cross-edition release
+  migration mapping needs separate admission before any such edge can
+  convert (O-10).
 
 ## 9. Open boundaries
 

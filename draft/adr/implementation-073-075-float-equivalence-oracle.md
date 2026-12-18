@@ -230,9 +230,13 @@ It has no role in this classification.
 The [snapshot](../build/server/tests/fixtures/package_equivalence_snapshot.json)
 records every shipped implementation exactly once. The server tests
 regenerate the classifications in memory and compare row identity, package,
-status and reason. A provider with an unchanged pinned reference can be
-checked independently of its callers. Every uncovered provider remains
-visible as a separate gap.
+status, reason and the matched `body_hash`. Only an `EQUIVALENT` row
+carries that field. Both projections must reproduce the pinned digest, so
+a change that moves both hashes together still requires review. The inventory
+checker requires a 64-digit lowercase hexadecimal digest for every equivalent
+body and rejects matched hashes on declarations and coverage gaps. A provider
+with an unchanged pinned reference can be checked independently of its callers.
+Every uncovered provider remains visible as a separate gap.
 
 | Classification | Evidence | Effect on completeness |
 | --- | --- | --- |
@@ -252,7 +256,7 @@ paths validate and hash the resulting envelopes. Native operations with
 source bodies still require this comparison, even if an example compiled
 and ran successfully.
 
-For the [five SIMD register additions and three splats](../src/server/simd_projection.rs),
+For the [published SIMD leaf functions](../src/server/simd_projection.rs),
 select each published Linux x86-64 binding by its exact libm interface.
 Recompute the original implementation identity and require a leaf with
 the expected prototype. The historical witness checks the emitted Rust
@@ -260,8 +264,13 @@ function, including lane type, operand order, instruction template
 and result conversion. A splat retains the scalar and exact lane count. The candidate reads the stored body
 through the callable frontend. For additions, both trees preserve the
 register operation and its operand slots. Replacing a wrapping add with a saturating add
-changes the hash even when the argument types coincide. Dispatch bodies,
-block loads and stores require their own comparisons.
+changes the hash even when the argument types coincide. The three loads
+preserve the shared fixed-size array borrow. The three standalone stores
+preserve the exclusive destination and vector parameter order. Their
+historical witness checks the complete emitted function, including the
+mutable borrow, whole-array write and Unit result. The canonical path
+uses the same typed store projection as unified authoring. Dispatch
+bodies still require their own comparisons.
 
 For [five stdlib operations](../src/server/stdlib_projection.rs),
 match the complete lowered functions to independent typed trees.

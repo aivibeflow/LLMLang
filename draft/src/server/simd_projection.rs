@@ -1,11 +1,11 @@
-//! U018 evidence for the published ADR-049 additions, splats, shared loads and shuffles.
+//! U018 evidence for the published ADR-049 additions, splats, block copies and shuffles.
 //! Match the complete function emitted for the selected export before
 //! constructing its reference tree. The other reader parses shipped source.
 use super::{
     callable_source, framing_projection::emitted, native,
     native_projection::{hashes, lower_leaves, PACKAGES},
     stdlib_projection::{module, require_item},
-    validation, Package, Result, Server,
+    unit_simd_store, validation, Package, Result, Server,
 };
 use llmlang_spg::canonical_ast::{
     BodyType, ConversionMode, Expression, ScalarBody, ScalarType, Statement,
@@ -18,14 +18,15 @@ enum Operation {
     Add(&'static str),
     Splat,
     Load,
+    Store,
     Shuffle,
     Shufps,
 }
 
-use Operation::{Add, Load, Shuffle, Shufps, Splat};
+use Operation::{Add, Load, Shuffle, Shufps, Splat, Store};
 use ScalarType::{I16, I32, U8};
 
-const OPERATIONS: [(&str, Operation, ScalarType, usize); 13] = [
+const OPERATIONS: [(&str, Operation, ScalarType, usize); 16] = [
     ("libm.simd_add_wrap_u8x16", Add("paddb"), U8, 16),
     ("libm.simd_add_sat_u8x16", Add("paddusb"), U8, 16),
     ("libm.simd_add_wrap_i16x8", Add("paddw"), I16, 8),
@@ -39,6 +40,9 @@ const OPERATIONS: [(&str, Operation, ScalarType, usize); 13] = [
     ("libm.simd_load_i32x4", Load, I32, 4),
     ("libm.simd_shuffle_i32x4", Shuffle, I32, 4),
     ("libm.simd_shufps_bits_i32x4", Shufps, I32, 4),
+    ("libm.simd_store_u8x16", Store, U8, 16),
+    ("libm.simd_store_i16x8", Store, I16, 8),
+    ("libm.simd_store_i32x4", Store, I32, 4),
 ];
 
 // Each output lane selects two bits of the original control byte. Preserve
@@ -140,6 +144,24 @@ fn historical(
             };
             (expected, vec![block], value)
         }
+        Store => {
+            let expected = quote! {
+                #[inline]
+                pub fn #symbol(destination: &mut [#scalar; #length], value: #vector) -> () {
+                    *destination = Vector::to_array(value);
+                }
+            };
+            let block = BodyType::Array {
+                element: Box::new(BodyType::Scalar(lane)),
+                length: length as u64,
+            };
+            let value = Expression::SimdStore {
+                ty: ty.clone(),
+                destination: Box::new(Expression::Binding { id: 0 }),
+                value: Box::new(Expression::Binding { id: 1 }),
+            };
+            (expected, vec![block, ty.clone()], value)
+        }
         Shuffle | Shufps => {
             if (lane, length) != (I32, 4) {
                 return Err(validation("unexpected SIMD shuffle shape"));
@@ -221,12 +243,18 @@ fn historical(
             "historical SIMD lowering changed: {actual}"
         )));
     }
-    statements.push(Statement::Return { value });
+    let result = if matches!(op, Store) {
+        statements.push(Statement::Discard { value });
+        BodyType::Unit
+    } else {
+        statements.push(Statement::Return { value });
+        ty
+    };
     Ok(ScalarBody {
         callable_form: Default::default(),
         callable_kind: Default::default(),
         parameters,
-        result: ty,
+        result,
         statements,
     })
 }
@@ -278,7 +306,18 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
         let id = &exports[name];
         let function = emitted(&file, native::source_symbol(id))?;
         let old = historical(function, op, lane, length)?;
-        let hashes = hashes(package, id, &old)?;
+        let hashes = if matches!(op, Store) {
+            let row = &package.tables["functions"][id];
+            let typed = package.function_signature(row).map_err(validation)?.typed;
+            let source = row["canonical_body"].as_str().ok_or_else(|| validation("missing store source"))?;
+            let candidate = unit_simd_store::project(package, &typed, source)?;
+            (
+                old.body_hash().map_err(validation)?,
+                candidate.body_hash().map_err(validation)?,
+            )
+        } else {
+            hashes(package, id, &old)?
+        };
         if pairs.insert(id.clone(), hashes).is_some() {
             return Err(validation("duplicate SIMD implementation"));
         }
@@ -344,6 +383,9 @@ fn emitted_simd_leaves_preserve_shapes_instructions_and_operand_slots() -> Resul
         (12, "right [", "left ["),
         (12, "to_array (b)", "to_array (a)"),
         (12, "control >> 6u8", "control >> 4u8"),
+        (13, "& mut [u8", "& [u8"),
+        (14, "i16 ; 8usize", "i16 ; 7usize"),
+        (15, "* destination", "* other"),
     ] {
         let (name, op, lane, length) = OPERATIONS[index];
         let symbol = native::source_symbol(&exports[name]);
