@@ -18,6 +18,140 @@ pub(super) const PATH: &str = "987d54e8780cd92bda863e5242f2c2f41a9ceb6a8b067a516
 pub(super) const CONTRACT: &str = "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509";
 pub(super) const TO_VEC: &str = "5e4ebcf68ee3c297ad5e16fd0fe6b421587212dedc598b04a1dc05a73925a832";
 pub(super) const EXTEND: &str = "729888786a26312b7a48f4f9b94054d1e15eb2d20ea743e8cc5ad5351acc4ea1";
+pub(super) const FIELD_BYTES: &str = "5afdaf521125f45334465401962548574ecb08fed2642580764b07f167987c37";
+const FIELD_BYTES_HASH: &str = "8bf276cbf32f5ab687e7ff11664e05ca525b66ae9edbc5eeb61c030b10988a62";
+
+/// Compare the full caller of the packed field-span helper.
+pub(super) fn compare_field_bytes(
+    package: &Package, bootstrap: &Bootstrap, file: &syn::File,
+) -> Result<(String, String)> {
+    use llmlang_spg::canonical_ast::BOOTSTRAP_FIELD_SPAN;
+
+    check_private(package, bootstrap, OWNER, FIELD_BYTES,
+        "(record: ByteSlice, fields: ByteSlice, count: U8) -> ByteVec", 1, 3)?;
+    if !direct(bootstrap, FIELD_BYTES, BOOTSTRAP_FIELD_SPAN) {
+        return Err(validation("missing exact framing field-span call"));
+    }
+    let item = framing_projection::emitted(file, native::source_symbol(FIELD_BYTES))?;
+    let vectors = byte_vectors(bootstrap, FIELD_BYTES)?;
+    let old = historical_field_bytes(item, &vectors)?;
+    let candidate = source_field_bytes(package, &package.tables["functions"][FIELD_BYTES])?;
+    let historical_hash = old.body_hash().map_err(validation)?;
+    assert_eq!(historical_hash, FIELD_BYTES_HASH, "independently encoded framing field emitter");
+    Ok((historical_hash, candidate.body_hash().map_err(validation)?))
+}
+
+/// Match the emitted borrowed arguments and reconstruct every loop update.
+fn historical_field_bytes(item: &syn::ItemFn, calls: &ByteVectors) -> Result<ScalarBody> {
+    use llmlang_spg::canonical_ast::{
+        ArgumentRole::Value, CheckedArithmetic, Comparison, ConversionMode, DirectCall,
+        DirectCallSignature, LoopDirection, LoopMeasure, Place, ScalarType::{U32, U64, Usize},
+        WordType, BOOTSTRAP_FIELD_SPAN,
+    };
+
+    let [name, clone, extend, span] = [FIELD_BYTES, TO_VEC, EXTEND, BOOTSTRAP_FIELD_SPAN].map(native::source_symbol);
+    let expected = quote! {
+        fn #name(record: &[u8], fields: &[u8], count: u8) -> Vec<u8> {
+            let mut output = #clone(&(&b""[..])[..]);
+            let mut field: u8 = 0;
+            while field < count {
+                let value = #span(fields, field);
+                let start = (value >> 32) as Usize;
+                let length = (value as u32) as Usize;
+                let base = (field as Usize) * 8;
+                #extend(&mut (output), &(&fields[base + 4..base + 8])[..]);
+                #extend(&mut (output), &(&record[start..start + length])[..]);
+                field += 1;
+            }
+            output
+        }
+    };
+    if item.to_token_stream().to_string() != expected.to_string() {
+        return Err(validation(format!("changed field-byte emission: {}", item.to_token_stream())));
+    }
+
+    let v = |id| E::Binding { id };
+    let number = |ty, value: u8| E::Integer { ty, value: value.to_string() };
+    let convert = |source, operand| E::IntegerConversion {
+        source, target: Usize, mode: ConversionMode::Proof, operand: Box::new(operand),
+    };
+    let op = |operator, left, right| E::CheckedArithmetic {
+        operator, left: Box::new(left), right: Box::new(right),
+    };
+    let local = |id, ty, initializer| S::Let { id, ty: BodyType::Scalar(ty), initializer };
+    let window = |input, start, end| E::RangeSlice {
+        base: Box::new(v(input)), start: Box::new(start), end: Some(Box::new(end)),
+    };
+    let base_offset = |n| op(CheckedArithmetic::Add, v(8), number(Usize, n));
+    let result = vector(OwnerBorrow::Owned);
+    Ok(ScalarBody {
+        callable_form: Default::default(), callable_kind: Default::default(),
+        parameters: vec![slice(), slice(), BodyType::Scalar(U8)],
+        result: result.clone(),
+        statements: vec![
+            S::Let { id: 3, ty: result, initializer: calls.clone_bytes(literal(b"")) },
+            local(4, U8, number(U8, 0)),
+            S::While {
+                condition: E::Compare { operator: Comparison::Less, left: Box::new(v(4)), right: Box::new(v(2)) },
+                measure: LoopMeasure { counter: 4, bound: v(2), direction: LoopDirection::IncrementToBound },
+                body: vec![
+                    local(5, U64, E::DirectCall {
+                        reference: DirectCall { impl_hash: BOOTSTRAP_FIELD_SPAN.into(), required_contract_hash: CONTRACT.into() },
+                        signature: DirectCallSignature::Borrowed {
+                            parameters: vec![slice(), BodyType::Scalar(U8)],
+                            argument_roles: vec![Shared, Value], result: BodyType::Scalar(U64),
+                        },
+                        arguments: vec![v(1), v(4)],
+                    }),
+                    local(6, Usize, convert(U64, E::WordShift { left_shift: false, operand: Box::new(v(5)), count: 32 })),
+                    local(7, Usize, convert(U32, E::WordCast { source: WordType::U64, target: WordType::U32, operand: Box::new(v(5)) })),
+                    local(8, Usize, op(CheckedArithmetic::Multiply, convert(U8, v(4)), number(Usize, 8))),
+                    calls.append(3, window(1, base_offset(4), base_offset(8))),
+                    calls.append(3, window(0, v(6), op(CheckedArithmetic::Add, v(6), v(7)))),
+                    S::Assign { place: Place::Local { id: 4 }, value: op(CheckedArithmetic::Add, v(4), number(U8, 1)) },
+                ],
+            },
+            S::Return { value: v(3) },
+        ],
+    })
+}
+
+/// Project the caller using its published stdlib dependency and exact direct pin.
+fn source_field_bytes(package: &Package, row: &serde_json::Value) -> Result<ScalarBody> {
+    let imports = super::bootstrap_calls::byte_vectors(package)?;
+    super::callable_source::project_with_imports(
+        package, package.function_signature(row).map_err(validation)?,
+        row["canonical_body"].as_str().ok_or_else(|| validation("missing field-byte source"))?,
+        &imports,
+    )
+}
+
+/// Distinguish changes to the caller's packed halves, inputs and borrows.
+#[test]
+fn field_bytes_rejects_changed_pin_and_keeps_copy_operands() -> Result<()> {
+    use super::{native_projection::PACKAGES, Server};
+    use llmlang_spg::canonical_ast::BOOTSTRAP_FIELD_SPAN;
+
+    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(OWNER))?.0.package();
+    let mut row = package.tables["functions"][FIELD_BYTES].clone();
+    let source = row["canonical_body"].as_str().unwrap().to_owned();
+    assert_eq!(source_field_bytes(&package, &row)?.body_hash().map_err(validation)?, FIELD_BYTES_HASH);
+    for (before, after) in [
+        ("value >> 32", "value >> 31"),
+        ("fields, field);", "record, field);"),
+        ("base + 4..base + 8", "base..base + 4"),
+        ("&record[start..start + length]", "&fields[start..start + length]"),
+    ] {
+        assert!(source.contains(before));
+        row["canonical_body"] = source.replacen(before, after, 1).into();
+        assert_ne!(source_field_bytes(&package, &row)?.body_hash().map_err(validation)?, FIELD_BYTES_HASH);
+    }
+    for pin in [BOOTSTRAP_FIELD_SPAN, CONTRACT] {
+        row["canonical_body"] = source.replace(pin, &"00".repeat(32)).into();
+        assert!(source_field_bytes(&package, &row).is_err());
+    }
+    Ok(())
+}
 
 fn check_emission(item: &syn::ItemFn) -> Result<()> {
     let [path, clone, extend] = [PATH, TO_VEC, EXTEND].map(native::source_symbol);

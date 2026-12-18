@@ -175,6 +175,7 @@ fn prefix_rewrite_retains_guard_order_suffix_and_owned_output() -> Result<()> {
         ("slice::len(source) <= width", "slice::len(source) < width"),
         ("output, implementation", "output, contract"),
         ("let width = slice::len(prefix);", "let width: Usize = 0;"),
+        ("&source[width..]", "&source[width..width]"),
     ] {
         let changed = source.replace(old, new);
         assert_ne!(changed, source);
@@ -183,14 +184,13 @@ fn prefix_rewrite_retains_guard_order_suffix_and_owned_output() -> Result<()> {
     for (old, new) in [
         ("let prefix =", "let mut prefix ="),
         ("&source[width..]", "&mut source[width..]"),
-        ("&source[width..]", "&source[width..width]"),
         ("&source[width..]", "&source[0..]"),
         ("&source[..width]", "&source[..=width]"),
         ("stdlib::extend_from_slice", "stdlib::push_value"),
     ] {
         let changed = source.replace(old, new);
         assert_ne!(changed, source);
-        assert!(project(&package, &changed).is_err());
+        assert!(project(&package, &changed).is_err(), "{new}");
     }
     Ok(())
 }

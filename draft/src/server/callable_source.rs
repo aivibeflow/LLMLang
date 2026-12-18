@@ -1421,9 +1421,12 @@ impl Lower<'_> {
                 && matches!(cast.ty.as_ref(), syn::Type::Path(p)
                     if p.qself.is_none() && p.path.is_ident(self.size_cast)) => {
                 let (operand, ty) = self.expr(&cast.expr)?;
-                if self.bootstrap_comparison && ty == BodyType::Scalar(ScalarType::U64) {
+                if self.bootstrap_comparison
+                    && matches!(ty, BodyType::Scalar(ScalarType::U32 | ScalarType::U64))
+                {
+                    let BodyType::Scalar(source) = ty else { unreachable!("matched a scalar") };
                     return Ok((AuthoredExpression::IntegerConversion {
-                        source: ScalarType::U64, target: ScalarType::Usize,
+                        source, target: ScalarType::Usize,
                         mode: canonical::ConversionMode::Proof, operand: Box::new(operand),
                     }, BodyType::Scalar(ScalarType::Usize)));
                 }
@@ -1439,6 +1442,18 @@ impl Lower<'_> {
                     source: ScalarType::U8, target: ScalarType::Usize,
                     mode: canonical::ConversionMode::Proof, operand: Box::new(operand),
                 }, BodyType::Scalar(ScalarType::Usize)))
+            }
+            Expr::Cast(cast) if self.bootstrap_comparison && cast.attrs.is_empty()
+                && matches!(cast.ty.as_ref(), syn::Type::Path(p)
+                    if p.qself.is_none() && p.path.is_ident("U32")) => {
+                let (operand, ty) = self.expr(&cast.expr)?;
+                if ty != BodyType::Scalar(ScalarType::U64) {
+                    return Err(diagnostic(cast.span(), "packed field narrowing requires U64"));
+                }
+                Ok((AuthoredExpression::WordCast {
+                    source: canonical::WordType::U64, target: canonical::WordType::U32,
+                    operand: Box::new(operand),
+                }, BodyType::Scalar(ScalarType::U32)))
             }
             Expr::Cast(cast) if self.bootstrap_comparison && cast.attrs.is_empty()
                 && matches!(cast.ty.as_ref(), syn::Type::Path(p)
@@ -2207,12 +2222,12 @@ impl Lower<'_> {
                     && matches!(unparenthesized(&view.expr), Expr::Index(index)
                         if matches!(unparenthesized(&index.expr), Expr::Path(_))
                         && matches!(unparenthesized(&index.index), Expr::Range(range)
-                            if range.start.as_ref().is_some_and(|start| matches!(unparenthesized(start), Expr::Path(_)))
-                            && range.end.is_none())))
+                            if range.end.is_some()
+                                || range.start.as_ref().is_some_and(|start| matches!(unparenthesized(start), Expr::Path(_))))))
             {
                 let (view, ty) = self.expr(argument)?;
                 if ty != *parameter {
-                    return Err(diagnostic(argument.span(), "expected a shared byte suffix"));
+                    return Err(diagnostic(argument.span(), "expected a shared byte range"));
                 }
                 arguments.push(view);
                 continue;

@@ -12,6 +12,9 @@ use std::collections::BTreeMap;
 /// The historical length-field call accepted by the linked U018 reader.
 pub const BOOTSTRAP_LENGTH_FIELD: &str =
     "d74cc35d3f9fd456f7b22395c5c273a73a082250aef8b1162da4ff2199bb75bc";
+/// The exact framing helper that returns the packed start and length.
+pub const BOOTSTRAP_FIELD_SPAN: &str =
+    "01cca030fe351f004c417ec74325ed53c2699ad6b96271bff00ef171e908f30e";
 const ACTIVE_BOOTSTRAP_LENGTH_FIELD: &str =
     "bbfb4499c22449c9ec2f20b8f6e98608aec26163eb2052c6d04403e51f582c74";
 const ACTIVE_BOOTSTRAP_GUARD_OPERANDS: &str =
@@ -103,6 +106,11 @@ impl DirectCallSignature {
             {
                 vec![Shared, Value, Exclusive]
             }
+            [fields, BodyType::Scalar(ScalarType::U8)]
+                if shared_bytes(fields) && result == BodyType::Scalar(ScalarType::U64) =>
+            {
+                vec![Shared, Value]
+            }
             [a, BodyType::Scalar(ScalarType::Usize), b]
                 if shared_bytes(a) && shared_bytes(b) && result == BodyType::Scalar(ScalarType::Usize) =>
             {
@@ -158,6 +166,12 @@ impl DirectCallSignature {
         {
             return Err(invalid("unsupported borrowed length-field pin"));
         }
+        if *result == BodyType::Scalar(ScalarType::U64)
+            && (reference.impl_hash != BOOTSTRAP_FIELD_SPAN
+                || reference.required_contract_hash != BOOTSTRAP_LENGTH_CONTRACT)
+        {
+            return Err(invalid("unsupported borrowed field-span pin"));
+        }
         if matches!(parameters.as_slice(), [_, BodyType::Scalar(ScalarType::I32)]) {
             let [Expression::Binding { id: input }, offset] = arguments else {
                 return Err(invalid("signed byte call requires a shared input binding and an I32 argument"));
@@ -204,7 +218,7 @@ impl DirectCallSignature {
                 }),
                 Expression::Integer { ty: ScalarType::Usize, value } => {
                     ScalarType::Usize.validate_integer(value)?;
-                    *role == ArgumentRole::Value
+                    *role == ArgumentRole::Value && *ty == BodyType::Scalar(ScalarType::Usize)
                 }
                 // A one-byte token is built from the computed operator.
                 // Keep its binding read distinct from a constant byte string.
@@ -310,6 +324,31 @@ mod tests {
             let mut changed = ast.clone();
             changed["body"]["statements"][0]["value"]["reference"][key] = json!("ab".repeat(32));
             assert!(body_hash(&changed).is_err());
+        }
+        check_blocked(ast);
+    }
+
+    #[test]
+    fn the_field_span_signature_checks_its_pin_and_admission_gate() {
+        let mut ast = call_body();
+        ast["body"]["parameters"][1] = json!("u8");
+        ast["body"]["result"] = json!("u64");
+        let call = &mut ast["body"]["statements"][0]["value"];
+        call["reference"] = json!({
+            "impl_hash": BOOTSTRAP_FIELD_SPAN, "required_contract_hash": BOOTSTRAP_LENGTH_CONTRACT
+        });
+        call["signature"] = json!({
+            "parameters": ["Sequence<U8>", "u8"], "argument_roles": ["shared", "value"], "result": "u64"
+        });
+        assert!(body_hash(&ast).is_ok());
+        let mut wrong_index = ast.clone();
+        wrong_index["body"]["statements"][0]["value"]["arguments"][1] =
+            json!({"kind":"integer", "ty":"usize", "value":"1"});
+        assert!(body_hash(&wrong_index).is_err());
+        for key in ["impl_hash", "required_contract_hash"] {
+            let mut changed = ast.clone();
+            changed["body"]["statements"][0]["value"]["reference"][key] = json!("ab".repeat(32));
+            assert!(body_hash(&changed).is_err(), "{key}");
         }
         check_blocked(ast);
     }

@@ -92,7 +92,10 @@ impl Lower<'_> {
         let guard_operands = implementation == canonical::BOOTSTRAP_GUARD_OPERANDS
             && required == canonical::BOOTSTRAP_LENGTH_CONTRACT
             && (kinds.as_slice(), result) == (&["ByteSlice", "&mut [U8]"][..], "Bool");
-        if !length_field && !framing_order && !guard_operands && !matches!(
+        let packed_span = implementation == canonical::BOOTSTRAP_FIELD_SPAN
+            && required == canonical::BOOTSTRAP_LENGTH_CONTRACT
+            && (kinds.as_slice(), result) == (&["ByteSlice", "U8"][..], "U64");
+        if !length_field && !framing_order && !guard_operands && !packed_span && !matches!(
             (kinds.as_slice(), result),
             (["ByteSlice"], "ByteVec")
                 | (["ByteSlice", "ByteSlice"], "Bool" | "ByteVec")

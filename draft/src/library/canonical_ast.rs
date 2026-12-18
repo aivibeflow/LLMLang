@@ -28,7 +28,7 @@ pub mod guard_projector;
 pub(crate) mod direct_call;
 pub use direct_call::{
     DirectCallSignature, ACTIVE_BOOTSTRAP_BYTE_ORDER, ACTIVE_BOOTSTRAP_FRAME_LAYOUT, ACTIVE_BOOTSTRAP_SIGNED_READ, ACTIVE_BOOTSTRAP_STRIDE, BOOTSTRAP_BYTE_ORDER, BOOTSTRAP_GUARD_OPERANDS,
-    BOOTSTRAP_LENGTH_CONTRACT, BOOTSTRAP_LENGTH_FIELD,
+    BOOTSTRAP_FIELD_SPAN, BOOTSTRAP_LENGTH_CONTRACT, BOOTSTRAP_LENGTH_FIELD,
 };
 pub(crate) mod package_call;
 pub use package_call::PackageCallSignature;
@@ -4156,14 +4156,14 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
                     Expression::Binding { .. } => expr_type(arg, active, next),
                     Expression::Integer { ty: ScalarType::U8, .. } | Expression::Index { .. }
                         if reference.qualified_interface == "stdlib.push_value" => expr_type(arg, active, next),
-                    Expression::RangeSlice { base, start, end: None }
+                    Expression::RangeSlice { base, start, end }
                         if reference.qualified_interface == "stdlib.extend_from_slice"
                         && matches!(base.as_ref(), Expression::Binding { .. })
-                        && matches!(start.as_ref(), Expression::Binding { .. }) =>
+                        && (end.is_some() || matches!(start.as_ref(), Expression::Binding { .. })) =>
                     {
                         let ty = expr_type(arg, active, next)?;
                         if !direct_call::shared_bytes(&ty) {
-                            return Err(invalid("expected a shared byte suffix"));
+                            return Err(invalid("expected a shared byte range"));
                         }
                         Ok(ty)
                     }

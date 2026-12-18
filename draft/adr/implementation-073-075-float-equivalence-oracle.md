@@ -344,6 +344,16 @@ Usize before the range check. The limit of 14 keeps the three seven-bit
 payload positions in range. The independent encoder pins the full
 BodyHash. The comparison keeps unified verification and admission
 separate.
+Its [field-byte caller](../src/server/bootstrap_path.rs) matches the
+complete emitted loop and all three outgoing obligations. It passes the
+shared fields slice and the U8 index to the exact packed-span callee.
+The high word gives the start, and a U64-to-U32 word cast selects the
+length. Widening both values preserves their Usize roles. The caller
+appends the four length bytes before the record payload. Both append
+sites retain their bounded shared ranges and original stdlib
+specialization. The independent encoder reproduces the full BodyHash.
+The borrowed call and specialized appends require separate unified
+admission. The comparison leaves range and effect proof open.
 The [compiler row projector](../src/server/bootstrap_projector_equivalence.rs)
 reverses the historical emitter's call adaptations for its eight exact
 direct calls and its two stdlib vector bindings. The historical and

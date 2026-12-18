@@ -3,6 +3,7 @@
 from functools import reduce
 
 from bootstrap_decimal_reference import arithmetic, binding, compare, guard, index, integer, local, logical, return_value
+from bootstrap_decimal_reference import cast
 from bootstrap_length_reference import fingerprint, FIELD, CONTRACT
 from bootstrap_prefix_reference import SLICE, VECTOR, literal, package_call
 
@@ -154,5 +155,35 @@ def projector_body_hash():
     )
 
 
+def field_bytes_hash():
+    """Encode the framing record emitter and its exact span call."""
+    record, fields, count, output, field, packed, start, length, base = map(binding, range(9))
+
+    def widen(source, operand):
+        return dict(kind="integer_conversion", source=source, target=WORD, mode="proof", operand=operand)
+
+    def append(source, first, last):
+        view = dict(kind="range_slice", base=source, start=first, end=last)
+        return dict(kind="discard", value=package_call("stdlib.extend_from_slice", output, view))
+
+    span_id = "01cca030fe351f004c417ec74325ed53c2699ad6b96271bff00ef171e908f30e"
+    span = direct(span_id, "u64", [SLICE, "u8"], ["shared", "value"], fields, field)
+    high = dict(kind="word_shift", operand=packed, count=32, left_shift=False)
+    loop = dict(kind="while", condition=compare("less", field, count),
+                measure=dict(counter=4, bound=count, direction="increment_to_bound"), body=[
+                    local(5, "u64", span),
+                    local(6, WORD, widen("u64", high)),
+                    local(7, WORD, widen("u32", cast("u64", "u32", packed))),
+                    local(8, WORD, arithmetic("multiply", widen("u8", field), integer(8))),
+                    append(fields, add(base, 4), add(base, 8)),
+                    append(record, start, arithmetic("add", start, length)),
+                    store(4, arithmetic("add", field, integer(1, "u8"))),
+                ])
+    return fingerprint([SLICE, SLICE, "u8"], VECTOR,
+                       local(3, VECTOR, package_call("stdlib.to_vec", literal(b""))),
+                       local(4, "u8", integer(0, "u8")), loop, return_value(output))
+
+
 if __name__ == "__main__":
     print("3f6971a5", projector_body_hash())
+    print("5afdaf52", field_bytes_hash())

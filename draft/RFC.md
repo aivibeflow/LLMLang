@@ -2487,6 +2487,16 @@ for ASCII letters, digits, dot, underscore and hyphen. A successful
 scan returns the number of bytes preceding the quote. The comparison
 covers the complete emitted function and its one direct caller.
 
+The historical framing field-byte emitter calls the exact packed span
+helper with a shared fields slice and a U8 index. It shifts the U64
+result right by 32 for the start and narrows the low half to U32 for
+the length. Both values become Usize indices. The emitter appends
+the four length bytes beginning at offset `8 * field + 4` before
+appending the payload slice at the decoded start and length. Its
+comparison preserves both append sites, the U8 counter and the exact
+direct and stdlib argument roles. The bounded views and specialized
+appends still require separate unified admission and proof.
+
 The bootstrap byte comparator selects its loop bound by joining two
 Usize bindings through a value-position conditional. The comparison
 preserves the order of the length test, both arms, and the byte tests

@@ -1738,13 +1738,11 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
-      "callable_probe": {
-        "diagnostic": "callee signature is outside the scalar call surface"
-      },
+      "body_hash": "8bf276cbf32f5ab687e7ff11664e05ca525b66ae9edbc5eeb61c030b10988a62",
       "impl_hash": "5afdaf521125f45334465401962548574ecb08fed2642580764b07f167987c37",
       "package": "packages/bootstrap_spg_framing",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "1fc7b6768419d70640b589620104567b524a36c6280fb9453566ca7b37578195",
@@ -3461,7 +3459,7 @@
     },
     {
       "callable_probe": {
-        "diagnostic": "callee signature is outside the scalar call surface"
+        "diagnostic": "callable body line 6, column 21: expression outside the callable-source fragment"
       },
       "impl_hash": "b287925062b745c4d4f740d8f0e40c9a8d2299cfa66fd24a1ceb0371e59851d8",
       "package": "packages/bootstrap_spg_framing",
@@ -4669,7 +4667,7 @@
     },
     {
       "callable_probe": {
-        "diagnostic": "callee signature is outside the scalar call surface"
+        "diagnostic": "callable body line 11, column 9: resolved interface stdlib.push_value is outside the candidate package"
       },
       "impl_hash": "f6045add4c817073f1fa4da5e1ed56e5131d2efe516fb486d51604c821f3aa76",
       "package": "packages/bootstrap_spg_framing",
