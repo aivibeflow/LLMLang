@@ -1537,10 +1537,18 @@ fn put_unified_function(
                 return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text));
             }
         }
-        super::dependent_buffer_source::check_forwarding(package, parsed, source)?;
+        let transfer = super::dependent_buffer_source::project_forwarding(package, parsed, source)?;
         return Err(crate::validation(
             "ordinary dependent byte-buffer calls require checked extent, outcome and frame evidence",
-        ));
+        ).with_verification(json!({
+            "dependent_buffer_forwarding": {
+                "status": "UNPROVED",
+                "arch": arch,
+                "os": os,
+                "provided_contract_hash": provided,
+                "transfer": transfer,
+            }
+        })));
     }
     if llmlang_spg::named_function_text::vector_clone_parameter(&parsed.typed).is_some() {
         if (arch, os) != native::LINUX_X86_64 {
@@ -3602,11 +3610,54 @@ mod tests {
             ]), |_| Ok(Vec::new())).unwrap_err();
             assert!(error.message.contains(diagnostic), "{}", error.message);
             assert_eq!(candidate, before);
+            error.verification
         };
+        let report = expect_refusal(
+            package.clone(),
+            "{ if choose { org::io::first(size, data, fd) } else { org::io::second(fd, data, size) } }",
+            "checked extent, outcome and frame evidence",
+        ).unwrap();
+        let report = &report["dependent_buffer_forwarding"];
+        assert_eq!(report["status"], "UNPROVED");
+        assert_eq!(report["arch"], "x86_64");
+        assert_eq!(report["os"], "linux");
+        assert_eq!(report["provided_contract_hash"], retained.identities["public"]);
+        let transfer = &report["transfer"];
+        assert_eq!(transfer["kind"], "if");
+        assert_eq!(transfer["condition"], json!({"parameter":4}));
+        for (branch, interface, arguments, callee_extent) in [
+            ("then_transfer", "first", [2, 0, 1], 0),
+            ("else_transfer", "second", [1, 0, 2], 2),
+        ] {
+            let call = &transfer[branch];
+            let interface_hash = &retained.identities[interface];
+            assert_eq!(call["kind"], "call");
+            assert_eq!(call["pinned_version_hash"], "ab".repeat(32));
+            assert_eq!(call["requirement"], json!({
+                "package_slot": "org.io",
+                "qualified_interface": format!("org.io.{interface}"),
+                "required_interface_hash": interface_hash,
+                "required_contract_hash": retained.identities["public"],
+                "function_signature_hash": package.tables["interfaces"][interface_hash]["function_signature_hash"],
+            }));
+            assert_eq!(call["argument_parameters"], json!(arguments));
+            assert_eq!(call["extent_obligations"], json!([{
+                "callee_parameter":1, "callee_extent_parameter":callee_extent,
+                "buffer_parameter":0, "extent_parameter":2, "requires":"exclusive_writable_range",
+            }]));
+        }
+        let shared_signature = parse_authored_function_signature_with_constants(
+            &package.manifest, "(size: USize, data: ReadBuffer<size>, fd: U32) -> I64",
+            |_| unreachable!(), |_| unreachable!(),
+        ).unwrap();
+        let shared = super::super::dependent_buffer_source::project_forwarding(
+            &package, &shared_signature, "{ org::io::shared(size, data, fd) }",
+        ).unwrap();
+        assert_eq!(serde_json::to_value(shared).unwrap()["extent_obligations"], json!([{
+            "callee_parameter":1, "callee_extent_parameter":0,
+            "buffer_parameter":1, "extent_parameter":0, "requires":"initialized_readable_range",
+        }]));
         for (source, diagnostic) in [
-            ("{ org::io::first(size, data, fd) }", "checked extent, outcome and frame evidence"),
-            ("{ if choose { org::io::first(size, data, fd) } else { org::io::second(fd, data, size) } }",
-             "checked extent, outcome and frame evidence"),
             ("{ if true { org::io::first(size, data, fd) } else { org::io::second(fd, data, other) } }",
              "access or length operand differs"),
             ("{ org::io::first(other, data, fd) }", "access or length operand differs"),
@@ -3616,18 +3667,18 @@ mod tests {
             ("{ let size = other; org::io::first(size, data, fd) }", "one tail expression per block"),
             ("{ org::io::unknown(size, data, fd) }", "missing qualified package interface"),
         ] {
-            expect_refusal(package.clone(), source, diagnostic);
+            assert!(expect_refusal(package.clone(), source, diagnostic).is_none());
         }
         let mut unpinned = package.clone();
         unpinned.tables.get_mut("imports").unwrap().get_mut("org.io:native_package").unwrap()
             .as_object_mut().unwrap().remove("version");
-        expect_refusal(unpinned, "{ org::io::first(size, data, fd) }", "exact org.io version pin");
+        assert!(expect_refusal(unpinned, "{ org::io::first(size, data, fd) }", "exact org.io version pin").is_none());
 
         let prototype = package.tables["interfaces"][&retained.identities["first"]]
             ["function_signature_hash"].as_str().unwrap().to_owned();
         package.tables.get_mut("function_signatures").unwrap().get_mut(&prototype).unwrap()
             ["function_signature_content"] = json!("() -> Bool");
-        expect_refusal(package, "{ org::io::first(size, data, fd) }", "function signature hash mismatch");
+        assert!(expect_refusal(package, "{ org::io::first(size, data, fd) }", "function signature hash mismatch").is_none());
     }
 
     /// All five ADR-073 import types author through one change set and land

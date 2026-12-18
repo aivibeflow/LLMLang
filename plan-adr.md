@@ -2344,13 +2344,21 @@ native package version pin. The checker admits only direct parameter
 operands, with no local rebinding or mutation in this subset. Authoring
 tests cover permuted operands, differing parameter names, wrong count and
 access, an invalid operand in an unselected arm, missing pins and stale
-prototype rows. Calls that pass these checks still refuse publication
-while the extent and effect evidence is missing.
+prototype rows. For calls that pass these checks, the authoring refusal
+includes an unproved source projection. It preserves the Boolean guard,
+each arm's exact requirement and declared VersionHash, the argument-slot
+map, and the extent and access required by each call after substitution.
+A readable extent requires initialized bytes. A writable extent requires
+exclusive access. The authoring tests compare the reported slots and
+requirements against the declared prototypes. The diagnostic describes
+pending obligations. Provider selection, proof checking and publication
+remain open.
 
-The remaining steps include retaining the checked call sites in typed
-Verification IR, borrow lifetimes and extent evidence, verified outcome
-and frame composition, native lowering, and cold artifact replay. Require short read with
-untouched suffix, EOF, errno, refusal of success 9 for count 8 and a write
+The remaining steps include deriving the same call sites from the resolved
+SPG in the typed Verification IR, borrow lifetimes and extent evidence,
+verified outcome and frame composition, native lowering, and cold
+artifact replay. Require short read with untouched suffix, EOF, errno,
+refusal of success 9 for count 8 and a write
 beyond the returned prefix. Check rejection when the selected provider,
 its prototype, the operand mapping or the catalog facts differ.
 

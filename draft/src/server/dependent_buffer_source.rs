@@ -2,19 +2,25 @@
 
 use super::{changes::pinned_package_requirement, validation, Package, Result};
 use llmlang_spg::{
+    canonical_ast::PackageCall,
     check_forwarded_byte_buffers, resolve_function_signature,
     unified_imports::{from_rows, resolve_qualified_interface, slot_prefixes_interface, ImportType},
-    DependentByteBuffer, FunctionSignature,
+    ByteBufferAccess, DependentByteBuffer, FunctionSignature,
 };
+use serde::Serialize;
 use serde_json::Value;
 use syn::{Block, Expr, Stmt};
 
-/// Check a returning call or both branches of a returning Boolean choice.
+/// Project a returning call or both branches of a returning Boolean choice.
 /// This subset has no local bindings, assignments, or other uses that could
 /// change the identity of the incoming buffer or its extent. Passing this
 /// check supplies operand correspondence only. Publication requires proof
 /// of the extent and the callee's outcome and memory effects.
-pub(super) fn check_forwarding(package: &Package, signature: &FunctionSignature, source: &str) -> Result<()> {
+pub(super) fn project_forwarding(
+    package: &Package,
+    signature: &FunctionSignature,
+    source: &str,
+) -> Result<ReturningTransfer> {
     if signature.typed.get("safety").is_some()
         || signature.typed.get("callable_kind").is_some()
         || signature.typed.get("type_parameters").is_some()
@@ -29,7 +35,49 @@ pub(super) fn check_forwarding(package: &Package, signature: &FunctionSignature,
             .ok_or_else(|| validation("missing caller parameter list"))?,
         result: &signature.typed["result"],
         caller: &caller,
-    }.check_expression(tail(&block)?)
+    }.project_expression(tail(&block)?)
+}
+
+/// Typed source projection for diagnostics. Positions refer to the caller
+/// unless a field explicitly names the callee. Publication requires an
+/// equivalent projection from the resolved SPG and checks of every premise.
+#[derive(Serialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub(super) enum ReturningTransfer {
+    Call {
+        requirement: PackageCall,
+        pinned_version_hash: String,
+        argument_parameters: Vec<usize>,
+        extent_obligations: Vec<ExtentObligation>,
+    },
+    If {
+        condition: BooleanOperand,
+        then_transfer: Box<ReturningTransfer>,
+        else_transfer: Box<ReturningTransfer>,
+    },
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+pub(super) enum BooleanOperand {
+    Literal(bool),
+    Parameter(usize),
+}
+
+#[derive(Serialize)]
+pub(super) struct ExtentObligation {
+    callee_parameter: usize,
+    callee_extent_parameter: usize,
+    buffer_parameter: usize,
+    extent_parameter: usize,
+    requires: ExtentAccess,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+enum ExtentAccess {
+    InitializedReadableRange,
+    ExclusiveWritableRange,
 }
 
 fn tail(block: &Block) -> Result<&Expr> {
@@ -56,29 +104,39 @@ impl Forwarding<'_> {
         self.parameters.iter().position(|parameter| parameter["name"].as_str() == Some(name.as_str()))
     }
 
-    fn check_expression(&self, expression: &Expr) -> Result<()> {
+    fn project_expression(&self, expression: &Expr) -> Result<ReturningTransfer> {
         match expression {
-            Expr::Call(call) if call.attrs.is_empty() => self.check_call(call),
+            Expr::Call(call) if call.attrs.is_empty() => self.project_call(call),
             Expr::Block(block) if block.attrs.is_empty() && block.label.is_none() =>
-                self.check_expression(tail(&block.block)?),
+                self.project_expression(tail(&block.block)?),
             Expr::If(branch) if branch.attrs.is_empty() => {
-                let boolean = matches!(branch.cond.as_ref(), Expr::Lit(literal)
-                    if literal.attrs.is_empty() && matches!(literal.lit, syn::Lit::Bool(_)))
-                    || self.parameter(&branch.cond).is_some_and(|slot| self.parameters[slot]["type"] == "Bool");
-                if !boolean {
-                    return Err(validation("dependent forwarding requires a Boolean literal or parameter condition"));
-                }
+                let condition = self.boolean_operand(&branch.cond)?;
                 let Some((_, otherwise)) = &branch.else_branch else {
                     return Err(validation("dependent forwarding requires a returning else branch"));
                 };
-                self.check_expression(tail(&branch.then_branch)?)?;
-                self.check_expression(otherwise)
+                Ok(ReturningTransfer::If {
+                    condition,
+                    then_transfer: Box::new(self.project_expression(tail(&branch.then_branch)?)?),
+                    else_transfer: Box::new(self.project_expression(otherwise)?),
+                })
             }
             _ => Err(validation("unsupported dependent byte-buffer forwarding expression")),
         }
     }
 
-    fn check_call(&self, call: &syn::ExprCall) -> Result<()> {
+    fn boolean_operand(&self, expression: &Expr) -> Result<BooleanOperand> {
+        if let Expr::Lit(syn::ExprLit { attrs, lit: syn::Lit::Bool(literal) }) = expression {
+            if attrs.is_empty() {
+                return Ok(BooleanOperand::Literal(literal.value));
+            }
+        }
+        self.parameter(expression)
+            .filter(|&slot| self.parameters[slot]["type"] == "Bool")
+            .map(BooleanOperand::Parameter)
+            .ok_or_else(|| validation("dependent forwarding requires a Boolean literal or parameter condition"))
+    }
+
+    fn project_call(&self, call: &syn::ExprCall) -> Result<ReturningTransfer> {
         let Expr::Path(function) = call.func.as_ref() else {
             return Err(validation("dependent forwarding requires a qualified package call"));
         };
@@ -90,7 +148,7 @@ impl Forwarding<'_> {
         }
         let name = function.path.segments.iter().map(|segment| segment.ident.to_string())
             .collect::<Vec<_>>().join("::");
-        let callee = self.resolve(&name)?;
+        let (reference, version, callee) = self.resolve(&name)?;
         let loans = callee.dependent_byte_buffers().map_err(validation)?;
         let parameters = callee.typed["parameters"].as_array()
             .ok_or_else(|| validation("missing callee parameter list"))?;
@@ -104,18 +162,35 @@ impl Forwarding<'_> {
         }
         let slots: Vec<_> = call.args.iter().map(|argument| self.parameter(argument)).collect();
         check_forwarded_byte_buffers(self.caller, &loans, &slots).map_err(validation)?;
-        for (slot, (parameter, argument)) in parameters.iter().zip(slots).enumerate() {
+        let argument_parameters = slots.into_iter().collect::<Option<Vec<_>>>()
+            .ok_or_else(|| validation("dependent forwarding requires matching direct argument types"))?;
+        for (slot, (parameter, &actual)) in parameters.iter().zip(&argument_parameters).enumerate() {
             if loans.iter().any(|loan| loan.parameter == slot) {
                 continue;
             }
-            if !argument.is_some_and(|actual| self.parameters[actual]["type"] == parameter["type"]) {
+            if self.parameters[actual]["type"] != parameter["type"] {
                 return Err(validation("dependent forwarding requires matching direct argument types"));
             }
         }
-        Ok(())
+        let extent_obligations = loans.into_iter().map(|loan| ExtentObligation {
+            callee_parameter: loan.parameter,
+            callee_extent_parameter: loan.length_parameter,
+            buffer_parameter: argument_parameters[loan.parameter],
+            extent_parameter: argument_parameters[loan.length_parameter],
+            requires: match loan.access {
+                ByteBufferAccess::Read => ExtentAccess::InitializedReadableRange,
+                ByteBufferAccess::Write => ExtentAccess::ExclusiveWritableRange,
+            },
+        }).collect();
+        Ok(ReturningTransfer::Call {
+            requirement: reference,
+            pinned_version_hash: version,
+            argument_parameters,
+            extent_obligations,
+        })
     }
 
-    fn resolve(&self, authored: &str) -> Result<FunctionSignature> {
+    fn resolve(&self, authored: &str) -> Result<(PackageCall, String, FunctionSignature)> {
         let imports = from_rows(&self.package.tables["imports"], false).map_err(validation)?;
         let mut candidates = Vec::new();
         for import in imports.iter().filter(|import| import.kind == ImportType::NativePackage) {
@@ -128,10 +203,14 @@ impl Forwarding<'_> {
         }
         let (slot, name) = resolve_qualified_interface(authored, &imports, &candidates).map_err(validation)?;
         let reference = pinned_package_requirement(self.package, slot, name)?;
+        let version = imports.iter().find(|import| import.library == slot && import.kind == ImportType::NativePackage)
+            .and_then(|import| import.version.clone())
+            .ok_or_else(|| validation(format!("operation requires an exact {slot} version pin")))?;
         let row = &self.package.tables["function_signatures"][&reference.function_signature_hash];
         let text = row["function_signature_content"].as_str()
             .ok_or_else(|| validation("missing signature content"))?;
-        resolve_function_signature(&self.package.manifest, &reference.function_signature_hash, text)
-            .map_err(validation)
+        let signature = resolve_function_signature(&self.package.manifest, &reference.function_signature_hash, text)
+            .map_err(validation)?;
+        Ok((reference, version, signature))
     }
 }
