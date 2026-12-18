@@ -13,6 +13,7 @@
 | RT-05 and RT-15 | Unison's executed rename and replacement cases preserve namespace-independent term identity and distinguish a symmetric recursive component that fails ordering. [Report](../toolchain-and-collaboration/RT-15/RT-15-UNISON-IDENTITY-REPLAY.md) |
 | RT-05 and RT-24 | Common Git histories separate mutable names, immutable values, managed scopes and explicitly approved lineage. [Report](../toolchain-and-collaboration/RT-24/RT-24-COMMON-IDENTITY-HISTORIES.md) |
 | RT-06 and RT-11 | Full and primed Toolchain checks agree across exact guarded edits and reject an invalid provider while reusing unchanged proof inputs. [Report](../toolchain-and-collaboration/RT-11/RT-11-TOOLCHAIN-INVALIDATION.md) |
+| RT-04 and RT-06 | The closed parsed fixture links guarded direct calls with finite effect-row solutions and handler coverage. [Report](../language-design/RT-04/RT-04-PARSED-EFFECT-ROW.md) |
 | RT-05, RT-12 and RT-16 | Independent encoders reproduce package distribution identities, while exact target scope and current roles determine admissibility. [Report](../packages-and-ecosystem/RT-12/RT-12-DISTRIBUTION-ENVELOPE-REPLAY.md) |
 | RT-12 and RT-27 | The same public snapshot contract produces identical stored archives from a persistent and an in-memory provider at three sizes. [Report](../packages-and-ecosystem/RT-12/RT-12-PUBLIC-SNAPSHOT-SCALE.md) |
 | RT-02, RT-07 and RT-33 | The corpus closes scoped composition laws for finance and typed pipe histories under the exact modeled premises. [Report](../formal-verification/CONTRACT-FORMALIZATION-CORPUS/COMPOSITION-QUALIFICATION.md) |
@@ -26,7 +27,7 @@
 | RT-16 and RT-31 | A checked omission marker preserves unknown attribution under capture limits, with independently measured retention boundaries. [Report](../language-design/RT-31/RT-31-ATTRIBUTION-CAPTURE-LIMITS.md) |
 | RT-01, RT-19 and RT-31 | The real grammar matcher and independent Toolchain controls separate output shape, revision authority and verification. [Report](../language-design/RT-01/RT-01-XGRAMMAR-SCALAR-REPLAY.md) |
 
-The directed register below links these findings to the affected evidence boundaries. Several integrated comparisons still use narrowed profiles.
+The [directed register](RESEARCH-DEPENDENCY-MAP.md) links these findings to the affected evidence boundaries. Several integrated comparisons still use narrowed profiles.
 
 The bounded cross-aspect synthesis connects RT-03/04, RT-05/07/08/11/13/16/19 with exact provider binding, ordered observations, current authority and publication preconditions. The cross-product and independent constraint relation preserve scope and withheld cases. [Integrated candidate enumeration](planning-and-synthesis/INTEGRATED-SOURCE-PUBLICATION-CANDIDATES-2026-11-25.md)
 

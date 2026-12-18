@@ -306,6 +306,8 @@ Prototype role-review counts are not reconciled: the inventory aggregate says 24
 **Status:** researched at the candidate-survey level; partially validated only as a map of options and trade-offs. No semantic profile, evaluation strategy, effect model, or complete observation model has been accepted. The existing QF_LIA/Lean/Logos work covers a narrow relational fragment and is not a complete language semantics.
 #### 1.4.1 Type, effect, ownership, and capability alternatives (RT-04)
 
+- [Parsed effect-row replay](research/language-design/RT-04/RT-04-PARSED-EFFECT-ROW.md) covers the complete call and branch set in its declared Boolean and depth-three domain. A lexical handler keeps writes within its scope, and deleting it requires extending the exported row.
+
 - Survey type identity/compatibility, refinement and typestate, inference, effect representations/handlers, ownership/borrowing/lifetimes, capabilities, concurrency/memory models, and error/resource outcomes.
 - Cross-map candidate RT-04 mechanisms against RT-03 profiles A–D without selecting a profile.
 - Record candidate hash-boundary questions for operation contracts, implementations, conformance classes, and verification evidence.

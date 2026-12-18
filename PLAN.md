@@ -230,7 +230,7 @@ The [hosted semantic evidence recheck](research/language-design/RT-03/RT-03-04-H
 **Estimated research complexity:** **8/10** — several mutually constraining systems must form one coherent static and runtime model.
 
 - [ ] Compare candidate capability issuers and trust policies on platform-specific grant, transfer and concurrent revocation scenarios. Identify operations each policy would admit or reject.
-- [ ] Test complete parsed call graphs, control flow and path conditions jointly with effect-row unification and handler coverage. The [native cancellation visibility comparison](research/language-design/RT-04/RT-04-CANCELLATION-VISIBILITY.md) completes the bounded before/after rollback discriminator, and the [hosted semantics recheck](research/language-design/RT-03/RT-03-04-HOSTED-SEMANTIC-EVIDENCE-RECHECK.md) records current source and scope evidence.
+- [x] Test complete parsed call graphs, control flow and path conditions jointly with effect-row unification and handler coverage. The [native cancellation visibility comparison](research/language-design/RT-04/RT-04-CANCELLATION-VISIBILITY.md) completes the bounded before/after rollback discriminator, and the [hosted semantics recheck](research/language-design/RT-03/RT-03-04-HOSTED-SEMANTIC-EVIDENCE-RECHECK.md) records current source and scope evidence. [Bounded parsed effect-row fixture](research/language-design/RT-04/RT-04-PARSED-EFFECT-ROW.md).
 - [ ] Vary candidate hash-bearing fields one at a time. Compare proof reuse against fresh checks and report unsafe reuse or unnecessary invalidation. Reconcile the findings with RT-05 identity and RT-07 proof boundaries, then recommend which fields and proof-transfer rules to retain.
 
 ## 1.5 Prior-art study for semantic representation and identity
