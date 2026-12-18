@@ -334,9 +334,9 @@ mod tests {
     /// prototypes on separate arms, while leaving the candidate atomic.
     #[test]
     fn forwarding_reports_exact_provider_selection_without_admission() {
-        use super::super::tests::publish_unified_provider;
+        use super::super::tests::{private_state_directory, publish_unified_provider};
 
-        let state = tempfile::tempdir().unwrap();
+        let state = private_state_directory();
         let mut server = Server::open(state.path()).unwrap();
         let (provider_id, pin) = publish_unified_provider(&mut server, "forward_provider", "1", 7);
         let (_, other_pin) = publish_unified_provider(&mut server, "other_provider", "1", 11);
