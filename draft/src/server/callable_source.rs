@@ -1414,12 +1414,18 @@ impl Lower<'_> {
                     mode: canonical::ConversionMode::Proof, operand: Box::new(operand),
                 }, BodyType::Scalar(ScalarType::I32)))
             }
-            // The SIMD lane selector uses a lossless U8 -> Usize widening.
-            // Keep the index type distinct from U64 and reject other casts.
+            // Keep the index type distinct from U64. The bootstrap comparison
+            // also uses the lossless conversion from a U64 word to Usize.
             Expr::Cast(cast) if cast.attrs.is_empty()
                 && matches!(cast.ty.as_ref(), syn::Type::Path(p)
                     if p.qself.is_none() && p.path.is_ident(self.size_cast)) => {
                 let (operand, ty) = self.expr(&cast.expr)?;
+                if self.bootstrap_comparison && ty == BodyType::Scalar(ScalarType::U64) {
+                    return Ok((AuthoredExpression::IntegerConversion {
+                        source: ScalarType::U64, target: ScalarType::Usize,
+                        mode: canonical::ConversionMode::Proof, operand: Box::new(operand),
+                    }, BodyType::Scalar(ScalarType::Usize)));
+                }
                 if ty != BodyType::Scalar(ScalarType::U8) {
                     let why = if self.bootstrap_comparison && ty == BodyType::Scalar(ScalarType::I32) {
                         "I32 to Usize cast is outside the bootstrap comparison"

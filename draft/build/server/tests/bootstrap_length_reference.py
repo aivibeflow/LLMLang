@@ -163,9 +163,53 @@ def wire_field_hash():
     )
 
 
+def wire_span_hash():
+    """Encode the bounded span with distinct Usize and U64 operands."""
+    source, cursor, tag, length, start, size, shift, payload = map(binding, range(8))
+
+    def convert(source_type, target_type, operand):
+        return dict(kind="integer_conversion", source=source_type, target=target_type,
+                    mode="proof", operand=operand)
+
+    def reject(condition):
+        return guard(condition, return_value(integer(0, "u64")))
+
+    def update(slot, value):
+        return dict(kind="assign", place=dict(kind="local", id=slot), value=value)
+
+    masked = logical("bitwise_and", payload, integer(127, "u8"))
+    lane = dict(kind="dynamic_word_shift", left_shift=True, operand=cast("u8", "u64", masked),
+                count=convert("usize", "u64", shift))
+    merged = combine(convert("usize", "u64", size), lane)
+    loop = dict(kind="loop", body=[
+        reject(logical("logical_or", compare("equal", start, length), compare("greater", shift, integer(14)))),
+        local(7, "u8", index(source, start)),
+        update(4, arithmetic("add", start, integer(1))),
+        update(5, convert("u64", "usize", merged)),
+        dict(kind="if", condition=compare("less", payload, integer(128, "u8")), then_branch=[
+            reject(logical("logical_and", compare("not_equal", shift, integer(0)),
+                           compare("equal", payload, integer(0, "u8")))),
+            dict(kind="break"),
+        ], else_branch=[]),
+        update(6, arithmetic("add", shift, integer(7))),
+    ])
+    return fingerprint(
+        [SLICE, "usize", "u8"], "u64", local(3, "usize", dict(kind="slice_len", operand=source)),
+        reject(logical("logical_or", compare("greater_or_equal", cursor, length),
+                       compare("not_equal", index(source, cursor), tag))),
+        local(4, "usize", arithmetic("add", cursor, integer(1))),
+        local(5, "usize", integer(0)),
+        local(6, "usize", integer(0)),
+        loop,
+        reject(compare("greater", size, arithmetic("subtract", length, start))),
+        return_value(combine(shift_left(convert("usize", "u64", start), 32), convert("usize", "u64", size))),
+    )
+
+
 if __name__ == "__main__":
     print("29f94a3a", header_hash())
     print("01cca030", span_hash())
     print("55e78dd9", varint_hash())
     print("49990f8e", wire_field_hash())
+    print("eb670e00", wire_span_hash())
     print("d74cc35d call site", field_call_hash())

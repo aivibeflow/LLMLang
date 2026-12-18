@@ -326,6 +326,15 @@ the stride increment. The comparison also preserves the remaining-input
 guard and both packed results. The independent encoder pins the full
 BodyHash. Unified verification still needs separate evidence for the
 dynamic shift and the guarded reads.
+The [bounded wire-span reader](../src/server/bootstrap_lengths.rs)
+matches the target tag and verifies the remaining input before packing
+its Usize offset and length into U64. The comparison checks its sole
+direct obligation and the complete emitted loop. The Usize accumulator
+passes losslessly through U64 for the word shift and OR, and returns to
+Usize before the range check. The limit of 14 keeps the three seven-bit
+payload positions in range. The independent encoder pins the full
+BodyHash. The comparison keeps unified verification and admission
+separate.
 The [compiler row projector](../src/server/bootstrap_projector_equivalence.rs)
 reverses the historical emitter's call adaptations for its eight exact
 direct calls and its two stdlib vector bindings. The historical and

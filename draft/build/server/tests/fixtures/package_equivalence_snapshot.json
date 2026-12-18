@@ -4531,13 +4531,11 @@
       "status": "EQUIVALENT"
     },
     {
-      "callable_probe": {
-        "diagnostic": "callable body line 12, column 9: only calls, awaits and closures are admitted as discarded statements"
-      },
+      "body_hash": "0cc1522ae5faa814d34a73b8bff81a742cc1ddac302a0ca1d79c6233e0aa6a5c",
       "impl_hash": "eb670e00848743aa4ecd7b6b6e7fa7f31833160097b7edbd0c6be3a8d5b88384",
       "package": "packages/bootstrap_spg_framing",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "ec321dcc12dcdf629e856354e2145c2ecde1e96db20d6be3b00e836f736581a1",

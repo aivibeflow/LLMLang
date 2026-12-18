@@ -2466,6 +2466,18 @@ and tag. The complete comparison checks sixteen incoming direct
 obligations. Unified verification still needs evidence for the guarded
 indexing and dynamic shift.
 
+The historical bounded wire-span reader checks the expected tag and
+compares the cursor to the input length before reading. It checks the
+input end and the maximum shift of 14 before each length byte. A zero
+terminal byte is rejected once a prior byte has contributed, and the
+decoded length must fit within the remaining input. The comparison
+models the Usize accumulator's shift and OR through lossless U64 word
+conversions, then restores Usize for the length comparison. The
+concluding U64 places the payload start in the upper half and the
+length in the lower half. The native comparison checks the one
+recorded direct call and the complete helper. Unified admission
+requires separate evidence.
+
 The bootstrap byte comparator selects its loop bound by joining two
 Usize bindings through a value-position conditional. The comparison
 preserves the order of the length test, both arms, and the byte tests
