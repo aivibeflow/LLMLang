@@ -715,7 +715,7 @@ If a live comparison cannot run, exercise its scoring, failure attribution and a
   Check T33 scheduler projection and progress, T42 source copy correctness and T51
   joint ledger refinement. Reproduce the stale publication control through the
   actual toolchain. Require replay, nonvacuity, rejection of stale evidence and
-  independent correspondence checks before expanding to the other formal tasks. The [reference qualifications](research/language-design/RT-01/RT-01-FORMAL-PILOT-QUALIFICATION.md) compare the full finite T33 graph, replay T42 source-model proofs and check the real T51 stale publication gate. Exact typed-SPG-to-model and joint implementation correspondence remain open.
+  independent correspondence checks before expanding to the other formal tasks. The [reference qualifications](research/language-design/RT-01/RT-01-FORMAL-PILOT-QUALIFICATION.md) compare the full finite T33 graph, replay T42 source-model proofs and check the real T51 stale publication gate. The [T42 typed copy replay](research/language-design/RT-01/RT-01-T42-TYPED-COPY-REPLAY.md) adds a real SPG subject, guarded native execution and a checked pointer-walk abstraction. General SPG-to-Lean and joint implementation correspondence remain open.
 - [ ] Run the [A–F contract study](agent-test-tasks/CONTRACT-STUDY.md).
   Evaluate authored contracts against business rules, capture the first complete
   implementation before feedback and report detection, escapes, unknowns, repair
