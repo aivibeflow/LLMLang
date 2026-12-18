@@ -79,6 +79,7 @@ If you're building an LLM-native programming language, a semantic IR for coding 
 - [RT-36 — Formal Verification Assumptions, Trust Boundaries and Conditional Proof Management](research/formal-verification/RT-36/RT-36-FORMAL-VERIFICATION-ASSUMPTIONS-AND-TRUST.md) — explicit external-contract premises, conditional proof closure, trust policy and revocation (P0 research).
 - [RT-37 — Freestanding, embedded and real-time firmware](research/runtime-and-systems/RT-37/README.md) — proposed shared OS-independent execution profile, peripheral contracts, real-time/resource bounds and firmware pilot.
 - [RT-38 — Operating-system kernels and verified microkernel feasibility](research/runtime-and-systems/RT-38/README.md) — proposed privileged runtime, memory isolation, IPC, capabilities and microkernel pilot after RT-37.
+- [X64 end-to-end verification research](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-END-TO-END.md) — planned exact binary, security, SMP and virtualization verification for seL4 on LLMLang.
 
 - [Research taxonomy](research/research-management/RESEARCH-TAXONOMY.md) — research areas, current coverage, and required outputs for each research.
 - [RT-03 — Core Language Semantics](research/language-design/RT-03/CORE-LANGUAGE-SEMANTICS.md) — candidate semantic vectors and four profiles (pure functional, imperative/linear, actor/concurrent, effectful functional), compatibility tensions, downstream dependencies, and experiments. No profile is selected.
