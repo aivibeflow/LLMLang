@@ -71,7 +71,7 @@ The last column describes what goes into synthesis. Use the detailed tests in ea
 **Estimated research complexity:** **2/10** — repository-wide inventory, duplicate/orphan audit, traceability, and reproducibility checks.
 
 - [ ] Rebuild the inventory from a pinned Git tree. Check duplicate and superseded material, missing links, contradictions, translation parity, external URLs and upstream snapshot completeness. Identify the revision and the claims affected by each discrepancy or inaccessible source. See the [pinned inventory and scoped discrepancy review](research/research-management/RT-00/RT-00-CORPUS-RECONCILIATION-2026-12-18.md). Corpus-wide semantic and translation review remains open.
-- [ ] Follow the [Scenario 16 crosswalk](research/research-management/RT-00/RT-00-A-SCENARIO-CROSSWALK-RECONCILIATION-2026-11-23.md) through available history, references and archives. Record the search scope and any authoritative match. If none establishes the intended subject, preserve the gap and report it as unknown.
+- [x] Search available history, references and archives for [Scenario 16](research/research-management/RT-00/RT-00-SCENARIO-16-ARCHIVE-2026-12-18.md). The two pinned histories and the GitHub archive yielded no authoritative subject assignment. The numbering gap remains open.
 - [ ] Audit the [eight historical runs](research/quality-audit/2026-11-23-publication-provenance.json) and other missing provenance. Separate publication snapshots, original execution records and fresh reruns. Assign each rerun a new identity and mark missing original-run evidence explicitly.
 
 ### 0.2 Establish research quality and decision rules

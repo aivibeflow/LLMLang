@@ -1,0 +1,67 @@
+{
+  "provider": "GitHub search",
+  "repository": "aivibeflow/LLMLang",
+  "date": "2026-12-18",
+  "query_terms": "\"Scenario 16\" in:title,body,comments",
+  "issue_matches": [],
+  "pull_request_matches": [
+    {
+      "number": 461,
+      "url": "https://github.com/aivibeflow/LLMLang/pull/461",
+      "title": "RT-00 — Audit textual overlap across every tracked research document"
+    },
+    {
+      "number": 254,
+      "url": "https://github.com/aivibeflow/LLMLang/pull/254",
+      "title": "research: refresh inventory after RT-28 registration"
+    },
+    {
+      "number": 250,
+      "url": "https://github.com/aivibeflow/LLMLang/pull/250",
+      "title": "research: reconcile Scenario crosswalk filename counts"
+    },
+    {
+      "number": 102,
+      "url": "https://github.com/aivibeflow/LLMLang/pull/102",
+      "title": "RT-00: classify semantic relationships across scenario studies"
+    },
+    {
+      "number": 99,
+      "url": "https://github.com/aivibeflow/LLMLang/pull/99",
+      "title": "RT-00: audit scenarios 1–80 and reconcile native rerun"
+    },
+    {
+      "number": 115,
+      "url": "https://github.com/aivibeflow/LLMLang/pull/115",
+      "title": "RT-00: audit scenario overlap and supersession"
+    },
+    {
+      "number": 253,
+      "url": "https://github.com/aivibeflow/LLMLang/pull/253",
+      "title": "research: recheck DEP-006 typed identity evidence"
+    },
+    {
+      "number": 82,
+      "url": "https://github.com/aivibeflow/LLMLang/pull/82",
+      "title": "Prove deterministic execution of checked source commands"
+    },
+    {
+      "number": 86,
+      "url": "https://github.com/aivibeflow/LLMLang/pull/86",
+      "title": "Prove canonical relational query correctness (SCW-26–28)"
+    }
+  ],
+  "issue_comment_checks": [
+    {
+      "issue": 284,
+      "comments": 0,
+      "literal_number_matches": 0
+    },
+    {
+      "issue": 285,
+      "comments": 6,
+      "literal_number_matches": 0
+    }
+  ],
+  "advertised_tags": 0
+}

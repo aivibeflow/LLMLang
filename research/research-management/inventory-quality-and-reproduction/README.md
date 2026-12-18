@@ -10,6 +10,7 @@
 ## Current reconciliation
 
 - [Pinned corpus reconciliation](../RT-00/RT-00-CORPUS-RECONCILIATION-2026-12-18.md) · inventory, navigation, translation and source checks for PLAN §0.1.
+- [Scenario 16 archival search](../RT-00/RT-00-SCENARIO-16-ARCHIVE-2026-12-18.md) · historical paths, neighboring controls and repository archive results.
 
 ## Related evidence and topics
 
