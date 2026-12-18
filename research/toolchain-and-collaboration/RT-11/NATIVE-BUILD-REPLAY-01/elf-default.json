@@ -1,0 +1,2123 @@
+{
+  "schema": "llmlang-native-build-elf-probe/1",
+  "baseline": "1e8a41d298b7e4a1d50a118007d559d8570b8b7e",
+  "probe_sha256": "8eaeb62dabe60002852b8d94688d5c9ac91ac18dcb1f4421282080c09a5cf2df",
+  "runner_sha256": "6a94031cb521555add09ce665d31c45ce57e03fe1d86f7f96b9352970a7378d2",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "rustc_sha256": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+  "remap_wrapper_sha256": null,
+  "readelf": "GNU readelf (GNU Binutils for Debian) 2.44",
+  "probes": [
+    {
+      "workload": "hello",
+      "scenario": "warm",
+      "sections": {
+        "fresh": {
+          ".note.gnu.build-id": {
+            "type": "NOTE",
+            "flags": "A",
+            "size": 36,
+            "sha256": "26ca08a924be3acbd6d46a7573a50067bfb97ecc7481fb8a6ef6011dbe4c7fd2",
+            "contains_scratch_path": false
+          },
+          ".text": {
+            "type": "PROGBITS",
+            "flags": "AX",
+            "size": 4951,
+            "sha256": "fb326c3053255b243d36797aa6c1d927a7e41989f048422bac3dac697126cc7b",
+            "contains_scratch_path": false
+          },
+          ".rodata": {
+            "type": "PROGBITS",
+            "flags": "A",
+            "size": 875,
+            "sha256": "b889f90913ec49d74dc24a8fefd6d585d479646e365acca16145f02847419183",
+            "contains_scratch_path": false
+          },
+          ".eh_frame_hdr": {
+            "type": "PROGBITS",
+            "flags": "A",
+            "size": 100,
+            "sha256": "5513b3e58618c9f962e65f1808d353af1202f10cc347dbbbf0e1f9ca278e30be",
+            "contains_scratch_path": false
+          },
+          ".eh_frame": {
+            "type": "X86_64_UNWIND",
+            "flags": "A",
+            "size": 428,
+            "sha256": "746baafedae53c4b590084bef3e8cd52441f327fd800c136cce0069a654b37d7",
+            "contains_scratch_path": false
+          },
+          ".gcc_except_table": {
+            "type": "PROGBITS",
+            "flags": "A",
+            "size": 16,
+            "sha256": "0ca5d3f3ab6d0c72ce0825664970864bf7952df24d202e1cf9e80b97c85d6750",
+            "contains_scratch_path": false
+          },
+          ".data.rel.ro": {
+            "type": "PROGBITS",
+            "flags": "WA",
+            "size": 72,
+            "sha256": "0a09a2fee8810375fe46c44fa12c19ad2bc336c3a7b0c7c71c531d46623fa725",
+            "contains_scratch_path": false
+          },
+          ".got": {
+            "type": "PROGBITS",
+            "flags": "WA",
+            "size": 88,
+            "sha256": "28a0d26f643317c41f5c77ede70d32f26b8a09f23c8dd90b08dea0695a495377",
+            "contains_scratch_path": false
+          },
+          ".data": {
+            "type": "PROGBITS",
+            "flags": "WA",
+            "size": 8,
+            "sha256": "7062ce8ab9dafe1b74327b627784bc0e973a20f78068bee0b4aa535af23c53f7",
+            "contains_scratch_path": false
+          },
+          ".comment": {
+            "type": "PROGBITS",
+            "flags": "MS",
+            "size": 44,
+            "sha256": "fd3c26f9253dd4a6bee45b45c136ef4a4e50c7a6eae3e3eb3cac4b3837a9b73e",
+            "contains_scratch_path": false
+          },
+          ".gnu_debuglink": {
+            "type": "PROGBITS",
+            "flags": "",
+            "size": 156,
+            "sha256": "255118899aa746c5e29ad4b56f3b0ab838573d10fce64e47db10381e1d4b782d",
+            "contains_scratch_path": false
+          },
+          ".shstrtab": {
+            "type": "STRTAB",
+            "flags": "",
+            "size": 134,
+            "sha256": "7179e4ec1f4be9fcd0c331bda5d4fe3849b686067c945d5e0aa753826ed70718",
+            "contains_scratch_path": false
+          }
+        },
+        "history": {
+          ".note.gnu.build-id": {
+            "type": "NOTE",
+            "flags": "A",
+            "size": 36,
+            "sha256": "a367a731703d5c79603283aaad20d1cbd4dc34509169ef27d6abebc1e1d2e255",
+            "contains_scratch_path": false
+          },
+          ".text": {
+            "type": "PROGBITS",
+            "flags": "AX",
+            "size": 4951,
+            "sha256": "fb326c3053255b243d36797aa6c1d927a7e41989f048422bac3dac697126cc7b",
+            "contains_scratch_path": false
+          },
+          ".rodata": {
+            "type": "PROGBITS",
+            "flags": "A",
+            "size": 875,
+            "sha256": "1cdfe69d72abfe5bc964bc9514799efa6cec56f538f71f9f7bd8ad5d0f824fb4",
+            "contains_scratch_path": false
+          },
+          ".eh_frame_hdr": {
+            "type": "PROGBITS",
+            "flags": "A",
+            "size": 100,
+            "sha256": "5513b3e58618c9f962e65f1808d353af1202f10cc347dbbbf0e1f9ca278e30be",
+            "contains_scratch_path": false
+          },
+          ".eh_frame": {
+            "type": "X86_64_UNWIND",
+            "flags": "A",
+            "size": 428,
+            "sha256": "746baafedae53c4b590084bef3e8cd52441f327fd800c136cce0069a654b37d7",
+            "contains_scratch_path": false
+          },
+          ".gcc_except_table": {
+            "type": "PROGBITS",
+            "flags": "A",
+            "size": 16,
+            "sha256": "0ca5d3f3ab6d0c72ce0825664970864bf7952df24d202e1cf9e80b97c85d6750",
+            "contains_scratch_path": false
+          },
+          ".data.rel.ro": {
+            "type": "PROGBITS",
+            "flags": "WA",
+            "size": 72,
+            "sha256": "0a09a2fee8810375fe46c44fa12c19ad2bc336c3a7b0c7c71c531d46623fa725",
+            "contains_scratch_path": false
+          },
+          ".got": {
+            "type": "PROGBITS",
+            "flags": "WA",
+            "size": 88,
+            "sha256": "28a0d26f643317c41f5c77ede70d32f26b8a09f23c8dd90b08dea0695a495377",
+            "contains_scratch_path": false
+          },
+          ".data": {
+            "type": "PROGBITS",
+            "flags": "WA",
+            "size": 8,
+            "sha256": "7062ce8ab9dafe1b74327b627784bc0e973a20f78068bee0b4aa535af23c53f7",
+            "contains_scratch_path": false
+          },
+          ".comment": {
+            "type": "PROGBITS",
+            "flags": "MS",
+            "size": 44,
+            "sha256": "fd3c26f9253dd4a6bee45b45c136ef4a4e50c7a6eae3e3eb3cac4b3837a9b73e",
+            "contains_scratch_path": false
+          },
+          ".gnu_debuglink": {
+            "type": "PROGBITS",
+            "flags": "",
+            "size": 156,
+            "sha256": "38daf630d7d1cc3320fb0dac06692143ab97e5d36b694c08f70624769ee5ee6c",
+            "contains_scratch_path": false
+          },
+          ".shstrtab": {
+            "type": "STRTAB",
+            "flags": "",
+            "size": 134,
+            "sha256": "7179e4ec1f4be9fcd0c331bda5d4fe3849b686067c945d5e0aa753826ed70718",
+            "contains_scratch_path": false
+          }
+        }
+      },
+      "different": [
+        ".gnu_debuglink",
+        ".note.gnu.build-id",
+        ".rodata"
+      ],
+      "file_sha256": {
+        "fresh": "25f9e44813651e63f1d788cd986e47d3470375e3fd6e05c8d470ea6b03863f57",
+        "history": "50f080c471719fff18ffe3282fd32b3fb4172eaa33cfee58c0b2b1f8aee1a02c"
+      },
+      "rodata_path_strings": {
+        "fresh": [
+          "/tmp/.tmpjwewKN/package.rs"
+        ],
+        "history": [
+          "/tmp/.tmpnns7lD/package.rs"
+        ]
+      },
+      "different_allocated": [
+        ".note.gnu.build-id",
+        ".rodata"
+      ]
+    },
+    {
+      "workload": 2,
+      "scenario": "cold",
+      "sections": {
+        "fresh": {
+          ".note.gnu.build-id": {
+            "type": "NOTE",
+            "flags": "A",
+            "size": 36,
+            "sha256": "23b9e6595b5d7cc1648d71f60fb4375d7c1d7a752e185e56122ed3239000043c",
+            "contains_scratch_path": false
+          },
+          ".gnu.hash": {
+            "type": "GNU_HASH",
+            "flags": "A",
+            "size": 40,
+            "sha256": "83d631e9bdbedecef77c7eee61c0ee002bc35cab8ce9532723eac997d12161b7",
+            "contains_scratch_path": false
+          },
+          ".dynsym": {
+            "type": "DYNSYM",
+            "flags": "A",
+            "size": 192,
+            "sha256": "87db0bad8ccb64720aeae8c4ffb40dcebb352055b945e2a190274029d1bc15b3",
+            "contains_scratch_path": false
+          },
+          ".dynstr": {
+            "type": "STRTAB",
+            "flags": "A",
+            "size": 174,
+            "sha256": "4fc4919693e153d7a129411be0fdc09283081a233ae1c9f537e810b776816bb4",
+            "contains_scratch_path": false
+          },
+          ".gnu.version": {
+            "type": "VERSYM",
+            "flags": "A",
+            "size": 16,
+            "sha256": "ad7f365fd0ceadf3ddc3802a0dc9cfeee847516afccf58a6eceb5c3bcd530f2d",
+            "contains_scratch_path": false
+          },
+          ".gnu.version_r": {
+            "type": "VERNEED",
+            "flags": "A",
+            "size": 32,
+            "sha256": "d824f8d540d59f66f30b928bec9b0ab83c69bcd5f5130ba11157ccdd0f70e8d1",
+            "contains_scratch_path": false
+          },
+          ".rela.dyn": {
+            "type": "RELA",
+            "flags": "A",
+            "size": 288,
+            "sha256": "46859bda2b84abee871fd627d422f60b75d4f74768db108b7d141fc994db3bbf",
+            "contains_scratch_path": false
+          },
+          ".init": {
+            "type": "PROGBITS",
+            "flags": "AX",
+            "size": 23,
+            "sha256": "0b5f06df267bc3cf7bcb8dd6b20a5995aad09e4ab150d5636fdb3fe339243fed",
+            "contains_scratch_path": false
+          },
+          ".plt": {
+            "type": "PROGBITS",
+            "flags": "AX",
+            "size": 16,
+            "sha256": "149e6dae19341cc24adc80286f5498b845a430719c41acb54fe45892b2878926",
+            "contains_scratch_path": false
+          },
+          ".plt.got": {
+            "type": "PROGBITS",
+            "flags": "AX",
+            "size": 8,
+            "sha256": "2cef2a39ba395613b6038a091cd3a0662e09797894ee2c07666f4d47c3ae71ee",
+            "contains_scratch_path": false
+          },
+          ".text": {
+            "type": "PROGBITS",
+            "flags": "AX",
+            "size": 954,
+            "sha256": "976464c3ce6644b5bbbfe72e7a4ebaf98afb2a5195bd689a9973d5d4064859d2",
+            "contains_scratch_path": false
+          },
+          ".fini": {
+            "type": "PROGBITS",
+            "flags": "AX",
+            "size": 9,
+            "sha256": "66e6f54550612182b4ad78f30b140dd08318b968db3878de2db65fef87dc04d7",
+            "contains_scratch_path": false
+          },
+          ".rodata": {
+            "type": "PROGBITS",
+            "flags": "A",
+            "size": 42,
+            "sha256": "f58b0a7341e3869749c025842397736a0c709cc7952b88633a64d4e0be207e11",
+            "contains_scratch_path": false
+          },
+          ".eh_frame_hdr": {
+            "type": "PROGBITS",
+            "flags": "A",
+            "size": 52,
+            "sha256": "05c07b88f936773afe31498eba6b1322860a7ddfa4237c2202140af6dd86a68a",
+            "contains_scratch_path": false
+          },
+          ".eh_frame": {
+            "type": "PROGBITS",
+            "flags": "A",
+            "size": 180,
+            "sha256": "ed6485d021b23393e42ccade9d3620392a3a5e2bb18532434955a9779757144c",
+            "contains_scratch_path": false
+          },
+          ".init_array": {
+            "type": "INIT_ARRAY",
+            "flags": "WA",
+            "size": 16,
+            "sha256": "7f090b1f3e38d36b393c30a308537b8134948b618c1e5dfd84a93c8dba1d945d",
+            "contains_scratch_path": false
+          },
+          ".fini_array": {
+            "type": "FINI_ARRAY",
+            "flags": "WA",
+            "size": 8,
+            "sha256": "d44822722430d30fc39a8f0d4c50e65e33915c27b4e4b870d87afec36b6c719b",
+            "contains_scratch_path": false
+          },
+          ".data.rel.ro": {
+            "type": "PROGBITS",
+            "flags": "WA",
+            "size": 48,
+            "sha256": "7c172412d6ade8ef2f325bbd582218f86496748c4866e28261206ac20a54701c",
+            "contains_scratch_path": false
+          },
+          ".dynamic": {
+            "type": "DYNAMIC",
+            "flags": "WA",
+            "size": 464,
+            "sha256": "e519d780f521aa57b9f9513d7738468fa87f697c75f251fb951b68bd84077f9e",
+            "contains_scratch_path": false
+          },
+          ".got": {
+            "type": "PROGBITS",
+            "flags": "WA",
+            "size": 72,
+            "sha256": "9a19a83be720e7dc3b38d7d5fabb89e1bf76f8509569658d61d5b30f11172973",
+            "contains_scratch_path": false
+          },
+          ".data": {
+            "type": "PROGBITS",
+            "flags": "WA",
+            "size": 8,
+            "sha256": "46386ff0eccd7a7871daa3122b418bbf8e0d0180eca74808a53b2c3ed970f50e",
+            "contains_scratch_path": false
+          },
+          ".bss": {
+            "type": "NOBITS",
+            "flags": "WA",
+            "size": 24,
+            "sha256": null,
+            "contains_scratch_path": false
+          },
+          ".comment": {
+            "type": "PROGBITS",
+            "flags": "MS",
+            "size": 75,
+            "sha256": "229888f9a7bba62e65dd0f4be49e11ccdb9373cfcf9987857670634d26cb6f55",
+            "contains_scratch_path": false
+          },
+          ".debug_aranges": {
+            "type": "PROGBITS",
+            "flags": "",
+            "size": 28912,
+            "sha256": "ee1a8e978c51b64fd11ab6c0cb0d9e426d6a65fb88faf394784c1c9cd4f2d585",
+            "contains_scratch_path": false
+          },
+          ".debug_info": {
+            "type": "PROGBITS",
+            "flags": "",
+            "size": 1032721,
+            "sha256": "f6a6f0c885d48dc3e83157271a1e117744be8046a02ffd6652fd6bf25bd0ec5a",
+            "contains_scratch_path": false
+          },
+          ".debug_abbrev": {
+            "type": "PROGBITS",
+            "flags": "",
+            "size": 3274,
+            "sha256": "7907e8b6b4436504b4a3164cc450f56e891d3d12b7e92e083d858785c6086ac1",
+            "contains_scratch_path": false
+          },
+          ".debug_line": {
+            "type": "PROGBITS",
+            "flags": "",
+            "size": 416680,
+            "sha256": "935da495fbae1d9c119ece7a5d0657475b3f7a3f45752963640e375a5d6978b3",
+            "contains_scratch_path": false
+          },
+          ".debug_str": {
+            "type": "PROGBITS",
+            "flags": "MS",
+            "size": 1345818,
+            "sha256": "d7f3893e5b36b9c64194e24f3aa5bebf5aa024cf86e8c4e784918b14617bbd50",
+            "contains_scratch_path": false
+          },
+          ".debug_ranges": {
+            "type": "PROGBITS",
+            "flags": "",
+            "size": 706512,
+            "sha256": "4c6bed023ef4d823cb0126db254e19b54b3e28832f54e00f4b25fab7a34cf903",
+            "contains_scratch_path": false
+          },
+          ".symtab": {
+            "type": "SYMTAB",
+            "flags": "",
+            "size": 1080,
+            "sha256": "9d46353385010c488255d9a7ed8e68609f38a000bdaf35a96a90d162076b7ec0",
+            "contains_scratch_path": false
+          },
+          ".strtab": {
+            "type": "STRTAB",
+            "flags": "",
+            "size": 1649,
+            "sha256": "3c0b641683cab17a4ad086cb3d47e39a293ecebcde7d509b3c59db6415b1a9a1",
+            "contains_scratch_path": false
+          },
+          ".shstrtab": {
+            "type": "STRTAB",
+            "flags": "",
+            "size": 318,
+            "sha256": "bf21c599cf7caf76fba394daa2a499dd1e1a58641e048cc01414f1949ce088ae",
+            "contains_scratch_path": false
+          }
+        },
+        "history": {
+          ".note.gnu.build-id": {
+            "type": "NOTE",
+            "flags": "A",
+            "size": 36,
+            "sha256": "bc70c94ad2444378ca581d8504da57ffc582b711db4917ebae1f5d3b33e42c7c",
+            "contains_scratch_path": false
+          },
+          ".gnu.hash": {
+            "type": "GNU_HASH",
+            "flags": "A",
+            "size": 40,
+            "sha256": "83d631e9bdbedecef77c7eee61c0ee002bc35cab8ce9532723eac997d12161b7",
+            "contains_scratch_path": false
+          },
+          ".dynsym": {
+            "type": "DYNSYM",
+            "flags": "A",
+            "size": 192,
+            "sha256": "87db0bad8ccb64720aeae8c4ffb40dcebb352055b945e2a190274029d1bc15b3",
+            "contains_scratch_path": false
+          },
+          ".dynstr": {
+            "type": "STRTAB",
+            "flags": "A",
+            "size": 174,
+            "sha256": "4fc4919693e153d7a129411be0fdc09283081a233ae1c9f537e810b776816bb4",
+            "contains_scratch_path": false
+          },
+          ".gnu.version": {
+            "type": "VERSYM",
+            "flags": "A",
+            "size": 16,
+            "sha256": "ad7f365fd0ceadf3ddc3802a0dc9cfeee847516afccf58a6eceb5c3bcd530f2d",
+            "contains_scratch_path": false
+          },
+          ".gnu.version_r": {
+            "type": "VERNEED",
+            "flags": "A",
+            "size": 32,
+            "sha256": "d824f8d540d59f66f30b928bec9b0ab83c69bcd5f5130ba11157ccdd0f70e8d1",
+            "contains_scratch_path": false
+          },
+          ".rela.dyn": {
+            "type": "RELA",
+            "flags": "A",
+            "size": 288,
+            "sha256": "46859bda2b84abee871fd627d422f60b75d4f74768db108b7d141fc994db3bbf",
+            "contains_scratch_path": false
+          },
+          ".init": {
+            "type": "PROGBITS",
+            "flags": "AX",
+            "size": 23,
+            "sha256": "0b5f06df267bc3cf7bcb8dd6b20a5995aad09e4ab150d5636fdb3fe339243fed",
+            "contains_scratch_path": false
+          },
+          ".plt": {
+            "type": "PROGBITS",
+            "flags": "AX",
+            "size": 16,
+            "sha256": "149e6dae19341cc24adc80286f5498b845a430719c41acb54fe45892b2878926",
+            "contains_scratch_path": false
+          },
+          ".plt.got": {
+            "type": "PROGBITS",
+            "flags": "AX",
+            "size": 8,
+            "sha256": "2cef2a39ba395613b6038a091cd3a0662e09797894ee2c07666f4d47c3ae71ee",
+            "contains_scratch_path": false
+          },
+          ".text": {
+            "type": "PROGBITS",
+            "flags": "AX",
+            "size": 954,
+            "sha256": "976464c3ce6644b5bbbfe72e7a4ebaf98afb2a5195bd689a9973d5d4064859d2",
+            "contains_scratch_path": false
+          },
+          ".fini": {
+            "type": "PROGBITS",
+            "flags": "AX",
+            "size": 9,
+            "sha256": "66e6f54550612182b4ad78f30b140dd08318b968db3878de2db65fef87dc04d7",
+            "contains_scratch_path": false
+          },
+          ".rodata": {
+            "type": "PROGBITS",
+            "flags": "A",
+            "size": 42,
+            "sha256": "e7ab243fce91cce4a44bd25a8ec58dd977c939f4e1049a218253906fc61509f7",
+            "contains_scratch_path": false
+          },
+          ".eh_frame_hdr": {
+            "type": "PROGBITS",
+            "flags": "A",
+            "size": 52,
+            "sha256": "05c07b88f936773afe31498eba6b1322860a7ddfa4237c2202140af6dd86a68a",
+            "contains_scratch_path": false
+          },
+          ".eh_frame": {
+            "type": "PROGBITS",
+            "flags": "A",
+            "size": 180,
+            "sha256": "ed6485d021b23393e42ccade9d3620392a3a5e2bb18532434955a9779757144c",
+            "contains_scratch_path": false
+          },
+          ".init_array": {
+            "type": "INIT_ARRAY",
+            "flags": "WA",
+            "size": 16,
+            "sha256": "7f090b1f3e38d36b393c30a308537b8134948b618c1e5dfd84a93c8dba1d945d",
+            "contains_scratch_path": false
+          },
+          ".fini_array": {
+            "type": "FINI_ARRAY",
+            "flags": "WA",
+            "size": 8,
+            "sha256": "d44822722430d30fc39a8f0d4c50e65e33915c27b4e4b870d87afec36b6c719b",
+            "contains_scratch_path": false
+          },
+          ".data.rel.ro": {
+            "type": "PROGBITS",
+            "flags": "WA",
+            "size": 48,
+            "sha256": "7c172412d6ade8ef2f325bbd582218f86496748c4866e28261206ac20a54701c",
+            "contains_scratch_path": false
+          },
+          ".dynamic": {
+            "type": "DYNAMIC",
+            "flags": "WA",
+            "size": 464,
+            "sha256": "e519d780f521aa57b9f9513d7738468fa87f697c75f251fb951b68bd84077f9e",
+            "contains_scratch_path": false
+          },
+          ".got": {
+            "type": "PROGBITS",
+            "flags": "WA",
+            "size": 72,
+            "sha256": "9a19a83be720e7dc3b38d7d5fabb89e1bf76f8509569658d61d5b30f11172973",
+            "contains_scratch_path": false
+          },
+          ".data": {
+            "type": "PROGBITS",
+            "flags": "WA",
+            "size": 8,
+            "sha256": "46386ff0eccd7a7871daa3122b418bbf8e0d0180eca74808a53b2c3ed970f50e",
+            "contains_scratch_path": false
+          },
+          ".bss": {
+            "type": "NOBITS",
+            "flags": "WA",
+            "size": 24,
+            "sha256": null,
+            "contains_scratch_path": false
+          },
+          ".comment": {
+            "type": "PROGBITS",
+            "flags": "MS",
+            "size": 75,
+            "sha256": "229888f9a7bba62e65dd0f4be49e11ccdb9373cfcf9987857670634d26cb6f55",
+            "contains_scratch_path": false
+          },
+          ".debug_aranges": {
+            "type": "PROGBITS",
+            "flags": "",
+            "size": 28912,
+            "sha256": "ee1a8e978c51b64fd11ab6c0cb0d9e426d6a65fb88faf394784c1c9cd4f2d585",
+            "contains_scratch_path": false
+          },
+          ".debug_info": {
+            "type": "PROGBITS",
+            "flags": "",
+            "size": 1032721,
+            "sha256": "f6a6f0c885d48dc3e83157271a1e117744be8046a02ffd6652fd6bf25bd0ec5a",
+            "contains_scratch_path": false
+          },
+          ".debug_abbrev": {
+            "type": "PROGBITS",
+            "flags": "",
+            "size": 3274,
+            "sha256": "7907e8b6b4436504b4a3164cc450f56e891d3d12b7e92e083d858785c6086ac1",
+            "contains_scratch_path": false
+          },
+          ".debug_line": {
+            "type": "PROGBITS",
+            "flags": "",
+            "size": 416680,
+            "sha256": "935da495fbae1d9c119ece7a5d0657475b3f7a3f45752963640e375a5d6978b3",
+            "contains_scratch_path": false
+          },
+          ".debug_str": {
+            "type": "PROGBITS",
+            "flags": "MS",
+            "size": 1345818,
+            "sha256": "d7f3893e5b36b9c64194e24f3aa5bebf5aa024cf86e8c4e784918b14617bbd50",
+            "contains_scratch_path": false
+          },
+          ".debug_ranges": {
+            "type": "PROGBITS",
+            "flags": "",
+            "size": 706512,
+            "sha256": "4c6bed023ef4d823cb0126db254e19b54b3e28832f54e00f4b25fab7a34cf903",
+            "contains_scratch_path": false
+          },
+          ".symtab": {
+            "type": "SYMTAB",
+            "flags": "",
+            "size": 1080,
+            "sha256": "9d46353385010c488255d9a7ed8e68609f38a000bdaf35a96a90d162076b7ec0",
+            "contains_scratch_path": false
+          },
+          ".strtab": {
+            "type": "STRTAB",
+            "flags": "",
+            "size": 1649,
+            "sha256": "3c0b641683cab17a4ad086cb3d47e39a293ecebcde7d509b3c59db6415b1a9a1",
+            "contains_scratch_path": false
+          },
+          ".shstrtab": {
+            "type": "STRTAB",
+            "flags": "",
+            "size": 318,
+            "sha256": "bf21c599cf7caf76fba394daa2a499dd1e1a58641e048cc01414f1949ce088ae",
+            "contains_scratch_path": false
+          }
+        }
+      },
+      "different": [
+        ".note.gnu.build-id",
+        ".rodata"
+      ],
+      "file_sha256": {
+        "fresh": "07379b9253beb7601a492036816db419a04f400e7dda4efa78031e66ef49cd8d",
+        "history": "887a3afeeaf915189e40381e0a373e46364c7587405c7205491276785fa3a5b9"
+      },
+      "rodata_path_strings": {
+        "fresh": [
+          "/tmp/.tmpaGPsvv/package.rs"
+        ],
+        "history": [
+          "/tmp/.tmpuBXWLU/package.rs"
+        ]
+      },
+      "different_allocated": [
+        ".note.gnu.build-id",
+        ".rodata"
+      ]
+    },
+    {
+      "workload": 2,
+      "scenario": "warm",
+      "sections": {
+        "fresh": {
+          ".note.gnu.build-id": {
+            "type": "NOTE",
+            "flags": "A",
+            "size": 36,
+            "sha256": "f486c883ab2119e3e3c77891c034df9d20639ffdf169d57806a89302d3d78dd3",
+            "contains_scratch_path": false
+          },
+          ".gnu.hash": {
+            "type": "GNU_HASH",
+            "flags": "A",
+            "size": 40,
+            "sha256": "83d631e9bdbedecef77c7eee61c0ee002bc35cab8ce9532723eac997d12161b7",
+            "contains_scratch_path": false
+          },
+          ".dynsym": {
+            "type": "DYNSYM",
+            "flags": "A",
+            "size": 192,
+            "sha256": "87db0bad8ccb64720aeae8c4ffb40dcebb352055b945e2a190274029d1bc15b3",
+            "contains_scratch_path": false
+          },
+          ".dynstr": {
+            "type": "STRTAB",
+            "flags": "A",
+            "size": 174,
+            "sha256": "4fc4919693e153d7a129411be0fdc09283081a233ae1c9f537e810b776816bb4",
+            "contains_scratch_path": false
+          },
+          ".gnu.version": {
+            "type": "VERSYM",
+            "flags": "A",
+            "size": 16,
+            "sha256": "ad7f365fd0ceadf3ddc3802a0dc9cfeee847516afccf58a6eceb5c3bcd530f2d",
+            "contains_scratch_path": false
+          },
+          ".gnu.version_r": {
+            "type": "VERNEED",
+            "flags": "A",
+            "size": 32,
+            "sha256": "d824f8d540d59f66f30b928bec9b0ab83c69bcd5f5130ba11157ccdd0f70e8d1",
+            "contains_scratch_path": false
+          },
+          ".rela.dyn": {
+            "type": "RELA",
+            "flags": "A",
+            "size": 288,
+            "sha256": "46859bda2b84abee871fd627d422f60b75d4f74768db108b7d141fc994db3bbf",
+            "contains_scratch_path": false
+          },
+          ".init": {
+            "type": "PROGBITS",
+            "flags": "AX",
+            "size": 23,
+            "sha256": "0b5f06df267bc3cf7bcb8dd6b20a5995aad09e4ab150d5636fdb3fe339243fed",
+            "contains_scratch_path": false
+          },
+          ".plt": {
+            "type": "PROGBITS",
+            "flags": "AX",
+            "size": 16,
+            "sha256": "149e6dae19341cc24adc80286f5498b845a430719c41acb54fe45892b2878926",
+            "contains_scratch_path": false
+          },
+          ".plt.got": {
+            "type": "PROGBITS",
+            "flags": "AX",
+            "size": 8,
+            "sha256": "2cef2a39ba395613b6038a091cd3a0662e09797894ee2c07666f4d47c3ae71ee",
+            "contains_scratch_path": false
+          },
+          ".text": {
+            "type": "PROGBITS",
+            "flags": "AX",
+            "size": 954,
+            "sha256": "976464c3ce6644b5bbbfe72e7a4ebaf98afb2a5195bd689a9973d5d4064859d2",
+            "contains_scratch_path": false
+          },
+          ".fini": {
+            "type": "PROGBITS",
+            "flags": "AX",
+            "size": 9,
+            "sha256": "66e6f54550612182b4ad78f30b140dd08318b968db3878de2db65fef87dc04d7",
+            "contains_scratch_path": false
+          },
+          ".rodata": {
+            "type": "PROGBITS",
+            "flags": "A",
+            "size": 42,
+            "sha256": "691d5c4a284cd8fcd029997d87a051a18070e1504532cca2aa295ae8be5b8d87",
+            "contains_scratch_path": false
+          },
+          ".eh_frame_hdr": {
+            "type": "PROGBITS",
+            "flags": "A",
+            "size": 52,
+            "sha256": "05c07b88f936773afe31498eba6b1322860a7ddfa4237c2202140af6dd86a68a",
+            "contains_scratch_path": false
+          },
+          ".eh_frame": {
+            "type": "PROGBITS",
+            "flags": "A",
+            "size": 180,
+            "sha256": "ed6485d021b23393e42ccade9d3620392a3a5e2bb18532434955a9779757144c",
+            "contains_scratch_path": false
+          },
+          ".init_array": {
+            "type": "INIT_ARRAY",
+            "flags": "WA",
+            "size": 16,
+            "sha256": "7f090b1f3e38d36b393c30a308537b8134948b618c1e5dfd84a93c8dba1d945d",
+            "contains_scratch_path": false
+          },
+          ".fini_array": {
+            "type": "FINI_ARRAY",
+            "flags": "WA",
+            "size": 8,
+            "sha256": "d44822722430d30fc39a8f0d4c50e65e33915c27b4e4b870d87afec36b6c719b",
+            "contains_scratch_path": false
+          },
+          ".data.rel.ro": {
+            "type": "PROGBITS",
+            "flags": "WA",
+            "size": 48,
+            "sha256": "7c172412d6ade8ef2f325bbd582218f86496748c4866e28261206ac20a54701c",
+            "contains_scratch_path": false
+          },
+          ".dynamic": {
+            "type": "DYNAMIC",
+            "flags": "WA",
+            "size": 464,
+            "sha256": "e519d780f521aa57b9f9513d7738468fa87f697c75f251fb951b68bd84077f9e",
+            "contains_scratch_path": false
+          },
+          ".got": {
+            "type": "PROGBITS",
+            "flags": "WA",
+            "size": 72,
+            "sha256": "9a19a83be720e7dc3b38d7d5fabb89e1bf76f8509569658d61d5b30f11172973",
+            "contains_scratch_path": false
+          },
+          ".data": {
+            "type": "PROGBITS",
+            "flags": "WA",
+            "size": 8,
+            "sha256": "46386ff0eccd7a7871daa3122b418bbf8e0d0180eca74808a53b2c3ed970f50e",
+            "contains_scratch_path": false
+          },
+          ".bss": {
+            "type": "NOBITS",
+            "flags": "WA",
+            "size": 24,
+            "sha256": null,
+            "contains_scratch_path": false
+          },
+          ".comment": {
+            "type": "PROGBITS",
+            "flags": "MS",
+            "size": 75,
+            "sha256": "229888f9a7bba62e65dd0f4be49e11ccdb9373cfcf9987857670634d26cb6f55",
+            "contains_scratch_path": false
+          },
+          ".debug_aranges": {
+            "type": "PROGBITS",
+            "flags": "",
+            "size": 28912,
+            "sha256": "ee1a8e978c51b64fd11ab6c0cb0d9e426d6a65fb88faf394784c1c9cd4f2d585",
+            "contains_scratch_path": false
+          },
+          ".debug_info": {
+            "type": "PROGBITS",
+            "flags": "",
+            "size": 1032721,
+            "sha256": "f6a6f0c885d48dc3e83157271a1e117744be8046a02ffd6652fd6bf25bd0ec5a",
+            "contains_scratch_path": false
+          },
+          ".debug_abbrev": {
+            "type": "PROGBITS",
+            "flags": "",
+            "size": 3274,
+            "sha256": "7907e8b6b4436504b4a3164cc450f56e891d3d12b7e92e083d858785c6086ac1",
+            "contains_scratch_path": false
+          },
+          ".debug_line": {
+            "type": "PROGBITS",
+            "flags": "",
+            "size": 416680,
+            "sha256": "935da495fbae1d9c119ece7a5d0657475b3f7a3f45752963640e375a5d6978b3",
+            "contains_scratch_path": false
+          },
+          ".debug_str": {
+            "type": "PROGBITS",
+            "flags": "MS",
+            "size": 1345818,
+            "sha256": "d7f3893e5b36b9c64194e24f3aa5bebf5aa024cf86e8c4e784918b14617bbd50",
+            "contains_scratch_path": false
+          },
+          ".debug_ranges": {
+            "type": "PROGBITS",
+            "flags": "",
+            "size": 706512,
+            "sha256": "4c6bed023ef4d823cb0126db254e19b54b3e28832f54e00f4b25fab7a34cf903",
+            "contains_scratch_path": false
+          },
+          ".symtab": {
+            "type": "SYMTAB",
+            "flags": "",
+            "size": 1080,
+            "sha256": "9d46353385010c488255d9a7ed8e68609f38a000bdaf35a96a90d162076b7ec0",
+            "contains_scratch_path": false
+          },
+          ".strtab": {
+            "type": "STRTAB",
+            "flags": "",
+            "size": 1649,
+            "sha256": "3c0b641683cab17a4ad086cb3d47e39a293ecebcde7d509b3c59db6415b1a9a1",
+            "contains_scratch_path": false
+          },
+          ".shstrtab": {
+            "type": "STRTAB",
+            "flags": "",
+            "size": 318,
+            "sha256": "bf21c599cf7caf76fba394daa2a499dd1e1a58641e048cc01414f1949ce088ae",
+            "contains_scratch_path": false
+          }
+        },
+        "history": {
+          ".note.gnu.build-id": {
+            "type": "NOTE",
+            "flags": "A",
+            "size": 36,
+            "sha256": "1f0421fe5854dc3f88e715353d60305059a659d90a2b9211ba2a706159329734",
+            "contains_scratch_path": false
+          },
+          ".gnu.hash": {
+            "type": "GNU_HASH",
+            "flags": "A",
+            "size": 40,
+            "sha256": "83d631e9bdbedecef77c7eee61c0ee002bc35cab8ce9532723eac997d12161b7",
+            "contains_scratch_path": false
+          },
+          ".dynsym": {
+            "type": "DYNSYM",
+            "flags": "A",
+            "size": 192,
+            "sha256": "87db0bad8ccb64720aeae8c4ffb40dcebb352055b945e2a190274029d1bc15b3",
+            "contains_scratch_path": false
+          },
+          ".dynstr": {
+            "type": "STRTAB",
+            "flags": "A",
+            "size": 174,
+            "sha256": "4fc4919693e153d7a129411be0fdc09283081a233ae1c9f537e810b776816bb4",
+            "contains_scratch_path": false
+          },
+          ".gnu.version": {
+            "type": "VERSYM",
+            "flags": "A",
+            "size": 16,
+            "sha256": "ad7f365fd0ceadf3ddc3802a0dc9cfeee847516afccf58a6eceb5c3bcd530f2d",
+            "contains_scratch_path": false
+          },
+          ".gnu.version_r": {
+            "type": "VERNEED",
+            "flags": "A",
+            "size": 32,
+            "sha256": "d824f8d540d59f66f30b928bec9b0ab83c69bcd5f5130ba11157ccdd0f70e8d1",
+            "contains_scratch_path": false
+          },
+          ".rela.dyn": {
+            "type": "RELA",
+            "flags": "A",
+            "size": 288,
+            "sha256": "46859bda2b84abee871fd627d422f60b75d4f74768db108b7d141fc994db3bbf",
+            "contains_scratch_path": false
+          },
+          ".init": {
+            "type": "PROGBITS",
+            "flags": "AX",
+            "size": 23,
+            "sha256": "0b5f06df267bc3cf7bcb8dd6b20a5995aad09e4ab150d5636fdb3fe339243fed",
+            "contains_scratch_path": false
+          },
+          ".plt": {
+            "type": "PROGBITS",
+            "flags": "AX",
+            "size": 16,
+            "sha256": "149e6dae19341cc24adc80286f5498b845a430719c41acb54fe45892b2878926",
+            "contains_scratch_path": false
+          },
+          ".plt.got": {
+            "type": "PROGBITS",
+            "flags": "AX",
+            "size": 8,
+            "sha256": "2cef2a39ba395613b6038a091cd3a0662e09797894ee2c07666f4d47c3ae71ee",
+            "contains_scratch_path": false
+          },
+          ".text": {
+            "type": "PROGBITS",
+            "flags": "AX",
+            "size": 954,
+            "sha256": "976464c3ce6644b5bbbfe72e7a4ebaf98afb2a5195bd689a9973d5d4064859d2",
+            "contains_scratch_path": false
+          },
+          ".fini": {
+            "type": "PROGBITS",
+            "flags": "AX",
+            "size": 9,
+            "sha256": "66e6f54550612182b4ad78f30b140dd08318b968db3878de2db65fef87dc04d7",
+            "contains_scratch_path": false
+          },
+          ".rodata": {
+            "type": "PROGBITS",
+            "flags": "A",
+            "size": 42,
+            "sha256": "45eee1fb40f3cd6dc1e47c4f663c416bd343d2019450fbbddb7644c207e3c830",
+            "contains_scratch_path": false
+          },
+          ".eh_frame_hdr": {
+            "type": "PROGBITS",
+            "flags": "A",
+            "size": 52,
+            "sha256": "05c07b88f936773afe31498eba6b1322860a7ddfa4237c2202140af6dd86a68a",
+            "contains_scratch_path": false
+          },
+          ".eh_frame": {
+            "type": "PROGBITS",
+            "flags": "A",
+            "size": 180,
+            "sha256": "ed6485d021b23393e42ccade9d3620392a3a5e2bb18532434955a9779757144c",
+            "contains_scratch_path": false
+          },
+          ".init_array": {
+            "type": "INIT_ARRAY",
+            "flags": "WA",
+            "size": 16,
+            "sha256": "7f090b1f3e38d36b393c30a308537b8134948b618c1e5dfd84a93c8dba1d945d",
+            "contains_scratch_path": false
+          },
+          ".fini_array": {
+            "type": "FINI_ARRAY",
+            "flags": "WA",
+            "size": 8,
+            "sha256": "d44822722430d30fc39a8f0d4c50e65e33915c27b4e4b870d87afec36b6c719b",
+            "contains_scratch_path": false
+          },
+          ".data.rel.ro": {
+            "type": "PROGBITS",
+            "flags": "WA",
+            "size": 48,
+            "sha256": "7c172412d6ade8ef2f325bbd582218f86496748c4866e28261206ac20a54701c",
+            "contains_scratch_path": false
+          },
+          ".dynamic": {
+            "type": "DYNAMIC",
+            "flags": "WA",
+            "size": 464,
+            "sha256": "e519d780f521aa57b9f9513d7738468fa87f697c75f251fb951b68bd84077f9e",
+            "contains_scratch_path": false
+          },
+          ".got": {
+            "type": "PROGBITS",
+            "flags": "WA",
+            "size": 72,
+            "sha256": "9a19a83be720e7dc3b38d7d5fabb89e1bf76f8509569658d61d5b30f11172973",
+            "contains_scratch_path": false
+          },
+          ".data": {
+            "type": "PROGBITS",
+            "flags": "WA",
+            "size": 8,
+            "sha256": "46386ff0eccd7a7871daa3122b418bbf8e0d0180eca74808a53b2c3ed970f50e",
+            "contains_scratch_path": false
+          },
+          ".bss": {
+            "type": "NOBITS",
+            "flags": "WA",
+            "size": 24,
+            "sha256": null,
+            "contains_scratch_path": false
+          },
+          ".comment": {
+            "type": "PROGBITS",
+            "flags": "MS",
+            "size": 75,
+            "sha256": "229888f9a7bba62e65dd0f4be49e11ccdb9373cfcf9987857670634d26cb6f55",
+            "contains_scratch_path": false
+          },
+          ".debug_aranges": {
+            "type": "PROGBITS",
+            "flags": "",
+            "size": 28912,
+            "sha256": "ee1a8e978c51b64fd11ab6c0cb0d9e426d6a65fb88faf394784c1c9cd4f2d585",
+            "contains_scratch_path": false
+          },
+          ".debug_info": {
+            "type": "PROGBITS",
+            "flags": "",
+            "size": 1032721,
+            "sha256": "f6a6f0c885d48dc3e83157271a1e117744be8046a02ffd6652fd6bf25bd0ec5a",
+            "contains_scratch_path": false
+          },
+          ".debug_abbrev": {
+            "type": "PROGBITS",
+            "flags": "",
+            "size": 3274,
+            "sha256": "7907e8b6b4436504b4a3164cc450f56e891d3d12b7e92e083d858785c6086ac1",
+            "contains_scratch_path": false
+          },
+          ".debug_line": {
+            "type": "PROGBITS",
+            "flags": "",
+            "size": 416680,
+            "sha256": "935da495fbae1d9c119ece7a5d0657475b3f7a3f45752963640e375a5d6978b3",
+            "contains_scratch_path": false
+          },
+          ".debug_str": {
+            "type": "PROGBITS",
+            "flags": "MS",
+            "size": 1345818,
+            "sha256": "d7f3893e5b36b9c64194e24f3aa5bebf5aa024cf86e8c4e784918b14617bbd50",
+            "contains_scratch_path": false
+          },
+          ".debug_ranges": {
+            "type": "PROGBITS",
+            "flags": "",
+            "size": 706512,
+            "sha256": "4c6bed023ef4d823cb0126db254e19b54b3e28832f54e00f4b25fab7a34cf903",
+            "contains_scratch_path": false
+          },
+          ".symtab": {
+            "type": "SYMTAB",
+            "flags": "",
+            "size": 1080,
+            "sha256": "9d46353385010c488255d9a7ed8e68609f38a000bdaf35a96a90d162076b7ec0",
+            "contains_scratch_path": false
+          },
+          ".strtab": {
+            "type": "STRTAB",
+            "flags": "",
+            "size": 1649,
+            "sha256": "3c0b641683cab17a4ad086cb3d47e39a293ecebcde7d509b3c59db6415b1a9a1",
+            "contains_scratch_path": false
+          },
+          ".shstrtab": {
+            "type": "STRTAB",
+            "flags": "",
+            "size": 318,
+            "sha256": "bf21c599cf7caf76fba394daa2a499dd1e1a58641e048cc01414f1949ce088ae",
+            "contains_scratch_path": false
+          }
+        }
+      },
+      "different": [
+        ".note.gnu.build-id",
+        ".rodata"
+      ],
+      "file_sha256": {
+        "fresh": "1e50b311fd059fc280ae74409cd07a4b6d1dad693b3e0d118b014951ee1fd6c8",
+        "history": "2933da1bc8ed7cea4f51b5c65cffe6a55282db1ace90b6c215c58fd12e82c959"
+      },
+      "rodata_path_strings": {
+        "fresh": [
+          "/tmp/.tmpRogLI2/package.rs"
+        ],
+        "history": [
+          "/tmp/.tmpKJqSP4/package.rs"
+        ]
+      },
+      "different_allocated": [
+        ".note.gnu.build-id",
+        ".rodata"
+      ]
+    },
+    {
+      "workload": 2,
+      "scenario": "body",
+      "sections": {
+        "fresh": {
+          ".note.gnu.build-id": {
+            "type": "NOTE",
+            "flags": "A",
+            "size": 36,
+            "sha256": "ea8b4e38684a56c65d8beb8581983fa0d788916e90ebe359e0465b820f166bfc",
+            "contains_scratch_path": false
+          },
+          ".gnu.hash": {
+            "type": "GNU_HASH",
+            "flags": "A",
+            "size": 40,
+            "sha256": "83d631e9bdbedecef77c7eee61c0ee002bc35cab8ce9532723eac997d12161b7",
+            "contains_scratch_path": false
+          },
+          ".dynsym": {
+            "type": "DYNSYM",
+            "flags": "A",
+            "size": 192,
+            "sha256": "9fdd6fd12b3f16ddcbd69103ace14458feb4e401e8099cfae66f5d7eda8ccbdb",
+            "contains_scratch_path": false
+          },
+          ".dynstr": {
+            "type": "STRTAB",
+            "flags": "A",
+            "size": 174,
+            "sha256": "4fc4919693e153d7a129411be0fdc09283081a233ae1c9f537e810b776816bb4",
+            "contains_scratch_path": false
+          },
+          ".gnu.version": {
+            "type": "VERSYM",
+            "flags": "A",
+            "size": 16,
+            "sha256": "ad7f365fd0ceadf3ddc3802a0dc9cfeee847516afccf58a6eceb5c3bcd530f2d",
+            "contains_scratch_path": false
+          },
+          ".gnu.version_r": {
+            "type": "VERNEED",
+            "flags": "A",
+            "size": 32,
+            "sha256": "d824f8d540d59f66f30b928bec9b0ab83c69bcd5f5130ba11157ccdd0f70e8d1",
+            "contains_scratch_path": false
+          },
+          ".rela.dyn": {
+            "type": "RELA",
+            "flags": "A",
+            "size": 288,
+            "sha256": "eb85b33f5cc398a436a73fe4fd9ee6fe8bade06f5f4a93d39c8915597f9a8eb0",
+            "contains_scratch_path": false
+          },
+          ".init": {
+            "type": "PROGBITS",
+            "flags": "AX",
+            "size": 23,
+            "sha256": "0b5f06df267bc3cf7bcb8dd6b20a5995aad09e4ab150d5636fdb3fe339243fed",
+            "contains_scratch_path": false
+          },
+          ".plt": {
+            "type": "PROGBITS",
+            "flags": "AX",
+            "size": 16,
+            "sha256": "149e6dae19341cc24adc80286f5498b845a430719c41acb54fe45892b2878926",
+            "contains_scratch_path": false
+          },
+          ".plt.got": {
+            "type": "PROGBITS",
+            "flags": "AX",
+            "size": 8,
+            "sha256": "2cef2a39ba395613b6038a091cd3a0662e09797894ee2c07666f4d47c3ae71ee",
+            "contains_scratch_path": false
+          },
+          ".text": {
+            "type": "PROGBITS",
+            "flags": "AX",
+            "size": 938,
+            "sha256": "bf74c82bd168b7d6dea5e8fbc2734031086f269305723c17b2dd82b8f4226efb",
+            "contains_scratch_path": false
+          },
+          ".fini": {
+            "type": "PROGBITS",
+            "flags": "AX",
+            "size": 9,
+            "sha256": "66e6f54550612182b4ad78f30b140dd08318b968db3878de2db65fef87dc04d7",
+            "contains_scratch_path": false
+          },
+          ".rodata": {
+            "type": "PROGBITS",
+            "flags": "A",
+            "size": 42,
+            "sha256": "cdf647b043652b661dd5d2ff6c2d4c9de01bb2a9a0d80b7bba342a72edf9d70e",
+            "contains_scratch_path": false
+          },
+          ".eh_frame_hdr": {
+            "type": "PROGBITS",
+            "flags": "A",
+            "size": 52,
+            "sha256": "d6b5ea80d3f9fa8c765d2cec81e7e294f28d54d9f55a928041a774b5b1a463a9",
+            "contains_scratch_path": false
+          },
+          ".eh_frame": {
+            "type": "PROGBITS",
+            "flags": "A",
+            "size": 180,
+            "sha256": "d2645127958a1fb7e518f9d941e19ec82e00ea74df4371f4b4015d035d43d339",
+            "contains_scratch_path": false
+          },
+          ".init_array": {
+            "type": "INIT_ARRAY",
+            "flags": "WA",
+            "size": 16,
+            "sha256": "64fd1d6aa1e105c3d1e0c9a8a923171a643ccbe2f42415349e492e78aa53416f",
+            "contains_scratch_path": false
+          },
+          ".fini_array": {
+            "type": "FINI_ARRAY",
+            "flags": "WA",
+            "size": 8,
+            "sha256": "d44822722430d30fc39a8f0d4c50e65e33915c27b4e4b870d87afec36b6c719b",
+            "contains_scratch_path": false
+          },
+          ".data.rel.ro": {
+            "type": "PROGBITS",
+            "flags": "WA",
+            "size": 48,
+            "sha256": "7c172412d6ade8ef2f325bbd582218f86496748c4866e28261206ac20a54701c",
+            "contains_scratch_path": false
+          },
+          ".dynamic": {
+            "type": "DYNAMIC",
+            "flags": "WA",
+            "size": 464,
+            "sha256": "bf10d0481e383abda73172e975fbea9871cbf932432c8548cb9b5945c8565c07",
+            "contains_scratch_path": false
+          },
+          ".got": {
+            "type": "PROGBITS",
+            "flags": "WA",
+            "size": 72,
+            "sha256": "5c6ece53d94a38d83ed062f43219a6de50687b568fcfddbad872f48b63290df7",
+            "contains_scratch_path": false
+          },
+          ".data": {
+            "type": "PROGBITS",
+            "flags": "WA",
+            "size": 8,
+            "sha256": "46386ff0eccd7a7871daa3122b418bbf8e0d0180eca74808a53b2c3ed970f50e",
+            "contains_scratch_path": false
+          },
+          ".bss": {
+            "type": "NOBITS",
+            "flags": "WA",
+            "size": 24,
+            "sha256": null,
+            "contains_scratch_path": false
+          },
+          ".comment": {
+            "type": "PROGBITS",
+            "flags": "MS",
+            "size": 75,
+            "sha256": "229888f9a7bba62e65dd0f4be49e11ccdb9373cfcf9987857670634d26cb6f55",
+            "contains_scratch_path": false
+          },
+          ".debug_aranges": {
+            "type": "PROGBITS",
+            "flags": "",
+            "size": 28912,
+            "sha256": "b21784ea9e36e884f13b9f669a288ccc21e154fef40b91021c6cc13f7abbbb01",
+            "contains_scratch_path": false
+          },
+          ".debug_info": {
+            "type": "PROGBITS",
+            "flags": "",
+            "size": 1032721,
+            "sha256": "a4630e520ecec5d11f126ba5d2ab5a7599c17964152570b33db07ff0db68dddf",
+            "contains_scratch_path": false
+          },
+          ".debug_abbrev": {
+            "type": "PROGBITS",
+            "flags": "",
+            "size": 3274,
+            "sha256": "7907e8b6b4436504b4a3164cc450f56e891d3d12b7e92e083d858785c6086ac1",
+            "contains_scratch_path": false
+          },
+          ".debug_line": {
+            "type": "PROGBITS",
+            "flags": "",
+            "size": 416680,
+            "sha256": "3dd4dde65b3be8dbca423c0d7739a18484e9d9885837b9dda23115ce065ae214",
+            "contains_scratch_path": false
+          },
+          ".debug_str": {
+            "type": "PROGBITS",
+            "flags": "MS",
+            "size": 1345818,
+            "sha256": "d7f3893e5b36b9c64194e24f3aa5bebf5aa024cf86e8c4e784918b14617bbd50",
+            "contains_scratch_path": false
+          },
+          ".debug_ranges": {
+            "type": "PROGBITS",
+            "flags": "",
+            "size": 706512,
+            "sha256": "953ea8d129bcf97a401be5073f9203e5fb9c13e57771023508a5a4bc9ce6980b",
+            "contains_scratch_path": false
+          },
+          ".symtab": {
+            "type": "SYMTAB",
+            "flags": "",
+            "size": 1080,
+            "sha256": "4584980f6fd1efac75a07d91a3809114c05a726d67874ce23434659737a32ef7",
+            "contains_scratch_path": false
+          },
+          ".strtab": {
+            "type": "STRTAB",
+            "flags": "",
+            "size": 1649,
+            "sha256": "7937aff511f248fe58971f095ee69edbbb99c9ab81c48e109bdda410320a00d9",
+            "contains_scratch_path": false
+          },
+          ".shstrtab": {
+            "type": "STRTAB",
+            "flags": "",
+            "size": 318,
+            "sha256": "bf21c599cf7caf76fba394daa2a499dd1e1a58641e048cc01414f1949ce088ae",
+            "contains_scratch_path": false
+          }
+        },
+        "history": {
+          ".note.gnu.build-id": {
+            "type": "NOTE",
+            "flags": "A",
+            "size": 36,
+            "sha256": "ea27e741d426fbbf3f679fe54ded070cb80dbbadcb00b65b7a91c83b3576ac8c",
+            "contains_scratch_path": false
+          },
+          ".gnu.hash": {
+            "type": "GNU_HASH",
+            "flags": "A",
+            "size": 40,
+            "sha256": "83d631e9bdbedecef77c7eee61c0ee002bc35cab8ce9532723eac997d12161b7",
+            "contains_scratch_path": false
+          },
+          ".dynsym": {
+            "type": "DYNSYM",
+            "flags": "A",
+            "size": 192,
+            "sha256": "9fdd6fd12b3f16ddcbd69103ace14458feb4e401e8099cfae66f5d7eda8ccbdb",
+            "contains_scratch_path": false
+          },
+          ".dynstr": {
+            "type": "STRTAB",
+            "flags": "A",
+            "size": 174,
+            "sha256": "4fc4919693e153d7a129411be0fdc09283081a233ae1c9f537e810b776816bb4",
+            "contains_scratch_path": false
+          },
+          ".gnu.version": {
+            "type": "VERSYM",
+            "flags": "A",
+            "size": 16,
+            "sha256": "ad7f365fd0ceadf3ddc3802a0dc9cfeee847516afccf58a6eceb5c3bcd530f2d",
+            "contains_scratch_path": false
+          },
+          ".gnu.version_r": {
+            "type": "VERNEED",
+            "flags": "A",
+            "size": 32,
+            "sha256": "d824f8d540d59f66f30b928bec9b0ab83c69bcd5f5130ba11157ccdd0f70e8d1",
+            "contains_scratch_path": false
+          },
+          ".rela.dyn": {
+            "type": "RELA",
+            "flags": "A",
+            "size": 288,
+            "sha256": "eb85b33f5cc398a436a73fe4fd9ee6fe8bade06f5f4a93d39c8915597f9a8eb0",
+            "contains_scratch_path": false
+          },
+          ".init": {
+            "type": "PROGBITS",
+            "flags": "AX",
+            "size": 23,
+            "sha256": "0b5f06df267bc3cf7bcb8dd6b20a5995aad09e4ab150d5636fdb3fe339243fed",
+            "contains_scratch_path": false
+          },
+          ".plt": {
+            "type": "PROGBITS",
+            "flags": "AX",
+            "size": 16,
+            "sha256": "149e6dae19341cc24adc80286f5498b845a430719c41acb54fe45892b2878926",
+            "contains_scratch_path": false
+          },
+          ".plt.got": {
+            "type": "PROGBITS",
+            "flags": "AX",
+            "size": 8,
+            "sha256": "2cef2a39ba395613b6038a091cd3a0662e09797894ee2c07666f4d47c3ae71ee",
+            "contains_scratch_path": false
+          },
+          ".text": {
+            "type": "PROGBITS",
+            "flags": "AX",
+            "size": 938,
+            "sha256": "bf74c82bd168b7d6dea5e8fbc2734031086f269305723c17b2dd82b8f4226efb",
+            "contains_scratch_path": false
+          },
+          ".fini": {
+            "type": "PROGBITS",
+            "flags": "AX",
+            "size": 9,
+            "sha256": "66e6f54550612182b4ad78f30b140dd08318b968db3878de2db65fef87dc04d7",
+            "contains_scratch_path": false
+          },
+          ".rodata": {
+            "type": "PROGBITS",
+            "flags": "A",
+            "size": 42,
+            "sha256": "5bc5f19ad8bec44c82889d3de23b13f4e2c7880b5a200c98518c51e78a89ca13",
+            "contains_scratch_path": false
+          },
+          ".eh_frame_hdr": {
+            "type": "PROGBITS",
+            "flags": "A",
+            "size": 52,
+            "sha256": "d6b5ea80d3f9fa8c765d2cec81e7e294f28d54d9f55a928041a774b5b1a463a9",
+            "contains_scratch_path": false
+          },
+          ".eh_frame": {
+            "type": "PROGBITS",
+            "flags": "A",
+            "size": 180,
+            "sha256": "d2645127958a1fb7e518f9d941e19ec82e00ea74df4371f4b4015d035d43d339",
+            "contains_scratch_path": false
+          },
+          ".init_array": {
+            "type": "INIT_ARRAY",
+            "flags": "WA",
+            "size": 16,
+            "sha256": "64fd1d6aa1e105c3d1e0c9a8a923171a643ccbe2f42415349e492e78aa53416f",
+            "contains_scratch_path": false
+          },
+          ".fini_array": {
+            "type": "FINI_ARRAY",
+            "flags": "WA",
+            "size": 8,
+            "sha256": "d44822722430d30fc39a8f0d4c50e65e33915c27b4e4b870d87afec36b6c719b",
+            "contains_scratch_path": false
+          },
+          ".data.rel.ro": {
+            "type": "PROGBITS",
+            "flags": "WA",
+            "size": 48,
+            "sha256": "7c172412d6ade8ef2f325bbd582218f86496748c4866e28261206ac20a54701c",
+            "contains_scratch_path": false
+          },
+          ".dynamic": {
+            "type": "DYNAMIC",
+            "flags": "WA",
+            "size": 464,
+            "sha256": "bf10d0481e383abda73172e975fbea9871cbf932432c8548cb9b5945c8565c07",
+            "contains_scratch_path": false
+          },
+          ".got": {
+            "type": "PROGBITS",
+            "flags": "WA",
+            "size": 72,
+            "sha256": "5c6ece53d94a38d83ed062f43219a6de50687b568fcfddbad872f48b63290df7",
+            "contains_scratch_path": false
+          },
+          ".data": {
+            "type": "PROGBITS",
+            "flags": "WA",
+            "size": 8,
+            "sha256": "46386ff0eccd7a7871daa3122b418bbf8e0d0180eca74808a53b2c3ed970f50e",
+            "contains_scratch_path": false
+          },
+          ".bss": {
+            "type": "NOBITS",
+            "flags": "WA",
+            "size": 24,
+            "sha256": null,
+            "contains_scratch_path": false
+          },
+          ".comment": {
+            "type": "PROGBITS",
+            "flags": "MS",
+            "size": 75,
+            "sha256": "229888f9a7bba62e65dd0f4be49e11ccdb9373cfcf9987857670634d26cb6f55",
+            "contains_scratch_path": false
+          },
+          ".debug_aranges": {
+            "type": "PROGBITS",
+            "flags": "",
+            "size": 28912,
+            "sha256": "b21784ea9e36e884f13b9f669a288ccc21e154fef40b91021c6cc13f7abbbb01",
+            "contains_scratch_path": false
+          },
+          ".debug_info": {
+            "type": "PROGBITS",
+            "flags": "",
+            "size": 1032721,
+            "sha256": "a4630e520ecec5d11f126ba5d2ab5a7599c17964152570b33db07ff0db68dddf",
+            "contains_scratch_path": false
+          },
+          ".debug_abbrev": {
+            "type": "PROGBITS",
+            "flags": "",
+            "size": 3274,
+            "sha256": "7907e8b6b4436504b4a3164cc450f56e891d3d12b7e92e083d858785c6086ac1",
+            "contains_scratch_path": false
+          },
+          ".debug_line": {
+            "type": "PROGBITS",
+            "flags": "",
+            "size": 416680,
+            "sha256": "3dd4dde65b3be8dbca423c0d7739a18484e9d9885837b9dda23115ce065ae214",
+            "contains_scratch_path": false
+          },
+          ".debug_str": {
+            "type": "PROGBITS",
+            "flags": "MS",
+            "size": 1345818,
+            "sha256": "d7f3893e5b36b9c64194e24f3aa5bebf5aa024cf86e8c4e784918b14617bbd50",
+            "contains_scratch_path": false
+          },
+          ".debug_ranges": {
+            "type": "PROGBITS",
+            "flags": "",
+            "size": 706512,
+            "sha256": "953ea8d129bcf97a401be5073f9203e5fb9c13e57771023508a5a4bc9ce6980b",
+            "contains_scratch_path": false
+          },
+          ".symtab": {
+            "type": "SYMTAB",
+            "flags": "",
+            "size": 1080,
+            "sha256": "4584980f6fd1efac75a07d91a3809114c05a726d67874ce23434659737a32ef7",
+            "contains_scratch_path": false
+          },
+          ".strtab": {
+            "type": "STRTAB",
+            "flags": "",
+            "size": 1649,
+            "sha256": "7937aff511f248fe58971f095ee69edbbb99c9ab81c48e109bdda410320a00d9",
+            "contains_scratch_path": false
+          },
+          ".shstrtab": {
+            "type": "STRTAB",
+            "flags": "",
+            "size": 318,
+            "sha256": "bf21c599cf7caf76fba394daa2a499dd1e1a58641e048cc01414f1949ce088ae",
+            "contains_scratch_path": false
+          }
+        }
+      },
+      "different": [
+        ".note.gnu.build-id",
+        ".rodata"
+      ],
+      "file_sha256": {
+        "fresh": "082fd73745ebdc03dc4992cf5ed2a0d3210b89f3150290a1410e06c7408738a9",
+        "history": "4308c37c74e7f6ab540621ff43b7cc9c7c291cd9645aca4f0953c512c5a8c0ac"
+      },
+      "rodata_path_strings": {
+        "fresh": [
+          "/tmp/.tmphXpXRf/package.rs"
+        ],
+        "history": [
+          "/tmp/.tmp1xUFS7/package.rs"
+        ]
+      },
+      "different_allocated": [
+        ".note.gnu.build-id",
+        ".rodata"
+      ]
+    },
+    {
+      "workload": 2,
+      "scenario": "contract",
+      "sections": {
+        "fresh": {
+          ".note.gnu.build-id": {
+            "type": "NOTE",
+            "flags": "A",
+            "size": 36,
+            "sha256": "0737e99c166040d5b0d95821ea6db635c790b8d5241acabfc1853a69ae0b503a",
+            "contains_scratch_path": false
+          },
+          ".gnu.hash": {
+            "type": "GNU_HASH",
+            "flags": "A",
+            "size": 40,
+            "sha256": "83d631e9bdbedecef77c7eee61c0ee002bc35cab8ce9532723eac997d12161b7",
+            "contains_scratch_path": false
+          },
+          ".dynsym": {
+            "type": "DYNSYM",
+            "flags": "A",
+            "size": 192,
+            "sha256": "87db0bad8ccb64720aeae8c4ffb40dcebb352055b945e2a190274029d1bc15b3",
+            "contains_scratch_path": false
+          },
+          ".dynstr": {
+            "type": "STRTAB",
+            "flags": "A",
+            "size": 174,
+            "sha256": "4fc4919693e153d7a129411be0fdc09283081a233ae1c9f537e810b776816bb4",
+            "contains_scratch_path": false
+          },
+          ".gnu.version": {
+            "type": "VERSYM",
+            "flags": "A",
+            "size": 16,
+            "sha256": "ad7f365fd0ceadf3ddc3802a0dc9cfeee847516afccf58a6eceb5c3bcd530f2d",
+            "contains_scratch_path": false
+          },
+          ".gnu.version_r": {
+            "type": "VERNEED",
+            "flags": "A",
+            "size": 32,
+            "sha256": "d824f8d540d59f66f30b928bec9b0ab83c69bcd5f5130ba11157ccdd0f70e8d1",
+            "contains_scratch_path": false
+          },
+          ".rela.dyn": {
+            "type": "RELA",
+            "flags": "A",
+            "size": 288,
+            "sha256": "46859bda2b84abee871fd627d422f60b75d4f74768db108b7d141fc994db3bbf",
+            "contains_scratch_path": false
+          },
+          ".init": {
+            "type": "PROGBITS",
+            "flags": "AX",
+            "size": 23,
+            "sha256": "0b5f06df267bc3cf7bcb8dd6b20a5995aad09e4ab150d5636fdb3fe339243fed",
+            "contains_scratch_path": false
+          },
+          ".plt": {
+            "type": "PROGBITS",
+            "flags": "AX",
+            "size": 16,
+            "sha256": "149e6dae19341cc24adc80286f5498b845a430719c41acb54fe45892b2878926",
+            "contains_scratch_path": false
+          },
+          ".plt.got": {
+            "type": "PROGBITS",
+            "flags": "AX",
+            "size": 8,
+            "sha256": "2cef2a39ba395613b6038a091cd3a0662e09797894ee2c07666f4d47c3ae71ee",
+            "contains_scratch_path": false
+          },
+          ".text": {
+            "type": "PROGBITS",
+            "flags": "AX",
+            "size": 954,
+            "sha256": "976464c3ce6644b5bbbfe72e7a4ebaf98afb2a5195bd689a9973d5d4064859d2",
+            "contains_scratch_path": false
+          },
+          ".fini": {
+            "type": "PROGBITS",
+            "flags": "AX",
+            "size": 9,
+            "sha256": "66e6f54550612182b4ad78f30b140dd08318b968db3878de2db65fef87dc04d7",
+            "contains_scratch_path": false
+          },
+          ".rodata": {
+            "type": "PROGBITS",
+            "flags": "A",
+            "size": 42,
+            "sha256": "0592c74e746dd021716cd4856df636a092641c9394b84010b1ca67bcd7c475f3",
+            "contains_scratch_path": false
+          },
+          ".eh_frame_hdr": {
+            "type": "PROGBITS",
+            "flags": "A",
+            "size": 52,
+            "sha256": "05c07b88f936773afe31498eba6b1322860a7ddfa4237c2202140af6dd86a68a",
+            "contains_scratch_path": false
+          },
+          ".eh_frame": {
+            "type": "PROGBITS",
+            "flags": "A",
+            "size": 180,
+            "sha256": "ed6485d021b23393e42ccade9d3620392a3a5e2bb18532434955a9779757144c",
+            "contains_scratch_path": false
+          },
+          ".init_array": {
+            "type": "INIT_ARRAY",
+            "flags": "WA",
+            "size": 16,
+            "sha256": "7f090b1f3e38d36b393c30a308537b8134948b618c1e5dfd84a93c8dba1d945d",
+            "contains_scratch_path": false
+          },
+          ".fini_array": {
+            "type": "FINI_ARRAY",
+            "flags": "WA",
+            "size": 8,
+            "sha256": "d44822722430d30fc39a8f0d4c50e65e33915c27b4e4b870d87afec36b6c719b",
+            "contains_scratch_path": false
+          },
+          ".data.rel.ro": {
+            "type": "PROGBITS",
+            "flags": "WA",
+            "size": 48,
+            "sha256": "7c172412d6ade8ef2f325bbd582218f86496748c4866e28261206ac20a54701c",
+            "contains_scratch_path": false
+          },
+          ".dynamic": {
+            "type": "DYNAMIC",
+            "flags": "WA",
+            "size": 464,
+            "sha256": "e519d780f521aa57b9f9513d7738468fa87f697c75f251fb951b68bd84077f9e",
+            "contains_scratch_path": false
+          },
+          ".got": {
+            "type": "PROGBITS",
+            "flags": "WA",
+            "size": 72,
+            "sha256": "9a19a83be720e7dc3b38d7d5fabb89e1bf76f8509569658d61d5b30f11172973",
+            "contains_scratch_path": false
+          },
+          ".data": {
+            "type": "PROGBITS",
+            "flags": "WA",
+            "size": 8,
+            "sha256": "46386ff0eccd7a7871daa3122b418bbf8e0d0180eca74808a53b2c3ed970f50e",
+            "contains_scratch_path": false
+          },
+          ".bss": {
+            "type": "NOBITS",
+            "flags": "WA",
+            "size": 24,
+            "sha256": null,
+            "contains_scratch_path": false
+          },
+          ".comment": {
+            "type": "PROGBITS",
+            "flags": "MS",
+            "size": 75,
+            "sha256": "229888f9a7bba62e65dd0f4be49e11ccdb9373cfcf9987857670634d26cb6f55",
+            "contains_scratch_path": false
+          },
+          ".debug_aranges": {
+            "type": "PROGBITS",
+            "flags": "",
+            "size": 28912,
+            "sha256": "ee1a8e978c51b64fd11ab6c0cb0d9e426d6a65fb88faf394784c1c9cd4f2d585",
+            "contains_scratch_path": false
+          },
+          ".debug_info": {
+            "type": "PROGBITS",
+            "flags": "",
+            "size": 1032721,
+            "sha256": "f6a6f0c885d48dc3e83157271a1e117744be8046a02ffd6652fd6bf25bd0ec5a",
+            "contains_scratch_path": false
+          },
+          ".debug_abbrev": {
+            "type": "PROGBITS",
+            "flags": "",
+            "size": 3274,
+            "sha256": "7907e8b6b4436504b4a3164cc450f56e891d3d12b7e92e083d858785c6086ac1",
+            "contains_scratch_path": false
+          },
+          ".debug_line": {
+            "type": "PROGBITS",
+            "flags": "",
+            "size": 416680,
+            "sha256": "935da495fbae1d9c119ece7a5d0657475b3f7a3f45752963640e375a5d6978b3",
+            "contains_scratch_path": false
+          },
+          ".debug_str": {
+            "type": "PROGBITS",
+            "flags": "MS",
+            "size": 1345818,
+            "sha256": "d7f3893e5b36b9c64194e24f3aa5bebf5aa024cf86e8c4e784918b14617bbd50",
+            "contains_scratch_path": false
+          },
+          ".debug_ranges": {
+            "type": "PROGBITS",
+            "flags": "",
+            "size": 706512,
+            "sha256": "4c6bed023ef4d823cb0126db254e19b54b3e28832f54e00f4b25fab7a34cf903",
+            "contains_scratch_path": false
+          },
+          ".symtab": {
+            "type": "SYMTAB",
+            "flags": "",
+            "size": 1080,
+            "sha256": "9d46353385010c488255d9a7ed8e68609f38a000bdaf35a96a90d162076b7ec0",
+            "contains_scratch_path": false
+          },
+          ".strtab": {
+            "type": "STRTAB",
+            "flags": "",
+            "size": 1649,
+            "sha256": "3c0b641683cab17a4ad086cb3d47e39a293ecebcde7d509b3c59db6415b1a9a1",
+            "contains_scratch_path": false
+          },
+          ".shstrtab": {
+            "type": "STRTAB",
+            "flags": "",
+            "size": 318,
+            "sha256": "bf21c599cf7caf76fba394daa2a499dd1e1a58641e048cc01414f1949ce088ae",
+            "contains_scratch_path": false
+          }
+        },
+        "history": {
+          ".note.gnu.build-id": {
+            "type": "NOTE",
+            "flags": "A",
+            "size": 36,
+            "sha256": "518fb41237212457d0c2df8427f6f183e69a33c1cabbf77b68d7c694c9c168e0",
+            "contains_scratch_path": false
+          },
+          ".gnu.hash": {
+            "type": "GNU_HASH",
+            "flags": "A",
+            "size": 40,
+            "sha256": "83d631e9bdbedecef77c7eee61c0ee002bc35cab8ce9532723eac997d12161b7",
+            "contains_scratch_path": false
+          },
+          ".dynsym": {
+            "type": "DYNSYM",
+            "flags": "A",
+            "size": 192,
+            "sha256": "87db0bad8ccb64720aeae8c4ffb40dcebb352055b945e2a190274029d1bc15b3",
+            "contains_scratch_path": false
+          },
+          ".dynstr": {
+            "type": "STRTAB",
+            "flags": "A",
+            "size": 174,
+            "sha256": "4fc4919693e153d7a129411be0fdc09283081a233ae1c9f537e810b776816bb4",
+            "contains_scratch_path": false
+          },
+          ".gnu.version": {
+            "type": "VERSYM",
+            "flags": "A",
+            "size": 16,
+            "sha256": "ad7f365fd0ceadf3ddc3802a0dc9cfeee847516afccf58a6eceb5c3bcd530f2d",
+            "contains_scratch_path": false
+          },
+          ".gnu.version_r": {
+            "type": "VERNEED",
+            "flags": "A",
+            "size": 32,
+            "sha256": "d824f8d540d59f66f30b928bec9b0ab83c69bcd5f5130ba11157ccdd0f70e8d1",
+            "contains_scratch_path": false
+          },
+          ".rela.dyn": {
+            "type": "RELA",
+            "flags": "A",
+            "size": 288,
+            "sha256": "46859bda2b84abee871fd627d422f60b75d4f74768db108b7d141fc994db3bbf",
+            "contains_scratch_path": false
+          },
+          ".init": {
+            "type": "PROGBITS",
+            "flags": "AX",
+            "size": 23,
+            "sha256": "0b5f06df267bc3cf7bcb8dd6b20a5995aad09e4ab150d5636fdb3fe339243fed",
+            "contains_scratch_path": false
+          },
+          ".plt": {
+            "type": "PROGBITS",
+            "flags": "AX",
+            "size": 16,
+            "sha256": "149e6dae19341cc24adc80286f5498b845a430719c41acb54fe45892b2878926",
+            "contains_scratch_path": false
+          },
+          ".plt.got": {
+            "type": "PROGBITS",
+            "flags": "AX",
+            "size": 8,
+            "sha256": "2cef2a39ba395613b6038a091cd3a0662e09797894ee2c07666f4d47c3ae71ee",
+            "contains_scratch_path": false
+          },
+          ".text": {
+            "type": "PROGBITS",
+            "flags": "AX",
+            "size": 954,
+            "sha256": "976464c3ce6644b5bbbfe72e7a4ebaf98afb2a5195bd689a9973d5d4064859d2",
+            "contains_scratch_path": false
+          },
+          ".fini": {
+            "type": "PROGBITS",
+            "flags": "AX",
+            "size": 9,
+            "sha256": "66e6f54550612182b4ad78f30b140dd08318b968db3878de2db65fef87dc04d7",
+            "contains_scratch_path": false
+          },
+          ".rodata": {
+            "type": "PROGBITS",
+            "flags": "A",
+            "size": 42,
+            "sha256": "ca4fea38b235acb9ab767cce579b54eba7f07f6343a57a0ced7801f4b3d209d2",
+            "contains_scratch_path": false
+          },
+          ".eh_frame_hdr": {
+            "type": "PROGBITS",
+            "flags": "A",
+            "size": 52,
+            "sha256": "05c07b88f936773afe31498eba6b1322860a7ddfa4237c2202140af6dd86a68a",
+            "contains_scratch_path": false
+          },
+          ".eh_frame": {
+            "type": "PROGBITS",
+            "flags": "A",
+            "size": 180,
+            "sha256": "ed6485d021b23393e42ccade9d3620392a3a5e2bb18532434955a9779757144c",
+            "contains_scratch_path": false
+          },
+          ".init_array": {
+            "type": "INIT_ARRAY",
+            "flags": "WA",
+            "size": 16,
+            "sha256": "7f090b1f3e38d36b393c30a308537b8134948b618c1e5dfd84a93c8dba1d945d",
+            "contains_scratch_path": false
+          },
+          ".fini_array": {
+            "type": "FINI_ARRAY",
+            "flags": "WA",
+            "size": 8,
+            "sha256": "d44822722430d30fc39a8f0d4c50e65e33915c27b4e4b870d87afec36b6c719b",
+            "contains_scratch_path": false
+          },
+          ".data.rel.ro": {
+            "type": "PROGBITS",
+            "flags": "WA",
+            "size": 48,
+            "sha256": "7c172412d6ade8ef2f325bbd582218f86496748c4866e28261206ac20a54701c",
+            "contains_scratch_path": false
+          },
+          ".dynamic": {
+            "type": "DYNAMIC",
+            "flags": "WA",
+            "size": 464,
+            "sha256": "e519d780f521aa57b9f9513d7738468fa87f697c75f251fb951b68bd84077f9e",
+            "contains_scratch_path": false
+          },
+          ".got": {
+            "type": "PROGBITS",
+            "flags": "WA",
+            "size": 72,
+            "sha256": "9a19a83be720e7dc3b38d7d5fabb89e1bf76f8509569658d61d5b30f11172973",
+            "contains_scratch_path": false
+          },
+          ".data": {
+            "type": "PROGBITS",
+            "flags": "WA",
+            "size": 8,
+            "sha256": "46386ff0eccd7a7871daa3122b418bbf8e0d0180eca74808a53b2c3ed970f50e",
+            "contains_scratch_path": false
+          },
+          ".bss": {
+            "type": "NOBITS",
+            "flags": "WA",
+            "size": 24,
+            "sha256": null,
+            "contains_scratch_path": false
+          },
+          ".comment": {
+            "type": "PROGBITS",
+            "flags": "MS",
+            "size": 75,
+            "sha256": "229888f9a7bba62e65dd0f4be49e11ccdb9373cfcf9987857670634d26cb6f55",
+            "contains_scratch_path": false
+          },
+          ".debug_aranges": {
+            "type": "PROGBITS",
+            "flags": "",
+            "size": 28912,
+            "sha256": "ee1a8e978c51b64fd11ab6c0cb0d9e426d6a65fb88faf394784c1c9cd4f2d585",
+            "contains_scratch_path": false
+          },
+          ".debug_info": {
+            "type": "PROGBITS",
+            "flags": "",
+            "size": 1032721,
+            "sha256": "f6a6f0c885d48dc3e83157271a1e117744be8046a02ffd6652fd6bf25bd0ec5a",
+            "contains_scratch_path": false
+          },
+          ".debug_abbrev": {
+            "type": "PROGBITS",
+            "flags": "",
+            "size": 3274,
+            "sha256": "7907e8b6b4436504b4a3164cc450f56e891d3d12b7e92e083d858785c6086ac1",
+            "contains_scratch_path": false
+          },
+          ".debug_line": {
+            "type": "PROGBITS",
+            "flags": "",
+            "size": 416680,
+            "sha256": "935da495fbae1d9c119ece7a5d0657475b3f7a3f45752963640e375a5d6978b3",
+            "contains_scratch_path": false
+          },
+          ".debug_str": {
+            "type": "PROGBITS",
+            "flags": "MS",
+            "size": 1345818,
+            "sha256": "d7f3893e5b36b9c64194e24f3aa5bebf5aa024cf86e8c4e784918b14617bbd50",
+            "contains_scratch_path": false
+          },
+          ".debug_ranges": {
+            "type": "PROGBITS",
+            "flags": "",
+            "size": 706512,
+            "sha256": "4c6bed023ef4d823cb0126db254e19b54b3e28832f54e00f4b25fab7a34cf903",
+            "contains_scratch_path": false
+          },
+          ".symtab": {
+            "type": "SYMTAB",
+            "flags": "",
+            "size": 1080,
+            "sha256": "9d46353385010c488255d9a7ed8e68609f38a000bdaf35a96a90d162076b7ec0",
+            "contains_scratch_path": false
+          },
+          ".strtab": {
+            "type": "STRTAB",
+            "flags": "",
+            "size": 1649,
+            "sha256": "3c0b641683cab17a4ad086cb3d47e39a293ecebcde7d509b3c59db6415b1a9a1",
+            "contains_scratch_path": false
+          },
+          ".shstrtab": {
+            "type": "STRTAB",
+            "flags": "",
+            "size": 318,
+            "sha256": "bf21c599cf7caf76fba394daa2a499dd1e1a58641e048cc01414f1949ce088ae",
+            "contains_scratch_path": false
+          }
+        }
+      },
+      "different": [
+        ".note.gnu.build-id",
+        ".rodata"
+      ],
+      "file_sha256": {
+        "fresh": "a7d547d2c11ca664e10a79975c2db5732acbbea45e14333bea048832bf4f1b3c",
+        "history": "be79f76035196baec9aedf9c5e94002aa1d4761769031f651f93a088a7f00072"
+      },
+      "rodata_path_strings": {
+        "fresh": [
+          "/tmp/.tmpSKxhO4/package.rs"
+        ],
+        "history": [
+          "/tmp/.tmp4kJETd/package.rs"
+        ]
+      },
+      "different_allocated": [
+        ".note.gnu.build-id",
+        ".rodata"
+      ]
+    }
+  ]
+}
