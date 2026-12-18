@@ -480,6 +480,8 @@ The [balanced recursion pilot](research/formal-verification/RT-34/RT-34-MERGE-RE
 
 ### 3.1 Semantic dependency model
 
+- [Guarded server call replay](research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md) compares 12 exact verified call edges and 12 object callee edges with an enumerated reference across three snapshots. Only the selected edge changes on rebinding. The original package fails native lowering across all three snapshots, and all 12 calls in explicit-pin counterparts return the expected values.
+
 - Synthesize Scenarios 19, 20, 25 and RT-19/20/23 into a candidate Semantic Dependency Index contract; keep it explicitly non-canonical pending SPG schema decisions.
 - Define and implement an executable candidate SPG subset and typed dependency extractor; this is a research prototype, not the canonical language schema.
 - Specify candidate stable call-site identity, conditional target representation, and source/target relation constraints; validate them with focused tests.

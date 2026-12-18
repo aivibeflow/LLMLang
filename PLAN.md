@@ -326,6 +326,8 @@ Extend source, graph and backend correspondence and integrated CI coverage. Comp
 - [ ] Pin the applicable accepted SPG rules and version each candidate identity envelope and observation profile for unresolved cases. Compare dependencies extracted from source and graph for static, indirect, recursive and external calls. Test missing and stale edges against a separate enumeration and report incomplete coverage explicitly.
 - [ ] Check the Toolchain integration against full recomputation. Document the soundness argument and its limits for each profile, then recommend a dependency policy.
 
+The [guarded server call replay](research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md) checks exact pins, snapshot-selected providers and an irrelevant edit against full verification. Fresh import succeeds, but the original qualified-call packages fail native lowering in this fixture. Occurrence inventories and recursive or external calls remain open.
+
 ## 3.2 Incremental analysis and invalidation
 
 **Estimated research complexity:** **5/10** — focused binding/invalidation experiments are tractable, though production completeness remains difficult.
