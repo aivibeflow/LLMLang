@@ -759,7 +759,7 @@ These are two separate research requirements. Do not collapse them into one gene
 
 Research a bounded, versioned, provenance-preserving description of the information available to an LLM agent for a task.
 
-- [ ] Derive required facts and permitted sources for each task independently of the context generator. Measure precision and recall on pinned snapshots. Include stale, irrelevant and missing facts.
+- [x] Derive required facts and permitted sources for each task independently of the context generator. Measure precision and recall on pinned snapshots. Include stale, irrelevant and missing facts. [Pinned context replay](research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md).
 
 <a name="task-context--ll-027"></a>
 
@@ -767,14 +767,14 @@ Research a bounded, versioned, provenance-preserving description of the informat
 
 Research a typed, versioned object describing the task an agent is expected to perform and the obligations that govern completion.
 
-- [ ] Replay task delegation, revisions and cancellation. Check that outdated scopes and incomplete evidence cannot satisfy the current task.
+- [x] Replay task delegation, revisions and cancellation. Check that outdated scopes and incomplete evidence cannot satisfy the current task. [Pinned context replay](research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md).
 
 <a name="joint-integration-and-exit-criteria"></a>
 
 ### 7.8.3 Joint integration and exit criteria
 
-- [ ] Compare full, bounded and deliberately incomplete contexts on the same task revisions. Check which constraints each context exposes and whether missing facts trigger recovery. For live trials under §7.5, measure task success, missed constraints, scope violations, token usage, cost and recovery. Attribute review effort to the actual evaluator.
-- [ ] Report schema, syntax and lifecycle alternatives for LL-026 and LL-027, their joint failure cases and the architectural questions that affect the recommendation.
+- [ ] Compare full, bounded and deliberately incomplete contexts on the same task revisions. Check which constraints each context exposes and whether missing facts trigger recovery. For live trials under §7.5, measure task success, missed constraints, scope violations, token usage, cost and recovery. Attribute review effort to the actual evaluator. The [pinned context replay](research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md) covers the bounded comparisons and recovery. Live measurements remain open.
+- [x] Report schema, syntax and lifecycle alternatives for LL-026 and LL-027, their joint failure cases and the architectural questions that affect the recommendation. [Pinned context replay](research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md).
 
 ## 7.9 AI-oriented syntax experimentation and MCP session observability (RT-31)
 
