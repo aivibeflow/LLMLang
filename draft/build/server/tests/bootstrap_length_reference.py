@@ -102,8 +102,70 @@ def varint_hash():
                        local(2, "usize", integer(0)), loop, return_value(binding(1)))
 
 
+def wire_field_hash():
+    """Encode the wire field guards, decoder loop and packed exits."""
+    def byte(value):
+        return integer(value, "u8")
+
+    def widen(operand):
+        return dict(kind="integer_conversion", source="usize", target="u64", mode="proof", operand=operand)
+
+    def reject(condition):
+        return guard(condition, return_value(integer(0, "u64")))
+
+    def branch(condition, *statements):
+        return dict(kind="if", condition=condition, then_branch=list(statements), else_branch=[])
+
+    def masked(operand, bits):
+        return logical("bitwise_and", operand, byte(bits))
+
+    def update(slot, value):
+        return dict(kind="assign", place=dict(kind="local", id=slot), value=value)
+
+    source, cursor, length, tag, at, value, shift, payload = map(binding, range(8))
+    at_end = compare("equal", at, length)
+    piece = dict(kind="dynamic_word_shift", left_shift=True,
+                 operand=cast("u8", "u64", masked(payload, 127)), count=widen(shift))
+    next_byte = update(4, arithmetic("add", at, integer(1)))
+    loop = dict(kind="loop", body=[
+        reject(logical("logical_or", at_end, compare("greater_or_equal", shift, integer(70)))),
+        local(7, "u8", index(source, at)),
+        next_byte,
+        reject(logical("logical_and", compare("equal", shift, integer(63)), compare("greater", payload, byte(1)))),
+        update(5, combine(value, piece)),
+        branch(compare("less", payload, byte(128)),
+               reject(logical("logical_and", compare("not_equal", shift, integer(0)),
+                              compare("equal", payload, byte(0)))),
+               dict(kind="break")),
+        update(6, arithmetic("add", shift, integer(7))),
+    ])
+    offset = shift_left(widen(at), 8)
+    field = cast("u8", "u64", tag)
+    wire = masked(tag, 7)
+    return fingerprint(
+        [SLICE, "usize"], "u64",
+        local(2, "usize", dict(kind="slice_len", operand=source)),
+        reject(logical("logical_or", compare("greater_or_equal", cursor, length),
+                       compare("equal", index(source, cursor), byte(0)))),
+        local(3, "u8", index(source, cursor)),
+        local(4, "usize", arithmetic("add", cursor, integer(1))),
+        branch(compare("greater_or_equal", tag, byte(128)),
+               reject(logical("logical_or", at_end, compare("not_equal", index(source, at), byte(1)))),
+               next_byte),
+        local(5, "u64", integer(0, "u64")),
+        local(6, "usize", integer(0)),
+        loop,
+        branch(compare("equal", wire, byte(2)),
+               reject(compare("greater", value, widen(arithmetic("subtract", length, at)))),
+               return_value(combine(combine(shift_left(value, 24), offset), field))),
+        reject(compare("not_equal", wire, byte(0))),
+        return_value(combine(offset, field)),
+    )
+
+
 if __name__ == "__main__":
     print("29f94a3a", header_hash())
     print("01cca030", span_hash())
     print("55e78dd9", varint_hash())
+    print("49990f8e", wire_field_hash())
     print("d74cc35d call site", field_call_hash())

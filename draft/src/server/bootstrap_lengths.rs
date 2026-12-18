@@ -16,8 +16,10 @@ use llmlang_spg::canonical_ast::{
 pub(super) const HEADER: &str = "29f94a3a42a2441fc0587a5fc365f719cf00c968b373dfb19b6a7ac832d636e3";
 pub(super) const SPAN: &str = "01cca030fe351f004c417ec74325ed53c2699ad6b96271bff00ef171e908f30e";
 pub(super) const VARINT: &str = "55e78dd951522e79c08aa5f8cffb519b20e67079b7346fd5585002f7c5ac5086";
+pub(super) const WIRE_FIELD: &str = "49990f8e8880d104d1dbb6e0ab15953b4729c50f6143494ee2b44e049dd89c89";
 const SPAN_HASH: &str = "2dd9973a064148e8f110bd9473b04721de3e78a963feee1ead27df1a567752bf";
 const VARINT_HASH: &str = "3b1f315af7d305e2b3051d692b0da3f2c8a2c3265416cca4be5eef1b869cf408";
+const WIRE_FIELD_HASH: &str = "a3d366d94a29ff6cbbb36f109ae80385585758780f89f2377f4679006e34d2b7";
 const HEADER_HASH: &str = "09487f7ca1bee673e0825e600d0f1442ed34fab0ef1f36673d50c992410b6ea3";
 const CALL_HASH: &str = "7f861cc056e508575dcc919f9042f834de9cfb71c958c39063d75045b5177548";
 const FIELD_HASH: &str = "04be7ddec148ce3928f8d9b121f36eb0a54b848060818a47c40f9d6de1661fdc";
@@ -35,6 +37,185 @@ pub(super) fn compare_varint(
     let historical_hash = reference.body_hash().map_err(validation)?;
     assert_eq!(historical_hash, VARINT_HASH, "independently encoded varint decoder");
     Ok((historical_hash, candidate.body_hash().map_err(validation)?))
+}
+
+/// Compare field validation and span packing in the original reader closure.
+pub(super) fn compare_wire_field(
+    package: &Package, bootstrap: &Bootstrap, file: &syn::File,
+) -> Result<(String, String)> {
+    check_private(package, bootstrap, framing_projection::OWNER, WIRE_FIELD,
+        "(input: ByteSlice, cursor: Usize) -> U64", 16, 0)?;
+    let name = native::source_symbol(WIRE_FIELD);
+    let emitted = framing_projection::emitted(file, name.clone())?;
+    let reference = historical_wire_field(emitted, name)?;
+    let candidate = source_wire_field(package, &package.tables["functions"][WIRE_FIELD])?;
+    let historical_hash = reference.body_hash().map_err(validation)?;
+    assert_eq!(historical_hash, WIRE_FIELD_HASH, "independently encoded wire field validator");
+    Ok((historical_hash, candidate.body_hash().map_err(validation)?))
+}
+
+/// Reconstruct the emitted validator, preserving short-circuit guards, the
+/// nested loop exit and the two accepted wire forms.
+fn historical_wire_field(emitted: &syn::ItemFn, name: syn::Ident) -> Result<ScalarBody> {
+    let expected: syn::ItemFn = syn::parse_quote! {
+        fn #name(input: &[u8], cursor: Usize) -> u64 {
+            let length = <[_]>::len(&(input)[..]);
+            if cursor >= length || input[cursor] == 0 { return 0; }
+            let tag = input[cursor];
+            let mut at = cursor + 1;
+            if tag >= 128 {
+                if at == length || input[at] != 1 { return 0; }
+                at += 1;
+            }
+            let mut value: u64 = 0;
+            let mut shift: Usize = 0;
+            loop {
+                if at == length || shift >= 70 { return 0; }
+                let byte = input[at];
+                at += 1;
+                if shift == 63 && byte > 1 { return 0; }
+                value |= ((byte & 127) as u64) << shift;
+                if byte < 128 {
+                    if shift != 0 && byte == 0 { return 0; }
+                    break;
+                }
+                shift += 7;
+            }
+            if tag & 7 == 2 {
+                if value > ((length - at) as u64) { return 0; }
+                return (value << 24) | ((at as u64) << 8) | (tag as u64);
+            }
+            if tag & 7 != 0 { return 0; }
+            ((at as u64) << 8) | (tag as u64)
+        }
+    };
+    if expected.to_token_stream().to_string() != emitted.to_token_stream().to_string() {
+        return Err(validation(format!("changed wire field emission: {}", emitted.to_token_stream())));
+    }
+
+    use Comparison::{Equal, Greater, GreaterOrEqual, Less, NotEqual};
+    let binding = |id| E::Binding { id };
+    let number = |ty, value: u8| E::Integer { ty, value: value.to_string() };
+    let index = |id| E::Index { base: Box::new(binding(0)), index: Box::new(binding(id)) };
+    let compare = |operator, left, right| E::Compare { operator, left: Box::new(left), right: Box::new(right) };
+    let or = |left, right| E::LogicalOr { left: Box::new(left), right: Box::new(right) };
+    let and = |left, right| E::LogicalAnd { left: Box::new(left), right: Box::new(right) };
+    let plus = |id, amount| E::CheckedArithmetic {
+        operator: CheckedArithmetic::Add, left: Box::new(binding(id)), right: Box::new(number(Usize, amount)),
+    };
+    let assign = |id, value| S::Assign { place: Place::Local { id }, value };
+    let local = |id, ty, initializer| S::Let { id, ty: BodyType::Scalar(ty), initializer };
+    let branch = |condition, then_branch| S::If { condition, then_branch, else_branch: vec![] };
+    let reject = |condition| branch(condition, vec![S::Return { value: number(U64, 0) }]);
+    let widen = |operand| E::IntegerConversion {
+        source: Usize, target: U64, mode: ConversionMode::Proof, operand: Box::new(operand),
+    };
+    let widen_byte = |operand| E::WordCast {
+        source: WordType::U8, target: WordType::U64, operand: Box::new(operand),
+    };
+    let mask = |operand, bits| E::BitwiseAnd {
+        left: Box::new(operand), right: Box::new(number(U8, bits)),
+    };
+    let bits_or = |left, right| E::BitwiseOr { left: Box::new(left), right: Box::new(right) };
+    let shift = |operand, count| E::WordShift { left_shift: true, operand: Box::new(operand), count };
+    let at_end = || compare(Equal, binding(4), binding(2));
+    let offset_word = || shift(widen(binding(4)), 8);
+    let field_word = || widen_byte(binding(3));
+    let wire_type = || mask(binding(3), 7);
+    let remaining = E::CheckedArithmetic {
+        operator: CheckedArithmetic::Subtract, left: Box::new(binding(2)), right: Box::new(binding(4)),
+    };
+    let piece = E::DynamicWordShift {
+        left_shift: true,
+        operand: Box::new(widen_byte(mask(binding(7), 127))),
+        count: Box::new(widen(binding(6))),
+    };
+    let payload = S::Loop { body: vec![
+        reject(or(at_end(), compare(GreaterOrEqual, binding(6), number(Usize, 70)))),
+        local(7, U8, index(4)),
+        assign(4, plus(4, 1)),
+        reject(and(compare(Equal, binding(6), number(Usize, 63)), compare(Greater, binding(7), number(U8, 1)))),
+        assign(5, bits_or(binding(5), piece)),
+        branch(compare(Less, binding(7), number(U8, 128)), vec![
+            reject(and(compare(NotEqual, binding(6), number(Usize, 0)), compare(Equal, binding(7), number(U8, 0)))),
+            S::Break,
+        ]),
+        assign(6, plus(6, 7)),
+    ] };
+    Ok(ScalarBody {
+        callable_form: Default::default(), callable_kind: Default::default(),
+        parameters: vec![
+            BodyType::Sequence { element: Box::new(BodyType::Scalar(U8)), role: BorrowRole::Shared },
+            BodyType::Scalar(Usize),
+        ],
+        result: BodyType::Scalar(U64),
+        statements: vec![
+            local(2, Usize, E::SliceLen { operand: Box::new(binding(0)) }),
+            reject(or(compare(GreaterOrEqual, binding(1), binding(2)), compare(Equal, index(1), number(U8, 0)))),
+            local(3, U8, index(1)),
+            local(4, Usize, plus(1, 1)),
+            branch(compare(GreaterOrEqual, binding(3), number(U8, 128)), vec![
+                reject(or(at_end(), compare(NotEqual, index(4), number(U8, 1)))),
+                assign(4, plus(4, 1)),
+            ]),
+            local(5, U64, number(U64, 0)),
+            local(6, Usize, number(Usize, 0)),
+            payload,
+            branch(compare(Equal, wire_type(), number(U8, 2)), vec![
+                reject(compare(Greater, binding(5), widen(remaining))),
+                S::Return { value: bits_or(bits_or(shift(binding(5), 24), offset_word()), field_word()) },
+            ]),
+            reject(compare(NotEqual, wire_type(), number(U8, 0))),
+            S::Return { value: bits_or(offset_word(), field_word()) },
+        ],
+    })
+}
+
+/// Project the authored field validator through the comparison frontend.
+fn source_wire_field(package: &Package, row: &serde_json::Value) -> Result<ScalarBody> {
+    use syn::{Expr, Stmt};
+
+    let source = row["canonical_body"].as_str().ok_or_else(|| validation("missing wire field source"))?;
+    let mut block: syn::Block = syn::parse_str(source).map_err(validation)?;
+    let [_, _, _, _, _, _, _, Stmt::Expr(Expr::Loop(loop_expr), None), _, _, _] = block.stmts.as_mut_slice() else {
+        return Err(validation("changed wire field loop shape"));
+    };
+    let [_, _, _, _, Stmt::Expr(update, Some(_)), _, _] = loop_expr.body.stmts.as_mut_slice() else {
+        return Err(validation("changed wire field loop updates"));
+    };
+    normalize_varint_update(update, syn::parse_quote!(byte))?;
+    callable_source::project_with_imports(package, package.function_signature(row).map_err(validation)?,
+        &block.to_token_stream().to_string(), &Default::default())
+}
+
+/// Boundary and exit changes must remain visible in the complete body.
+#[test]
+fn wire_field_reader_keeps_varint_and_wire_guards() -> Result<()> {
+    use super::{native_projection::PACKAGES, Server};
+
+    let package = Server::load_snapshot(
+        &std::path::Path::new(PACKAGES).join(framing_projection::OWNER),
+    )?.0.package();
+    let mut row = package.tables["functions"][WIRE_FIELD].clone();
+    let original = row["canonical_body"].as_str().unwrap().to_owned();
+    assert_eq!(source_wire_field(&package, &row)?.body_hash().map_err(validation)?, WIRE_FIELD_HASH);
+    for (before, after) in [
+        ("cursor >= length", "cursor > length"),
+        ("shift >= 70", "shift >= 77"),
+        ("shift == 63 && byte > 1", "shift == 63 && byte > 2"),
+        ("shift != 0 && byte == 0", "shift != 0 && byte == 1"),
+        ("value > ((length - at) as U64)", "value >= ((length - at) as U64)"),
+        ("tag & 7 != 0", "tag & 3 != 0"),
+    ] {
+        assert!(original.contains(before));
+        row["canonical_body"] = original.replacen(before, after, 1).into();
+        assert_ne!(source_wire_field(&package, &row)?.body_hash().map_err(validation)?, WIRE_FIELD_HASH);
+    }
+    row["canonical_body"] = original.replace("break;", "continue;").into();
+    if let Ok(changed) = source_wire_field(&package, &row) {
+        assert_ne!(changed.body_hash().map_err(validation)?, WIRE_FIELD_HASH);
+    }
+    Ok(())
 }
 
 /// Rebuild the loop from the matched emitted Rust. The count remains a
@@ -100,8 +281,7 @@ fn historical_varint(emitted: &syn::ItemFn, name: syn::Ident) -> Result<ScalarBo
 /// Expand the compound update of the single local and make the inferred
 /// byte mask and the lossless shift-count conversion explicit.
 fn source_varint(package: &Package, row: &serde_json::Value) -> Result<ScalarBody> {
-    use quote::quote;
-    use syn::{BinOp, Expr, Stmt};
+    use syn::{Expr, Stmt};
 
     let source = row["canonical_body"].as_str().ok_or_else(|| validation("missing varint source"))?;
     let mut block: syn::Block = syn::parse_str(source).map_err(validation)?;
@@ -111,19 +291,28 @@ fn source_varint(package: &Package, row: &serde_json::Value) -> Result<ScalarBod
     let [Stmt::Expr(update, Some(_)), _] = loop_expr.body.stmts.as_mut_slice() else {
         return Err(validation("changed varint loop updates"));
     };
+    normalize_varint_update(update, syn::parse_quote!(bytes[index]))?;
+    callable_source::project_with_imports(package, package.function_signature(row).map_err(validation)?,
+        &block.to_token_stream().to_string(), &Default::default())
+}
+
+/// Expand the fixed local OR assignment while retaining its count expression.
+fn normalize_varint_update(update: &mut syn::Expr, payload: syn::Expr) -> Result<()> {
+    use quote::quote;
+    use syn::{BinOp, Expr};
+
     let Expr::Binary(assign) = update else { return Err(validation("missing varint OR update")) };
     let Expr::Binary(shift) = assign.right.as_ref() else { return Err(validation("missing varint shift")) };
     if !assign.attrs.is_empty() || !shift.attrs.is_empty()
         || !matches!(assign.op, BinOp::BitOrAssign(_)) || !matches!(shift.op, BinOp::Shl(_))
         || assign.left.to_token_stream().to_string() != quote!(value).to_string()
-        || shift.left.to_token_stream().to_string() != quote!(((bytes[index] & 127) as U64)).to_string()
+        || shift.left.to_token_stream().to_string() != quote!(((#payload & 127) as U64)).to_string()
     {
         return Err(validation("changed varint mask, accumulator or shift"));
     }
     let count = &shift.right;
-    *update = syn::parse_quote!(value = value | (((bytes[index] & 127u8) as U64) << (#count as U64)));
-    callable_source::project_with_imports(package, package.function_signature(row).map_err(validation)?,
-        &block.to_token_stream().to_string(), &Default::default())
+    *update = syn::parse_quote!(value = value | (((#payload & 127u8) as U64) << (#count as U64)));
+    Ok(())
 }
 
 /// Keep the payload mask, the dynamic count and both ordered updates

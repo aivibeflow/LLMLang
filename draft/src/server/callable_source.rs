@@ -2660,6 +2660,14 @@ impl Lower<'_> {
             }
         }
         let (right, right_type) = self.expr(&binary.right)?;
+        let (right, right_type) = if self.bootstrap_comparison
+            && left_type == BodyType::Scalar(ScalarType::U8)
+            && matches!(binary.op, BinOp::BitAnd(_))
+        {
+            adapt_integer_literal(right, right_type, &left_type)
+        } else {
+            (right, right_type)
+        };
         if self.bootstrap_comparison && matches!(left_type, BodyType::Scalar(ScalarType::Usize | ScalarType::U64))
             && matches!(binary.op, BinOp::Shl(_) | BinOp::Shr(_)) && binary.attrs.is_empty()
         {

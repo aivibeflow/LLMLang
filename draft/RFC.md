@@ -2455,6 +2455,17 @@ the restriction to a single payload bit in the tenth byte. The
 comparison checks the complete emitted loop and its eleven direct caller
 obligations. Unified admission of the dynamic shift remains open.
 
+The historical wire field validator compares the initial cursor before
+indexing the input and checks the extended tag before advancing past it.
+The varint loop checks the remaining input and shift position before
+each byte, checks the tenth payload byte before shifting, and rejects a
+redundant zero terminal byte. On a valid terminator it exits before
+incrementing the shift count. For wire type 2 the remaining-input check
+precedes packing the length, cursor and tag. Wire type 0 packs the cursor
+and tag. The complete comparison checks sixteen incoming direct
+obligations. Unified verification still needs evidence for the guarded
+indexing and dynamic shift.
+
 The bootstrap byte comparator selects its loop bound by joining two
 Usize bindings through a value-position conditional. The comparison
 preserves the order of the length test, both arms, and the byte tests

@@ -316,6 +316,16 @@ after multiplication. That conversion leaves the shift result and its
 range requirement intact. The independent encoder reproduces BodyHash.
 The comparison leaves validation of the varint field and the native
 verification of a dynamic shift to separate checks.
+The adjacent [wire field validator](../src/server/bootstrap_lengths.rs)
+compares the complete emitted body under sixteen direct obligations.
+It preserves short-circuit reads, the ordered cursor and accumulator
+updates, the tenth-byte check, rejection of overlong encodings, and
+the separate length-delimited and scalar exits. The shift count retains
+its lossless Usize-to-U64 conversion and the terminal byte breaks before
+the stride increment. The comparison also preserves the remaining-input
+guard and both packed results. The independent encoder pins the full
+BodyHash. Unified verification still needs separate evidence for the
+dynamic shift and the guarded reads.
 The [compiler row projector](../src/server/bootstrap_projector_equivalence.rs)
 reverses the historical emitter's call adaptations for its eight exact
 direct calls and its two stdlib vector bindings. The historical and
