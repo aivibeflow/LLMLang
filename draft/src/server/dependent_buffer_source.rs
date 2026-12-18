@@ -9,6 +9,7 @@ use llmlang_spg::{
     canonical_ast::{
         decode_body, encode_body,
         dependent_call::{self, BooleanOperand, BranchCondition, CallSite, ExtentAccess, ExtentObligation},
+        dependent_call::reachability,
         AstEnvelope, BodyType, Expression, PackageCall, PackageCallSignature,
         ScalarBody, Statement, AST_ENCODING_VERSION,
     },
@@ -78,7 +79,21 @@ pub(super) fn project_forwarding<'a>(
                 return Err(validation("dependent call obligations differ between source and decoded body"));
             }
             let body_hash = decoded.body.body_hash().map_err(validation)?;
-            Some(ComparisonBody { body_hash, ast: decoded, call_sites })
+            let path_checks = call_sites.iter().enumerate().map(|(call_site, site)| {
+                let scope = reachability::Scope {
+                    caller_package: origin.caller_package,
+                    body_hash: &body_hash,
+                    function_signature_hash: &origin.function_signature_hash,
+                    provided_contract_hash: origin.provided_contract_hash,
+                    arch: origin.arch,
+                    os: origin.os,
+                    call_site,
+                };
+                let evidence = reachability::construct(scope, &site.path_conditions)?;
+                reachability::check(scope, &site.path_conditions, &evidence)?;
+                Ok(evidence)
+            }).collect::<llmlang_spg::Result<Vec<_>>>().map_err(validation)?;
+            Some(ComparisonBody { body_hash, ast: decoded, call_sites, path_checks })
         }
         _ => None,
     };
@@ -112,6 +127,7 @@ struct ComparisonBody {
     body_hash: String,
     ast: AstEnvelope,
     call_sites: Vec<CallSite>,
+    path_checks: Vec<reachability::Evidence>,
 }
 
 /// Typed source projection for diagnostics. Positions refer to the caller

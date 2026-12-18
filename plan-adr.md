@@ -2510,6 +2510,17 @@ and a contradictory path. Replacing a parameter guard with a literal
 changes the decoded conditions even when both required prototypes stay
 the same. The derived conditions remain pending proof.
 
+The comparison now attaches a checked Boolean reachability witness to
+each decoded call site. A separate checker replays a complete assignment,
+a contradictory literal or two guards that disagree on one parameter.
+The query identity binds the BodyHash, ordered guards, call ordinal,
+caller package, signature, contract and target. The bounded independent
+oracle enumerates both Boolean inputs for all guard sequences of length
+zero through three. Negative controls cover altered scopes, stale guard
+order, incomplete assignments, invalid contradiction indices, unknown
+witness fields and excess guards. This check covers the positive
+Boolean conjunction. Memory and provider obligations remain open.
+
 The remaining steps include deriving the same call sites from the resolved
 SPG in the typed Verification IR, borrow lifetimes and extent evidence,
 verified outcome and frame composition, native lowering, and cold

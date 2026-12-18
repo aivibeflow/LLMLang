@@ -1272,6 +1272,35 @@ the authored calls before reporting provider selection. The decoder,
 resolved prototype reader and typed traversal supply this correspondence
 check. The derived obligations remain pending proof.
 
+**Boolean guard evidence.** The diagnostic records one checked
+`canonical_candidate.path_checks` entry per decoded call site in the
+same order. The query asks whether the positive conjunction of the
+site's guards is satisfiable for arbitrary values of the referenced
+Boolean entry parameters. An assignment demonstrates satisfiability
+within this fragment. A literal whose value differs from its required
+value, or two opposite requirements for the same parameter, demonstrates
+unsatisfiability. The local checker replays either witness against the
+exact guarded site. The trust boundary is the typed decoder, guard
+extraction, canonical encoding and local checker. This diagnostic
+records no proof of memory access, outcomes or caller contract
+refinement. Both branches still pass the static and dependency checks.
+
+Each entry contains `query_hash` and `witness`. Compute the lowercase
+SHA-256 query digest over the domain
+`llmlang-dependent-path-satisfiability/v1`, a NUL and the canonical JSON
+tuple `[scope, path_conditions]`. Scope is a closed object with
+`caller_package`, `body_hash`, `function_signature_hash`,
+`provided_contract_hash`, `arch`, `os` and zero-based `call_site`.
+The three hash fields are exact digests; the contract hash identifies the
+subject without supplying a premise. The profile admits at most 128
+guards. Unsupported input or invalid evidence leaves the check unresolved.
+
+| Witness `kind` | Required fields and constraints |
+| --- | --- |
+| `satisfying_assignment` | `assignments`, an array of `{parameter, value}` objects with one Boolean value per referenced parameter, strictly ordered by zero-based index. Every guard evaluates to its expected value. |
+| `contradictory_literal` | `guard`, the zero-based position of a literal guard whose value differs from its expected value. |
+| `contradictory_parameter` | `first_guard` and `second_guard`, zero-based positions in strictly increasing order. Both refer to the same Boolean parameter and require opposite values. |
+
 **Forwarded transfer premises.** The authoring diagnostic projects an
 already checked historical ABI premise into the caller's parameter space
 for each returning call. The selected provider must have the exact

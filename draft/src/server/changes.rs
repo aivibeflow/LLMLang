@@ -3686,7 +3686,20 @@ mod tests {
         let tree = &nested["dependent_buffer_forwarding"]["transfer"];
         let leaves = [&tree["then_transfer"]["then_transfer"], &tree["then_transfer"]["else_transfer"], &tree["else_transfer"]];
         let canonical_sites = nested["dependent_buffer_forwarding"]["canonical_candidate"]["call_sites"].as_array().unwrap();
+        let path_checks = nested["dependent_buffer_forwarding"]["canonical_candidate"]["path_checks"].as_array().unwrap();
         assert_eq!(canonical_sites.len(), 3);
+        assert_eq!(path_checks.len(), 3);
+        assert_eq!(path_checks[0]["witness"], json!({
+            "kind":"satisfying_assignment", "assignments":[{"parameter":4,"value":true}],
+        }));
+        assert_eq!(path_checks[1]["witness"], json!({
+            "kind":"contradictory_parameter", "first_guard":0, "second_guard":1,
+        }));
+        assert_eq!(path_checks[2]["witness"], json!({
+            "kind":"satisfying_assignment", "assignments":[{"parameter":4,"value":false}],
+        }));
+        let query_ids: BTreeSet<_> = path_checks.iter().map(|evidence| evidence["query_hash"].as_str().unwrap()).collect();
+        assert_eq!(query_ids.len(), 3);
         for (site, (leaf, expected)) in canonical_sites.iter().zip(leaves.iter().zip([&[true, true][..], &[true, false], &[false]])) {
             let path: Vec<_> = expected.iter().map(|truth| json!({"condition":{"parameter":4},"expected":truth})).collect();
             assert_eq!(site["path_conditions"], json!(path));

@@ -1927,6 +1927,18 @@ diagnostic checks all these fields against the source projection, even
 on a path whose guards are contradictory. The obligations remain pending
 proof.
 
+The comparison also records one checked guard witness per call site.
+The solver-independent query is the positive conjunction of the
+site's ordered guards over unconstrained Boolean entry parameters.
+A satisfying witness gives each referenced parameter one value in
+index order. A contradiction names either a literal that differs
+from its expected value or two guards requiring opposite values of the
+same parameter. The checker replays the witness and binds it to the
+exact caller package, BodyHash, signature, provided contract, target
+and call-site ordinal. The checked profile covers up to 128 guards.
+The provided contract contributes no premise to the guard query.
+Extent, outcome and frame evidence still require separate checking.
+
 For checked historical ABI facts, an authoring diagnostic can substitute
 the selected provider's result domain and successful-read frame at the
 caller. It records the provider's VersionHash and declared import pins.

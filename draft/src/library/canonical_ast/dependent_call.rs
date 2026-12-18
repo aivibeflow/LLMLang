@@ -8,6 +8,8 @@ use crate::{check_forwarded_byte_buffers, invalid, ByteBufferAccess, DependentBy
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+pub mod reachability;
+
 /// A Boolean input expression in the dependent-call verification fragment.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
