@@ -736,6 +736,8 @@ The [balanced recursion pilot](research/formal-verification/RT-34/RT-34-MERGE-RE
 
 ### 7.1 Performance and scalability
 
+- [Four-language T04 build comparison](research/language-design/RT-01/RT-01-MATCHED-SCALAR-BUILDS.md) checks 26,887,056 native ABI calls across LLMLang, Rust, C++ and Go for two rate configurations. It retains per-phase build cost, artifact sizes and call-loop timings. Project migrations and incremental builds remain open.
+
 - The first graph-shaped Rust workload compares glibc and jemalloc on one pinned configuration. [Allocator benchmark](research/runtime-and-systems/RT-25/RT-25-DEPENDENCY-GRAPH-ALLOCATOR-BENCHMARK.md)
 - Cross-check existing results against RT-01 workload coverage and RT-25 acceptance gates; the bounded comparison does not select an allocator. [Workload-fit recheck (2026-11-24)](research/runtime-and-systems/RT-25/RT-25-WORKLOAD-FIT-RECHECK-2026-11-24.md)
 ### 7.2 Libraries, packages, templates, and artifact ecosystem

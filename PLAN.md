@@ -663,7 +663,7 @@ Follow the [autonomous research procedure](#autonomous-research) using pinned pr
 
 ## 7.1 Performance and scalability
 
-- [ ] Derive matched build, edit and migration tasks from [RT-01 workloads](research/language-design/RT-01/RT-01-REFERENCE-WORKLOADS.md) and available project histories. State why each project fits. Compare LLMLang with Rust, Go and C++ under the same behavior checks. Record unsupported comparisons.
+- [ ] Derive matched build, edit and migration tasks from [RT-01 workloads](research/language-design/RT-01/RT-01-REFERENCE-WORKLOADS.md) and available project histories. State why each project fits. Compare LLMLang with Rust, Go and C++ under the same behavior checks. Record unsupported comparisons. The [four-language T04 build comparison](research/language-design/RT-01/RT-01-MATCHED-SCALAR-BUILDS.md) covers the scalar provider workload and a controlled rate change. Actual project migration remains open.
 - [ ] Extend the [scalability measurements](research/research-management/SCALABILITY-METRICS-2026-11-25.md) to package operations, cold and warm caches and concurrent Toolchain requests. Control the workload and run order. Record hardware, limits, repetitions, peak memory, throughput, latency distributions and uncertainty. Separate generated scale tests from project measurements.
 - [ ] Compare [allocator candidates](research/runtime-and-systems/RT-25/RT-25-WORKLOAD-FIT-RECHECK-2026-11-24.md) by target and link mode. Check allocation and release across component boundaries before comparing performance. Recommend integration options for the measured workloads and identify results that would change the ranking.
 
