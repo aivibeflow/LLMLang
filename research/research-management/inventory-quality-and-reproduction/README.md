@@ -7,6 +7,10 @@
 | How are research artifacts inventoried and audited? | [RT-00 — Research coordination and audits](../RT-00/) |
 | What does a reproducible result or a reviewed claim require? | [Quality review protocol](../QUALITY-REVIEW-PROTOCOL.md) |
 
+## Current reconciliation
+
+- [Pinned corpus reconciliation](../RT-00/RT-00-CORPUS-RECONCILIATION-2026-12-18.md) · inventory, navigation, translation and source checks for PLAN §0.1.
+
 ## Related evidence and topics
 
 - [Quality-audit artifacts](../../quality-audit/)

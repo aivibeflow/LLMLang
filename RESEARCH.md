@@ -20,6 +20,8 @@ The register is textual because its primary purpose is to locate evidence by wor
 
 ### 0.1 Reconcile the research corpus
 
+**Current pinned reconciliation (2026-12-18):** The [corpus audit](research/research-management/RT-00/RT-00-CORPUS-RECONCILIATION-2026-12-18.md) inventories 4,266 files at `9176a014`, restores three historical source citations and indexes the thread-publication study. The study records a scoped translation gap, external retrieval results and snapshot identity. Semantic relationship coverage remains partial.
+
 - Enumerate every tracked file under `research/` from the recursive Git tree; record its path, Git blob SHA, byte size, coarse artifact category, and path-based research-item traceability in [the corpus inventory snapshot](research/research-management/RESEARCH-CORPUS-INVENTORY-2026-11-20.json).
 - Perform first-pass content/heading/reference triage of all 36 previously low-confidence root-level entries; add explicit RT/Stage 0 mappings, candidate plan-stage metadata, and review basis in the inventory and [semantic traceability report](research/research-management/RESEARCH-CORPUS-SEMANTIC-TRACEABILITY-2026-11-20.md). This is triage, not full claim-level validation.
 - Map 63 Scenario reports from explicit links/ranges in `RESEARCH-TAXONOMY.md`.
