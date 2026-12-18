@@ -707,7 +707,7 @@ If a live comparison cannot run, exercise its scoring, failure attribution and a
 
 - [ ] Evaluate contract authors and auditors separately on [existing projects](agent-test-tasks/CONTRACT-ONLY.md).
   Keep implementations frozen. Measure coverage of independently reconstructed and checked rules,
-  false alarms, missed defects and accurate identification of faulty bodies.
+  false alarms, missed defects and accurate identification of faulty bodies. The [contract-only preflight](research/language-design/RT-01/RT-01-CONTRACT-STUDY-HARNESS.md) qualifies all fourteen workspace roles and separately checks the exhaustive pricing author and auditor controls. Live author and auditor trials remain open.
 - [ ] Calibrate the [69 assignments](agent-test-tasks/examples/README.md#workload-map)
   on disjoint development cases. Prepare [10–20 sealed variants per task](agent-test-tasks/VARIANTS.md),
   review starter projects and independently test reference solutions and negative controls.
@@ -720,7 +720,7 @@ If a live comparison cannot run, exercise its scoring, failure attribution and a
   Evaluate authored contracts against business rules, capture the first complete
   implementation before feedback and report detection, escapes, unknowns, repair
   costs, regressions and mutation scores. Replicate the [T04 control](agent-test-tasks/T04-MUTATIONS.md)
-  via the real verifier before claiming automated detection. The [native T04 qualification](research/language-design/RT-01/RT-01-T04-NATIVE-QUALIFICATION.md) detects both seeded defects with exact helper contracts and reproduces the native enumeration. The broader A–F contract authoring comparison remains open.
+  via the real verifier before claiming automated detection. The [native T04 qualification](research/language-design/RT-01/RT-01-T04-NATIVE-QUALIFICATION.md) detects both seeded defects with exact helper contracts and reproduces the native enumeration. The [A–F accounting rehearsal](research/language-design/RT-01/RT-01-CONTRACT-STUDY-HARNESS.md) checks synthetic trial accounting against the pinned native controls. Live contract authoring comparisons remain open.
 
 **Estimated research complexity:** **10/10** — controlled comparisons of correctness, repair effort, cost and performance.
 
