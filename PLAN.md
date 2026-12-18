@@ -682,8 +682,8 @@ Follow the [autonomous research procedure](#autonomous-research) using pinned pr
 
 ## 7.3 Parallel development and collaboration
 
-- [ ] Assign separate author, reviewer and publisher roles to isolated clients. Replay concurrent changes, conflicts, review, rejection, publication to a local repository and recovery after interruption. Compare final snapshots and recorded actions against the expected history.
-- [ ] Rehearse upstream submission and migration locally. Measure detected conflicts, lost edits and recovery steps. Reserve claims about real team effectiveness for observations of actual participants.
+- [x] Assign separate author, reviewer and publisher roles to isolated clients. Replay concurrent changes, conflicts, review, rejection, publication to a local repository and recovery after interruption. Compare final snapshots and recorded actions against the expected history. [Isolated local collaboration replay](research/toolchain-and-collaboration/RT-24/RT-24-ISOLATED-COLLABORATION-REPLAY.md).
+- [x] Rehearse upstream submission and migration locally. Measure detected conflicts, lost edits and recovery steps. Reserve claims about real team effectiveness for observations of actual participants. [Isolated local collaboration replay](research/toolchain-and-collaboration/RT-24/RT-24-ISOLATED-COLLABORATION-REPLAY.md).
 
 ## 7.4 Security, trust, and reproducibility
 

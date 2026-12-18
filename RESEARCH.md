@@ -761,6 +761,8 @@ The [balanced recursion pilot](research/formal-verification/RT-34/RT-34-MERGE-RE
 **Status:** researched in `research/LIBRARIES-AND-TEMPLATES.md`, `research/GLOBAL-SEMANTIC-ARTIFACT-STORE.md`, and `research/PACKAGE-SYSTEM.md`; package/index/provider design is proposed but not accepted, and operational policy, benchmarks, and trust implementation remain open.
 ### 7.3 Parallel development and collaboration
 
+- The [isolated Git collaboration replay](research/toolchain-and-collaboration/RT-24/RT-24-ISOLATED-COLLABORATION-REPLAY.md) checks three native local histories across independent author, reviewer and publisher clones. It detects a semantic capacity conflict and a native text conflict, rejects stale approvals, recovers the exact head after interruption and verifies all three final clones.
+
 **Existing evidence:** requirement evolution and semantic impact scenarios 18–19; Git semantic merge research.
 ### 7.4 Security, trust, and reproducibility
 
