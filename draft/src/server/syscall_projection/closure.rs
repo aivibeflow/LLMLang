@@ -367,13 +367,19 @@ pub(super) fn replay(
             assert_eq!(failure["assumptions"], json!([]));
         }
         assert!(pending.is_empty());
+        // The comparison retains historical prototypes. Unified record
+        // admission rejects those dependent extents before it checks the
+        // bodies. Restamping the prototypes cannot remove the catalog gate.
         let error = publication::check_import(&server, &program).unwrap_err();
         assert!(
-            error
-                .message
-                .contains("syscall adapter requires an approved unified ADR-059 catalog"),
+            error.message.contains("dependent byte buffer length requires one USize parameter"),
             "{error}"
         );
+        for function in functions.values() {
+            let error = llmlang_spg::canonical_ast::syscall_adapter::check_admission(&function.canonical_body)
+                .unwrap_err();
+            assert!(error.to_string().contains("syscall adapter requires an approved unified ADR-059 catalog"), "{error}");
+        }
         assert!(publication::verification_members(
             &server,
             &program,
