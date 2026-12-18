@@ -638,6 +638,7 @@ The [balanced recursion pilot](research/formal-verification/RT-34/RT-34-MERGE-RE
 **Research output (2026-11-21)** · Across 1,260 orderings of nested task events, a transitive join matches the lifetime oracle. Publishing after direct task bodies leaves live loans in 198 schedules. [RT-10 structured scope join](research/runtime-and-systems/RT-10/RT-10-STRUCTURED-SCOPE-JOIN.md)
 ### 5.3 POSIX architecture and conformance
 
+- Compare the real LLMLang copy package with independently linked glibc and musl references across 66 observations. The routes agree on exact output, creation, alias and missing-path cases, and distinguish retained progress with EFBIG from signal termination. [LLMLang POSIX copy](research/runtime-and-systems/RT-10/RT-10-LLMLANG-POSIX-COPY-COMPARISON.md)
 - A blocking pipe probe distinguishes returned EINTR from a handled signal followed by a restarted read. [POSIX read interruption](research/runtime-and-systems/RT-10/RT-10-POSIX-READ-INTERRUPTION.md)
 
 **Existing evidence:** `research/POSIX-RUNTIME-ARCHITECTURE.md`; related open questions LL-013–LL-019 in [open design questions](PLAN.md#open-design-questions).
@@ -2310,6 +2311,7 @@ The entries below incorporate the completed work recorded on the main branch thr
 - Define vendor-pinned candidate manifests for STM32F103, STM32F407 and ESP32-WROOM-32E. Fourteen pinned source files and five compiled objects check the selected startup, layout, clock and ABI boundaries, including Cortex-M4 hard versus softfp and Xtensa windowed versus call0. Physical board inspection and pilot execution remain separately scoped. [MCU manifests](research/runtime-and-systems/RT-37/RT-37-MCU-TARGET-MANIFESTS-2026-11-25.md)
 
 - Build a common static GPIO, timer and UART pilot with STM32F103/F407 vendor LL/CMSIS and ESP32 ESP-IDF/FreeRTOS. All three emulated ports match the independent six-record C trace. STM32 link controls reject missing and foreign archive members, and ESP-IDF refuses output on GPIO34. Physical timing, deployment and board traces remain separately scoped. [Cross-MCU pilot](research/runtime-and-systems/RT-37/RT-37-CROSS-MCU-GPIO-TIMER-UART-2026-11-25.md)
+- Rebuild and boot eight generic Cortex-M3 images and both STM32 vendor pilots. Three receipts match the archives byte for byte. Recheck the retained ESP32 trace separately. [Hosted MCU recheck](research/runtime-and-systems/RT-37/RT-37-CROSS-MCU-GPIO-TIMER-UART-2026-11-25.md#hosted-replay-of-the-generic-and-stm32-pilots)
 
 - Compare single- and dual-core ESP32 scheduler modes and independent ESP32-C3 RV32 lowering. Three ESP-IDF/QEMU profiles distinguish split atomic updates from critical-section increments. Two SDK-independent arithmetic artifacts have no runtime imports, and optional Wi-Fi selects 70 members across five exact vendor archives. Bootable bare metal, physical radio and timing remain separately scoped. [ESP32 scheduling and radio](research/runtime-and-systems/RT-37/RT-37-ESP32-SCHEDULING-AND-RADIO-2026-11-25.md)
 

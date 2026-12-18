@@ -34,6 +34,7 @@ This direction groups related research studies without changing their RT identif
 - [RT-37 cross-MCU pilot](RT-37/RT-37-CROSS-MCU-GPIO-TIMER-UART-2026-11-25.md) checks separate STM32 and ESP32 firmware paths against one independent C trace.
 - [RT-37 MCU target manifests](RT-37/RT-37-MCU-TARGET-MANIFESTS-2026-11-25.md) pins STM32F103, STM32F407 and ESP32 research profiles and checks their ABI objects.
 - [RT-26 task-switch accounting](RT-26/RT-26-TASK-SWITCH-ACCOUNTING-2026-11-25.md) separates runtime dispatch and suspension from logical owner and kernel switches.
+- [RT-37 hosted MCU replay](RT-37/RT-37-CROSS-MCU-GPIO-TIMER-UART-2026-11-25.md#hosted-replay-of-the-generic-and-stm32-pilots) replays generic QEMU and both STM32 Renode targets and keeps ESP32 archive scope separate.
 - [RT-37 Cortex-M3 NVIC pending clear](RT-37/RT-37-CORTEX-M3-NVIC-PENDING-CLEAR-2026-11-25.md) checks exact write-one-to-clear and read-modify-write effects.
 - [RT-37 Cortex-M3 nested exception stack](RT-37/RT-37-CORTEX-M3-NESTED-EXCEPTION-STACK-2026-11-25.md) compares priority, masking and observed frame displacement.
 - [RT-37 Cortex-M3 startup RAM retention](RT-37/RT-37-CORTEX-M3-STARTUP-RETENTION-2026-11-25.md) checks exact copy and clear intervals during software re-entry.
@@ -42,6 +43,7 @@ This direction groups related research studies without changing their RT identif
 - [RT-10 libc error carriers](RT-10/RT-10-LIBC-ERROR-CARRIERS-2026-11-25.md) compares return-carried errors and scoped errno capture.
 - [RT-10 Linux syscall architectures](RT-10/RT-10-LINUX-SYSCALL-ARCHITECTURES-2026-11-25.md) compares freestanding adapters on native x86-64 and emulated AArch64.
 - [RT-10 POSIX startup and file I/O slice](RT-10/RT-10-POSIX-STARTUP-IO-SLICE-2026-11-25.md) composes process startup, typed errors and regular-file progress.
+- [RT-10 LLMLang POSIX copy](RT-10/RT-10-LLMLANG-POSIX-COPY-COMPARISON.md) compares the actual native copy artifact with two POSIX libc references.
 - [RT-10 POSIX profile evidence](RT-10/RT-10-POSIX-PROFILE-EVIDENCE-2026-11-25.md) checks exact scope, availability and runtime claim coverage.
 - [RT-10 libc and syscall cancellation](RT-10/RT-10-LIBC-SYSCALL-CANCELLATION-2026-11-25.md) distinguishes a cancelled join from byte settlement.
 - [RT-10 typed readv progress](RT-10/RT-10-POSIX-READV-TYPED-PROGRESS-2026-11-25.md) distinguishes zero requests, EOF, would-block and vector continuation.
