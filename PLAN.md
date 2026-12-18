@@ -379,7 +379,7 @@ Compare candidate SPG object envelopes and rules for rebuilding derived stores f
 
 [ADR-024](draft/adr/024-package-directory-and-protobuf-dumps.md) selects package directories with separately indexed, independently compressed Protobuf records and LZ4 as the initial codec.
 
-- [ ] Document the versioned wire schema, record framing, index encoding, canonical profile and file partitioning for each candidate. Distinguish the existing codecs from the proposed rollout of `index-v1`. Validate reconstruction, deterministic export, and independent range reads against the SPG identity and lineage model. [ADR-024](draft/adr/024-package-directory-and-protobuf-dumps.md) and [ADR-030](draft/adr/030-per-table-package-dumps.md) define the repository profile. Report which versions pass each check and which policy questions remain.
+- [x] Document the versioned wire schema, record framing, index encoding, canonical profile and file partitioning for each candidate. Distinguish the existing codecs from the proposed rollout of `index-v1`. Validate reconstruction, deterministic export, and independent range reads against the SPG identity and lineage model. [ADR-024](draft/adr/024-package-directory-and-protobuf-dumps.md) and [ADR-030](draft/adr/030-per-table-package-dumps.md) define the repository profile. Report which versions pass each check and which policy questions remain. The [repository range replay](research/toolchain-and-collaboration/RT-27/RT-27-REPOSITORY-RANGE-READS.md) checks 229 real v15–v17 frames and compares independent candidate encoders and positional reads. Production profile registration, migration publication and Git delta costs for the new index remain open.
 
 ## 4.4 Git integration workflow
 

@@ -29,6 +29,7 @@ This direction groups related research studies without changing their RT identif
 
 ## Recent bounded rechecks
 
+- [RT-27 repository range reads](RT-27/RT-27-REPOSITORY-RANGE-READS.md) reproduces deployed v15–v17 records, candidates for fixed-width addressing and bounded warm lookup costs.
 - [RT-27 SPG dump format comparison](RT-27/RT-27-DUMP-FORMAT-COMPARISON.md) compares six record formats in one indexed Git container. The [LZ4 recheck](RT-27/RT-27-DUMP-FORMAT-LZ4.md) repeats the comparison with independent compression per record.
 - [RT-24 profile-bound Git paths](RT-24/RT-24-PROFILE-BOUND-GIT-PATHS-2026-11-25.md) separates exact native checkout evidence on two Linux filesystems from four declared name-projection models.
 - [RT-24 repository lifecycle benchmark](RT-24/RT-24-REPOSITORY-LIFECYCLE-COST-2026-11-25.md) records native merge, import, export, incremental writes and cache rebuild with the same exact graphs.
