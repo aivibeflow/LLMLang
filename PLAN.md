@@ -70,17 +70,18 @@ The last column describes what goes into synthesis. Use the detailed tests in ea
 
 **Estimated research complexity:** **2/10** — repository-wide inventory, duplicate/orphan audit, traceability, and reproducibility checks.
 
+The [plan-baseline inventory and provenance report](research/research-management/RT-00/RT-00-CURRENT-PLAN-BASELINE.md) pins the exact corpus, records the current Scenario 16 search, and rechecks the historical publication cohort. Its remaining evidence limits apply to the criteria below.
+
 - [ ] Rebuild the inventory from a pinned Git tree. Check duplicate and superseded material, missing links, contradictions, translation parity, external URLs and upstream snapshot completeness. Identify the revision and the claims affected by each discrepancy or inaccessible source.
-- [ ] Follow the [Scenario 16 crosswalk](research/research-management/RT-00/RT-00-A-SCENARIO-CROSSWALK-RECONCILIATION-2026-11-23.md) through available history, references and archives. Record the search scope and any authoritative match. If none establishes the intended subject, preserve the gap and report it as unknown.
 - [ ] Audit the [eight historical runs](research/quality-audit/2026-11-23-publication-provenance.json) and other missing provenance. Separate publication snapshots, original execution records and fresh reruns. Assign each rerun a new identity and mark missing original-run evidence explicitly.
 
 ### 0.2 Establish research quality and decision rules
 
 **Estimated research complexity:** **3/10** — mostly methodological analysis and consistency checks.
 
+The [24-document queue review](research/research-management/RT-00/RT-00-DOCUMENT-QUEUE-REVIEW.md), [eight-claim handoff review](research/research-management/RT-00/RT-00-HANDOFF-CLAIM-REVIEW.md), and [representative baseline replays](research/research-management/RT-00/RT-00-PLAN-BASELINE-REPLAYS.md) supply current evidence for this stage. The full material claim map remains open.
+
 - [ ] Map each material claim in the pinned corpus to its source, evidence class, reproduction result, limits, falsifiers and affected decisions. Include reports without structural warnings. Check that the source actually supports the claim and that proposed designs remain distinct from accepted decisions.
-- [ ] Review the [24-document queue](research/quality-audit/2026-11-23-root-census-observations.json) and [eight-claim handoff](research/quality-audit/2026-11-23-independent-review-handoff.md) as two separate technical audits. Have another agent or an independently implemented check assess the underlying evidence against Q1–Q5 of the [proposed protocol](research/research-management/QUALITY-REVIEW-PROTOCOL.md#5-quality-gates-and-authority). Record per-item findings, disagreements and shared assumptions. Preserve the historical human review fields unchanged.
-- [ ] Replay representative parallel allocator workloads on available targets, RT-32 with Lean 4.36.0, RT-13 with the pinned LLVM tools and RT-19 crash recovery and concurrent publication. Where a persistent implementation is unavailable, exercise failure schedules on the model and identify which implementation claims remain untested.
 - [ ] Compare the proposed evidence labels and review rules against the audit findings. Report false alarms, missed issues and a recommendation on linking proposed specification changes to exact claims. Leave policy adoption separate.
 
 **Exit criteria:** index every research artifact at the audit revision, classify each major claim and publish the two audit records. Link each unresolved question to [open design questions](PLAN.md#open-design-questions) or a research item and document [evidence limits](#external-evidence-and-approval-dependencies).
@@ -105,12 +106,9 @@ Continue validating and revising dependency edges as research produces evidence.
 
 **Estimated research complexity:** **7/10** — Scenarios 15, 17 and 18 cover the core workflow. Test whether a reconstructed explanation preserves the formal model and whether that model preserves the source requirement.
 
-- [ ] Freeze source requirements, clarifications, expected behaviors and seeded errors before reconstruction. Use the [order-confirmation pilot](research/language-design/RT-02/RT-02-CLAUSE-ROUNDTRIP-AND-MUTATION-2026-11-25.md) and another requirement class from the contract corpus. Trace each clause to its source and flag missing or conflicting evidence.
-- [ ] Give the reconstruction runner only the typed model. Keep the original request and independent expected outcomes with the evaluator. Run deterministic reconstruction and compare independent passes, LLM-assisted and hybrid variants where available. Pin the runner, model version and settings for every live run. Record unavailable comparisons separately.
-- [ ] Replay the four views in the [controlled review protocol](research/language-design/RT-02/RT-02-CONTROLLED-REVIEW-PROTOCOL-2026-11-25.md) on identical cases. Predeclare metrics and denominators for the automated comparison separately from the human protocol. Compare which discrepancies are detectable from the prompt, formal clauses, reconstructed text, or text with scenarios and provenance. Use isolated agent trials or deterministic checks of the information in each view. Label those results by method and leave human performance unmeasured.
-- [ ] Test approval binding with synthetic records. Change the semantic revision, evidence, scope, review round or reviewer grant individually and check that stale records cannot authorize a change. Keep source agreement, approval and implementation verification separate.
+The [fixed-packet and CF-006 evidence](research/language-design/RT-02/RT-02-REVIEW-PACKET-AND-WITHDRAWAL-CHECKS.md) covers both deterministic source comparisons, the automated four-view information comparison and the synthetic approval replay. This completes the bounded technical comparison described in the [research register](RESEARCH.md#10-intent-requirements-and-human-validated-formalization-rt-02). Live source-blind drafting and participant outcomes remain unmeasured.
 
-**Exit criteria:** publish a clause-by-clause comparison, detection and miss counts, unsupported cases, distinguishing examples and results of the revision tests. Recommend a reconstruction and review process with evidence for its limits. Document which claims would require actual participant observations.
+**Evidence limits:** the synthetic controls and clause-level comparisons characterize the fixed order and withdrawal inputs, the controlled grammar and the exact review-binding model. The linked report records the workflow recommendation and its evidence limits.
 
 ## 1.1 Semantic Program Graph and program representation
 

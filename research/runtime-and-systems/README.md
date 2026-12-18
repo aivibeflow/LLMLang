@@ -66,6 +66,7 @@ This direction groups related research studies without changing their RT identif
 ## Dedicated research artifacts
 
 - [PROTOTYPES](PROTOTYPES/)
+- [Thread publication and join model](pthread-publication/) checks single-claim handle ownership and exit-before-return in a bounded model.
 
 ## Cross-direction evidence
 

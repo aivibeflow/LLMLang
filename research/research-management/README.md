@@ -35,6 +35,10 @@ This direction groups related research studies without changing their RT identif
 
 ## Audits and evidence maps
 
+- [Exact plan-baseline inventory and archived rechecks](RT-00/RT-00-CURRENT-PLAN-BASELINE.md)
+- [Representative plan-baseline replays](RT-00/RT-00-PLAN-BASELINE-REPLAYS.md)
+- [Technical review of the eight handoff claims](RT-00/RT-00-HANDOFF-CLAIM-REVIEW.md)
+- [Technical pass over the 24-document queue](RT-00/RT-00-DOCUMENT-QUEUE-REVIEW.md)
 - [Draft evidence crosswalk](RT-00/RT-00-C-DRAFT-EVIDENCE-CROSSWALK-2026-11-25.md) — checks the current glossary and accepted architecture decision against their linked RT/Scenario research, and records where the linked work remains proposal-level or bounded.
 - [RT-06 path replay and conditional-call boundary](RT-00/RT-00-C-RT06-PATH-COMPLETENESS-REPLAY-2026-11-25.md)
 - [RT-19/RT-23 recovery evidence and claim lineage](RT-00/RT-00-RT19-RT23-RECOVERY-RELATIONSHIPS-2026-11-25.md)

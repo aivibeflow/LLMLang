@@ -230,10 +230,10 @@ Keep conclusions scoped to the fixtures and assumptions actually checked. A pass
 
 ## Cross-cutting research references
 
-- [Research Taxonomy](research-management/RESEARCH-TAXONOMY.md) — the 26 research areas and their scope.
-- [Research Dependency Map](research-management/RESEARCH-DEPENDENCY-MAP.md) — the 108 directed cross-area dependencies and documented feedback loops.
+- [Research Taxonomy](research-management/RESEARCH-TAXONOMY.md) — the numbered research areas and their scope.
+- [Research Dependency Map](research-management/RESEARCH-DEPENDENCY-MAP.md) — the directed cross-area dependencies and documented feedback loops.
 - [Semantic Dependency Index](semantic-representation/RT-06/SEMANTIC-DEPENDENCY-INDEX.md) — candidate immutable dependency-index model; not a canonical schema.
-- [Draft Glossary](../draft/GLOSSARY.md) — provisional hash and semantic terminology; PLAN.md records the unresolved `ImpHash`/`ImplHash` spelling discrepancy.
+- [Draft Glossary](../draft/GLOSSARY.md) — provisional hash and semantic terminology, including the `ImplHash` spelling used in the plan.
 - [Cross-cutting alignment review](research-management/RESEARCH-CORPUS-CROSS-CUTTING-ALIGNMENT-REVIEW-2026-11-20.md) — historical first-pass count reconciliation, candidate/non-normative status, and terminology boundaries; its 24/94 counts are superseded by the current taxonomy and dependency map.
 - [RT-00 A inventory manifest freshness reconciliation (2026-11-21)](research-management/RT-00/RT-00-A-INVENTORY-MANIFEST-FRESHNESS-RECONCILIATION-2026-11-21.md) — exact recursive path/blob/size audit and qualified file-role reconciliation.
 - [RT-00 B4 corpus duplicate and supersession audit (2026-11-21)](research-management/RT-00/RT-00-B-04-CORPUS-DUPLICATE-AND-SUPERSESSION-AUDIT-2026-11-21.md) — exact-content grouping and scoped semantic duplicate/supersession review.
@@ -250,6 +250,7 @@ Keep conclusions scoped to the fixtures and assumptions actually checked. A pass
 
 ## Corpus inventory and audit
 
+- [Exact plan-baseline inventory and archived rechecks](research-management/RT-00/RT-00-CURRENT-PLAN-BASELINE.md) covers the current pinned tree, provenance and local navigation.
 - [RT-00 B5 complete traceability graph audit (2026-11-21)](research-management/RT-00/RT-00-B-05-COMPLETE-TRACEABILITY-GRAPH-AUDIT-2026-11-21.md) — graph model, unresolved corpus-wide edges, and current-main bounded RT-06/09/13/24/26 claim/evidence chains.
 - [RT-00 A current-main inventory freshness reconciliation (2026-11-23)](research-management/RT-00/RT-00-A-CURRENT-MAIN-INVENTORY-FRESHNESS-RECONCILIATION-2026-11-23.md) — exact comparison against main `5662fab`: 589 baseline artifacts, two missing manifest records, and one stale taxonomy blob; the refreshed PR tree is subject to the inventory-freshness workflow.
 - [Tracked research corpus inventory snapshot (2026-11-20)](research-management/RESEARCH-CORPUS-INVENTORY-2026-11-20.json) — 589 records in the refreshed PR tree, including the manifest-excluded audit report; RT-27's traceability mapping remains provisional pending taxonomy/dependency-map registration.
