@@ -381,7 +381,7 @@ Compare candidate SPG object envelopes and rules for rebuilding derived stores f
 
 ## 4.4 Git integration workflow
 
-- [ ] Replay [RT-24 path histories](research/toolchain-and-collaboration/RT-24/RT-24-PROFILE-BOUND-GIT-PATHS-2026-11-25.md) in disposable repositories. Record Git, OS and filesystem versions, checkout results and conflicts. For unavailable filesystems, evaluate case and Unicode collisions against declared naming rules and supply native replay cases. Report modeled and native observations separately.
+- [x] Replay [RT-24 path histories](research/toolchain-and-collaboration/RT-24/RT-24-PROFILE-BOUND-GIT-PATHS-2026-11-25.md) in disposable repositories. Record Git, OS and filesystem versions, checkout results and conflicts. For unavailable filesystems, evaluate case and Unicode collisions against declared naming rules and supply native replay cases. Report modeled and native observations separately. The [hosted replay and checkout probe](research/toolchain-and-collaboration/RT-24/RT-24-PROFILE-BOUND-GIT-PATHS-2026-11-25.md#hosted-linux-replay-and-target-checkout-probe) complete the bounded Linux replay and supply a native target procedure. APFS and NTFS conformance remain unmeasured.
 
 ### 4.5 End-to-end semantic merge and synchronized commit lifecycle
 
