@@ -714,7 +714,7 @@ If a live comparison cannot run, exercise its scoring, failure attribution and a
   Evaluate authored contracts against business rules, capture the first complete
   implementation before feedback and report detection, escapes, unknowns, repair
   costs, regressions and mutation scores. Replicate the [T04 control](agent-test-tasks/T04-MUTATIONS.md)
-  via the real verifier before claiming automated detection.
+  via the real verifier before claiming automated detection. The [native T04 qualification](research/language-design/RT-01/RT-01-T04-NATIVE-QUALIFICATION.md) detects both seeded defects with exact helper contracts and reproduces the native enumeration. The broader A–F contract authoring comparison remains open.
 
 **Estimated research complexity:** **10/10** — controlled comparisons of correctness, repair effort, cost and performance.
 
