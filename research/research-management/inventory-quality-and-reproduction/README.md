@@ -17,6 +17,7 @@
 - [Eight-claim technical audit](../RT-00/RT-00-HANDOFF-TECHNICAL-AUDIT-2026-12-18.md) · proof, proposal, experimental and provenance boundaries.
 - [Evidence labels and warning limits](../RT-00/RT-00-QUALITY-LABELS-AND-WARNINGS-2026-12-18.md) · false alarms, missed reproduction differences and exact claim transfer.
 - [Bilingual companion parity](../RT-00/RT-00-BILINGUAL-COMPANION-PARITY-2026-12-18.md) · paired proof, feasibility and concept boundaries.
+- [SGLang comparison claim replay](../RT-00/RT-00-SGLANG-COMPARISON-CLAIM-REPLAY-2026-12-18.md) · pinned capabilities, prefix matching and scalar reply control.
 
 ## Related evidence and topics
 
