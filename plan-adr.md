@@ -2479,6 +2479,16 @@ refusal after removing, adding or changing a stored call obligation.
 These rows establish dependency correspondence. The ABI premise remains
 conditional.
 
+The source projection now gives each returning call ordered path
+conditions and an authored-site digest. It binds the source, caller
+package, signature, target, provided contract, declared requirement and
+operand mapping. The nested-branch fixture distinguishes repeated call
+expressions on different paths and checks reachability for both Boolean
+inputs. It retains a contradictory path for static validation and checks
+stable attribution when rerun with the same exact inputs. This is
+source-level evidence. Verification still needs the equivalent path
+conditions derived from the stored resolved SPG.
+
 The remaining steps include deriving the same call sites from the resolved
 SPG in the typed Verification IR, borrow lifetimes and extent evidence,
 verified outcome and frame composition, native lowering, and cold

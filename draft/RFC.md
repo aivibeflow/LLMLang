@@ -1912,9 +1912,15 @@ Linux errors occupy the separate inclusive interval `[-4095, -1]`.
 For a successful read each in-bounds byte at or beyond the result is
 preserved. The frame retains the caller's buffer and count positions
 and applies only to admitted successful results. A checked historical
-provider can supply an explicit assumption for its branch. Unified
-proof checking and publication still require the resolved SPG and
-applicable evidence.
+provider can supply an explicit assumption for its branch. Each call
+records the ordered Boolean tests needed to reach it. The tests identify
+literal or parameter conditions and their required truth values. Both
+arms are checked even when their guards make an arm unreachable.
+The diagnostic identifies the authored site by hashing the exact source
+identity, caller package, signature, contract, target, guards, retained
+requirement, declared provider version and argument-to-parameter map
+with its dependent extents. Unified proof checking and publication still
+require the resolved SPG and applicable evidence.
 
 Compare the historical native and candidate projections by canonical
 bytes and BodyHash. Recompute each ImplHash using its own signature,

@@ -1239,11 +1239,30 @@ For a byte-count wrapper the resulting premise identifies its one
 primitive call. Its buffer must correspond to exactly one forwarded
 loan with the same access, and its count must map to that loan's extent.
 Branches retain their own selected providers and premises.
+The source projection also records a path condition for each call. Each
+ordered entry identifies a Boolean literal or caller parameter and the
+value required to take that arm. All entries must hold to reach the
+call. An empty list means the call is unconditional. The source checker
+type-checks both arms, including a path with conflicting guards.
+Each site has an authored-input identity. Hash the JSON tuple with
+domain `llmlang-dependent-forwarding-site/v1`, followed by the origin,
+path conditions, retained package requirement, declared provider
+VersionHash, operand map and extent obligations. The origin has
+`caller_package`, `source_hash`, `function_signature_hash`,
+`provided_contract_hash`, `arch` and `os` in that order. Identifiers
+are lowercase SHA-256 digests where applicable. Compute `source_hash`
+from the JSON tuple containing domain
+`llmlang-dependent-forwarding-source/v1` and the exact authored source
+string. The diagnostic carries a different identity for corresponding
+sites in different branch paths or changed exact source.
+
 The diagnostic records these fields in the provider selection and
 assumption:
 
 | Field | Type and constraints |
 | --- | --- |
+| `transfer.call_site_hash` | Lowercase SHA-256 digest of the authored call origin, guards, requirement, declared version and dependent operands. |
+| `transfer.path_conditions` | Ordered array of `{condition, expected}` objects. The condition is `{literal: Bool}` or `{parameter: index}` for a zero-based Boolean parameter. The expected value is Boolean. |
 | `provider_selection.provider_imports` | Map from each selected provider import's structural key to its exact VersionHash or `null` when the import carries no pin. The provider's `version_hash` is recorded separately because changing import pins can preserve it. |
 | `provider_selection.contract_match` | Object with `status`, `required_contract_hash` and `public_contract_hash`. The hashes are the retained caller requirement and selected public contract. Status is `EXACT` when the selected interface and both provider contract identities match, or `REFINEMENT_REQUIRED` when they differ. The selected implementation contract remains in `provided_contract_hash`. |
 | `provider_premise.primitive_call` | Object with four exact digest strings: `callee_impl_hash`, `caller_required_contract_hash`, `obligation_hash` and `verification_context_hash`. Each value comes from the matching retained call-compatibility row, scoped to the selected wrapper and its primitive. |
@@ -1255,8 +1274,9 @@ assumption:
 The result domain contains the union of the success and errno intervals.
 The read frame applies only to the success interval, including the empty
 changed prefix at EOF. The assumption keeps its `ASSUMED` status.
-Caller contract refinement, proof over the resolved SPG and publication
-still require separate evidence.
+The site digest binds the source diagnostic. The selected provider
+evidence is recorded at that site. Caller contract refinement, proof
+over the resolved SPG and publication still require separate evidence.
 
 **Wire shape for comparison.** The envelope contains only
 `encoding_version` equal to 1 and `body` with the following required

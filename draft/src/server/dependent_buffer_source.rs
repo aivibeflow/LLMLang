@@ -1,7 +1,7 @@
 //! Call-site checks for direct forwarding of dependent byte-buffer loans.
 
 use super::{
-    changes::pinned_package_requirement,
+    changes::pinned_package_requirement, hash, native::Target,
     syscall_contracts::{ByteCountResult, ByteTransferPremise},
     validation, Package, Program, Result, Server, ServerError,
 };
@@ -20,11 +20,14 @@ use syn::{Block, Expr, Stmt};
 /// change the identity of the incoming buffer or its extent. Passing this
 /// check supplies operand correspondence only. Publication requires proof
 /// of the extent and the callee's outcome and memory effects.
-pub(super) fn project_forwarding(
-    package: &Package,
+pub(super) fn project_forwarding<'a>(
+    package: &mut Package,
     signature: &FunctionSignature,
     source: &str,
-) -> Result<ReturningTransfer> {
+    owner: &'a str,
+    provided: &'a str,
+    (arch, os): Target<'a>,
+) -> Result<ForwardingProjection<'a>> {
     if signature.typed.get("safety").is_some()
         || signature.typed.get("callable_kind").is_some()
         || signature.typed.get("type_parameters").is_some()
@@ -33,13 +36,43 @@ pub(super) fn project_forwarding(
     }
     let caller = signature.dependent_byte_buffers().map_err(validation)?;
     let block: Block = syn::parse_str(source).map_err(validation)?;
-    Forwarding {
+    let origin = ForwardingOrigin {
+        caller_package: owner,
+        source_hash: hash(&("llmlang-dependent-forwarding-source/v1", source))?,
+        function_signature_hash: package.stage_function_signature(&signature.typed).map_err(validation)?,
+        provided_contract_hash: provided,
+        arch,
+        os,
+    };
+    let transfer = Forwarding {
         package,
+        origin: &origin,
         parameters: signature.typed["parameters"].as_array()
             .ok_or_else(|| validation("missing caller parameter list"))?,
         result: &signature.typed["result"],
         caller: &caller,
-    }.project_expression(tail(&block)?)
+    }.project_expression(tail(&block)?, &mut Vec::new())?;
+    Ok(ForwardingProjection { origin, status: "UNPROVED", transfer })
+}
+
+/// Identifies the uncommitted source and its signature, contract and target.
+/// Source identity preserves exact text and has its own hash domain.
+#[derive(Serialize)]
+struct ForwardingOrigin<'a> {
+    caller_package: &'a str,
+    source_hash: String,
+    function_signature_hash: String,
+    provided_contract_hash: &'a str,
+    arch: &'a str,
+    os: &'a str,
+}
+
+#[derive(Serialize)]
+pub(super) struct ForwardingProjection<'a> {
+    #[serde(flatten)]
+    origin: ForwardingOrigin<'a>,
+    status: &'static str,
+    transfer: ReturningTransfer,
 }
 
 /// Typed source projection for diagnostics. Positions refer to the caller
@@ -47,8 +80,10 @@ pub(super) fn project_forwarding(
 /// equivalent projection from the resolved SPG and checks of every premise.
 #[derive(Serialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
-pub(super) enum ReturningTransfer {
+enum ReturningTransfer {
     Call {
+        call_site_hash: String,
+        path_conditions: Vec<BranchCondition>,
         requirement: PackageCall,
         pinned_version_hash: String,
         argument_parameters: Vec<usize>,
@@ -61,11 +96,18 @@ pub(super) enum ReturningTransfer {
     },
 }
 
-#[derive(Serialize)]
+#[derive(Clone, Copy, Serialize)]
 #[serde(rename_all = "snake_case")]
-pub(super) enum BooleanOperand {
+enum BooleanOperand {
     Literal(bool),
     Parameter(usize),
+}
+
+/// A branch is taken when this operand equals the expected Boolean.
+#[derive(Clone, Copy, Serialize)]
+struct BranchCondition {
+    condition: BooleanOperand,
+    expected: bool,
 }
 
 #[derive(Deserialize, Serialize)]
@@ -262,6 +304,7 @@ fn tail(block: &Block) -> Result<&Expr> {
 
 struct Forwarding<'a> {
     package: &'a Package,
+    origin: &'a ForwardingOrigin<'a>,
     parameters: &'a [Value],
     result: &'a Value,
     caller: &'a [DependentByteBuffer],
@@ -277,21 +320,25 @@ impl Forwarding<'_> {
         self.parameters.iter().position(|parameter| parameter["name"].as_str() == Some(name.as_str()))
     }
 
-    fn project_expression(&self, expression: &Expr) -> Result<ReturningTransfer> {
+    fn project_expression(
+        &self, expression: &Expr, path: &mut Vec<BranchCondition>,
+    ) -> Result<ReturningTransfer> {
         match expression {
-            Expr::Call(call) if call.attrs.is_empty() => self.project_call(call),
+            Expr::Call(call) if call.attrs.is_empty() => self.project_call(call, path),
             Expr::Block(block) if block.attrs.is_empty() && block.label.is_none() =>
-                self.project_expression(tail(&block.block)?),
+                self.project_expression(tail(&block.block)?, path),
             Expr::If(branch) if branch.attrs.is_empty() => {
                 let condition = self.boolean_operand(&branch.cond)?;
                 let Some((_, otherwise)) = &branch.else_branch else {
                     return Err(validation("dependent forwarding requires a returning else branch"));
                 };
-                Ok(ReturningTransfer::If {
-                    condition,
-                    then_transfer: Box::new(self.project_expression(tail(&branch.then_branch)?)?),
-                    else_transfer: Box::new(self.project_expression(otherwise)?),
-                })
+                path.push(BranchCondition { condition, expected: true });
+                let then_transfer = Box::new(self.project_expression(tail(&branch.then_branch)?, path)?);
+                path.pop();
+                path.push(BranchCondition { condition, expected: false });
+                let else_transfer = Box::new(self.project_expression(otherwise, path)?);
+                path.pop();
+                Ok(ReturningTransfer::If { condition, then_transfer, else_transfer })
             }
             _ => Err(validation("unsupported dependent byte-buffer forwarding expression")),
         }
@@ -309,7 +356,7 @@ impl Forwarding<'_> {
             .ok_or_else(|| validation("dependent forwarding requires a Boolean literal or parameter condition"))
     }
 
-    fn project_call(&self, call: &syn::ExprCall) -> Result<ReturningTransfer> {
+    fn project_call(&self, call: &syn::ExprCall, path: &[BranchCondition]) -> Result<ReturningTransfer> {
         let Expr::Path(function) = call.func.as_ref() else {
             return Err(validation("dependent forwarding requires a qualified package call"));
         };
@@ -345,7 +392,7 @@ impl Forwarding<'_> {
                 return Err(validation("dependent forwarding requires matching direct argument types"));
             }
         }
-        let extent_obligations = loans.into_iter().map(|loan| ExtentObligation {
+        let extent_obligations: Vec<_> = loans.into_iter().map(|loan| ExtentObligation {
             callee_parameter: loan.parameter,
             callee_extent_parameter: loan.length_parameter,
             buffer_parameter: argument_parameters[loan.parameter],
@@ -355,7 +402,13 @@ impl Forwarding<'_> {
                 ByteBufferAccess::Write => ExtentAccess::ExclusiveWritableRange,
             },
         }).collect();
+        let call_site_hash = hash(&(
+            "llmlang-dependent-forwarding-site/v1", self.origin, path, &reference, &version,
+            &argument_parameters, &extent_obligations,
+        ))?;
         Ok(ReturningTransfer::Call {
+            call_site_hash,
+            path_conditions: path.to_vec(),
             requirement: reference,
             pinned_version_hash: version,
             argument_parameters,

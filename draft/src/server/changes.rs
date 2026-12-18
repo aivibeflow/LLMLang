@@ -1486,6 +1486,7 @@ fn project_unified_byte_transfer(
 /// Project an authored unified function and stage it with its semantic
 /// identity. Supported named bodies also retain their formatted source.
 fn put_unified_function(
+    owner: &str,
     package: &mut Package,
     parsed: &llmlang_spg::FunctionSignature,
     source: &Value,
@@ -1537,17 +1538,13 @@ fn put_unified_function(
                 return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text));
             }
         }
-        let transfer = super::dependent_buffer_source::project_forwarding(package, parsed, source)?;
+        let projection = super::dependent_buffer_source::project_forwarding(
+            package, parsed, source, owner, provided, (arch, os),
+        )?;
         return Err(crate::validation(
             "ordinary dependent byte-buffer calls require checked extent, outcome and frame evidence",
         ).with_verification(json!({
-            "dependent_buffer_forwarding": {
-                "status": "UNPROVED",
-                "arch": arch,
-                "os": os,
-                "provided_contract_hash": provided,
-                "transfer": transfer,
-            }
+            "dependent_buffer_forwarding": projection,
         })));
     }
     if llmlang_spg::named_function_text::vector_clone_parameter(&parsed.typed).is_some() {
@@ -2233,7 +2230,7 @@ fn put(
                     );
                 }
                 return put_unified_function(
-                    package, &parsed, &canonical_body, c_import.is_some(), &provided,
+                    owner, package, &parsed, &canonical_body, c_import.is_some(), &provided,
                     (arch.as_str(), os.as_str()),
                 );
             }
@@ -3619,15 +3616,16 @@ mod tests {
         ).unwrap();
         let report = &report["dependent_buffer_forwarding"];
         assert_eq!(report["status"], "UNPROVED");
+        assert_eq!(report["caller_package"], "test");
         assert_eq!(report["arch"], "x86_64");
         assert_eq!(report["os"], "linux");
         assert_eq!(report["provided_contract_hash"], retained.identities["public"]);
         let transfer = &report["transfer"];
         assert_eq!(transfer["kind"], "if");
         assert_eq!(transfer["condition"], json!({"parameter":4}));
-        for (branch, interface, arguments, callee_extent) in [
-            ("then_transfer", "first", [2, 0, 1], 0),
-            ("else_transfer", "second", [1, 0, 2], 2),
+        for (branch, interface, arguments, callee_extent, expected) in [
+            ("then_transfer", "first", [2, 0, 1], 0, true),
+            ("else_transfer", "second", [1, 0, 2], 2, false),
         ] {
             let call = &transfer[branch];
             let interface_hash = &retained.identities[interface];
@@ -3641,22 +3639,66 @@ mod tests {
                 "function_signature_hash": package.tables["interfaces"][interface_hash]["function_signature_hash"],
             }));
             assert_eq!(call["argument_parameters"], json!(arguments));
+            assert_eq!(call["path_conditions"], json!([{"condition": {"parameter": 4}, "expected": expected}]));
             assert_eq!(call["extent_obligations"], json!([{
                 "callee_parameter":1, "callee_extent_parameter":callee_extent,
                 "buffer_parameter":0, "extent_parameter":2, "requires":"exclusive_writable_range",
             }]));
         }
+        let nested_source = "{ if choose { if choose { org::io::first(size, data, fd) } else { org::io::second(fd, data, size) } } else { org::io::first(size, data, fd) } }";
+        let nested = expect_refusal(package.clone(), nested_source, "checked extent, outcome and frame evidence").unwrap();
+        let tree = &nested["dependent_buffer_forwarding"]["transfer"];
+        let leaves = [&tree["then_transfer"]["then_transfer"], &tree["then_transfer"]["else_transfer"], &tree["else_transfer"]];
+        let ids: BTreeSet<_> = leaves.iter().map(|call| call["call_site_hash"].as_str().unwrap()).collect();
+        assert_eq!(ids.len(), 3);
+        assert_eq!(leaves[0]["requirement"], leaves[2]["requirement"]);
+        assert_eq!(leaves[0]["argument_parameters"], leaves[2]["argument_parameters"]);
+        for choose in [false, true] {
+            let reachable: Vec<_> = leaves.iter().enumerate().filter_map(|(index, call)| {
+                let path = call["path_conditions"].as_array().unwrap();
+                path.iter().all(|guard| {
+                    assert_eq!(guard["condition"], json!({"parameter": 4}));
+                    guard["expected"] == choose
+                }).then_some(index)
+            }).collect();
+            assert_eq!(reachable, [if choose { 0 } else { 2 }]);
+        }
+        let repeated = expect_refusal(package.clone(), nested_source, "checked extent, outcome and frame evidence").unwrap();
+        assert_eq!(nested, repeated);
+        let changed = expect_refusal(package.clone(), &format!("{nested_source}\n"), "checked extent, outcome and frame evidence").unwrap();
+        assert_ne!(nested["dependent_buffer_forwarding"]["source_hash"], changed["dependent_buffer_forwarding"]["source_hash"]);
+        assert_ne!(leaves[2]["call_site_hash"], changed["dependent_buffer_forwarding"]["transfer"]["else_transfer"]["call_site_hash"]);
         let shared_signature = parse_authored_function_signature_with_constants(
             &package.manifest, "(size: USize, data: ReadBuffer<size>, fd: U32) -> I64",
             |_| unreachable!(), |_| unreachable!(),
         ).unwrap();
-        let shared = super::super::dependent_buffer_source::project_forwarding(
-            &package, &shared_signature, "{ org::io::shared(size, data, fd) }",
-        ).unwrap();
-        assert_eq!(serde_json::to_value(shared).unwrap()["extent_obligations"], json!([{
+        let project_shared = |signature: &llmlang_spg::FunctionSignature, owner: &str, contract: &str, scope: native::Target<'_>| {
+            let mut candidate = package.clone();
+            let projection = super::super::dependent_buffer_source::project_forwarding(
+                &mut candidate, signature, "{ org::io::shared(size, data, fd) }",
+                owner, contract, scope,
+            ).unwrap();
+            serde_json::to_value(projection).unwrap()
+        };
+        let contract = &retained.identities["public"];
+        let shared = project_shared(&shared_signature, "test", contract, native::LINUX_X86_64);
+        assert_eq!(shared["transfer"]["path_conditions"], json!([]));
+        assert_eq!(shared["transfer"]["extent_obligations"], json!([{
             "callee_parameter":1, "callee_extent_parameter":0,
             "buffer_parameter":1, "extent_parameter":0, "requires":"initialized_readable_range",
         }]));
+        let extended_signature = parse_authored_function_signature_with_constants(
+            &package.manifest, "(size: USize, data: ReadBuffer<size>, fd: U32, extra: Bool) -> I64",
+            |_| unreachable!(), |_| unreachable!(),
+        ).unwrap();
+        for changed in [
+            project_shared(&shared_signature, "other", contract, native::LINUX_X86_64),
+            project_shared(&shared_signature, "test", &"cd".repeat(32), native::LINUX_X86_64),
+            project_shared(&shared_signature, "test", contract, ("aarch64", "linux")),
+            project_shared(&extended_signature, "test", contract, native::LINUX_X86_64),
+        ] {
+            assert_ne!(shared["transfer"]["call_site_hash"], changed["transfer"]["call_site_hash"]);
+        }
         for (source, diagnostic) in [
             ("{ if true { org::io::first(size, data, fd) } else { org::io::second(fd, data, other) } }",
              "access or length operand differs"),
