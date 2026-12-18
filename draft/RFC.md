@@ -1892,6 +1892,29 @@ verification path must still establish extent, result bounds, and the
 success-prefix frame from admitted operation facts, with the exact
 provider and Linux assumptions recorded.
 
+The synchronous, safe, monomorphic comparison with scalar value
+parameters and a scalar result uses the ordinary canonical envelope
+and the usual `if`, `return` and `package_call` nodes. In a body
+parameter list, `ReadBuffer<N>` or `WriteBuffer<N>` identifies a byte
+borrow whose extent is the USize parameter at zero-based index `N`.
+The index is an unsigned 32-bit integer written as canonical decimal.
+The call signature carries the callee's `dependent_parameters` and
+scalar `result`. Ordered arguments are caller parameter bindings.
+Each path returns a call or branches on a Bool literal or parameter.
+The decoder checks both paths, equal scalar types, corresponding
+extent operands and access modes, and unique use of each exclusive
+borrow in the call. The caller and each callee have at least one buffer.
+
+The diagnostic's `canonical_candidate` contains the version 1
+`ast` and its `body_hash`. The retained interface pins the
+signature and required contract, while the selected provider version
+stays outside BodyHash. After the isolated decoder checks the
+representation, the prototype check re-resolves each call against the
+authorized signature rows and compares the caller and callee types to
+their exact prototypes. Verification also requires the selected provider.
+FUNCTIONS admission requires checked extent, outcome and frame
+evidence for this body form.
+
 For checked historical ABI facts, an authoring diagnostic can substitute
 the selected provider's result domain and successful-read frame at the
 caller. It records the provider's VersionHash and declared import pins.

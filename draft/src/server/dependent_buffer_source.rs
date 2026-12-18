@@ -6,7 +6,10 @@ use super::{
     validation, Package, Program, Result, Server, ServerError,
 };
 use llmlang_spg::{
-    canonical_ast::PackageCall,
+    canonical_ast::{
+        dependent_call, AstEnvelope, BodyType, Expression, PackageCall, PackageCallSignature,
+        ScalarBody, Statement, AST_ENCODING_VERSION,
+    },
     check_forwarded_byte_buffers, resolve_function_signature,
     unified_imports::{from_rows, resolve_qualified_interface, slot_prefixes_interface, Import, ImportType},
     ByteBufferAccess, DependentByteBuffer, FunctionSignature,
@@ -52,7 +55,25 @@ pub(super) fn project_forwarding<'a>(
         result: &signature.typed["result"],
         caller: &caller,
     }.project_expression(tail(&block)?, &mut Vec::new())?;
-    Ok(ForwardingProjection { origin, status: "UNPROVED", transfer })
+    let canonical_candidate = match (dependent_call::prototype(signature).map_err(validation)?, transfer.comparison_statement()?) {
+        (Some(caller), Some(statement)) => {
+            let body = ScalarBody {
+                callable_form: Default::default(),
+                callable_kind: Default::default(),
+                parameters: caller.parameters,
+                result: BodyType::Scalar(caller.result),
+                statements: vec![statement],
+            };
+            dependent_call::check_prototypes(&body, signature, |reference| {
+                super::changes::exact_package_requirement_admission(package)(reference)?;
+                retained_signature(package, reference)
+            }).map_err(validation)?;
+            let body_hash = body.body_hash().map_err(validation)?;
+            Some(ComparisonBody { body_hash, ast: AstEnvelope { encoding_version: AST_ENCODING_VERSION, body } })
+        }
+        _ => None,
+    };
+    Ok(ForwardingProjection { origin, status: "UNPROVED", canonical_candidate, transfer })
 }
 
 /// Identifies the uncommitted source and its signature, contract and target.
@@ -72,7 +93,15 @@ pub(super) struct ForwardingProjection<'a> {
     #[serde(flatten)]
     origin: ForwardingOrigin<'a>,
     status: &'static str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    canonical_candidate: Option<ComparisonBody>,
     transfer: ReturningTransfer,
+}
+
+#[derive(Serialize)]
+struct ComparisonBody {
+    body_hash: String,
+    ast: AstEnvelope,
 }
 
 /// Typed source projection for diagnostics. Positions refer to the caller
@@ -88,12 +117,44 @@ enum ReturningTransfer {
         pinned_version_hash: String,
         argument_parameters: Vec<usize>,
         extent_obligations: Vec<ExtentObligation>,
+        #[serde(skip)]
+        comparison_signature: Option<PackageCallSignature>,
     },
     If {
         condition: BooleanOperand,
         then_transfer: Box<ReturningTransfer>,
         else_transfer: Box<ReturningTransfer>,
     },
+}
+
+impl ReturningTransfer {
+    /// Build the ordinary canonical call tree from the checked projection.
+    /// A prototype outside the comparison subset leaves the diagnostic intact.
+    fn comparison_statement(&self) -> Result<Option<Statement>> {
+        let binding = |slot| u32::try_from(slot).map(|id| Expression::Binding { id })
+            .map_err(|_| validation("dependent call parameter index exceeds u32"));
+        let statement = match self {
+            Self::Call { requirement, argument_parameters, comparison_signature: Some(signature), .. } => {
+                Statement::Return { value: Expression::PackageCall {
+                    reference: requirement.clone(),
+                    signature: signature.clone(),
+                    arguments: argument_parameters.iter().copied().map(binding).collect::<Result<_>>()?,
+                } }
+            }
+            Self::Call { comparison_signature: None, .. } => return Ok(None),
+            Self::If { condition, then_transfer, else_transfer } => {
+                let (Some(then_statement), Some(else_statement)) =
+                    (then_transfer.comparison_statement()?, else_transfer.comparison_statement()?)
+                else { return Ok(None) };
+                let condition = match condition {
+                    BooleanOperand::Literal(value) => Expression::Bool { value: *value },
+                    BooleanOperand::Parameter(slot) => binding(*slot)?,
+                };
+                Statement::If { condition, then_branch: vec![then_statement], else_branch: vec![else_statement] }
+            }
+        };
+        Ok(Some(statement))
+    }
 }
 
 #[derive(Clone, Copy, Serialize)]
@@ -406,6 +467,10 @@ impl Forwarding<'_> {
             "llmlang-dependent-forwarding-site/v1", self.origin, path, &reference, &version,
             &argument_parameters, &extent_obligations,
         ))?;
+        let comparison_signature = dependent_call::prototype(&callee).map_err(validation)?
+            .map(|prototype| PackageCallSignature::Dependent {
+                dependent_parameters: prototype.parameters, result: prototype.result,
+            });
         Ok(ReturningTransfer::Call {
             call_site_hash,
             path_conditions: path.to_vec(),
@@ -413,6 +478,7 @@ impl Forwarding<'_> {
             pinned_version_hash: version,
             argument_parameters,
             extent_obligations,
+            comparison_signature,
         })
     }
 
@@ -432,13 +498,17 @@ impl Forwarding<'_> {
         let version = imports.iter().find(|import| import.library == slot && import.kind == ImportType::NativePackage)
             .and_then(|import| import.version.clone())
             .ok_or_else(|| validation(format!("operation requires an exact {slot} version pin")))?;
-        let row = &self.package.tables["function_signatures"][&reference.function_signature_hash];
-        let text = row["function_signature_content"].as_str()
-            .ok_or_else(|| validation("missing signature content"))?;
-        let signature = resolve_function_signature(&self.package.manifest, &reference.function_signature_hash, text)
-            .map_err(validation)?;
+        let signature = retained_signature(self.package, &reference).map_err(validation)?;
         Ok((reference, version, signature))
     }
+}
+
+/// Read the exact signature retained by a package requirement.
+fn retained_signature(package: &Package, reference: &PackageCall) -> llmlang_spg::Result<FunctionSignature> {
+    let text = package.tables["function_signatures"].get(&reference.function_signature_hash)
+        .and_then(|row| row["function_signature_content"].as_str())
+        .ok_or_else(|| llmlang_spg::Error::Invalid("missing signature content".into()))?;
+    resolve_function_signature(&package.manifest, &reference.function_signature_hash, text)
 }
 
 #[cfg(test)]

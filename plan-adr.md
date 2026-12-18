@@ -2489,6 +2489,19 @@ stable attribution when rerun with the same exact inputs. This is
 source-level evidence. Verification still needs the equivalent path
 conditions derived from the stored resolved SPG.
 
+The [ordinary comparison body](draft/src/library/canonical_ast/dependent_call.rs)
+retains positional buffer types and the exact required prototype in
+ordinary branch, return and package-call nodes. Its decoder checks both
+arms, caller and callee extent types, operand substitution, access and
+exclusive aliasing. The authoring diagnostic emits its canonical AST and
+BodyHash for the scalar-value subset. An independently encoded vector
+checks the round trip. Mutations exercise a wrong extent, access mode,
+spelling and condition, and candidate and published FUNCTIONS admission
+both refuse this form. The independent prototype check re-resolves the
+retained signature rows and rejects a structurally valid substituted
+callee prototype. Selected proof evidence and native lowering still
+require separate work.
+
 The remaining steps include deriving the same call sites from the resolved
 SPG in the typed Verification IR, borrow lifetimes and extent evidence,
 verified outcome and frame composition, native lowering, and cold

@@ -576,6 +576,8 @@ fn expression(expr: &Expression, parameters: &[String]) -> Result<Value> {
         // and native target link are derived outside this converter.
         Expression::PackageCall { signature: PackageCallSignature::Specialized { .. }, .. } =>
             return Err(unsupported("specialized package_call")),
+        Expression::PackageCall { signature: PackageCallSignature::Dependent { .. }, .. } =>
+            return Err(unsupported("dependent package_call")),
         Expression::PackageCall { reference, arguments, .. } => json!({
             "package_call": serde_json::to_value(reference)?,
             "arguments": arguments.iter().map(|argument| expression(argument, parameters))

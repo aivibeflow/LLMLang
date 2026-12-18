@@ -640,6 +640,7 @@ fn check_semantic_record(
                     resolve_function_signature(manifest, &function.function_signature_hash, signature)?;
                 }
                 canonical_ast::syscall_adapter::check_admission(&function.canonical_body)?;
+                canonical_ast::dependent_call::check_admission(&function.canonical_body)?;
                 let specialized = canonical_ast::package_call::contains_specialization(&function.canonical_body);
                 let prefix_rewrite = specialized && manifest.language_version == CALLABLE_EFFECTS_LANGUAGE_VERSION
                     && (function.arch.as_str(), function.os.as_str()) == ("x86_64", "linux")

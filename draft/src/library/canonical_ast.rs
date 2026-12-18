@@ -13,6 +13,7 @@ pub mod decimal_text;
 pub mod owned_text;
 pub mod utf8_transfer;
 pub mod syscall_adapter;
+pub mod dependent_call;
 pub mod prefix_rewrite;
 pub(crate) mod source_rewrite;
 pub mod framing_decimal;
@@ -233,6 +234,9 @@ pub enum BodyType {
     /// are fixed-width scalars other than the word-only U128; generic
     /// payloads and callable markers fail closed.
     Sequence { element: Box<BodyType>, role: BorrowRole },
+    /// A byte loan whose extent is the Usize parameter at the given position.
+    /// This comparison surface is restricted to returning package calls.
+    DependentBytes { extent_parameter: u32, role: BorrowRole },
     /// The affine owner surfaces of the allocation family (increment 2,
     /// owner decision, 2026-12-12): `Allocation<U8>` and `Vector<U8>`. The
     /// element must be the byte scalar in this increment — non-byte owner
@@ -396,7 +400,7 @@ impl BodyType {
         match self {
             Self::Scalar(ty) => Some(ty),
             Self::Float(_) | Self::U128 | Self::Option(_) | Self::Result(_, _)
-            | Self::Sequence { .. } | Self::Array { .. } | Self::Vector { .. }
+            | Self::Sequence { .. } | Self::DependentBytes { .. } | Self::Array { .. } | Self::Vector { .. }
             | Self::Owner { .. } | Self::Record(_) | Self::Callable { .. }
             | Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::Text | Self::CheckedScalarError | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
             | Self::Iterator { .. } | Self::TypeVar { .. } => None,
@@ -407,7 +411,7 @@ impl BodyType {
         match self {
             Self::Float(ty) => Some(ty),
             Self::Scalar(_) | Self::U128 | Self::Option(_) | Self::Result(_, _)
-            | Self::Sequence { .. } | Self::Array { .. } | Self::Vector { .. }
+            | Self::Sequence { .. } | Self::DependentBytes { .. } | Self::Array { .. } | Self::Vector { .. }
             | Self::Owner { .. } | Self::Record(_) | Self::Callable { .. }
             | Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::Text | Self::CheckedScalarError | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
             | Self::Iterator { .. } | Self::TypeVar { .. } => None,
@@ -430,7 +434,7 @@ impl BodyType {
         match self {
             Self::Sequence { element, role } => Some((*element, role)),
             Self::Scalar(_) | Self::Float(_) | Self::U128 | Self::Option(_)
-            | Self::Result(_, _) | Self::Array { .. } | Self::Vector { .. }
+            | Self::Result(_, _) | Self::DependentBytes { .. } | Self::Array { .. } | Self::Vector { .. }
             | Self::Owner { .. } | Self::Record(_) | Self::Callable { .. }
             | Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::Text | Self::CheckedScalarError | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
             | Self::Iterator { .. } | Self::TypeVar { .. } => None,
@@ -472,7 +476,7 @@ impl BodyType {
             Self::Scalar(ty) => WordType::from_scalar(ty),
             Self::U128 => Some(WordType::U128),
             Self::Float(_) | Self::Option(_) | Self::Result(_, _)
-            | Self::Sequence { .. } | Self::Array { .. } | Self::Vector { .. }
+            | Self::Sequence { .. } | Self::DependentBytes { .. } | Self::Array { .. } | Self::Vector { .. }
             | Self::Owner { .. } | Self::Record(_) | Self::Callable { .. }
             | Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::Text | Self::CheckedScalarError | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
             | Self::Iterator { .. } | Self::TypeVar { .. } => None,
@@ -480,6 +484,9 @@ impl BodyType {
     }
 
     fn from_wire_name(name: &str) -> Result<Self> {
+        if let Some(ty) = dependent_call::parse_parameter(name)? {
+            return Ok(ty);
+        }
         // The wire spellings of the type variables are already canonical, so
         // the wire path resolves bare names against the canonical sequence.
         let variables = CANONICAL_TYPE_VARIABLES.iter().map(|name| name.to_string())
@@ -656,6 +663,9 @@ impl BodyType {
                 if *role == BorrowRole::Exclusive { "MutSequence" } else { "Sequence" },
                 element.annotation_name(),
             ),
+            Self::DependentBytes { extent_parameter, role } => format!(
+                "{}<{extent_parameter}>", if *role == BorrowRole::Shared { "ReadBuffer" } else { "WriteBuffer" },
+            ),
             Self::Array { element, length } => format!("[{}; {}]", element.annotation_name(), length),
             // The SIMD vector spelling carries no spaces between its type
             // arguments, exactly like the stored signature spellings.
@@ -685,7 +695,7 @@ impl BodyType {
             Self::Result(ok, err) => {
                 Some(format!("Result<{}, {}>", ok.annotation_name(), err.annotation_name()))
             }
-        Self::Scalar(_) | Self::Float(_) | Self::U128 | Self::Sequence { .. }
+        Self::Scalar(_) | Self::Float(_) | Self::U128 | Self::Sequence { .. } | Self::DependentBytes { .. }
         | Self::Array { .. } | Self::Vector { .. } | Self::Owner { .. } | Self::Record(_)
         | Self::Callable { .. } | Self::Unit | Self::Iterator { .. }
         | Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::Text | Self::CheckedScalarError | Self::AbiResult | Self::Never | Self::CMutPtrI32 | Self::TypeVar { .. } => None,
@@ -1278,7 +1288,7 @@ impl Serialize for BodyType {
             )),
             // The unit payload carries no value; its spelling is exact.
             Self::Unit => serializer.serialize_str("Unit"),
-            Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::Text | Self::CheckedScalarError | Self::AbiResult | Self::Never | Self::CMutPtrI32 => serializer.serialize_str(&self.annotation_name()),
+            Self::DependentBytes { .. } | Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::Text | Self::CheckedScalarError | Self::AbiResult | Self::Never | Self::CMutPtrI32 => serializer.serialize_str(&self.annotation_name()),
             // The type variable serializes under its canonical spelling:
             // the canonical sequence name of its declaration position. The
             // authored spelling never reaches the wire, so the decode-side
@@ -5664,6 +5674,7 @@ fn check_type_variable_tree(ty: &BodyType) -> Result<()> {
     match ty {
         BodyType::Utf8 | BodyType::MutText | BodyType::Text => Err(invalid("text types require a checked text body")),
         BodyType::LaunchArgs => Err(invalid("LaunchArgs is restricted to ordinary startup dispatch")),
+        BodyType::DependentBytes { .. } => Err(invalid("dependent buffers are restricted to returning package calls")),
         BodyType::CheckedScalarError => Err(invalid("checked error payloads are inferred only at an outcome match")),
         BodyType::AbiResult | BodyType::Never | BodyType::CMutPtrI32 => {
             Err(invalid("primitive result types are restricted to their registered wrapper"))
@@ -7390,6 +7401,9 @@ impl ScalarBody {
     }
 
     pub fn validate(&self) -> Result<()> {
+        if self.parameters.iter().any(|ty| matches!(ty, BodyType::DependentBytes { .. })) {
+            return dependent_call::validate_body(self);
+        }
         if utf8_transfer::covers(self) {
             return utf8_transfer::check(self).map(|_| ());
         }

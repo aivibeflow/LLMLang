@@ -3623,6 +3623,35 @@ mod tests {
         let transfer = &report["transfer"];
         assert_eq!(transfer["kind"], "if");
         assert_eq!(transfer["condition"], json!({"parameter":4}));
+        let comparison = &report["canonical_candidate"];
+        let ast = &comparison["ast"];
+        let encoded = llmlang_spg::canonical_ast::encode_body(ast).unwrap();
+        assert_eq!(llmlang_spg::canonical_ast::decode_body(&encoded).unwrap(), *ast);
+        assert_eq!(llmlang_spg::semantic_identity::body_hash(ast).unwrap(), comparison["body_hash"]);
+        assert_eq!(ast["body"]["parameters"], json!(["WriteBuffer<2>", "u32", "usize", "usize", "bool"]));
+        let branch = &ast["body"]["statements"][0];
+        assert_eq!(branch["condition"], json!({"kind":"binding","id":4}));
+        let caller_signature = llmlang_spg::parse_authored_function_signature(
+            &package.manifest, "(data: WriteBuffer<size>, fd: U32, size: USize, other: USize, choose: Bool) -> I64",
+            |_| unreachable!(),
+        ).unwrap();
+        let check_prototypes = |ast: &Value| {
+            let envelope: llmlang_spg::canonical_ast::AstEnvelope = serde_json::from_value(ast.clone()).unwrap();
+            llmlang_spg::canonical_ast::dependent_call::check_prototypes(&envelope.body, &caller_signature, |reference| {
+                exact_package_requirement_admission(&package)(reference)?;
+                let row = &package.tables["function_signatures"][&reference.function_signature_hash];
+                llmlang_spg::resolve_function_signature(&package.manifest, &reference.function_signature_hash,
+                    row["function_signature_content"].as_str().unwrap())
+            })
+        };
+        check_prototypes(ast).unwrap();
+        let mut substituted = ast.clone();
+        let first = &mut substituted["body"]["statements"][0]["then_branch"][0]["value"];
+        first["signature"]["dependent_parameters"] = json!(["u32", "WriteBuffer<2>", "usize"]);
+        first["arguments"].as_array_mut().unwrap().swap(0, 2);
+        assert!(llmlang_spg::semantic_identity::body_hash(&substituted).is_ok());
+        let mismatch = check_prototypes(&substituted).unwrap_err();
+        assert!(mismatch.to_string().contains("differs from its resolved prototype"), "{mismatch}");
         for (branch, interface, arguments, callee_extent, expected) in [
             ("then_transfer", "first", [2, 0, 1], 0, true),
             ("else_transfer", "second", [1, 0, 2], 2, false),
@@ -3667,6 +3696,8 @@ mod tests {
         assert_eq!(nested, repeated);
         let changed = expect_refusal(package.clone(), &format!("{nested_source}\n"), "checked extent, outcome and frame evidence").unwrap();
         assert_ne!(nested["dependent_buffer_forwarding"]["source_hash"], changed["dependent_buffer_forwarding"]["source_hash"]);
+        assert_eq!(nested["dependent_buffer_forwarding"]["canonical_candidate"]["body_hash"],
+            changed["dependent_buffer_forwarding"]["canonical_candidate"]["body_hash"]);
         assert_ne!(leaves[2]["call_site_hash"], changed["dependent_buffer_forwarding"]["transfer"]["else_transfer"]["call_site_hash"]);
         let shared_signature = parse_authored_function_signature_with_constants(
             &package.manifest, "(size: USize, data: ReadBuffer<size>, fd: U32) -> I64",

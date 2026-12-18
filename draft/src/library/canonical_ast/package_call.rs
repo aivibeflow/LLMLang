@@ -14,6 +14,11 @@ use serde_json::Value;
 #[serde(untagged, deny_unknown_fields)]
 pub enum PackageCallSignature {
     Scalar(ScalarCallSignature),
+    /// Positional buffer dependencies for the returning-call comparison.
+    Dependent {
+        dependent_parameters: Vec<BodyType>,
+        result: ScalarType,
+    },
     Specialized {
         type_arguments: [ScalarType; 1],
         parameters: Vec<BodyType>,

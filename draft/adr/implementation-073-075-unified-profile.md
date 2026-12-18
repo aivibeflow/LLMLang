@@ -1222,6 +1222,40 @@ A computed extent or conversion requires its own evidence.
 This signature check does not authorize a memory access or change
 FUNCTIONS admission.
 
+**Ordinary dependent-call comparison.** For a synchronous, safe,
+monomorphic source with scalar value parameters and result, the
+authoring diagnostic can emit `canonical_candidate`, an object with
+`ast` and its lowercase SHA-256 `body_hash`. `ast` is the version 1
+ordinary canonical body envelope. The body has `parameters`, scalar
+`result` and `statements`. A buffer uses the exact spelling
+`ReadBuffer<N>` or `WriteBuffer<N>`. Here `N` is the canonical
+decimal representation of a zero-based unsigned 32-bit extent
+parameter index. The named source declaration is still used for
+FunctionSignatureHash. The positional type is a body parameter type.
+
+Each path has one ordinary `if` with two returning arms, or one
+`return` of an ordinary `package_call`. The `if` condition is a Bool
+literal or parameter binding. The call contains the usual retained
+`reference` and ordered `arguments` of caller parameter bindings.
+Its closed `signature` object contains `dependent_parameters` and
+scalar `result`. That parameter list uses callee positions.
+The caller and each callee have at least one buffer. For each resolved
+buffer, the referenced extent is an in-range USize parameter. Map the
+callee's buffer and extent to caller operands and require the exact
+caller borrow and access mode. Reject a repeated exclusive loan and
+any differing scalar operand type or result. Validate both arms.
+
+The authored projection builds callee parameter types from the retained
+signature row. The isolated body decoder checks the shape, scope and
+type correspondence. The separate prototype check re-resolves each
+reference against the authorized signature rows and compares the
+decoded caller and callee types to their exact prototypes. Verification
+still needs the selected provider and its proof evidence. The
+declared provider VersionHash and authoring site digests remain in the
+diagnostic and outside BodyHash. A candidate with this comparison body
+is rejected at FUNCTIONS admission until extent, result and frame
+evidence can be checked. It has no scalar or native lowering.
+
 **Forwarded transfer premises.** The authoring diagnostic projects an
 already checked historical ABI premise into the caller's parameter space
 for each returning call. The selected provider must have the exact
