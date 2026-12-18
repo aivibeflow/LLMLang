@@ -1,0 +1,54 @@
+{
+  "audit_pin": "a68387ed99ec2e127311f0b39215622cdfdf34b4",
+  "queue_baseline": "627c70878863b519a358815f8a96ddbae1303136",
+  "selected_warning_false_alarms": [
+    {
+      "path": "research/RT-00-A-SCENARIO-CROSSWALK-RECONCILIATION-2026-11-23.md",
+      "blob": "b7707c7bf21fa23ba913814723fbdd8419019655",
+      "warning": "missing section for question/problem",
+      "source_line": 5,
+      "witness": "**Question:**"
+    },
+    {
+      "path": "research/RT-00-A-SCENARIO-CROSSWALK-RECONCILIATION-2026-11-23.md",
+      "blob": "b7707c7bf21fa23ba913814723fbdd8419019655",
+      "warning": "missing section for results",
+      "source_line": 14,
+      "witness": "The single broad-only path"
+    },
+    {
+      "path": "research/RT-00-A-SCENARIO-CROSSWALK-RECONCILIATION-2026-11-23.md",
+      "blob": "b7707c7bf21fa23ba913814723fbdd8419019655",
+      "warning": "missing section for decision boundary",
+      "source_line": 36,
+      "witness": "This closes only the filename-count discrepancy"
+    },
+    {
+      "path": "research/COMPILATION-CACHE-SPEEDUP-ESTIMATE.md",
+      "blob": "c3ea40d331c113a4cba5d077edba1846694f5799",
+      "warning": "negative/rejected/UNKNOWN cases or justified N/A not located",
+      "source_line": 72,
+      "witness": "caching cannot accelerate the first build"
+    },
+    {
+      "path": "research/RESEARCH-SCENARIO-130-DURABLE-INVOCATION-RESULTS.md",
+      "blob": "9fdb7298597965299ab9add721e46650c798492c",
+      "warning": "negative/rejected/UNKNOWN cases or justified N/A not located",
+      "source_line": 27,
+      "witness": "Before commit, the shared transaction rolls both changes back"
+    }
+  ],
+  "zero_warning_reproduction_delta": {
+    "path": "research/semantic-representation/RT-35/RT-35-RETRIEVAL-CUTOFF.md",
+    "archived": "3.12.14",
+    "fresh": "3.12.12"
+  },
+  "proof_environment_example": {
+    "theorem": "ObservableRewrite.rewrite_preserves",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  }
+}

@@ -20,7 +20,16 @@ The register is textual because its primary purpose is to locate evidence by wor
 
 ### 0.1 Reconcile the research corpus
 
+**Current pinned reconciliation (2026-12-18):** The [corpus audit](research/research-management/RT-00/RT-00-CORPUS-RECONCILIATION-2026-12-18.md) inventories 4,266 files at `9176a014`, restores three historical source citations and indexes the thread-publication study. The study records a scoped translation gap, external retrieval results and snapshot identity. Semantic relationship coverage remains partial.
+
+**Bilingual companion review (2026-12-18):** The [translation study](research/research-management/RT-00/RT-00-BILINGUAL-COMPANION-PARITY-2026-12-18.md) records the concept's RT-36 and public-interface evidence differences, aligned proof boundaries in the verification overview, and the paired scope and limits for all 38 feasibility directions.
+
+**Scenario 16 archival search (2026-12-18):** The [archival audit](research/research-management/RT-00/RT-00-SCENARIO-16-ARCHIVE-2026-12-18.md) recovers both neighboring reports and their historical paths at two pinned refs. Prototype 16 refers to Scenario 15 in its original publication. The public records searched leave the missing scenario's intended subject unknown.
+
+**Historical run provenance (2026-12-18):** The [publication audit and fresh replays](research/research-management/RT-00/RT-00-HISTORICAL-RUN-PROVENANCE-2026-12-18.md) verify all eight report blobs and trees and twelve associated source blobs. Five Python/C cases reproduced their bounded counts and Scenario 133 matched 125,952 native Rust observations at the publication snapshot on macOS arm64. Source-only studies retain their recorded scope and original run linkage remains unverified.
+
 - At `9176a014`, an exact 4,266-file inventory agrees with independent archive hashing. The same audit records duplicate roles, navigation repairs, the unresolved Scenario 16 subject and all eight publication identities. Five new archived-source replays passed on the current Linux host. See the [plan-baseline inventory and provenance report](research/research-management/RT-00/RT-00-CURRENT-PLAN-BASELINE.md).
+
 - Enumerate every tracked file under `research/` from the recursive Git tree; record its path, Git blob SHA, byte size, coarse artifact category, and path-based research-item traceability in [the corpus inventory snapshot](research/research-management/RESEARCH-CORPUS-INVENTORY-2026-11-20.json).
 - Perform first-pass content/heading/reference triage of all 36 previously low-confidence root-level entries; add explicit RT/Stage 0 mappings, candidate plan-stage metadata, and review basis in the inventory and [semantic traceability report](research/research-management/RESEARCH-CORPUS-SEMANTIC-TRACEABILITY-2026-11-20.md). This is triage, not full claim-level validation.
 - Map 63 Scenario reports from explicit links/ranges in `RESEARCH-TAXONOMY.md`.
@@ -89,9 +98,30 @@ Prototype role-review counts are not reconciled: the inventory aggregate says 24
 **Current-main duplicate/index recheck (2026-11-23):** [RT-00 B7](research/research-management/RT-00/RT-00-B-07-CURRENT-MAIN-EXACT-CONTENT-AND-INDEX-RECHECK-2026-11-23.md) re-enumerates main `02d0c3d065e160277b498e106646e8a02f2a43fd`: 607 research paths, 606 unique blobs, and only the intentional shared OCI/REAPI license duplicate. The index auditor found and the report corrects one broken LLMLang-authored RT-24 taxonomy link. After correction, 38 unresolved local targets are all in partial upstream OCI/Alive2 snapshots; 23 documents have no inbound links and 57 lack designated-index inbound links. These remain candidates for full content review, not automatic orphan findings. Claim/toolchain reproduction, semantic paragraph-level overlap review, those candidate files, Scenario 16, and external snapshot completeness remain open dependencies.
 ### 0.2 Establish research quality and decision rules
 
+**Pactern claim replay (2026-12-18):** The [scalar CLI audit](research/research-management/RT-00/RT-00-PACTERN-COMPARISON-CLAIM-REPLAY-2026-12-18.md) reproduces proved, refuted and unknown postconditions on pinned Pactern and Z3 and checks the separate managed approval source boundary.
+
+**SGLang claim replay (2026-12-18):** The [bounded audit](research/research-management/RT-00/RT-00-SGLANG-COMPARISON-CLAIM-REPLAY-2026-12-18.md) checks 23,814 plain-token and bigram prefix cases and validates the illustrative scalar schema independently of the fixed postcondition. Live authoring performance remains unmeasured.
+
+**Evidence labels and warning limits (2026-12-18):** The [scoped synthesis](research/research-management/RT-00/RT-00-QUALITY-LABELS-AND-WARNINGS-2026-12-18.md) verifies five content-presence false alarms and the zero-warning RT-35 environment discrepancy. It recommends binding candidate draft changes to exact supporting claims and distinct decision authority.
+
+**RT-19 publication replay (2026-12-18):** The [macOS recovery replay](research/toolchain-and-collaboration/RT-19/RT-19-DARWIN-RECOVERY-REPLAY-2026-12-18.md) reproduces eight SQLite/Git process-exit cases, seven supplemental controls and 133 native filesystem schedules. It bounds recovery to process failure and cooperating local publication.
+
+**RT-13 LLVM replay (2026-12-18):** The [Darwin toolchain replay](research/compiler-and-translation/RT-13/RT-13-DARWIN-WASM-REPLAY-2026-12-18.md) regenerates the O0 and O3 LLVM/lld 19.1.7 memory32 modules byte for byte and passes all 32,400 observations under Node.
+
+**RT-32 Lean replay (2026-12-18):** The [macOS arm64 proof replay](research/formal-verification/RT-32/RT-32-DARWIN-SPG-OBSERVATION-REPLAY-2026-12-18.md) checks the two SPG bindings with Lean 4.36.0, reproduces 14 observations and retains the altered-order and unsupported-subtraction controls. The Lean host target is the only difference in the replayed fixture ledger.
+
+**RT-25 macOS replay (2026-12-18):** The [Darwin arm64 study](research/runtime-and-systems/RT-25/RT-25-DARWIN-CONCURRENT-REPLAY-2026-12-18.md) verifies the system provider and all packet bytes, counts and checksums in 18 paired concurrent workload processes. It records host-specific throughput with one and four producers.
+
+**24-document queue (2026-12-18):** The [technical audit](research/research-management/RT-00/RT-00-QUEUE-TECHNICAL-AUDIT-2026-12-18.md) verifies the original 24 blobs, records Q1–Q5 for each scoped claim, and preserves targeted archived replays and independent calculations. Human review fields retain their historical state.
+
+**Eight-claim handoff (2026-12-18):** The [technical review](research/research-management/RT-00/RT-00-HANDOFF-TECHNICAL-AUDIT-2026-12-18.md) records independent fixture/source checks for all eight claim boundaries, with fresh evidence for the finite JSON, scheduler and clean-merge counterexamples. The historical human handoff remains pending.
+
+**Recent claim checks (2026-12-18):** The [three-report audit](research/research-management/RT-00/RT-00-CLAIM-DELTA-2026-12-18.md) reproduces T04 helper reachability and RT-35 cutoff outcomes, records a Python-version difference in the RT-35 receipt, and checks the browser proposal's JavaScript number example without claiming target implementation evidence.
+
 - [Eight-claim technical handoff review](research/research-management/RT-00/RT-00-HANDOFF-CLAIM-REVIEW.md) binds all claims to the archived reports and selected proof, wire, scheduler and merge checks. Its scope is separate from the 24-document cohort.
 - [24-document technical queue review](research/research-management/RT-00/RT-00-DOCUMENT-QUEUE-REVIEW.md) checks one source-bound claim per item against Q1–Q5 and records scope, reproducibility gaps and the limits of structural warnings.
 - [Representative baseline replays](research/research-management/RT-00/RT-00-PLAN-BASELINE-REPLAYS.md) checked the pinned RT-13 and RT-32 proofs, RT-19 publication and recovery fixtures, and 24 transfer runs on four native allocator providers.
+
 **Research output (2026-11-20):** [Research Quality and Decision Rules](research/research-management/RESEARCH-QUALITY-AND-DECISION-RULES-2026-11-20.md) proposes a claim-level evidence vocabulary, report structure, traceability fields, and five review gates. This is a partial result; conventions are not yet accepted and existing artifacts have not been fully audited.
 
 **Research output (2026-11-23):** [Quality Rules Rollout Options](research/research-management/RT-00/RT-00-QUALITY-RULES-ROLLOUT-OPTIONS-2026-11-23.md) compares corpus-wide retrofit, priority-ordered manual audit, and staged hybrid rollout against three current-main reports. It provisionally recommends a warning-first hybrid, but does not measure reviewer outcomes or migration cost. Maintainer adoption, corpus-wide audit, reproducibility reruns, and any CI pilot remain external dependencies; §0.2 remains open.

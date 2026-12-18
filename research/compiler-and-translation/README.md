@@ -6,6 +6,7 @@ This direction groups related research studies without changing their RT identif
 
 ## Browse by topic
 
+- [RT-13 LLVM memory32 replay on macOS](RT-13/RT-13-DARWIN-WASM-REPLAY-2026-12-18.md) compares exact output bytes and view observations.
 - [Compiler architecture and IR](compiler-and-ir/README.md) · RT-09
 - [Target backends and implementation](backends-and-implementation/README.md) · RT-13, RT-29
 - [Cross-language translation and migration](translation-and-migration/README.md) · RT-28, RT-30

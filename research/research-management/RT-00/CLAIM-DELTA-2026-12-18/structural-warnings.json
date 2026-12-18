@@ -1,0 +1,27 @@
+{
+  "scope": "structural heuristic only; not claim validation or policy adoption",
+  "reports_checked": 3,
+  "warnings": 7,
+  "reports": [
+    {
+      "path": "research/compiler-and-translation/RT-13/RT-13-LLMLANG-WEB-DEPLOYMENT-AND-BROWSER-JS.md",
+      "warnings": [
+        "missing section for prior art/sources",
+        "missing section for formal model/assumptions",
+        "missing section for results",
+        "missing section for limitations",
+        "missing section for decision boundary",
+        "missing section for draft impact/traceability",
+        "missing metadata: Baseline"
+      ]
+    },
+    {
+      "path": "research/formal-verification/RT-08/RT-08-HELPER-COVERAGE.md",
+      "warnings": []
+    },
+    {
+      "path": "research/semantic-representation/RT-35/RT-35-RETRIEVAL-CUTOFF.md",
+      "warnings": []
+    }
+  ]
+}

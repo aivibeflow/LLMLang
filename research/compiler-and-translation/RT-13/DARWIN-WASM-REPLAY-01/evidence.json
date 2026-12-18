@@ -1,0 +1,42 @@
+{
+  "baseline": "9176a0144c43833b77511af6c1c71bdcea6d6797",
+  "environment": {
+    "python": "3.12.12",
+    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "tools": {
+      "opt": {
+        "version": "Homebrew LLVM version 19.1.7",
+        "sha256": "7a8833e29dcfa5b382fdf69e62b8ce69be5f552600b089e4812777c3fe43456b"
+      },
+      "llc": {
+        "version": "Homebrew LLVM version 19.1.7",
+        "sha256": "ff57fe0f9b80b5d56b3322b79fb76df0da53b7ae158d40c1c92b305bea7cbf86"
+      },
+      "wasm_ld": {
+        "version": "Homebrew LLD 19.1.7",
+        "sha256": "ac85ef3ed5e9f803b95fbab603c0990ea087eaedacf998e36dc726d5a762e12e"
+      },
+      "node": {
+        "version": "v24.19.0",
+        "sha256": "27db838bb204ef7c21df2931f5656e4c8fb32e6e947f363a402b49714d32b5b1"
+      }
+    }
+  },
+  "report_blob": "95c0b753baee85a6ff57937190771812d9fbe8c3",
+  "archived_hashes": {
+    "input": "69d4184e269ac2b350ed0d8aa65d27a9faca1dd9ac590bf1a3259eff82a3ac6b",
+    "O0": "e8161a3549e7fbadfd8acaa1d308693bcdd8e5f1b72a150812390ef596ca1467",
+    "O3": "b9609fba032fa20224a64f64d256ae4b43bd51ded38c2d1c83fea23972113e3f"
+  },
+  "replayed_hashes": {
+    "input": "69d4184e269ac2b350ed0d8aa65d27a9faca1dd9ac590bf1a3259eff82a3ac6b",
+    "O0": "e8161a3549e7fbadfd8acaa1d308693bcdd8e5f1b72a150812390ef596ca1467",
+    "O3": "b9609fba032fa20224a64f64d256ae4b43bd51ded38c2d1c83fea23972113e3f"
+  },
+  "comparisons": {
+    "O0": 16200,
+    "O3": 16200
+  },
+  "stdout": "Homebrew LLVM version 19.1.7\nHomebrew LLVM version 19.1.7\nHomebrew LLD 19.1.7\nlowering input SHA-256 69d4184e269ac2b350ed0d8aa65d27a9faca1dd9ac590bf1a3259eff82a3ac6b\nO0 WebAssembly SHA-256 e8161a3549e7fbadfd8acaa1d308693bcdd8e5f1b72a150812390ef596ca1467\n16200 comparisons passed\nO3 WebAssembly SHA-256 b9609fba032fa20224a64f64d256ae4b43bd51ded38c2d1c83fea23972113e3f\n16200 comparisons passed\n",
+  "stderr": ""
+}

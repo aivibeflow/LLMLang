@@ -35,7 +35,7 @@ The top level is organized by broad research **directions**, not individual RT i
 Shared infrastructure: [cross-direction prototypes](PROTOTYPES/README.md), [preparation](preparation/README.md), [references](references/README.md), [taxonomy](research-management/RESEARCH-TAXONOMY.md), [dependency map](research-management/RESEARCH-DEPENDENCY-MAP.md), and [quality review protocol](research-management/QUALITY-REVIEW-PROTOCOL.md). Corpus-wide registers, templates and frozen archival evidence retain their established locations.
 
 
-The [English LLMLang concept](language-design/RT-01/LLMLang-CONCEPT.md) has a [Russian-language companion](language-design/RT-01/LLMLang-CONCEPT.ru.md); reciprocal links support navigation, but translation completeness is not audited.
+The [English LLMLang concept](language-design/RT-01/LLMLang-CONCEPT.md) has a [Russian-language companion](language-design/RT-01/LLMLang-CONCEPT.ru.md); the [bilingual review](research-management/RT-00/RT-00-BILINGUAL-COMPANION-PARITY-2026-12-18.md) records the audited scope and clause differences.
 
 The [eight-report historical Git publication/source provenance audit](research-management/RT-00/RT-00-QUALITY-RULES-PROVENANCE-RECHECK-2026-11-23.md) and [exact-blob manifest](quality-audit/2026-11-23-publication-provenance.json) locate archival source snapshots without equating publication with original execution provenance. A separate opt-in CI workflow rechecks five scoped historical experiments; no language policy is selected.
 
