@@ -292,7 +292,16 @@ For the [private reader helpers](../src/server/framing_projection.rs),
 lower the published SPG reader entry point with its selected dependencies.
 Keep both validators private. Compare the complete emitted predicates,
 loop bounds and return paths, and reconstruct all six incoming call
-obligations. The [balance example](../src/server/balance_projection.rs)
+obligations. The signature search matches its complete emitted function
+and the published path through the catalog caller. Its canonical witness
+keeps the width of the shared window, the comparator pin, and both
+continuing updates of the decreasing interval.
+The [compiler row projector](../src/server/bootstrap_projector_equivalence.rs)
+reverses the historical emitter's call adaptations for its eight exact
+direct calls and its two stdlib vector bindings. The historical and
+authored paths compare the full normalized body with the original pins.
+The comparison excludes the separate repinning that produces the active
+publication identity. The [balance example](../src/server/balance_projection.rs)
 uses its own local scalar call catalog. Preserve the required contract
 and reproduce the caller's verification context. The canonical body's
 decoded scalar IR must match the historical proof input, including

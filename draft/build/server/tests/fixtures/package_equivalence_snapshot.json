@@ -984,13 +984,11 @@
       "status": "EQUIVALENT"
     },
     {
-      "callable_probe": {
-        "body_hash": "b4254ea14594d402eb962a4c89c44b1d289728bd0dd715c192499af85b9bfde5"
-      },
+      "body_hash": "b4254ea14594d402eb962a4c89c44b1d289728bd0dd715c192499af85b9bfde5",
       "impl_hash": "39f16c96899a3bc4e62b6244e69dcf4cc3a2b264e86d516ed3d883c6cb0c23fa",
       "package": "packages/bootstrap_spg_framing",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "d142841b5f47760618cd6c1f1ec98c6a68fb80067f21c7f4f4c35ead945afaf2",
@@ -1096,13 +1094,11 @@
       "status": "EQUIVALENT"
     },
     {
-      "callable_probe": {
-        "body_hash": "ff5fa6cedba43252e8e9256ded1e040798970635391f6559eb2026ef3920a63a"
-      },
+      "body_hash": "ff5fa6cedba43252e8e9256ded1e040798970635391f6559eb2026ef3920a63a",
       "impl_hash": "3f6971a5ebc9e96b7cc94b585a44592ab9b6feea39e5c503915f3ecedaae50d5",
       "package": "packages/bootstrap_rust_compiller",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "9910cca22fefff837aeb0d6a6373d6cd184a8163fdb5cc2c49f8de6526eb5abf",

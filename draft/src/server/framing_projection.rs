@@ -270,6 +270,8 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
     pairs.insert(super::bootstrap_lengths::HEADER.into(), header);
     let order = super::bootstrap_order::compare_order(package, &bootstrap, &file)?;
     pairs.insert(super::bootstrap_order::ORDER.into(), order);
+    let search = super::bootstrap_order::compare_search(package, &bootstrap, &file)?;
+    pairs.insert(super::bootstrap_order::SEARCH.into(), search);
     Ok(pairs)
 }
 
@@ -277,7 +279,7 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
 fn shipped_private_validators_agree() -> Result<()> {
     let package = Server::load_snapshot(&Path::new(PACKAGES).join(OWNER))?.0.package();
     let pairs = compare(&package)?;
-    assert_eq!(pairs.len(), 9);
+    assert_eq!(pairs.len(), 10);
     assert_eq!(
         pairs[super::bootstrap_profile::PROFILE].0,
         "8db1894597ab92c895d80ac4c2d43d615e4a1d151e5f07a905a77d7c57d2568b"

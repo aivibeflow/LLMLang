@@ -1,6 +1,6 @@
-//! U018 evidence for the framing byte comparator and bootstrap byte match subtrees.
+//! U018 evidence for the framing byte comparator, signature search and bootstrap byte matches.
 use super::{
-    bootstrap_path::check_private,
+    bootstrap_path::{check_private, direct, CONTENT_CALLER, CONTRACT},
     callable_source,
     framing_projection::{self, Bootstrap},
     native, validation, Package, Result,
@@ -472,23 +472,40 @@ fn projector_keeps_the_link_window_as_the_right_operand() -> Result<()> {
     Ok(())
 }
 
-#[test]
-fn exact_framing_binary_search_projects_the_shared_window_and_loop_measure() -> Result<()> {
-    use super::{native_projection::PACKAGES, Server};
-    use llmlang_spg::canonical_ast::BOOTSTRAP_LENGTH_CONTRACT;
+pub(super) const SEARCH: &str = "39f16c96899a3bc4e62b6244e69dcf4cc3a2b264e86d516ed3d883c6cb0c23fa";
+
+/// Match the full historically emitted search before hashing its typed reference.
+fn check_search_emission(item: &syn::ItemFn) -> Result<()> {
+    let [search, cmp] = [SEARCH, ORDER].map(native::source_symbol);
+    let expected: syn::ItemFn = syn::parse_quote! {
+        fn #search(signatures: &[u8], key: &[u8]) -> bool {
+            let mut low: Usize = 0;
+            let mut high = <[_]>::len(&(signatures)[..]) / 64;
+            while low < high {
+                let middle = low + (high - low) / 2;
+                let start = middle * 64;
+                let order = #cmp(&signatures[start..start + 64], key);
+                if order < 0 {
+                    low = middle + 1;
+                } else if order > 0 {
+                    high = middle;
+                } else {
+                    return true;
+                }
+            }
+            false
+        }
+    };
+    if expected.to_token_stream().to_string() != item.to_token_stream().to_string() {
+        return Err(validation(format!("changed signature search emission: {}", item.to_token_stream())));
+    }
+    Ok(())
+}
+
+/// Encode the search from the checked emission, including the shared loan and interval measure.
+fn search_reference() -> serde_json::Value {
     use serde_json::{json, Value};
 
-    const SEARCH: &str = "39f16c96899a3bc4e62b6244e69dcf4cc3a2b264e86d516ed3d883c6cb0c23fa";
-    let package = Server::load_snapshot(
-        &std::path::Path::new(PACKAGES).join(framing_projection::OWNER),
-    )?.0.package();
-    let row = &package.tables["functions"][SEARCH];
-    let signature = package.function_signature(row).map_err(validation)?;
-    let source = row["canonical_body"].as_str().expect("historical search source");
-    let project = |source: &str| callable_source::project_with_imports(
-        &package, signature.clone(), source, &Default::default(),
-    );
-    let projected = project(source)?;
     let binding = |id| json!({"kind":"binding","id":id});
     let word = |n: &str| json!({"kind":"integer","ty":"usize","value":n});
     let arithmetic = |op: &str, left: Value, right: Value| {
@@ -503,7 +520,7 @@ fn exact_framing_binary_search_projects_the_shared_window_and_loop_measure() -> 
     let assign = |id, value: Value| json!({"kind":"assign","place":{"kind":"local","id":id},"value":value});
     let returning = |value| json!({"kind":"return","value":{"kind":"bool","value":value}});
     let zero = json!({"kind":"integer","ty":"i32","value":"0"});
-    let expected = json!({"encoding_version":1,"body":{
+    json!({"encoding_version":1,"body":{
         "parameters":["Sequence<U8>","Sequence<U8>"], "result":"bool",
         "statements":[
             variable(2, "usize", word("0")),
@@ -515,7 +532,7 @@ fn exact_framing_binary_search_projects_the_shared_window_and_loop_measure() -> 
                     arithmetic("divide", arithmetic("subtract", binding(3), binding(2)), word("2")))),
                 variable(5, "usize", arithmetic("multiply", binding(4), word("64"))),
                 variable(6, "i32", json!({"kind":"direct_call",
-                    "reference":{"impl_hash":ORDER,"required_contract_hash":BOOTSTRAP_LENGTH_CONTRACT},
+                    "reference":{"impl_hash":ORDER,"required_contract_hash":CONTRACT},
                     "signature":{"parameters":["Sequence<U8>","Sequence<U8>"],"argument_roles":["shared","shared"],"result":"i32"},
                     "arguments":[{"kind":"range_slice","base":binding(0),"start":binding(5),
                         "end":arithmetic("add", binding(5), word("64"))},binding(1)]
@@ -527,15 +544,60 @@ fn exact_framing_binary_search_projects_the_shared_window_and_loop_measure() -> 
              ]},
             returning(false)
         ]
-    }});
+    }})
+}
+
+/// Compare the shipped search through its published entry and original call edges.
+pub(super) fn compare_search(
+    package: &Package,
+    bootstrap: &Bootstrap,
+    file: &syn::File,
+) -> Result<(String, String)> {
+    check_private(
+        package,
+        bootstrap,
+        framing_projection::OWNER,
+        SEARCH,
+        "(signatures: ByteSlice, key: ByteSlice) -> Bool",
+        1,
+        1,
+    )?;
+    if !direct(bootstrap, &bootstrap.root, CONTENT_CALLER)
+        || !direct(bootstrap, CONTENT_CALLER, SEARCH)
+        || !direct(bootstrap, SEARCH, ORDER)
+    {
+        return Err(validation("changed entry path or comparator pin for signature search"));
+    }
+    let item = framing_projection::emitted(file, native::source_symbol(SEARCH))?;
+    check_search_emission(item)?;
+    let historical = llmlang_spg::semantic_identity::body_hash(&search_reference()).map_err(validation)?;
+    let row = &package.tables["functions"][SEARCH];
+    let signature = package.function_signature(row).map_err(validation)?;
+    let source = row["canonical_body"].as_str().ok_or_else(|| validation("missing signature search source"))?;
+    let candidate = callable_source::project_with_imports(package, signature, source, &Default::default())?
+        .body_hash().map_err(validation)?;
+    Ok((historical, candidate))
+}
+
+#[test]
+fn exact_framing_binary_search_projects_the_shared_window_and_loop_measure() -> Result<()> {
+    use super::{native_projection::PACKAGES, Server};
+    let package = Server::load_snapshot(
+        &std::path::Path::new(PACKAGES).join(framing_projection::OWNER),
+    )?.0.package();
+    let row = &package.tables["functions"][SEARCH];
+    let signature = package.function_signature(row).map_err(validation)?;
+    let source = row["canonical_body"].as_str().expect("historical search source");
+    let project = |source: &str| callable_source::project_with_imports(
+        &package, signature.clone(), source, &Default::default(),
+    );
+    let projected = project(source)?;
     let actual = serde_json::to_value(llmlang_spg::canonical_ast::AstEnvelope {
         encoding_version: 1, body: projected.clone(),
     })?;
-    assert_eq!(actual, expected);
-    assert_eq!(projected.body_hash().map_err(validation)?,
-        llmlang_spg::semantic_identity::body_hash(&expected).map_err(validation)?);
+    assert_eq!(actual, search_reference());
     for changed in [
-        source.replace(BOOTSTRAP_LENGTH_CONTRACT, &"00".repeat(32)),
+        source.replace(CONTRACT, &"00".repeat(32)),
         source.replace("start + 64", "start + 63"),
         source.replace("low = middle + 1", "low = middle"),
     ] {
@@ -545,6 +607,20 @@ fn exact_framing_binary_search_projects_the_shared_window_and_loop_measure() -> 
     assert_ne!(changed.body_hash().map_err(validation)?, projected.body_hash().map_err(validation)?);
 
     let bootstrap = framing_projection::lower_entry(framing_projection::OWNER, &package)?;
-    assert!(super::bootstrap_path::direct(&bootstrap, SEARCH, ORDER));
+    let file = syn::parse_file(&bootstrap.output.source).map_err(validation)?;
+    let (historical, candidate) = compare_search(&package, &bootstrap, &file)?;
+    assert_eq!(historical, candidate);
+    let item = framing_projection::emitted(&file, native::source_symbol(SEARCH))?;
+    let emitted = item.to_token_stream().to_string();
+    for (old, new) in [
+        ("start + 64", "start + 63"),
+        ("order < 0", "order <= 0"),
+        ("low = middle + 1", "low = middle"),
+    ] {
+        let changed = emitted.replace(old, new);
+        assert_ne!(emitted, changed);
+        let changed = syn::parse_str(&changed).map_err(validation)?;
+        assert!(check_search_emission(&changed).is_err(), "{new}");
+    }
     Ok(())
 }
