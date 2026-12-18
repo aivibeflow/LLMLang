@@ -1,0 +1,17 @@
+{
+  "signature": "(a: I64, b: I64, delta: I64) -> I64",
+  "requires": [
+    "0 <= a <= 5",
+    "0 <= b <= 5",
+    "-4 <= delta <= 4",
+    "delta != 0"
+  ],
+  "ensures": [
+    "delta <= 0 or a >= delta or result == 36 + 6 * a + b",
+    "delta <= 0 or a < delta or b + delta <= 5 or result == 72 + 6 * a + b",
+    "delta <= 0 or a < delta or b + delta > 5 or result == 6 * (a - delta) + (b + delta)",
+    "delta >= 0 or b + delta >= 0 or result == 36 + 6 * a + b",
+    "delta >= 0 or b + delta < 0 or a - delta <= 5 or result == 72 + 6 * a + b",
+    "delta >= 0 or b + delta < 0 or a - delta > 5 or result == 6 * (a - delta) + (b + delta)"
+  ]
+}
