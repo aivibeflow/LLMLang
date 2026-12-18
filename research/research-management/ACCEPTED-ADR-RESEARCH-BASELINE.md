@@ -1,5 +1,7 @@
 # Accepted ADRs and the research plan
 
+> Post-baseline amendment (2026-12-18): [ADR-082](../../draft/adr/082-native-verification-ir-and-vcg.md) changes the Boogie-first allocation of ADR-018 to the native typed VIR/VCG target. The pinned decisions and experimental evidence below remain historical; capability selection, exact run history, trust and source correspondence remain required. Migration and certified generation remain open in [PLAN §2.7](../../PLAN.md#27-native-verification-ir-and-certified-vcg).
+
 **Reconciled:** 2026-12-08  
 **Decision source:** [accepted ADRs at main `523cb96`](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr)  
 **Research source:** [`research/all` plan and evidence before reconciliation](https://github.com/aivibeflow/LLMLang/blob/cbc550522bed30e9d4a90445041ad1cd425fc2ba/PLAN.md)

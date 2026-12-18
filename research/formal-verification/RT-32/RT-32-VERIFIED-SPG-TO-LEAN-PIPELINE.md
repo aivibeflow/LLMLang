@@ -1,5 +1,7 @@
 # RT-32 — Verified SPG-to-Lean Pipeline
 
+> [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md) adds the native VCG soundness target. Use the existing SPG and Lean correspondence models as foundations; connect the production generator to the formal definition or check its translation per artifact. Do not infer total correctness, foreign conformance or binary preservation from a VC theorem. See [native VCG research](../RT-33/NATIVE-VCG-RESEARCH.md).
+
 **Status:** Research brief; proposed Toolchain/formal-verification capability, not a language rule or accepted architecture  
 **Priority:** P0  
 **Primary area:** RT-07 — Formal semantics and verification architecture  
