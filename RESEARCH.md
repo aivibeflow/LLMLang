@@ -376,6 +376,8 @@ Prototype role-review counts are not reconciled: the inventory aggregate says 24
 **Research output (2026-11-23):** [RT-15 prior-art identity and storage comparison](research/toolchain-and-collaboration/RT-15/RT-15-PRIOR-ART-IDENTITY-AND-STORAGE-COMPARISON-2026-11-23.md) reviews primary sources for Unison, Git, LLVM, Nix, Bazel, OCI, and Maven. Candidate synthesis keeps semantic objects, Git history, ActionKeys, artifact bytes, package references, and authenticated evidence as distinct layers. This closes the comparative survey only; the semantic object model, canonical identity payloads, dependency closure, compatibility rules, and trust policy remain open under §§1.1–1.3, 3.1–3.3, and 7.4.
 ## Stage 2 — Formal semantics and verification foundation
 
+- [Dafny P03 sort](research/formal-verification/RT-07/RT-07-DAFNY-P03-NATIVE-SORT.md) checks minimum selection and complete abstract traces and distinguishes sortedness from multiplicity across 317,824 native calls.
+
 - [Dafny P05 tree count](research/formal-verification/RT-07/RT-07-DAFNY-P05-NATIVE-TREE.md) checks a typed recursive self-binding, structural rank and bounded conversion, and compares 16,488 native calls.
 
 - [Dafny P04 links](research/formal-verification/RT-07/RT-07-DAFNY-P04-NATIVE-LINK.md) checks parameterized reciprocity preservation and separates link and frame failures across 80,388 native calls.
