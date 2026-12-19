@@ -1422,6 +1422,22 @@ impl NamedFunctionText {
         }).collect()))
     }
 
+    /// Return the exact pair of dependency identities retained by a command guard.
+    pub fn command_links(&self) -> Result<Option<Vec<u8>>> {
+        if self.scalar_signature.is_some() || self.primitive_reference.is_some()
+            || self.adapter_reference.is_some() || self.vector_clone_trap.is_some()
+        {
+            return Ok(None);
+        }
+        let (form, names) = self.parse()?;
+        let marker = match form {
+            Form::CommandFull => "__guard_links",
+            Form::CommandMulti => "__multi_0",
+            _ => return Ok(None),
+        };
+        source_rewrite::bytes(&names[marker]).map(Some)
+    }
+
     pub fn authenticated_rewrite(&self) -> Result<Option<crate::canonical_ast::source_rewrite::AuthenticatedRewrite>> {
         let (form, names) = self.parse()?;
         if matches!(form, Form::AuthenticatedRewrite) {
@@ -1565,9 +1581,10 @@ impl NamedFunctionText {
             let [clone] = self.package_references.as_slice() else {
                 return Err(invalid("command dispatcher requires exactly one vector reference"));
             };
+            let links = names.get("__guard_links").map(|token| source_rewrite::bytes(token)).transpose()?;
             let envelope = AstEnvelope {
                 encoding_version: crate::canonical_ast::AST_ENCODING_VERSION,
-                body: crate::canonical_ast::command_dispatch::project(&calls, clone)?,
+                body: crate::canonical_ast::command_dispatch::project(&calls, clone, links.as_deref())?,
             };
             envelope.validate()?;
             return Ok(envelope);

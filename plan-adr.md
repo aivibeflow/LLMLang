@@ -303,8 +303,9 @@ VersionHashes as the two guard operands and checks the original compiler
 build inputs. File and SQLite on O0 and O3 reproduce the 2,334-byte
 oracle and exercise twelve refusals per build, including rejection of
 the other publication's link metadata by each native form. This
-regenerates the tuple-rewrite closure. The command dispatcher and full
-Stage 2 closure still need separate regeneration and replay.
+regenerates the tuple-rewrite closure. The command dispatcher uses the
+same selection in the separate assembled replay below. The full Stage 2
+closure still needs regeneration and replay.
 
 ### Independent first-block integration (012, 026, 128, 150)
 
@@ -365,6 +366,17 @@ The shipped compiler command dispatcher has two exact branches.
 The active mappings are recorded separately from the archival input
 hashes, which still occur as byte values in the original dispatch
 table.
+
+The current command fixture regenerates both branch link guards from
+the selected unified builtin and stdlib publications. The full
+branch's named source carries the two link identities into its
+canonical body. The server checks both branch guards against the
+resolved package graph. Authoring with the previous links fails even
+when the direct calls already use their new implementations. Cold
+native checks use the restored publication identities and exercise
+both the full branch and the bounded mode-three branch. The archive
+uses its own exact inputs. Both forms reject the other form's link
+identities.
 
 | Archived row | Active ImplHash | BodyHash |
 | --- | --- | --- |

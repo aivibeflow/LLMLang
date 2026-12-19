@@ -3,7 +3,6 @@ use super::command_dispatch::Metadata;
 
 pub(super) const PLATFORM_PIN: &[u8] =
     b"b1deebc6be8ed05309aa9b255bc7189d03c77e638605d46f1c622f37aa29db37";
-pub(super) const EXPECTED_LINKS: &[u8] = b"d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f8055227a67e51e68cc31ea0679da42cea4d8a70a96dee7938c583da9506f4c1c";
 pub(super) const FAST: &[&[u8]] = &[
     b"b1deebc6be8ed05309aa9b255bc7189d03c77e638605d46f1c622f37aa29db37",
     b"d74cc35d3f9fd456f7b22395c5c273a73a082250aef8b1162da4ff2199bb75bc",

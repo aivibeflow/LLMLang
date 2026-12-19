@@ -113,7 +113,7 @@ pub(super) const FULL: &str = r#"{
             && __contract == b"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
         _ => false,
     };
-    if !__supported || __links != b"d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f8055227a67e51e68cc31ea0679da42cea4d8a70a96dee7938c583da9506f4c1c" {
+    if !__supported || __links != b"__guard_links" {
         return stdlib::to_vec(b"");
     }
     call("__command_leaf_provider", "__scan_contract", __body)

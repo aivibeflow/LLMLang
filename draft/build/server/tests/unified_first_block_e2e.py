@@ -13,6 +13,7 @@ from unified_bootstrap_binary_e2e import (
 )
 from unified_bootstrap_guard_projector_e2e import (
     author_guard_component, current_spelling, execute_guard, function as compiler_function,
+    regenerate_link_guard, selected_links,
     historical, inputs_and_expected, tables,
 )
 from unified_compound_text_e2e import archived, authored_records, stock_body
@@ -283,7 +284,7 @@ def author_stdlib(client):
     return package
 
 
-def author_compiler(client, stdlib, vectors):
+def author_compiler(client, stdlib, vectors, dependency_links):
     _, prefix = author_prefix(client, stdlib, [(name, signature, predicate)
                                                 for name, _, signature, _, predicate in vectors])
     _, offset, _ = author_offset_emitter(client, prefix)
@@ -310,7 +311,7 @@ def author_compiler(client, stdlib, vectors):
         PLAIN, *compiler_function("authenticated_source", signature, current_spelling(body)),
     ])
     authenticated_pin = authenticated["identities"]["authenticated_source"]
-    package, records = author_guard_component(client, authenticated, field)
+    package, records = author_guard_component(client, authenticated, field, links=dependency_links)
     row = records[authenticated_pin]
     assert row["bodyHash"] == digest("llmlang-semantic-ast/v1", row["semanticBody"]), row
     assert row["providedContractHash"] == source(COMPILER, AUTHENTICATED)[0]["providedContractHash"]
@@ -318,10 +319,10 @@ def author_compiler(client, stdlib, vectors):
     hashes = body_hashes(scanner, operator_pin, historical_row(OPERATOR)["providedContractHash"])
     assert tuple(records[pin]["bodyHash"] for pin in (operator_pin, binary_pin)) == hashes
     assert all(row["canonicalTextVersion"] == 1 for row in records.values())
-    return author_command_component(client, field)
+    return author_command_component(client, field, dependency_links)
 
 
-def author_command_component(client, field):
+def author_command_component(client, field, links):
     workspace = open_workspace(client, COMPILER)
     active = {FIELD: field}
     edges = {}
@@ -338,6 +339,12 @@ def author_command_component(client, field):
                 PLAIN, *compiler_function(name, signature, body),
             ], succeeds=False)
             assert rejected["code"] in ("MissingDependency", "InvalidArguments", "ValidationFailed"), rejected
+        if name in ("command_multi", "command_full"):
+            stale = apply(client, workspace, f"{name}-archived-links", [
+                PLAIN, *compiler_function(name, signature, candidate),
+            ], succeeds=False)
+            assert "command guard links differ from the resolved publications" in stale["message"], stale
+            candidate = regenerate_link_guard(candidate, links)
         if name == "command_multi":
             wrong_arm = candidate.replace(", false)", ", 0_u8)", 1)
             assert wrong_arm != candidate
@@ -727,7 +734,7 @@ fn main() {{
 """)
 
 
-def command_oracle(work, links):
+def command_oracle(work):
     """Build archival row frames and independently scan bytes outside quotes."""
     _, _, leaf = source(COMPILER, COMMAND_ROWS["command_leaf"])
     _, _, multi = source(COMPILER, COMMAND_ROWS["command_multi"])
@@ -778,7 +785,7 @@ def command_oracle(work, links):
     return cases
 
 
-def execute_command(work, artifact, level, cases, links, archive):
+def execute_command(work, artifact, level, cases, archived_links, active_links, archive):
     entry = artifact["exports"][f"{COMPILER}.command_dispatch"]
     fixtures = "\n".join(f'''
     check(include_bytes!({json.dumps(str(frame))}), include_bytes!({json.dumps(str(expected))}),
@@ -787,19 +794,23 @@ def execute_command(work, artifact, level, cases, links, archive):
     run_native_witness(work, artifact, level, "command-dispatch", f"""
 extern crate llmlang_historical as historical;
 fn check(row: &[u8], expected: &[u8], pin: &[u8], contract: &[u8], signature: &[u8], full: bool) {{
-    let links = &{list(links)};
+    let archived_links = &{list(archived_links)};
+    let active_links = &{list(active_links)};
     let active = llmlang_native::{entry};
-    assert_eq!(historical::command(row, pin, contract, signature, links, full), expected);
-    assert_eq!(active(row, pin, contract, signature, links, full).unwrap(), expected);
-    for (input, implementation, metadata, required) in [
-        (&row[..row.len()-1], pin, links.as_slice(), contract),
-        (row, &[b'9'; 64], links.as_slice(), contract),
-        (row, pin, b"wrong links".as_slice(), contract),
-        (row, pin, links.as_slice(), &[b'9'; 64]),
+    assert_eq!(historical::command(row, pin, contract, signature, archived_links, full), expected);
+    assert_eq!(active(row, pin, contract, signature, active_links, full).unwrap(), expected);
+    for (input, implementation, required) in [
+        (&row[..row.len()-1], pin, contract),
+        (row, &[b'9'; 64], contract),
+        (row, pin, &[b'9'; 64]),
     ] {{
-        assert!(historical::command(input, implementation, required, signature, metadata, full).is_empty());
-        assert!(active(input, implementation, required, signature, metadata, full).unwrap().is_empty());
+        assert!(historical::command(input, implementation, required, signature, archived_links, full).is_empty());
+        assert!(active(input, implementation, required, signature, active_links, full).unwrap().is_empty());
     }}
+    assert!(historical::command(row, pin, contract, signature, b"wrong links", full).is_empty());
+    assert!(active(row, pin, contract, signature, b"wrong links", full).unwrap().is_empty());
+    assert!(historical::command(row, pin, contract, signature, active_links, full).is_empty());
+    assert!(active(row, pin, contract, signature, archived_links, full).unwrap().is_empty());
 }}
 fn main() {{
 {fixtures}
@@ -815,7 +826,7 @@ def exercise(server, stage0, work):
     with session(server, work / "author", "file", shutdown_timeout=60) as client:
         builtin, _, vector_specs, vector_pins = author_providers(client)
         stdlib = author_stdlib(client)
-        compiler = author_compiler(client, stdlib, vector_specs)
+        compiler = author_compiler(client, stdlib, vector_specs, selected_links(builtin, stdlib))
         author_callers(client, stdlib, vector_specs, vector_pins)
         author_framing_decimal(client)
         framing = author_framing_utf8(client)
@@ -828,7 +839,7 @@ def exercise(server, stage0, work):
             "expected_version_hash": versions[name],
         })["build_inputs"] for name in targets for level in LEVELS}
     paths = [clean_git_package(work / package["package_name"], package) for package in packages]
-    command_cases = command_oracle(work, oracle[3])
+    command_cases = command_oracle(work)
     utf8_oracle = framing_utf8_oracle(work)
     archived_guard = historical(stage0, work, LEVELS, f"""
 pub fn command(input: &[u8], implementation: &[u8], contract: &[u8], signature: &[u8],
@@ -841,10 +852,14 @@ pub fn command(input: &[u8], implementation: &[u8], contract: &[u8], signature: 
             assert client.call("inspect_spg", {})["packages"] == []
             for path in paths[2:]:
                 assert client.call("import_package", {"path": str(path)}, succeeds=False)["code"] == "MissingDependency"
+            restored_packages = {}
             for name, path in zip(versions, paths, strict=True):
                 restored = client.call("import_package", {"path": str(path)})
                 assert restored["version_hash"] == versions[name]
                 assert package_tables(client, name)["functions"] == records[name]
+                restored_packages[name] = restored
+            links = selected_links(restored_packages["builtin"], restored_packages[STDLIB])
+            assert links != oracle[3]
             for level in LEVELS:
                 built = {}
                 for name in targets:
@@ -864,9 +879,9 @@ pub fn command(input: &[u8], implementation: &[u8], contract: &[u8], signature: 
                 execute_read_emitter(work, artifact, level)
                 execute_row_projector(work, artifact, level)
                 execute_authenticated(work, artifact, level)
-                execute_command(work, artifact, level, command_cases, oracle[3], archived_guard[level])
+                execute_command(work, artifact, level, command_cases, oracle[3], links, archived_guard[level])
                 binary_witness(work, artifact, level, backend)
-                size, refusals = execute_guard(work, artifact, level, oracle, archived_guard[level])
+                size, refusals = execute_guard(work, artifact, level, oracle, archived_guard[level], links=links)
                 print(f"{backend} O{level}: stock vector, value, framing, and compiler oracles passed, "
                       f"including the {size}-byte guarded projection and {refusals} refusals", flush=True)
     for name, version in versions.items():

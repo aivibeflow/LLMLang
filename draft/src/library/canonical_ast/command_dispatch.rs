@@ -1,5 +1,5 @@
 //! Typed projection of the two exact consumers of the checked field scanner.
-use super::command_dispatch_rows::{EXPECTED_LINKS, FAST, PLATFORM_PIN, ROWS};
+use super::command_dispatch_rows::{FAST, PLATFORM_PIN, ROWS};
 use super::{
     row_projector::checked_fields_at,
     source_rewrite::{assign, bind, branch, byte, comparison, literal, local},
@@ -18,7 +18,10 @@ pub(super) struct Metadata {
     pub(super) contract: &'static [u8],
 }
 
-pub(crate) fn project(calls: &[DirectCall], clone: &PackageCall) -> Result<ScalarBody> {
+/// Encode the command consumer with the exact link literal from its named source.
+pub(crate) fn project(
+    calls: &[DirectCall], clone: &PackageCall, links: Option<&[u8]>,
+) -> Result<ScalarBody> {
     use Comparison::{Equal, NotEqual};
     let shared = BodyType::Sequence {
         element: Box::new(BodyType::Scalar(ScalarType::U8)),
@@ -59,6 +62,9 @@ pub(crate) fn project(calls: &[DirectCall], clone: &PackageCall) -> Result<Scala
     let mut statements = Vec::new();
     let mut parameters = vec![shared.clone(); 5];
     if calls.len() == 3 {
+        if links.is_some() {
+            return Err(invalid("combined command dispatcher delegates its link checks"));
+        }
         parameters.push(BodyType::boolean());
         let mut full = Vec::new();
         // The first group tests full once, then checks ten keys in order.
@@ -79,6 +85,11 @@ pub(crate) fn project(calls: &[DirectCall], clone: &PackageCall) -> Result<Scala
         ));
         statements.push(call(2, &[16, 15, 1, 3, 4, 5], true)?);
     } else {
+        let expected_links = links.filter(|bytes| {
+            bytes.len() == 128 && bytes.chunks_exact(64).all(|pin| {
+                std::str::from_utf8(pin).is_ok_and(|text| crate::check_hash(text).is_ok())
+            })
+        }).ok_or_else(|| invalid("command dispatcher requires two exact link identities"))?;
         statements.push(local(5, byte_type, byte(3)));
         statements.push(branch(eq(PLATFORM_PIN), vec![assign(5, byte(4))]));
         statements.extend(checked_fields_at(
@@ -95,7 +106,7 @@ pub(crate) fn project(calls: &[DirectCall], clone: &PackageCall) -> Result<Scala
                     branch(wrong(14, arm.source_signature), vec![reject.clone()]),
                     branch(wrong(3, arm.signature), vec![reject.clone()]),
                     branch(wrong(2, arm.contract), vec![reject.clone()]),
-                    branch(wrong(4, EXPECTED_LINKS), vec![reject.clone()]),
+                    branch(wrong(4, expected_links), vec![reject.clone()]),
                     call(1, &[15], false)?,
                 ],
             ));

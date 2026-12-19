@@ -2004,8 +2004,20 @@ impl Server {
             if unified_source::is_unified_row(package, row)
                 || unified_source::is_foreign_row(package, row)
             {
-                llmlang_spg::semantic_identity::SemanticFunction::from_row(implementation, row)
+                let function = llmlang_spg::semantic_identity::SemanticFunction::from_row(implementation, row)
                     .map_err(validation)?;
+                if llmlang_spg::function_signature_text(&signature.typed).is_ok_and(|prototype| {
+                    prototype == llmlang_spg::canonical_ast::guard_projector::DISPATCH_SIGNATURE
+                        || prototype == llmlang_spg::canonical_ast::command_rewrite::MULTI_SIGNATURE
+                }) {
+                    if let Some(text) = &function.named_text {
+                        if let Some(links) = text.command_links().map_err(validation)? {
+                            bootstrap_command_lowering::check_links(
+                                &self.dependency_packages(program)?, &links,
+                            )?;
+                        }
+                    }
+                }
                 if llmlang_spg::canonical_ast::utf8_transfer::signature(&signature) {
                     let catalog = catalogs.interfaces.get(implementation)
                         .ok_or_else(|| validation("missing standalone UTF-8 binding catalog"))?;

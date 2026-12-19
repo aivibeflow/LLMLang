@@ -1,7 +1,7 @@
 //! Native lowering after the entire closed command source has been checked.
 use super::{
     guarded_byte_read, native, obligations::ResolvedCall, unified_source, validation, Package,
-    Result,
+    Program, Result, Server,
 };
 use llmlang_spg::{canonical_ast::DirectCall, semantic_identity::SemanticFunction};
 use std::collections::BTreeMap;
@@ -10,6 +10,22 @@ use syn::{
     visit_mut::{self, VisitMut},
     Expr, ExprPath, TypePath,
 };
+
+/// Bind an authored command guard to the resolved builtin and stdlib publications.
+pub(super) fn check_links(dependencies: &BTreeMap<String, &Program>, links: &[u8]) -> Result<()> {
+    let mut expected = String::with_capacity(128);
+    for name in ["builtin", "stdlib"] {
+        let mut matches = dependencies.values().filter(|program| program.name == name);
+        let (Some(program), None) = (matches.next(), matches.next()) else {
+            return Err(validation(format!("command guard requires one resolved {name} publication")));
+        };
+        expected.push_str(&Server::unified_version_hash(program)?);
+    }
+    if links != expected.as_bytes() {
+        return Err(validation("command guard links differ from the resolved publications"));
+    }
+    Ok(())
+}
 
 pub(super) fn lower_rewrite(text: &str, vectors: &[ResolvedCall; 2]) -> Result<syn::Block> {
     let [clone, append] = vectors

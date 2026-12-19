@@ -31,6 +31,14 @@ def selected_links(builtin, stdlib):
     return "".join(versions).encode()
 
 
+def regenerate_link_guard(source, links):
+    """Regenerate the outer dependency guard and preserve embedded source literals."""
+    recorded = re.search(r"(?m)^[ \t]*if (?:!supported \|\| )?links != (" + BYTE_LITERAL + r")", source)[1]
+    assert len(rust_byte_literal(recorded)) == len(links) == 128
+    assert source.count(recorded) == 1
+    return source.replace(recorded, 'b"' + links.decode() + '"', 1)
+
+
 def current_spelling(text):
     tokens = BYTE_LITERAL + r"""|b?'(?:\\.|[^'\\])*'|"(?:\\[\s\S]|[^"\\])*"|//[^\n]*|\bUsize\b"""
     return re.sub(tokens, lambda match: "USize" if match[0] == "Usize" else match[0], text)
@@ -72,10 +80,7 @@ def author_guard_component(client, field, field_pin, *, links=None):
     original_rewrite, rewrite_sig, rewrite = source(COMPILER, REWRITE)
     rewrite = current_spelling(rewrite)
     if links is not None:
-        recorded = re.search(r"if links != (" + BYTE_LITERAL + r")", rewrite)[1]
-        assert len(rust_byte_literal(recorded)) == len(links) == 128
-        assert rewrite.count(recorded) == 1
-        rewrite = rewrite.replace(recorded, 'b"' + links.decode() + '"', 1)
+        rewrite = regenerate_link_guard(rewrite, links)
     for label, candidate in (
         ("mixed-tuple-types", rewrite.replace(", true)", ", 0_u8)", 1)),
         ("duplicate-tuple-binding", rewrite.replace("(header, is_guard)", "(header, header)", 1)),
