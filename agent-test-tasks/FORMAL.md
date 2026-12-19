@@ -2,7 +2,7 @@
 
 **Proposed study for T31–T55.** Can the agent express the intended property, check it against the implementation actually delivered, diagnose a counterexample and repair the change without weakening the guarantee? The [catalogue](examples/README.md#workload-map) specifies targets. The [T51 calibration](#t51-calibration) is a bounded Python observation. No agent, Lean, TLC or LLMLang success rate has been measured.
 
-The [T33/T42/T51 reference qualification](../research/language-design/RT-01/RT-01-FORMAL-PILOT-QUALIFICATION.md) now records finite TLC graph checks, Lean range-copy proof and a real stale publication replay. These results qualify specific checker paths. No live agent performance or end-to-end typed-SPG correspondence was measured.
+The [T33/T42/T51 reference qualification](../research/language-design/RT-01/RT-01-FORMAL-PILOT-QUALIFICATION.md) now records finite TLC graph checks, Lean range-copy proof and a real stale publication replay. These results qualify specific checker paths. The [movable-scope cleanup comparison](../research/language-design/RT-01/RT-01-T33-MOVABLE-CLEANUP.md) checks a native counterexample to directly mapping ordinary movable-future cancellation to the T33 frozen cleanup result. No live agent performance or end-to-end typed-SPG correspondence was measured.
 
 ## Pilot sequence
 

@@ -37,6 +37,7 @@ This direction groups related research studies without changing their RT identif
 - [RT-02 property revision impact](RT-02/RT-02-PROPERTY-REVISION-IMPACT-2026-11-25.md) — distinguishes property evidence reuse and exact package review renewal.
 - [RT-02 requirement class and risk coverage](RT-02/RT-02-REQUIREMENT-CLASS-AND-RISK-COVERAGE-2026-11-25.md) — compares three bounded requirement classes under distinct evidence policies.
 - [RT-01 engine cache structures](RT-01/RT-01-ENGINE-CACHE-STRUCTURES.md) compares the pinned SGLang radix cache and vLLM block pool and request manager over the same finite token grid.
+- [T33 movable-scope cleanup](RT-01/RT-01-T33-MOVABLE-CLEANUP.md) separates cancellation during a parked cleanup phase from cancellation during the synchronous destructor.
 - [T33 threaded wakes](RT-01/RT-01-T33-THREADED-WAKE.md) checks duplicate and obsolete wakers against the exact native local runtime.
 - [T51 overlapping writers](RT-01/RT-01-T51-OVERLAPPING-WRITERS.md) checks lock refusal, stale retry and atomic receipt visibility over 4,608 controlled publication histories.
 - [T42 operational copy proof](RT-01/RT-01-T42-OPERATIONAL-COPY.md) checks ordered trace equivalence under the exact stored body's scoped interpretation.
