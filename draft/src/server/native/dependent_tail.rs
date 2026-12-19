@@ -31,8 +31,6 @@ pub(super) fn lower_transfer_comparison(
     package: &Package, row: &Value, edge: &ResolvedCall, target: Target<'_>,
 ) -> Result<syn::Block> {
     use crate::dependent_syscall::Call;
-    use llmlang_spg::canonical_ast::{AbiOperand, PackageCallSignature};
-
     let call = Call::from_comparison(package, row)?;
     let requirement = &call.requirement;
     let callee = package.tables["functions"].get(&edge.callee_impl_hash)
@@ -57,6 +55,15 @@ pub(super) fn lower_transfer_comparison(
     if crate::dependent_syscall::ordinary_review(package, &ordinary_row, edge)?.is_none() {
         return Err(validation("native comparison requires the reviewed provider inputs"));
     }
+    emit_scoped_abi(&ordinary, &signature, edge)
+}
+
+/// Emit a resolved scoped ABI call while keeping the slice live across the primitive.
+fn emit_scoped_abi(
+    ordinary: &AstEnvelope, signature: &FunctionSignature, edge: &ResolvedCall,
+) -> Result<syn::Block> {
+    use llmlang_spg::canonical_ast::{AbiOperand, PackageCallSignature};
+
     let [Statement::Return { value: Expression::PackageCall {
         signature: PackageCallSignature::ScopedAbi { abi_operands, .. }, arguments, ..
     } }] = ordinary.body.statements.as_slice() else {
@@ -192,6 +199,16 @@ pub(crate) fn resolved_calls(
 pub(super) fn lower(
     package: &Package, row: &Value, bindings: &CallBindings, target: Target<'_>,
 ) -> Result<(syn::Block, BTreeSet<ResolvedCall>)> {
+    if let Some(reference) = crate::dependent_syscall::scoped_requirement(&row["canonical_body"])? {
+        if target != LINUX_X86_64 {
+            return Err(validation("ordinary ABI call requires Linux x86-64"));
+        }
+        let edge = crate::dependent_syscall::resolved_scoped_call(package, row, reference, bindings)?;
+        let ordinary = serde_json::from_value(row["canonical_body"].clone())?;
+        let signature = package.function_signature(row).map_err(validation)?;
+        let body = emit_scoped_abi(&ordinary, &signature, &edge)?;
+        return Ok((body, BTreeSet::from([edge])));
+    }
     let ResolvedTail { envelope, signature, sites } = resolve(package, row, bindings, target)?;
     let names = signature.typed["parameters"].as_array().ok_or_else(|| validation("missing dependent native parameters"))?;
     let names = names.iter().map(|parameter| {

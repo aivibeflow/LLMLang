@@ -1,4 +1,4 @@
-//! Compile the ordinary ADR-059 bindings from the comparison ASTs only.
+//! Compile reviewed Linux transfers from comparison and ordinary workspace ASTs.
 //! Neither the transient Rust libraries nor the consumer rows are published.
 use super::*;
 use crate::{unified_key, Program, Server};
@@ -272,6 +272,39 @@ fn exercise_io(
         assert!(!report["no_behavioral_obligations"].as_array().expect("unproved implementations")
             .contains(&evidence["implementation_hash"]));
     }
+    let staged = server.workspace(&workspace)?;
+    let selected = crate::publication::verification_members(&server, &staged.program, LINUX_X86_64, &reachable)?;
+    let bindings = CallBindings {
+        package_links: selected.links,
+        dependent_bindings: selected.dependent_bindings,
+        ..Default::default()
+    };
+    let exports = staged.program.tables["bindings"].values().map(|binding| {
+        let interface = binding["interface_hash"].as_str().expect("selected interface");
+        let name = staged.program.tables["interfaces"][interface]["name"].as_str().expect("interface name");
+        let implementation = binding["impl_hash"].as_str().expect("selected implementation");
+        (name.to_owned(), implementation.to_owned())
+    }).collect::<BTreeMap<_, _>>();
+    let emit = |bindings: &CallBindings| super::lower("syscalls", &linked, &exports, bindings, &BTreeMap::new(),
+        LINUX_X86_64, None, None, None);
+    let native = emit(&bindings)?;
+    for implementation in &functions {
+        let calls = &native.calls[implementation];
+        assert_eq!(calls.len(), 1);
+        let edge = calls.first().expect("ordinary transfer primitive edge");
+        assert_eq!(edge.callee_impl_hash, builtin_impl);
+    }
+    let mut without_pins = bindings;
+    for binding in without_pins.dependent_bindings.values_mut() {
+        binding.provider_inputs_hash = None;
+    }
+    let refused = emit(&without_pins).err().expect("native lowering accepted a missing provider pin");
+    assert!(refused.message.contains("requires the reviewed primitive publication"), "{refused}");
+    let native_read = syn::parse_str::<syn::Ident>(native.exports["syscalls.read"].as_str().expect("read symbol"))
+        .map_err(validation)?;
+    let native_write = syn::parse_str::<syn::Ident>(native.exports["syscalls.write"].as_str().expect("write symbol"))
+        .map_err(validation)?;
+    let native_source = native.source;
     let IoAdapter { symbol: read, wrapper: read_wrapper, .. } = &io["read"];
     let IoAdapter { symbol: write, wrapper: write_wrapper, .. } = &io["write"];
     let dependent = dependent_tail::comparison(
@@ -310,6 +343,25 @@ fn exercise_io(
             assert_eq!(unsafe { #read(u32::MAX as usize, buffer.as_mut_ptr() as usize, buffer.len()) }, -9);
             assert_eq!(&buffer, b"\xffread\x00\xcc\xcc");
 
+            let (workspace, mut peer) = UnixStream::pair().unwrap();
+            workspace.set_read_timeout(deadline).unwrap();
+            peer.set_read_timeout(deadline).unwrap();
+            let fd = workspace.as_raw_fd() as u32;
+            assert_eq!(ordinary_workspace::#native_write(fd, b"write", 3).unwrap(), 3);
+            let mut received = [0; 3];
+            peer.read_exact(&mut received).unwrap();
+            assert_eq!(&received, b"wri");
+            peer.write_all(b"ok").unwrap();
+            peer.shutdown(Shutdown::Write).unwrap();
+            let mut buffer = [0xcc; 4];
+            assert_eq!(ordinary_workspace::#native_read(fd, &mut buffer, 3).unwrap(), 2);
+            assert_eq!(&buffer, b"ok\xcc\xcc");
+            assert_eq!(ordinary_workspace::#native_read(fd, &mut buffer, 3).unwrap(), 0);
+            assert_eq!(ordinary_workspace::#native_write(u32::MAX, b"write", 3).unwrap(), -9);
+            assert_eq!(ordinary_workspace::#native_read(u32::MAX, &mut buffer, 3).unwrap(), -9);
+            assert_eq!(&buffer, b"ok\xcc\xcc");
+            assert!(std::panic::catch_unwind(|| ordinary_workspace::#native_write(fd, b"w", 2)).is_err());
+
             let (selected, mut peer) = UnixStream::pair().unwrap();
             selected.set_read_timeout(deadline).unwrap();
             peer.set_read_timeout(deadline).unwrap();
@@ -342,7 +394,9 @@ fn exercise_io(
             println!("[{}]", observations.join(","));
         }
     };
-    fs::write(&source, format!("{read_wrapper}\n{write_wrapper}\n{dependent_source}\n{driver}"))?;
+    fs::write(&source, format!(
+        "{read_wrapper}\n{write_wrapper}\n{dependent_source}\nmod ordinary_workspace {{\n{native_source}\n}}\n{driver}"
+    ))?;
     let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
     for opt in ["opt-level=0", "opt-level=3"] {
         run_build_tool(Command::new(&rustc).args([

@@ -3666,6 +3666,17 @@ public contract and selected Linux implementation. It records the
 primitive registry assumption and the caller's correspondence query in
 the dependency report. The commit gate continues to refuse publication.
 
+Native lowering can use the stored ordinary bodies and the exact
+primitive links from the workspace target walk. The emitter preserves
+operand order and checks the requested count against the slice length
+before converting its live borrow to a raw address. The cold-workspace
+probe compiles the emitted code with optimization levels 0 and 3 and
+checks short writes, short reads, the untouched read suffix, EOF and
+invalid descriptors. An out-of-bounds count fails before the primitive
+call. Removing the selected primitive publication
+fingerprint blocks lowering. These bounded observations exercise the
+emitter while publication and behavioral caller proofs remain open.
+
 The correspondence query now carries the conditional byte-transfer
 model under the ordinary ImplHash. It derives the result domain and
 successful-read frame from the approved registry and checks the
