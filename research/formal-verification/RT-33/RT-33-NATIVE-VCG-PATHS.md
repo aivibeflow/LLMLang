@@ -33,6 +33,8 @@ The independently authored integer oracle agrees on all 216 observations and the
 
 Explicit guarded paths expose missing outcome branches directly, at the cost of keeping both sides of a conditional. A shared SSA graph or an encoded strongest postcondition can avoid repeated continuations. Selecting among those representations requires separately checking formula and source attribution, including paths with shared join points. This model uses Lean functions as path predicates. A canonical typed VIR, an actual resolved-SPG producer, full arithmetic and other errors, effects, calls, loops, certificates and production admission are outside its scope. The kernel theorems apply to the local model, not a compiler or a deployed backend. No existing verification gate changes.
 
+The [restricted typed SPG follow-up](RT-33-NATIVE-VIR-SPG.md) selects this model for three exact stored bodies and compares their bounded native observations.
+
 ## Reproduction
 
 Use Lean 4.36.0 at `611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9` and CPython 3.12.14. The [runner](NATIVE-VCG-PATHS-01/check.py) checks the nine exact theorem names and axioms, and compares every finite observation with a direct arithmetic oracle. The [JSON receipt](NATIVE-VCG-PATHS-01/evidence.json) retains all observations in CSV rows, exact model and tool digests, and the baseline pin `4f83e3a12765b2a447a19cb5a075a690836ecb01`.
