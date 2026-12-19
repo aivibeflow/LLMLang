@@ -332,7 +332,11 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
 fn shipped_private_validators_agree() -> Result<()> {
     let package = Server::load_snapshot(&Path::new(PACKAGES).join(OWNER))?.0.package();
     let pairs = compare(&package)?;
-    assert_eq!(pairs.len(), 27);
+    assert_eq!(pairs.len(), 28);
+    assert_eq!(
+        pairs[super::framing_labels_comparison::LABELS].0,
+        "bd288e6a93a053a151ae36a22066de6dc2d35edaad12c880c73995c3555904d0"
+    );
     assert_eq!(
         pairs[super::bootstrap_profile::PROFILE].0,
         "8db1894597ab92c895d80ac4c2d43d615e4a1d151e5f07a905a77d7c57d2568b"
