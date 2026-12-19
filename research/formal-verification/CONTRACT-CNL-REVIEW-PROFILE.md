@@ -49,7 +49,7 @@ The graph shows median round-trip time and the range of seven sampled batches of
 
 ![Range and median from seven batches for each controlled sentence and hybrid table round-trip profile](CONTRACT-CNL-01/timing.svg)
 
-The median lookup measurements were 11.24 µs for sentences and 10.92 µs for hybrid. Lookup uses the same path under both profiles, providing a noise control. Release medians were 6.64 and 9.30 µs, and progress medians were 11.76 and 14.09 µs. The small and variable differences support no broad performance ranking. The hybrid route exposes trace predicate names, quantified scope and explicit units in distinct columns. Sentences give a shorter one-clause presentation. A language implementation should preserve one formal meaning independent of the chosen display. [Raw timing batches](CONTRACT-CNL-01/timing.json)
+The median lookup measurements were 11.24 µs for sentences and 10.92 µs for hybrid. Lookup uses the same path under both profiles, providing a noise control. Release medians were 6.64 and 9.30 µs, and progress medians were 11.76 and 14.09 µs. The small and variable differences support no broad performance ranking. The hybrid route exposes trace predicate names, quantified scope and explicit units in distinct columns. Sentences give a shorter one-clause presentation. A language implementation should preserve one formal meaning independent of the chosen display. [Raw timing batches](CONTRACT-CNL-01/timing.json) · [Measurement script](CONTRACT-CNL-01/measure.py) · [Chart script](CONTRACT-CNL-01/plot.py)
 
 ## Coverage and recommendation
 
