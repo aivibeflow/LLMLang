@@ -17,7 +17,7 @@ from bootstrap_u149_projector_gate_e2e import (
     COMPILER, ENTRY, PACKAGES, STDLIB_ARCHIVE, TARGET, function_hash, invoke, obsolete_pin_closure,
 )
 from mcp_e2e import local, scope
-from stage0_kernel_e2e import emit, link_kernel, prepare_bundle
+from stage0_kernel_e2e import emit, link_kernel, prepare_bundle, reject
 from unified_duplicates_e2e import session
 from unified_stdlib_byte_sequence_e2e import clean_git_package
 
@@ -252,7 +252,9 @@ def rehearse_metadata_closure(client, imports, graph, closure, *, cold=None, ful
         artifact = built["artifact"]
     else:
         stage0, work, level = cold
-        artifact, seed_rust = restore_compiler(stage0, work, level, published, regenerated, links, renderer)
+        artifact, seed_rust, seed_inputs = restore_compiler(
+            stage0, work, level, published, regenerated, links, renderer,
+        )
     rust = invoke(artifact, updated + links, frame, 0)
     assert re.search(rb"\bfn project_row\(", rust)
     invoke(artifact, updated + (links[0], STDLIB_ARCHIVE), frame, 1)
@@ -287,10 +289,14 @@ def rehearse_metadata_closure(client, imports, graph, closure, *, cold=None, ful
             )
         proof_runs = json.loads((Path(published["package_path"]) / "verification_runs.json").read_bytes())
         subjects = sorted((row["obligationHash"], row["toolchainDigest"], row["status"]) for row in proof_runs)
-        result.update(stage1_rust_sha256=hashlib.sha256(seed_rust).hexdigest(),
+        obligations = sorted((row["obligationHash"], row["status"]) for row in proof_runs)
+        result.update(stage0_inputs=seed_inputs,
+                      stage1_rust_sha256=hashlib.sha256(seed_rust).hexdigest(),
                       projector_rust_sha256=hashlib.sha256(rust).hexdigest(),
                       offset_rust_sha256=hashlib.sha256(offset_rust).hexdigest(),
-                      proof_subjects_sha256=hashlib.sha256(json.dumps(subjects).encode()).hexdigest())
+                      proof_subjects_sha256=hashlib.sha256(json.dumps(subjects).encode()).hexdigest(),
+                      proof_obligations_sha256=hashlib.sha256(json.dumps(obligations).encode()).hexdigest(),
+                      proof_obligations=len(obligations))
     return result
 
 
@@ -339,9 +345,22 @@ def restore_compiler(stage0, work, level, published, regenerated, links, rendere
         bindings.reverse()
     selection = work / "binding-selection.json"
     selection.write_text(json.dumps({"entry_point": f"{COMPILER}.main", "bindings": bindings}), encoding="utf-8")
+    # Hold the authenticated package bytes fixed and change each bundle
+    # pin in turn, including the dependencies reached through stdlib.
+    for position, dependency in enumerate(index["dependencies"]):
+        stale = {**dependency, "snapshot_id": "0" * 64}
+        dependencies = [*index["dependencies"]]
+        dependencies[position] = stale
+        reject(stage0, bundle, {**index, "dependencies": dependencies},
+               b"bundle snapshot pin mismatch", "--binding-selection", selection)
     output = emit(stage0, bundle, index, "--binding-selection", selection)
     assert (output.returncode, output.stderr) == (0, b""), output.stderr
-    return link_kernel(work, output.stdout, level=level), output.stdout
+    # The enclosing result records the independently stamped compiler
+    # snapshots. Compare the stable input identities and exact selections.
+    inputs = {"profile": index["profile"], "dependency_snapshots": selected,
+              "entry_point": f"{COMPILER}.main",
+              "bindings": sorted(bindings, key=lambda binding: binding["interface"])}
+    return link_kernel(work, output.stdout, level=level), output.stdout, inputs
 
 
 def prove_table_bounds(graph):

@@ -2144,6 +2144,31 @@ This closes the entry and self-reproduction step for the hosted
 historical-format rehearsal. The full unified compiler package and
 cold unified bootstrap remain open under U128.
 
+The hosted replay also compares the complete Stage 0 dependency snapshot
+list and the exact binding selection between independent restores. It
+changes each bundle dependency pin individually, including those reached
+through stdlib, and checks the rejection before linking. The receipt keeps
+the independently stamped compiler snapshots separate from these stable
+inputs and the measured Rust output.
+The receipt reports an obligation and status digest alongside the full
+proof subject digest. The latter includes the verification toolchain
+digest, which pins the server executable bytes. Rebuilds in different
+directories can produce different host executable bytes and therefore
+different full proof subject identities. Each run keeps its own exact
+toolchain and verification-run identities.
+
+Two independent clean Git worktrees and initially empty Cargo target
+directories reproduced this hosted rehearsal with Rust 1.85.1, Z3 4.13.3,
+and locked offline builds. Both restored the same four dependency
+snapshots and three selected bindings, and rejected substitution of
+each bundle dependency pin. Across both worktrees at O0 and O3, all
+34 compiler-owned definitions and the 22 process cases reproduced.
+The 116 obligation and status pairs have digest
+`e0e19784f14a458213f871186ab4be29be2a6a434202601c7d1c8826a18302ab`.
+The [machine-readable record](draft/reports/implementation-073-075-hosted-bootstrap.json)
+includes the exact source trees, tool flags, output digests and
+distinct compiler snapshot and verifier identities from both runs.
+
 The exact `source_signature != b"() -> U8"` guard from `3f6971a5` can
 now be compared as a typed shared-slice expression. The independent
 encoding of that guard gives BodyHash
