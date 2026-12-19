@@ -40,6 +40,8 @@ The early-signal control drives the current cleanup waker before the independent
 
 Compared with direct raw cancellation, the gate adds application-owned lifecycle state and a mutex shared by requesters and the child. It also requires control over which cancellation handle is exposed. Integrating the phase distinction into the runtime could make the constraint intrinsic to a single handle, at a larger implementation and correspondence cost. The prototype gives evidence for the cooperative boundary and its counterexamples. It does not select a runtime architecture or qualify full T33 execution.
 
+The [native worker-handoff follow-up](RT-01-T33-COOPERATIVE-HANDOFF.md) repeats the same grid across a distinct destination worker and compares the projected receipts.
+
 ## Reproduce
 
 Use Rust 1.85.1, CPython 3.12.14, Linux x86-64 and runtime revision `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1`. The [source](T33-COOPERATIVE-CLEANUP-01/probe.rs), [replayer and model](T33-COOPERATIVE-CLEANUP-01/run.py) and [receipt](T33-COOPERATIVE-CLEANUP-01/evidence.json) retain exact source and compiler digests, 36 cases per optimization, and two control transcripts per optimization. Python hash seeds 37 and 91 reproduce identical receipts. The table describes categorical observations, with no timing or statistical estimates. The diagram was inspected against the implementation and the fixture. Hosted rendering remains unchecked.
