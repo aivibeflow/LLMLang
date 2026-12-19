@@ -4385,9 +4385,15 @@ The owner approved catalog
 PR #1069 for the general dependent-call route. Its only entries are the
 exact unified `read` and `write` wrappers on native Linux x86-64 without
 return interposition, with their provided contracts and selected raw
-builtin. The larger re-keyed catalog has no approval. Provider
-correspondence, caller obligations and publication still require their
-own checks. The dedicated adapter remains a comparison representation.
+builtin. The separate descriptor catalog
+`1f16d13be3423b745dc8c413725f4d5fdde788346f16605c20f75fb2ea1fb1c7`
+contains only `open`, `openat`, `close` and the recorded `fcntl` command
+groups under the same ABI and environment assumptions. The exact union
+`269d4ad89de945f181888db1cfa0b006ea045d2048fa04b3c4fc814978606998`
+supports one catalog containing all six. The 358-entry re-keyed catalog
+has no approval. Provider correspondence, caller obligations and
+publication still require their own checks. The dedicated adapter remains
+a comparison representation.
 [Exact review packet](reports/implementation-073-075-linux-transfer-review.md)
 
 #### Syscall registry

@@ -370,18 +370,21 @@ fn insert_boundary(candidate: &mut Package, mut rule: Value, mut contract: Value
     Ok(())
 }
 
-/// Stage a reviewed byte-transfer proposal under the active manifest.
-pub(crate) fn stage_transfer_review_rule(
+/// Re-key one reviewed Linux I/O fact under the active manifest.
+pub(crate) fn stage_io_review_rule(
     candidate: &mut Package, historical: &Package, row: &Value,
     function: &SemanticFunction, builtin: &str,
 ) -> Result<()> {
     let old = &row["predicate"]["syscall_boundary"];
-    if !matches!(old["entry"]["syscall"].as_str(), Some("read" | "write"))
-        || old["entry"]["outcome"]["kind"] != "byte_count"
+    let operation = (old["entry"]["syscall"].as_str(), old["entry"]["outcome"]["kind"].as_str());
+    if !matches!(operation,
+        (Some("read" | "write"), Some("byte_count"))
+            | (Some("open" | "openat" | "close"), Some("value_range"))
+            | (Some("fcntl"), Some("profiled_commands")))
         || function.provided_contract_hash != old["entry"]["provided_contract_hash"]
         || function.canonical_body["body"]["number_operand"] != old["entry"]["number"]
     {
-        return Err(validation("transfer review requires the corresponding byte-count fact"));
+        return Err(validation("I/O review requires the corresponding historical boundary fact"));
     }
     let mut rule = row.clone();
     let fact = &mut rule["predicate"]["syscall_boundary"];
@@ -396,18 +399,38 @@ pub(crate) fn stage_transfer_review_rule(
 
 /// Reproduce the exact approved transfer facts and their rule membership.
 pub(crate) fn transfer_review_catalog(candidate: &Package) -> Result<Value> {
+    checked_io_catalog(candidate, &["read", "write"], super::UNIFIED_TRANSFER_CATALOG)
+}
+
+/// Load the separately approved descriptor catalog through the same registry.
+pub(crate) fn descriptor_review_catalog(candidate: &Package) -> Result<Value> {
+    checked_io_catalog(candidate, &["close", "fcntl", "open", "openat"], super::UNIFIED_DESCRIPTOR_CATALOG)
+}
+
+/// Replay the approved union when transfers and descriptor operations share a package.
+pub(crate) fn combined_io_review_catalog(transfer: &Package, descriptor: &Package) -> Result<Value> {
+    let mut combined = transfer.clone();
+    for table in ["functions", "contract_rules", "contracts"] {
+        combined.tables.get_mut(table).expect("Linux I/O review table")
+            .extend(descriptor.tables[table].clone());
+    }
+    checked_io_catalog(&combined, &["read", "write", "close", "fcntl", "open", "openat"], super::UNIFIED_IO_CATALOG)
+}
+
+/// Compare rule membership and replay the production digest gate.
+fn checked_io_catalog(candidate: &Package, operations: &[&str], approved: &str) -> Result<Value> {
     changes::check_definition_identities(candidate)?;
     let rules = &candidate.tables["contract_rules"];
     let names: BTreeSet<_> = rules.values().filter_map(|row| {
         row["predicate"]["syscall_boundary"]["entry"]["syscall"].as_str()
     }).collect();
-    if rules.len() != 2 || names != BTreeSet::from(["read", "write"]) {
-        return Err(validation("expected exactly the two active transfer proposals"));
+    if rules.len() != operations.len() || names != operations.iter().copied().collect() {
+        return Err(validation("unexpected approved Linux I/O catalog membership"));
     }
     let catalog = Registry::catalog(rules)?.ok_or_else(|| validation("empty transfer review catalog"))?;
     let digest = crate::hash(&catalog)?;
-    if digest != super::UNIFIED_TRANSFER_CATALOG {
-        return Err(validation("active read/write facts differ from their approved catalog"));
+    if digest != approved {
+        return Err(validation("active Linux I/O facts differ from their approved catalog"));
     }
     super::Catalogs::default().insert(&candidate.tables["functions"], rules)?;
     Ok(json!({
@@ -442,6 +465,24 @@ pub(crate) fn check_transfer_catalog_mutations(candidate: &Package) -> Result<()
         }
     }
     Ok(())
+}
+
+/// Keep the recorded fcntl command scope tied to the approved digest.
+pub(crate) fn check_descriptor_catalog_mutation(candidate: &Package) -> Result<()> {
+    let mut changed = candidate.tables["contract_rules"].clone();
+    let commands = changed.values_mut()
+        .find(|row| row["predicate"]["syscall_boundary"]["entry"]["syscall"] == "fcntl")
+        .and_then(|row| row.pointer_mut("/predicate/syscall_boundary/entry/outcome/groups"))
+        .and_then(Value::as_array_mut)
+        .and_then(|groups| groups.iter_mut().find_map(|group| {
+            group["commands"].as_object_mut().filter(|commands| commands.contains_key("F_DUPFD_CLOEXEC"))
+        }))
+        .ok_or_else(|| validation("missing fcntl command for catalog control"))?;
+    commands.remove("F_DUPFD_CLOEXEC");
+    match super::Catalogs::default().insert(&candidate.tables["functions"], &changed) {
+        Err(error) if error.message == "untrusted package syscall contracts" => Ok(()),
+        _ => Err(validation("changed descriptor assumptions passed the catalog gate")),
+    }
 }
 
 /// Rehearse rekeying only the ADR-059 facts in memory. The caller has

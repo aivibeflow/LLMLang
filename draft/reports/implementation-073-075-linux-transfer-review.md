@@ -1,10 +1,10 @@
-# Linux x86-64 read and write transfer review
+# Linux x86-64 transfer and descriptor assumptions
 
 This review covers two ordinary-return adapters from the released
 `syscalls` version 39. The [machine-readable review packet](implementation-073-075-linux-transfer-review.json)
 pairs each historical rule, scope, signature and implementation with its
 named unified body, typed projection, recomputed identities and exact
-selected raw builtin. The packet's version 2 records the two catalog
+selected raw builtin. The packet's version 3 records the two transfer
 entries, their rule and contract rows and the approved digest. The owner
 approved these two scoped assumptions for the general dependent-call
 path in PR #1069. The graph and storage gates still reject the dedicated
@@ -78,6 +78,35 @@ the exact re-keyed facts. The `contracts` map is keyed by
 recomputes the candidate signature,
 body, implementation, rule, contract and catalog identities from the
 historical snapshot and the independently checked projection.
+
+## Descriptor operations
+
+The owner extended approval to the descriptor operations needed by
+Linux I/O. The four-entry catalog has digest
+`1f16d13be3423b745dc8c413725f4d5fdde788346f16605c20f75fb2ea1fb1c7`.
+It carries the same kernel revision, target and no-interposition premise,
+with the same exact raw builtin. The active result is `I64`. The comparison
+preserves the archived ABI operand types, ordering and zero padding.
+
+| Operation | Linux number | Scope of the recorded assumption | Unified implementation |
+| --- | --- | --- | --- |
+| `open` | 2 | Descriptor result, recorded errors and file effects | `a35d312a…` |
+| `close` | 3 | Status and descriptor release effect, including the recorded error qualifications | `f4ac0387…` |
+| `fcntl` | 72 | The historical command groups and their documented constraints, including `F_DUPFD_CLOEXEC` and `F_GETFL` | `b0e10b34…` |
+| `openat` | 257 | Descriptor result, recorded errors and file effects with the original directory descriptor operand | `2534e4aa…` |
+
+The machine-readable packet records the complete implementation and
+signature identities and the exact re-keyed rule keys. Its independent
+checker reconstructs every rule from the historical facts and the
+verified ABI projection. The Rust gate rejects a change to the approved
+`fcntl` command membership. Command selection, provider correspondence,
+resource lifetimes and caller proofs require their respective checks.
+
+The exact six-entry union has digest
+`269d4ad89de945f181888db1cfa0b006ea045d2048fa04b3c4fc814978606998`.
+The production catalog loader verifies the two groups and the union.
+The larger 358-entry comparison catalog, dedicated continuations and
+platforms outside native Linux x86-64 remain outside this approval.
 
 ## Reproduction
 

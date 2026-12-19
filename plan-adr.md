@@ -2638,9 +2638,11 @@ For an active provider, compare the new I64 wrapper with the historical
 number, operand order, Linux target and exact raw primitive. Verify the
 command-specific acquisition and flag outcomes plus the close effect
 at the new exact identities. Reuse historical facts as comparison
-evidence. Admission of re-keyed `fcntl` and `close` requires its own
-review. The proposed read/write entries cover neither command profile
-nor cleanup. Keep the original source and catalog bytes immutable.
+evidence. The owner approved the independent descriptor catalog with
+`fcntl`, `close`, `open` and `openat` and its exact union with the
+two transfer entries. Verification of acquisition and cleanup still
+requires the actual call sites and selected provider.
+[Exact review packet](draft/reports/implementation-073-075-linux-transfer-review.md)
 
 The authoring check now verifies the shipped `stdin` and `stdout`
 acquisition shapes and the unconditional `File.dispose` close shape
@@ -3161,7 +3163,7 @@ The owner selected ordinary LLMLang `I64` for the active unified
 Linux x86-64 syscall boundary. The following signatures and identities
 record the historical source and the earlier comparison. The raw builtin
 implementation is covered separately below. The stdlib public resource
-types and approval for any catalog beyond the exact two transfers remain open.
+types and approval for operations outside the six scoped Linux I/O entries remain open.
 
 The [dependent-buffer MCP controls](draft/build/server/tests/active_linux_io_boundary_e2e.py)
 read the exact bindings and original source of Linux `syscalls.read` and
@@ -3184,19 +3186,21 @@ unavailable pins refuse. A scalar provider with the same signature
 refuses during primitive resolution. The dedicated adapter representation
 still fails graph admission. The released historical package bytes stay intact.
 
-The [two-transfer review packet](draft/reports/implementation-073-075-linux-transfer-review.md)
+The [Linux I/O review packet](draft/reports/implementation-073-075-linux-transfer-review.md)
 records the exact historical rules and paired active identities. Its
 reproduction compares the complete canonical bodies and keeps the
 assumption about Linux kernel behavior separate from approval of the
-new profile. The version 2 packet includes the exact two-entry approved
+new profile. The packet includes the exact two-entry approved
 catalog digest and its re-keyed rule and contract rows. The independent
 checker rebuilds those identities from the historical catalog and the
 verified adapter projection. The owner approved
 `0d395dec669cc85e2b8cad35177340c53a4eb21149cffe29924253d5d04b8652` for
 the general Linux x86-64 route. The production registry accepts that
 exact catalog and rejects a removed rule, a changed primitive pin or a
-changed count bound. Provider evidence, caller proof and publication
-remain separate gates.
+changed count bound. The separately approved descriptor catalog contains
+`open`, `openat`, `close` and the historical `fcntl` command groups. The
+verifier also accepts the exact union of these two catalogs. Provider
+evidence, caller proof and publication remain separate gates.
 
 The owner selected the general route. Ordinary unified bodies will carry
 dependent byte-buffer borrows. At each call derive the extent and access

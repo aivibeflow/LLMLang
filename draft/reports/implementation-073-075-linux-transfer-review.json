@@ -1,4 +1,47 @@
 {
+    "combined_catalog_digest": "269d4ad89de945f181888db1cfa0b006ea045d2048fa04b3c4fc814978606998",
+    "descriptor_catalog": {
+        "digest": "1f16d13be3423b745dc8c413725f4d5fdde788346f16605c20f75fb2ea1fb1c7",
+        "rule_keys": [
+            "08deb9eb0666346d698fd646347767b72a8f065285a2b8a189150864ae570cc1:1effa2dd322e794ed7e5f677615b7bbbdc38724a018f0f440f98de00331a016e",
+            "39fb7de5b599061f56273ee487da7fe82a756182f1ea7cafeb6fa8ce7a398bd2:c02038b063fed3c96f0e21460de3a149113926941ebef5431bc2df811560bd09",
+            "3cd4a05022d79661a20a7b44996533e32eaf23d9f97e8d3ebf911853e13e6a6a:3a5f3aebab3ae85c2d0cb2b108e4e188ab0cfc0e1ff6b4026df10aa97bfe1b38",
+            "5403fe5ead7d2c75889af72e6a949596b78efb53cef3926d526026c402368ada:58d5419465372889d63759f8d63a447289542635c2cb452c6f3337600f8cb931"
+        ],
+        "selected_builtin_implementation": "7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037",
+        "selected_builtin_version": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
+        "status": "approved"
+    },
+    "descriptors": {
+        "close": {
+            "body_hash": "b48c2a28a98d3ae09851d4aa4c4581e9d79d22cd3fe642df15ad84388b49377e",
+            "historical_implementation": "f110cded299a0c02ce07b3155baa9b8967a466786208f8aa0d16841fbf6b1fdd",
+            "implementation_hash": "f4ac0387fb470a4d58280340c2a6bac9eb59ba40c235dd07a8c63711aa25f33d",
+            "signature": "(fd: U32) -> I64",
+            "signature_hash": "c5854ed57c954c5a997b5eb6b63af44ce0a7657cbadcd9569b1a2bf15f941b2c"
+        },
+        "fcntl": {
+            "body_hash": "85d49f3020c48f541229218498057a76e93a8c9d89289612140fb35942fd85a6",
+            "historical_implementation": "c930fee5b24eff685fac413254799c9a87339c1d349b5158a92ec136194830ed",
+            "implementation_hash": "b0e10b34042d6c84a2b5583fdc5817ff337e92b6f53769a1caa77b34ac6b9331",
+            "signature": "(fd: U32, cmd: U32, arg: U64) -> I64",
+            "signature_hash": "d79452bcc02c739b17ea6de435850793746267196333f495129f68a29f2bdec9"
+        },
+        "open": {
+            "body_hash": "46c23112ad74d7dd891b0bc35c70ac74eccd172ee45c995d77d26c63a029742d",
+            "historical_implementation": "0931c7d02d01db84ef3e8e354afcb46d3b1cc9d13b015bcfddb8f70aeb4246da",
+            "implementation_hash": "a35d312ac99972eff9aa767d677a6721b489da285f8f43d7a06817a1bf3961e4",
+            "signature": "(path: CString, flags: I32, mode: U16) -> I64",
+            "signature_hash": "18b77e9ff6e83b8cd7e62ad08789813aeda92863cc6c75f4f574b85add623012"
+        },
+        "openat": {
+            "body_hash": "91f02489ec817f9299152762a23224013fc9ac8114018ac1cf35e15504213cef",
+            "historical_implementation": "e72cff0645c9ff149adeb33ddc72038e3613632c52596644c76bbfc0096f4d41",
+            "implementation_hash": "2534e4aaa79c6d25e1a1cb901f90ff9c8540d5dbfdd8caaf1a9726dedf88aeb3",
+            "signature": "(dfd: I32, path: CString, flags: I32, mode: U16) -> I64",
+            "signature_hash": "5272ae70d97e2248c85aff1c348b326762e371f878d158d596a25bed12dde3c7"
+        }
+    },
     "historical_catalog": "syscall catalog 83cc4698bcb6d70cb5e9d2392e4235a07fbb275f1e264e82de9470f0ff0fcb04",
     "historical_package_snapshot": "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661",
     "proposed_catalog": {
@@ -189,7 +232,7 @@
         "digest": "0d395dec669cc85e2b8cad35177340c53a4eb21149cffe29924253d5d04b8652",
         "status": "approved"
     },
-    "schema": "llmlang-linux-transfer-review/v2",
+    "schema": "llmlang-linux-transfer-review/v3",
     "target": "linux-x86_64",
     "transfers": {
         "read": {

@@ -214,6 +214,7 @@ fn candidate(provider: &Provider, signature: &Value, source: &str) -> Result<Sys
         (58, "AbiResult", 0, None) => Transfer::SharedStackChild,
         (335, "NativeContinuation", 0, None) => Transfer::ReturnProbeTrampoline,
         (15 | 58 | 335, _, _, _) => return Err(validation("wrong dedicated continuation shape")),
+        (2 | 3 | 72 | 257, "I64", _, None) => Transfer::Return,
         (_, "AbiResult", _, None) => Transfer::Return,
         _ => return Err(validation("invalid response or unexpected fallback")),
     };
@@ -400,11 +401,13 @@ fn evaluate_inner(package: &Package, controls: bool) -> Result<Evidence> {
     let witnesses = historical(package, &builtin)?;
     let mut identities = BTreeMap::new();
     let mut transfers = BTreeMap::new();
+    let mut descriptors = BTreeMap::new();
     let mut functions = BTreeMap::new();
     let mut hashes = BTreeMap::new();
     let converted = convert_provider(&builtin_id)?;
     let provider = Provider::from_program(&converted.program)?;
     let mut transfer_catalog = Package::empty(converted.program.manifest.clone());
+    let mut descriptor_catalog = Package::empty(converted.program.manifest.clone());
     let mut rows = BTreeMap::new();
     let mut modes = BTreeMap::new();
     let mut numbers = BTreeSet::new();
@@ -458,7 +461,7 @@ fn evaluate_inner(package: &Package, controls: bool) -> Result<Evidence> {
             let old_fact = &rule["predicate"]["syscall_boundary"];
             assert_eq!(old_fact["entry"]["outcome"], witness.outcome);
             assert_eq!(old_fact["entry"]["number"], active_adapter.number_operand);
-            syscall_contracts::projection::stage_transfer_review_rule(
+            syscall_contracts::projection::stage_io_review_rule(
                 &mut transfer_catalog, package, rule, &active_function, &provider.selected["builtin.syscall"],
             )?;
             transfer_catalog.tables.get_mut("functions").expect("function table")
@@ -484,6 +487,32 @@ fn evaluate_inner(package: &Package, controls: bool) -> Result<Evidence> {
                 eprintln!("{}: {id} -> {} (BodyHash {})",
                     witness.syscall, active_function.impl_hash, active_function.body_hash);
             }
+        }
+        if matches!(witness.syscall.as_str(), "close" | "fcntl" | "open" | "openat") {
+            let mut active = typed.clone();
+            active["result"] = json!("I64");
+            let projected = candidate(&provider, &active, field(row, "canonical_body")?)?;
+            compare(&expected, &projected)?;
+            let independent_ast = historical_ast(&expected);
+            let signature = descriptor_catalog.stage_function_signature(&active).map_err(validation)?;
+            let function = SemanticFunction::new(
+                &signature, independent_ast, field(row, "provided_contract_hash")?, "x86_64", "linux",
+            ).map_err(validation)?;
+            let (_, rule) = exactly_one(package.tables["contract_rules"].iter().filter(|(_, rule)| {
+                rule["predicate"]["syscall_boundary"]["implementation_hash"] == *id
+            }), "historical descriptor declaration")?;
+            syscall_contracts::projection::stage_io_review_rule(
+                &mut descriptor_catalog, package, rule, &function, &provider.selected["builtin.syscall"],
+            )?;
+            descriptor_catalog.tables.get_mut("functions").expect("function table")
+                .insert(function.impl_hash.clone(), function.to_row().map_err(validation)?);
+            descriptors.insert(witness.syscall.clone(), json!({
+                "historical_implementation": id,
+                "signature": llmlang_spg::function_signature_text(&active).map_err(validation)?,
+                "signature_hash": signature,
+                "body_hash": function.body_hash,
+                "implementation_hash": function.impl_hash,
+            }));
         }
         let digest = compare(&expected, &projected)
             .map_err(|error| validation(format!("{} ({id}): {error}", witness.syscall)))?;
@@ -560,10 +589,21 @@ fn evaluate_inner(package: &Package, controls: bool) -> Result<Evidence> {
         "provider_version": Server::unified_version_hash(&converted.program)?,
         "selected_implementations": provider.selected, "rows": rows,
     });
+    let descriptor_review = syscall_contracts::projection::descriptor_review_catalog(&descriptor_catalog)?;
+    let combined_io_review = syscall_contracts::projection::combined_io_review_catalog(&transfer_catalog, &descriptor_catalog)?;
     let transfer_review = json!({
-        "schema": "llmlang-linux-transfer-review/v2",
+        "schema": "llmlang-linux-transfer-review/v3",
         "target": "linux-x86_64",
         "proposed_catalog": syscall_contracts::projection::transfer_review_catalog(&transfer_catalog)?,
+        "descriptor_catalog": {
+            "digest": descriptor_review["digest"],
+            "status": descriptor_review["status"],
+            "selected_builtin_version": report["provider_version"],
+            "selected_builtin_implementation": provider.selected["builtin.syscall"],
+            "rule_keys": descriptor_catalog.tables["contract_rules"].keys().collect::<Vec<_>>(),
+        },
+        "descriptors": descriptors,
+        "combined_catalog_digest": combined_io_review["digest"],
         "historical_package_snapshot": syscalls_id,
         "historical_catalog": catalog,
         "transfers": transfers
@@ -571,6 +611,7 @@ fn evaluate_inner(package: &Package, controls: bool) -> Result<Evidence> {
     assert_eq!(transfers.len(), 2);
     if controls {
         syscall_contracts::projection::check_transfer_catalog_mutations(&transfer_catalog)?;
+        syscall_contracts::projection::check_descriptor_catalog_mutation(&descriptor_catalog)?;
     }
     Ok(Evidence { hashes, report, rule_keys, transfer_review })
 }

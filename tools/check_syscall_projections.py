@@ -366,9 +366,17 @@ def check(report):
           f"candidate catalog {candidate}, consumer VersionHash {version}.")
 
 
+def active_signature_hash(manifest, signature):
+    """Derive the active v2 FunctionSignatureHash for an authored prototype."""
+    return hashlib.sha256("\0".join((
+        "llmlang-function-signature/v2", manifest["language_version"],
+        "sha256:" + manifest["language_component_registry_digest"], signature,
+    )).encode()).hexdigest()
+
+
 def check_transfer_review(packet, report):
     """Recompute the owner's exact two approved assumptions and their adapter evidence."""
-    if (packet["schema"] != "llmlang-linux-transfer-review/v2"
+    if (packet["schema"] != "llmlang-linux-transfer-review/v3"
             or packet["target"] != "linux-x86_64"
             or packet["historical_package_snapshot"] != report["package_snapshot"]
             or packet["historical_catalog"] != report["historical_catalog"]
@@ -393,10 +401,7 @@ def check_transfer_review(packet, report):
             raise ValueError(f"{name}: mismatched historical transfer fact")
         candidate = transfer["unified_candidate"]
         active = historical["signature"].replace(": Usize)", ": USize)").removesuffix("AbiResult") + "I64"
-        signature_hash = hashlib.sha256("\0".join((
-            "llmlang-function-signature/v2", manifest["language_version"],
-            "sha256:" + manifest["language_component_registry_digest"], active,
-        )).encode()).hexdigest()
+        signature_hash = active_signature_hash(manifest, active)
         expected = canonical_identity({
             "functionSignatureHash": signature_hash, "providedContractHash": row["contract"],
             "arch": "x86_64", "os": "linux",
@@ -431,6 +436,50 @@ def check_transfer_review(packet, report):
     if proposed["contract_rules"] != expected_rules:
         raise ValueError("wrong active transfer rule rows")
     print(f"Checked exact approved read/write catalog {approved}.")
+    descriptors = check_descriptor_review(packet, report, registry, manifest, signatures)
+    catalog["wrappers"].update(descriptors)
+    combined = "269d4ad89de945f181888db1cfa0b006ea045d2048fa04b3c4fc814978606998"
+    if digest(catalog) != combined or packet["combined_catalog_digest"] != combined:
+        raise ValueError("combined Linux I/O catalog differs from the exact approved scope")
+    print(f"Checked exact approved combined Linux I/O catalog {combined}.")
+
+
+def check_descriptor_review(packet, report, registry, manifest, signatures):
+    """Rebuild the separate descriptor catalog from its exact historical correspondence."""
+    numbers = {"open": 2, "close": 3, "fcntl": 72, "openat": 257}
+    if set(packet["descriptors"]) != set(numbers):
+        raise ValueError("wrong descriptor review membership")
+    catalog = {key: deepcopy(value) for key, value in registry.items() if key != "wrappers"}
+    catalog.update(legacy_builtin_implementations={}, wrappers={})
+    builtin = report["selected_implementations"]["builtin.syscall"]
+    for name, evidence in packet["descriptors"].items():
+        previous = evidence["historical_implementation"]
+        row = report["rows"][previous]
+        entry = registry["wrappers"][previous]
+        active = signatures[row["signature"]].removesuffix("AbiResult") + "I64"
+        signature_hash = active_signature_hash(manifest, active)
+        identity = canonical_identity({
+            "functionSignatureHash": signature_hash, "providedContractHash": row["contract"],
+            "arch": "x86_64", "os": "linux",
+        }, row["projection"])
+        if (entry["syscall"] != name or row["number"] != numbers[name]
+                or row["mode"] != "ordinary" or evidence != {
+                    "historical_implementation": previous, "signature": active,
+                    "signature_hash": signature_hash, "body_hash": identity["body_hash"],
+                    "implementation_hash": identity["impl_hash"],
+                }):
+            raise ValueError(f"{name}: mismatched exact descriptor identity")
+        catalog["wrappers"][identity["impl_hash"]] = dict(entry, primitive_implementation_hash=builtin)
+    approved = "1f16d13be3423b745dc8c413725f4d5fdde788346f16605c20f75fb2ea1fb1c7"
+    rule_keys = sorted(f"{pair['contract_hash']}:{pair['rule_hash']}"
+                       for pair in boundary_hashes(manifest, catalog).values())
+    if digest(catalog) != approved or packet["descriptor_catalog"] != {
+        "digest": approved, "status": "approved", "rule_keys": rule_keys,
+        "selected_builtin_implementation": builtin, "selected_builtin_version": report["provider_version"],
+    }:
+        raise ValueError("descriptor catalog differs from the exact approved scope")
+    print(f"Checked exact approved descriptor catalog {approved}.")
+    return catalog["wrappers"]
 
 
 if __name__ == "__main__":
