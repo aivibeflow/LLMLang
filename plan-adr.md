@@ -89,7 +89,10 @@ existing canonical text with the same local names. Reauthoring either
 spelling preserves the previous publication and FUNCTIONS bytes.
 The [bounded append replay](draft/build/server/tests/unified_stdlib_bounded_append_e2e.py)
 uses the original stdlib contract and tests the preflight, early returns
-and contents. The [range replay](draft/build/server/tests/unified_guarded_byte_range_e2e.py)
+and contents. Grouping the preflight expression and shared iterator
+also replays the existing named text. Reauthoring either spelling keeps
+the publication identity and the FUNCTIONS bytes.
+The [range replay](draft/build/server/tests/unified_guarded_byte_range_e2e.py)
 covers proper prefixes, bounded windows, open suffixes and empty literals.
 An explicit `USize` length local and parenthesized window operands restore
 the same AST and preserve authored names. The inline reader's existing
@@ -3883,6 +3886,7 @@ for test in unified_guarded_byte_range_e2e unified_stdlib_bounded_append_e2e; do
     RUSTUP_TOOLCHAIN=1.85.1 python3 -B "draft/build/server/tests/$test.py" draft/build/server/target/debug/llmlang-server --state-store "$store"
   done
 done
+RUSTUP_TOOLCHAIN=1.85.1 python3 -B draft/build/server/tests/unified_stdlib_bounded_append_e2e.py draft/build/server/target/debug/llmlang-server --state-store sqlite --grouped-append
 ```
 
 ### Balance-transfer provider replacement (127, 130)

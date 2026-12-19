@@ -85,14 +85,7 @@ pub(super) fn append(block: &Block, output: &Ident, input: &Ident) -> Result<Sca
         Stmt::Expr(Expr::Return(_), Some(_)) => syn::parse_quote!(return true;),
         _ => Stmt::Expr(syn::parse_quote!(true), None),
     };
-    let mut expected: Block = syn::parse_quote!({
-        let #room = allocation::capacity(#output) - allocation::len(#output);
-        if slice::len(#input) > #room { return false; }
-        for #item in #input {
-            if let Err(_) = allocation::push(#output, #value) { return false; }
-        }
-    });
-    expected.stmts.push(result);
+    let expected = append_block(names, value, result);
     if compound::render(block)? != compound::render(&expected)? {
         return Err(unsupported());
     }
@@ -136,4 +129,37 @@ pub(super) fn append(block: &Block, output: &Ident, input: &Ident) -> Result<Sca
         },
         S::Return(E::Bool(true)),
     ])
+}
+
+/// Format the closed append scaffold with the selected byte and tail.
+fn append_block([output, input, room, item]: [&Ident; 4], value: &Expr, result: Stmt) -> Block {
+    let mut block: Block = syn::parse_quote!({
+        let #room = allocation::capacity(#output) - allocation::len(#output);
+        if slice::len(#input) > #room { return false; }
+        for #item in #input {
+            if let Err(_) = allocation::push(#output, #value) { return false; }
+        }
+    });
+    block.stmts.push(result);
+    block
+}
+
+/// Render the checked append using its authored names and checked byte operand.
+pub(super) fn render_checked_append(
+    source: &Block, output: &Ident, input: &Ident, constant: Option<u8>,
+) -> Result<Option<String>> {
+    let [Stmt::Local(room), _, Stmt::Expr(Expr::ForLoop(iteration), None), _] = source.stmts.as_slice()
+    else { return Ok(None) };
+    let (syn::Pat::Ident(room), syn::Pat::Ident(item)) = (&room.pat, iteration.pat.as_ref())
+    else { return Ok(None) };
+    let item = &item.ident;
+    let value = if let Some(constant) = constant {
+        let literal = syn::LitInt::new(&format!("{constant}u8"), proc_macro2::Span::call_site());
+        syn::parse_quote!(#literal)
+    } else {
+        syn::parse_quote!(*#item)
+    };
+    let tail = Stmt::Expr(syn::parse_quote!(true), None);
+    let block = append_block([output, input, &room.ident, item], &value, tail);
+    Ok(Some(compound::render(&block)?))
 }

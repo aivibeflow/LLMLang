@@ -78,7 +78,14 @@ def stage(client, key, signature, source):
     ])
 
 
-def author(client, equivalent=False):
+def grouped_append(source):
+    return source.replace(
+        "allocation::capacity(output) - allocation::len(output)",
+        "(allocation::capacity(output) - allocation::len(output))",
+    ).replace("for byte in input", "for byte in (input)")
+
+
+def author(client, equivalent=False, grouped=False):
     signature, source, contract = shipped_append()
     refused = create(client, PACKAGE)
     for key, changed_signature, changed_source, message in (
@@ -95,7 +102,7 @@ def author(client, equivalent=False):
         assert after["revision"] == refused["revision"]
     mutation = source.replace("allocation::push(output, *byte)", "allocation::push(output, 0u8)")
     assert mutation != source
-    bad = stage(client, "wrong-byte", signature, mutation)
+    bad = stage(client, "wrong-byte", signature, grouped_append(mutation) if grouped else mutation)
     error = client.call("commit_workspace", scope(bad), succeeds=False)
     assert error["code"] == "VerificationFailed", error
     checks = error["verification"]["report"]["report"]["sequence_checks"]
@@ -104,6 +111,8 @@ def author(client, equivalent=False):
     if equivalent:
         source = source.replace("allocation::push(output, *byte)", "allocation::push(output, byte)")
         source = source.replace("\n    true\n", "\n    return true;\n")
+    if grouped:
+        source = grouped_append(source)
     staged = stage(client, "shipped-append", signature, source)
     assert staged["identities"]["plain"] == contract
     proof = verify(client, staged)["report"]["report"]["sequence_checks"]
@@ -165,7 +174,7 @@ fn main() {{
     subprocess.run([executable], check=True, timeout=10)
 
 
-def exercise(server, work, store, equivalent=False):
+def exercise(server, work, store, equivalent=False, grouped=False):
     rustc = shutil.which(os.environ.get("RUSTC", "rustc"))
     assert rustc
     captured = work / "captured.rs"
@@ -181,8 +190,20 @@ os.execv({rustc!r}, [{rustc!r}, *sys.argv[1:]])
 """, encoding="utf-8")
     wrapper.chmod(0o700)
     with session(server, work / "author", store) as client:
-        package, implementation = author(client, equivalent)
+        package, implementation = author(client, equivalent, grouped)
         body_hash = inspect(client, implementation, equivalent)
+        if not equivalent:
+            signature, source, _ = shipped_append()
+            alternate = source if grouped else grouped_append(source)
+            functions = Path(package["package_path"]) / "functions.dump"
+            previous = functions.read_bytes()
+            reopened = client.call("open_workspace", {"package_name": PACKAGE})
+            repeated = apply(client, reopened, "append-grouping", [
+                CONTRACT, public_function(PACKAGE, NAME, signature, alternate)[0],
+            ])
+            assert repeated["identities"][NAME] == implementation
+            assert publish(client, repeated)["version_hash"] == package["version_hash"]
+            assert functions.read_bytes() == previous
         receipts = {level: client.call("build_package", {
             **BUILD, "optimize": bool(level), "expected_version_hash": package["version_hash"],
         })["build_inputs"] for level in (0, 3)}
@@ -209,7 +230,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("server", type=Path)
     parser.add_argument("--state-store", choices=("file", "sqlite"), default="file")
-    parser.add_argument("--equivalent-source", action="store_true")
+    spellings = parser.add_mutually_exclusive_group()
+    spellings.add_argument("--equivalent-source", action="store_true")
+    spellings.add_argument("--grouped-append", action="store_true")
     args = parser.parse_args()
     with TemporaryDirectory(prefix="llmlang-stdlib-bounded-append-") as directory:
-        print(json.dumps(exercise(args.server.resolve(strict=True), Path(directory), args.state_store, args.equivalent_source), sort_keys=True))
+        receipt = exercise(args.server.resolve(strict=True), Path(directory), args.state_store,
+                           args.equivalent_source, args.grouped_append)
+        print(json.dumps(receipt, sort_keys=True))

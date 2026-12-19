@@ -1834,10 +1834,11 @@ fn put_unified_function(
     if super::bounded_byte_append::covers(&parsed.typed) {
         let body = super::callable_source::project_byte_collection(package, parsed.clone(), source)?;
         super::bounded_byte_append::check_contract(package, provided, &parsed.typed)?;
-        super::bounded_byte_append::byte(&body)?;
+        let constant = super::bounded_byte_append::byte(&body)?;
         let ast = llmlang_spg::canonical_ast::AstEnvelope { encoding_version: 1, body };
-        let text = llmlang_spg::named_function_text::NamedFunctionText::from_typed_compound(source, parsed, &ast)
-            .map_err(crate::validation)?;
+        let text = llmlang_spg::named_function_text::NamedFunctionText::from_checked_bounded_append(
+            source, parsed, &ast, constant,
+        ).map_err(crate::validation)?;
         return stage_unified_function(package, parsed, serde_json::to_value(ast)?, provided, (arch, os), text);
     }
     if source.contains("total_scalar") || source.contains("try_arithmetic") {

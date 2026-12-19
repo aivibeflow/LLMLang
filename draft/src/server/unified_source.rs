@@ -125,11 +125,11 @@ pub(super) fn same_with_existing_ast(existing: &Value, candidate: &Value) -> boo
         && candidate["canonical_body"]["body"]["result"] == "Unit"
         && candidate["canonical_body"]["body"]["statements"][0]["value"]["kind"] == "simd_store";
     let result = candidate["canonical_body"]["body"]["result"].as_str();
-    let named_byte = matches!(result, Some("Bool" | "Vector<U8>"))
+    let named_byte = matches!(result, Some("bool" | "Vector<U8>"))
         && candidate.get("named_text").is_some_and(|text| {
             serde_json::from_value::<llmlang_spg::named_function_text::NamedFunctionText>(text.clone())
                 .is_ok_and(|text| match result {
-                    Some("Bool") => text.is_framing_scan() || text.is_guarded_range(),
+                    Some("bool") => text.is_framing_scan() || text.is_guarded_range() || text.is_bounded_byte_append(),
                     _ => text.byte_copy_body().is_ok_and(|body| body.is_some()),
                 })
         });
@@ -929,6 +929,37 @@ mod tests {
         let expected = AstEnvelope { encoding_version: llmlang_spg::canonical_ast::AST_ENCODING_VERSION, body };
         assert!(NamedFunctionText::from_byte_copy(source, &signature).unwrap().is_none());
         let text = NamedFunctionText::from_checked_byte_copy(source, &signature, &expected).unwrap().unwrap();
+        assert!(text.text.contains("for byte in input"));
+        let existing = row_with_body(&mut package, signature.typed, &expected.body);
+        let mut candidate = existing.clone();
+        candidate["named_text"] = json!(text);
+        assert!(same_with_existing_ast(&existing, &candidate));
+        candidate["provided_contract_hash"] = json!("aa".repeat(32));
+        assert!(!same_with_existing_ast(&existing, &candidate));
+    }
+
+    #[test]
+    fn grouped_named_bounded_append_reuses_only_the_exact_existing_ast_row() {
+        use llmlang_spg::named_function_text::NamedFunctionText;
+        let mut package = unified_package();
+        let signature = llmlang_spg::parse_authored_function_signature(
+            &package.manifest, r#"(output: "&mut Allocation<U8>", input: Sequence<U8>) -> Bool"#,
+            |_| unreachable!(),
+        ).unwrap();
+        let source = "{
+            let room = (allocation::capacity(output) - allocation::len(output));
+            if slice::len(input) > room { return false; }
+            for byte in (input) {
+                if let Err(_) = allocation::push(output, *byte) { return false; }
+            }
+            true
+        }";
+        let body = crate::callable_source::project_byte_collection(&package, signature.clone(), source).unwrap();
+        let constant = crate::bounded_byte_append::byte(&body).unwrap();
+        let expected = AstEnvelope { encoding_version: llmlang_spg::canonical_ast::AST_ENCODING_VERSION, body };
+        assert!(NamedFunctionText::from_typed_compound(source, &signature, &expected).unwrap().is_none());
+        let text = NamedFunctionText::from_checked_bounded_append(source, &signature, &expected, constant)
+            .unwrap().unwrap();
         assert!(text.text.contains("for byte in input"));
         let existing = row_with_body(&mut package, signature.typed, &expected.body);
         let mut candidate = existing.clone();

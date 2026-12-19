@@ -668,6 +668,30 @@ impl NamedFunctionText {
         }))
     }
 
+    /// Recover named append text after checking the preflight and traversal.
+    /// The fallback must replay exactly the typed AST supplied by authoring.
+    pub fn from_checked_bounded_append(
+        source: &str, signature: &FunctionSignature, expected: &AstEnvelope, constant: Option<u8>,
+    ) -> Result<Option<Self>> {
+        if let Some(text) = Self::from_typed_compound(source, signature, expected)? {
+            return Ok(Some(text));
+        }
+        let prototype = crate::function_signature_text(&signature.typed)?;
+        let Some(context::Context::Append { output, input }) = context::Context::parse(&prototype)?
+        else { return Ok(None) };
+        let syntax = compound::parse(source)?;
+        let Some(canonical) = owned::render_checked_append(&syntax, &output, &input, constant)?
+        else { return Ok(None) };
+        Self::from_typed_compound(&canonical, signature, expected)
+    }
+
+    /// Recognize the exact prototype of an already validated bounded append row.
+    pub fn is_bounded_byte_append(&self) -> bool {
+        self.scalar_signature.as_deref().is_some_and(|signature| {
+            matches!(context::Context::parse(signature), Ok(Some(context::Context::Append { .. })))
+        })
+    }
+
     /// Render the existing inline comparison form from its checked literal and signature.
     pub fn from_inline_guarded_range(signature: &FunctionSignature, bytes: &[u8]) -> Result<Self> {
         let (parameters, _) = Form::BoundedLiteral.prototype();
