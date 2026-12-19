@@ -1,7 +1,8 @@
-//! Archived emission, call edges and native observations for the field-type renderer.
+//! U018 comparison and native observations for the archived field-type renderer.
 use super::{
     bootstrap_calls,
     bootstrap_lengths::WIRE_FIELD,
+    callable_source,
     bootstrap_path::{check_private, direct, requirement, EXTEND, PUSH, TO_VEC},
     framing_projection::{self, Bootstrap, HEX, OWNER},
     native, validation, Package, Result,
@@ -9,6 +10,8 @@ use super::{
 use quote::ToTokens;
 
 pub(super) const RENDER: &str = "445c65fec259ecd3a5462c03feea16d6ec79c700939a9114ef20a4c4f32eb36e";
+// Reproduce with tests/framing_type_reference.py.
+const REFERENCE_HASH: &str = "4b1170ac3b179800dfb5ad040542c4236b5765a6245cfc69fc09e03c16cad43d";
 
 /// Compare the archived field extraction, literal cases and vector writes.
 fn historical(item: &syn::ItemFn) -> Result<()> {
@@ -61,7 +64,23 @@ fn check_archive(package: &Package, bootstrap: &Bootstrap, file: &syn::File) -> 
     Ok(())
 }
 
-/// Keep native observations and the missing typed call surface explicit.
+/// Project the archived caller with the original local and package requirements.
+fn candidate(package: &Package, source: &str) -> Result<String> {
+    let imports = bootstrap_calls::verification_vectors(package)?;
+    let signature = package.function_signature(&package.tables["functions"][RENDER]).map_err(validation)?;
+    callable_source::project_with_imports(package, signature, source, &imports)?
+        .body_hash().map_err(validation)
+}
+
+/// Compare the archived emission and independently encoded semantic body.
+pub(super) fn compare(package: &Package, bootstrap: &Bootstrap, file: &syn::File) -> Result<(String, String)> {
+    check_archive(package, bootstrap, file)?;
+    let source = package.tables["functions"][RENDER]["canonical_body"].as_str()
+        .ok_or_else(|| validation("missing archived field-type renderer source"))?;
+    Ok((REFERENCE_HASH.into(), candidate(package, source)?))
+}
+
+/// Check native behavior and the exact typed comparison at the packed field.
 #[test]
 fn archived_field_type_renders_literals_and_rejects_unknown_fields() -> Result<()> {
     use llmlang_spg::canonical_ast::{parse_body_type_annotation, DirectCallSignature};
@@ -73,15 +92,23 @@ fn archived_field_type_renders_literals_and_rejects_unknown_fields() -> Result<(
     let file = syn::parse_file(&bootstrap.output.source).map_err(validation)?;
     check_archive(&package, &bootstrap, &file)?;
 
-    // The archived packed field reader takes a shared byte slice and a cursor.
-    // The canonical borrowed direct-call signature does not carry its U64 result.
     let reader = package.function_signature(&package.tables["functions"][WIRE_FIELD]).map_err(validation)?;
     assert_eq!(llmlang_spg::function_signature_text(&reader.typed).map_err(validation)?,
         "(input: ByteSlice, cursor: Usize) -> U64");
     let parse = |text| parse_body_type_annotation(text).map_err(validation);
     let parameters = vec![parse("ByteSlice")?, parse("Usize")?];
     let result = parse("U64")?;
-    assert!(DirectCallSignature::borrowed(parameters, result).is_err());
+    assert!(DirectCallSignature::borrowed(parameters, result).is_ok());
+    let original = package.tables["functions"][RENDER]["canonical_body"].as_str().unwrap();
+    assert_eq!(candidate(&package, original)?, REFERENCE_HASH);
+    for (before, after) in [("65535", "32767"), ("field & 255 == 34", "field & 255 == 18")] {
+        let changed = original.replace(before, after);
+        assert_ne!(changed, original);
+        assert_ne!(candidate(&package, &changed)?, REFERENCE_HASH);
+    }
+    let substituted = original.replace(WIRE_FIELD, super::bootstrap_lengths::SPAN);
+    assert_ne!(substituted, original);
+    assert!(candidate(&package, &substituted).is_err());
 
     let renderer = native::source_symbol(RENDER);
     let driver = quote::quote! {

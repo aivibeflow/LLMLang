@@ -1232,13 +1232,11 @@
       "status": "EQUIVALENT"
     },
     {
-      "callable_probe": {
-        "diagnostic": "callee signature is outside the scalar call surface"
-      },
+      "body_hash": "4b1170ac3b179800dfb5ad040542c4236b5765a6245cfc69fc09e03c16cad43d",
       "impl_hash": "445c65fec259ecd3a5462c03feea16d6ec79c700939a9114ef20a4c4f32eb36e",
       "package": "packages/bootstrap_spg_framing",
-      "reason": "the archived packed-field reader requires a shared byte slice and Usize cursor with a U64 result; this borrowed direct signature is outside the canonical projection",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "bc7d473c492c42233af49ebcd043fe1ed4899990c652eaa9b4d95e33ec2382b1",
@@ -3587,7 +3585,7 @@
     },
     {
       "callable_probe": {
-        "diagnostic": "callee signature is outside the scalar call surface"
+        "diagnostic": "callable body line 40, column 5: resolved interface stdlib.push_value is outside the candidate package"
       },
       "impl_hash": "b8c5dde532656b215296d3a723dc23e79da411f3a7c0120250274e8c43185498",
       "package": "packages/bootstrap_spg_framing",
@@ -3898,7 +3896,7 @@
     },
     {
       "callable_probe": {
-        "diagnostic": "callee signature is outside the scalar call surface"
+        "diagnostic": "callable body line 9, column 155: expected a complete byte view or Usize input"
       },
       "impl_hash": "c9fc831d7d10dcf0d454dabcf877c0cf2dd5d8a1fb6e5b1c7f8fb3cb9b492a7e",
       "package": "packages/bootstrap_spg_framing",
@@ -4233,7 +4231,7 @@
     },
     {
       "callable_probe": {
-        "diagnostic": "callee signature is outside the scalar call surface"
+        "diagnostic": "callable body line 17, column 161: expected a complete byte view or Usize input"
       },
       "impl_hash": "dcba8f545356617dc53d8d631976fdd9ccb253e58e0bc81ba1e3c11504fd0e34",
       "package": "packages/bootstrap_spg_framing",

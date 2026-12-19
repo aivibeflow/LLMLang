@@ -16,7 +16,7 @@ use llmlang_spg::canonical_ast::{
 pub(super) const HEADER: &str = "29f94a3a42a2441fc0587a5fc365f719cf00c968b373dfb19b6a7ac832d636e3";
 pub(super) const SPAN: &str = "01cca030fe351f004c417ec74325ed53c2699ad6b96271bff00ef171e908f30e";
 pub(super) const VARINT: &str = "55e78dd951522e79c08aa5f8cffb519b20e67079b7346fd5585002f7c5ac5086";
-pub(super) const WIRE_FIELD: &str = "49990f8e8880d104d1dbb6e0ab15953b4729c50f6143494ee2b44e049dd89c89";
+pub(super) use llmlang_spg::canonical_ast::BOOTSTRAP_WIRE_FIELD as WIRE_FIELD;
 pub(super) const WIRE_SPAN: &str = "eb670e00848743aa4ecd7b6b6e7fa7f31833160097b7edbd0c6be3a8d5b88384";
 pub(super) const QUOTED_LENGTH: &str = "51a0864a628730dcc647caf7cbecc8d2d4bebeaa67119b8557897ba8bb276812";
 const SPAN_HASH: &str = "2dd9973a064148e8f110bd9473b04721de3e78a963feee1ead27df1a567752bf";

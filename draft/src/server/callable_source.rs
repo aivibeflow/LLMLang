@@ -2694,7 +2694,7 @@ impl Lower<'_> {
         }
         let (right, right_type) = self.expr(&binary.right)?;
         let (right, right_type) = if self.bootstrap_comparison
-            && left_type == BodyType::Scalar(ScalarType::U8)
+            && matches!(left_type, BodyType::Scalar(ScalarType::U8 | ScalarType::U64))
             && matches!(binary.op, BinOp::BitAnd(_))
         {
             adapt_integer_literal(right, right_type, &left_type)
@@ -2727,6 +2727,12 @@ impl Lower<'_> {
             && right_type == left_type && matches!(binary.op, BinOp::BitOr(_)) && binary.attrs.is_empty()
         {
             return Ok((AuthoredExpression::BitwiseOr { left: Box::new(left), right: Box::new(right) },
+                left_type));
+        }
+        if self.bootstrap_comparison && left_type == BodyType::Scalar(ScalarType::U64)
+            && right_type == left_type && matches!(binary.op, BinOp::BitAnd(_)) && binary.attrs.is_empty()
+        {
+            return Ok((AuthoredExpression::BitwiseAnd { left: Box::new(left), right: Box::new(right) },
                 left_type));
         }
         // Check the typed control byte before contextual literal adaptation.

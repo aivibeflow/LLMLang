@@ -5341,11 +5341,6 @@ mod published_rows_tests {
             }
             return derive_status_with_calls(source, signature_text, Some((package_calls, impl_hash))).into();
         }
-        if owner == "packages/bootstrap_spg_framing" && impl_hash == crate::framing_type_comparison::RENDER {
-            return ShippedStatus::NotRepresentable(
-                "the archived packed-field reader requires a shared byte slice and Usize cursor with a U64 result; this borrowed direct signature is outside the canonical projection".to_owned(),
-            );
-        }
         // Source-bearing native operations still require a canonical projection.
         let version = package.manifest.language_version.as_str();
         if crate::native::uses_native_operation(source, version)

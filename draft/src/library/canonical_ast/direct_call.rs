@@ -15,6 +15,9 @@ pub const BOOTSTRAP_LENGTH_FIELD: &str =
 /// The exact framing helper that returns the packed start and length.
 pub const BOOTSTRAP_FIELD_SPAN: &str =
     "01cca030fe351f004c417ec74325ed53c2699ad6b96271bff00ef171e908f30e";
+/// The archived framing reader that returns a packed field descriptor.
+pub const BOOTSTRAP_WIRE_FIELD: &str =
+    "49990f8e8880d104d1dbb6e0ab15953b4729c50f6143494ee2b44e049dd89c89";
 /// The historical verifier that consumes a shared key and serialized material.
 pub const BOOTSTRAP_VERIFY_MATERIAL: &str =
     "6a0fa31ef87dc43af8c98282f5bf61cbc9839223319c4bca5f3251a914a989b7";
@@ -99,7 +102,7 @@ impl DirectCallSignature {
                 vec![Shared, Value]
             }
             [a, BodyType::Scalar(ScalarType::Usize)]
-                if shared_bytes(a) && matches!(result, BodyType::Scalar(ScalarType::U8 | ScalarType::Usize)) =>
+                if shared_bytes(a) && matches!(result, BodyType::Scalar(ScalarType::U8 | ScalarType::Usize | ScalarType::U64)) =>
             {
                 vec![Shared, Value]
             }
@@ -169,11 +172,15 @@ impl DirectCallSignature {
         {
             return Err(invalid("unsupported borrowed length-field pin"));
         }
-        if *result == BodyType::Scalar(ScalarType::U64)
-            && (reference.impl_hash != BOOTSTRAP_FIELD_SPAN
-                || reference.required_contract_hash != BOOTSTRAP_LENGTH_CONTRACT)
-        {
-            return Err(invalid("unsupported borrowed field-span pin"));
+        if *result == BodyType::Scalar(ScalarType::U64) {
+            let expected = match parameters.as_slice() {
+                [_, BodyType::Scalar(ScalarType::U8)] => BOOTSTRAP_FIELD_SPAN,
+                [_, BodyType::Scalar(ScalarType::Usize)] => BOOTSTRAP_WIRE_FIELD,
+                _ => return Err(invalid("unsupported borrowed U64 signature")),
+            };
+            if reference.impl_hash != expected || reference.required_contract_hash != BOOTSTRAP_LENGTH_CONTRACT {
+                return Err(invalid("unsupported borrowed packed-field pin or contract"));
+            }
         }
         if matches!(parameters.as_slice(), [_, BodyType::Scalar(ScalarType::I32)]) {
             let [Expression::Binding { id: input }, offset] = arguments else {
@@ -317,6 +324,34 @@ mod tests {
             .unwrap_err();
             assert!(error.to_string().contains("comparison-only"), "{error}");
         }
+    }
+
+    /// Keep the two packed-field shapes tied to their respective providers.
+    #[test]
+    fn packed_wire_field_pin_and_roles_remain_comparison_only() {
+        let mut ast = call_body();
+        ast["body"]["parameters"][1] = json!("usize");
+        ast["body"]["result"] = json!("u64");
+        let call = &mut ast["body"]["statements"][0]["value"];
+        call["reference"] = json!({
+            "impl_hash": BOOTSTRAP_WIRE_FIELD, "required_contract_hash": BOOTSTRAP_LENGTH_CONTRACT
+        });
+        call["signature"] = json!({
+            "parameters": ["Sequence<U8>", "usize"], "argument_roles": ["shared", "value"], "result": "u64"
+        });
+        assert!(body_hash(&ast).is_ok());
+        for (path, value) in [
+            ("/reference/impl_hash", json!(BOOTSTRAP_FIELD_SPAN)),
+            ("/reference/required_contract_hash", json!("de".repeat(32))),
+            ("/signature/argument_roles/1", json!("shared")),
+            ("/signature/parameters/0", json!("MutSequence<U8>")),
+            ("/arguments/0/id", json!(1)),
+        ] {
+            let mut changed = ast.clone();
+            *changed["body"]["statements"][0]["value"].pointer_mut(path).unwrap() = value;
+            assert!(body_hash(&changed).is_err(), "{path}");
+        }
+        check_blocked(ast);
     }
 
     #[test]

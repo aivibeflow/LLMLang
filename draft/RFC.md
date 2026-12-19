@@ -2684,9 +2684,11 @@ two original incoming call obligations.
 
 The archived field-type renderer has exact emission and call
 obligation checks. The packed-field reader returns U64 from
-a shared byte slice and Usize cursor. The current canonical
-borrowed direct-call signatures exclude that combination, leaving
-the renderer outside the exact BodyHash comparison.
+a shared byte slice and by-value Usize cursor. The canonical
+borrowed comparison uses the exact archived implementation
+and contract for that shape. The renderer comparison preserves
+the U64 shifts and masks, shared slice and ordered byte writes.
+Broad unified function admission for the borrowed call remains gated.
 
 The framing decimal comparison retains eleven incoming call
 obligations and the two exact outgoing U8 vector bindings for

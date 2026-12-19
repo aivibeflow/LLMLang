@@ -98,7 +98,14 @@ impl Lower<'_> {
         let verification_material = implementation == canonical::BOOTSTRAP_VERIFY_MATERIAL
             && required == canonical::BOOTSTRAP_LENGTH_CONTRACT
             && (kinds.as_slice(), result) == (&["ByteSlice", "ByteSlice"][..], "Bool");
-        if !length_field && !framing_order && !guard_operands && !packed_span && !matches!(
+        // The framing type renderer relies on these two archived provider pins.
+        let wire_field = implementation == canonical::BOOTSTRAP_WIRE_FIELD
+            && required == canonical::BOOTSTRAP_LENGTH_CONTRACT
+            && (kinds.as_slice(), result) == (&["ByteSlice", "Usize"][..], "U64");
+        let hex_validator = implementation == "a4a69c6cb551d3c3675afeae00a15f7e6c730d00656da5b21c37ad2bcbbcbf2c"
+            && required == canonical::BOOTSTRAP_LENGTH_CONTRACT
+            && (kinds.as_slice(), result) == (&["ByteSlice"][..], "Bool");
+        if !wire_field && !hex_validator && !length_field && !framing_order && !guard_operands && !packed_span && !matches!(
             (kinds.as_slice(), result),
             (["ByteSlice"], "ByteVec")
                 | (["ByteSlice", "ByteSlice"], "Bool" | "ByteVec")
