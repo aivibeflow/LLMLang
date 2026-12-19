@@ -2,7 +2,7 @@
 
 > [ADR-083](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) adds [self-hosted solver and checker research](SELF-HOSTED-SMT-RESEARCH.md), reusing the typed query and VCG interfaces. Native VCG migration does not require completing the native SMT solver; preserve direct external routes and the same evidence gate.
 
-**Status:** Planned; architecture accepted in [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md).
+**Status:** Architecture accepted in [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md). The [plan](../../../PLAN.md#27-native-verification-ir-and-certified-vcg) records scoped results for the initial VCG-01 through VCG-09 research items. VCG-10 migration acceptance remains open.
 **Tracking:** [#1091](https://github.com/aivibeflow/LLMLang/issues/1091) (architecture documentation), [PLAN §2.7](../../../PLAN.md#27-native-verification-ir-and-certified-vcg) (implementation).
 **Related:** RT-07 semantics and correspondence, RT-32 Lean, RT-33 orchestration and cache, RT-36 assumptions.
 
