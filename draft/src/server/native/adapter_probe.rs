@@ -306,9 +306,21 @@ fn exercise_io(
         .map_err(validation)?;
     let native_fcntl = syn::parse_str::<syn::Ident>(native.exports["syscalls.fcntl"].as_str().expect("fcntl symbol"))
         .map_err(validation)?;
-    for name in ["close", "fcntl"] {
+    let native_open = syn::parse_str::<syn::Ident>(native.exports["syscalls.open"].as_str().expect("open symbol"))
+        .map_err(validation)?;
+    let native_openat = syn::parse_str::<syn::Ident>(native.exports["syscalls.openat"].as_str().expect("openat symbol"))
+        .map_err(validation)?;
+    for name in ["close", "fcntl", "open", "openat"] {
         assert_eq!(ordinary[&exports[&format!("syscalls.{name}")]]["correspondence"]["conditional_descriptor"]["syscall"], name);
     }
+    let mut invalid_address = linked.tables["functions"][&exports["syscalls.open"]]["canonical_body"].clone();
+    invalid_address["body"]["statements"][0]["value"]["signature"]["abi_operands"][1] = json!({"kind": "word"});
+    let refused = llmlang_spg::canonical_ast::encode_body(&invalid_address).unwrap_err();
+    assert!(refused.to_string().contains("descriptor call differs from the exact prototype or operands"), "{refused}");
+    invalid_address["body"]["result"] = json!("ScopedCString");
+    invalid_address["body"]["statements"] = json!([{"kind": "return", "value": {"kind": "binding", "id": 0}}]);
+    let refused = llmlang_spg::canonical_ast::encode_body(&invalid_address).unwrap_err();
+    assert!(refused.to_string().contains("scoped CString requires an exact returning ABI call"), "{refused}");
     let native_source = native.source;
     let published = server.call("commit_workspace", json!({
         "workspace_id": workspace, "expected_revision": revision,
@@ -357,6 +369,8 @@ fn exercise_io(
     assert_eq!(built["exports"]["syscalls.write"], native_write.to_string());
     assert_eq!(built["exports"]["syscalls.close"], native_close.to_string());
     assert_eq!(built["exports"]["syscalls.fcntl"], native_fcntl.to_string());
+    assert_eq!(built["exports"]["syscalls.open"], native_open.to_string());
+    assert_eq!(built["exports"]["syscalls.openat"], native_openat.to_string());
     let IoAdapter { symbol: read, wrapper: read_wrapper, .. } = &io["read"];
     let IoAdapter { symbol: write, wrapper: write_wrapper, .. } = &io["write"];
     let comparison_directory = crate::tests::private_state_directory();
@@ -428,6 +442,25 @@ fn exercise_io(
             assert_eq!(ordinary_workspace::#native_fcntl(descriptor, 3, 0).unwrap(), -9);
             assert_eq!(ordinary_workspace::#native_close(u32::MAX).unwrap(), -9);
 
+            let root = c"fixture";
+            let leaf = c"payload";
+            let path = c"fixture/payload";
+            let directory = ordinary_workspace::#native_open(root, 0o200000, 0).unwrap();
+            assert!(directory >= 0);
+            let local = ordinary_workspace::#native_openat(directory as i32, leaf, 0, 0).unwrap();
+            let cwd = ordinary_workspace::#native_openat(-100, path, 0, 0).unwrap();
+            let direct = ordinary_workspace::#native_open(path, 0, 0).unwrap();
+            for descriptor in [local, cwd, direct] {
+                assert!(descriptor >= 0);
+                let mut bytes = [0; 5];
+                assert_eq!(ordinary_workspace::#native_read(descriptor as u32, &mut bytes, 5).unwrap(), 5);
+                assert_eq!(&bytes, b"exact");
+                assert_eq!(ordinary_workspace::#native_close(descriptor as u32).unwrap(), 0);
+            }
+            assert_eq!(ordinary_workspace::#native_open(c"fixture/missing", 0, 0).unwrap(), -2);
+            assert_eq!(ordinary_workspace::#native_openat(-1, leaf, 0, 0).unwrap(), -9);
+            assert_eq!(ordinary_workspace::#native_close(directory as u32).unwrap(), 0);
+
             let (selected, mut peer) = UnixStream::pair().unwrap();
             selected.set_read_timeout(deadline).unwrap();
             peer.set_read_timeout(deadline).unwrap();
@@ -463,20 +496,22 @@ fn exercise_io(
     fs::write(&source, format!(
         "{read_wrapper}\n{write_wrapper}\n{dependent_source}\nmod ordinary_workspace {{\n{native_source}\n}}\n{driver}"
     ))?;
+    fs::create_dir(directory.path().join("fixture"))?;
+    fs::write(directory.path().join("fixture/payload"), b"exact")?;
     let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
     for opt in ["opt-level=0", "opt-level=3"] {
         run_build_tool(Command::new(&rustc).args([
             "--edition=2021", "--target", "x86_64-unknown-linux-gnu", "-C", opt,
             "--extern", &format!("llmlang_native={artifact}"),
         ]).arg(&source).arg("-o").arg(&output))?;
-        let observed = Command::new(&output).output()?;
+        let observed = Command::new(&output).current_dir(directory.path()).output()?;
         assert!(observed.status.success(), "{opt}: {}", String::from_utf8_lossy(&observed.stderr));
         dependent.check_trace(&observed.stdout)?;
     }
     Ok(())
 }
 
-/// Stage the reviewed transfer and scalar descriptor bodies through routine authoring.
+/// Stage the reviewed transfer and descriptor bodies through routine authoring.
 fn stage_reviewed_transfers(server: &mut Server, builtin_version: &str) -> Result<(String, u64)> {
     let workspace = server.call("create_package", json!({
         "name": "syscalls", "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION, "unified": true,
@@ -498,6 +533,8 @@ fn stage_reviewed_transfers(server: &mut Server, builtin_version: &str) -> Resul
         ("write", 1, "(fd: U32, buf: ReadBuffer<count>, count: USize) -> I64", "fd, buf, count"),
         ("close", 3, "(fd: U32) -> I64", "fd"),
         ("fcntl", 72, "(fd: U32, cmd: U32, arg: U64) -> I64", "fd, cmd, arg"),
+        ("open", 2, "(path: CString, flags: I32, mode: U16) -> I64", "path, flags, mode"),
+        ("openat", 257, "(dfd: I32, path: CString, flags: I32, mode: U16) -> I64", "dfd, path, flags, mode"),
     ] {
         let interface = format!("{name}_interface");
         operations.extend([
@@ -526,7 +563,7 @@ fn stage_reviewed_transfers(server: &mut Server, builtin_version: &str) -> Resul
     })).unwrap_err();
     assert!(refused.message.contains("descriptor call differs from the exact prototype or operands"), "{refused}");
     let inspected = server.call("inspect_spg", json!({"workspace_id": id, "mode": "raw"}))?;
-    assert_eq!(inspected["tables"]["functions"].as_object().expect("function table").len(), 4);
+    assert_eq!(inspected["tables"]["functions"].as_object().expect("function table").len(), 6);
     assert!(!server.state.snapshots.contains_key(&unified_key("syscalls")));
     Ok((id, revision))
 }

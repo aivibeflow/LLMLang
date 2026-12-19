@@ -136,7 +136,8 @@ pub fn prototype(signature: &FunctionSignature) -> Result<Option<Prototype>> {
     if signature.dependent_byte_buffers()?.is_empty() {
         return Ok(None);
     }
-    scoped_abi_prototype(signature)
+    Ok(scoped_abi_prototype(signature)?
+        .filter(|prototype| !prototype.parameters.contains(&BodyType::ScopedCString)))
 }
 
 /// Project a returning ABI wrapper prototype, including scalar descriptor operations.
@@ -160,6 +161,8 @@ pub fn scoped_abi_prototype(signature: &FunctionSignature) -> Result<Option<Prot
                 ByteBufferAccess::Write => BorrowRole::Exclusive,
             };
             projected.push(BodyType::DependentBytes { extent_parameter, role });
+        } else if parameter["type"] == "CString" {
+            projected.push(BodyType::ScopedCString);
         } else if let Some(ty) = scalar(&parameter["type"]) {
             projected.push(BodyType::Scalar(ty));
         } else {
@@ -233,7 +236,7 @@ pub(super) fn validate_body(body: &ScalarBody) -> Result<()> {
     validate_with(body, &mut |_| Ok(()))
 }
 
-/// Validate the returning raw read/write call and bind the borrowed address to its count operand.
+/// Validate the exact returning transfer or descriptor prototype and native words.
 fn validate_scoped_abi(
     body: &ScalarBody, reference: &PackageCall, abi_operands: &[AbiOperand; 7],
     result: ScalarType, arguments: &[Expression],
@@ -253,14 +256,21 @@ fn validate_scoped_abi(
     else {
         return Err(invalid("scoped ABI comparison requires ordered direct byte-transfer operands"));
     };
-    if matches!(value.as_str(), "3" | "72") {
-        let mut parameters = vec![BodyType::Scalar(ScalarType::U32)];
-        let mut expected = [AbiOperand::Word; 7];
-        expected[1] = AbiOperand::ZeroExtendU32;
-        if value == "72" {
-            parameters.extend([BodyType::Scalar(ScalarType::U32), BodyType::Scalar(ScalarType::U64)]);
-            expected[2] = AbiOperand::ZeroExtendU32;
-        }
+    use AbiOperand::{CStringAddress, SignExtendI32, Word, ZeroExtendU16, ZeroExtendU32};
+    use BodyType::{Scalar, ScopedCString};
+    use ScalarType::{I32, U16, U32, U64};
+    let descriptor: &[(BodyType, AbiOperand)] = match value.as_str() {
+        "2" => &[(ScopedCString, CStringAddress), (Scalar(I32), SignExtendI32), (Scalar(U16), ZeroExtendU16)],
+        "3" => &[(Scalar(U32), ZeroExtendU32)],
+        "72" => &[(Scalar(U32), ZeroExtendU32), (Scalar(U32), ZeroExtendU32), (Scalar(U64), Word)],
+        "257" => &[(Scalar(I32), SignExtendI32), (ScopedCString, CStringAddress),
+            (Scalar(I32), SignExtendI32), (Scalar(U16), ZeroExtendU16)],
+        _ => &[],
+    };
+    if !descriptor.is_empty() {
+        let (parameters, words): (Vec<_>, Vec<_>) = descriptor.iter().cloned().unzip();
+        let mut expected = [Word; 7];
+        expected[1..1 + words.len()].copy_from_slice(&words);
         let extra = parameters.len() - 1;
         if *fd != 0 || body.parameters != parameters || *abi_operands != expected
             || rest.len() != 5
@@ -368,6 +378,9 @@ impl CheckedCall<'_> {
 fn validate_with(
     body: &ScalarBody, check: &mut impl FnMut(CheckedCall<'_>) -> Result<()>,
 ) -> Result<()> {
+    if body.parameters.contains(&BodyType::ScopedCString) || body.result == BodyType::ScopedCString {
+        return Err(invalid("scoped CString requires an exact returning ABI call"));
+    }
     let BodyType::Scalar(result) = body.result else {
         return Err(invalid("dependent call comparison requires a scalar result"));
     };
@@ -443,7 +456,7 @@ pub fn scoped_abi_reference(ast: &Value) -> Option<&Value> {
 /// Admit only the restricted ABI form, whose provider is checked separately.
 pub(crate) fn check_admission(ast: &Value) -> Result<()> {
     let dependent = ast["body"]["parameters"].as_array().into_iter().flatten().filter_map(Value::as_str)
-        .any(|name| name.starts_with("ReadBuffer<") || name.starts_with("WriteBuffer<"));
+        .any(|name| name.starts_with("ReadBuffer<") || name.starts_with("WriteBuffer<") || name == "ScopedCString");
     if dependent {
         if scoped_abi_reference(ast).is_some() {
             return Ok(());

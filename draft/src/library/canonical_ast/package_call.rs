@@ -37,7 +37,10 @@ pub enum PackageCallSignature {
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum AbiOperand {
     Word,
+    SignExtendI32,
+    ZeroExtendU16,
     ZeroExtendU32,
+    CStringAddress,
     BufferAddress { extent_operand: u8, role: BorrowRole },
 }
 

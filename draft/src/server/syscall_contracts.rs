@@ -486,8 +486,10 @@ pub(super) fn approved_descriptor(
     provider_inputs_hash: Option<&str>,
 ) -> Result<Option<(&'static str, Value)>> {
     let operation = match function["canonical_body"]["body"]["number_operand"].as_u64() {
+        Some(2) => "open",
         Some(3) => "close",
         Some(72) => "fcntl",
+        Some(257) => "openat",
         _ => return Ok(None),
     };
     if builtin_version != UNIFIED_IO_BUILTIN_VERSION

@@ -19,6 +19,7 @@ use serde_json::{json, Value};
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub(super) enum Width {
+    U16,
     U32,
     U64,
     #[serde(rename = "usize")]
@@ -34,6 +35,12 @@ pub(super) enum Operand {
     Unsigned {
         parameter: u8,
         width: Width,
+    },
+    SignedI32 {
+        parameter: u8,
+    },
+    CStringAddress {
+        parameter: u8,
     },
     BufferAddress {
         parameter: u8,
@@ -110,7 +117,7 @@ pub(super) fn ordinary_review(
         &ordinary.impl_hash, &ordinary.provided_contract_hash, &requirement.required_contract_hash, edge,
     )?;
     let comparison_row = serde_json::to_value(&comparison)?;
-    if matches!(call.arguments[0], Operand::Literal { value: 3 | 72 }) {
+    if matches!(call.arguments[0], Operand::Literal { value: 2 | 3 | 72 | 257 }) {
         let Some((catalog_digest, descriptor)) = super::syscall_contracts::approved_descriptor(
             &comparison_row, &binding.interface.version_hash, &edge.callee_impl_hash, binding.provider_inputs_hash.as_deref(),
         )? else { return Ok(None) };
@@ -229,6 +236,12 @@ impl Call {
                 }
                 (AbiOperand::ZeroExtendU32, Expression::Binding { id }) =>
                     Operand::Unsigned { parameter: slot(*id)?, width: Width::U32 },
+                (AbiOperand::ZeroExtendU16, Expression::Binding { id }) =>
+                    Operand::Unsigned { parameter: slot(*id)?, width: Width::U16 },
+                (AbiOperand::SignExtendI32, Expression::Binding { id }) =>
+                    Operand::SignedI32 { parameter: slot(*id)? },
+                (AbiOperand::CStringAddress, Expression::Binding { id }) =>
+                    Operand::CStringAddress { parameter: slot(*id)? },
                 (AbiOperand::BufferAddress { extent_operand, role }, Expression::Binding { id }) => {
                     let Some(Expression::Binding { id: extent }) = arguments.get(usize::from(*extent_operand)) else {
                         return Err(validation("ordinary byte-transfer address is missing its extent binding"));
@@ -251,9 +264,19 @@ impl Call {
             let argument = match operand {
                 Operand::Literal { value } => Expression::Integer { ty: ScalarType::Usize, value: value.to_string() },
                 Operand::Unsigned { parameter, width } => {
-                    if width == Width::U32 {
-                        *adaptation = AbiOperand::ZeroExtendU32;
-                    }
+                    *adaptation = match width {
+                        Width::U16 => AbiOperand::ZeroExtendU16,
+                        Width::U32 => AbiOperand::ZeroExtendU32,
+                        Width::U64 | Width::USize => AbiOperand::Word,
+                    };
+                    Expression::Binding { id: u32::from(parameter) }
+                }
+                Operand::SignedI32 { parameter } => {
+                    *adaptation = AbiOperand::SignExtendI32;
+                    Expression::Binding { id: u32::from(parameter) }
+                }
+                Operand::CStringAddress { parameter } => {
+                    *adaptation = AbiOperand::CStringAddress;
                     Expression::Binding { id: u32::from(parameter) }
                 }
                 Operand::BufferAddress { parameter, extent_parameter, writable } => {
@@ -289,7 +312,7 @@ impl Call {
     ) -> Result<Self> {
         if matches!(tail.number, 0 | 1) {
             tail.check_byte_transfer_signature(&signature.typed).map_err(validation)?;
-        } else if tail.fallback.is_some() || !matches!((tail.number, tail.args.len()), (3, 1) | (72, 3)) {
+        } else if tail.fallback.is_some() || !matches!((tail.number, tail.args.len()), (2, 3) | (3, 1) | (72, 3) | (257, 4)) {
             return Err(validation("unsupported scoped descriptor operands or fallback"));
         }
         let loans = signature.dependent_byte_buffers().map_err(validation)?;
@@ -312,15 +335,20 @@ impl Call {
                     writable: loan.access == llmlang_spg::ByteBufferAccess::Write,
                 }
             } else {
-                let width = match parameters[parameter]["type"].as_str() {
-                    Some("U32") => Width::U32,
-                    Some("USize") => Width::USize,
-                    Some("U64") => Width::U64,
-                    _ => return Err(validation("unsupported unsigned byte-transfer operand")),
-                };
-                Operand::Unsigned {
-                    parameter: slot,
-                    width,
+                match parameters[parameter]["type"].as_str() {
+                    Some("CString") => Operand::CStringAddress { parameter: slot },
+                    Some("I32") => Operand::SignedI32 { parameter: slot },
+                    Some(kind) => {
+                        let width = match kind {
+                            "U16" => Width::U16,
+                            "U32" => Width::U32,
+                            "U64" => Width::U64,
+                            "USize" => Width::USize,
+                            _ => return Err(validation("unsupported scoped ABI operand type")),
+                        };
+                        Operand::Unsigned { parameter: slot, width }
+                    }
+                    None => return Err(validation("unsupported scoped ABI operand type")),
                 }
             };
         }
@@ -372,11 +400,14 @@ impl Call {
                     Operand::Unsigned { parameter, width } => Word::Integer {
                         parameter,
                         source: match width {
+                            Width::U16 => Integer::U16,
                             Width::U32 => Integer::U32,
                             Width::U64 => Integer::U64,
                             Width::USize => Integer::Usize,
                         },
                     },
+                    Operand::SignedI32 { parameter } => Word::Integer { parameter, source: Integer::I32 },
+                    Operand::CStringAddress { parameter } => Word::CString { parameter, nullable: false },
                     Operand::BufferAddress {
                         parameter,
                         extent_parameter,
