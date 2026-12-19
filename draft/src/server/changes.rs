@@ -3644,6 +3644,18 @@ mod tests {
         assert_eq!(transfer["kind"], "if");
         assert_eq!(transfer["condition"], json!({"parameter":4}));
         let comparison = &report["canonical_candidate"];
+        let (sites, signature) = super::super::dependent_buffer_source::comparison_inputs(&package.manifest, report).unwrap();
+        assert_eq!(serde_json::to_value(sites).unwrap(), comparison["call_sites"]);
+        let entry = llmlang_spg::canonical_ast::dependent_call::extent::entry_loans(&signature).unwrap();
+        assert_eq!(serde_json::to_value(entry).unwrap(), comparison["entry_loans"]);
+        let mut wrong_sites = report.clone();
+        wrong_sites["canonical_candidate"]["call_sites"].as_array_mut().unwrap().swap(0, 1);
+        let error = super::super::dependent_buffer_source::comparison_inputs(&package.manifest, &wrong_sites)
+            .unwrap_err();
+        assert!(error.message.contains("call sites differ from its canonical body"));
+        let mut wrong_signature = report.clone();
+        wrong_signature["function_signature_hash"] = json!("00".repeat(32));
+        assert!(super::super::dependent_buffer_source::comparison_inputs(&package.manifest, &wrong_signature).is_err());
         let ast = &comparison["ast"];
         let encoded = llmlang_spg::canonical_ast::encode_body(ast).unwrap();
         assert_eq!(llmlang_spg::canonical_ast::decode_body(&encoded).unwrap(), *ast);

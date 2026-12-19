@@ -246,16 +246,18 @@ pub fn call_sites(
         if call.parameters != callee.parameters || call.result != callee.result {
             return Err(invalid("dependent call differs from its resolved prototype"));
         }
-        let arguments = call.slots.iter().copied().collect::<Option<Vec<_>>>()
-            .ok_or_else(|| invalid("dependent call requires direct parameter operands"))?;
-        let extents = call.loans.iter().copied().map(|loan| extent_obligation(loan, &arguments))
-            .collect::<Result<Vec<_>>>()?;
-        sites.push(CallSite {
-            path_conditions: call.path.to_vec(),
-            requirement: call.reference.clone(),
-            argument_parameters: arguments,
-            extent_obligations: extents,
-        });
+        sites.push(call.site()?);
+        Ok(())
+    })?;
+    Ok(sites)
+}
+
+/// Replay the ordered occurrences of an already authenticated body.
+/// This structural projection does not resolve or authorize package references.
+pub fn call_sites_from_body(body: &ScalarBody) -> Result<Vec<CallSite>> {
+    let mut sites = Vec::new();
+    validate_with(body, &mut |call| {
+        sites.push(call.site()?);
         Ok(())
     })?;
     Ok(sites)
@@ -269,6 +271,22 @@ struct CheckedCall<'a> {
     slots: &'a [Option<usize>],
     loans: &'a [DependentByteBuffer],
     path: &'a [BranchCondition],
+}
+
+impl CheckedCall<'_> {
+    /// Substitute the ordered operand slots into the callee's loans.
+    fn site(&self) -> Result<CallSite> {
+        let arguments = self.slots.iter().copied().collect::<Option<Vec<_>>>()
+            .ok_or_else(|| invalid("dependent call requires direct parameter operands"))?;
+        let extents = self.loans.iter().copied().map(|loan| extent_obligation(loan, &arguments))
+            .collect::<Result<Vec<_>>>()?;
+        Ok(CallSite {
+            path_conditions: self.path.to_vec(),
+            requirement: self.reference.clone(),
+            argument_parameters: arguments,
+            extent_obligations: extents,
+        })
+    }
 }
 
 /// Apply structural typing and, when supplied, resolved prototype checks.

@@ -148,22 +148,27 @@ pub(super) fn comparison(
             .ok_or_else(|| validation("missing approved transfer premise for the selected implementation"))?;
         assert_eq!(premise.primitive_call.callee_impl_hash, builtin_impl);
         assert_eq!(premise.primitive_call.builtin_version_hash.as_deref(), Some(version));
+        let edge = resolved.call();
+        let binding = edge.binding.as_ref().expect("resolved wrapper binding");
         let provider = json!({
             "version_hash": provider_version,
             "implementation_hash": resolved.implementation,
             "interface_hash": resolved.site.requirement.required_interface_hash,
             "provided_contract_hash": resolved.site.requirement.required_contract_hash,
             "provider_imports": provider_imports,
+            "binding_arch": binding.binding_arch,
+            "binding_os": binding.binding_os,
         });
         let query = TransferQuery { scope, site: &resolved.site, provider: &provider, premise };
         let outcome = forward_premise(premise, &resolved.site.argument_parameters, &resolved.site.extent_obligations)?;
         let witness = query.identity(&outcome)?;
-        let edge = resolved.call();
         let composed = ResolvedTransferQuery {
             transfer: TransferQuery { ..query }, package: &package, caller: &caller.impl_hash, edge: &edge,
         };
         let evidence = serde_json::from_value(serde_json::to_value(composed.construct(&outcome)?)?)?;
         composed.check(&evidence, &outcome)?;
+        let candidate = query.compose(&package.manifest, &edge, &projection.signature, &outcome)?;
+        assert!(candidate == evidence);
         let obligation = &obligations[&evidence.obligation_hash];
         assert_eq!(obligation["callee_impl_hash"], resolved.implementation);
         assert_eq!(obligation["verification_context_hash"], evidence.verification_context_hash);
@@ -232,6 +237,19 @@ pub(super) fn comparison(
         let wrong_binding = ResolvedTransferQuery { edge: &wrong_edge, ..composed };
         let error = wrong_binding.check(&evidence, &outcome).expect_err("wrong wrapper version");
         assert!(error.message.contains("different call binding"), "{error}");
+        assert!(query.compose(&package.manifest, &wrong_edge, &projection.signature, &outcome).is_err());
+        let mut wrong_scope = edge.clone();
+        let binding = wrong_scope.binding.as_mut().expect("resolved wrapper binding");
+        binding.binding_arch = MACOS_AARCH64.0.into();
+        binding.binding_os = MACOS_AARCH64.1.into();
+        let mut forged_provider = provider.clone();
+        forged_provider["binding_arch"] = json!(MACOS_AARCH64.0);
+        forged_provider["binding_os"] = json!(MACOS_AARCH64.1);
+        let wrong_binding = TransferQuery { provider: &forged_provider, ..query };
+        assert!(wrong_binding.compose(&package.manifest, &wrong_scope, &projection.signature, &outcome).is_err());
+        let mut no_loan = projection.signature.clone();
+        no_loan.typed["parameters"][arguments[1]]["type"] = json!("U8");
+        assert!(query.compose(&package.manifest, &edge, &no_loan, &outcome).is_err());
         let another = ResolvedTransferQuery { transfer: TransferQuery { scope: other_scope, ..query }, ..composed };
         let mut wrong_site = evidence;
         wrong_site.query_hash = another.identity(&wrong_site, &outcome)?;

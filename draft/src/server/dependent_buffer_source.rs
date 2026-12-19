@@ -2,6 +2,7 @@
 
 use super::{
     changes::pinned_package_requirement, hash, native::Target,
+    obligations::{self, ResolvedCall},
     syscall_contracts::{ByteCountResult, ByteTransferPremise},
     validation, Package, Program, Result, Server, ServerError,
 };
@@ -15,7 +16,7 @@ use llmlang_spg::{
     },
     check_forwarded_byte_buffers, resolve_function_signature,
     unified_imports::{from_rows, resolve_qualified_interface, slot_prefixes_interface, Import, ImportType},
-    DependentByteBuffer, FunctionSignature,
+    DependentByteBuffer, FunctionSignature, Manifest,
 };
 use serde::Serialize;
 use serde_json::{json, Value};
@@ -229,8 +230,9 @@ pub(super) fn with_provider_selection(server: &Server, caller: &Program, mut err
     let (arch, os) = (arch.to_owned(), os.to_owned());
     let mut transfer = report["transfer"].take();
     let candidate = &report["canonical_candidate"];
-    let sites = serde_json::from_value::<Vec<CallSite>>(candidate["call_sites"].clone()).ok();
-    let mut sites = sites.as_deref().unwrap_or_default().iter().enumerate();
+    let comparison = comparison_inputs(&caller.manifest, report).ok();
+    let sites = comparison.as_ref().map_or(&[][..], |(sites, _)| sites.as_slice());
+    let mut sites = sites.iter().enumerate();
     annotate_transfer(&mut transfer, &mut sites, &|reference, pin, canonical_site| {
         let site = canonical_site.and_then(|(call_site, site)| Some((SiteScope {
             caller_package: report["caller_package"].as_str()?,
@@ -241,10 +243,39 @@ pub(super) fn with_provider_selection(server: &Server, caller: &Program, mut err
             os: &os,
             call_site,
         }, site)));
-        selected_provider(server, caller, reference, pin, (&arch, &os), site)
+        selected_provider(server, caller, reference, pin, (&arch, &os),
+            site.zip(comparison.as_ref()).map(|((scope, site), (_, signature))| {
+                ProjectedSite { scope, site, signature }
+            }))
     });
     report["transfer"] = transfer;
     error
+}
+
+/// Re-decode the projected caller and check its reported typed occurrences.
+pub(super) fn comparison_inputs(manifest: &Manifest, report: &Value) -> Result<(Vec<CallSite>, FunctionSignature)> {
+    let candidate = &report["canonical_candidate"];
+    let signature_hash = report["function_signature_hash"].as_str()
+        .ok_or_else(|| validation("missing dependent caller prototype identity"))?;
+    let signature_text = candidate["named"]["scalar_signature"].as_str()
+        .ok_or_else(|| validation("missing canonical dependent caller prototype"))?;
+    let signature = resolve_function_signature(manifest, signature_hash, signature_text).map_err(validation)?;
+    let body: AstEnvelope = serde_json::from_value(candidate["ast"].clone())?;
+    body.validate().map_err(validation)?;
+    if candidate["body_hash"] != body.body.body_hash().map_err(validation)? {
+        return Err(validation("dependent diagnostic body has a different identity"));
+    }
+    let prototype = dependent_call::prototype(&signature).map_err(validation)?
+        .ok_or_else(|| validation("unsupported dependent caller prototype"))?;
+    if body.body.parameters != prototype.parameters || body.body.result != BodyType::Scalar(prototype.result) {
+        return Err(validation("dependent diagnostic body has a different prototype"));
+    }
+    let sites = dependent_call::call_sites_from_body(&body.body).map_err(validation)?;
+    let reported: Vec<CallSite> = serde_json::from_value(candidate["call_sites"].clone())?;
+    if sites != reported {
+        return Err(validation("dependent diagnostic call sites differ from its canonical body"));
+    }
+    Ok((sites, signature))
 }
 
 /// Preserve branch placement and match each source leaf to its ordered
@@ -284,6 +315,13 @@ fn annotate_transfer<'a>(
     }
 }
 
+/// One projected occurrence and the entry capabilities of its caller.
+struct ProjectedSite<'a> {
+    scope: SiteScope<'a>,
+    site: &'a CallSite,
+    signature: &'a FunctionSignature,
+}
+
 /// Select the same published implementation used by the target build.
 fn selected_provider(
     server: &Server,
@@ -291,7 +329,7 @@ fn selected_provider(
     reference: &PackageCall,
     pin: &str,
     target: super::native::Target<'_>,
-    site: Option<(SiteScope<'_>, &CallSite)>,
+    site: Option<ProjectedSite<'_>>,
 ) -> Result<Value> {
     reference.validate().map_err(validation)?;
     let import = Import {
@@ -337,16 +375,21 @@ fn selected_provider(
             server, provider, selected.implementation_hash, target,
         ).and_then(|premise| {
             let Some(premise) = premise.as_ref() else { return Ok(None) };
-            let (scope, site) = site
-                .filter(|(_, site)| &site.requirement == reference)
+            let ProjectedSite { scope, site, signature } = site
+                .filter(|projection| &projection.site.requirement == reference)
                 .ok_or_else(|| validation("missing matching canonical dependent call site"))?;
             let conclusion = forward_premise(premise, &site.argument_parameters, &site.extent_obligations)?;
             let query = TransferQuery { scope, site, provider: &selection, premise };
-            let evidence = query.identity(&conclusion)?;
-            query.check(&conclusion, &evidence)?;
+            let call = ResolvedCall {
+                callee_impl_hash: selected.implementation_hash.into(),
+                required_contract_hash: reference.required_contract_hash.clone(),
+                binding: Some(selected.resolved_binding(target)),
+            };
+            let evidence = query.compose(&caller.manifest, &call, signature, &conclusion)?;
             let mut forwarded = serde_json::to_value(&conclusion)?;
             forwarded["canonical_site"] = json!({"body_hash": scope.body_hash, "call_site": scope.call_site});
-            forwarded["substitution_query_hash"] = json!(evidence);
+            forwarded["substitution_query_hash"] = json!(query.identity(&conclusion)?);
+            forwarded["resolved_candidate_evidence"] = serde_json::to_value(evidence)?;
             Ok(Some(forwarded))
         }) {
             Ok(Some(premise)) => premise,
@@ -463,6 +506,65 @@ impl TransferQuery<'_> {
         }
         Ok(())
     }
+
+    /// Check the selected edge before relating the conditional outcome to its obligation.
+    fn check_edge(&self, edge: &ResolvedCall) -> Result<()> {
+        let binding = edge.binding.as_ref().ok_or_else(|| validation("missing resolved transfer binding"))?;
+        let requirement = &self.site.requirement;
+        let target = (self.scope.arch, self.scope.os);
+        let binding_target = (binding.binding_arch.as_str(), binding.binding_os.as_str());
+        llmlang_spg::check_hash(&binding.interface.version_hash).map_err(validation)?;
+        if edge.callee_impl_hash != self.provider["implementation_hash"]
+            || edge.required_contract_hash != requirement.required_contract_hash
+            || binding.interface.name != requirement.qualified_interface
+            || binding.interface.interface_hash != requirement.required_interface_hash
+            || binding.interface.required_contract_hash != requirement.required_contract_hash
+            || binding.interface.version_hash != self.provider["version_hash"]
+            || (binding.target_arch.as_str(), binding.target_os.as_str()) != target
+            || binding.binding_arch != self.provider["binding_arch"]
+            || binding.binding_os != self.provider["binding_os"]
+            || !llmlang_spg::target_matches(binding_target, target)
+        {
+            return Err(validation("resolved transfer evidence has a different call binding"));
+        }
+        Ok(())
+    }
+
+    /// Replay the entry implication and bind it to the candidate call obligation.
+    pub(super) fn compose(
+        &self, manifest: &Manifest, edge: &ResolvedCall, signature: &FunctionSignature,
+        outcome: &ForwardedTransferPremise<'_>,
+    ) -> Result<ResolvedTransferEvidence> {
+        self.check_edge(edge)?;
+        self.check(outcome, &self.identity(outcome)?)?;
+        let text = llmlang_spg::function_signature_text(&signature.typed).map_err(validation)?;
+        let signature = resolve_function_signature(manifest, self.scope.function_signature_hash, &text)
+            .map_err(validation)?;
+        let loans = extent::entry_loans(&signature).map_err(validation)?;
+        let entry = SiteEvidence::construct(self.scope, &loans, self.site).map_err(validation)?;
+        entry.check(self.scope, &loans, self.site).map_err(validation)?;
+        let caller = llmlang_spg::semantic_identity::implementation_hash(
+            self.scope.function_signature_hash, self.scope.body_hash, self.scope.provided_contract_hash,
+            self.scope.arch, self.scope.os,
+        ).map_err(validation)?;
+        let (obligation_hash, row) = obligations::compatibility_row(manifest, &caller,
+            self.scope.provided_contract_hash, &self.premise.subject.provided_contract_hash, edge)?;
+        let mut evidence = ResolvedTransferEvidence {
+            entry,
+            caller_impl_hash: caller,
+            obligation_hash,
+            verification_context_hash: row["verification_context_hash"].as_str().expect("derived context hash").into(),
+            query_hash: String::new(),
+        };
+        evidence.query_hash = self.resolved_identity(&evidence, outcome)?;
+        Ok(evidence)
+    }
+
+    /// Bind the composition to the exact obligation, implication and entry evidence.
+    fn resolved_identity(&self, evidence: &ResolvedTransferEvidence, outcome: &ForwardedTransferPremise<'_>) -> Result<String> {
+        hash(&("llmlang-resolved-transfer/v1", &evidence.caller_impl_hash, self.identity(outcome)?,
+            &evidence.obligation_hash, &evidence.verification_context_hash, &evidence.entry))
+    }
 }
 
 /// Compare the call-entry and transfer implications as one checked claim
@@ -475,11 +577,11 @@ pub(super) struct ResolvedTransferQuery<'a> {
     pub edge: &'a super::obligations::ResolvedCall,
 }
 
-#[cfg(test)]
-#[derive(Clone, serde::Deserialize, Serialize)]
+#[derive(Clone, PartialEq, Eq, serde::Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct ResolvedTransferEvidence {
     pub entry: SiteEvidence,
+    pub caller_impl_hash: String,
     pub obligation_hash: String,
     pub verification_context_hash: String,
     pub query_hash: String,
@@ -508,19 +610,7 @@ impl ResolvedTransferQuery<'_> {
         if sites.get(scope.call_site) != Some(self.transfer.site) {
             return Err(validation("resolved transfer evidence has a different caller occurrence"));
         }
-        let binding = self.edge.binding.as_ref().ok_or_else(|| validation("missing resolved transfer binding"))?;
-        let provider = self.transfer.provider;
-        let requirement = &self.transfer.site.requirement;
-        if self.edge.callee_impl_hash != provider["implementation_hash"]
-            || self.edge.required_contract_hash != requirement.required_contract_hash
-            || binding.interface.name != requirement.qualified_interface
-            || binding.interface.interface_hash != requirement.required_interface_hash
-            || binding.interface.required_contract_hash != requirement.required_contract_hash
-            || binding.interface.version_hash != provider["version_hash"]
-            || (binding.target_arch.as_str(), binding.target_os.as_str()) != (scope.arch, scope.os)
-        {
-            return Err(validation("resolved transfer evidence has a different call binding"));
-        }
+        self.transfer.check_edge(self.edge)?;
         let rows = super::obligations::rows(self.package, &std::collections::BTreeMap::from([
             (self.caller.into(), std::collections::BTreeSet::from([self.edge.clone()])),
         ]))?;
@@ -530,8 +620,7 @@ impl ResolvedTransferQuery<'_> {
 
     /// Bind the composition to the exact obligation, implication and entry evidence.
     pub(super) fn identity(&self, evidence: &ResolvedTransferEvidence, outcome: &ForwardedTransferPremise<'_>) -> Result<String> {
-        hash(&("llmlang-resolved-transfer/v1", self.caller, self.transfer.identity(outcome)?,
-            &evidence.obligation_hash, &evidence.verification_context_hash, &evidence.entry))
+        self.transfer.resolved_identity(evidence, outcome)
     }
 
     /// Construct the comparison evidence from the exact typed occurrence.
@@ -539,6 +628,7 @@ impl ResolvedTransferQuery<'_> {
         let (loans, row) = self.inputs()?;
         let mut evidence = ResolvedTransferEvidence {
             entry: SiteEvidence::construct(self.transfer.scope, &loans, self.transfer.site).map_err(validation)?,
+            caller_impl_hash: self.caller.into(),
             obligation_hash: row["obligation_hash"].as_str().expect("derived obligation hash").into(),
             verification_context_hash: row["verification_context_hash"].as_str().expect("derived context hash").into(),
             query_hash: String::new(),
@@ -550,7 +640,8 @@ impl ResolvedTransferQuery<'_> {
     /// Replay the composition without trusting the stored evidence digest.
     pub(super) fn check(&self, evidence: &ResolvedTransferEvidence, outcome: &ForwardedTransferPremise<'_>) -> Result<()> {
         let (loans, row) = self.inputs()?;
-        if row["obligation_hash"] != evidence.obligation_hash
+        if evidence.caller_impl_hash != self.caller
+            || row["obligation_hash"] != evidence.obligation_hash
             || row["verification_context_hash"] != evidence.verification_context_hash
             || evidence.query_hash != self.identity(evidence, outcome)?
         {

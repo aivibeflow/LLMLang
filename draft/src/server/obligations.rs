@@ -1,6 +1,7 @@
 //! Derive unchecked call compatibility obligations from resolved calls.
 
 use super::{hash, scalar_source, validation, Package, Result};
+use llmlang_spg::Manifest;
 use serde::Serialize;
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
@@ -139,31 +140,43 @@ pub(super) fn rows(package: &Package, calls: &CallsByCaller) -> Result<BTreeMap<
             {
                 return Err(validation("unresolved call contract"));
             }
-            let mut context = json!({
-                "language_version": package.manifest.language_version,
-                "language_component_registry_digest": package.manifest.language_component_registry_digest,
-                "caller_provided_contract_hash": caller_provided,
-                "callee_provided_contract_hash": provided,
-            });
-            if let Some(binding) = &call.binding {
-                context["binding"] = json!(binding);
-            } else {
-                context["dependencies"] = json!(package.manifest.dependencies);
-            }
-            let context_hash = hash(&("llmlang-verification-context/v1", context))?;
-            let mut row = json!({
-                "kind": "call_compatibility",
-                "caller_impl_hash": caller,
-                "callee_impl_hash": callee,
-                "caller_required_contract_hash": required,
-                "verification_context_hash": context_hash,
-            });
-            let id = hash(&("llmlang-verification-obligation/v1", &row))?;
-            row["obligation_hash"] = json!(id);
+            let (id, row) = compatibility_row(&package.manifest, caller, caller_provided, provided, call)?;
             rows.insert(id, row);
         }
     }
     Ok(rows)
+}
+
+/// Derive an obligation identity from an already checked caller and call edge.
+pub(super) fn compatibility_row(
+    manifest: &Manifest,
+    caller: &str,
+    caller_provided: &str,
+    callee_provided: &str,
+    call: &ResolvedCall,
+) -> Result<(String, Value)> {
+    let mut context = json!({
+        "language_version": manifest.language_version,
+        "language_component_registry_digest": manifest.language_component_registry_digest,
+        "caller_provided_contract_hash": caller_provided,
+        "callee_provided_contract_hash": callee_provided,
+    });
+    if let Some(binding) = &call.binding {
+        context["binding"] = json!(binding);
+    } else {
+        context["dependencies"] = json!(manifest.dependencies);
+    }
+    let context_hash = hash(&("llmlang-verification-context/v1", context))?;
+    let mut row = json!({
+        "kind": "call_compatibility",
+        "caller_impl_hash": caller,
+        "callee_impl_hash": call.callee_impl_hash,
+        "caller_required_contract_hash": call.required_contract_hash,
+        "verification_context_hash": context_hash,
+    });
+    let id = hash(&("llmlang-verification-obligation/v1", &row))?;
+    row["obligation_hash"] = json!(id);
+    Ok((id, row))
 }
 
 pub(super) fn replace(package: &mut Package, expected: BTreeMap<String, Value>) {

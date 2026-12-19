@@ -3586,13 +3586,41 @@ a different ordinal, and a substituted count or frame fail even when
 evidence is hashed again. The ABI facts and caller entry capabilities
 remain premises in this comparison.
 
-The remaining steps include deriving the same call sites from the resolved
-SPG in the typed Verification IR, borrow lifetimes and extent evidence,
-verified outcome and frame composition, native lowering, and cold
-artifact replay. Require short read with untouched suffix, EOF, errno,
-refusal of success 9 for count 8 and a write
-beyond the returned prefix. Check rejection when the selected provider,
-its prototype, the operand mapping or the catalog facts differ.
+The ordinary authoring diagnostic now re-decodes the projected caller
+and recovers its entry loans from the signature identity. It verifies
+the ordered occurrences against the source projection before selecting an
+edge. When the exact provider supplies a registered transfer premise,
+the diagnostic replays entry evidence and attaches the candidate
+ImplHash, obligation hash, verification context and conditional query
+hash. The diagnostic and the resolved graph use the same obligation
+derivation. The native comparison checks that both paths produce the
+same evidence on each branch. It also rejects a substituted binding
+scope, provider version or missing entry loan. The authoring tests
+reject a substituted prototype identity and reordered reported
+occurrences.
+
+```mermaid
+flowchart LR
+    Source["Typed caller and ordered operand slots"] --> Entry["Replay entry loans at the decoded occurrence"]
+    Provider["Selected provider, binding scope and builtin pin"] --> Premise["Resolve the approved conditional transfer premise"]
+    Provider --> Edge["Derive exact call-compatibility obligation"]
+    Entry --> Evidence["Bind conditional result and frame evidence"]
+    Edge --> Evidence
+    Premise --> Evidence
+```
+
+The diagram shows the inputs to the conditional evidence. The caller
+entry capabilities, Linux kernel facts and absence of return
+interposition remain premises. A missing approved provider or exact
+binding leaves the diagnostic without composed evidence. The positive
+replay currently uses isolated comparison rows for the active read and
+write implementations. Ordinary provider admission, use of the result
+and frame in a behavioral caller proof, and cold publication of the
+fully resolved stdlib component remain open. The current native replay
+covers short read with untouched suffix, EOF and errno. The bounded
+oracle rejects success 9 for count 8 and an out-of-prefix write.
+The diagram was checked against the source. GitHub rendering was not
+checked.
 
 A provider that returns `9_i64` for an eight-byte request satisfies
 the scalar result type and violates the successful transfer bound.
