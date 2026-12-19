@@ -1,0 +1,12 @@
+{
+    if root < 0i64 { return 0u64; }
+    unsafe {
+        let base = root * 5i64;
+        let left = *c_offset(cells, base + 1i64);
+        let right = *c_offset(cells, base + 2i64);
+        let before = t46_avl::scan(cells, left, out);
+        *c_offset(out, before as I64) = *c_offset(cells, base);
+        let after = t46_avl::scan(cells, right, c_offset(out, before as I64 + 1i64));
+        before + 1u64 + after
+    }
+}

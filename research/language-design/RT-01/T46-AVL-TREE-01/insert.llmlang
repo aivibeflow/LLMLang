@@ -1,0 +1,44 @@
+{
+    unsafe {
+        let before = *used;
+        if root < 0i64 {
+            let free = before * 5i64;
+            *c_offset(cells, free) = key as I64;
+            *c_offset(cells, free + 1i64) = -1i64;
+            *c_offset(cells, free + 2i64) = -1i64;
+            *c_offset(cells, free + 3i64) = 1i64;
+            *c_offset(cells, free + 4i64) = 1i64;
+            *used = before + 1i64;
+            return before;
+        }
+        let base = root * 5i64;
+        let current = *c_offset(cells, base);
+        if current == key as I64 { return root; }
+        let side = if (key as I64) < current { 1i64 } else { 2i64 };
+        let old_child = *c_offset(cells, base + side);
+        let child = t46_avl::insert(cells, used, old_child, key);
+        if *used == before { return root; }
+        *c_offset(cells, base + side) = child;
+        let left = *c_offset(cells, base + 1i64);
+        let right = *c_offset(cells, base + 2i64);
+        let lh = t46_avl::height(cells, left);
+        let rh = t46_avl::height(cells, right);
+        if lh > rh + 1i64 {
+            let ll = *c_offset(cells, left * 5i64 + 1i64);
+            let lr = *c_offset(cells, left * 5i64 + 2i64);
+            if t46_avl::height(cells, lr) > t46_avl::height(cells, ll) {
+                *c_offset(cells, base + 1i64) = t46_avl::rotate(cells, left, true);
+            }
+            return t46_avl::rotate(cells, root, false);
+        }
+        if rh > lh + 1i64 {
+            let rl = *c_offset(cells, right * 5i64 + 1i64);
+            let rr = *c_offset(cells, right * 5i64 + 2i64);
+            if t46_avl::height(cells, rl) > t46_avl::height(cells, rr) {
+                *c_offset(cells, base + 2i64) = t46_avl::rotate(cells, right, false);
+            }
+            return t46_avl::rotate(cells, root, true);
+        }
+        t46_avl::refresh(cells, root)
+    }
+}
