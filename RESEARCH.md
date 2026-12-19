@@ -20,7 +20,7 @@ The register is textual because its primary purpose is to locate evidence by wor
 
 The [plan reconciliation](research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md#continuation-evidence-and-external-prerequisites) inventories 103 checklist entries. With the initial VCG-01 through VCG-09 profiles checked, 76 items are checked and 27 are open. The [architecture recommendations](research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md) cover all 29 numbered LL questions while leaving them open for separate project decisions.
 
-The [late verification claim audit](research/research-management/RT-00/RT-00-LATE-VERIFICATION-CLAIMS.md) independently rederives the DIMACS, scalar cache and Bochs observations against their pinned evidence.
+The [late verification claim audit](research/research-management/RT-00/RT-00-LATE-VERIFICATION-CLAIMS.md) independently rederives the DIMACS, scalar cache and Bochs observations against their pinned evidence. The [changed-role queue replay](research/research-management/RT-00/RT-00-CHANGED-ROLE-QUEUE-REPLAY.md) resolves the historic 24-record review and identifies eight stale identities at the later checkpoint.
 
 
 The [feature audit](research/research-management/planning-and-synthesis/FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md) assesses the pinned 144-feature registry, 18 material pairs and 26 higher-order interactions. The [parsed profile comparison](research/research-management/planning-and-synthesis/PARSED-PROFILE-PUBLICATION-COMPARISON.md) checks the shared source corpus through 24,576 exact local publication cases. Each conclusion has a stated compatibility scope and outline of unresolved evidence.
@@ -579,6 +579,8 @@ The [balanced recursion pilot](research/formal-verification/RT-34/RT-34-MERGE-RE
 - The [bounded DIMACS text binding](research/formal-verification/RT-33/RT-33-LLMLANG-LRAT-DIMACS.md) relates accepted literal rows to the Lean ordered LRAT proof, with a separately derived decoder oracle and exact certificate controls.
 - The [checked rational combination](research/formal-verification/RT-33/RT-33-LINEAR-CERTIFICATE-BINDING.md) establishes one exact QF_LRA certificate rule and independently compares two UNSAT and three SAT inputs.
 - The [required migration gate audit](research/formal-verification/RT-33/RT-33-VCG-MIGRATION-GATE.md) checks the eight managed-tool job instances and the existing production byte-prefix publication route.
+- The [four-bit checked boundary](research/formal-verification/RT-33/RT-33-TINY-BV-CHECKED-BOUNDARY.md) checks signed and unsigned arithmetic and positive and negative exact QF_BV model bindings.
+- The [deadline publication replay](research/formal-verification/RT-36/RT-36-TOOLCHAIN-DEADLINE-PUBLICATION.md) distinguishes original UNKNOWN attempts, verified retry, publication and eligibility for reusable local receipts.
 
 ### 2.8 Self-hosted SAT/SMT solver and certified proof checking
 
@@ -840,7 +842,7 @@ The [kernel configuration theory replay](research/runtime-and-systems/RT-38/RT-3
 
 The [bitfield definition replay](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-BITFIELD-DEFS.md) generates the same three theory files across those profiles and confirms that their proof-generation targets separately require the Isabelle-generated UMM artifact.
 
-The [PC99 boot qualification](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-BOOT-QUALIFICATION.md) distinguishes exact ELF64 loader and CPU-feature refusals from a monitored ring-three probe on a distinct single-domain diagnostic build. The [Bochs handoff](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-BOCHS-BOOT.md) reaches the same probe with PCID enabled on both exact upstream images and independently checks the live page-walk observations. The [seL4_Yield replay](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-BOCHS-YIELD.md) checks ring-three entry, ring-zero handler execution, user address-space restoration and the user-space ABI stack step.
+The [PC99 boot qualification](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-BOOT-QUALIFICATION.md) distinguishes exact ELF64 loader and CPU-feature refusals from a monitored ring-three probe on a distinct single-domain diagnostic build. The [Bochs handoff](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-BOCHS-BOOT.md) reaches the same probe with PCID enabled on both exact upstream images and independently checks the live page-walk observations. The [seL4_Yield replay](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-BOCHS-YIELD.md) checks ring-three entry, ring-zero handler execution, user address-space restoration and the user-space ABI stack step. The [physical page-walk replay](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-PC99-PAGE-WALK.md) reads the actual paging words and checks the translated probe and absent null page with a separate arithmetic model.
 
 **Status:** Bounded RV64 boot, scheduling, local Sv39 visibility and isolated IPC checked in QEMU. **Priority:** P1. [Research brief](research/runtime-and-systems/RT-38/README.md) · [Issue #441](https://github.com/aivibeflow/LLMLang/issues/441).
 

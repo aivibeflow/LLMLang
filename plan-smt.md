@@ -11,7 +11,7 @@ The plan is not a claim of existing solver, supported SMT-LIB logics, proof or b
 | ID | Open task and exit evidence |
 | --- | --- |
 | SMT-01 | Inventory Z3/cvc5/veriT and verified SAT/SMT research, pin versions, licenses, algorithm and proof boundaries; document reuse versus independent implementation. |
-| SMT-02 | Formalize Boolean, numeric, bit-vector and initial theory semantics, sorted terms, total/partial operations and mathematical versus machine arithmetic; audit unsupported cases. |
+| SMT-02 | Formalize Boolean, numeric, bit-vector and initial theory semantics, sorted terms, total/partial operations and mathematical versus machine arithmetic; audit unsupported cases. [Checked four-bit semantics](research/formal-verification/RT-33/RT-33-TINY-BV-CHECKED-BOUNDARY.md). |
 | SMT-03 | Specify typed query interfaces from canonical VCs, formula polarity, declaration and context identity; reuse the relational query IR instead of introducing an unrelated canonical model. |
 | SMT-04 | Compare LRAT, DRAT, CPC, Alethe, LFSC and internal proof rules for supported scope, parser requirements, elaboration, trust steps and replay; select a narrow initial format. |
 | SMT-05 | Map the TCB, checkers, parsers, axioms, compiler/runtime, external solvers, and exact artifact dependencies; identify independent root and open assumptions. |
@@ -51,7 +51,7 @@ claims of exhaustive support or mutually exclusive profiles.
 | ID | Open task / candidate profile |
 | --- | --- |
 | SMT-20 | Propositional Boolean reasoning and CNF correspondence (core Boolean fragment, DIMACS and SMT-LIB Boolean formulas). |
-| SMT-21 | Fixed-width bit vectors (QF_BV): bit blasting, signed/unsigned, shifts, overflow encodings, model reconstruction. |
+| SMT-21 | Fixed-width bit vectors (QF_BV): bit blasting, signed/unsigned, shifts, overflow encodings, model reconstruction. [Checked four-bit semantics](research/formal-verification/RT-33/RT-33-TINY-BV-CHECKED-BOUNDARY.md). |
 | SMT-22 | Equality and uninterpreted functions (QF_UF): congruence closure, explanations, model congruence. |
 | SMT-23 | Linear real/rational arithmetic (QF_LRA): exact arithmetic and validated simplex or Farkas certificates. [Bound rational combination evidence](research/formal-verification/RT-33/RT-33-LINEAR-CERTIFICATE-BINDING.md). |
 | SMT-24 | Linear integer arithmetic (QF_LIA): integrality, branching/cuts, proof/model validity rather than rational relaxation alone. |
