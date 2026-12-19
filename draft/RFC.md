@@ -2690,6 +2690,12 @@ and contract for that shape. The renderer comparison preserves
 the U64 shifts and masks, shared slice and ordered byte writes.
 Broad unified function admission for the borrowed call remains gated.
 
+The framing literal renderer comparison keeps the original wire
+guards, packed payload, signed magnitude and descending decimal digit
+order. It checks the length and continuation validation, preserves
+the three exact vector requirements, and uses the existing unsigned
+U64 remainder node with a nonzero literal divisor.
+
 The framing decimal comparison retains eleven incoming call
 obligations and the two exact outgoing U8 vector bindings for
 `stdlib.to_vec` and `stdlib.push_value`. It preserves the signed

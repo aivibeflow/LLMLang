@@ -461,6 +461,15 @@ comparison lowers the unguarded final match to ordered scalar tests
 and a false default. The comparison retains the exact manifest bytes,
 including each permitted version string and final line feed.
 
+The [framing literal renderer](../src/server/framing_literal_comparison.rs)
+retains the original wire and continuation guards, the U64 payload mask
+and dynamic shift, signed magnitude and descending decimal output.
+The comparison expands the local OR update and guarded digit loop
+without changing their input or output byte order. It resolves the
+one incoming and three outgoing obligations under the archived vector
+bindings. The unsigned U64 remainder uses the existing canonical
+node with a nonzero literal divisor.
+
 The [archived field-type renderer](../src/server/framing_type_comparison.rs)
 has full historical emission and exact call-obligation checks plus
 native observations for literal and constant-reference encodings.

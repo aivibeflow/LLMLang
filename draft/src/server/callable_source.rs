@@ -2804,6 +2804,15 @@ impl Lower<'_> {
                 };
                 Ok((node, BodyType::Scalar(ScalarType::Bool)))
             }
+            BinOp::Rem(_) if self.bootstrap_comparison && left_type == BodyType::Scalar(ScalarType::U64)
+                && right_type == left_type
+                && matches!(&right, AuthoredExpression::Integer { ty: ScalarType::U64, value } if value != "0") =>
+            {
+                Ok((AuthoredExpression::CheckedArithmetic {
+                    operator: canonical::CheckedArithmetic::Remainder,
+                    left: Box::new(left), right: Box::new(right),
+                }, left_type))
+            }
             BinOp::Add(_) | BinOp::Sub(_) | BinOp::Mul(_) | BinOp::Div(_) => {
                 if left_type != right_type {
                     return Err(diagnostic(binary.span(), "arithmetic operands must have the same type"));
