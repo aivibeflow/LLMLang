@@ -23,6 +23,7 @@ The upstream [verified configuration list](https://docs.sel4.systems/projects/se
 Pin the source, l4v revision, tool versions, configuration flags and theorem statements at execution time. Start by attempting the existing RT-38 seL4 17.0.0 pins, then justify any changed baseline and recheck upstream status. Record deviations, proof skips, failures and exclusions; never fabricate a successful replay.
 
 The [upstream X64 baseline](RT-38-SEL4-X64-UPSTREAM-BASELINE.md) checks the exact 17.0.0 source and session inputs and records current replay readiness.
+The [higher-half ELF pilot](RT-38-X64-HIGHER-HALF-ELF.md) checks a two-segment load layout for one synthetic X64 artifact and isolates the remaining boot and machine assumptions.
 
 ## 2. Reuse and gap audit
 
