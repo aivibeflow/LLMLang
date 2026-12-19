@@ -44,7 +44,7 @@ def encoded(value):
 
 def author(client, variant):
     """Confirm the stored arithmetic bodies and their exact helper graph before publication."""
-    authored = {label: (HERE / f"{label}.llmlang").read_text().strip() for label in SIGNATURES}
+    authored = {label: json.loads((HERE / f"{label}.body.json").read_bytes())["canonicalBody"].strip() for label in SIGNATURES}
     changes = {"ties_descending": ("allocate", "other_id < id", "other_id > id"),
                "midpoint_toward_zero": ("round", " || (remainder * 2u64 == rate_d && q % 2u64 == 1u64)", "")}
     if variant in changes:
@@ -218,7 +218,7 @@ def main():
                       "lean": subprocess.check_output([str(args.lean), "--version"], text=True).strip(),
                       "tools": {name: digest(path.read_bytes()) for name, path in vars(args).items()},
                       "sources_sha256": {str(path.relative_to(ROOT)): digest(path.read_bytes()) for path in (
-                          Path(__file__), proof, *(HERE / (name + ".llmlang") for name in SIGNATURES),
+                          Path(__file__), proof, *(HERE / (name + ".body.json") for name in SIGNATURES),
                           ROOT / "agent-test-tasks/examples/T47-rounded-allocation.md")}}, sort_keys=True, indent=2))
 
 

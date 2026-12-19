@@ -52,6 +52,8 @@ The proof connects the normalized word and cursor model to the mathematical sour
 
 ## Reproduce
 
+For comparisons with the published receipt, use the [archived scripts and templates](RT-01-FORMAL-PILOT-QUALIFICATION.md#template-storage-and-historical-replay) at `e6e13777`. Current runs record different input file hashes.
+
 Use Linux x86-64, CPython 3.12.14, GNU objdump 2.44 and Lean 4.36.0. The [runner](T41-LOADED-ARITHMETIC-01/check.py) and [receipt](T41-LOADED-ARITHMETIC-01/evidence.json) preserve exact input hashes, checked entry layouts and all reported theorem axioms. Hash seeds 37 and 91 yield the same receipt. The diagram was inspected against the capture and guard matcher. Hosted rendering was not exercised.
 
 ```sh

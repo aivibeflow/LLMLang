@@ -199,7 +199,7 @@ def main():
     allowed = {"propext", "Classical.choice", "Quot.sound"}
     assert all(set(line.partition("[")[2].rstrip("]").split(", ")) <= allowed
                for line in axioms if "[" in line)
-    template = (HERE / "sum.llmlang").read_text().strip()
+    template = json.loads((HERE / "sum.body.json").read_bytes())["canonicalBody"].strip()
     variants = {}
     with TemporaryDirectory(prefix="llmlang-t41-") as temporary:
         try:
@@ -227,7 +227,7 @@ def main():
                       "lean": subprocess.check_output([str(args.lean), "--version"], text=True).strip(),
                       "python": platform.python_version(),
                       "sources_sha256": {str(path.relative_to(ROOT)): digest(path.read_bytes()) for path in (
-                          Path(__file__), HERE / "sum.llmlang", proof,
+                          Path(__file__), HERE / "sum.body.json", proof,
                           ROOT / "agent-test-tasks/examples/T41-checked-array-sum.md")},
                       "axioms": axioms, "bindings": bindings, "interpretation": interpretation,
                       "alphabet": VALUES, "variants": variants}, sort_keys=True, indent=2))

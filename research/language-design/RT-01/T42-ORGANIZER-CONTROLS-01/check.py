@@ -121,7 +121,7 @@ def new_bodies(tools, folder):
     """Build the exact shifted fault and a distinct no-copy SPG body through the Toolchain."""
     fixture = runpy.run_path(str(T42 / "run.py"))
     prior = json.loads((T42 / "evidence.json").read_bytes())
-    original = (T42 / "copy.llmlang").read_text().strip()
+    original = json.loads((T42 / "copy.body.json").read_bytes())["canonicalBody"].strip()
     shifted = original.replace("*out = *input", "*c_offset(out, 1i64) = *input")
     assert shifted != original
     alternatives = {"shifted": ("copy_shifted", shifted, 1), "immediate": ("copy_immediate", "{ unsafe { return; } }", 0)}
@@ -188,7 +188,7 @@ def main():
         cases.update(new_bodies(tools, work))
     assert cases.keys() == rows.keys()
     paths = (Path(__file__), HERE / "observer.c", ORIGINAL, T50 / "elf.py", T50 / "trace.py",
-             T50 / "observer.S", T50 / "evidence.json", T42 / "run.py", T42 / "evidence.json", T42 / "copy.llmlang")
+             T50 / "observer.S", T50 / "evidence.json", T42 / "run.py", T42 / "evidence.json", T42 / "copy.body.json")
     print(json.dumps({
         "python": platform.python_version(), "baseline": pin, "public_key_rows_sha256": rows, "controls": cases,
         "sources_sha256": {str(item.relative_to(ROOT)): digest(item) for item in paths},

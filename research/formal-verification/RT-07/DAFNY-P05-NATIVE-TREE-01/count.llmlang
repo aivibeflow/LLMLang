@@ -1,8 +1,0 @@
-{
-    if root < 0i64 { return 0u64; }
-    unsafe {
-        let left = *c_offset(cells, root * 2i64);
-        let right = *c_offset(cells, root * 2i64 + 1i64);
-        1u64 + PACKAGE::count(cells, left) + PACKAGE::count(cells, right)
-    }
-}

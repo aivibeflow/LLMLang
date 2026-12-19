@@ -88,7 +88,7 @@ def prefetch_control(path, destination, trace, observer, entry_record):
 
 def wrapping_control(toolchain, tools, directory, ref):
     """Replay the exact wrapping fault and compare its SPG binding with the checked subject."""
-    source = (SOURCE / "sum.llmlang").read_text().strip()
+    source = json.loads((SOURCE / "sum.body.json").read_bytes())["canonicalBody"].strip()
     control = toolchain["wrapping_body"](source).replace("@PACKAGE@", "t41_wrapping")
     expected = json.loads((SOURCE / "evidence.json").read_bytes())
     try:
@@ -155,7 +155,7 @@ def main():
     assert cases_report.keys() == rows.keys()
     assert sum((0, -1, HIGH, 2, LOW)) == 0 and HIGH + HIGH > HIGH
     files = (HERE / "observer.c", Path(__file__), TRACE / "check.py", TRACE / "evidence.json",
-             SOURCE / "run.py", SOURCE / "evidence.json", T50 / "observer.S", original)
+             SOURCE / "run.py", SOURCE / "sum.body.json", SOURCE / "evidence.json", T50 / "observer.S", original)
     print(json.dumps({
         "python": platform.python_version(), "baseline": PIN, "public_key_rows_sha256": rows,
         "controls": cases_report, "sources_sha256": {str(path.relative_to(ROOT)): hash_bytes(path.read_bytes())

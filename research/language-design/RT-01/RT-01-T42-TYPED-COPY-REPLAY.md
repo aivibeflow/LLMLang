@@ -30,7 +30,9 @@ The [operational follow-up](RT-01-T42-OPERATIONAL-COPY.md) matches the two exact
 
 ## Reproduce
 
-Use CPython 3.12.14, Lean 4.36.0, GCC 14.2.0 and the locked LLMLang server with Rust 1.85.1 on Linux x86-64. The [runner](T42-TYPED-COPY-REPLAY-01/run.py) checks the [Lean adaptation](T42-TYPED-COPY-REPLAY-01/Trace.lean), publishes the [source](T42-TYPED-COPY-REPLAY-01/copy.llmlang), and invokes the [native guard](T42-TYPED-COPY-REPLAY-01/guard.c). The [ledger](T42-TYPED-COPY-REPLAY-01/evidence.json) retains exact source, subject, tool and artifact identities, proof assumptions and observations. Hash seeds 7 and 37 agree after removing four fresh ELF digests. No timings are measured. The Mermaid flow was inspected against the runner. GitHub rendering remains unverified.
+For comparisons with the published receipt, use the [archived scripts and templates](RT-01-FORMAL-PILOT-QUALIFICATION.md#template-storage-and-historical-replay) at `e6e13777`. Current runs record different input file hashes.
+
+Use CPython 3.12.14, Lean 4.36.0, GCC 14.2.0 and the locked LLMLang server with Rust 1.85.1 on Linux x86-64. The [runner](T42-TYPED-COPY-REPLAY-01/run.py) checks the [Lean adaptation](T42-TYPED-COPY-REPLAY-01/Trace.lean), publishes the [source](T42-TYPED-COPY-REPLAY-01/copy.body.json), and invokes the [native guard](T42-TYPED-COPY-REPLAY-01/guard.c). The [ledger](T42-TYPED-COPY-REPLAY-01/evidence.json) retains exact source, subject, tool and artifact identities, proof assumptions and observations. Hash seeds 7 and 37 agree after removing four fresh ELF digests. No timings are measured. The Mermaid flow was inspected against the runner. GitHub rendering remains unverified.
 
 ```sh
 fixture=research/language-design/RT-01/T42-TYPED-COPY-REPLAY-01

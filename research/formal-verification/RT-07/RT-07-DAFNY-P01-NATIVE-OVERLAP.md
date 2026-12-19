@@ -26,10 +26,12 @@ This complements the original Dafny shifted-index mutation and the T42 guard-pag
 
 ## Reproduce
 
-Use the locked Toolchain Server from repository revision `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1`, Rust 1.85.1, Boogie 3.5.5 with .NET 8.0.419, Z3 4.13.3-1, CPython 3.12.14, Linux x86-64 and Lean 4.36.0. The [runner](DAFNY-P01-OVERLAP-01/run.py), [Lean clauses](DAFNY-P01-OVERLAP-01/Overlap.lean) and [receipt](DAFNY-P01-OVERLAP-01/evidence.json) retain exact syntax, subjects, premises, axioms and native outcome digests. The two hash-seed runs match. Mermaid source was reviewed against the selected branches. Hosted rendering remains unverified.
+Use the locked Toolchain Server from repository revision `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1`, Rust 1.85.1, Boogie 3.5.5 with .NET 8.0.419, Z3 4.13.3-1, CPython 3.12.14, Linux x86-64 and Lean 4.36.0. The [body template](DAFNY-P01-OVERLAP-01/copy.body.json), [runner](DAFNY-P01-OVERLAP-01/run.py), [Lean clauses](DAFNY-P01-OVERLAP-01/Overlap.lean) and [receipt](DAFNY-P01-OVERLAP-01/evidence.json) retain exact syntax, subjects, premises, axioms and native outcome digests. The two hash-seed runs match. Mermaid source was reviewed against the selected branches. Hosted rendering remains unverified.
+
+The [body record migration](RT-07-DAFNY-NATIVE-TRANSFER.md#body-records-and-replay-identity) changed input paths and file digests. Use the following comparison for current runs.
 
 ```sh
 fixture=research/formal-verification/RT-07/DAFNY-P01-OVERLAP-01
 PYTHONHASHSEED=37 python3 -B "$fixture/run.py" "$LLMLANG_SERVER" "$LEAN_436" > p01-overlap.json
-cmp "$fixture/evidence.json" p01-overlap.json
+python3 -B research/formal-verification/RT-07/DAFNY-NATIVE-TRANSFER-01/check.py --compare "$fixture/evidence.json" p01-overlap.json
 ```

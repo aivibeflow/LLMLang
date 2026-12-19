@@ -31,6 +31,8 @@ The same ten control dispositions hold at O0 and O3. These results compare exact
 
 ## Reproduce
 
+For comparisons with the published receipt, use the [archived scripts and templates](RT-01-FORMAL-PILOT-QUALIFICATION.md#template-storage-and-historical-replay) at `e6e13777`. Current runs record different input file hashes.
+
 Use Linux x86-64, CPython 3.12.14, Rust 1.85.1, Lean 4.36.0 and Toolchain revision `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1`. The [runner](T43-ORGANIZER-CONTROLS-01/check.py) and [receipt](T43-ORGANIZER-CONTROLS-01/evidence.json) retain exact source and tool digests, the case pins, the observed probes, the result claims and the verified Lean axiom sets. Both hash seeds reproduce the receipt. The diagram was inspected against the actual evaluation paths. Hosted rendering was not tested.
 
 ```sh

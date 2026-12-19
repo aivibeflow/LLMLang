@@ -19,7 +19,7 @@ ROOT = HERE.parents[3]
 RT07 = ROOT / "research/formal-verification/RT-07"
 MODELS = (RT07 / "DAFNY-P03-NATIVE-SORT-01/Range.lean",
           RT07 / "DAFNY-P03-ORDERED-PASSES-01/Passes.lean", HERE / "Trace.lean")
-TEMPLATE = HERE / "sort.llmlang"
+TEMPLATE = HERE / "sort.body.json"
 PACKAGE = "t44_sort"
 BASE = "values: CMutPtr<I64>, lo: U64, hi: U64"
 ALPHABET = (-(2 ** 63), -1, 0, 1, 2 ** 63 - 1)
@@ -81,7 +81,7 @@ def observe(source, final_operand):
 
 def bodies():
     """Generate the ordinary subject and two independent source-level controls."""
-    ordinary = TEMPLATE.read_text().strip()
+    ordinary = json.loads(TEMPLATE.read_bytes())["canonicalBody"].strip()
     marked = observe(ordinary, "left")
     swap = "*c_offset(values, best as I64) = "
     assert ordinary.count(swap + "left;") == 1

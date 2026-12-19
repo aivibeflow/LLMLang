@@ -31,7 +31,9 @@ The [organizer-control replay](RT-01-T43-ORGANIZER-CONTROLS.md) covers all ten p
 
 ## Reproduce
 
-Use Linux x86-64, CPython 3.12.14, Lean 4.36.0 and Toolchain revision `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1` with the [pinned verifier environment](RT-01-T05-T06-PROVIDER-REPLAY.md#reproduce). The [runner](T43-UNSIGNED-SEARCH-01/run.py), [source template](T43-UNSIGNED-SEARCH-01/search.llmlang) and [receipt](T43-UNSIGNED-SEARCH-01/evidence.json) retain the exact tool and subject identities, axiom sets, counts, representative traces and ordered observation digests. Lean reports only `propext`, `Classical.choice` and `Quot.sound` where needed. Counts are exhaustive within the finite domain.
+For comparisons with the published receipt, use the [archived scripts and templates](RT-01-FORMAL-PILOT-QUALIFICATION.md#template-storage-and-historical-replay) at `e6e13777`. Current runs record different input file hashes.
+
+Use Linux x86-64, CPython 3.12.14, Lean 4.36.0 and Toolchain revision `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1` with the [pinned verifier environment](RT-01-T05-T06-PROVIDER-REPLAY.md#reproduce). The [runner](T43-UNSIGNED-SEARCH-01/run.py), [source template](T43-UNSIGNED-SEARCH-01/search.body.json) and [receipt](T43-UNSIGNED-SEARCH-01/evidence.json) retain the exact tool and subject identities, axiom sets, counts, representative traces and ordered observation digests. Lean reports only `propext`, `Classical.choice` and `Quot.sound` where needed. Counts are exhaustive within the finite domain.
 
 ```sh
 fixture=research/language-design/RT-01/T43-UNSIGNED-SEARCH-01

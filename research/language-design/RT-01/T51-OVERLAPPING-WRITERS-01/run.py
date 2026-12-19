@@ -170,7 +170,7 @@ def main():
     if args.observations is not None:
         args.observations.write_bytes(gzip.compress(raw, mtime=0))
     paths = [Path(__file__), ARCHIVE, *(BASE / name for name in ("model.py", "ledger.py", "native.py",
-                                                       "decision.llmlang", "contract.json"))]
+                                                       "decision.body.json", "contract.json"))]
     print(json.dumps({"python": platform.python_version(), "sqlite": sqlite3.sqlite_version,
                       "server_sha256": sha256(args.server.read_bytes()).hexdigest(),
                       "sources_sha256": {str(path.relative_to(ROOT)): sha256(path.read_bytes()).hexdigest()

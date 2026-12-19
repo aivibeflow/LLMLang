@@ -15,7 +15,7 @@ from mcp_e2e import apply_request, local, read_object, scope, server, shutdown_s
 
 def build(binary, work):
     """Prove and publish one exact typed body, then bind the native C ABI entry."""
-    body = (HERE / "decision.llmlang").read_text().strip()
+    body = json.loads((HERE / "decision.body.json").read_bytes())["canonicalBody"].strip()
     contract = json.loads((HERE / "contract.json").read_text())
     with server(binary, work, state_store="sqlite") as client:
         workspace = client.call("create_package", {"name": "t51_joint", "language_version": "2.5.8.1.1"})

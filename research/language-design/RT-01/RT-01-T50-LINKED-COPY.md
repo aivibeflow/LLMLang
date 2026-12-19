@@ -35,6 +35,8 @@ The nonprogress control records a repeated instruction pointer and register stat
 
 ## Reproduce
 
+For comparisons with the published receipt, use the [archived scripts and templates](RT-01-FORMAL-PILOT-QUALIFICATION.md#template-storage-and-historical-replay) at `e6e13777`. Current runs record different input file hashes.
+
 Use Linux x86-64, CPython 3.12.14, Lean 4.36.0, rustc 1.85.1, GCC 14.2.0, GNU objdump and Toolchain revision `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1` with the [pinned environment](RT-01-T05-T06-PROVIDER-REPLAY.md#reproduce). The [runner](T50-LINKED-COPY-01/run.py), [proof](T50-LINKED-COPY-01/Machine.lean) and [receipt](T50-LINKED-COPY-01/evidence.json) retain exact tool, loader and source identities, proof assumptions, decoded closure, observations and control outcomes. Lean reports `propext`, `Classical.choice` and `Quot.sound` where needed.
 
 ```sh

@@ -17,7 +17,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 PREVIOUS = HERE.parent / "DAFNY-P05-NATIVE-TREE-01"
 ARCHIVE = PREVIOUS / "evidence.json"
-SOURCE = PREVIOUS / "count.llmlang"
+SOURCE = PREVIOUS / "count.body.json"
 PIN = "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1"
 TOKEN = re.compile(r"::|[A-Za-z_][A-Za-z_0-9]*|[0-9]+[iu]64|\S")
 
@@ -133,7 +133,7 @@ def main():
     assert tools == archived["tools_sha256"]
     module = runpy.run_path(str(PREVIOUS / "run.py"))
     subjects = {}
-    template = SOURCE.read_text().strip()
+    template = json.loads(SOURCE.read_bytes())["canonicalBody"].strip()
     reference_body = template.replace("PACKAGE", "p05_reference")
     with TemporaryDirectory(prefix="llmlang-p05-arena-") as folder:
         work = Path(folder)

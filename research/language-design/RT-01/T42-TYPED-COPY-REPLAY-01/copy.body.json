@@ -1,0 +1,3 @@
+{
+  "canonicalBody": "{\n    let mut remaining = n;\n    let mut out = dst;\n    let mut input = src;\n    while remaining > 0u64 {\n        unsafe { *out = *input; }\n        remaining -= 1u64;\n        if remaining > 0u64 {\n            unsafe {\n                out = c_offset(out, 1i64);\n                input = c_offset(input, 1i64);\n            }\n        }\n    }\n}\n"
+}

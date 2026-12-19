@@ -153,8 +153,8 @@ def main():
     tools = {name: digest(getattr(args, name)) for name in ("server", "lean")}
     assert tools == archive["tools_sha256"]
     native = runpy.run_path(str(NATIVE / "run.py"))
-    body_path = NATIVE / "search.llmlang"
-    original = body_path.read_text().strip()
+    body_path = NATIVE / "search.body.json"
+    original = json.loads(body_path.read_bytes())["canonicalBody"].strip()
     correct = "lo = middle + 1i64;"
     assert original.count(correct) == 1
     with TemporaryDirectory(prefix="llmlang-p02-signed-") as folder:

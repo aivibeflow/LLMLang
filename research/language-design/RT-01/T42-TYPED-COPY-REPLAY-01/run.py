@@ -139,7 +139,7 @@ def main():
     for tool in ("server", "lean", "cc"):
         parser.add_argument(tool, type=lambda path: Path(path).resolve(strict=True))
     args = parser.parse_args()
-    body = (HERE / "copy.llmlang").read_text().strip()
+    body = json.loads((HERE / "copy.body.json").read_bytes())["canonicalBody"].strip()
     assert body.count("*out = *input") == 1
     mutated = body.replace("*out = *input", "*c_offset(out, 1i64) = *input")
     observations = {}
@@ -174,7 +174,7 @@ def main():
         "python": platform.python_version(), "kernel": platform.release(),
         "tools": {name: digest(path) for name, path in vars(args).items()},
         "sources": {str(path.relative_to(ROOT)): digest(path) for path in (
-            Path(__file__), HERE / "copy.llmlang", HERE / "Trace.lean", HERE / "guard.c", MODEL,
+            Path(__file__), HERE / "copy.body.json", HERE / "Trace.lean", HERE / "guard.c", MODEL,
             MCP / "c_import_target.py",
         )}, "axioms": axioms, "observations": observations,
         "stale_subject_controls": controls(reference, alternate),

@@ -1,0 +1,3 @@
+{
+  "canonicalBody": "{\n    if dst > src {\n        let mut remaining = n;\n        while remaining > 0i64 {\n            remaining -= 1i64;\n            unsafe {\n                *c_offset(data, dst + remaining) = *c_offset(data, src + remaining);\n            }\n        }\n    } else {\n        let mut index = 0i64;\n        while index < n {\n            unsafe {\n                *c_offset(data, dst + index) = *c_offset(data, src + index);\n            }\n            index += 1i64;\n        }\n    }\n}\n"
+}

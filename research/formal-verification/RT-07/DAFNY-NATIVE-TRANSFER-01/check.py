@@ -1,12 +1,15 @@
 """Recalculate the five-case Dafny comparison from proof, source and native receipts."""
 
+import argparse
 from collections import Counter
 from hashlib import sha256
 import json
 from pathlib import Path
+import subprocess
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
+ARCHIVE = "e6e13777ac4a6ed5af457c60e89d1abf6ae2e64c"
 FIXTURES = {
     "Dafny": "DAFNY-ACCEPTANCE-01",
     "P01-overlap": "DAFNY-P01-OVERLAP-01",
@@ -18,15 +21,47 @@ FIXTURES = {
 }
 
 
+def replay_sources(archived):
+    """Verify each archived input and derive the exact source roster for a current replay."""
+    current = {}
+    for label, expected in archived.items():
+        archived_path = ROOT / label
+        is_body = archived_path.suffix == ".llmlang"
+        path = archived_path.with_suffix(".body.json") if is_body else archived_path
+        content = path.read_bytes()
+        if is_body:
+            record = json.loads(content)
+            assert set(record) == {"canonicalBody"}, path
+            original = record["canonicalBody"].encode("utf-8")
+        elif path.name in ("run.py", "toolchain.py") and path.parent.name.startswith("DAFNY-"):
+            original = subprocess.check_output(["git", "show", f"{ARCHIVE}:{label}"], cwd=ROOT)
+        else:
+            original = content
+        assert sha256(original).hexdigest() == expected, label
+        current[path.relative_to(ROOT).as_posix()] = sha256(content).hexdigest()
+    return current
+
+
+def compare_replay(archive, replay):
+    """Require identical observations and validate the migrated input paths and file digests."""
+    expected = json.loads(archive.read_bytes())
+    observed = json.loads(replay.read_bytes())
+    field = "source_sha256" if "source_sha256" in expected else "sources_sha256"
+    expected[field] = replay_sources(expected[field])
+    assert json.dumps(observed, sort_keys=True) == json.dumps(expected, sort_keys=True), (archive, replay)
+
+
 def read(name):
     """Read the named source receipt and validate all declared source files."""
     folder = HERE.parent / FIXTURES[name]
     file = folder / "evidence.json"
     content = file.read_bytes()
     obj = json.loads(content)
-    for label, expected in (obj.get("source_sha256") or obj["sources"]).items():
-        local = folder / label if name == "Dafny" else ROOT / label
-        assert sha256(local.read_bytes()).hexdigest() == expected, local
+    if name == "Dafny":
+        for label, expected in obj["sources"].items():
+            assert sha256((folder / label).read_bytes()).hexdigest() == expected, label
+    else:
+        replay_sources(obj["source_sha256"])
     return obj, sha256(content).hexdigest()
 
 
@@ -95,4 +130,10 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--compare", nargs=2, type=Path, metavar=("ARCHIVE", "REPLAY"))
+    options = parser.parse_args()
+    if options.compare:
+        compare_replay(*options.compare)
+    else:
+        main()

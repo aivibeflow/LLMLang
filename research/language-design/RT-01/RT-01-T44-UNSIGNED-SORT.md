@@ -31,7 +31,9 @@ The [ten public organizer controls](RT-01-T44-ORGANIZER-CONTROLS.md) separately 
 
 ## Reproduce
 
-Use Linux x86-64, CPython 3.12.14, Lean 4.36.0 and Toolchain revision `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1` with the [pinned verifier environment](RT-01-T05-T06-PROVIDER-REPLAY.md#reproduce). The [candidate](T44-UNSIGNED-SORT-01/sort.llmlang), [Lean model](T44-UNSIGNED-SORT-01/Trace.lean), [runner](T44-UNSIGNED-SORT-01/run.py) and [receipt](T44-UNSIGNED-SORT-01/evidence.json) retain model and subject identities, exact axiom reports, full stream digests, access counts and representative observations. Lean reports only `propext`, `Classical.choice` and `Quot.sound` where needed. Counts are exhaustive for the finite input matrix.
+For comparisons with the published receipt, use the [archived scripts and templates](RT-01-FORMAL-PILOT-QUALIFICATION.md#template-storage-and-historical-replay) at `e6e13777`. Current runs record different input file hashes.
+
+Use Linux x86-64, CPython 3.12.14, Lean 4.36.0 and Toolchain revision `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1` with the [pinned verifier environment](RT-01-T05-T06-PROVIDER-REPLAY.md#reproduce). The [candidate](T44-UNSIGNED-SORT-01/sort.body.json), [Lean model](T44-UNSIGNED-SORT-01/Trace.lean), [runner](T44-UNSIGNED-SORT-01/run.py) and [receipt](T44-UNSIGNED-SORT-01/evidence.json) retain model and subject identities, exact axiom reports, full stream digests, access counts and representative observations. Lean reports only `propext`, `Classical.choice` and `Quot.sound` where needed. Counts are exhaustive for the finite input matrix.
 
 ```sh
 fixture=research/language-design/RT-01/T44-UNSIGNED-SORT-01

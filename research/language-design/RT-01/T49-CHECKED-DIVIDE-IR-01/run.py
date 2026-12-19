@@ -44,7 +44,7 @@ def encoded(row):
 
 def author(client, variant):
     """Publish exact source once per build and pin the checked callee behind the export."""
-    bodies = {name: (HERE / f"{name}.llmlang").read_text().strip() for name in SIGNATURES}
+    bodies = {name: json.loads((HERE / f"{name}.body.json").read_bytes())["canonicalBody"].strip() for name in SIGNATURES}
     if variant == "eager":
         source = bodies["subject"]
         exact = "        let q = t49_ir::checked(x, d, count);\n        if q >= 4294967296i64 { return q; }\n"
@@ -199,7 +199,7 @@ def main():
         parser.add_argument(name, type=lambda value: Path(value).resolve(strict=True))
     parser.add_argument("--generated", type=Path)
     args = parser.parse_args()
-    sources = [HERE / file for file in ("checked.llmlang", "subject.llmlang", "reuse.py", "capture.py", "Proof.lean")]
+    sources = [HERE / file for file in ("checked.body.json", "subject.body.json", "reuse.py", "capture.py", "Proof.lean")]
     proof = sources[-1]
     axioms = subprocess.check_output([str(args.lean), "-DwarningAsError=true", str(proof)],
                                      text=True, timeout=45).splitlines()

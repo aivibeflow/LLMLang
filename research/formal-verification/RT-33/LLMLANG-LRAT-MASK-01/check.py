@@ -207,8 +207,8 @@ def main():
     assert reordered != exports["four"]
     cases = {name: (name, proof, "checked") for name, proof in exports.items()} | negative
     cases["order_only"] = ("four", reordered, "checked")
-    body_file = HERE / "entails.llmlang"
-    body = body_file.read_text().strip()
+    source = json.loads((HERE / "entails.body.json").read_bytes())["canonicalBody"]
+    body = source.strip()
     remainder_control = "{ if premises % 2 == 1 { if conclusion % 2 == 0 { return 0; } } return 1; }"
     mask_source = (HERE / "Mask.lean").read_bytes()
     theorem_process = subprocess.run([args.lean, "-DwarningAsError=true", str(HERE / "Mask.lean")],
@@ -242,7 +242,7 @@ def main():
         "revision": PIN, "python": platform.python_version(), "binding": binding,
         "remainder_control": {"source": remainder_control, "binding": remainder},
         "input_sha256": {name: sha256(raw).hexdigest() for name, raw in (
-            ("native-source", body_file.read_bytes()), ("lean-model", mask_source), ("prior-runner", original),
+            ("native-source", source.encode("utf-8")), ("lean-model", mask_source), ("prior-runner", original),
             ("prior-checker", strict), ("prior-receipt", previous), ("reordered-proof", reordered.encode()))},
         "tools": {name: sha256(getattr(args, name).read_bytes()).hexdigest() for name in ("server", "lean")},
         "verifier_tools": {name: sha256(path.read_bytes()).hexdigest() for name, path in verifiers.items()},

@@ -94,7 +94,7 @@ def main():
     for key in ("server", "lean"):
         parser.add_argument(key, type=lambda value: Path(value).resolve(strict=True))
     args = parser.parse_args()
-    original = (HERE / "copy.llmlang").read_text().strip()
+    original = json.loads((HERE / "copy.body.json").read_bytes())["canonicalBody"].strip()
     assert original.count("if dst > src") == 1
     wrong = original.replace("if dst > src", "if dst > src && false")
     lean = subprocess.check_output([str(args.lean), "-DwarningAsError=true", str(HERE / "Overlap.lean")],
@@ -119,8 +119,8 @@ def main():
         "python": platform.python_version(), "kernel": platform.release(), "model": lean,
         "tools_sha256": {key: digest(path) for key, path in vars(args).items()},
         "source_sha256": {path.relative_to(ROOT).as_posix(): digest(path) for path in (Path(__file__), HERE / "Overlap.lean",
-                           HERE / "copy.llmlang", HERE.parent / "DAFNY-ACCEPTANCE-01/Cases.dfy",
-                           T42 / "copy.llmlang")}, "runs": builds,
+                           HERE / "copy.body.json", HERE.parent / "DAFNY-ACCEPTANCE-01/Cases.dfy",
+                           T42 / "copy.body.json")}, "runs": builds,
     }, indent=2))
 
 

@@ -158,8 +158,8 @@ def main():
     binary = {name: digest(getattr(args, name)) for name in ("server", "lean")}
     assert binary == archived["binary_sha256"]
     native = runpy.run_path(str(NATIVE / "run.py"))
-    body_path = NATIVE / "sort.llmlang"
-    original = body_path.read_text().strip()
+    body_path = NATIVE / "sort.body.json"
+    original = json.loads(body_path.read_bytes())["canonicalBody"].strip()
     reference_store = "*c_offset(data, best) = left;"
     assert original.count(reference_store) == 1
     mutant = original.replace(reference_store, "*c_offset(data, best) = right;")

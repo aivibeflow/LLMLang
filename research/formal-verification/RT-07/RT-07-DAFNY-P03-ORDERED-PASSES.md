@@ -38,12 +38,14 @@ The proof keeps ordering, multiplicity, the write frame and the pass budget dist
 
 Use the [native study's locked tools](RT-07-DAFNY-P03-NATIVE-SORT.md#reproduce). The [Lean model](DAFNY-P03-ORDERED-PASSES-01/Passes.lean), [generated subject instances](DAFNY-P03-ORDERED-PASSES-01/Subjects.lean), [replay](DAFNY-P03-ORDERED-PASSES-01/run.py) and [receipt](DAFNY-P03-ORDERED-PASSES-01/evidence.json) preserve exact identities, tool digests and the logical axiom reports. Python hash seeds 37 and 91 produce identical proof receipts. The [native ledger](DAFNY-P03-NATIVE-SORT-01/evidence.json) retains all the finite denominators and digests. The table repeats exact archived counts and adds no measured series to plot. Mermaid source was inspected against the proof and replay stages. Hosted rendering remains unchecked.
 
+The [body record migration](RT-07-DAFNY-NATIVE-TRANSFER.md#body-records-and-replay-identity) changed input paths and file digests. Use the following comparison for current runs.
+
 ~~~sh
 root=research/formal-verification/RT-07
 proof="$root/DAFNY-P03-ORDERED-PASSES-01"
 PYTHONHASHSEED=91 python3 -B "$proof/run.py" "$LLMLANG_SERVER" "$LEAN" --generated p03-subjects.lean > p03-proof.json
-cmp "$proof/evidence.json" p03-proof.json
+python3 -B "$root/DAFNY-NATIVE-TRANSFER-01/check.py" --compare "$proof/evidence.json" p03-proof.json
 cmp "$proof/Subjects.lean" p03-subjects.lean
 PYTHONHASHSEED=91 python3 -B "$root/DAFNY-P03-NATIVE-SORT-01/run.py" "$LLMLANG_SERVER" "$LEAN" > p03-native.json
-cmp "$root/DAFNY-P03-NATIVE-SORT-01/evidence.json" p03-native.json
+python3 -B "$root/DAFNY-NATIVE-TRANSFER-01/check.py" --compare "$root/DAFNY-P03-NATIVE-SORT-01/evidence.json" p03-native.json
 ~~~

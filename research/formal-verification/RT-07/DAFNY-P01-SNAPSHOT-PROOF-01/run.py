@@ -143,8 +143,8 @@ def main():
     tools = {name: digest(getattr(args, name)) for name in ("server", "lean")}
     assert tools["server"] == archive["server_sha256"]
     native = runpy.run_path(str(NATIVE / "run.py"))
-    body_path = NATIVE / "copy.llmlang"
-    source = body_path.read_text().strip()
+    body_path = NATIVE / "copy.body.json"
+    source = json.loads(body_path.read_bytes())["canonicalBody"].strip()
     target = "*c_offset(data, dst + i)"
     assert source.count(target) == 1
     shifted = source.replace(target, "*c_offset(data, dst + i + 1i64)")

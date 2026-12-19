@@ -37,6 +37,8 @@ Choose an explicit state and response projection when qualifying scheduler imple
 
 ## Reproduce
 
+For comparisons with the published receipt, use the [archived scripts and templates](RT-01-FORMAL-PILOT-QUALIFICATION.md#template-storage-and-historical-replay) at `e6e13777`. Current runs record different input file hashes.
+
 Use CPython 3.12.14, Linux x86-64 (recorded kernel 6.18.64) and the locked Toolchain binary from repository revision `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1`, Rust 1.85.1, Boogie 3.5.5 and Z3 4.13.3-1. The [transition runner](T33-NATIVE-TRANSITIONS-01/run.py) and [transition evidence](T33-NATIVE-TRANSITIONS-01/evidence.json) bind exact sources and binaries, state and response counts, a packed trace digest and mutant witnesses. The [runtime extractor](T33-NATIVE-TRANSITIONS-01/runtime_suite.py) and [runtime evidence](T33-NATIVE-TRANSITIONS-01/runtime-evidence.json) preserve the categorical built-in checks. The two hash-seed runs agree on the typed inputs, all request outcomes and mutant witnesses. Both generated ELF digests differed between fresh temporary workspaces. The [artifact ledger](T33-NATIVE-TRANSITIONS-01/replay-artifacts.json) retains both sets. No byte-reproducibility conclusion follows from the behavior match. The Mermaid flow was checked against the paths. Hosted rendering remains unverified.
 
 ```sh

@@ -57,12 +57,14 @@ The three solver differences all concern P03. Removing the cross-boundary orderi
 
 Use Dafny 4.11.0 with its exact bundled Z3 4.12.1 and 4.14.1 and CPython 3.12.14. The runner uses one verifier worker per invocation, a 20-second verification limit and a 75-second process deadline. The solver profiles use separate temporary directories. The study records classifications and exact structured diagnostics without drawing timing conclusions. The same pinned Toolchain Server revision and solver environment as the [native comparison](RT-07-DAFNY-NATIVE-TRANSFER.md) reproduce the ten reports.
 
+The Toolchain replay uses the [JSON body records](RT-07-DAFNY-NATIVE-TRANSFER.md#body-records-and-replay-identity). Its source paths and file digests change. The final diagnostic comparison still reads the archived receipts.
+
 ~~~sh
 fixture=research/formal-verification/RT-07/DAFNY-GUIDANCE-DIAGNOSTICS-01
 LC_ALL=C PYTHONHASHSEED=91 python3 -B "$fixture/run.py" "$DAFNY" > dafny-guidance.json
 cmp "$fixture/evidence.json" dafny-guidance.json
 PYTHONHASHSEED=91 python3 -B "$fixture/toolchain.py" "$LLMLANG_SERVER" > dafny-toolchain.json
-cmp "$fixture/toolchain.json" dafny-toolchain.json
+python3 -B research/formal-verification/RT-07/DAFNY-NATIVE-TRANSFER-01/check.py --compare "$fixture/toolchain.json" dafny-toolchain.json
 python3 -B "$fixture/compare.py" > dafny-diagnostic-comparison.json
 cmp "$fixture/comparison.json" dafny-diagnostic-comparison.json
 ~~~

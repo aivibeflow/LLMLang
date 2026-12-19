@@ -154,7 +154,7 @@ def main():
             source["shutdown_suite_daemons"]()
     rows = key_rows()
     assert profiles["O0"] == profiles["O3"] and profiles["O0"].keys() == rows.keys()
-    files = (Path(__file__), SOURCE / "run.py", SOURCE / "evidence.json", *sorted(SOURCE.glob("*.llmlang")))
+    files = (Path(__file__), SOURCE / "run.py", SOURCE / "evidence.json", *sorted(SOURCE.glob("*.body.json")))
     print(json.dumps({
         "baseline": PIN, "python": platform.python_version(), "key_row_sha256": rows, "builds": profiles,
         "sources_sha256": {str(path.relative_to(ROOT)): sha256(path.read_bytes()).hexdigest() for path in files},

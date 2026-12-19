@@ -33,6 +33,8 @@ The [organizer-control replay](RT-01-T48-ORGANIZER-CONTROLS.md) checks all ten p
 
 ## Reproduce
 
+For comparisons with the published receipt, use the [archived scripts and templates](RT-01-FORMAL-PILOT-QUALIFICATION.md#template-storage-and-historical-replay) at `e6e13777`. Current runs record different input file hashes.
+
 Use Linux x86-64, CPython 3.12.14, Lean 4.36.0 and Toolchain revision `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1` with the [pinned verifier environment](RT-01-T05-T06-PROVIDER-REPLAY.md#reproduce). The [source templates](T48-CHUNK-EQUIVALENCE-01/), [runner](T48-CHUNK-EQUIVALENCE-01/run.py) and [receipt](T48-CHUNK-EQUIVALENCE-01/evidence.json) retain exact tools, source and dependency identities, Lean axiom reports, representative traces, denominators and ordered stream digests. The axioms are `propext`, `Classical.choice` and `Quot.sound` where needed.
 
 ```sh

@@ -28,6 +28,8 @@ Both native builds produce the same ten dispositions. The allocation record cove
 
 ## Reproduce
 
+For comparisons with the published receipt, use the [archived scripts and templates](RT-01-FORMAL-PILOT-QUALIFICATION.md#template-storage-and-historical-replay) at `e6e13777`. Current runs record different input file hashes.
+
 Use Linux x86-64, CPython 3.12.14, Rust 1.85.1, Lean 4.36.0 and Toolchain revision `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1`. The [runner](T44-ORGANIZER-CONTROLS-01/check.py) and [receipt](T44-ORGANIZER-CONTROLS-01/evidence.json) retain exact source and tool identities, the ten key-row digests, both build dispositions and the Lean axiom reports. Hash seeds 37 and 91 reproduce the receipt. The diagram was inspected against the experiment. Hosted rendering was not exercised.
 
 ```sh

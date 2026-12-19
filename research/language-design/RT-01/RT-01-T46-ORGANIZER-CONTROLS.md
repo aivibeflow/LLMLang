@@ -31,6 +31,8 @@ Both optimizations produce the same recorded outcomes. The count-only fault and 
 
 ## Reproduce
 
+For comparisons with the published receipt, use the [archived scripts and templates](RT-01-FORMAL-PILOT-QUALIFICATION.md#template-storage-and-historical-replay) at `e6e13777`. Current runs record different input file hashes.
+
 Use Linux x86-64, CPython 3.12.14, Rust 1.85.1 and Toolchain revision `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1`. The [runner](T46-ORGANIZER-CONTROLS-01/check.py) and [receipt](T46-ORGANIZER-CONTROLS-01/evidence.json) retain the native nodes and cache fields, exact cases, proof-scope controls and source identities. Both hash seeds reproduce the receipt. The diagram was inspected against the runner. Hosted rendering was not exercised.
 
 ```sh

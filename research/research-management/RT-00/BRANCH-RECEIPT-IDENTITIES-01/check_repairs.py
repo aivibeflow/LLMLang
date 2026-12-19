@@ -2,11 +2,10 @@
 
 from hashlib import sha256
 import json
-from pathlib import Path
-import subprocess
 
-from run import PIN, ROOT
+from run import PIN, git
 
+REPAIR_PIN = "887585573d1ea76844e7e73060ade0c440e56157"
 REPLAYS = {
     "formal-verification/RT-07/DAFNY-P01-OVERLAP-01": ("source_sha256", False),
     "formal-verification/RT-34/INFERENCE-ADJUDICATION-01": ("source_sha256", False),
@@ -17,16 +16,16 @@ REPLAYS = {
 SCALE = "research/packages-and-ecosystem/RT-12/PUBLIC-SNAPSHOT-SCALE-01"
 
 
-def past(path):
-    """Read one result as it was published before the source-map repair."""
-    return json.loads(subprocess.check_output(["git", "-C", str(ROOT), "show", f"{PIN}:{path}"]))
+def receipt(revision, path):
+    """Read the published result from the original or repaired tree."""
+    return json.loads(git("show", f"{revision}:{path}"))
 
 
 def qualified(items):
-    """Require each qualified source path to address the exact recorded byte source."""
+    """Verify the repaired paths against the source bytes published with those repairs."""
     for name, expected in items.items():
         assert name.startswith(("research/", "draft/", "agent-test-tasks/")), name
-        assert sha256((ROOT / name).read_bytes()).hexdigest() == expected, name
+        assert sha256(git("show", f"{REPAIR_PIN}:{name}")).hexdigest() == expected, name
     return len(items)
 
 
@@ -40,16 +39,16 @@ def main():
     results = {}
     for folder, (field, native_artifact_noise) in REPLAYS.items():
         path = f"research/{folder}/evidence.json"
-        former, latest = past(path), json.loads((ROOT / path).read_text())
-        old_fields, new_fields = former.pop(field), latest.pop(field)
+        former, repaired = receipt(PIN, path), receipt(REPAIR_PIN, path)
+        old_fields, new_fields = former.pop(field), repaired.pop(field)
         if native_artifact_noise:
             former.pop("artifacts")
-            latest.pop("artifacts")
-        assert former == latest, path
+            repaired.pop("artifacts")
+        assert former == repaired, path
         results[folder.rsplit("/", 1)[-1]] = {"old_field_count": len(old_fields),
                                               "verified_qualified_source_count": qualified(new_fields)}
-    original = past(f"{SCALE}/evidence.json")
-    fresh = json.loads((ROOT / SCALE / "qualified-paths-evidence.json").read_text())
+    original = receipt(PIN, f"{SCALE}/evidence.json")
+    fresh = receipt(REPAIR_PIN, f"{SCALE}/qualified-paths-evidence.json")
     assert len(original["trials"]) == 60 and len(fresh["trials"]) == 12
     original_cases = {(row["count"], row["provider"], row["index_record_budget"]): structure(row)
                       for row in original["trials"] if row["trial"] == 0}

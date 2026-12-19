@@ -16,7 +16,7 @@ ROOT = HERE.parents[3]
 BASELINE = "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1"
 RUNTIME = "draft/src/server/native_local_tasks.rs"
 TASK = "agent-test-tasks/examples/T33-scheduler-cancellation.md"
-REFERENCE = "research/language-design/RT-01/T33-NATIVE-TRANSITIONS-01/step.llmlang"
+REFERENCE = "research/language-design/RT-01/T33-NATIVE-TRANSITIONS-01/step.body.json"
 FIELDS = ("pending_first", "pre", "body", "cleanup", "post", "pre_accepts", "pre_flag", "polls", "drops",
           "body_accepts", "cleanup_accepts", "flag_at_drop_start", "flag_at_drop_end", "ready_at_drop",
           "outcome", "post_accepts", "flag_after_settlement")

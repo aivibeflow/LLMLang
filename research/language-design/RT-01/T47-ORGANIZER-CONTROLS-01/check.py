@@ -109,13 +109,13 @@ def builds(fixture, tools, directory, *, altered):
         source = directory / "modified"
         source.mkdir()
         for name in fixture["SIGNATURES"]:
-            path = SOURCE / f"{name}.llmlang"
-            body = path.read_text()
+            path = SOURCE / f"{name}.body.json"
+            body = json.loads(path.read_bytes())["canonicalBody"]
             if name == "round":
                 original = "remainder * 2u64 > rate_d || (remainder * 2u64 == rate_d && q % 2u64 == 1u64)"
                 assert body.count(original) == 1
                 body = body.replace(original, "remainder * 2u64 >= rate_d")
-            (source / path.name).write_text(body)
+            (source / path.name).write_text(json.dumps({"canonicalBody": body}, indent=2) + "\n")
     output = {}
     try:
         with fixture["server"](tools.server, directory / "catalog") as client:
@@ -154,7 +154,7 @@ def main():
         result = {level: matrix(fixture, native(baseline[level]), native(altered[level])) for level in baseline}
     keys = rows()
     assert result["O0"] == result["O3"] and result["O0"].keys() == keys.keys()
-    sources = (Path(__file__), SOURCE / "run.py", SOURCE / "evidence.json", *sorted(SOURCE.glob("*.llmlang")))
+    sources = (Path(__file__), SOURCE / "run.py", SOURCE / "evidence.json", *sorted(SOURCE.glob("*.body.json")))
     print(json.dumps({
         "baseline": PIN, "python": platform.python_version(), "key_row_sha256": keys, "builds": result,
         "rounding_implementations": {"reference": before["round"], "ties_away": after["round"]},

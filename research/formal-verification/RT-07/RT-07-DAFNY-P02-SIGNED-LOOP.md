@@ -36,12 +36,14 @@ The model exposes a distinct property for each control. A decreasing step may st
 
 Use the same pinned Toolchain, solver environment, CPython 3.12.14 and Lean 4.36.0 as in the [native report](RT-07-DAFNY-P02-NATIVE-SEARCH.md). The [signed model](DAFNY-P02-SIGNED-LOOP-01/SignedLoop.lean), [generated instances](DAFNY-P02-SIGNED-LOOP-01/Subjects.lean), [runner](DAFNY-P02-SIGNED-LOOP-01/run.py) and [receipt](DAFNY-P02-SIGNED-LOOP-01/evidence.json) preserve exact artifacts, tool digests and logical axioms. The receipt reproduces with Python hash seeds 37 and 91. The [native receipt](DAFNY-P02-NATIVE-SEARCH-01/evidence.json) contains the finite observation denominators and exact ordered result digests. The table records previously published counts and proof scope and adds no measured series to chart. The diagram source was inspected against the checks. Hosted rendering remains unchecked.
 
+The [body record migration](RT-07-DAFNY-NATIVE-TRANSFER.md#body-records-and-replay-identity) changed input paths and file digests. Use the following comparison for current runs.
+
 ~~~sh
 root=research/formal-verification/RT-07
 proof="$root/DAFNY-P02-SIGNED-LOOP-01"
 PYTHONHASHSEED=91 python3 -B "$proof/run.py" "$LLMLANG_SERVER" "$LEAN" --generated p02-subjects.lean > p02-proof.json
-cmp "$proof/evidence.json" p02-proof.json
+python3 -B "$root/DAFNY-NATIVE-TRANSFER-01/check.py" --compare "$proof/evidence.json" p02-proof.json
 cmp "$proof/Subjects.lean" p02-subjects.lean
 PYTHONHASHSEED=91 python3 -B "$root/DAFNY-P02-NATIVE-SEARCH-01/run.py" "$LLMLANG_SERVER" "$LEAN" > p02-native.json
-cmp "$root/DAFNY-P02-NATIVE-SEARCH-01/evidence.json" p02-native.json
+python3 -B "$root/DAFNY-NATIVE-TRANSFER-01/check.py" --compare "$root/DAFNY-P02-NATIVE-SEARCH-01/evidence.json" p02-native.json
 ~~~
