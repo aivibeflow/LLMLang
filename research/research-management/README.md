@@ -45,7 +45,7 @@ This direction groups related research studies without changing their RT identif
 - [Extended archived producer maps](RT-00/RT-00-RECEIPT-PRODUCER-MAPS.md) check 49 complete digest maps and establish 86 further source roles.
 - [Historical producer input identities](RT-00/RT-00-RECEIPT-PRODUCER-HISTORY.md) establish the final 42 roles in the original 189-field provenance set.
 - [Recent verification claims](RT-00/RT-00-RECENT-VERIFICATION-CLAIMS.md) independently recheck six groups against 196 exact Git input identities.
-- [Full corpus artifact roster](RT-00/RT-00-FULL-CORPUS-INVENTORY.md) verifies every file identity at a pinned tree and preserves historical manifest applicability.
+- [Full corpus artifact roster](RT-00/RT-00-FULL-CORPUS-INVENTORY.md) verifies every file identity at a pinned tree and preserves historical manifest applicability. The [verification boundary audit](RT-00/RT-00-VERIFICATION-BOUNDARY-RELATIONSHIPS.md) adjudicates 51 more pairs, replays the historical process fixture and distinguishes checked source correspondence from checker and acceptance gates.
 - [SMT and X64 claim audit](RT-00/RT-00-SMT-X64-CLAIM-AUDIT.md) reconstructs archived scopes and witnesses, confirms X64 status counts, and reconciles two C digests by regenerating the underlying stock artifact.
 - [Verification citation delta](RT-00/RT-00-VERIFICATION-CITATION-DELTA.md) checks every new request URL at the evidence checkpoint and pins public source alternatives on the solver and X64 paths.
 - [Companion architecture audit](RT-00/RT-00-COMPANION-ARCHITECTURE.md) checks the current verification policy in the named bilingual sources and independently replays the original matrix comparison.

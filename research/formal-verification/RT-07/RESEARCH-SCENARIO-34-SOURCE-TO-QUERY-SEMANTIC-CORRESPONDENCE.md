@@ -1,6 +1,6 @@
 # Research Scenario 34 — Source-to-Query Semantic Correspondence
 
-**Status** — In progress. Lean proves that the canonical relational formula is satisfiable exactly when paired executions of the checked Int/Bool fragment witness dependence. The lowered formula fits the strict QF_LIA profile, and each symbol has a unique declaration of the correct sort. JSON correspondence and source-derived CPC binding remain open.
+**Status** — In progress. Lean proves that the canonical relational formula is satisfiable exactly when paired executions of the checked Int/Bool fragment witness dependence. The lowered formula fits the strict QF_LIA profile, and each symbol has a unique declaration of the correct sort. For the admitted fragment, SCW-31 through SCW-33 cover canonical JSON, Logos term interpretation and exact source-derived CPC assumption binding. The remaining checker verdict trust boundary and acceptance tasks SCW-34 through SCW-41 are open.
 
 **Date:** 2026-11-17  
 **Depends on:** Scenarios 26–33.  
