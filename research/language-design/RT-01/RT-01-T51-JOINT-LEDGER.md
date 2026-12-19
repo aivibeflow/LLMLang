@@ -33,6 +33,8 @@ TLC enumerates all 2,304 initial conditions. Its graph has 27,648 distinct state
 
 TLC checks safety without fairness and eventual completion with weak fairness for each client's read and publish actions. At most two receipts finish clients. Each stale attempt requires a publication since its saved revision, so interference is finite in this model. Removing X's publish fairness permits stuttering with X ready and Y done. A stale mutant can write an Insufficient receipt based on superseded balances. Its concrete replay retains the conserved sum while replacing current balances (1,0) with stale balances (0,1). The serial receipt invariant rejects it. The unmodified SQLite gate treats that attempt as a retry and keeps the prior revision and receipt. A separate WAL reader sees old balances and an empty receipt prefix during one overlapping commit. It sees new balances and the matching receipt together after refreshing its transaction.
 
+The [overlapping-writer follow-up](RT-01-T51-OVERLAPPING-WRITERS.md) checks separate SQLite writer connections and the observer on 4,608 held-lock and stale-retry histories using this exact verified native decision.
+
 ## Scope and reproduction
 
 The joint result combines checked model properties with exhaustive local decision equality and concrete graph replay. The packed decider and receipt fields bind the common observation. The replay restores predecessors independently. The WAL control separately observes one overlapping read. Broader concurrent physical histories, power-loss durability, a general SPG-to-Lean theorem and deployment suitability remain open. No agent submissions were evaluated.
