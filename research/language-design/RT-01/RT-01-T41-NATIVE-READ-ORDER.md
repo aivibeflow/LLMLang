@@ -34,6 +34,8 @@ The workload enumerates all arrays of lengths zero through three over the origin
 
 Two builds retain the same three entry byte streams and identical normalized observations. Their complete ELF hashes differ. The [retained comparison](T41-NATIVE-READ-ORDER-01/artifact-comparison.json) locates all differences in the build ID and the temporary `package.rs` diagnostic path in read-only data. Both complete files are archived. The comparison therefore preserves exact per-build subjects while using the entry and trace identities for repeatability.
 
+The [loaded arithmetic replay](RT-01-T41-LOADED-ARITHMETIC.md) checks the corresponding guard layouts and proves the arithmetic premise for avoiding the residual panic branch.
+
 These results cover the selected finite arrays, the three exact O3 entries and the ordinary loaded path. They do not prove arbitrary optimized code, all native input lengths, correspondence for O0, concurrent mutation semantics, or universal unreachability of the panic path. The [original source theorem](RT-01-T41-CHECKED-ARRAY-SUM.md) and its unsafe-source assumptions retain their declared scope.
 
 ## Reproduce
