@@ -60,6 +60,7 @@ This direction groups related research studies without changing their RT identif
 - [T15 promotion choice](RT-01/RT-01-T15-PROMOTION-CHOICE.md) checks the complete public tagged price domain and records the exact production contract and caller boundaries.
 - [T16 partial refund](RT-01/RT-01-T16-PARTIAL-REFUND.md) checks cumulative rounding, exact scalar publication and replay of the original refund reply.
 - [T17 discount allocation](RT-01/RT-01-T17-DISCOUNT-ALLOCATION.md) checks position-level remainder allocation and applies the verified refund decision to the original line counters.
+- [T18 currency settlement](RT-01/RT-01-T18-CURRENCY-SETTLEMENT.md) checks nearest-even rounding, exact remainder ordering and compensation against frozen target amounts.
 - [RT-02 source-blind reconstruction routing](RT-02/RT-02-SOURCE-BLIND-RECONSTRUCTION-ROUTING-2026-11-25.md) — compares checked deterministic rendering, independent check and fallback on seeded drafts.
 - [RT-02 scoped clarification overrides](RT-02/RT-02-SCOPED-CLARIFICATION-OVERRIDES-2026-11-25.md) — checks overlapping sources and exact local supersession across a finite scope.
 - [Scenario 03 — Requirement impact](RT-02/RESEARCH-SCENARIO-03-REQUIREMENT-IMPACT.md)
