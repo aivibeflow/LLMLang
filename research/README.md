@@ -14,7 +14,7 @@ The [corpus-wide ADR wording screen](research-management/RT-00/RT-00-ADR-AUTHORI
 
 The [ADR status reference review](research-management/RT-00/RT-00-ADR-STATUS-REFERENCES.md) reconciles 19 research occurrences with the exact ADR-014 and ADR-015 history and replays the corrected RT-19 source baseline.
 
-The [six-study correspondence audit](research-management/RT-00/RT-00-CONTINUATION-CORRESPONDENCE-CLAIMS.md) checks exact source bindings and derives the finite observations independently of the original fixture code.
+The [six-study correspondence audit](research-management/RT-00/RT-00-CONTINUATION-CORRESPONDENCE-CLAIMS.md) checks exact source bindings and derives the finite observations independently of the original fixture code. The [late verification claim audit](research-management/RT-00/RT-00-LATE-VERIFICATION-CLAIMS.md) independently checks exact DIMACS/LRAT, scalar cache reuse and Bochs endpoints against 44 pinned inputs.
 
 The [Dafny result-stream audit](research-management/RT-00/RT-00-DAFNY-ABI-ORACLE-AUDIT.md) independently reconstructs complete ordered result digests for 465,048 native observations from the five transfer fixtures.
 

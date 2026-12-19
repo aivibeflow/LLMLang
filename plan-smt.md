@@ -23,10 +23,10 @@ The plan is not a claim of existing solver, supported SMT-LIB logics, proof or b
 | --- | --- |
 | SMT-07 | Implement a small LLMLang SAT certificate checker (candidate LRAT); reject invalid references, malformed clauses and empty/missing proof endings. |
 | SMT-08 | Machine-check checker soundness in Lean and bind the actual implementation to its formal definition; audit every axiom and proof dependency. |
-| SMT-09 | Extend the checker to initial SMT theory certificates, explicit rule/premise validation and supported external format adapters. Reject unjustified steps in strict mode. |
+| SMT-09 | Extend the checker to initial SMT theory certificates, explicit rule/premise validation and supported external format adapters. Reject unjustified steps in strict mode. [Bound rational combination evidence](research/formal-verification/RT-33/RT-33-LINEAR-CERTIFICATE-BINDING.md). |
 | SMT-10 | Prove or independently validate parsing, decoding and resource-safe rejection of malformed/adversarial certificates against exact input semantics. [Bounded DIMACS text evidence](research/formal-verification/RT-33/RT-33-LLMLANG-LRAT-DIMACS.md). |
 | SMT-11 | Bind certificates/models to canonical query, polarity, declarations, assumptions, scope and source VC correspondence; test swapped formula and stale context. [Bounded DIMACS text evidence](research/formal-verification/RT-33/RT-33-LLMLANG-LRAT-DIMACS.md). |
-| SMT-12 | Integrate the checker with supported external solver certificate/model routes; exercise verified versus solver-only and conditional evidence policy. |
+| SMT-12 | Integrate the checker with supported external solver certificate/model routes; exercise verified versus solver-only and conditional evidence policy. [Bound rational combination evidence](research/formal-verification/RT-33/RT-33-LINEAR-CERTIFICATE-BINDING.md). |
 
 ## C. SAT core
 
@@ -53,7 +53,7 @@ claims of exhaustive support or mutually exclusive profiles.
 | SMT-20 | Propositional Boolean reasoning and CNF correspondence (core Boolean fragment, DIMACS and SMT-LIB Boolean formulas). |
 | SMT-21 | Fixed-width bit vectors (QF_BV): bit blasting, signed/unsigned, shifts, overflow encodings, model reconstruction. |
 | SMT-22 | Equality and uninterpreted functions (QF_UF): congruence closure, explanations, model congruence. |
-| SMT-23 | Linear real/rational arithmetic (QF_LRA): exact arithmetic and validated simplex or Farkas certificates. |
+| SMT-23 | Linear real/rational arithmetic (QF_LRA): exact arithmetic and validated simplex or Farkas certificates. [Bound rational combination evidence](research/formal-verification/RT-33/RT-33-LINEAR-CERTIFICATE-BINDING.md). |
 | SMT-24 | Linear integer arithmetic (QF_LIA): integrality, branching/cuts, proof/model validity rather than rational relaxation alone. |
 | SMT-25 | Extensional arrays (QF_AX, then supported combined logics): select/store, extensional witnesses, index/value sorts. |
 | SMT-26 | Floating point (QF_FP and supported combinations): rounding, NaN, infinities, signed zero, subnormals and exact lowering. |
