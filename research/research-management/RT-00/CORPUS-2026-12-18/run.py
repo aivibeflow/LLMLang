@@ -48,10 +48,13 @@ def main():
 
     with TemporaryDirectory() as directory:
         root = Path(directory)
-        archive = root / "baseline.tar"
-        with archive.open("wb") as stream:
-            subprocess.run(["git", "archive", BASELINE], stdout=stream, check=True)
-        subprocess.run(["tar", "-xf", str(archive), "-C", directory], check=True)
+        with subprocess.Popen(["git", "archive", BASELINE], stdout=subprocess.PIPE) as archive:
+            extracted = subprocess.run(["tar", "-xf", "-", "-C", directory], stdin=archive.stdout)
+            archive.stdout.close()
+            archived_status = archive.wait()
+        extracted.check_returncode()
+        if archived_status:
+            raise subprocess.CalledProcessError(archived_status, archive.args)
 
         # Independent byte oracle uses archive extraction and object framing.
         archived = {

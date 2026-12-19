@@ -55,6 +55,10 @@ The [checkpoint at `b46d058d`](LATEST-LINK-ANCHORS-01/continuation-b46d058d.json
 
 The [checkpoint at `960d8fad`](LATEST-LINK-ANCHORS-01/continuation-960d8fad.json) scans 1,495 research documents plus the two root pages. Lychee checks 15,150 link occurrences and finds zero first-party path or fragment errors. The remaining 82 errors have the same historical snapshot identities. Both hash seeds reproduce the receipt. Offline validation does not check the contents of external targets.
 
+## Predicate-transformer continuation checkpoint
+
+The [checkpoint at `6a60db54`](LATEST-LINK-ANCHORS-01/continuation-6a60db54.json) covers all 1,504 research documents plus the two root pages and 15,309 link occurrences. It finds zero first-party path or fragment errors and preserves the same 82 historical third-party occurrences. Both hash seeds reproduce the receipt. This is an offline check for the pinned tree. Reproduce it using the command below with commit `6a60db5417993af5228468d3016c129a69503170`.
+
 ## Reproduction
 
 Use CPython 3.12.14, Git 2.56.1 and the Linux x86-64 GNU release of Lychee 0.24.2. The [runner](LATEST-LINK-ANCHORS-01/check.py) checks both exact scans and the presence of the repaired links in the working tree. The [receipt](LATEST-LINK-ANCHORS-01/evidence.json) preserves the executable digest, counts and every unresolved occurrence. Runs with hash seeds 37 and 91 produce the same receipt. The diagram was checked against the two-pass procedure. Hosted rendering was not exercised.
