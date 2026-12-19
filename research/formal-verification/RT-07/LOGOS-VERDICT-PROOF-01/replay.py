@@ -13,6 +13,8 @@ spec = spec_from_file_location("model_replay", MODEL / "replay.py")
 prior = module_from_spec(spec)
 spec.loader.exec_module(prior)
 
+PROOF_MODULES = ("Cpc.ApiCorrect", "Cpc.Proofs.TypePreservation.Nonvacuity")
+
 
 def replay(checkout, complete_build):
     verification = checkout / "verification"
@@ -34,7 +36,7 @@ def replay(checkout, complete_build):
     if complete_build:
         subprocess.run(["bash", "scripts/build-all-cpc-rules.sh", "--batch-size", "1", "-j1"],
                        cwd=checkout, env=environment, check=True, stdout=subprocess.DEVNULL)
-        subprocess.run(["lake", "build", "Cpc.ApiCorrect"], cwd=verification, env=environment,
+        subprocess.run(["lake", "build", *PROOF_MODULES], cwd=verification, env=environment,
                        check=True, stdout=subprocess.DEVNULL)
 
     upstream = prior.capture(["lake", "env", "printenv", "LEAN_PATH"], verification).strip()
@@ -42,8 +44,9 @@ def replay(checkout, complete_build):
         directory = Path(directory)
         compiled = directory / "compiled"
         prior.combine_libraries(checkout, compiled)
-        if not (compiled / "Cpc" / "ApiCorrect.olean").exists():
-            raise ValueError("Build the exact Cpc.ApiCorrect module before auditing")
+        missing = [name for name in PROOF_MODULES if not compiled.joinpath(*name.split(".")).with_suffix(".olean").exists()]
+        if missing:
+            raise ValueError(f"Build the pinned verification modules before auditing: {' '.join(missing)}")
         program = prior.build_program_workspace(checkout, directory / "program")
         environment["LEAN_PATH"] = os.pathsep.join(map(str, (directory, program, compiled, upstream)))
         lean = ["lean", "-DwarningAsError=true"]

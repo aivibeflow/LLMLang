@@ -276,7 +276,7 @@ Specify candidate rules for composing language fragments. Compare the source, re
 
 **Estimated research complexity:** **8/10** — includes trusted computing base, assumptions, evidence scope, and compositional proof boundaries.
 
-Check frontend correspondence and enumerate trusted dependencies for each proof route. Reproduce the [Logos verdict audit](research/formal-verification/RT-07/RT-07-LOGOS-VERDICT-PROOF-2026-11-25.md). Compare a proof that relies on native computation with a restricted set of independently checked rules. Report affected claims, unsupported cases and a recommendation on trust.
+Check frontend correspondence and enumerate trusted dependencies for each proof route. Reproduce the [Logos verdict audit](research/formal-verification/RT-07/RT-07-LOGOS-VERDICT-PROOF-2026-11-25.md). Compare a proof that relies on native computation with a restricted set of independently checked rules. Report affected claims, unsupported cases and a recommendation on trust. The [resumed Logos rebuild and comparison](research/formal-verification/RT-07/RT-07-LOGOS-VERDICT-PROOF-2026-11-25.md#resumed-build-and-restricted-comparison) reproduce both proof boundaries and the exact source-composition axiom receipt.
 
 ## 2.3 Lean, Logos, SMT, and solver integration
 
