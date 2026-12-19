@@ -386,11 +386,18 @@ fn exercise_io(
     let [read_site, write_site] = dependent.sites.each_ref().map(|site| &site.query_hash);
     let source = directory.path().join("io-probe.rs");
     let output = directory.path().join("io-probe");
+    let release = crate::native_record::resource_release_method(&syn::parse_quote!(fd));
     let driver = quote! {
         use std::io::{Read, Write};
         use std::net::Shutdown;
         use std::os::{fd::{AsRawFd, IntoRawFd}, unix::net::UnixStream};
         use llmlang_native::#target;
+
+        mod resource_probe {
+            pub(super) struct ResourceSlot { pub(super) fd: i32 }
+            impl ResourceSlot { #release }
+        }
+        use resource_probe::ResourceSlot;
 
         fn main() {
             let (adapter, mut peer) = UnixStream::pair().unwrap();
@@ -444,6 +451,22 @@ fn exercise_io(
             assert_eq!(peer.read(&mut [0; 1]).unwrap(), 0);
             assert_eq!(ordinary_workspace::#native_fcntl(descriptor, 3, 0).unwrap(), -9);
             assert_eq!(ordinary_workspace::#native_close(u32::MAX).unwrap(), -9);
+
+            let (descriptor, mut peer) = UnixStream::pair().unwrap();
+            peer.set_read_timeout(deadline).unwrap();
+            let mut resource = ResourceSlot { fd: descriptor.into_raw_fd() };
+            let fd = resource.fd;
+            assert_eq!(resource.__llmlang_resource_release(|value| {
+                assert_eq!(value, fd);
+                ordinary_workspace::#native_close(value as u32).unwrap() as isize
+            }), 0);
+            assert_eq!(resource.fd, -1);
+            assert_eq!(peer.read(&mut [0; 1]).unwrap(), 0);
+            assert_eq!(resource.__llmlang_resource_release(|_| panic!("vacant descriptor was released")), 0);
+            let mut simulated = ResourceSlot { fd: 7 };
+            assert_eq!(simulated.__llmlang_resource_release(|value| { assert_eq!(value, 7); -4 }), -4);
+            assert_eq!(simulated.fd, -1);
+            assert_eq!(simulated.__llmlang_resource_release(|_| panic!("failed release was retried")), 0);
 
             let root = c"fixture";
             let leaf = c"payload";
@@ -552,8 +575,17 @@ fn check_file_cleanup_provider(
         "workspace_id": id, "expected_revision": file["revision"], "idempotency_key": key, "operations": operations,
     });
     let rejected = server.call("apply_change_set", request("cleanup-exact", vec![proposal(body)])).unwrap_err();
-    let report = &rejected.verification.expect("cleanup verification diagnostic")["file_cleanup"];
+    let report = rejected.verification.as_ref()
+        .map(|verification| &verification["file_cleanup"])
+        .unwrap_or_else(|| panic!("cleanup verification diagnostic: {rejected}"));
     assert_eq!(report["status"], "REQUIRES_OWNERSHIP_PROOF");
+    assert_eq!(report["ownership"]["status"], "CHECKED_HELPER");
+    assert_eq!(report["ownership"]["record_impl_hash"], pin);
+    assert_eq!(report["ownership"]["consumes_before_callback"], true);
+    assert_eq!(report["ownership"]["transitions"], json!([
+        {"entry": "vacant", "exit": "vacant", "close_attempts": 0, "result": "zero"},
+        {"entry": "owned", "exit": "vacant", "close_attempts": 1, "result": "callback_result"},
+    ]));
     let provider = &report["provider"];
     assert_eq!(provider["status"], "CONDITIONAL", "{report}");
     assert_eq!(provider["release"]["callee_impl_hash"], close);

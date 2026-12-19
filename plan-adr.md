@@ -3773,8 +3773,37 @@ the proposed cleanup source and signature to those inputs. The cold
 probe compares this evidence with the provider's own verification and
 checks that a missing publication or a different resource operation
 supplies no conditional premise. The workspace revision is preserved on
-all refusal paths. File cleanup still requires proof of the ownership
-transition before its body can be staged.
+all refusal paths.
+
+The diagnostic also checks the [emitted descriptor helper](draft/src/server/native_record.rs)
+against a bounded [affine transition](draft/src/server/native_resource/affine/release.rs).
+The exact record must forbid copying and expose its signed descriptor
+slot through an exclusive receiver. The checker matches the complete
+emitted helper, consumes the abstract owner before the callback on the
+owned path, and checks that both entry cases exit without an outstanding
+owner. Its scope assumes valid entry states and the semantics of
+`core::mem::replace`. The close premise remains conditional and carries
+the recorded Linux error qualifications.
+
+```mermaid
+stateDiagram-v2
+    Owned --> Vacant: Replace descriptor with -1
+    Vacant --> Vacant: Skip close on a vacant entry
+    note right of Vacant
+        A take from Owned calls close once
+        after updating the slot.
+        The returned status leaves the slot vacant.
+    end note
+```
+
+The native probe compiles the emitted helper at O0 and O3. It observes
+one close on a real socket, checks that a second release skips the
+callback, and observes the same vacant state after a simulated failure.
+Checker mutations cover the wrong record field, delayed consumption and
+a callback on the vacant branch. This evidence covers the emitted
+helper. Authoring and publication of the complete `File.dispose` body
+still require a checked link from its canonical body to the selected
+helper and provider.
 
 The correspondence query now carries the conditional byte-transfer
 model under the ordinary ImplHash. It derives the result domain and

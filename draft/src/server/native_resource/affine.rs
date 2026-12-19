@@ -4,6 +4,7 @@
 //! admission, result matching, and reachability analysis are outside this model.
 
 pub(crate) mod cleanup_exit;
+pub(crate) mod release;
 #[cfg(test)]
 mod worker_tid;
 

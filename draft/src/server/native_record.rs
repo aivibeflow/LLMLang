@@ -14,6 +14,22 @@ use syn::{
     Block, ExprStruct, Ident, Member, Path, Type, TypePath,
 };
 
+/// Emit the affine descriptor take and its guarded callback for a resource record.
+pub(super) fn resource_release_method(field: &Ident) -> syn::ImplItemFn {
+    parse_quote! {
+        pub(super) fn __llmlang_resource_release(
+            &mut self,
+            release: impl FnOnce(i32) -> isize,
+        ) -> i64 {
+            let acquired = core::mem::replace(&mut self.#field, -1);
+            if acquired == -1 {
+                return 0;
+            }
+            release(acquired) as i64
+        }
+    }
+}
+
 fn named_path(path: &Path) -> Option<String> {
     let first = path.segments.first()?;
     if first.ident != "record"
@@ -759,6 +775,7 @@ impl Reachable {
             let definition = if let Some(resource) = &declaration.resource {
                 let module = format_ident!("llmlang_resource_{hash}");
                 let field = field_ident(&resource.field)?;
+                let release_method = resource_release_method(&field);
                 let mut arguments = Vec::new();
                 let mut initializers = Vec::new();
                 for (index, (name, ty)) in members.iter().enumerate() {
@@ -788,16 +805,7 @@ impl Reachable {
                                 self.#field
                             }
 
-                            pub(super) fn __llmlang_resource_release(
-                                &mut self,
-                                release: impl FnOnce(i32) -> isize,
-                            ) -> i64 {
-                                let acquired = core::mem::replace(&mut self.#field, -1);
-                                if acquired == -1 {
-                                    return 0;
-                                }
-                                release(acquired) as i64
-                            }
+                            #release_method
                         }
                     }
                     pub use #module::#name;

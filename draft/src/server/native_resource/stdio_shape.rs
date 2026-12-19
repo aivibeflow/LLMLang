@@ -2,7 +2,7 @@
 use super::{native, native_record, validation, Operation, Package, Result};
 use crate::{dependent_syscall, hash, obligations::ResolvedCall, primitive_contracts, publication,
     syscall_contracts, unified_resolution::RequiredPins, Program, Server, ServerError};
-use llmlang_spg::{canonical_ast::PackageCall, structure::{receiver_type, ReceiverMode, ResourceProfile},
+use llmlang_spg::{canonical_ast::PackageCall, structure::{receiver_type, CopyPolicy, MemberType, ReceiverMode, ResourceProfile},
     unified_imports::Import};
 use quote::ToTokens;
 use serde_json::{json, Value};
@@ -231,6 +231,25 @@ pub(crate) fn check_cleanup(source: &str) -> Result<()> {
         ));
     }
     Ok(())
+}
+
+/// Check the actual record helper for the exact exclusive File receiver.
+pub(crate) fn check_cleanup_helper(package: &Package, signature: &Value) -> Result<Value> {
+    let Some((pin, ReceiverMode::Exclusive)) = receiver_type(&signature["parameters"][0]["type"]) else {
+        return Err(validation("File release requires the exact exclusive receiver"));
+    };
+    let declaration = native_record::declaration(package, pin)?;
+    let resource = declaration.resource.as_ref()
+        .filter(|resource| resource.profile == ResourceProfile::LinuxFileDescriptor)
+        .ok_or_else(|| validation("File release requires a Linux descriptor resource"))?;
+    if declaration.copy_policy != CopyPolicy::Forbidden || !declaration.fields.iter().any(|field| {
+        field.name == resource.field && matches!(&field.kind, MemberType::Scalar(kind) if kind == "I32")
+    }) {
+        return Err(validation("File release requires a noncopyable record with a signed descriptor slot"));
+    }
+    let field = native_record::field_ident(&resource.field)?;
+    let emitted = native_record::resource_release_method(&field);
+    super::affine::release::check_emitted(pin, &field, &emitted)
 }
 
 /// Attach exact provider evidence to a File cleanup candidate that still requires an ownership proof.
