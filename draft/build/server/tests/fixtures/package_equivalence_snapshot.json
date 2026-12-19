@@ -1613,13 +1613,11 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
-      "callable_probe": {
-        "diagnostic": "callee signature is outside the scalar call surface"
-      },
+      "body_hash": "3655a41e0e37204b4c532be668ec23b7575023c548fe4fecf8ad82a703143885",
       "impl_hash": "557e374a4116e4ea642faab3c1331f35a464d8e485bd735aaa5701b08bcf66b0",
       "package": "packages/bootstrap_rust_compiller",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "callable_probe": {
@@ -3564,13 +3562,11 @@
       "status": "EQUIVALENT"
     },
     {
-      "callable_probe": {
-        "diagnostic": "callable body line 6, column 5: callable bodies bind plain immutable names"
-      },
+      "body_hash": "8079670481664555236dbcd5acdb944bbc0d4093db7e030cc49257ac67308ed6",
       "impl_hash": "b87a1e99ce4336b67880c8366f529f220cc03775eec60615f076523aff0448af",
       "package": "packages/bootstrap_rust_compiller",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "20f9d335e69a7a4b9bce9c5487653a9006b8788fbf902834457f93f499906a5b",

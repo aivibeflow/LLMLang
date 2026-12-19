@@ -59,23 +59,18 @@ def byte_array(*elements):
     return dict(kind="array_literal", length=len(elements), elements=list(elements))
 
 
-def projector_body_hash():
-    inputs, implementation, contract, signature, mode, links = map(binding, range(6))
+def projector_field_scan(mode):
+    """Encode the shared eight-field scan with its exact length-field call."""
+    inputs, implementation, contract, signature = map(binding, range(4))
     length, starts, ends, offset, field, end, cursor = map(binding, range(6, 13))
-    platform_ok, source_signature, body, operands, frame = map(binding, range(13, 18))
+    platform_ok = binding(13)
     empty = return_value(package_call("stdlib.to_vec", literal(b"")))
-    byte = lambda value: integer(value, "u8")
-    mode_is = lambda value: compare("equal", mode, byte(value))
+    mode_is = lambda value: compare("equal", mode, integer(value, "u8"))
     length_of = lambda operand: dict(kind="slice_len", operand=operand)
-    check_signature = lambda text: compare("not_equal", source_signature, literal(text))
     window = lambda source, start, end: dict(kind="range_slice", base=source, start=start, end=end)
     cell = lambda number: window(inputs, index(starts, integer(number)), index(ends, integer(number)))
     choice_slot = 1 << 31
     join = lambda choice: dict(kind="temp_let", id=choice_slot, ty="bool", initializer=choice)
-    rows = [b"() -> U8", b"(input: ByteSlice, helper: Bool, callee_arity: U8) -> ByteVec",
-            b"(input: ByteSlice, callee_arity: U8) -> Bool", b"(input: ByteSlice, count: I32) -> I32"]
-    leaf = lambda impl, *args: return_value(direct(impl, VECTOR, [SLICE] * len(args), ["shared"] * len(args), *args))
-    append = lambda value: dict(kind="discard", value=package_call("stdlib.extend_from_slice", frame, value))
 
     rows_loop = counted(
         10, integer(8),
@@ -102,8 +97,7 @@ def projector_body_hash():
         compare("equal", index(starts, integer(4)), index(ends, integer(4))),
         compare("equal", index(starts, integer(5)), index(ends, integer(5))),
     ))])
-    return fingerprint(
-        [SLICE, SLICE, SLICE, SLICE, "u8", SLICE], VECTOR,
+    return (
         local(6, WORD, length_of(inputs)),
         local(7, "[Usize; 8]", byte_array(*[integer(0)] * 8)),
         local(8, "[Usize; 8]", byte_array(*[integer(0)] * 8)),
@@ -115,6 +109,25 @@ def projector_body_hash():
               [(0, implementation), (2, contract), (3, signature), (6, signature)]),
         ), empty),
         local(14, SLICE, cell(7)), local(15, SLICE, cell(1)),
+    )
+
+
+def projector_body_hash():
+    implementation, contract, signature, mode, links = map(binding, range(1, 6))
+    source_signature, body, operands, frame = map(binding, range(14, 18))
+    empty = return_value(package_call("stdlib.to_vec", literal(b"")))
+    byte = lambda value: integer(value, "u8")
+    mode_is = lambda value: compare("equal", mode, byte(value))
+    length_of = lambda operand: dict(kind="slice_len", operand=operand)
+    check_signature = lambda text: compare("not_equal", source_signature, literal(text))
+    window = lambda source, start, end: dict(kind="range_slice", base=source, start=start, end=end)
+    rows = [b"() -> U8", b"(input: ByteSlice, helper: Bool, callee_arity: U8) -> ByteVec",
+            b"(input: ByteSlice, callee_arity: U8) -> Bool", b"(input: ByteSlice, count: I32) -> I32"]
+    leaf = lambda impl, *args: return_value(direct(impl, VECTOR, [SLICE] * len(args), ["shared"] * len(args), *args))
+    append = lambda value: dict(kind="discard", value=package_call("stdlib.extend_from_slice", frame, value))
+    return fingerprint(
+        [SLICE, SLICE, SLICE, SLICE, "u8", SLICE], VECTOR,
+        *projector_field_scan(mode),
         branch(mode_is(4),
                guard(either(check_signature(rows[0]),
                             compare("not_equal", implementation, literal(b"55968948544817feadaeddee8153768c8cfa004bdd3e35ba8aefce0b8b4d9c45")),
@@ -152,6 +165,17 @@ def projector_body_hash():
         append(literal(b"r\x04\x00\x00\x00")),
         append(byte_array(byte(99), byte(0), byte(0), byte(0), index(operands, integer(3)))),
         return_value(frame),
+    )
+
+
+def guard_dispatch_body_hash():
+    """Encode the mode-three scan and the call that only receives the selected fields."""
+    rewrite = "b87a1e99ce4336b67880c8366f529f220cc03775eec60615f076523aff0448af"
+    return fingerprint(
+        [SLICE] * 5, VECTOR,
+        local(5, "u8", integer(3, "u8")), *projector_field_scan(binding(5)),
+        return_value(direct(rewrite, VECTOR, [SLICE] * 5, ["shared"] * 5,
+                            *(binding(i) for i in (15, 14, 1, 3, 4)))),
     )
 
 
@@ -214,5 +238,6 @@ def verification_material_hash():
 
 if __name__ == "__main__":
     print("3f6971a5", projector_body_hash())
+    print("557e374a", guard_dispatch_body_hash())
     print("5afdaf52", field_bytes_hash())
     print("f6045add", verification_material_hash())

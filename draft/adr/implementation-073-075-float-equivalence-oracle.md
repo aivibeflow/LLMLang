@@ -330,6 +330,16 @@ The active named layout reader still requires the unified pins.
 Native witnesses check the short, exact and long lengths for every
 supported count and exercise out-of-range counts.
 
+The [archived guard-projector comparison](../src/server/bootstrap_projector_equivalence.rs)
+matches the published eight-field dispatcher and the source rewriter
+after recovering the original spellings of their native call and
+slice adapters. It compares the complete source shapes, including
+the dispatcher field order, mode-three platform checks, the two
+rewrite windows and the original package requirements. The dispatcher
+has an independently encoded BodyHash under the archived provider
+pins. Native archive and conformance artifacts are compared against
+the independent byte oracle in the guard-projector integration test.
+
 The [archived raw LZ4 block decoder](../src/server/framing_lz4_comparison.rs)
 compares its one caller, shared input and exclusive output, and the
 complete emitted decoder. The canonical path retains the sequence

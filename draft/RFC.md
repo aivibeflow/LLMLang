@@ -1840,6 +1840,11 @@ and both signed byte reads under their original implementation pins.
 It preserves recovery from the checked stride error and accepts an
 input length of exactly four prefix bytes plus five bytes per slot.
 The active named layout reader requires the unified provider pins.
+The archived guard-projector comparison covers the eight-field
+dispatcher and its source rewriter. It retains both direct call
+pins, the dispatcher field checks and the ordered byte windows of
+the rewriter. Historical emitted functions and stored source bodies
+are checked with the original clone and append requirements.
 The archived raw LZ4 block decoder comparison preserves its shared
 compressed input and exclusive output, the checked length extensions
 and the two-byte little-endian match distance. A match reads bytes

@@ -15,6 +15,11 @@ use syn::{parse_quote, visit_mut::VisitMut, Expr, ExprCall, ExprLit, ExprRange, 
 
 const OFFSET_EMITTER: &str = "e9b8e77253a3fb88ad473a107b201143a8002ed17975c9da3c55c677e59ff7de";
 const JOIN: &str = "b4baed718adaec96b3344f867b57e544f51b92098e15b0d15fbf5e314ac0ad06";
+const GUARD_DISPATCH: &str = "557e374a4116e4ea642faab3c1331f35a464d8e485bd735aaa5701b08bcf66b0";
+const GUARD_REWRITE: &str = "b87a1e99ce4336b67880c8366f529f220cc03775eec60615f076523aff0448af";
+// Reproduce with tests/bootstrap_projector_reference.py.
+const GUARD_DISPATCH_HASH: &str = "3655a41e0e37204b4c532be668ec23b7575023c548fe4fecf8ad82a703143885";
+const COMMAND_DISPATCH: &str = "217293a4911d3d5bcfe8c4a41fb16c094b2bee96d389962f8b321f7a29d733ac";
 
 fn vector_argument(arg: &Expr) -> Result<&Expr> {
     let Expr::Reference(reference) = arg else {
@@ -160,7 +165,6 @@ fn compare_projector(
     file: &syn::File,
 ) -> Result<(String, String)> {
     use super::bootstrap_lengths::LENGTH_FIELD;
-    const DISPATCH: &str = "217293a4911d3d5bcfe8c4a41fb16c094b2bee96d389962f8b321f7a29d733ac";
     let required = [
         (LENGTH_FIELD, 2),
         ("d5f79482a5e0eacb22931e917090eef116215f2824d4f10325e92df0a180bd26", 1),
@@ -176,7 +180,7 @@ fn compare_projector(
         "(input: ByteSlice, implementation: ByteSlice, contract: ByteSlice, signature: ByteSlice, source_mode: U8, links: ByteSlice) -> ByteVec",
         1, required.len() + 2,
     )?;
-    if !bootstrap_path::direct(bootstrap, DISPATCH, PROJECTOR)
+    if !bootstrap_path::direct(bootstrap, COMMAND_DISPATCH, PROJECTOR)
         || required.iter().any(|(callee, _)| !bootstrap_path::direct(bootstrap, PROJECTOR, callee))
     {
         return Err(validation("missing original projector call edge"));
@@ -201,6 +205,85 @@ fn compare_projector(
     let old = historical_body(item, &required)?.into_token_stream().to_string();
     let source = row["canonical_body"].as_str().ok_or_else(|| validation("missing historical projector source"))?;
     Ok((project(&old)?, project(source)?))
+}
+
+/// Compare the complete archived guard dispatcher and its source rewriter.
+fn compare_guard_components(
+    package: &Package, bootstrap: &Bootstrap, file: &syn::File,
+) -> Result<BTreeMap<String, (String, String)>> {
+    use llmlang_spg::canonical_ast::guard_projector::{DISPATCH_SIGNATURE, REWRITE_SIGNATURE};
+    use super::bootstrap_lengths::LENGTH_FIELD;
+
+    bootstrap_path::check_private(package, bootstrap, OWNER, GUARD_DISPATCH, DISPATCH_SIGNATURE, 1, 3)?;
+    bootstrap_path::check_private(package, bootstrap, OWNER, GUARD_REWRITE, REWRITE_SIGNATURE, 1, 2)?;
+    if !bootstrap_path::direct(bootstrap, COMMAND_DISPATCH, GUARD_DISPATCH)
+        || !bootstrap_path::direct(bootstrap, GUARD_DISPATCH, LENGTH_FIELD)
+        || !bootstrap_path::direct(bootstrap, GUARD_DISPATCH, GUARD_REWRITE)
+    {
+        return Err(validation("missing archived guard-projector call edge"));
+    }
+
+    let [dispatch, rewrite] = [GUARD_DISPATCH, GUARD_REWRITE].map(native::source_symbol);
+    let dispatch_head: syn::Signature = parse_quote! {
+        fn #dispatch(input: &[u8], implementation: &[u8], contract: &[u8],
+            signature: &[u8], links: &[u8]) -> Vec<u8>
+    };
+    let rewrite_head: syn::Signature = parse_quote! {
+        fn #rewrite(input: &[u8], source_signature: &[u8], implementation: &[u8],
+            signature: &[u8], links: &[u8]) -> Vec<u8>
+    };
+    let dispatch = emitted(file, dispatch)?;
+    let rewrite = emitted(file, rewrite)?;
+    for (item, expected) in [(dispatch, dispatch_head), (rewrite, rewrite_head)] {
+        if item.sig.to_token_stream().to_string() != expected.to_token_stream().to_string() {
+            return Err(validation("changed emitted guard component signature"));
+        }
+    }
+
+    let imports = super::bootstrap_calls::byte_vectors(package)?;
+    let clone = bootstrap_path::requirement(bootstrap, GUARD_DISPATCH, TO_VEC, "stdlib.to_vec",
+        "<T>(value: CloneSequence<T>) -> Vector<T>")?;
+    let (rewrite_clone, append) = bootstrap_path::byte_vectors(bootstrap, GUARD_REWRITE)?.into_requirements();
+    if clone != imports["stdlib.to_vec"] || rewrite_clone != clone || append != imports["stdlib.extend_from_slice"] {
+        return Err(validation("changed archived guard-projector vector requirements"));
+    }
+
+    let original = |id| package.tables["functions"][id]["canonical_body"].as_str()
+        .ok_or_else(|| validation("missing archived guard component source"));
+    let dispatch_sig = package.function_signature(&package.tables["functions"][GUARD_DISPATCH]).map_err(validation)?;
+    let rewrite_sig = package.function_signature(&package.tables["functions"][GUARD_REWRITE]).map_err(validation)?;
+    let dispatch_hash = |source: &str| -> Result<String> {
+        let (text, body) = NamedFunctionText::from_bootstrap_dispatch(translate(source).0, &dispatch_sig, clone.clone())
+            .map_err(validation)?;
+        let calls = text.guard_dispatch_calls().map_err(validation)?
+            .ok_or_else(|| validation("missing archived guard dispatcher call keys"))?;
+        for (call, expected) in calls.iter().zip([LENGTH_FIELD, GUARD_REWRITE]) {
+            if call.impl_hash != expected || call.required_contract_hash != CONTRACT {
+                return Err(validation("changed archived guard dispatcher call keys"));
+            }
+        }
+        body.body.body_hash().map_err(validation)
+    };
+    let rewrite_hash = |source: &str| -> Result<String> {
+        let (text, body) = NamedFunctionText::from_bootstrap_emitter(
+            translate(source).0, &rewrite_sig, rewrite_clone.clone(), append.clone(),
+        ).map_err(validation)?;
+        if text.guard_rewrite().map_err(validation)?.is_none() {
+            return Err(validation("missing archived guard rewrite"));
+        }
+        body.body.body_hash().map_err(validation)
+    };
+    let old_dispatch = historical_body(dispatch, &[(LENGTH_FIELD, 2), (GUARD_REWRITE, 5)])?;
+    let old_dispatch_hash = dispatch_hash(&old_dispatch.into_token_stream().to_string())?;
+    if old_dispatch_hash != GUARD_DISPATCH_HASH {
+        return Err(validation(format!("changed independent guard dispatcher hash: {old_dispatch_hash}")));
+    }
+    let old_rewrite = historical_body(rewrite, &[])?;
+    Ok(BTreeMap::from([
+        (GUARD_DISPATCH.into(), (old_dispatch_hash, dispatch_hash(original(GUARD_DISPATCH)?)?)),
+        (GUARD_REWRITE.into(), (rewrite_hash(&old_rewrite.into_token_stream().to_string())?,
+            rewrite_hash(original(GUARD_REWRITE)?)?)),
+    ]))
 }
 
 pub(super) fn compare(
@@ -283,6 +366,7 @@ pub(super) fn compare(
         })
         .collect::<Result<_>>()?;
     pairs.insert(PROJECTOR.into(), compare_projector(package, bootstrap, file)?);
+    pairs.extend(compare_guard_components(package, bootstrap, file)?);
     Ok(pairs)
 }
 
@@ -316,5 +400,39 @@ fn projector_comparison_keeps_the_branch_modes_and_emitted_pin_arity() -> Result
     let missing_count: ExprCall = parse_quote!(#callee(input));
     assert!(inverse.source_call(&valid)?.is_some());
     assert!(inverse.source_call(&missing_count).is_err());
+    Ok(())
+}
+
+/// Reject changed dependencies and altered scanner limits in the native guard dispatcher.
+#[test]
+fn archived_guard_components_preserve_frame_scan_and_rewrite_windows() -> Result<()> {
+    use super::{framing_projection, native_projection::PACKAGES, Server};
+
+    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(OWNER))?.0.package();
+    let bootstrap = framing_projection::lower_entry(OWNER, &package)?;
+    let file = syn::parse_file(&bootstrap.output.source).map_err(validation)?;
+    let pairs = compare_guard_components(&package, &bootstrap, &file)?;
+    assert_eq!(pairs.len(), 2);
+    for (id, (expected, actual)) in &pairs {
+        assert_eq!(expected, actual, "{id}");
+    }
+    for (id, before, after) in [
+        (GUARD_DISPATCH, "field < 8", "field < 7"),
+        (GUARD_DISPATCH, GUARD_REWRITE, OFFSET_EMITTER),
+        (GUARD_REWRITE, "first = 1634", "first = 1635"),
+        (GUARD_REWRITE, "slot < 6", "slot < 5"),
+    ] {
+        let original = emitted(&file, native::source_symbol(id))?.to_token_stream().to_string();
+        let changed = original.replace(before, after);
+        assert_ne!(changed, original);
+        let mut mutated = file.clone();
+        let replacement = syn::parse_str::<syn::ItemFn>(&changed).map_err(validation)?;
+        for item in &mut mutated.items {
+            if matches!(item, syn::Item::Fn(function) if function.sig.ident == replacement.sig.ident) {
+                *item = syn::Item::Fn(replacement.clone());
+            }
+        }
+        assert!(compare_guard_components(&package, &bootstrap, &mutated).is_err(), "{before}");
+    }
     Ok(())
 }
