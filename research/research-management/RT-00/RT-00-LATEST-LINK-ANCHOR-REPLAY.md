@@ -23,6 +23,10 @@ The diagram follows the baseline and repaired scans. Both cover 1,391 research d
 
 The repaired scan accepts 11,218 occurrences and leaves exactly 82 errors, all with the same third-party snapshot origins and target fragments as before the repair. Lychee still returns exit 2 because of those occurrences. Their upstream file identities and the one renderer-specific fragment uncertainty are recorded in the [pinned route audit](RT-00-PINNED-SNAPSHOT-ROUTES-2026-11-25.md). The reference edits preserve the research dispositions and navigate to the current headings. The offline scan cannot establish the contents of external targets or correctness of the material claims a working link supports.
 
+## T26 checkpoint
+
+The [T26 checkpoint](LATEST-LINK-ANCHORS-01/continuation-d300c328.json) rechecks 1,415 research documents, `PLAN.md` and `RESEARCH.md` at `d300c328111035aa5fe2d20d53e2cb323e1a0e35`. The scan accepts 11,451 of 14,223 occurrences and excludes 2,690 under offline mode. Its 82 errors exactly match the retained third-party snapshot occurrences, including their source positions and targets. It finds zero first-party errors. This pass uses the same path and fragment lookup shown above and compares the new output against the earlier repaired receipt. Both historical and new receipts replay under hash seed 91, and the new checkpoint also matches hash seed 37.
+
 ## Reproduction
 
 Use CPython 3.12.14, Git 2.56.1 and the Linux x86-64 GNU release of Lychee 0.24.2. The [runner](LATEST-LINK-ANCHORS-01/check.py) checks both exact scans and the presence of the repaired links in the working tree. The [receipt](LATEST-LINK-ANCHORS-01/evidence.json) preserves the executable digest, counts and every unresolved occurrence. Runs with hash seeds 37 and 91 produce the same receipt. The diagram was checked against the two-pass procedure. Hosted rendering was not exercised.
@@ -32,4 +36,12 @@ fixture=research/research-management/RT-00/LATEST-LINK-ANCHORS-01
 out=$(mktemp)
 PYTHONHASHSEED=91 python3 -B "$fixture/check.py" "$LYCHEE" > "$out"
 cmp "$fixture/evidence.json" "$out"
+```
+
+```sh
+fixture=research/research-management/RT-00/LATEST-LINK-ANCHORS-01
+out=$(mktemp)
+pin=d300c328111035aa5fe2d20d53e2cb323e1a0e35
+PYTHONHASHSEED=91 python3 -B "$fixture/check.py" "$LYCHEE" --checkpoint "$pin" > "$out"
+cmp "$fixture/continuation-d300c328.json" "$out"
 ```

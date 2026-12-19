@@ -23,9 +23,9 @@ FIXES = {
 SCALARS = ("total", "unique", "successful", "errors", "excludes", "unknown", "unsupported", "timeouts")
 
 
-def exact_tree(destination):
+def exact_tree(destination, pin=PIN):
     """Extract the pinned evidence and its actual link targets outside the working tree."""
-    args = ["git", "-C", ROOT, "archive", "--format=tar", PIN]
+    args = ["git", "-C", ROOT, "archive", "--format=tar", pin]
     with subprocess.Popen(args, stdout=subprocess.PIPE) as archive:
         with tarfile.open(fileobj=archive.stdout, mode="r|") as files:
             files.extractall(destination, filter="data")
@@ -54,13 +54,35 @@ def scan(lychee, root, output):
     return {"counts": {key: report[key] for key in SCALARS}, "exit": result.returncode, "errors": errors}
 
 
+def checkpoint(lychee, version, pin):
+    """Validate that a later tree preserves the same third-party failures and has no authored errors."""
+    stored = json.loads((HERE / "evidence.json").read_bytes())
+    with TemporaryDirectory(prefix="llmlang-link-checkpoint-") as directory:
+        work = Path(directory)
+        checkout = work / "tree"
+        checkout.mkdir()
+        exact_tree(checkout, pin)
+        observed = scan(lychee, checkout, work / "scan.json")
+        documents = sum(path.is_file() and path.suffix in {".md", ".mdx"} for path in (checkout / "research").rglob("*"))
+    assert observed["errors"] == stored["retained_snapshot_errors"]
+    return {"pin": pin, "lychee": version, "binary_sha256": sha256(lychee.read_bytes()).hexdigest(),
+            "research_documents": documents, "root_documents": ["PLAN.md", "RESEARCH.md"], "counts": observed["counts"],
+            "exit": observed["exit"], "first_party_errors": 0,
+            "retained_snapshot_errors": observed["errors"]}
+
+
 def main():
     """Check exact published sources and attribute every unresolved occurrence to its retained origin."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("lychee", type=lambda path: Path(path).resolve(strict=True))
+    parser.add_argument("--checkpoint")
     args = parser.parse_args()
     version = subprocess.check_output([args.lychee, "--version"], text=True).strip()
     assert version == "lychee 0.24.2"
+    if args.checkpoint:
+        pin = subprocess.check_output(["git", "-C", ROOT, "rev-parse", "--verify", f"{args.checkpoint}^{{commit}}"], text=True).strip()
+        print(json.dumps(checkpoint(args.lychee, version, pin), indent=2, sort_keys=True))
+        return
     with TemporaryDirectory(prefix="llmlang-link-anchors-") as directory:
         work = Path(directory)
         checkout = work / "baseline"
