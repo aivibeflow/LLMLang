@@ -4626,12 +4626,33 @@ LP64 UAPI headers for syscall numbers 4 and 5 and for `struct stat`:
 The same probe compares the mode written by both metadata calls with
 the Rust standard library's metadata result. Guard words bracket the
 18-word buffer. The observed ENOENT and EBADF cases leave it unchanged.
-The header comparison and the host observations establish a baseline
-for the migration.
-The reviewed `openat` assumption does not cover the metadata writes or
-field layout of `stat` and `fstat`. Those calls need their own scoped
-evidence. The owned C-string dependency has the named comparison and
-scoped publication path below.
+After a symlink changes from the regular file to a directory, `stat`
+reports the directory, while `fstat` on the held descriptor still reports
+the regular file.
+
+At the Linux revision recorded in the archived syscall rules,
+`newstat` resolves a NUL-terminated pathname and follows its final
+symlink. `newfstat` looks up the supplied U32 descriptor. A successful
+lookup leads to the same `cp_new_stat` routine. It copies the native
+`struct stat` to the writable output and returns zero on a complete
+copy. The callers must keep the borrowed input and the 144-byte aligned
+exclusive output valid for the call. A failed copy can report EFAULT.
+The caller must disregard the output on error, including a possible
+partial copy. These facts come from the pinned source and the scoped
+host checks. [Path lookup](https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/linux/fs.h#L3356-L3362)
+· [Descriptor lookup](https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/fs/stat.c#L212-L233)
+· [Copy and syscall returns](https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/fs/stat.c#L435-L520)
+· [x86 UAPI layout](https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/include/uapi/asm/stat.h#L81-L112)
+
+The `stdlib.io.open` fallback calls `stat` after ENXIO and only reads the
+type mask when the status is zero. It classifies the result of that
+subsequent lookup. It calls `fstat` using the acquired descriptor and
+reads the same mask after ruling out a negative status. This requires
+the zero-only success contract. Rejection after acquisition leaves the
+owned descriptor to cleanup. Current publication still needs both
+metadata premises tied to the active builtin implementation and
+exclusive buffer shape. The owned C-string dependency has the named
+comparison and scoped publication path below.
 The `stdlib.io.open` BodyHash comparison and unified publication remain
 open.
 

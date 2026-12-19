@@ -181,7 +181,7 @@ fn archived_linux_open_preserves_path_errors_and_closes_rejected_owners() -> Res
     let fstat = format_ident!("llmlang_syscall_fstat__{}", SYSCALL_EDGES[2].1);
     let driver = quote! {
         use archived::{#open, #options, #access, #creation, #error};
-        use std::{fs, os::{fd::AsRawFd, unix::fs::{FileTypeExt, MetadataExt}}};
+        use std::{fs, os::{fd::AsRawFd, unix::fs::{symlink, FileTypeExt, MetadataExt}}};
 
         extern "C" { fn fcntl(fd: i32, command: i32, ...) -> i32; }
 
@@ -191,12 +191,13 @@ fn archived_linux_open_preserves_path_errors_and_closes_rejected_owners() -> Res
             const MODE_WORD: usize = #STAT_MODE_WORD;
             let mut by_path = [CANARY; WORDS + 2];
             let mut by_descriptor = [CANARY; WORDS + 2];
+            symlink("regular", "lookup").unwrap();
             let file = fs::File::open("regular").unwrap();
             let expected_mode = file.metadata().unwrap().mode();
             // Bracket the aligned metadata buffer with a guard word on each side.
             let path_buffer = by_path[1..=WORDS].as_mut_ptr() as usize;
             let descriptor_buffer = by_descriptor[1..=WORDS].as_mut_ptr() as usize;
-            assert_eq!(unsafe { archived::#stat(c"regular".as_ptr() as usize, path_buffer) }, 0);
+            assert_eq!(unsafe { archived::#stat(c"lookup".as_ptr() as usize, path_buffer) }, 0);
             assert_eq!(unsafe { archived::#fstat(file.as_raw_fd() as usize, descriptor_buffer) }, 0);
             for words in [by_path, by_descriptor] {
                 assert_eq!((words[0], words[WORDS + 1]), (CANARY, CANARY));
@@ -208,6 +209,16 @@ fn archived_linux_open_preserves_path_errors_and_closes_rejected_owners() -> Res
             assert_eq!(rejected, [CANARY; WORDS + 2]);
             assert_eq!(unsafe { archived::#fstat(usize::MAX, buffer) }, -9);
             assert_eq!(rejected, [CANARY; WORDS + 2]);
+
+            fs::remove_file("lookup").unwrap();
+            symlink("directory", "lookup").unwrap();
+            let directory_mode = fs::metadata("directory").unwrap().mode();
+            assert_ne!(expected_mode & 0o170000, directory_mode & 0o170000);
+            assert_eq!(unsafe { archived::#stat(c"lookup".as_ptr() as usize, buffer) }, 0);
+            assert_eq!(rejected[1 + MODE_WORD] as u32, directory_mode);
+            assert_eq!(unsafe { archived::#fstat(file.as_raw_fd() as usize, buffer) }, 0);
+            assert_eq!(rejected[1 + MODE_WORD] as u32, expected_mode);
+            assert_eq!((rejected[0], rejected[WORDS + 1]), (CANARY, CANARY));
         }
 
         fn main() {
