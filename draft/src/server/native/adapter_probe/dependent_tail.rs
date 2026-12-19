@@ -87,8 +87,9 @@ pub(super) fn comparison(
     };
     let lower = |bindings: &CallBindings, target| super::super::dependent_tail::lower(&package, &row, bindings, target);
     let projection = super::super::dependent_tail::resolve(&package, &row, &bindings, LINUX_X86_64)?;
-    use dependent_call::{BooleanOperand, BranchCondition, ExtentAccess};
+    use dependent_call::{extent, reachability::{Assignment, Witness}, BooleanOperand, BranchCondition, ExtentAccess, SiteEvidence, SiteScope};
     assert_eq!(projection.sites.len(), 2);
+    let entry = extent::entry_loans(&projection.signature).map_err(validation)?;
     for (ordinal, (arguments, requires)) in [
         ([4, 0, 2], ExtentAccess::ExclusiveWritableRange),
         ([4, 1, 2], ExtentAccess::InitializedReadableRange),
@@ -106,6 +107,27 @@ pub(super) fn comparison(
         assert_eq!((extent.callee_parameter, extent.callee_extent_parameter), (1, 2));
         assert_eq!((extent.buffer_parameter, extent.extent_parameter, extent.requires),
             (arguments[1], arguments[2], requires));
+        let scope = SiteScope {
+            caller_package: "dependent_tail_probe",
+            body_hash: &caller.body_hash,
+            function_signature_hash: &caller.function_signature_hash,
+            provided_contract_hash: &caller.provided_contract_hash,
+            arch: LINUX_X86_64.0,
+            os: LINUX_X86_64.1,
+            call_site: ordinal,
+        };
+        let evidence = SiteEvidence::construct(scope, &entry, &resolved.site).map_err(validation)?;
+        evidence.check(scope, &entry, &resolved.site).map_err(validation)?;
+        assert_eq!(evidence.path.witness, Witness::SatisfyingAssignment {
+            assignments: vec![Assignment { parameter: 3, value: ordinal == 0 }],
+        });
+        assert_eq!(evidence.extents[0].entry_loan_index, ordinal);
+        let other_scope = SiteScope { call_site: 1 - ordinal, ..scope };
+        assert!(evidence.check(other_scope, &entry, &resolved.site).is_err());
+        assert!(evidence.check(scope, &entry, &projection.sites[1 - ordinal].site).is_err());
+        let mut incomplete = evidence;
+        incomplete.extents.clear();
+        assert!(incomplete.check(scope, &entry, &resolved.site).is_err());
     }
     let (tail, resolved) = lower(&bindings, LINUX_X86_64)?;
     assert_eq!(resolved.iter().map(|edge| &edge.callee_impl_hash).collect::<BTreeSet<_>>(),

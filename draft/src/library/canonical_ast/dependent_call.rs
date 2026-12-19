@@ -81,6 +81,34 @@ pub struct CallSite {
     pub extent_obligations: Vec<ExtentObligation>,
 }
 
+/// Call-entry evidence for this branch and its unchanged input loans.
+/// The typed entry capabilities and separation remain premises.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct SiteEvidence {
+    pub path: reachability::Evidence,
+    pub extents: Vec<extent::Evidence>,
+    pub separation: extent::SeparationEvidence,
+}
+
+impl SiteEvidence {
+    /// Construct evidence from a typed occurrence and its caller entry loans.
+    pub fn construct(scope: SiteScope<'_>, entry: &[extent::EntryLoan], site: &CallSite) -> Result<Self> {
+        let path = reachability::construct(scope, &site.path_conditions)?;
+        let extents = (0..site.extent_obligations.len()).map(|extent_index| {
+            extent::construct(&extent::Query { scope, entry_loans: entry, site, extent_index })
+        }).collect::<Result<Vec<_>>>()?;
+        let separation = extent::construct_separation(scope, entry, site, &extents)?;
+        Ok(Self { path, extents, separation })
+    }
+
+    /// Replay guard, extent and separation evidence against the supplied occurrence.
+    pub fn check(&self, scope: SiteScope<'_>, entry: &[extent::EntryLoan], site: &CallSite) -> Result<()> {
+        reachability::check(scope, &site.path_conditions, &self.path)?;
+        extent::check_separation(scope, entry, site, &self.extents, &self.separation)
+    }
+}
+
 /// Substitute checked caller operands into a resolved callee loan.
 pub fn extent_obligation(loan: DependentByteBuffer, arguments: &[usize]) -> Result<ExtentObligation> {
     let slot = |id| arguments.get(id).copied().ok_or_else(|| invalid("missing dependent operand"));

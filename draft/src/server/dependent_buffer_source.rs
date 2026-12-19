@@ -8,7 +8,7 @@ use super::{
 use llmlang_spg::{
     canonical_ast::{
         decode_body, encode_body,
-        dependent_call::{self, BooleanOperand, BranchCondition, CallSite, ExtentAccess, ExtentObligation, SiteScope},
+        dependent_call::{self, BooleanOperand, BranchCondition, CallSite, ExtentAccess, ExtentObligation, SiteEvidence, SiteScope},
         dependent_call::{extent, reachability},
         AstEnvelope, BodyType, Expression, PackageCall, PackageCallSignature,
         ScalarBody, Statement, AST_ENCODING_VERSION,
@@ -99,15 +99,9 @@ pub(super) fn project_forwarding<'a>(
                     os: origin.os,
                     call_site,
                 };
-                let evidence = reachability::construct(scope, &site.path_conditions)?;
-                reachability::check(scope, &site.path_conditions, &evidence)?;
-                let extents = (0..site.extent_obligations.len()).map(|extent_index| {
-                    let query = extent::Query { scope, entry_loans: &entry_loans, site, extent_index };
-                    extent::construct(&query)
-                }).collect::<llmlang_spg::Result<Vec<_>>>()?;
-                let separation = extent::construct_separation(scope, &entry_loans, site, &extents)?;
-                extent::check_separation(scope, &entry_loans, site, &extents, &separation)?;
-                Ok((evidence, (extents, separation)))
+                let evidence = SiteEvidence::construct(scope, &entry_loans, site)?;
+                evidence.check(scope, &entry_loans, site)?;
+                Ok((evidence.path, (evidence.extents, evidence.separation)))
             }).collect::<llmlang_spg::Result<Vec<_>>>().map_err(validation)?;
             let (path_checks, memory_checks): (Vec<_>, Vec<_>) = checks.into_iter().unzip();
             let (extent_checks, separation_checks) = memory_checks.into_iter().unzip();

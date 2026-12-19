@@ -3382,6 +3382,13 @@ positions and refuses a provider row with a stale BodyHash before
 emitting it. The publication and verification gates still require
 admitted providers and proof evidence.
 
+The resolved comparison also replays the same call-entry evidence as
+the authoring diagnostic. Independent expected values choose the Boolean
+parameter and entry loan for each arm. Replay rejects a changed ordinal,
+the opposite branch and missing extent evidence. This checks conditional
+path and entry-loan correspondence on the resolved comparison rows.
+Memory validity and provider conformance remain premises.
+
 The remaining steps include deriving the same call sites from the resolved
 SPG in the typed Verification IR, borrow lifetimes and extent evidence,
 verified outcome and frame composition, native lowering, and cold
