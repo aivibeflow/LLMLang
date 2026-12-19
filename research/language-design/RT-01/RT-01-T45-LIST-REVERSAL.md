@@ -25,6 +25,8 @@ The runner exercises all 1,957 permutations of every subset of six distinct IDs 
 
 The forward-only control passes every forward walk. It fails the reverse walk on all 3,900 multi-node cases per optimization. Including empty and singleton cases distinguishes expected no-change behavior from the multi-node negative control. The ordered observations are from a source-instrumented variant with a separate monitor buffer. They do not assert an instruction-level trace of the uninstrumented binary or a concurrency experiment.
 
+The [organizer-control replay](RT-01-T45-ORGANIZER-CONTROLS.md) checks the ten public cases, including an observed inconsistent intermediate link pair and native identity and premature-stop controls.
+
 ## Reproduce
 
 Use Linux x86-64, CPython 3.12.14, Lean 4.36.0 and Toolchain revision `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1` with the [pinned verifier environment](RT-01-T05-T06-PROVIDER-REPLAY.md#reproduce). The [candidate](T45-LIST-REVERSAL-01/reverse.llmlang), [runner](T45-LIST-REVERSAL-01/run.py) and [receipt](T45-LIST-REVERSAL-01/evidence.json) retain tool and subject identities, proof axioms, representative records and ordered observation digests. Lean reports only `propext`, `Classical.choice` and `Quot.sound` where needed. Counts are exhaustive for the declared finite domain.
