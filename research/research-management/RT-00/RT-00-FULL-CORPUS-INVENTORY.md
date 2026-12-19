@@ -2,6 +2,16 @@
 
 [PLAN §0.1](../../../PLAN.md#01-reconcile-the-research-corpus) requires a reproducible inventory of the corpus. The [earlier streamed checkpoint](RT-00-STREAMED-INVENTORY-CHECKPOINT.md) verified two pinned trees and saved their delta and navigation results. This follow-up materializes every tracked research path at `a8e39b3b93aea8b4dde7aded2c316946b741ad01` as a direct input for corpus analysis. It compares each exact identity with the [historical role inventory](../RESEARCH-CORPUS-INVENTORY-2026-11-20.json) so the older classification can be located without losing the archived source state.
 
+## Completion criteria and evidence
+
+**Study ID:** `FULL-CORPUS-INVENTORY-01`
+
+| Criterion | Falsifying outcome | Result and exact evidence | Remaining scope |
+| --- | --- | --- | --- |
+| I-01 · Rebuild every tracked research row at the named tree | An absent path or unreadable object changes the rebuilt roster. | All 5,928 paths are reproduced and all 5,907 unique blobs pass independent frame and payload checks in the [receipt](FULL-CORPUS-INVENTORY-01/evidence.json). | Regenerate for any later pinned tree. |
+| I-02 · Track the archived manifest's identity applicability | Historical counts fail reconciliation with the full tree. | Every historical row still has a tracked path, and 93 of 953 differ in blob or size. | Review current semantic roles separately for changed and unlisted rows. |
+| I-03 · Detect invalid roster exports | A modified or incomplete row is accepted. | Recompressed extra, missing and stale-metadata controls are refused. | The roster does not check navigation, translations or claims. |
+
 ## Inventory model and checks
 
 The unit is one tracked regular file under `research/`. The runner reads the Git tree, then streams each unique blob once. It checks the exact Git object frame and size and computes a separate SHA-256 of the payload. The export has one sorted row per path, including Git mode, blob ID, size in bytes, payload digest and the applicability of the old row's byte identity. Paths that share a blob remain separate rows. The historical manifest's own file is counted separately because it does not classify itself. A changed row means that the archived blob or size no longer agrees. A same row says only that the bytes are still identical.

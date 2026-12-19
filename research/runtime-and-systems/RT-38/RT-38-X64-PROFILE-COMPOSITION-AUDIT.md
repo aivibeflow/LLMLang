@@ -2,6 +2,15 @@
 
 [X64-M7](RT-38-SEL4-X64-END-TO-END.md#4-staged-research-and-exit-criteria) requires a common subject and an explicit composition argument for the combined SMP, virtualization and DMA profile. The proposed [ADR-084](../../../draft/adr/084-sel4-x64-end-to-end-verification.md) treats exact artifact identity, replay, machine semantics, policy and assumptions as separate requirements. This audit asks which current receipts share an exact subject, which attach to a different phase or profile, and whether the existing VT-x/VT-d configuration can actually realize a two-core request with the same scheduler domains.
 
+## Completion criteria and evidence
+
+**Study ID:** `X64-PROFILE-COMPOSITION-AUDIT-01`
+
+| Criterion | Falsifying outcome | Result and exact evidence | Remaining scope |
+| --- | --- | --- | --- |
+| M7-A · Reconcile each proposed evidence link with its pinned subject | A reused digest differs or an out-of-scope transfer is accepted. | The [independent comparison](X64-PROFILE-COMPOSITION-AUDIT-01/evidence.json) checks 58 links and refuses all nine scope mutations. | Check executable startup, physical observations and security policy on the realized combined target. |
+| M7-B · Measure topology selection with virtualization requests held fixed | Realized core, domain or feature values disagree between cache and generated output. | Five CMake settings agree with generated JSON and header. At 16 domains the two-core request realizes one core, while the one-domain request realizes two. | Bind a newly built and loaded ELF to a qualifying proof profile before composing evidence. |
+
 ## Cross-artifact method
 
 At LLMLang checkpoint `6d6e606ba6760c435a40229f0ab42b470db39d92`, the checker independently resolves 58 declared digest links across 30 pinned inputs. It checks the l4v revision, seL4 source, generated theory configuration, kernel ELF, media, selected execution states and invocation numbers through the recorded relationship relevant to each observation. The earlier [PC99 relationship audit](../../research-management/RT-00/RT-00-PC99-REPORT-RELATIONSHIPS.md) already establishes compact versus padded probe identities. This study uses those boundaries and adds later loader, INVPCID, dispatch, SMP model and virtualization evidence to the profile comparison. The two original build profiles remain distinct throughout the replay.

@@ -2,6 +2,16 @@
 
 [VCG-10](../../../PLAN.md#27-native-verification-ir-and-certified-vcg) keeps the existing verification coverage and admission policy in force until a separately reviewed native route can pass clean required CI. The [public clean CI audit](RT-33-VCG-CLEAN-CI-ACCEPTANCE.md) identified eight jobs that successfully installed .NET and Boogie on both selected hosted runs. This matrix follows the exact command selection of those jobs. Its purpose is to tell which previously observed checks match a maintained entry point, and where a separate native replay or production implementation remains necessary.
 
+## Completion criteria and evidence
+
+**Study ID:** `VCG-MANAGED-CI-COVERAGE-01`
+
+| Criterion | Falsifying outcome | Result and exact evidence | Remaining scope |
+| --- | --- | --- | --- |
+| CI-01 · Recover the exact maintained selections of all eight observed jobs | A workflow expression or observed hosted job has no matching selection. | The [receipt](VCG-MANAGED-CI-COVERAGE-01/evidence.json) matches the hosted names and expands the pinned entry points into 158 scenario and 21 literal MCP callsites. | Qualify each maintained subject under the unchanged required policy. |
+| CI-02 · Distinguish adjacent ABI fixtures under controlled tool discovery | Source or first solver input changes across the compared layout-scalar route, making its outcome incomparable. | The dependent-record fixture passes without managed discovery. Exact layout-scalar input produces `ERROR` without Boogie and verifies with it. Independent C and Rust probes agree on eight bytes. | Supply matching native proof for the layout-scalar claim and rerun its positive and refusal cases. |
+| CI-03 · Qualify equivalent clean required CI | One mandatory job lacks a clean run or equivalent evidence. | Open. The matrix retains the uncovered test and build surfaces. | Complete and independently review the normal build, install, verification, publication and migration lanes without the managed dependency. |
+
 ## Selection and evidence levels
 
 The audit reads workflow and test inputs at main revision `6cde2554e638bd9cd9027eb991c2488b218580ee`. It matches each expanded job to the actual hosted job names from runs [49629777508](https://github.com/aivibeflow/LLMLang/actions/runs/49629777508) and [50543767009](https://github.com/aivibeflow/LLMLang/actions/runs/50543767009). For the five server groups it reads the workflow's matrix argument and mechanically resolves the maintained `SUITE_GROUPS` map. For the Linux package step it evaluates literal `suite` branches for `packages` and retains other branch and loop conditions. The ledger records 158 selected scenario callsites and 21 literal MCP callsites across those six Python dispatches, with module, definition line and exact source digest for each scenario. Loops may visit a callsite more than once, branches may skip a callsite, and helpers contain checks beyond the listed callsites.
