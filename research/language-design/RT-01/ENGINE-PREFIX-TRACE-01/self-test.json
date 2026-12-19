@@ -1,0 +1,11 @@
+{
+  "status": "scripted transport only",
+  "paired_cases": 8,
+  "response_text_events_per_request": 2,
+  "missing_cold_count_preserved": true,
+  "synthetic_warm_cached_tokens": 192,
+  "request_sha256": [
+    "2bc677259f87644bd0bf617ec086a8d76f5ccbb3bd6e12e73067d82a5246f90c",
+    "b714c465fd62cbcad026cb8b8c2f4481a8301f7023182c19ee364e1038d43a45"
+  ]
+}
