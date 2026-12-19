@@ -43,6 +43,8 @@ The [continuation receipt](PLAN-CONTINUATION-01/evidence.json) verifies that the
 | §7.5 | All 69 released task briefs pass public shape checks. T05–T06 compares two native consumers and three replacement candidates. T33 now tests cleanup acknowledgment and sticky flags separately on the shipped local executor. [Public assignment roster](../../language-design/RT-01/RT-01-PUBLIC-ASSIGNMENT-PREFLIGHT.md) · [Pricing replacement](../../language-design/RT-01/RT-01-T05-T06-PROVIDER-REPLAY.md) · [T33 projection](../../language-design/RT-01/RT-01-T33-RUNTIME-CANCELLATION-PROJECTION.md) |
 | §7.8–7.9 | Two exact tokenizer vocabularies measure 73 public packets and 16 pinned context views under three reversible renderings. Input counts, context sufficiency and live model outcomes have distinct evidence. The latest production comparison identifies the scalar source-form contribution to exact implementation identity. [Production profiles](../../language-design/RT-31/RT-31-PRODUCTION-SCALAR-PROFILES.md) [Tokenization](../../language-design/RT-31/RT-31-CONTEXT-TOKENIZATION.md) |
 
+The [T18 checkpoint](PLAN-CONTINUATION-01/continuation-fffd7d7c.json) checks all 79 rows and 164 exact local targets at `fffd7d7cdde8715a892b42114c94769dc16e70f0`. It keeps the same 67 checked and 12 open scopes. The added public order and settlement studies from [T07](../../language-design/RT-01/RT-01-T07-NATIVE-STOCK-LEDGER.md) through [T18](../../language-design/RT-01/RT-01-T18-CURRENCY-SETTLEMENT.md) expand public qualification. The [T14–T17 audit](../RT-00/RT-00-PUBLIC-POLICY-CLAIM-AUDIT.md) independently reconciles four bounded claims, and [T16](../../language-design/RT-01/RT-01-T16-PARTIAL-REFUND.md) adds exact native and production correspondence for the scalar refund decision. The published scripts, fixtures and reports remain development evidence for the live and sealed studies.
+
 The [current readiness probe](EXTERNAL-EXECUTION-READINESS-01/run.py) makes unauthenticated HEAD requests to public model metadata endpoints and checks only declared local capabilities. The [host receipt](EXTERNAL-EXECUTION-READINESS-01/evidence.json) records proxy tunnel refusal at the Hugging Face and official Ollama endpoints, while an npm control succeeds. No CUDA, ROCm or render devices are visible. A Landlock version query returns ENOSYS, which describes the visible syscall interface. A nested bubblewrap launch cannot set up its UID map on this host. The [descriptor-based worker experiment](../../security/RT-16/RT-16-WORKER-ISOLATION-2026-11-25.md) remains a bounded native isolation control for a different launch interface. These checks leave the approved model path and isolated evaluator required for scored trials unresolved.
 
 ~~~mermaid
@@ -77,4 +79,14 @@ fixture=research/research-management/planning-and-synthesis/PLAN-CONTINUATION-01
 out=$(mktemp)
 PYTHONHASHSEED=91 python3 -B "$fixture/check.py" > "$out"
 cmp "$fixture/evidence.json" "$out"
+```
+
+The same checker accepts a pinned commit for the new checkpoint. It verifies that the roster and open scopes agree before recording exact targets. Hash seeds 37 and 91 reproduce the new receipt, and the default invocation continues to reproduce the prior receipt.
+
+```sh
+fixture=research/research-management/planning-and-synthesis/PLAN-CONTINUATION-01
+out=$(mktemp)
+pin=fffd7d7cdde8715a892b42114c94769dc16e70f0
+PYTHONHASHSEED=91 python3 -B "$fixture/check.py" --pin "$pin" > "$out"
+cmp "$fixture/continuation-fffd7d7c.json" "$out"
 ```

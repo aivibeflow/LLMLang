@@ -1,0 +1,1536 @@
+{
+  "checked": 67,
+  "checklist_entries": 79,
+  "items": [
+    {
+      "area": "Stage 0 — Research inventory and evidence hygiene",
+      "line": 75,
+      "links": [
+        "research/research-management/RT-00/RT-00-CORPUS-RECONCILIATION-2026-12-18.md",
+        "research/research-management/RT-00/RT-00-BILINGUAL-COMPANION-PARITY-2026-12-18.md",
+        "research/research-management/RT-00/RT-00-CORPUS-CITATION-REACHABILITY.md",
+        "research/research-management/RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md",
+        "research/research-management/RT-00/RT-00-BRANCH-INVENTORY-AND-CONCEPT-REVIEW.md",
+        "research/research-management/RT-00/RT-00-ADR-STATUS-REFERENCES.md",
+        "research/research-management/RT-00/RT-00-RESEARCH-BASELINE-PINS.md",
+        "research/research-management/RT-00/RT-00-IDENTITY-CORPUS-BOUNDARY.md",
+        "research/research-management/RT-00/RT-00-ADR-AUTHORITY-SCREEN.md",
+        "research/research-management/RT-00/RT-00-BRANCH-INVENTORY-AND-CONCEPT-REVIEW.md#latest-checkpoint-and-repeated-proof-inputs",
+        "research/research-management/RT-00/RT-00-MCP-SCHEMA-PORTABILITY.md",
+        "research/research-management/RT-00/RT-00-REAPI-IMPORT-CLOSURE.md",
+        "research/research-management/RT-00/RT-00-VERIFICATION-COVERAGE-COMPANION.md",
+        "research/research-management/RT-00/RT-00-RELATIONSHIP-CONTINUATION-REVIEW.md",
+        "research/research-management/RT-00/RT-00-RELATIONSHIP-CUE-EXTENSION.md",
+        "research/research-management/RT-00/RT-00-LATEST-LINK-ANCHOR-REPLAY.md",
+        "research/research-management/RT-00/RT-00-CITATION-CONTINUATION.md"
+      ],
+      "match_prefix": "Rebuild the inventory",
+      "open_scope": "corpus-review",
+      "plan_checked": false,
+      "section": "0.1 Reconcile the research corpus"
+    },
+    {
+      "area": "Stage 0 — Research inventory and evidence hygiene",
+      "line": 76,
+      "links": [
+        "research/research-management/RT-00/RT-00-SCENARIO-16-ARCHIVE-2026-12-18.md"
+      ],
+      "plan_checked": true,
+      "section": "0.1 Reconcile the research corpus"
+    },
+    {
+      "area": "Stage 0 — Research inventory and evidence hygiene",
+      "line": 77,
+      "links": [
+        "research/research-management/RT-00/RT-00-HISTORICAL-RUN-PROVENANCE-2026-12-18.md",
+        "research/research-management/RT-00/RT-00-STRUCTURED-PROVENANCE-CENSUS-2026-11-25.md"
+      ],
+      "plan_checked": true,
+      "section": "0.1 Reconcile the research corpus"
+    },
+    {
+      "area": "Stage 0 — Research inventory and evidence hygiene",
+      "line": 85,
+      "links": [
+        "research/research-management/RT-00/RT-00-CLAIM-DELTA-2026-12-18.md",
+        "research/research-management/RT-00/RT-00-SGLANG-COMPARISON-CLAIM-REPLAY-2026-12-18.md",
+        "research/research-management/RT-00/RT-00-PACTERN-COMPARISON-CLAIM-REPLAY-2026-12-18.md",
+        "research/research-management/RT-00/RT-00-CONTINUATION-CLAIM-REVIEW.md",
+        "research/research-management/RT-00/RT-00-BRANCH-RECEIPT-PROVENANCE.md",
+        "research/research-management/RT-00/RT-00-RECEIPT-SOURCE-RESOLUTION.md",
+        "research/research-management/RT-00/RT-00-NATIVE-COMPARATIVE-CLAIMS.md",
+        "research/research-management/RT-00/RT-00-CONTINUATION-CORRESPONDENCE-CLAIMS.md",
+        "research/research-management/RT-00/RT-00-DAFNY-ABI-ORACLE-AUDIT.md",
+        "research/research-management/RT-00/RT-00-RECEIPT-CONTINUATION.md",
+        "research/research-management/RT-00/RT-00-PUBLIC-POLICY-CLAIM-AUDIT.md"
+      ],
+      "match_prefix": "Map each material claim",
+      "open_scope": "corpus-review",
+      "plan_checked": false,
+      "section": "0.2 Establish research quality and decision rules"
+    },
+    {
+      "area": "Stage 0 — Research inventory and evidence hygiene",
+      "line": 86,
+      "links": [
+        "research/quality-audit/2026-11-23-root-census-observations.json",
+        "research/quality-audit/2026-11-23-independent-review-handoff.md",
+        "research/research-management/QUALITY-REVIEW-PROTOCOL.md#5-quality-gates-and-authority",
+        "research/research-management/RT-00/RT-00-QUEUE-TECHNICAL-AUDIT-2026-12-18.md",
+        "research/research-management/RT-00/RT-00-HANDOFF-TECHNICAL-AUDIT-2026-12-18.md"
+      ],
+      "plan_checked": true,
+      "section": "0.2 Establish research quality and decision rules"
+    },
+    {
+      "area": "Stage 0 — Research inventory and evidence hygiene",
+      "line": 87,
+      "links": [
+        "research/runtime-and-systems/RT-25/RT-25-DARWIN-CONCURRENT-REPLAY-2026-12-18.md",
+        "research/formal-verification/RT-32/RT-32-DARWIN-SPG-OBSERVATION-REPLAY-2026-12-18.md",
+        "research/compiler-and-translation/RT-13/RT-13-DARWIN-WASM-REPLAY-2026-12-18.md",
+        "research/toolchain-and-collaboration/RT-19/RT-19-DARWIN-RECOVERY-REPLAY-2026-12-18.md",
+        "research/runtime-and-systems/RT-25/RT-25-ALLOCATOR-HOST-LINK-REPLAY.md"
+      ],
+      "plan_checked": true,
+      "section": "0.2 Establish research quality and decision rules"
+    },
+    {
+      "area": "Stage 0 — Research inventory and evidence hygiene",
+      "line": 88,
+      "links": [
+        "research/research-management/RT-00/RT-00-QUALITY-LABELS-AND-WARNINGS-2026-12-18.md"
+      ],
+      "plan_checked": true,
+      "section": "0.2 Establish research quality and decision rules"
+    },
+    {
+      "area": "Stage 1 — Semantic foundation and identity",
+      "line": 213,
+      "links": [
+        "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/README.md",
+        "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/README.md",
+        "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/COMPOSITION-QUALIFICATION.md"
+      ],
+      "plan_checked": true,
+      "section": "1.3.2.3 Review and verification gates"
+    },
+    {
+      "area": "Stage 1 — Semantic foundation and identity",
+      "line": 214,
+      "links": [
+        "research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md"
+      ],
+      "plan_checked": true,
+      "section": "1.3.2.3 Review and verification gates"
+    },
+    {
+      "area": "Stage 1 — Semantic foundation and identity",
+      "line": 215,
+      "links": [
+        "research/formal-verification/RT-36/RT-36-TOOLCHAIN-VERDICT-REPLAY.md"
+      ],
+      "plan_checked": true,
+      "section": "1.3.2.3 Review and verification gates"
+    },
+    {
+      "area": "Stage 1 — Semantic foundation and identity",
+      "line": 216,
+      "links": [
+        "research/formal-verification/RT-36/RT-36-TOOLCHAIN-VERDICT-REPLAY.md",
+        "research/formal-verification/RT-32/RT-32-PROOF-FIELD-REPLAY.md",
+        "research/formal-verification/RT-33/RT-33-SCALAR-BACKEND-CORRESPONDENCE.md",
+        "research/formal-verification/RT-33/RT-33-SCALAR-WIDE-CORRESPONDENCE.md",
+        "research/formal-verification/RT-33/RT-33-I64-PUBLIC-REFINEMENT.md",
+        "research/formal-verification/RT-33/RT-33-F64-BACKEND-CORRESPONDENCE.md",
+        "research/formal-verification/RT-33/RT-33-F64-NATIVE-BRIDGE.md",
+        "research/compiler-and-translation/RT-13/RT-13-LLMLANG-F64-ROUNDING.md",
+        "research/formal-verification/RT-33/RT-33-SCALAR-SPELLING-PROOF-REUSE.md",
+        "research/formal-verification/RT-33/RT-33-I64-BINDING-REUSE.md",
+        "research/formal-verification/RT-33/RT-33-I64-ERROR-REFINEMENT.md",
+        "research/formal-verification/RT-33/RT-33-I64-CALL-ERROR.md",
+        "research/formal-verification/RT-33/RT-33-I64-CALL-PREMISE-REUSE.md",
+        "research/language-design/RT-01/RT-01-T16-PARTIAL-REFUND.md"
+      ],
+      "match_prefix": "Keep `UNKNOWN`",
+      "open_scope": "production-correspondence",
+      "plan_checked": false,
+      "section": "1.3.2.3 Review and verification gates"
+    },
+    {
+      "area": "Stage 1 — Semantic foundation and identity",
+      "line": 217,
+      "links": [
+        "research/language-design/RT-02/RT-02-CONTROLLED-REVIEW-PROTOCOL-2026-11-25.md",
+        "research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md"
+      ],
+      "plan_checked": true,
+      "section": "1.3.2.3 Review and verification gates"
+    },
+    {
+      "area": "Stage 1 — Semantic foundation and identity",
+      "line": 225,
+      "links": [
+        "research/language-design/RT-03/RT-03-PARSED-RESOURCE-PROFILES.md"
+      ],
+      "plan_checked": true,
+      "section": "1.4 Core language semantics (RT-03)"
+    },
+    {
+      "area": "Stage 1 — Semantic foundation and identity",
+      "line": 232,
+      "links": [
+        "research/language-design/RT-04/RT-04-PLATFORM-ISSUER-REPLAY.md"
+      ],
+      "plan_checked": true,
+      "section": "1.4.1 Type, effect, ownership, and capability alternatives (RT-04)"
+    },
+    {
+      "area": "Stage 1 — Semantic foundation and identity",
+      "line": 233,
+      "links": [
+        "research/language-design/RT-04/RT-04-CANCELLATION-VISIBILITY.md",
+        "research/language-design/RT-03/RT-03-04-HOSTED-SEMANTIC-EVIDENCE-RECHECK.md",
+        "research/language-design/RT-04/RT-04-PARSED-EFFECT-ROW.md"
+      ],
+      "plan_checked": true,
+      "section": "1.4.1 Type, effect, ownership, and capability alternatives (RT-04)"
+    },
+    {
+      "area": "Stage 1 — Semantic foundation and identity",
+      "line": 234,
+      "links": [
+        "research/toolchain-and-collaboration/RT-11/RT-11-REGISTRY-ACTION-BOUNDARIES.md",
+        "research/formal-verification/RT-32/RT-32-PROOF-FIELD-REPLAY.md"
+      ],
+      "plan_checked": true,
+      "section": "1.4.1 Type, effect, ownership, and capability alternatives (RT-04)"
+    },
+    {
+      "area": "Stage 2 — Formal semantics and verification foundation",
+      "line": 313,
+      "links": [
+        "plan-dafny.md#3-shared-acceptance-corpus",
+        "research/formal-verification/RT-07/RT-07-DAFNY-ACCEPTANCE-CORPUS.md",
+        "research/formal-verification/RT-07/RT-07-DAFNY-TRANSFER-BOUNDARIES.md",
+        "research/formal-verification/RT-07/RT-07-DAFNY-P01-NATIVE-OVERLAP.md",
+        "research/formal-verification/RT-07/RT-07-DAFNY-P02-NATIVE-SEARCH.md",
+        "research/formal-verification/RT-07/RT-07-DAFNY-P04-NATIVE-LINK.md",
+        "research/formal-verification/RT-07/RT-07-DAFNY-P05-NATIVE-TREE.md",
+        "research/formal-verification/RT-07/RT-07-DAFNY-P03-NATIVE-SORT.md",
+        "research/formal-verification/RT-07/RT-07-DAFNY-P05-ARENA-PROOF.md",
+        "research/formal-verification/RT-07/RT-07-DAFNY-P01-SNAPSHOT-PROOF.md",
+        "research/formal-verification/RT-07/RT-07-DAFNY-P03-ORDERED-PASSES.md",
+        "research/formal-verification/RT-07/RT-07-DAFNY-P02-SIGNED-LOOP.md",
+        "research/formal-verification/RT-07/RT-07-DAFNY-P04-ARENA-PROOF.md",
+        "research/formal-verification/RT-07/RT-07-DAFNY-GUIDANCE-DIAGNOSTICS.md",
+        "#external-evidence-and-approval-dependencies"
+      ],
+      "plan_checked": true,
+      "section": "2.6 Dafny language and verification transfer study (cross-cutting; Stage 2)"
+    },
+    {
+      "area": "Stage 3 — Dependency graph, incremental computation, and cache",
+      "line": 328,
+      "links": [
+        "research/semantic-representation/RT-06/RT-06-CALL-DEPENDENCY-BOUNDARIES.md"
+      ],
+      "plan_checked": true,
+      "section": "3.1 Semantic dependency model"
+    },
+    {
+      "area": "Stage 3 — Dependency graph, incremental computation, and cache",
+      "line": 329,
+      "links": [
+        "research/semantic-representation/RT-06/RT-06-NATIVE-INPUT-RECOMPUTATION.md"
+      ],
+      "plan_checked": true,
+      "section": "3.1 Semantic dependency model"
+    },
+    {
+      "area": "Stage 3 — Dependency graph, incremental computation, and cache",
+      "line": 349,
+      "links": [
+        "research/toolchain-and-collaboration/RT-11/RT-11-SHIPPED-EDIT-REPLAY.md"
+      ],
+      "plan_checked": true,
+      "section": "3.4 Quantify compilation speedup"
+    },
+    {
+      "area": "Stage 3 — Dependency graph, incremental computation, and cache",
+      "line": 350,
+      "links": [
+        "research/toolchain-and-collaboration/RT-11/RT-11-NATIVE-PACKAGE-REUSE.md"
+      ],
+      "plan_checked": true,
+      "section": "3.4 Quantify compilation speedup"
+    },
+    {
+      "area": "Stage 4 — Semantic storage, versioning, and Git integration",
+      "line": 386,
+      "links": [
+        "draft/adr/024-package-directory-and-protobuf-dumps.md",
+        "draft/adr/030-per-table-package-dumps.md",
+        "research/toolchain-and-collaboration/RT-27/RT-27-REPOSITORY-RANGE-READS.md"
+      ],
+      "plan_checked": true,
+      "section": "4.2 Git representation and repository model"
+    },
+    {
+      "area": "Stage 4 — Semantic storage, versioning, and Git integration",
+      "line": 390,
+      "links": [
+        "research/toolchain-and-collaboration/RT-24/RT-24-PROFILE-BOUND-GIT-PATHS-2026-11-25.md",
+        "research/toolchain-and-collaboration/RT-24/RT-24-PROFILE-BOUND-GIT-PATHS-2026-11-25.md#hosted-linux-replay-and-target-checkout-probe"
+      ],
+      "plan_checked": true,
+      "section": "4.4 Git integration workflow"
+    },
+    {
+      "area": "Stage 4 — Semantic storage, versioning, and Git integration",
+      "line": 410,
+      "links": [
+        "https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/014-git-semantic-merge.md",
+        "https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/020-immutable-objects-and-implhash-calls.md",
+        "research/toolchain-and-collaboration/RT-24/RT-24-COMMON-IDENTITY-HISTORIES.md"
+      ],
+      "plan_checked": true,
+      "section": "4.5 End-to-end semantic merge and synchronized commit lifecycle"
+    },
+    {
+      "area": "Stage 4 — Semantic storage, versioning, and Git integration",
+      "line": 411,
+      "links": [
+        "research/toolchain-and-collaboration/RT-24/RT-24-COMMON-IDENTITY-HISTORIES.md"
+      ],
+      "plan_checked": true,
+      "section": "4.5 End-to-end semantic merge and synchronized commit lifecycle"
+    },
+    {
+      "area": "Stage 4 — Semantic storage, versioning, and Git integration",
+      "line": 412,
+      "links": [
+        "research/toolchain-and-collaboration/RT-24/RT-24-COMMON-IDENTITY-HISTORIES.md"
+      ],
+      "plan_checked": true,
+      "section": "4.5 End-to-end semantic merge and synchronized commit lifecycle"
+    },
+    {
+      "area": "Stage 5 — Types, execution model, runtime, and POSIX",
+      "line": 460,
+      "links": [
+        "https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/059-linux-syscall-result-domains.md",
+        "https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/060-stdlib-io-sync-files.md"
+      ],
+      "plan_checked": true,
+      "section": "5.3 POSIX architecture and conformance"
+    },
+    {
+      "area": "Stage 5 — Types, execution model, runtime, and POSIX",
+      "line": 461,
+      "links": [
+        "https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/PLAN.md#L949",
+        "https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/040-native-primitive-contracts.md",
+        "https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/059-linux-syscall-result-domains.md"
+      ],
+      "plan_checked": true,
+      "section": "5.3 POSIX architecture and conformance"
+    },
+    {
+      "area": "Stage 5 — Types, execution model, runtime, and POSIX",
+      "line": 523,
+      "links": [
+        "research/runtime-and-systems/RT-37/MCU-GPIO-TIMER-UART-01/arm-emulator-evidence.json",
+        "research/runtime-and-systems/RT-37/RT-37-CROSS-MCU-GPIO-TIMER-UART-2026-11-25.md#hosted-replay-of-the-generic-and-stm32-pilots"
+      ],
+      "plan_checked": true,
+      "section": "5.4 Freestanding embedded and real-time firmware (RT-37)"
+    },
+    {
+      "area": "Stage 6 — Translation, backends, implementation selection, and optimization",
+      "line": 545,
+      "links": [
+        "https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/039-unified-compilation-and-contract-verification.md",
+        "research/compiler-and-translation/RT-09/RT-09-NATIVE-LOWERING-BOUNDARIES.md"
+      ],
+      "plan_checked": true,
+      "section": "6.1 Translation architecture"
+    },
+    {
+      "area": "Stage 6 — Translation, backends, implementation selection, and optimization",
+      "line": 565,
+      "links": [
+        "research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md"
+      ],
+      "plan_checked": true,
+      "section": "6.3 LLVM backend"
+    },
+    {
+      "area": "Stage 6 — Translation, backends, implementation selection, and optimization",
+      "line": 566,
+      "links": [
+        "research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md"
+      ],
+      "plan_checked": true,
+      "section": "6.3 LLVM backend"
+    },
+    {
+      "area": "Stage 6 — Translation, backends, implementation selection, and optimization",
+      "line": 567,
+      "links": [
+        "https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/016-compiler-bootstrap.md",
+        "research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md"
+      ],
+      "plan_checked": true,
+      "section": "6.3 LLVM backend"
+    },
+    {
+      "area": "Stage 6 — Translation, backends, implementation selection, and optimization",
+      "line": 581,
+      "links": [
+        "research/runtime-and-systems/RT-38/RV64-LIVE-FRAME-IPC-01/evidence.json"
+      ],
+      "plan_checked": true,
+      "section": "6.5 OS kernels and verified microkernel feasibility (RT-38)"
+    },
+    {
+      "area": "Stage 6 — Translation, backends, implementation selection, and optimization",
+      "line": 643,
+      "links": [],
+      "plan_checked": true,
+      "section": "6.6.3 Work packages and acceptance gates"
+    },
+    {
+      "area": "Stage 6 — Translation, backends, implementation selection, and optimization",
+      "line": 644,
+      "links": [
+        "research/compiler-and-translation/RT-13/RT-13-FFI-HOSTED-CLOSURE-RECHECK.md"
+      ],
+      "plan_checked": true,
+      "section": "6.6.3 Work packages and acceptance gates"
+    },
+    {
+      "area": "Stage 7 — Scale, ecosystem, collaboration, and adoption",
+      "line": 666,
+      "links": [
+        "research/language-design/RT-01/RT-01-REFERENCE-WORKLOADS.md",
+        "research/language-design/RT-01/RT-01-MATCHED-SCALAR-BUILDS.md",
+        "research/language-design/RT-01/RT-01-SHIPPED-LENGTH-MIGRATION.md"
+      ],
+      "plan_checked": true,
+      "section": "7.1 Performance and scalability"
+    },
+    {
+      "area": "Stage 7 — Scale, ecosystem, collaboration, and adoption",
+      "line": 667,
+      "links": [
+        "research/research-management/SCALABILITY-METRICS-2026-11-25.md",
+        "research/packages-and-ecosystem/RT-12/RT-12-PUBLIC-SNAPSHOT-SCALE.md",
+        "research/toolchain-and-collaboration/RT-11/RT-11-CONCURRENT-TOOLCHAIN.md"
+      ],
+      "plan_checked": true,
+      "section": "7.1 Performance and scalability"
+    },
+    {
+      "area": "Stage 7 — Scale, ecosystem, collaboration, and adoption",
+      "line": 668,
+      "links": [
+        "research/runtime-and-systems/RT-25/RT-25-WORKLOAD-FIT-RECHECK-2026-11-24.md",
+        "research/runtime-and-systems/RT-25/RT-25-ALLOCATOR-HOST-LINK-REPLAY.md"
+      ],
+      "plan_checked": true,
+      "section": "7.1 Performance and scalability"
+    },
+    {
+      "area": "Stage 7 — Scale, ecosystem, collaboration, and adoption",
+      "line": 678,
+      "links": [
+        "https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/030-per-table-package-dumps.md",
+        "https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/061-exact-package-dependency-versions.md",
+        "research/packages-and-ecosystem/RT-12/RT-12-DISTRIBUTION-ENVELOPE-REPLAY.md"
+      ],
+      "plan_checked": true,
+      "section": "7.2.1 Package indexes and dynamic package delivery"
+    },
+    {
+      "area": "Stage 7 — Scale, ecosystem, collaboration, and adoption",
+      "line": 679,
+      "links": [
+        "https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/036-canonical-platform-identifiers.md",
+        "https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/050-function-target-scopes.md",
+        "https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/061-exact-package-dependency-versions.md",
+        "research/packages-and-ecosystem/RT-12/RT-12-DISTRIBUTION-ENVELOPE-REPLAY.md"
+      ],
+      "plan_checked": true,
+      "section": "7.2.1 Package indexes and dynamic package delivery"
+    },
+    {
+      "area": "Stage 7 — Scale, ecosystem, collaboration, and adoption",
+      "line": 680,
+      "links": [
+        "research/packages-and-ecosystem/RT-12/RT-12-PUBLIC-SNAPSHOT-SCALE.md"
+      ],
+      "plan_checked": true,
+      "section": "7.2.1 Package indexes and dynamic package delivery"
+    },
+    {
+      "area": "Stage 7 — Scale, ecosystem, collaboration, and adoption",
+      "line": 681,
+      "links": [
+        "research/packages-and-ecosystem/RT-12/RT-12-DISTRIBUTION-ENVELOPE-REPLAY.md"
+      ],
+      "plan_checked": true,
+      "section": "7.2.1 Package indexes and dynamic package delivery"
+    },
+    {
+      "area": "Stage 7 — Scale, ecosystem, collaboration, and adoption",
+      "line": 685,
+      "links": [
+        "research/toolchain-and-collaboration/RT-24/RT-24-ISOLATED-COLLABORATION-REPLAY.md"
+      ],
+      "plan_checked": true,
+      "section": "7.3 Parallel development and collaboration"
+    },
+    {
+      "area": "Stage 7 — Scale, ecosystem, collaboration, and adoption",
+      "line": 686,
+      "links": [
+        "research/toolchain-and-collaboration/RT-24/RT-24-ISOLATED-COLLABORATION-REPLAY.md"
+      ],
+      "plan_checked": true,
+      "section": "7.3 Parallel development and collaboration"
+    },
+    {
+      "area": "Stage 7 — Scale, ecosystem, collaboration, and adoption",
+      "line": 692,
+      "links": [
+        "research/security/RT-16/RT-16-SIGNED-PUBLICATION-LEDGER.md"
+      ],
+      "plan_checked": true,
+      "section": "7.4 Security, trust, and reproducibility"
+    },
+    {
+      "area": "Stage 7 — Scale, ecosystem, collaboration, and adoption",
+      "line": 700,
+      "links": [
+        "agent-test-tasks/README.md",
+        "research/language-design/RT-01/RT-01-PRICING-PILOT-PREFLIGHT.md",
+        "research/language-design/RT-01/RT-01-T04-NATIVE-QUALIFICATION.md",
+        "research/language-design/RT-01/RT-01-T05-T06-PROVIDER-REPLAY.md"
+      ],
+      "match_prefix": "Run the [agent pilot]",
+      "open_scope": "live-or-sealed-study",
+      "plan_checked": false,
+      "section": "7.5 Developer experience and adoption"
+    },
+    {
+      "area": "Stage 7 — Scale, ecosystem, collaboration, and adoption",
+      "line": 708,
+      "links": [
+        "agent-test-tasks/CONTRACT-ONLY.md",
+        "research/language-design/RT-01/RT-01-CONTRACT-STUDY-HARNESS.md"
+      ],
+      "match_prefix": "Evaluate contract authors and auditors",
+      "open_scope": "live-or-sealed-study",
+      "plan_checked": false,
+      "section": "7.5 Developer experience and adoption"
+    },
+    {
+      "area": "Stage 7 — Scale, ecosystem, collaboration, and adoption",
+      "line": 711,
+      "links": [
+        "agent-test-tasks/examples/README.md#workload-map",
+        "agent-test-tasks/VARIANTS.md",
+        "research/language-design/RT-01/RT-01-T04-VARIANT-CALIBRATION.md",
+        "research/language-design/RT-01/RT-01-PUBLIC-ASSIGNMENT-PREFLIGHT.md",
+        "research/language-design/RT-01/RT-01-T07-NATIVE-STOCK-LEDGER.md",
+        "research/language-design/RT-01/RT-01-T08-ORDER-COMPOSITION.md",
+        "research/language-design/RT-01/RT-01-T09-IDEMPOTENT-COMPOSITION.md",
+        "research/language-design/RT-01/RT-01-T10-BASKET-COMPOSITION.md",
+        "research/language-design/RT-01/RT-01-T11-EXPIRY-COMPOSITION.md",
+        "research/language-design/RT-01/RT-01-T12-DURABLE-EXPIRY.md",
+        "research/language-design/RT-01/RT-01-T13-CONCURRENT-RESERVATIONS.md",
+        "research/language-design/RT-01/RT-01-T14-POLICY-CUTOVER.md",
+        "research/language-design/RT-01/RT-01-T15-PROMOTION-CHOICE.md",
+        "research/language-design/RT-01/RT-01-T16-PARTIAL-REFUND.md",
+        "research/language-design/RT-01/RT-01-T17-DISCOUNT-ALLOCATION.md",
+        "research/language-design/RT-01/RT-01-T18-CURRENCY-SETTLEMENT.md"
+      ],
+      "match_prefix": "Calibrate the [69 assignments]",
+      "open_scope": "live-or-sealed-study",
+      "plan_checked": false,
+      "section": "7.5 Developer experience and adoption"
+    },
+    {
+      "area": "Stage 7 — Scale, ecosystem, collaboration, and adoption",
+      "line": 714,
+      "links": [
+        "agent-test-tasks/FORMAL.md",
+        "research/language-design/RT-01/RT-01-FORMAL-PILOT-QUALIFICATION.md",
+        "research/language-design/RT-01/RT-01-T42-TYPED-COPY-REPLAY.md",
+        "research/language-design/RT-01/RT-01-T51-JOINT-LEDGER.md",
+        "research/language-design/RT-01/RT-01-T33-NATIVE-TRANSITIONS.md",
+        "research/language-design/RT-01/RT-01-T33-RUNTIME-CANCELLATION-PROJECTION.md",
+        "research/language-design/RT-01/RT-01-T33-THREADED-WAKE.md",
+        "research/language-design/RT-01/RT-01-T51-OVERLAPPING-WRITERS.md",
+        "research/language-design/RT-01/RT-01-T42-OPERATIONAL-COPY.md",
+        "research/language-design/RT-01/RT-01-T33-MOVABLE-CLEANUP.md",
+        "research/language-design/RT-01/RT-01-T33-COOPERATIVE-CLEANUP.md",
+        "research/language-design/RT-01/RT-01-T33-COOPERATIVE-HANDOFF.md",
+        "research/language-design/RT-01/RT-01-T33-CANCELLATION-HISTORIES.md",
+        "research/language-design/RT-01/RT-01-FORMAL-PILOT-RECHECK.md"
+      ],
+      "plan_checked": true,
+      "section": "7.5 Developer experience and adoption"
+    },
+    {
+      "area": "Stage 7 — Scale, ecosystem, collaboration, and adoption",
+      "line": 719,
+      "links": [
+        "agent-test-tasks/CONTRACT-STUDY.md",
+        "agent-test-tasks/T04-MUTATIONS.md",
+        "research/language-design/RT-01/RT-01-T04-NATIVE-QUALIFICATION.md",
+        "research/language-design/RT-01/RT-01-CONTRACT-STUDY-HARNESS.md"
+      ],
+      "match_prefix": "Run the [A–F contract study]",
+      "open_scope": "live-or-sealed-study",
+      "plan_checked": false,
+      "section": "7.5 Developer experience and adoption"
+    },
+    {
+      "area": "Stage 7 — Scale, ecosystem, collaboration, and adoption",
+      "line": 727,
+      "links": [
+        "research/language-design/RT-01/RT-01-CLEAN-WORKFLOW-AND-ROLLBACK.md"
+      ],
+      "plan_checked": true,
+      "section": "7.5 Developer experience and adoption"
+    },
+    {
+      "area": "Stage 7 — Scale, ecosystem, collaboration, and adoption",
+      "line": 728,
+      "links": [
+        "research/security/RT-16/RT-16-INDEPENDENT-VALIDATION-2026-11-25.md",
+        "research/language-design/RT-01/RT-01-CLEAN-WORKFLOW-AND-ROLLBACK.md"
+      ],
+      "plan_checked": true,
+      "section": "7.5 Developer experience and adoption"
+    },
+    {
+      "area": "Stage 7 — Scale, ecosystem, collaboration, and adoption",
+      "line": 762,
+      "links": [
+        "research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md"
+      ],
+      "plan_checked": true,
+      "section": "7.8.1 Knowledge Context — LL-026"
+    },
+    {
+      "area": "Stage 7 — Scale, ecosystem, collaboration, and adoption",
+      "line": 770,
+      "links": [
+        "research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md"
+      ],
+      "plan_checked": true,
+      "section": "7.8.2 Task Context — LL-027"
+    },
+    {
+      "area": "Stage 7 — Scale, ecosystem, collaboration, and adoption",
+      "line": 776,
+      "links": [
+        "research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md",
+        "research/language-design/RT-31/RT-31-CONTEXT-TOKENIZATION.md"
+      ],
+      "match_prefix": "Compare full, bounded and deliberately incomplete contexts",
+      "open_scope": "live-or-sealed-study",
+      "plan_checked": false,
+      "section": "7.8.3 Joint integration and exit criteria"
+    },
+    {
+      "area": "Stage 7 — Scale, ecosystem, collaboration, and adoption",
+      "line": 777,
+      "links": [
+        "research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md"
+      ],
+      "plan_checked": true,
+      "section": "7.8.3 Joint integration and exit criteria"
+    },
+    {
+      "area": "Stage 7 — Scale, ecosystem, collaboration, and adoption",
+      "line": 785,
+      "links": [
+        "research/language-design/RT-31/RT-31-CONTEXT-TOKENIZATION.md",
+        "research/language-design/RT-31/RT-31-PRODUCTION-SCALAR-PROFILES.md"
+      ],
+      "match_prefix": "Compare profiles on matched tasks",
+      "open_scope": "live-or-sealed-study",
+      "plan_checked": false,
+      "section": "7.9 AI-oriented syntax experimentation and MCP session observability (RT-31)"
+    },
+    {
+      "area": "Stage 7 — Scale, ecosystem, collaboration, and adoption",
+      "line": 786,
+      "links": [
+        "research/language-design/RT-31/RT-31-ATTRIBUTION-CAPTURE-LIMITS.md"
+      ],
+      "plan_checked": true,
+      "section": "7.9 AI-oriented syntax experimentation and MCP session observability (RT-31)"
+    },
+    {
+      "area": "Stage 7 — Scale, ecosystem, collaboration, and adoption",
+      "line": 798,
+      "links": [
+        "research/semantic-representation/RT-35/RT-35-SCOPED-RETRIEVAL-2026-11-25.md"
+      ],
+      "plan_checked": true,
+      "section": "7.10 Semantic Function Discovery and Retrieval (RT-35)"
+    },
+    {
+      "area": "Stage 7 — Scale, ecosystem, collaboration, and adoption",
+      "line": 799,
+      "links": [
+        "research/semantic-representation/RT-35/RT-35-LOCAL-CATALOG-SCALE.md"
+      ],
+      "plan_checked": true,
+      "section": "7.10 Semantic Function Discovery and Retrieval (RT-35)"
+    },
+    {
+      "area": "4. Cross-cutting prior-art research",
+      "line": 844,
+      "links": [
+        "https://github.com/sgl-project/sglang",
+        "research/language-design/RT-01/RT-01-SGLANG-FRONTEND-REPLAY.md"
+      ],
+      "match_prefix": "[SGLang]",
+      "open_scope": "live-or-sealed-study",
+      "plan_checked": false,
+      "section": "4.1 Model-assisted authoring"
+    },
+    {
+      "area": "4. Cross-cutting prior-art research",
+      "line": 845,
+      "links": [
+        "https://github.com/eth-sri/lmql",
+        "research/language-design/RT-01/RT-01-LMQL-OPERATION-WHERE.md"
+      ],
+      "plan_checked": true,
+      "section": "4.1 Model-assisted authoring"
+    },
+    {
+      "area": "4. Cross-cutting prior-art research",
+      "line": 846,
+      "links": [
+        "https://github.com/BoundaryML/baml",
+        "research/language-design/RT-01/RT-01-BAML-SCALAR-REPLAY.md"
+      ],
+      "plan_checked": true,
+      "section": "4.1 Model-assisted authoring"
+    },
+    {
+      "area": "4. Cross-cutting prior-art research",
+      "line": 847,
+      "links": [
+        "https://github.com/guidance-ai/guidance",
+        "research/language-design/RT-01/RT-01-GUIDANCE-DEPENDENT-EDITS.md"
+      ],
+      "plan_checked": true,
+      "section": "4.1 Model-assisted authoring"
+    },
+    {
+      "area": "4. Cross-cutting prior-art research",
+      "line": 848,
+      "links": [
+        "https://github.com/dottxt-ai/outlines",
+        "research/language-design/RT-01/RT-01-OUTLINES-SCALAR-REPLAY.md"
+      ],
+      "plan_checked": true,
+      "section": "4.1 Model-assisted authoring"
+    },
+    {
+      "area": "4. Cross-cutting prior-art research",
+      "line": 849,
+      "links": [
+        "https://github.com/mlc-ai/xgrammar",
+        "research/language-design/RT-01/RT-01-XGRAMMAR-SCALAR-REPLAY.md"
+      ],
+      "plan_checked": true,
+      "section": "4.1 Model-assisted authoring"
+    },
+    {
+      "area": "4. Cross-cutting prior-art research",
+      "line": 850,
+      "links": [
+        "https://github.com/stanfordnlp/dspy",
+        "research/language-design/RT-01/RT-01-DSPY-INSTRUCTION-REPLAY.md"
+      ],
+      "match_prefix": "[DSPy]",
+      "open_scope": "live-or-sealed-study",
+      "plan_checked": false,
+      "section": "4.1 Model-assisted authoring"
+    },
+    {
+      "area": "4. Cross-cutting prior-art research",
+      "line": 851,
+      "links": [
+        "https://github.com/vllm-project/vllm",
+        "research/language-design/RT-01/RT-01-ENGINE-PREFIX-TRACE.md",
+        "research/language-design/RT-01/RT-01-ENGINE-CACHE-STRUCTURES.md"
+      ],
+      "match_prefix": "[vLLM]",
+      "open_scope": "live-or-sealed-study",
+      "plan_checked": false,
+      "section": "4.1 Model-assisted authoring"
+    },
+    {
+      "area": "8. Immediate execution order",
+      "line": 976,
+      "links": [
+        "research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md",
+        "research/research-management/planning-and-synthesis/FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md"
+      ],
+      "plan_checked": true,
+      "section": "8. Immediate execution order"
+    },
+    {
+      "area": "8. Immediate execution order",
+      "line": 988,
+      "links": [
+        "research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md"
+      ],
+      "plan_checked": true,
+      "section": "8. Immediate execution order"
+    },
+    {
+      "area": "8. Immediate execution order",
+      "line": 989,
+      "links": [
+        "research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md",
+        "RESEARCH.md#current-compatibility-evidence",
+        "draft/adr/014-git-semantic-merge.md"
+      ],
+      "plan_checked": true,
+      "section": "8. Immediate execution order"
+    },
+    {
+      "area": "8. Immediate execution order",
+      "line": 1005,
+      "links": [
+        "https://github.com/aivibeflow/LLMLang/blob/138ba12f754967c9fbc6c0adbf29fc8d591836a3/draft/llmlang_mvp/CONTRACT-IR.md"
+      ],
+      "plan_checked": true,
+      "section": "8.1.1 Ownership and integration boundary"
+    },
+    {
+      "area": "8. Immediate execution order",
+      "line": 1006,
+      "links": [
+        "#contract-ir-and-controlled-natural-language-rendering"
+      ],
+      "plan_checked": true,
+      "section": "8.1.1 Ownership and integration boundary"
+    },
+    {
+      "area": "8. Immediate execution order",
+      "line": 1025,
+      "links": [],
+      "plan_checked": true,
+      "section": "8.1.3 MVP acceptance"
+    },
+    {
+      "area": "8. Immediate execution order",
+      "line": 1026,
+      "links": [],
+      "plan_checked": true,
+      "section": "8.1.3 MVP acceptance"
+    },
+    {
+      "area": "8. Immediate execution order",
+      "line": 1027,
+      "links": [],
+      "plan_checked": true,
+      "section": "8.1.3 MVP acceptance"
+    },
+    {
+      "area": "8. Immediate execution order",
+      "line": 1028,
+      "links": [],
+      "plan_checked": true,
+      "section": "8.1.3 MVP acceptance"
+    },
+    {
+      "area": "8. Immediate execution order",
+      "line": 1029,
+      "links": [
+        "https://github.com/aivibeflow/LLMLang/blob/138ba12f754967c9fbc6c0adbf29fc8d591836a3/draft/llmlang_mvp/RELEASE.md"
+      ],
+      "plan_checked": true,
+      "section": "8.1.3 MVP acceptance"
+    }
+  ],
+  "open": 12,
+  "open_by_scope": {
+    "corpus-review": 2,
+    "live-or-sealed-study": 9,
+    "production-correspondence": 1
+  },
+  "pin": "fffd7d7cdde8715a892b42114c94769dc16e70f0",
+  "plan": "348bd410e11e9da2bbb86174bf78ee275b501e3e",
+  "references": {
+    "RESEARCH.md": {
+      "identity": "9363e0d73390dcb2bd1526e0b969125b08cbd21b",
+      "kind": "blob"
+    },
+    "agent-test-tasks/CONTRACT-ONLY.md": {
+      "identity": "385245f3beca4da03c927fed5c2d92ea2f27c2d9",
+      "kind": "blob"
+    },
+    "agent-test-tasks/CONTRACT-STUDY.md": {
+      "identity": "484ab9ec75843888a46c2ff3a1f3b910fda93008",
+      "kind": "blob"
+    },
+    "agent-test-tasks/FORMAL.md": {
+      "identity": "343a4a09d540ac23e281701d03737d8b0dab98e8",
+      "kind": "blob"
+    },
+    "agent-test-tasks/README.md": {
+      "identity": "ef725c902dbd9e119da10734e49be9b96bf03cba",
+      "kind": "blob"
+    },
+    "agent-test-tasks/T04-MUTATIONS.md": {
+      "identity": "59f52cccaf4bc57eac5ea32985ea40d924f41a84",
+      "kind": "blob"
+    },
+    "agent-test-tasks/VARIANTS.md": {
+      "identity": "adcf3c1ee959e2affeacf98c16204b64e228a9e3",
+      "kind": "blob"
+    },
+    "agent-test-tasks/examples/README.md": {
+      "identity": "04334ee472bcd1d81ac00a9031d29aa2c237f87c",
+      "kind": "blob"
+    },
+    "draft/adr/014-git-semantic-merge.md": {
+      "identity": "bfa39a8be0d5ec7f710c2574a55bfe2a1fed2a9c",
+      "kind": "blob"
+    },
+    "draft/adr/024-package-directory-and-protobuf-dumps.md": {
+      "identity": "6d1f17935cce7435cc7243cacc4361525e6ca7fe",
+      "kind": "blob"
+    },
+    "draft/adr/030-per-table-package-dumps.md": {
+      "identity": "49689466ffb2e4f61f49275800abc0d52ad5a1f6",
+      "kind": "blob"
+    },
+    "plan-dafny.md": {
+      "identity": "a98ff8cd46e6689d5c6aaf26de3d11c18feb3b90",
+      "kind": "blob"
+    },
+    "research/compiler-and-translation/RT-09/RT-09-NATIVE-LOWERING-BOUNDARIES.md": {
+      "identity": "7c89945797a0c16adf4a1b475f4c8b0e283a40e3",
+      "kind": "blob"
+    },
+    "research/compiler-and-translation/RT-13/RT-13-DARWIN-WASM-REPLAY-2026-12-18.md": {
+      "identity": "ce6326452359d755a0191257591e8a7004a6643d",
+      "kind": "blob"
+    },
+    "research/compiler-and-translation/RT-13/RT-13-FFI-HOSTED-CLOSURE-RECHECK.md": {
+      "identity": "0045b318265c490cf0f563a6ae9831109adc083d",
+      "kind": "blob"
+    },
+    "research/compiler-and-translation/RT-13/RT-13-LLMLANG-F64-ROUNDING.md": {
+      "identity": "ad24db3b5b0072c185720ac4e9c94ba5be93ba25",
+      "kind": "blob"
+    },
+    "research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md": {
+      "identity": "84cd9fc7cf348763e0c521e87f284c81a8f20beb",
+      "kind": "blob"
+    },
+    "research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md": {
+      "identity": "51813a7b1e558c97dcd21859eede67145c2a1585",
+      "kind": "blob"
+    },
+    "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/COMPOSITION-QUALIFICATION.md": {
+      "identity": "74a4fefea40ed39391143f2f6d18f42f3cbab916",
+      "kind": "blob"
+    },
+    "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/README.md": {
+      "identity": "9c6e924eb16c28817f93ff449b7b6f818584c92a",
+      "kind": "blob"
+    },
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/README.md": {
+      "identity": "aac2493cc5d3856078ddf3cc61cff0598bec3637",
+      "kind": "blob"
+    },
+    "research/formal-verification/RT-07/RT-07-DAFNY-ACCEPTANCE-CORPUS.md": {
+      "identity": "c1524eae8c2942bb80a4aa9fe3d29b8c6af29207",
+      "kind": "blob"
+    },
+    "research/formal-verification/RT-07/RT-07-DAFNY-GUIDANCE-DIAGNOSTICS.md": {
+      "identity": "539651b735e3994ca65d5a97be41bcf632f6bd46",
+      "kind": "blob"
+    },
+    "research/formal-verification/RT-07/RT-07-DAFNY-P01-NATIVE-OVERLAP.md": {
+      "identity": "63a7880570081d91ce370cef4f8501fc6dcd52ee",
+      "kind": "blob"
+    },
+    "research/formal-verification/RT-07/RT-07-DAFNY-P01-SNAPSHOT-PROOF.md": {
+      "identity": "aec1441f71ecdf6b8849196692493989300cf04b",
+      "kind": "blob"
+    },
+    "research/formal-verification/RT-07/RT-07-DAFNY-P02-NATIVE-SEARCH.md": {
+      "identity": "0e8041683f8841d616056e01d0a05d24bfeb893f",
+      "kind": "blob"
+    },
+    "research/formal-verification/RT-07/RT-07-DAFNY-P02-SIGNED-LOOP.md": {
+      "identity": "2b5d673b834da342f4f85c5cb759362f94cb07c7",
+      "kind": "blob"
+    },
+    "research/formal-verification/RT-07/RT-07-DAFNY-P03-NATIVE-SORT.md": {
+      "identity": "6a91589b31f9de0c16c543109d875d9b64737f81",
+      "kind": "blob"
+    },
+    "research/formal-verification/RT-07/RT-07-DAFNY-P03-ORDERED-PASSES.md": {
+      "identity": "94e6b90d6556563903e7d835f0ddae30a671a4b0",
+      "kind": "blob"
+    },
+    "research/formal-verification/RT-07/RT-07-DAFNY-P04-ARENA-PROOF.md": {
+      "identity": "e028840d40a730ee05a0491cedb81c5f88a4197e",
+      "kind": "blob"
+    },
+    "research/formal-verification/RT-07/RT-07-DAFNY-P04-NATIVE-LINK.md": {
+      "identity": "a3a9f9a2b537da6fc24c5fd09c4e4f3165eafef0",
+      "kind": "blob"
+    },
+    "research/formal-verification/RT-07/RT-07-DAFNY-P05-ARENA-PROOF.md": {
+      "identity": "a30b76320f6a1a048176dad5f33f4363946b2f7a",
+      "kind": "blob"
+    },
+    "research/formal-verification/RT-07/RT-07-DAFNY-P05-NATIVE-TREE.md": {
+      "identity": "36ff996313cf9a6acdb178091cb73ef4ab9db0a4",
+      "kind": "blob"
+    },
+    "research/formal-verification/RT-07/RT-07-DAFNY-TRANSFER-BOUNDARIES.md": {
+      "identity": "964501953b9f117181a6fd7a5d54596f689475d3",
+      "kind": "blob"
+    },
+    "research/formal-verification/RT-32/RT-32-DARWIN-SPG-OBSERVATION-REPLAY-2026-12-18.md": {
+      "identity": "4d60fae8fd6718d73bde2d3ca55bf120f302443c",
+      "kind": "blob"
+    },
+    "research/formal-verification/RT-32/RT-32-PROOF-FIELD-REPLAY.md": {
+      "identity": "7b2eaf580a3c8b4a4cce6ac123590479d38ee1aa",
+      "kind": "blob"
+    },
+    "research/formal-verification/RT-33/RT-33-F64-BACKEND-CORRESPONDENCE.md": {
+      "identity": "97288a2a440d6bba267d722637b67bc9e26c6d5e",
+      "kind": "blob"
+    },
+    "research/formal-verification/RT-33/RT-33-F64-NATIVE-BRIDGE.md": {
+      "identity": "1bfa07ce28a5c29be513a9f5af40bd523aee84f3",
+      "kind": "blob"
+    },
+    "research/formal-verification/RT-33/RT-33-I64-BINDING-REUSE.md": {
+      "identity": "32622c42a81879950e02b230248f498176750de5",
+      "kind": "blob"
+    },
+    "research/formal-verification/RT-33/RT-33-I64-CALL-ERROR.md": {
+      "identity": "65e9a3858089304dca0b92c59ad32ebf034e5e40",
+      "kind": "blob"
+    },
+    "research/formal-verification/RT-33/RT-33-I64-CALL-PREMISE-REUSE.md": {
+      "identity": "b171ca30a7942c02b8e71263500dab0bf4455f99",
+      "kind": "blob"
+    },
+    "research/formal-verification/RT-33/RT-33-I64-ERROR-REFINEMENT.md": {
+      "identity": "cc603f568556de44b9d778b1ce78105ca984bca3",
+      "kind": "blob"
+    },
+    "research/formal-verification/RT-33/RT-33-I64-PUBLIC-REFINEMENT.md": {
+      "identity": "1396c26ce268b25e45341f1b0cdf07dc630ff0b8",
+      "kind": "blob"
+    },
+    "research/formal-verification/RT-33/RT-33-SCALAR-BACKEND-CORRESPONDENCE.md": {
+      "identity": "d8553aee961e15fccde0a5c1bc75efbea2c451d0",
+      "kind": "blob"
+    },
+    "research/formal-verification/RT-33/RT-33-SCALAR-SPELLING-PROOF-REUSE.md": {
+      "identity": "64f65ac751d0b06823d02c7b8e636a438c8e6359",
+      "kind": "blob"
+    },
+    "research/formal-verification/RT-33/RT-33-SCALAR-WIDE-CORRESPONDENCE.md": {
+      "identity": "d76023513ac07192faa88c629e30293ef0dd878e",
+      "kind": "blob"
+    },
+    "research/formal-verification/RT-36/RT-36-TOOLCHAIN-VERDICT-REPLAY.md": {
+      "identity": "6c9c4e91c812628d8c190de13415d036304ef16c",
+      "kind": "blob"
+    },
+    "research/language-design/RT-01/RT-01-BAML-SCALAR-REPLAY.md": {
+      "identity": "871ef5bbe9822704c64199790a8f30c7d9b5a872",
+      "kind": "blob"
+    },
+    "research/language-design/RT-01/RT-01-CLEAN-WORKFLOW-AND-ROLLBACK.md": {
+      "identity": "9829bec94058836136c542f1b4259ca863538f04",
+      "kind": "blob"
+    },
+    "research/language-design/RT-01/RT-01-CONTRACT-STUDY-HARNESS.md": {
+      "identity": "c4cc7a6da114c93a2d790dafc4a7fd3c2018c69f",
+      "kind": "blob"
+    },
+    "research/language-design/RT-01/RT-01-DSPY-INSTRUCTION-REPLAY.md": {
+      "identity": "e7df5b1ab1284b81353ac8e21cc60c3cfe824c26",
+      "kind": "blob"
+    },
+    "research/language-design/RT-01/RT-01-ENGINE-CACHE-STRUCTURES.md": {
+      "identity": "d2009ba22bf4ee85cb89c9b4b38a8de742d41ac2",
+      "kind": "blob"
+    },
+    "research/language-design/RT-01/RT-01-ENGINE-PREFIX-TRACE.md": {
+      "identity": "b560597d9f08c50ceeeee9e1df5ec94905da4c33",
+      "kind": "blob"
+    },
+    "research/language-design/RT-01/RT-01-FORMAL-PILOT-QUALIFICATION.md": {
+      "identity": "f8cbbe9c0a14ca2085b6d569dde49704d2f79320",
+      "kind": "blob"
+    },
+    "research/language-design/RT-01/RT-01-FORMAL-PILOT-RECHECK.md": {
+      "identity": "d59d8bacd4440824eb3f8bc72e00e423d3ee7a80",
+      "kind": "blob"
+    },
+    "research/language-design/RT-01/RT-01-GUIDANCE-DEPENDENT-EDITS.md": {
+      "identity": "a0f80452e40659101691d76f891ed3a404277288",
+      "kind": "blob"
+    },
+    "research/language-design/RT-01/RT-01-LMQL-OPERATION-WHERE.md": {
+      "identity": "d892d68585baed0dbafe4cb7477ad5fb0305997c",
+      "kind": "blob"
+    },
+    "research/language-design/RT-01/RT-01-MATCHED-SCALAR-BUILDS.md": {
+      "identity": "4f12b8ed8de64cfa999e67213e6e3d8583b7a0aa",
+      "kind": "blob"
+    },
+    "research/language-design/RT-01/RT-01-OUTLINES-SCALAR-REPLAY.md": {
+      "identity": "f88e5957705dab369eda32abf8903ef4abc1892a",
+      "kind": "blob"
+    },
+    "research/language-design/RT-01/RT-01-PRICING-PILOT-PREFLIGHT.md": {
+      "identity": "4684b3d2bc8124a3b60bee734080f824c5433aaa",
+      "kind": "blob"
+    },
+    "research/language-design/RT-01/RT-01-PUBLIC-ASSIGNMENT-PREFLIGHT.md": {
+      "identity": "90e007a957241a4c28940a876e2619a46572dc67",
+      "kind": "blob"
+    },
+    "research/language-design/RT-01/RT-01-REFERENCE-WORKLOADS.md": {
+      "identity": "3d0f871850fff2b1c603b6756a6fb83977310b36",
+      "kind": "blob"
+    },
+    "research/language-design/RT-01/RT-01-SGLANG-FRONTEND-REPLAY.md": {
+      "identity": "90a550f58e16ac9e75c8c0e01e81b98bb53a754b",
+      "kind": "blob"
+    },
+    "research/language-design/RT-01/RT-01-SHIPPED-LENGTH-MIGRATION.md": {
+      "identity": "423d53e98fd1e053030615371a48cf5a9c7f93f9",
+      "kind": "blob"
+    },
+    "research/language-design/RT-01/RT-01-T04-NATIVE-QUALIFICATION.md": {
+      "identity": "a5aa7fa4ff395c8b7f7f54837bc43f115ff0b564",
+      "kind": "blob"
+    },
+    "research/language-design/RT-01/RT-01-T04-VARIANT-CALIBRATION.md": {
+      "identity": "47b685444e31930fb1bad631a3cb46915c263b29",
+      "kind": "blob"
+    },
+    "research/language-design/RT-01/RT-01-T05-T06-PROVIDER-REPLAY.md": {
+      "identity": "2d67ec89d6a2004d1b2e72174b9b1fd463b8a033",
+      "kind": "blob"
+    },
+    "research/language-design/RT-01/RT-01-T07-NATIVE-STOCK-LEDGER.md": {
+      "identity": "7e3bdfe803b36e5efe7d6b8be33124bb47c39c5a",
+      "kind": "blob"
+    },
+    "research/language-design/RT-01/RT-01-T08-ORDER-COMPOSITION.md": {
+      "identity": "3b57d24203a768332290abbbc54312af71490248",
+      "kind": "blob"
+    },
+    "research/language-design/RT-01/RT-01-T09-IDEMPOTENT-COMPOSITION.md": {
+      "identity": "c880e84f6066f20f85c2dd39d3c033c2f6e88994",
+      "kind": "blob"
+    },
+    "research/language-design/RT-01/RT-01-T10-BASKET-COMPOSITION.md": {
+      "identity": "2ac66409ee446266006a9aad89156619844275c6",
+      "kind": "blob"
+    },
+    "research/language-design/RT-01/RT-01-T11-EXPIRY-COMPOSITION.md": {
+      "identity": "7568c32c20f4f2223e9a1969cead2ee06e38f300",
+      "kind": "blob"
+    },
+    "research/language-design/RT-01/RT-01-T12-DURABLE-EXPIRY.md": {
+      "identity": "c38be4fac51d1774bc7dc72462e7ac91252d0d2d",
+      "kind": "blob"
+    },
+    "research/language-design/RT-01/RT-01-T13-CONCURRENT-RESERVATIONS.md": {
+      "identity": "e8959483080405df8dd514a033657997500a5be9",
+      "kind": "blob"
+    },
+    "research/language-design/RT-01/RT-01-T14-POLICY-CUTOVER.md": {
+      "identity": "1d8ae30a01edd2daf7600d723581ff94fbcafe69",
+      "kind": "blob"
+    },
+    "research/language-design/RT-01/RT-01-T15-PROMOTION-CHOICE.md": {
+      "identity": "b55de4077726075371d7fd2244bdb04f44bfed53",
+      "kind": "blob"
+    },
+    "research/language-design/RT-01/RT-01-T16-PARTIAL-REFUND.md": {
+      "identity": "8ab76c6b2230e9acee25ef6bda47c8e320957250",
+      "kind": "blob"
+    },
+    "research/language-design/RT-01/RT-01-T17-DISCOUNT-ALLOCATION.md": {
+      "identity": "adfe2b68d6f77ef9f79596b258de05ec36557396",
+      "kind": "blob"
+    },
+    "research/language-design/RT-01/RT-01-T18-CURRENCY-SETTLEMENT.md": {
+      "identity": "f9a1a930ae8a1ff335446dbf04673fdc5cc048ba",
+      "kind": "blob"
+    },
+    "research/language-design/RT-01/RT-01-T33-CANCELLATION-HISTORIES.md": {
+      "identity": "1b9cb719d1fd1cae94a16c19d25d373c907b3328",
+      "kind": "blob"
+    },
+    "research/language-design/RT-01/RT-01-T33-COOPERATIVE-CLEANUP.md": {
+      "identity": "fad9e3621a356cf93949f857111b6656bf8b78ab",
+      "kind": "blob"
+    },
+    "research/language-design/RT-01/RT-01-T33-COOPERATIVE-HANDOFF.md": {
+      "identity": "6a62313880d7a50e3393865b201dcbffd072f773",
+      "kind": "blob"
+    },
+    "research/language-design/RT-01/RT-01-T33-MOVABLE-CLEANUP.md": {
+      "identity": "468f9be185a873b26e6079b04fc2c77c8ecd1c2c",
+      "kind": "blob"
+    },
+    "research/language-design/RT-01/RT-01-T33-NATIVE-TRANSITIONS.md": {
+      "identity": "78fcd83da2ff250f470c1b6d7f8a83de37e9b0c2",
+      "kind": "blob"
+    },
+    "research/language-design/RT-01/RT-01-T33-RUNTIME-CANCELLATION-PROJECTION.md": {
+      "identity": "28d764d649ddde74009689cffd61115eafc98517",
+      "kind": "blob"
+    },
+    "research/language-design/RT-01/RT-01-T33-THREADED-WAKE.md": {
+      "identity": "edeee70b31c2e75940cc713eb37f4e45958338eb",
+      "kind": "blob"
+    },
+    "research/language-design/RT-01/RT-01-T42-OPERATIONAL-COPY.md": {
+      "identity": "6b328b170f8c40b33d50494fc1bd1db0f5418b35",
+      "kind": "blob"
+    },
+    "research/language-design/RT-01/RT-01-T42-TYPED-COPY-REPLAY.md": {
+      "identity": "1b8288c7a74cccba61bf3d7393d17d3efccc4a57",
+      "kind": "blob"
+    },
+    "research/language-design/RT-01/RT-01-T51-JOINT-LEDGER.md": {
+      "identity": "08ca6cc1bcfe2b0d570b066f13c3424c9e1bf8d6",
+      "kind": "blob"
+    },
+    "research/language-design/RT-01/RT-01-T51-OVERLAPPING-WRITERS.md": {
+      "identity": "1215d631b831ca94267b6ffcad1c04df4cc3a353",
+      "kind": "blob"
+    },
+    "research/language-design/RT-01/RT-01-XGRAMMAR-SCALAR-REPLAY.md": {
+      "identity": "f1b0fd5023561c62ac110858426c52b912bd2274",
+      "kind": "blob"
+    },
+    "research/language-design/RT-02/RT-02-CONTROLLED-REVIEW-PROTOCOL-2026-11-25.md": {
+      "identity": "3f8abaece214d5d4bd06c733e0fa84d0a46e1e8e",
+      "kind": "blob"
+    },
+    "research/language-design/RT-03/RT-03-04-HOSTED-SEMANTIC-EVIDENCE-RECHECK.md": {
+      "identity": "c511684ae4a381f954890772800bd64c06d7f62a",
+      "kind": "blob"
+    },
+    "research/language-design/RT-03/RT-03-PARSED-RESOURCE-PROFILES.md": {
+      "identity": "cc48a39651d1c7f5c6396f87604a85066c935ba5",
+      "kind": "blob"
+    },
+    "research/language-design/RT-04/RT-04-CANCELLATION-VISIBILITY.md": {
+      "identity": "f8ce1037cc00d22429617f45346aada3f083c8f3",
+      "kind": "blob"
+    },
+    "research/language-design/RT-04/RT-04-PARSED-EFFECT-ROW.md": {
+      "identity": "a6f1442ae12514e68b62e8605f5f84400b79ef85",
+      "kind": "blob"
+    },
+    "research/language-design/RT-04/RT-04-PLATFORM-ISSUER-REPLAY.md": {
+      "identity": "d524e30a6ed1ba58940fd9fcc152190238207fc5",
+      "kind": "blob"
+    },
+    "research/language-design/RT-31/RT-31-ATTRIBUTION-CAPTURE-LIMITS.md": {
+      "identity": "6d4655c8e9594db99c628214b95f72ca06abfa87",
+      "kind": "blob"
+    },
+    "research/language-design/RT-31/RT-31-CONTEXT-TOKENIZATION.md": {
+      "identity": "e16150ab23a56448590564d842a0b055d1cce679",
+      "kind": "blob"
+    },
+    "research/language-design/RT-31/RT-31-PRODUCTION-SCALAR-PROFILES.md": {
+      "identity": "428cdf2b6a4d647efa2a16d07782d33c430d1e07",
+      "kind": "blob"
+    },
+    "research/packages-and-ecosystem/RT-12/RT-12-DISTRIBUTION-ENVELOPE-REPLAY.md": {
+      "identity": "6a6e47d951e91d0bfdd180b6b96060d2826daaba",
+      "kind": "blob"
+    },
+    "research/packages-and-ecosystem/RT-12/RT-12-PUBLIC-SNAPSHOT-SCALE.md": {
+      "identity": "eeaf53c9ff93f58a450cbf3c522884e39a6dc7ca",
+      "kind": "blob"
+    },
+    "research/quality-audit/2026-11-23-independent-review-handoff.md": {
+      "identity": "6a401dcb6a62c2f343d35f23eeeb2385c0d76593",
+      "kind": "blob"
+    },
+    "research/quality-audit/2026-11-23-root-census-observations.json": {
+      "identity": "9dff05f25f30734d38d58afdb209554ce1a475e2",
+      "kind": "blob"
+    },
+    "research/research-management/QUALITY-REVIEW-PROTOCOL.md": {
+      "identity": "02529eeec7f81d0d1880e4539f4bf3bc2ee1ab15",
+      "kind": "blob"
+    },
+    "research/research-management/RT-00/RT-00-ADR-AUTHORITY-SCREEN.md": {
+      "identity": "53569ee77c8ae61bc4fa8f668cfd3c00fcfcf018",
+      "kind": "blob"
+    },
+    "research/research-management/RT-00/RT-00-ADR-STATUS-REFERENCES.md": {
+      "identity": "76d4d9d0bcf929ee402294de34e7f655020ad73e",
+      "kind": "blob"
+    },
+    "research/research-management/RT-00/RT-00-BILINGUAL-COMPANION-PARITY-2026-12-18.md": {
+      "identity": "4902c6c6b38d31eba24d578df26cca7839b01296",
+      "kind": "blob"
+    },
+    "research/research-management/RT-00/RT-00-BRANCH-INVENTORY-AND-CONCEPT-REVIEW.md": {
+      "identity": "cc9c8e9afc217faa178958b6beb704e0be75f924",
+      "kind": "blob"
+    },
+    "research/research-management/RT-00/RT-00-BRANCH-RECEIPT-PROVENANCE.md": {
+      "identity": "f654dafb872c74c1ce4503ff7a82bb3a58f7b868",
+      "kind": "blob"
+    },
+    "research/research-management/RT-00/RT-00-CITATION-CONTINUATION.md": {
+      "identity": "5e3dba8810913d5d4c3cb273cdf70ee2cf6c827e",
+      "kind": "blob"
+    },
+    "research/research-management/RT-00/RT-00-CLAIM-DELTA-2026-12-18.md": {
+      "identity": "8551e67ab17add4be86f300c155a6d1afdac118d",
+      "kind": "blob"
+    },
+    "research/research-management/RT-00/RT-00-CONTINUATION-CLAIM-REVIEW.md": {
+      "identity": "15a13791e2ca2cb925f8f7891b723175887f41b3",
+      "kind": "blob"
+    },
+    "research/research-management/RT-00/RT-00-CONTINUATION-CORRESPONDENCE-CLAIMS.md": {
+      "identity": "08c00de0c1e48b818c1873e2ead0e4c88adfbedf",
+      "kind": "blob"
+    },
+    "research/research-management/RT-00/RT-00-CORPUS-CITATION-REACHABILITY.md": {
+      "identity": "cb4cb3ac68c021d15b1ccfef9b28ff90709d2e3a",
+      "kind": "blob"
+    },
+    "research/research-management/RT-00/RT-00-CORPUS-RECONCILIATION-2026-12-18.md": {
+      "identity": "1fc04745a35cc3ff476742561f07c13686979eb6",
+      "kind": "blob"
+    },
+    "research/research-management/RT-00/RT-00-DAFNY-ABI-ORACLE-AUDIT.md": {
+      "identity": "b1ae4747cf8ee44fac422591ecbfc47886a57e5c",
+      "kind": "blob"
+    },
+    "research/research-management/RT-00/RT-00-HANDOFF-TECHNICAL-AUDIT-2026-12-18.md": {
+      "identity": "f1708a3ace61d1b1e7c5efdd8ccef982825e7a4e",
+      "kind": "blob"
+    },
+    "research/research-management/RT-00/RT-00-HISTORICAL-RUN-PROVENANCE-2026-12-18.md": {
+      "identity": "098cbd6df5af4f07492f3d8dbe16a42af9396c7b",
+      "kind": "blob"
+    },
+    "research/research-management/RT-00/RT-00-IDENTITY-CORPUS-BOUNDARY.md": {
+      "identity": "c08909b89256f2b8c92b0228b60c523b55bcd50e",
+      "kind": "blob"
+    },
+    "research/research-management/RT-00/RT-00-LATEST-LINK-ANCHOR-REPLAY.md": {
+      "identity": "87ee25b34e62955f12e3a13c4386f05db63a16db",
+      "kind": "blob"
+    },
+    "research/research-management/RT-00/RT-00-MCP-SCHEMA-PORTABILITY.md": {
+      "identity": "9830e8edb5b49b872c14726a8d81e90f304946b9",
+      "kind": "blob"
+    },
+    "research/research-management/RT-00/RT-00-NATIVE-COMPARATIVE-CLAIMS.md": {
+      "identity": "8a5e02bb261733f0a170c66e2504dd144e3b6869",
+      "kind": "blob"
+    },
+    "research/research-management/RT-00/RT-00-PACTERN-COMPARISON-CLAIM-REPLAY-2026-12-18.md": {
+      "identity": "c10f5008ac4ad6cd8a11a9b696c379347ee9d2c2",
+      "kind": "blob"
+    },
+    "research/research-management/RT-00/RT-00-PUBLIC-POLICY-CLAIM-AUDIT.md": {
+      "identity": "4cac8cb2a76ef4e046f7e6e57fc41b215289406f",
+      "kind": "blob"
+    },
+    "research/research-management/RT-00/RT-00-QUALITY-LABELS-AND-WARNINGS-2026-12-18.md": {
+      "identity": "ecc1546f0f3a5addd02316e20d556ae055f3aecc",
+      "kind": "blob"
+    },
+    "research/research-management/RT-00/RT-00-QUEUE-TECHNICAL-AUDIT-2026-12-18.md": {
+      "identity": "329da6381381757ddb117962ea2b34661943d327",
+      "kind": "blob"
+    },
+    "research/research-management/RT-00/RT-00-REAPI-IMPORT-CLOSURE.md": {
+      "identity": "1a261f40442340f67d9f43cc84cefdb8cb631db3",
+      "kind": "blob"
+    },
+    "research/research-management/RT-00/RT-00-RECEIPT-CONTINUATION.md": {
+      "identity": "7521c49c8de29fdbb79f43704e3ac4a9dc670984",
+      "kind": "blob"
+    },
+    "research/research-management/RT-00/RT-00-RECEIPT-SOURCE-RESOLUTION.md": {
+      "identity": "c67e3332516f09d3765ce3fbc3c12c22a5831731",
+      "kind": "blob"
+    },
+    "research/research-management/RT-00/RT-00-RELATIONSHIP-CONTINUATION-REVIEW.md": {
+      "identity": "be78c380a3891cdb2d4535c26e8ebf072d94e7d1",
+      "kind": "blob"
+    },
+    "research/research-management/RT-00/RT-00-RELATIONSHIP-CUE-EXTENSION.md": {
+      "identity": "67d34b37daa30c8a412e7d9c7cc50ecc0544d5de",
+      "kind": "blob"
+    },
+    "research/research-management/RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md": {
+      "identity": "00b280eaa4116d9ae87f7d3c3c15a4fcd60cc006",
+      "kind": "blob"
+    },
+    "research/research-management/RT-00/RT-00-RESEARCH-BASELINE-PINS.md": {
+      "identity": "0d5a1934844e83af18926960b75693f479b4230d",
+      "kind": "blob"
+    },
+    "research/research-management/RT-00/RT-00-SCENARIO-16-ARCHIVE-2026-12-18.md": {
+      "identity": "3beca659f81d41c99fb1b7b4d2dc70149ef95f72",
+      "kind": "blob"
+    },
+    "research/research-management/RT-00/RT-00-SGLANG-COMPARISON-CLAIM-REPLAY-2026-12-18.md": {
+      "identity": "af26729ff5ddab93dd16e5dde2dddf524edab1fe",
+      "kind": "blob"
+    },
+    "research/research-management/RT-00/RT-00-STRUCTURED-PROVENANCE-CENSUS-2026-11-25.md": {
+      "identity": "61faa1bf2ee06453f582901566e5d863b9227469",
+      "kind": "blob"
+    },
+    "research/research-management/RT-00/RT-00-VERIFICATION-COVERAGE-COMPANION.md": {
+      "identity": "8b0340f6d639fe4fe8466967376e6fb7258c6b2d",
+      "kind": "blob"
+    },
+    "research/research-management/SCALABILITY-METRICS-2026-11-25.md": {
+      "identity": "4e3b2040d6c7b49d044bf18004671bc7ee763643",
+      "kind": "blob"
+    },
+    "research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md": {
+      "identity": "3bd9ee124b41ecc073a89bfce0bc692da8530f10",
+      "kind": "blob"
+    },
+    "research/research-management/planning-and-synthesis/FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md": {
+      "identity": "904b25e91a39ee641ac757e7457926c597c8ef14",
+      "kind": "blob"
+    },
+    "research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md": {
+      "identity": "9260767fbad1815341eb36338f64770e0b6acb03",
+      "kind": "blob"
+    },
+    "research/runtime-and-systems/RT-25/RT-25-ALLOCATOR-HOST-LINK-REPLAY.md": {
+      "identity": "92251d3dded2affedb599aa13b4e2d7108164507",
+      "kind": "blob"
+    },
+    "research/runtime-and-systems/RT-25/RT-25-DARWIN-CONCURRENT-REPLAY-2026-12-18.md": {
+      "identity": "63284fa8a966d4209e05b05e4443d2a6520b316c",
+      "kind": "blob"
+    },
+    "research/runtime-and-systems/RT-25/RT-25-WORKLOAD-FIT-RECHECK-2026-11-24.md": {
+      "identity": "4dbf01151f1cae3b20478c82db9455000af878f4",
+      "kind": "blob"
+    },
+    "research/runtime-and-systems/RT-37/MCU-GPIO-TIMER-UART-01/arm-emulator-evidence.json": {
+      "identity": "fcecfd4e6dc33c3d78091adba22096a87f8d1b37",
+      "kind": "blob"
+    },
+    "research/runtime-and-systems/RT-37/RT-37-CROSS-MCU-GPIO-TIMER-UART-2026-11-25.md": {
+      "identity": "a765169ac6129bd48f08b28ed1167a71f823e609",
+      "kind": "blob"
+    },
+    "research/runtime-and-systems/RT-38/RV64-LIVE-FRAME-IPC-01/evidence.json": {
+      "identity": "73c1a866c6c8b72f7b90faa5b13e2a61d93f3fc4",
+      "kind": "blob"
+    },
+    "research/security/RT-16/RT-16-INDEPENDENT-VALIDATION-2026-11-25.md": {
+      "identity": "45e44807ec92748a0b187c7f2cba8f76701ea478",
+      "kind": "blob"
+    },
+    "research/security/RT-16/RT-16-SIGNED-PUBLICATION-LEDGER.md": {
+      "identity": "8745dd2dd2bea58bcddf0d588f9bad7e1f89cf1c",
+      "kind": "blob"
+    },
+    "research/semantic-representation/RT-06/RT-06-CALL-DEPENDENCY-BOUNDARIES.md": {
+      "identity": "a7845c4f0a5e10616aaa9258bec4342f3bb83e63",
+      "kind": "blob"
+    },
+    "research/semantic-representation/RT-06/RT-06-NATIVE-INPUT-RECOMPUTATION.md": {
+      "identity": "cd87b4635384da903881bd4166124c99012d11f8",
+      "kind": "blob"
+    },
+    "research/semantic-representation/RT-35/RT-35-LOCAL-CATALOG-SCALE.md": {
+      "identity": "acfadc1d5c35d2a7c0f16f6925a5759a5cf30660",
+      "kind": "blob"
+    },
+    "research/semantic-representation/RT-35/RT-35-SCOPED-RETRIEVAL-2026-11-25.md": {
+      "identity": "100eb4b2191bed97b21be76216b43f72ea8125e1",
+      "kind": "blob"
+    },
+    "research/toolchain-and-collaboration/RT-11/RT-11-CONCURRENT-TOOLCHAIN.md": {
+      "identity": "6f00ca7f5ab3965fca7ec52db9e9a53587cfd790",
+      "kind": "blob"
+    },
+    "research/toolchain-and-collaboration/RT-11/RT-11-NATIVE-PACKAGE-REUSE.md": {
+      "identity": "28bf596176843c105b6b096f054b5661ed84eb39",
+      "kind": "blob"
+    },
+    "research/toolchain-and-collaboration/RT-11/RT-11-REGISTRY-ACTION-BOUNDARIES.md": {
+      "identity": "8c11e9443cd628eec09a0a9bd316ceb0842afade",
+      "kind": "blob"
+    },
+    "research/toolchain-and-collaboration/RT-11/RT-11-SHIPPED-EDIT-REPLAY.md": {
+      "identity": "ecb76c601cc3b60485bf57fe5bc5e80d46f8b348",
+      "kind": "blob"
+    },
+    "research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md": {
+      "identity": "618c87b7f94ea19dee6eecea2cb9e9ec41f3adfc",
+      "kind": "blob"
+    },
+    "research/toolchain-and-collaboration/RT-19/RT-19-DARWIN-RECOVERY-REPLAY-2026-12-18.md": {
+      "identity": "bb3db3237dfa1b2b1768c15d31154d3031c80680",
+      "kind": "blob"
+    },
+    "research/toolchain-and-collaboration/RT-24/RT-24-COMMON-IDENTITY-HISTORIES.md": {
+      "identity": "a409b329cf263f800f51bae56f8e6a25ae383d34",
+      "kind": "blob"
+    },
+    "research/toolchain-and-collaboration/RT-24/RT-24-ISOLATED-COLLABORATION-REPLAY.md": {
+      "identity": "9317b49a02dfd1b0cdce3d150823b213bc9fa003",
+      "kind": "blob"
+    },
+    "research/toolchain-and-collaboration/RT-24/RT-24-PROFILE-BOUND-GIT-PATHS-2026-11-25.md": {
+      "identity": "0dbfa0e530b3b85470cd203c0a4829461711284d",
+      "kind": "blob"
+    },
+    "research/toolchain-and-collaboration/RT-27/RT-27-REPOSITORY-RANGE-READS.md": {
+      "identity": "ce0791ba4a35bdb7ad3e48bc5399f2c1aae62ba5",
+      "kind": "blob"
+    }
+  }
+}

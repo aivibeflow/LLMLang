@@ -1,5 +1,6 @@
 """Reconcile every current plan row and exact local evidence identity at one branch pin."""
 
+import argparse
 from collections import Counter
 import json
 from pathlib import Path
@@ -28,14 +29,18 @@ OPEN = {
 def main():
     """Archive stable checklist links and keep evidence presence distinct from full review."""
     git = BASE["git"]
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--pin", default=PIN)
+    args = parser.parse_args()
+    pin = git("rev-parse", "--verify", f"{args.pin}^{{commit}}").strip()
     inventory = {}
-    for entry in git("ls-tree", "-rtz", PIN).split("\0"):
+    for entry in git("ls-tree", "-rtz", pin).split("\0"):
         if entry:
             metadata, path = entry.split("\t", 1)
             _, kind, identity = metadata.split()
             inventory[path] = {"kind": kind, "identity": identity}
 
-    items = BASE["collect"](git("show", f"{PIN}:PLAN.md"))
+    items = BASE["collect"](git("show", f"{pin}:PLAN.md"))
     checked = sum(item["plan_checked"] for item in items)
     assert (len(items), checked) == (79, 67)
     output = []
@@ -56,7 +61,7 @@ def main():
             row.update({"open_scope": disposition, "match_prefix": prefix})
         output.append(row)
     assert Counter(open_labels) == Counter(OPEN.keys())
-    print(json.dumps({"pin": PIN, "plan": inventory["PLAN.md"]["identity"], "checklist_entries": len(items),
+    print(json.dumps({"pin": pin, "plan": inventory["PLAN.md"]["identity"], "checklist_entries": len(items),
                       "checked": checked, "open": len(items) - checked, "open_by_scope": Counter(OPEN.values()),
                       "references": references, "items": output}, ensure_ascii=False, indent=2, sort_keys=True))
 
