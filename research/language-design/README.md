@@ -55,6 +55,7 @@ This direction groups related research studies without changing their RT identif
 - [RT-01 T10 basket composition](RT-01/RT-01-T10-BASKET-COMPOSITION.md) separates ordered retry identity from aggregate stock and checks reservation, cancellation and shipment across four-line baskets.
 - [RT-01 T11 expiry composition](RT-01/RT-01-T11-EXPIRY-COMPOSITION.md) checks ordered expiration before repeat submissions and native stock release at exact logical thresholds.
 - [RT-01 T12 durable expiry](RT-01/RT-01-T12-DURABLE-EXPIRY.md) checks committed prefixes, event history and repeat recovery through actual SQLite worker stops.
+- [RT-01 T13 concurrent reservations](RT-01/RT-01-T13-CONCURRENT-RESERVATIONS.md) compares replies and reopened durable stock and journal state against permitted serial orders and checks completion separately.
 - [RT-02 source-blind reconstruction routing](RT-02/RT-02-SOURCE-BLIND-RECONSTRUCTION-ROUTING-2026-11-25.md) — compares checked deterministic rendering, independent check and fallback on seeded drafts.
 - [RT-02 scoped clarification overrides](RT-02/RT-02-SCOPED-CLARIFICATION-OVERRIDES-2026-11-25.md) — checks overlapping sources and exact local supersession across a finite scope.
 - [Scenario 03 — Requirement impact](RT-02/RESEARCH-SCENARIO-03-REQUIREMENT-IMPACT.md)
