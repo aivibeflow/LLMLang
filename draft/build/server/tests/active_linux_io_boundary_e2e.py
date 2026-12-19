@@ -495,6 +495,7 @@ def check_active_adapter_gate(client, *, provider_body, expected_boundary):
             assert obligation["obligation_hash"] == sha256(encoded).hexdigest()
             assert evidence["call"]["requirement"]["qualified_interface"] == "builtin.syscall"
             ordinary = evidence["ordinary_candidate"]
+            assert "reviewed_correspondence" not in ordinary
             encoded_body = json.dumps(ordinary["body"], sort_keys=True, separators=(",", ":")).encode()
             assert ordinary["body_hash"] == sha256(b"llmlang-semantic-ast/v1\0" + encoded_body).hexdigest()
             assert ordinary["implementation_hash"] != evidence["caller_impl_hash"]

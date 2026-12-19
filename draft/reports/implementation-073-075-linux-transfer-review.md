@@ -52,8 +52,15 @@ caller bindings and the literal syscall number and padding. The address
 is an adaptation of that one call operand. It is unavailable as a general
 expression or stored value. The candidate has its own BodyHash,
 ImplHash and primitive call obligation. Native comparison emission uses
-this ordinary AST. The historical approval still identifies the reviewed
-adapter bytes, and the ordinary candidate still fails the FUNCTIONS gate.
+this ordinary AST. The server independently decodes the ordinary
+operands and reconstructs the reviewed adapter without reading named
+source. It checks the exact prototype, target, selected primitive edge
+and import fingerprint before reporting conditional correspondence.
+The correspondence query binds both implementation identities, the
+catalog digest and the new primitive obligation. A changed builtin
+publication or retained interface invalidates the correspondence. The
+historical approval still identifies the reviewed adapter bytes, and the
+ordinary candidate still fails the FUNCTIONS gate.
 
 ```mermaid
 flowchart LR
@@ -63,6 +70,9 @@ flowchart LR
     Binding["Exact selected builtin"] --> Diagnostic["ABI correspondence diagnostic"]
     Compare --> Diagnostic
     Ordinary --> Probe["Native package lowering and compilation at O0 and O3"]
+    Ordinary --> Review["Reconstruct and match the reviewed adapter"]
+    Binding --> Review
+    Review --> Diagnostic
     Compare --> Probe
     Binding --> Probe
     Probe --> Replay["Check captured result and read suffix"]

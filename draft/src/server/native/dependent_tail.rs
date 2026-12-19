@@ -34,33 +34,29 @@ pub(super) fn lower_transfer_comparison(
     use llmlang_spg::canonical_ast::{AbiOperand, PackageCallSignature};
 
     let call = Call::from_comparison(package, row)?;
-    let binding = edge.binding.as_ref().ok_or_else(|| validation("missing comparison primitive binding"))?;
     let requirement = &call.requirement;
     let callee = package.tables["functions"].get(&edge.callee_impl_hash)
         .ok_or_else(|| validation("missing comparison primitive implementation"))?;
     let function = SemanticFunction::from_row(&edge.callee_impl_hash, callee).map_err(validation)?;
     if target != LINUX_X86_64
-        || (binding.target_arch.as_str(), binding.target_os.as_str()) != target
-        || (binding.binding_arch.as_str(), binding.binding_os.as_str()) != target
         || (function.arch.as_str(), function.os.as_str()) != target
-        || binding.interface.name != requirement.qualified_interface
-        || binding.interface.interface_hash != requirement.required_interface_hash
-        || binding.interface.required_contract_hash != requirement.required_contract_hash
-        || edge.required_contract_hash != requirement.required_contract_hash
         || function.function_signature_hash != requirement.function_signature_hash
         || function.provided_contract_hash != requirement.required_contract_hash
         || crate::unified_source::primitive_name(callee)? != Some(builtin::SYSCALL)
     {
         return Err(validation("native comparison requires the exact primitive edge"));
     }
-    if crate::syscall_contracts::approved_byte_transfer_catalog(
-        row, &binding.interface.version_hash, &edge.callee_impl_hash, binding.provider_inputs_hash.as_deref(),
-    )?.is_none() {
-        return Err(validation("native comparison requires the reviewed provider inputs"));
-    }
-
     let signature = package.function_signature(row).map_err(validation)?;
     let ordinary = call.ordinary_body(&signature)?;
+    let ordinary_row = SemanticFunction::new(
+        row["function_signature_hash"].as_str().ok_or_else(|| validation("missing comparison signature identity"))?,
+        serde_json::to_value(&ordinary)?,
+        row["provided_contract_hash"].as_str().ok_or_else(|| validation("missing comparison contract identity"))?,
+        target.0, target.1,
+    ).map_err(validation)?;
+    if crate::dependent_syscall::ordinary_review(package, &ordinary_row, edge)?.is_none() {
+        return Err(validation("native comparison requires the reviewed provider inputs"));
+    }
     let [Statement::Return { value: Expression::PackageCall {
         signature: PackageCallSignature::ScopedAbi { abi_operands, .. }, arguments, ..
     } }] = ordinary.body.statements.as_slice() else {

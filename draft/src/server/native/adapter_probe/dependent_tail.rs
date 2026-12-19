@@ -139,6 +139,21 @@ pub(super) fn comparison(
         assert_eq!(llmlang_spg::canonical_ast::decode_body(&encoded).map_err(validation)?, *body);
         assert_ne!(ordinary["implementation_hash"], function.impl_hash);
         assert_eq!(ordinary["call_compatibility"]["caller_impl_hash"], ordinary["implementation_hash"]);
+        let ordinary_row = SemanticFunction::new(&function.function_signature_hash, body.clone(),
+            &function.provided_contract_hash, "x86_64", "linux").map_err(validation)?;
+        let reviewed = &ordinary["reviewed_correspondence"];
+        assert_eq!(reviewed["status"], "CONDITIONAL");
+        assert_eq!(reviewed["catalog_digest"], approved["proposed_catalog"]["digest"]);
+        assert_eq!(reviewed["reviewed_implementation_hash"], function.impl_hash);
+        assert_eq!(reviewed["ordinary_implementation_hash"], ordinary["implementation_hash"]);
+        assert_eq!(reviewed["primitive_obligation_hash"], ordinary["call_compatibility"]["obligation_hash"]);
+        assert_eq!(crate::dependent_syscall::ordinary_review(&package, &ordinary_row, &edge)?.as_ref(), Some(reviewed));
+        let mut repinned = edge.clone();
+        repinned.binding.as_mut().expect("primitive binding").interface.version_hash = "ff".repeat(32);
+        assert!(crate::dependent_syscall::ordinary_review(&package, &ordinary_row, &repinned)?.is_none());
+        let mut wrong_reference = edge.clone();
+        wrong_reference.binding.as_mut().expect("primitive binding").interface.interface_hash = "ff".repeat(32);
+        assert!(crate::dependent_syscall::ordinary_review(&package, &ordinary_row, &wrong_reference).is_err());
         let mut wrong_extent = body.clone();
         wrong_extent["body"]["statements"][0]["value"]["signature"]["abi_operands"][2]["extent_operand"] = json!(1);
         assert!(llmlang_spg::canonical_ast::encode_body(&wrong_extent).is_err());
