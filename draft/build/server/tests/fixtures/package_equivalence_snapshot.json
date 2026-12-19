@@ -1237,7 +1237,7 @@
       },
       "impl_hash": "445c65fec259ecd3a5462c03feea16d6ec79c700939a9114ef20a4c4f32eb36e",
       "package": "packages/bootstrap_spg_framing",
-      "reason": "missing canonical AST coverage for native operation",
+      "reason": "the archived packed-field reader requires a shared byte slice and Usize cursor with a U64 result; this borrowed direct signature is outside the canonical projection",
       "status": "NOT_REPRESENTABLE"
     },
     {

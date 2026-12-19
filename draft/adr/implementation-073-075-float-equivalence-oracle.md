@@ -461,6 +461,14 @@ comparison lowers the unguarded final match to ordered scalar tests
 and a false default. The comparison retains the exact manifest bytes,
 including each permitted version string and final line feed.
 
+The [archived field-type renderer](../src/server/framing_type_comparison.rs)
+has full historical emission and exact call-obligation checks plus
+native observations for literal and constant-reference encodings.
+The canonical borrowed call surface rejects the packed-field
+reader's shared byte slice and Usize cursor with U64 result. The
+renderer remains outside exact comparison until that call shape
+can be represented.
+
 The [compiler row projector](../src/server/bootstrap_projector_equivalence.rs)
 reverses the historical emitter's call adaptations for its eight exact
 direct calls and its two stdlib vector bindings. The historical and

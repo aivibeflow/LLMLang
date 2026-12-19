@@ -2682,6 +2682,12 @@ order, and rejection of unrecognized selectors. The canonical
 comparison uses ordered tests with immediate returns and keeps the
 two original incoming call obligations.
 
+The archived field-type renderer has exact emission and call
+obligation checks. The packed-field reader returns U64 from
+a shared byte slice and Usize cursor. The current canonical
+borrowed direct-call signatures exclude that combination, leaving
+the renderer outside the exact BodyHash comparison.
+
 The framing decimal comparison retains eleven incoming call
 obligations and the two exact outgoing U8 vector bindings for
 `stdlib.to_vec` and `stdlib.push_value`. It preserves the signed

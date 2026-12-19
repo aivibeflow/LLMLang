@@ -1120,6 +1120,29 @@ Negative controls change a version byte, a selector, the length
 guard and the uniqueness of the selector arms. This comparison
 covers only the archived manifest matcher and its selected callers.
 
+## Archived field-type renderer (018)
+
+The [field-type renderer evidence](draft/src/server/framing_type_comparison.rs)
+checks the complete historical emission of `445c65fe…`, including its
+two incoming and five outgoing obligations, the field descriptor and
+hex validator calls, and the three selected stdlib vector operations.
+The executable witness passes the original generated Rust field
+encodings for the supported scalar types and lowercase constant
+references. It also covers truncation, trailing bytes, a wrong tag
+and uppercase bytes at every constant-reference position.
+
+The packed-field reader `49990f8e…` returns U64 from a shared byte
+slice and a Usize cursor. The canonical borrowed direct-call
+signature rejects that exact shape. The inventory records this
+first boundary and keeps the renderer outside exact U018 equality.
+The native witness exercises the archived program under Rust at
+O0 and O3. It supplies no canonical BodyHash or general proof for
+malformed input.
+
+```sh
+cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml --lib archived_field_type_renders_literals_and_rejects_unknown_fields
+```
+
 ## Private framing JSON emitter (018)
 
 The [historical comparison](draft/src/server/framing_json_comparison.rs)

@@ -80,6 +80,8 @@ mod framing_json_comparison;
 #[cfg(test)]
 mod framing_manifest_comparison;
 #[cfg(test)]
+mod framing_type_comparison;
+#[cfg(test)]
 mod bootstrap_calls;
 #[cfg(test)]
 mod bootstrap_path;
