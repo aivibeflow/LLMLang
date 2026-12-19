@@ -61,7 +61,7 @@ pub(super) fn run(
         "expected_revision": workspace["revision"], "idempotency_key": "hello-pinned-provider", "operations": [
             {"op": "put_import", "library": "stdlib", "type": "native_package", "version": version}
         ]}))?;
-    let declarations = retain_declarations(server, &dependency, &provider)?;
+    let declarations = retain_declarations(server, &dependency, &provider, &[])?;
     let prepared = server.call("apply_change_set", json!({"workspace_id": workspace["workspace_id"],
         "expected_revision": declarations["revision"], "idempotency_key": "hello-stdlib-prototypes", "operations": operations}))?;
     let proposal = |key: &str, source: &str| {
@@ -391,10 +391,11 @@ fn assert_process_cases(report: &Value, rules: &[Value]) {
 }
 
 /// Retain the nominal signature declarations by their original unified identities.
-fn retain_declarations(
+pub(super) fn retain_declarations(
     server: &mut Server,
     workspace: &Value,
     provider: &llmlang_spg::Package,
+    additional_enums: &[&str],
 ) -> Result<Value> {
     let records: Vec<_> = ["stdlib.File", "stdlib.TransferError"]
         .into_iter()
@@ -405,7 +406,7 @@ fn retain_declarations(
                 .expect("restored File signature declaration")
         })
         .collect();
-    let constants: BTreeSet<_> = records
+    let mut constants: BTreeSet<_> = records
         .iter()
         .flat_map(|(_, row)| {
             row["canonical_declaration"]["fields"]
@@ -415,6 +416,13 @@ fn retain_declarations(
                 .filter_map(|field| field["type"]["constant_hash"].as_str())
         })
         .collect();
+    for name in additional_enums {
+        let (pin, _) = provider.tables["constants"]
+            .iter()
+            .find(|(_, row)| row["name"] == *name)
+            .expect("restored stdio outcome declaration");
+        constants.insert(pin);
+    }
     let operations: Vec<_> = constants
         .iter()
         .map(|pin| {
@@ -424,7 +432,11 @@ fn retain_declarations(
             "copy_policy": declaration["copy_policy"], "variants": declaration["variants"]})
         })
         .collect();
-    let mut forged = operations[0].clone();
+    let mut forged = operations
+        .iter()
+        .find(|operation| additional_enums.first().is_some_and(|name| operation["name"] == *name))
+        .unwrap_or(&operations[0])
+        .clone();
     forged["variants"]
         .as_array_mut()
         .expect("variants")

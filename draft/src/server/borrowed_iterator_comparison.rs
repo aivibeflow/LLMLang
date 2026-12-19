@@ -1,4 +1,4 @@
-//! U018 comparison for the archived shared, exclusive, and borrowed-pull iterator leaves.
+//! U018 comparison for archived iterator leaves and mutable-predicate searches.
 
 use super::{
     framing_projection::emitted,
@@ -24,7 +24,7 @@ struct Leaf {
     operation: Operation,
 }
 
-const LEAVES: [Leaf; 3] = [
+const LEAVES: [Leaf; 5] = [
     Leaf {
         name: "stdlib.iter",
         implementation: "99536059900a45d704e2563ac2643f6d47157f740ef90f6a39d170547d652846",
@@ -45,6 +45,21 @@ const LEAVES: [Leaf; 3] = [
         signature: "<T>(value: MutIterator<T>) -> Option<T>",
         contract: "a50b874877e3fe5f0d7090112980498dced352cdd48f15d94584b21677a2064f",
         operation: Operation::Advance,
+    },
+    Leaf {
+        name: "stdlib.position",
+        implementation: "baa3e89b70a86ac98f228b93b8e82fb6749bd227cb96d8673abf85db02b445be",
+        signature:
+            "<T>(value: Sequence<T>, predicate: CallableMut<Shared<T>,Bool>) -> Option<Usize>",
+        contract: "8c957cf72501319d03fc2f7e709890a97477ef8021e1675dfead896e8cb7dd3a",
+        operation: Operation::SlicePosition,
+    },
+    Leaf {
+        name: "stdlib.position_iter",
+        implementation: "ea58da5001fcb6274022318c6f38d7c613ea41a47c58de1d0917f2bfdfd44011",
+        signature: "<T>(value: MutIterator<T>, predicate: CallableMut<T,Bool>) -> Option<Usize>",
+        contract: "8c957cf72501319d03fc2f7e709890a97477ef8021e1675dfead896e8cb7dd3a",
+        operation: Operation::IteratorPosition,
     },
 ];
 
@@ -68,7 +83,8 @@ fn lower(package: &Package) -> Result<native::Output> {
                     native::OPTION_TAKE,
                     native::SLICE_SPLIT_FIRST_MUT,
                 ],
-                Operation::Advance => &[],
+                Operation::SlicePosition => &["slice::len"],
+                Operation::Advance | Operation::IteratorPosition => &[],
             };
             if llmlang_spg::function_signature_text(signature).map_err(validation)?
                 != leaf.signature
@@ -100,9 +116,7 @@ fn lower(package: &Package) -> Result<native::Output> {
 /// Match the independently emitted Rust and recover the borrow and state rules.
 fn historical(file: &File, leaf: &Leaf) -> Result<Value> {
     let name = native::source_symbol(leaf.implementation);
-    let (expected, parameter, operation, result, semantics): (ItemFn, _, _, _, _) = match leaf
-        .operation
-    {
+    let (expected, parameter, callback, operation, result, semantics) = match leaf.operation {
         Operation::SharedCursor => (
             parse_quote! {
                 pub fn #name<T>(value: &[T]) -> impl core::iter::Iterator<Item = &T> + '_ {
@@ -117,6 +131,7 @@ fn historical(file: &File, leaf: &Leaf) -> Result<Value> {
                 }
             },
             "Sequence<T>",
+            None,
             "shared_cursor",
             "Iterator<Shared<T>>",
             json!({
@@ -137,6 +152,7 @@ fn historical(file: &File, leaf: &Leaf) -> Result<Value> {
                 }
             },
             "MutSequence<T>",
+            None,
             "exclusive_cursor",
             "Iterator<Exclusive<T>>",
             json!({
@@ -155,12 +171,60 @@ fn historical(file: &File, leaf: &Leaf) -> Result<Value> {
                 }
             },
             "MutIterator<T>",
+            None,
             "advance",
             "Option<T>",
             json!({"pull_count": 1, "state": "borrowed_iterator", "result": "pull_result"}),
         ),
+        Operation::SlicePosition => (
+            parse_quote! {
+                pub fn #name<T>(value: &[T], mut predicate: impl FnMut(&T) -> bool) -> Option<Usize> {
+                    let mut index: Usize = 0;
+                    let length = <[_]>::len(&(value)[..]);
+                    while index < length {
+                        if predicate(&value[index]) { return Some(index); }
+                        index = index + 1;
+                    }
+                    None
+                }
+            },
+            "Sequence<T>",
+            Some("CallableMut<Shared<T>, Bool>"),
+            "slice_position",
+            "Option<Usize>",
+            json!({
+                "initial_index": 0, "length": "capture_once", "exhaustion": "index_reaches_length",
+                "input": "shared_element_at_index", "predicate_calls_per_element": 1,
+                "on_true": "return_index", "on_false": "increment_index", "index_increment": 1
+            }),
+        ),
+        Operation::IteratorPosition => (
+            parse_quote! {
+                pub fn #name<T>(value: &mut impl core::iter::Iterator<Item = T>, mut predicate: impl FnMut(T) -> bool) -> Option<Usize> {
+                    let mut index: Usize = 0;
+                    for item in value {
+                        if predicate(item) { return Some(index); }
+                        index = index + 1;
+                    }
+                    None
+                }
+            },
+            "MutIterator<T>",
+            Some("CallableMut<T, Bool>"),
+            "iterator_position",
+            "Option<Usize>",
+            json!({
+                "initial_index": 0, "exhaustion": "first_absent_item",
+                "input": "move_item_from_borrowed_iterator", "predicate_calls_per_element": 1,
+                "on_true": "return_index", "on_false": "increment_index", "index_increment": 1
+            }),
+        ),
     };
-    if matches!(leaf.operation, Operation::SharedCursor) {
+    let expected: ItemFn = expected;
+    if matches!(
+        leaf.operation,
+        Operation::SharedCursor | Operation::SlicePosition | Operation::IteratorPosition
+    ) {
         require_item(
             &file.items,
             quote!(
@@ -175,7 +239,7 @@ fn historical(file: &File, leaf: &Leaf) -> Result<Value> {
             leaf.name
         )));
     }
-    Ok(json!({
+    let mut body = json!({
         "encoding_version": 1,
         "body": {
             "kind": "borrowed_iterator_comparison",
@@ -185,7 +249,11 @@ fn historical(file: &File, leaf: &Leaf) -> Result<Value> {
             "semantics": semantics,
             "result": result
         }
-    }))
+    });
+    if let Some(callback) = callback {
+        body["body"]["callback"] = json!(callback);
+    }
+    Ok(body)
 }
 
 /// Compare the canonical named source with the separately recovered native iterator bodies.
@@ -238,6 +306,16 @@ fn archived_iterators_preserve_borrows_and_exact_pull_progress() -> Result<()> {
                 ("return Some(item)", "return None"),
                 ("for item in value", "for item in other"),
             ],
+            Operation::SlicePosition => &[
+                ("index < length", "index <= length"),
+                ("predicate(&value[index])", "predicate(&value[0])"),
+                ("return Some(index)", "return Some(index + 1)"),
+            ],
+            Operation::IteratorPosition => &[
+                ("for item in value", "for item in other"),
+                ("predicate(item)", "!predicate(item)"),
+                ("index + 1", "index + 2"),
+            ],
         };
         for (before, after) in changes {
             let changed = source.replace(before, after);
@@ -271,7 +349,7 @@ fn archived_iterators_preserve_borrows_and_exact_pull_progress() -> Result<()> {
             "{refusal}"
         );
     }
-    let [shared, exclusive, advance] =
+    let [shared, exclusive, advance, position, position_iter] =
         LEAVES.map(|leaf| native::source_symbol(leaf.implementation));
     let driver = quote! {
         fn main() {
@@ -321,6 +399,42 @@ fn archived_iterators_preserve_borrows_and_exact_pull_progress() -> Result<()> {
             assert_eq!(polls.get(), 2);
             assert_eq!(*archived::#advance(&mut nonfused).unwrap(), 19);
             assert_eq!(polls.get(), 3);
+
+            for length in 0..=8 {
+                let values = (0..length).collect::<Vec<_>>();
+                for predicate_word in 0u16..(1 << length) {
+                    let expected = (predicate_word != 0).then(|| predicate_word.trailing_zeros() as usize);
+                    let inspected = expected.map_or(length, |index| index + 1);
+                    let mut visits = Vec::new();
+                    let observed = archived::#position(&values, |item| {
+                        assert!(std::ptr::eq(item, &values[visits.len()]));
+                        visits.push(*item);
+                        predicate_word & (1 << item) != 0
+                    });
+                    assert_eq!(observed, expected);
+                    assert_eq!(visits, values[..inspected]);
+
+                    visits.clear();
+                    let mut iterator = values.iter().copied().map(Box::new);
+                    let observed = archived::#position_iter(&mut iterator, |item| {
+                        visits.push(*item);
+                        predicate_word & (1 << *item) != 0
+                    });
+                    assert_eq!(observed, expected);
+                    assert_eq!(visits, values[..inspected]);
+                    assert_eq!(iterator.next().map(|item| *item), values.get(inspected).copied());
+                }
+            }
+
+            let mut gap = [Some(Box::new(7)), None, Some(Box::new(9))].into_iter();
+            let mut iterator = std::iter::from_fn(|| gap.next().flatten());
+            let mut visits = Vec::new();
+            assert_eq!(archived::#position_iter(&mut iterator, |item| {
+                visits.push(*item);
+                false
+            }), None);
+            assert_eq!(visits, [7]);
+            assert_eq!(*iterator.next().unwrap(), 9);
         }
     };
     let root = super::tests::private_state_directory();

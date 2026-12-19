@@ -1,4 +1,4 @@
-//! Closed comparison forms for the archived slice cursors and a borrowed iterator pull.
+//! Closed comparison forms for archived slice cursors, borrowed pulls and position searches.
 
 use super::AST_ENCODING_VERSION;
 use crate::{invalid, Result};
@@ -12,6 +12,8 @@ pub enum Operation {
     SharedCursor,
     ExclusiveCursor,
     Advance,
+    SlicePosition,
+    IteratorPosition,
 }
 
 impl Operation {
@@ -49,6 +51,27 @@ impl Operation {
                 }
                 None
             }),
+            Self::SlicePosition => parse_quote!({
+                let mut index: Usize = 0;
+                let length = slice::len(value);
+                while index < length {
+                    if predicate(&value[index]) {
+                        return Some(index);
+                    }
+                    index = index + 1;
+                }
+                None
+            }),
+            Self::IteratorPosition => parse_quote!({
+                let mut index: Usize = 0;
+                for item in value {
+                    if predicate(item) {
+                        return Some(index);
+                    }
+                    index = index + 1;
+                }
+                None
+            }),
         };
         let actual: Block =
             syn::parse_str(source).map_err(|_| invalid("invalid borrowed iterator source"))?;
@@ -60,9 +83,10 @@ impl Operation {
 
     /// Encode the type binder, access roles, exhaustion behavior and progress.
     fn body(self) -> Value {
-        let (parameter, operation, result, semantics) = match self {
+        let (parameter, callback, operation, result, semantics) = match self {
             Self::SharedCursor => (
                 "Sequence<T>",
+                None,
                 "shared_cursor",
                 "Iterator<Shared<T>>",
                 json!({
@@ -75,6 +99,7 @@ impl Operation {
             ),
             Self::ExclusiveCursor => (
                 "MutSequence<T>",
+                None,
                 "exclusive_cursor",
                 "Iterator<Exclusive<T>>",
                 json!({
@@ -89,6 +114,7 @@ impl Operation {
             ),
             Self::Advance => (
                 "MutIterator<T>",
+                None,
                 "advance",
                 "Option<T>",
                 json!({
@@ -97,8 +123,30 @@ impl Operation {
                     "result": "pull_result"
                 }),
             ),
+            Self::SlicePosition => (
+                "Sequence<T>",
+                Some("CallableMut<Shared<T>, Bool>"),
+                "slice_position",
+                "Option<Usize>",
+                json!({
+                    "initial_index": 0, "length": "capture_once", "exhaustion": "index_reaches_length",
+                    "input": "shared_element_at_index", "predicate_calls_per_element": 1,
+                    "on_true": "return_index", "on_false": "increment_index", "index_increment": 1
+                }),
+            ),
+            Self::IteratorPosition => (
+                "MutIterator<T>",
+                Some("CallableMut<T, Bool>"),
+                "iterator_position",
+                "Option<Usize>",
+                json!({
+                    "initial_index": 0, "exhaustion": "first_absent_item",
+                    "input": "move_item_from_borrowed_iterator", "predicate_calls_per_element": 1,
+                    "on_true": "return_index", "on_false": "increment_index", "index_increment": 1
+                }),
+            ),
         };
-        json!({
+        let mut body = json!({
             "encoding_version": AST_ENCODING_VERSION,
             "body": {
                 "kind": "borrowed_iterator_comparison",
@@ -108,7 +156,11 @@ impl Operation {
                 "semantics": semantics,
                 "result": result
             }
-        })
+        });
+        if let Some(callback) = callback {
+            body["body"]["callback"] = json!(callback);
+        }
+        body
     }
 }
 
@@ -118,6 +170,8 @@ pub(super) fn canonical_body(ast: &Value) -> Result<Value> {
         Some("shared_cursor") => Operation::SharedCursor,
         Some("exclusive_cursor") => Operation::ExclusiveCursor,
         Some("advance") => Operation::Advance,
+        Some("slice_position") => Operation::SlicePosition,
+        Some("iterator_position") => Operation::IteratorPosition,
         _ => return Err(invalid("unknown borrowed iterator comparison")),
     };
     let canonical = operation.body();

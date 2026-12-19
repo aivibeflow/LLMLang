@@ -34,7 +34,7 @@ pub(super) fn retains_declaration(
         || !matches!(
             (table, name),
             ("structures", "stdlib.File" | "stdlib.TransferError")
-                | ("constants", "stdlib.FileAccess" | "stdlib.IoError")
+                | ("constants", "stdlib.FileAccess" | "stdlib.IoError" | "stdlib.ReadOutcome")
         )
     {
         return Ok(false);
