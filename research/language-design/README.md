@@ -68,6 +68,7 @@ This direction groups related research studies without changing their RT identif
 - [T23 out-of-order events](RT-01/RT-01-T23-OUT-OF-ORDER-EVENTS.md) checks stream-local prefix application and exact running-total logs against independent replay.
 - [T24 distributed reservations](RT-01/RT-01-T24-DISTRIBUTED-RESERVATIONS.md) checks 1,016 persisted coordinator and participant histories, including loss, duplicate delivery and restart after local commits.
 - [T25 hierarchical quotas](RT-01/RT-01-T25-HIERARCHICAL-QUOTAS.md) compares 28,828 sequential observations and 30 real overlapping admissions against ticket-derived subtree usage.
+- [T26 transitive rebate migration](RT-01/RT-01-T26-TRANSITIVE-REBATE.md) checks the shared zero adapter, immutable client guarantees and both transitive native paths.
 - [RT-02 source-blind reconstruction routing](RT-02/RT-02-SOURCE-BLIND-RECONSTRUCTION-ROUTING-2026-11-25.md) — compares checked deterministic rendering, independent check and fallback on seeded drafts.
 - [RT-02 scoped clarification overrides](RT-02/RT-02-SCOPED-CLARIFICATION-OVERRIDES-2026-11-25.md) — checks overlapping sources and exact local supersession across a finite scope.
 - [Scenario 03 — Requirement impact](RT-02/RESEARCH-SCENARIO-03-REQUIREMENT-IMPACT.md)
