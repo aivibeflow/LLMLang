@@ -39,6 +39,7 @@ This direction groups related research studies without changing their RT identif
 - [RT-01 formal pilot qualification](RT-01/RT-01-FORMAL-PILOT-QUALIFICATION.md) checks T33, T42 and T51 reference discriminators and preserves correspondence limits.
 - [RT-01 shipped length API migration](RT-01/RT-01-SHIPPED-LENGTH-MIGRATION.md) checks an archived syscall package edit and three matched language controls through one process oracle.
 - [RT-01 native T04 qualification](RT-01/RT-01-T04-NATIVE-QUALIFICATION.md) checks seeded rebate defects through exact contracts, native execution and the independent helper oracle.
+- [RT-01 T05–T06 provider replay](RT-01/RT-01-T05-T06-PROVIDER-REPLAY.md) checks two consumers, staged compatibility and clean native builds with exact dependency pins.
 - [RT-02 source-blind reconstruction routing](RT-02/RT-02-SOURCE-BLIND-RECONSTRUCTION-ROUTING-2026-11-25.md) — compares checked deterministic rendering, independent check and fallback on seeded drafts.
 - [RT-02 scoped clarification overrides](RT-02/RT-02-SCOPED-CLARIFICATION-OVERRIDES-2026-11-25.md) — checks overlapping sources and exact local supersession across a finite scope.
 - [Scenario 03 — Requirement impact](RT-02/RESEARCH-SCENARIO-03-REQUIREMENT-IMPACT.md)

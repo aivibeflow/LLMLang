@@ -703,7 +703,7 @@ If a live comparison cannot run, exercise its scoring, failure attribution and a
   Compare semantic and text workflows separately from language differences.
   Record sanitized traces, failure counts, cost per independently accepted
   change and paired uncertainty. Re-test a single tool or instruction
-  intervention on held-out variants before recommending it. The [pricing pilot preflight](research/language-design/RT-01/RT-01-PRICING-PILOT-PREFLIGHT.md) and [T04 qualification](research/language-design/RT-01/RT-01-T04-NATIVE-QUALIFICATION.md) supply independent executable controls for the initial four tasks.
+  intervention on held-out variants before recommending it. The [pricing pilot preflight](research/language-design/RT-01/RT-01-PRICING-PILOT-PREFLIGHT.md) and [T04 qualification](research/language-design/RT-01/RT-01-T04-NATIVE-QUALIFICATION.md) supply independent executable controls for the initial four tasks. The [T05–T06 package replay](research/language-design/RT-01/RT-01-T05-T06-PROVIDER-REPLAY.md) checks exact dependencies, compatibility and clean native builds and records the frozen qualified-call limit.
 
 - [ ] Evaluate contract authors and auditors separately on [existing projects](agent-test-tasks/CONTRACT-ONLY.md).
   Keep implementations frozen. Measure coverage of independently reconstructed and checked rules,
