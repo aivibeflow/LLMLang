@@ -668,13 +668,24 @@ fn check_file_cleanup_provider(
     assert_eq!(provider["release"]["callee_impl_hash"], close);
     assert_eq!(provider["primitive_call"]["callee_impl_hash"], builtin);
     let call = &provider["call_compatibility"];
-    assert_eq!(call["status"], "UNCHECKED");
+    assert_eq!(call["status"], "CHECKED_CONDITIONAL");
     let row = &call["row"];
     assert_eq!(row["kind"], "call_compatibility");
     assert_eq!(row["caller_impl_hash"], candidate["impl_hash"]);
     assert_eq!(row["callee_impl_hash"], close);
     assert_eq!(row["caller_required_contract_hash"], prepared["identities"]["plain"]);
     assert_eq!(row["obligation_hash"], call["obligation_hash"]);
+    let query = &call["query"];
+    assert_eq!(query["obligation"], *row);
+    assert_eq!(query["close_rust_return_check"], close_return);
+    assert_eq!(query["paths"], json!([
+        {"entry": "vacant", "exit": "vacant", "descriptor_argument": null,
+            "close_attempts": 0, "raw_status": null, "checked_result": "Ok(Unit)"},
+        {"entry": "owned", "exit": "vacant", "descriptor_argument": [0, 2147483647],
+            "close_attempts": 1, "raw_status": "success", "checked_result": "Ok(Unit)"},
+        {"entry": "owned", "exit": "vacant", "descriptor_argument": [0, 2147483647],
+            "close_attempts": 1, "raw_status": "errno", "checked_result": "Ok(Unit)"},
+    ]));
     let binding = &provider["release"]["binding"];
     assert_eq!(binding["interface"]["version_hash"], version);
     assert_eq!(provider["checked_close_return"], json!({
@@ -687,6 +698,9 @@ fn check_file_cleanup_provider(
     assert_eq!(rust["ownership_query_hash"], report["ownership"]["query_hash"]);
     assert_eq!(rust["release"], provider["release"]);
     let evidence = &provider["provider_evidence"];
+    assert_eq!(query["close_query"], evidence["query_hash"]);
+    assert_eq!(query["close_catalog"], evidence["correspondence"]["catalog_digest"]);
+    assert_eq!(query["primitive_contract"], evidence["primitive_contract_hash"]);
     for field in ["obligation_hash", "primitive_contract_hash", "correspondence"] {
         assert_eq!(evidence[field], expected[field]);
     }
@@ -708,6 +722,18 @@ fn check_file_cleanup_provider(
     assert_eq!(unavailable["status"], "REJECTED");
     assert_eq!(unavailable["code"], "MissingDependency");
     assert!(unavailable.get("call_compatibility").is_none());
+    let strengthened = server.call("apply_change_set", request("cleanup-strengthened-contract", vec![
+        json!({"op": "put_contract", "id": "stronger", "rules": [{"kind": "ensures", "predicate": "false"}]}),
+        {
+            let mut operation = proposal(body);
+            operation["provided_contract"] = json!({"local": "stronger"});
+            operation
+        },
+    ])).unwrap_err();
+    let stronger = &strengthened.verification.expect("strengthened cleanup diagnostic")["file_cleanup"]["provider"]["call_compatibility"];
+    assert_eq!(stronger["status"], "UNCHECKED");
+    assert_ne!(stronger["obligation_hash"], call["obligation_hash"]);
+    assert!(stronger.get("query_hash").is_none());
     let wrong = server.call("apply_change_set", request("cleanup-wrong-operation", vec![
         proposal(&body.replace("syscalls::close", "syscalls::fcntl")),
     ])).unwrap_err();

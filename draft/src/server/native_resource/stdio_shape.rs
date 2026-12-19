@@ -342,16 +342,16 @@ fn close_selection(server: &Server, caller: &Program, request: &Value) -> Result
     }
     let release = ResolvedCall { callee_impl_hash: close.into(),
         required_contract_hash: reference.required_contract_hash, binding: Some(binding) };
-    let (obligation_hash, obligation) = obligations::compatibility_row(&caller.manifest, &candidate.impl_hash,
-        &candidate.provided_contract_hash, &release.required_contract_hash, &release)?;
     let rust = super::affine::checked_release::comparison(&candidate, &operation, &release, ownership)?;
+    let compatibility = super::affine::file_close::compatibility(&caller.manifest, &candidate, &release,
+        &rust, &evidence, &close_result)?;
     Ok(json!({
         "status": "CONDITIONAL",
-        "query_hash": hash(&("llmlang-file-cleanup-provider/v5", request, &obligation, &raw, &evidence, &rust, &close_result))?,
+        "query_hash": hash(&("llmlang-file-cleanup-provider/v6", request, &compatibility, &raw, &evidence, &rust, &close_result))?,
         "caller_body_hash": candidate.body_hash,
         "caller_impl_hash": candidate.impl_hash,
         "release": release,
-        "call_compatibility": {"status": "UNCHECKED", "obligation_hash": obligation_hash, "row": obligation},
+        "call_compatibility": compatibility,
         "primitive_call": raw,
         "provider_evidence": evidence,
         "checked_close_return": {"if_raw_returns": "Ok(I64)", "body_check_hash": close_result},

@@ -3782,10 +3782,24 @@ and follows the selected close implementation to the raw builtin.
 The diagnostic derives the normal call-compatibility obligation between
 File.dispose and that close implementation. Its context includes both
 contracts, the Linux target binding and the fingerprint of the selected
-publication's version and imports. The obligation is reported as
-`UNCHECKED`. Renaming the callback parameter preserves the obligation
-identity. A stale proposed version produces no obligation and cannot
-fall back to the current workspace import.
+publication's version and imports. Renaming the callback parameter
+preserves the obligation identity. A stale proposed version produces
+no obligation and cannot fall back to the current workspace import.
+
+For the exact rule-free caller and interface contracts, the local
+checker covers the vacant entry and both classes of return from an
+owned entry: success and errno. An owned descriptor is a nonnegative
+I32, so the U32 conversion preserves its value. The owner is consumed
+once before the call. On either returned status, the slot remains
+vacant and the result is `Ok(Unit)`. A vacant entry has no close call.
+The case split assumes a well-formed exclusive slot and considers
+returning paths. The query binds the normal obligation, the checked
+Rust caller and return-path identities, the reviewed syscall catalog
+and the raw primitive contract. The exact Linux kernel and
+no-return-interposition premises remain open. The diagnostic labels
+this evidence `CHECKED_CONDITIONAL`. A caller contract with rules stays
+`UNCHECKED` under this checker, including the negative control with a
+false postcondition. Neither case creates a stored verification run.
 
 The diagnostic also checks the [emitted descriptor helper](draft/src/server/native_record.rs)
 against a bounded [affine transition](draft/src/server/native_resource/affine/release.rs).
@@ -3843,8 +3857,10 @@ flowchart LR
     Close["Selected close interface and raw syscall premises"] --> Replay
     Body --> Closure["Verification closure from the proposed import"]
     Closure --> Close
-    Closure --> Obligation["Unchecked caller compatibility obligation"]
+    Closure --> Obligation["Exact caller compatibility obligation"]
     Obligation --> Replay
+    Obligation --> Cases["Conditional case split for rule-free contracts"]
+    Cases --> Replay
     Body --> Rust["Checked Rust comparison"]
     Helper --> Rust
     Close --> Rust

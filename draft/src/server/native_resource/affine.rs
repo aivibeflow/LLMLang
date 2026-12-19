@@ -5,6 +5,7 @@
 
 pub(crate) mod checked_release;
 pub(crate) mod cleanup_exit;
+pub(super) mod file_close;
 pub(crate) mod release;
 #[cfg(test)]
 mod worker_tid;
