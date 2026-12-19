@@ -7,6 +7,7 @@ pub(crate) mod checked_release;
 pub(crate) mod cleanup_exit;
 pub(super) mod file_close;
 pub(crate) mod release;
+pub(super) mod stdio;
 #[cfg(test)]
 mod worker_tid;
 
@@ -155,6 +156,13 @@ impl<'a> Checker<'a> {
         self.scopes[scope].set(source, Binding::Moved);
         self.bind(destination, Binding::Owner(resource));
         Ok(())
+    }
+
+    /// Move an unborrowed owner out of the current function and into its return value.
+    fn move_out(&mut self, source: &str) -> Result<Resource, Error> {
+        let (scope, resource) = self.unloaned_owner(source)?;
+        self.scopes[scope].set(source, Binding::Moved);
+        Ok(resource)
     }
 
     fn borrow(

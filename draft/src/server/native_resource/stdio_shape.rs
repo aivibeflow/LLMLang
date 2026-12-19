@@ -377,16 +377,57 @@ pub(crate) fn with_close_selection(server: &Server, caller: &Program, mut error:
     error
 }
 
-/// Attach the exact conditional fcntl selection to a refused acquisition proposal.
+/// Attach the selected conditional providers and check ownership at all acquisition exits.
 pub(crate) fn with_acquisition_selection(server: &Server, caller: &Program, mut error: ServerError) -> ServerError {
     let Some(report) = error.verification.as_deref_mut().and_then(|value| value.get_mut("file_acquisition")) else {
         return error;
     };
-    report["provider"] = match fcntl_selection(server, caller, report) {
-        Ok(evidence) => evidence,
-        Err(reason) => json!({"status": "REJECTED", "code": reason.code, "message": reason.message}),
-    };
+    match fcntl_selection(server, caller, report) {
+        Ok(provider) => {
+            report["ownership"] = match acquisition_ownership(server, caller, report, &provider) {
+                Ok(evidence) => {
+                    report["status"] = json!("REQUIRES_NATIVE_LOWERING");
+                    error.message = "File acquisition requires checked native lowering".into();
+                    evidence
+                }
+                Err(reason) => json!({"status": "REJECTED", "code": reason.code, "message": reason.message}),
+            };
+            report["provider"] = provider;
+        }
+        Err(reason) => {
+            report["provider"] = json!({"status": "REJECTED", "code": reason.code, "message": reason.message});
+        }
+    }
     error
+}
+
+/// Replay the matching File disposal and bind its selected close effect to the acquisition exits.
+fn acquisition_ownership(server: &Server, caller: &Program, request: &Value, provider: &Value) -> Result<Value> {
+    let catalog = Server::native_catalog(caller)?;
+    let binding = catalog.get("stdlib.File.dispose")
+        .ok_or_else(|| validation("File acquisition requires its selected associated cleanup"))?;
+    let (_, implementation) = binding.select(native::LINUX_X86_64, &caller.tables["functions"])?;
+    let row = &caller.tables["functions"][implementation];
+    let local = caller.package();
+    let Some((replay, Some(native))) = replay_staged(server, caller, &local, implementation, row)? else {
+        return Err(validation("File acquisition requires the checked associated cleanup"));
+    };
+    check_staged_obligation(&local, implementation, &replay)?;
+    let evidence = &replay["provider"];
+    if replay["retained_import"] != request["retained_import"]
+        || evidence["release"]["binding"]["provider_inputs_hash"] != provider["fcntl"]["binding"]["provider_inputs_hash"]
+        || serde_json::to_value(&native.raw)? != provider["primitive_call"]
+        || request["source"]["record_impl_hash"] != native.layout.declaration_hash()
+    {
+        return Err(validation("File acquisition and cleanup require the same exact File and syscall publications"));
+    }
+    let cleanup = json!({
+        "selection": replay["selected_cleanup"],
+        "close": evidence["release"],
+        "obligation_hash": evidence["call_compatibility"]["obligation_hash"],
+        "query_hash": evidence["query_hash"],
+    });
+    super::affine::stdio::check_exits(request, provider, &cleanup)
 }
 
 /// Resolve both fcntl uses through the owning package pin and the reviewed raw primitive.
@@ -432,7 +473,8 @@ fn fcntl_selection(server: &Server, caller: &Program, request: &Value) -> Result
         required_contract_hash: reference.required_contract_hash, binding: Some(binding) };
     Ok(json!({
         "status": "CONDITIONAL",
-        "query_hash": hash(&("llmlang-stdio-fcntl-selection/v1", request, &call, &raw, &correspondence))?,
+        "query_hash": hash(&("llmlang-stdio-fcntl-selection/v1", &request["source"], &request["target"],
+            &request["provided_contract_hash"], &reference.package_slot, &import, &call, &raw, &correspondence))?,
         "fcntl": call,
         "primitive_call": raw,
         "correspondence": correspondence,

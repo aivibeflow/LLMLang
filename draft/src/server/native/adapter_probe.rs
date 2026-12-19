@@ -934,6 +934,41 @@ fn check_stdio_acquisition_cases(
         assert_eq!(diagnostic["provider"]["status"], "CONDITIONAL", "{diagnostic}");
         assert_eq!(diagnostic["provider"]["fcntl"]["callee_impl_hash"], fcntl);
         assert_eq!(diagnostic["provider"]["fcntl"]["binding"]["interface"]["version_hash"], version);
+        assert_eq!(diagnostic["status"], "REQUIRES_NATIVE_LOWERING", "{diagnostic}");
+        let ownership = &diagnostic["ownership"];
+        assert_eq!(ownership["status"], "CHECKED_CONDITIONAL", "{diagnostic}");
+        assert_eq!(ownership["record_impl_hash"], file);
+        assert_eq!(ownership["fcntl_query_hash"], diagnostic["provider"]["query_hash"]);
+        assert_eq!(ownership["cleanup"]["close"]["binding"]["interface"]["version_hash"], version);
+        let mut query = ownership.clone();
+        let query_hash = query.as_object_mut().expect("ownership evidence").remove("query_hash").expect("ownership query hash");
+        assert_eq!(query_hash, crate::hash(&("llmlang-stdio-ownership-exits/v1", &diagnostic["source"], contract, &query))?);
+        let paths = &ownership["paths"];
+        assert_eq!(paths["duplicate_errno"], json!({
+            "acquired": false, "flag_queries": 0, "dispose_attempts": 0, "returned_owner": false,
+        }));
+        for failure in ["flags_errno", "incompatible_access"] {
+            assert_eq!(paths[failure], json!({
+                "acquired": true, "flag_queries": 1, "dispose_attempts": 1, "returned_owner": false,
+            }));
+        }
+        assert_eq!(paths["success"], json!({
+            "acquired": true, "flag_queries": 1, "dispose_attempts": 0, "returned_owner": true,
+        }));
+        let mut stale = server.workspace(workspace.as_str().expect("workspace id"))?.program.clone();
+        let obligation = ownership["cleanup"]["obligation_hash"].as_str().expect("checked File obligation");
+        assert!(stale.tables.get_mut("verification_obligations").expect("obligation table").remove(obligation).is_some());
+        let mut request = diagnostic.clone();
+        request.as_object_mut().expect("acquisition request").remove("provider");
+        request.as_object_mut().expect("acquisition request").remove("ownership");
+        request["status"] = json!("REQUIRES_OWNERSHIP_AND_LOWERING");
+        let rejected = crate::native_resource::stdio_shape::with_acquisition_selection(server, &stale,
+            crate::invalid("File acquisition requires checked ownership and native lowering")
+                .with_verification(json!({"file_acquisition": request})));
+        let rejected = &rejected.verification.expect("stale acquisition diagnostic")["file_acquisition"];
+        assert_eq!(rejected["provider"]["status"], "CONDITIONAL", "{rejected}");
+        assert_eq!(rejected["ownership"]["status"], "REJECTED", "{rejected}");
+        assert!(rejected["ownership"]["message"].as_str().unwrap().contains("exact stored obligation"), "{rejected}");
         let changed = source.replacen(":: InvalidAccess", ":: Other", 1);
         assert_ne!(source, changed);
         let refused = server.call("apply_change_set", proposal(&changed)).unwrap_err();

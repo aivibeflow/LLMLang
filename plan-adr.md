@@ -3971,8 +3971,12 @@ records the exact source projection and identifies the selected ordinary
 `fcntl` wrapper and its raw builtin edge. `F_DUPFD_CLOEXEC` and `F_GETFL`
 must both belong to the exact approved descriptor catalog. A changed
 error variant is rejected before provider selection. This conditional
-diagnostic supplies the inputs for ownership checking and native
-lowering. Acquisition publication requires those checks.
+diagnostic supplies exact inputs for ownership checking and native
+lowering. The ownership replay also requires the selected File layout,
+the stored cleanup obligation and the checked `File.dispose` binding.
+Both operations must resolve the same exact `syscalls` publication and
+raw primitive. A missing cleanup obligation prevents ownership evidence
+even when the `fcntl` selection remains valid.
 
 ```mermaid
 flowchart LR
@@ -3980,16 +3984,24 @@ flowchart LR
     Projection --> Duplicate["F_DUPFD_CLOEXEC on standard descriptor"]
     Duplicate -->|errno| Empty["Mapped error and no acquired owner"]
     Duplicate -->|duplicate| Flags["F_GETFL on shared loan"]
-    Flags -->|errno or incompatible access| Cleanup["Mapped error or InvalidAccess with cleanup required"]
-    Flags -->|accepted flags| Transfer["Return the acquired owner"]
+    Flags -->|errno or incompatible access| Cleanup["End loan and dispose once before error"]
+    Flags -->|accepted flags| Transfer["End loan and transfer the same owner"]
     Pin["Exact syscalls import and raw primitive"] --> Cases["Approved conditional fcntl command cases"]
     Cases --> Duplicate
     Cases --> Flags
+    Disposal["Exact File disposal and checked close obligation"] --> Cleanup
 ```
 
-The diagram describes the checked source exits and their required
-ownership actions. The diagnostic confirms the exact conditional syscall
-selection before an acquisition body can be lowered and executed.
+The diagram describes the exact source exits replayed by the affine
+checker under the selected provider premises. A duplication failure has
+no owner or disposal. Both errors after acquisition end the shared loan
+and consume the duplicate exactly once. Success transfers the same
+owner to the caller with no local cleanup. Negative controls reject a
+missing or repeated disposal and a disposition while the loan remains
+live. The query binds the checked source, both provider selections and
+the exit paths. It provides conditional ownership evidence for the
+source fragment. Acquisition publication still requires correspondence
+with native lowering and a runtime test through the ordinary caller.
 
 The correspondence query now carries the conditional byte-transfer
 model under the ordinary ImplHash. It derives the result domain and
