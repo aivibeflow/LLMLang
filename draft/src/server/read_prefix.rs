@@ -1,10 +1,9 @@
 //! Check the source profile that lifts the native read prefix into stdlib.
 
 use super::{dependent_buffer_source::ForwardedFrame, dependent_syscall, hash, native, native_constant,
-    obligations::ResolvedCall, publication, validation, Package, Program, Result, Server, ServerError};
+    obligations::{self, ResolvedCall}, publication, validation, Package, Program, Result, Server};
 use llmlang_spg::constant::Declaration as Constant;
-use llmlang_spg::{canonical_ast::{file_read::FileRead, PackageCall}, named_function_text::NamedFunctionText,
-    semantic_identity::SemanticFunction, unified_imports::{Import, ImportType}, FunctionSignature};
+use llmlang_spg::{canonical_ast::file_read::FileRead, semantic_identity::SemanticFunction, unified_imports::ImportType};
 use llmlang_spg::structure::{
     receiver_type, Declaration, MemberType, ReceiverMode, ResourceProfile,
 };
@@ -57,69 +56,49 @@ pub(super) fn check_linux_source(package: &Package, signature: &Value, source: &
         ResourceProfile::LinuxFileDescriptor, None)
 }
 
-/// Bind the named read body and its single dependency to the requested contract.
-#[derive(serde::Deserialize, serde::Serialize)]
-#[serde(deny_unknown_fields)]
-pub(super) struct LinuxReadRequest {
-    owner: String,
-    candidate: SemanticFunction,
-    import: Import,
+/// Checked source, dependency and native item for an exact Linux File read.
+pub(super) struct NativeFileRead {
+    pub call: ResolvedCall,
+    pub primitive: ResolvedCall,
+    pub evidence: Value,
+    pub native: Value,
+    pub item: syn::ItemFn,
 }
 
-impl LinuxReadRequest {
-    /// Retain the checked source and the exact provider request for later replay.
-    pub(super) fn new(package: &mut Package, owner: &str, signature: &FunctionSignature, source: &str, contract: &str,
-        requirement: PackageCall, import: Import,
-    ) -> Result<Self> {
-        let (named, body) = NamedFunctionText::from_file_read(source, signature, requirement).map_err(validation)?;
-        let prototype = package.stage_function_signature(&signature.typed).map_err(validation)?;
-        let target = native::LINUX_X86_64;
-        let mut candidate = SemanticFunction::new(&prototype, body, contract, target.0, target.1).map_err(validation)?;
-        candidate.named_text = Some(named);
-        candidate.validate().map_err(validation)?;
-        Ok(Self { owner: owner.into(), candidate, import })
+impl NativeFileRead {
+    /// Reconstruct the sole call compatibility row for this implementation.
+    pub(super) fn obligation(&self, package: &Package, implementation: &str, contract: &str) -> Result<(String, Value)> {
+        obligations::compatibility_row(&package.manifest, implementation, contract,
+            &self.call.required_contract_hash, &self.call)
     }
 }
 
-/// Report the conditional source claim for the proposed read while lowering remains gated.
-pub(super) fn with_linux_read_selection(server: &Server, owner: &Program, mut error: ServerError) -> ServerError {
-    let Some(report) = error.verification.as_deref_mut().and_then(|value| value.get_mut("file_read")) else {
-        return error;
-    };
-    match serde_json::from_value(report["request"].clone()).map_err(ServerError::from)
-        .and_then(|request| replay_linux_read(server, owner, &request))
-    {
-        Ok((evidence, native)) => {
-            report["status"] = json!("REQUIRES_EXECUTABLE_ADMISSION");
-            report["evidence"] = evidence;
-            report["native"] = native;
-        }
-        Err(reason) => {
-            if let Some(fields) = report.as_object_mut() {
-                fields.remove("evidence");
-                fields.remove("native");
-            }
-            report["status"] = json!("UNRESOLVED");
-            report["failure"] = json!({"code": reason.code, "message": reason.message});
-        }
+/// Replay a stored read and require its one immutable call obligation.
+pub(super) fn replay_staged(server: &Server, owner: &Program, implementation: &str, row: &Value) -> Result<NativeFileRead> {
+    let plan = derive(server, owner, implementation, row)?;
+    let package = owner.package();
+    let contract = row["provided_contract_hash"].as_str().ok_or_else(|| validation("missing File read contract"))?;
+    let (_, expected) = plan.obligation(&package, implementation, contract)?;
+    let mut stored = package.tables["verification_obligations"].values().filter(|row| {
+        row["kind"] == "call_compatibility" && row["caller_impl_hash"] == implementation
+    });
+    if stored.next() != Some(&expected) || stored.next().is_some() {
+        return Err(validation("File read differs from its exact stored obligation"));
     }
-    error
+    Ok(plan)
 }
 
-/// Replay the read branches under the selected syscall's result and successful-prefix premise.
-fn replay_linux_read(server: &Server, owner: &Program, request: &LinuxReadRequest) -> Result<(Value, Value)> {
+/// Derive the exact conditional read evidence before recording the call obligation.
+pub(super) fn derive(server: &Server, owner: &Program, implementation: &str, row: &Value) -> Result<NativeFileRead> {
     let package = owner.package();
     let target = native::LINUX_X86_64;
-    let candidate = &request.candidate;
-    candidate.validate().map_err(validation)?;
+    let candidate = SemanticFunction::from_row(implementation, row).map_err(validation)?;
     let read = FileRead::from_body(&candidate.canonical_body).map_err(validation)?;
     let imports = llmlang_spg::unified_imports::from_rows(&package.tables["imports"], false).map_err(validation)?;
     let import = llmlang_spg::unified_imports::resolve_import(&imports, "syscalls", ImportType::NativePackage)
         .map_err(validation)?;
-    if request.owner != owner.name || request.owner != "stdlib" || request.import.kind != ImportType::NativePackage
-        || &request.import != import || import.version.is_none()
+    if owner.name != "stdlib" || import.version.is_none()
         || (candidate.arch.as_str(), candidate.os.as_str()) != target
-        || super::changes::pinned_package_requirement(&package, "syscalls", "syscalls.read")? != read.read
         || !native::slice_len_is_intrinsic(&owner.manifest.language_version, &Server::native_catalog(owner)?)
     {
         return Err(validation("File read requires its exact owner, syscalls import and slice length intrinsic"));
@@ -167,10 +146,10 @@ fn replay_linux_read(server: &Server, owner: &Program, request: &LinuxReadReques
         "outcomes": {"empty_request": "unchanged", "invalid_access": "unchanged", "errno": "no_success_frame",
             "eof": "unchanged", "positive_count": "preserve_suffix_from_returned_count"},
     });
-    evidence["query_hash"] = json!(hash(&("llmlang-file-read-prefix/v2", target, &owner.manifest.language_version,
-        &owner.manifest.language_component_registry_digest, request, &evidence))?);
-    let native = native_read::comparison(&read, &call, &reviewed.primitive, &reviewed.wrapper, &evidence)?;
-    Ok((evidence, native))
+    evidence["query_hash"] = json!(hash(&("llmlang-file-read-prefix/v3", target, &owner.manifest.language_version,
+        &owner.manifest.language_component_registry_digest, &owner.name, &candidate, import, &evidence))?);
+    let (native, item) = native_read::comparison(&read, &call, &reviewed.primitive, &reviewed.wrapper, &evidence)?;
+    Ok(NativeFileRead { call, primitive: reviewed.primitive, evidence, native, item })
 }
 
 fn prove(

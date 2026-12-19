@@ -33,6 +33,27 @@ pub struct FileRead {
 }
 
 impl FileRead {
+    /// Require the Linux binding and exactly one call obligation in a published package.
+    pub(crate) fn check_archive(&self, package: &crate::Package, implementation: &str, function: &Value) -> Result<()> {
+        let pinned = package.tables["imports"].values().any(|row| {
+            row["library"] == self.read.package_slot && row["type"] == "native_package" && row["version"].is_string()
+        });
+        let bound = package.tables["bindings"].values().any(|row| {
+            row["impl_hash"] == implementation && row["arch"] == "x86_64" && row["os"] == "linux"
+                && row["interface_hash"].as_str().and_then(|pin| package.tables["interfaces"].get(pin))
+                    .is_some_and(|interface| interface["name"] == "stdlib.io.read"
+                        && interface["public_contract_hash"] == function["provided_contract_hash"])
+        });
+        let mut edges = package.tables["verification_obligations"].values().filter(|row| {
+            row["kind"] == "call_compatibility" && row["caller_impl_hash"] == implementation
+        });
+        if !pinned || !bound || !edges.next().is_some_and(|row| {
+            row["caller_required_contract_hash"] == self.read.required_contract_hash
+        }) || edges.next().is_some() {
+            return Err(invalid("File read archive requires its exact Linux binding, pinned syscall import and one call obligation"));
+        }
+        Ok(())
+    }
     /// Encode the fixed branch order and exact dependent operands of the typed read.
     pub fn canonical_body(&self) -> Result<Value> {
         for pin in [
@@ -378,16 +399,9 @@ mod tests {
             crate::record::decode_unified_function_row(&wire).unwrap(),
             (function.impl_hash.clone(), row.clone())
         );
-        let refused = crate::check_semantic_record(
-            crate::WireProfile::Unified,
-            &manifest,
-            "functions",
-            &function.impl_hash,
-            &row,
-            true,
-        )
-        .unwrap_err();
-        assert!(refused.to_string().contains("requires executable admission"));
+        let published = package.as_unified_profile().unwrap();
+        let refused = read.check_archive(&published, &function.impl_hash, &row).unwrap_err();
+        assert!(refused.to_string().contains("pinned syscall import and one call obligation"));
 
         let mut altered = ast.clone();
         altered["body"]["operands"][2]["length_parameter"] = json!(0);

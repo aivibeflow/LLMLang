@@ -6,6 +6,44 @@ use quote::{quote, ToTokens};
 use serde_json::{json, Value};
 use syn::{parse_quote, Block, Ident, ItemFn};
 
+/// Recheck the actual caller in its File owner and the actual syscall wrapper in the output.
+pub(crate) fn check_assembled(file: &syn::File, implementation: &str, operation: &FileRead,
+    plan: &super::NativeFileRead,
+) -> Result<()> {
+    let resource = quote::format_ident!("llmlang_resource_{}", operation.record_impl_hash);
+    let name = native::source_symbol(implementation);
+    let provider = native::source_symbol(&plan.call.callee_impl_hash);
+    let mut read = None;
+    let mut wrapper = None;
+    for item in &file.items {
+        let (items, owns_resource) = match item {
+            syn::Item::Mod(module) => {
+                let Some((_, children)) = &module.content else { continue };
+                (children.as_slice(), children.iter().any(|item| matches!(item, syn::Item::Mod(module) if module.ident == resource)))
+            }
+            _ => (std::slice::from_ref(item), false),
+        };
+        for item in items {
+            let syn::Item::Fn(function) = item else { continue };
+            if function.sig.ident == name && (!owns_resource || read.replace(function).is_some()) {
+                return Err(validation("native File read has no unique record owner"));
+            }
+            if function.sig.ident == provider && wrapper.replace(function).is_some() {
+                return Err(validation("native File read emitted ambiguous syscall wrapper"));
+            }
+        }
+    }
+    let mut read = read.ok_or_else(|| validation("missing assembled File read"))?.clone();
+    read.sig.ident = plan.item.sig.ident.clone();
+    read.vis = plan.item.vis.clone();
+    check_item(operation, &plan.call.callee_impl_hash, &read)?;
+    let wrapper = wrapper.ok_or_else(|| validation("missing assembled read syscall wrapper"))?;
+    if plan.native["wrapper_hash"] != check_wrapper(&wrapper.block, &plan.primitive.callee_impl_hash)? {
+        return Err(validation("assembled File read changed the selected syscall wrapper"));
+    }
+    Ok(())
+}
+
 /// Compile a checked read operation and bind the exact Rust blocks to the source query.
 pub(super) fn comparison(
     read: &FileRead,
@@ -13,7 +51,7 @@ pub(super) fn comparison(
     primitive: &ResolvedCall,
     wrapper: &Block,
     source: &Value,
-) -> Result<Value> {
+) -> Result<(Value, ItemFn)> {
     let wrapper_hash = check_wrapper(wrapper, &primitive.callee_impl_hash)?;
     let item = emit(read, &call.callee_impl_hash)?;
     check_item(read, &call.callee_impl_hash, &item)?;
@@ -21,7 +59,7 @@ pub(super) fn comparison(
         "caller_impl_hash": source["caller_impl_hash"], "provider_impl_hash": call.callee_impl_hash,
         "wrapper_hash": wrapper_hash, "rust_source": item.to_token_stream().to_string()});
     evidence["query_hash"] = json!(hash(&("llmlang-file-read-rust/v1", call, primitive, &evidence))?);
-    Ok(evidence)
+    Ok((evidence, item))
 }
 
 /// Require the bounds guard, exclusive buffer address, ordered ABI words and exact raw result.

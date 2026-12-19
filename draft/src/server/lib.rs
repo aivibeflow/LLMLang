@@ -816,7 +816,6 @@ impl Server {
         }).map_err(|error| {
             let error = dependent_buffer_source::with_provider_selection(self, current, error);
             let error = native_resource::stdio_shape::with_acquisition_selection(self, current, error);
-            let error = read_prefix::with_linux_read_selection(self, current, error);
             native_resource::stdio_shape::with_close_selection(self, current, error)
         })?;
         workspace.program.manifest = package.manifest;
@@ -1297,6 +1296,13 @@ impl Server {
             {
                 return Err(validation("File acquisition requires its exact Linux contract and ordinary binding"));
             }
+            if function["canonical_body"]["body"]["kind"] == "file_read"
+                && (name != "stdlib.io.read" || interface["public_contract_hash"] != function["provided_contract_hash"]
+                    || llmlang_spg::target_scope(binding).map_err(validation)? != native::LINUX_X86_64
+                    || program.native_export(interface_hash).is_some())
+            {
+                return Err(validation("File read requires its exact Linux contract and ordinary binding"));
+            }
             let short_name = name.strip_prefix("builtin.").unwrap_or(name);
             let imported_wrapper = if local.tables["functions"].contains_key(implementation) {
                 None
@@ -1488,7 +1494,7 @@ impl Server {
     fn check_file_resource_output(&self, program: &Program, package: &Package) -> Result<()> {
         let mut resources = program.tables["functions"].iter()
             .filter(|(_, row)| matches!(row["canonical_body"]["body"]["kind"].as_str(),
-                Some("file_release" | "file_acquisition"))).peekable();
+                Some("file_release" | "file_acquisition" | "file_read"))).peekable();
         if resources.peek().is_none() {
             return Ok(());
         }
@@ -1593,6 +1599,14 @@ impl Server {
             }
             for owner in std::iter::once(program).chain(dependencies.values().copied()) {
                 for (implementation, row) in &owner.tables["functions"] {
+                    if row["canonical_body"]["body"]["kind"] == "file_read"
+                        && members.links.keys().any(|(caller, _)| caller == implementation)
+                    {
+                        let read = read_prefix::replay_staged(self, owner, implementation, row)?;
+                        if catalog.file_reads.insert(implementation.clone(), read).is_some() {
+                            return Err(validation("ambiguous native File read owner"));
+                        }
+                    }
                     if row["canonical_body"]["body"]["kind"] != "file_acquisition"
                         || !members.links.keys().any(|(caller, _)| caller == implementation)
                     {
@@ -1970,6 +1984,12 @@ impl Server {
         }
         let mut rows = obligations::rows(package, &calls)?;
         for (implementation, row) in &program.tables["functions"] {
+            if row["canonical_body"]["body"]["kind"] == "file_read" {
+                let read = read_prefix::derive(self, program, implementation, row)?;
+                let contract = row["provided_contract_hash"].as_str().ok_or_else(|| validation("missing File read contract"))?;
+                let (key, obligation) = read.obligation(&local, implementation, contract)?;
+                rows.insert(key, obligation);
+            }
             if row["canonical_body"]["body"]["kind"] == "file_acquisition" {
                 let call = native_resource::stdio_shape::acquisition_call(self, program, &local, implementation, row)?;
                 let contract = row["provided_contract_hash"].as_str().ok_or_else(|| validation("missing acquisition contract"))?;
@@ -2515,6 +2535,18 @@ impl Server {
                     }
                 }
             }
+            let mut checked_file_reads = BTreeMap::new();
+            for &hash in &checked {
+                let row = &package.tables["functions"][hash];
+                if row["canonical_body"]["body"]["kind"] != "file_read" {
+                    continue;
+                }
+                let mut owners = std::iter::once(program).chain(dependencies.values().copied())
+                    .filter(|owner| owner.tables["functions"].contains_key(hash));
+                let owner = owners.next().ok_or_else(|| validation("missing File read proof owner"))?;
+                if owners.next().is_some() { return Err(validation("ambiguous File read proof owner")); }
+                checked_file_reads.insert(hash, read_prefix::replay_staged(self, owner, hash, row)?);
+            }
             if program.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
                 // A behavioral proof can depend on cleanup in its callees.
                 let mut cleanup_scope = BTreeSet::new();
@@ -2530,7 +2562,11 @@ impl Server {
                     let checks = verification_report::structure_checks(
                         package, hash, &rules_by_contract,
                     )?;
-                    if (cleanup_scope.contains(hash) && !prefix_proofs.contains_key(hash)) || !checks.is_empty() {
+                    // The checked File read borrows its receiver for the whole body.
+                    // It cannot construct, move or implicitly dispose of that File.
+                    if (cleanup_scope.contains(hash) && !prefix_proofs.contains_key(hash)
+                        && !checked_file_reads.contains_key(hash)) || !checks.is_empty()
+                    {
                         let row = &package.tables["functions"][hash];
                         let signature = package.function_signature(row).map_err(validation)?;
                         let mut records = native_record::Reachable::default();
@@ -2663,6 +2699,23 @@ impl Server {
                     continue;
                 }
                 let row = &package.tables["functions"][hash];
+                if let Some(read) = checked_file_reads.get(hash) {
+                    for mut check in checks.iter().cloned() {
+                        if check["contract_hash"] != row["provided_contract_hash"] {
+                            unsupported.push(check);
+                            continue;
+                        }
+                        platform_premises.extend(proof_platform::Premise::from_check(
+                            hash, &check, proof_platform::Fact::LinuxX86_64Syscall));
+                        check["implementation_hash"] = json!(hash);
+                        check["rule_hash"] = read.evidence["rule_hash"].clone();
+                        check["predicate"] = json!(syscall_contracts::READ_PREFIX);
+                        check["status"] = json!("PROVED_UNDER_ASSUMPTION");
+                        check["file_read"] = read.evidence.clone();
+                        syscall_checks.push(check);
+                    }
+                    continue;
+                }
                 let dependencies = boundaries.dependencies.get(hash);
                 if dependencies.is_none() && (portable_scalar_bodies.contains_key(hash)
                     || scalar_source::supported_signature(package, row))
@@ -3308,7 +3361,9 @@ impl Server {
         }
         let acquisitions = program.tables["functions"].values()
             .any(|row| row["canonical_body"]["body"]["kind"] == "file_acquisition");
-        if acquisitions || !staged_cleanups.is_empty() {
+        let reads = program.tables["functions"].values()
+            .any(|row| row["canonical_body"]["body"]["kind"] == "file_read");
+        if acquisitions || reads || !staged_cleanups.is_empty() {
             report["report"]["file_cleanup"] = json!(staged_cleanups);
             if report["ok"] == true {
                 if all_bound {
@@ -3316,6 +3371,9 @@ impl Server {
                     report["report"]["file_cleanup_native_source"] = json!("CHECKED");
                     if acquisitions {
                         report["report"]["file_acquisition_native_source"] = json!("CHECKED_CONDITIONAL");
+                    }
+                    if reads {
+                        report["report"]["file_read_native_source"] = json!("CHECKED_CONDITIONAL");
                     }
                 } else {
                     report["ok"] = json!(false);

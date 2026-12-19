@@ -4155,9 +4155,9 @@ errno groups and fallback. The destination and its length share one
 parameter index. The candidate's BodyHash and ImplHash enter the
 conditional source query. Named local renames preserve BodyHash. The
 wire round trip reconstructs the body from text and rejects disagreement
-between that text and a re-keyed errno mapping. The package admission
-gate holds the row until workspace verification and native lowering are
-wired through publication.
+between that text and a re-keyed errno mapping. Package admission
+requires the exact public Linux binding, the pinned syscall import and
+the single derived compatibility obligation.
 
 The candidate's Rust comparison checks the complete File read item and
 the selected ordinary syscall wrapper. The File read borrows the same
@@ -4175,8 +4175,17 @@ same lowered syscall wrapper at O0 and O3. Socket pairs exercise an
 empty request, a write-only File view, nonblocking errno, a six-byte
 read into an eight-byte slice and EOF. The fixture compares all eight
 bytes after the read and EOF and checks the actual result variants.
-These observations apply to the fixture builds. Authoring, publication
-and a cold build of the ordinary `stdlib.io.read` binding remain open.
+These observations apply to the comparison builds. The ordinary
+`stdlib.io.read` binding also uses the same checks. Verification replays
+the single prefix contract under the approved Linux premise and checks
+that the read only borrows its File. Publication
+and cold import re-derive the compatibility row, and lowering checks the
+assembled read item, its selected syscall wrapper and the associated File
+cleanup. The cold fixture rejects missing dependencies and re-keyed
+compatibility rows, then links an independent Rust consumer to the
+restored package. It checks a short read, suffix preservation, EOF and
+cleanup on one acquired descriptor. A dependent LLMLang launcher that
+also exercises `write_all` remains open.
 
 A provider that returns `9_i64` for an eight-byte request satisfies
 the scalar result type and violates the successful transfer bound.
