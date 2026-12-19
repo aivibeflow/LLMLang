@@ -404,6 +404,7 @@ fn evaluate_inner(package: &Package, controls: bool) -> Result<Evidence> {
     let mut hashes = BTreeMap::new();
     let converted = convert_provider(&builtin_id)?;
     let provider = Provider::from_program(&converted.program)?;
+    let mut transfer_catalog = Package::empty(converted.program.manifest.clone());
     let mut rows = BTreeMap::new();
     let mut modes = BTreeMap::new();
     let mut numbers = BTreeSet::new();
@@ -458,6 +459,9 @@ fn evaluate_inner(package: &Package, controls: bool) -> Result<Evidence> {
             let old_fact = &rule["predicate"]["syscall_boundary"];
             assert_eq!(old_fact["entry"]["outcome"], witness.outcome);
             assert_eq!(old_fact["entry"]["number"], active_adapter.number_operand);
+            syscall_contracts::projection::stage_transfer_review_rule(
+                &mut transfer_catalog, package, rule, &active_function, &provider.selected["builtin.syscall"],
+            )?;
             transfers.insert(witness.syscall.clone(), json!({
                 "historical": {
                     "implementation_hash": id, "signature": llmlang_spg::function_signature_text(&typed).map_err(validation)?,
@@ -556,8 +560,9 @@ fn evaluate_inner(package: &Package, controls: bool) -> Result<Evidence> {
         "selected_implementations": provider.selected, "rows": rows,
     });
     let transfer_review = json!({
-        "schema": "llmlang-linux-transfer-review/v1",
+        "schema": "llmlang-linux-transfer-review/v2",
         "target": "linux-x86_64",
+        "proposed_catalog": syscall_contracts::projection::transfer_review_catalog(&transfer_catalog)?,
         "historical_package_snapshot": syscalls_id,
         "historical_catalog": catalog,
         "transfers": transfers

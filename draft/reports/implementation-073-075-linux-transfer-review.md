@@ -6,6 +6,12 @@ pairs each historical rule, scope, signature and implementation with its
 named unified body, typed projection, recomputed identities and exact
 selected raw builtin. It is an input to an admission decision. The
 current graph and storage gates still reject the unified adapters.
+The packet's version 2 records a separate two-entry proposed catalog
+with the active rule and contract rows and its exact digest. Compare the
+proposal with the trusted historical catalog and the native observation.
+Approval would authorize two scoped assumptions for the general
+dependent-call path. It would leave provider conformance, caller proof
+and publication as distinct checks.
 
 | Operation | Historic implementation | Candidate implementation | Candidate BodyHash |
 | --- | --- | --- | --- |
@@ -52,6 +58,25 @@ read, unchanged suffix, EOF, negative errno, partial write and the
 existing stdlib consumer. These checks complement the historical
 conditional model.
 
+## Exact proposal
+
+The current digest is
+`0d395dec669cc85e2b8cad35177340c53a4eb21149cffe29924253d5d04b8652`
+and the packet records `review_required`.
+
+`proposed_catalog.digest` is the lowercase SHA-256 digest of the
+compact sorted-key ADR-059 JSON catalog. The catalog header retains the
+historical ABI sources, kernel revision and environment assumptions.
+The two entries change their wrapper and primitive pins to the active
+comparison identities and carry no legacy builtin aliases. The
+`contract_rules` map is keyed by `contract_hash:rule_hash` and carries
+the exact re-keyed facts. The `contracts` map is keyed by
+`contract_hash` and contains one function contract per rule. The
+`status` field records whether the exact digest belongs to the trusted
+catalog set. The external verifier recomputes the candidate signature,
+body, implementation, rule, contract and catalog identities from the
+historical snapshot and the independently checked projection.
+
 ## Reproduction
 
 Run the exact-package replay and regenerate the packet beside the
@@ -64,7 +89,8 @@ cargo test --locked --manifest-path draft/build/server/Cargo.toml \
   --features unified-conformance --lib \
   all_shipped_syscall_consumers_agree_with_the_registered_boundaries
 
-python3 tools/check_syscall_projections.py /tmp/syscall-projections.json
+python3 tools/check_syscall_projections.py /tmp/syscall-projections.json \
+  --transfer-review /tmp/linux-transfer-review.json
 python3 -m json.tool --sort-keys /tmp/linux-transfer-review.json > /tmp/linux-transfer-review.pretty.json
 cmp /tmp/linux-transfer-review.pretty.json draft/reports/implementation-073-075-linux-transfer-review.json
 ```

@@ -2397,7 +2397,11 @@ The [two-transfer review packet](draft/reports/implementation-073-075-linux-tran
 records the exact historical rules and paired active identities. Its
 reproduction compares the complete canonical bodies and keeps the
 assumption about Linux kernel behavior separate from approval of the
-new profile. The packet carries no catalog admission.
+new profile. The version 2 packet includes the exact two-entry proposed
+catalog digest and its re-keyed rule and contract rows. The independent
+checker rebuilds those identities from the historical catalog and the
+verified adapter projection. The catalog remains pending an owner
+decision.
 
 The owner selected the general route. Ordinary unified bodies will carry
 dependent byte-buffer borrows. At each call derive the extent and access

@@ -370,6 +370,51 @@ fn insert_boundary(candidate: &mut Package, mut rule: Value, mut contract: Value
     Ok(())
 }
 
+/// Stage a reviewed byte-transfer proposal under the active manifest.
+pub(crate) fn stage_transfer_review_rule(
+    candidate: &mut Package, historical: &Package, row: &Value,
+    function: &SemanticFunction, builtin: &str,
+) -> Result<()> {
+    let old = &row["predicate"]["syscall_boundary"];
+    if !matches!(old["entry"]["syscall"].as_str(), Some("read" | "write"))
+        || old["entry"]["outcome"]["kind"] != "byte_count"
+        || function.provided_contract_hash != old["entry"]["provided_contract_hash"]
+        || function.canonical_body["body"]["number_operand"] != old["entry"]["number"]
+    {
+        return Err(validation("transfer review requires the corresponding byte-count fact"));
+    }
+    let mut rule = row.clone();
+    let fact = &mut rule["predicate"]["syscall_boundary"];
+    fact["implementation_hash"] = json!(function.impl_hash);
+    fact["legacy_builtin_implementations"] = json!({});
+    fact["entry"]["primitive_implementation_hash"] = json!(builtin);
+    let contract = row["contract_hash"].as_str()
+        .and_then(|hash| historical.tables["contracts"].get(hash))
+        .ok_or_else(|| validation("missing historical transfer fact contract"))?;
+    insert_boundary(candidate, rule, contract.clone())
+}
+
+/// Identify exactly the two proposed active facts and their rule membership.
+pub(crate) fn transfer_review_catalog(candidate: &Package) -> Result<Value> {
+    changes::check_definition_identities(candidate)?;
+    let rules = &candidate.tables["contract_rules"];
+    let names: BTreeSet<_> = rules.values().filter_map(|row| {
+        row["predicate"]["syscall_boundary"]["entry"]["syscall"].as_str()
+    }).collect();
+    if rules.len() != 2 || names != BTreeSet::from(["read", "write"]) {
+        return Err(validation("expected exactly the two active transfer proposals"));
+    }
+    let catalog = Registry::catalog(rules)?.ok_or_else(|| validation("empty transfer review catalog"))?;
+    let digest = crate::hash(&catalog)?;
+    let status = if super::TRUSTED_CATALOGS.contains(&digest.as_str()) { "approved" } else { "review_required" };
+    Ok(json!({
+        "digest": digest,
+        "status": status,
+        "contracts": candidate.tables["contracts"],
+        "contract_rules": rules,
+    }))
+}
+
 /// Rehearse rekeying only the ADR-059 facts in memory. The caller has
 /// compared the two ASTs and verified both selected builtin implementations.
 pub(crate) fn candidate_catalog(

@@ -366,10 +366,80 @@ def check(report):
           f"candidate catalog {candidate}, consumer VersionHash {version}.")
 
 
+def check_transfer_review(packet, report):
+    """Re-key the two trusted historical facts without admitting the candidate catalog."""
+    if (packet["schema"] != "llmlang-linux-transfer-review/v2"
+            or packet["target"] != "linux-x86_64"
+            or packet["historical_package_snapshot"] != report["package_snapshot"]
+            or packet["historical_catalog"] != report["historical_catalog"]
+            or set(packet["transfers"]) != {"read", "write"}):
+        raise ValueError("wrong Linux transfer review scope")
+    registry = load_registry()
+    manifest = read(PACKAGES / "syscalls" / "manifest.json")
+    catalog = {key: deepcopy(value) for key, value in registry.items() if key != "wrappers"}
+    catalog["legacy_builtin_implementations"] = {}
+    catalog["wrappers"] = {}
+    signatures = unique((row["functionSignatureHash"], row["functionSignatureContent"])
+                        for row in read(PACKAGES / "syscalls" / "function_signatures.json"))
+    for name, transfer in packet["transfers"].items():
+        historical = transfer["historical"]
+        previous = historical["implementation_hash"]
+        row = report["rows"][previous]
+        entry = deepcopy(registry["wrappers"][previous])
+        source = {key: value for key, value in registry.items() if key not in ("schema", "wrappers")}
+        if (row["name"] != name or historical["rule"] != dict(source, implementation_hash=previous, entry=entry)
+                or historical["function_signature_hash"] != row["signature"]
+                or historical["signature"] != signatures[row["signature"]]):
+            raise ValueError(f"{name}: mismatched historical transfer fact")
+        candidate = transfer["unified_candidate"]
+        active = historical["signature"].replace(": Usize)", ": USize)").removesuffix("AbiResult") + "I64"
+        signature_hash = hashlib.sha256("\0".join((
+            "llmlang-function-signature/v2", manifest["language_version"],
+            "sha256:" + manifest["language_component_registry_digest"], active,
+        )).encode()).hexdigest()
+        expected = canonical_identity({
+            "functionSignatureHash": signature_hash, "providedContractHash": row["contract"],
+            "arch": "x86_64", "os": "linux",
+        }, row["projection"])
+        builtin = report["selected_implementations"]["builtin.syscall"]
+        if (candidate["signature"] != active or candidate["function_signature_hash"] != signature_hash
+                or candidate["body_hash"] != expected["body_hash"]
+                or candidate["canonical_ast"] != {"encoding_version": 1, "body": {"kind": "syscall_adapter", **row["projection"]}}
+                or candidate["implementation_hash"] != expected["impl_hash"]
+                or candidate["provided_contract_hash"] != row["contract"]
+                or candidate["selected_builtin_implementation"] != builtin
+                or candidate["selected_builtin_version"] != report["provider_version"]):
+            raise ValueError(f"{name}: mismatched active transfer identity or provider")
+        entry["primitive_implementation_hash"] = builtin
+        catalog["wrappers"][expected["impl_hash"]] = entry
+    proposed = packet["proposed_catalog"]
+    if digest(catalog) != proposed["digest"]:
+        raise ValueError("active transfer catalog digest mismatch")
+    hashes = boundary_hashes(manifest, catalog)
+    if set(proposed["contracts"]) != {pair["contract_hash"] for pair in hashes.values()}:
+        raise ValueError("wrong active transfer contract membership")
+    expected_rules = {}
+    header = {key: value for key, value in catalog.items() if key not in ("schema", "wrappers")}
+    for impl, pair in hashes.items():
+        key = f"{pair['contract_hash']}:{pair['rule_hash']}"
+        expected_rules[key] = {
+            **pair, "kind": "syscall_boundary",
+            "predicate": {"syscall_boundary": dict(header, implementation_hash=impl, entry=catalog["wrappers"][impl])},
+        }
+    if proposed["contract_rules"] != expected_rules:
+        raise ValueError("wrong active transfer rule rows")
+    print(f"Checked exact read/write catalog proposal {proposed['digest']}.")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("report", type=Path)
+    parser.add_argument("--transfer-review", type=Path)
+    args = parser.parse_args()
     try:
-        check(read(parser.parse_args().report))
+        report = read(args.report)
+        check(report)
+        if args.transfer_review:
+            check_transfer_review(read(args.transfer_review), report)
     except (ValueError, KeyError, TypeError, AttributeError, OSError) as exc:
         parser.exit(1, f"Invalid syscall projection evidence — {exc}\n")

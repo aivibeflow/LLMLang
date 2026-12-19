@@ -1,7 +1,195 @@
 {
     "historical_catalog": "syscall catalog 83cc4698bcb6d70cb5e9d2392e4235a07fbb275f1e264e82de9470f0ff0fcb04",
     "historical_package_snapshot": "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661",
-    "schema": "llmlang-linux-transfer-review/v1",
+    "proposed_catalog": {
+        "contract_rules": {
+            "9700107a85dad007a9be223729a31ac51e5260a53fa76513f3780474554928c8:375c8601f675c9235d9cf9ef1ce1484882d23001d73b72f3364ad097203985d6": {
+                "contract_hash": "9700107a85dad007a9be223729a31ac51e5260a53fa76513f3780474554928c8",
+                "kind": "syscall_boundary",
+                "predicate": {
+                    "syscall_boundary": {
+                        "abi_call_sources": [
+                            "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/syscall.2?id=0b390e80034f9e134560309840fc4053196523f9#n158",
+                            "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/syscall.2?id=0b390e80034f9e134560309840fc4053196523f9#n306",
+                            "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/entry/entry_64.S#L56-L77"
+                        ],
+                        "abi_error_sources": [
+                            "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/syscalls.2#L62-L71",
+                            "https://github.com/bminor/glibc/blob/3d1aed874918c466a4477af1da35983ab036690e/sysdeps/unix/sysv/linux/x86_64/sysdep.h#L41-L47"
+                        ],
+                        "assumptions": [
+                            "native_linux_x86_64",
+                            "no_return_interposition"
+                        ],
+                        "entry": {
+                            "declaration": {
+                                "conditions": {
+                                    "sources": [
+                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/write.2?id=0b390e80034f9e134560309840fc4053196523f9#n31"
+                                    ],
+                                    "text": "fd designates a writable object. For positive count, provide an initialized readable source for count bytes. Descriptor kind, flags, limits and available space affect progress. Zero count may be checked for errors on regular files."
+                                },
+                                "errors": {
+                                    "clause": {
+                                        "sources": [
+                                            "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/write.2?id=0b390e80034f9e134560309840fc4053196523f9#n116"
+                                        ],
+                                        "text": "Documented errors include EAGAIN or EWOULDBLOCK when nonblocking output cannot proceed, EBADF for a bad or unwritable descriptor, EFAULT for an inaccessible source, EINTR before any byte is written, EINVAL for unsupported writes or alignment constraints, EDQUOT, EFBIG, EIO, ENOSPC, EPERM for file seals, EDESTADDRREQ for an unconnected datagram socket, and EPIPE with SIGPIPE when a pipe or socket reader is closed. Other errors can depend on the object."
+                                    },
+                                    "kind": "open"
+                                },
+                                "observable_effects": {
+                                    "sources": [
+                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/write.2?id=0b390e80034f9e134560309840fc4053196523f9#n31",
+                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/write.2?id=0b390e80034f9e134560309840fc4053196523f9#n239"
+                                    ],
+                                    "text": "Transfers bytes from the source. For seekable files it advances the offset by the count written; in append mode moving to end and writing are atomic together. Success alone does not imply durability. A direct-I/O error can leave a partially written, inconsistent range."
+                                },
+                                "success": {
+                                    "sources": [
+                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/write.2?id=0b390e80034f9e134560309840fc4053196523f9#n81",
+                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/write.2?id=0b390e80034f9e134560309840fc4053196523f9#n239"
+                                    ],
+                                    "text": "Returns the number of bytes written, possibly a short count, up to the Linux limit of 0x7ffff000 per call."
+                                }
+                            },
+                            "effects": [
+                                "read_user_buffer",
+                                "write_descriptor",
+                                "may_advance_file_offset"
+                            ],
+                            "number": 1,
+                            "outcome": {
+                                "buffer_access": "readable_initialized",
+                                "buffer_parameter": "buf",
+                                "count_parameter": "count",
+                                "kind": "byte_count",
+                                "max_success": 2147479552
+                            },
+                            "primitive_implementation_hash": "7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037",
+                            "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                            "sources": [
+                                "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/entry/syscalls/syscall_64.tbl#L13",
+                                "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/write.2#L49-L108",
+                                "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/write.2#L285-L291",
+                                "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/write.2?id=0b390e80034f9e134560309840fc4053196523f9#n31",
+                                "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/write.2?id=0b390e80034f9e134560309840fc4053196523f9#n81",
+                                "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/write.2?id=0b390e80034f9e134560309840fc4053196523f9#n239",
+                                "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/write.2?id=0b390e80034f9e134560309840fc4053196523f9#n116"
+                            ],
+                            "state": "recorded",
+                            "syscall": "write"
+                        },
+                        "implementation_hash": "1d2b5fd560b1be625b20c675a67ab07b875005ca6fbc6f7cb856b414604c3a82",
+                        "kernel_commit": "adc218676eef25575469234709c2d87185ca223a",
+                        "legacy_builtin_implementations": {}
+                    }
+                },
+                "rule_hash": "375c8601f675c9235d9cf9ef1ce1484882d23001d73b72f3364ad097203985d6"
+            },
+            "ab01e7fa8adaf0187c244b1c90e3be42d28180b85121f29db1987beaa019abf2:e1dd0e75cda60ff3424a9a21b06bb00d5b84865ea9cd97bef4043a6382aceedc": {
+                "contract_hash": "ab01e7fa8adaf0187c244b1c90e3be42d28180b85121f29db1987beaa019abf2",
+                "kind": "syscall_boundary",
+                "predicate": {
+                    "syscall_boundary": {
+                        "abi_call_sources": [
+                            "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/syscall.2?id=0b390e80034f9e134560309840fc4053196523f9#n158",
+                            "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/syscall.2?id=0b390e80034f9e134560309840fc4053196523f9#n306",
+                            "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/entry/entry_64.S#L56-L77"
+                        ],
+                        "abi_error_sources": [
+                            "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/syscalls.2#L62-L71",
+                            "https://github.com/bminor/glibc/blob/3d1aed874918c466a4477af1da35983ab036690e/sysdeps/unix/sysv/linux/x86_64/sysdep.h#L41-L47"
+                        ],
+                        "assumptions": [
+                            "native_linux_x86_64",
+                            "no_return_interposition"
+                        ],
+                        "entry": {
+                            "declaration": {
+                                "conditions": {
+                                    "sources": [
+                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/read.2?id=0b390e80034f9e134560309840fc4053196523f9#n28"
+                                    ],
+                                    "text": "fd designates a readable object. For positive count, provide a writable destination for count bytes; descriptor kind and flags determine whether input can block. A zero count can still be checked for errors."
+                                },
+                                "errors": {
+                                    "clause": {
+                                        "sources": [
+                                            "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/read.2?id=0b390e80034f9e134560309840fc4053196523f9#n82"
+                                        ],
+                                        "text": "EAGAIN or EWOULDBLOCK for an operation that would block under nonblocking mode, EBADF for a bad or unreadable descriptor, EFAULT for an inaccessible destination, EINTR before any data was read, EINVAL for unsupported reads or alignment/size constraints, EIO for applicable I/O failures, EISDIR for a directory. The descriptor object can supply other errors."
+                                    },
+                                    "kind": "open"
+                                },
+                                "observable_effects": {
+                                    "sources": [
+                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/read.2?id=0b390e80034f9e134560309840fc4053196523f9#n28",
+                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/read.2?id=0b390e80034f9e134560309840fc4053196523f9#n66"
+                                    ],
+                                    "text": "Stores the bytes transferred into the destination and advances the file position by the number read on seekable files. On error, the file position may have changed."
+                                },
+                                "success": {
+                                    "sources": [
+                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/read.2?id=0b390e80034f9e134560309840fc4053196523f9#n66",
+                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/read.2?id=0b390e80034f9e134560309840fc4053196523f9#n170"
+                                    ],
+                                    "text": "Returns bytes actually read, possibly fewer than requested. Zero can indicate end of file or a zero-length request. Linux caps one read at 0x7ffff000 bytes."
+                                }
+                            },
+                            "effects": [
+                                "read_descriptor",
+                                "modify_user_buffer",
+                                "may_advance_file_offset"
+                            ],
+                            "number": 0,
+                            "outcome": {
+                                "buffer_access": "writable",
+                                "buffer_parameter": "buf",
+                                "count_parameter": "count",
+                                "kind": "byte_count",
+                                "max_success": 2147479552
+                            },
+                            "primitive_implementation_hash": "7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037",
+                            "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                            "sources": [
+                                "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/entry/syscalls/syscall_64.tbl#L12",
+                                "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/read.2#L46-L96",
+                                "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/read.2#L193-L199",
+                                "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/read.2?id=0b390e80034f9e134560309840fc4053196523f9#n28",
+                                "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/read.2?id=0b390e80034f9e134560309840fc4053196523f9#n66",
+                                "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/read.2?id=0b390e80034f9e134560309840fc4053196523f9#n170",
+                                "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/read.2?id=0b390e80034f9e134560309840fc4053196523f9#n82"
+                            ],
+                            "state": "recorded",
+                            "syscall": "read"
+                        },
+                        "implementation_hash": "7178f42fb6e720eec7f88f266dbd8348dc73a99dd518552b465880d754890b7a",
+                        "kernel_commit": "adc218676eef25575469234709c2d87185ca223a",
+                        "legacy_builtin_implementations": {}
+                    }
+                },
+                "rule_hash": "e1dd0e75cda60ff3424a9a21b06bb00d5b84865ea9cd97bef4043a6382aceedc"
+            }
+        },
+        "contracts": {
+            "9700107a85dad007a9be223729a31ac51e5260a53fa76513f3780474554928c8": {
+                "contract_hash": "9700107a85dad007a9be223729a31ac51e5260a53fa76513f3780474554928c8",
+                "contract_kind": "function",
+                "review_records": [],
+                "user_request_texts": []
+            },
+            "ab01e7fa8adaf0187c244b1c90e3be42d28180b85121f29db1987beaa019abf2": {
+                "contract_hash": "ab01e7fa8adaf0187c244b1c90e3be42d28180b85121f29db1987beaa019abf2",
+                "contract_kind": "function",
+                "review_records": [],
+                "user_request_texts": []
+            }
+        },
+        "digest": "0d395dec669cc85e2b8cad35177340c53a4eb21149cffe29924253d5d04b8652",
+        "status": "review_required"
+    },
+    "schema": "llmlang-linux-transfer-review/v2",
     "target": "linux-x86_64",
     "transfers": {
         "read": {

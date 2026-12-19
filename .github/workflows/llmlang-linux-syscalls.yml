@@ -46,10 +46,15 @@ jobs:
       - name: Test the draft server
         env:
           LLMLANG_SYSCALL_PROJECTION_REPORT: ${{ runner.temp }}/syscall-consumers.json
+          LLMLANG_LINUX_TRANSFER_REVIEW: ${{ runner.temp }}/linux-transfer-review.json
         run: |
           python -B draft/build/server/run_timing.py server-tests -- cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml
       - name: Cross-check the syscall projections against the shipped package
-        run: python3 -B tools/check_syscall_projections.py "${{ runner.temp }}/syscall-consumers.json"
+        run: |
+          python3 -B tools/check_syscall_projections.py "$RUNNER_TEMP/syscall-consumers.json" \
+            --transfer-review "$RUNNER_TEMP/linux-transfer-review.json"
+          python3 -m json.tool --sort-keys "$RUNNER_TEMP/linux-transfer-review.json" "$RUNNER_TEMP/linux-transfer-review.pretty.json"
+          cmp "$RUNNER_TEMP/linux-transfer-review.pretty.json" draft/reports/implementation-073-075-linux-transfer-review.json
       - name: Save syscall consumer conformance evidence
         uses: actions/upload-artifact@v4
         with:
