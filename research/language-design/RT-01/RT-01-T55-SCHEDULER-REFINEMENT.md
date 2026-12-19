@@ -35,6 +35,8 @@ TLC and a separate abstract-state enumerator agree on all 3,208 concrete state p
 
 Both native optimization levels compare 72 right inputs, six wake inputs and fourteen publication inputs. The physical host observes 56 actions across both controlled winning claim orders, normal completion and held-right cancellation, plus the two paired commit continuations. The same worker can claim a later epoch while its stale earlier right is rejected. Duplicate precommit wake attempts coalesce, the old wait ID cannot resume the next wait, and both before and just after cleanup completion the client still sees Pending. The good histories and the competing claim observations match projected abstract successors or exact stutters.
 
+The [public organizer-control replay](RT-01-T55-ORGANIZER-CONTROLS.md) checks all ten named cases, including a lost precommit signal, premature cancellation visibility, and the exact public fairness witness.
+
 ## Reproduce
 
 Use Linux x86-64, CPython 3.12.14, Lean 4.36.0, OpenJDK 21.0.13 and TLC 2.19 from TLA+ 1.7.4. Use Toolchain revision `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1` with the [pinned verifier environment](RT-01-T05-T06-PROVIDER-REPLAY.md#reproduce). TLC uses one worker, seed 5503 and fingerprint polynomial 0. The [runner](T55-SCHEDULER-REFINEMENT-01/run.py), [configurations](T55-SCHEDULER-REFINEMENT-01/generated/) and [receipt](T55-SCHEDULER-REFINEMENT-01/evidence.json) retain exact subjects and tool identities, full model counts, local proof axioms, counterexamples and native traces. The local kernel checks report only `propext`.
