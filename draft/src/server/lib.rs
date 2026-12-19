@@ -39,6 +39,7 @@ mod bootstrap_guard_projector;
 mod bootstrap_command_lowering;
 mod launch_arguments;
 mod startup_frame;
+mod linear_certificate;
 mod frame_layout;
 mod inspection;
 mod live_publication;

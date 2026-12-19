@@ -185,6 +185,11 @@ fn check_prototypes(
     let evidence = &report["provider_evidence"];
     assert_eq!(evidence["status"], "CHECKED_CONDITIONAL", "{report}");
     assert_eq!(evidence["stdlib"]["version_hash"], report["stdlib_version"]);
+    let receive = &evidence["receive_bounds"];
+    assert_eq!(receive["status"], "CHECKED_CONDITIONAL", "{receive}");
+    assert_eq!(receive["capacity"], 1285);
+    assert_eq!(receive["read_query_hash"], evidence["read_query_hash"]);
+    assert_eq!(receive["arithmetic"]["termination"], "unproved");
     let calls = evidence["calls"].as_array().expect("exact I/O calls");
     assert_eq!(calls.len(), IO.len());
     for (call, name) in calls.iter().zip(IO) {
@@ -220,6 +225,14 @@ fn check_prototypes(
         .program;
     for (field, substituted) in [
         ("stdlib_version", json!("ff".repeat(32))),
+        ("receive_source", {
+            let source = report["receive_source"]
+                .as_str()
+                .expect("checked receive prefix");
+            let changed = source.replacen("1285", "1286", 1);
+            assert_ne!(changed, source);
+            json!(changed)
+        }),
         ("requirements", {
             let mut changed = report["requirements"].clone();
             changed[1]["required_interface_hash"] = json!("ff".repeat(32));

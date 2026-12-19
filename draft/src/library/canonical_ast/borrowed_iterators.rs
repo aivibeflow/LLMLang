@@ -16,6 +16,7 @@ pub enum Operation {
     IteratorPosition,
     Filter,
     Split,
+    Zip,
 }
 
 impl Operation {
@@ -105,6 +106,19 @@ impl Operation {
                     }
                     done = true;
                     Some(&value[start..length])
+                })
+            }),
+            Self::Zip => parse_quote!({
+                let mut left = left;
+                let mut right = iterator::into_iter(right);
+                iterator::from_fn(move || {
+                    for a in &mut left {
+                        for b in &mut right {
+                            return Some((a, b));
+                        }
+                        return None;
+                    }
+                    None
                 })
             }),
         };
@@ -207,6 +221,21 @@ impl Operation {
                     "on_done": "return_none_without_predicate"
                 }),
             ),
+            Self::Zip => (
+                "Iterator<T>",
+                None,
+                "zip",
+                "Iterator<Pair<T, U>>",
+                json!({
+                    "captures": ["owned_left_iterator", "owned_right_iterator"],
+                    "right_conversion": "once_before_first_poll",
+                    "pull_order": ["left", "right_if_left_yields"],
+                    "on_pair": "move_left_then_right_to_result",
+                    "on_left_absent": "return_none_without_right_pull",
+                    "on_right_absent": "drop_left_and_return_none",
+                    "absence_marks_exhausted": false
+                }),
+            ),
         };
         let mut body = json!({
             "encoding_version": AST_ENCODING_VERSION,
@@ -222,6 +251,10 @@ impl Operation {
         if let Some(callback) = callback {
             body["body"]["callback"] = json!(callback);
         }
+        if matches!(self, Self::Zip) {
+            body["body"]["type_parameters"] = json!(["T", "U"]);
+            body["body"]["right_input"] = json!("IntoIterator<U>");
+        }
         body
     }
 }
@@ -236,6 +269,7 @@ pub(super) fn canonical_body(ast: &Value) -> Result<Value> {
         Some("iterator_position") => Operation::IteratorPosition,
         Some("filter") => Operation::Filter,
         Some("split") => Operation::Split,
+        Some("zip") => Operation::Zip,
         _ => return Err(invalid("unknown borrowed iterator comparison")),
     };
     let canonical = operation.body();

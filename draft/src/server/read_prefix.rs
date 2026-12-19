@@ -60,6 +60,7 @@ pub(super) fn check_linux_source(package: &Package, signature: &Value, source: &
 pub(super) struct NativeFileTransfer {
     pub call: ResolvedCall,
     pub primitive: ResolvedCall,
+    pub result_domain: super::syscall_contracts::ByteCountResult,
     pub evidence: Value,
     pub native: Value,
     pub item: syn::ItemFn,
@@ -170,7 +171,14 @@ pub(super) fn derive(server: &Server, owner: &Program, implementation: &str, row
     evidence["query_hash"] = json!(hash(&(domain, target, &owner.manifest.language_version,
         &owner.manifest.language_component_registry_digest, &owner.name, &candidate, import, &evidence))?);
     let (native, item) = native_transfer::comparison(&transfer, &call, &reviewed.primitive, &reviewed.wrapper, &evidence)?;
-    Ok(NativeFileTransfer { call, primitive: reviewed.primitive, evidence, native, item })
+    Ok(NativeFileTransfer {
+        call,
+        primitive: reviewed.primitive,
+        result_domain: premise.result,
+        evidence,
+        native,
+        item,
+    })
 }
 
 /// Check the writer's nominal File layout and every unit variant used by its canonical body.

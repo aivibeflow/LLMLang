@@ -1,7 +1,9 @@
 //! Conditional source check for a pinned Linux File write loop.
 
 use super::{
-    hash, native, native_record,
+    hash,
+    linear_certificate::{implies, Inequality},
+    native, native_record,
     obligations::{self, ResolvedCall},
     read_prefix,
     syscall_contracts::ByteCountResult,
@@ -307,29 +309,6 @@ fn check_error(package: &Package, operation: &FileWriteAll) -> Result<ExactLayou
         ));
     }
     Ok(expected)
-}
-
-/// An integer inequality in the ordered variables length, transferred and count.
-#[derive(Clone, Copy, serde::Serialize)]
-struct Inequality {
-    coefficients: [i8; 3],
-    upper: i128,
-}
-
-/// Recheck a nonnegative sum certificate for an integer inequality.
-fn implies(premises: &[Inequality], terms: &[usize], goal: Inequality) -> bool {
-    let mut coefficients = [0_i128; 3];
-    let mut upper = 0_i128;
-    for index in terms {
-        let Some(term) = premises.get(*index) else {
-            return false;
-        };
-        for (sum, coefficient) in coefficients.iter_mut().zip(term.coefficients) {
-            *sum += i128::from(coefficient);
-        }
-        upper += term.upper;
-    }
-    coefficients == goal.coefficients.map(i128::from) && upper <= goal.upper
 }
 
 /// Check the suffix bounds and advancement for an arbitrary U64 loop iteration.

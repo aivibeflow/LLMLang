@@ -15,6 +15,10 @@ use quote::ToTokens;
 use serde_json::{json, Value};
 use syn::{parse_quote, Block, Expr, Ident, Pat, Stmt};
 
+mod receive_proof;
+
+const RECEIVE_CAPACITY: u64 = 1285;
+
 fn path_is(expression: &Expr, name: &str) -> bool {
     matches!(expression, Expr::Path(path) if path.qself.is_none()
         && path.path.leading_colon.is_none() && native::call_spelling(&path.path) == name)
@@ -187,6 +191,10 @@ fn receive_loop(statements: &[Stmt]) -> Result<[String; 2]> {
     let limit_name = local_name(limit)?;
     let used_name = local_name(used)?;
     let view_name = local_name(view)?;
+    let capacity = syn::LitInt::new(
+        &RECEIVE_CAPACITY.to_string(),
+        proc_macro2::Span::call_site(),
+    );
     // The owner can only be exclusively borrowed by read. Full capacity
     // exits before the next read; EOF is the only edge reaching the view.
     if !same_statement(
@@ -194,8 +202,10 @@ fn receive_loop(statements: &[Stmt]) -> Result<[String; 2]> {
         parse_quote! {
             let mut #owner = match stdlib::io::stdin() { Ok(#file) => #file, Err(_) => return 2, };
         },
-    ) || !same_statement(buffer, parse_quote!(let mut #buffer_name = [0_u8; 1285];))
-        || !same_statement(limit, parse_quote!(let #limit_name: USize = 1285;))
+    ) || !same_statement(
+        buffer,
+        parse_quote!(let mut #buffer_name = [0_u8; #capacity];),
+    ) || !same_statement(limit, parse_quote!(let #limit_name: USize = #capacity;))
         || !same_statement(used, parse_quote!(let mut #used_name: USize = 0;))
         || !same_statement(
             view,
@@ -316,10 +326,17 @@ pub(super) fn check_requirements(
         unified_imports::from_rows(&package.tables["imports"], false).map_err(validation)?;
     let import = unified_imports::resolve_import(&imports, "stdlib", ImportType::NativePackage)
         .map_err(validation)?;
+    let receive_source = Block {
+        brace_token: body.brace_token,
+        stmts: body.stmts[..6].to_vec(),
+    }
+    .to_token_stream()
+    .to_string();
     Err(validation("compiler frame requires verified resource transfer, cleanup and validator/renderer providers")
         .with_verification(json!({"compiler_frame_io": {
             "requirements": [acquire, read, stdout, write],
             "stdlib_version": import.version,
+            "receive_source": receive_source,
         }})))
 }
 
@@ -339,7 +356,16 @@ pub(super) fn with_io_selection(
     let evidence = serde_json::from_value(report["requirements"].clone())
         .map_err(validation)
         .and_then(|requirements| {
-            replay_io(server, owner, &report["stdlib_version"], &requirements)
+            let receive_source = report["receive_source"]
+                .as_str()
+                .ok_or_else(|| validation("missing compiler frame receive prefix"))?;
+            replay_io(
+                server,
+                owner,
+                &report["stdlib_version"],
+                &requirements,
+                receive_source,
+            )
         });
     report["provider_evidence"] = match evidence {
         Ok(evidence) => evidence,
@@ -354,6 +380,7 @@ fn replay_io(
     owner: &Program,
     proposed_version: &Value,
     requirements: &[PackageCall; 4],
+    receive_source: &str,
 ) -> Result<Value> {
     let imports =
         unified_imports::from_rows(&owner.tables["imports"], false).map_err(validation)?;
@@ -443,6 +470,7 @@ fn replay_io(
     )?;
     let read_proof =
         read_prefix::replay_staged(server, provider, read.implementation_hash, read_row)?;
+    let receive = receive_proof::check(receive_source, &reader, &read_proof)?;
     if stdin_proof.cleanup != stdout_proof.cleanup {
         return Err(validation(
             "compiler frame I/O providers disagree on File cleanup",
@@ -467,6 +495,7 @@ fn replay_io(
         "cleanup": stdin_proof.cleanup,
         "read_query_hash": read_proof.evidence["query_hash"],
         "read_native_query_hash": read_proof.native["query_hash"],
+        "receive_bounds": receive,
         "write_all_query_hash": written.evidence["query_hash"],
         "write_all_native_query_hash": written.native["query_hash"],
     });

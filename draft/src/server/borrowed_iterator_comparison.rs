@@ -24,7 +24,7 @@ struct Leaf {
     operation: Operation,
 }
 
-const LEAVES: [Leaf; 7] = [
+const LEAVES: [Leaf; 8] = [
     Leaf {
         name: "stdlib.iter",
         implementation: "99536059900a45d704e2563ac2643f6d47157f740ef90f6a39d170547d652846",
@@ -75,6 +75,13 @@ const LEAVES: [Leaf; 7] = [
         contract: "c9334c0aba3f160263ea4087d1c1c0b6d4a4de6c39a38b3bc6363223d248d76f",
         operation: Operation::Split,
     },
+    Leaf {
+        name: "stdlib.zip",
+        implementation: "59cf0eff4d86cc9cd2f17e852b09ff70aa7dffbfc4b7192397ff3ab6ed92407e",
+        signature: "<T, U>(left: Iterator<T>, right: IntoIterator<U>) -> Iterator<Pair<T,U>>",
+        contract: "18fa62431b449f6237b5b73563c78a7e0d32da16c4a0238d23b5af8ed11486ac",
+        operation: Operation::Zip,
+    },
 ];
 
 /// Resolve the exact archived bindings and exclude unexpected calls or overrides.
@@ -101,6 +108,7 @@ fn lower(package: &Package) -> Result<native::Output> {
                 ],
                 Operation::SlicePosition => &["slice::len"],
                 Operation::Filter => &[native::ITERATOR_FROM_FN],
+                Operation::Zip => &[native::ITERATOR_FROM_FN, native::ITERATOR_INTO_ITER],
                 Operation::Advance | Operation::IteratorPosition => &[],
             };
             if llmlang_spg::function_signature_text(signature).map_err(validation)?
@@ -296,6 +304,34 @@ fn historical(file: &File, leaf: &Leaf) -> Result<Value> {
                 "on_done": "return_none_without_predicate"
             }),
         ),
+        Operation::Zip => (
+            parse_quote! {
+                pub fn #name<T, U>(left: impl core::iter::Iterator<Item = T>, right: impl core::iter::IntoIterator<Item = U>) -> impl core::iter::Iterator<Item = (T, U)> {
+                    let mut left = left;
+                    let mut right = core::iter::IntoIterator::into_iter(right);
+                    core::iter::from_fn(move || {
+                        for a in &mut left {
+                            for b in &mut right { return Some((a, b)); }
+                            return None;
+                        }
+                        None
+                    })
+                }
+            },
+            "Iterator<T>",
+            None,
+            "zip",
+            "Iterator<Pair<T, U>>",
+            json!({
+                "captures": ["owned_left_iterator", "owned_right_iterator"],
+                "right_conversion": "once_before_first_poll",
+                "pull_order": ["left", "right_if_left_yields"],
+                "on_pair": "move_left_then_right_to_result",
+                "on_left_absent": "return_none_without_right_pull",
+                "on_right_absent": "drop_left_and_return_none",
+                "absence_marks_exhausted": false
+            }),
+        ),
     };
     let expected: ItemFn = expected;
     if matches!(
@@ -332,6 +368,10 @@ fn historical(file: &File, leaf: &Leaf) -> Result<Value> {
     });
     if let Some(callback) = callback {
         body["body"]["callback"] = json!(callback);
+    }
+    if matches!(leaf.operation, Operation::Zip) {
+        body["body"]["type_parameters"] = json!(["T", "U"]);
+        body["body"]["right_input"] = json!("IntoIterator<U>");
     }
     Ok(body)
 }
@@ -406,6 +446,12 @@ fn archived_iterators_preserve_borrows_and_exact_pull_progress() -> Result<()> {
                 ("done = true", "done = false"),
                 ("value[start..length]", "value[0..length]"),
             ],
+            Operation::Zip => &[
+                ("iterator::into_iter(right)", "iterator::into_iter(left)"),
+                ("for b in &mut right", "for b in &mut left"),
+                ("Some((a, b))", "Some((b, a))"),
+                ("return None;", "continue;"),
+            ],
         };
         for (before, after) in changes {
             let changed = source.replace(before, after);
@@ -439,7 +485,7 @@ fn archived_iterators_preserve_borrows_and_exact_pull_progress() -> Result<()> {
             "{refusal}"
         );
     }
-    let [shared, exclusive, advance, position, position_iter, filter, split] =
+    let [shared, exclusive, advance, position, position_iter, filter, split, zip] =
         LEAVES.map(|leaf| native::source_symbol(leaf.implementation));
     let driver = quote! {
         fn main() {
@@ -573,6 +619,59 @@ fn archived_iterators_preserve_borrows_and_exact_pull_progress() -> Result<()> {
             assert_eq!(visited.get(), 1);
             assert!(std::ptr::eq(&*filtered.next().unwrap(), address));
             assert_eq!(visited.get(), 2);
+
+            struct Right<'a, I>(I, &'a std::cell::RefCell<Vec<char>>);
+            impl<I: Iterator> IntoIterator for Right<'_, I> {
+                type Item = I::Item;
+                type IntoIter = I;
+                fn into_iter(self) -> I {
+                    self.1.borrow_mut().push('c');
+                    self.0
+                }
+            }
+            for left_pattern in 0u8..16 {
+                for right_pattern in 0u8..16 {
+                    let events = std::cell::RefCell::new(Vec::new());
+                    let mut left = (0u8..).map(|index| {
+                        events.borrow_mut().push('l');
+                        (index < 4 && left_pattern & (1 << index) != 0).then_some(index)
+                    });
+                    let mut right = (0u16..).map(|index| {
+                        events.borrow_mut().push('r');
+                        (index < 4 && right_pattern & (1 << index) != 0).then_some(100 + index)
+                    });
+                    let mut zipped = archived::#zip(
+                        std::iter::from_fn(|| left.next().flatten()),
+                        Right(std::iter::from_fn(|| right.next().flatten()), &events),
+                    );
+                    let mut expected_events = vec!['c'];
+                    assert_eq!(*events.borrow(), expected_events);
+                    let mut expected_right = 0u16;
+                    for expected_left in 0u8..=4 {
+                        expected_events.push('l');
+                        let mut expected_pair = None;
+                        if left_pattern & (1 << expected_left) != 0 {
+                            expected_events.push('r');
+                            if right_pattern & (1 << expected_right) != 0 {
+                                expected_pair = Some((expected_left, 100 + expected_right));
+                            }
+                            expected_right += 1;
+                        }
+                        assert_eq!(zipped.next(), expected_pair);
+                        assert_eq!(*events.borrow(), expected_events);
+                    }
+                }
+            }
+
+            struct Dropped<'a>(&'a std::cell::Cell<bool>);
+            impl Drop for Dropped<'_> {
+                fn drop(&mut self) { self.0.set(true); }
+            }
+            let dropped = std::cell::Cell::new(false);
+            let mut zipped = archived::#zip(std::iter::once(Dropped(&dropped)), [0u8; 0]);
+            assert!(!dropped.get());
+            assert!(zipped.next().is_none());
+            assert!(dropped.get());
         }
     };
     let root = super::tests::private_state_directory();

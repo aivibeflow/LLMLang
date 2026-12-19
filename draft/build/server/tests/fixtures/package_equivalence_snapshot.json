@@ -1711,10 +1711,11 @@
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "212b9c7aff2871a413fc0ea4dcc1cf672fd3aad33e3ba36264cbf2a9c254c357",
       "impl_hash": "59cf0eff4d86cc9cd2f17e852b09ff70aa7dffbfc4b7192397ff3ab6ed92407e",
       "package": "packages/stdlib",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "84f196f07fa4369613a5088eccb1aa19ceef32ab76029ff3f21fb0a9ed2dc55e",
