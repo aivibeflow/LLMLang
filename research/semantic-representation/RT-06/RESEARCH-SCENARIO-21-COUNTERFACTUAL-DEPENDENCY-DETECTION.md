@@ -105,9 +105,9 @@ The next research step should investigate coverage-guided intervention selection
 ## 10. Prototype 21
 
 Files:
-- PROTOTYPES/DEPENDENCY-GRAPH-01/src/counterfactual_analysis.py
-- PROTOTYPES/DEPENDENCY-GRAPH-01/tests/test_counterfactual_analysis.py
-- PROTOTYPES/DEPENDENCY-GRAPH-01/PROTOTYPE-21-RESULTS.md
+- [`src/counterfactual_analysis.py`](../../PROTOTYPES/DEPENDENCY-GRAPH-01/src/counterfactual_analysis.py)
+- [`tests/test_counterfactual_analysis.py`](../../PROTOTYPES/DEPENDENCY-GRAPH-01/tests/test_counterfactual_analysis.py)
+- [`PROTOTYPE-21-RESULTS.md`](../../PROTOTYPES/DEPENDENCY-GRAPH-01/PROTOTYPE-21-RESULTS.md)
 
 The prototype consumes normalized paired-run records. It does not execute arbitrary programs, generate mutations, instrument runtime data flow, or collect traces. It verifies basic experiment structure, compares observable and trace digests separately, checks repeated-trial stability, and emits a scoped evidence result with deterministic digest.
 
