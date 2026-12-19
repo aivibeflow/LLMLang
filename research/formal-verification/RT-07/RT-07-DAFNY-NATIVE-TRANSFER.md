@@ -57,6 +57,8 @@ The [cross-check receipt](DAFNY-SUBJECT-CROSSCHECK-01/evidence.json) reproduces 
 
 The [independent result-stream audit](../../research-management/RT-00/RT-00-DAFNY-ABI-ORACLE-AUDIT.md) reconstructs the ordered digests and fault projections for eleven result-bearing native variants across P01–P05. Its count excludes the directional P01 overlap fixture and the standalone deadline and null controls.
 
+The [proof guidance and diagnostic follow-up](RT-07-DAFNY-GUIDANCE-DIAGNOSTICS.md) removes each of 24 hints individually under two pinned Dafny profiles, compares exact diagnostic locations, and republish-checks the ten matching reference and fault bodies through the ordinary LLMLang Toolchain.
+
 ## Reproduce the evidence comparison
 
 Use CPython 3.12.14. The [comparison checker](DAFNY-NATIVE-TRANSFER-01/check.py) reads all seven ledgers and their exact declared source files. It checks both optimization results, the selected fault witnesses and the native replay totals. The original executables can be rerun with their linked source reports. The diagram was checked against the two verification routes. Hosted rendering was not tested.
