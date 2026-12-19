@@ -809,6 +809,22 @@ fn check_file_cleanup_provider(
     assert_eq!(native.calls[cleanup].len(), 1);
     assert_eq!(native.calls[cleanup].first().expect("native File release call").callee_impl_hash, close);
     assert!(native.exports.get("stdlib.File.dispose").is_none());
+    let operation = llmlang_spg::canonical_ast::file_release::FileRelease::from_body(&candidate["canonical_body"])
+        .map_err(validation)?;
+    let edge = native.calls[cleanup].first().expect("emitted close edge");
+    for (original, replacement) in [
+        (format!("llmlang_source_{cleanup} (self) ;"), "() ;".to_owned()),
+        (format!("llmlang_source_{close} (fd as u32)"), format!("llmlang_source_{close} (0u32)")),
+        ("std :: process :: abort () ;".to_owned(), "return ;".to_owned()),
+        ("let _ = release (acquired) ? ;".to_owned(), "let _ = release (acquired) ;".to_owned()),
+    ] {
+        let changed = native.source.replacen(&original, &replacement, 1);
+        assert_ne!(native.source, changed, "missing emitted mutation subject {original}");
+        let changed = syn::parse_file(&changed).map_err(validation)?;
+        let rejected = crate::native_resource::affine::checked_release::check_native(&changed, cleanup, &operation, edge)
+            .expect_err("the emitted File cleanup mutation must be rejected");
+        assert!(rejected.message.contains("differs from the checked owner, take and close path"), "{rejected}");
+    }
     let compiled = expose_file_acquire(&native.source, pin, access)?;
     let preview = server.call("apply_change_set", request(revision, "cleanup-reachability", vec![
         json!({"op": "put_import", "library": "file_probe", "type": "static_library_only"}),

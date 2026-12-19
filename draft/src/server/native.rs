@@ -5042,22 +5042,6 @@ pub(super) fn lower(
         }
         pinned_heavy_loop::apply(package, exports, profile, &mut functions)?;
     }
-    for (implementation, plan) in &bindings.file_cleanups {
-        if !emitted.contains(implementation) {
-            continue;
-        }
-        let close_name = source_symbol(&plan.close.callee_impl_hash);
-        let close = functions.iter().find(|function| function.name == close_name)
-            .ok_or_else(|| validation("native File cleanup did not emit the selected close"))?;
-        let close_return_hash = super::native_resource::affine::checked_release::check_close_status(
-            &close.item.block, &plan.raw.callee_impl_hash,
-        )?;
-        if close_return_hash != plan.close_return_hash
-            || resolved_calls.get(&plan.close.callee_impl_hash) != Some(&BTreeSet::from([plan.raw.clone()]))
-        {
-            return Err(validation("native File cleanup close differs from its replayed return path"));
-        }
-    }
     #[cfg(test)]
     let lifecycle_probe = if let Some(probe) = pinned_probe {
         if target != LINUX_X86_64 || pinned_heavy_loop.is_some()
@@ -5172,6 +5156,27 @@ pub(super) fn lower(
     };
     #[cfg(not(test))]
     let (record_source, requires_state_verification) = native_record::emit(package, records, functions, &cleanups)?;
+    let mut emitted_file_cleanups = bindings.file_cleanups.iter()
+        .filter(|(implementation, _)| emitted.contains(*implementation)).peekable();
+    if emitted_file_cleanups.peek().is_some() {
+        use super::native_resource::affine::checked_release;
+
+        let file = syn::parse_file(&record_source).map_err(validation)?;
+        for (implementation, plan) in emitted_file_cleanups {
+            let row = &package.tables["functions"][implementation];
+            let operation = llmlang_spg::canonical_ast::file_release::FileRelease::from_body(&row["canonical_body"])
+                .map_err(validation)?;
+            checked_release::check_native(&file, implementation, &operation, &plan.close)?;
+            let close_return_hash = checked_release::check_native_close(
+                &file, &plan.close.callee_impl_hash, &plan.raw.callee_impl_hash,
+            )?;
+            if close_return_hash != plan.close_return_hash
+                || resolved_calls.get(&plan.close.callee_impl_hash) != Some(&BTreeSet::from([plan.raw.clone()]))
+            {
+                return Err(validation("native File cleanup close differs from its replayed return path"));
+            }
+        }
+    }
     translation_unit.push_str(&record_source);
     Ok(Output {
         source: translation_unit,

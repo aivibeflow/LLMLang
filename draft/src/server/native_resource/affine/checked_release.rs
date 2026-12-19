@@ -4,7 +4,7 @@ use crate::{hash, native, native_record, obligations::ResolvedCall, validation, 
 use llmlang_spg::{canonical_ast::file_release::FileRelease, semantic_identity::SemanticFunction};
 use quote::{format_ident, ToTokens};
 use serde_json::{json, Value};
-use syn::{parse_quote, Block, ImplItemFn, ItemFn};
+use syn::{parse_quote, Block, ImplItemFn, Item, ItemFn, ItemImpl, Type};
 
 /// Check that the selected Linux close wrapper can return only an I64 ABI status inside Ok.
 pub(crate) fn check_close_status(body: &Block, primitive: &str) -> Result<String> {
@@ -43,6 +43,104 @@ pub(crate) fn call_body(owner: &syn::Ident, edge: &ResolvedCall) -> Block {
     parse_quote!({ #owner.__llmlang_resource_release_checked(|fd| #close(fd as u32)) })
 }
 
+/// Check the assembled owning module's exact File Drop, private helper and close dispatch.
+pub(crate) fn check_native(
+    file: &syn::File, implementation: &str, operation: &FileRelease, edge: &ResolvedCall,
+) -> Result<()> {
+    let record = format_ident!("Record_{}", operation.record_impl_hash);
+    let resource = format_ident!("llmlang_resource_{}", operation.record_impl_hash);
+    let disposer = format_ident!("llmlang_source_{}", implementation);
+    let close = format_ident!("llmlang_source_{}", edge.callee_impl_hash);
+    let mut owners = file.items.iter().filter_map(module_items).flat_map(|items| {
+        items.iter().filter_map(move |item| {
+            let Item::Mod(module) = item else { return None };
+            module.content.as_ref().map(|(_, children)| (items, &module.ident, children))
+        })
+    }).filter(|(_, name, _)| **name == resource);
+    let Some((owner, _, items)) = owners.next() else {
+        return Err(validation("missing native File resource module"));
+    };
+    if owners.next().is_some() {
+        return Err(validation("ambiguous native File resource owner"));
+    }
+    let record_impls = || items.iter().filter_map(|item| {
+        let Item::Impl(item) = item else { return None };
+        matches!(item.self_ty.as_ref(), Type::Path(path) if path.path.is_ident(&record)).then_some(item)
+    });
+    let drops = record_impls().filter(|item| item.trait_.as_ref().is_some_and(|(_, path, _)| {
+        path.segments.last().is_some_and(|segment| segment.ident == "Drop")
+    }));
+    let expected_drop: ItemImpl = parse_quote! {
+        impl core::ops::Drop for #record { fn drop(&mut self) { #disposer(self); } }
+    };
+    let expected_disposer: ItemFn = parse_quote! {
+        pub(crate) fn #disposer(owner: &mut #record) {
+            if { owner.__llmlang_resource_release_checked(|fd| #close(fd as u32)) }.is_err() {
+                std::process::abort();
+            }
+        }
+    };
+    let methods = record_impls().filter(|item| item.trait_.is_none())
+        .flat_map(|item| &item.items).filter_map(|item| match item {
+        syn::ImplItem::Fn(method) if method.sig.ident == "__llmlang_resource_release_checked" => Some(method),
+        _ => None,
+    });
+    let disposers = owner.iter().filter_map(|item| match item {
+        Item::Fn(function) if function.sig.ident == disposer => Some(function),
+        _ => None,
+    });
+    let expected_helper = expected_release_helper(&native_record::field_ident(&operation.field)?);
+    if !matches_one(drops, &expected_drop) || !matches_one(methods, &expected_helper)
+        || !matches_one(disposers, &expected_disposer)
+    {
+        return Err(validation("native File Drop differs from the checked owner, take and close path"));
+    }
+    Ok(())
+}
+
+/// Recover the exact emitted close item and check its final return path.
+pub(crate) fn check_native_close(file: &syn::File, close: &str, primitive: &str) -> Result<String> {
+    let name = format_ident!("llmlang_source_{}", close);
+    let mut functions = file.items.iter().chain(file.items.iter().filter_map(module_items).flatten())
+        .filter_map(|item| match item {
+            Item::Fn(function) if function.sig.ident == name => Some(function),
+            _ => None,
+        });
+    let function = functions.next().ok_or_else(|| validation("native File cleanup did not emit the selected close"))?;
+    if functions.next().is_some() {
+        return Err(validation("native File cleanup emitted ambiguous close functions"));
+    }
+    check_close_status(&function.block, primitive)
+}
+
+/// Return the directly contained items of an inline module.
+fn module_items(item: &Item) -> Option<&[Item]> {
+    let Item::Mod(module) = item else { return None };
+    module.content.as_ref().map(|(_, items)| items.as_slice())
+}
+
+/// Require one emitted item with the full expected syntax.
+fn matches_one<'a, T: ToTokens + 'a>(mut items: impl Iterator<Item = &'a T>, expected: &T) -> bool {
+    // Keep the complete signature, visibility and body in the comparison.
+    items.next().is_some_and(|item| item.to_token_stream().to_string() == expected.to_token_stream().to_string())
+        && items.next().is_none()
+}
+
+/// Describe the full private take-before-close helper expected by both checks.
+fn expected_release_helper(field: &syn::Ident) -> ImplItemFn {
+    parse_quote! {
+        pub(super) fn __llmlang_resource_release_checked<E>(
+            &mut self,
+            release: impl FnOnce(i32) -> core::result::Result<i64, E>,
+        ) -> core::result::Result<(), E> {
+            let acquired = core::mem::replace(&mut self.#field, -1);
+            if acquired == -1 { return core::result::Result::Ok(()); }
+            let _ = release(acquired)?;
+            core::result::Result::Ok(())
+        }
+    }
+}
+
 /// Check the complete pair of emitted items independently of their generators.
 fn check(
     candidate: &SemanticFunction, operation: &FileRelease, edge: &ResolvedCall, ownership: &Value,
@@ -77,17 +175,7 @@ fn check(
     let record = format_ident!("Record_{}", operation.record_impl_hash);
     let caller_name = format_ident!("llmlang_source_{}", candidate.impl_hash);
     let provider = format_ident!("llmlang_source_{}", edge.callee_impl_hash);
-    let expected_helper: ImplItemFn = parse_quote! {
-        pub(super) fn __llmlang_resource_release_checked<E>(
-            &mut self,
-            release: impl FnOnce(i32) -> core::result::Result<i64, E>,
-        ) -> core::result::Result<(), E> {
-            let acquired = core::mem::replace(&mut self.#field, -1);
-            if acquired == -1 { return core::result::Result::Ok(()); }
-            let _ = release(acquired)?;
-            core::result::Result::Ok(())
-        }
-    };
+    let expected_helper = expected_release_helper(&field);
     let expected_caller: ItemFn = parse_quote! {
         pub(super) fn #caller_name(owner: &mut #record) -> core::result::Result<(), LlmlangError> {
             owner.__llmlang_resource_release_checked(|fd| #provider(fd as u32))

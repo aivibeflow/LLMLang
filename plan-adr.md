@@ -3884,6 +3884,9 @@ flowchart LR
     Helper --> Rust
     Close --> Rust
     Rust --> Replay
+    Rust --> Native["Assembled owning module and Drop"]
+    Close --> Native
+    Native --> ArtifactCheck["Check actual helper, Drop, disposer and close return"]
 ```
 
 The diagnostic query checks the candidate identity against the same
@@ -3921,11 +3924,14 @@ The ordinary native lowerer replays the associated cleanup from its
 owning workspace, checks the exact stored obligation and validates the
 selected layout and both call edges before emitting Rust Drop. It selects
 the checked private slot helper and calls a Unit destructor. The
-destructor aborts on an unexpected checked error. The exact emitted
-close body receives an independent return-path check, which establishes
-that a returning raw syscall
-produces the ABI status inside Ok. This guard is scoped to the exact
-hosted Linux fragment with a flat, host-order File layout.
+destructor aborts on an unexpected checked error. After record modules
+are assembled, an independent syntax comparison requires the exact
+resource owner, the complete Drop and disposer, and the private helper
+that clears the field before invoking close. It checks the selected
+close body's only return path in the assembled module source and binds
+it to the replayed call and raw primitive. If the raw syscall returns,
+the wrapper produces the ABI status inside Ok. These source checks
+apply to the hosted Linux fragment with a flat, host-order File layout.
 
 The O0 and O3 probe invokes the ordinary native output path on the
 staged package. A test entry into the generated owning module
@@ -3933,6 +3939,9 @@ constructs the emitted File record. Scope exit with a real socket
 produces peer EOF and an invalid descriptor. Automatic cleanup of an
 already closed descriptor completes on a returned EBADF. The comparison
 also exercises a simulated checked error separately through the helper.
+Mutations of the assembled source remove the Drop call, replace the
+descriptor operand, suppress the checked error or replace the abort.
+The source checker rejects all four before compilation.
 The target and verification walks follow a reached File declaration in
 the owning stdlib signature or record dependencies to the selected
 associated cleanup, including when a package-call edge reaches the
@@ -3941,6 +3950,10 @@ from stdlib's own import and retains the exact provider publication.
 The archive codec and commit gate still reject File release rows.
 Publication requires closing the remaining package admission checks,
 including a cold import and a compiled dependent-package run.
+The local membership graph excludes call obligations with external
+endpoints. The archive format can carry them. Cold admission has to
+re-derive the cleanup obligation against the restored owner and exact
+pinned providers before build can use the carried row.
 
 The correspondence query now carries the conditional byte-transfer
 model under the ordinary ImplHash. It derives the result domain and
