@@ -379,9 +379,11 @@ checks the complete source, exact obligations and selected vector
 requirements with the original schema tables. Native observations for
 two rows exercise scalar and repeated fields and invalid inputs.
 Typed, guarded U8 column lookups match for the literal tag, kind and
-cardinality data. The evaluator checks every published element and
-out-of-range boundaries. The complete bodies remain open in the
-BodyHash inventory pending projection of the remaining rendering
+cardinality data. Separate guarded length and byte lookups for the name
+tables preserve every name in order and distinguish empty from absent
+entries. The evaluator checks every published element and out-of-range
+boundaries. The complete bodies remain open in the BodyHash inventory
+pending projection of the renderer's shared views and other rendering
 steps.
 
 The [archived raw LZ4 block decoder](../src/server/framing_lz4_comparison.rs)

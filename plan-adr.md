@@ -1452,7 +1452,7 @@ the historical dependency catalog.
 flowchart LR
     W["Wire bytes and output prefix"] --> S["Scan fields with the row's ordered table"]
     T["Tag, kind and cardinality table"] --> S
-    T --> L["U018 typed column lookups"]
+    T --> L["U018 typed column and name lookups"]
     S --> R["Render values with exact providers"]
     R --> O["Output bytes or empty rejection"]
 ```
@@ -1476,11 +1476,21 @@ of each of 47 published tuples, plus the first out-of-range index and
 `U64::MAX` for each lookup. The comparison rejects a changed field
 selection or a changed byte in the table.
 
+The field names share the same guarded position. The comparison
+checks that each name is a whole shared literal slice and that the
+name and tuple tables have the same length. It projects name length
+and byte lookups through an ordered U8 array and an offset table.
+Lengths distinguish an empty name from an absent entry. Both lookup
+projections agree for each of the ten archived and stored table pairs.
+The evaluator checks 699 results over 47 names and 498 name bytes,
+including an empty name and out-of-range positions and offsets.
+Mutations check name selection and literal identity.
+
 The ten complete renderer bodies remain open for BodyHash comparison.
-The column projection covers literal data and positional reads. The
-complete projection still needs the field-name table, bounded loops,
-ordered field reads, exact nested calls and the difference between
-scalar, repeated and defaulted fields.
+The table projections cover literal data and positional observations.
+The complete projection still needs the shared view used by the
+renderer, bounded loops, ordered wire reads, exact nested calls and
+the difference between scalar, repeated and defaulted fields.
 
 ## Archived enum declaration comparison (018)
 

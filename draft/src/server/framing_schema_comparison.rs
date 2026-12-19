@@ -46,22 +46,29 @@ impl VisitMut for HistoricalTypes {
     }
 }
 
-/// Read the literal tuple table under its original guarded positional access.
-fn widths(block: &syn::Block) -> Result<Vec<[u8; 3]>> {
-    let Some(Stmt::Local(table)) = block.stmts.get(2) else {
-        return Err(validation("missing renderer tuple table"));
+/// Read an immutable literal table from its checked declaration.
+fn literal_table<'a>(block: &'a syn::Block, slot: usize, name: &str) -> Result<&'a syn::ExprArray> {
+    let Some(Stmt::Local(table)) = block.stmts.get(slot) else {
+        return Err(validation(format!("missing renderer table: {name}")));
     };
     let (syn::Pat::Ident(binding), Some(initializer)) = (&table.pat, &table.init) else {
-        return Err(validation("invalid renderer tuple table binding"));
+        return Err(validation(format!("invalid renderer table binding: {name}")));
     };
     let Expr::Array(array) = initializer.expr.as_ref() else {
-        return Err(validation("renderer tuple table must be a literal array"));
+        return Err(validation(format!("renderer table must be a literal array: {name}")));
     };
-    if binding.ident != "widths" || binding.mutability.is_some()
+    if binding.ident != name || binding.mutability.is_some()
+        || binding.by_ref.is_some() || binding.subpat.is_some() || !table.attrs.is_empty()
         || initializer.diverge.is_some() || !array.attrs.is_empty() || array.elems.is_empty()
     {
-        return Err(validation("changed renderer tuple table declaration"));
+        return Err(validation(format!("changed renderer table declaration: {name}")));
     }
+    Ok(array)
+}
+
+/// Read the literal tuple table under its original guarded positional access.
+fn widths(block: &syn::Block) -> Result<Vec<[u8; 3]>> {
+    let array = literal_table(block, 2, "widths")?;
     let scan = block.stmts.iter().find_map(|stmt| match stmt {
         Stmt::Expr(Expr::While(scan), None) => Some(scan),
         _ => None,
@@ -76,6 +83,7 @@ fn widths(block: &syn::Block) -> Result<Vec<[u8; 3]>> {
         quote!(let key = spec.0;),
         quote!(let kind = spec.1;),
         quote!(let mode = spec.2;),
+        quote!(let name = names[item];),
     ];
     let selection = scan.body.stmts.get(..expected.len())
         .ok_or_else(|| validation("missing renderer tuple field selection"))?;
@@ -109,6 +117,117 @@ fn widths(block: &syn::Block) -> Result<Vec<[u8; 3]>> {
     }).collect()
 }
 
+/// Extract whole shared name literals with one entry for each guarded tuple.
+fn names(block: &syn::Block, count: usize) -> Result<Vec<Vec<u8>>> {
+    let array = literal_table(block, 3, "names")?;
+    if array.elems.len() != count {
+        return Err(validation("renderer name table length differs from its tuple table"));
+    }
+    array.elems.iter().map(|element| {
+        let Expr::Reference(reference) = element else {
+            return Err(validation("renderer name requires a shared literal view"));
+        };
+        let Expr::Index(index) = reference.expr.as_ref() else {
+            return Err(validation("renderer name requires a whole literal slice"));
+        };
+        if reference.mutability.is_some() || !reference.attrs.is_empty() || !index.attrs.is_empty()
+            || index.index.to_token_stream().to_string() != quote!(..).to_string()
+        {
+            return Err(validation("changed renderer name slice extent or role"));
+        }
+        let Expr::Lit(literal) = index.expr.as_ref() else {
+            return Err(validation("renderer name must be a byte string"));
+        };
+        let Lit::ByteStr(bytes) = &literal.lit else {
+            return Err(validation("renderer name must be a byte string"));
+        };
+        if !literal.attrs.is_empty() || !bytes.suffix().is_empty() {
+            return Err(validation("changed renderer name literal"));
+        }
+        Ok(bytes.value())
+    }).collect()
+}
+
+/// Project bounds-checked length and byte observations for the literal names.
+fn project_names(package: &Package, names: &[Vec<u8>]) -> Result<[ScalarBody; 2]> {
+    let mut bytes = Vec::new();
+    let mut offsets = vec![0];
+    for name in names {
+        bytes.extend_from_slice(name);
+        offsets.push(bytes.len());
+    }
+    let offsets = offsets.into_iter().map(proc_macro2::Literal::usize_suffixed);
+    let count = proc_macro2::Literal::usize_suffixed(names.len());
+    let setup = quote! {
+        let offsets = [#(#offsets),*];
+        if position >= #count { return None; }
+        let start = offsets[position];
+        let length = offsets[position + 1] - start;
+    };
+    let byte_lookup = if bytes.is_empty() {
+        quote!({ None })
+    } else {
+        let content = bytes.into_iter().map(proc_macro2::Literal::u8_suffixed);
+        quote!({
+            #setup
+            if offset >= length { return None; }
+            let bytes = [#(#content),*];
+            Some(bytes[start + offset])
+        })
+    };
+    let project = |signature, source: proc_macro2::TokenStream| {
+        let signature = llmlang_spg::parse_function_signature(&package.manifest, signature)
+            .map_err(validation)?;
+        callable_source::project_with_imports(
+            package, signature, &source.to_string(), &Default::default(),
+        )
+    };
+    Ok([
+        project("(position: Usize) -> Option<Usize>", quote!({ #setup Some(length) }))?,
+        project("(position: Usize, offset: Usize) -> Option<U8>", byte_lookup)?,
+    ])
+}
+
+/// Compare typed name lookups, including empty entries and invalid positions.
+fn check_names(package: &Package, historical: &[Vec<u8>], stored: &[Vec<u8>]) -> Result<()> {
+    use super::float_oracle::{run, Outcome, Value};
+
+    let old = project_names(package, historical)?;
+    let new = project_names(package, stored)?;
+    for (prior, candidate) in old.iter().zip(&new) {
+        if prior.body_hash().map_err(validation)? != candidate.body_hash().map_err(validation)? {
+            return Err(validation("archived renderer name projection changed"));
+        }
+    }
+    let evaluate = |body: &ScalarBody, arguments: &[Value], expected: Option<Value>| -> Result<()> {
+        let actual = run(body, arguments, &Default::default())
+            .map_err(|error| validation(format!("renderer name oracle refused: {error:?}")))?;
+        if actual != Outcome::Returned(Value::OptionValue(expected.map(Box::new))) {
+            return Err(validation(format!("changed renderer name observation at {arguments:?}")));
+        }
+        Ok(())
+    };
+    let index = |value: u64| Value::Integer(ScalarType::Usize, i128::from(value));
+    let positions = (0..stored.len() as u64).chain([stored.len() as u64, u64::MAX]);
+    for position in positions {
+        let name = usize::try_from(position).ok().and_then(|position| stored.get(position));
+        evaluate(&old[0], &[index(position)], name.map(|bytes| index(bytes.len() as u64)))?;
+        let length = name.map_or(0, |name| name.len() as u64);
+        for offset in (0..length).chain([length, u64::MAX]) {
+            let byte = if offset < length {
+                name.and_then(|name| name.get(offset as usize)).copied()
+            } else {
+                None
+            };
+            evaluate(
+                &old[1], &[index(position), index(offset)],
+                byte.map(|byte| Value::Integer(ScalarType::U8, i128::from(byte))),
+            )?;
+        }
+    }
+    Ok(())
+}
+
 /// Lower the three constant columns to guarded lookups in fixed U8 arrays.
 fn project_widths(package: &Package, rows: &[[u8; 3]]) -> Result<[ScalarBody; 3]> {
     let signature = llmlang_spg::parse_function_signature(
@@ -128,12 +247,14 @@ fn project_widths(package: &Package, rows: &[[u8; 3]]) -> Result<[ScalarBody; 3]
     Ok([project(0)?, project(1)?, project(2)?])
 }
 
-/// Compare the partial typed projections and observe each tuple field.
-fn check_widths(package: &Package, archive: &syn::Block, stored: &syn::Block) -> Result<()> {
+/// Compare the partial typed projections and observe the schema table entries.
+fn check_schema_tables(package: &Package, archive: &syn::Block, stored: &syn::Block) -> Result<()> {
     use super::float_oracle::{run, Outcome, Value};
 
     let tuples = widths(stored)?;
-    let historical = project_widths(package, &widths(archive)?)?;
+    let archived_tuples = widths(archive)?;
+    check_names(package, &names(archive, archived_tuples.len())?, &names(stored, tuples.len())?)?;
+    let historical = project_widths(package, &archived_tuples)?;
     let candidate = project_widths(package, &tuples)?;
     for (column, (old, new)) in historical.iter().zip(&candidate).enumerate() {
         if old.body_hash().map_err(validation)? != new.body_hash().map_err(validation)? {
@@ -204,7 +325,7 @@ pub(super) fn check(package: &Package, bootstrap: &Bootstrap, file: &syn::File) 
         let stored: syn::Block = syn::parse_str(source).map_err(validation)?;
         let mut archive = historical_body(item, &direct)?;
         HistoricalTypes.visit_block_mut(&mut archive);
-        check_widths(package, &archive, &stored)?;
+        check_schema_tables(package, &archive, &stored)?;
         let stored = stored.to_token_stream().to_string();
         let archive = archive.to_token_stream().to_string();
         if archive != stored {
@@ -230,6 +351,8 @@ fn archived_schema_renderers_keep_tables_and_bounds() -> Result<()> {
         ("32768", "32769"),
         ("18_u8 , 10_u8 , 1_u8", "18_u8 , 10_u8 , 0_u8"),
         ("let key = spec . 0", "let key = spec . 1"),
+        ("let name = names [item]", "let name = names [0]"),
+        ("b\"clause\"", "b\"clauses\""),
         ("tag < previous", "tag <= previous"),
     ] {
         let mut file = file.clone();
