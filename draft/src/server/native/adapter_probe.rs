@@ -892,11 +892,25 @@ fn check_file_cleanup_provider(
     assert!(unused.providers.is_empty());
     let stdio = check_stdio_acquisition_cases(&mut cold, &reopened["workspace_id"], &preview["revision"], pin, access,
         &prepared["identities"]["plain"], version, dependencies)?;
+    let (_, close_provider) = cold.active_unified("syscalls")?.expect("restored close publication");
+    let publication_inputs = close_provider.publication_inputs()?;
+    let linked_provider = cold.combined_package(close_provider)?;
+    let reachable = BTreeSet::from([close, builtin]);
+    let calls = BTreeMap::from([(close, vec![builtin])]);
+    let boundaries = crate::primitive_contracts::resolve(&linked_provider, &reachable, &calls, LINUX_X86_64)?;
+    let replayed = cold.review_scoped_transfers(close_provider, &linked_provider, &reachable, &boundaries.rows)?;
+    let replayed = replayed.get(close).expect("replayed owned close provider");
     let close_probe = owned_close_probe::Inputs {
         reference: serde_json::from_value(report["required_release"].clone())?,
         selected: restored_native.calls[cleanup].first().expect("restored File release edge"),
-        raw_implementation: builtin,
-        return_hash: close_return,
+        raw: restored_native.calls[close].first().expect("restored close primitive edge"),
+        provider,
+        replayed,
+        publication_inputs: &publication_inputs,
+        layout: &file_layout,
+        selection,
+        cleanup,
+        cleanup_body: &operation,
     };
     let compiled = expose_file_acquire(&restored_native.source, pin, access, stdio, ordinary_source, close_probe)?;
     Ok((source, symbol, compiled))
@@ -1514,7 +1528,7 @@ fn expose_file_acquire(source: &str, pin: &str, access: &str, fixtures: (StdioFi
     use quote::ToTokens;
     let (fixture, read) = fixtures;
     let mut file = syn::parse_file(source).map_err(validation)?;
-    let builtin = close.raw_implementation;
+    let builtin = close.raw.callee_impl_hash.as_str();
     let fcntl = super::source_symbol(&fixture.fcntl);
     let close_items = owned_close_probe::items(&file, pin, &fixture.error, &fcntl, close)?;
     let resource = quote::format_ident!("llmlang_resource_{pin}");

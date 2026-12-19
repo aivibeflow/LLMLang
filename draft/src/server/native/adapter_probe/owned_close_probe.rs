@@ -2,23 +2,33 @@
 
 use crate::{
     native::{self, LINUX_X86_64},
-    native_resource::affine::checked_release::check_native_close,
+    native_resource::affine::owned_close::Evidence,
     obligations::ResolvedCall,
     validation, Result,
 };
 use llmlang_spg::{
-    canonical_ast::PackageCall, named_function_text::NamedFunctionText,
-    semantic_identity::SemanticFunction, Package,
+    canonical_ast::{file_release::FileRelease, PackageCall},
+    named_function_text::NamedFunctionText,
+    semantic_identity::SemanticFunction,
+    structure_layout::ExactLayout,
+    Package,
 };
 use quote::{format_ident, ToTokens};
+use serde_json::Value;
 use syn::{parse_quote, visit_mut::VisitMut, File, Ident, Item, ItemFn};
 
 /// Inputs already verified during cold replay of the selected File cleanup.
 pub(super) struct Inputs<'a> {
     pub reference: PackageCall,
     pub selected: &'a ResolvedCall,
-    pub raw_implementation: &'a str,
-    pub return_hash: &'a str,
+    pub raw: &'a ResolvedCall,
+    pub provider: &'a Value,
+    pub replayed: &'a Value,
+    pub publication_inputs: &'a Value,
+    pub layout: &'a ExactLayout,
+    pub selection: &'a Value,
+    pub cleanup: &'a str,
+    pub cleanup_body: &'a FileRelease,
 }
 
 const ARCHIVED_CLOSE: &str = "8508c0c6631f9b02a4a33a85454599b44b3a0a0ba69659b1b937af95b7609dc8";
@@ -33,26 +43,6 @@ pub(super) fn items(
     fcntl: &Ident,
     inputs: Inputs<'_>,
 ) -> Result<Vec<Item>> {
-    let selected = inputs.selected;
-    let binding = selected
-        .binding
-        .as_ref()
-        .ok_or_else(|| validation("missing owned close binding"))?;
-    let reference = inputs.reference;
-    if (binding.target_arch.as_str(), binding.target_os.as_str()) != LINUX_X86_64
-        || (binding.binding_arch.as_str(), binding.binding_os.as_str()) != LINUX_X86_64
-        || binding.interface.name != reference.qualified_interface
-        || binding.interface.interface_hash != reference.required_interface_hash
-        || binding.interface.required_contract_hash != reference.required_contract_hash
-        || selected.required_contract_hash != reference.required_contract_hash
-        || binding.provider_inputs_hash.is_none()
-        || check_native_close(file, &selected.callee_impl_hash, inputs.raw_implementation)?
-            != inputs.return_hash
-    {
-        return Err(validation(
-            "owned close requires the restored File cleanup's exact provider",
-        ));
-    }
     let historical = llmlang_spg::load(
         &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages/stdlib"),
         crate::VERSIONS,
@@ -78,8 +68,9 @@ pub(super) fn items(
     let source = row["canonical_body"]
         .as_str()
         .ok_or_else(|| validation("missing historical owned close source"))?;
-    let (named, body) = NamedFunctionText::from_file_close(&repin(source), &signature, reference)
-        .map_err(validation)?;
+    let (named, body) =
+        NamedFunctionText::from_file_close(&repin(source), &signature, inputs.reference)
+            .map_err(validation)?;
     let signature = Package::empty(historical.manifest.clone())
         .stage_function_signature(&signature.typed)
         .map_err(validation)?;
@@ -92,10 +83,54 @@ pub(super) fn items(
     candidate.named_text = Some(named);
     candidate.validate().map_err(validation)?;
 
-    let provider = native::source_symbol(&selected.callee_impl_hash);
+    let provider = native::source_symbol(&inputs.selected.callee_impl_hash);
     let record = format_ident!("Record_{record_pin}");
     let item = emit(&candidate, &provider, &record, error)?;
-    check_item(&item, &provider, &record, error)?;
+    let evidence = Evidence {
+        manifest: &historical.manifest,
+        file,
+        layout: inputs.layout,
+        selection: inputs.selection,
+        cleanup: inputs.cleanup,
+        cleanup_body: inputs.cleanup_body,
+        resolved_close: inputs.selected,
+        resolved_raw: inputs.raw,
+        provider: inputs.provider,
+        replayed: inputs.replayed,
+        publication_inputs: inputs.publication_inputs,
+    };
+    let checked = evidence.check(&candidate, &item)?;
+    assert_eq!(checked["status"], "CHECKED_CONDITIONAL");
+    assert_eq!(checked["row"]["caller_impl_hash"], candidate.impl_hash);
+    assert_ne!(
+        checked["row"]["obligation_hash"],
+        inputs.provider["call_compatibility"]["obligation_hash"]
+    );
+    assert_eq!(checked, evidence.check(&candidate, &item)?);
+    let mut stale = inputs.publication_inputs.clone();
+    stale["version_hash"] = serde_json::json!("ff".repeat(32));
+    assert!(Evidence {
+        publication_inputs: &stale,
+        ..evidence
+    }
+    .check(&candidate, &item)
+    .is_err());
+    let mut stale_layout = inputs.selection.clone();
+    stale_layout["type_hash"] = serde_json::json!("ff".repeat(32));
+    assert!(Evidence {
+        selection: &stale_layout,
+        ..evidence
+    }
+    .check(&candidate, &item)
+    .is_err());
+    let mut stale_provider = inputs.provider.clone();
+    stale_provider["provider_evidence"]["query_hash"] = serde_json::json!("ff".repeat(32));
+    assert!(Evidence {
+        provider: &stale_provider,
+        ..evidence
+    }
+    .check(&candidate, &item)
+    .is_err());
     let source = item.to_token_stream().to_string();
     for (before, after) in [
         ("fd as u32", "0u32"),
@@ -108,10 +143,7 @@ pub(super) fn items(
             "missing owned close mutation subject {before}"
         );
         let mutated = syn::parse_str(&changed).map_err(validation)?;
-        assert!(
-            check_item(&mutated, &provider, &record, error).is_err(),
-            "{before}"
-        );
+        assert!(evidence.check(&candidate, &mutated).is_err(), "{before}");
     }
     let mut scripted = item.clone();
     scripted.sig.ident = parse_quote!(scripted_owned_close);
@@ -160,35 +192,6 @@ fn emit(
             Ok(Ok(()))
         }
     })
-}
-
-/// Check the entire emitted owned caller against an independent expectation.
-fn check_item(item: &ItemFn, provider: &Ident, record: &Ident, error: &Ident) -> Result<()> {
-    let expected: ItemFn = parse_quote! {
-        fn checked_owned_close(mut file: #record) -> Result<Result<(), #error>, LlmlangError> {
-            let mut status = 0i64;
-            file.__llmlang_resource_release_checked(|fd| {
-                status = #provider(fd as u32)?;
-                Ok(status)
-            })?;
-            if status < 0i64 {
-                return Ok(Err(match status {
-                    -1i64 | -13i64 | -30i64 => #error::PermissionDenied,
-                    -4i64 => #error::Interrupted,
-                    -28i64 | -122i64 => #error::StorageFull,
-                    -38i64 | -95i64 => #error::Unsupported,
-                    _ => #error::Other,
-                }));
-            }
-            Ok(Ok(()))
-        }
-    };
-    if item.to_token_stream().to_string() != expected.to_token_stream().to_string() {
-        return Err(validation(
-            "emitted owned close differs from the checked ownership and statuses",
-        ));
-    }
-    Ok(())
 }
 
 struct SubstituteClose<'a>(&'a Ident);

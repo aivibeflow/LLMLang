@@ -4569,9 +4569,20 @@ the checked-error path. Each scripted case replaces the released
 descriptor before returning from the provider, so that a second close
 during Drop would close the replacement. The probe checks that the
 replacement stays open and that a vacant slot makes zero provider calls.
-These observations support the source-to-Rust comparison. Executable
-admission still requires an ownership and call obligation for the owned
-form and replay through the normal build and publication gates.
+These observations support the source-to-Rust comparison. The
+[conditional owned-close check](draft/src/server/native_resource/affine/owned_close.rs)
+derives its own call obligation and binds it to the named BodyHash, the
+selected File layout and the restored close and raw primitive inputs.
+It checks the move into the callee, the consuming transition, and the
+vacant slot at Drop across success, the ordered errno groups, and the
+fallback error. The check relies on the exact Rust helper and the
+recorded Linux close premise. Changes to the retained publication, the
+selected File layout, the replayed provider evidence or the emitted
+caller are refused.
+
+The obligation is exercised through the private probe. Normal workspace
+authoring, publication and cold execution of a published owned-close
+function remain open.
 
 #### Unified Linux builtin result restamp (123, 124, 126, 127)
 
