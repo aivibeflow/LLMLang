@@ -387,6 +387,14 @@ witness](../build/server/tests/unified_first_block_e2e.py) separately
 compares the active emitter with signed and unsigned formatting over
 its boundary words and arbitrary prefix bytes.
 
+The [framing JSON emitter](../src/server/framing_json_comparison.rs)
+matches its thirteen incoming direct edges and four outgoing edges.
+The UTF-8 scanner is an exact direct call, and clone, append and push
+are the archived U8 vector requirements. The independent BodyHash
+encoder preserves the invalid-input empty return, the prefix copy,
+ordered short escapes, lower-case hexadecimal escapes and fallback
+byte output. The archived callers still have their own classifications.
+
 The [compiler row projector](../src/server/bootstrap_projector_equivalence.rs)
 reverses the historical emitter's call adaptations for its eight exact
 direct calls and its two stdlib vector bindings. The historical and

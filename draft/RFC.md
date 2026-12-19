@@ -2634,6 +2634,13 @@ magnitude calculation, the twenty initialized digit slots and the
 descending digit output. The sign push and digit push are distinct
 body sites sharing the same retained package requirement.
 
+The framing JSON emitter comparison preserves the exact UTF-8 check,
+the empty result for invalid input, and the ordered vector operations
+for the prefix, delimiters and escaped bytes. It checks thirteen
+incoming and four outgoing historical call obligations. Both the
+required UTF-8 scanner and the three U8 vector specializations retain
+their exact pins.
+
 The framing UTF-8 scanner comparison retains the exact historical
 lead-byte ranges, remaining-length check, first continuation
 restrictions and counted continuation loop. It compares the normalized
