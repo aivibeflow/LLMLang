@@ -339,7 +339,7 @@ Extend source, graph and backend correspondence and integrated CI coverage. Comp
 **Coordination:** RT-07, RT-32, RT-33, RT-36 and §2.7. Follow the [40-task implementation plan](plan-smt.md) and [research protocol](research/formal-verification/RT-33/SELF-HOSTED-SMT-RESEARCH.md).
 
 - [ ] SMT-01–06: formalize supported semantics, query binding, proof formats, TCB and independent corpus.
-- [ ] SMT-07–12: implement and independently justify the LLMLang proof checker, including external evidence and malformed-proof controls.
+- [ ] SMT-07–12: implement and independently justify the LLMLang proof checker, including external evidence and malformed-proof controls. The [bounded Alethe scope study](research/formal-verification/RT-33/RT-33-ALETHE-CERTIFICATE-SCOPE.md) checks 48 exact external exports and separates unsupported closure from valid, holey, and invalid controls.
 - [ ] SMT-13–19: implement and verify SAT search, proof/model production and incrementality.
 - [ ] SMT-20–31: extend admitted mathematical theories and prove valid composition; unsupported or undecided queries fail closed under required policy.
 - [ ] SMT-32–37: direct typed API, SMT-LIB compatibility, cache/incremental and parallel integration, and differential evaluation.
