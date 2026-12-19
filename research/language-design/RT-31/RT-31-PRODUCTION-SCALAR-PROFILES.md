@@ -28,6 +28,8 @@ All twelve equivalent authoring subjects verify and agree with the independent a
 
 The observed authoring distinction matters for frontend conformance. The structured path produces the same identity as its exact rendered text. A source formatting or comment edit can have the same native behavior and rendered proof structure and still alter `ImplHash` in this profile. The result isolates the current source-form contribution to identity without changing ADR-022. Any proposal to reuse existing proof evidence across those identities needs a separately checked mapping from the exact relevant proof context to the canonical semantic subject. This study does not measure a cache hit, a parser-to-SPG theorem, full dialect coverage, or live model and human outcomes.
 
+The [corpus comparison](../../research-management/RT-00/RT-00-IDENTITY-CORPUS-BOUNDARY.md) traces the exact stored body input to the shipped identity routine and distinguishes the historical profile from the accepted [ADR-074](../../../draft/adr/074-bodyhash-and-duplicate-discovery.md) canonical AST codec.
+
 ## Reproduce
 
 Use the locked Toolchain server at repository revision `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1`, LanguageVersion `2.5.8.1.1`, Rust 1.85.1, CPython 3.12.14, Boogie 3.5.5, .NET 8.0.419 and Z3 4.13.3-1 on Linux x86-64. The [runner](PRODUCTION-SCALAR-PROFILES-01/run.py), [capture directory](PRODUCTION-SCALAR-PROFILES-01/captured/) and [receipt](PRODUCTION-SCALAR-PROFILES-01/evidence.json) preserve exact subjects, proof source digests, witnesses and both native result sets. Two Python hash seeds yield identical categorical observations and all twelve exact Boogie files. The diagram was checked against the actual paths. Hosted rendering was not tested.
