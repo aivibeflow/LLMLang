@@ -1,0 +1,288 @@
+//! Check the hosted stdio entry and resolve its exact structured providers.
+
+use super::{
+    changes, hash, native, native_resource::stdio_shape, publication,
+    unified_resolution::RequiredPins, validation, write_all, Package, Program, Result, Server,
+    ServerError,
+};
+use llmlang_spg::{
+    canonical_ast::{
+        file_acquisition::FileAcquisition,
+        file_write_all::{self, FileWriteAll},
+        stdio_entry::StdioEntry,
+    },
+    semantic_identity::SemanticFunction,
+    unified_imports::{self, ImportType},
+};
+use quote::ToTokens;
+use serde_json::{json, Value};
+use syn::{parse_quote, ItemFn, LitByteStr};
+
+/// Allow only immutable stdio declarations reproduced by the exact selected owner.
+pub(super) fn retains_declaration(
+    server: &Server,
+    owner: &Program,
+    table: &str,
+    id: &str,
+    name: &str,
+    row: &Value,
+) -> Result<bool> {
+    if !owner.unified
+        || !matches!(
+            (table, name),
+            ("structures", "stdlib.File" | "stdlib.TransferError")
+                | ("constants", "stdlib.FileAccess" | "stdlib.IoError")
+        )
+    {
+        return Ok(false);
+    }
+    let imports =
+        unified_imports::from_rows(&owner.tables["imports"], false).map_err(validation)?;
+    let Ok(import) = unified_imports::resolve_import(&imports, "stdlib", ImportType::NativePackage)
+    else {
+        return Ok(false);
+    };
+    if import.version.is_none() {
+        return Ok(false);
+    }
+    let mut pins = RequiredPins::default();
+    pins.path.push(owner.name.clone());
+    let selected = pins.select(server, owner, import)?;
+    Ok(selected.is_some_and(|(_, provider)| provider.tables[table].get(id) == Some(row)))
+}
+
+/// Verify that the retained interfaces describe compatible File ownership and borrows.
+pub(super) fn check_requirements(package: &Package, entry: &StdioEntry) -> Result<()> {
+    for call in [&entry.stdout, &entry.write] {
+        changes::exact_package_requirement_admission(package)(call).map_err(validation)?;
+        if package.tables["contract_rules"]
+            .values()
+            .any(|rule| rule["contract_hash"] == call.required_contract_hash)
+        {
+            return Err(validation(
+                "hosted stdio entry requires the rule-free provider contracts",
+            ));
+        }
+    }
+    let acquired = package
+        .function_signature(&package.tables["interfaces"][&entry.stdout.required_interface_hash])
+        .map_err(validation)?
+        .typed;
+    let written = package
+        .function_signature(&package.tables["interfaces"][&entry.write.required_interface_hash])
+        .map_err(validation)?
+        .typed;
+    let (file, _) = file_write_all::prototype(&written)
+        .ok_or_else(|| validation("hosted stdio entry requires the exact File writer prototype"))?;
+    let Some([ok, error]) = acquired["result"]["result"].as_array().map(Vec::as_slice) else {
+        return Err(validation(
+            "hosted stdio entry requires its owned File result",
+        ));
+    };
+    if acquired["safety"] != "safe"
+        || acquired.get("callable_kind").is_some()
+        || acquired.get("type_parameters").is_some()
+        || !acquired["parameters"].as_array().is_some_and(Vec::is_empty)
+        || ok != &json!({"struct_impl_hash": file})
+        || !error
+            .as_object()
+            .is_some_and(|kind| kind.len() == 1 && kind["constant_hash"].is_string())
+    {
+        return Err(validation(
+            "hosted stdout must acquire the exact File and a nominal error",
+        ));
+    }
+    Ok(())
+}
+
+/// Replay the candidate against its selected stdlib publication.
+fn check(server: &Server, owner: &Program, candidate: &SemanticFunction) -> Result<Value> {
+    candidate.validate().map_err(validation)?;
+    let entry = StdioEntry::from_body(&candidate.canonical_body).map_err(validation)?;
+    if (candidate.arch.as_str(), candidate.os.as_str()) != native::LINUX_X86_64 {
+        return Err(validation(
+            "hosted stdio entry requires exact Linux x86-64 scope",
+        ));
+    }
+    let package = owner.package();
+    llmlang_spg::resolve_function_signature(
+        &package.manifest,
+        &candidate.function_signature_hash,
+        "() -> ExitStatus",
+    )
+    .map_err(validation)?;
+    check_requirements(&package, &entry)?;
+    changes::check_exact_function_contract(&package, &candidate.provided_contract_hash)?;
+    if package.tables["contract_rules"].values().any(|rule| {
+        rule["contract_hash"] == candidate.provided_contract_hash
+            && rule["kind"] != super::process_contract::KIND
+    }) {
+        return Err(validation(
+            "hosted stdio entry supports only the process cases on its contract",
+        ));
+    }
+    let imports =
+        unified_imports::from_rows(&package.tables["imports"], false).map_err(validation)?;
+    let import = unified_imports::resolve_import(&imports, "stdlib", ImportType::NativePackage)
+        .map_err(validation)?;
+    if import.version.is_none() {
+        return Err(validation(
+            "hosted stdio entry requires an exact stdlib version pin",
+        ));
+    }
+    let mut pins = RequiredPins::default();
+    pins.path.push(owner.name.clone());
+    let (_, provider) = pins
+        .select(server, owner, import)?
+        .ok_or_else(|| pins.missing.expect("unresolved stdlib pin"))?;
+    let target = native::LINUX_X86_64;
+    let stdout =
+        publication::select_package_binding(provider, &entry.stdout, "stdlib.io.stdout", target)?;
+    let write =
+        publication::select_package_binding(provider, &entry.write, "stdlib.io.write_all", target)?;
+    let [stdout_row, write_row] = [stdout.implementation_hash, write.implementation_hash]
+        .map(|id| &provider.tables["functions"][id]);
+    if stdout.interface_hash != entry.stdout.required_interface_hash
+        || write.interface_hash != entry.write.required_interface_hash
+        || stdout_row["provided_contract_hash"] != entry.stdout.required_contract_hash
+        || write_row["provided_contract_hash"] != entry.write.required_contract_hash
+    {
+        return Err(validation(
+            "hosted stdio entry requires exact provider interfaces and contracts",
+        ));
+    }
+    let acquisition =
+        FileAcquisition::from_body(&stdout_row["canonical_body"]).map_err(validation)?;
+    let write_all = FileWriteAll::from_body(&write_row["canonical_body"]).map_err(validation)?;
+    if acquisition.standard_descriptor != 1 {
+        return Err(validation(
+            "hosted stdio entry requires the stdout descriptor",
+        ));
+    }
+    if acquisition.record_impl_hash != write_all.file {
+        return Err(validation(
+            "hosted stdio entry acquisition and writer use different Files",
+        ));
+    }
+    let selected_package = provider.package();
+    let acquired = stdio_shape::replay_acquisition(
+        server,
+        provider,
+        &selected_package,
+        stdout.implementation_hash,
+        stdout_row,
+    )?;
+    let written = write_all::replay(server, provider, write.implementation_hash, write_row)?;
+    let inputs = provider.publication_inputs()?;
+    let [acquire_id, write_id] = [stdout.implementation_hash, write.implementation_hash];
+    let item = native_comparison(&entry, acquire_id, write_id)?;
+    let mut evidence = json!({
+        "status": "CHECKED_CONDITIONAL", "target": target,
+        "stdlib": inputs, "file": acquisition.record_impl_hash, "bytes": entry.bytes,
+        "stdout": {"binding": stdout.resolved_dependent_binding(target, &inputs)?,
+            "implementation": stdout.implementation_hash, "ownership_query_hash": acquired.ownership_query_hash,
+            "cleanup": acquired.cleanup, "catalog_digest": acquired.descriptor_catalog},
+        "write_all": {"binding": write.resolved_dependent_binding(target, &inputs)?,
+            "implementation": write.implementation_hash, "source_query_hash": written.evidence["query_hash"],
+            "native_query_hash": written.native["query_hash"]},
+    });
+    evidence["query_hash"] = json!(hash(&(
+        "llmlang-hosted-stdio-source/v1",
+        &owner.manifest.language_version,
+        &owner.manifest.language_component_registry_digest,
+        candidate,
+        &evidence
+    ))?);
+    let mut native = json!({"status": "CHECKED_RUST_COMPARISON", "source_query_hash": evidence["query_hash"],
+        "stdout": acquire_id, "write_all": write_id, "rust_source": item.to_token_stream().to_string()});
+    native["query_hash"] = json!(hash(&("llmlang-hosted-stdio-rust/v1", target, &native))?);
+    evidence["native"] = native;
+    Ok(evidence)
+}
+
+/// Emit the checked hosted caller with an owned File and a scoped write borrow.
+fn native_comparison(entry: &StdioEntry, stdout: &str, write: &str) -> Result<ItemFn> {
+    let acquire = native::source_symbol(stdout);
+    let write_symbol = native::source_symbol(write);
+    let bytes = LitByteStr::new(&entry.bytes, proc_macro2::Span::call_site());
+    let item = parse_quote! {
+        pub(crate) fn checked_stdio_entry() -> core::result::Result<i32, LlmlangError> {
+            let mut output = match #acquire()? {
+                Ok(file) => file,
+                Err(_) => return Ok(1),
+            };
+            match #write_symbol(&mut output, &#bytes[..])? {
+                Ok(()) => Ok(0),
+                Err(_) => Ok(1),
+            }
+        }
+    };
+    check_item(entry, stdout, write, &item)?;
+    Ok(item)
+}
+
+/// Check the emitted calls, error channels, branches and exact literal against the entry.
+pub(crate) fn check_item(
+    entry: &StdioEntry,
+    stdout: &str,
+    write: &str,
+    item: &ItemFn,
+) -> Result<()> {
+    let bytes = LitByteStr::new(&entry.bytes, proc_macro2::Span::call_site()).to_token_stream();
+    let expected: ItemFn = syn::parse_str(&format!(
+        r#"
+        pub(crate) fn checked_stdio_entry() -> core::result::Result<i32, LlmlangError> {{
+            let mut output = match llmlang_source_{stdout}()? {{
+                Ok(file) => file,
+                Err(_) => return Ok(1),
+            }};
+            match llmlang_source_{write}(&mut output, &{bytes}[..])? {{
+                Ok(()) => Ok(0),
+                Err(_) => Ok(1),
+            }}
+        }}
+    "#
+    ))
+    .map_err(validation)?;
+    if item.to_token_stream().to_string() != expected.to_token_stream().to_string() {
+        return Err(validation(
+            "emitted hosted stdio entry differs from its checked Rust translation",
+        ));
+    }
+    Ok(())
+}
+
+/// Report exact selected-provider evidence on the candidate authoring response.
+pub(super) fn with_selection(
+    server: &Server,
+    owner: &Program,
+    mut error: ServerError,
+) -> ServerError {
+    let Some(report) = error
+        .verification
+        .as_deref_mut()
+        .and_then(|value| value.get_mut("stdio_entry"))
+    else {
+        return error;
+    };
+    match serde_json::from_value(report["candidate"].clone())
+        .map_err(ServerError::from)
+        .and_then(|candidate| check(server, owner, &candidate))
+    {
+        Ok(evidence) => {
+            if let Some(fields) = report.as_object_mut() {
+                fields.remove("failure");
+            }
+            report["status"] = json!("REQUIRES_EXECUTABLE_ADMISSION");
+            report["evidence"] = evidence;
+        }
+        Err(reason) => {
+            if let Some(fields) = report.as_object_mut() {
+                fields.remove("evidence");
+            }
+            report["status"] = json!("UNRESOLVED");
+            report["failure"] = json!({"code": reason.code, "message": reason.message});
+        }
+    }
+    error
+}

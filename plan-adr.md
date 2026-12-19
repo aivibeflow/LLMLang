@@ -4260,6 +4260,37 @@ after partial progress and rejection of impossible success counts. Each
 script records the expected suffix for every writer call. A dependent
 LLMLang caller build remains open.
 
+The [named hosted stdio entry](draft/src/library/canonical_ast/stdio_entry.rs)
+projects the unchanged Linux hello-world body with its byte literal,
+owned File acquisition and exclusive write borrow. The canonical body
+retains the two ordered package requirements. The authoring check
+matches those retained prototypes with their original nominal File and
+error declarations. A workspace may retain those declarations only
+when the exact selected stdlib owns identical rows. The check replays
+that publication, including the stdout ownership and cleanup evidence and
+the write loop's source and Rust queries. Both I/O error branches return
+exit status 1. A successful write returns 0, and the Toolchain's outer
+error channel remains explicit in the compared Rust item.
+
+~~~mermaid
+flowchart LR
+    Src["Original LLMLang entry and exact interface requirements"] --> Acquire["Acquire owned stdout File"]
+    Acquire -->|I/O error| Failure["Exit 1"]
+    Acquire -->|Owned File| Write["Borrow File and write the literal bytes"]
+    Write -->|I/O error| Failure
+    Write -->|Success| Complete["Exit 0"]
+~~~
+
+The diagram shows the domain-result branches. The checked Rust form
+supplies the File cleanup through the owned local's scope. The
+[comparison fixture](draft/src/server/native/adapter_probe/stdio_entry_probe.rs)
+links the ordinary restored stdlib artifact at O0 and O3 and exercises
+capture, a full output descriptor and a read-only stdout descriptor.
+Its controls change the File borrow, the selected package version and
+the emitted exit branch. The caller remains a checked comparison.
+Ordinary caller publication, assembled output replay and the shipped
+process-case gate remain open.
+
 A provider that returns `9_i64` for an eight-byte request satisfies
 the scalar result type and violates the successful transfer bound.
 A provider returning 6 may still violate the read contract by writing

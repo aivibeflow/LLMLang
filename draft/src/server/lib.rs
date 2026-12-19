@@ -177,6 +177,7 @@ mod syscall_contracts;
 mod syscall_projection;
 mod read_prefix;
 mod write_all;
+mod stdio_entry;
 mod record_result;
 mod structural_result;
 mod decimal_write;
@@ -817,7 +818,8 @@ impl Server {
         }).map_err(|error| {
             let error = dependent_buffer_source::with_provider_selection(self, current, error);
             let error = native_resource::stdio_shape::with_acquisition_selection(self, current, error);
-            native_resource::stdio_shape::with_close_selection(self, current, error)
+            let error = native_resource::stdio_shape::with_close_selection(self, current, error);
+            stdio_entry::with_selection(self, current, error)
         })?;
         workspace.program.manifest = package.manifest;
         workspace.program.tables = package.tables;
@@ -1240,18 +1242,22 @@ impl Server {
         if matches!(local.manifest.language_version.as_str(),
             llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION | llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION)
         {
-            for structure in local.tables["structures"].values() {
+            for (id, structure) in &local.tables["structures"] {
                 let name = structure["canonical_declaration"]["name"].as_str().unwrap();
-                if name.rsplit_once('.').map(|(owner, _)| owner) != Some(program.name.as_str()) {
+                if name.rsplit_once('.').map(|(owner, _)| owner) != Some(program.name.as_str())
+                    && !stdio_entry::retains_declaration(self, program, "structures", id, name, structure)?
+                {
                     return Err(validation("structure declaration must belong to the package namespace"));
                 }
             }
         }
         if let Some(constants) = local.tables.get("constants") {
             llmlang_spg::constant::validate_names(constants.values()).map_err(validation)?;
-            for constant in constants.values() {
+            for (id, constant) in constants {
                 let name = constant["name"].as_str().expect("validated constant name");
-                if name.rsplit_once('.').map(|(owner, _)| owner) != Some(program.name.as_str()) {
+                if name.rsplit_once('.').map(|(owner, _)| owner) != Some(program.name.as_str())
+                    && !stdio_entry::retains_declaration(self, program, "constants", id, name, constant)?
+                {
                     return Err(validation("constant declaration must belong to the package namespace"));
                 }
             }

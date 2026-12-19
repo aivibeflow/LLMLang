@@ -555,7 +555,7 @@ def exercise(binary):
             }
             built = client.call("build_package", {"snapshot_id": HELLO_SNAPSHOT, "target": TARGET})
             observe(built["artifact"])
-            expect_authoring_boundary(client, HELLO_SNAPSHOT, ENTRY, "stdlib", "retained package requirements")
+            expect_authoring_boundary(client, HELLO_SNAPSHOT, ENTRY, "stdlib", "exact stdlib.io.stdout prototype")
             expect_authoring_boundary(client, PINS["syscalls"][1], WRITE, "builtin",
                                       "unified scalar signatures require USize")
             historical = inspect(client, PINS["stdlib"][1])["tables"]

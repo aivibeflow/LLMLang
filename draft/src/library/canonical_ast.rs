@@ -16,6 +16,7 @@ pub mod syscall_adapter;
 pub mod file_acquisition;
 pub mod file_transfer;
 pub mod file_write_all;
+pub mod stdio_entry;
 pub mod file_release;
 pub mod dependent_call;
 pub mod fixed_integer_comparison;
@@ -115,6 +116,8 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         file_transfer::FileTransfer::from_body(ast)?.canonical_body()?
     } else if ast["body"]["kind"] == "file_write_all" {
         file_write_all::FileWriteAll::from_body(ast)?.canonical_body()?
+    } else if ast["body"]["kind"] == "stdio_entry" {
+        stdio_entry::StdioEntry::from_body(ast)?.canonical_body()?
     } else if ast["body"]["kind"] == "generic_vector_extend" {
         vector_extend_body()
     } else if ast["body"]["kind"] == "generic_vector_push" {

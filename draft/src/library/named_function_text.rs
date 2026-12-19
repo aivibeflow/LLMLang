@@ -27,6 +27,7 @@ mod byte_copy;
 mod file_acquisition;
 mod file_transfer;
 mod file_write_all;
+mod stdio_entry;
 mod file_release;
 mod owned;
 mod range;
@@ -1912,6 +1913,9 @@ impl NamedFunctionText {
             return Ok(body);
         }
         if let Some(body) = self.file_write_all_body()? {
+            return Ok(body);
+        }
+        if let Some(body) = self.stdio_entry_body()? {
             return Ok(body);
         }
         if let Some(body) = self.file_release_body()? {

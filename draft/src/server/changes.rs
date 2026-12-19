@@ -1512,6 +1512,26 @@ fn put_unified_function(
     let Some(source) = source.as_str() else {
         return Err(invalid("a unified-profile function requires a braced source body"));
     };
+    if source.contains("stdout") && source.contains("write_all")
+        && llmlang_spg::function_signature_text(&parsed.typed).map_err(crate::validation)? == "() -> ExitStatus"
+    {
+        let stdout = pinned_package_requirement(package, "stdlib", "stdlib.io.stdout")?;
+        let write = pinned_package_requirement(package, "stdlib", "stdlib.io.write_all")?;
+        if (arch, os) != native::LINUX_X86_64 {
+            return Err(invalid("hosted stdio entry requires Linux x86-64 scope"));
+        }
+        let (named, body) = llmlang_spg::named_function_text::NamedFunctionText::from_stdio_entry(source, parsed, [stdout, write])
+            .map_err(crate::validation)?;
+        let operation = llmlang_spg::canonical_ast::stdio_entry::StdioEntry::from_body(&body).map_err(crate::validation)?;
+        super::stdio_entry::check_requirements(package, &operation)?;
+        let signature = package.stage_function_signature(&parsed.typed).map_err(crate::validation)?;
+        let mut candidate = llmlang_spg::semantic_identity::SemanticFunction::new(&signature, body, provided, arch, os)
+            .map_err(crate::validation)?;
+        candidate.named_text = Some(named);
+        candidate.validate().map_err(crate::validation)?;
+        return Err(invalid("hosted stdio entry requires checked executable admission")
+            .with_verification(json!({"stdio_entry": {"candidate": candidate}})));
+    }
     if llmlang_spg::named_function_text::launch_args_parameter(&parsed.typed).is_some() {
         if (arch, os) != native::LINUX_X86_64 {
             return Err(invalid("LaunchArgs dispatch requires explicit Linux x86-64 scope"));

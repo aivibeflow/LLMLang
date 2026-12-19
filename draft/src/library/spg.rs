@@ -644,6 +644,9 @@ fn check_semantic_record(
                 canonical_ast::syscall_adapter::check_admission(&function.canonical_body)?;
                 canonical_ast::file_release::check_admission(manifest, &function)?;
                 canonical_ast::file_acquisition::check_admission(manifest, &function)?;
+                if function.canonical_body["body"]["kind"] == "stdio_entry" {
+                    return Err(invalid("functions: hosted stdio entry requires checked executable admission"));
+                }
                 if function.canonical_body["body"]["kind"] == "file_write_all"
                     && (manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
                         || (function.arch.as_str(), function.os.as_str()) != ("x86_64", "linux") || function.named_text.is_none())
