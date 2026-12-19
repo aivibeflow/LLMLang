@@ -24,8 +24,8 @@ The plan is not a claim of existing solver, supported SMT-LIB logics, proof or b
 | SMT-07 | Implement a small LLMLang SAT certificate checker (candidate LRAT); reject invalid references, malformed clauses and empty/missing proof endings. |
 | SMT-08 | Machine-check checker soundness in Lean and bind the actual implementation to its formal definition; audit every axiom and proof dependency. |
 | SMT-09 | Extend the checker to initial SMT theory certificates, explicit rule/premise validation and supported external format adapters. Reject unjustified steps in strict mode. |
-| SMT-10 | Prove or independently validate parsing, decoding and resource-safe rejection of malformed/adversarial certificates against exact input semantics. |
-| SMT-11 | Bind certificates/models to canonical query, polarity, declarations, assumptions, scope and source VC correspondence; test swapped formula and stale context. |
+| SMT-10 | Prove or independently validate parsing, decoding and resource-safe rejection of malformed/adversarial certificates against exact input semantics. [Bounded DIMACS text evidence](research/formal-verification/RT-33/RT-33-LLMLANG-LRAT-DIMACS.md). |
+| SMT-11 | Bind certificates/models to canonical query, polarity, declarations, assumptions, scope and source VC correspondence; test swapped formula and stale context. [Bounded DIMACS text evidence](research/formal-verification/RT-33/RT-33-LLMLANG-LRAT-DIMACS.md). |
 | SMT-12 | Integrate the checker with supported external solver certificate/model routes; exercise verified versus solver-only and conditional evidence policy. |
 
 ## C. SAT core

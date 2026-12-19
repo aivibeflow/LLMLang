@@ -574,6 +574,7 @@ The [balanced recursion pilot](research/formal-verification/RT-34/RT-34-MERGE-RE
 - The [Why3 differential follow-up](research/formal-verification/RT-33/RT-33-VCG-WHY3-DIFFERENTIAL.md) completes the initial VCG-08 comparison with six named exported goals, six fresh direct witnesses and measurements for 72 command invocations.
 - The [checker dependency graph](research/formal-verification/RT-33/RT-33-VCG-CHECKER-PDG.md) completes VCG-06 for the initial scalar routes by recording 12 independent kernel closures and the separate unresolved trust premise of 24 bound CPC runtime checks.
 - The [versioned regeneration study](research/formal-verification/RT-33/RT-33-VCG-REGENERATION-CACHE.md) completes VCG-07 for the initial profile with ten clean artifact and proof comparisons across exact repeats, real stored edits and scoped identity controls.
+- The [bounded DIMACS text binding](research/formal-verification/RT-33/RT-33-LLMLANG-LRAT-DIMACS.md) relates accepted literal rows to the Lean ordered LRAT proof, with a separately derived decoder oracle and exact certificate controls.
 
 ### 2.8 Self-hosted SAT/SMT solver and certified proof checking
 
