@@ -11,6 +11,7 @@ use llmlang_spg::{
 mod dependent_tail;
 mod write_all_probe;
 mod stdio_entry_probe;
+mod owned_close_probe;
 
 struct IoAdapter {
     symbol: syn::Ident,
@@ -504,6 +505,7 @@ fn exercise_io(
             drop(native_file::acquire(fd).unwrap());
             native_file::check_stdio();
             native_file::check_file_read();
+            native_file::check_owned_close();
 
             let root = c"fixture";
             let leaf = c"payload";
@@ -890,7 +892,13 @@ fn check_file_cleanup_provider(
     assert!(unused.providers.is_empty());
     let stdio = check_stdio_acquisition_cases(&mut cold, &reopened["workspace_id"], &preview["revision"], pin, access,
         &prepared["identities"]["plain"], version, dependencies)?;
-    let compiled = expose_file_acquire(&restored_native.source, pin, access, stdio, ordinary_source, builtin)?;
+    let close_probe = owned_close_probe::Inputs {
+        reference: serde_json::from_value(report["required_release"].clone())?,
+        selected: restored_native.calls[cleanup].first().expect("restored File release edge"),
+        raw_implementation: builtin,
+        return_hash: close_return,
+    };
+    let compiled = expose_file_acquire(&restored_native.source, pin, access, stdio, ordinary_source, close_probe)?;
     Ok((source, symbol, compiled))
 }
 
@@ -1501,11 +1509,14 @@ fn emit_stdio_probe(fixture: &StdioFixture, fcntl: &syn::Ident) -> Result<Vec<sy
 
 /// Add a test entry into the ordinary emitter's owning record module.
 fn expose_file_acquire(source: &str, pin: &str, access: &str, fixtures: (StdioFixture, FileReadFixture),
-    ordinary_source: &str, builtin: &str,
+    ordinary_source: &str, close: owned_close_probe::Inputs<'_>,
 ) -> Result<String> {
     use quote::ToTokens;
     let (fixture, read) = fixtures;
     let mut file = syn::parse_file(source).map_err(validation)?;
+    let builtin = close.raw_implementation;
+    let fcntl = super::source_symbol(&fixture.fcntl);
+    let close_items = owned_close_probe::items(&file, pin, &fixture.error, &fcntl, close)?;
     let resource = quote::format_ident!("llmlang_resource_{pin}");
     let (owner, items) = file.items.iter_mut().find_map(|item| {
         let syn::Item::Mod(module) = item else { return None };
@@ -1520,8 +1531,8 @@ fn expose_file_acquire(source: &str, pin: &str, access: &str, fixtures: (StdioFi
             #record::__llmlang_resource_acquire(#access::ReadOnly, fd as isize)
         }
     });
-    let fcntl = super::source_symbol(&fixture.fcntl);
     items.extend(emit_stdio_probe(&fixture, &fcntl)?);
+    items.extend(close_items);
     items.extend(syn::parse2::<syn::File>(read.outcome_definition).map_err(validation)?.items);
     items.push(syn::Item::Fn(read.item));
     items.push(file_read_probe(&record, &access, &read.outcome, &fixture.error));
@@ -1540,7 +1551,7 @@ fn expose_file_acquire(source: &str, pin: &str, access: &str, fixtures: (StdioFi
     assert!(crate::read_prefix::native_transfer::check_wrapper(llmlang_spg::canonical_ast::file_transfer::Mode::Read, &changed, builtin).is_err());
     file.items.push(syn::Item::Fn(fcntl));
     file.items.push(syn::Item::Fn(provider));
-    file.items.push(syn::parse_quote!(pub(crate) use #owner::{acquire, check_stdio, check_file_read};));
+    file.items.push(syn::parse_quote!(pub(crate) use #owner::{acquire, check_stdio, check_file_read, check_owned_close};));
     Ok(file.into_token_stream().to_string())
 }
 

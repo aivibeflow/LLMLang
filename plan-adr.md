@@ -4552,8 +4552,26 @@ prototype. The [inventory](draft/build/server/tests/fixtures/package_equivalence
 records a matching BodyHash after that restamp. The controls change the
 descriptor, the errno mapping and the zero-status branch. Each change
 is refused. A valid comparison row is also refused by unified
-workspace admission. Executable admission still requires source
-verification and assembled native correspondence for this owned form.
+workspace admission.
+
+The [private native comparison](draft/src/server/native/adapter_probe/owned_close_probe.rs)
+regenerates the named candidate with the selected File and IoError pins.
+It checks the exact close binding and the emitted wrapper against the
+return-path identity from restored cleanup verification. In the emitted
+File's own Rust module, the private candidate retains the I64 status
+through the existing take-before-close helper. The checked-error channel
+and the domain result remain distinct. Mutating the emitted descriptor,
+zero-status branch or errno mapping fails the independent item check.
+
+The Linux O0/O3 probe observes successful close and EBADF on real
+descriptors. Scripted provider results exercise the error mapping and
+the checked-error path. Each scripted case replaces the released
+descriptor before returning from the provider, so that a second close
+during Drop would close the replacement. The probe checks that the
+replacement stays open and that a vacant slot makes zero provider calls.
+These observations support the source-to-Rust comparison. Executable
+admission still requires an ownership and call obligation for the owned
+form and replay through the normal build and publication gates.
 
 #### Unified Linux builtin result restamp (123, 124, 126, 127)
 
