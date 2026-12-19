@@ -1,0 +1,172 @@
+{
+  "base_receipt_sha256": "f257cf78d1caf3b9289d871b75fb7eae67ad075901c1aa353d10f758114ce21f",
+  "cases": {
+    "alias_frame_witness": {
+      "models": {
+        "cvc5": {
+          "interpretation": {
+            "addresses": [
+              "@Addr_0"
+            ],
+            "model": {
+              "i": "@Addr_0",
+              "j": "@Addr_0",
+              "m": {
+                "@Addr_0": "@Value_1"
+              },
+              "v": "@Value_0",
+              "w": "@Value_0"
+            },
+            "values": [
+              "@Value_0",
+              "@Value_1"
+            ]
+          },
+          "stdout": "sat\n(\n; cardinality of Addr is 1\n; rep: (as @Addr_0 Addr)\n; cardinality of Value is 2\n; rep: (as @Value_0 Value)\n; rep: (as @Value_1 Value)\n(define-fun m () (Array Addr Value) (store ((as const (Array Addr Value)) (as @Value_0 Value)) (as @Addr_0 Addr) (as @Value_1 Value)))\n(define-fun i () Addr (as @Addr_0 Addr))\n(define-fun j () Addr (as @Addr_0 Addr))\n(define-fun v () Value (as @Value_0 Value))\n(define-fun w () Value (as @Value_0 Value))\n)\n"
+        },
+        "z3": {
+          "interpretation": {
+            "addresses": [
+              "Addr!val!0"
+            ],
+            "model": {
+              "i": "Addr!val!0",
+              "j": "Addr!val!0",
+              "m": {
+                "Addr!val!0": "Value!val!0"
+              },
+              "v": "Value!val!1",
+              "w": "Value!val!0"
+            },
+            "values": [
+              "Value!val!0",
+              "Value!val!1"
+            ]
+          },
+          "stdout": "sat\n(\n  ;; universe for Value:\n  ;;   Value!val!0 Value!val!1 \n  ;; -----------\n  ;; definitions for universe elements:\n  (declare-fun Value!val!0 () Value)\n  (declare-fun Value!val!1 () Value)\n  ;; cardinality constraint:\n  (forall ((x Value)) (or (= x Value!val!0) (= x Value!val!1)))\n  ;; -----------\n  ;; universe for Addr:\n  ;;   Addr!val!0 \n  ;; -----------\n  ;; definitions for universe elements:\n  (declare-fun Addr!val!0 () Addr)\n  ;; cardinality constraint:\n  (forall ((x Addr)) (= x Addr!val!0))\n  ;; -----------\n  (define-fun m () (Array Addr Value)\n    ((as const (Array Addr Value)) Value!val!0))\n  (define-fun v () Value\n    Value!val!1)\n  (define-fun j () Addr\n    Addr!val!0)\n  (define-fun i () Addr\n    Addr!val!0)\n  (define-fun w () Value\n    Value!val!0)\n)\n"
+        }
+      },
+      "source_query_sha256": "0ad7c5cbd229518c264c7c9a10d2adfcc29a386c8ba53499dfba1124398f8d8e",
+      "wire": "(set-option :produce-models true)\n(set-logic QF_AX)\n(declare-sort Addr 0)\n(declare-sort Value 0)\n(declare-const m (Array Addr Value))\n(declare-const i Addr)\n(declare-const j Addr)\n(declare-const v Value)\n(declare-const w Value)\n(assert (= i j))\n(assert (not (= (select m i) v)))\n(assert (not (= (select (store m i v) j) (select m j))))\n(check-sat)\n(get-model)\n(exit)\n"
+    },
+    "alias_order_witness": {
+      "models": {
+        "cvc5": {
+          "interpretation": {
+            "addresses": [
+              "@Addr_0"
+            ],
+            "model": {
+              "i": "@Addr_0",
+              "j": "@Addr_0",
+              "m": {
+                "@Addr_0": "@Value_0"
+              },
+              "v": "@Value_1",
+              "w": "@Value_0"
+            },
+            "values": [
+              "@Value_0",
+              "@Value_1"
+            ]
+          },
+          "stdout": "sat\n(\n; cardinality of Addr is 1\n; rep: (as @Addr_0 Addr)\n; cardinality of Value is 2\n; rep: (as @Value_0 Value)\n; rep: (as @Value_1 Value)\n(define-fun m () (Array Addr Value) ((as const (Array Addr Value)) (as @Value_0 Value)))\n(define-fun i () Addr (as @Addr_0 Addr))\n(define-fun j () Addr (as @Addr_0 Addr))\n(define-fun v () Value (as @Value_1 Value))\n(define-fun w () Value (as @Value_0 Value))\n)\n"
+        },
+        "z3": {
+          "interpretation": {
+            "addresses": [
+              "Addr!val!0"
+            ],
+            "model": {
+              "i": "Addr!val!0",
+              "j": "Addr!val!0",
+              "m": {
+                "Addr!val!0": "Value!val!2"
+              },
+              "v": "Value!val!0",
+              "w": "Value!val!1"
+            },
+            "values": [
+              "Value!val!0",
+              "Value!val!1",
+              "Value!val!2",
+              "Value!val!3"
+            ]
+          },
+          "stdout": "sat\n(\n  ;; universe for Addr:\n  ;;   Addr!val!0 \n  ;; -----------\n  ;; definitions for universe elements:\n  (declare-fun Addr!val!0 () Addr)\n  ;; cardinality constraint:\n  (forall ((x Addr)) (= x Addr!val!0))\n  ;; -----------\n  ;; universe for Value:\n  ;;   Value!val!0 Value!val!2 Value!val!1 Value!val!3 \n  ;; -----------\n  ;; definitions for universe elements:\n  (declare-fun Value!val!0 () Value)\n  (declare-fun Value!val!2 () Value)\n  (declare-fun Value!val!1 () Value)\n  (declare-fun Value!val!3 () Value)\n  ;; cardinality constraint:\n  (forall ((x Value))\n          (or (= x Value!val!0)\n              (= x Value!val!2)\n              (= x Value!val!1)\n              (= x Value!val!3)))\n  ;; -----------\n  (define-fun m () (Array Addr Value)\n    (store ((as const (Array Addr Value)) Value!val!3) Addr!val!0 Value!val!2))\n  (define-fun w () Value\n    Value!val!1)\n  (define-fun v () Value\n    Value!val!0)\n  (define-fun j () Addr\n    Addr!val!0)\n  (define-fun i () Addr\n    Addr!val!0)\n)\n"
+        }
+      },
+      "source_query_sha256": "d0efee31c6c1978b66e8b4b284c4e380b46f73a8743f2e65ba18375a5f1ab404",
+      "wire": "(set-option :produce-models true)\n(set-logic QF_AX)\n(declare-sort Addr 0)\n(declare-sort Value 0)\n(declare-const m (Array Addr Value))\n(declare-const i Addr)\n(declare-const j Addr)\n(declare-const v Value)\n(declare-const w Value)\n(assert (= i j))\n(assert (not (= v w)))\n(assert (not (= (store (store m i v) j w) (store (store m j w) i v))))\n(check-sat)\n(get-model)\n(exit)\n"
+    },
+    "restored_trace_witness": {
+      "models": {
+        "cvc5": {
+          "interpretation": {
+            "addresses": [
+              "@Addr_0"
+            ],
+            "model": {
+              "i": "@Addr_0",
+              "j": "@Addr_0",
+              "m": {
+                "@Addr_0": "@Value_1"
+              },
+              "v": "@Value_0",
+              "w": "@Value_0"
+            },
+            "values": [
+              "@Value_0",
+              "@Value_1"
+            ]
+          },
+          "stdout": "sat\n(\n; cardinality of Addr is 1\n; rep: (as @Addr_0 Addr)\n; cardinality of Value is 2\n; rep: (as @Value_0 Value)\n; rep: (as @Value_1 Value)\n(define-fun m () (Array Addr Value) (store ((as const (Array Addr Value)) (as @Value_0 Value)) (as @Addr_0 Addr) (as @Value_1 Value)))\n(define-fun i () Addr (as @Addr_0 Addr))\n(define-fun j () Addr (as @Addr_0 Addr))\n(define-fun v () Value (as @Value_0 Value))\n(define-fun w () Value (as @Value_0 Value))\n)\n"
+        },
+        "z3": {
+          "interpretation": {
+            "addresses": [
+              "Addr!val!0"
+            ],
+            "model": {
+              "i": "Addr!val!0",
+              "j": "Addr!val!0",
+              "m": {
+                "Addr!val!0": "Value!val!1"
+              },
+              "v": "Value!val!0",
+              "w": "Value!val!0"
+            },
+            "values": [
+              "Value!val!0",
+              "Value!val!1"
+            ]
+          },
+          "stdout": "sat\n(\n  ;; universe for Value:\n  ;;   Value!val!0 Value!val!1 \n  ;; -----------\n  ;; definitions for universe elements:\n  (declare-fun Value!val!0 () Value)\n  (declare-fun Value!val!1 () Value)\n  ;; cardinality constraint:\n  (forall ((x Value)) (or (= x Value!val!0) (= x Value!val!1)))\n  ;; -----------\n  (define-fun m () (Array Addr Value)\n    ((as const (Array Addr Value)) Value!val!1))\n  (define-fun v () Value\n    Value!val!0)\n  (define-fun i () Addr\n    Addr!val!0)\n  (define-fun w () Value\n    Value!val!0)\n  (define-fun j () Addr\n    Addr!val!0)\n)\n"
+        }
+      },
+      "source_query_sha256": "30a3eb8925dbc9a62a9c1ea2ccf94f95a4634a1955c2c4c50a259fdf27e412f5",
+      "wire": "(set-option :produce-models true)\n(set-logic QF_AX)\n(declare-sort Addr 0)\n(declare-sort Value 0)\n(declare-const m (Array Addr Value))\n(declare-const i Addr)\n(declare-const j Addr)\n(declare-const v Value)\n(declare-const w Value)\n(assert (= (store (store m i v) i (select m i)) m))\n(assert (not (= (select (store m i v) i) (select m i))))\n(check-sat)\n(get-model)\n(exit)\n"
+    }
+  },
+  "controls": {
+    "cvc5": {
+      "erased_written_value_difference": "assertion-failed",
+      "missing_array_entries": "incomplete-array",
+      "missing_model_definition": "missing-symbol",
+      "truncated_model": "model-syntax"
+    },
+    "z3": {
+      "erased_written_value_difference": "assertion-failed",
+      "missing_array_entries": "incomplete-array",
+      "missing_model_definition": "missing-symbol",
+      "truncated_model": "model-syntax"
+    }
+  },
+  "parser_sha256": "7e4b670612fdf95efa56e405bd9f0239f14d669d9e931ff567a0b8cdd91429b8",
+  "python": "3.12.14",
+  "source_revision": "4e63e65768fc1eed2af67e199652d58c23005ab2",
+  "tools_sha256": {
+    "cvc5": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102",
+    "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  }
+}
