@@ -1465,7 +1465,7 @@ pub(super) fn pinned_package_requirement(
     Ok(reference)
 }
 
-fn project_unified_byte_transfer(
+fn project_unified_scoped_syscall(
     package: &Package,
     parsed: &llmlang_spg::FunctionSignature,
     tail: &llmlang_spg::canonical_ast::syscall_adapter::SyscallTail,
@@ -1474,7 +1474,9 @@ fn project_unified_byte_transfer(
     if target != ("x86_64", "linux") {
         return Err(invalid("dependent read/write requires Linux x86-64 scope"));
     }
-    tail.check_byte_transfer_signature(&parsed.typed).map_err(crate::validation)?;
+    if matches!(tail.number, 0 | 1) || !parsed.dependent_byte_buffers().map_err(crate::validation)?.is_empty() {
+        tail.check_byte_transfer_signature(&parsed.typed).map_err(crate::validation)?;
+    }
     let reference = pinned_package_requirement(package, "builtin", "builtin.syscall")?;
     llmlang_spg::resolve_function_signature(
         &package.manifest, &reference.function_signature_hash, llmlang_spg::primitive::SYSCALL_I64_SIGNATURE,
@@ -1520,15 +1522,15 @@ fn put_unified_function(
         let named_text = super::unified_source::named_primitive(source, provided)?;
         return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(named_text));
     }
-    if !parsed.dependent_byte_buffers().map_err(crate::validation)?.is_empty() {
-        use llmlang_spg::canonical_ast::syscall_adapter::SyscallTail;
-
-        if let Ok(tail) = syn::parse_str::<SyscallTail>(source) {
-            if tail.main == "builtin::syscall" {
-                let ast = project_unified_byte_transfer(package, parsed, &tail, (arch, os))?;
-                return stage_unified_function(package, parsed, serde_json::to_value(ast)?, provided, (arch, os), None);
-            }
+    use llmlang_spg::canonical_ast::syscall_adapter::SyscallTail;
+    let dependent = !parsed.dependent_byte_buffers().map_err(crate::validation)?.is_empty();
+    if let Ok(tail) = syn::parse_str::<SyscallTail>(source) {
+        if tail.main == "builtin::syscall" && (dependent || matches!(tail.number, 3 | 72)) {
+            let ast = project_unified_scoped_syscall(package, parsed, &tail, (arch, os))?;
+            return stage_unified_function(package, parsed, serde_json::to_value(ast)?, provided, (arch, os), None);
         }
+    }
+    if dependent {
         let projection = super::dependent_buffer_source::project_forwarding(
             package, parsed, source, owner, provided, (arch, os),
         )?;

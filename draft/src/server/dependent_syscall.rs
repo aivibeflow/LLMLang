@@ -20,6 +20,7 @@ use serde_json::{json, Value};
 #[serde(rename_all = "snake_case")]
 pub(super) enum Width {
     U32,
+    U64,
     #[serde(rename = "usize")]
     USize,
 }
@@ -105,8 +106,28 @@ pub(super) fn ordinary_review(
     let comparison = SemanticFunction::new(&ordinary.function_signature_hash, call.comparison_body()?,
         &ordinary.provided_contract_hash, target.0, target.1,
     ).map_err(validation)?;
+    let (obligation_hash, row) = obligations::compatibility_row(&package.manifest,
+        &ordinary.impl_hash, &ordinary.provided_contract_hash, &requirement.required_contract_hash, edge,
+    )?;
+    let comparison_row = serde_json::to_value(&comparison)?;
+    if matches!(call.arguments[0], Operand::Literal { value: 3 | 72 }) {
+        let Some((catalog_digest, descriptor)) = super::syscall_contracts::approved_descriptor(
+            &comparison_row, &binding.interface.version_hash, &edge.callee_impl_hash, binding.provider_inputs_hash.as_deref(),
+        )? else { return Ok(None) };
+        let mut evidence = json!({
+            "status": "CONDITIONAL",
+            "catalog_digest": catalog_digest,
+            "ordinary_implementation_hash": ordinary.impl_hash,
+            "reviewed_implementation_hash": comparison.impl_hash,
+            "primitive_obligation_hash": obligation_hash,
+            "verification_context_hash": row["verification_context_hash"],
+            "conditional_descriptor": descriptor,
+        });
+        evidence["query_hash"] = json!(hash(&("llmlang-ordinary-descriptor-correspondence/v1", &evidence, edge))?);
+        return Ok(Some(evidence));
+    }
     let Some(reviewed) = super::syscall_contracts::approved_byte_transfer(
-        &serde_json::to_value(&comparison)?, &binding.interface.version_hash,
+        &comparison_row, &binding.interface.version_hash,
         &edge.callee_impl_hash, binding.provider_inputs_hash.as_deref(),
     )? else { return Ok(None) };
     let Operand::BufferAddress { parameter, extent_parameter, writable } = call.arguments[2] else {
@@ -128,9 +149,6 @@ pub(super) fn ordinary_review(
             buffer_parameter, count_parameter,
         }),
     };
-    let (obligation_hash, row) = obligations::compatibility_row(&package.manifest,
-        &ordinary.impl_hash, &ordinary.provided_contract_hash, &requirement.required_contract_hash, edge,
-    )?;
     let mut evidence = json!({
         "status": "CONDITIONAL",
         "catalog_digest": reviewed.catalog_digest,
@@ -201,8 +219,14 @@ impl Call {
             *word = match (adaptation, expression) {
                 (AbiOperand::Word, Expression::Integer { ty: ScalarType::Usize, value }) =>
                     Operand::Literal { value: value.parse().map_err(validation)? },
-                (AbiOperand::Word, Expression::Binding { id }) =>
-                    Operand::Unsigned { parameter: slot(*id)?, width: Width::USize },
+                (AbiOperand::Word, Expression::Binding { id }) => {
+                    let width = match ordinary.body.parameters.get(*id as usize) {
+                        Some(BodyType::Scalar(ScalarType::Usize)) => Width::USize,
+                        Some(BodyType::Scalar(ScalarType::U64)) => Width::U64,
+                        _ => return Err(validation("unsupported scoped ABI word type")),
+                    };
+                    Operand::Unsigned { parameter: slot(*id)?, width }
+                }
                 (AbiOperand::ZeroExtendU32, Expression::Binding { id }) =>
                     Operand::Unsigned { parameter: slot(*id)?, width: Width::U32 },
                 (AbiOperand::BufferAddress { extent_operand, role }, Expression::Binding { id }) => {
@@ -219,8 +243,8 @@ impl Call {
 
     /// Represent the scoped operands inside one ordinary returning package call.
     pub(super) fn ordinary_body(&self, signature: &FunctionSignature) -> Result<AstEnvelope> {
-        let prototype = dependent_call::prototype(signature).map_err(validation)?
-            .ok_or_else(|| validation("missing ordinary byte-transfer prototype"))?;
+        let prototype = dependent_call::scoped_abi_prototype(signature).map_err(validation)?
+            .ok_or_else(|| validation("missing ordinary scoped ABI prototype"))?;
         let mut abi_operands = [AbiOperand::Word; 7];
         let mut arguments = Vec::with_capacity(abi_operands.len());
         for (adaptation, operand) in abi_operands.iter_mut().zip(self.arguments) {
@@ -263,8 +287,11 @@ impl Call {
         signature: &FunctionSignature,
         requirement: PackageCall,
     ) -> Result<Self> {
-        tail.check_byte_transfer_signature(&signature.typed)
-            .map_err(validation)?;
+        if matches!(tail.number, 0 | 1) {
+            tail.check_byte_transfer_signature(&signature.typed).map_err(validation)?;
+        } else if tail.fallback.is_some() || !matches!((tail.number, tail.args.len()), (3, 1) | (72, 3)) {
+            return Err(validation("unsupported scoped descriptor operands or fallback"));
+        }
         let loans = signature.dependent_byte_buffers().map_err(validation)?;
         let parameters = signature.typed["parameters"]
             .as_array()
@@ -288,6 +315,7 @@ impl Call {
                 let width = match parameters[parameter]["type"].as_str() {
                     Some("U32") => Width::U32,
                     Some("USize") => Width::USize,
+                    Some("U64") => Width::U64,
                     _ => return Err(validation("unsupported unsigned byte-transfer operand")),
                 };
                 Operand::Unsigned {
@@ -345,6 +373,7 @@ impl Call {
                         parameter,
                         source: match width {
                             Width::U32 => Integer::U32,
+                            Width::U64 => Integer::U64,
                             Width::USize => Integer::Usize,
                         },
                     },

@@ -302,6 +302,13 @@ fn exercise_io(
         .map_err(validation)?;
     let native_write = syn::parse_str::<syn::Ident>(native.exports["syscalls.write"].as_str().expect("write symbol"))
         .map_err(validation)?;
+    let native_close = syn::parse_str::<syn::Ident>(native.exports["syscalls.close"].as_str().expect("close symbol"))
+        .map_err(validation)?;
+    let native_fcntl = syn::parse_str::<syn::Ident>(native.exports["syscalls.fcntl"].as_str().expect("fcntl symbol"))
+        .map_err(validation)?;
+    for name in ["close", "fcntl"] {
+        assert_eq!(ordinary[&exports[&format!("syscalls.{name}")]]["correspondence"]["conditional_descriptor"]["syscall"], name);
+    }
     let native_source = native.source;
     let published = server.call("commit_workspace", json!({
         "workspace_id": workspace, "expected_revision": revision,
@@ -348,6 +355,8 @@ fn exercise_io(
     }))?;
     assert_eq!(built["exports"]["syscalls.read"], native_read.to_string());
     assert_eq!(built["exports"]["syscalls.write"], native_write.to_string());
+    assert_eq!(built["exports"]["syscalls.close"], native_close.to_string());
+    assert_eq!(built["exports"]["syscalls.fcntl"], native_fcntl.to_string());
     let IoAdapter { symbol: read, wrapper: read_wrapper, .. } = &io["read"];
     let IoAdapter { symbol: write, wrapper: write_wrapper, .. } = &io["write"];
     let comparison_directory = crate::tests::private_state_directory();
@@ -363,7 +372,7 @@ fn exercise_io(
     let driver = quote! {
         use std::io::{Read, Write};
         use std::net::Shutdown;
-        use std::os::{fd::AsRawFd, unix::net::UnixStream};
+        use std::os::{fd::{AsRawFd, IntoRawFd}, unix::net::UnixStream};
         use llmlang_native::#target;
 
         fn main() {
@@ -407,6 +416,17 @@ fn exercise_io(
             assert_eq!(ordinary_workspace::#native_read(u32::MAX, &mut buffer, 3).unwrap(), -9);
             assert_eq!(&buffer, b"ok\xcc\xcc");
             assert!(std::panic::catch_unwind(|| ordinary_workspace::#native_write(fd, b"w", 2)).is_err());
+
+            let (descriptor, mut peer) = UnixStream::pair().unwrap();
+            peer.set_read_timeout(deadline).unwrap();
+            let descriptor = descriptor.into_raw_fd() as u32;
+            let flags = ordinary_workspace::#native_fcntl(descriptor, 3, 0).unwrap();
+            assert!(flags >= 0);
+            assert_eq!(flags & 3, 2);
+            assert_eq!(ordinary_workspace::#native_close(descriptor).unwrap(), 0);
+            assert_eq!(peer.read(&mut [0; 1]).unwrap(), 0);
+            assert_eq!(ordinary_workspace::#native_fcntl(descriptor, 3, 0).unwrap(), -9);
+            assert_eq!(ordinary_workspace::#native_close(u32::MAX).unwrap(), -9);
 
             let (selected, mut peer) = UnixStream::pair().unwrap();
             selected.set_read_timeout(deadline).unwrap();
@@ -456,7 +476,7 @@ fn exercise_io(
     Ok(())
 }
 
-/// Stage the two ordinary transfer bodies through routine workspace authoring.
+/// Stage the reviewed transfer and scalar descriptor bodies through routine authoring.
 fn stage_reviewed_transfers(server: &mut Server, builtin_version: &str) -> Result<(String, u64)> {
     let workspace = server.call("create_package", json!({
         "name": "syscalls", "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION, "unified": true,
@@ -473,12 +493,16 @@ fn stage_reviewed_transfers(server: &mut Server, builtin_version: &str) -> Resul
     }))?;
     let contract = &prepared["identities"]["plain"];
     let mut operations = Vec::new();
-    for (name, number, buffer) in [("read", 0, "WriteBuffer"), ("write", 1, "ReadBuffer")] {
-        let signature = format!("(fd: U32, buf: {buffer}<count>, count: USize) -> I64");
+    for (name, number, signature, args) in [
+        ("read", 0, "(fd: U32, buf: WriteBuffer<count>, count: USize) -> I64", "fd, buf, count"),
+        ("write", 1, "(fd: U32, buf: ReadBuffer<count>, count: USize) -> I64", "fd, buf, count"),
+        ("close", 3, "(fd: U32) -> I64", "fd"),
+        ("fcntl", 72, "(fd: U32, cmd: U32, arg: U64) -> I64", "fd, cmd, arg"),
+    ] {
         let interface = format!("{name}_interface");
         operations.extend([
             json!({"op": "put_function", "id": name, "signature": signature,
-                "canonical_body": format!("{{ builtin::syscall({number}, fd, buf, count) }}"),
+                "canonical_body": format!("{{ builtin::syscall({number}, {args}) }}"),
                 "provided_contract": contract, "arch": "x86_64", "os": "linux"}),
             json!({"op": "put_interface", "id": interface, "name": format!("syscalls.{name}"),
                 "signature": signature, "public_contract": contract}),
@@ -492,8 +516,17 @@ fn stage_reviewed_transfers(server: &mut Server, builtin_version: &str) -> Resul
     }))?;
     let revision = staged["revision"].as_u64().expect("staged revision");
     assert_ne!(staged["identities"]["read"], staged["identities"]["write"]);
+    let refused = server.call("apply_change_set", json!({
+        "workspace_id": id, "expected_revision": revision, "idempotency_key": "swap-fcntl-operands",
+        "operations": [{
+            "op": "put_function", "id": "swapped", "signature": "(fd: U32, cmd: U32, arg: U64) -> I64",
+            "canonical_body": "{ builtin::syscall(72, cmd, fd, arg) }",
+            "provided_contract": contract, "arch": "x86_64", "os": "linux",
+        }],
+    })).unwrap_err();
+    assert!(refused.message.contains("descriptor call differs from the exact prototype or operands"), "{refused}");
     let inspected = server.call("inspect_spg", json!({"workspace_id": id, "mode": "raw"}))?;
-    assert_eq!(inspected["tables"]["functions"].as_object().expect("function table").len(), 2);
+    assert_eq!(inspected["tables"]["functions"].as_object().expect("function table").len(), 4);
     assert!(!server.state.snapshots.contains_key(&unified_key("syscalls")));
     Ok((id, revision))
 }

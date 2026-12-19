@@ -239,6 +239,9 @@ pub(super) fn is_overflow_option(package: &Package, row: &Value) -> bool {
 pub(super) fn proof_signature(
     package: &Package, row: &Value,
 ) -> llmlang_spg::Result<llmlang_spg::FunctionSignature> {
+    if llmlang_spg::canonical_ast::dependent_call::scoped_abi_reference(&row["canonical_body"]).is_some() {
+        return Err(llmlang_spg::Error::Invalid("scoped ABI calls use the reviewed native boundary".into()));
+    }
     let signature = package.function_signature(row)?;
     if super::unified_source::is_unified_row(package, row)
         && matches!(super::unified_source::primitive_name(row), Ok(None))

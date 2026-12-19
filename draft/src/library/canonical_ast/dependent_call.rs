@@ -133,9 +133,17 @@ pub struct Prototype {
 /// Project positional extents and scalar operands from the exact signature.
 /// Other operand and result families require their own comparison support.
 pub fn prototype(signature: &FunctionSignature) -> Result<Option<Prototype>> {
+    if signature.dependent_byte_buffers()?.is_empty() {
+        return Ok(None);
+    }
+    scoped_abi_prototype(signature)
+}
+
+/// Project a returning ABI wrapper prototype, including scalar descriptor operations.
+pub fn scoped_abi_prototype(signature: &FunctionSignature) -> Result<Option<Prototype>> {
     let borrows = signature.dependent_byte_buffers()?;
     let typed = &signature.typed;
-    if borrows.is_empty() || typed.get("safety").is_some()
+    if typed.get("safety").is_some()
         || typed.get("callable_kind").is_some() || typed.get("type_parameters").is_some()
     {
         return Ok(None);
@@ -241,8 +249,31 @@ fn validate_scoped_abi(
         return Err(invalid("scoped ABI comparison requires the exact returning syscall prototype"));
     }
     let [Expression::Integer { ty: ScalarType::Usize, value }, Expression::Binding { id: fd },
-        Expression::Binding { id: buffer }, Expression::Binding { id: count }, padding @ ..] = arguments
+        rest @ ..] = arguments
     else {
+        return Err(invalid("scoped ABI comparison requires ordered direct byte-transfer operands"));
+    };
+    if matches!(value.as_str(), "3" | "72") {
+        let mut parameters = vec![BodyType::Scalar(ScalarType::U32)];
+        let mut expected = [AbiOperand::Word; 7];
+        expected[1] = AbiOperand::ZeroExtendU32;
+        if value == "72" {
+            parameters.extend([BodyType::Scalar(ScalarType::U32), BodyType::Scalar(ScalarType::U64)]);
+            expected[2] = AbiOperand::ZeroExtendU32;
+        }
+        let extra = parameters.len() - 1;
+        if *fd != 0 || body.parameters != parameters || *abi_operands != expected
+            || rest.len() != 5
+            || !rest[..extra].iter().enumerate().all(|(slot, expr)|
+                matches!(expr, Expression::Binding { id } if *id == slot as u32 + 1))
+            || !rest[extra..].iter().all(|expr|
+                matches!(expr, Expression::Integer { ty: ScalarType::Usize, value } if value == "0"))
+        {
+            return Err(invalid("scoped ABI descriptor call differs from the exact prototype or operands"));
+        }
+        return Ok(());
+    }
+    let [Expression::Binding { id: buffer }, Expression::Binding { id: count }, padding @ ..] = rest else {
         return Err(invalid("scoped ABI comparison requires ordered direct byte-transfer operands"));
     };
     let role = match value.as_str() {
@@ -403,7 +434,7 @@ fn validate_branch(
 }
 
 /// Identify the restricted returning ABI form after canonical body validation.
-pub(crate) fn scoped_abi_reference(ast: &Value) -> Option<&Value> {
+pub fn scoped_abi_reference(ast: &Value) -> Option<&Value> {
     let tail = &ast["body"]["statements"][0]["value"];
     (tail["kind"] == "package_call" && tail["signature"].get("abi_operands").is_some())
         .then_some(&tail["reference"])

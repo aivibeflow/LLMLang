@@ -4860,7 +4860,7 @@ pub(super) fn lower(
         #[cfg(not(test))]
         let transfer_comparison = false;
         let dependent_prototype = if unified && (transfer_comparison || dependent_tail::is_body(&row["canonical_body"])) {
-            llmlang_spg::canonical_ast::dependent_call::prototype(&llmlang_spg::FunctionSignature {
+            llmlang_spg::canonical_ast::dependent_call::scoped_abi_prototype(&llmlang_spg::FunctionSignature {
                 typed: signature.clone(),
             }).map_err(validation)?
         } else {

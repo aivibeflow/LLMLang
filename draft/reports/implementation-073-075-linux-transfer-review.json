@@ -1,6 +1,847 @@
 {
     "combined_catalog_digest": "269d4ad89de945f181888db1cfa0b006ea045d2048fa04b3c4fc814978606998",
     "descriptor_catalog": {
+        "contract_rules": {
+            "08deb9eb0666346d698fd646347767b72a8f065285a2b8a189150864ae570cc1:1effa2dd322e794ed7e5f677615b7bbbdc38724a018f0f440f98de00331a016e": {
+                "contract_hash": "08deb9eb0666346d698fd646347767b72a8f065285a2b8a189150864ae570cc1",
+                "kind": "syscall_boundary",
+                "predicate": {
+                    "syscall_boundary": {
+                        "abi_call_sources": [
+                            "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/syscall.2?id=0b390e80034f9e134560309840fc4053196523f9#n158",
+                            "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/syscall.2?id=0b390e80034f9e134560309840fc4053196523f9#n306",
+                            "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/entry/entry_64.S#L56-L77"
+                        ],
+                        "abi_error_sources": [
+                            "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/syscalls.2#L62-L71",
+                            "https://github.com/bminor/glibc/blob/3d1aed874918c466a4477af1da35983ab036690e/sysdeps/unix/sysv/linux/x86_64/sysdep.h#L41-L47"
+                        ],
+                        "assumptions": [
+                            "native_linux_x86_64",
+                            "no_return_interposition"
+                        ],
+                        "entry": {
+                            "declaration": {
+                                "conditions": {
+                                    "sources": [
+                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/open.2?id=0b390e80034f9e134560309840fc4053196523f9#n68",
+                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/open.2?id=0b390e80034f9e134560309840fc4053196523f9#n911"
+                                    ],
+                                    "text": "Supply a NUL-terminated pathname and a supported access mode or O_PATH, plus applicable creation and status flags. O_CREAT and O_TMPFILE use the supplied mode. A relative path is resolved against the supplied directory descriptor or against the working directory for AT_FDCWD; an absolute path ignores the directory descriptor."
+                                },
+                                "errors": {
+                                    "clause": {
+                                        "sources": [
+                                            "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/open.2?id=0b390e80034f9e134560309840fc4053196523f9#n991"
+                                        ],
+                                        "text": "EACCES for permissions, EEXIST on an exclusive collision, ENOENT for a missing entry, EFAULT for bad memory, EMFILE or ENFILE for descriptor limits, and other flag, pathname, device and filesystem errors. An invalid directory descriptor can cause EBADF."
+                                    },
+                                    "kind": "open"
+                                },
+                                "observable_effects": {
+                                    "sources": [
+                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/open.2?id=0b390e80034f9e134560309840fc4053196523f9#n68",
+                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/open.2?id=0b390e80034f9e134560309840fc4053196523f9#n911"
+                                    ],
+                                    "text": "Creates an open file description and descriptor. Creation, atomic exclusive create, truncation, temporary-file creation, append and close-on-exec behavior depend on the selected flags."
+                                },
+                                "success": {
+                                    "sources": [
+                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/open.2?id=0b390e80034f9e134560309840fc4053196523f9#n981"
+                                    ],
+                                    "text": "Returns a descriptor referring to the opened file."
+                                }
+                            },
+                            "effects": [
+                                "allocate_descriptor",
+                                "change_directory_entry",
+                                "may_change_file_size"
+                            ],
+                            "number": 257,
+                            "outcome": {
+                                "can_fail": true,
+                                "kind": "value_range",
+                                "max_success": 2147483647,
+                                "meaning": "file_descriptor",
+                                "min_success": 0
+                            },
+                            "primitive_implementation_hash": "7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037",
+                            "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                            "sources": [
+                                "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/entry/syscalls/syscall_64.tbl#L269",
+                                "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/open.2?id=0b390e80034f9e134560309840fc4053196523f9#n68",
+                                "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/open.2?id=0b390e80034f9e134560309840fc4053196523f9#n911",
+                                "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/open.2?id=0b390e80034f9e134560309840fc4053196523f9#n981",
+                                "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/open.2?id=0b390e80034f9e134560309840fc4053196523f9#n991"
+                            ],
+                            "state": "recorded",
+                            "syscall": "openat"
+                        },
+                        "implementation_hash": "2534e4aaa79c6d25e1a1cb901f90ff9c8540d5dbfdd8caaf1a9726dedf88aeb3",
+                        "kernel_commit": "adc218676eef25575469234709c2d87185ca223a",
+                        "legacy_builtin_implementations": {}
+                    }
+                },
+                "rule_hash": "1effa2dd322e794ed7e5f677615b7bbbdc38724a018f0f440f98de00331a016e"
+            },
+            "39fb7de5b599061f56273ee487da7fe82a756182f1ea7cafeb6fa8ce7a398bd2:c02038b063fed3c96f0e21460de3a149113926941ebef5431bc2df811560bd09": {
+                "contract_hash": "39fb7de5b599061f56273ee487da7fe82a756182f1ea7cafeb6fa8ce7a398bd2",
+                "kind": "syscall_boundary",
+                "predicate": {
+                    "syscall_boundary": {
+                        "abi_call_sources": [
+                            "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/syscall.2?id=0b390e80034f9e134560309840fc4053196523f9#n158",
+                            "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/syscall.2?id=0b390e80034f9e134560309840fc4053196523f9#n306",
+                            "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/entry/entry_64.S#L56-L77"
+                        ],
+                        "abi_error_sources": [
+                            "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/syscalls.2#L62-L71",
+                            "https://github.com/bminor/glibc/blob/3d1aed874918c466a4477af1da35983ab036690e/sysdeps/unix/sysv/linux/x86_64/sysdep.h#L41-L47"
+                        ],
+                        "assumptions": [
+                            "native_linux_x86_64",
+                            "no_return_interposition"
+                        ],
+                        "entry": {
+                            "declaration": {
+                                "conditions": {
+                                    "sources": [
+                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n59"
+                                    ],
+                                    "text": "fd selects an open file description. cmd selects a group listed in this profile; arg is interpreted according to that command and object. The profile does not include compatibility layouts. Other command and object combinations require their own contract."
+                                },
+                                "errors": {
+                                    "clause": {
+                                        "sources": [
+                                            "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n1648"
+                                        ],
+                                        "text": "EBADF may indicate an invalid descriptor. Command-specific failures are listed per group; the open descriptor class or implementation can further constrain the operation."
+                                    },
+                                    "kind": "open"
+                                },
+                                "observable_effects": {
+                                    "sources": [
+                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n59"
+                                    ],
+                                    "text": "The dispatch uses cmd and the relevant descriptor class. The declared observable effects are those recorded for the selected group."
+                                },
+                                "qualifications": [
+                                    {
+                                        "sources": [
+                                            "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n2007"
+                                        ],
+                                        "text": "Raw F_GETOWN can return a negative process group ID in the ordinary errno interval. The glibc wrapper uses F_GETOWN_EX instead. Undocumented extensions and compatibility layouts are outside the profile."
+                                    }
+                                ],
+                                "success": {
+                                    "sources": [
+                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n1608"
+                                    ],
+                                    "text": "The listed command groups specify success results; the raw ABI does not perform libc errno translation."
+                                }
+                            },
+                            "effects": [
+                                "control_descriptor"
+                            ],
+                            "number": 72,
+                            "outcome": {
+                                "groups": [
+                                    {
+                                        "commands": {
+                                            "F_DUPFD": 0,
+                                            "F_DUPFD_CLOEXEC": 1030
+                                        },
+                                        "declaration": {
+                                            "conditions": {
+                                                "sources": [
+                                                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n90",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/asm-generic/fcntl.h#L99",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/linux/fcntl.h#L29",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/asm-generic/fcntl.h#L192"
+                                                ],
+                                                "text": "fd must be open and arg is a nonnegative lower bound for a free file descriptor."
+                                            },
+                                            "errors": {
+                                                "clause": {
+                                                    "sources": [
+                                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n90",
+                                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n1648"
+                                                    ],
+                                                    "text": "EBADF for an invalid fd, EINVAL for an invalid minimum, EMFILE when no eligible descriptor is available."
+                                                },
+                                                "kind": "open"
+                                            },
+                                            "observable_effects": {
+                                                "sources": [
+                                                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n90",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/asm-generic/fcntl.h#L99",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/linux/fcntl.h#L29",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/asm-generic/fcntl.h#L192"
+                                                ],
+                                                "text": "Adds a descriptor referencing the same open file description. F_DUPFD_CLOEXEC also sets the close-on-exec bit."
+                                            },
+                                            "success": {
+                                                "sources": [
+                                                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n90",
+                                                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n1608"
+                                                ],
+                                                "text": "Returns the lowest free descriptor at or above arg."
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "commands": {
+                                            "F_GETFD": 1,
+                                            "F_SETFD": 2
+                                        },
+                                        "declaration": {
+                                            "conditions": {
+                                                "sources": [
+                                                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n123",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/asm-generic/fcntl.h#L100",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/asm-generic/fcntl.h#L101"
+                                                ],
+                                                "text": "fd must be open. F_GETFD ignores arg. F_SETFD takes the new descriptor flag word."
+                                            },
+                                            "errors": {
+                                                "clause": {
+                                                    "sources": [
+                                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n123",
+                                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n1648"
+                                                    ],
+                                                    "text": "EBADF for an invalid fd."
+                                                },
+                                                "kind": "open"
+                                            },
+                                            "observable_effects": {
+                                                "sources": [
+                                                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n123",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/asm-generic/fcntl.h#L100",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/asm-generic/fcntl.h#L101"
+                                                ],
+                                                "text": "Reads or changes the close-on-exec bit of this descriptor."
+                                            },
+                                            "success": {
+                                                "sources": [
+                                                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n123",
+                                                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n1608"
+                                                ],
+                                                "text": "F_GETFD returns the descriptor flags; F_SETFD returns zero."
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "commands": {
+                                            "F_GETFL": 3,
+                                            "F_SETFL": 4
+                                        },
+                                        "declaration": {
+                                            "conditions": {
+                                                "sources": [
+                                                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n165",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/asm-generic/fcntl.h#L102",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/asm-generic/fcntl.h#L103"
+                                                ],
+                                                "text": "fd must be open. F_GETFL ignores arg. F_SETFL supplies the file status flag word."
+                                            },
+                                            "errors": {
+                                                "clause": {
+                                                    "sources": [
+                                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n165",
+                                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n1648"
+                                                    ],
+                                                    "text": "EBADF for invalid fd, EPERM when attempting to clear O_APPEND on an append-only file, and object-specific restrictions."
+                                                },
+                                                "kind": "open"
+                                            },
+                                            "observable_effects": {
+                                                "sources": [
+                                                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n165",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/asm-generic/fcntl.h#L102",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/asm-generic/fcntl.h#L103"
+                                                ],
+                                                "text": "Reads the open file description flags or changes supported status flags (O_APPEND, O_ASYNC, O_DIRECT, O_NOATIME, O_NONBLOCK). Access mode, creation flags and O_SYNC/O_DSYNC are ignored by F_SETFL."
+                                            },
+                                            "success": {
+                                                "sources": [
+                                                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n165",
+                                                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n1608"
+                                                ],
+                                                "text": "F_GETFL returns access mode and file status flags; F_SETFL returns zero."
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "commands": {
+                                            "F_GETLK": 5,
+                                            "F_SETLK": 6,
+                                            "F_SETLKW": 7
+                                        },
+                                        "declaration": {
+                                            "conditions": {
+                                                "sources": [
+                                                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n214",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/asm-generic/fcntl.h#L105",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/asm-generic/fcntl.h#L106",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/asm-generic/fcntl.h#L107"
+                                                ],
+                                                "text": "arg addresses a native struct flock describing a range and lock type. A read or write lock requires the corresponding access mode. F_GETLK requires writable storage for the result."
+                                            },
+                                            "errors": {
+                                                "clause": {
+                                                    "sources": [
+                                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n214",
+                                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n1648"
+                                                    ],
+                                                    "text": "EBADF for incompatible access or invalid fd, EFAULT for bad user memory, EACCES or EAGAIN for an incompatible nonblocking request, EDEADLK for detected deadlock, EINTR for interrupted waiting and ENOLCK for lock resources."
+                                                },
+                                                "kind": "open"
+                                            },
+                                            "observable_effects": {
+                                                "sources": [
+                                                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n214",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/asm-generic/fcntl.h#L105",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/asm-generic/fcntl.h#L106",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/asm-generic/fcntl.h#L107"
+                                                ],
+                                                "text": "Queries, acquires, changes or releases process-associated record locks. F_SETLKW waits for conflicting locks; F_SETLK fails immediately."
+                                            },
+                                            "success": {
+                                                "sources": [
+                                                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n214",
+                                                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n1608"
+                                                ],
+                                                "text": "Returns zero; F_GETLK writes conflicting lock data or F_UNLCK if none prevents the request."
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "commands": {
+                                            "F_OFD_GETLK": 36,
+                                            "F_OFD_SETLK": 37,
+                                            "F_OFD_SETLKW": 38
+                                        },
+                                        "declaration": {
+                                            "conditions": {
+                                                "sources": [
+                                                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n466",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/asm-generic/fcntl.h#L147",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/asm-generic/fcntl.h#L148",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/asm-generic/fcntl.h#L149"
+                                                ],
+                                                "text": "arg addresses a native struct flock with l_pid zero as input; F_OFD_GETLK needs writable storage."
+                                            },
+                                            "errors": {
+                                                "clause": {
+                                                    "sources": [
+                                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n466",
+                                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n1648"
+                                                    ],
+                                                    "text": "EBADF for invalid fd or incompatible access, EFAULT for invalid memory, EINVAL for nonzero input l_pid or lack of command support, EAGAIN for a conflicting nonblocking request, EINTR for interrupted waiting and ENOLCK for resource exhaustion."
+                                                },
+                                                "kind": "open"
+                                            },
+                                            "observable_effects": {
+                                                "sources": [
+                                                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n466",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/asm-generic/fcntl.h#L147",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/asm-generic/fcntl.h#L148",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/asm-generic/fcntl.h#L149"
+                                                ],
+                                                "text": "Queries, sets or releases open-file-description locks. They survive descriptor duplication and release at last close. F_OFD_SETLKW can wait and has no process-lock deadlock detection."
+                                            },
+                                            "success": {
+                                                "sources": [
+                                                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n466",
+                                                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n1608"
+                                                ],
+                                                "text": "Returns zero. F_OFD_GETLK reports a conflicting lock, or F_UNLCK if none prevents the request. A reported open-file-description lock has l_pid -1."
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "commands": {
+                                            "F_GETOWN_EX": 16,
+                                            "F_GETSIG": 11,
+                                            "F_SETOWN_EX": 15,
+                                            "F_SETSIG": 10
+                                        },
+                                        "declaration": {
+                                            "conditions": {
+                                                "sources": [
+                                                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n680",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/asm-generic/fcntl.h#L128",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/asm-generic/fcntl.h#L127",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/asm-generic/fcntl.h#L115",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/asm-generic/fcntl.h#L114"
+                                                ],
+                                                "text": "Owner commands use a native f_owner_ex pointer, writable for F_GETOWN_EX; signal commands ignore arg for F_GETSIG or take a signal number or zero for F_SETSIG."
+                                            },
+                                            "errors": {
+                                                "clause": {
+                                                    "sources": [
+                                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n680",
+                                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n1648"
+                                                    ],
+                                                    "text": "EBADF for invalid fd, EFAULT for invalid user storage, EINVAL for an invalid owner type or signal, ESRCH for an absent target."
+                                                },
+                                                "kind": "open"
+                                            },
+                                            "observable_effects": {
+                                                "sources": [
+                                                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n680",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/asm-generic/fcntl.h#L128",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/asm-generic/fcntl.h#L127",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/asm-generic/fcntl.h#L115",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/asm-generic/fcntl.h#L114"
+                                                ],
+                                                "text": "Queries or changes the process, process group or thread receiving I/O signals. The signal commands get or set the asynchronous notification signal."
+                                            },
+                                            "success": {
+                                                "sources": [
+                                                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n680",
+                                                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n1608"
+                                                ],
+                                                "text": "Owner commands and F_SETSIG return zero. F_GETSIG returns the configured signal number or zero for ordinary SIGIO."
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "commands": {
+                                            "F_GETLEASE": 1025,
+                                            "F_SETLEASE": 1024
+                                        },
+                                        "declaration": {
+                                            "conditions": {
+                                                "sources": [
+                                                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n1036",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/linux/fcntl.h#L9",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/linux/fcntl.h#L8",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/asm-generic/fcntl.h#L192"
+                                                ],
+                                                "text": "fd identifies a file whose open file description can carry a lease. F_SETLEASE takes F_RDLCK, F_WRLCK or F_UNLCK and needs lease authority."
+                                            },
+                                            "errors": {
+                                                "clause": {
+                                                    "sources": [
+                                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n1036",
+                                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n1648"
+                                                    ],
+                                                    "text": "EBADF for invalid fd, EINVAL for invalid lease type or unsupported lease, EAGAIN for incompatible opens or mappings, EPERM for missing authority."
+                                                },
+                                                "kind": "open"
+                                            },
+                                            "observable_effects": {
+                                                "sources": [
+                                                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n1036",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/linux/fcntl.h#L9",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/linux/fcntl.h#L8",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/asm-generic/fcntl.h#L192"
+                                                ],
+                                                "text": "Observes, establishes, modifies or removes a file lease. Conflicting opens or truncation can initiate a lease break and notify the lease holder."
+                                            },
+                                            "success": {
+                                                "sources": [
+                                                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n1036",
+                                                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n1608"
+                                                ],
+                                                "text": "F_GETLEASE returns F_RDLCK, F_WRLCK or F_UNLCK. F_SETLEASE returns zero."
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "commands": {
+                                            "F_NOTIFY": 1026
+                                        },
+                                        "declaration": {
+                                            "conditions": {
+                                                "sources": [
+                                                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n1198",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/linux/fcntl.h#L15",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/asm-generic/fcntl.h#L192"
+                                                ],
+                                                "text": "fd must refer to an open directory. arg selects DN_* events and optionally DN_MULTISHOT, or zero to remove registrations."
+                                            },
+                                            "errors": {
+                                                "clause": {
+                                                    "sources": [
+                                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n1198",
+                                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n1648"
+                                                    ],
+                                                    "text": "EBADF for invalid fd, ENOTDIR for a non-directory and resource or support failures under the documented conditions."
+                                                },
+                                                "kind": "open"
+                                            },
+                                            "observable_effects": {
+                                                "sources": [
+                                                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n1198",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/linux/fcntl.h#L15",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/asm-generic/fcntl.h#L192"
+                                                ],
+                                                "text": "Changes directory-change signal notification registration for this process. Without DN_MULTISHOT the registration expires after a notification."
+                                            },
+                                            "success": {
+                                                "sources": [
+                                                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n1198",
+                                                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n1608"
+                                                ],
+                                                "text": "Returns zero."
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "commands": {
+                                            "F_GETPIPE_SZ": 1032,
+                                            "F_SETPIPE_SZ": 1031
+                                        },
+                                        "declaration": {
+                                            "conditions": {
+                                                "sources": [
+                                                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n1323",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/linux/fcntl.h#L35",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/linux/fcntl.h#L34",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/asm-generic/fcntl.h#L192"
+                                                ],
+                                                "text": "fd must be a pipe endpoint. F_SETPIPE_SZ supplies the requested byte capacity, subject to allocation and privilege limits."
+                                            },
+                                            "errors": {
+                                                "clause": {
+                                                    "sources": [
+                                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n1323",
+                                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n1648"
+                                                    ],
+                                                    "text": "EBADF for invalid fd or inappropriate descriptor, EPERM for exceeding an applicable limit, EBUSY when shrinking below currently occupied capacity."
+                                                },
+                                                "kind": "open"
+                                            },
+                                            "observable_effects": {
+                                                "sources": [
+                                                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n1323",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/linux/fcntl.h#L35",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/linux/fcntl.h#L34",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/asm-generic/fcntl.h#L192"
+                                                ],
+                                                "text": "Reads or changes the pipe buffer capacity. It does not transfer bytes."
+                                            },
+                                            "success": {
+                                                "sources": [
+                                                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n1323",
+                                                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n1608"
+                                                ],
+                                                "text": "Returns effective capacity in bytes; F_SETPIPE_SZ may round the request upwards."
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "commands": {
+                                            "F_ADD_SEALS": 1033,
+                                            "F_GET_SEALS": 1034
+                                        },
+                                        "declaration": {
+                                            "conditions": {
+                                                "sources": [
+                                                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n1368",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/linux/fcntl.h#L41",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/linux/fcntl.h#L40",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/asm-generic/fcntl.h#L192"
+                                                ],
+                                                "text": "The object must support sealing. F_ADD_SEALS takes a mask of seal bits and requires a writable descriptor and permission to add seals."
+                                            },
+                                            "errors": {
+                                                "clause": {
+                                                    "sources": [
+                                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n1368",
+                                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n1648"
+                                                    ],
+                                                    "text": "EBADF for invalid fd, EINVAL for unsupported sealing or invalid flags, EPERM for missing write access or F_SEAL_SEAL, EBUSY when relevant writable mappings conflict."
+                                                },
+                                                "kind": "open"
+                                            },
+                                            "observable_effects": {
+                                                "sources": [
+                                                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n1368",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/linux/fcntl.h#L41",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/linux/fcntl.h#L40",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/asm-generic/fcntl.h#L192"
+                                                ],
+                                                "text": "Reads or adds seals to the inode. Added seals constrain future operations and cannot be removed."
+                                            },
+                                            "success": {
+                                                "sources": [
+                                                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n1368",
+                                                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n1608"
+                                                ],
+                                                "text": "F_GET_SEALS returns the active seal mask; F_ADD_SEALS returns zero."
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "commands": {
+                                            "F_GET_RW_HINT": 1035,
+                                            "F_SET_RW_HINT": 1036
+                                        },
+                                        "declaration": {
+                                            "conditions": {
+                                                "sources": [
+                                                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n1527",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/linux/fcntl.h#L59",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/linux/fcntl.h#L60",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/asm-generic/fcntl.h#L192"
+                                                ],
+                                                "text": "arg points to a native u64 hint, writable for F_GET_RW_HINT and a permitted write-lifetime hint value for F_SET_RW_HINT."
+                                            },
+                                            "errors": {
+                                                "clause": {
+                                                    "sources": [
+                                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n1527",
+                                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n1648"
+                                                    ],
+                                                    "text": "EBADF for invalid fd, EFAULT for invalid storage, EINVAL for unsupported commands or invalid hints."
+                                                },
+                                                "kind": "open"
+                                            },
+                                            "observable_effects": {
+                                                "sources": [
+                                                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n1527",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/linux/fcntl.h#L59",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/linux/fcntl.h#L60",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/asm-generic/fcntl.h#L192"
+                                                ],
+                                                "text": "Reads or updates the inode\u2019s write-lifetime hint. A hint does not promise a particular placement or performance result."
+                                            },
+                                            "success": {
+                                                "sources": [
+                                                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n1527",
+                                                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n1608"
+                                                ],
+                                                "text": "Returns zero. F_GET_RW_HINT writes the current hint."
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "commands": {
+                                            "F_GETOWN": 9,
+                                            "F_SETOWN": 8
+                                        },
+                                        "declaration": {
+                                            "conditions": {
+                                                "sources": [
+                                                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n680",
+                                                    "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/asm-generic/fcntl.h#L110-L111"
+                                                ],
+                                                "text": "fd must be open. F_GETOWN ignores arg. F_SETOWN takes a signed PID to select a process or a negative process group ID to select a group."
+                                            },
+                                            "errors": {
+                                                "clause": {
+                                                    "sources": [
+                                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n1648",
+                                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n2007"
+                                                    ],
+                                                    "text": "EBADF for invalid fd, ESRCH for a missing selected owner, EPERM for disallowed selection and other descriptor-specific failures. The signed raw number alone does not distinguish every F_GETOWN error from success."
+                                                },
+                                                "kind": "open"
+                                            },
+                                            "observable_effects": {
+                                                "sources": [
+                                                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n680"
+                                                ],
+                                                "text": "Reads or sets the owner notified for asynchronous I/O on the selected open file description."
+                                            },
+                                            "success": {
+                                                "sources": [
+                                                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n1608",
+                                                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n2007"
+                                                ],
+                                                "text": "F_GETOWN returns the signed owner identifier, with negative values identifying process groups. F_SETOWN returns zero. Negative F_GETOWN success can overlap raw errno. The libc implementation can use F_GETOWN_EX to disambiguate."
+                                            }
+                                        }
+                                    }
+                                ],
+                                "kind": "profiled_commands",
+                                "outside_profile": "unsupported_for_verification",
+                                "selector": "cmd"
+                            },
+                            "primitive_implementation_hash": "7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037",
+                            "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                            "sources": [
+                                "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/entry/syscalls/syscall_64.tbl#L84",
+                                "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n59",
+                                "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n1608",
+                                "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fcntl.2?id=0b390e80034f9e134560309840fc4053196523f9#n1648"
+                            ],
+                            "state": "recorded",
+                            "syscall": "fcntl"
+                        },
+                        "implementation_hash": "b0e10b34042d6c84a2b5583fdc5817ff337e92b6f53769a1caa77b34ac6b9331",
+                        "kernel_commit": "adc218676eef25575469234709c2d87185ca223a",
+                        "legacy_builtin_implementations": {}
+                    }
+                },
+                "rule_hash": "c02038b063fed3c96f0e21460de3a149113926941ebef5431bc2df811560bd09"
+            },
+            "3cd4a05022d79661a20a7b44996533e32eaf23d9f97e8d3ebf911853e13e6a6a:3a5f3aebab3ae85c2d0cb2b108e4e188ab0cfc0e1ff6b4026df10aa97bfe1b38": {
+                "contract_hash": "3cd4a05022d79661a20a7b44996533e32eaf23d9f97e8d3ebf911853e13e6a6a",
+                "kind": "syscall_boundary",
+                "predicate": {
+                    "syscall_boundary": {
+                        "abi_call_sources": [
+                            "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/syscall.2?id=0b390e80034f9e134560309840fc4053196523f9#n158",
+                            "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/syscall.2?id=0b390e80034f9e134560309840fc4053196523f9#n306",
+                            "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/entry/entry_64.S#L56-L77"
+                        ],
+                        "abi_error_sources": [
+                            "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/syscalls.2#L62-L71",
+                            "https://github.com/bminor/glibc/blob/3d1aed874918c466a4477af1da35983ab036690e/sysdeps/unix/sysv/linux/x86_64/sysdep.h#L41-L47"
+                        ],
+                        "assumptions": [
+                            "native_linux_x86_64",
+                            "no_return_interposition"
+                        ],
+                        "entry": {
+                            "declaration": {
+                                "conditions": {
+                                    "sources": [
+                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/close.2?id=0b390e80034f9e134560309840fc4053196523f9#n28"
+                                    ],
+                                    "text": "fd is interpreted in the caller file descriptor table. A descriptor with pending data can incur delayed write errors."
+                                },
+                                "errors": {
+                                    "clause": {
+                                        "sources": [
+                                            "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/close.2?id=0b390e80034f9e134560309840fc4053196523f9#n60",
+                                            "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/close.2?id=0b390e80034f9e134560309840fc4053196523f9#n157"
+                                        ],
+                                        "text": "EBADF leaves no valid descriptor to close. EINTR, EIO, ENOSPC and EDQUOT can be returned after the descriptor is released on Linux; retrying can close a reused descriptor."
+                                    },
+                                    "kind": "documented"
+                                },
+                                "observable_effects": {
+                                    "sources": [
+                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/close.2?id=0b390e80034f9e134560309840fc4053196523f9#n28",
+                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/close.2?id=0b390e80034f9e134560309840fc4053196523f9#n96"
+                                    ],
+                                    "text": "Releases the descriptor for reuse, removes the process record locks on the file and may release the last file reference. Buffered data need not reach disk."
+                                },
+                                "success": {
+                                    "sources": [
+                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/close.2?id=0b390e80034f9e134560309840fc4053196523f9#n54"
+                                    ],
+                                    "text": "Zero on successful close."
+                                }
+                            },
+                            "effects": [
+                                "may_close_descriptor"
+                            ],
+                            "number": 3,
+                            "outcome": {
+                                "can_fail": true,
+                                "kind": "value_range",
+                                "max_success": 0,
+                                "meaning": "status",
+                                "min_success": 0
+                            },
+                            "primitive_implementation_hash": "7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037",
+                            "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                            "sources": [
+                                "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/entry/syscalls/syscall_64.tbl#L15",
+                                "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/close.2#L55-L70",
+                                "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/close.2#L176-L205",
+                                "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/close.2?id=0b390e80034f9e134560309840fc4053196523f9#n28",
+                                "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/close.2?id=0b390e80034f9e134560309840fc4053196523f9#n54",
+                                "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/close.2?id=0b390e80034f9e134560309840fc4053196523f9#n60",
+                                "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/close.2?id=0b390e80034f9e134560309840fc4053196523f9#n157",
+                                "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/close.2?id=0b390e80034f9e134560309840fc4053196523f9#n96"
+                            ],
+                            "state": "recorded",
+                            "syscall": "close"
+                        },
+                        "implementation_hash": "f4ac0387fb470a4d58280340c2a6bac9eb59ba40c235dd07a8c63711aa25f33d",
+                        "kernel_commit": "adc218676eef25575469234709c2d87185ca223a",
+                        "legacy_builtin_implementations": {}
+                    }
+                },
+                "rule_hash": "3a5f3aebab3ae85c2d0cb2b108e4e188ab0cfc0e1ff6b4026df10aa97bfe1b38"
+            },
+            "5403fe5ead7d2c75889af72e6a949596b78efb53cef3926d526026c402368ada:58d5419465372889d63759f8d63a447289542635c2cb452c6f3337600f8cb931": {
+                "contract_hash": "5403fe5ead7d2c75889af72e6a949596b78efb53cef3926d526026c402368ada",
+                "kind": "syscall_boundary",
+                "predicate": {
+                    "syscall_boundary": {
+                        "abi_call_sources": [
+                            "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/syscall.2?id=0b390e80034f9e134560309840fc4053196523f9#n158",
+                            "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/syscall.2?id=0b390e80034f9e134560309840fc4053196523f9#n306",
+                            "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/entry/entry_64.S#L56-L77"
+                        ],
+                        "abi_error_sources": [
+                            "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/syscalls.2#L62-L71",
+                            "https://github.com/bminor/glibc/blob/3d1aed874918c466a4477af1da35983ab036690e/sysdeps/unix/sysv/linux/x86_64/sysdep.h#L41-L47"
+                        ],
+                        "assumptions": [
+                            "native_linux_x86_64",
+                            "no_return_interposition"
+                        ],
+                        "entry": {
+                            "declaration": {
+                                "conditions": {
+                                    "sources": [
+                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/open.2?id=0b390e80034f9e134560309840fc4053196523f9#n68"
+                                    ],
+                                    "text": "Supply a NUL-terminated pathname and a supported access mode or O_PATH, plus applicable creation and status flags. O_CREAT and O_TMPFILE use the supplied mode."
+                                },
+                                "errors": {
+                                    "clause": {
+                                        "sources": [
+                                            "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/open.2?id=0b390e80034f9e134560309840fc4053196523f9#n991"
+                                        ],
+                                        "text": "EACCES for permissions, EEXIST on an exclusive collision, ENOENT for a missing entry, EFAULT for bad memory, EMFILE or ENFILE for descriptor limits, and other flag, pathname, device and filesystem errors."
+                                    },
+                                    "kind": "open"
+                                },
+                                "observable_effects": {
+                                    "sources": [
+                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/open.2?id=0b390e80034f9e134560309840fc4053196523f9#n68"
+                                    ],
+                                    "text": "Creates an open file description and descriptor. Creation, atomic exclusive create, truncation, temporary-file creation, append and close-on-exec behavior depend on the selected flags."
+                                },
+                                "success": {
+                                    "sources": [
+                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/open.2?id=0b390e80034f9e134560309840fc4053196523f9#n981"
+                                    ],
+                                    "text": "Returns a descriptor referring to the opened file."
+                                }
+                            },
+                            "effects": [
+                                "allocate_descriptor",
+                                "change_directory_entry",
+                                "may_change_file_size"
+                            ],
+                            "number": 2,
+                            "outcome": {
+                                "can_fail": true,
+                                "kind": "value_range",
+                                "max_success": 2147483647,
+                                "meaning": "file_descriptor",
+                                "min_success": 0
+                            },
+                            "primitive_implementation_hash": "7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037",
+                            "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                            "sources": [
+                                "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/entry/syscalls/syscall_64.tbl#L14",
+                                "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/open.2?id=0b390e80034f9e134560309840fc4053196523f9#n68",
+                                "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/open.2?id=0b390e80034f9e134560309840fc4053196523f9#n981",
+                                "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/open.2?id=0b390e80034f9e134560309840fc4053196523f9#n991"
+                            ],
+                            "state": "recorded",
+                            "syscall": "open"
+                        },
+                        "implementation_hash": "a35d312ac99972eff9aa767d677a6721b489da285f8f43d7a06817a1bf3961e4",
+                        "kernel_commit": "adc218676eef25575469234709c2d87185ca223a",
+                        "legacy_builtin_implementations": {}
+                    }
+                },
+                "rule_hash": "58d5419465372889d63759f8d63a447289542635c2cb452c6f3337600f8cb931"
+            }
+        },
         "digest": "1f16d13be3423b745dc8c413725f4d5fdde788346f16605c20f75fb2ea1fb1c7",
         "rule_keys": [
             "08deb9eb0666346d698fd646347767b72a8f065285a2b8a189150864ae570cc1:1effa2dd322e794ed7e5f677615b7bbbdc38724a018f0f440f98de00331a016e",

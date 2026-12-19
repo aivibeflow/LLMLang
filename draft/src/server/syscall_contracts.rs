@@ -480,6 +480,47 @@ pub(super) struct ApprovedByteTransfer {
     pub successful_read_prefix: bool,
 }
 
+/// Recover the exact approved descriptor entry without treating its command cases as unconditional.
+pub(super) fn approved_descriptor(
+    function: &Value, builtin_version: &str, builtin_implementation: &str,
+    provider_inputs_hash: Option<&str>,
+) -> Result<Option<(&'static str, Value)>> {
+    let operation = match function["canonical_body"]["body"]["number_operand"].as_u64() {
+        Some(3) => "close",
+        Some(72) => "fcntl",
+        _ => return Ok(None),
+    };
+    if builtin_version != UNIFIED_IO_BUILTIN_VERSION
+        || native::LINUX_X86_64 != llmlang_spg::target_scope(function).map_err(validation)?
+        || provider_inputs_hash != Some(obligations::dependent_provider_inputs(builtin_version, &json!({}))?.as_str())
+    {
+        return Ok(None);
+    }
+    let review: Value = serde_json::from_str(include_str!("../../reports/implementation-073-075-linux-transfer-review.json"))?;
+    let packet = &review["descriptor_catalog"];
+    let rules = serde_json::from_value(packet["contract_rules"].clone())?;
+    let catalog = Registry::catalog(&rules)?.ok_or_else(|| validation("missing reviewed descriptor catalog"))?;
+    if packet["status"] != "approved" || packet["digest"] != UNIFIED_DESCRIPTOR_CATALOG
+        || hash(&catalog)? != UNIFIED_DESCRIPTOR_CATALOG
+    {
+        return Err(validation("reviewed descriptor catalog differs from the approved identity"));
+    }
+    let candidate = &review["descriptors"][operation];
+    let recorded = &catalog["wrappers"][function["impl_hash"].as_str().unwrap_or_default()];
+    if candidate["implementation_hash"] == function["impl_hash"]
+        && candidate["body_hash"] == function["body_hash"]
+        && candidate["signature_hash"] == function["function_signature_hash"]
+        && packet["selected_builtin_version"] == builtin_version
+        && packet["selected_builtin_implementation"] == builtin_implementation
+        && recorded["state"] == "recorded" && recorded["syscall"] == operation
+        && recorded["provided_contract_hash"] == function["provided_contract_hash"]
+        && recorded["primitive_implementation_hash"] == builtin_implementation
+    {
+        return Ok(Some((UNIFIED_DESCRIPTOR_CATALOG, recorded.clone())));
+    }
+    Ok(None)
+}
+
 /// Recover the byte-count model from the exact authorized registry entry.
 pub(super) fn approved_byte_transfer(
     function: &Value, builtin_version: &str, builtin_implementation: &str,

@@ -7,7 +7,8 @@ use llmlang_spg::{semantic_identity::SemanticFunction, FunctionSignature};
 
 /// Match a decoded dependent body without changing the FUNCTIONS gate.
 pub(crate) fn is_body(body: &Value) -> bool {
-    body["body"]["parameters"].as_array().into_iter().flatten().filter_map(Value::as_str)
+    dependent_call::scoped_abi_reference(body).is_some()
+        || body["body"]["parameters"].as_array().into_iter().flatten().filter_map(Value::as_str)
         .any(|name| name.starts_with("ReadBuffer<") || name.starts_with("WriteBuffer<"))
 }
 

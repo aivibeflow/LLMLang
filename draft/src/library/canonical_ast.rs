@@ -7446,7 +7446,11 @@ impl ScalarBody {
         if self.callable_form == ScalarCallableForm::FixedIntegerOption {
             return fixed_integer_comparison::validate(self);
         }
-        if self.parameters.iter().any(|ty| matches!(ty, BodyType::DependentBytes { .. })) {
+        if self.parameters.iter().any(|ty| matches!(ty, BodyType::DependentBytes { .. }))
+            || matches!(self.statements.as_slice(), [Statement::Return { value: Expression::PackageCall {
+                signature: PackageCallSignature::ScopedAbi { .. }, ..
+            } }])
+        {
             return dependent_call::validate_body(self);
         }
         if utf8_transfer::covers(self) {

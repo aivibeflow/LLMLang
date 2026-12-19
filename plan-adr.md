@@ -3687,6 +3687,17 @@ cold replay refuses an unavailable builtin and a substituted obligation
 context. It imports the exact builtin followed by the published
 ordinary transfers and builds the library through `build_package`.
 
+The same ordinary ABI form covers `close` and `fcntl`. It zero-extends
+the descriptor and command from U32 and preserves the full U64 argument
+to `fcntl`. Correspondence re-derives the comparison body and checks it
+against the separately approved descriptor catalog and exact raw builtin
+selection. The report carries the descriptor premise with its original
+command constraints. The cold publication probe compiles and executes
+`F_GETFL` and `close` at O0 and O3, checking the access mode, a single
+descriptor release, EOF and EBADF. The host observations cover the
+exercised cases. `open` and `openat` still need scoped
+CString operands in ordinary bodies.
+
 The correspondence query now carries the conditional byte-transfer
 model under the ordinary ImplHash. It derives the result domain and
 successful-read frame from the approved registry and checks the

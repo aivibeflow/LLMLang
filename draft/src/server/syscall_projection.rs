@@ -602,6 +602,7 @@ fn evaluate_inner(package: &Package, controls: bool) -> Result<Evidence> {
             "selected_builtin_version": report["provider_version"],
             "selected_builtin_implementation": provider.selected["builtin.syscall"],
             "rule_keys": descriptor_catalog.tables["contract_rules"].keys().collect::<Vec<_>>(),
+            "contract_rules": descriptor_catalog.tables["contract_rules"],
         },
         "descriptors": descriptors,
         "combined_catalog_digest": combined_io_review["digest"],

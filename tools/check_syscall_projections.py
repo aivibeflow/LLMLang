@@ -126,6 +126,18 @@ def boundary_hashes(manifest, catalog):
     return pairs
 
 
+def boundary_rows(manifest, catalog):
+    """Rebuild canonical rows for the approved catalog packet."""
+    header = {key: value for key, value in catalog.items() if key not in ("schema", "wrappers")}
+    return {
+        f"{pair['contract_hash']}:{pair['rule_hash']}": {
+            **pair, "kind": "syscall_boundary",
+            "predicate": {"syscall_boundary": dict(header, implementation_hash=impl, entry=catalog["wrappers"][impl])},
+        }
+        for impl, pair in boundary_hashes(manifest, catalog).items()
+    }
+
+
 def selected_manifest(report, table, registry, candidate):
     """Rebuild the ADR-075 projection from exact historical membership and checked adapter pins."""
     manifest = table("manifest")
@@ -425,14 +437,7 @@ def check_transfer_review(packet, report):
     hashes = boundary_hashes(manifest, catalog)
     if set(proposed["contracts"]) != {pair["contract_hash"] for pair in hashes.values()}:
         raise ValueError("wrong active transfer contract membership")
-    expected_rules = {}
-    header = {key: value for key, value in catalog.items() if key not in ("schema", "wrappers")}
-    for impl, pair in hashes.items():
-        key = f"{pair['contract_hash']}:{pair['rule_hash']}"
-        expected_rules[key] = {
-            **pair, "kind": "syscall_boundary",
-            "predicate": {"syscall_boundary": dict(header, implementation_hash=impl, entry=catalog["wrappers"][impl])},
-        }
+    expected_rules = boundary_rows(manifest, catalog)
     if proposed["contract_rules"] != expected_rules:
         raise ValueError("wrong active transfer rule rows")
     print(f"Checked exact approved read/write catalog {approved}.")
@@ -475,6 +480,7 @@ def check_descriptor_review(packet, report, registry, manifest, signatures):
                        for pair in boundary_hashes(manifest, catalog).values())
     if digest(catalog) != approved or packet["descriptor_catalog"] != {
         "digest": approved, "status": "approved", "rule_keys": rule_keys,
+        "contract_rules": boundary_rows(manifest, catalog),
         "selected_builtin_implementation": builtin, "selected_builtin_version": report["provider_version"],
     }:
         raise ValueError("descriptor catalog differs from the exact approved scope")
