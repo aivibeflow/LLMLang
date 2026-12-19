@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "draft/build/server/tests"))
 
 from mcp_e2e import local, scope
+from active_linux_io_boundary_e2e import LINUX_FILE, LINUX_IO, TRANSFER_ERROR
 from unified_cycle_e2e import publish
 from unified_duplicates_e2e import create, session
 from unified_named_syscall_e2e import BODY, SIGNATURE, TARGET, WRAPPERS
@@ -31,6 +32,14 @@ OPERANDS = {
     "openat": (257, "dfd, path, flags, mode"),
 }
 HISTORY_FILES = {"verification_runs.dump", "verification_runs.index.pb"}
+STDLIB_ARCHIVE = ROOT / "draft/packages/stdlib"
+STDLIB_SOURCES = {
+    **LINUX_IO,
+    "dispose": "c5a8150dd3cedc57b118bd05ccf800ddfbe32a73f5aff0b76f18ae68eb35d7ac",
+    "write": "76aa5e88d18e07ff8ca9c2171c27413f339ed6b9533191f5e12bf5d8e8e35b34",
+}
+STDLIB_SOURCE_FILES = ("functions.json", "function_signatures.json", "constants.json")
+LINUX_ABI = {"abi": "linux-x86_64-sysv", "version": 1}
 
 
 def require(condition, message):
@@ -106,6 +115,104 @@ def author_syscalls(client, builtin, review):
     return publish(client, staged), identities
 
 
+def record_layout(pin):
+    """Declare the default selected target layout and derive its nominal type."""
+    return [
+        {"op": "put_structure_layout", "id": "layout", "structure": pin,
+         "target_abi_profile": LINUX_ABI, "fields": []},
+        {"op": "put_structure_type", "id": "record_type", "layout": local("layout")},
+    ]
+
+
+def author_stdio(client, syscalls, review):
+    """Rekey the archived File, cleanup and Linux stdio bodies through ordinary authoring."""
+    sources = {name: json.loads((STDLIB_ARCHIVE / name).read_text(encoding="utf-8"))
+               for name in STDLIB_SOURCE_FILES}
+    functions = {row["implHash"]: row for row in sources["functions.json"]}
+    signatures = {row["functionSignatureHash"]: row["functionSignatureContent"]
+                  for row in sources["function_signatures.json"]}
+    constants = {row["name"]: row["constantHash"] for row in sources["constants.json"]}
+    variants = {
+        "FileAccess": {name: [] for name in ("ReadOnly", "WriteOnly", "ReadWrite")},
+        "IoError": {name: [] for name in ("InvalidAccess", "PermissionDenied", "Interrupted",
+                                         "StorageFull", "Unsupported", "Other", "WriteZero")},
+        "ReadOutcome": {"Bytes": ["U64"], "Eof": [], "EmptyRequest": []},
+    }
+    prepare = [
+        PLAIN,
+        {"op": "put_contract", "id": "prefix",
+         "rules": [{"kind": "ensures", "predicate": "read_writes_prefix(dst)"}]},
+        {"op": "put_import", "library": "syscalls", "type": "native_package",
+         "version": syscalls["version_hash"]},
+    ]
+    for name in ("read", "write", "close", "fcntl"):
+        candidates = review["transfers"] if name in ("read", "write") else review["descriptors"]
+        candidate = candidates[name]
+        signature = candidate.get("unified_candidate", candidate)["signature"]
+        prepare.append({"op": "put_interface", "id": f"{name}_syscall",
+                        "name": f"syscalls.{name}", "signature": signature,
+                        "public_contract": local("plain")})
+    for name, items in variants.items():
+        prepare.append({"op": "put_enum", "id": name, "name": f"stdlib.{name}",
+                        "copy_policy": "copyable",
+                        "variants": [{"name": variant, "payload": payload}
+                                     for variant, payload in items.items()]})
+    staged = apply(client, create(client, "stdlib"), "stdio-prototypes", prepare)
+    declarations = staged["identities"]
+    aliases = {constants[f"stdlib.{name}"]: declarations[name] for name in variants}
+    staged = apply(client, staged, "stdio-records", [
+        {"op": "put_structure", "id": "File", "name": "stdlib.File", "parents": [],
+         "copy_policy": "forbidden", "cleanup": "dispose",
+         "resource": {"field": "fd", "profile": "linux_file_descriptor"},
+         "fields": [{"name": "fd", "type": "I32"},
+                    {"name": "access", "type": {"constant_hash": declarations["FileAccess"]}}]},
+        {"op": "put_structure", "id": "TransferError", "name": "stdlib.TransferError", "parents": [],
+         "copy_policy": "copyable",
+         "fields": [{"name": "cause", "type": {"constant_hash": declarations["IoError"]}},
+                    {"name": "transferred", "type": "U64"}]},
+    ])
+    file, error = (staged["identities"][name] for name in ("File", "TransferError"))
+    aliases.update({LINUX_FILE: file, TRANSFER_ERROR: error})
+
+    def function(name):
+        """Apply only the derived nominal pins and active size spelling to the archived source."""
+        row = functions[STDLIB_SOURCES[name]]
+        require((row["arch"], row["os"]) == ("x86_64", "linux"),
+                f"{name}: archived stdio target differs")
+        signature = signatures[row["functionSignatureHash"]]
+        source = row["canonicalBody"]
+        for old, current in aliases.items():
+            signature = signature.replace(old, current)
+            source = source.replace(old, current)
+        operations = linux_function("stdlib", name, signature.replace("Usize", "USize"),
+                                    source.replace("Usize", "USize"))
+        operations[1]["name"] = f"stdlib.File.{name}" if name == "dispose" else f"stdlib.io.{name}"
+        contract = declarations["prefix" if name == "read" else "plain"]
+        operations[0]["provided_contract"] = contract
+        operations[1]["public_contract"] = contract
+        return operations
+
+    staged = apply(client, staged, "stdio-file-layout", record_layout(file))
+    staged = apply(client, staged, "stdio-cleanup", [
+        {"op": "bind_structure_type", "name": "stdlib.File", "target_abi_profile": LINUX_ABI,
+         "chosen_type": staged["identities"]["record_type"], "expected_type": None},
+        *function("dispose"),
+    ])
+    staged = apply(client, staged, "stdio-transfer-bindings", [
+        operation for name in ("stdin", "stdout", "read", "write") for operation in function(name)
+    ])
+    staged = apply(client, staged, "stdio-write-all", [*record_layout(error), *function("write_all")])
+    report = client.call("verify_workspace", scope(staged))["report"]
+    require(report["ok"] and all(report["report"].get(key) == status for key, status in {
+        "file_cleanup_native_source": "CHECKED",
+        "file_acquisition_native_source": "CHECKED_CONDITIONAL",
+        "file_read_native_source": "CHECKED_CONDITIONAL",
+        "file_write_native_source": "CHECKED_CONDITIONAL",
+        "file_write_all_native_source": "CHECKED_CONDITIONAL",
+    }.items()), f"stdio requires all five native checks: {report}")
+    return publish(client, staged)
+
+
 def build(client, publication, optimize, expected=None):
     """Use exact publication and native build pins for one optimization level."""
     args = {
@@ -125,23 +232,35 @@ def archive_files(path):
     }
 
 
+def check_stdio_exports(exports):
+    """Require the staged Linux stream and transfer exports with private cleanup."""
+    expected = {f"stdlib.io.{name}" for name in STDLIB_SOURCES if name != "dispose"}
+    require(set(exports) == expected, "regenerated Linux stdio exports differ")
+
+
 def author(server, state, store, archives, review):
-    """Author both packages and return the selected identities and build inputs."""
+    """Author the three packages and return their selected identities and build inputs."""
     with session(server, state, store) as client:
         builtin = author_builtin(client, review["descriptor_catalog"])
         syscalls, implementations = author_syscalls(client, builtin, review)
+        stdlib = author_stdio(client, syscalls, review)
         publications = {}
         history = {}
-        for package in (builtin, syscalls):
+        for package in (builtin, syscalls, stdlib):
             name = package["package_name"]
             archive = archives / name
             shutil.copytree(package["package_path"], archive)
-            receipts = {level: build(client, package, level == "O3")["build_inputs"] for level in ("O0", "O3")}
+            builds = {level: build(client, package, level == "O3") for level in ("O0", "O3")}
+            receipts = {level: result["build_inputs"] for level, result in builds.items()}
+            exports = builds["O0"]["exports"]
+            require(builds["O3"]["exports"] == exports, f"{name}: optimization changed selected exports")
+            if name == "stdlib":
+                check_stdio_exports(exports)
             files = archive_files(archive)
             history[name] = {filename: files.pop(filename) for filename in sorted(HISTORY_FILES)}
             publications[name] = {
                 "package_name": name, "version_hash": package["version_hash"], "imports": package["imports"],
-                "archive_files": files, "build_inputs": receipts,
+                "archive_files": files, "build_inputs": receipts, "exports": exports,
             }
         return {"publications": publications, "syscall_implementations": implementations}, history
 
@@ -150,9 +269,10 @@ def replay(server, state, store, paths, receipt):
     """Import the generated bytes into an empty catalog and replay every native receipt."""
     with session(server, state, store) as client:
         require(client.call("inspect_spg", {})["packages"] == [], "cold catalog already contains a publication")
-        refused = client.call("import_package", {"path": str(paths["syscalls"])}, succeeds=False)
-        require(refused["code"] == "MissingDependency", "cold syscall import accepted a missing builtin")
-        for name in ("builtin", "syscalls"):
+        for name in ("syscalls", "stdlib"):
+            refused = client.call("import_package", {"path": str(paths[name])}, succeeds=False)
+            require(refused["code"] == "MissingDependency", f"cold {name} import accepted a missing dependency")
+        for name in ("builtin", "syscalls", "stdlib"):
             publication = receipt["publications"][name]
             restored = client.call("import_package", {"path": str(paths[name])})
             require(all(restored[key] == publication[key] for key in ("version_hash", "imports")),
@@ -160,6 +280,7 @@ def replay(server, state, store, paths, receipt):
             for level, recorded in publication["build_inputs"].items():
                 built = build(client, publication, level == "O3", recorded)
                 require(built["build_inputs"] == recorded, f"{name}: cold {level} receipt changed")
+                require(built["exports"] == publication["exports"], f"{name}: cold {level} exports changed")
 
 
 def regenerate(server, output):
@@ -182,9 +303,13 @@ def regenerate(server, output):
             require(archive_files(restored[name]) == archive_files(archive), f"{name}: Git changed package bytes")
         for store in ("file", "sqlite"):
             replay(server, work / f"{store}-cold", store, restored, first)
-        first["schema"] = "llmlang-linux-io-regeneration/v1"
+        first["schema"] = "llmlang-linux-io-regeneration/v2"
         first["target"] = TARGET
         first["review_sha256"] = hashlib.sha256(REVIEW.read_bytes()).hexdigest()
+        first["stdlib_source_sha256"] = {
+            name: hashlib.sha256((STDLIB_ARCHIVE / name).read_bytes()).hexdigest()
+            for name in STDLIB_SOURCE_FILES
+        }
         first["recipe_sha256"] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
         first["server_sha256"] = hashlib.sha256(server.read_bytes()).hexdigest()
         first["archive_authoring_history"] = {"file": file_history, "sqlite": sqlite_history}

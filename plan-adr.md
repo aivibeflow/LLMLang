@@ -3844,9 +3844,13 @@ recreates the four registered `builtin` wrappers and the six reviewed
 `syscalls` interfaces through MCP. It takes the prototype and approval
 identities from the [review packet](draft/reports/implementation-073-075-linux-transfer-review.json)
 and requires a conditional correspondence report for each syscall.
-The generated `syscalls` package provides this reviewed subset. The
-shipped catalogs and their consumers retain their historical bindings
-until the full active dependency closure has been regenerated.
+The same recipe builds the Linux `stdlib` subset used by the compiler's
+standard-stream path. It recreates the File and TransferError
+declarations, restamps the selected archived stdio bodies and binds
+them to the exact regenerated syscall publication. Publication requires
+the cleanup, ownership, read, write and write-all checks. The shipped
+catalogs and their consumers retain their historical bindings until the
+full active dependency closure has been regenerated.
 
 ```mermaid
 flowchart LR
@@ -3854,22 +3858,25 @@ flowchart LR
     Recipe --> SQLite["MCP authoring with SQLite"]
     File --> Compare["Compare publication bytes and build inputs"]
     SQLite --> Compare
-    Compare --> Git["Restore both archives from clean Git"]
+    Compare --> Git["Restore three archives from clean Git"]
     Git --> Cold["Cold File and SQLite imports"]
     Cold --> Builds["Replay Linux O0 and O3 builds"]
 ```
 
-The two authoring runs agree on both VersionHashes and on archive files
+The two authoring runs agree on all three VersionHashes and on archive files
 outside the verification history tables. The receipt records the
 timestamped history checksums for each run. Cold import first rejects
-`syscalls` without its builtin, then admits both packages in dependency
-order and reproduces their native build inputs at both optimization
-levels. These checks exercise the reviewed closure on Linux x86-64.
+`syscalls` without its builtin and `stdlib` without syscalls. It then
+admits all three in dependency order and reproduces their native build
+inputs and exports at both optimization levels. The verified File
+cleanup remains private. These checks exercise the reviewed closure on
+Linux x86-64.
 
 | Publication | VersionHash |
 | --- | --- |
 | `builtin` | `6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc` |
 | `syscalls` | `553f96e3ced20967ef556d81894cfa6b1dfe87ca5e172135ee2ae553d1ce28db` |
+| `stdlib` standard streams | `1bc5cd922b6fa5a5fcfe599003f43743ac67f9fb554171873c45df091315540d` |
 
 Build the current `llmlang-server` with the `unified-conformance`
 feature and use an output directory whose parent already exists.
@@ -3879,12 +3886,16 @@ python3 -B tools/bootstrap/regenerate_linux_io.py \
   /path/to/llmlang-server /path/to/new-linux-io-output
 ```
 
-The output contains both package archives and `replay.json` with the
-exact obligation, implementation, tool and build input identities. The
-[recorded replay](draft/reports/implementation-073-075-linux-io-replay.json)
+The output contains the three package archives and `replay.json` with
+the exact obligation, implementation, tool and build input identities.
+The [first two-package replay](draft/reports/implementation-073-075-linux-io-replay.json)
 used the daemon built from `2cc4a8a6f54c8d03aa616283be2103c19a6e58d4`.
-The stdlib caller proofs, the full syscalls catalog and the production
-bootstrap closure remain open.
+The [three-package replay](draft/reports/implementation-073-075-linux-stdio-replay.json)
+used the daemon at `54759623` and records the exact archived stdlib
+source files and selected native exports. This Linux publication covers
+standard-stream acquisition, read, write, write-all and resource cleanup.
+The full stdlib and syscalls catalogs and the production bootstrap
+closure remain open.
 
 A separate authoring probe retained the regenerated `syscalls` version
 and its exact `syscalls.close` interface, recreated the shipped
