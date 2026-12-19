@@ -32,6 +32,10 @@ ROADMAPS = {
     **{f"X64-M{number}:": "sel4-x64-verification" for number in range(8)},
 }
 
+ROADMAP_CLOSURES = {
+    "VCG-01:": "research/formal-verification/RT-33/RT-33-NATIVE-VCG-ROUTE-INVENTORY.md",
+}
+
 
 def main():
     """Archive stable checklist links and keep evidence presence distinct from full review."""
@@ -52,7 +56,13 @@ def main():
     roadmap_rows = [item for item in items if item["text"].startswith(tuple(ROADMAPS))]
     assert len(roadmap_rows) in (0, len(ROADMAPS))
     labels = OPEN | ROADMAPS if roadmap_rows else OPEN
-    assert (len(items), checked) == (79 + len(roadmap_rows), 67)
+    closed = set()
+    for item in roadmap_rows:
+        if item["plan_checked"]:
+            prefix, = (key for key in ROADMAP_CLOSURES if item["text"].startswith(key))
+            assert ROADMAP_CLOSURES[prefix] in item["links"]
+            closed.add(prefix)
+    assert (len(items), checked) == (79 + len(roadmap_rows), 67 + len(closed))
     output = []
     open_labels = []
     references = {}
@@ -70,7 +80,7 @@ def main():
         if disposition:
             row.update({"open_scope": disposition, "match_prefix": prefix})
         output.append(row)
-    assert Counter(open_labels) == Counter(labels.keys())
+    assert Counter(open_labels) == Counter(labels.keys() - closed)
     print(json.dumps({"pin": pin, "plan": inventory["PLAN.md"]["identity"], "checklist_entries": len(items),
                       "checked": checked, "open": len(items) - checked, "open_by_scope": Counter(labels.values()),
                       "references": references, "items": output}, ensure_ascii=False, indent=2, sort_keys=True))

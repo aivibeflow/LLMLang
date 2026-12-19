@@ -19,6 +19,7 @@ shows configuration-specific costs, not native VCG performance. No new
 measurements or checked theorems are reported here.
 
 The [frozen scalar baseline](RT-33-NATIVE-VCG-BASELINE.md) replays selected exact legacy obligations and captures separate historical publication and witness roles for VCG-01.
+The [state and native route inventory](RT-33-NATIVE-VCG-ROUTE-INVENTORY.md) completes the initial comparison baseline with seven maintained production scenarios and separate proof, publication and build dispositions.
 
 ## Candidate algorithm and proof work
 

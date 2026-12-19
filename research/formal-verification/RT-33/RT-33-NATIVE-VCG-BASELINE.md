@@ -1,6 +1,8 @@
 # RT-33 — Frozen scalar baseline for native obligation generation
 
-**Status:** Bounded legacy baseline for [VCG-01](../../../PLAN.md#27-native-verification-ir-and-certified-vcg). The larger stateful, native and admission corpus remains open.
+**Status:** Frozen scalar component of the initial [VCG-01](../../../PLAN.md#27-native-verification-ir-and-certified-vcg) baseline.
+
+The [state and native route inventory](RT-33-NATIVE-VCG-ROUTE-INVENTORY.md) completes the initial frozen VCG-01 cohort by adding the existing production admission and failure paths. Wider parity is assessed by the later VCG stages.
 
 [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md) adopts LLMLang-owned Verification IR and native verification-condition generation (VCG). A verification condition is a formula whose validity discharges a specific source obligation under declared premises. The [research protocol](NATIVE-VCG-RESEARCH.md) requires independently justified source expectations and a paired baseline before replacing any current backend. This study freezes a selected sequential I64 cohort and checks what the legacy route actually reports. It asks which obligations and positive or negative controls a future native route must preserve, and which apparent errors have a different purpose.
 
