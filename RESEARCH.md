@@ -564,6 +564,7 @@ The [balanced recursion pilot](research/formal-verification/RT-34/RT-34-MERGE-RE
 - The [scalar predicate-transformer comparison](research/formal-verification/RT-33/RT-33-NATIVE-VCG-TRANSFORMERS.md) checks forward, backward and explicit-path obligations in Lean and proves one guard-preserving single-assignment join. Production correspondence remains open.
 - The [checked scalar VIR decoder](research/formal-verification/RT-33/RT-33-NATIVE-VIR-LEAN-DECODER.md) consumes the archived canonical signature and body fields directly in Lean and relates every decoded shape to the checked path model.
 - The [first-order symbolic generator](research/formal-verification/RT-33/RT-33-NATIVE-VCG-SYMBOLIC-PATHS.md) proves exact local path generation and independently replays 246 archived observations through its emitted typed JSON.
+- The [symbolic solver follow-up](research/formal-verification/RT-33/RT-33-NATIVE-VCG-SYMBOLIC-SMT.md) runs 40 scoped path questions on both solver frontends and replays all 34 returned witnesses, including structural fault controls.
 
 ### 2.8 Self-hosted SAT/SMT solver and certified proof checking
 

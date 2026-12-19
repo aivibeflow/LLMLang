@@ -1,0 +1,1309 @@
+{
+  "cases": {
+    "assertion/admitted": {
+      "answers": {
+        "cvc5": {
+          "stdout": "sat\n((n 9223372036854775807) (cell 0))",
+          "witness": {
+            "cell": 0,
+            "n": 9223372036854775807,
+            "observations": [
+              [
+                "overflow",
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "z3": {
+          "stdout": "sat\n((n 0)\n (cell 0))",
+          "witness": {
+            "cell": 0,
+            "n": 0,
+            "observations": [
+              [
+                "assertion-failed",
+                0,
+                0
+              ]
+            ]
+          }
+        }
+      },
+      "cell_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "form": "admitted",
+      "input_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "paths": 3,
+      "status": "sat",
+      "wire": "(set-option :produce-models true)\n(set-logic QF_LIA)\n(declare-const n Int)\n(declare-const cell Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775807)))\n(assert (and (<= (- 9223372036854775808) cell) (<= cell 9223372036854775807)))\n(assert (or (and (< 0 n) (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))) (and (< 0 n) (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)))) (not (< 0 n))))\n(check-sat)\n(get-value (n cell))\n(exit)\n",
+      "wire_sha256": "df852fdd96c52e1f0e6154a3be07ba648406005c083d8e8381d49613007acb35"
+    },
+    "assertion/error": {
+      "answers": {
+        "cvc5": {
+          "stdout": "sat\n((n 9223372036854775807) (cell 0))",
+          "witness": {
+            "cell": 0,
+            "n": 9223372036854775807,
+            "observations": [
+              [
+                "overflow",
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "z3": {
+          "stdout": "sat\n((n 9223372036854775807)\n (cell 0))",
+          "witness": {
+            "cell": 0,
+            "n": 9223372036854775807,
+            "observations": [
+              [
+                "overflow",
+                0,
+                0
+              ]
+            ]
+          }
+        }
+      },
+      "cell_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "form": "error",
+      "input_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "paths": 3,
+      "status": "sat",
+      "wire": "(set-option :produce-models true)\n(set-logic QF_LIA)\n(declare-const n Int)\n(declare-const cell Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775807)))\n(assert (and (<= (- 9223372036854775808) cell) (<= cell 9223372036854775807)))\n(assert (or (and (< 0 n) (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)))) (not (< 0 n))))\n(check-sat)\n(get-value (n cell))\n(exit)\n",
+      "wire_sha256": "cea5f3e9ae1e7f941ecdfcce12fb2a74c5a71348132b5456596941a029f913b6"
+    },
+    "assertion/excluded": {
+      "answers": {
+        "cvc5": {
+          "stdout": "unsat"
+        },
+        "z3": {
+          "stdout": "unsat"
+        }
+      },
+      "cell_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "form": "excluded",
+      "input_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "paths": 3,
+      "status": "unsat",
+      "wire": "(set-option :produce-models true)\n(set-logic QF_LIA)\n(declare-const n Int)\n(declare-const cell Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775807)))\n(assert (and (<= (- 9223372036854775808) cell) (<= cell 9223372036854775807)))\n(assert (not (or (and (< 0 n) (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))) (and (< 0 n) (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)))) (not (< 0 n)))))\n(check-sat)\n(exit)\n",
+      "wire_sha256": "701059c8bd016a03e3d63a3a18dd8222e50427d8e8169a7d721b04e7037a4020"
+    },
+    "assertion/overlap": {
+      "answers": {
+        "cvc5": {
+          "stdout": "unsat"
+        },
+        "z3": {
+          "stdout": "unsat"
+        }
+      },
+      "cell_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "form": "overlap",
+      "input_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "paths": 3,
+      "status": "unsat",
+      "wire": "(set-option :produce-models true)\n(set-logic QF_LIA)\n(declare-const n Int)\n(declare-const cell Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775807)))\n(assert (and (<= (- 9223372036854775808) cell) (<= cell 9223372036854775807)))\n(assert (or (and (and (< 0 n) (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))) (and (< 0 n) (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))))) (and (and (< 0 n) (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))) (not (< 0 n))) (and (and (< 0 n) (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)))) (not (< 0 n)))))\n(check-sat)\n(exit)\n",
+      "wire_sha256": "cd24046ec9e143a476d1645e198c2f257dc98172157b676cfe2b776a5c3590e5"
+    },
+    "bounded/admitted": {
+      "answers": {
+        "cvc5": {
+          "stdout": "sat\n((n 9223372036854775807) (cell 0))",
+          "witness": {
+            "cell": 0,
+            "n": 9223372036854775807,
+            "observations": [
+              [
+                "returned",
+                9223372036854775807,
+                0
+              ]
+            ]
+          }
+        },
+        "z3": {
+          "stdout": "sat\n((n 0)\n (cell 0))",
+          "witness": {
+            "cell": 0,
+            "n": 0,
+            "observations": [
+              [
+                "returned",
+                1,
+                1
+              ]
+            ]
+          }
+        }
+      },
+      "cell_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "form": "admitted",
+      "input_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "paths": 3,
+      "status": "sat",
+      "wire": "(set-option :produce-models true)\n(set-logic QF_LIA)\n(declare-const n Int)\n(declare-const cell Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775807)))\n(assert (and (<= (- 9223372036854775808) cell) (<= cell 9223372036854775807)))\n(assert (or (= n 9223372036854775807) (and (not (= n 9223372036854775807)) (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))) (and (not (= n 9223372036854775807)) (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))))))\n(check-sat)\n(get-value (n cell))\n(exit)\n",
+      "wire_sha256": "7d4169ec88a3cd209db56ca91c57179c2f8a88903dc7851cd9ff2358037c2416"
+    },
+    "bounded/error": {
+      "answers": {
+        "cvc5": {
+          "stdout": "unsat"
+        },
+        "z3": {
+          "stdout": "unsat"
+        }
+      },
+      "cell_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "form": "error",
+      "input_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "paths": 3,
+      "status": "unsat",
+      "wire": "(set-option :produce-models true)\n(set-logic QF_LIA)\n(declare-const n Int)\n(declare-const cell Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775807)))\n(assert (and (<= (- 9223372036854775808) cell) (<= cell 9223372036854775807)))\n(assert (and (not (= n 9223372036854775807)) (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)))))\n(check-sat)\n(exit)\n",
+      "wire_sha256": "cb0100d9488b7370a443b7ffe20d52918dec566f8c54811773a16679f7bcf7e4"
+    },
+    "bounded/excluded": {
+      "answers": {
+        "cvc5": {
+          "stdout": "unsat"
+        },
+        "z3": {
+          "stdout": "unsat"
+        }
+      },
+      "cell_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "form": "excluded",
+      "input_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "paths": 3,
+      "status": "unsat",
+      "wire": "(set-option :produce-models true)\n(set-logic QF_LIA)\n(declare-const n Int)\n(declare-const cell Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775807)))\n(assert (and (<= (- 9223372036854775808) cell) (<= cell 9223372036854775807)))\n(assert (not (or (= n 9223372036854775807) (and (not (= n 9223372036854775807)) (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))) (and (not (= n 9223372036854775807)) (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)))))))\n(check-sat)\n(exit)\n",
+      "wire_sha256": "8b617d86dbdcc35658cdbf4057e2899f736ff9662adecdf0052e1ea0ec491ffb"
+    },
+    "bounded/overlap": {
+      "answers": {
+        "cvc5": {
+          "stdout": "unsat"
+        },
+        "z3": {
+          "stdout": "unsat"
+        }
+      },
+      "cell_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "form": "overlap",
+      "input_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "paths": 3,
+      "status": "unsat",
+      "wire": "(set-option :produce-models true)\n(set-logic QF_LIA)\n(declare-const n Int)\n(declare-const cell Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775807)))\n(assert (and (<= (- 9223372036854775808) cell) (<= cell 9223372036854775807)))\n(assert (or (and (= n 9223372036854775807) (and (not (= n 9223372036854775807)) (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)))) (and (= n 9223372036854775807) (and (not (= n 9223372036854775807)) (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))))) (and (and (not (= n 9223372036854775807)) (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))) (and (not (= n 9223372036854775807)) (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)))))))\n(check-sat)\n(exit)\n",
+      "wire_sha256": "39ec3efb16de4503972f745351628c79a30b18e0d2e3f8e4c5622c64169be025"
+    },
+    "excluded/admitted": {
+      "answers": {
+        "cvc5": {
+          "stdout": "unsat"
+        },
+        "z3": {
+          "stdout": "unsat"
+        }
+      },
+      "cell_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "form": "admitted",
+      "input_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "paths": 2,
+      "status": "unsat",
+      "wire": "(set-option :produce-models true)\n(set-logic QF_LIA)\n(declare-const n Int)\n(declare-const cell Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775807)))\n(assert (and (<= (- 9223372036854775808) cell) (<= cell 9223372036854775807)))\n(assert (or (and (< n n) (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))) (and (< n n) (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))))))\n(check-sat)\n(exit)\n",
+      "wire_sha256": "cbbaaae9b2d51724b6cbd18ee642204fc77f25377733fd79e0f522f16aec7eb8"
+    },
+    "excluded/error": {
+      "answers": {
+        "cvc5": {
+          "stdout": "unsat"
+        },
+        "z3": {
+          "stdout": "unsat"
+        }
+      },
+      "cell_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "form": "error",
+      "input_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "paths": 2,
+      "status": "unsat",
+      "wire": "(set-option :produce-models true)\n(set-logic QF_LIA)\n(declare-const n Int)\n(declare-const cell Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775807)))\n(assert (and (<= (- 9223372036854775808) cell) (<= cell 9223372036854775807)))\n(assert (and (< n n) (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)))))\n(check-sat)\n(exit)\n",
+      "wire_sha256": "c35942ac39ecf95d966ac6cd4b51c98ca69f2a27c579396ba269973cfe3d066e"
+    },
+    "excluded/excluded": {
+      "answers": {
+        "cvc5": {
+          "stdout": "sat\n((n 0) (cell 0))",
+          "witness": {
+            "cell": 0,
+            "n": 0,
+            "observations": []
+          }
+        },
+        "z3": {
+          "stdout": "sat\n((n 0)\n (cell 0))",
+          "witness": {
+            "cell": 0,
+            "n": 0,
+            "observations": []
+          }
+        }
+      },
+      "cell_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "form": "excluded",
+      "input_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "paths": 2,
+      "status": "sat",
+      "wire": "(set-option :produce-models true)\n(set-logic QF_LIA)\n(declare-const n Int)\n(declare-const cell Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775807)))\n(assert (and (<= (- 9223372036854775808) cell) (<= cell 9223372036854775807)))\n(assert (not (or (and (< n n) (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))) (and (< n n) (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)))))))\n(check-sat)\n(get-value (n cell))\n(exit)\n",
+      "wire_sha256": "b4efe455bd7677a526423e46f62aff7f449b96bb010e42e6afc0406bd0d97c28"
+    },
+    "excluded/overlap": {
+      "answers": {
+        "cvc5": {
+          "stdout": "unsat"
+        },
+        "z3": {
+          "stdout": "unsat"
+        }
+      },
+      "cell_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "form": "overlap",
+      "input_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "paths": 2,
+      "status": "unsat",
+      "wire": "(set-option :produce-models true)\n(set-logic QF_LIA)\n(declare-const n Int)\n(declare-const cell Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775807)))\n(assert (and (<= (- 9223372036854775808) cell) (<= cell 9223372036854775807)))\n(assert (and (and (< n n) (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))) (and (< n n) (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))))))\n(check-sat)\n(exit)\n",
+      "wire_sha256": "e0969de13d2e6e316f551b1eeea68c6f264e3943b1188fade1fe31ac082b89e2"
+    },
+    "increment/admitted": {
+      "answers": {
+        "cvc5": {
+          "stdout": "sat\n((n 0) (cell 0))",
+          "witness": {
+            "cell": 0,
+            "n": 0,
+            "observations": [
+              [
+                "returned",
+                1,
+                1
+              ]
+            ]
+          }
+        },
+        "z3": {
+          "stdout": "sat\n((n 0)\n (cell 0))",
+          "witness": {
+            "cell": 0,
+            "n": 0,
+            "observations": [
+              [
+                "returned",
+                1,
+                1
+              ]
+            ]
+          }
+        }
+      },
+      "cell_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "form": "admitted",
+      "input_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "paths": 2,
+      "status": "sat",
+      "wire": "(set-option :produce-models true)\n(set-logic QF_LIA)\n(declare-const n Int)\n(declare-const cell Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775807)))\n(assert (and (<= (- 9223372036854775808) cell) (<= cell 9223372036854775807)))\n(assert (or (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)) (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)))))\n(check-sat)\n(get-value (n cell))\n(exit)\n",
+      "wire_sha256": "6079790de466e84a1cdad29eb51347cdf89bcaebc00025c7ef29ec409ed91fa5"
+    },
+    "increment/error": {
+      "answers": {
+        "cvc5": {
+          "stdout": "sat\n((n 9223372036854775807) (cell 0))",
+          "witness": {
+            "cell": 0,
+            "n": 9223372036854775807,
+            "observations": [
+              [
+                "overflow",
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "z3": {
+          "stdout": "sat\n((n 9223372036854775807)\n (cell 0))",
+          "witness": {
+            "cell": 0,
+            "n": 9223372036854775807,
+            "observations": [
+              [
+                "overflow",
+                0,
+                0
+              ]
+            ]
+          }
+        }
+      },
+      "cell_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "form": "error",
+      "input_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "paths": 2,
+      "status": "sat",
+      "wire": "(set-option :produce-models true)\n(set-logic QF_LIA)\n(declare-const n Int)\n(declare-const cell Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775807)))\n(assert (and (<= (- 9223372036854775808) cell) (<= cell 9223372036854775807)))\n(assert (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))))\n(check-sat)\n(get-value (n cell))\n(exit)\n",
+      "wire_sha256": "cc15c02e4dfe5861f6556d822454610f94caffe8ff34db8e4c96b23abcdc6d0f"
+    },
+    "increment/excluded": {
+      "answers": {
+        "cvc5": {
+          "stdout": "unsat"
+        },
+        "z3": {
+          "stdout": "unsat"
+        }
+      },
+      "cell_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "form": "excluded",
+      "input_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "paths": 2,
+      "status": "unsat",
+      "wire": "(set-option :produce-models true)\n(set-logic QF_LIA)\n(declare-const n Int)\n(declare-const cell Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775807)))\n(assert (and (<= (- 9223372036854775808) cell) (<= cell 9223372036854775807)))\n(assert (not (or (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)) (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))))))\n(check-sat)\n(exit)\n",
+      "wire_sha256": "6e7bc24ebddf5b0bce7e25053a29dab2d29c5513609727a29b0ea9ff39d2e059"
+    },
+    "increment/overlap": {
+      "answers": {
+        "cvc5": {
+          "stdout": "unsat"
+        },
+        "z3": {
+          "stdout": "unsat"
+        }
+      },
+      "cell_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "form": "overlap",
+      "input_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "paths": 2,
+      "status": "unsat",
+      "wire": "(set-option :produce-models true)\n(set-logic QF_LIA)\n(declare-const n Int)\n(declare-const cell Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775807)))\n(assert (and (<= (- 9223372036854775808) cell) (<= cell 9223372036854775807)))\n(assert (and (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)) (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)))))\n(check-sat)\n(exit)\n",
+      "wire_sha256": "8d450e88cb8118a797ca5134275bb47aa4ef4e0e85de66b34c1d66818c82ad7a"
+    },
+    "pair/admitted": {
+      "answers": {
+        "cvc5": {
+          "stdout": "sat\n((n 0) (cell 0))",
+          "witness": {
+            "cell": 0,
+            "n": 0,
+            "observations": [
+              [
+                "returned",
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "z3": {
+          "stdout": "sat\n((n 0)\n (cell 0))",
+          "witness": {
+            "cell": 0,
+            "n": 0,
+            "observations": [
+              [
+                "returned",
+                0,
+                0
+              ]
+            ]
+          }
+        }
+      },
+      "cell_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "form": "admitted",
+      "input_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "paths": 3,
+      "status": "sat",
+      "wire": "(set-option :produce-models true)\n(set-logic QF_LIA)\n(declare-const n Int)\n(declare-const cell Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775807)))\n(assert (and (<= (- 9223372036854775808) cell) (<= cell 9223372036854775807)))\n(assert (or (and (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)) (and (<= (- 9223372036854775808) (+ (+ n 1) (- 1))) (<= (+ (+ n 1) (- 1)) 9223372036854775807))) (and (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)) (not (and (<= (- 9223372036854775808) (+ (+ n 1) (- 1))) (<= (+ (+ n 1) (- 1)) 9223372036854775807)))) (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)))))\n(check-sat)\n(get-value (n cell))\n(exit)\n",
+      "wire_sha256": "b81c87a47d9f233542274267f823512ec606dd2b05aee004a0c16cb29921fd0a"
+    },
+    "pair/error": {
+      "answers": {
+        "cvc5": {
+          "stdout": "sat\n((n 9223372036854775807) (cell 0))",
+          "witness": {
+            "cell": 0,
+            "n": 9223372036854775807,
+            "observations": [
+              [
+                "overflow",
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "z3": {
+          "stdout": "sat\n((n 9223372036854775807)\n (cell 0))",
+          "witness": {
+            "cell": 0,
+            "n": 9223372036854775807,
+            "observations": [
+              [
+                "overflow",
+                0,
+                0
+              ]
+            ]
+          }
+        }
+      },
+      "cell_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "form": "error",
+      "input_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "paths": 3,
+      "status": "sat",
+      "wire": "(set-option :produce-models true)\n(set-logic QF_LIA)\n(declare-const n Int)\n(declare-const cell Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775807)))\n(assert (and (<= (- 9223372036854775808) cell) (<= cell 9223372036854775807)))\n(assert (or (and (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)) (not (and (<= (- 9223372036854775808) (+ (+ n 1) (- 1))) (<= (+ (+ n 1) (- 1)) 9223372036854775807)))) (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)))))\n(check-sat)\n(get-value (n cell))\n(exit)\n",
+      "wire_sha256": "7428d9021961fb06757c2347652e883381be320a18c3613b9d98a30e7a875de2"
+    },
+    "pair/excluded": {
+      "answers": {
+        "cvc5": {
+          "stdout": "unsat"
+        },
+        "z3": {
+          "stdout": "unsat"
+        }
+      },
+      "cell_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "form": "excluded",
+      "input_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "paths": 3,
+      "status": "unsat",
+      "wire": "(set-option :produce-models true)\n(set-logic QF_LIA)\n(declare-const n Int)\n(declare-const cell Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775807)))\n(assert (and (<= (- 9223372036854775808) cell) (<= cell 9223372036854775807)))\n(assert (not (or (and (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)) (and (<= (- 9223372036854775808) (+ (+ n 1) (- 1))) (<= (+ (+ n 1) (- 1)) 9223372036854775807))) (and (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)) (not (and (<= (- 9223372036854775808) (+ (+ n 1) (- 1))) (<= (+ (+ n 1) (- 1)) 9223372036854775807)))) (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))))))\n(check-sat)\n(exit)\n",
+      "wire_sha256": "de65299a50db3539ca7255f25ef10cb1118ecc7919ff4947c7d6b487a83d266c"
+    },
+    "pair/overlap": {
+      "answers": {
+        "cvc5": {
+          "stdout": "unsat"
+        },
+        "z3": {
+          "stdout": "unsat"
+        }
+      },
+      "cell_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "form": "overlap",
+      "input_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "paths": 3,
+      "status": "unsat",
+      "wire": "(set-option :produce-models true)\n(set-logic QF_LIA)\n(declare-const n Int)\n(declare-const cell Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775807)))\n(assert (and (<= (- 9223372036854775808) cell) (<= cell 9223372036854775807)))\n(assert (or (and (and (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)) (and (<= (- 9223372036854775808) (+ (+ n 1) (- 1))) (<= (+ (+ n 1) (- 1)) 9223372036854775807))) (and (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)) (not (and (<= (- 9223372036854775808) (+ (+ n 1) (- 1))) (<= (+ (+ n 1) (- 1)) 9223372036854775807))))) (and (and (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)) (and (<= (- 9223372036854775808) (+ (+ n 1) (- 1))) (<= (+ (+ n 1) (- 1)) 9223372036854775807))) (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)))) (and (and (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)) (not (and (<= (- 9223372036854775808) (+ (+ n 1) (- 1))) (<= (+ (+ n 1) (- 1)) 9223372036854775807)))) (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))))))\n(check-sat)\n(exit)\n",
+      "wire_sha256": "035d8d2033b40b235c2c8de3eb584d347d0cc18bf1b14b2574d985a82848dd8f"
+    },
+    "post-assertion/admitted": {
+      "answers": {
+        "cvc5": {
+          "stdout": "sat\n((n 0) (cell 0))",
+          "witness": {
+            "cell": 0,
+            "n": 0,
+            "observations": [
+              [
+                "assertion-failed",
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "z3": {
+          "stdout": "sat\n((n 0)\n (cell 0))",
+          "witness": {
+            "cell": 0,
+            "n": 0,
+            "observations": [
+              [
+                "assertion-failed",
+                0,
+                1
+              ]
+            ]
+          }
+        }
+      },
+      "cell_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "form": "admitted",
+      "input_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "paths": 3,
+      "status": "sat",
+      "wire": "(set-option :produce-models true)\n(set-logic QF_LIA)\n(declare-const n Int)\n(declare-const cell Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775807)))\n(assert (and (<= (- 9223372036854775808) cell) (<= cell 9223372036854775807)))\n(assert (or (and (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)) (= (+ n 1) 0)) (and (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)) (not (= (+ n 1) 0))) (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)))))\n(check-sat)\n(get-value (n cell))\n(exit)\n",
+      "wire_sha256": "26a20e4cdfa18984cb682f966a0f171e783668106db2cad09e3f5ea0f9d1fb7f"
+    },
+    "post-assertion/error": {
+      "answers": {
+        "cvc5": {
+          "stdout": "sat\n((n 0) (cell 0))",
+          "witness": {
+            "cell": 0,
+            "n": 0,
+            "observations": [
+              [
+                "assertion-failed",
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "z3": {
+          "stdout": "sat\n((n (- 2))\n (cell 0))",
+          "witness": {
+            "cell": 0,
+            "n": -2,
+            "observations": [
+              [
+                "assertion-failed",
+                0,
+                -1
+              ]
+            ]
+          }
+        }
+      },
+      "cell_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "form": "error",
+      "input_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "paths": 3,
+      "status": "sat",
+      "wire": "(set-option :produce-models true)\n(set-logic QF_LIA)\n(declare-const n Int)\n(declare-const cell Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775807)))\n(assert (and (<= (- 9223372036854775808) cell) (<= cell 9223372036854775807)))\n(assert (or (and (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)) (not (= (+ n 1) 0))) (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)))))\n(check-sat)\n(get-value (n cell))\n(exit)\n",
+      "wire_sha256": "b3889f8d8fafd3eb198c30200e18a8698ca0a8ba736224de55a8cbbaa48f6f6c"
+    },
+    "post-assertion/excluded": {
+      "answers": {
+        "cvc5": {
+          "stdout": "unsat"
+        },
+        "z3": {
+          "stdout": "unsat"
+        }
+      },
+      "cell_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "form": "excluded",
+      "input_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "paths": 3,
+      "status": "unsat",
+      "wire": "(set-option :produce-models true)\n(set-logic QF_LIA)\n(declare-const n Int)\n(declare-const cell Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775807)))\n(assert (and (<= (- 9223372036854775808) cell) (<= cell 9223372036854775807)))\n(assert (not (or (and (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)) (= (+ n 1) 0)) (and (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)) (not (= (+ n 1) 0))) (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))))))\n(check-sat)\n(exit)\n",
+      "wire_sha256": "60190b5f160a95702d1c3fc5d7ea6ba03c57e178a6dd9351eb1d529f7c3faba3"
+    },
+    "post-assertion/overlap": {
+      "answers": {
+        "cvc5": {
+          "stdout": "unsat"
+        },
+        "z3": {
+          "stdout": "unsat"
+        }
+      },
+      "cell_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "form": "overlap",
+      "input_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "paths": 3,
+      "status": "unsat",
+      "wire": "(set-option :produce-models true)\n(set-logic QF_LIA)\n(declare-const n Int)\n(declare-const cell Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775807)))\n(assert (and (<= (- 9223372036854775808) cell) (<= cell 9223372036854775807)))\n(assert (or (and (and (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)) (= (+ n 1) 0)) (and (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)) (not (= (+ n 1) 0)))) (and (and (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)) (= (+ n 1) 0)) (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)))) (and (and (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)) (not (= (+ n 1) 0))) (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))))))\n(check-sat)\n(exit)\n",
+      "wire_sha256": "d50025e4ed9d3e46b1d6f7100a2bea2b4c1cb890609a7d218b353072fffdecfb"
+    },
+    "removed-overflow/excluded": {
+      "answers": {
+        "cvc5": {
+          "stdout": "sat\n((n 9223372036854775807) (cell 0))",
+          "witness": {
+            "cell": 0,
+            "n": 9223372036854775807,
+            "observations": []
+          }
+        },
+        "z3": {
+          "stdout": "sat\n((n 9223372036854775807)\n (cell 0))",
+          "witness": {
+            "cell": 0,
+            "n": 9223372036854775807,
+            "observations": []
+          }
+        }
+      },
+      "cell_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "form": "excluded",
+      "input_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "paths": 1,
+      "status": "sat",
+      "wire": "(set-option :produce-models true)\n(set-logic QF_LIA)\n(declare-const n Int)\n(declare-const cell Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775807)))\n(assert (and (<= (- 9223372036854775808) cell) (<= cell 9223372036854775807)))\n(assert (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))))\n(check-sat)\n(get-value (n cell))\n(exit)\n",
+      "wire_sha256": "cc15c02e4dfe5861f6556d822454610f94caffe8ff34db8e4c96b23abcdc6d0f"
+    },
+    "stored-guarded/admitted": {
+      "answers": {
+        "cvc5": {
+          "stdout": "sat\n((n 9223372036854775807) (cell 0))",
+          "witness": {
+            "cell": 0,
+            "n": 9223372036854775807,
+            "observations": [
+              [
+                "overflow",
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "z3": {
+          "stdout": "sat\n((n 0)\n (cell 0))",
+          "witness": {
+            "cell": 0,
+            "n": 0,
+            "observations": [
+              [
+                "returned",
+                1,
+                1
+              ]
+            ]
+          }
+        }
+      },
+      "cell_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "form": "admitted",
+      "input_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "paths": 3,
+      "status": "sat",
+      "wire": "(set-option :produce-models true)\n(set-logic QF_LIA)\n(declare-const n Int)\n(declare-const cell Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775807)))\n(assert (and (<= (- 9223372036854775808) cell) (<= cell 9223372036854775807)))\n(assert (or (< n 0) (and (not (< n 0)) (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))) (and (not (< n 0)) (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))))))\n(check-sat)\n(get-value (n cell))\n(exit)\n",
+      "wire_sha256": "ad1a79d17596dbd5e96d49de6ff10b3974733e90914ad9ca2089e65d5f3b7ec8"
+    },
+    "stored-guarded/error": {
+      "answers": {
+        "cvc5": {
+          "stdout": "sat\n((n 9223372036854775807) (cell 0))",
+          "witness": {
+            "cell": 0,
+            "n": 9223372036854775807,
+            "observations": [
+              [
+                "overflow",
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "z3": {
+          "stdout": "sat\n((n 9223372036854775807)\n (cell 0))",
+          "witness": {
+            "cell": 0,
+            "n": 9223372036854775807,
+            "observations": [
+              [
+                "overflow",
+                0,
+                0
+              ]
+            ]
+          }
+        }
+      },
+      "cell_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "form": "error",
+      "input_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "paths": 3,
+      "status": "sat",
+      "wire": "(set-option :produce-models true)\n(set-logic QF_LIA)\n(declare-const n Int)\n(declare-const cell Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775807)))\n(assert (and (<= (- 9223372036854775808) cell) (<= cell 9223372036854775807)))\n(assert (and (not (< n 0)) (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)))))\n(check-sat)\n(get-value (n cell))\n(exit)\n",
+      "wire_sha256": "263897666517ab81d61704b04718b65b5a4fe5de03eae39fd56c19993e76f5db"
+    },
+    "stored-guarded/excluded": {
+      "answers": {
+        "cvc5": {
+          "stdout": "unsat"
+        },
+        "z3": {
+          "stdout": "unsat"
+        }
+      },
+      "cell_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "form": "excluded",
+      "input_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "paths": 3,
+      "status": "unsat",
+      "wire": "(set-option :produce-models true)\n(set-logic QF_LIA)\n(declare-const n Int)\n(declare-const cell Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775807)))\n(assert (and (<= (- 9223372036854775808) cell) (<= cell 9223372036854775807)))\n(assert (not (or (< n 0) (and (not (< n 0)) (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))) (and (not (< n 0)) (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)))))))\n(check-sat)\n(exit)\n",
+      "wire_sha256": "b6d31658a7970f8b1be24eb53f6ac0e88ae9752526713d22095cbbc5a3f4e08e"
+    },
+    "stored-guarded/overlap": {
+      "answers": {
+        "cvc5": {
+          "stdout": "unsat"
+        },
+        "z3": {
+          "stdout": "unsat"
+        }
+      },
+      "cell_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "form": "overlap",
+      "input_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "paths": 3,
+      "status": "unsat",
+      "wire": "(set-option :produce-models true)\n(set-logic QF_LIA)\n(declare-const n Int)\n(declare-const cell Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775807)))\n(assert (and (<= (- 9223372036854775808) cell) (<= cell 9223372036854775807)))\n(assert (or (and (< n 0) (and (not (< n 0)) (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)))) (and (< n 0) (and (not (< n 0)) (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))))) (and (and (not (< n 0)) (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))) (and (not (< n 0)) (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)))))))\n(check-sat)\n(exit)\n",
+      "wire_sha256": "e6da2a3dc543d4560553c36ad86a3768df82dad308dd3dd01a925b431a803b2c"
+    },
+    "stored-guarded/public-error": {
+      "answers": {
+        "cvc5": {
+          "stdout": "unsat"
+        },
+        "z3": {
+          "stdout": "unsat"
+        }
+      },
+      "cell_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "form": "error",
+      "input_domain": [
+        -9223372036854775808,
+        9223372036854775806
+      ],
+      "paths": 3,
+      "status": "unsat",
+      "wire": "(set-option :produce-models true)\n(set-logic QF_LIA)\n(declare-const n Int)\n(declare-const cell Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775806)))\n(assert (and (<= (- 9223372036854775808) cell) (<= cell 9223372036854775807)))\n(assert (and (not (< n 0)) (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)))))\n(check-sat)\n(exit)\n",
+      "wire_sha256": "0b68fd8bbc15c795e6819669115d03ccf3b515d276149c2c5aad4eb271245c46"
+    },
+    "stored-increment/admitted": {
+      "answers": {
+        "cvc5": {
+          "stdout": "sat\n((n 0) (cell 0))",
+          "witness": {
+            "cell": 0,
+            "n": 0,
+            "observations": [
+              [
+                "returned",
+                1,
+                1
+              ]
+            ]
+          }
+        },
+        "z3": {
+          "stdout": "sat\n((n 0)\n (cell 0))",
+          "witness": {
+            "cell": 0,
+            "n": 0,
+            "observations": [
+              [
+                "returned",
+                1,
+                1
+              ]
+            ]
+          }
+        }
+      },
+      "cell_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "form": "admitted",
+      "input_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "paths": 2,
+      "status": "sat",
+      "wire": "(set-option :produce-models true)\n(set-logic QF_LIA)\n(declare-const n Int)\n(declare-const cell Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775807)))\n(assert (and (<= (- 9223372036854775808) cell) (<= cell 9223372036854775807)))\n(assert (or (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)) (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)))))\n(check-sat)\n(get-value (n cell))\n(exit)\n",
+      "wire_sha256": "6079790de466e84a1cdad29eb51347cdf89bcaebc00025c7ef29ec409ed91fa5"
+    },
+    "stored-increment/error": {
+      "answers": {
+        "cvc5": {
+          "stdout": "sat\n((n 9223372036854775807) (cell 0))",
+          "witness": {
+            "cell": 0,
+            "n": 9223372036854775807,
+            "observations": [
+              [
+                "overflow",
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "z3": {
+          "stdout": "sat\n((n 9223372036854775807)\n (cell 0))",
+          "witness": {
+            "cell": 0,
+            "n": 9223372036854775807,
+            "observations": [
+              [
+                "overflow",
+                0,
+                0
+              ]
+            ]
+          }
+        }
+      },
+      "cell_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "form": "error",
+      "input_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "paths": 2,
+      "status": "sat",
+      "wire": "(set-option :produce-models true)\n(set-logic QF_LIA)\n(declare-const n Int)\n(declare-const cell Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775807)))\n(assert (and (<= (- 9223372036854775808) cell) (<= cell 9223372036854775807)))\n(assert (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))))\n(check-sat)\n(get-value (n cell))\n(exit)\n",
+      "wire_sha256": "cc15c02e4dfe5861f6556d822454610f94caffe8ff34db8e4c96b23abcdc6d0f"
+    },
+    "stored-increment/excluded": {
+      "answers": {
+        "cvc5": {
+          "stdout": "unsat"
+        },
+        "z3": {
+          "stdout": "unsat"
+        }
+      },
+      "cell_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "form": "excluded",
+      "input_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "paths": 2,
+      "status": "unsat",
+      "wire": "(set-option :produce-models true)\n(set-logic QF_LIA)\n(declare-const n Int)\n(declare-const cell Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775807)))\n(assert (and (<= (- 9223372036854775808) cell) (<= cell 9223372036854775807)))\n(assert (not (or (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)) (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))))))\n(check-sat)\n(exit)\n",
+      "wire_sha256": "6e7bc24ebddf5b0bce7e25053a29dab2d29c5513609727a29b0ea9ff39d2e059"
+    },
+    "stored-increment/overlap": {
+      "answers": {
+        "cvc5": {
+          "stdout": "unsat"
+        },
+        "z3": {
+          "stdout": "unsat"
+        }
+      },
+      "cell_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "form": "overlap",
+      "input_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "paths": 2,
+      "status": "unsat",
+      "wire": "(set-option :produce-models true)\n(set-logic QF_LIA)\n(declare-const n Int)\n(declare-const cell Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775807)))\n(assert (and (<= (- 9223372036854775808) cell) (<= cell 9223372036854775807)))\n(assert (and (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)) (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)))))\n(check-sat)\n(exit)\n",
+      "wire_sha256": "8d450e88cb8118a797ca5134275bb47aa4ef4e0e85de66b34c1d66818c82ad7a"
+    },
+    "stored-increment/public-error": {
+      "answers": {
+        "cvc5": {
+          "stdout": "unsat"
+        },
+        "z3": {
+          "stdout": "unsat"
+        }
+      },
+      "cell_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "form": "error",
+      "input_domain": [
+        -9223372036854775808,
+        9223372036854775806
+      ],
+      "paths": 2,
+      "status": "unsat",
+      "wire": "(set-option :produce-models true)\n(set-logic QF_LIA)\n(declare-const n Int)\n(declare-const cell Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775806)))\n(assert (and (<= (- 9223372036854775808) cell) (<= cell 9223372036854775807)))\n(assert (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))))\n(check-sat)\n(exit)\n",
+      "wire_sha256": "dddcbf7f4e6f47a362a0c63d059effa298bc6fb729e9b39d0ec3a1c593f22e61"
+    },
+    "stored-saturating/admitted": {
+      "answers": {
+        "cvc5": {
+          "stdout": "sat\n((n 9223372036854775807) (cell 0))",
+          "witness": {
+            "cell": 0,
+            "n": 9223372036854775807,
+            "observations": [
+              [
+                "returned",
+                9223372036854775807,
+                0
+              ]
+            ]
+          }
+        },
+        "z3": {
+          "stdout": "sat\n((n 0)\n (cell 0))",
+          "witness": {
+            "cell": 0,
+            "n": 0,
+            "observations": [
+              [
+                "returned",
+                1,
+                1
+              ]
+            ]
+          }
+        }
+      },
+      "cell_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "form": "admitted",
+      "input_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "paths": 3,
+      "status": "sat",
+      "wire": "(set-option :produce-models true)\n(set-logic QF_LIA)\n(declare-const n Int)\n(declare-const cell Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775807)))\n(assert (and (<= (- 9223372036854775808) cell) (<= cell 9223372036854775807)))\n(assert (or (= n 9223372036854775807) (and (not (= n 9223372036854775807)) (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))) (and (not (= n 9223372036854775807)) (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))))))\n(check-sat)\n(get-value (n cell))\n(exit)\n",
+      "wire_sha256": "7d4169ec88a3cd209db56ca91c57179c2f8a88903dc7851cd9ff2358037c2416"
+    },
+    "stored-saturating/error": {
+      "answers": {
+        "cvc5": {
+          "stdout": "unsat"
+        },
+        "z3": {
+          "stdout": "unsat"
+        }
+      },
+      "cell_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "form": "error",
+      "input_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "paths": 3,
+      "status": "unsat",
+      "wire": "(set-option :produce-models true)\n(set-logic QF_LIA)\n(declare-const n Int)\n(declare-const cell Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775807)))\n(assert (and (<= (- 9223372036854775808) cell) (<= cell 9223372036854775807)))\n(assert (and (not (= n 9223372036854775807)) (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)))))\n(check-sat)\n(exit)\n",
+      "wire_sha256": "cb0100d9488b7370a443b7ffe20d52918dec566f8c54811773a16679f7bcf7e4"
+    },
+    "stored-saturating/excluded": {
+      "answers": {
+        "cvc5": {
+          "stdout": "unsat"
+        },
+        "z3": {
+          "stdout": "unsat"
+        }
+      },
+      "cell_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "form": "excluded",
+      "input_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "paths": 3,
+      "status": "unsat",
+      "wire": "(set-option :produce-models true)\n(set-logic QF_LIA)\n(declare-const n Int)\n(declare-const cell Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775807)))\n(assert (and (<= (- 9223372036854775808) cell) (<= cell 9223372036854775807)))\n(assert (not (or (= n 9223372036854775807) (and (not (= n 9223372036854775807)) (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))) (and (not (= n 9223372036854775807)) (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)))))))\n(check-sat)\n(exit)\n",
+      "wire_sha256": "8b617d86dbdcc35658cdbf4057e2899f736ff9662adecdf0052e1ea0ec491ffb"
+    },
+    "stored-saturating/overlap": {
+      "answers": {
+        "cvc5": {
+          "stdout": "unsat"
+        },
+        "z3": {
+          "stdout": "unsat"
+        }
+      },
+      "cell_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "form": "overlap",
+      "input_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "paths": 3,
+      "status": "unsat",
+      "wire": "(set-option :produce-models true)\n(set-logic QF_LIA)\n(declare-const n Int)\n(declare-const cell Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775807)))\n(assert (and (<= (- 9223372036854775808) cell) (<= cell 9223372036854775807)))\n(assert (or (and (= n 9223372036854775807) (and (not (= n 9223372036854775807)) (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)))) (and (= n 9223372036854775807) (and (not (= n 9223372036854775807)) (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))))) (and (and (not (= n 9223372036854775807)) (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))) (and (not (= n 9223372036854775807)) (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)))))))\n(check-sat)\n(exit)\n",
+      "wire_sha256": "39ec3efb16de4503972f745351628c79a30b18e0d2e3f8e4c5622c64169be025"
+    },
+    "unconditional-overflow/overlap": {
+      "answers": {
+        "cvc5": {
+          "stdout": "sat\n((n 0) (cell 0))",
+          "witness": {
+            "cell": 0,
+            "n": 0,
+            "observations": [
+              [
+                "returned",
+                1,
+                1
+              ],
+              [
+                "overflow",
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "z3": {
+          "stdout": "sat\n((n 0)\n (cell 0))",
+          "witness": {
+            "cell": 0,
+            "n": 0,
+            "observations": [
+              [
+                "returned",
+                1,
+                1
+              ],
+              [
+                "overflow",
+                0,
+                0
+              ]
+            ]
+          }
+        }
+      },
+      "cell_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "form": "overlap",
+      "input_domain": [
+        -9223372036854775808,
+        9223372036854775807
+      ],
+      "paths": 2,
+      "status": "sat",
+      "wire": "(set-option :produce-models true)\n(set-logic QF_LIA)\n(declare-const n Int)\n(declare-const cell Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775807)))\n(assert (and (<= (- 9223372036854775808) cell) (<= cell 9223372036854775807)))\n(assert (and (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)) true))\n(check-sat)\n(get-value (n cell))\n(exit)\n",
+      "wire_sha256": "0e6e35711a849213e9d0e67a99a1a9c7666caad7230d9f1d6e8540741520935a"
+    }
+  },
+  "dispositions_before_engine_duplication": {
+    "sat": 17,
+    "unsat": 23
+  },
+  "inputs": {
+    "research/formal-verification/RT-33/NATIVE-VCG-DIRECT-SMT-01/check.py": "ac87f9ee08eb9dbdbab4e18973be3247512525e19720f18d2fb40208c7994ebe",
+    "research/formal-verification/RT-33/NATIVE-VCG-SYMBOLIC-PATHS-01/check.py": "f352a07513623cd0fec7a7fb2807a28c356d2554d5d856c4679409250916b27a",
+    "research/formal-verification/RT-33/NATIVE-VCG-SYMBOLIC-PATHS-01/evidence.json": "aa824f5c90721c0f060de13ea7170701c87237732a4812d330826b20e0c3c792",
+    "research/formal-verification/RT-33/NATIVE-VIR-SPG-01/evidence.json": "0f275541b9c79fc0ad86601c0267d47a644cc575b29fbd043d02c9821c3a119f"
+  },
+  "python": "3.12.14",
+  "query_bindings": 40,
+  "replayed_witnesses": 34,
+  "revision": "aa300e09a4fe5f88e38cba36af0f5d17182c1d69",
+  "tools": {
+    "cvc5": {
+      "sha256": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102",
+      "version": "cvc5 1.4.2 [git 282d5e0 on branch HEAD]"
+    },
+    "z3": {
+      "sha256": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c",
+      "version": "Z3 version 4.13.3 - 64 bit"
+    }
+  },
+  "unique_wires": 31
+}

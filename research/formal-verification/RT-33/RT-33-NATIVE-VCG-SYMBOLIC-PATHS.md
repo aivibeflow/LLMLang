@@ -31,6 +31,8 @@ Substitution leaves only two entry variables in guards and outcomes. This makes 
 
 The generic theorems check the symbolic representation in Lean. The concrete replay independently exercises the JSON transport and candidate decoder on exact specimens. JSON serialization, full source-to-VIR correspondence, SMT translation and production admission still have separate proof obligations. No existing verifier or required CI route changes.
 
+The [paired solver follow-up](RT-33-NATIVE-VCG-SYMBOLIC-SMT.md) dispatches admission, exclusion, overlap and error checks derived from the exact emitted artifact and replays every returned two-variable witness against it.
+
 ## Reproduction
 
 Use CPython 3.12.14 and Lean 4.36.0 at `611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9`. The [runner](NATIVE-VCG-SYMBOLIC-PATHS-01/check.py) verifies the earlier model, decoder and both observation cohorts at LLMLang commit `a40857ed37972371d4dd6cf39891b927049f35f4`. It builds the candidate, treats Lean warnings as errors and requires the exact six theorem and axiom reports. Three reports use only `propext`, and the others also use `Quot.sound`. The [receipt](NATIVE-VCG-SYMBOLIC-PATHS-01/evidence.json) records every emitted path, the serialized stream digest, versions and replay counts. Both runs reproduce the receipt. The pipeline diagram was checked against the proof and replay paths. Hosted rendering was outside local validation.
