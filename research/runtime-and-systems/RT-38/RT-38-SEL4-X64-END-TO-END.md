@@ -27,6 +27,7 @@ The [higher-half ELF pilot](RT-38-X64-HIGHER-HALF-ELF.md) checks a two-segment l
 The [X64 model source audit](RT-38-X64-MODEL-SOURCE-SCOPE.md) checks ACL2 and Sail lineage, source entry points and the application-view limit of a documented validation example.
 The [pinned PC99 build audit](RT-38-SEL4-X64-BUILD-SCOPE.md) checks the actual default and fast-path-disabled upstream configurations, exact image identities and their ELF program headers.
 The [CSpec preprocessing audit](RT-38-SEL4-X64-CSPEC-INPUT.md) runs the exact l4v preprocessor target for default and one-domain PC99 and checks the generated C against direct CMake builds.
+The [kernel configuration theory replay](RT-38-SEL4-X64-KERNEL-CONFIG.md) checks three fresh profiles and shows a stale domain count when the same direct Makefile target is reused without refreshing its configuration inputs.
 
 ## 2. Reuse and gap audit
 

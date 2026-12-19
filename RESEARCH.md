@@ -815,6 +815,8 @@ The [X64 end-to-end verification plan](research/runtime-and-systems/RT-38/RT-38-
 
 The [pinned PC99 build](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-BUILD-SCOPE.md) and [CSpec input replay](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-CSPEC-INPUT.md) check exact X64 kernel artifacts and the preprocessor handoff. An [independent claim audit](research/research-management/RT-00/RT-00-SMT-X64-CLAIM-AUDIT.md) reproduces the default C hashes under both normalization conventions. X64 Isabelle replay remains open.
 
+The [kernel configuration theory replay](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-KERNEL-CONFIG.md) compares three fresh PC99 profiles and records a stale 16-domain input when the direct Makefile target is reused with a one-domain override.
+
 **Status:** Bounded RV64 boot, scheduling, local Sv39 visibility and isolated IPC checked in QEMU. **Priority:** P1. [Research brief](research/runtime-and-systems/RT-38/README.md) · [Issue #441](https://github.com/aivibeflow/LLMLang/issues/441).
 
 - The [RV64 cohort audit](research/research-management/RT-00/RT-00-RV64-COHORT-REPLAY-2026-11-25.md) reproduces the ordered observations for 25 single-hart guest configurations on Linux 6.18.64. The audit compares allocation and IPC traces and records proposed physical timing, SMP and DMA replay cases.

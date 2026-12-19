@@ -3,6 +3,7 @@
 **Status:** Source and session audit for [X64-M0](../../../PLAN.md#651-sel4-x86-64-end-to-end-verification-rt-38-extension). The upstream replay remains open.
 
 The [CSpec preprocessing replay](RT-38-SEL4-X64-CSPEC-INPUT.md) checks the preceding upstream C generation target in the default and one-domain PC99 configurations.
+The [kernel configuration theory replay](RT-38-SEL4-X64-KERNEL-CONFIG.md) checks the separate target that generates `Kernel_Config.thy` for the abstract and design inputs.
 
 The [X64 roadmap](RT-38-SEL4-X64-END-TO-END.md) starts by pinning and replaying the upstream PC99 abstract specification, executable design, and C refinement. The earlier [RISCV64 study](RT-38-SEL4-REFINED-LOOKUP-2026-11-24.md) supplies a release and prover baseline. This study tests which X64 sources and session definitions exist at those exact revisions, and whether their scope agrees with the upstream verified configuration. An Isabelle theorem declaration in source is a replay input. Its successfully checked theorem object would be the proof result.
 
