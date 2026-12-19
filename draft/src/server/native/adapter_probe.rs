@@ -9,6 +9,12 @@ use llmlang_spg::{
 
 mod dependent_tail;
 
+struct IoAdapter {
+    symbol: syn::Ident,
+    wrapper: String,
+    function: SemanticFunction,
+}
+
 type Links = BTreeMap<(String, PackageCall), String>;
 
 fn ordinary(
@@ -122,7 +128,7 @@ pub(crate) fn compile_bound(
         if matches!(name, "read" | "write") {
             assert_eq!(number, u16::from(name == "write"));
             assert_eq!(arity, 3);
-            io.insert(name.to_owned(), (symbol.clone(), wrapper, function.provided_contract_hash.clone()));
+            io.insert(name.to_owned(), IoAdapter { symbol: symbol.clone(), wrapper, function: function.clone() });
             let key = links.keys().find(|(id, _)| id == &function.impl_hash).unwrap();
             let (_, trap) =
                 catalog["builtin.trap"].select(LINUX_X86_64, &converted.tables["functions"])?;
@@ -171,7 +177,7 @@ fn exercise_io(
     archive: &Path,
     version: &str,
     target: &syn::Ident,
-    io: &BTreeMap<String, (syn::Ident, String, String)>,
+    io: &BTreeMap<String, IoAdapter>,
 ) -> Result<()> {
     let directory = crate::tests::private_state_directory();
     let mut server = Server::open(directory.path())?;
@@ -223,8 +229,8 @@ fn exercise_io(
     assert_eq!(refused.code, "MissingDependency", "{refused}");
     assert!(refused.message.contains("recorded build inputs differ"), "{refused}");
     let artifact = built["artifact"].as_str().ok_or_else(|| validation("missing builtin artifact"))?;
-    let (read, read_wrapper, _) = &io["read"];
-    let (write, write_wrapper, _) = &io["write"];
+    let IoAdapter { symbol: read, wrapper: read_wrapper, .. } = &io["read"];
+    let IoAdapter { symbol: write, wrapper: write_wrapper, .. } = &io["write"];
     let dependent = dependent_tail::comparison(&server.state.snapshots[&unified_key(BUILTIN)], io)?;
     let source = directory.path().join("io-probe.rs");
     let output = directory.path().join("io-probe");

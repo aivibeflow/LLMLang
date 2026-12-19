@@ -1,0 +1,99 @@
+//! Native lowering for the checked ordinary dependent tail-call fragment.
+use super::*;
+use llmlang_spg::canonical_ast::{
+    dependent_call, AstEnvelope, BodyType, BorrowRole, Expression, PackageCall, ScalarType, Statement,
+};
+
+/// Match a decoded dependent body without changing the FUNCTIONS gate.
+pub(super) fn is_body(body: &Value) -> bool {
+    body["body"]["parameters"].as_array().into_iter().flatten().filter_map(Value::as_str)
+        .any(|name| name.starts_with("ReadBuffer<") || name.starts_with("WriteBuffer<"))
+}
+
+/// Map the slice roles and scalar operands of the native fragment.
+pub(super) fn parameter_type(ty: &BodyType) -> Result<Type> {
+    match ty {
+        BodyType::DependentBytes { role: BorrowRole::Shared, .. } => Ok(parse_quote!(&[u8])),
+        BodyType::DependentBytes { role: BorrowRole::Exclusive, .. } => Ok(parse_quote!(&mut [u8])),
+        BodyType::Scalar(ScalarType::Usize) => Ok(parse_quote!(u64)),
+        BodyType::Scalar(kind) => {
+            let name = super::super::unified_source::tag(*kind)?;
+            syn::parse_str(name).map_err(validation)
+        }
+        _ => Err(validation("unsupported dependent native parameter")),
+    }
+}
+
+/// Lower against the target walk's exact caller-specific links. The
+/// production proof and publication gates still precede this step.
+pub(super) fn lower(
+    package: &Package, row: &Value, bindings: &CallBindings, target: Target<'_>,
+) -> Result<(syn::Block, BTreeSet<ResolvedCall>)> {
+    if target != LINUX_X86_64 {
+        return Err(validation("dependent native calls require Linux x86-64"));
+    }
+    let envelope: AstEnvelope = serde_json::from_value(row["canonical_body"].clone()).map_err(validation)?;
+    envelope.validate().map_err(validation)?;
+    let signature = package.function_signature(row).map_err(validation)?;
+    let caller = row["impl_hash"].as_str().ok_or_else(|| validation("missing dependent native caller identity"))?;
+    let mut links = BTreeMap::new();
+    let sites = dependent_call::call_sites(&envelope.body, &signature, |reference| {
+        let implementation = bindings.package_links.get(&(caller.to_owned(), reference.clone()))
+            .ok_or_else(|| llmlang_spg::Error::Invalid("missing exact dependent native link".into()))?;
+        let provider = package.tables["functions"].get(implementation)
+            .ok_or_else(|| llmlang_spg::Error::Invalid("missing exact dependent native provider".into()))?;
+        if provider["function_signature_hash"] != reference.function_signature_hash
+            || provider["provided_contract_hash"] != reference.required_contract_hash
+        {
+            return Err(llmlang_spg::Error::Invalid("dependent native link requires the exact prototype and contract".into()));
+        }
+        if !llmlang_spg::target_matches(llmlang_spg::target_scope(provider)?, target) {
+            return Err(llmlang_spg::Error::Invalid("dependent native provider has the wrong target".into()));
+        }
+        links.insert(reference.clone(), implementation);
+        package.function_signature(provider)
+    }).map_err(validation)?;
+    let names = signature.typed["parameters"].as_array().ok_or_else(|| validation("missing dependent native parameters"))?;
+    let names = names.iter().map(|parameter| {
+        let name = parameter["name"].as_str().ok_or_else(|| validation("missing dependent native parameter name"))?;
+        syn::parse_str(name).map_err(validation)
+    }).collect::<Result<Vec<_>>>()?;
+    let tail = emit_branch(&envelope.body.statements, &names, &mut |reference| {
+        links.get(reference).map(|implementation| source_symbol(implementation))
+            .ok_or_else(|| validation("missing validated dependent native link"))
+    })?;
+    let calls = sites.into_iter().map(|site| ResolvedCall {
+        callee_impl_hash: links[&site.requirement].clone(),
+        required_contract_hash: site.requirement.required_contract_hash,
+        binding: None,
+    }).collect();
+    Ok((parse_quote!({ #tail }), calls))
+}
+
+/// Emit the checked Boolean arms and preserve the selected operand order.
+fn emit_branch(
+    statements: &[Statement], parameters: &[syn::Ident], symbol: &mut impl FnMut(&PackageCall) -> Result<syn::Ident>,
+) -> Result<TokenStream> {
+    let binding = |expr: &Expression| match expr {
+        Expression::Binding { id } => parameters.get(*id as usize)
+            .ok_or_else(|| validation("dependent native argument out of scope")),
+        _ => Err(validation("expected a direct dependent native argument")),
+    };
+    match statements {
+        [Statement::If { condition, then_branch, else_branch }] => {
+            let condition = match condition {
+                Expression::Bool { value } => quote!(#value),
+                condition => { let name = binding(condition)?; quote!(#name) }
+            };
+            let then_branch = emit_branch(then_branch, parameters, symbol)?;
+            let else_branch = emit_branch(else_branch, parameters, symbol)?;
+            Ok(quote!(if #condition { #then_branch } else { #else_branch }))
+        }
+        [Statement::Return { value: Expression::PackageCall { reference, arguments, .. } }] => {
+            let symbol = symbol(reference)?;
+            let arguments = arguments.iter().map(binding).collect::<Result<Vec<_>>>()?;
+            Ok(quote!(#symbol(#(#arguments),*)))
+        }
+        _ => Err(validation("unsupported dependent native tail")),
+    }
+}

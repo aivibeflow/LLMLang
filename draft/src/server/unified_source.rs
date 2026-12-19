@@ -431,7 +431,7 @@ pub(super) fn is_total_row(package: &Package, row: &Value) -> Result<bool> {
 
 /// Keep USize distinct in the scalar IR and canonical AST. Its native
 /// representation and proof range are fixed at 64 bits.
-fn tag(kind: ScalarType) -> Result<&'static str> {
+pub(super) fn tag(kind: ScalarType) -> Result<&'static str> {
     match kind {
         ScalarType::Bool => Ok("bool"),
         ScalarType::I8 => Ok("i8"),

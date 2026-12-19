@@ -2567,8 +2567,11 @@ selected offline adapter wrappers and a builtin restored into a cold
 catalog. The linked observation compares the transferred bytes, short
 read, untouched suffix, EOF and raw errno under Rust optimization
 levels 0 and 3. Missing links and a selected prototype with the wrong
-buffer access fail before emission. The comparison leaves production
-code generation and admission open.
+buffer access fail before emission. The comparison now calls the
+production native body-lowering route directly with staged comparison
+rows, exact package links, and the same slice and fixed-width count
+convention as the build. The publication and verification gates still
+require separately admitted providers and proof evidence.
 
 The remaining steps include deriving the same call sites from the resolved
 SPG in the typed Verification IR, borrow lifetimes and extent evidence,

@@ -1929,8 +1929,12 @@ Boolean branches and ordered arguments using the exact retained
 requirements. The comparison uses typed slices for caller buffer
 operands and bridges them to the offline adapter wrappers. The probe
 checks both arms, including a short read, EOF, raw errno and an
-unchanged read suffix, at optimization levels 0 and 3. Provider
-admission and production lowering require their own evidence.
+unchanged read suffix, at optimization levels 0 and 3. The probe now
+uses the native build's body lowering with staged comparison rows.
+The lowerer consumes exact caller-specific package links and rechecks
+the selected prototype, contract and target. The build represents
+source `USize` counts as `u64`. This evidence leaves provider
+admission and publication open.
 
 The call-site array follows the decoded body in depth-first branch
 order, then arm before else arm. Each entry carries the ordered path

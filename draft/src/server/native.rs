@@ -11,6 +11,7 @@ use super::{
     validation, Package, Path, Result, ServerError, BUILTIN,
 };
 mod direct_await;
+mod dependent_tail;
 mod hosted_main;
 #[cfg(all(test, target_os = "linux", target_arch = "x86_64"))]
 pub(crate) mod adapter_probe;
@@ -3728,6 +3729,11 @@ fn lower_body(
             requirements.requires_std = true;
             return Ok((super::bounded_byte_append::lower(&signature, byte)?, BTreeSet::new()));
         }
+        if dependent_tail::is_body(&row["canonical_body"]) {
+            let (body, calls) = dependent_tail::lower(package, row, bindings, target)?;
+            pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));
+            return Ok((body, calls));
+        }
         let mut ir = super::unified_source::scalar_ir(package, row)?;
         let caller = row["impl_hash"].as_str().ok_or_else(|| validation("missing caller identity"))?;
         let mut resolved = BTreeSet::new();
@@ -4828,6 +4834,13 @@ pub(super) fn lower(
         let primitive = super::unified_source::primitive_name(row)?;
         let wrapper = primitive.is_some();
         let unified = !wrapper && super::unified_source::is_unified_row(package, row);
+        let dependent_prototype = if unified && dependent_tail::is_body(&row["canonical_body"]) {
+            llmlang_spg::canonical_ast::dependent_call::prototype(&llmlang_spg::FunctionSignature {
+                typed: signature.clone(),
+            }).map_err(validation)?
+        } else {
+            None
+        };
         let native_type = |kind: &Value, parameter: bool| {
             if outcome.is_some() && super::structural_result::covers_sum_try(&signature) {
                 return match kind.as_str() {
@@ -4850,6 +4863,10 @@ pub(super) fn lower(
             .enumerate()
             .map(|(index, parameter)| {
                 let kind = match (slice_item, index) {
+                    _ if dependent_prototype.is_some() => {
+                        let prototype = dependent_prototype.as_ref().expect("checked dependent prototype");
+                        dependent_tail::parameter_type(&prototype.parameters[index])?
+                    }
                     (Some(item), 0) => parse_quote!(&'slice [#item]),
                     (Some(item), 1) => parse_quote!(impl FnMut(&#item) -> bool + 'slice),
                     _ if unified && super::bounded_byte_append::covers(&signature)

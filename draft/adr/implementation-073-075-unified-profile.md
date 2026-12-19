@@ -1342,8 +1342,14 @@ separately. Its test bridges check slice length before converting the
 selected operands to syscall wrapper words. The offline wrappers and
 the restored builtin provide the observation route. Missing links or
 a selected prototype with the wrong buffer access refuse before
-emission. This is a bounded execution comparison, with no change to
-the production lowering or publication rules.
+emission. The comparison calls the same body lowerer as the production
+native build using staged comparison rows. The lowerer requires Linux
+x86-64, the caller-specific target links and matching prototype and
+provided contract identities. It checks the selected target scope,
+retains the selected implementation in the resolved call set and uses
+the standard implementation symbol. The unified count uses `u64`
+in the generated signature. The probe is a bounded observation and
+leaves the publication and verification gates in force.
 
 The query for separation is the positive implication from entry loans
 and their separation to separation of simultaneously forwarded loans.
