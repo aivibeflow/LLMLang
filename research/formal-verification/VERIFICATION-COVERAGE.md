@@ -1,5 +1,7 @@
 # Formal verification checks LLMLang can support
 
+> **Current architecture.** [ADR-082](../../draft/adr/082-native-verification-ir-and-vcg.md) establishes a native typed verification core with independent evidence checking. The Boogie and Z3 first-profile rows below describe the historical migration and comparison route. [ADR-083](../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) sets the strategic LLMLang-authored checker and solver goal. Direct external SMT remains eligible under its evidence policy. See the [native VCG research protocol](RT-33/NATIVE-VCG-RESEARCH.md) for migration and benchmark gates.
+
 - **Status.** Research synthesis. The first backend-selection profile is accepted in [ADR-018](../../draft/adr/018-formal-verification-backends.md).
 - **Evidence cutoff.** November 25, 2026, revision `00d01dd4b972f319eaf8db80a450e74688fade5e`.
 - **Scope.** Program properties, translation correctness and evidence applicability. [LL-028–LL-030](../../PLAN.md#ll-028--define-backend-independent-proof-selection-and-evidence-orchestration) track the open decisions.

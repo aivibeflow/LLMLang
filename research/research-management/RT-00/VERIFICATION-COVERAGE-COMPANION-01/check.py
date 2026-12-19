@@ -9,6 +9,7 @@ import subprocess
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 PIN = "dd18b3dadac0822ffd75243567bcbf175dd5c9d8"
+COMPANION_PIN = "c1714d7f67d4ed910fe7c538db3ca0a54d557ccf"
 DIRECTORY = ROOT / "research/formal-verification"
 ORIGINAL = DIRECTORY / "VERIFICATION-COVERAGE.ru.md"
 COMPANION = DIRECTORY / "VERIFICATION-COVERAGE.md"
@@ -41,8 +42,8 @@ def main():
     """Verify the intact Russian source and stable structural, rendering-source and link evidence."""
     path = ORIGINAL.relative_to(ROOT)
     pinned = subprocess.check_output(["git", "-C", ROOT, "show", f"{PIN}:{path}"]).decode()
-    new = COMPANION.read_text()
-    assert ORIGINAL.read_text() == pinned
+    companion_ref = f"{COMPANION_PIN}:{COMPANION.relative_to(ROOT)}"
+    new = subprocess.check_output(["git", "-C", ROOT, "show", companion_ref]).decode()
     original_headings, companion_headings = headings(pinned), headings(new)
     assert [depth for depth, _ in original_headings] == [depth for depth, _ in companion_headings]
     pairs = list(zip(rows(pinned), rows(new), strict=True))

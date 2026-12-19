@@ -22,6 +22,8 @@ Two recent results contextualize the historical matrix. The real scalar and F64 
 
 The [English matrix](../../formal-verification/VERIFICATION-COVERAGE.md) and [Russian matrix](../../formal-verification/VERIFICATION-COVERAGE.ru.md) retain their evidence references. The [checker](VERIFICATION-COVERAGE-COMPANION-01/check.py) compares the source with its exact Git object, checks structure and local paths and produces the [receipt](VERIFICATION-COVERAGE-COMPANION-01/evidence.json). Use CPython 3.12.14 and Git 2.56.1. Hash seeds 37 and 91 agree. Mermaid edges and labels were checked in source. Hosted rendering was not exercised, and the original engineering claims were not rerun for this translation.
 
+The historical reproduction reads the exact Russian source at `dd18b3dadac0822ffd75243567bcbf175dd5c9d8` and the English publication at `c1714d7f67d4ed910fe7c538db3ca0a54d557ccf`. The [companion architecture audit](RT-00-COMPANION-ARCHITECTURE.md) checks the current notes separately and reproduces the same historical receipt.
+
 ```sh
 fixture=research/research-management/RT-00/VERIFICATION-COVERAGE-COMPANION-01
 out=$(mktemp)

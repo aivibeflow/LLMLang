@@ -1,6 +1,6 @@
 # Какие проверки формальной верификации может поддержать LLMLang
 
-> Architecture update (2026-12-18): [ADR-082](../../draft/adr/082-native-verification-ir-and-vcg.md) supersedes the Boogie-first route in the implementation matrix below. Preserve its obligation taxonomy and historical rationale; read every Boogie + Z3 first-profile recommendation as a legacy migration/comparison route, not the target default. The target is the native VCG with direct SMT adapters and independently checked evidence when required. The [native VCG research protocol](RT-33/NATIVE-VCG-RESEARCH.md) defines migration and benchmark gates.
+> **Current architecture.** [ADR-082](../../draft/adr/082-native-verification-ir-and-vcg.md) establishes a native typed verification core with independent evidence checking. The Boogie and Z3 first-profile rows below describe the historical migration and comparison route. [ADR-083](../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) sets the strategic LLMLang-authored checker and solver goal. Direct external SMT remains eligible under its evidence policy. See the [native VCG research protocol](RT-33/NATIVE-VCG-RESEARCH.md) for migration and benchmark gates.
 
 - **Статус.** Аналитический обзор исследовательских результатов. Первый профиль выбора бэкендов принят в [ADR-018](../../draft/adr/018-formal-verification-backends.md).
 - **Срез.** 25 ноября 2026 года, ревизия `00d01dd4b972f319eaf8db80a450e74688fade5e`.
