@@ -75,10 +75,8 @@ def call_projection_fixture(helper_first, helper_op, caller_op, arg0, arg1):
     return rows + [signature, b"(left: I32, right: I32) -> I32"]
 
 
-def check_call_projection(artifact):
+def call_projection_cases():
     parameters = b"p\x00\x00\x00\x00p\x01\x00\x00\x00"
-    frames = []
-    rejected = 0
     for order, helper_op, caller_op, arg0, arg1 in product(
         (True, False), b"+-*", b"+-*", (0, 1), (0, 1)
     ):
@@ -87,15 +85,13 @@ def check_call_projection(artifact):
         expected = (b"LSC\x00\x13LSW\x02" + parameters + bytes([helper_op, 0, 1, 0, 0])
                     + b"LSW\x02" + parameters + bytes([ord("C"), 0, arg0, arg1, 0])
                     + b"c\x00\x00\x00\x01" + bytes([caller_op, 2, 3, 0, 0]))
-        actual = project(artifact, data)
-        assert actual == expected, (order, helper_op, caller_op, arg0, arg1, actual)
-        frames.append(actual)
+        yield (order, helper_op, caller_op, arg0, arg1), data, expected
         if (helper_op, caller_op, arg0, arg1) == (ord("+"), ord("-"), 1, 0):
-            rejected += check_call_projection_rejections(artifact, order, fields, data)
-    return {"accepted": len(frames), "rejected": rejected, "frames_sha256": digest(b"".join(frames))}
+            for name, changed in call_projection_rejections(order, fields, data):
+                yield (order, name), changed, b""
 
 
-def check_call_projection_rejections(artifact, helper_first, fields, data):
+def call_projection_rejections(helper_first, fields, data):
     helper, caller = (0, 6) if helper_first else (6, 0)
     changed_fields = {
         "helper implementation window": (helper, b"f" * 64),
@@ -124,11 +120,23 @@ def check_call_projection_rejections(artifact, helper_first, fields, data):
     probes.update((f"proper prefix {end}", data[:end]) for end in range(len(data)))
     for name, probe in probes.items():
         assert probe != data, name
+        yield name, probe
+
+
+def check_call_projection(artifact):
+    frames = []
+    rejected = 0
+    for label, data, expected in call_projection_cases():
         try:
-            project(artifact, probe, status=1)
+            actual = project(artifact, data, status=0 if expected else 1)
+            assert actual == expected, (actual, expected)
         except AssertionError as error:
-            raise AssertionError((helper_first, name)) from error
-    return len(probes)
+            raise AssertionError(label) from error
+        if expected:
+            frames.append(actual)
+        else:
+            rejected += 1
+    return {"accepted": len(frames), "rejected": rejected, "frames_sha256": digest(b"".join(frames))}
 
 
 def check_native(artifact, pins, links, frame):

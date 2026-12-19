@@ -496,7 +496,7 @@ variant, an incorrect result annotation and a substituted contract.
 | 1. Generics and exact calls | The framing renderer and decimal emitter select the exact U8 vector providers. The shipped `push_char → push_str` edge retains its exact local binding. | The inventory has no independent shipped non-U8 vector witness. Other integer generic callers in the calculator and balance example require I/O or iterator and higher-order forms. |
 | 2. Arrays, slices and ownership | The replay checks fixed arrays, borrowed byte ranges, ordered copies and affine allocation-to-UTF-8 transfer with both owned outcomes. | The exclusive-output paths remain outside this delivery. `4ed2e20c… → 5afdaf52… → 01cca030…` requires field bounds produced by `c0c639f3…`. Digest leaf `b137446b…` refuses its named exclusive-output body. `9e616d92…` needs an exclusive status update. General mixed loan and move bodies remain unsupported in standalone UTF-8 authoring. |
 | 3. Control flow and destructuring | The pure `6f7374de…` closure exercises the tuple match and destructuring through `820eee7c…` and `8c5b6bfe… → bf5eb11b…`. The decimal framing loops preserve order and termination. | `0fbbeeab…`, `c9fc831d…` and `c1d64056…` still require packed readers. `eb670e00…` and `49990f8e…` need dynamic USize shifts. `55e78dd9…` needs its caller's varint width proof. The stopped `64e3911b… → 407de300…` and `71620684… → 8dc9f7c8…` paths remain open. |
-| 4. Linux syscall path | The separate scalar I64 and dependent-buffer checks retain their exact native pins and admissions. | The actual `217293a4… → 55968948…` launcher route calls `4716a498…`, `ec321dcc…`, `b128be45…` and `c3b81edf…` in stdlib I/O. The Linux trust decision is pending, so the independent projections leave the full unified Stage 2 open. |
+| 4. Linux syscall path | The separate scalar I64 and dependent-buffer checks retain their exact native pins and admissions. The owner approved the exact Linux x86-64 premises recorded in the [transfer review](draft/reports/implementation-073-075-linux-transfer-review.md). | The actual `217293a4… → 55968948…` launcher route calls `4716a498…`, `ec321dcc…`, `b128be45…` and `c3b81edf…` in stdlib I/O. The full unified Stage 2 still needs publication and execution of that selected I/O closure. |
 | 5. Aggregate and sum types | The exact decimal layout, ordinary owned Result cases and borrowed text bodies retain their original contracts. Standalone UTF-8 forwards the checked Text or the returned allocation. | The compiler packages have no shipped nested record witness. `b4199476…` reaches the `CStringResult` gate and historical hosted Rust ABI. Resource-bearing File results still need stdlib I/O admission. |
 
 U018 remains at 529 exact body matches, 132 open comparisons and 23
@@ -561,8 +561,8 @@ selects the writer at
 `4c54dcb67c1a3570d9e6ab35594ce17bebc3ad1375221f96d09d12a2054a1f0c`,
 with BodyHash
 `56a089347fc925cbd944fd09e5c321de7cc004a9e4f37ee38985eb8a44e6e124`.
-The complete `64e3911b…` caller, the normal launcher's
-`run_frame` provider and a cold unified Stage 2 still require admission.
+The normal launcher's `run_frame` provider and a cold unified Stage 2
+still require admission.
 
 The [cold compiler replay](draft/build/server/tests/bootstrap_current_cold_boundary_e2e.py)
 binds the historical `64e3911b…` projector, field reader, helper
@@ -613,11 +613,40 @@ flowchart TD
 
 This diagram follows the historical parser's successful routes and
 rejection gates. The replay provides bounded native evidence for those
-routes. A unified publication still needs typed correspondence for the
-field-bound invariants, tuple role split, shared windows, exclusive array
-and final vector construction through the repinned closure. The diagram
-was reviewed against the source and replay. Its GitHub rendering was
-not checked.
+routes. The diagram was reviewed against the source and replay. Its
+GitHub rendering was not checked.
+
+The [named unified form](draft/src/library/named_function_text/call_projector.rs)
+retains the original field scan, tuple patterns and frame construction.
+Its [canonical projection](draft/src/library/canonical_ast/call_projector.rs)
+expresses the tuple selection as ordered branches over the two recognized
+operator bytes. The three shared views and the exclusive array are
+admitted only when the complete projected body matches. The native path
+checks the exact bounded field reader, the helper and writer bodies,
+and the shared scanner and operator pins across both parsers. The two
+vector calls use the selected stdlib interfaces with their sequence
+contracts. The enclosing projector keeps its historical empty behavioral
+contract, so the verification report has no behavioral obligations for it.
+The structural checks and the dependency compatibility results cover the
+stated source fragment and providers.
+
+The [unified replay](draft/build/server/tests/unified_bootstrap_binary_e2e.py)
+authors the projector with the current pins and refuses changes to the
+table width, role mapping, shared windows, loan mode and provider pins.
+It publishes and restores the byte-vector stdlib component and compiler
+component from Git. The O0 and O3 File/SQLite builds use the same
+independent fixture and exact expected bytes as the historical replay.
+Every build emits the expected bytes for all 72 valid frames and
+returns an empty vector for all 1,586 invalid frames. The component
+VersionHash is `1273ec7a9d9e8d4df3b4438a42afbd9c32bd98e1e7d26b0af9b6c23e751d4156`.
+It selects projector implementation
+`463cd47a290b3f657aa697aee265e5895444e0c08e374afdc8bf074c36e9843f` with BodyHash
+`6d07c18378103721e6e3f385b3ce8fa3a2184549e3a07f0d9a6a631dcf07dee9`
+and stdlib VersionHash
+`250f29316b2519e300fb9b320f58e07f8a999fba4f9766d732bce6e321825549`.
+Stage 0 also replays the portable helper publication. The independent
+historical AST comparison, the unified launcher's call to this
+component and the executable Stage 2 bootstrap remain open.
 
 The clean Git [launcher replay](draft/build/server/tests/bootstrap_project_subcommands_e2e.py)
 uses the shipped hosted entry `217293a4…` and its selected bindings.
@@ -641,7 +670,7 @@ contracts, named text and semantic hashes are unchanged.
 
 | Route | Remaining edge and reason |
 | --- | --- |
-| `project-call` | `217293a4… → 64e3911b… → 407de300…`. The repinned operand writer is published. The outer projector still needs typed admission of its field table, selected windows, local loan and frame construction. |
+| `project-call` | `217293a4… → 64e3911b… → 407de300…`. The repinned projector and writer replay as a Linux x86-64 native component. The unified launcher still needs to select the exact scoped projector alongside its own I/O providers. |
 | Framing catalog | `22859e6a… → 4ed2e20c… → 39f16c96…` reaches the admitted read-only component. The same catalog body reaches `9e616d92…` for the separate status update with exclusive output and also uses file operations. The exact framing closure does not supply a provider for `project-call`. |
 | Unified Stage 2 | The no-argument launcher resolves `55968948…` (`run_frame`), whose exact `stdlib.io` closure still requires an admissible active stdlib VersionHash. The Linux fact review and previously stopped validator remain separate open criteria. The two hosted subcommands and the unified projector establish their respective routes through execution. |
 

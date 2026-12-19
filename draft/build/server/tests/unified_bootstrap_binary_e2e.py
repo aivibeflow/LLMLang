@@ -1,4 +1,4 @@
-"""Publish the compiler's project-call helpers and bounded operand writer."""
+"""Publish the compiler's scalar call projector and its bounded providers."""
 
 import argparse
 import json
@@ -6,6 +6,7 @@ from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 
+from bootstrap_current_cold_boundary_e2e import call_projection_cases
 from bootstrap_decimal_reference import binding, integer, local as let, return_value
 from bootstrap_length_reference import fingerprint
 from mcp_e2e import local
@@ -14,8 +15,11 @@ from unified_bootstrap_token_e2e import ORIGINAL, PLAIN, QUOTED, QUOTED_SIGNATUR
 from unified_cycle_e2e import publish, verify
 from unified_duplicates_e2e import create, session
 from unified_size_spelling_e2e import apply, digest, public_function
-from unified_stdlib_byte_sequence_e2e import clean_git_package
-from unified_stdlib_vector_e2e import run_native_witness
+from unified_stdlib_byte_sequence_e2e import clean_git_package, fixture, operations as vector_operations
+from unified_stdlib_vector_e2e import (
+    CLONE, CLONE_RULE, CONTRACT, FIELD, ORIGINAL as EXTEND, TRAP_SIGNATURE,
+    clone_operations, run_native_witness,
+)
 
 PACKAGE = "bootstrap_rust_compiller"
 OPERATOR = "8b99b6dbe6fb0ccaaf7d5271ec30c056cb8a42b4eb4ac134fec212b1266a94e4"
@@ -25,6 +29,7 @@ BINARY_SIGNATURE = "(input: ByteSlice) -> U8"
 CALLER = "407de3000b6f5a0a1e18bc79a6453c7e61b51da63f3b01ddefb746bebfcc6690"
 PROJECT_CALL = "64e3911b7d6c8311a51622eae824ff5afd55ba5dd795e55428dd510db9013bd0"
 CALLER_SIGNATURE = '(input: ByteSlice, implementation: ByteSlice, contract: ByteSlice, result: "&mut [U8]") -> Bool'
+PROJECTOR_SIGNATURE = "(input: ByteSlice) -> ByteVec"
 SLICE = "Sequence<U8>"
 TARGET = {"target": "linux-x86_64", "package_name": PACKAGE}
 
@@ -141,9 +146,60 @@ fn main() {{
         subprocess.run([link_kernel(directory, rust, level=level)], check=True, timeout=15)
 
 
+def vector_providers(client):
+    builtin = publish(client, apply(client, create(client, "builtin"), "projector-trap", [
+        PLAIN, *public_function("builtin", "trap", TRAP_SIGNATURE, "{ builtin__trap() }"),
+    ]))
+    _, extend_signature, extend = fixture("extend_from_slice", EXTEND)
+    _, clone_signature, clone = fixture("to_vec", CLONE)
+    workspace = apply(client, create(client, "stdlib"), "projector-trap-requirement", [
+        {"op": "put_import", "library": "builtin", "type": "native_package", "version": builtin["version_hash"]},
+        PLAIN,
+        {"op": "put_interface", "id": "trap", "name": "builtin.trap", "signature": TRAP_SIGNATURE,
+         "public_contract": local("plain")},
+    ])
+    stdlib = publish(client, apply(client, workspace, "projector-vectors", [
+        *vector_operations("extend_from_slice", extend_signature, extend, CONTRACT),
+        *clone_operations(clone_signature, clone),
+    ]))
+    return builtin, stdlib, [
+        {"op": "put_import", "library": "stdlib", "type": "native_package", "version": stdlib["version_hash"]},
+        *({"op": "put_contract", "id": name, "rules": [{"kind": "ensures", "predicate": rule}]}
+          for name, rule in (("to_vec", CLONE_RULE), ("extend_from_slice", CONTRACT))),
+        *({"op": "put_interface", "id": name + "_required", "name": f"stdlib.{name}",
+           "signature": prototype, "public_contract": local(name)}
+          for name, prototype in (("to_vec", clone_signature), ("extend_from_slice", extend_signature))),
+    ]
+
+
+def projector_witness(work, built, level, backend, cases):
+    symbol = built["exports"][f"{PACKAGE}.project_call"]
+    program = f"""
+fn main() {{
+    let mut cases = include_bytes!({json.dumps(str(cases))}).as_slice();
+    let get = |bytes: &mut &[u8]| {{
+        let len = u32::from_le_bytes(bytes[..4].try_into().unwrap()) as usize;
+        let (field, rest) = bytes[4..].split_at(len);
+        *bytes = rest;
+        field.to_vec()
+    }};
+    while !cases.is_empty() {{
+        let input = get(&mut cases);
+        let expected = get(&mut cases);
+        assert_eq!(llmlang_native::{symbol}(&input).unwrap(), expected);
+    }}
+}}
+"""
+    run_native_witness(work, built, level, "projector-" + backend, program)
+
+
 def exercise(server, work, stage0=None):
     def operations(name, signature, body):
-        return [PLAIN, *public_function(PACKAGE, name, signature, body)]
+        function = public_function(PACKAGE, name, signature, body)
+        if name == "project_call":
+            for op in (function[0], function[2]):
+                op.update(arch="x86_64", os="linux")
+        return [PLAIN, *function]
 
     def refuse(client, workspace, name, label, signature, body):
         result = apply(client, workspace, label, operations(name, signature, body), succeeds=False)
@@ -272,14 +328,66 @@ def exercise(server, work, stage0=None):
         assert (trivia["identities"]["operator"], trivia["identities"]["binary"]) == (op_pin, binary_pin)
         assert publish(client, trivia)["version_hash"] == publication["version_hash"]
         assert dump.read_bytes() == initial_bytes
+        helper_checkout = clean_git_package(work / "helpers", publication)
+        builtin, stdlib, requirements = vector_providers(client)
+        workspace = client.call("open_workspace", {"package_name": PACKAGE})
+        field = historical_row(FIELD)["canonicalBody"].replace("Usize", "USize")
+        providers = apply(client, workspace, "field-reader-and-vectors", [
+            *requirements,
+            *operations("field_end", "(input: ByteSlice, start: USize) -> USize", field),
+        ])
+        field_pin = providers["identities"]["field_end"]
+        source = projector.replace("Usize", "USize")
+        for old, active in ((FIELD, field_pin), (BINARY, binary_pin), (CALLER, caller_pin)):
+            source = source.replace(old, active)
+        for label, changed in (
+            ("old-field-reader", source.replace(field_pin, FIELD)),
+            ("old-writer", source.replace(caller_pin, CALLER)),
+            ("helper-as-writer", source.replace(caller_pin, binary_pin)),
+            ("short-table", source.replace("USize; 14", "USize; 13")),
+            ("changed-roles", source.replace("(6, 0, op)", "(0, 6, op)")),
+            ("changed-window", source.replace("starts[helper + 2]", "starts[helper + 3]")),
+            ("shared-output", source.replace("&mut operands[..]", "&operands[..]")),
+        ):
+            assert changed != source
+            refuse(client, providers, "project_call", label, PROJECTOR_SIGNATURE, changed)
+        staged = apply(client, providers, "stock-projector", operations("project_call", PROJECTOR_SIGNATURE, source))
+        proof = verify(client, staged)
+        projector_pin = staged["identities"]["project_call"]
+        report = proof["report"]["report"]
+        assert report["status"] == "NO_OBLIGATIONS" and projector_pin in report["no_behavioral_obligations"], report
+        vector_checks = [check for check in proof["dependency_upgrade"]["checks"]
+                         if check["caller_impl_hash"] == projector_pin]
+        assert {check["qualified_interface"] for check in vector_checks} == {
+            "stdlib.to_vec", "stdlib.extend_from_slice",
+        }
+        assert all(check["status"] == "VERIFIED" for check in vector_checks), vector_checks
+        publication = publish(client, staged)
+        tables = read(client)
+        projector_row = tables["functions"][projector_pin]
+        assert projector_row["canonicalTextVersion"] == 1
+        assert projector_row["bodyHash"] == digest("llmlang-semantic-ast/v1", projector_row["semanticBody"])
+        assert [(row["qualified_interface"], row["package_slot"]) for row in projector_row["packageReferences"]] == [
+            ("stdlib.to_vec", "stdlib"), ("stdlib.extend_from_slice", "stdlib"),
+        ]
+        edges = {edge["calleeImplHash"] for edge in tables["verification_obligations"].values()
+                 if edge["kind"] == "call_compatibility" and edge["callerImplHash"] == projector_pin}
+        assert {field_pin, binary_pin, caller_pin} <= edges, edges
+        builtin_checkout = clean_git_package(work / "builtin", builtin)
+        stdlib_checkout = clean_git_package(work / "stdlib", stdlib)
         checkout = clean_git_package(work / "git", publication)
         receipts = {level: client.call("build_package", {**TARGET, "optimize": bool(level)})["build_inputs"]
                     for level in (0, 3)}
 
     stage0_exports = None
+    cases = work / "projector-cases.bin"
+    cases.write_bytes(b"".join(len(field).to_bytes(4, "little") + field
+                              for _, data, expected in call_projection_cases() for field in (data, expected)))
     for backend in ("file", "sqlite"):
         with session(server, work / backend, backend) as client:
             assert client.call("inspect_spg", {})["packages"] == []
+            client.call("import_package", {"path": str(builtin_checkout)})
+            client.call("import_package", {"path": str(stdlib_checkout)})
             loaded = client.call("import_package", {"path": str(checkout)})
             assert loaded["version_hash"] == publication["version_hash"]
             assert read(client)["functions"] == tables["functions"]
@@ -298,16 +406,18 @@ def exercise(server, work, stage0=None):
                                     "expected_build_inputs": receipt})
                 assert built["build_inputs"] == receipt
                 witness(work, built, level, backend)
+                projector_witness(work, built, level, backend, cases)
                 stage0_exports = built["exports"]
     if stage0 is not None:
-        seed = subprocess.check_output([stage0, checkout], timeout=60)
+        seed = subprocess.check_output([stage0, helper_checkout], timeout=60)
         seed_build = {"exports": stage0_exports}
         for level in (0, 3):
             witness(work, seed_build, level, "seed", seed=seed)
         print("Cold Stage 0 Rust seed replay passed at O0/O3.")
     print(f"Operator: {op_pin} / {expected[0]}; consumer: {binary_pin} / {expected[1]}")
     print(f"Call operands: {caller_pin} / {caller_row['bodyHash']}")
-    print(f"Cold compiler helper publication {publication['version_hash']} verified on File/SQLite O0/O3.")
+    print(f"Project call: {projector_pin} / {projector_row['bodyHash']}")
+    print(f"Cold call projector publication {publication['version_hash']} verified on File/SQLite O0/O3.")
 
 
 if __name__ == "__main__":

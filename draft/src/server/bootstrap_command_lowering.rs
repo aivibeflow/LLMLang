@@ -144,6 +144,71 @@ pub(super) fn lower_json(
     )
 }
 
+/// Require the exact field reader, scalar helper recognizer and three-byte writer.
+pub(super) fn resolve_call_projector(
+    package: &Package,
+    provided: &str,
+    [field, helper, writer]: [DirectCall; 3],
+) -> Result<[ResolvedCall; 3]> {
+    fn checked<'a>(package: &'a Package, provided: &str, reference: &DirectCall) -> Result<&'a serde_json::Value> {
+        let row = package.tables["functions"]
+            .get(&reference.impl_hash)
+            .filter(|row| row["provided_contract_hash"] == provided && reference.required_contract_hash == provided)
+            .ok_or_else(|| validation("missing exact call-projector provider or contract"))?;
+        native::check_direct_target(row)?;
+        Ok(row)
+    }
+
+    unified_source::check_prefix_rewrite_contract(package, provided)?;
+    let field_row = checked(package, provided, &field)?;
+    let field_signature = package.function_signature(field_row).map_err(validation)?;
+    if !guarded_byte_read::is_field_end(&field_signature.typed) {
+        return Err(validation("call projector requires the bounded little-endian field reader"));
+    }
+    guarded_byte_read::checked_lowering(
+        package, provided, &field_signature.typed, &unified_source::decode_row(package, field_row)?.body,
+    )?;
+
+    let helper_row = checked(package, provided, &helper)?;
+    let signature = package.function_signature(helper_row).map_err(validation)?;
+    if llmlang_spg::function_signature_text(&signature.typed).map_err(validation)? != "(input: ByteSlice) -> U8" {
+        return Err(validation("call projector requires the shared scalar helper recognizer"));
+    }
+    let [scan, operator] = super::token_guard::checked_binary(package, helper_row)?
+        .ok_or_else(|| validation("call projector requires a checked helper recognizer"))?
+        .references().collect::<Vec<_>>().try_into()
+        .map_err(|_| validation("call-projector helper requires scanner and operator providers"))?;
+    let writer_row = checked(package, provided, &writer)?;
+    let [writer_scan, _, writer_operator] = super::token_guard::checked_call_operands(package, writer_row)?
+        .ok_or_else(|| validation("call projector requires the checked three-byte operand writer"))?;
+    if (writer_scan, writer_operator) != (scan, operator) {
+        return Err(validation("call-projector parsers require the same exact scanner and operator"));
+    }
+
+    Ok([field, helper, writer].map(|reference| ResolvedCall {
+        callee_impl_hash: reference.impl_hash,
+        required_contract_hash: reference.required_contract_hash,
+        binding: None,
+    }))
+}
+
+/// Emit the complete checked source using the selected byte-vector and local providers.
+pub(super) fn lower_call_projector(
+    text: &str,
+    [field, helper, writer]: &[ResolvedCall; 3],
+    [clone, append]: &[ResolvedCall; 2],
+) -> Result<syn::Block> {
+    let direct = [(field, true), (helper, false), (writer, false)].into_iter()
+        .map(|(call, field)| (call.callee_impl_hash.clone(), (native::source_symbol(&call.callee_impl_hash), field)))
+        .collect();
+    lower(text, RewriteLowering {
+        clone: native::source_symbol(&clone.callee_impl_hash),
+        append: Some(native::source_symbol(&append.callee_impl_hash)),
+        push: None,
+        direct,
+    })
+}
+
 fn lower(text: &str, mut lower: RewriteLowering) -> Result<syn::Block> {
     let mut body: syn::Block = syn::parse_str(text).map_err(validation)?;
     lower.visit_block_mut(&mut body);
@@ -165,6 +230,8 @@ impl VisitMut for RewriteLowering {
     fn visit_type_path_mut(&mut self, ty: &mut TypePath) {
         if ty.qself.is_none() && ty.path.is_ident("USize") {
             *ty = parse_quote!(usize);
+        } else if ty.qself.is_none() && ty.path.is_ident("U8") {
+            *ty = parse_quote!(u8);
         } else {
             visit_mut::visit_type_path_mut(self, ty);
         }

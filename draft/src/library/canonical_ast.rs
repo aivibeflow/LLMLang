@@ -21,6 +21,7 @@ pub mod framing_decimal;
 pub mod framing_utf8;
 pub mod command_rewrite;
 pub mod command_dispatch;
+pub(crate) mod call_projector;
 mod command_dispatch_rows;
 pub(crate) mod link_join;
 pub(crate) mod link_validator;
@@ -2705,6 +2706,7 @@ struct BindingIds {
     checked_authenticated_rewrite: bool,
     checked_link_join: bool,
     checked_link_validator: bool,
+    checked_call_projector: bool,
 }
 
 impl BindingIds {
@@ -4211,7 +4213,7 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
                         }),
                     Expression::ArrayLiteral { length: 5, elements }
                         if reference.qualified_interface == "stdlib.extend_from_slice"
-                            && elements.iter().all(|element| match element {
+                            && (next.checked_call_projector || elements.iter().all(|element| match element {
                                 Expression::Integer { ty: ScalarType::U8, .. } => true,
                                 Expression::Index { base, index } => {
                                     matches!(base.as_ref(), Expression::Binding { id }
@@ -4221,7 +4223,7 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
                                         } if matches!(value.as_str(), "0" | "1" | "2" | "3"))
                                 }
                                 _ => false,
-                            }) =>
+                            })) =>
                     {
                         expr_type(arg, active, next)?;
                         Ok(BodyType::Sequence {
@@ -7587,6 +7589,7 @@ impl ScalarBody {
             checked_authenticated_rewrite,
             checked_link_join: link_join::checked_body(self),
             checked_link_validator: link_validator::checked_body(self),
+            checked_call_projector: call_projector::checked_body(self),
             ..BindingIds::default()
         };
         let mut active = BTreeMap::new();

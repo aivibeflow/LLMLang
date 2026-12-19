@@ -26,6 +26,7 @@ pub(super) enum Emitter {
     CommandDispatch { text: String, direct: Vec<ResolvedCall> },
     Concat(Vec<VectorConcatInput>),
     RowProjector(Vec<ResolvedCall>),
+    CallProjector { text: String, direct: [ResolvedCall; 3] },
     LinkJoin {
         join: LinkJoin,
         direct: [ResolvedCall; 2],
@@ -43,6 +44,7 @@ impl Emitter {
             | Self::LinkJoin { direct, .. }
             | Self::LinkValidator { direct, .. } | Self::GuardDispatch(direct) => direct,
             Self::FramingJson { direct, .. } => direct,
+            Self::CallProjector { direct, .. } => direct,
             Self::Rewrite(_) | Self::AuthenticatedRewrite(_) | Self::Concat(_) | Self::GuardRewrite(_) | Self::FramingDecimal | Self::CommandRewrite(_) => &[],
             Self::RowProjector(direct) | Self::CommandDispatch { direct, .. } => direct,
         }
@@ -123,6 +125,15 @@ pub(super) fn check(
     if text.is_framing_decimal() {
         super::unified_source::check_prefix_rewrite_contract(package, provided)?;
         return Ok(Calls { emitter: Emitter::FramingDecimal, vectors });
+    }
+    if let Some(direct) = text.call_projector_calls().map_err(validation)? {
+        return Ok(Calls {
+            emitter: Emitter::CallProjector {
+                text: text.text.clone(),
+                direct: super::bootstrap_command_lowering::resolve_call_projector(package, provided, direct)?,
+            },
+            vectors,
+        });
     }
     if let Some(rewrite) = text.guard_rewrite().map_err(validation)? {
         super::unified_source::check_prefix_rewrite_contract(package, provided)?;
@@ -269,6 +280,9 @@ pub(super) fn lower(
         .map_err(|_| validation("bootstrap emitter requires two selected vector calls"))?;
     if let Emitter::CommandRewrite(text) = emitter {
         return super::bootstrap_command_lowering::lower_rewrite(text, vectors);
+    }
+    if let Emitter::CallProjector { text, direct } = emitter {
+        return super::bootstrap_command_lowering::lower_call_projector(text, direct, vectors);
     }
     if matches!(emitter, Emitter::FramingDecimal) {
         let [clone, push] = vectors.each_ref().map(|call| native::source_symbol(&call.callee_impl_hash));

@@ -114,12 +114,16 @@ impl DirectCallSignature {
                 if [a, b, c, d, e].into_iter().all(shared_bytes) && byte_vector(&result)
                 => vec![Shared, Shared, Shared, Shared, Shared, Value],
             [input] if shared_bytes(input) && (byte_vector(&result) || result == BodyType::boolean()
-                || matches!(result, BodyType::Scalar(ScalarType::U64 | ScalarType::Usize))) => vec![Shared],
+                || matches!(result, BodyType::Scalar(ScalarType::U8 | ScalarType::U64 | ScalarType::Usize))) => vec![Shared],
             [BodyType::Scalar(ScalarType::U64), BodyType::Scalar(ScalarType::Bool), prefix]
                 if shared_bytes(prefix) && byte_vector(&result) => vec![Value, Value, Shared],
             [input, BodyType::Sequence { element, role: BorrowRole::Exclusive }]
                 if shared_bytes(input) && **element == BodyType::Scalar(ScalarType::U8)
                     && result == BodyType::boolean() => vec![Shared, Exclusive],
+            [source, implementation, contract, BodyType::Sequence { element, role: BorrowRole::Exclusive }]
+                if [source, implementation, contract].into_iter().all(shared_bytes)
+                    && **element == BodyType::Scalar(ScalarType::U8)
+                    && result == BodyType::boolean() => vec![Shared, Shared, Shared, Exclusive],
             [a, b]
                 if shared_bytes(a)
                     && shared_bytes(b)
@@ -184,6 +188,36 @@ impl DirectCallSignature {
         };
         if *self != Self::borrowed(parameters.clone(), result.clone())? || parameters.len() != arguments.len() {
             return Err(invalid("invalid direct argument roles or arity"));
+        }
+        let call_projector_loan = matches!(argument_roles.as_slice(), [
+            ArgumentRole::Shared, ArgumentRole::Shared, ArgumentRole::Shared, ArgumentRole::Exclusive
+        ]);
+        let call_projector_recognizer = parameters.len() == 1 && *result == BodyType::Scalar(ScalarType::U8);
+        if call_projector_loan || call_projector_recognizer {
+            if !ids.checked_call_projector || reference.required_contract_hash != BOOTSTRAP_LENGTH_CONTRACT {
+                return Err(invalid("these byte views require the checked call projector and its exact contract"));
+            }
+            let shared_arguments = if call_projector_loan { &arguments[..3] } else { arguments };
+            for argument in shared_arguments {
+                if !matches!(argument, Expression::RangeSlice { base, end: Some(_), .. }
+                    if matches!(base.as_ref(), Expression::Binding { id: 0 }))
+                    || !shared_bytes(&super::expr_type(argument, active, ids)?)
+                {
+                    return Err(invalid("call projector requires bounded shared windows of its input"));
+                }
+            }
+            if call_projector_loan {
+                let Expression::Binding { id } = arguments[3] else {
+                    return Err(invalid("call projector requires its complete exclusive array"));
+                };
+                if !matches!(active.get(&id),
+                    Some(BodyType::Array { length: 3, element }) if **element == BodyType::Scalar(ScalarType::U8))
+                {
+                    return Err(invalid("call projector requires its initialized three-byte array"));
+                }
+                ids.exclusive_guard_arrays.insert(id);
+            }
+            return Ok(result.clone());
         }
         if parameters.len() == 1 && *result == BodyType::Scalar(ScalarType::Usize) {
             if reference.impl_hash != BOOTSTRAP_QUOTED_LENGTH
