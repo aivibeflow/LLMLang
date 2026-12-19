@@ -42,6 +42,7 @@ This direction groups related research studies without changing their RT identif
 - [T40, T41 and T43 order and trace audit](RT-00/RT-00-ORDER-AND-TRACE-CLAIM-AUDIT.md) checks 24 pinned Git blobs, durable milestones and independently predicted observation streams.
 - [Public verification claim audit](RT-00/RT-00-FORMAL-PUBLIC-CLAIMS.md) reconciles eleven T44–T55 studies against 111 pinned Git blobs.
 - [Archived producer path resolution](RT-00/RT-00-RECEIPT-PRODUCER-PATHS.md) reconstructs eleven complete digest maps and resolves 61 prior content-only candidates.
+- [Extended archived producer maps](RT-00/RT-00-RECEIPT-PRODUCER-MAPS.md) check 49 complete digest maps and establish 86 further source roles.
 - [Archived receipt source resolution](RT-00/RT-00-RECEIPT-ALL-FILE-TYPES.md) reviews 376 flagged inputs across every tracked file type.
 - [Shared wording and evidence roles](RT-00/RT-00-TEXT-OVERLAP.md) compares 997,578 document pairs, reviews all ten flagged relationships and replays two exact companion prototype suites.
 - [Technical pass over the 24-document queue](RT-00/RT-00-DOCUMENT-QUEUE-REVIEW.md)

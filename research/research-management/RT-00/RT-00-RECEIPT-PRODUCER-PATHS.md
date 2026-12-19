@@ -43,3 +43,5 @@ done
 ```
 
 Both hash seeds produced byte-identical receipts. The diagram was inspected against the checker. Hosted rendering and rerunning the source experiments were outside this audit.
+
+The [extended producer map audit](RT-00-RECEIPT-PRODUCER-MAPS.md) resolves a disjoint cohort of 86 of the 128 roles that remained open after this checkpoint.

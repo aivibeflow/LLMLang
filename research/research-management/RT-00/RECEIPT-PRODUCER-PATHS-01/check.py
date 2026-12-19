@@ -94,6 +94,8 @@ class Source:
 
     def assignment(self, name):
         """Locate the unambiguous archived assignment for a reviewed source value."""
+        if name == "FIXTURE" and self.study in ("GENERATED-CPP-INTEGERS-01", "GENERATED-JAVA-INTEGERS-01"):
+            return self.shared_integer_fixture()
         target_line = ASSIGNMENTS.get(self.study, {}).get(name)
         assignment, = [
             node for node in ast.walk(self.module) if isinstance(node, ast.Assign)
@@ -102,6 +104,18 @@ class Source:
         ]
         self.record(assignment)
         return self.evaluate(assignment.value)
+
+    def shared_integer_fixture(self):
+        """Follow the exact adjacent Rust runner import used in the Java and C++ fixtures."""
+        imported, = [node for node in self.module.body if isinstance(node, ast.ImportFrom) and node.module == "run"]
+        assert imported.level == 0
+        assert any(item.name == "FIXTURE" and item.asname is None for item in imported.names)
+        selector = self.module.body[self.module.body.index(imported) - 1]
+        assert ast.unparse(selector) == "sys.path.insert(0, str(HERE.parent / 'GENERATED-RUST-INTEGERS-01'))"
+        self.record(selector)
+        self.record(imported)
+        directory = self.evaluate(selector.value.args[1])
+        return Source(self.tree, PurePosixPath(directory) / "run.py", self.visited).assignment("FIXTURE")
 
     def imported(self, module, member):
         """Resolve a named import to its pinned module and follow only its path attribute."""
@@ -146,10 +160,14 @@ class Source:
                 return "".join(map(str, (self.evaluate(value, local) for value in values)))
             case ast.FormattedValue(value=value, conversion=-1, format_spec=None):
                 return self.evaluate(value, local)
-            case ast.GeneratorExp(elt=element, generators=[generator]):
+            case ast.GeneratorExp(elt=element, generators=[generator]) | ast.ListComp(elt=element, generators=[generator]):
                 assert not generator.ifs and not generator.is_async
                 return tuple(self.evaluate(element, local | {generator.target.id: item})
                              for item in self.evaluate(generator.iter, local))
+            case ast.IfExp(test=ast.Compare(left=left, ops=[ast.NotEq()], comparators=[right]),
+                           body=body, orelse=other):
+                branch = body if self.evaluate(left, local) != self.evaluate(right, local) else other
+                return self.evaluate(branch, local)
             case ast.Call(func=ast.Name(id=name), args=[argument], keywords=[]) if name in ("Path", "str", "sorted"):
                 converter = {"Path": PurePosixPath, "str": str, "sorted": sorted}[name]
                 return converter(self.evaluate(argument, local))
@@ -162,10 +180,69 @@ class Source:
                 if method == "glob":
                     pattern, = arguments
                     return tuple(path for path in paths_in(self.tree, receiver) if path.match(pattern))
-                assert method in ("relative_to", "as_posix", "items"), method
+                assert method in ("relative_to", "as_posix", "items", "with_name"), method
                 return getattr(receiver, method)(*arguments)
             case _:
                 raise AssertionError(ast.dump(expression))
+
+    def digest_path(self, expression):
+        """Read the file selector from an explicitly supported SHA-256 expression."""
+        match expression:
+            case ast.Call(func=ast.Attribute(value=ast.Call(func=hasher, args=[raw], keywords=[]),
+                                             attr="hexdigest"), args=[], keywords=[]):
+                assert ast.unparse(hasher) in ("sha256", "hashlib.sha256")
+            case ast.Call(func=ast.Attribute(value=ast.Call(func=ast.Name(id="digest"), args=[raw], keywords=[]),
+                                             attr="hex"), args=[], keywords=[]):
+                self.digest_helper("digest", "bytes")
+            case ast.Call(func=ast.Name(id=helper), args=[argument], keywords=[]):
+                assert helper in ("digest", "file_hash", "hash_bytes", "pin", "sha", "file_digest")
+                if isinstance(argument, ast.Call) and isinstance(argument.func, ast.Attribute) and argument.func.attr == "read_bytes":
+                    self.digest_helper(helper, "hexdigest")
+                    raw = argument
+                else:
+                    self.digest_helper(helper, "path")
+                    return argument
+            case _:
+                raise AssertionError(ast.unparse(expression))
+        assert isinstance(raw, ast.Call) and isinstance(raw.func, ast.Attribute)
+        assert raw.func.attr == "read_bytes" and not raw.args and not raw.keywords
+        return raw.func.value
+
+    def digest_helper(self, name, kind):
+        """Verify the selected local helper directly hashes file bytes and record its declaration."""
+        helper, = [node for node in self.module.body if isinstance(node, ast.FunctionDef) and node.name == name]
+        self.record(helper)
+        arg, = helper.args.args
+        plain = arg.arg
+        expected = {
+            "bytes": {f"sha256({plain}).digest()"},
+            "hexdigest": {f"sha256({plain}).hexdigest()"},
+            "path": {f"sha256({plain}.read_bytes()).hexdigest()", f"sha256(Path({plain}).read_bytes()).hexdigest()"},
+        }
+        ret, = [node for node in ast.walk(helper) if isinstance(node, ast.Return)]
+        assert ast.unparse(ret.value) in expected[kind], ast.unparse(ret.value)
+
+    def selected_pairs(self, value):
+        """Read the complete supported dictionary or comprehension without running its producer."""
+        if isinstance(value, ast.Dict):
+            for key, item in zip(value.keys, value.values, strict=True):
+                if key is None:
+                    yield from self.selected_pairs(item)
+                else:
+                    yield self.evaluate(key), self.evaluate(self.digest_path(item))
+            return
+        assert isinstance(value, ast.DictComp)
+        generator, = value.generators
+        assert not generator.ifs and not generator.is_async
+        names = [generator.target.id] if isinstance(generator.target, ast.Name) else [item.id for item in generator.target.elts]
+        path = self.digest_path(value.value)
+        selected = self.evaluate(generator.iter)
+        if len(names) == 1:
+            selected = [item for group in selected for item in ((group,) if isinstance(group, (PurePosixPath, str)) else group)]
+        for row in selected:
+            values = (row,) if len(names) == 1 else row
+            local = dict(zip(names, values, strict=True))
+            yield self.evaluate(value.key, local), self.evaluate(path, local)
 
     def manifest(self, field):
         """Locate the returned digest map and reconstruct labels from its path selector."""
@@ -173,10 +250,16 @@ class Source:
             (node, value) for node in ast.walk(self.module) if isinstance(node, ast.Dict)
             for key, value in zip(node.keys, node.values, strict=True)
             if isinstance(key, ast.Constant) and key.value == field
+            and (self.study != "ROUTE-RESOURCE-GATE-01" or isinstance(value, ast.DictComp))
         ]
         node, value = source
         assert isinstance(node, ast.Dict)
         self.record(value)
+        if self.study == "GENERATED-CPP-INTEGERS-01" and isinstance(value, ast.Name):
+            assert value.id == "sources"
+            value, = [node.value for node in ast.walk(self.module) if isinstance(node, ast.Assign)
+                      and any(isinstance(target, ast.Name) and target.id == "sources" for target in node.targets)]
+            self.record(value)
         if isinstance(value, ast.Name):
             assert value.id == "PINS"
             pins = self.assignment(value.id)
@@ -186,51 +269,20 @@ class Source:
             assert "assert sha256(data).hexdigest() == PINS[name]" in self.text.splitlines()[reader.lineno + 1]
             return {name: (self.filename.parent.parent / name / "evidence.json", expected)
                     for name, expected in pins.items()}
-        assert isinstance(value, ast.DictComp)
-        generator, = value.generators
-        assert not generator.ifs and not generator.is_async
-        if isinstance(generator.target, ast.Name):
-            names = [generator.target.id]
-        else:
-            names = [item.id for item in generator.target.elts]
-        checksum = ast.unparse(value.value)
-        member = names[-1]
-        form = {
-            f"digest({member})",
-            f"digest({member}.read_bytes())",
-            f"sha256({member}.read_bytes()).hexdigest()",
-        }
-        assert checksum in form, checksum
-        if checksum.startswith("digest("):
-            helper, = [node for node in self.module.body if isinstance(node, ast.FunctionDef) and node.name == "digest"]
-            self.record(helper)
-            arg, = helper.args.args
-            hashed = f"{arg.arg}.read_bytes()" if checksum == f"digest({member})" else arg.arg
-            returns = [ast.unparse(node.value) for node in ast.walk(helper) if isinstance(node, ast.Return)]
-            assert returns == [f"sha256({hashed}).hexdigest()"], returns
-
-        selected = self.evaluate(generator.iter)
-        # A starred path list is represented as a nested sequence by the static evaluator.
-        if len(names) == 1:
-            selected = [item for group in selected for item in ((group,) if isinstance(group, PurePosixPath) else group)]
         result = {}
-        for row in selected:
-            values = (row,) if len(names) == 1 else row
-            local = dict(zip(names, values, strict=True))
-            label = self.evaluate(value.key, local)
-            path = local[member]
+        for label, path in self.selected_pairs(value):
             assert isinstance(path, PurePosixPath) and label not in result
             result[label] = path, None
         return result
 
 
-def record_cohorts(tree, rows):
+def record_cohorts(tree, rows, groups=GROUPS):
     """Check complete producer maps and retain exact declaration trails for prior ambiguities."""
     producers = {}
     recorded = {}
     for receipt in sorted({row["receipt"] for row in rows}):
         receipt = PurePosixPath(receipt)
-        filename, field = GROUPS[receipt.parent.name]
+        filename, field = groups[receipt.parent.name]
         visited = {}
         source = Source(tree, receipt.with_name(filename), visited)
         archived = json.loads(read(tree, receipt))[field]
