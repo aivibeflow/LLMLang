@@ -4620,10 +4620,14 @@ missing paths, exclusive creation, close-on-exec, truncation and the
 non-regular outcomes for a directory and a Unix-domain socket. Repeated
 directory rejections leave the process descriptor count unchanged.
 The socket exercises the fallback classification without returning a
-File. The same probe compares the mode word written by both metadata
-calls with the Rust standard library's metadata result. Guard words
-bracket the 18-word buffer. The observed ENOENT and EBADF cases leave it
-unchanged. These host observations establish a baseline for the migration.
+File. The probe compiles assertions against the installed Linux x86-64
+LP64 UAPI headers for syscall numbers 4 and 5 and for `struct stat`:
+144 bytes, alignment of 8 bytes, and a 32-bit `st_mode` at byte 24.
+The same probe compares the mode written by both metadata calls with
+the Rust standard library's metadata result. Guard words bracket the
+18-word buffer. The observed ENOENT and EBADF cases leave it unchanged.
+The header comparison and the host observations establish a baseline
+for the migration.
 The reviewed `openat` assumption does not cover the metadata writes or
 field layout of `stat` and `fstat`. Those calls need their own scoped
 evidence. The owned C-string dependency has the named comparison and

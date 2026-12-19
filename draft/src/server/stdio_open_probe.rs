@@ -7,7 +7,7 @@ use super::{
     validation, Result, Server,
 };
 use quote::{format_ident, quote, ToTokens};
-use std::{collections::BTreeMap, fs, os::unix::net::UnixListener, process::Command};
+use std::{collections::BTreeMap, fs, os::unix::net::UnixListener, path::Path, process::Command};
 use syn::{parse_quote, File, ItemFn};
 
 const OPEN: &str = "3ee9d60d9bc755e416bb90c2cb7aa370f359e599c55cef3a140342782e929449";
@@ -38,6 +38,41 @@ const SYSCALL_EDGES: [(&str, &str, u16, usize); 3] = [
         2,
     ),
 ];
+
+const STAT_WORDS: usize = 18;
+const STAT_MODE_WORD: usize = 3;
+
+/// Compare the archived metadata buffer with the installed x86-64 Linux UAPI.
+fn check_stat_layout(directory: &Path) -> Result<()> {
+    let source = directory.join("stat-layout.c");
+    fs::write(&source, r#"
+#include <asm/stat.h>
+#include <asm/unistd.h>
+#include <stddef.h>
+#include <stdint.h>
+
+#if !defined(__x86_64__) || !defined(__LP64__)
+#error "expected the Linux x86-64 LP64 ABI"
+#endif
+
+_Static_assert(__NR_stat == EXPECTED_STAT, "stat number");
+_Static_assert(__NR_fstat == EXPECTED_FSTAT, "fstat number");
+_Static_assert(sizeof(struct stat) == WORDS * sizeof(uint64_t), "stat buffer size");
+_Static_assert(_Alignof(struct stat) == _Alignof(uint64_t), "stat buffer alignment");
+_Static_assert(offsetof(struct stat, st_mode) == MODE_WORD * sizeof(uint64_t), "st_mode offset");
+_Static_assert(sizeof(((struct stat *)0)->st_mode) == sizeof(uint32_t), "st_mode width");
+"#)?;
+    let compiled = Command::new("cc")
+        .args(["-x", "c", "-std=c11", "-fsyntax-only"])
+        .arg(format!("-DEXPECTED_STAT={}", SYSCALL_EDGES[1].2))
+        .arg(format!("-DEXPECTED_FSTAT={}", SYSCALL_EDGES[2].2))
+        .arg(format!("-DWORDS={STAT_WORDS}"))
+        .arg(format!("-DMODE_WORD={STAT_MODE_WORD}"))
+        .arg(&source)
+        .output()?;
+    assert!(compiled.status.success(), "Linux stat UAPI: {}", String::from_utf8_lossy(&compiled.stderr));
+    Ok(())
+}
 
 /// Match the archived wrapper's raw number, complete ABI words and signed return channel.
 fn check_wrapper(
@@ -71,6 +106,7 @@ fn check_wrapper(
 #[test]
 fn archived_linux_open_preserves_path_errors_and_closes_rejected_owners() -> Result<()> {
     let state = super::tests::private_state_directory();
+    check_stat_layout(state.path())?;
     let mut server = Server::open(state.path())?;
     load_dependencies(&mut server)?;
     let owner = &server.state.snapshots[STDLIB];
@@ -151,25 +187,27 @@ fn archived_linux_open_preserves_path_errors_and_closes_rejected_owners() -> Res
 
         fn check_metadata_writes() {
             const CANARY: u64 = 0x5b5b5b5b5b5b5b5b;
-            let mut by_path = [CANARY; 20];
-            let mut by_descriptor = [CANARY; 20];
+            const WORDS: usize = #STAT_WORDS;
+            const MODE_WORD: usize = #STAT_MODE_WORD;
+            let mut by_path = [CANARY; WORDS + 2];
+            let mut by_descriptor = [CANARY; WORDS + 2];
             let file = fs::File::open("regular").unwrap();
             let expected_mode = file.metadata().unwrap().mode();
-            // Supply 18 aligned u64 words with one guard word on each side.
-            let path_buffer = by_path[1..19].as_mut_ptr() as usize;
-            let descriptor_buffer = by_descriptor[1..19].as_mut_ptr() as usize;
+            // Bracket the aligned metadata buffer with a guard word on each side.
+            let path_buffer = by_path[1..=WORDS].as_mut_ptr() as usize;
+            let descriptor_buffer = by_descriptor[1..=WORDS].as_mut_ptr() as usize;
             assert_eq!(unsafe { archived::#stat(c"regular".as_ptr() as usize, path_buffer) }, 0);
             assert_eq!(unsafe { archived::#fstat(file.as_raw_fd() as usize, descriptor_buffer) }, 0);
             for words in [by_path, by_descriptor] {
-                assert_eq!((words[0], words[19]), (CANARY, CANARY));
-                assert_eq!(words[4] as u32, expected_mode);
+                assert_eq!((words[0], words[WORDS + 1]), (CANARY, CANARY));
+                assert_eq!(words[1 + MODE_WORD] as u32, expected_mode);
             }
-            let mut rejected = [CANARY; 20];
-            let buffer = rejected[1..19].as_mut_ptr() as usize;
+            let mut rejected = [CANARY; WORDS + 2];
+            let buffer = rejected[1..=WORDS].as_mut_ptr() as usize;
             assert_eq!(unsafe { archived::#stat(c"missing".as_ptr() as usize, buffer) }, -2);
-            assert_eq!(rejected, [CANARY; 20]);
+            assert_eq!(rejected, [CANARY; WORDS + 2]);
             assert_eq!(unsafe { archived::#fstat(usize::MAX, buffer) }, -9);
-            assert_eq!(rejected, [CANARY; 20]);
+            assert_eq!(rejected, [CANARY; WORDS + 2]);
         }
 
         fn main() {
