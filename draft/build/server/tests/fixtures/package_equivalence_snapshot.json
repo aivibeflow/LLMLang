@@ -4035,10 +4035,11 @@
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "996681fda1222972861e3257637ddada4c9d9e60582775aecccf8c6bc38187f3",
       "impl_hash": "d410c6577582f3ae3d005fe518b1a0a328fb5c84887350d0f61c04b7b06026e3",
       "package": "examples/0001-hello-world",
-      "reason": "the proof fragment does not lower the stored body",
-      "status": "UNSUPPORTED_BY_OLD_FRONTEND"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "34db7f0b91e3b10eb4e039f2367eb21b23d9c6cbb5ab2792eeb59161e0ad3b52",

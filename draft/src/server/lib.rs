@@ -135,6 +135,8 @@ mod bootstrap_projector_equivalence;
 mod bootstrap_tokens;
 #[cfg(test)]
 mod balance_projection;
+#[cfg(test)]
+mod stdio_entry_projection;
 mod native_region;
 mod native_constant;
 mod native_resource;

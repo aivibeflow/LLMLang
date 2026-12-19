@@ -5517,6 +5517,8 @@ mod published_rows_tests {
                     .expect("published bootstrap token consumers"),
                 "packages/bootstrap_spg_framing" => crate::framing_projection::compare(&package)
                     .expect("published bootstrap validators"),
+                "examples/0001-hello-world" => crate::stdio_entry_projection::compare(&package)
+                    .expect("published hosted stdout entry under its archived Linux pins"),
                 "examples/0010-balance-transfer" => crate::balance_projection::compare(&package)
                     .expect("published scalar balance caller"),
                 _ => BTreeMap::new(),
