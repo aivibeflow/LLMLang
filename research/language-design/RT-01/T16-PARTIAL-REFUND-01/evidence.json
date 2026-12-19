@@ -1,0 +1,1188 @@
+{
+  "histories": {
+    "duplicate_credit": {
+      "first_divergence": 3,
+      "trace": [
+        {
+          "entitlement_holds": true,
+          "key": 1,
+          "payload": [
+            16,
+            1,
+            1
+          ],
+          "refund_state": [
+            1,
+            366
+          ],
+          "reply": [
+            1,
+            366
+          ],
+          "source_shipment": [
+            3,
+            1100,
+            "Base",
+            100
+          ],
+          "stock": [
+            1,
+            0,
+            3
+          ]
+        },
+        {
+          "entitlement_holds": true,
+          "key": 2,
+          "payload": [
+            16,
+            1,
+            1
+          ],
+          "refund_state": [
+            2,
+            733
+          ],
+          "reply": [
+            1,
+            367
+          ],
+          "source_shipment": [
+            3,
+            1100,
+            "Base",
+            100
+          ],
+          "stock": [
+            1,
+            0,
+            3
+          ]
+        },
+        {
+          "entitlement_holds": false,
+          "key": 1,
+          "payload": [
+            16,
+            1,
+            1
+          ],
+          "refund_state": [
+            3,
+            1099
+          ],
+          "reply": [
+            1,
+            366
+          ],
+          "source_shipment": [
+            3,
+            1100,
+            "Base",
+            100
+          ],
+          "stock": [
+            1,
+            0,
+            3
+          ]
+        }
+      ]
+    },
+    "none": {
+      "first_divergence": null,
+      "trace": [
+        {
+          "entitlement_holds": true,
+          "key": 1,
+          "payload": [
+            16,
+            1,
+            1
+          ],
+          "refund_state": [
+            1,
+            366
+          ],
+          "reply": [
+            1,
+            366
+          ],
+          "source_shipment": [
+            3,
+            1100,
+            "Base",
+            100
+          ],
+          "stock": [
+            1,
+            0,
+            3
+          ]
+        },
+        {
+          "entitlement_holds": true,
+          "key": 2,
+          "payload": [
+            16,
+            1,
+            1
+          ],
+          "refund_state": [
+            2,
+            733
+          ],
+          "reply": [
+            1,
+            367
+          ],
+          "source_shipment": [
+            3,
+            1100,
+            "Base",
+            100
+          ],
+          "stock": [
+            1,
+            0,
+            3
+          ]
+        },
+        {
+          "entitlement_holds": true,
+          "key": 1,
+          "payload": [
+            16,
+            1,
+            1
+          ],
+          "refund_state": [
+            2,
+            733
+          ],
+          "reply": [
+            1,
+            366
+          ],
+          "source_shipment": [
+            3,
+            1100,
+            "Base",
+            100
+          ],
+          "stock": [
+            1,
+            0,
+            3
+          ]
+        },
+        {
+          "entitlement_holds": true,
+          "key": 1,
+          "payload": [
+            16,
+            1,
+            2
+          ],
+          "refund_state": [
+            2,
+            733
+          ],
+          "reply": [
+            8,
+            0
+          ],
+          "source_shipment": [
+            3,
+            1100,
+            "Base",
+            100
+          ],
+          "stock": [
+            1,
+            0,
+            3
+          ]
+        },
+        {
+          "entitlement_holds": true,
+          "key": 3,
+          "payload": [
+            16,
+            1,
+            2
+          ],
+          "refund_state": [
+            2,
+            733
+          ],
+          "reply": [
+            4,
+            0
+          ],
+          "source_shipment": [
+            3,
+            1100,
+            "Base",
+            100
+          ],
+          "stock": [
+            1,
+            0,
+            3
+          ]
+        },
+        {
+          "entitlement_holds": true,
+          "key": 4,
+          "payload": [
+            16,
+            4,
+            1
+          ],
+          "refund_state": [
+            2,
+            733
+          ],
+          "reply": [
+            5,
+            0
+          ],
+          "source_shipment": [
+            3,
+            1100,
+            "Base",
+            100
+          ],
+          "stock": [
+            1,
+            0,
+            3
+          ]
+        },
+        {
+          "entitlement_holds": true,
+          "key": 5,
+          "payload": [
+            16,
+            2,
+            20
+          ],
+          "refund_state": [
+            2,
+            733
+          ],
+          "reply": [
+            6,
+            0
+          ],
+          "source_shipment": [
+            3,
+            1100,
+            "Base",
+            100
+          ],
+          "stock": [
+            1,
+            0,
+            3
+          ]
+        },
+        {
+          "entitlement_holds": true,
+          "key": 6,
+          "payload": [
+            16,
+            3,
+            20
+          ],
+          "refund_state": [
+            2,
+            733
+          ],
+          "reply": [
+            7,
+            0
+          ],
+          "source_shipment": [
+            3,
+            1100,
+            "Base",
+            100
+          ],
+          "stock": [
+            1,
+            0,
+            3
+          ]
+        },
+        {
+          "entitlement_holds": true,
+          "key": 7,
+          "payload": [
+            16,
+            1,
+            1
+          ],
+          "refund_state": [
+            3,
+            1100
+          ],
+          "reply": [
+            1,
+            367
+          ],
+          "source_shipment": [
+            3,
+            1100,
+            "Base",
+            100
+          ],
+          "stock": [
+            1,
+            0,
+            3
+          ]
+        },
+        {
+          "entitlement_holds": true,
+          "key": 3,
+          "payload": [
+            16,
+            1,
+            2
+          ],
+          "refund_state": [
+            3,
+            1100
+          ],
+          "reply": [
+            4,
+            0
+          ],
+          "source_shipment": [
+            3,
+            1100,
+            "Base",
+            100
+          ],
+          "stock": [
+            1,
+            0,
+            3
+          ]
+        }
+      ]
+    },
+    "reprice_remainder": {
+      "first_divergence": 1,
+      "trace": [
+        {
+          "entitlement_holds": false,
+          "key": 1,
+          "payload": [
+            16,
+            1,
+            1
+          ],
+          "refund_state": [
+            1,
+            300
+          ],
+          "reply": [
+            1,
+            300
+          ],
+          "source_shipment": [
+            3,
+            1100,
+            "Base",
+            100
+          ],
+          "stock": [
+            1,
+            0,
+            3
+          ]
+        }
+      ]
+    },
+    "zero": [
+      [
+        1,
+        [
+          1,
+          0
+        ],
+        1
+      ],
+      [
+        1,
+        [
+          1,
+          0
+        ],
+        1
+      ],
+      [
+        2,
+        [
+          1,
+          0
+        ],
+        2
+      ],
+      [
+        3,
+        [
+          1,
+          0
+        ],
+        3
+      ],
+      [
+        4,
+        [
+          4,
+          0
+        ],
+        3
+      ]
+    ]
+  },
+  "outcomes": {
+    "per_call_rounding": {
+      "first": {
+        "expected": [
+          0,
+          1
+        ],
+        "observed": [
+          0,
+          0
+        ],
+        "paid": 1,
+        "partition": [
+          1,
+          1
+        ],
+        "units": 2
+      },
+      "ground": [
+        {
+          "args": [
+            0,
+            1,
+            0,
+            0,
+            1
+          ],
+          "native": 0,
+          "native_result": "verified",
+          "oracle": 0,
+          "oracle_result": "verified"
+        },
+        {
+          "args": [
+            0,
+            1,
+            1,
+            0,
+            1
+          ],
+          "native": -1,
+          "native_result": "verified",
+          "oracle": -1,
+          "oracle_result": "verified"
+        },
+        {
+          "args": [
+            1,
+            2,
+            1,
+            0,
+            1
+          ],
+          "native": 0,
+          "native_result": "verified",
+          "oracle": 1,
+          "oracle_result": "counterexample"
+        },
+        {
+          "args": [
+            3,
+            2,
+            1,
+            1,
+            1
+          ],
+          "native": 1,
+          "native_result": "verified",
+          "oracle": 2,
+          "oracle_result": "counterexample"
+        },
+        {
+          "args": [
+            6,
+            4,
+            1,
+            1,
+            1
+          ],
+          "native": 1,
+          "native_result": "verified",
+          "oracle": 2,
+          "oracle_result": "counterexample"
+        },
+        {
+          "args": [
+            1100,
+            3,
+            0,
+            0,
+            1
+          ],
+          "native": 366,
+          "native_result": "verified",
+          "oracle": 366,
+          "oracle_result": "verified"
+        },
+        {
+          "args": [
+            1100,
+            3,
+            1,
+            366,
+            1
+          ],
+          "native": 366,
+          "native_result": "verified",
+          "oracle": 367,
+          "oracle_result": "counterexample"
+        },
+        {
+          "args": [
+            1100,
+            3,
+            2,
+            733,
+            1
+          ],
+          "native": 366,
+          "native_result": "verified",
+          "oracle": 367,
+          "oracle_result": "counterexample"
+        },
+        {
+          "args": [
+            1100,
+            3,
+            2,
+            733,
+            2
+          ],
+          "native": -1,
+          "native_result": "verified",
+          "oracle": -1,
+          "oracle_result": "verified"
+        },
+        {
+          "args": [
+            40000,
+            20,
+            19,
+            38000,
+            1
+          ],
+          "native": 2000,
+          "native_result": "verified",
+          "oracle": 2000,
+          "oracle_result": "verified"
+        }
+      ],
+      "mismatches": {
+        "partitions": 27035,
+        "steps": 58732
+      },
+      "native_subject_ids": {
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "function": "135982d76b0498b602a3c0adeafb89d0c4119f45af7327a7c08cad97ed7ecb6b",
+        "interface": "a2b4d052d43e882fe9726a162b08376950259bdf50d1ca91f86286270fab9faf"
+      },
+      "native_subject_verification": "NO_OBLIGATIONS",
+      "partitions": 32193,
+      "proof": {
+        "boogie_sha256": "525e510d7b610e3bd9feb359ede4aecfd76fc3c71dd22808a99937af2c03e0ef",
+        "checks": [
+          {
+            "body": "error",
+            "body_counterexamples": [
+              {
+                "arguments": {
+                  "credits": 1,
+                  "paid": 3,
+                  "q": 1,
+                  "returned": 1,
+                  "units": 2
+                },
+                "kind": "body-postcondition",
+                "observed_outcome": {
+                  "error": null,
+                  "value": 1
+                },
+                "status": "confirmed-source"
+              }
+            ],
+            "body_procedure": "body_function_1e0e6a65185a97a0d7e5852266a158c0a1439113dd28aff717e625276e9f6fce",
+            "domains": {
+              "provided": {
+                "arguments": {
+                  "credits": 0,
+                  "paid": 0,
+                  "q": 1,
+                  "returned": 0,
+                  "units": 1
+                },
+                "procedure": "domain_provided_function_1e0e6a65185a97a0d7e5852266a158c0a1439113dd28aff717e625276e9f6fce",
+                "status": "inhabited"
+              },
+              "public": {
+                "arguments": {
+                  "credits": 0,
+                  "paid": 0,
+                  "q": 1,
+                  "returned": 0,
+                  "units": 1
+                },
+                "procedure": "domain_public_function_1e0e6a65185a97a0d7e5852266a158c0a1439113dd28aff717e625276e9f6fce",
+                "status": "inhabited"
+              }
+            },
+            "function": "function_1e0e6a65185a97a0d7e5852266a158c0a1439113dd28aff717e625276e9f6fce",
+            "impl_hash": "sha256:f4089519423603a5d8002ea9d85c01a395aacc1e8de816989380c6bd08fcaa1f",
+            "provided_contract_hash": "sha256:9283413bb9b79ca97612f1d6c15447e794324c93632ab6c5631b7cbab5590c2c",
+            "public_contract_hash": "sha256:9283413bb9b79ca97612f1d6c15447e794324c93632ab6c5631b7cbab5590c2c",
+            "refinement": "verified",
+            "refinement_procedure": "refinement_function_1e0e6a65185a97a0d7e5852266a158c0a1439113dd28aff717e625276e9f6fce"
+          }
+        ],
+        "diagnostic": "Coalescing blocks...\nInlining...\n\nVerifying body_function_1e0e6a65185a97a0d7e5852266a158c0a1439113dd28aff717e625276e9f6fce ...\nobligations.bpl(33,3): Error: a postcondition could not be proved on this return path\nobligations.bpl(13,3): Related location: this is the postcondition that could not be proved\nExecution trace:\n    obligations.bpl(18,16): anon0\n    obligations.bpl(21,3): anon13_Else\n    obligations.bpl(26,3): anon14_Else\n    obligations.bpl(28,3): anon15_Else\n    obligations.bpl(29,3): anon16_Else\n    obligations.bpl(31,3): anon17_Else\n\nVerifying refinement_function_1e0e6a65185a97a0d7e5852266a158c0a1439113dd28aff717e625276e9f6fce ...\n\nVerifying domain_public_function_1e0e6a65185a97a0d7e5852266a158c0a1439113dd28aff717e625276e9f6fce ...\ninput-domain witness requested\nExecution trace:\n    obligations.bpl(61,3): anon0\n\nVerifying domain_provided_function_1e0e6a65185a97a0d7e5852266a158c0a1439113dd28aff717e625276e9f6fce ...\ninput-domain witness requested\nExecution trace:\n    obligations.bpl(68,3): anon0\n\nBoogie program verifier finished with 1 verified, 3 errors",
+        "ids": {
+          "contract": "5475d2580657d279f714e0c9ab6b1cb078251d4506e2d7d541cacae35db6dc38",
+          "function": "6d65a73db4743d8b8c2b3455278ed81e359224fb27c668a03b923d130963d852",
+          "interface": "ce6835b377d3ba5216b192c7b7511fffc74329d8c6723c6a76e823e77eeab710"
+        },
+        "publication": "VerificationFailed",
+        "unsupported": [],
+        "verification": "REJECTED"
+      },
+      "sha256": "8215156158f58ce27929b99c782dbfd72b0495b2aaf69aac7014afc1628c26fe",
+      "steps": 145152
+    },
+    "reference": {
+      "first": null,
+      "ground": [
+        {
+          "args": [
+            0,
+            1,
+            0,
+            0,
+            1
+          ],
+          "native": 0,
+          "native_result": "verified",
+          "oracle": 0,
+          "oracle_result": "verified"
+        },
+        {
+          "args": [
+            0,
+            1,
+            1,
+            0,
+            1
+          ],
+          "native": -1,
+          "native_result": "verified",
+          "oracle": -1,
+          "oracle_result": "verified"
+        },
+        {
+          "args": [
+            1,
+            2,
+            1,
+            0,
+            1
+          ],
+          "native": 1,
+          "native_result": "verified",
+          "oracle": 1,
+          "oracle_result": "verified"
+        },
+        {
+          "args": [
+            3,
+            2,
+            1,
+            1,
+            1
+          ],
+          "native": 2,
+          "native_result": "verified",
+          "oracle": 2,
+          "oracle_result": "verified"
+        },
+        {
+          "args": [
+            6,
+            4,
+            1,
+            1,
+            1
+          ],
+          "native": 2,
+          "native_result": "verified",
+          "oracle": 2,
+          "oracle_result": "verified"
+        },
+        {
+          "args": [
+            1100,
+            3,
+            0,
+            0,
+            1
+          ],
+          "native": 366,
+          "native_result": "verified",
+          "oracle": 366,
+          "oracle_result": "verified"
+        },
+        {
+          "args": [
+            1100,
+            3,
+            1,
+            366,
+            1
+          ],
+          "native": 367,
+          "native_result": "verified",
+          "oracle": 367,
+          "oracle_result": "verified"
+        },
+        {
+          "args": [
+            1100,
+            3,
+            2,
+            733,
+            1
+          ],
+          "native": 367,
+          "native_result": "verified",
+          "oracle": 367,
+          "oracle_result": "verified"
+        },
+        {
+          "args": [
+            1100,
+            3,
+            2,
+            733,
+            2
+          ],
+          "native": -1,
+          "native_result": "verified",
+          "oracle": -1,
+          "oracle_result": "verified"
+        },
+        {
+          "args": [
+            40000,
+            20,
+            19,
+            38000,
+            1
+          ],
+          "native": 2000,
+          "native_result": "verified",
+          "oracle": 2000,
+          "oracle_result": "verified"
+        }
+      ],
+      "mismatches": {},
+      "native_subject_ids": {
+        "contract": "5475d2580657d279f714e0c9ab6b1cb078251d4506e2d7d541cacae35db6dc38",
+        "function": "1d4131785ed98da3d1f0060f45d7a213abc4bd7cc4933f6cd0645740813201d5",
+        "interface": "e7b4947824f752107c7e1307451b687ffe784ce9504e72485773c7a6e91e1d73"
+      },
+      "native_subject_verification": "VERIFIED",
+      "partitions": 32193,
+      "proof": {
+        "boogie_sha256": "903ec9e8db38a02d6da13cd77e518603970d0e21e374c9144341e1ae46621db2",
+        "checks": [
+          {
+            "body": "verified",
+            "body_procedure": "body_function_6ec5f9178608584f0a5df11323bd7ac626221e948b4e079587913dcb1a0b49db",
+            "domains": {
+              "provided": {
+                "arguments": {
+                  "credits": 0,
+                  "paid": 0,
+                  "q": 1,
+                  "returned": 0,
+                  "units": 1
+                },
+                "procedure": "domain_provided_function_6ec5f9178608584f0a5df11323bd7ac626221e948b4e079587913dcb1a0b49db",
+                "status": "inhabited"
+              },
+              "public": {
+                "arguments": {
+                  "credits": 0,
+                  "paid": 0,
+                  "q": 1,
+                  "returned": 0,
+                  "units": 1
+                },
+                "procedure": "domain_public_function_6ec5f9178608584f0a5df11323bd7ac626221e948b4e079587913dcb1a0b49db",
+                "status": "inhabited"
+              }
+            },
+            "function": "function_6ec5f9178608584f0a5df11323bd7ac626221e948b4e079587913dcb1a0b49db",
+            "impl_hash": "sha256:d9037e9e83b1a89923b866b75816aa185fb227cc795dde7ac3b1b3c78205e273",
+            "provided_contract_hash": "sha256:9283413bb9b79ca97612f1d6c15447e794324c93632ab6c5631b7cbab5590c2c",
+            "public_contract_hash": "sha256:9283413bb9b79ca97612f1d6c15447e794324c93632ab6c5631b7cbab5590c2c",
+            "refinement": "verified",
+            "refinement_procedure": "refinement_function_6ec5f9178608584f0a5df11323bd7ac626221e948b4e079587913dcb1a0b49db"
+          }
+        ],
+        "diagnostic": "Coalescing blocks...\nInlining...\n\nVerifying body_function_6ec5f9178608584f0a5df11323bd7ac626221e948b4e079587913dcb1a0b49db ...\n\nVerifying refinement_function_6ec5f9178608584f0a5df11323bd7ac626221e948b4e079587913dcb1a0b49db ...\n\nVerifying domain_public_function_6ec5f9178608584f0a5df11323bd7ac626221e948b4e079587913dcb1a0b49db ...\ninput-domain witness requested\nExecution trace:\n    obligations.bpl(67,3): anon0\n\nVerifying domain_provided_function_6ec5f9178608584f0a5df11323bd7ac626221e948b4e079587913dcb1a0b49db ...\ninput-domain witness requested\nExecution trace:\n    obligations.bpl(74,3): anon0\n\nBoogie program verifier finished with 2 verified, 2 errors",
+        "ids": {
+          "contract": "5475d2580657d279f714e0c9ab6b1cb078251d4506e2d7d541cacae35db6dc38",
+          "function": "1d4131785ed98da3d1f0060f45d7a213abc4bd7cc4933f6cd0645740813201d5",
+          "interface": "e7b4947824f752107c7e1307451b687ffe784ce9504e72485773c7a6e91e1d73"
+        },
+        "publication": "accepted",
+        "unsupported": [],
+        "verification": "VERIFIED"
+      },
+      "sha256": "bcc8fec2616020003357ddc2273796215470fffdaf3b7f48d762f584f9960abf",
+      "steps": 145152
+    },
+    "remaining_balance": {
+      "first": {
+        "expected": [
+          0,
+          1,
+          0,
+          1
+        ],
+        "observed": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "paid": 2,
+        "partition": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "units": 4
+      },
+      "ground": [
+        {
+          "args": [
+            0,
+            1,
+            0,
+            0,
+            1
+          ],
+          "native": 0,
+          "native_result": "verified",
+          "oracle": 0,
+          "oracle_result": "verified"
+        },
+        {
+          "args": [
+            0,
+            1,
+            1,
+            0,
+            1
+          ],
+          "native": -1,
+          "native_result": "verified",
+          "oracle": -1,
+          "oracle_result": "verified"
+        },
+        {
+          "args": [
+            1,
+            2,
+            1,
+            0,
+            1
+          ],
+          "native": 1,
+          "native_result": "verified",
+          "oracle": 1,
+          "oracle_result": "verified"
+        },
+        {
+          "args": [
+            3,
+            2,
+            1,
+            1,
+            1
+          ],
+          "native": 2,
+          "native_result": "verified",
+          "oracle": 2,
+          "oracle_result": "verified"
+        },
+        {
+          "args": [
+            6,
+            4,
+            1,
+            1,
+            1
+          ],
+          "native": 1,
+          "native_result": "verified",
+          "oracle": 2,
+          "oracle_result": "counterexample"
+        },
+        {
+          "args": [
+            1100,
+            3,
+            0,
+            0,
+            1
+          ],
+          "native": 366,
+          "native_result": "verified",
+          "oracle": 366,
+          "oracle_result": "verified"
+        },
+        {
+          "args": [
+            1100,
+            3,
+            1,
+            366,
+            1
+          ],
+          "native": 367,
+          "native_result": "verified",
+          "oracle": 367,
+          "oracle_result": "verified"
+        },
+        {
+          "args": [
+            1100,
+            3,
+            2,
+            733,
+            1
+          ],
+          "native": 367,
+          "native_result": "verified",
+          "oracle": 367,
+          "oracle_result": "verified"
+        },
+        {
+          "args": [
+            1100,
+            3,
+            2,
+            733,
+            2
+          ],
+          "native": -1,
+          "native_result": "verified",
+          "oracle": -1,
+          "oracle_result": "verified"
+        },
+        {
+          "args": [
+            40000,
+            20,
+            19,
+            38000,
+            1
+          ],
+          "native": 2000,
+          "native_result": "verified",
+          "oracle": 2000,
+          "oracle_result": "verified"
+        }
+      ],
+      "mismatches": {
+        "partitions": 11888,
+        "steps": 25294
+      },
+      "native_subject_ids": {
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "function": "12059804e7c712a4a1bb1eec68d9c9d522264a49b6b6837f2a9c6c3a328c8c57",
+        "interface": "64d213d21d4753b5a4d946eb346fa31e52e15ab67199fa5f899cc568b633f218"
+      },
+      "native_subject_verification": "NO_OBLIGATIONS",
+      "partitions": 32193,
+      "proof": {
+        "boogie_sha256": "1b104aa8cc6d51533d8888c8695cea03d08d1b1dcaa5c2fafd1e6f54ff1d4588",
+        "checks": [
+          {
+            "body": "error",
+            "body_counterexamples": [
+              {
+                "arguments": {
+                  "credits": 1,
+                  "paid": 6,
+                  "q": 1,
+                  "returned": 1,
+                  "units": 4
+                },
+                "kind": "body-postcondition",
+                "observed_outcome": {
+                  "error": null,
+                  "value": 1
+                },
+                "status": "confirmed-source"
+              }
+            ],
+            "body_procedure": "body_function_b1f161c7c665bef760b710e026edb7bcb6e11f29514076dfbc6f352cc8206532",
+            "domains": {
+              "provided": {
+                "arguments": {
+                  "credits": 0,
+                  "paid": 0,
+                  "q": 1,
+                  "returned": 0,
+                  "units": 1
+                },
+                "procedure": "domain_provided_function_b1f161c7c665bef760b710e026edb7bcb6e11f29514076dfbc6f352cc8206532",
+                "status": "inhabited"
+              },
+              "public": {
+                "arguments": {
+                  "credits": 0,
+                  "paid": 0,
+                  "q": 1,
+                  "returned": 0,
+                  "units": 1
+                },
+                "procedure": "domain_public_function_b1f161c7c665bef760b710e026edb7bcb6e11f29514076dfbc6f352cc8206532",
+                "status": "inhabited"
+              }
+            },
+            "function": "function_b1f161c7c665bef760b710e026edb7bcb6e11f29514076dfbc6f352cc8206532",
+            "impl_hash": "sha256:cd08e3c022cca85012861ead5f3c47325373dc0a37dc34632607e3871cd8bad2",
+            "provided_contract_hash": "sha256:9283413bb9b79ca97612f1d6c15447e794324c93632ab6c5631b7cbab5590c2c",
+            "public_contract_hash": "sha256:9283413bb9b79ca97612f1d6c15447e794324c93632ab6c5631b7cbab5590c2c",
+            "refinement": "verified",
+            "refinement_procedure": "refinement_function_b1f161c7c665bef760b710e026edb7bcb6e11f29514076dfbc6f352cc8206532"
+          }
+        ],
+        "diagnostic": "Coalescing blocks...\nInlining...\n\nVerifying body_function_b1f161c7c665bef760b710e026edb7bcb6e11f29514076dfbc6f352cc8206532 ...\nobligations.bpl(39,3): Error: a postcondition could not be proved on this return path\nobligations.bpl(13,3): Related location: this is the postcondition that could not be proved\nExecution trace:\n    obligations.bpl(20,16): anon0\n    obligations.bpl(23,3): anon17_Else\n    obligations.bpl(28,3): anon18_Else\n    obligations.bpl(30,3): anon19_Else\n    obligations.bpl(32,3): anon20_Else\n    obligations.bpl(34,3): anon21_Else\n    obligations.bpl(35,3): anon22_Else\n    obligations.bpl(37,3): anon23_Else\n\nVerifying refinement_function_b1f161c7c665bef760b710e026edb7bcb6e11f29514076dfbc6f352cc8206532 ...\n\nVerifying domain_public_function_b1f161c7c665bef760b710e026edb7bcb6e11f29514076dfbc6f352cc8206532 ...\ninput-domain witness requested\nExecution trace:\n    obligations.bpl(67,3): anon0\n\nVerifying domain_provided_function_b1f161c7c665bef760b710e026edb7bcb6e11f29514076dfbc6f352cc8206532 ...\ninput-domain witness requested\nExecution trace:\n    obligations.bpl(74,3): anon0\n\nBoogie program verifier finished with 1 verified, 3 errors",
+        "ids": {
+          "contract": "5475d2580657d279f714e0c9ab6b1cb078251d4506e2d7d541cacae35db6dc38",
+          "function": "bfb598f89675812326bb1f140027d81905cf09d971995d0e27c8cf34cb146fca",
+          "interface": "9e2717a494b066cf06bbfb73dffa2bf8b593189a8291e83114738acca9f66750"
+        },
+        "publication": "VerificationFailed",
+        "unsupported": [],
+        "verification": "REJECTED"
+      },
+      "sha256": "03099ed7f04214e5ae7f5dd91ece73da1fab469978659902be8fa4ec3c8396a1",
+      "steps": 145152
+    }
+  },
+  "prices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    53,
+    99,
+    100,
+    101,
+    180,
+    366,
+    367,
+    1099,
+    1100,
+    1101,
+    39999,
+    40000
+  ],
+  "python": "3.12.14",
+  "server_revision": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "sources_sha256": {
+    "agent-test-tasks/examples/T16-partial-refunds.md": "6872e6f4880e3afdb672a7827c6444a00399209b0b4713e6fe0aaf14dcaee3ee",
+    "research/formal-verification/RT-33/SCALAR-BACKEND-CORRESPONDENCE-01/capture-boogie.sh": "c284ea9cd49f5f3a0dfc75906723ba41d55b148cacb0d7682683d41168ebb65e",
+    "research/formal-verification/RT-33/SCALAR-BACKEND-CORRESPONDENCE-01/run.py": "5d9c160c106a37ee04483522a29f30679bc48c5fac3feb0bb79b828087cb66a8",
+    "research/language-design/RT-01/T05-T06-PROVIDER-REPLAY-01/run.py": "e4f0daa081f8d17203d3adf159994674d5073230ed953678963f4be990e0de35",
+    "research/language-design/RT-01/T09-IDEMPOTENT-COMPOSITION-01/run.py": "6599587c594a5871dc24e1e0aa19c92ea71829ff68d4f69f00118c16560c824c",
+    "research/language-design/RT-01/T15-PROMOTION-CHOICE-01/evidence.json": "d305779a91ba185535c0a5a4fbbc30110da5fcc04c7a1c3a4406b285cffbc2bf",
+    "research/language-design/RT-01/T15-PROMOTION-CHOICE-01/generated/reference.words.gz": "37beca1ed4f9a50b5ad8e679beb78f76d4ecc82e4ae39b68f3194d599cc546aa",
+    "research/language-design/RT-01/T16-PARTIAL-REFUND-01/run.py": "b299bba71f885cee8da175ece7fcdbf18b6e51f339a08ca6d04f4b0dd379315b"
+  }
+}

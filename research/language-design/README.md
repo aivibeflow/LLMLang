@@ -58,6 +58,7 @@ This direction groups related research studies without changing their RT identif
 - [RT-01 T13 concurrent reservations](RT-01/RT-01-T13-CONCURRENT-RESERVATIONS.md) compares replies and reopened durable stock and journal state against permitted serial orders and checks completion separately.
 - [T14 policy cutover](RT-01/RT-01-T14-POLICY-CUTOVER.md) preserves old replies, deadlines and events across an atomic policy activation and rejects a mixed generation.
 - [T15 promotion choice](RT-01/RT-01-T15-PROMOTION-CHOICE.md) checks the complete public tagged price domain and records the exact production contract and caller boundaries.
+- [T16 partial refund](RT-01/RT-01-T16-PARTIAL-REFUND.md) checks cumulative rounding, exact scalar publication and replay of the original refund reply.
 - [RT-02 source-blind reconstruction routing](RT-02/RT-02-SOURCE-BLIND-RECONSTRUCTION-ROUTING-2026-11-25.md) — compares checked deterministic rendering, independent check and fallback on seeded drafts.
 - [RT-02 scoped clarification overrides](RT-02/RT-02-SCOPED-CLARIFICATION-OVERRIDES-2026-11-25.md) — checks overlapping sources and exact local supersession across a finite scope.
 - [Scenario 03 — Requirement impact](RT-02/RESEARCH-SCENARIO-03-REQUIREMENT-IMPACT.md)
