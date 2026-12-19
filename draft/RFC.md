@@ -2696,6 +2696,14 @@ order. It checks the length and continuation validation, preserves
 the three exact vector requirements, and uses the existing unsigned
 U64 remainder node with a nonzero literal divisor.
 
+The archived opaque payload renderer compares its two exact
+wire-span calls with shared input, by-value cursor and U8 tag.
+It writes the validated format through the exact JSON renderer,
+then encodes the opaque bytes in three-byte Base64 groups with
+guarded reads and padding. The x86-64 comparison uses equivalent
+U64 lanes and Usize alphabet indices. Both borrowed direct calls
+retain their comparison-only admission boundary.
+
 The archived map-entry comparison preserves the string and unsigned
 number paths and their original call obligations. The exact JSON
 renderer reads a bounded shared input and the complete prefix before

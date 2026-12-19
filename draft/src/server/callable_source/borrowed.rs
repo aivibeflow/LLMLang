@@ -114,7 +114,10 @@ impl Lower<'_> {
         let decode_varint = implementation == canonical::BOOTSTRAP_VARINT
             && required == canonical::BOOTSTRAP_LENGTH_CONTRACT
             && (kinds.as_slice(), result) == (&["ByteSlice"][..], "U64");
-        if !render_decimal && !decode_varint && !wire_field && !hex_validator && !length_field && !framing_order && !guard_operands && !packed_span && !matches!(
+        let wire_span = implementation == canonical::BOOTSTRAP_WIRE_SPAN
+            && required == canonical::BOOTSTRAP_LENGTH_CONTRACT
+            && (kinds.as_slice(), result) == (&["ByteSlice", "Usize", "U8"][..], "U64");
+        if !wire_span && !render_decimal && !decode_varint && !wire_field && !hex_validator && !length_field && !framing_order && !guard_operands && !packed_span && !matches!(
             (kinds.as_slice(), result),
             (["ByteSlice"], "ByteVec")
                 | (["ByteSlice", "ByteSlice"], "Bool" | "ByteVec")
@@ -173,6 +176,14 @@ impl Lower<'_> {
                     return Err(diagnostic(operand.span(), "expected the archived framing input window"));
                 }
                 arguments.push(window);
+                continue;
+            }
+            if wire_span && position == 2 {
+                let (tag, actual) = self.expr(operand)?;
+                if actual != *expected || !matches!(tag, AuthoredExpression::Integer { ty: ScalarType::U8, .. }) {
+                    return Err(diagnostic(operand.span(), "expected a literal U8 wire tag"));
+                }
+                arguments.push(tag);
                 continue;
             }
             if render_decimal && position == 1 {

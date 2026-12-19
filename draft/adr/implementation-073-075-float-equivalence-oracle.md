@@ -470,6 +470,15 @@ one incoming and three outgoing obligations under the archived vector
 bindings. The unsigned U64 remainder uses the existing canonical
 node with a nonzero literal divisor.
 
+The [opaque payload renderer](../src/server/framing_payload_comparison.rs)
+compares the archived packed wire-span calls with exact shared input,
+by-value cursor and by-value U8 tag. The exact JSON renderer can borrow
+a shared format binding as well as a bounded window, keeping the
+complete prefix borrow until the owned replacement is returned. The
+Base64 projection preserves the three-byte stride, guarded reads and
+padding, using U64 lanes and Usize alphabet indices on the x86-64
+comparison target. The call comparison adds no active admission.
+
 The [archived map-entry renderer](../src/server/framing_map_comparison.rs)
 keeps the original string and unsigned number paths and all their
 stored call obligations. Its JSON call borrows a bounded shared

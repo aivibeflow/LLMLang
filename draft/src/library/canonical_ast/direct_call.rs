@@ -18,6 +18,9 @@ pub const BOOTSTRAP_FIELD_SPAN: &str =
 /// The archived framing reader that returns a packed field descriptor.
 pub const BOOTSTRAP_WIRE_FIELD: &str =
     "49990f8e8880d104d1dbb6e0ab15953b4729c50f6143494ee2b44e049dd89c89";
+/// The archived wire-span reader with a cursor and an expected tag.
+pub const BOOTSTRAP_WIRE_SPAN: &str =
+    "eb670e00848743aa4ecd7b6b6e7fa7f31833160097b7edbd0c6be3a8d5b88384";
 /// Exact producers used by the archived framing map entry.
 pub const BOOTSTRAP_JSON_RENDERER: &str =
     "8506c4516fc1cd90a0cf6ff3eb0f69052d85a9aa742e18665dff440d52b5cbc4";
@@ -127,6 +130,11 @@ impl DirectCallSignature {
             {
                 vec![Shared, Value]
             }
+            [input, BodyType::Scalar(ScalarType::Usize), BodyType::Scalar(ScalarType::U8)]
+                if shared_bytes(input) && result == BodyType::Scalar(ScalarType::U64) =>
+            {
+                vec![Shared, Value, Value]
+            }
             [a, BodyType::Scalar(ScalarType::Usize), b]
                 if shared_bytes(a) && shared_bytes(b) && result == BodyType::Scalar(ScalarType::Usize) =>
             {
@@ -187,6 +195,7 @@ impl DirectCallSignature {
                 [_] => BOOTSTRAP_VARINT,
                 [_, BodyType::Scalar(ScalarType::U8)] => BOOTSTRAP_FIELD_SPAN,
                 [_, BodyType::Scalar(ScalarType::Usize)] => BOOTSTRAP_WIRE_FIELD,
+                [_, BodyType::Scalar(ScalarType::Usize), BodyType::Scalar(ScalarType::U8)] => BOOTSTRAP_WIRE_SPAN,
                 _ => return Err(invalid("unsupported borrowed U64 signature")),
             };
             if reference.impl_hash != expected || reference.required_contract_hash != BOOTSTRAP_LENGTH_CONTRACT {
@@ -248,6 +257,12 @@ impl DirectCallSignature {
                     ScalarType::Usize.validate_integer(value)?;
                     *role == ArgumentRole::Value && *ty == BodyType::Scalar(ScalarType::Usize)
                 }
+                Expression::Integer { ty: ScalarType::U8, value }
+                    if reference.impl_hash == BOOTSTRAP_WIRE_SPAN && position == 2 =>
+                {
+                    ScalarType::U8.validate_integer(value)?;
+                    *role == ArgumentRole::Value && *ty == BodyType::Scalar(ScalarType::U8)
+                }
                 // A one-byte token is built from the computed operator.
                 // Keep its binding read distinct from a constant byte string.
                 Expression::ArrayLiteral { length: 1, elements } => {
@@ -295,13 +310,20 @@ impl DirectCallSignature {
 }
 
 /// The exact JSON renderer reads the destination as a prefix and returns a fresh owned buffer.
-pub(super) fn replaces_framing_vector(id: u32, value: &Expression) -> bool {
+pub(super) fn replaces_framing_vector(
+    id: u32, value: &Expression, active: &BTreeMap<u32, BodyType>,
+) -> bool {
     matches!(value, Expression::DirectCall {
         reference, signature: DirectCallSignature::Borrowed { result, .. }, arguments,
     } if reference.impl_hash == BOOTSTRAP_JSON_RENDERER
         && reference.required_contract_hash == BOOTSTRAP_LENGTH_CONTRACT
         && byte_vector(result)
-        && matches!(arguments.as_slice(), [Expression::RangeSlice { end: Some(_), .. }, Expression::Binding { id: prefix }] if *prefix == id))
+        && matches!(arguments.as_slice(), [source, Expression::Binding { id: prefix }] if *prefix == id
+            && match source {
+                Expression::RangeSlice { end: Some(_), .. } => true,
+                Expression::Binding { id: input } => active.get(input).is_some_and(shared_bytes),
+                _ => false,
+            }))
 }
 
 // Mark constructs needing a separate admission check. The closed guarded
@@ -396,8 +418,13 @@ mod tests {
             "stdlib.to_vec", package["required_contract_hash"].as_str().unwrap(),
             package["function_signature_hash"].as_str().unwrap(),
         ).unwrap());
-        assert!(body_hash(&body).is_ok());
+        let hash = body_hash(&body).unwrap();
+        let mut shared_binding = body.clone();
+        shared_binding["body"]["statements"][1]["value"]["arguments"][0] = input.clone();
+        assert_ne!(body_hash(&shared_binding).unwrap(), hash);
+        check_blocked(shared_binding);
         for (path, value) in [
+            ("/arguments/0", json!({"kind":"binding","id":1})),
             ("/arguments/1", input),
             ("/reference/impl_hash", json!(BOOTSTRAP_DECIMAL_RENDERER)),
             ("/signature/argument_roles/1", json!("exclusive")),
@@ -434,6 +461,37 @@ mod tests {
             *changed["body"]["statements"][0]["value"].pointer_mut(path).unwrap() = value;
             assert!(body_hash(&changed).is_err(), "{path}");
         }
+        check_blocked(ast);
+    }
+
+    /// Check both value operands of the archived wire span and preserve the admission gate.
+    #[test]
+    fn borrowed_wire_span_is_exact_and_comparison_only() {
+        let mut ast = call_body();
+        ast["body"]["parameters"][1] = json!("usize");
+        ast["body"]["result"] = json!("u64");
+        let call = &mut ast["body"]["statements"][0]["value"];
+        call["reference"] = json!({
+            "impl_hash":BOOTSTRAP_WIRE_SPAN, "required_contract_hash":BOOTSTRAP_LENGTH_CONTRACT,
+        });
+        call["signature"] = json!({
+            "parameters":["Sequence<U8>", "usize", "u8"], "argument_roles":["shared", "value", "value"], "result":"u64",
+        });
+        call["arguments"].as_array_mut().unwrap().push(json!({"kind":"integer", "ty":"u8", "value":"10"}));
+        let hash = body_hash(&ast).unwrap();
+        for (path, value) in [
+            ("/reference/impl_hash", json!(BOOTSTRAP_WIRE_FIELD)),
+            ("/reference/required_contract_hash", json!("de".repeat(32))),
+            ("/signature/argument_roles/2", json!("shared")),
+            ("/arguments/2/ty", json!("usize")),
+        ] {
+            let mut changed = ast.clone();
+            *changed["body"]["statements"][0]["value"].pointer_mut(path).unwrap() = value;
+            assert!(body_hash(&changed).is_err(), "{path}");
+        }
+        let mut changed_tag = ast.clone();
+        changed_tag["body"]["statements"][0]["value"]["arguments"][2]["value"] = json!("18");
+        assert_ne!(body_hash(&changed_tag).unwrap(), hash);
         check_blocked(ast);
     }
 
