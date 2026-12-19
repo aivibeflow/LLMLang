@@ -746,6 +746,11 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
     pairs.extend(super::stdlib_vector_comparison::compare(package)?);
     pairs.extend(super::stdlib_decimal_comparison::compare(package)?);
     pairs.extend(super::stdlib_owned_text_comparison::compare(package)?);
+    for (implementation, iterator) in super::borrowed_iterator_comparison::compare(package)? {
+        if pairs.insert(implementation, iterator).is_some() {
+            return Err(validation("duplicate archived iterator comparison"));
+        }
+    }
     if pairs.insert(super::c_string_projection::IMPLEMENTATION.into(), super::c_string_projection::compare(package)?).is_some() {
         return Err(validation("duplicate archived C-string conversion comparison"));
     }
@@ -768,7 +773,7 @@ fn shipped_traversals_agree_and_require_the_snapshot() -> Result<()> {
         .0
         .package();
     let pairs = compare(&package)?;
-    assert_eq!(pairs.len(), 30);
+    assert_eq!(pairs.len(), 33);
     for (id, (historical, projected)) in &pairs {
         assert_eq!(historical, projected, "{id}");
     }

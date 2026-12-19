@@ -1,0 +1,190 @@
+# Fixed-extent exclusive ABI loans
+
+- **Research item** — RT-09 and unified package tasks U124 and U126
+- **Status** — Candidate model with executable checks
+- **Outcome** — Supported in the bounded layout and substitution model
+- **Decision status** — Pending agreement on the canonical operand and its proof rules
+- **Evidence type** — Source comparison and bounded executable model
+- **Baseline** — `4338f68cf40573804b9a00b8b43bc201f1d46908` on `implement/adr-073-075`
+- **Updated** — 2026-12-19
+
+## Question and existing sources
+
+Can the caller establish the extent, alignment and exclusivity of a fresh
+fixed-size array through a single returning ABI call? Linux x86-64
+`stat` and `fstat` are motivating examples. Both take the address of native
+`struct stat`. The reviewed LP64 layout specifies 144 bytes and natural
+alignment of 8 bytes, which this candidate requires of the caller. The
+archived caller allocates an initialized `U64` array of
+18 words, passes an exclusive reborrow and conditionally reads the mode
+after return. The archive-to-native comparison already checks these
+operations for this exact caller. [Unified plan](../../../plan-adr.md#archived-linux-file-opening-boundary-018-124-126) ·
+[Caller and ABI comparison](../../../draft/src/server/stdio_open_probe.rs)
+
+[ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md) requires
+the verification and native paths to share exact operands, types and provider
+identities. The [layout proposal](RT-09-STRUCTURAL-TYPE-IDENTITY-LAYOUT-AND-C-ABI-PROPOSAL.md)
+distinguishes source representation requirements from target layout.
+[RT-36](../../formal-verification/RT-36/RT-36-FORMAL-VERIFICATION-ASSUMPTIONS-AND-TRUST.md)
+separates a checked caller implication from a provider-conformance premise.
+The [mutable-view experiment](RT-09-13-MUTABLE-BYTE-VIEW-PRESERVATION.md)
+shows why distinct view descriptors alone supply insufficient alias evidence.
+
+The existing `WriteBuffer<n>` path derives its byte extent from a count
+parameter and forwards that parameter and the typed byte loan at the
+selected occurrence. Fixed-size arrays already have an element type and a
+length as owned values. ADR-049 has exclusive `WriteBlock<T,N>` views over
+three specific SIMD geometries. The proposed check needs the existing
+allocation and borrow semantics, with a target layout and a fixed output
+requirement derived independently of the syscall's register operands.
+[Dependent-call model](../../../draft/src/library/canonical_ast/dependent_call.rs) ·
+[ADR-049](../../../draft/adr/049-simd-through-builtin.md)
+
+### Alternatives for representing the extent
+
+| Route | Evidence required | Implication for the metadata caller |
+| --- | --- | --- |
+| Keep the fixed extent as a requirement on a call operand | Typed fresh allocation and whole exclusive reborrow, target geometry, separate provider frame | Retains the address-only output slot and works for different unsigned element widths and lengths. |
+| Extend the dynamic byte-loan calculus with a constant extent case | Typed aligned view, proof that lowering preserves its origin and alignment, constant-expression rules | Shares more of the byte-loan checker and requires a relation from the existing word array to an aligned byte region. |
+| Extend the SIMD block surface to more shapes | Revised language and ABI rules, proof of layout and call-site borrow | Ties a generic foreign buffer to a wider block surface and expands ADR-049's accepted type family. |
+| Treat the address as an opaque integer | Separate provenance, lifetime, extent and alignment certificates for the raw word | Retains the existing raw syscall signature at the cost of reconstructing all caller memory evidence from other sources. |
+
+The candidate exercises the first route in derived verification data.
+Surface syntax remains a separate design question. The modeled loan is
+attached to an exact positional ABI operand. Raw address conversion keeps
+that operand's origin and starts at byte zero. The model treats the exclusive
+loan as a whole-array loan, even when the provider requires only a prefix.
+
+## Loan model and assumptions
+
+An origin identifies a modeled live allocation event. Each known origin in
+the live-loan list comes from an independently
+established fresh local allocation. An unresolved live-loan origin blocks
+the claim, as does another loan from the output allocation. The model
+requires all live loans to be represented in that input. A future extraction
+rule would have to establish completeness, freshness, address preservation,
+and that the loan remains valid from call entry through return.
+
+Let a fresh, live, mutable, initialized, unescaped local array contain
+`N > 0` unsigned scalar elements. The selected target determines element
+stride `S` and natural alignment `A`, both in bytes. A writable
+requirement supplies positive byte extent `B` and power-of-two alignment
+`Q`. The whole-array loan follows four rules.
+
+- The operand must name the array origin, preserve offset zero, and be a
+  typed exclusive reborrow.
+- `B <= N × S <= 2^63 - 1` must hold. The upper bound is a conservative
+  object-size limit for the selected backend. The model uses mathematical
+  integers to exclude a wrapped capacity.
+- `A` must be divisible by `Q`. A natural-alignment guarantee suffices
+  only when every address satisfying it also satisfies the required alignment.
+- Every other live loan must have a known fresh origin distinct from the
+  output. All bit patterns of the selected unsigned element types remain
+  valid if the provider overwrites some bytes before reporting an error.
+
+The prototype executes these checks directly and records the following
+data. The scope plus operand identifies the occurrence. An evidence record
+adds the resulting capacity and alignment to the exact query. Replay
+recomputes these values against the reconstructed query and compares the
+complete record.
+
+| Data | Candidate fields and invariants |
+| --- | --- |
+| Exact occurrence | Caller implementation, body, and contract identities, nonnegative occurrence ordinal, ABI operand position 0 through 5, provider implementation and contract identities, raw-provider identity, Linux x86-64 LP64 target. Identities use lowercase 64-character hexadecimal strings in the model. |
+| Array and loan | Allocation origin, unsigned scalar element, positive element count, live, fresh, mutable, initialized and unescaped facts, operand origin, offset zero, exclusive access, complete live-loan origin list. |
+| Required geometry | Positive byte extent and power-of-two alignment. A future implementation derives this from the exact selected provider requirement and its registered target layout. |
+| Evidence | Exact query plus derived capacity and natural alignment in bytes. Scope or requirement changes invalidate replay even when the computed geometry stays the same. |
+
+The model takes those facts as typed input. The full checker would need to
+derive them from the resolved caller and selected provider, keeping provider
+effects separate from the caller's memory precondition.
+
+```mermaid
+flowchart TD
+  A[Resolved local array and loan at call entrance] --> Q[Exact operand and typed query]
+  B[Selected ABI target and provider output geometry] --> Q
+  Q --> C[Check origin, exclusivity, extent and alignment]
+  C --> D[Caller loan evidence]
+  C --> E[Reject unsupported or mismatched loan]
+  D --> F[Compose with scoped open provider premises]
+  G[Provider frame, return domain and non-retention] --> F
+  F --> H[Conditional metadata caller obligation]
+```
+
+This candidate flow uses the same source facts and ABI operands for checking
+and native lowering. It leaves provider conformance open until there is
+separate evidence and authorization for the exact Linux call.
+
+## Bounded check and reproduction
+
+The [executable checker](FIXED-ABI-LOANS-01/check.py) uses fixed target
+integer geometry. An independent oracle builds matching C array types with
+Python `ctypes`, tests writable byte-set containment, and enumerates all
+array-aligned base residues modulo the maximum of the actual and required
+alignments. The enumeration is complete for these two power-of-two
+alignments. Inputs are 4 scalar widths, 6 array lengths, 21 required
+extents, and 5 required alignments, expanded deterministically with the
+required alignment varying fastest within each width. The oracle checks the
+geometry part of the prototype. The non-geometric mutations check rejection
+and evidence replay separately. The scope identities in the executable
+fixture are synthetic.
+
+The recorded tool and environment were CPython 3.12.14 on Linux x86-64 LP64.
+The fixture uses the interpreter's C array layout and Python standard library.
+Reproduce from the repository root. Exit status 0 and byte-identical JSON are
+the recorded result. The [machine-readable record](FIXED-ABI-LOANS-01/results.json)
+contains the input dimensions and one outcome bit per case. A set bit
+denotes an accepted case. The compact table exposes the useful comparison
+directly.
+
+```sh
+python3 -B research/compiler-and-translation/RT-09/FIXED-ABI-LOANS-01/check.py |
+  cmp - research/compiler-and-translation/RT-09/FIXED-ABI-LOANS-01/results.json
+```
+
+## Results
+
+| Claim | Evidence class | Result and limits |
+| --- | --- | --- |
+| C-01 Geometry corresponds to the independent oracle | Bounded model result | All 2,520 cases agree. Accepted counts are 20 for U8, 60 for U16, 129 for U32 and 232 for U64 out of 630 cases each. |
+| C-02 Incompatible input and stale evidence are rejected | Negative model observations | 19 query mutations and 12 replay mutations refuse. These include an undersized destination, misalignment, unknown allocation origin, an overlapping loan, and a changed raw-provider pin. |
+| C-03 The metadata example has sufficient space and alignment within the model | Model result | The 18-word U64 local array provides 144 bytes with 8-byte alignment. Scope, ownership, layout and lowering correspondence still need to be established for an ordinary call. |
+| C-04 Exact provider behavior is a premise of the caller theorem | Open premise | The model derives no syscall write frame, return status or non-retention claim. See the pinned Linux and UAPI sources in the [archived comparison](../../../plan-adr.md#archived-linux-file-opening-boundary-018-124-126). |
+
+## Limitations and decision boundary
+
+The result supports modeling geometry as a property of the typed operand
+and selected target. It covers a fresh local unsigned array and one
+returning call. Aliases crossing control flow, escaping or concurrent
+access, reborrows of interior ranges, and other targets require evidence
+beyond this study. Candidate premises include correct extraction of the
+exact SPG call, source-to-VIR and native correspondence, natural target
+layout, complete active-loan state, and stable pointer origin. The prototype
+checker and host C oracle are used for comparison only. A production checker
+and its trust policy are separate decisions.
+
+The first integration step is a derived typed evidence record for one local
+array loan. Recheck the typed operand and target layout at lowering, and
+replay the obligation against the exact selected call. Before admitting
+`stat` or `fstat`, prove or explicitly authorize the selected provider's
+write footprint, return domain, non-retention, and successful output
+postcondition for the mode field. A zero return enables the mode read
+when the selected layout places the field in the caller's observed word
+and the provider populates it. Any error discards the metadata, including
+the possibility of a partial copy inside the loan.
+Continue to reject publication until these caller and provider requirements
+are represented and checked. An inability to prove pointer preservation or
+completeness of live-loan state would require changing the candidate
+extraction or restricting its scope.
+
+## Traceability and review
+
+The application is the [archived Linux file opening boundary](../../../plan-adr.md#archived-linux-file-opening-boundary-018-124-126),
+within U124 and U126. The source inspection and comparison point to the
+owned verification architecture required by [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md).
+
+Quality review for this study records traceable inputs (Q1), reproducible
+method and results (Q2), scoped claim classes (Q3), negative controls (Q4)
+and explicit pending decisions (Q5). The C oracle is an alternate bounded
+derivation on the same geometry inputs. Independent review of the future
+SPG extraction and ABI correspondence remains pending.

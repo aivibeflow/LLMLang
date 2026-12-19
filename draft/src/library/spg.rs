@@ -650,6 +650,9 @@ fn check_semantic_record(
                 if function.canonical_body["body"]["kind"] == "errno_framing" {
                     return Err(invalid("functions: signed diagnostic framing is available only for comparison"));
                 }
+                if function.canonical_body["body"]["kind"] == "borrowed_iterator_comparison" {
+                    return Err(invalid("functions: borrowed iterators are available only for comparison"));
+                }
                 if function.canonical_body["body"]["kind"] == "checked_c_string"
                     && (manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
                         || (function.arch.as_str(), function.os.as_str()) != ("x86_64", "linux")

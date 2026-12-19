@@ -316,10 +316,11 @@
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "2e6dc9a022add0b64d927210bec67e6d88f29b7e609acf1bf68792226a9537f6",
       "impl_hash": "13d2cafabf0d197bde35a4148da2caf57fb1d035ecde71a9eaf308c91565ef00",
       "package": "packages/stdlib",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "13dec51aab3e26273ab8b4e41cc503a6655686dd1f6591b2b5ffc4a3f8013874",
@@ -1906,10 +1907,11 @@
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "5799c0269eb432e13dec6abb11c64ff786b4922c4f06f78da4422332da6b10e7",
       "impl_hash": "64af36a1ebdac06dde640e795d66d4c77a9a6dfbefd0e891a76a1eaa5c331745",
       "package": "packages/stdlib",
-      "reason": "generic bodies: the canonical AST admits the declared type variables and the callable-source fragment owns their projection; this float channel evaluates float-fragment bodies only (AG-3)",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "callable_probe": {
@@ -2950,10 +2952,11 @@
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "6e36d46d711ffbcba7eb13899a0736de4c455e9f57378d8b1c70810f518fe641",
       "impl_hash": "99536059900a45d704e2563ac2643f6d47157f740ef90f6a39d170547d652846",
       "package": "packages/stdlib",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "5a1a5c778a0d0fcf821a9b73f5feef394ab9c599b892b8ab6a431c997927bd90",
