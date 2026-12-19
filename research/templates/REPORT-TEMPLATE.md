@@ -16,6 +16,22 @@
 
 State the answerable question and scope. H1/H2: falsifiable claims, not conclusions.
 
+## Completion criteria and evidence
+
+Copy the study ID and the agreed criteria before running the experiment.
+Keep each criterion separately assessable. Include a row for every pending
+criterion. Explain which question each negative result resolves and what
+remains open after a bounded check.
+
+| Criterion ID and observable test | Expected outcome or falsifier | Observed result and scope | Evidence link and independent check | Remaining work and next test |
+| --- | --- | --- | --- | --- |
+| C1 · ... | ... | ... | ... | ... |
+
+Recompute every summary from the archived data. Check values, units,
+denominators, sign and range against the prose and chart. Record the exact
+revision used for historical reproduction separately from the revisions
+reviewed for current applicability.
+
 ## Prior art and alternatives
 
 Link primary sources with editions/versions and compared alternatives. Identify rejected or deliberately excluded options.
