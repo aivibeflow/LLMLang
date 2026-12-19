@@ -4604,6 +4604,32 @@ consumer calls the published symbol in both builds, observes that the
 owned descriptor closes and confirms that the original standard input
 descriptor remains open.
 
+#### Archived Linux file opening boundary (018, 124, 126)
+
+The archived Linux `stdlib.io.open` reaches the exact C-string
+conversion, `openat`, `stat` and `fstat` bindings. The
+[native baseline](draft/src/server/stdio_open_probe.rs) compares those
+edges with the stored compatibility obligations and checks the emitted
+syscall numbers, operand order, padding and signed status returns. The
+provider calls cover three separate purposes. `openat` acquires the
+descriptor, `fstat` checks the type of the acquired object, and `stat`
+classifies a path after an `ENXIO` failure.
+
+The O0 and O3 executable probes cover invalid options, embedded NUL,
+missing paths, exclusive creation, close-on-exec, truncation and the
+non-regular outcomes for a directory and a Unix-domain socket. Repeated
+directory rejections leave the process descriptor count unchanged.
+The socket exercises the fallback classification without returning a
+File. The same probe compares the mode word written by both metadata
+calls with the Rust standard library's metadata result. Guard words
+bracket the 18-word buffer. The observed ENOENT and EBADF cases leave it
+unchanged. These host observations establish a baseline for the migration.
+The reviewed `openat` assumption does not cover the metadata writes or
+field layout of `stat` and `fstat`. Those calls need their own scoped
+evidence, and the owned C-string conversion needs named canonical
+coverage. The `stdlib.io.open` BodyHash comparison and unified
+publication remain open.
+
 #### Unified Linux builtin result restamp (123, 124, 126, 127)
 
 The raw unified `builtin.syscall` returns plain `I64` under

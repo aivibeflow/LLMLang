@@ -137,6 +137,8 @@ mod bootstrap_tokens;
 mod balance_projection;
 #[cfg(test)]
 mod stdio_entry_projection;
+#[cfg(all(test, target_arch = "x86_64", target_os = "linux"))]
+mod stdio_open_probe;
 #[cfg(test)]
 mod stdio_transfer_projection;
 mod native_region;
