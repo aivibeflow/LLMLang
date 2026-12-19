@@ -36,6 +36,8 @@ The reference and early-exit control account for 46,808 native calls across O0 a
 
 This case establishes a complete proof of the scoped recurrence and expands the evidence for its typed executable counterpart. The Dafny proof's array safety comes from its verified array model. The LLMLang replay relies on a valid raw memory prefix and finite cross-checks with the captured implementation. A certified renderer and a checked production representation of the stated invariant would be needed to transfer the full theorem to native LLMLang. No live authoring or participant outcomes were measured.
 
+The [signed-loop follow-up](RT-07-DAFNY-P02-SIGNED-LOOP.md) matches the exact stored bodies to a signed step interpretation, checks read bounds and records checked witnesses for both mutations. It keeps the pointer and native correspondence premises explicit.
+
 ## Reproduce
 
 Use the locked Toolchain server at repository revision `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1`, LanguageVersion `2.5.8.1.1`, Rust 1.85.1, CPython 3.12.14 and Lean 4.36.0 at `611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9` on Linux x86-64. Set the pinned Boogie and Z3 environment for the server. The [typed body](DAFNY-P02-NATIVE-SEARCH-01/search.llmlang), [Lean theorem](DAFNY-P02-NATIVE-SEARCH-01/Search.lean), [evaluator](DAFNY-P02-NATIVE-SEARCH-01/Evaluate.lean), [runner](DAFNY-P02-NATIVE-SEARCH-01/run.py) and [evidence](DAFNY-P02-NATIVE-SEARCH-01/evidence.json) preserve input and result digests, exact body identities, and proof assumptions. The diagram was checked against the two execution routes. Hosted rendering was not tested.
