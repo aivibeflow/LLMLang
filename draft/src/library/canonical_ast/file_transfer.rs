@@ -1,4 +1,4 @@
-//! Canonical projection of the Linux File read, including its ordered errno mapping.
+//! Canonical projection of Linux File transfers, including its ordered errno mapping.
 
 use super::{PackageCall, AST_ENCODING_VERSION};
 use crate::{
@@ -20,37 +20,115 @@ pub struct ErrnoArm {
     pub variant: String,
 }
 
-/// Exact nominal types, dependent call and error outcomes of the File read.
+/// Exact nominal types, dependent call and ordered error outcomes of a File transfer.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct FileRead {
+pub struct FileTransfer {
     pub record_impl_hash: String,
     pub access_constant_hash: String,
-    pub outcome_constant_hash: String,
+    pub outcome_constant_hash: Option<String>,
     pub error_constant_hash: String,
-    pub read: PackageCall,
+    pub call: PackageCall,
     pub errno: Vec<ErrnoArm>,
     pub otherwise: String,
 }
 
-impl FileRead {
+/// The operation fixes the input borrow, Linux ABI and observable exit variants.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Mode {
+    Read,
+    Write,
+}
+
+impl Mode {
+    /// Recognize a stored transfer without accepting arbitrary operation strings.
+    pub fn from_body(ast: &Value) -> Option<Self> {
+        match ast["body"]["kind"].as_str()? {
+            "file_read" => Some(Self::Read),
+            "file_write" => Some(Self::Write),
+            _ => None,
+        }
+    }
+
+    /// Identify the operation from the supported borrowed File prototype.
+    pub fn from_signature(signature: &Value) -> Option<Self> {
+        prototype(signature).map(|(_, outcome, _)| {
+            if outcome.is_some() {
+                Self::Read
+            } else {
+                Self::Write
+            }
+        })
+    }
+
+    /// The fixed canonical operation tag.
+    pub fn kind(self) -> &'static str {
+        match self {
+            Self::Read => "file_read",
+            Self::Write => "file_write",
+        }
+    }
+
+    /// The syscall export selected by the ordinary package walk.
+    pub fn syscall(self) -> &'static str {
+        match self {
+            Self::Read => "syscalls.read",
+            Self::Write => "syscalls.write",
+        }
+    }
+
+    /// The only public stdlib binding permitted for this operation.
+    pub fn interface(self) -> &'static str {
+        match self {
+            Self::Read => "stdlib.io.read",
+            Self::Write => "stdlib.io.write",
+        }
+    }
+}
+
+impl FileTransfer {
+    /// Recover the operation selected by the typed successful result.
+    pub fn mode(&self) -> Mode {
+        if self.outcome_constant_hash.is_some() {
+            Mode::Read
+        } else {
+            Mode::Write
+        }
+    }
     /// Require the Linux binding and exactly one call obligation in a published package.
-    pub(crate) fn check_archive(&self, package: &crate::Package, implementation: &str, function: &Value) -> Result<()> {
+    pub(crate) fn check_archive(
+        &self,
+        package: &crate::Package,
+        implementation: &str,
+        function: &Value,
+    ) -> Result<()> {
         let pinned = package.tables["imports"].values().any(|row| {
-            row["library"] == self.read.package_slot && row["type"] == "native_package" && row["version"].is_string()
+            row["library"] == self.call.package_slot
+                && row["type"] == "native_package"
+                && row["version"].is_string()
         });
         let bound = package.tables["bindings"].values().any(|row| {
-            row["impl_hash"] == implementation && row["arch"] == "x86_64" && row["os"] == "linux"
-                && row["interface_hash"].as_str().and_then(|pin| package.tables["interfaces"].get(pin))
-                    .is_some_and(|interface| interface["name"] == "stdlib.io.read"
-                        && interface["public_contract_hash"] == function["provided_contract_hash"])
+            row["impl_hash"] == implementation
+                && row["arch"] == "x86_64"
+                && row["os"] == "linux"
+                && row["interface_hash"]
+                    .as_str()
+                    .and_then(|pin| package.tables["interfaces"].get(pin))
+                    .is_some_and(|interface| {
+                        interface["name"] == self.mode().interface()
+                            && interface["public_contract_hash"] == function["provided_contract_hash"]
+                    })
         });
-        let mut edges = package.tables["verification_obligations"].values().filter(|row| {
-            row["kind"] == "call_compatibility" && row["caller_impl_hash"] == implementation
-        });
-        if !pinned || !bound || !edges.next().is_some_and(|row| {
-            row["caller_required_contract_hash"] == self.read.required_contract_hash
-        }) || edges.next().is_some() {
-            return Err(invalid("File read archive requires its exact Linux binding, pinned syscall import and one call obligation"));
+        let mut edges = package.tables["verification_obligations"]
+            .values()
+            .filter(|row| row["kind"] == "call_compatibility" && row["caller_impl_hash"] == implementation);
+        if !pinned
+            || !bound
+            || !edges
+                .next()
+                .is_some_and(|row| row["caller_required_contract_hash"] == self.call.required_contract_hash)
+            || edges.next().is_some()
+        {
+            return Err(invalid("File transfer archive requires its exact Linux binding, pinned syscall import and one call obligation"));
         }
         Ok(())
     }
@@ -59,20 +137,23 @@ impl FileRead {
         for pin in [
             &self.record_impl_hash,
             &self.access_constant_hash,
-            &self.outcome_constant_hash,
             &self.error_constant_hash,
         ] {
             crate::check_hash(pin)?;
         }
-        self.read.validate()?;
-        let name = "syscalls.read";
-        if self.read.package_slot != "syscalls"
-            || self.read.qualified_interface != name
-            || self.read.required_interface_hash
+        if let Some(outcome) = &self.outcome_constant_hash {
+            crate::check_hash(outcome)?;
+        }
+        self.call.validate()?;
+        let mode = self.mode();
+        let name = mode.syscall();
+        if self.call.package_slot != "syscalls"
+            || self.call.qualified_interface != name
+            || self.call.required_interface_hash
                 != crate::semantic_identity::interface_hash(
                     name,
-                    &self.read.required_contract_hash,
-                    &self.read.function_signature_hash,
+                    &self.call.required_contract_hash,
+                    &self.call.function_signature_hash,
                 )?
             || self
                 .errno
@@ -81,28 +162,45 @@ impl FileRead {
             || !variant_name(&self.otherwise)
         {
             return Err(invalid(
-                "File read requires the exact read interface and unit errno variants",
+                "File transfer requires the exact syscall interface and unit errno variants",
             ));
         }
+        let (operation, prototype, borrow, exits) = match mode {
+            Mode::Read => (
+                "read",
+                "(fd: U32, buf: WriteBuffer<count>, count: USize) -> I64",
+                "exclusive_parameter",
+                ["empty_request", "invalid_access", "errno", "eof", "bytes"],
+            ),
+            Mode::Write => (
+                "write",
+                "(fd: U32, buf: ReadBuffer<count>, count: USize) -> I64",
+                "shared_parameter",
+                ["empty_request", "invalid_access", "errno", "write_zero", "bytes"],
+            ),
+        };
         crate::resolve_function_signature(
             &super::file_acquisition::manifest(),
-            &self.read.function_signature_hash,
-            "(fd: U32, buf: WriteBuffer<count>, count: USize) -> I64",
+            &self.call.function_signature_hash,
+            prototype,
         )?;
-        Ok(json!({"encoding_version": AST_ENCODING_VERSION, "body": {
-            "kind": "file_read", "record": {"struct_impl_hash": self.record_impl_hash},
-            "access": {"constant_hash": self.access_constant_hash},
-            "outcome": {"constant_hash": self.outcome_constant_hash}, "error": {"constant_hash": self.error_constant_hash},
-            "read": {"kind": "package_call", "reference": self.read},
-            "operands": [{"descriptor_parameter": 0}, {"exclusive_parameter": 1}, {"length_parameter": 1}],
-            "exits": ["empty_request", "invalid_access", "errno", "eof", "bytes"],
-            "errno": self.errno, "otherwise": self.otherwise,
-        }}))
+        let mut body = json!({
+            "kind": mode.kind(), "record": {"struct_impl_hash": self.record_impl_hash},
+            "access": {"constant_hash": self.access_constant_hash}, "error": {"constant_hash": self.error_constant_hash},
+            (operation): {"kind": "package_call", "reference": self.call},
+            "operands": [{"descriptor_parameter": 0}, {(borrow): 1}, {"length_parameter": 1}],
+            "exits": exits, "errno": self.errno, "otherwise": self.otherwise,
+        });
+        if let Some(outcome) = &self.outcome_constant_hash {
+            body["outcome"] = json!({"constant_hash": outcome});
+        }
+        Ok(json!({"encoding_version": AST_ENCODING_VERSION, "body": body}))
     }
 
     /// Decode the typed body and reject fields that disagree with its canonical read semantics.
     pub fn from_body(ast: &Value) -> Result<Self> {
         let body = &ast["body"];
+        let mode = Mode::from_body(ast).ok_or_else(|| invalid("missing File transfer operation"))?;
         let text = |value: &Value| {
             value
                 .as_str()
@@ -112,22 +210,26 @@ impl FileRead {
         let operation = Self {
             record_impl_hash: text(&body["record"]["struct_impl_hash"])?,
             access_constant_hash: text(&body["access"]["constant_hash"])?,
-            outcome_constant_hash: text(&body["outcome"]["constant_hash"])?,
+            outcome_constant_hash: (mode == Mode::Read)
+                .then(|| text(&body["outcome"]["constant_hash"]))
+                .transpose()?,
             error_constant_hash: text(&body["error"]["constant_hash"])?,
-            read: serde_json::from_value(body["read"]["reference"].clone())?,
+            call: serde_json::from_value(
+                body[if mode == Mode::Read { "read" } else { "write" }]["reference"].clone(),
+            )?,
             errno: serde_json::from_value(body["errno"].clone())?,
             otherwise: text(&body["otherwise"])?,
         };
         if operation.canonical_body()? != *ast {
-            return Err(invalid("noncanonical File read body"));
+            return Err(invalid("noncanonical File transfer body"));
         }
         Ok(operation)
     }
 }
 
-/// Require the exact read prototype when distinguishing a named File read from ordinary ABI calls.
-pub(crate) fn prototype(signature: &Value) -> Option<(&str, &str, &str)> {
-    let [file, dst] = signature["parameters"].as_array()?.as_slice() else {
+/// Recover the exact File and error types and distinguish shared writes from exclusive reads.
+pub(crate) fn prototype(signature: &Value) -> Option<(&str, Option<&str>, &str)> {
+    let [file, buffer] = signature["parameters"].as_array()?.as_slice() else {
         return None;
     };
     let (record, ReceiverMode::Exclusive) = receiver_type(&file["type"])? else {
@@ -140,16 +242,15 @@ pub(crate) fn prototype(signature: &Value) -> Option<(&str, &str, &str)> {
         || signature.get("callable_kind").is_some()
         || signature.get("type_parameters").is_some()
         || file["name"] != "file"
-        || dst["name"] != "dst"
-        || dst["type"] != "&mut [U8]"
     {
         return None;
     }
-    Some((
-        record,
-        outcome["constant_hash"].as_str()?,
-        error["constant_hash"].as_str()?,
-    ))
+    let success = match (buffer["name"].as_str()?, buffer["type"].as_str()?) {
+        ("dst", "&mut [U8]") => Some(outcome["constant_hash"].as_str()?),
+        ("src", "&[U8]") if outcome == "U64" => None,
+        _ => return None,
+    };
+    Some((record, success, error["constant_hash"].as_str()?))
 }
 
 /// Read an identifier from an ordinary local declaration.
@@ -229,41 +330,54 @@ fn errno_mapping(mapping: &ExprMatch, result: &Ident, error: &Ident) -> Option<(
     wildcard.attrs.is_empty().then_some((errno, variant(fallback)?))
 }
 
-/// Rebuild the typed read from the exact source scaffold and named local bindings.
-pub fn project_source(signature: &Value, source: &str, read: PackageCall) -> Result<(String, FileRead)> {
+/// Rebuild the typed transfer from its exact source scaffold and named locals.
+pub fn project_source(signature: &Value, source: &str, call: PackageCall) -> Result<(String, FileTransfer)> {
     let (record, outcome, error) =
-        prototype(signature).ok_or_else(|| invalid("File read requires its exact prototype"))?;
-    for pin in [record, outcome, error] {
+        prototype(signature).ok_or_else(|| invalid("File transfer requires its exact prototype"))?;
+    for pin in [Some(record), outcome, Some(error)].into_iter().flatten() {
         crate::check_hash(pin)?;
     }
-    let mut body: Block = syn::parse_str(source).map_err(|_| invalid("invalid named File read source"))?;
+    let mut body: Block =
+        syn::parse_str(source).map_err(|_| invalid("invalid named File transfer source"))?;
     let text = body.to_token_stream().to_string();
-    let (count, result, access, errno, otherwise) = read_parts(&mut body, error)?;
-    let outcome_name = format_ident!("Constant_{}", outcome);
+    let (count, result, access, errno, otherwise) = transfer_parts(&mut body, error)?;
     let error_name = format_ident!("Constant_{}", error);
     let access_name = format_ident!("Constant_{}", access);
-    let expected: Block = parse_quote!({
-        let #count = slice::len(dst);
-        if #count == 0 { return Ok(#outcome_name::EmptyRequest); }
-        if file.access == #access_name::WriteOnly { return Err(#error_name::InvalidAccess); }
-        let #result = unsafe { syscalls::read(resource::get(file) as U32, dst, #count) } as I64;
-        if #result < 0i64 { return Err(errno_mapping); }
-        if #result == 0i64 { return Ok(#outcome_name::Eof); }
-        Ok(#outcome_name::Bytes(#result as U64))
-    });
+    let expected: Block = if let Some(outcome) = outcome {
+        let outcome_name = format_ident!("Constant_{}", outcome);
+        parse_quote!({
+            let #count = slice::len(dst);
+            if #count == 0 { return Ok(#outcome_name::EmptyRequest); }
+            if file.access == #access_name::WriteOnly { return Err(#error_name::InvalidAccess); }
+            let #result = unsafe { syscalls::read(resource::get(file) as U32, dst, #count) } as I64;
+            if #result < 0i64 { return Err(errno_mapping); }
+            if #result == 0i64 { return Ok(#outcome_name::Eof); }
+            Ok(#outcome_name::Bytes(#result as U64))
+        })
+    } else {
+        parse_quote!({
+            let #count = slice::len(src);
+            if #count == 0 { return Ok(0u64); }
+            if file.access == #access_name::ReadOnly { return Err(#error_name::InvalidAccess); }
+            let #result = unsafe { syscalls::write(resource::get(file) as U32, src, #count) } as I64;
+            if #result < 0i64 { return Err(errno_mapping); }
+            if #result == 0i64 { return Err(#error_name::WriteZero); }
+            Ok(#result as U64)
+        })
+    };
     if body.to_token_stream().to_string() != expected.to_token_stream().to_string() {
         return Err(invalid(
-            "named File read changed its dependent operands or exit branches",
+            "named File transfer changed its dependent operands or exit branches",
         ));
     }
     Ok((
         text,
-        FileRead {
+        FileTransfer {
             record_impl_hash: record.into(),
             access_constant_hash: access,
-            outcome_constant_hash: outcome.into(),
+            outcome_constant_hash: outcome.map(str::to_owned),
             error_constant_hash: error.into(),
-            read,
+            call,
             errno,
             otherwise,
         },
@@ -271,8 +385,9 @@ pub fn project_source(signature: &Value, source: &str, read: PackageCall) -> Res
 }
 
 /// Extract the local names, access pin and error mapping before comparing all other tokens.
-fn read_parts(body: &mut Block, error: &str) -> Result<(Ident, Ident, String, Vec<ErrnoArm>, String)> {
-    let fail = || invalid("named File read requires the exact access guard, local bindings and errno match");
+fn transfer_parts(body: &mut Block, error: &str) -> Result<(Ident, Ident, String, Vec<ErrnoArm>, String)> {
+    let fail =
+        || invalid("named File transfer requires the exact access guard, local bindings and errno match");
     let [count, _, access, read, negative, _, _] = body.stmts.as_mut_slice() else {
         return Err(fail());
     };
@@ -280,9 +395,12 @@ fn read_parts(body: &mut Block, error: &str) -> Result<(Ident, Ident, String, Ve
         return Err(fail());
     };
     if count == result
-        || [&count, &result]
-            .iter()
-            .any(|name| matches!(name.to_string().as_str(), "file" | "dst" | "errno_mapping"))
+        || [&count, &result].iter().any(|name| {
+            matches!(
+                name.to_string().as_str(),
+                "file" | "dst" | "src" | "errno_mapping"
+            )
+        })
     {
         return Err(fail());
     }
@@ -369,8 +487,9 @@ mod tests {
             prototype["functionSignatureContent"].as_str().unwrap(),
         )
         .unwrap();
-        let (named, ast) = NamedFunctionText::from_file_read(source, &signature, reference.clone()).unwrap();
-        let (renamed, renamed_body) = NamedFunctionText::from_file_read(
+        let (named, ast) =
+            NamedFunctionText::from_file_transfer(source, &signature, reference.clone()).unwrap();
+        let (renamed, renamed_body) = NamedFunctionText::from_file_transfer(
             &source.replace("count", "extent").replace("result", "returned"),
             &signature,
             reference.clone(),
@@ -378,7 +497,7 @@ mod tests {
         .unwrap();
         assert_ne!(renamed.text, named.text);
         assert_eq!(renamed_body, ast);
-        let read = FileRead::from_body(&ast).unwrap();
+        let read = FileTransfer::from_body(&ast).unwrap();
         assert_eq!(
             read.errno[0],
             ErrnoArm {
@@ -400,8 +519,12 @@ mod tests {
             (function.impl_hash.clone(), row.clone())
         );
         let published = package.as_unified_profile().unwrap();
-        let refused = read.check_archive(&published, &function.impl_hash, &row).unwrap_err();
-        assert!(refused.to_string().contains("pinned syscall import and one call obligation"));
+        let refused = read
+            .check_archive(&published, &function.impl_hash, &row)
+            .unwrap_err();
+        assert!(refused
+            .to_string()
+            .contains("pinned syscall import and one call obligation"));
 
         let mut altered = ast.clone();
         altered["body"]["operands"][2]["length_parameter"] = json!(0);
@@ -414,6 +537,6 @@ mod tests {
         assert!(forged.validate().is_err());
         let wrong = source.replace("as U32 , dst , count", "as U32 , dst , 0");
         assert_ne!(wrong, source);
-        assert!(NamedFunctionText::from_file_read(&wrong, &signature, reference).is_err());
+        assert!(NamedFunctionText::from_file_transfer(&wrong, &signature, reference).is_err());
     }
 }

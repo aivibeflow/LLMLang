@@ -644,11 +644,11 @@ fn check_semantic_record(
                 canonical_ast::syscall_adapter::check_admission(&function.canonical_body)?;
                 canonical_ast::file_release::check_admission(manifest, &function)?;
                 canonical_ast::file_acquisition::check_admission(manifest, &function)?;
-                if function.canonical_body["body"]["kind"] == "file_read"
+                if canonical_ast::file_transfer::Mode::from_body(&function.canonical_body).is_some()
                     && (manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
                         || (function.arch.as_str(), function.os.as_str()) != ("x86_64", "linux") || function.named_text.is_none())
                 {
-                    return Err(invalid("functions: File read requires exact named Linux x86-64 source"));
+                    return Err(invalid("functions: File transfer requires exact named Linux x86-64 source"));
                 }
                 canonical_ast::dependent_call::check_admission(&function.canonical_body)?;
                 if published && canonical_ast::dependent_call::scoped_abi_reference(&function.canonical_body).is_some()
@@ -825,8 +825,8 @@ fn check_local_rows(package: &Package) -> Result<()> {
                 let acquisition = canonical_ast::file_acquisition::FileAcquisition::from_body(&row["canonical_body"])?;
                 canonical_ast::file_acquisition::check_archive(package, key, &acquisition)?;
             }
-            if row["canonical_body"]["body"]["kind"] == "file_read" {
-                let read = canonical_ast::file_read::FileRead::from_body(&row["canonical_body"])?;
+            if canonical_ast::file_transfer::Mode::from_body(&row["canonical_body"]).is_some() {
+                let read = canonical_ast::file_transfer::FileTransfer::from_body(&row["canonical_body"])?;
                 read.check_archive(package, key, row)?;
             }
             if let Some(reference) = canonical_ast::dependent_call::scoped_abi_reference(&row["canonical_body"]) {

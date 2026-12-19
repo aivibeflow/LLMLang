@@ -25,7 +25,7 @@ mod byte_control;
 mod compound;
 mod byte_copy;
 mod file_acquisition;
-mod file_read;
+mod file_transfer;
 mod file_release;
 mod owned;
 mod range;
@@ -1907,7 +1907,7 @@ impl NamedFunctionText {
         if let Some(body) = self.file_acquisition_body()? {
             return Ok(body);
         }
-        if let Some(body) = self.file_read_body()? {
+        if let Some(body) = self.file_transfer_body()? {
             return Ok(body);
         }
         if let Some(body) = self.file_release_body()? {

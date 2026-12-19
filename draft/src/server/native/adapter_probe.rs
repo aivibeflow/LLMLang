@@ -919,7 +919,7 @@ fn check_stdio_acquisition_cases(
     let fcntl = fcntl.to_owned();
     let typed = provider.package().function_signature(&provider.tables["functions"][&fcntl]).map_err(validation)?.typed;
     let prototype = llmlang_spg::function_signature_text(&typed).map_err(validation)?;
-    let variants = ["InvalidAccess", "PermissionDenied", "Interrupted", "StorageFull", "Unsupported", "Other"]
+    let variants = ["InvalidAccess", "PermissionDenied", "Interrupted", "StorageFull", "Unsupported", "Other", "WriteZero"]
         .map(|name| json!({"name": name, "payload": []}));
     let staged = server.call("apply_change_set", json!({"workspace_id": workspace, "expected_revision": revision,
         "idempotency_key": "acquisition-prototype", "operations": [
@@ -1061,6 +1061,11 @@ fn check_file_read_prefix(server: &mut Server, workspace: &Value, revision: &Val
     let prototype = provider.package().function_signature(row).map_err(validation)?;
     let prototype = llmlang_spg::function_signature_text(&prototype.typed).map_err(validation)?;
     let contract = row["provided_contract_hash"].clone();
+    let (_, write) = catalog["syscalls.write"].select(LINUX_X86_64, &provider.tables["functions"])?;
+    let write_row = &provider.tables["functions"][write];
+    let write_prototype = provider.package().function_signature(write_row).map_err(validation)?;
+    let write_prototype = llmlang_spg::function_signature_text(&write_prototype.typed).map_err(validation)?;
+    let write_contract = write_row["provided_contract_hash"].clone();
     let archived_read = &historical.tables["functions"]["b128be45aa0496db2f3997e016f6f233849db009edcfa47c3a380fe94b7bcfcc"];
     let archived_signature = historical.function_signature(archived_read).map_err(validation)?;
     let archived_outcome = archived_signature.typed["result"]["result"][0]["constant_hash"].as_str().expect("archived ReadOutcome");
@@ -1069,6 +1074,7 @@ fn check_file_read_prefix(server: &mut Server, workspace: &Value, revision: &Val
             {"name": "Bytes", "payload": ["U64"]}, {"name": "Eof", "payload": []}, {"name": "EmptyRequest", "payload": []}
         ]}),
         json!({"op": "put_interface", "id": "read_interface", "name": "syscalls.read", "signature": prototype, "public_contract": contract}),
+        json!({"op": "put_interface", "id": "write_interface", "name": "syscalls.write", "signature": write_prototype, "public_contract": write_contract}),
         json!({"op": "put_contract", "id": "prefix", "rules": [{"kind": "ensures", "predicate": "read_writes_prefix(dst)"}]}),
     ];
     let prepared = server.call("apply_change_set", json!({"workspace_id": workspace, "expected_revision": revision,
@@ -1096,10 +1102,10 @@ fn check_file_read_prefix(server: &mut Server, workspace: &Value, revision: &Val
     let evidence = &replay.evidence;
     assert_eq!(evidence["status"], "CHECKED_CONDITIONAL", "{evidence}");
     let candidate = SemanticFunction::from_row(id, row).map_err(validation)?;
-    let operation = llmlang_spg::canonical_ast::file_read::FileRead::from_body(&candidate.canonical_body).map_err(validation)?;
+    let operation = llmlang_spg::canonical_ast::file_transfer::FileTransfer::from_body(&candidate.canonical_body).map_err(validation)?;
     assert_eq!(operation.record_impl_hash, file);
-    assert_eq!(operation.outcome_constant_hash, outcome);
-    assert_eq!(operation.read.qualified_interface, "syscalls.read");
+    assert_eq!(operation.outcome_constant_hash.as_deref(), Some(outcome));
+    assert_eq!(operation.call.qualified_interface, "syscalls.read");
     assert_eq!(candidate.impl_hash, evidence["caller_impl_hash"]);
     assert_eq!(evidence["call"]["callee_impl_hash"], read);
     assert_eq!(evidence["call"]["binding"]["interface"]["version_hash"], version);
@@ -1120,10 +1126,32 @@ fn check_file_read_prefix(server: &mut Server, workspace: &Value, revision: &Val
         let changed = rust.replacen(from, to, 1);
         assert_ne!(rust, changed, "missing native mutation subject {from}");
         let changed = syn::parse_str(&changed).map_err(validation)?;
-        assert!(crate::read_prefix::native_read::check_item(&operation, &read, &changed).is_err());
+        assert!(crate::read_prefix::native_transfer::check_item(&operation, &read, &changed).is_err());
     }
 
+    let outcome_definition = crate::native_constant::emit(&owner.package(), outcome)?;
+    let archived_write = &historical.tables["functions"]["76aa5e88d18e07ff8ca9c2171c27413f339ed6b9533191f5e12bf5d8e8e35b34"];
+    let write_signature = historical.function_signature(archived_write).map_err(validation)?;
+    let write_signature = repin(&llmlang_spg::function_signature_text(&write_signature.typed).map_err(validation)?);
+    let write_source = repin(archived_write["canonical_body"].as_str().expect("archived File write"));
+    for (label, from, to) in [("extent", "as U32 , src , count", "as U32 , src , 0"),
+        ("zero", ":: WriteZero", ":: Other")]
+    {
+        let changed = write_source.replace(from, to);
+        assert_ne!(changed, write_source);
+        let rejected = server.call("apply_change_set", json!({"workspace_id": workspace, "expected_revision": staged["revision"],
+            "idempotency_key": format!("file-write-wrong-{label}"), "operations": [{"op": "put_function", "id": "write",
+                "signature": write_signature, "canonical_body": changed, "provided_contract": write_contract,
+                "arch": "x86_64", "os": "linux"}]})).unwrap_err();
+        assert!(rejected.message.contains("changed its dependent operands or exit branches"), "{rejected}");
+    }
     let operations = vec![
+        json!({"op": "put_function", "id": "write", "signature": write_signature, "canonical_body": write_source,
+            "provided_contract": write_contract, "arch": "x86_64", "os": "linux"}),
+        json!({"op": "put_interface", "id": "file_write_interface", "name": "stdlib.io.write",
+            "signature": write_signature, "public_contract": write_contract}),
+        json!({"op": "bind", "interface": {"local": "file_write_interface"}, "implementation": {"local": "write"},
+            "expected_implementation": null, "arch": "x86_64", "os": "linux"}),
         json!({"op": "put_function", "id": "read", "signature": signature, "canonical_body": source,
             "provided_contract": prepared["identities"]["prefix"], "arch": "x86_64", "os": "linux"}),
         json!({"op": "put_interface", "id": "file_read_interface", "name": "stdlib.io.read",
@@ -1134,7 +1162,7 @@ fn check_file_read_prefix(server: &mut Server, workspace: &Value, revision: &Val
     Ok((FileReadFixture { provider: super::source_symbol(&read), item,
         wrapper_hash: native["wrapper_hash"].as_str().expect("checked ordinary read wrapper").into(),
         outcome: crate::native_constant::symbol(outcome),
-        outcome_definition: crate::native_constant::emit(&owner.package(), outcome)? }, prototypes, operations))
+        outcome_definition }, prototypes, operations))
 }
 
 /// Publish ordinary stdio bindings and build them after restoring only exact archives.
@@ -1145,6 +1173,7 @@ fn check_cold_stdio_acquisition(server: &mut Server, prototypes: Vec<Value>, ope
     let staged = server.call("apply_change_set", json!({"workspace_id": workspace["workspace_id"],
         "expected_revision": prepared["revision"], "idempotency_key": "ordinary-stdio-acquisition", "operations": operations}))?;
     let stdin = staged["identities"]["stdin"].as_str().expect("ordinary stdin identity");
+    let stdout = staged["identities"]["stdout"].as_str().expect("ordinary stdout identity");
     let program = &server.workspace(workspace["workspace_id"].as_str().expect("workspace id"))?.program;
     let signature = program.package().function_signature(&program.tables["functions"][stdin]).map_err(validation)?;
     let prototype = llmlang_spg::function_signature_text(&signature.typed).map_err(validation)?;
@@ -1163,6 +1192,11 @@ fn check_cold_stdio_acquisition(server: &mut Server, prototypes: Vec<Value>, ope
     assert_eq!(verified["report"]["report"]["file_acquisition_native_source"], "CHECKED_CONDITIONAL", "{verified}");
     assert_eq!(verified["report"]["report"]["file_read_native_source"], "CHECKED_CONDITIONAL", "{verified}");
     let read = staged["identities"]["read"].as_str().expect("ordinary File read identity");
+    let write = staged["identities"]["write"].as_str().expect("ordinary File write identity");
+    assert_eq!(verified["report"]["report"]["file_write_native_source"], "CHECKED_CONDITIONAL", "{verified}");
+    assert!(verified["dependency_upgrade"]["checks"].as_array().unwrap().iter().any(|check| {
+        check["caller_impl_hash"] == write && check["implementation_proof"]["backend"] == "checked_file_write"
+    }), "{verified}");
     assert!(verified["report"]["report"]["syscall_checks"].as_array().unwrap().iter().any(|check| {
         check["implementation_hash"] == read && check["status"] == "PROVED_UNDER_ASSUMPTION"
     }), "{verified}");
@@ -1175,7 +1209,7 @@ fn check_cold_stdio_acquisition(server: &mut Server, prototypes: Vec<Value>, ope
         cold.call("import_package", json!({"path": path}))?;
     }
     let (_, active) = server.active_unified("stdlib")?.expect("published stdio acquisition");
-    for implementation in [stdin, read] {
+    for implementation in [stdin, read, write] {
         let mut stale = active.clone();
         let rows = stale.tables.get_mut("verification_obligations").expect("obligation table");
         let (key, _) = rows.iter().find(|(_, row)| row["kind"] == "call_compatibility" && row["caller_impl_hash"] == implementation)
@@ -1197,18 +1231,18 @@ fn check_cold_stdio_acquisition(server: &mut Server, prototypes: Vec<Value>, ope
     assert_eq!(restored["version_hash"], published["version_hash"]);
     let built = cold.call("build_package", json!({"package_name": "stdlib", "target": "linux-x86_64",
         "expected_version_hash": published["version_hash"], "expected_imports": {"syscalls:native_package": version}}))?;
-    for name in ["stdin", "stdout", "read"] {
+    for name in ["stdin", "stdout", "read", "write"] {
         let implementation = staged["identities"][name].as_str().expect("ordinary stdio identity");
         assert_eq!(built["exports"][format!("stdlib.io.{name}")], super::source_symbol(implementation).to_string(), "{built}");
     }
     assert!(built["exports"].get("stdlib.File.dispose").is_none());
-    run_cold_stdio_consumer(directory.path(), &built, stdin, read)?;
+    run_cold_stdio_consumer(directory.path(), &built, stdin, stdout, read, write)?;
     Ok(())
 }
 
 /// Link an independent Rust consumer to the restored package and check the lifetime on a real socket.
-fn run_cold_stdio_consumer(directory: &Path, built: &Value, implementation: &str, read: &str) -> Result<()> {
-    use std::io::Write;
+fn run_cold_stdio_consumer(directory: &Path, built: &Value, stdin: &str, stdout: &str, read: &str, write: &str) -> Result<()> {
+    use std::io::{Read, Write};
     use std::os::fd::OwnedFd;
     use std::os::unix::net::UnixStream;
     use std::process::Stdio;
@@ -1217,8 +1251,10 @@ fn run_cold_stdio_consumer(directory: &Path, built: &Value, implementation: &str
     let source = directory.join("stdio-consumer.rs");
     let output = directory.join("stdio-consumer");
     fs::copy(built["artifact"].as_str().expect("cold stdio artifact"), &library)?;
-    let stdin = super::source_symbol(implementation);
+    let stdin = super::source_symbol(stdin);
+    let stdout = super::source_symbol(stdout);
     let read = super::source_symbol(read);
+    let write = super::source_symbol(write);
     fs::write(&source, quote! {
         extern "C" { fn fcntl(fd: i32, command: i32, ...) -> i32; }
         fn main() {
@@ -1230,6 +1266,11 @@ fn run_cold_stdio_consumer(directory: &Path, built: &Value, implementation: &str
             let outcome = restored_stdio::#read(&mut file, &mut buf).unwrap().unwrap();
             assert_eq!(format!("{outcome:?}"), "Eof");
             assert_eq!(&buf, b"short!\xcc\xcc");
+            assert_eq!(restored_stdio::#write(&mut file, b"").unwrap().unwrap(), 0);
+            let denied = restored_stdio::#write(&mut file, b"reply!").unwrap().unwrap_err();
+            assert_eq!(format!("{denied:?}"), "InvalidAccess");
+            let mut writer = restored_stdio::#stdout().unwrap().unwrap();
+            assert_eq!(restored_stdio::#write(&mut writer, b"reply!").unwrap().unwrap(), 6);
             let duplicate = file.__llmlang_resource_get();
             assert!(duplicate >= 3);
             assert_eq!(unsafe { fcntl(duplicate, 3, 0) } & 3, 2);
@@ -1243,11 +1284,17 @@ fn run_cold_stdio_consumer(directory: &Path, built: &Value, implementation: &str
     run_build_tool(Command::new(rustc).args(["--edition=2021", "--target", "x86_64-unknown-linux-gnu", "--extern"])
         .arg(format!("restored_stdio={}", library.display())).arg(&source).arg("-o").arg(&output))?;
     let (stream, mut peer) = UnixStream::pair()?;
+    let (sink, mut output_peer) = UnixStream::pair()?;
     stream.set_read_timeout(Some(std::time::Duration::from_secs(5)))?;
     peer.write_all(b"short!")?;
     peer.shutdown(std::net::Shutdown::Write)?;
-    let child = Command::new(output).stdin(Stdio::from(OwnedFd::from(stream))).output()?;
+    output_peer.set_read_timeout(Some(std::time::Duration::from_secs(5)))?;
+    let child = Command::new(output).stdin(Stdio::from(OwnedFd::from(stream)))
+        .stdout(Stdio::from(OwnedFd::from(sink))).output()?;
     assert!(child.status.success(), "{}", String::from_utf8_lossy(&child.stderr));
+    let mut received = [0; 6];
+    output_peer.read_exact(&mut received)?;
+    assert_eq!(&received, b"reply!");
     Ok(())
 }
 
@@ -1368,11 +1415,11 @@ fn expose_file_acquire(source: &str, pin: &str, access: &str, fixtures: (StdioFi
     let provider = wrapper(&read.provider)?;
     assert_eq!(crate::native_resource::affine::stdio_rust::check_fcntl_status(&fcntl.block, builtin)?, fixture.return_hash);
     assert!(crate::native_resource::affine::stdio_rust::check_fcntl_status(&syn::parse_quote!({ Ok(0) }), builtin).is_err());
-    assert_eq!(crate::read_prefix::native_read::check_wrapper(&provider.block, builtin)?, read.wrapper_hash);
+    assert_eq!(crate::read_prefix::native_transfer::check_wrapper(llmlang_spg::canonical_ast::file_transfer::Mode::Read, &provider.block, builtin)?, read.wrapper_hash);
     let changed = provider.block.to_token_stream().to_string().replace("buf . as_mut_ptr", "buf . as_ptr");
     assert_ne!(changed, provider.block.to_token_stream().to_string());
     let changed = syn::parse_str(&changed).map_err(validation)?;
-    assert!(crate::read_prefix::native_read::check_wrapper(&changed, builtin).is_err());
+    assert!(crate::read_prefix::native_transfer::check_wrapper(llmlang_spg::canonical_ast::file_transfer::Mode::Read, &changed, builtin).is_err());
     file.items.push(syn::Item::Fn(fcntl));
     file.items.push(syn::Item::Fn(provider));
     file.items.push(syn::parse_quote!(pub(crate) use #owner::{acquire, check_stdio, check_file_read};));

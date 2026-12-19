@@ -797,25 +797,29 @@ impl Gate<'_> {
                             check["assumptions"] = json!([format!("sha256:{}", plan.descriptor_catalog)]);
                             return Ok(());
                         }
-                        if row["canonical_body"]["body"]["kind"] == "file_read" {
-                            if target != native::LINUX_X86_64 || path != "/canonical_body/body/read" {
-                                return Err(validation("File read requires its exact Linux syscall site"));
+                        if let Some(mode) = llmlang_spg::canonical_ast::file_transfer::Mode::from_body(&row["canonical_body"]) {
+                            let site = match mode {
+                                llmlang_spg::canonical_ast::file_transfer::Mode::Read => "/canonical_body/body/read",
+                                llmlang_spg::canonical_ast::file_transfer::Mode::Write => "/canonical_body/body/write",
+                            };
+                            if target != native::LINUX_X86_64 || path != site {
+                                return Err(validation("File transfer requires its exact Linux syscall site"));
                             }
-                            let read = crate::read_prefix::replay_staged(self.server, owner, caller, row)?;
+                            let transfer = crate::read_prefix::replay_staged(self.server, owner, caller, row)?;
                             let expected = obligations::dependent_provider_inputs(version, &inputs["imports"])?;
-                            if read.call.callee_impl_hash != implementation || read.call.required_contract_hash != call.required_contract_hash
-                                || read.call.binding.as_ref().is_none_or(|selected| {
+                            if transfer.call.callee_impl_hash != implementation || transfer.call.required_contract_hash != call.required_contract_hash
+                                || transfer.call.binding.as_ref().is_none_or(|selected| {
                                     selected.interface != binding.pin || selected.provider_inputs_hash.as_deref() != Some(expected.as_str())
                                 })
                             {
-                                return Err(validation("File read replay selected a different syscall publication"));
+                                return Err(validation("File transfer replay selected a different syscall publication"));
                             }
                             check["obligation"] = json!("dependency_compatibility");
                             check["refinement_proof"] = json!("exact_required_contract");
-                            check["implementation_proof"] = json!({"backend": "checked_file_read", "status": "CHECKED_CONDITIONAL",
-                                "source_query_hash": read.evidence["query_hash"], "native_query_hash": read.native["query_hash"]});
-                            let assumption = read.evidence["provider_correspondence"]["catalog_digest"].as_str()
-                                .ok_or_else(|| validation("missing approved File read catalog"))?;
+                            check["implementation_proof"] = json!({"backend": if mode.kind() == "file_read" { "checked_file_read" } else { "checked_file_write" }, "status": "CHECKED_CONDITIONAL",
+                                "source_query_hash": transfer.evidence["query_hash"], "native_query_hash": transfer.native["query_hash"]});
+                            let assumption = transfer.evidence["provider_correspondence"]["catalog_digest"].as_str()
+                                .ok_or_else(|| validation("missing approved File transfer catalog"))?;
                             check["assumptions"] = json!([format!("sha256:{assumption}")]);
                             return Ok(());
                         }

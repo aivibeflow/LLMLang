@@ -460,7 +460,7 @@ pub(super) struct CallBindings {
     pub dependent_bindings: BTreeMap<(String, llmlang_spg::canonical_ast::PackageCall), super::obligations::ResolvedBinding>,
     pub file_cleanups: BTreeMap<String, super::native_resource::stdio_shape::NativeRelease>,
     pub file_acquisitions: BTreeMap<String, super::native_resource::stdio_shape::NativeAcquisition>,
-    pub file_reads: BTreeMap<String, super::read_prefix::NativeFileRead>,
+    pub file_transfers: BTreeMap<String, super::read_prefix::NativeFileTransfer>,
     #[cfg(test)]
     pub byte_transfer_comparisons: BTreeMap<String, ResolvedCall>,
     pub interfaces: BTreeMap<String, std::sync::Arc<Catalog>>,
@@ -4698,21 +4698,21 @@ pub(super) fn lower(
             continue;
         }
         let row = &package.tables["functions"][&implementation];
-        if row["canonical_body"]["body"]["kind"] == "file_read" {
-            let plan = bindings.file_reads.get(&implementation)
-                .ok_or_else(|| validation("native File read has no replayed evidence"))?;
-            let operation = llmlang_spg::canonical_ast::file_read::FileRead::from_body(&row["canonical_body"])
+        if llmlang_spg::canonical_ast::file_transfer::Mode::from_body(&row["canonical_body"]).is_some() {
+            let plan = bindings.file_transfers.get(&implementation)
+                .ok_or_else(|| validation("native File transfer has no replayed evidence"))?;
+            let operation = llmlang_spg::canonical_ast::file_transfer::FileTransfer::from_body(&row["canonical_body"])
                 .map_err(validation)?;
             let cleanup_id = cleanup_provider(package, bindings, owners, &operation.record_impl_hash, target)?;
             let cleanup = bindings.file_cleanups.get(&cleanup_id)
-                .ok_or_else(|| validation("native File read cleanup has no replayed evidence"))?;
-            let key = (implementation.clone(), operation.read);
+                .ok_or_else(|| validation("native File transfer cleanup has no replayed evidence"))?;
+            let key = (implementation.clone(), operation.call);
             if target != LINUX_X86_64 || cleanup.layout.declaration_hash() != operation.record_impl_hash
                 || bindings.package_links.get(&key) != Some(&plan.call.callee_impl_hash)
                 || bindings.dependent_bindings.get(&key) != plan.call.binding.as_ref()
                 || owners.get(&implementation) != owners.get(&cleanup_id)
             {
-                return Err(validation("native File read differs from its replayed selection"));
+                return Err(validation("native File transfer differs from its replayed selection"));
             }
             records.add_signature(&package.function_signature(row).map_err(validation)?.typed);
             records.add_checked_release(&cleanup.layout)?;
@@ -5223,8 +5223,8 @@ pub(super) fn lower(
         .filter(|(implementation, _)| emitted.contains(*implementation)).peekable();
     let mut emitted_acquisitions = bindings.file_acquisitions.iter()
         .filter(|(implementation, _)| emitted.contains(*implementation)).peekable();
-    let mut emitted_reads = bindings.file_reads.iter().filter(|(implementation, _)| emitted.contains(*implementation)).peekable();
-    if emitted_file_cleanups.peek().is_some() || emitted_acquisitions.peek().is_some() || emitted_reads.peek().is_some() {
+    let mut emitted_transfers = bindings.file_transfers.iter().filter(|(implementation, _)| emitted.contains(*implementation)).peekable();
+    if emitted_file_cleanups.peek().is_some() || emitted_acquisitions.peek().is_some() || emitted_transfers.peek().is_some() {
         use super::native_resource::affine::checked_release;
 
         let file = syn::parse_file(&record_source).map_err(validation)?;
@@ -5251,16 +5251,16 @@ pub(super) fn lower(
             }
             super::native_resource::affine::stdio_rust::check_assembled(&file, implementation, plan)?;
         }
-        for (implementation, plan) in emitted_reads {
+        for (implementation, plan) in emitted_transfers {
             let row = &package.tables["functions"][implementation];
-            let operation = llmlang_spg::canonical_ast::file_read::FileRead::from_body(&row["canonical_body"])
+            let operation = llmlang_spg::canonical_ast::file_transfer::FileTransfer::from_body(&row["canonical_body"])
                 .map_err(validation)?;
             if !cleanups.contains_key(&operation.record_impl_hash)
                 || resolved_calls.get(&plan.call.callee_impl_hash) != Some(&BTreeSet::from([plan.primitive.clone()]))
             {
-                return Err(validation("native File read differs from its replayed primitive call"));
+                return Err(validation("native File transfer differs from its replayed primitive call"));
             }
-            super::read_prefix::native_read::check_assembled(&file, implementation, &operation, plan)?;
+            super::read_prefix::native_transfer::check_assembled(&file, implementation, &operation, plan)?;
         }
     }
     translation_unit.push_str(&record_source);

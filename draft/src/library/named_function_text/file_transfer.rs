@@ -1,20 +1,20 @@
-//! Restore the checked File read from named text and its retained syscall requirement.
+//! Restore the checked File transfer from named text and its retained syscall requirement.
 
 use super::{NamedFunctionText, TEXT_VERSION};
 use crate::{
-    canonical_ast::{file_acquisition, file_read, PackageCall},
+    canonical_ast::{file_acquisition, file_transfer, PackageCall},
     invalid, FunctionSignature, Result,
 };
 use serde_json::Value;
 
 impl NamedFunctionText {
-    /// Encode canonical named tokens and recover the File read's typed body.
-    pub fn from_file_read(
+    /// Encode canonical named tokens and recover the File transfer's typed body.
+    pub fn from_file_transfer(
         source: &str,
         signature: &FunctionSignature,
         reference: PackageCall,
     ) -> Result<(Self, Value)> {
-        let (text, read) = file_read::project_source(&signature.typed, source, reference.clone())?;
+        let (text, read) = file_transfer::project_source(&signature.typed, source, reference.clone())?;
         Ok((
             Self {
                 version: TEXT_VERSION,
@@ -32,24 +32,25 @@ impl NamedFunctionText {
         ))
     }
 
-    /// Recover the exact body on wire, leaving scalar read wrappers on their existing path.
-    pub(super) fn file_read_body(&self) -> Result<Option<Value>> {
-        if !self
-            .package_references
-            .iter()
-            .any(|reference| reference.qualified_interface == "syscalls.read")
-        {
+    /// Recover the exact body on wire, leaving scalar transfer wrappers on their existing path.
+    pub(super) fn file_transfer_body(&self) -> Result<Option<Value>> {
+        if !self.package_references.iter().any(|reference| {
+            matches!(
+                reference.qualified_interface.as_str(),
+                "syscalls.read" | "syscalls.write"
+            )
+        }) {
             return Ok(None);
         }
         let Some(signature) = self.scalar_signature.as_deref() else {
             return Ok(None);
         };
         let signature = crate::parse_function_signature(&file_acquisition::manifest(), signature)?;
-        if file_read::prototype(&signature.typed).is_none() {
+        if file_transfer::prototype(&signature.typed).is_none() {
             return Ok(None);
         }
         let [reference] = self.package_references.as_slice() else {
-            return Err(invalid("File read requires exactly one syscall requirement"));
+            return Err(invalid("File transfer requires exactly one syscall requirement"));
         };
         if self.version != TEXT_VERSION
             || self.text.len() > crate::MAX_RECORD
@@ -60,11 +61,11 @@ impl NamedFunctionText {
             || self.record_constructor_type_hash.is_some()
             || !self.scalar_references.is_empty()
         {
-            return Err(invalid("invalid named File read envelope"));
+            return Err(invalid("invalid named File transfer envelope"));
         }
-        let (text, read) = file_read::project_source(&signature.typed, &self.text, reference.clone())?;
+        let (text, read) = file_transfer::project_source(&signature.typed, &self.text, reference.clone())?;
         if text != self.text {
-            return Err(invalid("noncanonical named File read text"));
+            return Err(invalid("noncanonical named File transfer text"));
         }
         read.canonical_body().map(Some)
     }

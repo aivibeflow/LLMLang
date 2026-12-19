@@ -1296,12 +1296,13 @@ impl Server {
             {
                 return Err(validation("File acquisition requires its exact Linux contract and ordinary binding"));
             }
-            if function["canonical_body"]["body"]["kind"] == "file_read"
-                && (name != "stdlib.io.read" || interface["public_contract_hash"] != function["provided_contract_hash"]
+            if let Some(mode) = llmlang_spg::canonical_ast::file_transfer::Mode::from_body(&function["canonical_body"]) {
+                if name != mode.interface() || interface["public_contract_hash"] != function["provided_contract_hash"]
                     || llmlang_spg::target_scope(binding).map_err(validation)? != native::LINUX_X86_64
-                    || program.native_export(interface_hash).is_some())
-            {
-                return Err(validation("File read requires its exact Linux contract and ordinary binding"));
+                    || program.native_export(interface_hash).is_some()
+                {
+                    return Err(validation("File transfer requires its exact Linux contract and ordinary binding"));
+                }
             }
             let short_name = name.strip_prefix("builtin.").unwrap_or(name);
             let imported_wrapper = if local.tables["functions"].contains_key(implementation) {
@@ -1494,7 +1495,7 @@ impl Server {
     fn check_file_resource_output(&self, program: &Program, package: &Package) -> Result<()> {
         let mut resources = program.tables["functions"].iter()
             .filter(|(_, row)| matches!(row["canonical_body"]["body"]["kind"].as_str(),
-                Some("file_release" | "file_acquisition" | "file_read"))).peekable();
+                Some("file_release" | "file_acquisition" | "file_read" | "file_write"))).peekable();
         if resources.peek().is_none() {
             return Ok(());
         }
@@ -1599,12 +1600,12 @@ impl Server {
             }
             for owner in std::iter::once(program).chain(dependencies.values().copied()) {
                 for (implementation, row) in &owner.tables["functions"] {
-                    if row["canonical_body"]["body"]["kind"] == "file_read"
+                    if llmlang_spg::canonical_ast::file_transfer::Mode::from_body(&row["canonical_body"]).is_some()
                         && members.links.keys().any(|(caller, _)| caller == implementation)
                     {
-                        let read = read_prefix::replay_staged(self, owner, implementation, row)?;
-                        if catalog.file_reads.insert(implementation.clone(), read).is_some() {
-                            return Err(validation("ambiguous native File read owner"));
+                        let transfer = read_prefix::replay_staged(self, owner, implementation, row)?;
+                        if catalog.file_transfers.insert(implementation.clone(), transfer).is_some() {
+                            return Err(validation("ambiguous native File transfer owner"));
                         }
                     }
                     if row["canonical_body"]["body"]["kind"] != "file_acquisition"
@@ -1984,10 +1985,10 @@ impl Server {
         }
         let mut rows = obligations::rows(package, &calls)?;
         for (implementation, row) in &program.tables["functions"] {
-            if row["canonical_body"]["body"]["kind"] == "file_read" {
-                let read = read_prefix::derive(self, program, implementation, row)?;
-                let contract = row["provided_contract_hash"].as_str().ok_or_else(|| validation("missing File read contract"))?;
-                let (key, obligation) = read.obligation(&local, implementation, contract)?;
+            if llmlang_spg::canonical_ast::file_transfer::Mode::from_body(&row["canonical_body"]).is_some() {
+                let transfer = read_prefix::derive(self, program, implementation, row)?;
+                let contract = row["provided_contract_hash"].as_str().ok_or_else(|| validation("missing File transfer contract"))?;
+                let (key, obligation) = transfer.obligation(&local, implementation, contract)?;
                 rows.insert(key, obligation);
             }
             if row["canonical_body"]["body"]["kind"] == "file_acquisition" {
@@ -2535,17 +2536,17 @@ impl Server {
                     }
                 }
             }
-            let mut checked_file_reads = BTreeMap::new();
+            let mut checked_file_transfers = BTreeMap::new();
             for &hash in &checked {
                 let row = &package.tables["functions"][hash];
-                if row["canonical_body"]["body"]["kind"] != "file_read" {
+                if llmlang_spg::canonical_ast::file_transfer::Mode::from_body(&row["canonical_body"]).is_none() {
                     continue;
                 }
                 let mut owners = std::iter::once(program).chain(dependencies.values().copied())
                     .filter(|owner| owner.tables["functions"].contains_key(hash));
-                let owner = owners.next().ok_or_else(|| validation("missing File read proof owner"))?;
-                if owners.next().is_some() { return Err(validation("ambiguous File read proof owner")); }
-                checked_file_reads.insert(hash, read_prefix::replay_staged(self, owner, hash, row)?);
+                let owner = owners.next().ok_or_else(|| validation("missing File transfer proof owner"))?;
+                if owners.next().is_some() { return Err(validation("ambiguous File transfer proof owner")); }
+                checked_file_transfers.insert(hash, read_prefix::replay_staged(self, owner, hash, row)?);
             }
             if program.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
                 // A behavioral proof can depend on cleanup in its callees.
@@ -2562,10 +2563,10 @@ impl Server {
                     let checks = verification_report::structure_checks(
                         package, hash, &rules_by_contract,
                     )?;
-                    // The checked File read borrows its receiver for the whole body.
-                    // It cannot construct, move or implicitly dispose of that File.
+                    // Checked File transfers borrow their receiver for the whole body.
+                    // They cannot construct, move or implicitly dispose of that File.
                     if (cleanup_scope.contains(hash) && !prefix_proofs.contains_key(hash)
-                        && !checked_file_reads.contains_key(hash)) || !checks.is_empty()
+                        && !checked_file_transfers.contains_key(hash)) || !checks.is_empty()
                     {
                         let row = &package.tables["functions"][hash];
                         let signature = package.function_signature(row).map_err(validation)?;
@@ -2699,9 +2700,9 @@ impl Server {
                     continue;
                 }
                 let row = &package.tables["functions"][hash];
-                if let Some(read) = checked_file_reads.get(hash) {
+                if let Some(read) = checked_file_transfers.get(hash) {
                     for mut check in checks.iter().cloned() {
-                        if check["contract_hash"] != row["provided_contract_hash"] {
+                        if row["canonical_body"]["body"]["kind"] != "file_read" || check["contract_hash"] != row["provided_contract_hash"] {
                             unsupported.push(check);
                             continue;
                         }
@@ -2870,6 +2871,7 @@ impl Server {
                     && !state_checks.contains(hash)
                     && !boundaries.dependencies.contains_key(hash)
                     && !ordinary_transfers.contains_key(*hash)
+                    && !checked_file_transfers.contains_key(*hash)
             }));
             checked = proof_scope;
             for (hash, row) in &program.tables["contracts"] {
@@ -3363,7 +3365,9 @@ impl Server {
             .any(|row| row["canonical_body"]["body"]["kind"] == "file_acquisition");
         let reads = program.tables["functions"].values()
             .any(|row| row["canonical_body"]["body"]["kind"] == "file_read");
-        if acquisitions || reads || !staged_cleanups.is_empty() {
+        let writes = program.tables["functions"].values()
+            .any(|row| row["canonical_body"]["body"]["kind"] == "file_write");
+        if acquisitions || reads || writes || !staged_cleanups.is_empty() {
             report["report"]["file_cleanup"] = json!(staged_cleanups);
             if report["ok"] == true {
                 if all_bound {
@@ -3374,6 +3378,9 @@ impl Server {
                     }
                     if reads {
                         report["report"]["file_read_native_source"] = json!("CHECKED_CONDITIONAL");
+                    }
+                    if writes {
+                        report["report"]["file_write_native_source"] = json!("CHECKED_CONDITIONAL");
                     }
                 } else {
                     report["ok"] = json!(false);

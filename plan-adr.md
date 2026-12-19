@@ -4133,8 +4133,8 @@ These observations apply to the two native test builds.
 The diagram was checked against the source. GitHub rendering was not
 checked.
 
-The `stdlib.io.read` authoring diagnostic replays the checked Linux
-source against an actual ordinary `syscalls.read` publication. It
+The initial `stdlib.io.read` authoring diagnostic replayed the checked
+Linux source against an ordinary `syscalls.read` publication. The replay
 re-derives the selected wrapper's primitive obligation and compares it
 with the only stored row for that wrapper. It substitutes the exclusive
 destination and its intrinsic slice length for the reviewed buffer and
@@ -4142,9 +4142,9 @@ count parameters. The read source checks the empty-request and invalid-access
 returns before the call, forwards a positive count without another
 write, and uses the successful frame for EOF. An errno carries no
 successful-read frame. The query binds the exact named source, typed
-prototype, contract rule, resolved wrapper and raw primitive. This
-conditional source result still requires canonical body admission and
-correspondence with native output. The cold-provider fixture checks
+prototype, contract rule, resolved wrapper and raw primitive. The
+executable path also checks canonical body admission and native output.
+The cold-provider fixture checks
 short read, EOF, oversized success and errno against the projected
 domain and rejects a changed count operand and a changed syscalls pin.
 
@@ -4186,6 +4186,20 @@ compatibility rows, then links an independent Rust consumer to the
 restored package. It checks a short read, suffix preservation, EOF and
 cleanup on one acquired descriptor. A dependent LLMLang launcher that
 also exercises `write_all` remains open.
+
+The Linux File writer shares the canonical transfer codec and exact
+publication checks. Its source borrows the buffer for reading and passes
+that buffer's length to the reviewed `syscalls.write`. An empty request
+returns zero before the call. A nonempty request maps a raw zero result to
+`WriteZero` and a negative result through the authored errno mapping.
+Under the registered return domain, a positive result gives progress no
+larger than the source slice. This is the local fact the `write_all` loop
+needs for its suffix update. Interrupted writes may repeat, so this
+conditional fact does not establish loop termination. The cold fixture
+checks access refusal for the `stdin` File and a real returned count and
+peer bytes for the `stdout` File through the restored `stdlib.io.write`
+export. It also refuses a re-keyed writer obligation. The shared codec
+derives the prior read identity from its existing canonical fields.
 
 A provider that returns `9_i64` for an eight-byte request satisfies
 the scalar result type and violates the successful transfer bound.

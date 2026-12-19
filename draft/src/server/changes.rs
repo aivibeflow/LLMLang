@@ -1683,6 +1683,18 @@ fn put_unified_function(
             provided, (arch, os), Some(text));
     }
     if parsed.typed["result"]["result"].is_array() {
+        if owner == "stdlib" && source.contains("syscalls")
+            && llmlang_spg::canonical_ast::file_transfer::Mode::from_signature(&parsed.typed)
+                == Some(llmlang_spg::canonical_ast::file_transfer::Mode::Write)
+        {
+            if (arch, os) != native::LINUX_X86_64 {
+                return Err(invalid("named Linux File write requires Linux x86-64 scope"));
+            }
+            let reference = pinned_package_requirement(package, "syscalls", "syscalls.write")?;
+            let (named, body) = llmlang_spg::named_function_text::NamedFunctionText::from_file_transfer(source, parsed, reference)
+                .map_err(crate::validation)?;
+            return stage_unified_function(package, parsed, body, provided, (arch, os), Some(named));
+        }
         super::structural_result::check_payloads(package, &parsed.typed)?;
         if (arch, os) == native::LINUX_X86_64 && source.contains("acquire")
             && super::native_resource::movable_stdio_result(package, &parsed.typed)?
@@ -1725,7 +1737,7 @@ fn put_unified_function(
                 None => return Err(invalid("read Result does not preserve the exact resource and outcome branches")),
             }
             let reference = pinned_package_requirement(package, "syscalls", "syscalls.read")?;
-            let (named, body) = llmlang_spg::named_function_text::NamedFunctionText::from_file_read(source, parsed, reference)
+            let (named, body) = llmlang_spg::named_function_text::NamedFunctionText::from_file_transfer(source, parsed, reference)
                 .map_err(crate::validation)?;
             return stage_unified_function(package, parsed, body, provided, (arch, os), Some(named));
         }

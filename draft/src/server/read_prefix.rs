@@ -1,9 +1,9 @@
 //! Check the source profile that lifts the native read prefix into stdlib.
 
-use super::{dependent_buffer_source::ForwardedFrame, dependent_syscall, hash, native, native_constant,
+use super::{dependent_buffer_source::ForwardedFrame, dependent_syscall, hash, native, native_constant, native_record,
     obligations::{self, ResolvedCall}, publication, validation, Package, Program, Result, Server};
 use llmlang_spg::constant::Declaration as Constant;
-use llmlang_spg::{canonical_ast::file_read::FileRead, semantic_identity::SemanticFunction, unified_imports::ImportType};
+use llmlang_spg::{canonical_ast::file_transfer::{FileTransfer, Mode}, semantic_identity::SemanticFunction, unified_imports::ImportType};
 use llmlang_spg::structure::{
     receiver_type, Declaration, MemberType, ReceiverMode, ResourceProfile,
 };
@@ -11,7 +11,7 @@ use quote::ToTokens;
 use serde_json::{json, Value};
 use syn::{parse_quote, Block, Expr, Ident, Lit, Pat, Stmt};
 
-pub(crate) mod native_read;
+pub(crate) mod native_transfer;
 
 pub(super) enum Proof {
     Proved,
@@ -56,8 +56,8 @@ pub(super) fn check_linux_source(package: &Package, signature: &Value, source: &
         ResourceProfile::LinuxFileDescriptor, None)
 }
 
-/// Checked source, dependency and native item for an exact Linux File read.
-pub(super) struct NativeFileRead {
+/// Checked source, dependency and native item for an exact Linux File transfer.
+pub(super) struct NativeFileTransfer {
     pub call: ResolvedCall,
     pub primitive: ResolvedCall,
     pub evidence: Value,
@@ -65,7 +65,7 @@ pub(super) struct NativeFileRead {
     pub item: syn::ItemFn,
 }
 
-impl NativeFileRead {
+impl NativeFileTransfer {
     /// Reconstruct the sole call compatibility row for this implementation.
     pub(super) fn obligation(&self, package: &Package, implementation: &str, contract: &str) -> Result<(String, Value)> {
         obligations::compatibility_row(&package.manifest, implementation, contract,
@@ -73,27 +73,28 @@ impl NativeFileRead {
     }
 }
 
-/// Replay a stored read and require its one immutable call obligation.
-pub(super) fn replay_staged(server: &Server, owner: &Program, implementation: &str, row: &Value) -> Result<NativeFileRead> {
+/// Replay a stored transfer and require its one immutable call obligation.
+pub(super) fn replay_staged(server: &Server, owner: &Program, implementation: &str, row: &Value) -> Result<NativeFileTransfer> {
     let plan = derive(server, owner, implementation, row)?;
     let package = owner.package();
-    let contract = row["provided_contract_hash"].as_str().ok_or_else(|| validation("missing File read contract"))?;
+    let contract = row["provided_contract_hash"].as_str().ok_or_else(|| validation("missing File transfer contract"))?;
     let (_, expected) = plan.obligation(&package, implementation, contract)?;
     let mut stored = package.tables["verification_obligations"].values().filter(|row| {
         row["kind"] == "call_compatibility" && row["caller_impl_hash"] == implementation
     });
     if stored.next() != Some(&expected) || stored.next().is_some() {
-        return Err(validation("File read differs from its exact stored obligation"));
+        return Err(validation("File transfer differs from its exact stored obligation"));
     }
     Ok(plan)
 }
 
-/// Derive the exact conditional read evidence before recording the call obligation.
-pub(super) fn derive(server: &Server, owner: &Program, implementation: &str, row: &Value) -> Result<NativeFileRead> {
+/// Derive the exact conditional transfer evidence before recording the call obligation.
+pub(super) fn derive(server: &Server, owner: &Program, implementation: &str, row: &Value) -> Result<NativeFileTransfer> {
     let package = owner.package();
     let target = native::LINUX_X86_64;
     let candidate = SemanticFunction::from_row(implementation, row).map_err(validation)?;
-    let read = FileRead::from_body(&candidate.canonical_body).map_err(validation)?;
+    let transfer = FileTransfer::from_body(&candidate.canonical_body).map_err(validation)?;
+    let mode = transfer.mode();
     let imports = llmlang_spg::unified_imports::from_rows(&package.tables["imports"], false).map_err(validation)?;
     let import = llmlang_spg::unified_imports::resolve_import(&imports, "syscalls", ImportType::NativePackage)
         .map_err(validation)?;
@@ -101,55 +102,93 @@ pub(super) fn derive(server: &Server, owner: &Program, implementation: &str, row
         || (candidate.arch.as_str(), candidate.os.as_str()) != target
         || !native::slice_len_is_intrinsic(&owner.manifest.language_version, &Server::native_catalog(owner)?)
     {
-        return Err(validation("File read requires its exact owner, syscalls import and slice length intrinsic"));
+        return Err(validation("File transfer requires its exact owner, syscalls import and slice length intrinsic"));
     }
-    let named = candidate.named_text.as_ref().ok_or_else(|| validation("missing named File read"))?;
-    let signature_text = named.scalar_signature.as_deref().ok_or_else(|| validation("missing File read prototype"))?;
+    let named = candidate.named_text.as_ref().ok_or_else(|| validation("missing named File transfer"))?;
+    let signature_text = named.scalar_signature.as_deref().ok_or_else(|| validation("missing File transfer prototype"))?;
     let signature = llmlang_spg::resolve_function_signature(&package.manifest, &candidate.function_signature_hash,
         signature_text).map_err(validation)?;
     let contract = &candidate.provided_contract_hash;
     super::changes::check_exact_function_contract(&package, contract)?;
     let mut rules = package.tables["contract_rules"].values().filter(|row| row["contract_hash"] == *contract);
-    let Some(rule) = rules.next() else { return Err(validation("missing File read prefix rule")) };
-    if rule["kind"] != "ensures" || rule["predicate"] != super::syscall_contracts::READ_PREFIX || rules.next().is_some()
-        || !matches!(check_linux_source(&package, &signature.typed, &named.text), Some(Proof::Proved))
-    {
-        return Err(validation("File read source cannot establish its single prefix contract"));
-    }
+    let rule = match mode {
+        Mode::Read => {
+            let Some(rule) = rules.next() else { return Err(validation("missing File read prefix rule")) };
+            if rule["kind"] != "ensures" || rule["predicate"] != super::syscall_contracts::READ_PREFIX || rules.next().is_some()
+                || !matches!(check_linux_source(&package, &signature.typed, &named.text), Some(Proof::Proved))
+            {
+                return Err(validation("File read source cannot establish its single prefix contract"));
+            }
+            rule["rule_hash"].clone()
+        }
+        Mode::Write => {
+            if rules.next().is_some() {
+                return Err(validation("File write requires its rule-free function contract"));
+            }
+            check_write_types(&package, &transfer)?;
+            Value::Null
+        }
+    };
     let mut pins = super::unified_resolution::RequiredPins::default();
     pins.path.push(owner.name.clone());
     let (_, provider) = pins.select(server, owner, import)?
         .ok_or_else(|| pins.missing.expect("unresolved exact read pin"))?;
-    let required = &read.read;
-    let selected = publication::select_package_binding(provider, required, "syscalls.read", target)?;
+    let required = &transfer.call;
+    let selected = publication::select_package_binding(provider, required, mode.syscall(), target)?;
     let binding = selected.resolved_dependent_binding(target, &provider.publication_inputs()?)?;
     let implementation = selected.implementation_hash;
     if binding.interface.interface_hash != required.required_interface_hash
         || binding.interface.required_contract_hash != required.required_contract_hash
         || provider.tables["functions"][implementation]["provided_contract_hash"] != required.required_contract_hash
     {
-        return Err(validation("File read requires the exact selected read contract and interface"));
+        return Err(validation("File transfer requires the exact selected syscall contract and interface"));
     }
     let reviewed = dependent_syscall::replay_ordinary_transfer(server, provider, implementation)?;
     let premise = &reviewed.premise;
-    if !premise.requires_writable_buffer || (premise.buffer_parameter, premise.count_parameter) != (1, 2)
-        || premise.successful_read_frame != Some(ForwardedFrame::PreserveReadSuffix { buffer_parameter: 1, count_parameter: 2 })
+    let expected_frame = (mode == Mode::Read).then_some(ForwardedFrame::PreserveReadSuffix { buffer_parameter: 1, count_parameter: 2 });
+    if premise.requires_writable_buffer != (mode == Mode::Read) || (premise.buffer_parameter, premise.count_parameter) != (1, 2)
+        || premise.successful_read_frame != expected_frame
     {
-        return Err(validation("File read requires the approved exclusive destination and matching count"));
+        return Err(validation("File transfer requires the approved buffer role, extent and frame"));
     }
     let call = ResolvedCall { callee_impl_hash: implementation.into(), required_contract_hash: required.required_contract_hash.clone(),
         binding: Some(binding) };
+    let (domain, substitution, outcomes) = match mode {
+        Mode::Read => ("llmlang-file-read-prefix/v3", json!({"destination_parameter": 1, "count": "slice_length_of_destination"}),
+            json!({"empty_request": "unchanged", "invalid_access": "unchanged", "errno": "no_success_frame",
+                "eof": "unchanged", "positive_count": "preserve_suffix_from_returned_count"})),
+        Mode::Write => ("llmlang-file-write-count/v1", json!({"source_parameter": 1, "count": "slice_length_of_source"}),
+            json!({"empty_request": "return_zero", "invalid_access": "return_error", "errno": "map_error",
+                "zero_nonempty": "write_zero", "positive_count": "within_source_length"})),
+    };
     let mut evidence = json!({
-        "status": "CHECKED_CONDITIONAL", "rule_hash": rule["rule_hash"], "caller_impl_hash": candidate.impl_hash,
+        "status": "CHECKED_CONDITIONAL", "rule_hash": rule, "caller_impl_hash": candidate.impl_hash,
         "call": call, "primitive": reviewed.primitive, "provider_correspondence": reviewed.correspondence,
-        "substitution": {"destination_parameter": 1, "count": "slice_length_of_destination"},
-        "outcomes": {"empty_request": "unchanged", "invalid_access": "unchanged", "errno": "no_success_frame",
-            "eof": "unchanged", "positive_count": "preserve_suffix_from_returned_count"},
+        "substitution": substitution,
+        "outcomes": outcomes,
     });
-    evidence["query_hash"] = json!(hash(&("llmlang-file-read-prefix/v3", target, &owner.manifest.language_version,
+    evidence["query_hash"] = json!(hash(&(domain, target, &owner.manifest.language_version,
         &owner.manifest.language_component_registry_digest, &owner.name, &candidate, import, &evidence))?);
-    let (native, item) = native_read::comparison(&read, &call, &reviewed.primitive, &reviewed.wrapper, &evidence)?;
-    Ok(NativeFileRead { call, primitive: reviewed.primitive, evidence, native, item })
+    let (native, item) = native_transfer::comparison(&transfer, &call, &reviewed.primitive, &reviewed.wrapper, &evidence)?;
+    Ok(NativeFileTransfer { call, primitive: reviewed.primitive, evidence, native, item })
+}
+
+/// Check the writer's nominal File layout and every unit variant used by its canonical body.
+fn check_write_types(package: &Package, write: &FileTransfer) -> Result<()> {
+    let file = native_record::declaration(package, &write.record_impl_hash)?;
+    let access = file.fields.iter().find(|field| field.name == "access");
+    if file.name != "stdlib.File" || !file.resource.is_some_and(|resource| resource.profile == ResourceProfile::LinuxFileDescriptor)
+        || !access.is_some_and(|field| matches!(&field.kind, MemberType::Constant { constant_hash } if *constant_hash == write.access_constant_hash))
+        || enum_symbol(package, &write.access_constant_hash, &[("ReadOnly", &[])]).is_none()
+    {
+        return Err(validation("File write requires the exact Linux File access field"));
+    }
+    let mut variants: Vec<(&str, &[&str])> = vec![("InvalidAccess", &[]), ("WriteZero", &[]), (&write.otherwise, &[])];
+    variants.extend(write.errno.iter().map(|arm| (arm.variant.as_str(), &[][..])));
+    if enum_symbol(package, &write.error_constant_hash, &variants).is_none() {
+        return Err(validation("File write requires unit variants for all error outcomes"));
+    }
+    Ok(())
 }
 
 fn prove(
