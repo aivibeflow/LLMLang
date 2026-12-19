@@ -34,6 +34,8 @@ Separate child processes place the first two values at the end of a read-only pa
 
 The [loaded read-order replay](RT-01-T41-NATIVE-READ-ORDER.md) extends the physical check to three exact O3 exports on 862 arrays and observes every read up to the required return.
 
+The [organizer-control replay](RT-01-T41-ORGANIZER-CONTROLS.md) independently tests all ten existing public control rows, including an actual extra read with a correct return and a separate stale-evidence identity check.
+
 ## Reproduce
 
 Use Linux x86-64, CPython 3.12.14, Lean 4.36.0 and Toolchain revision `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1` with the [pinned verifier environment](RT-01-T05-T06-PROVIDER-REPLAY.md#reproduce). The [runner](T41-CHECKED-ARRAY-SUM-01/run.py), [candidate template](T41-CHECKED-ARRAY-SUM-01/sum.llmlang) and [receipt](T41-CHECKED-ARRAY-SUM-01/evidence.json) retain exact source and tool identities, per-build denominators, representative input and output records and a digest of the full ordered observation stream. These are exhaustive counts for the stated finite domain, with no sampling uncertainty or timing result.
