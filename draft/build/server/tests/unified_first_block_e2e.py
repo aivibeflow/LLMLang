@@ -9,7 +9,7 @@ from tempfile import TemporaryDirectory
 from bootstrap_spg_framing_e2e import field_bytes
 from mcp_e2e import local
 from unified_bootstrap_binary_e2e import (
-    BINARY, BINARY_SIGNATURE, OPERATOR, OPERATOR_SIGNATURE, body_hashes, witness as check_binary,
+    BINARY, BINARY_SIGNATURE, OPERATOR, OPERATOR_SIGNATURE, binary_witness, body_hashes,
 )
 from unified_bootstrap_guard_projector_e2e import (
     author_guard_component, current_spelling, execute_guard, function as compiler_function,
@@ -865,7 +865,7 @@ pub fn command(input: &[u8], implementation: &[u8], contract: &[u8], signature: 
                 execute_row_projector(work, artifact, level)
                 execute_authenticated(work, artifact, level)
                 execute_command(work, artifact, level, command_cases, oracle[3], archived_guard[level])
-                check_binary(work, artifact, level, backend)
+                binary_witness(work, artifact, level, backend)
                 size, refusals = execute_guard(work, artifact, level, oracle, archived_guard[level])
                 print(f"{backend} O{level}: stock vector, value, framing, and compiler oracles passed, "
                       f"including the {size}-byte guarded projection and {refusals} refusals", flush=True)

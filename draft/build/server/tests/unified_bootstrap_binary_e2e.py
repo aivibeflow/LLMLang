@@ -77,10 +77,10 @@ def body_hashes(scanner, operator, contract):
     return operator_hash, binary_hash
 
 
-def witness(work, built, level, backend, *, seed=None):
-    choose, body, operands = (built["exports"][f"{PACKAGE}.{name}"] for name in ("operator", "binary", "call_operands"))
-    program = rf"""
-fn main() {{
+def binary_cases(built):
+    """Build the shared operator and binary parsing checks."""
+    choose, body = (built["exports"][f"{PACKAGE}.{name}"] for name in ("operator", "binary"))
+    return rf"""
     for value in 0..=255u8 {{
         let input = [b'x', b'\t', value];
         let expected = if b"+-*".contains(&value) {{ value }} else {{ 0 }};
@@ -110,6 +110,20 @@ fn main() {{
         let escaped = format!(" \r\n{{{{\treturn\tleft\t{{}}\tright\t;\t}}}} \t\r\n", char::from(*op));
         assert_eq!(llmlang_native::{body}(escaped.as_bytes()).unwrap(), *op);
     }}
+"""
+
+
+def binary_witness(work, built, level, backend):
+    """Exercise the binary pair in the first-block publication."""
+    run_native_witness(work, built, level, backend, f"fn main() {{{binary_cases(built)}}}")
+
+
+def witness(work, built, level, backend, *, seed=None):
+    """Exercise all three exports of the specialized scalar call publication."""
+    operands = built["exports"][f"{PACKAGE}.call_operands"]
+    program = rf"""
+fn main() {{
+    {binary_cases(built)}
     let key = "a".repeat(64);
     let contract = "b".repeat(64);
     for (left, first) in [("left", 0), ("right", 1)] {{
