@@ -1,6 +1,6 @@
 # RT-33 bound CPC closure for the frozen scalar queries
 
-The [Alethe scope study](RT-33-ALETHE-CERTIFICATE-SCOPE.md) obtained 48 Alethe exports from twelve scalar queries whose unsatisfiability Lean had already rederived. None closed with the selected Alethe checker and policy. This matched study asks whether the same inputs admit complete runtime checks with the CPC format and the pinned Logos checker. CPC is a solver proof format whose commands derive a contradiction from named assumptions. The experiment contributes to [SMT-07–12](../../../PLAN.md#28-self-hosted-satsmt-solver-and-certified-proof-checking) by checking the external evidence and binding boundary.
+The [Alethe scope study](RT-33-ALETHE-CERTIFICATE-SCOPE.md) obtained 48 Alethe exports from twelve scalar queries whose unsatisfiability Lean had already rederived. None closed with the selected Alethe checker and policy. This matched study asks whether the shared declarations and assertions through `(check-sat)` admit complete runtime checks with the CPC format and the pinned Logos checker. The Alethe input files append `(exit)`. The [transport comparison](../../research-management/RT-00/RT-00-PLAN-AUTHORITY-RELATIONSHIPS.md) checks the 12 matched query cores and records their distinct whole-file digests. CPC is a solver proof format whose commands derive a contradiction from named assumptions. The experiment contributes to [SMT-07–12](../../../PLAN.md#28-self-hosted-satsmt-solver-and-certified-proof-checking) by checking the external evidence and binding boundary.
 
 ## Evidence route
 

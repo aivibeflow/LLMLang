@@ -1,0 +1,648 @@
+{
+  "checkpoint": "e0e1dfb32d147ccb9d9ada361a08d8c8d3f6783c",
+  "initial_vcg_work_packages_checked_in_plan": 9,
+  "inputs": {
+    "0e9dd963980a72d04b5975213c0091c1cef2157c:FEATURE-REGISTRY.md": {
+      "blob": "0dd98ff90f7e55009c85a21ac4721a1f2c2590fa",
+      "bytes": 64757,
+      "sha256": "b8284db32e2a429914f3d77f27b5d37ab0b03c86fb466dd239ada3ab6d9f33e4"
+    },
+    "0e9dd963980a72d04b5975213c0091c1cef2157c:draft/ARCHITECTURE-DECISIONS.md": {
+      "blob": "c1cdc4c6c2aafbcb6dadb144d3355cd90a1e96eb",
+      "bytes": 4173,
+      "sha256": "d21e952c9f54b103d2ecb0dd0d3e36df02a5228b87670413e5528ab382b344d9"
+    },
+    "0e9dd963980a72d04b5975213c0091c1cef2157c:research/toolchain-and-collaboration/RT-20/STRUCTURE-CONTRACTS-AND-ATOMIC-COMMIT-VERIFICATION.md": {
+      "blob": "924b502aed4a2ffa975202ecf950e69662dfada1",
+      "bytes": 14967,
+      "sha256": "3e28393280193d35e9c1fc3b2d4ca0916585c2ea1f05d8afefca05fda06787e2"
+    },
+    "0e9dd963980a72d04b5975213c0091c1cef2157c:research/toolchain-and-collaboration/RT-23/RT-23-SINGLE-INSTANCE-TOOLCHAIN-AND-INCREMENTAL-MULTI-WORKTREE.md": {
+      "blob": "4122d7a0249be54399fe9995329e3a49caca5cce",
+      "bytes": 40694,
+      "sha256": "ee613d5a1a4fd77fab4cf30b1a4def79c48939c654fe63d57c499b6f42a1fbfe"
+    },
+    "c85c8a892d035670601ee456259013083dc5a555:research/formal-verification/README.md": {
+      "blob": "b4a1042a66970012efa3ec82a4e39eecf1fba85d",
+      "bytes": 15913,
+      "sha256": "272ed8e9605389b1ffdcf5bb8d745b57d3322884ca87abdbe10005e4eba7ac9b"
+    },
+    "c85c8a892d035670601ee456259013083dc5a555:research/formal-verification/RT-33/RT-33-CPC-SCALAR-CLOSURE.md": {
+      "blob": "ff0021fbb5c53991e53b0e92fa96cff251b56ad5",
+      "bytes": 5341,
+      "sha256": "658f28ba37a366ec21fdf73ba8ec3a2549ec3e0dfffe4e00d278f974607ccf6a"
+    },
+    "c85c8a892d035670601ee456259013083dc5a555:research/research-management/RESEARCH-DEPENDENCY-MAP.md": {
+      "blob": "78d21376a7bf7ff3a732457739b06881b672c49b",
+      "bytes": 166909,
+      "sha256": "867a72b1ddcef64d4dcd36d60fda81ec5fdf40b37e63164a89f52b5306976dd8"
+    },
+    "c85c8a892d035670601ee456259013083dc5a555:research/research-management/RT-00/RT-00-B-COMPONENT-IMMUTABILITY-AND-RUNTIME-COMMIT-2026-11-25.md": {
+      "blob": "97ecb7f1a130539a04dfa2b20704bfdd3a064b5b",
+      "bytes": 5495,
+      "sha256": "2c4a3bca3ed323c72f8c0e4ef6bd150cb171c916e068f5d0f57b5190503c8b15"
+    },
+    "c85c8a892d035670601ee456259013083dc5a555:research/runtime-and-systems/RT-38/RT-38-SEL4-X64-END-TO-END.md": {
+      "blob": "d142f812a49e5833cfd588139c9389b61503b5a7",
+      "bytes": 19449,
+      "sha256": "f36de594e3a833386f1221568a37d51a9cdd491771248d312fa22c83a266e90f"
+    },
+    "e0e1dfb32d147ccb9d9ada361a08d8c8d3f6783c:FEATURE-REGISTRY.md": {
+      "blob": "a82cc6cc08c1851dbae7fc9a5eb385cc7e86eed8",
+      "bytes": 65352,
+      "sha256": "55cd97e69d3b48af22f78c55cd382c6638a2e374f072eb02ebb8d0f38fad761c"
+    },
+    "e0e1dfb32d147ccb9d9ada361a08d8c8d3f6783c:PLAN.md": {
+      "blob": "4f1dda51f7204d58925a86b48e4ca9cf5f0c7190",
+      "bytes": 276061,
+      "sha256": "034a8b0c5e4f9de68fb0ce8ea6bb3fa783d0b7ea182271adce4443b228c5a0b0"
+    },
+    "e0e1dfb32d147ccb9d9ada361a08d8c8d3f6783c:draft/ARCHITECTURE-DECISIONS.md": {
+      "blob": "fd70e48a449ada003ab4b17dba77a52702ff1886",
+      "bytes": 11601,
+      "sha256": "e0301a79606c54d6dc3612768bd49fd62934e1e0485942e6b25991a8fdef426c"
+    },
+    "e0e1dfb32d147ccb9d9ada361a08d8c8d3f6783c:draft/adr/023-immutable-components-and-toolchain-compatibility.md": {
+      "blob": "8c7857aeee6f64b16162eafece88c80c149aba0d",
+      "bytes": 4592,
+      "sha256": "d2573405bd1f33e03d8d08daa8962863f708ac1cc4d1e9f29907491072a9d735"
+    },
+    "e0e1dfb32d147ccb9d9ada361a08d8c8d3f6783c:draft/adr/072-stdlib-aio-async-files.md": {
+      "blob": "e45e7780d6520735b4be7e2c57d58cc4a8a06bd1",
+      "bytes": 28891,
+      "sha256": "a5e62e80d64b4b849e525afceaf071892ac012dd98cd891886b5f1cd5d5a4b61"
+    },
+    "e0e1dfb32d147ccb9d9ada361a08d8c8d3f6783c:draft/adr/082-native-verification-ir-and-vcg.md": {
+      "blob": "f080c7a28d0eab42b2671a0f844b09fcad1110f3",
+      "bytes": 10543,
+      "sha256": "fb7f3ff552465196fcaca507bff0b6b7a76697dce8a8b21099a9950f9aca2e02"
+    },
+    "e0e1dfb32d147ccb9d9ada361a08d8c8d3f6783c:research/formal-verification/README.md": {
+      "blob": "b4a1042a66970012efa3ec82a4e39eecf1fba85d",
+      "bytes": 15913,
+      "sha256": "272ed8e9605389b1ffdcf5bb8d745b57d3322884ca87abdbe10005e4eba7ac9b"
+    },
+    "e0e1dfb32d147ccb9d9ada361a08d8c8d3f6783c:research/formal-verification/RT-07/DAFNY-CONCURRENT-FRAME-HISTORY-01/evidence.json": {
+      "blob": "9cc1792d1330fa81feb75a54de3076780fc07c0d",
+      "bytes": 139108,
+      "sha256": "e96589442104e0debab3e9c7576b73b563742bf69190c279453088bf29d81fa5"
+    },
+    "e0e1dfb32d147ccb9d9ada361a08d8c8d3f6783c:research/formal-verification/RT-07/RT-07-DAFNY-CONCURRENT-FRAME-HISTORY-2026-11-25.md": {
+      "blob": "ff3411313e7e5dcf0cf6954e540abceb544b41f8",
+      "bytes": 7712,
+      "sha256": "01a8ecc3077b01a1d799a57f4798e8980d4ec49b69531d0b96635fb0c051e798"
+    },
+    "e0e1dfb32d147ccb9d9ada361a08d8c8d3f6783c:research/formal-verification/RT-33/ALETHE-CERTIFICATE-SCOPE-01/evidence.json": {
+      "blob": "ba163988e2d81c05dceb3e4b0089fea196999f45",
+      "bytes": 52011,
+      "sha256": "bc8388e1730b7d05064ba0d2740e886b1d754fd934b8a969c27431b823add3e3"
+    },
+    "e0e1dfb32d147ccb9d9ada361a08d8c8d3f6783c:research/formal-verification/RT-33/ALETHE-CERTIFICATE-SCOPE-01/proofs.json.gz": {
+      "blob": "a951d1da5b015fef6b78b924f0a3488bf38405f0",
+      "bytes": 80171,
+      "sha256": "e474a91201831b9ab08baa035d824d4623ce484990beeccf110fd62b9343953c"
+    },
+    "e0e1dfb32d147ccb9d9ada361a08d8c8d3f6783c:research/formal-verification/RT-33/CPC-SCALAR-CLOSURE-01/evidence.json": {
+      "blob": "b8136fb404680b3278f001f04b61b9a971847eaa",
+      "bytes": 9106,
+      "sha256": "7aaa6e3c032506c872e0eb4f174d3037238c696bd800ee4c34f9daa7b2ebc2bf"
+    },
+    "e0e1dfb32d147ccb9d9ada361a08d8c8d3f6783c:research/formal-verification/RT-33/CPC-SCALAR-CLOSURE-01/proofs.json.gz": {
+      "blob": "42a7fa3712577cae03441ead3eb3640d48a8e0eb",
+      "bytes": 36591,
+      "sha256": "60ff3b9dcd9a0ee119ee67e791c1b27e5b1391382253cbb427ca2f7bb1b81b07"
+    },
+    "e0e1dfb32d147ccb9d9ada361a08d8c8d3f6783c:research/formal-verification/RT-33/NATIVE-VCG-RESEARCH.md": {
+      "blob": "f6965cd7a205fb7a1362fd9258078721558a5c70",
+      "bytes": 9570,
+      "sha256": "61891b212bfa7e5a1d357981abbe20402c47f56d1cea273600517efb9fe22e27"
+    },
+    "e0e1dfb32d147ccb9d9ada361a08d8c8d3f6783c:research/formal-verification/RT-33/RT-33-ALETHE-CERTIFICATE-SCOPE.md": {
+      "blob": "ddbb61d94a7bb1201c5b94bfa61addb885ba901e",
+      "bytes": 5165,
+      "sha256": "190f2d5879fe434274c7542b542d985ebaa5e92f1b22b46ede1e7deb65a5d1d1"
+    },
+    "e0e1dfb32d147ccb9d9ada361a08d8c8d3f6783c:research/formal-verification/RT-33/RT-33-CPC-SCALAR-CLOSURE.md": {
+      "blob": "ff0021fbb5c53991e53b0e92fa96cff251b56ad5",
+      "bytes": 5341,
+      "sha256": "658f28ba37a366ec21fdf73ba8ec3a2549ec3e0dfffe4e00d278f974607ccf6a"
+    },
+    "e0e1dfb32d147ccb9d9ada361a08d8c8d3f6783c:research/formal-verification/RT-33/RT-33-LINEAR-CERTIFICATE-BINDING.md": {
+      "blob": "230796971d837a27332311a98de08c06fe5f7c76",
+      "bytes": 7633,
+      "sha256": "119c8c9ceda035e938233885dff32525e3d15438066b80416175ae21ae952b97"
+    },
+    "e0e1dfb32d147ccb9d9ada361a08d8c8d3f6783c:research/formal-verification/RT-33/RT-33-LLMLANG-LRAT-DIMACS.md": {
+      "blob": "01b31460a4553bed6d2505c63c4020f9717fb640",
+      "bytes": 4893,
+      "sha256": "c41acbc89b3be3e87aba4a3675cf8bcfba5e3b0784386c8d5eee26ef18cfe7d2"
+    },
+    "e0e1dfb32d147ccb9d9ada361a08d8c8d3f6783c:research/formal-verification/RT-33/RT-33-TINY-BV-CHECKED-BOUNDARY.md": {
+      "blob": "be479cce44d44ea77e08bd6cc43a47e1a93b4a93",
+      "bytes": 7153,
+      "sha256": "b9776ebbd544bd9d8c310e9270c86615cd8e2dbb36a3b1ae1f8d81939be9a87e"
+    },
+    "e0e1dfb32d147ccb9d9ada361a08d8c8d3f6783c:research/formal-verification/RT-33/RT-33-VCG-MIGRATION-GATE.md": {
+      "blob": "fd64d32d8db07b625a012cb8bfb304e6a9d70cf9",
+      "bytes": 9908,
+      "sha256": "80185c73a0973a458a5f933524ea39efb2bff0dd35673d9ddb1a5478e34a42f9"
+    },
+    "e0e1dfb32d147ccb9d9ada361a08d8c8d3f6783c:research/formal-verification/RT-36/RT-36-TOOLCHAIN-DEADLINE-PUBLICATION.md": {
+      "blob": "3bac2f60035b351f57af0c7462e6e66b6e8c3ee0",
+      "bytes": 8123,
+      "sha256": "8389b6eca9d393bab21baab42452f54b6777531252dc6b3e50ab7ed468c7d22c"
+    },
+    "e0e1dfb32d147ccb9d9ada361a08d8c8d3f6783c:research/language-design/RT-04/RESEARCH-SCENARIO-118-ATOMIC-EXECUTION-RELATIONS.md": {
+      "blob": "a3556a3f148193475be477f9f3688d846cfac570",
+      "bytes": 7815,
+      "sha256": "ecc3e4b8ac4597f9978eab56d24ab31db6d66a4df31a0aa223419a1d6b723bbd"
+    },
+    "e0e1dfb32d147ccb9d9ada361a08d8c8d3f6783c:research/language-design/RT-04/RT-04-RMW-RELEASE-SEQUENCES-AND-FENCES-2026-11-24.md": {
+      "blob": "2b23e9dfa9e511749a41458c3e1f480d2027f35f",
+      "bytes": 4694,
+      "sha256": "e3471b34c3f901cd97831048e748816e8eaea8b3217daabc05335995f54d9e0f"
+    },
+    "e0e1dfb32d147ccb9d9ada361a08d8c8d3f6783c:research/research-management/RESEARCH-DEPENDENCY-MAP.md": {
+      "blob": "78d21376a7bf7ff3a732457739b06881b672c49b",
+      "bytes": 166909,
+      "sha256": "867a72b1ddcef64d4dcd36d60fda81ec5fdf40b37e63164a89f52b5306976dd8"
+    },
+    "e0e1dfb32d147ccb9d9ada361a08d8c8d3f6783c:research/research-management/RT-00/RT-00-B-COMPONENT-IMMUTABILITY-AND-RUNTIME-COMMIT-2026-11-25.md": {
+      "blob": "97ecb7f1a130539a04dfa2b20704bfdd3a064b5b",
+      "bytes": 5495,
+      "sha256": "2c4a3bca3ed323c72f8c0e4ef6bd150cb171c916e068f5d0f57b5190503c8b15"
+    },
+    "e0e1dfb32d147ccb9d9ada361a08d8c8d3f6783c:research/runtime-and-systems/RT-10/ATOMIC-STORE-BUFFERING-01/evidence.json": {
+      "blob": "486aa8ae55f3275897ae6200eb85e5928e524741",
+      "bytes": 1598,
+      "sha256": "65de9677f1843f2d1952f605edbe0373f05bae963083875df3ae925b50a8fe9e"
+    },
+    "e0e1dfb32d147ccb9d9ada361a08d8c8d3f6783c:research/runtime-and-systems/RT-10/ATOMIC-STORE-BUFFERING-01/native-counts.json": {
+      "blob": "c5a01f6e1852245ceb08e59bdd75eb04a94e7c51",
+      "bytes": 2572,
+      "sha256": "e16c681397887fe811fc161733cc6a4923b43d5f0b842687829fc35aa0152d49"
+    },
+    "e0e1dfb32d147ccb9d9ada361a08d8c8d3f6783c:research/runtime-and-systems/RT-10/ATOMIC-STORE-BUFFERING-01/native-recheck.json": {
+      "blob": "25e8d298d0ca934217ec8b6f5e0ae6fea3c999ec",
+      "bytes": 2574,
+      "sha256": "1f06a2223516d4514ef8615fcb91ff039dc5bdc7eb5701a5e29dfe3d59e20140"
+    },
+    "e0e1dfb32d147ccb9d9ada361a08d8c8d3f6783c:research/runtime-and-systems/RT-10/RT-10-ATOMIC-STORE-BUFFERING-2026-11-25.md": {
+      "blob": "91c679f35e44008e37f637fb60330565d1471655",
+      "bytes": 2290,
+      "sha256": "bc2b107beaab714dc6ae55b8593302072ad5a17016693da0a6bd220a642e2b47"
+    },
+    "e0e1dfb32d147ccb9d9ada361a08d8c8d3f6783c:research/runtime-and-systems/RT-38/RT-38-SEL4-X64-END-TO-END.md": {
+      "blob": "bfa4098a4a514a9f132c23db3658d187cfb2b1af",
+      "bytes": 19643,
+      "sha256": "626f0a599638ea6a66766dd5234df6b4d7dea077170173ded937e31ae59af0c2"
+    },
+    "e0e1dfb32d147ccb9d9ada361a08d8c8d3f6783c:research/toolchain-and-collaboration/RT-20/STRUCTURE-CONTRACTS-AND-ATOMIC-COMMIT-VERIFICATION.md": {
+      "blob": "924b502aed4a2ffa975202ecf950e69662dfada1",
+      "bytes": 14967,
+      "sha256": "3e28393280193d35e9c1fc3b2d4ca0916585c2ea1f05d8afefca05fda06787e2"
+    },
+    "e0e1dfb32d147ccb9d9ada361a08d8c8d3f6783c:research/toolchain-and-collaboration/RT-23/RT-23-SINGLE-INSTANCE-TOOLCHAIN-AND-INCREMENTAL-MULTI-WORKTREE.md": {
+      "blob": "9590fcfeafd04cfbafdab4c82af51ac8ed8967de",
+      "bytes": 40815,
+      "sha256": "3ad7a03bf96983b8db169a370fcb6305b47adf1bdf3a409fb8d080c010eb9fe8"
+    }
+  },
+  "memory_evidence_check": {
+    "native_batches": {
+      "native-counts.json": {
+        "relaxed": [
+          15,
+          300000
+        ],
+        "release-acquire": [
+          7,
+          300000
+        ],
+        "seq-cst": [
+          0,
+          300000
+        ]
+      },
+      "native-recheck.json": {
+        "relaxed": [
+          32,
+          300000
+        ],
+        "release-acquire": [
+          26,
+          300000
+        ],
+        "seq-cst": [
+          0,
+          300000
+        ]
+      }
+    },
+    "scripted_frame_histories": {
+      "rmw": {
+        "histories": 480,
+        "linearizable": 480,
+        "wrong_final_count": 0
+      },
+      "split": {
+        "histories": 480,
+        "linearizable": 40,
+        "wrong_final_count": 440
+      }
+    },
+    "total_order_count": 6,
+    "total_order_values": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ]
+    ]
+  },
+  "paired_format_check": {
+    "alethe_checker_records": {
+      "holey": 30,
+      "invalid": 18
+    },
+    "cpc_checked_runtime_records": 24,
+    "cpc_refusal_records": 7,
+    "exact_whole_transport_matches": 0,
+    "holey_while_exit_zero": 30,
+    "matched_query_cores": 12
+  },
+  "production_migration_checked_in_plan": false,
+  "publication_check": {
+    "current_feature_status": {
+      "F-GIT-004": "Proposed",
+      "F-GIT-005": "Candidate",
+      "F-PORT-002": "Accepted",
+      "F-REQ-004": "Candidate",
+      "F-REQ-005": "Candidate",
+      "F-REQ-006": "Candidate",
+      "F-SPG-010": "Proposed"
+    },
+    "merge_invariant": [
+      true,
+      true,
+      false
+    ],
+    "source_changed_since_prior_review": {
+      "FEATURE-REGISTRY.md": true,
+      "draft/ARCHITECTURE-DECISIONS.md": true,
+      "research/toolchain-and-collaboration/RT-20/STRUCTURE-CONTRACTS-AND-ATOMIC-COMMIT-VERIFICATION.md": false,
+      "research/toolchain-and-collaboration/RT-23/RT-23-SINGLE-INSTANCE-TOOLCHAIN-AND-INCREMENTAL-MULTI-WORKTREE.md": true
+    },
+    "transfer_sum_invariant": [
+      true,
+      false,
+      true
+    ]
+  },
+  "queue": {
+    "base_checkpoint": "c85c8a892d035670601ee456259013083dc5a555",
+    "cohort_by_group": {
+      "certificate_formats": 3,
+      "kernel_scope": 3,
+      "memory_evidence": 4,
+      "publication_layers": 9,
+      "vcg_scope": 7
+    },
+    "occurrences_sha256": "807fe937839a948d504376fe867b32721ac8a9884ba00e39d54d9dd6968ac38f",
+    "pairs_sha256": "8bcd5a49177d7bd32b844ac5c617f542dbf914ae833f4fc6bcfc2e6243e89415",
+    "reviewed": 26,
+    "source_occurrences": {
+      "50": "vcg_scope",
+      "105": "certificate_formats",
+      "361": "memory_evidence",
+      "476": "publication_layers",
+      "608": "kernel_scope"
+    },
+    "strong_pending_before": 138,
+    "strong_unreviewed_after": 112
+  },
+  "review": {
+    "certificate_formats": {
+      "affected_boundary": "SMT-07–12 is still open. Neither result supplies a native general checker or a portable promotion of runtime-certificate verdicts to Lean kernel evidence.",
+      "classification": "compatible external checker scopes",
+      "exact_source_markers": {
+        "PLAN.md": "- [ ] SMT-07–12:",
+        "research/formal-verification/RT-33/RT-33-ALETHE-CERTIFICATE-SCOPE.md": "The exact query bytes, signed domain and formula are frozen inputs.",
+        "research/formal-verification/RT-33/RT-33-CPC-SCALAR-CLOSURE.md": "whether the same inputs admit complete runtime checks with the CPC format"
+      },
+      "finding": "Alethe/Carcara and CPC/Logos report different checker dispositions on identical asserted queries. The 12 exact query cores agree through check-sat. Alethe appends a final exit command and CPC does not. All 48 Alethe candidates remain holey or invalid under that strict route; CPC has 24 checked-runtime dispositions and seven recorded refusal controls.",
+      "marker_lines": {
+        "PLAN.md": 344,
+        "research/formal-verification/RT-33/RT-33-ALETHE-CERTIFICATE-SCOPE.md": 7,
+        "research/formal-verification/RT-33/RT-33-CPC-SCALAR-CLOSURE.md": 3
+      },
+      "pair_specific": [
+        {
+          "classification": "same asserted query, distinct transport and checker",
+          "disposition": "Qualify ‘same inputs’ as same core declarations/assertions through check-sat. Whole-file equality fails because the Alethe presentation ends with exit.",
+          "paths": [
+            "research/formal-verification/RT-33/RT-33-ALETHE-CERTIFICATE-SCOPE.md",
+            "research/formal-verification/RT-33/RT-33-CPC-SCALAR-CLOSURE.md"
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "classification": "compatible external checker scopes",
+          "paths": [
+            "PLAN.md",
+            "research/formal-verification/RT-33/RT-33-ALETHE-CERTIFICATE-SCOPE.md"
+          ]
+        },
+        {
+          "classification": "compatible external checker scopes",
+          "paths": [
+            "PLAN.md",
+            "research/formal-verification/RT-33/RT-33-CPC-SCALAR-CLOSURE.md"
+          ]
+        },
+        {
+          "classification": "same asserted query, distinct transport and checker",
+          "disposition": "Qualify ‘same inputs’ as same core declarations/assertions through check-sat. Whole-file equality fails because the Alethe presentation ends with exit.",
+          "paths": [
+            "research/formal-verification/RT-33/RT-33-ALETHE-CERTIFICATE-SCOPE.md",
+            "research/formal-verification/RT-33/RT-33-CPC-SCALAR-CLOSURE.md"
+          ]
+        }
+      ]
+    },
+    "kernel_scope": {
+      "affected_boundary": "ADR-072 stays Proposed, ADR-082 accepted, and the X64 research proposal and machine gates remain separate.",
+      "classification": "compatible authority and profile scope",
+      "exact_source_markers": {
+        "draft/adr/072-stdlib-aio-async-files.md": "Cooperative regular-file transfers using native OS completion mechanisms",
+        "draft/adr/082-native-verification-ir-and-vcg.md": "External frameworks MAY be explicitly selected as optional research",
+        "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-END-TO-END.md": "proposed ADR-072 (hosted async file I/O, not a freestanding prerequisite)"
+      },
+      "finding": "Proposed ADR-072 concerns hosted asynchronous regular-file operations. Accepted ADR-082 owns the formal core and keeps external proof tools optional under the migration gate. The RT-38 X64 roadmap cites these as distinct layer boundaries and does not adopt hosted AIO or mandatory Isabelle as kernel prerequisites.",
+      "marker_lines": {
+        "draft/adr/072-stdlib-aio-async-files.md": 5,
+        "draft/adr/082-native-verification-ir-and-vcg.md": 37,
+        "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-END-TO-END.md": 47
+      },
+      "pair_specific": [],
+      "pairs": [
+        {
+          "classification": "compatible authority and profile scope",
+          "paths": [
+            "draft/adr/072-stdlib-aio-async-files.md",
+            "draft/adr/082-native-verification-ir-and-vcg.md"
+          ]
+        },
+        {
+          "classification": "compatible authority and profile scope",
+          "paths": [
+            "draft/adr/072-stdlib-aio-async-files.md",
+            "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-END-TO-END.md"
+          ]
+        },
+        {
+          "classification": "compatible authority and profile scope",
+          "paths": [
+            "draft/adr/082-native-verification-ir-and-vcg.md",
+            "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-END-TO-END.md"
+          ]
+        }
+      ]
+    },
+    "memory_evidence": {
+      "affected_boundary": "DEP-019 remains a bounded hypothesis about RT-04 to RT-10. Neither the single litmus nor the shared-call model settles a portable LLMLang memory-order policy.",
+      "classification": "compatible evidence roles",
+      "exact_source_markers": {
+        "research/formal-verification/RT-07/RT-07-DAFNY-CONCURRENT-FRAME-HISTORY-2026-11-25.md": "Each individual load or store in the split route is atomic.",
+        "research/language-design/RT-04/RESEARCH-SCENARIO-118-ATOMIC-EXECUTION-RELATIONS.md": "The weaker policy has additional full witnesses in 242 layouts and additional read values in 98.",
+        "research/language-design/RT-04/RT-04-RMW-RELEASE-SEQUENCES-AND-FENCES-2026-11-24.md": "A release/acquire candidate needs to preserve read-from identity, the RMW predecessor",
+        "research/research-management/RESEARCH-DEPENDENCY-MAP.md": "Direct release/acquire and a global sequential order give different observations in 98 bounded programs.",
+        "research/runtime-and-systems/RT-10/RT-10-ATOMIC-STORE-BUFFERING-2026-11-25.md": "An independent enumeration of the four operations admits six total orders"
+      },
+      "finding": "Scenario 118 compares read-from witnesses and value projections in a finite abstract corpus. The RMW/fence follow-up adds operation semantics expressly excluded from that corpus. The RT-10 store-buffering comparator combines a checked six-order result and native counts for one litmus. The Dafny frame experiment separates empty pre-existing frames from shared-counter histories, with both split operations individually atomic.",
+      "marker_lines": {
+        "research/formal-verification/RT-07/RT-07-DAFNY-CONCURRENT-FRAME-HISTORY-2026-11-25.md": 43,
+        "research/language-design/RT-04/RESEARCH-SCENARIO-118-ATOMIC-EXECUTION-RELATIONS.md": 35,
+        "research/language-design/RT-04/RT-04-RMW-RELEASE-SEQUENCES-AND-FENCES-2026-11-24.md": 23,
+        "research/research-management/RESEARCH-DEPENDENCY-MAP.md": 157,
+        "research/runtime-and-systems/RT-10/RT-10-ATOMIC-STORE-BUFFERING-2026-11-25.md": 7
+      },
+      "pair_specific": [],
+      "pairs": [
+        {
+          "classification": "compatible evidence roles",
+          "paths": [
+            "research/formal-verification/RT-07/RT-07-DAFNY-CONCURRENT-FRAME-HISTORY-2026-11-25.md",
+            "research/research-management/RESEARCH-DEPENDENCY-MAP.md"
+          ]
+        },
+        {
+          "classification": "compatible evidence roles",
+          "paths": [
+            "research/language-design/RT-04/RESEARCH-SCENARIO-118-ATOMIC-EXECUTION-RELATIONS.md",
+            "research/research-management/RESEARCH-DEPENDENCY-MAP.md"
+          ]
+        },
+        {
+          "classification": "compatible evidence roles",
+          "paths": [
+            "research/language-design/RT-04/RT-04-RMW-RELEASE-SEQUENCES-AND-FENCES-2026-11-24.md",
+            "research/research-management/RESEARCH-DEPENDENCY-MAP.md"
+          ]
+        },
+        {
+          "classification": "compatible evidence roles",
+          "paths": [
+            "research/research-management/RESEARCH-DEPENDENCY-MAP.md",
+            "research/runtime-and-systems/RT-10/RT-10-ATOMIC-STORE-BUFFERING-2026-11-25.md"
+          ]
+        }
+      ]
+    },
+    "publication_layers": {
+      "affected_boundary": "F-PORT-002 stays Accepted. F-REQ-004–006 and F-GIT-005 stay Candidate. F-SPG-010 and F-GIT-004 stay Proposed. The four original source identities can be recovered exactly and three endpoint files have advanced since the earlier comparison.",
+      "classification": "compatible scopes",
+      "exact_source_markers": {
+        "FEATURE-REGISTRY.md": "Published components are immutable; callable compatibility is checked within a coherent build using one toolchain version.",
+        "draft/ARCHITECTURE-DECISIONS.md": "ADR-023 — Immutable components and single-version Toolchain compatibility",
+        "draft/adr/023-immutable-components-and-toolchain-compatibility.md": "Published LLMLang components are immutable/read-only.",
+        "research/research-management/RT-00/RT-00-B-COMPONENT-IMMUTABILITY-AND-RUNTIME-COMMIT-2026-11-25.md": "The accepted decision concerns the component version.",
+        "research/toolchain-and-collaboration/RT-20/STRUCTURE-CONTRACTS-AND-ATOMIC-COMMIT-VERIFICATION.md": "only verified, atomically committed states become externally observable.",
+        "research/toolchain-and-collaboration/RT-23/RT-23-SINGLE-INSTANCE-TOOLCHAIN-AND-INCREMENTAL-MULTI-WORKTREE.md": "cannot generally be assumed to form one native atomic transaction."
+      },
+      "finding": "ADR-023 applies immutability and single-version compatibility to published components. The RT-20 candidate verifies transitions of managed runtime instances, and RT-23 proposes recoverable publication of immutable new snapshots with advanceable catalog or Git selectors. Individual atomic visibility guarantees do not compose into a cross-store transaction or arbitrary external effect.",
+      "marker_lines": {
+        "FEATURE-REGISTRY.md": 212,
+        "draft/ARCHITECTURE-DECISIONS.md": 13,
+        "draft/adr/023-immutable-components-and-toolchain-compatibility.md": 16,
+        "research/research-management/RT-00/RT-00-B-COMPONENT-IMMUTABILITY-AND-RUNTIME-COMMIT-2026-11-25.md": 23,
+        "research/toolchain-and-collaboration/RT-20/STRUCTURE-CONTRACTS-AND-ATOMIC-COMMIT-VERIFICATION.md": 16,
+        "research/toolchain-and-collaboration/RT-23/RT-23-SINGLE-INSTANCE-TOOLCHAIN-AND-INCREMENTAL-MULTI-WORKTREE.md": 238
+      },
+      "pair_specific": [],
+      "pairs": [
+        {
+          "classification": "compatible scopes",
+          "paths": [
+            "FEATURE-REGISTRY.md",
+            "draft/ARCHITECTURE-DECISIONS.md"
+          ]
+        },
+        {
+          "classification": "compatible scopes",
+          "paths": [
+            "FEATURE-REGISTRY.md",
+            "research/research-management/RT-00/RT-00-B-COMPONENT-IMMUTABILITY-AND-RUNTIME-COMMIT-2026-11-25.md"
+          ]
+        },
+        {
+          "classification": "compatible scopes",
+          "paths": [
+            "FEATURE-REGISTRY.md",
+            "research/toolchain-and-collaboration/RT-20/STRUCTURE-CONTRACTS-AND-ATOMIC-COMMIT-VERIFICATION.md"
+          ]
+        },
+        {
+          "classification": "compatible scopes",
+          "paths": [
+            "FEATURE-REGISTRY.md",
+            "research/toolchain-and-collaboration/RT-23/RT-23-SINGLE-INSTANCE-TOOLCHAIN-AND-INCREMENTAL-MULTI-WORKTREE.md"
+          ]
+        },
+        {
+          "classification": "compatible scopes",
+          "paths": [
+            "draft/ARCHITECTURE-DECISIONS.md",
+            "research/research-management/RT-00/RT-00-B-COMPONENT-IMMUTABILITY-AND-RUNTIME-COMMIT-2026-11-25.md"
+          ]
+        },
+        {
+          "classification": "compatible scopes",
+          "paths": [
+            "draft/ARCHITECTURE-DECISIONS.md",
+            "research/toolchain-and-collaboration/RT-20/STRUCTURE-CONTRACTS-AND-ATOMIC-COMMIT-VERIFICATION.md"
+          ]
+        },
+        {
+          "classification": "compatible scopes",
+          "paths": [
+            "draft/ARCHITECTURE-DECISIONS.md",
+            "research/toolchain-and-collaboration/RT-23/RT-23-SINGLE-INSTANCE-TOOLCHAIN-AND-INCREMENTAL-MULTI-WORKTREE.md"
+          ]
+        },
+        {
+          "classification": "compatible scopes",
+          "paths": [
+            "research/research-management/RT-00/RT-00-B-COMPONENT-IMMUTABILITY-AND-RUNTIME-COMMIT-2026-11-25.md",
+            "research/toolchain-and-collaboration/RT-23/RT-23-SINGLE-INSTANCE-TOOLCHAIN-AND-INCREMENTAL-MULTI-WORKTREE.md"
+          ]
+        },
+        {
+          "classification": "compatible scopes",
+          "paths": [
+            "research/toolchain-and-collaboration/RT-20/STRUCTURE-CONTRACTS-AND-ATOMIC-COMMIT-VERIFICATION.md",
+            "research/toolchain-and-collaboration/RT-23/RT-23-SINGLE-INSTANCE-TOOLCHAIN-AND-INCREMENTAL-MULTI-WORKTREE.md"
+          ]
+        }
+      ]
+    },
+    "vcg_scope": {
+      "affected_boundary": "At this pin PLAN checks VCG-01–09 and leaves VCG-10 open. Index and protocol wording cannot approve migration or relax the gate. Consider ‘Earlier initial comparisons recorded; production migration remains open’ for the protocol status and ‘tracks’ for the index verb.",
+      "classification": "compatible index references to scoped evidence",
+      "exact_source_markers": {
+        "PLAN.md": "- [ ] VCG-10:",
+        "draft/adr/082-native-verification-ir-and-vcg.md": "No implementation, proof or performance result is asserted by this ADR.",
+        "research/formal-verification/README.md": "implements the research direction from [ADR-082]",
+        "research/formal-verification/RT-33/NATIVE-VCG-RESEARCH.md": "**Status:** Planned; architecture accepted",
+        "research/formal-verification/RT-33/RT-33-LINEAR-CERTIFICATE-BINDING.md": "The verified verdict concerns the typed research value supplied",
+        "research/formal-verification/RT-33/RT-33-LLMLANG-LRAT-DIMACS.md": "proves the binding for every accepted input of this profile.",
+        "research/formal-verification/RT-33/RT-33-TINY-BV-CHECKED-BOUNDARY.md": "checks a theorem for each operation and interpretation at exactly width four.",
+        "research/formal-verification/RT-33/RT-33-VCG-MIGRATION-GATE.md": "**VCG-10 remains open.**",
+        "research/formal-verification/RT-36/RT-36-TOOLCHAIN-DEADLINE-PUBLICATION.md": "No independently checked proof certificate"
+      },
+      "finding": "The formal-verification index links studies of distinct layers: one rational certificate rule, bounded DIMACS/LRAT input binding, four-bit checked arithmetic, a selected production migration gate audit and deadline publication behavior. Those studies contribute to ADR-082. The protocol's still-present Planned label obscures the distinction between completed initial research comparisons and the open production migration.",
+      "marker_lines": {
+        "PLAN.md": 334,
+        "draft/adr/082-native-verification-ir-and-vcg.md": 150,
+        "research/formal-verification/README.md": 23,
+        "research/formal-verification/RT-33/NATIVE-VCG-RESEARCH.md": 5,
+        "research/formal-verification/RT-33/RT-33-LINEAR-CERTIFICATE-BINDING.md": 50,
+        "research/formal-verification/RT-33/RT-33-LLMLANG-LRAT-DIMACS.md": 30,
+        "research/formal-verification/RT-33/RT-33-TINY-BV-CHECKED-BOUNDARY.md": 27,
+        "research/formal-verification/RT-33/RT-33-VCG-MIGRATION-GATE.md": 68,
+        "research/formal-verification/RT-36/RT-36-TOOLCHAIN-DEADLINE-PUBLICATION.md": 56
+      },
+      "pair_specific": [
+        {
+          "classification": "documentation status drift",
+          "disposition": "The protocol header still says Planned even though initial comparison evidence exists. Distinguish recorded research from production adoption.",
+          "paths": [
+            "research/formal-verification/README.md",
+            "research/formal-verification/RT-33/NATIVE-VCG-RESEARCH.md"
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "classification": "compatible index references to scoped evidence",
+          "paths": [
+            "draft/adr/082-native-verification-ir-and-vcg.md",
+            "research/formal-verification/README.md"
+          ]
+        },
+        {
+          "classification": "documentation status drift",
+          "disposition": "The protocol header still says Planned even though initial comparison evidence exists. Distinguish recorded research from production adoption.",
+          "paths": [
+            "research/formal-verification/README.md",
+            "research/formal-verification/RT-33/NATIVE-VCG-RESEARCH.md"
+          ]
+        },
+        {
+          "classification": "compatible index references to scoped evidence",
+          "paths": [
+            "research/formal-verification/README.md",
+            "research/formal-verification/RT-33/RT-33-LINEAR-CERTIFICATE-BINDING.md"
+          ]
+        },
+        {
+          "classification": "compatible index references to scoped evidence",
+          "paths": [
+            "research/formal-verification/README.md",
+            "research/formal-verification/RT-33/RT-33-LLMLANG-LRAT-DIMACS.md"
+          ]
+        },
+        {
+          "classification": "compatible index references to scoped evidence",
+          "paths": [
+            "research/formal-verification/README.md",
+            "research/formal-verification/RT-33/RT-33-TINY-BV-CHECKED-BOUNDARY.md"
+          ]
+        },
+        {
+          "classification": "compatible index references to scoped evidence",
+          "paths": [
+            "research/formal-verification/README.md",
+            "research/formal-verification/RT-33/RT-33-VCG-MIGRATION-GATE.md"
+          ]
+        },
+        {
+          "classification": "compatible index references to scoped evidence",
+          "paths": [
+            "research/formal-verification/README.md",
+            "research/formal-verification/RT-36/RT-36-TOOLCHAIN-DEADLINE-PUBLICATION.md"
+          ]
+        }
+      ]
+    }
+  },
+  "schema": "llmlang.rt00.plan-authority-relationships.v1"
+}
