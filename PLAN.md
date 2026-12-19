@@ -633,7 +633,7 @@ Compare implementation selection policies under concurrent updates. Include stal
 
 **Start only after both milestones:** the LLMLang compiler demonstrably rebuilds itself, and a seL4 port implemented in LLMLang boots and passes its functional smoke tests on a named configuration. Record the exact evidence for both. This study is not a prerequisite for either milestone and does not replace the existing RT-38 or X64 roadmap.
 
-- [ ] SAIL-01: Verify one RV64 function in the final linked ELF against its LLMLang contract and a pinned Sail ISA model, including an overflow path and a deliberately wrong code-generation control.
+- [ ] SAIL-01: Prove semantic preservation for the actual compiler on a declared LLMLang-to-RV64 profile, for every admitted program that compiles successfully. Connect the proof to the exact linked and loaded bytes. Use a small checked-addition ELF and a deliberately wrong code-generation control to qualify the proof path, not as a substitute for the theorem.
 - [ ] SAIL-02: On the working seL4 port, verify one synchronous trap entry and return with explicit register, privilege and memory conditions. Keep component evidence separate from whole-kernel refinement.
 - [ ] SAIL-03: Audit gaps per target profile and instruction form before proposing any additions to ISA models. Extend only what the experiments actually need.
 
