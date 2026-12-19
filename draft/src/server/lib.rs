@@ -86,6 +86,8 @@ mod framing_literal_comparison;
 #[cfg(test)]
 mod framing_map_comparison;
 #[cfg(test)]
+mod framing_enum_comparison;
+#[cfg(test)]
 mod framing_payload_comparison;
 #[cfg(test)]
 mod bootstrap_calls;

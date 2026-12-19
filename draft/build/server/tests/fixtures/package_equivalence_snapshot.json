@@ -1464,13 +1464,11 @@
       "status": "EQUIVALENT"
     },
     {
-      "callable_probe": {
-        "diagnostic": "callee signature is outside the scalar call surface"
-      },
+      "body_hash": "f1d848f99f91f51c851176de068ea3f32b290f1646e2a6e01962eb3dbf178d18",
       "impl_hash": "4e81c13c83189babc8eec09880990a1c84d7bca0e584f50cf8131cc56a1c3e9a",
       "package": "packages/bootstrap_spg_framing",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "callable_probe": {
@@ -4855,7 +4853,7 @@
     },
     {
       "callable_probe": {
-        "diagnostic": "callee signature is outside the scalar call surface"
+        "diagnostic": "callable body line 9, column 154: expected a complete byte view or Usize input"
       },
       "impl_hash": "fec6b6e4fc4d076f9e72daa5041ebb57e326df4a528ab3c55953ac160fcf7aef",
       "package": "packages/bootstrap_spg_framing",

@@ -117,7 +117,10 @@ impl Lower<'_> {
         let wire_span = implementation == canonical::BOOTSTRAP_WIRE_SPAN
             && required == canonical::BOOTSTRAP_LENGTH_CONTRACT
             && (kinds.as_slice(), result) == (&["ByteSlice", "Usize", "U8"][..], "U64");
-        if !wire_span && !render_decimal && !decode_varint && !wire_field && !hex_validator && !length_field && !framing_order && !guard_operands && !packed_span && !matches!(
+        let identifier = implementation == canonical::BOOTSTRAP_IDENTIFIER
+            && required == canonical::BOOTSTRAP_LENGTH_CONTRACT
+            && (kinds.as_slice(), result) == (&["ByteSlice", "Bool"][..], "Bool");
+        if !identifier && !wire_span && !render_decimal && !decode_varint && !wire_field && !hex_validator && !length_field && !framing_order && !guard_operands && !packed_span && !matches!(
             (kinds.as_slice(), result),
             (["ByteSlice"], "ByteVec")
                 | (["ByteSlice", "ByteSlice"], "Bool" | "ByteVec")
@@ -186,10 +189,10 @@ impl Lower<'_> {
                 arguments.push(tag);
                 continue;
             }
-            if render_decimal && position == 1 {
+            if (render_decimal || identifier) && position == 1 {
                 let (signed, actual) = self.expr(operand)?;
                 if actual != *expected || !matches!(signed, AuthoredExpression::Bool(_)) {
-                    return Err(diagnostic(operand.span(), "expected a literal signedness flag"));
+                    return Err(diagnostic(operand.span(), "expected a literal framing flag"));
                 }
                 arguments.push(signed);
                 continue;

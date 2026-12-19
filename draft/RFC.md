@@ -2704,6 +2704,15 @@ guarded reads and padding. The x86-64 comparison uses equivalent
 U64 lanes and Usize alphabet indices. Both borrowed direct calls
 retain their comparison-only admission boundary.
 
+The archived enum declaration comparison retains the 2048-byte input
+limit, exact wire field boundaries, and output order for one to sixteen
+variants. It resolves the packed-field reader and the shared identifier
+validator under their original contracts, including the latter's
+by-value mixed-case flag. The projection reads the optional payload
+tag once and preserves the I64 and U64 cases, the empty payload list,
+and rejection of malformed fields. The original vector requirements and
+the comparison-only boundary for borrowed direct calls remain in force.
+
 The archived map-entry comparison preserves the string and unsigned
 number paths and their original call obligations. The exact JSON
 renderer reads a bounded shared input and the complete prefix before

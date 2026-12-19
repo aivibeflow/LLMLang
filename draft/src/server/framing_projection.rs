@@ -18,7 +18,7 @@ use std::{collections::BTreeMap, path::Path};
 
 pub(super) const OWNER: &str = "bootstrap_spg_framing";
 pub(super) const HEX: &str = "a4a69c6cb551d3c3675afeae00a15f7e6c730d00656da5b21c37ad2bcbbcbf2c";
-pub(super) const IDENT: &str = "d16444f4ae7ba772dd8ad237363cf1e5efdeda15c902ee6164f9dbe9c275a852";
+pub(super) use llmlang_spg::canonical_ast::BOOTSTRAP_IDENTIFIER as IDENT;
 const CONTRACT: &str = "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509";
 
 fn check_edges(package: &Package, calls: &obligations::CallsByCaller) -> Result<()> {
@@ -268,6 +268,8 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
     pairs.extend(bootstrap_direct::compare(package, &bootstrap, &file, &[SIGNATURE, DIGEST])?);
     let payload = super::framing_payload_comparison::compare(package, &bootstrap, &file)?;
     pairs.insert(super::framing_payload_comparison::PAYLOAD.into(), payload);
+    let enumeration = super::framing_enum_comparison::compare(package, &bootstrap, &file)?;
+    pairs.insert(super::framing_enum_comparison::ENUM.into(), enumeration);
     let map_entry = super::framing_map_comparison::compare(package, &bootstrap, &file)?;
     pairs.insert(super::framing_map_comparison::ENTRY.into(), map_entry);
     let literal = super::framing_literal_comparison::compare(package, &bootstrap, &file)?;
@@ -309,7 +311,7 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
 fn shipped_private_validators_agree() -> Result<()> {
     let package = Server::load_snapshot(&Path::new(PACKAGES).join(OWNER))?.0.package();
     let pairs = compare(&package)?;
-    assert_eq!(pairs.len(), 25);
+    assert_eq!(pairs.len(), 26);
     assert_eq!(
         pairs[super::bootstrap_profile::PROFILE].0,
         "8db1894597ab92c895d80ac4c2d43d615e4a1d151e5f07a905a77d7c57d2568b"

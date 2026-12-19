@@ -479,6 +479,17 @@ Base64 projection preserves the three-byte stride, guarded reads and
 padding, using U64 lanes and Usize alphabet indices on the x86-64
 comparison target. The call comparison adds no active admission.
 
+The [archived enum declaration renderer](../src/server/framing_enum_comparison.rs)
+preserves the checked outer and nested wire boundaries, the original
+packed-field and identifier calls and all three vector requirements.
+The identifier call binds its shared input and by-value mixed-case flag
+to the exact archived contract. The variable-step loop checks its
+original guard before reading each variant. The payload projection reads
+the selector once and renders an empty payload list, I64 or U64
+according to the original field. The native observations check the
+ordered JSON bytes, rejected frames, and the variant count boundary at
+O0 and O3. The borrowed calls keep their comparison-only scope.
+
 The [archived map-entry renderer](../src/server/framing_map_comparison.rs)
 keeps the original string and unsigned number paths and all their
 stored call obligations. Its JSON call borrows a bounded shared

@@ -21,6 +21,9 @@ pub const BOOTSTRAP_WIRE_FIELD: &str =
 /// The archived wire-span reader with a cursor and an expected tag.
 pub const BOOTSTRAP_WIRE_SPAN: &str =
     "eb670e00848743aa4ecd7b6b6e7fa7f31833160097b7edbd0c6be3a8d5b88384";
+/// The archived validator for enum variant identifiers.
+pub const BOOTSTRAP_IDENTIFIER: &str =
+    "d16444f4ae7ba772dd8ad237363cf1e5efdeda15c902ee6164f9dbe9c275a852";
 /// Exact producers used by the archived framing map entry.
 pub const BOOTSTRAP_JSON_RENDERER: &str =
     "8506c4516fc1cd90a0cf6ff3eb0f69052d85a9aa742e18665dff440d52b5cbc4";
@@ -108,6 +111,11 @@ impl DirectCallSignature {
                     && (matches!(result, BodyType::Scalar(ScalarType::Bool | ScalarType::I32)) || byte_vector(&result)) =>
             {
                 vec![Shared, Shared]
+            }
+            [input, BodyType::Scalar(ScalarType::Bool)]
+                if shared_bytes(input) && result == BodyType::boolean() =>
+            {
+                vec![Shared, Value]
             }
             [a, BodyType::Scalar(ScalarType::I32)]
                 if shared_bytes(a) && result == BodyType::Scalar(ScalarType::I32) =>
@@ -202,6 +210,11 @@ impl DirectCallSignature {
                 return Err(invalid("unsupported borrowed packed-field pin or contract"));
             }
         }
+        let exact_identifier = reference.impl_hash == BOOTSTRAP_IDENTIFIER
+            && reference.required_contract_hash == BOOTSTRAP_LENGTH_CONTRACT;
+        if matches!(parameters.as_slice(), [_, BodyType::Scalar(ScalarType::Bool)]) && !exact_identifier {
+            return Err(invalid("unsupported borrowed identifier-validator pin or contract"));
+        }
         let exact_decimal = reference.impl_hash == BOOTSTRAP_DECIMAL_RENDERER
             && reference.required_contract_hash == BOOTSTRAP_LENGTH_CONTRACT;
         if matches!(parameters.as_slice(), [BodyType::Scalar(ScalarType::U64), BodyType::Scalar(ScalarType::Bool), _])
@@ -270,7 +283,7 @@ impl DirectCallSignature {
                         && matches!(elements.as_slice(), [Expression::Binding { id }]
                         if active.get(id) == Some(&BodyType::Scalar(ScalarType::U8)))
                 }
-                Expression::Bool { .. } if exact_decimal => {
+                Expression::Bool { .. } if exact_decimal || exact_identifier => {
                     *role == ArgumentRole::Value && *ty == BodyType::boolean()
                 }
                 Expression::RangeSlice { base, end, .. }
@@ -492,6 +505,36 @@ mod tests {
         let mut changed_tag = ast.clone();
         changed_tag["body"]["statements"][0]["value"]["arguments"][2]["value"] = json!("18");
         assert_ne!(body_hash(&changed_tag).unwrap(), hash);
+        check_blocked(ast);
+    }
+
+    /// Admit the archived identifier flag only for its precise comparison pin.
+    #[test]
+    fn borrowed_identifier_flag_is_exact_and_comparison_only() {
+        let mut ast = call_body();
+        ast["body"]["parameters"][1] = json!("bool");
+        let call = &mut ast["body"]["statements"][0]["value"];
+        call["reference"] = json!({
+            "impl_hash":BOOTSTRAP_IDENTIFIER, "required_contract_hash":BOOTSTRAP_LENGTH_CONTRACT,
+        });
+        call["signature"] = json!({
+            "parameters":["Sequence<U8>", "bool"], "argument_roles":["shared", "value"], "result":"bool",
+        });
+        call["arguments"][1] = json!({"kind":"bool", "value":true});
+        let hash = body_hash(&ast).unwrap();
+        for (path, value) in [
+            ("/reference/impl_hash", json!(BOOTSTRAP_WIRE_FIELD)),
+            ("/reference/required_contract_hash", json!("de".repeat(32))),
+            ("/signature/argument_roles/1", json!("shared")),
+            ("/arguments/1", json!({"kind":"integer", "ty":"usize", "value":"1"})),
+        ] {
+            let mut changed = ast.clone();
+            *changed["body"]["statements"][0]["value"].pointer_mut(path).unwrap() = value;
+            assert!(body_hash(&changed).is_err(), "{path}");
+        }
+        let mut lower_case_disabled = ast.clone();
+        lower_case_disabled["body"]["statements"][0]["value"]["arguments"][1]["value"] = json!(false);
+        assert_ne!(body_hash(&lower_case_disabled).unwrap(), hash);
         check_blocked(ast);
     }
 
