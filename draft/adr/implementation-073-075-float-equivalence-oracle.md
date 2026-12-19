@@ -382,9 +382,11 @@ Typed, guarded U8 column lookups match for the literal tag, kind and
 cardinality data. Separate guarded length and byte lookups for the name
 tables preserve every name in order and distinguish empty from absent
 entries. The evaluator checks every published element and out-of-range
-boundaries. The complete bodies remain open in the BodyHash inventory
-pending projection of the renderer's shared views and other rendering
-steps.
+boundaries. The isolated scan step compares cursor advance, tag order
+and byte accounting under the packed result of the archived wire-field
+reader. It also checks the input cap and final byte count. The complete
+bodies remain open in the BodyHash inventory pending composition of
+the scan with the renderer's shared views and other rendering steps.
 
 The [archived raw LZ4 block decoder](../src/server/framing_lz4_comparison.rs)
 compares its one caller, shared input and exclusive output, and the

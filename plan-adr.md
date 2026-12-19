@@ -1453,6 +1453,7 @@ flowchart LR
     W["Wire bytes and output prefix"] --> S["Scan fields with the row's ordered table"]
     T["Tag, kind and cardinality table"] --> S
     T --> L["U018 typed column and name lookups"]
+    S --> C["U018 typed scan and accounting checks"]
     S --> R["Render values with exact providers"]
     R --> O["Output bytes or empty rejection"]
 ```
@@ -1486,11 +1487,32 @@ The evaluator checks 699 results over 47 names and 498 name bytes,
 including an empty name and out-of-range positions and offsets.
 Mutations check name selection and literal identity.
 
+The scan comparison checks the exact wire-field call, the refusal
+branches and the state updates in the archived renderer. It supplies
+the packed result of that reader to the isolated typed step. A zero
+result or a descending tag rejects the step. The step reports no
+update when the loop guard stops scanning or the field is rejected.
+The complete renderer's exit behavior remains part of its full source
+comparison. For a length-delimited
+field, the step adds the decoded length to the payload start. For a
+varint field, the reader already reports the end. A matching tag
+adds the full span from the old cursor, including the field header,
+to the accounted byte count. The final check requires the count to
+equal the input length within the 32,768-byte cap.
+
+The archived emission and stored source agree on four typed
+projections per renderer. The evaluator checks 260 results across
+the ten renderers, including equal or descending tags, skipped
+fields, reader rejection, mode 5, cursor exhaustion and
+length and accounting boundaries. Mutations change the span charged
+and the cursor advance to check the source correspondence.
+
 The ten complete renderer bodies remain open for BodyHash comparison.
-The table projections cover literal data and positional observations.
-The complete projection still needs the shared view used by the
-renderer, bounded loops, ordered wire reads, exact nested calls and
-the difference between scalar, repeated and defaulted fields.
+The table and scan projections cover literal data, positional
+observations and one conditional wire-state update. The complete
+projection still needs shared views, composition of successive wire
+reads, exact nested rendering calls and the behavior of scalar,
+repeated and defaulted fields.
 
 ## Archived enum declaration comparison (018)
 

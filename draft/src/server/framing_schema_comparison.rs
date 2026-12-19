@@ -1,6 +1,7 @@
 //! U018 source-to-native evidence for the archived table-driven renderers.
 use super::{
     bootstrap_calls, callable_source,
+    bootstrap_lengths::WIRE_FIELD,
     bootstrap_path::{self, EXTEND, PUSH, TO_VEC},
     bootstrap_projector_equivalence::historical_body,
     framing_projection::{emitted, Bootstrap, OWNER},
@@ -66,13 +67,18 @@ fn literal_table<'a>(block: &'a syn::Block, slot: usize, name: &str) -> Result<&
     Ok(array)
 }
 
+/// Read the renderer's first direct loop at the specified nesting level.
+fn first_loop(block: &syn::Block) -> Result<&syn::ExprWhile> {
+    block.stmts.iter().find_map(|stmt| match stmt {
+        Stmt::Expr(Expr::While(scan), None) => Some(scan),
+        _ => None,
+    }).ok_or_else(|| validation("missing renderer loop"))
+}
+
 /// Read the literal tuple table under its original guarded positional access.
 fn widths(block: &syn::Block) -> Result<Vec<[u8; 3]>> {
     let array = literal_table(block, 2, "widths")?;
-    let scan = block.stmts.iter().find_map(|stmt| match stmt {
-        Stmt::Expr(Expr::While(scan), None) => Some(scan),
-        _ => None,
-    }).ok_or_else(|| validation("missing renderer schema loop"))?;
+    let scan = first_loop(block)?;
     if !scan.attrs.is_empty() || scan.label.is_some()
         || scan.cond.to_token_stream().to_string() != quote!(item < slice::len(widths)).to_string()
     {
@@ -283,6 +289,141 @@ fn check_schema_tables(package: &Package, archive: &syn::Block, stored: &syn::Bl
     Ok(())
 }
 
+/// Cut the scalar state updates out of the checked provider and rendering boundaries.
+fn project_scan(package: &Package, block: &syn::Block) -> Result<[ScalarBody; 4]> {
+    let scan = first_loop(&first_loop(block)?.body)?;
+    if scan.label.is_some() || !scan.attrs.is_empty()
+        || scan.cond.to_token_stream().to_string() != quote!(cursor < slice::len(input) && mode != 5).to_string()
+    {
+        return Err(validation("changed renderer wire scan guard"));
+    }
+    let [reader, invalid, read_tag, descending, previous, start, number, end, matching, advance] =
+        scan.body.stmts.as_slice()
+    else {
+        return Err(validation("changed renderer wire scan statements"));
+    };
+    let contract = bootstrap_path::CONTRACT;
+    let expected = [
+        (reader, quote!(let field = call(#WIRE_FIELD, #contract, input, cursor);)),
+        (invalid, quote!(if field == 0 { return stdlib::to_vec(&b""[..]); })),
+        (descending, quote!(if tag < previous { return stdlib::to_vec(&b""[..]); })),
+        (previous, quote!(previous = tag;)),
+        (end, quote!(let end = if tag & 7 == 2 { start + (number as Usize) } else { start };)),
+        (advance, quote!(cursor = end;)),
+    ];
+    if expected.into_iter().any(|(actual, expected)| {
+        actual.to_token_stream().to_string() != expected.to_string()
+    }) {
+        return Err(validation("changed renderer field reader, refusal or cursor update"));
+    }
+    let Stmt::Expr(Expr::If(matching), None) = matching else {
+        return Err(validation("missing renderer matching-field branch"));
+    };
+    if matching.else_branch.is_some() || !matching.attrs.is_empty()
+        || matching.cond.to_token_stream().to_string() != quote!(tag == key).to_string()
+        || !matching.then_branch.stmts.first().is_some_and(|stmt| {
+            stmt.to_token_stream().to_string() == quote!(accounted += end - cursor;).to_string()
+        })
+    {
+        return Err(validation("changed renderer byte accounting"));
+    }
+    let [_, entry, .., terminal, result] = block.stmts.as_slice() else {
+        return Err(validation("missing renderer length boundary"));
+    };
+    if entry.to_token_stream().to_string()
+        != quote!(if slice::len(input) > 32768 { return stdlib::to_vec(&b""[..]); }).to_string()
+        || terminal.to_token_stream().to_string()
+            != quote!(if accounted != slice::len(input) { return stdlib::to_vec(&b""[..]); }).to_string()
+        || result.to_token_stream().to_string() != "output"
+    {
+        return Err(validation("changed renderer entry or final accounting check"));
+    }
+    let project = |signature, source: proc_macro2::TokenStream| {
+        let signature = llmlang_spg::parse_function_signature(&package.manifest, signature)
+            .map_err(validation)?;
+        callable_source::project_with_imports(
+            package, signature, &source.to_string(), &Default::default(),
+        )
+    };
+    let step = quote! {
+        if cursor >= length || mode == 5 || field == 0 { return None; }
+        #read_tag
+        if tag < previous { return None; }
+        #start
+        #number
+        let mut end = start;
+        if tag & 7u8 == 2 { end += number as Usize; }
+    };
+    Ok([
+        project("(length: Usize, cursor: Usize, mode: U8, field: U64, previous: U8) -> Option<Usize>",
+            quote!({ #step Some(end) }))?,
+        project("(length: Usize, cursor: Usize, mode: U8, field: U64, previous: U8) -> Option<U8>",
+            quote!({ #step Some(tag) }))?,
+        project("(length: Usize, cursor: Usize, mode: U8, field: U64, previous: U8, key: U8, accounted: Usize) -> Option<Usize>",
+            quote!({
+                #step
+                let mut total = accounted;
+                if tag == key { total += end - cursor; }
+                Some(total)
+            }))?,
+        project("(length: Usize, accounted: Usize) -> Bool",
+            quote!({ length <= 32768 && accounted == length }))?,
+    ])
+}
+
+/// Compare typed scan fragments under the exact archived field-reader boundary.
+fn check_scan(package: &Package, archive: &syn::Block, stored: &syn::Block) -> Result<()> {
+    use super::float_oracle::{run, Outcome, Value};
+    use ScalarType::{Usize, U64, U8};
+
+    let old = project_scan(package, archive)?;
+    let new = project_scan(package, stored)?;
+    for (historical, candidate) in old.iter().zip(&new) {
+        if historical.body_hash().map_err(validation)? != candidate.body_hash().map_err(validation)? {
+            return Err(validation("changed renderer scan projection"));
+        }
+    }
+    let check = |body: &ScalarBody, args: &[Value], result: Value| -> Result<()> {
+        let actual = run(body, args, &Default::default())
+            .map_err(|error| validation(format!("renderer scan oracle refused: {error:?}")))?;
+        if actual != Outcome::Returned(result) {
+            return Err(validation(format!("renderer scan disagrees at {args:?}: {actual:?}")));
+        }
+        Ok(())
+    };
+    let usize_value = |value| Value::Integer(Usize, value);
+    let byte = |value| Value::Integer(U8, value);
+    // Tuples encode a reader result with explicit little-endian layout.
+    let size_field = u64::from_le_bytes([10, 6, 0, 3, 0, 0, 0, 0]);
+    let varint = u64::from_le_bytes([8, 6, 0, 0, 0, 0, 0, 0]);
+    for (length, mode, field, previous, key, expected) in [
+        (9, 1, size_field, 10, 10, Some((9, 10, 8))),
+        (9, 1, size_field, 8, 18, Some((9, 10, 3))),
+        (9, 1, varint, 0, 8, Some((6, 8, 5))),
+        (9, 1, size_field, 11, 10, None),
+        (9, 1, 0, 0, 10, None),
+        (9, 5, size_field, 0, 10, None),
+        (4, 1, size_field, 0, 10, None),
+    ] {
+        let args = [
+            usize_value(length), usize_value(4), byte(mode),
+            Value::Integer(U64, i128::from(field)), byte(previous),
+        ];
+        let option = |value: Option<Value>| Value::OptionValue(value.map(Box::new));
+        check(&old[0], &args, option(expected.map(|(end, _, _)| usize_value(end))))?;
+        check(&old[1], &args, option(expected.map(|(_, tag, _)| byte(tag))))?;
+        let args = [args.as_slice(), &[byte(key), usize_value(3)]].concat();
+        check(&old[2], &args, option(expected.map(|(_, _, total)| usize_value(total))))?;
+    }
+    for (length, accounted, expected) in [
+        (0, 0, true), (32768, 32768, true), (32769, 32769, false),
+        (9, 8, false), (9, 10, false),
+    ] {
+        check(&old[3], &[usize_value(length), usize_value(accounted)], Value::Bool(expected))?;
+    }
+    Ok(())
+}
+
 /// Check complete source correspondence with exact bindings and direct pins.
 pub(super) fn check(package: &Package, bootstrap: &Bootstrap, file: &syn::File) -> Result<()> {
     let imports = bootstrap_calls::verification_vectors(package)?;
@@ -326,6 +467,7 @@ pub(super) fn check(package: &Package, bootstrap: &Bootstrap, file: &syn::File) 
         let mut archive = historical_body(item, &direct)?;
         HistoricalTypes.visit_block_mut(&mut archive);
         check_schema_tables(package, &archive, &stored)?;
+        check_scan(package, &archive, &stored)?;
         let stored = stored.to_token_stream().to_string();
         let archive = archive.to_token_stream().to_string();
         if archive != stored {
@@ -354,6 +496,8 @@ fn archived_schema_renderers_keep_tables_and_bounds() -> Result<()> {
         ("let name = names [item]", "let name = names [0]"),
         ("b\"clause\"", "b\"clauses\""),
         ("tag < previous", "tag <= previous"),
+        ("accounted += end - cursor", "accounted += end - start"),
+        ("cursor = end", "cursor = start"),
     ] {
         let mut file = file.clone();
         let item = file.items.iter_mut().find_map(|item| match item {
