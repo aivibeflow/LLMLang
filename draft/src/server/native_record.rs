@@ -30,6 +30,23 @@ pub(super) fn resource_release_method(field: &Ident) -> syn::ImplItemFn {
     }
 }
 
+/// Emit the checked release comparison inside the descriptor's defining module.
+pub(super) fn checked_resource_release_method(field: &Ident) -> syn::ImplItemFn {
+    parse_quote! {
+        pub(super) fn __llmlang_resource_release_checked<E>(
+            &mut self,
+            release: impl FnOnce(i32) -> core::result::Result<i64, E>,
+        ) -> core::result::Result<(), E> {
+            let acquired = core::mem::replace(&mut self.#field, -1);
+            if acquired == -1 {
+                return core::result::Result::Ok(());
+            }
+            let _ = release(acquired)?;
+            core::result::Result::Ok(())
+        }
+    }
+}
+
 fn named_path(path: &Path) -> Option<String> {
     let first = path.segments.first()?;
     if first.ident != "record"

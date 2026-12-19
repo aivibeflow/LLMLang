@@ -330,13 +330,15 @@ fn close_selection(server: &Server, caller: &Program, request: &Value) -> Result
     }
     let release = ResolvedCall { callee_impl_hash: close.into(),
         required_contract_hash: reference.required_contract_hash, binding: Some(binding) };
+    let rust = super::affine::checked_release::comparison(&candidate, &operation, &release, ownership)?;
     Ok(json!({
         "status": "CONDITIONAL",
-        "query_hash": hash(&("llmlang-file-cleanup-provider/v2", request, &release, &raw, &evidence))?,
+        "query_hash": hash(&("llmlang-file-cleanup-provider/v3", request, &release, &raw, &evidence, &rust))?,
         "caller_body_hash": candidate.body_hash,
         "caller_impl_hash": candidate.impl_hash,
         "release": release,
         "primitive_call": raw,
         "provider_evidence": evidence,
+        "rust_comparison": rust,
     }))
 }

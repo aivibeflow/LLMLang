@@ -3817,14 +3817,31 @@ flowchart LR
     Body --> Replay["Conditional diagnostic query"]
     Helper["Checked helper and exact descriptor field"] --> Replay
     Close["Selected close interface and raw syscall premises"] --> Replay
+    Body --> Rust["Checked Rust comparison"]
+    Helper --> Rust
+    Close --> Rust
+    Rust --> Replay
 ```
 
 The diagnostic query checks the candidate identity against the same
 record and field as the helper and the exact retained close requirement.
+The Rust comparison binds the emitted helper and caller to the exact
+record, selected close and ownership query. The caller holds an exclusive
+borrow and converts the taken nonnegative I32 descriptor to U32 at the
+close boundary. The helper takes the slot before calling close, discards
+the returned I64 status (including raw errno), and propagates a checked
+language error with the slot already vacant. A vacant slot returns
+success without calling close. The checker compares both complete
+items and rejects a different callee, descriptor operand or checked
+error path. The exact kernel and environment premises remain conditional.
+
+The O0 and O3 probe compiles the comparison on a descriptor-slot fixture
+with the separately lowered ordinary close export. It exercises socket
+EOF, repeated cleanup, EBADF and a simulated checked language error.
 The FUNCTIONS codec keeps the comparison outside workspace and
-publication records. Executable admission still requires lowering the
-canonical cleanup body and comparing the emitted call with the bound
-helper and provider.
+publication records. Executable admission still requires integration with
+the production record and cleanup edges and evidence for the complete
+package closure.
 
 The correspondence query now carries the conditional byte-transfer
 model under the ordinary ImplHash. It derives the result domain and

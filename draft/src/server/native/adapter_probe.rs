@@ -372,8 +372,16 @@ fn exercise_io(
     assert_eq!(built["exports"]["syscalls.open"], native_open.to_string());
     assert_eq!(built["exports"]["syscalls.openat"], native_openat.to_string());
     let close = &exports["syscalls.close"];
-    check_file_cleanup_provider(&mut cold, loaded["version_hash"].as_str().expect("syscalls version"),
+    let cleanup = check_file_cleanup_provider(&mut cold, loaded["version_hash"].as_str().expect("syscalls version"),
         close, &builtin_impl, &ordinary[close])?;
+    let checked_helper: syn::ImplItemFn = syn::parse_str(cleanup["rust_source"]["helper"].as_str()
+        .expect("checked helper source")).map_err(validation)?;
+    let checked_caller: syn::ItemFn = syn::parse_str(cleanup["rust_source"]["caller"].as_str()
+        .expect("checked cleanup source")).map_err(validation)?;
+    let caller_symbol = &checked_caller.sig.ident;
+    let close_symbol = super::source_symbol(close);
+    let cleanup_record = crate::native_record::symbol(cleanup["record_impl_hash"].as_str()
+        .expect("checked cleanup record"));
     let IoAdapter { symbol: read, wrapper: read_wrapper, .. } = &io["read"];
     let IoAdapter { symbol: write, wrapper: write_wrapper, .. } = &io["write"];
     let comparison_directory = crate::tests::private_state_directory();
@@ -395,7 +403,12 @@ fn exercise_io(
 
         mod resource_probe {
             pub(super) struct ResourceSlot { pub(super) fd: i32 }
-            impl ResourceSlot { #release }
+            impl ResourceSlot { #release #checked_helper }
+        }
+        mod checked_cleanup {
+            use super::ordinary_workspace::{#native_close as #close_symbol, LlmlangError};
+            use super::resource_probe::ResourceSlot as #cleanup_record;
+            #checked_caller
         }
         use resource_probe::ResourceSlot;
 
@@ -467,6 +480,31 @@ fn exercise_io(
             assert_eq!(simulated.__llmlang_resource_release(|value| { assert_eq!(value, 7); -4 }), -4);
             assert_eq!(simulated.fd, -1);
             assert_eq!(simulated.__llmlang_resource_release(|_| panic!("failed release was retried")), 0);
+
+            let (descriptor, mut peer) = UnixStream::pair().unwrap();
+            peer.set_read_timeout(deadline).unwrap();
+            let descriptor = descriptor.into_raw_fd();
+            let mut resource = ResourceSlot { fd: descriptor };
+            assert_eq!(checked_cleanup::#caller_symbol(&mut resource), Ok(()));
+            assert_eq!(resource.fd, -1);
+            assert_eq!(peer.read(&mut [0; 1]).unwrap(), 0);
+            assert_eq!(checked_cleanup::#caller_symbol(&mut resource), Ok(()));
+            // A real EBADF in the raw result is discarded by the checked cleanup.
+            assert_eq!(ordinary_workspace::#native_fcntl(descriptor as u32, 3, 0).unwrap(), -9);
+            let mut already_closed = ResourceSlot { fd: descriptor };
+            assert_eq!(checked_cleanup::#caller_symbol(&mut already_closed), Ok(()));
+            assert_eq!(already_closed.fd, -1);
+
+            // A checked language error propagates and the consumed owner stays vacant.
+            let mut simulated = ResourceSlot { fd: 7 };
+            assert_eq!(simulated.__llmlang_resource_release_checked(|value| {
+                assert_eq!(value, 7);
+                Err("checked failure")
+            }), Err("checked failure"));
+            assert_eq!(simulated.fd, -1);
+            assert_eq!(simulated.__llmlang_resource_release_checked::<&str>(|_| {
+                panic!("failed release was retried")
+            }), Ok(()));
 
             let root = c"fixture";
             let leaf = c"payload";
@@ -540,7 +578,7 @@ fn exercise_io(
 /// Replay the shipped cleanup shape against the cold ordinary close provider.
 fn check_file_cleanup_provider(
     server: &mut Server, version: &str, close: &str, builtin: &str, expected: &Value,
-) -> Result<()> {
+) -> Result<Value> {
     let workspace = server.call("create_package", json!({
         "name": "stdlib", "unified": true, "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
     }))?;
@@ -600,6 +638,12 @@ fn check_file_cleanup_provider(
     assert_eq!(provider["caller_impl_hash"], candidate["impl_hash"]);
     assert_eq!(provider["release"]["callee_impl_hash"], close);
     assert_eq!(provider["primitive_call"]["callee_impl_hash"], builtin);
+    let rust = &provider["rust_comparison"];
+    assert_eq!(rust["status"], "CHECKED_RUST_COMPARISON");
+    assert_eq!(rust["caller_impl_hash"], candidate["impl_hash"]);
+    assert_eq!(rust["record_impl_hash"], pin);
+    assert_eq!(rust["ownership_query_hash"], report["ownership"]["query_hash"]);
+    assert_eq!(rust["release"], provider["release"]);
     let evidence = &provider["provider_evidence"];
     for field in ["obligation_hash", "primitive_contract_hash", "correspondence"] {
         assert_eq!(evidence[field], expected[field]);
@@ -628,7 +672,7 @@ fn check_file_cleanup_provider(
     assert!(async_callback.verification.is_none());
     assert_eq!(server.workspace(id.as_str().expect("workspace id"))?.revision,
         file["revision"].as_u64().expect("file revision"));
-    Ok(())
+    Ok(rust.clone())
 }
 
 /// Stage the reviewed transfer and descriptor bodies through routine authoring.
