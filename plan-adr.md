@@ -1455,6 +1455,7 @@ flowchart LR
     T --> L["U018 typed column and name lookups"]
     S --> C["U018 typed scan and accounting checks"]
     S --> R["Render values with exact providers"]
+    R --> P["U018 typed cardinality and punctuation checks"]
     R --> O["Output bytes or empty rejection"]
 ```
 
@@ -1508,11 +1509,27 @@ length and accounting boundaries. Mutations change the span charged
 and the cursor advance to check the source correspondence.
 
 The ten complete renderer bodies remain open for BodyHash comparison.
-The table and scan projections cover literal data, positional
-observations and one conditional wire-state update. The complete
-projection still needs shared views, composition of successive wire
-reads, exact nested rendering calls and the behavior of scalar,
-repeated and defaulted fields.
+The [cardinality comparison](draft/src/server/framing_schema_comparison/cardinality.rs)
+checks the original first-field and completion branches, including
+the renderer's literal bare-output flag and exact name renderer.
+Two typed fragments retain the order of commas, names, colons and
+container delimiters. The completion fragment also records the
+three defaults, an empty array, zero and the string `recorded`.
+Each action occupies one nonzero four-bit symbol. An empty trace
+means no punctuation, while an absent result represents refusal.
+The success of rendering the name is an explicit input to the
+partial model.
+
+The two typed BodyHash values agree for each of the ten rows. The
+evaluator checks 220 explicitly listed results, including required
+field refusal, duplicate names, repeated scalar refusal, repeated
+array and object fields, defaults and failed name rendering.
+Mutation checks change the required mode and the condition for
+repeated values.
+
+The complete projection still needs shared views, composition of
+successive wire reads and value rendering under the exact nested
+calls.
 
 ## Archived enum declaration comparison (018)
 

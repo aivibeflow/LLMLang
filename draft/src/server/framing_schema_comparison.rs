@@ -11,6 +11,8 @@ use llmlang_spg::canonical_ast::{ScalarBody, ScalarType};
 use quote::{quote, ToTokens};
 use syn::{parse_quote, visit_mut::VisitMut, Expr, Lit, Stmt};
 
+mod cardinality;
+
 // The third column counts all outgoing provider obligations, including the
 // clone, append and push operations shared by the renderers.
 const RENDERERS: [(&str, usize, usize); 10] = [
@@ -468,6 +470,7 @@ pub(super) fn check(package: &Package, bootstrap: &Bootstrap, file: &syn::File) 
         HistoricalTypes.visit_block_mut(&mut archive);
         check_schema_tables(package, &archive, &stored)?;
         check_scan(package, &archive, &stored)?;
+        cardinality::check(package, &archive, &stored)?;
         let stored = stored.to_token_stream().to_string();
         let archive = archive.to_token_stream().to_string();
         if archive != stored {
@@ -498,6 +501,8 @@ fn archived_schema_renderers_keep_tables_and_bounds() -> Result<()> {
         ("tag < previous", "tag <= previous"),
         ("accounted += end - cursor", "accounted += end - start"),
         ("cursor = end", "cursor = start"),
+        ("if mode == 1", "if mode == 0"),
+        ("mode != 2 && mode != 3", "mode != 2 || mode != 3"),
     ] {
         let mut file = file.clone();
         let item = file.items.iter_mut().find_map(|item| match item {

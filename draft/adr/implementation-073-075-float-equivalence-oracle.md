@@ -384,9 +384,11 @@ tables preserve every name in order and distinguish empty from absent
 entries. The evaluator checks every published element and out-of-range
 boundaries. The isolated scan step compares cursor advance, tag order
 and byte accounting under the packed result of the archived wire-field
-reader. It also checks the input cap and final byte count. The complete
-bodies remain open in the BodyHash inventory pending composition of
-the scan with the renderer's shared views and other rendering steps.
+reader. It also checks the input cap and final byte count. Separate
+typed cardinality fragments track ordered punctuation and defaults
+for the exact archived branches, with name rendering success supplied
+as an input. The complete bodies remain open in the BodyHash inventory
+pending composition of the scan with shared views and value rendering.
 
 The [archived raw LZ4 block decoder](../src/server/framing_lz4_comparison.rs)
 compares its one caller, shared input and exclusive output, and the

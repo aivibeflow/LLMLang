@@ -1876,9 +1876,11 @@ array lookups and checks the ordered tag, kind and cardinality reads.
 Guarded length and byte lookups preserve the field names at the same
 positions, including empty names. An isolated typed scan step checks
 cursor advance, tag order and byte accounting from the exact
-wire-field reader's packed result. The complete rows remain open in
-the canonical BodyHash inventory pending composition of the scan,
-shared views and rendering steps.
+wire-field reader's packed result. Two further fragments track
+ordered field punctuation, required and repeated fields, and
+default values. The complete rows remain open in the canonical
+BodyHash inventory pending composition with shared views and value
+rendering.
 The archived raw LZ4 block decoder comparison preserves its shared
 compressed input and exclusive output, the checked length extensions
 and the two-byte little-endian match distance. A match reads bytes
