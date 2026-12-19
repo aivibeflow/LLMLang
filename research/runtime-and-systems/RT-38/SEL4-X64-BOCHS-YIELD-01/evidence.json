@@ -1,0 +1,301 @@
+{
+  "checked_source_files": 1010,
+  "input_hashes": {
+    "research/runtime-and-systems/RT-38/SEL4-X64-BOCHS-BOOT-01/check.py": "d3085229148c6b1c69dd21e9c0a359068ae5fb988d0cedb1557ded640128a9e9",
+    "research/runtime-and-systems/RT-38/SEL4-X64-BOCHS-BOOT-01/evidence.json": "ba51ad6a89712104ffdb88c2e80518dda5f29a456c67274c04d46fbb43052e55",
+    "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/check.py": "ecbd10a7269aee2542e6bc100298fd9517937b29ef9539499e69a61ad8a577fe",
+    "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/early.cfg": "491f602fd4a42331f99d4fd298dbdb681fe66a3031ea4b84427deb2a648d17ee",
+    "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/evidence.json": "83a3748eccf0c960eabfdc6f808c88cdfb162e4f7ea4f108c24f14d4a137dd65",
+    "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/probe.S": "d355abf3eb36ede995f96b04e902e1f9088489fb26e83717444b246423c6fd0a",
+    "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/probe.ld": "1e80c46e9e782e52bb2a8c197bdf75ad0e3d59b7eb7dd10bd0cedf622e5fd006",
+    "research/runtime-and-systems/RT-38/SEL4-X64-BUILD-SCOPE-01/check.py": "749624bba5ea735169695e49c819d5c537447777b87a0930b99632d806e0cd62",
+    "research/runtime-and-systems/RT-38/SEL4-X64-BUILD-SCOPE-01/evidence.json": "41dc5e1fd44ee179fdd2016ba2cb399f72c9830ec3c3eaeb4c695ad92a182c4b"
+  },
+  "pin": "8e56c4b1868c2d12cc3ea59edb40cf824d22fb34",
+  "probe_source_sha256": "8f70980015b32d2c22b47f76145a868335e7ce1c1ee22f047947f1531dfdd012",
+  "proof_sessions_replayed": 0,
+  "python": "3.12.14",
+  "results": {
+    "fastpath-disabled": {
+      "abi": {
+        "generated_number": -7,
+        "generated_syscall_header_sha256": "148d12a60bf4dbe929cd4ce5097a903127288fa68054734da99c4fc8e558b6ee",
+        "mcs": false,
+        "mechanism": "syscall",
+        "source_sha256": {
+          "libsel4/include/api/syscall.xml": "a61d5c3ceb9da8cafb92dd8c1277624dec6a3294c5d50a22a35d9b14b96b635f",
+          "libsel4/sel4_arch_include/x86_64/sel4/sel4_arch/syscalls_syscall.h": "d3df3914cab6b3d73f447bd4511a04e484307ce49c6fa9507df86ed50624badd",
+          "src/api/syscall.c": "42741aeb6ba7a6a6ab1f4902780619f7a2facd0e7b4190b81c7a388f9b2be31b",
+          "src/arch/x86/c_traps.c": "2d03feb6ad415b11771457c5a1f4cb19ae6a9e4931a22a9fe368756991ef6a93",
+          "tools/syscall_header_gen.py": "4ed3554730fadbca8aa12d073ead9e34cfe3ca342cd708e3d13806d0bbc43598"
+        }
+      },
+      "no-syscall": {
+        "breakpoints": {
+          "1": {
+            "cr0": 3758161971,
+            "cr3": 251662337,
+            "cr4": 1507872,
+            "cs": 43,
+            "cs_access": 11533056,
+            "efer": 1281,
+            "r15": 5497854235271969081,
+            "rbx": 4198384,
+            "rcx": 0,
+            "rdx": 18446744073709551609,
+            "rip": 4194331,
+            "rsp": 4198384
+          },
+          "3": {
+            "cr0": 3758161971,
+            "cr3": 251662337,
+            "cr4": 1507872,
+            "cs": 43,
+            "cs_access": 11533056,
+            "efer": 1281,
+            "r15": 5497854235271969081,
+            "rbx": 4198384,
+            "rcx": 0,
+            "rdx": 18446744073709551609,
+            "rip": 4194333,
+            "rsp": 4198384
+          },
+          "4": {
+            "cr0": 3758161971,
+            "cr3": 251662337,
+            "cr4": 1507872,
+            "cs": 43,
+            "cs_access": 11533056,
+            "efer": 1281,
+            "r15": 5497854235271969081,
+            "rbx": 4198384,
+            "rcx": 0,
+            "rdx": 18446744073709551609,
+            "rip": 4194336,
+            "rsp": 4198384
+          }
+        },
+        "handler_address": 18446744071570542656,
+        "media": {
+          "compact_probe_sha256": "950aca122d316e65a31c3a04afa504be724f44b440a2251524ef0f653469c3e1",
+          "kernel_sha256": "c487b888316ae4893ec47b48a4c670feaf0bac6d73979bfd7f8fd1dd99b15934",
+          "loader_script_sha256": "491f602fd4a42331f99d4fd298dbdb681fe66a3031ea4b84427deb2a648d17ee",
+          "padded_probe_sha256": "626544baefb6677228a829238ebc6802a94a3d862b61baf597daf885398236ec"
+        }
+      },
+      "yield": {
+        "breakpoints": {
+          "1": {
+            "cr0": 3758161971,
+            "cr3": 251662337,
+            "cr4": 1507872,
+            "cs": 43,
+            "cs_access": 11533056,
+            "efer": 1281,
+            "r15": 5497854235271969081,
+            "rbx": 4198384,
+            "rcx": 0,
+            "rdx": 18446744073709551609,
+            "rip": 4194331,
+            "rsp": 4198384
+          },
+          "2": {
+            "cr0": 3758161971,
+            "cr3": 10608640,
+            "cr4": 1507872,
+            "cs": 8,
+            "cs_access": 11508480,
+            "efer": 1281,
+            "r15": 5497854235271969081,
+            "rbx": 4198384,
+            "rcx": 4194333,
+            "rdx": 18446744073709551609,
+            "rip": 18446744071570542656,
+            "rsp": 18446744071572641456
+          },
+          "3": {
+            "cr0": 3758161971,
+            "cr3": 251662337,
+            "cr4": 1507872,
+            "cs": 59,
+            "cs_access": 11533056,
+            "efer": 1281,
+            "r15": 5497854235271969081,
+            "rbx": 4198384,
+            "rcx": 4194333,
+            "rdx": 18446744073709551609,
+            "rip": 4194333,
+            "rsp": 0
+          },
+          "4": {
+            "cr0": 3758161971,
+            "cr3": 251662337,
+            "cr4": 1507872,
+            "cs": 59,
+            "cs_access": 11533056,
+            "efer": 1281,
+            "r15": 5497854235271969081,
+            "rbx": 4198384,
+            "rcx": 4194333,
+            "rdx": 18446744073709551609,
+            "rip": 4194336,
+            "rsp": 4198384
+          }
+        },
+        "handler_address": 18446744071570542656,
+        "media": {
+          "compact_probe_sha256": "af8bbd02fa6ab73a60f737ece852f1616f4a0c20f89e32d229fca04b3a298aeb",
+          "kernel_sha256": "c487b888316ae4893ec47b48a4c670feaf0bac6d73979bfd7f8fd1dd99b15934",
+          "loader_script_sha256": "491f602fd4a42331f99d4fd298dbdb681fe66a3031ea4b84427deb2a648d17ee",
+          "padded_probe_sha256": "57ba3c2f047107609b9fae8f12e3da0b31e85562dfb531acded71abe680f1c5e"
+        }
+      }
+    },
+    "upstream-default": {
+      "abi": {
+        "generated_number": -7,
+        "generated_syscall_header_sha256": "148d12a60bf4dbe929cd4ce5097a903127288fa68054734da99c4fc8e558b6ee",
+        "mcs": false,
+        "mechanism": "syscall",
+        "source_sha256": {
+          "libsel4/include/api/syscall.xml": "a61d5c3ceb9da8cafb92dd8c1277624dec6a3294c5d50a22a35d9b14b96b635f",
+          "libsel4/sel4_arch_include/x86_64/sel4/sel4_arch/syscalls_syscall.h": "d3df3914cab6b3d73f447bd4511a04e484307ce49c6fa9507df86ed50624badd",
+          "src/api/syscall.c": "42741aeb6ba7a6a6ab1f4902780619f7a2facd0e7b4190b81c7a388f9b2be31b",
+          "src/arch/x86/c_traps.c": "2d03feb6ad415b11771457c5a1f4cb19ae6a9e4931a22a9fe368756991ef6a93",
+          "tools/syscall_header_gen.py": "4ed3554730fadbca8aa12d073ead9e34cfe3ca342cd708e3d13806d0bbc43598"
+        }
+      },
+      "no-syscall": {
+        "breakpoints": {
+          "1": {
+            "cr0": 3758161971,
+            "cr3": 251662337,
+            "cr4": 1507872,
+            "cs": 43,
+            "cs_access": 11533056,
+            "efer": 1281,
+            "r15": 5497854235271969081,
+            "rbx": 4198384,
+            "rcx": 0,
+            "rdx": 18446744073709551609,
+            "rip": 4194331,
+            "rsp": 4198384
+          },
+          "3": {
+            "cr0": 3758161971,
+            "cr3": 251662337,
+            "cr4": 1507872,
+            "cs": 43,
+            "cs_access": 11533056,
+            "efer": 1281,
+            "r15": 5497854235271969081,
+            "rbx": 4198384,
+            "rcx": 0,
+            "rdx": 18446744073709551609,
+            "rip": 4194333,
+            "rsp": 4198384
+          },
+          "4": {
+            "cr0": 3758161971,
+            "cr3": 251662337,
+            "cr4": 1507872,
+            "cs": 43,
+            "cs_access": 11533056,
+            "efer": 1281,
+            "r15": 5497854235271969081,
+            "rbx": 4198384,
+            "rcx": 0,
+            "rdx": 18446744073709551609,
+            "rip": 4194336,
+            "rsp": 4198384
+          }
+        },
+        "handler_address": 18446744071570544752,
+        "media": {
+          "compact_probe_sha256": "950aca122d316e65a31c3a04afa504be724f44b440a2251524ef0f653469c3e1",
+          "kernel_sha256": "6d2a49d08faf930059da6c94cb59cd298912bcb70dd5934933564bea21e51ce7",
+          "loader_script_sha256": "491f602fd4a42331f99d4fd298dbdb681fe66a3031ea4b84427deb2a648d17ee",
+          "padded_probe_sha256": "626544baefb6677228a829238ebc6802a94a3d862b61baf597daf885398236ec"
+        }
+      },
+      "yield": {
+        "breakpoints": {
+          "1": {
+            "cr0": 3758161971,
+            "cr3": 251662337,
+            "cr4": 1507872,
+            "cs": 43,
+            "cs_access": 11533056,
+            "efer": 1281,
+            "r15": 5497854235271969081,
+            "rbx": 4198384,
+            "rcx": 0,
+            "rdx": 18446744073709551609,
+            "rip": 4194331,
+            "rsp": 4198384
+          },
+          "2": {
+            "cr0": 3758161971,
+            "cr3": 10608640,
+            "cr4": 1507872,
+            "cs": 8,
+            "cs_access": 11508480,
+            "efer": 1281,
+            "r15": 5497854235271969081,
+            "rbx": 4198384,
+            "rcx": 4194333,
+            "rdx": 18446744073709551609,
+            "rip": 18446744071570544752,
+            "rsp": 18446744071572641456
+          },
+          "3": {
+            "cr0": 3758161971,
+            "cr3": 251662337,
+            "cr4": 1507872,
+            "cs": 59,
+            "cs_access": 11533056,
+            "efer": 1281,
+            "r15": 5497854235271969081,
+            "rbx": 4198384,
+            "rcx": 4194333,
+            "rdx": 18446744073709551609,
+            "rip": 4194333,
+            "rsp": 0
+          },
+          "4": {
+            "cr0": 3758161971,
+            "cr3": 251662337,
+            "cr4": 1507872,
+            "cs": 59,
+            "cs_access": 11533056,
+            "efer": 1281,
+            "r15": 5497854235271969081,
+            "rbx": 4198384,
+            "rcx": 4194333,
+            "rdx": 18446744073709551609,
+            "rip": 4194336,
+            "rsp": 4198384
+          }
+        },
+        "handler_address": 18446744071570544752,
+        "media": {
+          "compact_probe_sha256": "af8bbd02fa6ab73a60f737ece852f1616f4a0c20f89e32d229fca04b3a298aeb",
+          "kernel_sha256": "6d2a49d08faf930059da6c94cb59cd298912bcb70dd5934933564bea21e51ce7",
+          "loader_script_sha256": "491f602fd4a42331f99d4fd298dbdb681fe66a3031ea4b84427deb2a648d17ee",
+          "padded_probe_sha256": "57ba3c2f047107609b9fae8f12e3da0b31e85562dfb531acded71abe680f1c5e"
+        }
+      }
+    }
+  },
+  "tool_hashes": {
+    "BIOS-bochs-latest": "a40f2454f2a09374425482b09bf01c8e87aeedc48ee443c67e9f89d882201f27",
+    "as": "07dd8551ea0aa065975e4dddb8e1bb7dc308d12d54eca22c3858db79467c7cb9",
+    "bochs-bin": "07fc8c4bee6efb24d690302db0f07159ad5a153c88bca64bb9345a4263ceb5aa",
+    "genisoimage": "48dd2cf116561683a4a4a32c51570590fc79bcc6bcce6fc806a3c3ee4f3b8118",
+    "grub-mkimage": "ba597ec7096d34e46ca32b32d0d3d8e5658ea40dd7fd55f4711ff70d822b94db",
+    "isoinfo": "ce35bed9feab3bad259030bea92a2b08c321782452a0a324d795e9ad068e3f99",
+    "ld": "d2766988b6a1b1d1518cdc09242e726d1f24e151e16410ada3092b11ffd9081b",
+    "script": "f8a06924c5f5ef0047609e0a1b4f69543a96ce03709932f94f65a5debcfa9760",
+    "vgabios.bin": "76af53f14955df3edd6365daa64393e91fafe55241c2c00384ff05b740431da1"
+  }
+}

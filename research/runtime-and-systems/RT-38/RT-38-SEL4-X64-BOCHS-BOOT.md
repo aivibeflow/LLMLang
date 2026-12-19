@@ -31,7 +31,7 @@ A process-context identifier (PCID) tags cached translations by context. The obs
 | CR3 context tag | 1 | 1 |
 | Debugger page walk | `0x400000` maps to `0xa21000`, and page zero is unmapped | Same |
 
-This closes the immediate emulator feature gap found under QEMU for the pinned images. It is a boot and one-context paging observation on a second interpreter. It does not qualify the emulator as a formal machine model or identify the effect of an INVPCID instruction in an actual workload. The fast-path configuration comparison does not exercise the fast path because the fixture makes no system calls. Physical PC99 conformance, trap/context tests, TLB transition coverage and upstream Isabelle replay remain open. X64-M1 stays open for those remaining evidence requirements.
+This closes the immediate emulator feature gap found under QEMU for the pinned images. It is a boot and one-context paging observation on a second interpreter. It does not qualify the emulator as a formal machine model or identify the effect of an INVPCID instruction in an actual workload. The fast-path configuration comparison does not exercise the fast path because the fixture makes no system calls. Physical PC99 conformance, trap/context tests, TLB transition coverage and upstream Isabelle replay remain open. X64-M1 stays open for those remaining evidence requirements. The [seL4_Yield replay](RT-38-SEL4-X64-BOCHS-YIELD.md) uses the same two images to observe a syscall entry, kernel translation context and user ABI return.
 
 ## Reproduction
 

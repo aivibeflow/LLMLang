@@ -836,7 +836,7 @@ The [kernel configuration theory replay](research/runtime-and-systems/RT-38/RT-3
 
 The [bitfield definition replay](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-BITFIELD-DEFS.md) generates the same three theory files across those profiles and confirms that their proof-generation targets separately require the Isabelle-generated UMM artifact.
 
-The [PC99 boot qualification](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-BOOT-QUALIFICATION.md) distinguishes exact ELF64 loader and CPU-feature refusals from a monitored ring-three probe on a distinct single-domain diagnostic build. The [Bochs handoff](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-BOCHS-BOOT.md) reaches the same probe with PCID enabled on both exact upstream images and independently checks the live page-walk observations.
+The [PC99 boot qualification](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-BOOT-QUALIFICATION.md) distinguishes exact ELF64 loader and CPU-feature refusals from a monitored ring-three probe on a distinct single-domain diagnostic build. The [Bochs handoff](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-BOCHS-BOOT.md) reaches the same probe with PCID enabled on both exact upstream images and independently checks the live page-walk observations. The [seL4_Yield replay](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-BOCHS-YIELD.md) checks ring-three entry, ring-zero handler execution, user address-space restoration and the user-space ABI stack step.
 
 **Status:** Bounded RV64 boot, scheduling, local Sv39 visibility and isolated IPC checked in QEMU. **Priority:** P1. [Research brief](research/runtime-and-systems/RT-38/README.md) · [Issue #441](https://github.com/aivibeflow/LLMLang/issues/441).
 
