@@ -138,6 +138,27 @@ pub(super) struct ForwardingProjection<'a> {
     transfer: ReturningTransfer,
 }
 
+#[derive(serde::Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct ResultRangeRule {
+    rule_hash: String,
+    min: i64,
+    max: i64,
+}
+
+/// Recover the supported result clauses from the candidate's exact contract membership.
+pub(super) fn declared_result_ranges(package: &Package, provided: &str) -> Result<Vec<ResultRangeRule>> {
+    super::changes::check_exact_function_contract(package, provided)?;
+    package.tables["contract_rules"].values().filter(|rule| {
+        rule["contract_hash"] == provided && rule["kind"] == "ensures"
+            && super::syscall_contracts::is_range(&rule["predicate"])
+    }).map(|rule| {
+        let (min, max) = super::syscall_contracts::parse_range(&rule["predicate"])?;
+        let rule_hash = rule["rule_hash"].as_str().ok_or_else(|| validation("missing exact result range rule"))?;
+        Ok(ResultRangeRule { rule_hash: rule_hash.into(), min, max })
+    }).collect()
+}
+
 #[derive(Serialize)]
 struct ComparisonBody {
     body_hash: String,
@@ -256,8 +277,10 @@ pub(super) fn with_provider_selection(server: &Server, caller: &Program, mut err
     });
     if let Some((scope, (_, signature))) = scope.zip(comparison.as_ref()) {
         let body = serde_json::from_value::<AstEnvelope>(candidate["ast"].clone());
-        if let Ok(body) = body {
-            if let Ok(Some(coverage)) = forwarding_coverage(&caller.manifest, scope, &body.body, signature, &checked) {
+        let rules = if report["result_range_rules"].is_null() { Ok(Vec::new()) }
+            else { serde_json::from_value(report["result_range_rules"].clone()) };
+        if let (Ok(body), Ok(rules)) = (body, rules) {
+            if let Ok(Some(coverage)) = forwarding_coverage(&caller.manifest, scope, &body.body, signature, &checked, &rules) {
                 report["conditional_coverage"] = coverage;
             }
         }
@@ -573,6 +596,7 @@ impl TransferQuery<'_> {
             self.scope.provided_contract_hash, &self.premise.subject.provided_contract_hash, edge)?;
         let mut evidence = ResolvedTransferEvidence {
             entry,
+            result_domain: outcome.caller_result.domain,
             caller_impl_hash: caller,
             obligation_hash,
             verification_context_hash: row["verification_context_hash"].as_str().expect("derived context hash").into(),
@@ -603,6 +627,7 @@ pub(super) struct ResolvedTransferQuery<'a> {
 #[serde(deny_unknown_fields)]
 pub(super) struct ResolvedTransferEvidence {
     pub entry: SiteEvidence,
+    result_domain: ByteCountResult,
     pub caller_impl_hash: String,
     pub obligation_hash: String,
     pub verification_context_hash: String,
@@ -612,7 +637,7 @@ pub(super) struct ResolvedTransferEvidence {
 /// Bind individually replayed transfer queries to every reachable leaf of the exact forwarding body.
 pub(super) fn forwarding_coverage(
     manifest: &Manifest, scope: SiteScope<'_>, body: &ScalarBody, signature: &FunctionSignature,
-    checked: &[Option<ResolvedTransferEvidence>],
+    checked: &[Option<ResolvedTransferEvidence>], rules: &[ResultRangeRule],
 ) -> Result<Option<Value>> {
     scope.validate().map_err(validation)?;
     if scope.call_site != 0 || body.body_hash().map_err(validation)? != scope.body_hash {
@@ -634,6 +659,8 @@ pub(super) fn forwarding_coverage(
         scope.function_signature_hash, scope.body_hash, scope.provided_contract_hash, scope.arch, scope.os,
     ).map_err(validation)?;
     let mut leaves = Vec::new();
+    let mut lower = i64::MAX;
+    let mut upper = i64::MIN;
     for (call_site, (site, evidence)) in sites.iter().zip(checked).enumerate() {
         let scope = SiteScope { call_site, ..scope };
         let path = reachability::construct(scope, &site.path_conditions).map_err(validation)?;
@@ -648,12 +675,33 @@ pub(super) fn forwarding_coverage(
         }
         evidence.entry.check(scope, &loans, site).map_err(validation)?;
         llmlang_spg::check_hash(&evidence.query_hash).map_err(validation)?;
+        for (min, max) in evidence.result_domain.ranges(None) {
+            lower = lower.min(min);
+            upper = upper.max(max);
+        }
         leaves.push(json!({"call_site": call_site, "resolved_query_hash": evidence.query_hash}));
+    }
+    if lower > upper {
+        return Err(validation("forwarding coverage has no reachable result domain"));
+    }
+    let coverage_hash = hash(&("llmlang-dependent-forwarding-coverage/v1", scope, &leaves))?;
+    let mut checks = Vec::new();
+    for rule in rules {
+        llmlang_spg::check_hash(&rule.rule_hash).map_err(validation)?;
+        let implied = rule.min <= lower && upper <= rule.max;
+        checks.push(json!({
+            "rule_hash": rule.rule_hash,
+            "status": if implied { "CONDITIONAL" } else { "NOT_IMPLIED" },
+            "requested": [rule.min, rule.max],
+            "query_hash": hash(&("llmlang-dependent-forwarding-result-range/v1", &coverage_hash, rule, lower, upper))?,
+        }));
     }
     Ok(Some(json!({
         "status": "CONDITIONAL",
-        "coverage_hash": hash(&("llmlang-dependent-forwarding-coverage/v1", scope, &leaves))?,
+        "coverage_hash": coverage_hash,
         "leaves": leaves,
+        "result_range": [lower, upper],
+        "result_range_checks": checks,
     })))
 }
 
@@ -698,6 +746,7 @@ impl ResolvedTransferQuery<'_> {
         let (loans, row) = self.inputs()?;
         let mut evidence = ResolvedTransferEvidence {
             entry: SiteEvidence::construct(self.transfer.scope, &loans, self.transfer.site).map_err(validation)?,
+            result_domain: outcome.caller_result.domain,
             caller_impl_hash: self.caller.into(),
             obligation_hash: row["obligation_hash"].as_str().expect("derived obligation hash").into(),
             verification_context_hash: row["verification_context_hash"].as_str().expect("derived context hash").into(),
@@ -711,6 +760,7 @@ impl ResolvedTransferQuery<'_> {
     pub(super) fn check(&self, evidence: &ResolvedTransferEvidence, outcome: &ForwardedTransferPremise<'_>) -> Result<()> {
         let (loans, row) = self.inputs()?;
         if evidence.caller_impl_hash != self.caller
+            || evidence.result_domain != outcome.caller_result.domain
             || row["obligation_hash"] != evidence.obligation_hash
             || row["verification_context_hash"] != evidence.verification_context_hash
             || evidence.query_hash != self.identity(evidence, outcome)?

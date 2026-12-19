@@ -177,8 +177,23 @@ pub(super) fn comparison(
         package.function_signature(&package.tables["functions"][implementation])
     }).map_err(validation)?;
     let signature_hash = package.stage_function_signature(&signature.typed).map_err(validation)?;
+    let ranges = ["abi_result_range(-4095, 2147479552)", "abi_result_range(0, 2147479552)", "abi_result_range(-4095, 8)"];
+    let rules = ranges.into_iter().map(|predicate| {
+        let rule = json!({"kind": "ensures", "predicate": predicate});
+        Ok((crate::changes::rule_identity(&rule)?, rule))
+    }).collect::<Result<BTreeMap<_, _>>>()?;
+    let caller_contract = crate::changes::contract_identity(&package.manifest, "function", &Value::Null, rules.keys())?;
+    package.tables.get_mut("contracts").expect("contract table").insert(caller_contract.clone(), json!({
+        "contract_hash": caller_contract, "contract_kind": "function",
+    }));
+    for (rule_hash, mut rule) in rules {
+        rule["rule_hash"] = json!(rule_hash);
+        rule["contract_hash"] = json!(caller_contract);
+        package.tables.get_mut("contract_rules").expect("rule table").insert(format!("{caller_contract}:{rule_hash}"), rule);
+    }
+    let ranges = crate::dependent_buffer_source::declared_result_ranges(&package, &caller_contract)?;
     let caller = SemanticFunction::new(
-        &signature_hash, serde_json::to_value(&body)?, &requirements[0].required_contract_hash,
+        &signature_hash, serde_json::to_value(&body)?, &caller_contract,
         "x86_64", "linux",
     ).map_err(validation)?;
     let row = serde_json::to_value(&caller)?;
@@ -194,6 +209,10 @@ pub(super) fn comparison(
     candidate.tables.get_mut("contracts").expect("contract table").insert(
         caller.provided_contract_hash.clone(),
         package.tables["contracts"][&caller.provided_contract_hash].clone(),
+    );
+    candidate.tables.get_mut("contract_rules").expect("rule table").extend(
+        package.tables["contract_rules"].iter().filter(|(_, row)| row["contract_hash"] == caller_contract)
+            .map(|(key, row)| (key.clone(), row.clone())),
     );
     candidate.tables.get_mut("functions").expect("function table").insert(caller.impl_hash.clone(), row.clone());
     // Stamp a claimed selection for comparison without publishing the gated body.
@@ -316,7 +335,7 @@ pub(super) fn comparison(
             let forced_query = TransferQuery { scope: forced_scope, site: &forced_sites[0], ..query };
             let forced_evidence = forced_query.compose(&package.manifest, &edge, &projection.signature, &outcome)?;
             let covered = crate::dependent_buffer_source::forwarding_coverage(
-                &package.manifest, forced_scope, &forced_body, &projection.signature, &[Some(forced_evidence), None],
+                &package.manifest, forced_scope, &forced_body, &projection.signature, &[Some(forced_evidence), None], &ranges,
             )?.ok_or_else(|| validation("the literal-false branch requires no provider evidence"))?;
             assert_eq!(covered["leaves"][1]["unreachable"]["witness"], json!({"kind": "contradictory_literal", "guard": 0}));
         }
@@ -433,10 +452,21 @@ pub(super) fn comparison(
         arch: LINUX_X86_64.0, os: LINUX_X86_64.1, call_site: 0,
     };
     let coverage = |checked: &[Option<_>]| crate::dependent_buffer_source::forwarding_coverage(
-        &package.manifest, scope, &projection.envelope.body, &projection.signature, checked,
+        &package.manifest, scope, &projection.envelope.body, &projection.signature, checked, &ranges,
     );
     let covered = coverage(&checked_sites)?.ok_or_else(|| validation("both native branches require checked coverage"))?;
     assert_eq!(covered["status"], "CONDITIONAL");
+    assert_eq!(covered["result_range"], json!([-4095, 2147479552]));
+    let checks = covered["result_range_checks"].as_array().expect("declared range checks");
+    assert_eq!(checks.len(), 3);
+    for (range, status) in [
+        (json!([-4095, 2147479552]), "CONDITIONAL"),
+        (json!([0, 2147479552]), "NOT_IMPLIED"),
+        (json!([-4095, 8]), "NOT_IMPLIED"),
+    ] {
+        let check = checks.iter().find(|check| check["requested"] == range).expect("exact declared range");
+        assert_eq!(check["status"], status);
+    }
     assert_eq!(covered["leaves"], json!([
         {"call_site": 0, "resolved_query_hash": observed_sites[0].query_hash},
         {"call_site": 1, "resolved_query_hash": observed_sites[1].query_hash},

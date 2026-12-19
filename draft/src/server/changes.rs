@@ -1534,10 +1534,15 @@ fn put_unified_function(
         let projection = super::dependent_buffer_source::project_forwarding(
             package, parsed, source, owner, provided, (arch, os),
         )?;
+        let mut report = serde_json::to_value(projection)?;
+        let ranges = super::dependent_buffer_source::declared_result_ranges(package, provided)?;
+        if !ranges.is_empty() {
+            report["result_range_rules"] = serde_json::to_value(ranges)?;
+        }
         return Err(crate::validation(
             "ordinary dependent byte-buffer calls require checked extent, outcome and frame evidence",
         ).with_verification(json!({
-            "dependent_buffer_forwarding": projection,
+            "dependent_buffer_forwarding": report,
         })));
     }
     if llmlang_spg::named_function_text::vector_clone_parameter(&parsed.typed).is_some() {

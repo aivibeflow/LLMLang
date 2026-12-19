@@ -713,7 +713,8 @@ struct ReadFrame {
 
 /// Result values admitted by a registered byte-count operation. Success is
 /// between zero and the smaller of the requested extent and the cap.
-#[derive(Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub(super) struct ByteCountResult {
     success_cap: u32,
     errno_range: (i64, i64),

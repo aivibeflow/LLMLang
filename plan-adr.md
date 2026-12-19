@@ -3650,6 +3650,7 @@ flowchart LR
     Premise --> Evidence
     Evidence --> Coverage["Cover every reachable leaf of the decoded body"]
     Entry --> Coverage
+    Coverage --> Range["Check declared ABI result intervals"]
     Evidence --> Replay["Check result and read suffix in native trace"]
     Native["O0 and O3 calls with captured buffer bytes"] --> Replay
 ```
@@ -3664,8 +3665,16 @@ transfer query identity, or a checked guard contradiction for an
 unreachable leaf. It replays entry evidence against the decoded body
 and suppresses the whole-body coverage claim when a reachable leaf
 lacks evidence. Swapping two checked leaves fails even when both use
-the same caller signature. The coverage result is conditional on the
-provider premises and does not establish the caller's declared contract.
+the same caller signature. For a signed `abi_result_range` postcondition,
+the checker takes the smallest lower and largest upper endpoint over
+the reachable branches' errno intervals and success bounds. It uses
+the registered success cap for unconstrained counts and does not use
+caller preconditions to narrow the bound. A declared range containing
+both endpoints follows conditionally from the checked provider premises.
+The comparison accepts `[-4095, 2147479552]` and cannot derive a range
+that excludes errno or requires a success bound of eight. The diagnostic
+binds the check to the exact contract rule and coverage query. Other
+postconditions, including buffer frames, require separate proofs.
 Ordinary provider admission, use of the result
 and frame in a behavioral caller proof, and cold publication of the
 fully resolved stdlib component remain open. At O0 and O3 the test
