@@ -40,6 +40,7 @@ Under the original narrowed domains for increment and negative guard, overflow h
 An option that merely compares both solver replies would detect adapter disagreements, but it would miss a shared encoding defect. A single exact formula with explicit domain and independent arithmetic test isolates a stronger correspondence check for this one-variable cohort. General certificate admission, source-to-query proof, physical solver crashes, wall-clock deadline recovery and support for more variables or theories remain separate. No required backend or CI gate changes.
 
 The [independent kernel follow-up](RT-33-NATIVE-VCG-INDEPENDENT.md) checks the exact wire statements and re-derives the refutations and replayed witnesses in Lean without importing the solver proofs.
+The [process follow-up](RT-33-NATIVE-VCG-PROCESS.md) tests wall-clock deadline, worker signal, abnormal exit, malformed response and cold recovery on the same typed route.
 
 ## Reproduction
 
