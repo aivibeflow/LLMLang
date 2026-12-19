@@ -66,6 +66,8 @@ mod simd_projection;
 #[cfg(test)]
 mod stdlib_projection;
 #[cfg(test)]
+mod c_string_projection;
+#[cfg(test)]
 mod stdlib_decimal_comparison;
 #[cfg(test)]
 mod stdlib_owned_text_comparison;

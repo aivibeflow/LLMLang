@@ -3476,10 +3476,11 @@
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "fdbad3d0737fd5c509be1f45c28d6a50c041e5ef3872fd479080cf7e4b7ef80d",
       "impl_hash": "b4199476d83affc7e4b6f99a177496bdb6113947095c888f1331a40bfc42bcba",
       "package": "packages/stdlib",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "b41c11d049834faa6edd18c2fe1fc5f10e1b798e632a60da72820d85eafb293b",

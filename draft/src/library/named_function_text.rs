@@ -30,6 +30,7 @@ mod file_write_all;
 mod stdio_entry;
 mod file_release;
 mod file_close;
+mod c_string;
 pub use file_close::file_close_signature;
 mod owned;
 mod range;
@@ -1908,6 +1909,9 @@ impl NamedFunctionText {
     }
 
     pub(crate) fn project(&self, contract: &str) -> Result<Value> {
+        if let Some(body) = self.c_string_body()? {
+            return Ok(body);
+        }
         if let Some(body) = self.file_acquisition_body()? {
             return Ok(body);
         }
