@@ -817,6 +817,8 @@ The [balanced recursion pilot](research/formal-verification/RT-34/RT-34-MERGE-RE
 **Research output (2026-11-23):** [RT-16 authorization and evidence-policy recheck](research/security/RT-16/RT-16-POLICY-RECHECK-2026-11-23.md) reran the current-main policy suite: 24/24 passed on CPython 3.12.14 with source hashes recorded. This closes the fixture reproducibility gap, not production security. Exact scope binding is supported by the model; digest-only evidence does not authenticate its producer, and persistent nonce handling, signatures/trust roots, sandboxing, maintainers' approval policy, and Toolchain integration remain external dependencies.
 ### 7.5 Developer experience and adoption
 
+- [Input tokenization](research/language-design/RT-31/RT-31-CONTEXT-TOKENIZATION.md) measures 73 public assignment packets and four pinned task–revision pairs. It checks exact field recovery and separates the cost of incomplete contexts from sufficient input.
+
 - [Clean workflow and rollback](research/language-design/RT-01/RT-01-CLEAN-WORKFLOW-AND-ROLLBACK.md) builds an exact checkout and records 13 real author and reviewer actions with three intentional failures. It independently checks the repaired native result and observes restoration of the isolated baseline route after a seeded health failure.
 
 - Qualify T33 reference transitions and explicit fairness, T42 model-level memory and access obligations, and T51 revision refusal through the real server. The first two agree with independent state and trace oracles. [Formal pilot qualification](research/language-design/RT-01/RT-01-FORMAL-PILOT-QUALIFICATION.md)

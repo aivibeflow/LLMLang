@@ -43,6 +43,7 @@ This direction groups related research studies without changing their RT identif
 - [RT-02 source-blind reconstruction routing](RT-02/RT-02-SOURCE-BLIND-RECONSTRUCTION-ROUTING-2026-11-25.md) — compares checked deterministic rendering, independent check and fallback on seeded drafts.
 - [RT-02 scoped clarification overrides](RT-02/RT-02-SCOPED-CLARIFICATION-OVERRIDES-2026-11-25.md) — checks overlapping sources and exact local supersession across a finite scope.
 - [Scenario 03 — Requirement impact](RT-02/RESEARCH-SCENARIO-03-REQUIREMENT-IMPACT.md)
+- [RT-31 exact context tokenization](RT-31/RT-31-CONTEXT-TOKENIZATION.md) compares three reversible public-context renderings with two released token vocabularies.
 - [Token-efficiency notes](RT-31/TOKEN_EFFICIENCY.md). Exploratory options for authoring and context size.
 
 ## Dedicated research artifacts

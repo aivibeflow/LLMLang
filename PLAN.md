@@ -773,7 +773,7 @@ Research a typed, versioned object describing the task an agent is expected to p
 
 ### 7.8.3 Joint integration and exit criteria
 
-- [ ] Compare full, bounded and deliberately incomplete contexts on the same task revisions. Check which constraints each context exposes and whether missing facts trigger recovery. For live trials under §7.5, measure task success, missed constraints, scope violations, token usage, cost and recovery. Attribute review effort to the actual evaluator. The [pinned context replay](research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md) covers the bounded comparisons and recovery. Live measurements remain open.
+- [ ] Compare full, bounded and deliberately incomplete contexts on the same task revisions. Check which constraints each context exposes and whether missing facts trigger recovery. For live trials under §7.5, measure task success, missed constraints, scope violations, token usage, cost and recovery. Attribute review effort to the actual evaluator. The [pinned context replay](research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md) covers the bounded comparisons and recovery. The [exact tokenization comparison](research/language-design/RT-31/RT-31-CONTEXT-TOKENIZATION.md) checks the rendered input cost separately from required fact coverage. Live measurements remain open.
 - [x] Report schema, syntax and lifecycle alternatives for LL-026 and LL-027, their joint failure cases and the architectural questions that affect the recommendation. [Pinned context replay](research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md).
 
 ## 7.9 AI-oriented syntax experimentation and MCP session observability (RT-31)
@@ -782,7 +782,7 @@ Research a typed, versioned object describing the task an agent is expected to p
 
 **Estimated research complexity:** **9/10** — requires a stable semantic oracle, multiple equivalent syntax frontends, controlled model evaluations, reliable error attribution, and privacy-aware session recording.
 
-- [ ] Compare profiles on matched tasks under §7.5. Change one syntax, instruction or Toolchain variable per comparison. Use the same independent semantic checks across profiles and record unsupported tasks.
+- [ ] Compare profiles on matched tasks under §7.5. Change one syntax, instruction or Toolchain variable per comparison. Use the same independent semantic checks across profiles and record unsupported tasks. The [public packet tokenization study](research/language-design/RT-31/RT-31-CONTEXT-TOKENIZATION.md) compares three lossless renderings in two vocabularies across 73 exact public packets.
 - [x] Test metadata-only and redacted MCP logs with synthetic sessions. Check that failures can be attributed to the model, tools or environment, retaining unknown causes explicitly. Compare capture limits and retention options. [Synthetic capture and retention audit](research/language-design/RT-31/RT-31-ATTRIBUTION-CAPTURE-LIMITS.md).
 
 **Research brief:** [RT-31 — AI-Oriented Syntax, Semantic Separation, and Toolchain Optimization](research/language-design/RT-31/RT-31-AI-ORIENTED-SYNTAX-AND-TOOLCHAIN-OPTIMIZATION.md).
