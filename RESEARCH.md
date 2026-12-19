@@ -76,6 +76,8 @@ The [continuation claim review](research/research-management/RT-00/RT-00-CONTINU
 
 - [Latest pinned branch inventory](research/research-management/RT-00/RT-00-BRANCH-INVENTORY-AND-CONCEPT-REVIEW.md#latest-checkpoint-and-repeated-proof-inputs) verifies 4,904 artifacts. A direct Boogie replay shows that two cases with identical SMT-LIB relation queries have different body outcomes. Both subject-specific evidence references remain necessary.
 
+- [MCP schema portability](research/research-management/RT-00/RT-00-MCP-SCHEMA-PORTABILITY.md) validates the exact reference bundle and checks 60 instance dispositions across two engines. It distinguishes the reference snapshot's named request constraints from those of the Toolchain's older negotiated session.
+
 **Corpus text-overlap screen (2026-11-24):** The [RT-00 B12 screen](research/research-management/RT-00/RT-00-B-12-TEXT-OVERLAP-2026-11-24.md) checks all 87,990 Markdown/MDX pairs and reviews the 18 selected candidates. Four known translation or supersession controls escape the filter. Retain explicit claim lineage and manual semantic review. The Scenario 16 numbering gap needs author or archive evidence.
 
 **Known semantic-relation controls (2026-11-25):** The [RT-00 B13 recheck](research/research-management/RT-00/RT-00-B-13-KNOWN-RELATIONSHIP-CONTROLS-2026-11-25.md) revalidates B12's four missed controls against exact current-main document blobs and scoped source relationships. It closes only those four controls. Full corpus semantic-pair review, paragraph/claim lineage, orphan adjudication, cross-cutting contradiction reconciliation, and Scenario 16's external archive/author dependency remain open.

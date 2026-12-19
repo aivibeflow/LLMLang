@@ -85,6 +85,8 @@ GitHub reports valid verified signatures for all four upstream commits listed ab
 
 The [pinned route check](../research-management/RT-00/RT-00-PINNED-SNAPSHOT-ROUTES-2026-11-25.md) resolves all 82 documentation failures to exact upstream files and documents the remaining MCP fragment ambiguity. These completeness limits do not affect the verified 13/13 upstream/local blob identity. Do not treat a partial snapshot as a self-contained build or documentation bundle.
 
+The [MCP schema follow-up](../research-management/RT-00/RT-00-MCP-SCHEMA-PORTABILITY.md) checks the copied bundle against its draft meta-schema in two engines. Its named request checks distinguish the 2026-07-28 snapshot from the Toolchain's negotiated 2025-11-25 request shape.
+
 
 ### 6.2 Curated external-reference reachability check
 
