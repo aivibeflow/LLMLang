@@ -645,7 +645,13 @@ fn check_semantic_record(
                 canonical_ast::file_release::check_admission(manifest, &function)?;
                 canonical_ast::file_acquisition::check_admission(manifest, &function)?;
                 if function.canonical_body["body"]["kind"] == "stdio_entry" {
-                    return Err(invalid("functions: hosted stdio entry requires checked executable admission"));
+                    if manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
+                        || (function.arch.as_str(), function.os.as_str()) != ("x86_64", "linux")
+                        || function.named_text.is_none()
+                    {
+                        return Err(invalid("hosted stdio entry requires exact named Linux x86-64 source"));
+                    }
+                    resolve_function_signature(manifest, &function.function_signature_hash, "() -> ExitStatus")?;
                 }
                 if function.canonical_body["body"]["kind"] == "file_write_all"
                     && (manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
@@ -827,6 +833,9 @@ fn check_local_rows(package: &Package) -> Result<()> {
         let functions = &package.tables["functions"];
         for (key, row) in functions {
             check_semantic_record(WireProfile::Unified, &package.manifest, "functions", key, row, true)?;
+            if row["canonical_body"]["body"]["kind"] == "stdio_entry" {
+                canonical_ast::stdio_entry::StdioEntry::check_archive(package, key, row)?;
+            }
             if canonical_ast::file_write_all::FileWriteAll::covers(row) {
                 let operation = canonical_ast::file_write_all::FileWriteAll::from_body(&row["canonical_body"])?;
                 let writer = functions.get(&operation.writer.impl_hash)

@@ -774,6 +774,35 @@ impl Gate<'_> {
                             return Err(ServerError::new("UnsupportedProfile",
                                 "the calling convention has no scalar proof of the required precondition"));
                         }
+                        if row["canonical_body"]["body"]["kind"] == "stdio_entry" {
+                            let (index, role) = match path.as_str() {
+                                "/canonical_body/body/stdout" => (0, "stdout"),
+                                "/canonical_body/body/write" => (1, "write_all"),
+                                _ => return Err(validation("unrecognized hosted stdio call site")),
+                            };
+                            let plan = stdio_entry::replay(self.server, owner, caller, row)?;
+                            let selected = &plan.calls[index];
+                            let expected = obligations::dependent_provider_inputs(version, &inputs["imports"])?;
+                            if target != native::LINUX_X86_64 || selected.callee_impl_hash != implementation
+                                || selected.required_contract_hash != call.required_contract_hash
+                                || selected.binding.as_ref().is_none_or(|actual| {
+                                    actual.interface != binding.pin || actual.provider_inputs_hash.as_deref() != Some(expected.as_str())
+                                })
+                            {
+                                return Err(validation("hosted stdio replay selected a different provider"));
+                            }
+                            check["obligation"] = json!("dependency_compatibility");
+                            check["refinement_proof"] = json!("identical_empty_contract");
+                            check["implementation_proof"] = json!({
+                                "backend": "checked_hosted_stdio", "status": "CHECKED_CONDITIONAL",
+                                "source_query_hash": plan.evidence["query_hash"],
+                                "native_query_hash": plan.evidence["native"]["query_hash"],
+                            });
+                            let catalog = plan.evidence[role]["catalog_digest"].as_str()
+                                .ok_or_else(|| validation("missing approved hosted stdio catalog"))?;
+                            check["assumptions"] = json!([format!("sha256:{catalog}")]);
+                            return Ok(());
+                        }
                         if row["canonical_body"]["body"]["kind"] == "file_acquisition" {
                             if target != native::LINUX_X86_64 || path != "/canonical_body/body/fcntl" {
                                 return Err(validation("File acquisition requires its exact Linux fcntl site"));

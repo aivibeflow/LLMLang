@@ -319,6 +319,10 @@ pub(super) fn prefix_rewrite(
 /// Preserve primitive references for pin inspection without admitting the
 /// special result types to the ordinary scalar compiler or proof backend.
 pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
+    if row["canonical_body"]["body"]["kind"] == "stdio_entry" {
+        let entry = llmlang_spg::canonical_ast::stdio_entry::StdioEntry::from_body(&row["canonical_body"]).map_err(validation)?;
+        return Ok(json!([{"package_call": entry.stdout}, {"package_call": entry.write}]));
+    }
     if llmlang_spg::canonical_ast::file_write_all::FileWriteAll::covers(row) {
         let operation = llmlang_spg::canonical_ast::file_write_all::FileWriteAll::from_body(&row["canonical_body"])
             .map_err(validation)?;
@@ -497,7 +501,7 @@ pub(super) fn decode_row(package: &Package, row: &Value) -> Result<AstEnvelope> 
 pub(super) fn is_total_row(package: &Package, row: &Value) -> Result<bool> {
     if is_vector_extend(row) || is_vector_clone(row) || is_vector_push(row) || super::decimal_text::applies(row)
         || super::owned_text::form(row).is_some()
-        || matches!(row["canonical_body"]["body"]["kind"].as_str(), Some("file_release" | "file_acquisition" | "file_read" | "file_write" | "file_write_all"))
+        || matches!(row["canonical_body"]["body"]["kind"].as_str(), Some("file_release" | "file_acquisition" | "file_read" | "file_write" | "file_write_all" | "stdio_entry"))
     {
         return Ok(false);
     }

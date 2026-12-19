@@ -1354,7 +1354,7 @@ fn check_cold_write_all(server: &mut Server, historical: &llmlang_spg::Package, 
         "expected_version_hash": published["version_hash"], "expected_imports": {"syscalls:native_package": version}}))
         .expect("build restored write_all");
     write_all_probe::run(directory.path(), &built, stdout, id, &operation, &syn::parse_str(rust).map_err(validation)?)?;
-    stdio_entry_probe::run(&mut cold, directory.path(), &built, &published["version_hash"])?;
+    stdio_entry_probe::run(&mut cold, directory.path(), &built, &published, dependencies)?;
     Ok(())
 }
 

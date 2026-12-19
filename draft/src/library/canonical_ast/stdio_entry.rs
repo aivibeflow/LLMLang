@@ -15,6 +15,43 @@ pub struct StdioEntry {
 }
 
 impl StdioEntry {
+    /// Check the stored import and call edges before the server replays their providers.
+    pub(crate) fn check_archive(package: &crate::Package, caller: &str, row: &Value) -> Result<()> {
+        let entry = Self::from_body(&row["canonical_body"])?;
+        let mut requirements = [
+            entry.stdout.required_contract_hash.as_str(),
+            entry.write.required_contract_hash.as_str(),
+        ];
+        requirements.sort_unstable();
+        let mut contracts = Vec::new();
+        let mut callees = std::collections::BTreeSet::new();
+        for edge in package.tables["verification_obligations"]
+            .values()
+            .filter(|edge| {
+                edge["kind"] == "call_compatibility" && edge["caller_impl_hash"] == caller
+            })
+        {
+            contracts.push(
+                edge["caller_required_contract_hash"]
+                    .as_str()
+                    .unwrap_or_default(),
+            );
+            callees.insert(edge["callee_impl_hash"].as_str().unwrap_or_default());
+        }
+        contracts.sort_unstable();
+        let pinned = package.tables["imports"].values().any(|row| {
+            row["library"] == "stdlib"
+                && row["type"] == "native_package"
+                && row["version"].is_string()
+        });
+        if !pinned || contracts != requirements || callees.len() != 2 || callees.contains("") {
+            return Err(invalid(
+                "hosted stdio archive requires its pinned stdlib and both call obligations",
+            ));
+        }
+        Ok(())
+    }
+
     /// Reconstruct the owned result branches, scoped borrow and exact literal.
     pub fn canonical_body(&self) -> Result<Value> {
         for (reference, name) in [

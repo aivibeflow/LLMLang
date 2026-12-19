@@ -462,6 +462,7 @@ pub(super) struct CallBindings {
     pub file_acquisitions: BTreeMap<String, super::native_resource::stdio_shape::NativeAcquisition>,
     pub file_transfers: BTreeMap<String, super::read_prefix::NativeFileTransfer>,
     pub file_write_loops: BTreeMap<String, super::write_all::Plan>,
+    pub stdio_entries: BTreeMap<String, super::stdio_entry::Plan>,
     #[cfg(test)]
     pub byte_transfer_comparisons: BTreeMap<String, ResolvedCall>,
     pub interfaces: BTreeMap<String, std::sync::Arc<Catalog>>,
@@ -4588,7 +4589,24 @@ pub(super) fn lower(
         if export == &main_name {
             let unified = super::unified_source::is_unified_row(package, row);
             let launch = if unified { super::launch_arguments::checked_row(package, row)? } else { None };
-            let (body, resolved) = if let Some((parameter, dispatch)) = launch {
+            let (body, resolved) = if row["canonical_body"]["body"]["kind"] == "stdio_entry" {
+                let plan = bindings.stdio_entries.get(implementation)
+                    .ok_or_else(|| validation("hosted stdio entry has no replayed evidence"))?;
+                if target != LINUX_X86_64 {
+                    return Err(validation("hosted stdio entry requires Linux x86-64"));
+                }
+                for (reference, call) in [&plan.entry.stdout, &plan.entry.write].into_iter().zip(&plan.calls) {
+                    let site = (implementation.clone(), reference.clone());
+                    if bindings.package_links.get(&site) != Some(&call.callee_impl_hash)
+                        || bindings.dependent_bindings.get(&site) != call.binding.as_ref()
+                    {
+                        return Err(validation("hosted stdio entry differs from its replayed native selection"));
+                    }
+                    pending.insert(call.callee_impl_hash.clone());
+                }
+                requirements.requires_std = true;
+                (plan.body(), BTreeSet::from(plan.calls.clone()))
+            } else if let Some((parameter, dispatch)) = launch {
                 if target != LINUX_X86_64 || !bindings.interfaces.get(implementation).is_some_and(|catalog| {
                     slice_len_is_intrinsic(&package.manifest.language_version, catalog)
                 }) {
@@ -5251,8 +5269,9 @@ pub(super) fn lower(
     let mut emitted_transfers = bindings.file_transfers.iter().filter(|(implementation, _)| emitted.contains(*implementation)).peekable();
     let mut emitted_write_loops = bindings.file_write_loops.iter()
         .filter(|(implementation, _)| emitted.contains(*implementation)).peekable();
+    let stdio_entry = main.and_then(|implementation| bindings.stdio_entries.get(implementation));
     if emitted_file_cleanups.peek().is_some() || emitted_acquisitions.peek().is_some() || emitted_transfers.peek().is_some()
-        || emitted_write_loops.peek().is_some()
+        || emitted_write_loops.peek().is_some() || stdio_entry.is_some()
     {
         use super::native_resource::affine::checked_release;
 
@@ -5293,6 +5312,14 @@ pub(super) fn lower(
         }
         for (implementation, plan) in emitted_write_loops {
             super::write_all::native_loop::check_assembled(&file, implementation, plan)?;
+        }
+        if let Some(plan) = stdio_entry {
+            if !emitted.contains(&plan.calls[0].callee_impl_hash)
+                || !emitted.contains(&plan.calls[1].callee_impl_hash)
+            {
+                return Err(validation("hosted stdio entry is missing its selected providers"));
+            }
+            plan.check_assembled(&file, &main_wrapper)?;
         }
     }
     translation_unit.push_str(&record_source);

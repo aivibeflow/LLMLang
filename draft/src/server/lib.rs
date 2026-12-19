@@ -818,8 +818,7 @@ impl Server {
         }).map_err(|error| {
             let error = dependent_buffer_source::with_provider_selection(self, current, error);
             let error = native_resource::stdio_shape::with_acquisition_selection(self, current, error);
-            let error = native_resource::stdio_shape::with_close_selection(self, current, error);
-            stdio_entry::with_selection(self, current, error)
+            native_resource::stdio_shape::with_close_selection(self, current, error)
         })?;
         workspace.program.manifest = package.manifest;
         workspace.program.tables = package.tables;
@@ -1318,6 +1317,14 @@ impl Server {
             {
                 return Err(validation("File write_all requires its exact Linux contract and ordinary binding"));
             }
+            if function["canonical_body"]["body"]["kind"] == "stdio_entry"
+                && (name != main || program.selection.entry_point.as_deref() != Some(implementation)
+                    || interface["public_contract_hash"] != function["provided_contract_hash"]
+                    || llmlang_spg::target_scope(binding).map_err(validation)? != native::LINUX_X86_64
+                    || program.native_export(interface_hash).is_some())
+            {
+                return Err(validation("hosted stdio requires the exact Linux main binding"));
+            }
             let short_name = name.strip_prefix("builtin.").unwrap_or(name);
             let imported_wrapper = if local.tables["functions"].contains_key(implementation) {
                 None
@@ -1509,14 +1516,15 @@ impl Server {
     fn check_file_resource_output(&self, program: &Program, package: &Package) -> Result<()> {
         let mut resources = program.tables["functions"].iter()
             .filter(|(_, row)| matches!(row["canonical_body"]["body"]["kind"].as_str(),
-                Some("file_release" | "file_acquisition" | "file_read" | "file_write" | "file_write_all"))).peekable();
+                Some("file_release" | "file_acquisition" | "file_read" | "file_write" | "file_write_all" | "stdio_entry"))).peekable();
         if resources.peek().is_none() {
             return Ok(());
         }
         let (output, _) = self.native_output_for(program, &mut package.clone(), native::LINUX_X86_64, false,
             RuntimeProfile::Auto, None, #[cfg(test)] None)?;
-        for (implementation, _) in resources {
-            if !output.calls.get(implementation).is_some_and(|calls| calls.len() == 1) {
+        for (implementation, row) in resources {
+            let expected = if row["canonical_body"]["body"]["kind"] == "stdio_entry" { 2 } else { 1 };
+            if !output.calls.get(implementation).is_some_and(|calls| calls.len() == expected) {
                 return Err(validation("File resource publication requires its checked operation in the Linux output"));
             }
         }
@@ -1614,6 +1622,12 @@ impl Server {
             }
             for owner in std::iter::once(program).chain(dependencies.values().copied()) {
                 for (implementation, row) in &owner.tables["functions"] {
+                    if row["canonical_body"]["body"]["kind"] == "stdio_entry" && members.reaches(implementation) {
+                        let plan = stdio_entry::replay(self, owner, implementation, row)?;
+                        if catalog.stdio_entries.insert(implementation.clone(), plan).is_some() {
+                            return Err(validation("ambiguous hosted stdio entry owner"));
+                        }
+                    }
                     if llmlang_spg::canonical_ast::file_write_all::FileWriteAll::covers(row)
                         && members.reaches(implementation)
                     {
@@ -2011,6 +2025,11 @@ impl Server {
         }
         let mut rows = obligations::rows(package, &calls)?;
         for (implementation, row) in &program.tables["functions"] {
+            if row["canonical_body"]["body"]["kind"] == "stdio_entry" {
+                let plan = stdio_entry::derive(self, program, implementation, row)?;
+                let contract = row["provided_contract_hash"].as_str().ok_or_else(|| validation("missing hosted stdio contract"))?;
+                rows.extend(plan.obligations(&local, implementation, contract)?);
+            }
             if llmlang_spg::canonical_ast::file_write_all::FileWriteAll::covers(row) {
                 let plan = write_all::derive(self, program, implementation, row)?;
                 let contract = row["provided_contract_hash"].as_str().ok_or_else(|| validation("missing File write_all contract"))?;
@@ -3400,13 +3419,18 @@ impl Server {
         let writes = program.tables["functions"].values()
             .any(|row| row["canonical_body"]["body"]["kind"] == "file_write");
         let mut write_loops = BTreeMap::new();
+        let mut stdio_entries = BTreeMap::new();
         for (id, row) in &program.tables["functions"] {
             if llmlang_spg::canonical_ast::file_write_all::FileWriteAll::covers(row) {
                 let plan = write_all::replay(self, program, id, row)?;
                 write_loops.insert(id.clone(), json!({"source": plan.evidence, "native": plan.native}));
             }
+            if row["canonical_body"]["body"]["kind"] == "stdio_entry" {
+                let plan = stdio_entry::replay(self, program, id, row)?;
+                stdio_entries.insert(id.clone(), plan.evidence);
+            }
         }
-        if acquisitions || reads || writes || !staged_cleanups.is_empty() || !write_loops.is_empty() {
+        if acquisitions || reads || writes || !staged_cleanups.is_empty() || !write_loops.is_empty() || !stdio_entries.is_empty() {
             report["report"]["file_cleanup"] = json!(staged_cleanups);
             if report["ok"] == true {
                 if all_bound {
@@ -3426,6 +3450,13 @@ impl Server {
                         report["report"]["file_write_all"] = json!(write_loops);
                         if let Some(ids) = report["report"]["no_behavioral_obligations"].as_array_mut() {
                             ids.retain(|id| !id.as_str().is_some_and(|id| write_loops.contains_key(id)));
+                        }
+                    }
+                    if !stdio_entries.is_empty() {
+                        report["report"]["stdio_entry_native_source"] = json!("CHECKED_CONDITIONAL");
+                        report["report"]["stdio_entry"] = json!(stdio_entries);
+                        if let Some(ids) = report["report"]["no_behavioral_obligations"].as_array_mut() {
+                            ids.retain(|id| !id.as_str().is_some_and(|id| stdio_entries.contains_key(id)));
                         }
                     }
                 } else {

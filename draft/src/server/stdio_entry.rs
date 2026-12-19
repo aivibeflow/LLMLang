@@ -1,9 +1,12 @@
 //! Check the hosted stdio entry and resolve its exact structured providers.
 
 use super::{
-    changes, hash, native, native_resource::stdio_shape, publication,
-    unified_resolution::RequiredPins, validation, write_all, Package, Program, Result, Server,
-    ServerError,
+    changes, hash, native,
+    native_resource::stdio_shape,
+    obligations::{self, ResolvedCall},
+    publication,
+    unified_resolution::RequiredPins,
+    validation, write_all, Package, Program, Result, Server,
 };
 use llmlang_spg::{
     canonical_ast::{
@@ -16,7 +19,7 @@ use llmlang_spg::{
 };
 use quote::ToTokens;
 use serde_json::{json, Value};
-use syn::{parse_quote, ItemFn, LitByteStr};
+use syn::{parse_quote, Block, ItemFn, LitByteStr};
 
 /// Allow only immutable stdio declarations reproduced by the exact selected owner.
 pub(super) fn retains_declaration(
@@ -95,8 +98,144 @@ pub(super) fn check_requirements(package: &Package, entry: &StdioEntry) -> Resul
     Ok(())
 }
 
+/// Checked hosted caller and its two exact package edges.
+pub(super) struct Plan {
+    pub entry: StdioEntry,
+    pub calls: [ResolvedCall; 2],
+    pub evidence: Value,
+    item: ItemFn,
+}
+
+impl Plan {
+    /// Derive caller obligations bound to the provider and translation queries.
+    pub(super) fn obligations(
+        &self,
+        package: &Package,
+        caller: &str,
+        contract: &str,
+    ) -> Result<Vec<(String, Value)>> {
+        self.calls
+            .iter()
+            .map(|call| {
+                let (_, mut row) = obligations::compatibility_row(
+                    &package.manifest,
+                    caller,
+                    contract,
+                    &call.required_contract_hash,
+                    call,
+                )?;
+                row["verification_context_hash"] = json!(hash(&(
+                    "llmlang-hosted-stdio-call-context/v1",
+                    &row["verification_context_hash"],
+                    &self.evidence["query_hash"],
+                    &self.evidence["native"]["query_hash"],
+                ))?);
+                row.as_object_mut()
+                    .expect("call obligation object")
+                    .remove("obligation_hash");
+                let id = hash(&("llmlang-verification-obligation/v1", &row))?;
+                row["obligation_hash"] = json!(id);
+                Ok((id, row))
+            })
+            .collect()
+    }
+
+    /// Return the verified body through the ordinary hosted Toolchain error channel.
+    pub(super) fn body(&self) -> Block {
+        let body = &self.item.block;
+        parse_quote!({ (|| -> core::result::Result<i32, LlmlangError> #body)().unwrap() })
+    }
+
+    /// Recheck the assembled main item and ordinary runtime wrapper.
+    pub(super) fn check_assembled(
+        &self,
+        source: &syn::File,
+        wrapper: &proc_macro2::TokenStream,
+    ) -> Result<()> {
+        let owned_items = source
+            .items
+            .iter()
+            .filter_map(|item| match item {
+                syn::Item::Mod(module) => module.content.as_ref().map(|(_, items)| items),
+                _ => None,
+            })
+            .flatten();
+        let mut mains = source
+            .items
+            .iter()
+            .chain(owned_items)
+            .filter_map(|item| match item {
+                syn::Item::Fn(function) if function.sig.ident == "llmlang_main" => Some(function),
+                _ => None,
+            });
+        let body = self.body();
+        let expected: [ItemFn; 2] = [
+            parse_quote!(fn llmlang_main() -> ExitStatus #body),
+            parse_quote!(pub(crate) fn llmlang_main() -> ExitStatus #body),
+        ];
+        let expected_wrapper: ItemFn = parse_quote!(
+            fn main() {
+                std::process::exit(llmlang_main());
+            }
+        );
+        if !mains.next().is_some_and(|main| {
+            let actual = main.to_token_stream().to_string();
+            expected
+                .iter()
+                .any(|candidate| actual == candidate.to_token_stream().to_string())
+        }) || mains.next().is_some()
+            || wrapper.to_string() != expected_wrapper.to_token_stream().to_string()
+        {
+            return Err(validation(
+                "assembled hosted stdio entry differs from the checked output",
+            ));
+        }
+        Ok(())
+    }
+}
+
+/// Derive exact provider evidence for a named hosted entry.
+pub(super) fn derive(
+    server: &Server,
+    owner: &Program,
+    implementation: &str,
+    row: &Value,
+) -> Result<Plan> {
+    let candidate = SemanticFunction::from_row(implementation, row).map_err(validation)?;
+    check(server, owner, &candidate)
+}
+
+/// Recheck both stored edges against the selected owner and emitted caller query.
+pub(super) fn replay(
+    server: &Server,
+    owner: &Program,
+    implementation: &str,
+    row: &Value,
+) -> Result<Plan> {
+    let plan = derive(server, owner, implementation, row)?;
+    let package = owner.package();
+    let contract = row["provided_contract_hash"]
+        .as_str()
+        .ok_or_else(|| validation("missing hosted stdio contract"))?;
+    let expected: std::collections::BTreeMap<_, _> = plan
+        .obligations(&package, implementation, contract)?
+        .into_iter()
+        .collect();
+    let stored = package.tables["verification_obligations"]
+        .iter()
+        .filter(|(_, edge)| {
+            edge["kind"] == "call_compatibility" && edge["caller_impl_hash"] == implementation
+        });
+    if !stored.eq(expected.iter()) {
+        return Err(validation(
+            "hosted stdio entry differs from its exact stored obligations",
+        ));
+    }
+    Ok(plan)
+}
+
 /// Replay the candidate against its selected stdlib publication.
-fn check(server: &Server, owner: &Program, candidate: &SemanticFunction) -> Result<Value> {
+fn check(server: &Server, owner: &Program, candidate: &SemanticFunction) -> Result<Plan> {
     candidate.validate().map_err(validation)?;
     let entry = StdioEntry::from_body(&candidate.canonical_body).map_err(validation)?;
     if (candidate.arch.as_str(), candidate.os.as_str()) != native::LINUX_X86_64 {
@@ -176,15 +315,28 @@ fn check(server: &Server, owner: &Program, candidate: &SemanticFunction) -> Resu
     let inputs = provider.publication_inputs()?;
     let [acquire_id, write_id] = [stdout.implementation_hash, write.implementation_hash];
     let item = native_comparison(&entry, acquire_id, write_id)?;
+    let calls = [
+        ResolvedCall {
+            callee_impl_hash: acquire_id.into(),
+            required_contract_hash: entry.stdout.required_contract_hash.clone(),
+            binding: Some(stdout.resolved_dependent_binding(target, &inputs)?),
+        },
+        ResolvedCall {
+            callee_impl_hash: write_id.into(),
+            required_contract_hash: entry.write.required_contract_hash.clone(),
+            binding: Some(write.resolved_dependent_binding(target, &inputs)?),
+        },
+    ];
     let mut evidence = json!({
         "status": "CHECKED_CONDITIONAL", "target": target,
         "stdlib": inputs, "file": acquisition.record_impl_hash, "bytes": entry.bytes,
-        "stdout": {"binding": stdout.resolved_dependent_binding(target, &inputs)?,
+        "stdout": {"binding": &calls[0].binding,
             "implementation": stdout.implementation_hash, "ownership_query_hash": acquired.ownership_query_hash,
             "cleanup": acquired.cleanup, "catalog_digest": acquired.descriptor_catalog},
-        "write_all": {"binding": write.resolved_dependent_binding(target, &inputs)?,
+        "write_all": {"binding": &calls[1].binding,
             "implementation": write.implementation_hash, "source_query_hash": written.evidence["query_hash"],
-            "native_query_hash": written.native["query_hash"]},
+            "native_query_hash": written.native["query_hash"],
+            "catalog_digest": written.evidence["writer_premise"]["catalog_digest"]},
     });
     evidence["query_hash"] = json!(hash(&(
         "llmlang-hosted-stdio-source/v1",
@@ -197,7 +349,12 @@ fn check(server: &Server, owner: &Program, candidate: &SemanticFunction) -> Resu
         "stdout": acquire_id, "write_all": write_id, "rust_source": item.to_token_stream().to_string()});
     native["query_hash"] = json!(hash(&("llmlang-hosted-stdio-rust/v1", target, &native))?);
     evidence["native"] = native;
-    Ok(evidence)
+    Ok(Plan {
+        entry,
+        calls,
+        evidence,
+        item,
+    })
 }
 
 /// Emit the checked hosted caller with an owned File and a scoped write borrow.
@@ -250,39 +407,4 @@ pub(crate) fn check_item(
         ));
     }
     Ok(())
-}
-
-/// Report exact selected-provider evidence on the candidate authoring response.
-pub(super) fn with_selection(
-    server: &Server,
-    owner: &Program,
-    mut error: ServerError,
-) -> ServerError {
-    let Some(report) = error
-        .verification
-        .as_deref_mut()
-        .and_then(|value| value.get_mut("stdio_entry"))
-    else {
-        return error;
-    };
-    match serde_json::from_value(report["candidate"].clone())
-        .map_err(ServerError::from)
-        .and_then(|candidate| check(server, owner, &candidate))
-    {
-        Ok(evidence) => {
-            if let Some(fields) = report.as_object_mut() {
-                fields.remove("failure");
-            }
-            report["status"] = json!("REQUIRES_EXECUTABLE_ADMISSION");
-            report["evidence"] = evidence;
-        }
-        Err(reason) => {
-            if let Some(fields) = report.as_object_mut() {
-                fields.remove("evidence");
-            }
-            report["status"] = json!("UNRESOLVED");
-            report["failure"] = json!({"code": reason.code, "message": reason.message});
-        }
-    }
-    error
 }

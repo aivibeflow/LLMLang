@@ -9,8 +9,10 @@ pub(super) fn run(
     server: &mut Server,
     directory: &Path,
     built: &Value,
-    version: &Value,
+    stdlib: &Value,
+    dependencies: [&Path; 2],
 ) -> Result<()> {
+    let version = &stdlib["version_hash"];
     let historical = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/0001-hello-world");
     let original = llmlang_spg::load(
         &historical,
@@ -27,7 +29,16 @@ pub(super) fn run(
         .expect("archived hello-world body");
     let (_, provider) = server.active_unified("stdlib")?.expect("restored stdlib");
     let provider = provider.package();
-    let mut operations = vec![json!({"op": "put_contract", "id": "plain", "rules": []})];
+    let rules: Vec<_> = original.tables["contract_rules"]
+        .values()
+        .filter(|rule| rule["contract_hash"] == row["provided_contract_hash"])
+        .map(|rule| json!({"kind": rule["kind"], "predicate": rule["predicate"]}))
+        .collect();
+    assert_eq!(rules.len(), 5);
+    let mut operations = vec![
+        json!({"op": "put_contract", "id": "plain", "rules": []}),
+        json!({"op": "put_contract", "id": "process", "rules": rules}),
+    ];
     for (id, name) in [
         ("stdout", "stdlib.io.stdout"),
         ("write", "stdlib.io.write_all"),
@@ -57,67 +68,14 @@ pub(super) fn run(
         json!({"workspace_id": workspace["workspace_id"],
         "expected_revision": prepared["revision"], "idempotency_key": key, "operations": [
             {"op": "put_function", "id": "main", "signature": prototype, "canonical_body": source,
-                "provided_contract": prepared["identities"]["plain"], "arch": "x86_64", "os": "linux"}
+                "provided_contract": prepared["identities"]["process"], "arch": "x86_64", "os": "linux"},
+            {"op": "put_interface", "id": "entry", "name": "0001-hello-world.main", "signature": prototype,
+                "public_contract": prepared["identities"]["process"]},
+            {"op": "bind", "interface": {"local": "entry"}, "implementation": {"local": "main"},
+                "expected_implementation": null, "arch": "x86_64", "os": "linux"},
+            {"op": "set_entry_point", "implementation": {"local": "main"}, "expected_implementation": null}
         ]})
     };
-    let refused = server
-        .call(
-            "apply_change_set",
-            proposal("hello-exact-providers", source),
-        )
-        .unwrap_err();
-    assert!(
-        refused
-            .message
-            .contains("requires checked executable admission"),
-        "{refused}"
-    );
-    let report = &refused.verification.expect("hosted stdio diagnostic")["stdio_entry"];
-    assert_eq!(
-        report["status"], "REQUIRES_EXECUTABLE_ADMISSION",
-        "{report}"
-    );
-    assert_eq!(
-        report["evidence"]["status"], "CHECKED_CONDITIONAL",
-        "{report}"
-    );
-    assert_eq!(
-        &report["evidence"]["stdlib"]["version_hash"], version,
-        "{report}"
-    );
-    let candidate: SemanticFunction = serde_json::from_value(report["candidate"].clone())?;
-    candidate.validate().map_err(validation)?;
-    let entry = StdioEntry::from_body(&candidate.canonical_body).map_err(validation)?;
-    assert_eq!(
-        entry.stdout.required_interface_hash,
-        prepared["identities"]["stdout"]
-    );
-    assert_eq!(
-        entry.write.required_interface_hash,
-        prepared["identities"]["write"]
-    );
-    assert_eq!(entry.bytes, b"Hello, world!\n");
-
-    let mut stale = server
-        .workspace(workspace["workspace_id"].as_str().expect("workspace id"))?
-        .program
-        .clone();
-    for import in stale
-        .tables
-        .get_mut("imports")
-        .expect("import table")
-        .values_mut()
-    {
-        import["version"] = json!("ff".repeat(32));
-    }
-    let rejected = crate::stdio_entry::with_selection(
-        server,
-        &stale,
-        crate::invalid("check stale stdlib").with_verification(json!({"stdio_entry": report})),
-    );
-    let diagnostic = &rejected.verification.expect("stale stdlib diagnostic")["stdio_entry"];
-    assert_eq!(diagnostic["status"], "UNRESOLVED", "{diagnostic}");
-    assert!(diagnostic.get("evidence").is_none());
     let altered = source.replace("&mut output", "&output");
     assert_ne!(altered, source);
     let rejected = server
@@ -130,7 +88,173 @@ pub(super) fn run(
         rejected.message.contains("changed its File borrow"),
         "{rejected}"
     );
-    run_native(directory, built, &entry, &report["evidence"]["native"])
+
+    let staged = server
+        .call(
+            "apply_change_set",
+            proposal("hello-exact-providers", source),
+        )
+        .expect("stage the exact hosted hello-world");
+    let id = staged["identities"]["main"]
+        .as_str()
+        .expect("authored entry identity");
+    let scope =
+        json!({"workspace_id": workspace["workspace_id"], "expected_revision": staged["revision"]});
+    let pending = server
+        .call("verify_workspace", scope.clone())
+        .expect("inspect pending hello-world cases");
+    assert_eq!(pending["report"]["ok"], false, "{pending}");
+    assert_eq!(
+        pending["report"]["report"]["status"], "PROCESS_CASES_PENDING",
+        "{pending}"
+    );
+    let mut execute = scope;
+    execute["run_process_cases"] = json!(true);
+    let verified = server
+        .call("verify_workspace", execute.clone())
+        .expect("run shipped hello-world cases");
+    assert_eq!(verified["report"]["ok"], true, "{verified}");
+    assert_eq!(
+        verified["report"]["report"]["stdio_entry_native_source"],
+        "CHECKED_CONDITIONAL"
+    );
+    assert_process_cases(&verified, &rules);
+    let report = &verified["report"]["report"]["stdio_entry"][id];
+    assert_eq!(report["status"], "CHECKED_CONDITIONAL", "{report}");
+    assert_eq!(&report["stdlib"]["version_hash"], version, "{report}");
+    let program = &server
+        .workspace(workspace["workspace_id"].as_str().expect("workspace id"))?
+        .program;
+    let candidate =
+        SemanticFunction::from_row(id, &program.tables["functions"][id]).map_err(validation)?;
+    let entry = StdioEntry::from_body(&candidate.canonical_body).map_err(validation)?;
+    assert_eq!(
+        entry.stdout.required_interface_hash,
+        prepared["identities"]["stdout"]
+    );
+    assert_eq!(
+        entry.write.required_interface_hash,
+        prepared["identities"]["write"]
+    );
+    assert_eq!(entry.bytes, b"Hello, world!\n");
+    run_native(directory, built, &entry, &report["native"])?;
+
+    let published = server
+        .call("commit_workspace", execute)
+        .expect("publish verified hello-world");
+    let (_, program) = server
+        .active_unified("0001-hello-world")?
+        .expect("published hello-world");
+    let root = crate::tests::private_state_directory();
+    let mut cold = Server::open_with_store(root.path(), crate::StateStore::File)?;
+    let archive = json!({"path": published["package_path"]});
+    assert_eq!(
+        cold.call("import_package", archive.clone())
+            .unwrap_err()
+            .code,
+        "MissingDependency"
+    );
+    for dependency in dependencies {
+        cold.call("import_package", json!({"path": dependency}))?;
+    }
+    cold.call("import_package", json!({"path": stdlib["package_path"]}))?;
+
+    let mut stale = program.clone();
+    let rows = stale
+        .tables
+        .get_mut("verification_obligations")
+        .expect("obligation table");
+    let key = rows
+        .iter()
+        .find(|(_, row)| row["kind"] == "call_compatibility" && row["caller_impl_hash"] == id)
+        .expect("stored main edge")
+        .0
+        .clone();
+    let mut changed = rows.remove(&key).expect("stored main call obligation");
+    changed
+        .as_object_mut()
+        .expect("obligation object")
+        .remove("obligation_hash");
+    changed["verification_context_hash"] = json!("ff".repeat(32));
+    let forged = crate::hash(&("llmlang-verification-obligation/v1", &changed))?;
+    changed["obligation_hash"] = json!(forged);
+    rows.insert(forged, changed);
+    stale
+        .tables
+        .get_mut("verification_runs")
+        .expect("verification runs")
+        .retain(|_, run| run["obligation_hash"] != key);
+    let substitute = root.path().join("stale-hello-world");
+    llmlang_spg::save(
+        &substitute,
+        &stale.package(),
+        llmlang_spg::SaveOptions {
+            write_text_dump: false,
+        },
+    )
+    .map_err(validation)?;
+    crate::publication_storage::write_package_metadata(&substitute, &stale)?;
+    let refused = cold
+        .call("import_package", json!({"path": substitute}))
+        .unwrap_err();
+    assert!(
+        refused
+            .message
+            .contains("call obligations disagree with the resolved source"),
+        "{refused}"
+    );
+    assert!(cold.active_unified("0001-hello-world")?.is_none());
+
+    let restored = cold
+        .call("import_package", archive)
+        .expect("restore verified hello-world");
+    assert_eq!(restored["version_hash"], published["version_hash"]);
+    let restored_workspace = cold.call(
+        "open_workspace",
+        json!({"package_name": "0001-hello-world"}),
+    )?;
+    let tested = cold.call(
+        "verify_workspace",
+        json!({"workspace_id": restored_workspace["workspace_id"],
+        "expected_revision": restored_workspace["revision"], "run_process_cases": true}),
+    )?;
+    assert_process_cases(&tested, &rules);
+    let request = |pin| {
+        json!({"package_name": "0001-hello-world", "target": "linux-x86_64",
+        "expected_version_hash": restored["version_hash"], "expected_imports": {"stdlib:native_package": pin}})
+    };
+    let wrong = cold
+        .call("build_package", request(json!("ff".repeat(32))))
+        .unwrap_err();
+    assert_eq!(wrong.code, "MissingDependency", "{wrong}");
+    assert!(wrong.message.contains("recorded build inputs"), "{wrong}");
+    let built = cold
+        .call("build_package", request(version.clone()))
+        .expect("build restored LLMLang main");
+    let artifact = Path::new(
+        built["artifact"]
+            .as_str()
+            .expect("restored hello-world artifact"),
+    );
+    observe(artifact)
+}
+
+/// Compare the observed process case identities and their declared predicates with the original rules.
+fn assert_process_cases(report: &Value, rules: &[Value]) {
+    assert_eq!(report["report"]["ok"], true, "{report}");
+    let observed = report["report"]["report"]["process_cases"]
+        .as_array()
+        .expect("process observations");
+    assert_eq!(observed.len(), rules.len());
+    for rule in rules {
+        let predicate = &rule["predicate"];
+        assert!(
+            observed
+                .iter()
+                .any(|case| case["case"] == *predicate && case["status"] == "PASSED"),
+            "missing passing process observation for {predicate}: {observed:?}"
+        );
+    }
 }
 
 /// Retain the nominal signature declarations by their original unified identities.
@@ -270,17 +394,23 @@ fn run_native(directory: &Path, built: &Value, entry: &StdioEntry, evidence: &Va
                 .arg("-o")
                 .arg(&binary),
         )?;
-        let output = Command::new(&binary).arg("ignored").output()?;
-        assert_eq!(output.status.code(), Some(0));
-        assert_eq!(output.stdout, b"Hello, world!\n");
+        observe(&binary)?;
+    }
+    Ok(())
+}
+
+/// Compare exact bytes and status on success, write failure, and acquisition failure.
+fn observe(binary: &Path) -> Result<()> {
+    let output = Command::new(binary).arg("ignored").output()?;
+    assert_eq!(output.status.code(), Some(0));
+    assert_eq!(output.stdout, b"Hello, world!\n");
+    assert!(output.stderr.is_empty());
+    let full = fs::OpenOptions::new().write(true).open("/dev/full")?;
+    let readonly = fs::File::open("/dev/null")?;
+    for sink in [full, readonly] {
+        let output = Command::new(binary).stdout(Stdio::from(sink)).output()?;
+        assert_eq!(output.status.code(), Some(1));
         assert!(output.stderr.is_empty());
-        let full = fs::OpenOptions::new().write(true).open("/dev/full")?;
-        let readonly = fs::File::open("/dev/null")?;
-        for sink in [full, readonly] {
-            let output = Command::new(&binary).stdout(Stdio::from(sink)).output()?;
-            assert_eq!(output.status.code(), Some(1));
-            assert!(output.stderr.is_empty());
-        }
     }
     Ok(())
 }

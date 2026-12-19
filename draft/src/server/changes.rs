@@ -1524,13 +1524,7 @@ fn put_unified_function(
             .map_err(crate::validation)?;
         let operation = llmlang_spg::canonical_ast::stdio_entry::StdioEntry::from_body(&body).map_err(crate::validation)?;
         super::stdio_entry::check_requirements(package, &operation)?;
-        let signature = package.stage_function_signature(&parsed.typed).map_err(crate::validation)?;
-        let mut candidate = llmlang_spg::semantic_identity::SemanticFunction::new(&signature, body, provided, arch, os)
-            .map_err(crate::validation)?;
-        candidate.named_text = Some(named);
-        candidate.validate().map_err(crate::validation)?;
-        return Err(invalid("hosted stdio entry requires checked executable admission")
-            .with_verification(json!({"stdio_entry": {"candidate": candidate}})));
+        return stage_unified_function(package, parsed, body, provided, (arch, os), Some(named));
     }
     if llmlang_spg::named_function_text::launch_args_parameter(&parsed.typed).is_some() {
         if (arch, os) != native::LINUX_X86_64 {
