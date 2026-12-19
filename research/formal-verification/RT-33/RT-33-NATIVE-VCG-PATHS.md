@@ -35,6 +35,8 @@ Explicit guarded paths expose missing outcome branches directly, at the cost of 
 
 The [restricted typed SPG follow-up](RT-33-NATIVE-VIR-SPG.md) selects this model for three exact stored bodies and compares their bounded native observations.
 
+The [exact emitted guard composition](RT-33-NATIVE-VCG-COMPOSITION.md) uses this theorem to verify the projected result list derived from eight actual dispatched guard artifacts.
+
 ## Reproduction
 
 Use Lean 4.36.0 at `611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9` and CPython 3.12.14. The [runner](NATIVE-VCG-PATHS-01/check.py) checks the nine exact theorem names and axioms, and compares every finite observation with a direct arithmetic oracle. The [JSON receipt](NATIVE-VCG-PATHS-01/evidence.json) retains all observations in CSV rows, exact model and tool digests, and the baseline pin `4f83e3a12765b2a447a19cb5a075a690836ecb01`.
