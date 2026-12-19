@@ -87,6 +87,8 @@ The [pinned route check](../research-management/RT-00/RT-00-PINNED-SNAPSHOT-ROUT
 
 The [MCP schema follow-up](../research-management/RT-00/RT-00-MCP-SCHEMA-PORTABILITY.md) checks the copied bundle against its draft meta-schema in two engines. Its named request checks distinguish the 2026-07-28 snapshot from the Toolchain's negotiated 2025-11-25 request shape.
 
+The [REAPI import follow-up](../research-management/RT-00/RT-00-REAPI-IMPORT-CLOSURE.md) compiles the exact copied source with 14 imports recovered from the pinned upstream sources. The compiled descriptor dependency graph agrees with the recovered source graph, and the omission controls demonstrate the partial snapshot's compilation boundary.
+
 
 ### 6.2 Curated external-reference reachability check
 
