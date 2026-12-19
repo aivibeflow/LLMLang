@@ -82,6 +82,7 @@ checked proof of the query cannot bypass the VCG/source correspondence.
 The [Alethe closure cohort](RT-33-ALETHE-CERTIFICATE-SCOPE.md) checks 48 external exports from twelve independently rederived scalar queries and identifies unresolved holes and rewrite rules.
 The [bounded LRAT checker baseline](RT-33-LRAT-CHECKER-BASELINE.md) compares three exact certificate action streams against a verified Lean checker and independent kernel truth-table proofs.
 The [matched CPC study](RT-33-CPC-SCALAR-CLOSURE.md) checks two external exports per frozen scalar query under exact ordered assumption binding and records the separate upstream native-computation trust boundary.
+The [solver and proof-format inventory](RT-33-SMT-PROOF-INVENTORY.md) checks pinned source, licenses and exact binary interfaces and compares LRAT, DRAT, CPC, Alethe and LFSC evidence boundaries for the selected cohort.
 
 ## Required solver and checker benchmark cohort
 
