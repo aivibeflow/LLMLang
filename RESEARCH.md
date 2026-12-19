@@ -572,6 +572,8 @@ The [balanced recursion pilot](research/formal-verification/RT-34/RT-34-MERGE-RE
 
 The [ordered LLMLang propagation follow-up](research/formal-verification/RT-33/RT-33-LLMLANG-LRAT-ORDERED.md) exhausts the three-variable assignment and clause profile at both native optimizations and matches the established checker on all 13 certificate inputs.
 
+The [bounded stream proof](research/formal-verification/RT-33/RT-33-LLMLANG-LRAT-TRACE.md) establishes abstract composition over live clauses and terminal contradiction, and checks the three accepted encoded formulas and all 13 text dispositions.
+
 ## Stage 3 — Dependency graph, incremental computation, and cache
 
 ### 3.1 Semantic dependency model
