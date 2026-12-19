@@ -835,6 +835,8 @@ The [kernel configuration theory replay](research/runtime-and-systems/RT-38/RT-3
 
 The [bitfield definition replay](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-BITFIELD-DEFS.md) generates the same three theory files across those profiles and confirms that their proof-generation targets separately require the Isabelle-generated UMM artifact.
 
+The [PC99 boot qualification](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-BOOT-QUALIFICATION.md) distinguishes exact ELF64 loader and CPU-feature refusals from a monitored ring-three probe on a distinct single-domain diagnostic build.
+
 **Status:** Bounded RV64 boot, scheduling, local Sv39 visibility and isolated IPC checked in QEMU. **Priority:** P1. [Research brief](research/runtime-and-systems/RT-38/README.md) · [Issue #441](https://github.com/aivibeflow/LLMLang/issues/441).
 
 - The [RV64 cohort audit](research/research-management/RT-00/RT-00-RV64-COHORT-REPLAY-2026-11-25.md) reproduces the ordered observations for 25 single-hart guest configurations on Linux 6.18.64. The audit compares allocation and IPC traces and records proposed physical timing, SMP and DMA replay cases.
