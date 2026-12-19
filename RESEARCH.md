@@ -27,6 +27,8 @@ The [continuation claim review](research/research-management/RT-00/RT-00-CONTINU
 
 ## Stage 0 — Research inventory and evidence hygiene
 
+- [ADR status reference review](research/research-management/RT-00/RT-00-ADR-STATUS-REFERENCES.md) distinguishes dated and live decision references across 19 occurrences, repairs six, and reproduces 18 prototype tests at the recovered RT-19 publication parent.
+
 - [Receipt source resolution](research/research-management/RT-00/RT-00-RECEIPT-SOURCE-RESOLUTION.md) checks 1,336 source declarations in 747 receipts, verifies six producer aliases and three historical pins, and reproduces the LLVM flag outcomes with four path-qualified source inputs.
 
 ### 0.1 Reconcile the research corpus

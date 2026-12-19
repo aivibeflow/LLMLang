@@ -7,7 +7,7 @@
 
 Define the LLMLang side of an integration in which AIVibeFlow delegates repository and worktree mechanics for LLMLang projects to the LLMLang Toolchain through MCP, while using its native Git tools for other programming languages.
 
-This document is the sole source of truth in LLMLang for the LLMLang-owned Git/MCP contract. AIVibeFlow's provider selection, orchestration, platform policy, and native Git path are specified only in the AIVibeFlow integration document. That document references this one for LLMLang-side behavior.
+This document defines the proposed LLMLang-owned Git/MCP integration surface. AIVibeFlow's provider selection, orchestration, platform policy, and native Git path are specified only in the AIVibeFlow integration document. That document references this one for LLMLang-side behavior.
 
 ## 2. Relationship to existing work
 
@@ -17,7 +17,7 @@ This proposal extends, but does not replace:
 - [RT-20 — LLM Patch Planning and Hash Propagation](../RT-20/RT-20-LLM-PATCH-PLANNING-AND-HASH-PROPAGATION.md): complete impact planning and validation-gated semantic changes.
 - [RT-21 — LLMLang Self-Development](../RT-21/RT-21-LLMLANG-SELF-DEVELOPMENT-AND-BOOTSTRAP-ROADMAP.md): use of AIVibeFlow as a development environment for LLMLang.
 
-RT-19 remains the broader Toolchain architecture proposal. RT-22 narrows the repository integration question and adds an explicit external-orchestrator boundary. [RT-23 — Single-Instance Toolchain with Shared Semantic State and Incremental Multi-Worktree File Views](../RT-23/RT-23-SINGLE-INSTANCE-TOOLCHAIN-AND-INCREMENTAL-MULTI-WORKTREE.md) is authoritative for the detailed runtime model: shared immutable semantic objects, versioned interface mappings, one server instance, and incremental per-worktree file views. ADR-015 remains Proposed; neither research document accepts it.
+[ADR-015](../../../draft/adr/015-toolchain-server-semantic-api.md) establishes the Toolchain API and Workspace lifecycle. RT-22 proposes the narrower repository surface and external-orchestrator boundary. [RT-23](../RT-23/RT-23-SINGLE-INSTANCE-TOOLCHAIN-AND-INCREMENTAL-MULTI-WORKTREE.md) proposes shared immutable objects, versioned interface mappings, one server instance and incremental per-worktree file views. These runtime and integration choices remain under study.
 
 ## 3. Design goals
 
