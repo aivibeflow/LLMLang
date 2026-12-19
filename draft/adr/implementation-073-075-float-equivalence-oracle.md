@@ -413,6 +413,18 @@ witness checks the full result buffer after three updates and nine
 refusals at each of O0 and O3. Active catalog publication and its
 proof obligations remain open.
 
+The adjacent archived index parser has a full source-to-native
+comparison in the same module. It preserves the exact catalog and
+comparator call requirements, the ordered writes and the partial
+output on refusal. The O0 and O3 witness checks acceptance, refusal
+and consumption of the packed entries by the status updater. The
+isolated decimal transition compares BodyHash from both projections
+and tests 2,048 inputs against checked Rust arithmetic. It observes
+the next accumulated offset or refusal given a byte already read
+within the loop bound. The complete canonical comparison still needs
+to compose the shared windows, byte decode, decimal scan and progress
+of the enclosing loop.
+
 The [archived raw LZ4 block decoder](../src/server/framing_lz4_comparison.rs)
 compares its one caller, shared input and exclusive output, and the
 complete emitted decoder. The canonical path retains the sequence

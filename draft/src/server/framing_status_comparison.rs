@@ -1,4 +1,4 @@
-//! Complete U018 comparison for the archived framing index status update.
+//! U018 evidence for the archived framing index parser and status update.
 use super::{
     bootstrap_order::ORDER,
     bootstrap_path::{check_private, direct},
@@ -12,6 +12,135 @@ use syn::{parse_quote, visit_mut::VisitMut, Expr};
 
 pub(super) const STATUS: &str = "9e616d9252f2494f1b2561072b6d384566c9d45d00009c8f4485ffb5883c0eb8";
 const CATALOG: &str = "4ed2e20c22700e7f68553dc7c4360d8fc218a4fb8ff84046a30732d891db97bc";
+const INDEX: &str = "46bd0af2315651601fa0859970e3cbefad3990fede5eb1760cb040998c5d942f";
+
+/// Recover the legacy primitive spellings without changing the parser body.
+struct IndexAliases;
+
+impl VisitMut for IndexAliases {
+    fn visit_type_path_mut(&mut self, ty: &mut syn::TypePath) {
+        if ty.qself.is_none() {
+            if ty.path.is_ident("u64") {
+                *ty = parse_quote!(U64);
+            } else if ty.path.is_ident("u8") {
+                *ty = parse_quote!(U8);
+            }
+        }
+        syn::visit_mut::visit_type_path_mut(self, ty);
+    }
+}
+
+/// Match the full parser emission and its original catalog and comparator edges.
+fn check_index_emission(package: &Package, bootstrap: &Bootstrap, file: &syn::File) -> Result<()> {
+    check_private(
+        package, bootstrap, OWNER, INDEX,
+        "(input: ByteSlice, entries: \"&mut [U8]\") -> Usize", 1, 1,
+    )?;
+    if !direct(bootstrap, CATALOG, INDEX) || !direct(bootstrap, INDEX, ORDER) {
+        return Err(validation("missing exact archived index parser edges"));
+    }
+    let symbol = native::source_symbol(INDEX);
+    let item = emitted(file, symbol.clone())?;
+    let expected: syn::Signature = parse_quote!(fn #symbol(input: &[u8], entries: &mut [u8]) -> Usize);
+    if item.sig.to_token_stream().to_string() != expected.to_token_stream().to_string() {
+        return Err(validation(format!("changed archived index parser signature: {}", item.sig.to_token_stream())));
+    }
+    let row = &package.tables["functions"][INDEX];
+    let source = row["canonical_body"].as_str().ok_or_else(|| validation("missing index parser source"))?;
+    let stored: syn::Block = syn::parse_str(source).map_err(validation)?;
+    let mut archived = historical_body(item, &[(ORDER, 2)])?;
+    IndexAliases.visit_block_mut(&mut archived);
+    if stored.to_token_stream().to_string() != archived.to_token_stream().to_string() {
+        return Err(validation("archived index parser differs from the stored body"));
+    }
+    check_offset_step(package, &archived, &stored)?;
+    Ok(())
+}
+
+/// Extract the decimal transition with its digit and overflow conditions.
+fn project_offset_step(package: &Package, block: &syn::Block) -> Result<llmlang_spg::canonical_ast::ScalarBody> {
+    let Some(syn::Stmt::Expr(Expr::While(records), None)) = block.stmts.get(5) else {
+        return Err(validation("missing archived index traversal"));
+    };
+    let Some(syn::Stmt::Expr(Expr::While(decimal), None)) = records.body.stmts.get(8) else {
+        return Err(validation("missing archived index decimal scan"));
+    };
+    let Expr::Binary(test) = decimal.cond.as_ref() else {
+        return Err(validation("missing archived decimal upper digit bound"));
+    };
+    let Expr::Binary(prior) = test.left.as_ref() else {
+        return Err(validation("missing archived decimal position and lower digit bounds"));
+    };
+    let (position, lower, upper) = (&prior.left, &prior.right, &test.right);
+    let [value, overflow, advance, cursor] = decimal.body.stmts.as_slice() else {
+        return Err(validation("changed archived decimal transition statements"));
+    };
+    if !matches!(test.op, syn::BinOp::And(_)) || !matches!(prior.op, syn::BinOp::And(_))
+        || position.to_token_stream().to_string() != quote!(cursor < end).to_string()
+        || cursor.to_token_stream().to_string() != quote!(cursor += 1;).to_string()
+    {
+        return Err(validation("changed archived decimal loop progress"));
+    }
+    let syn::Stmt::Expr(Expr::If(guard), None) = overflow else {
+        return Err(validation("missing archived decimal overflow guard"));
+    };
+    if !guard.attrs.is_empty() || guard.else_branch.is_some()
+        || guard.then_branch.to_token_stream().to_string() != quote!({ return 0; }).to_string()
+    {
+        return Err(validation("changed archived decimal overflow exit"));
+    }
+    let condition = &guard.cond;
+    let mut step: syn::Block = parse_quote!({
+        let mut offset = offset;
+        if !(#lower && #upper) { return None; }
+        #value
+        if #condition { return None; }
+        #advance
+        Some(offset)
+    });
+    struct DigitRead;
+    impl VisitMut for DigitRead {
+        fn visit_expr_mut(&mut self, expr: &mut Expr) {
+            if expr.to_token_stream().to_string() == quote!(input[cursor]).to_string() {
+                *expr = parse_quote!(digit);
+            }
+            syn::visit_mut::visit_expr_mut(self, expr);
+        }
+    }
+    DigitRead.visit_block_mut(&mut step);
+    let signature = llmlang_spg::parse_function_signature(
+        &package.manifest, "(offset: U64, digit: U8) -> Option<U64>",
+    ).map_err(validation)?;
+    callable_source::project_with_imports(
+        package, signature, &step.to_token_stream().to_string(), &Default::default(),
+    )
+}
+
+/// Evaluate the extracted step using checked Rust decimal arithmetic as oracle.
+fn check_offset_step(package: &Package, archive: &syn::Block, stored: &syn::Block) -> Result<()> {
+    use super::float_oracle::{run, Outcome, Value};
+    use llmlang_spg::canonical_ast::ScalarType::{U64, U8};
+
+    let historical = project_offset_step(package, archive)?;
+    let candidate = project_offset_step(package, stored)?;
+    assert_eq!(historical.body_hash().map_err(validation)?, candidate.body_hash().map_err(validation)?);
+    for offset in [0, 1, 7, 8, u64::MAX / 10 - 1, u64::MAX / 10, u64::MAX / 10 + 1, u64::MAX] {
+        for digit in 0u8..=255 {
+            let expected = if digit.is_ascii_digit() {
+                offset.checked_mul(10).and_then(|value| value.checked_add(u64::from(digit - b'0')))
+            } else {
+                None
+            };
+            let args = [Value::Integer(U64, i128::from(offset)), Value::Integer(U8, i128::from(digit))];
+            let found = run(&candidate, &args, &Default::default())
+                .map_err(|error| validation(format!("archived decimal evaluation: {error:?}")))?;
+            let expected = Value::OptionValue(expected.map(|value|
+                Box::new(Value::Integer(U64, i128::from(value)))));
+            assert_eq!(found, Outcome::Returned(expected), "decimal step {offset}, {digit}");
+        }
+    }
+    Ok(())
+}
 
 /// Restore primitive Rust aliases and make the checked word shift explicit.
 #[derive(Default)]
@@ -78,7 +207,7 @@ pub(super) fn compare(
 #[test]
 fn archived_status_update_observes_exact_loan_and_write() -> Result<()> {
     use super::{framing_projection, native_projection::PACKAGES, Server};
-    use std::{path::Path, process::Command};
+    use std::path::Path;
 
     let package = Server::load_snapshot(&Path::new(PACKAGES).join(OWNER))?.0.package();
     let bootstrap = framing_projection::lower_entry(OWNER, &package)?;
@@ -127,16 +256,106 @@ fn archived_status_update_observes_exact_loan_and_write() -> Result<()> {
             assert_eq!(buffer, original);
         }
     };
+    run_index_witness(&bootstrap, witness)
+}
+
+/// Check the packed output with an independent fixture and then consume it.
+#[test]
+fn archived_index_parser_preserves_entries_and_rejection_writes() -> Result<()> {
+    use super::{framing_projection, native_projection::PACKAGES, Server};
+    use std::path::Path;
+
+    let package = Server::load_snapshot(&Path::new(PACKAGES).join(OWNER))?.0.package();
+    let bootstrap = framing_projection::lower_entry(OWNER, &package)?;
+    let mut file = syn::parse_file(&bootstrap.output.source).map_err(validation)?;
+    check_index_emission(&package, &bootstrap, &file)?;
+    let parse = native::source_symbol(INDEX);
+    let update = native::source_symbol(STATUS);
+    let item = file.items.iter_mut().find_map(|item| match item {
+        syn::Item::Fn(function) if function.sig.ident == parse => Some(function),
+        _ => None,
+    }).expect("emitted index parser");
+    let body = item.block.to_token_stream().to_string();
+    let altered = body.replacen("offset < 8", "offset < 7", 1);
+    assert_ne!(body, altered);
+    item.block = Box::new(syn::parse_str(&altered).map_err(validation)?);
+    assert!(check_index_emission(&package, &bootstrap, &file).is_err());
+
+    let witness = quote! {
+        fn index(entries: &[(&str, &str)]) -> String {
+            let fields: Vec<String> = entries.iter()
+                .map(|(key, offset)| format!("\"{key}\":{offset}"))
+                .collect();
+            format!("{{{}}}\n", fields.join(","))
+        }
+
+        #[test]
+        fn packed_index() {
+            let low = "12".repeat(32);
+            let high = "ab".repeat(32);
+            let initial = [0xa5; 85];
+            let mut output = initial;
+            assert_eq!(#parse(b"{}\n", &mut output), 1);
+            assert_eq!(output, initial);
+            let input = index(&[(&low, "8"), (&high, "18446744073709551615")]);
+            assert_eq!(#parse(input.as_bytes(), &mut output), 3);
+            let mut expected = initial;
+            expected[..32].fill(0x12);
+            expected[32..40].copy_from_slice(&8u64.to_le_bytes());
+            expected[40] = 0;
+            expected[41..73].fill(0xab);
+            expected[73..81].copy_from_slice(&u64::MAX.to_le_bytes());
+            expected[81] = 0;
+            assert_eq!(output, expected);
+            assert!(#update(&mut output, &[0xab; 32], u64::MAX));
+            expected[81] = 1;
+            assert_eq!(output, expected);
+
+            for (key, offset) in [
+                (&low, "7"), (&low, "0"), (&low, "18446744073709551616"),
+            ] {
+                let mut output = initial;
+                assert_eq!(#parse(index(&[(key, offset)]).as_bytes(), &mut output), 0);
+                // Rejection happens after decoding the key, but before writing its offset.
+                let mut expected = initial;
+                expected[..32].fill(0x12);
+                assert_eq!(output, expected);
+            }
+            for second in [&high, &low] {
+                let mut output = initial;
+                let input = index(&[(&high, "8"), (second, "9")]);
+                assert_eq!(#parse(input.as_bytes(), &mut output), 0);
+                let mut expected = initial;
+                expected[..32].fill(0xab);
+                expected[32..40].copy_from_slice(&8u64.to_le_bytes());
+                expected[40] = 0;
+                expected[41..73].fill(if second == &high { 0xab } else { 0x12 });
+                assert_eq!(output, expected);
+            }
+            let mut output = initial;
+            assert_eq!(#parse(input.as_bytes(), &mut output[..40]), 0);
+            assert_eq!(output, initial);
+            assert_eq!(#parse(b"{}!", &mut output), 0);
+            assert_eq!(output, initial);
+        }
+    };
+    run_index_witness(&bootstrap, witness)
+}
+
+/// Compile and execute the exact archived framing source with its native witness.
+fn run_index_witness(bootstrap: &Bootstrap, witness: proc_macro2::TokenStream) -> Result<()> {
+    use std::process::Command;
+
     let directory = super::tests::private_state_directory();
-    let source = directory.path().join("status.rs");
-    let binary = directory.path().join("status");
+    let source = directory.path().join("index.rs");
+    let binary = directory.path().join("index");
     std::fs::write(&source, format!("{}\n{witness}", bootstrap.output.source))?;
     let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
     for opt in ["opt-level=0", "opt-level=3"] {
         let built = Command::new(&rustc).args(["--edition=2021", "--test", "-C", opt])
             .arg(&source).arg("-o").arg(&binary).output()?;
         assert!(built.status.success(), "{opt}: {}", String::from_utf8_lossy(&built.stderr));
-        let observed = Command::new(&binary).arg("status_update").output()?;
+        let observed = Command::new(&binary).output()?;
         assert!(observed.status.success(), "{opt}: {}", String::from_utf8_lossy(&observed.stdout));
     }
     Ok(())

@@ -1897,6 +1897,14 @@ eight bytes as a little-endian offset and sets the last byte to one
 only when the offset matches and the status was zero. Native tests at
 O0 and O3 check the whole buffer after acceptance and refusal. The
 active catalog publication and its proof obligations remain open.
+The adjacent archived index parser has a full source-to-native
+comparison under the original comparator pin. Native observations
+check the ordered entries and their consumption by the status
+updater. A parser refusal may retain a completed entry or a
+partially decoded entry in the exclusive buffer. The isolated
+decimal transition matches across the two canonical projections and
+agrees with the checked arithmetic oracle on 2,048 inputs. The
+parser's full canonical comparison remains open.
 The archived raw LZ4 block decoder comparison preserves its shared
 compressed input and exclusive output, the checked length extensions
 and the two-byte little-endian match distance. A match reads bytes

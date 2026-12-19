@@ -1595,6 +1595,52 @@ buffer after three updates and nine refusals, including repeat calls,
 absent keys, an incorrect offset, a short key and an incomplete
 entry. The active catalog publication and its proof remain open.
 
+The adjacent index parser `46bd0af2…` has separate source-to-native
+evidence in the same test module. The complete emitted body matches
+the stored source after restoring primitive type spellings and
+selected call syntax. The comparison checks the single catalog
+caller and the exact comparator edge. Changing the minimum offset
+from eight to seven breaks the comparison.
+
+The parser assembles entries in order. A return of zero can leave a
+completed prefix and some bytes of the current entry in the output.
+Callers must use the success result before consuming the entries.
+The diagram shows these effects in their source order.
+
+```mermaid
+flowchart LR
+    H["Check entry header and capacity"] --> K["Write 32 key bytes"]
+    K --> C["Check key order and parse offset"]
+    C --> W["Write 8 offset bytes and clear status"]
+    W -->|"Next entry"| H
+    W -->|"Input complete"| A["Return count plus one"]
+    H -->|"Rejected"| R["Return zero with prior writes intact"]
+    K -->|"Invalid key byte"| R
+    C -->|"Rejected"| R
+```
+
+The native test exercises an empty input index, two ordered entries
+including the largest U64 offset, an exact update of the second status
+byte, malformed or out-of-range offsets, duplicate and descending keys,
+insufficient capacity and an invalid terminator. It checks every
+output byte at O0 and O3, including the partial writes on refusal.
+The isolated decimal transition also produces the same canonical
+BodyHash from both bodies. Its observation starts with the current
+accumulator and a byte already read within the loop bound. It
+compares the typed evaluator with checked Rust arithmetic on 2,048
+inputs, covering all 256 bytes for each of eight accumulator values.
+Those cases include values that end exactly at the U64 limit and
+the next digit that would exceed it.
+
+The parser's full canonical comparison remains open. It still needs
+to compose the two shared windows of the same exclusive buffer, the
+byte decode, the decimal scan and progress of the enclosing loop.
+The checked-in test reproduces the comparison and both native runs.
+
+```sh
+cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml --lib framing_status_comparison::
+```
+
 ## Archived enum declaration comparison (018)
 
 The [historical comparison](draft/src/server/framing_enum_comparison.rs)
