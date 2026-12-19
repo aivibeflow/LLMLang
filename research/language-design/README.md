@@ -151,3 +151,13 @@ See [shared executable research prototypes](../PROTOTYPES/README.md) for integra
 - [RT-04 Euclidean division adapter](RT-04/RT-04-EUCLIDEAN-DIVISION-ADAPTER-2026-11-25.md) — verifies a signed numeric conversion under an exact provider contract.
 - [RT-04 contextual provider substitution](RT-04/RT-04-CONTEXTUAL-PROVIDER-SUBSTITUTION-2026-11-25.md) — separates contract relations from equivalence in adaptive clients.
 - [RT-04 modular operation substitution](RT-04/RT-04-MODULAR-OPERATION-SUBSTITUTION-2026-11-25.md) — checks exact body, refinement and binding requirements for native and WebAssembly providers.
+
+## Additional study reports
+
+- [Requirement validation with revocable release authority](RT-02/RT-02-PROOF-REQUIRED-RELEASE-2026-11-25.md)
+- [RT-04/RT-05: Contract identity versus implementation identity recheck](RT-04/RT-04-CONTRACT-VS-IMPLEMENTATION-IDENTITY-RECHECK-2026-11-23.md)
+- [RT-04 Type, contract and proof boundaries for collection keys](RT-04/RT-04-EQUALITY-KEY-LAWS-2026-11-25.md)
+- [RT-04 Generic output type relationships at native call sites](RT-04/RT-04-GENERIC-OUTPUT-KEYS-2026-11-25.md)
+- [RT-31 versioned frontend and generator contracts](RT-31/RT-31-FRONTEND-CONTRACT-2026-11-25.md)
+- [RT-31 held-out regression and reviewed promotion](RT-31/RT-31-HELDOUT-REGRESSION-2026-11-25.md)
+- [RT-31. Versioned MCP session events and causal correlation](RT-31/RT-31-MCP-SESSION-DAG-2026-11-25.md)

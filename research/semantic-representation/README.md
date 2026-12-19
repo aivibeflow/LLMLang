@@ -83,3 +83,11 @@ See [shared executable research prototypes](../PROTOTYPES/README.md) for integra
 - [RT-05 shared instruction provenance](RT-05/RT-05-SHARED-INSTRUCTION-PROVENANCE-2026-11-25.md) — separates exact many-to-one source mapping from behavioral preservation.
 - [RT-05 verification evidence granularity](RT-05/RT-05-VERIFICATION-EVIDENCE-GRANULARITY-2026-11-25.md) — compares evidence layouts and exact receipt admission under claim revisions.
 - [RT-05 checked reassociation](RT-05/RT-05-CHECKED-REASSOCIATION-2026-11-25.md) — checks exact guards for grouping under overflow and ordered operand observations.
+
+## Additional study reports
+
+- [Verify that multiple syntaxes can represent one typed SPG](RT-05/RT-05-CROSS-SYNTAX-SPG-VALIDATION-2026-11-25.md)
+- [RT-05 — Native structural compatibility, nominal identity and ABI](RT-05/RT-05-NATIVE-TYPE-IDENTITY-2026-11-25.md)
+- [RT-05 — Typed transition and live ledger generation](RT-05/RT-05-NATIVE-TYPESTATE-2026-11-25.md)
+- [RT-05 — Closed and extensible sum contracts](RT-05/RT-05-SUM-EXTENSION-2026-11-25.md)
+- [Scalar MVP relational schema](RT-35/MVP-RELATIONAL-SCHEMA-DIAGRAM.md)

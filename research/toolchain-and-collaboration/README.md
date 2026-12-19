@@ -125,3 +125,17 @@ See [shared executable research prototypes](../PROTOTYPES/README.md) for integra
 - [RT-11 debug column reuse](RT-11/RT-11-DEBUG-COLUMN-REUSE-2026-11-25.md) — tests exact DWARF column evidence when code and line/address observations remain equal.
 - [RT-11 cross-toolchain cache compatibility](RT-11/RT-11-CROSS-TOOLCHAIN-CACHE-COMPATIBILITY-2026-11-25.md) — tests exact artifact identity and finite compatibility evidence under different native compilers.
 - [Cross-language closure receipts](RT-11/RT-11-CROSS-LANGUAGE-RECEIPTS-2026-11-25.md) — C and Rust exact action manifests, finite directional compatibility and artifact refusal.
+
+## Additional study reports
+
+- [RT-11 — Benchmark measurement boundary recheck](RT-11/RT-11-BENCHMARK-MEASUREMENT-BOUNDARY-RECHECK-2026-11-23.md)
+- [RT-11 — Observational impact and evidence applicability](RT-11/RT-11-OBSERVATIONAL-IMPACT-AND-EVIDENCE-APPLICABILITY-2026-11-25.md)
+- [Package artifacts, projected results and ordered action effects](RT-11/RT-11-PACKAGE-ACTION-DETERMINISM-2026-11-25.md)
+- [RT-14 Knowledge Context consumer boundaries](RT-14/RT-14-CONTEXT-BOUNDARIES-2026-11-25.md)
+- [RT-14 Knowledge Context evidence forms](RT-14/RT-14-CONTEXT-PROJECTIONS-2026-11-25.md)
+- [RT-14 Knowledge Context over RT-19 MCP stdio](RT-14/RT-14-KNOWLEDGE-CONTEXT-MCP-2026-11-25.md)
+- [RT-14 Knowledge Context source inventory](RT-14/RT-14-SOURCE-INVENTORY-2026-11-25.md)
+- [RT-24 Native Git ref transport and typed snapshots](RT-24/RT-24-NATIVE-REF-TRANSPORT-2026-11-25.md)
+- [RT-24. Typed diff of exact semantic inventories](RT-24/RT-24-TYPED-SEMANTIC-DIFF-2026-11-25.md)
+- [RT-27 — Fixed and content-defined chunk boundaries in Git](RT-27/RT-27-CHUNK-BOUNDARIES-2026-11-25.md)
+- [RT-27 — Cache-first reads with exact Git metadata and indexed containers](RT-27/RT-27-METADATA-FIRST-CACHE-READS-2026-11-24.md)

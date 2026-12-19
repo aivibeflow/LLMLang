@@ -43,3 +43,10 @@ This direction groups related research studies without changing their RT identif
 - [RT-12 concrete storage layouts](RT-12/RT-12-CONCRETE-STORAGE-LAYOUTS-2026-11-25.md) — measures persisted data for four layouts over the same closed graph corpus.
 - [RT-12 local and shared repository closures](RT-12/RT-12-REPOSITORY-LOCAL-AND-SHARED-CLOSURES-2026-11-25.md) — compares deduplication, exact scope and pinned offline availability.
 - [RT-12 — Immutable object insertion and retry](RT-12/RT-12-IMMUTABLE-OBJECT-INSERTION-2026-11-25.md)
+
+## Additional study reports
+
+- [RT-12 — Exact Dynamic Package requests and pinned Provider views](RT-12/RT-12-DYNAMIC-REQUEST-2026-11-25.md)
+- [RT-12 — Sparse lookup directories at several scales](RT-12/RT-12-HIERARCHICAL-DIRECTORY-2026-11-25.md)
+- [RT-12 Optional package cache transport and exact result admission](RT-12/RT-12-OPTIONAL-ACTION-CACHE-2026-11-25.md)
+- [RT-12 — Static package archives and a derived human index](RT-12/RT-12-STATIC-INDEX-2026-11-25.md)

@@ -86,3 +86,19 @@ This direction groups related research studies without changing their RT identif
 - [RT-09 translation outcome closure](RT-09/RT-09-TRANSLATION-OUTCOME-CLOSURE-2026-11-25.md) composes scoped region decisions and required target evidence.
 - [RT-09 SSA parallel-copy lowering](RT-09/RT-09-SSA-PARALLEL-COPY-LOWERING-2026-11-25.md) checks scheduled sequential assignments against native LLVM phi traces.
 See [shared executable research prototypes](../PROTOTYPES/README.md) for integrated experiments that are used across directions.
+
+## Additional study reports
+
+- [RT-09 Selective translation and validation invalidation](RT-09/RT-09-SELECTIVE-TRANSLATION-2026-11-25.md)
+- [RT-13 Common checked scalar subset for backend experiments](RT-13/RT-13-COMMON-SCALAR-SUBSET-2026-11-25.md)
+- [RT-13 — Native dispatch and ABI adaptation cost](RT-13/RT-13-DISPATCH-TIMING-2026-11-25.md)
+- [Cross-ABI FFI packages and exact build-cache admission](RT-13/RT-13-FFI-CROSS-BUILD-CACHE-2026-11-25.md)
+- [RT-13 Embedded CPython callback ownership and runtime lifecycle](RT-13/RT-13-FFI-EMBEDDED-CPYTHON-2026-11-25.md)
+- [RT-13 FFI linking, loading and package signature boundaries](RT-13/RT-13-FFI-LINK-LOAD-AND-SIGNATURE-BOUNDARIES-2026-11-25.md)
+- [RT-13 — Compare generated Go and Rust owned-result execution](RT-13/RT-13-GENERATED-GO-OWNED-OUTCOMES-2026-11-24.md)
+- [RT-13 — Evaluate generated Python for the checked integer subset](RT-13/RT-13-GENERATED-PYTHON-INTEGER-LOWERING-2026-11-25.md)
+- [RT-13 Inbounds pointer calculation and checked byte loads](RT-13/RT-13-LLVM-INBOUNDS-LOAD-2026-11-25.md)
+- [RT-13 Native AOT build and runtime costs](RT-13/RT-13-NATIVE-AOT-BUILD-COST-2026-11-25.md)
+- [RT-28 Local contribution replay, shadow and rollback](RT-28/RT-28-LOCAL-CONTRIBUTION-AND-CUTOVER-2026-11-25.md)
+- [RT-30 Profile-bound translation of C-family plain char](RT-30/RT-30-PLAIN-CHAR-TRANSLATION-2026-11-25.md)
+- [RT-30 — Direct graphs, normalized IR and source provenance](RT-30/RT-30-PROVENANCE-ROUTES-2026-11-25.md)

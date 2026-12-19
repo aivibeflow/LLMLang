@@ -97,3 +97,15 @@ This direction groups related research studies without changing their RT identif
 - [Negative-result warning adjudication](RT-00/RT-00-C-NEGATIVE-RESULT-WARNING-ADJUDICATION-2026-11-25.md) — classifies exact source passages for all seven flagged nested reports.
 - [Historical draft publication boundaries](RT-00/RT-00-C-DRAFT-BOUNDARY-HISTORY-2026-11-25.md) — traces the draft layout and exact accepted decision body across 21 published trees.
 - [Accepted feature decision authority](RT-00/RT-00-C-ACCEPTED-FEATURE-AUTHORITY-2026-11-25.md) — cross-checks all registry acceptances against the exact decision sources.
+
+## Additional study reports
+
+- [RT-00 B7 — Current-main exact-content and index recheck](RT-00/RT-00-B-07-CURRENT-MAIN-EXACT-CONTENT-AND-INDEX-RECHECK-2026-11-23.md)
+- [RT-00 B14 — Dafny contract and proof study relationships](RT-00/RT-00-B-14-DAFNY-RELATIONSHIP-REVIEW-2026-11-25.md)
+- [RT-00 C — Replay the LLVM floating-point flags experiment](RT-00/RT-00-C-LLVM-FP-FLAGS-REPLAY-2026-11-25.md)
+- [RT-00 C — Verify the RT-38 nested source identities](RT-00/RT-00-C-NESTED-SOURCE-IDENTITIES-2026-11-25.md)
+- [Research corpus synthesis on the shared branch](RT-00/RT-00-CORPUS-SYNTHESIS-2026-11-25.md)
+- [Dependency register evidence and integrated checks](RT-00/RT-00-DEPENDENCY-INTEGRATION-CROSSWALK-2026-11-25.md)
+- [Producer-specific source bindings outside exact-name ledgers](RT-00/RT-00-PRODUCER-ALIAS-PROVENANCE-2026-11-25.md)
+- [RT-00 remaining version provenance for 13 evidence ledgers](RT-00/RT-00-RESIDUAL-TOOL-PROVENANCE-2026-11-25.md)
+- [RT-00 independent reconstruction of the RT-37 target-closure crosswalk](RT-00/RT-00-RT37-CROSSWALK-RECHECK-2026-11-25.md)

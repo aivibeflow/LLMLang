@@ -84,3 +84,8 @@ This direction groups related research studies without changing their RT identif
 See [shared executable research prototypes](../PROTOTYPES/README.md) for integrated experiments that are used across directions.
 
 - [RT-38 X64 verification extension](RT-38/RT-38-SEL4-X64-END-TO-END.md) — proposed source-to-linked-binary refinement and scoped security, SMP and virtualization/DMA gates.
+
+## Additional study reports
+
+- [RT-10 — Native error domains at the primitive boundary](RT-10/RT-10-PRIMITIVE-ERROR-DOMAINS-2026-11-25.md)
+- [RT-38 Frame reuse, mapping publication and scheduler wakeup](RT-38/RT-38-COMPOSED-WAKEUP-AND-REUSE-2026-11-25.md)

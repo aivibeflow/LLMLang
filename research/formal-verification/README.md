@@ -103,3 +103,15 @@ The [self-hosted solver research protocol](RT-33/SELF-HOSTED-SMT-RESEARCH.md) fo
 - [Lean/Logos source-bound verification prototype](../PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/) (shared with semantic representation and dependency analysis).
 - [Shared dependency graph prototype](../PROTOTYPES/DEPENDENCY-GRAPH-01/README.md).
 - [Semantic representation and dependency analysis](../semantic-representation/README.md), [compiler preservation and translation](../compiler-and-translation/README.md), and [language semantics](../language-design/README.md).
+
+## Additional study reports
+
+- [TLC comparison for bounded transition state claims](PROOF-OBLIGATION-BENCHMARK/TLC-TRANSITION-STATE.md)
+- [RT-07 exact CPC assumptions and the Logos verdict](RT-07/RT-07-BOUND-CPC-VERDICT.md)
+- [RT-07 — Distinguish CPC declarations from nullary proof aliases](RT-07/RT-07-CPC-NULLARY-ALIAS-BINDING.md)
+- [RT-32 — Deep and shallow fuel correspondence for recursive SPG effects](RT-32/RT-32-DEEP-RECURSION-FUEL-2026-11-24.md)
+- [RT-32 VAC-04 durable proof dependency closure](RT-32/RT-32-PDG-PERSISTENCE-2026-11-25.md)
+- [RT-33: Build graph and cache distribution options recheck](RT-33/RT-33-BUILD-GRAPH-CACHE-OPTIONS-RECHECK-2026-11-23.md)
+- [RT-33 VAC-06/07/08 checked transfer of proofs and counterexamples](RT-33/RT-33-CHECKED-TRANSFER-2026-11-25.md)
+- [RT-33 VAC-13/14 paired proof-cache benchmark](RT-33/RT-33-PROOF-CACHE-BENCHMARK-2026-11-25.md)
+- [RT-33 VAC-11/12 authenticated proof CAS delivery and lifecycle](RT-33/RT-33-REMOTE-PROOF-CAS-2026-11-25.md)

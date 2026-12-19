@@ -93,3 +93,11 @@ The [REAPI import follow-up](../research-management/RT-00/RT-00-REAPI-IMPORT-CLO
 ### 6.2 Curated external-reference reachability check
 
 The external URLs in §2 were checked individually on 2026-11-21. Sixteen returned page/PDF content; the POSIX Issue 8 endpoint returned HTTP 403 to the checker and remains indeterminate rather than classified as broken. This is a one-time availability observation, not a version/content validation. See [RT-00 E-02 — Curated External Reference Reachability Check](../research-management/RT-00/RT-00-E-02-CURATED-EXTERNAL-REFERENCE-REACHABILITY-2026-11-21.md).
+
+## Direct snapshot files
+
+- [Pinned MCP license](snapshots/MCP/LICENSE.md)
+- [Pinned MCP authorization](snapshots/MCP/authorization.mdx)
+- [Pinned MCP protocol overview](snapshots/MCP/basic-index.mdx)
+- [Pinned MCP transports](snapshots/MCP/transports.mdx)
+- [Pinned OCI image layout](snapshots/OCI/image-layout.md)
