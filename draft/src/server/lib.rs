@@ -165,6 +165,7 @@ mod scalar_source;
 mod sequence_proof;
 mod unified_source;
 mod dependent_buffer_source;
+mod dependent_syscall;
 mod unit_simd_store;
 mod unified_native;
 mod unified_resolution;
@@ -810,8 +811,7 @@ impl Server {
                         .ok_or_else(|| pins.missing.expect("unresolved exact pin"))?;
                     unified_source::registered_builtin_selection(
                         provider, reference, "builtin__syscall", native::LINUX_X86_64,
-                    )?;
-                    Ok(())
+                    )
                 },
             )
         }).map_err(|error| dependent_buffer_source::with_provider_selection(self, current, error))?;

@@ -435,6 +435,7 @@ def check_active_adapter_gate(client, *, provider_body, expected_boundary):
         **scope(workspace), "idempotency_key": "exact-raw-provider",
         "operations": [{"op": "put_contract", "id": "plain", "rules": []}, *setup],
     })
+    primitive = staged["identities"]["syscall"]
     provider = publish(client, staged)
     workspace = create(client, "syscalls")
     version = provider["version_hash"]
@@ -469,6 +470,27 @@ def check_active_adapter_gate(client, *, provider_body, expected_boundary):
         ):
             error = apply(f"{name}-{label}", [{**function, **changes}], revision=staged)
             assert error["code"] in ("InvalidArguments", "ValidationFailed") and diagnostic in error["message"], error
+            evidence = error.get("verification", {}).get("dependent_syscall_abi")
+            if label != "exact" or provider_body != BODY:
+                assert evidence is None, error
+                continue
+            assert evidence["status"] == "ABI_PROJECTION_CHECKED", evidence
+            assert evidence["target"] == target
+            assert evidence["builtin_version_hash"] == version
+            assert evidence["builtin_impl_hash"] == primitive
+            assert evidence["call"]["requirement"]["qualified_interface"] == "builtin.syscall"
+            assert evidence["call"]["arguments"] == [
+                {"kind": "literal", "value": number},
+                {"kind": "unsigned", "parameter": 0, "width": "u32"},
+                {"kind": "buffer_address", "parameter": 1, "extent_parameter": 2, "writable": name == "read"},
+                {"kind": "unsigned", "parameter": 2, "width": "usize"},
+                *({"kind": "literal", "value": 0} for _ in range(3)),
+            ]
+            evidence_hash = evidence["projection_hash"]
+            material = {key: value for key, value in evidence.items() if key != "projection_hash"}
+            encoded = json.dumps(["llmlang-dependent-syscall-abi/v1", material],
+                                 sort_keys=True, separators=(",", ":")).encode()
+            assert sha256(encoded).hexdigest() == evidence_hash
     current = client.call("inspect_workspace", {"workspace_id": workspace["workspace_id"]})
     assert current["revision"] == staged["revision"] and not current["exports"], current
     print(f"Both named read/write bodies refused at: {expected_boundary}")

@@ -1,0 +1,179 @@
+//! Typed call operands for the ordinary returning Linux byte-transfer route.
+
+use super::{hash, validation, Package, Result};
+use llmlang_spg::{
+    canonical_ast::{
+        syscall_adapter::{Integer, SyscallAdapter, SyscallTail, Transfer, Word},
+        PackageCall,
+    },
+    semantic_identity::SemanticFunction,
+    FunctionSignature,
+};
+use serde::Serialize;
+use serde_json::{json, Value};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub(super) enum Width {
+    U32,
+    #[serde(rename = "usize")]
+    USize,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub(super) enum Operand {
+    Literal {
+        value: u16,
+    },
+    Unsigned {
+        parameter: u8,
+        width: Width,
+    },
+    BufferAddress {
+        parameter: u8,
+        extent_parameter: u8,
+        writable: bool,
+    },
+}
+
+#[derive(Serialize)]
+pub(super) struct Call {
+    pub requirement: PackageCall,
+    pub arguments: [Operand; 7],
+}
+
+impl Call {
+    /// Project the ordered ABI operands using the authored names and resolved loans.
+    fn project(
+        tail: &SyscallTail,
+        signature: &FunctionSignature,
+        requirement: PackageCall,
+    ) -> Result<Self> {
+        tail.check_byte_transfer_signature(&signature.typed)
+            .map_err(validation)?;
+        let loans = signature.dependent_byte_buffers().map_err(validation)?;
+        let parameters = signature.typed["parameters"]
+            .as_array()
+            .ok_or_else(|| validation("missing byte-transfer parameters"))?;
+        let mut arguments = [Operand::Literal { value: 0 }; 7];
+        arguments[0] = Operand::Literal { value: tail.number };
+        for (argument, name) in arguments[1..].iter_mut().zip(&tail.args) {
+            let name = name.to_string();
+            let parameter = parameters
+                .iter()
+                .position(|parameter| parameter["name"] == name)
+                .ok_or_else(|| validation("unbound byte-transfer operand"))?;
+            let slot = u8::try_from(parameter).map_err(validation)?;
+            *argument = if let Some(loan) = loans.iter().find(|loan| loan.parameter == parameter) {
+                Operand::BufferAddress {
+                    parameter: slot,
+                    extent_parameter: u8::try_from(loan.length_parameter).map_err(validation)?,
+                    writable: loan.access == llmlang_spg::ByteBufferAccess::Write,
+                }
+            } else {
+                let width = match parameters[parameter]["type"].as_str() {
+                    Some("U32") => Width::U32,
+                    Some("USize") => Width::USize,
+                    _ => return Err(validation("unsupported unsigned byte-transfer operand")),
+                };
+                Operand::Unsigned {
+                    parameter: slot,
+                    width,
+                }
+            };
+        }
+        Ok(Self {
+            requirement,
+            arguments,
+        })
+    }
+
+    /// Replay the ordinary operand plan against the exact dedicated comparison body.
+    pub(super) fn from_comparison(package: &Package, row: &Value) -> Result<Self> {
+        let implementation = row["impl_hash"]
+            .as_str()
+            .ok_or_else(|| validation("missing byte-transfer implementation"))?;
+        let function = SemanticFunction::from_row(implementation, row).map_err(validation)?;
+        if (function.arch.as_str(), function.os.as_str()) != super::native::LINUX_X86_64 {
+            return Err(validation(
+                "dependent byte-transfer ABI requires Linux x86-64",
+            ));
+        }
+        let signature = package.function_signature(row).map_err(validation)?;
+        let text = function
+            .named_text
+            .ok_or_else(|| validation("missing named byte transfer"))?;
+        let tail: SyscallTail = syn::parse_str(&text.text).map_err(validation)?;
+        let reference = serde_json::from_value(function.canonical_body["body"]["call"].clone())?;
+        let call = Self::project(&tail, &signature, reference)?;
+        call.check_comparison(&function.canonical_body)?;
+        Ok(call)
+    }
+
+    /// Reconstruct the reviewed adapter bytes from a returning call's complete register vector.
+    pub(super) fn check_comparison(&self, comparison: &Value) -> Result<()> {
+        let [Operand::Literal {
+            value: number_operand,
+        }, arguments @ ..] = self.arguments
+        else {
+            return Err(validation("missing constant byte-transfer number"));
+        };
+        let words = arguments
+            .into_iter()
+            .map(|argument| {
+                Ok(match argument {
+                    Operand::Literal { value: 0 } => Word::Zero,
+                    Operand::Literal { .. } => {
+                        return Err(validation("nonzero byte-transfer padding"))
+                    }
+                    Operand::Unsigned { parameter, width } => Word::Integer {
+                        parameter,
+                        source: match width {
+                            Width::U32 => Integer::U32,
+                            Width::USize => Integer::Usize,
+                        },
+                    },
+                    Operand::BufferAddress {
+                        parameter,
+                        extent_parameter,
+                        writable,
+                    } => Word::Buffer {
+                        parameter,
+                        length_parameter: extent_parameter,
+                        writable,
+                    },
+                })
+            })
+            .collect::<Result<Vec<_>>>()?;
+        let adapter = SyscallAdapter {
+            call: self.requirement.clone(),
+            number_operand,
+            words,
+            transfer: Transfer::Return,
+        };
+        if adapter.canonical_body().map_err(validation)? != *comparison {
+            return Err(validation(
+                "ordinary call operands differ from the checked byte-transfer comparison",
+            ));
+        }
+        Ok(())
+    }
+
+    /// Record ABI correspondence for the selected primitive on an authoring refusal.
+    pub(super) fn diagnostic(&self, row: &Value, version: &str, primitive: &str) -> Result<Value> {
+        llmlang_spg::check_hash(version).map_err(validation)?;
+        llmlang_spg::check_hash(primitive).map_err(validation)?;
+        let mut result = json!({
+            "status": "ABI_PROJECTION_CHECKED",
+            "caller_impl_hash": row["impl_hash"],
+            "comparison_body_hash": row["body_hash"],
+            "target": {"arch": "x86_64", "os": "linux"},
+            "builtin_version_hash": version,
+            "builtin_impl_hash": primitive,
+            "call": self,
+        });
+        result["projection_hash"] = json!(hash(&("llmlang-dependent-syscall-abi/v1", &result))?);
+        Ok(result)
+    }
+}

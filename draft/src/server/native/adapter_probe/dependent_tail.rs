@@ -1,6 +1,7 @@
 //! Lower a restored dependent tail-call tree for the native comparison.
 use super::*;
 use crate::dependent_buffer_source::{forward_premise, ForwardedFrame, ResolvedTransferQuery, TransferQuery};
+use crate::dependent_syscall::{Call as AbiCall, Operand, Width};
 use llmlang_spg::{canonical_ast::dependent_call, named_function_text::NamedFunctionText};
 
 /// Build the comparison caller around the selected offline syscall wrappers.
@@ -16,13 +17,7 @@ pub(super) fn comparison(
         "../../../../reports/implementation-073-075-linux-transfer-review.json"
     ))?;
     for (name, adapter) in io {
-        let wrapper = &adapter.symbol;
         let contract = &adapter.function.provided_contract_hash;
-        let (slice, pointer) = match name.as_str() {
-            "read" => (quote!(&mut [u8]), quote!(bytes.as_mut_ptr())),
-            "write" => (quote!(&[u8]), quote!(bytes.as_ptr())),
-            _ => return Err(validation("unexpected dependent I/O provider")),
-        };
         let function_signature_hash = package.stage_function_signature(&adapter.active_signature).map_err(validation)?;
         let qualified_interface = format!("syscalls.{name}");
         let required_interface_hash = llmlang_spg::semantic_identity::interface_hash(
@@ -43,23 +38,39 @@ pub(super) fn comparison(
         {
             return Err(validation("native comparison requires the approved read/write identities"));
         }
-        let symbol = source_symbol(&function.impl_hash);
-        bridges.extend(quote! {
-            fn #symbol(fd: u32, bytes: #slice, count: u64) -> i64 {
-                assert!(count <= bytes.len() as u64);
-                unsafe { #wrapper(fd as usize, #pointer as usize, count as usize) }
-            }
-        });
         links.insert(PackageCall {
             package_slot: "syscalls".into(), qualified_interface, required_interface_hash,
             required_contract_hash: contract.clone(), function_signature_hash,
         }, function.impl_hash.clone());
         let selected = package.tables["functions"].get(&function.impl_hash)
             .ok_or_else(|| validation("missing approved transfer comparison row"))?;
-        let selected = SemanticFunction::from_row(&function.impl_hash, selected).map_err(validation)?;
-        if selected.canonical_body != function.canonical_body || selected.body_hash != function.body_hash {
+        let selected_function = SemanticFunction::from_row(&function.impl_hash, selected).map_err(validation)?;
+        if selected_function.canonical_body != function.canonical_body || selected_function.body_hash != function.body_hash {
             return Err(validation("selected transfer differs from the reviewed canonical body"));
         }
+        let call = AbiCall::from_comparison(&package, selected)?;
+        let writable = name == "read";
+        assert_eq!(call.arguments, [
+            Operand::Literal { value: u16::from(!writable) },
+            Operand::Unsigned { parameter: 0, width: Width::U32 },
+            Operand::BufferAddress { parameter: 1, extent_parameter: 2, writable },
+            Operand::Unsigned { parameter: 2, width: Width::USize },
+            Operand::Literal { value: 0 },
+            Operand::Literal { value: 0 },
+            Operand::Literal { value: 0 },
+        ]);
+        for (slot, changed) in [
+            (0, Operand::Literal { value: u16::from(writable) }),
+            (2, Operand::BufferAddress { parameter: 1, extent_parameter: 2, writable: !writable }),
+            (2, Operand::BufferAddress { parameter: 1, extent_parameter: 0, writable }),
+            (6, Operand::Literal { value: 1 }),
+        ] {
+            let mut forged = AbiCall { requirement: call.requirement.clone(), arguments: call.arguments };
+            forged.arguments[slot] = changed;
+            assert!(forged.check_comparison(&selected_function.canonical_body).is_err());
+        }
+        let signature = package.function_signature(selected).map_err(validation)?;
+        bridges.extend(emit_abi_call(&function.impl_hash, builtin_impl, &call, &signature)?);
     }
 
     let signature = llmlang_spg::parse_authored_function_signature(&package.manifest,
@@ -357,4 +368,41 @@ pub(super) fn comparison(
         .collect::<Result<Vec<_>>>()?;
     let parameters = ["dst", "input", "n", "pick_read", "fd"].map(|name| format_ident!("{name}"));
     Ok(quote!(#bridges fn transfer(#(#parameters: #types),*) -> i64 #tail))
+}
+
+/// Emit the comparison bridge from the typed operands and their buffer extents.
+fn emit_abi_call(
+    implementation: &str, builtin: &str, call: &AbiCall, signature: &llmlang_spg::FunctionSignature,
+) -> Result<TokenStream> {
+    let prototype = dependent_call::prototype(signature).map_err(validation)?
+        .ok_or_else(|| validation("missing ABI call prototype"))?;
+    let parameters: Vec<_> = (0..prototype.parameters.len()).map(|index| format_ident!("arg{index}")).collect();
+    let types = prototype.parameters.iter()
+        .map(super::super::dependent_tail::parameter_type)
+        .collect::<Result<Vec<_>>>()?;
+    let parameter = |index: u8| parameters.get(usize::from(index))
+        .ok_or_else(|| validation("byte-transfer ABI operand is out of scope"));
+    let mut guards = Vec::new();
+    let arguments = call.arguments.iter().map(|operand| Ok(match *operand {
+        Operand::Literal { value } => quote!(#value as usize),
+        Operand::Unsigned { parameter: slot, .. } => {
+            let value = parameter(slot)?;
+            quote!(#value as usize)
+        }
+        Operand::BufferAddress { parameter: slot, extent_parameter, writable } => {
+            let buffer = parameter(slot)?;
+            let count = parameter(extent_parameter)?;
+            guards.push(quote!(assert!(#count <= #buffer.len() as u64);));
+            if writable { quote!(#buffer.as_mut_ptr() as usize) }
+            else { quote!(#buffer.as_ptr() as usize) }
+        }
+    })).collect::<Result<Vec<_>>>()?;
+    let symbol = source_symbol(implementation);
+    let builtin = source_symbol(builtin);
+    Ok(quote! {
+        fn #symbol(#(#parameters: #types),*) -> i64 {
+            #(#guards)*
+            unsafe { #builtin(#(#arguments),*) }
+        }
+    })
 }

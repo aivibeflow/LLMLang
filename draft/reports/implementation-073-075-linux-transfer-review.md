@@ -32,6 +32,39 @@ the same signed 64-bit machine word. The source access type and exact
 count dependency are retained. The borrow lasts through the single
 returning call.
 
+The [ordinary ABI projection](../src/server/dependent_syscall.rs) binds
+the seven ABI operands in call order to the exact retained
+`builtin.syscall` requirement. It takes the operation number and the
+parameter names from the source. It takes integer widths, buffer access
+and the extent position from the resolved prototype. The projector
+reconstructs the original comparison envelope to check descriptor
+widening, argument order, buffer address, count, zero padding and
+direct return. Its diagnostic reports the selected builtin's version
+and implementation alongside the candidate's body identity. The
+projection is a derived compiler view. It adds no field to the
+published FUNCTIONS record.
+
+```mermaid
+flowchart LR
+    Source["Named source and dependent prototype"] --> Operands["Typed ABI operand vector"]
+    Operands --> Compare["Compare reconstructed adapter bytes"]
+    Binding["Exact selected builtin"] --> Diagnostic["ABI correspondence diagnostic"]
+    Compare --> Diagnostic
+    Operands --> Probe["Native comparison emission at O0 and O3"]
+    Compare --> Probe
+    Binding --> Probe
+```
+
+The comparison emitter consumes the typed operands and lends the slice
+only for the selected call. It checks the requested extent at the Rust
+entry boundary. The independent operand test fixes the expected register
+order and refuses a changed operation number, buffer role, extent or
+nonzero padding. The diagnostic and native comparison establish
+translation correspondence for their inputs. Outcome and frame evidence
+still comes from the exact approved catalog and the caller's verified
+entry capabilities. The diagram was checked against the code. GitHub
+rendering was not checked.
+
 | Operation | Number | Buffer role | Count and frame |
 | --- | --- | --- | --- |
 | `read` | 0 | Exclusive writable buffer for this call | A successful return is at most `min(count, MAX_RW_COUNT)`. The existing read model writes the returned prefix and preserves the remaining bytes. |
