@@ -25,6 +25,7 @@ mod byte_control;
 mod compound;
 mod byte_copy;
 mod file_acquisition;
+mod file_read;
 mod file_release;
 mod owned;
 mod range;
@@ -1904,6 +1905,9 @@ impl NamedFunctionText {
 
     pub(crate) fn project(&self, contract: &str) -> Result<Value> {
         if let Some(body) = self.file_acquisition_body()? {
+            return Ok(body);
+        }
+        if let Some(body) = self.file_read_body()? {
             return Ok(body);
         }
         if let Some(body) = self.file_release_body()? {

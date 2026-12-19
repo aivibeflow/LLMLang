@@ -4148,6 +4148,17 @@ correspondence with native output. The cold-provider fixture checks
 short read, EOF, oversized success and errno against the projected
 domain and rejects a changed count operand and a changed syscalls pin.
 
+The named File read candidate now reconstructs its canonical body in the
+FUNCTIONS codec. That body carries the exact File, access, outcome and
+error pins, the retained `syscalls.read` requirement, and the ordered
+errno groups and fallback. The destination and its length share one
+parameter index. The candidate's BodyHash and ImplHash enter the
+conditional source query. Named local renames preserve BodyHash. The
+wire round trip reconstructs the body from text and rejects disagreement
+between that text and a re-keyed errno mapping. The package admission
+gate holds the row until workspace verification and native lowering are
+wired through publication.
+
 A provider that returns `9_i64` for an eight-byte request satisfies
 the scalar result type and violates the successful transfer bound.
 A provider returning 6 may still violate the read contract by writing

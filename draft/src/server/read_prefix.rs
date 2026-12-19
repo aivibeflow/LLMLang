@@ -3,7 +3,8 @@
 use super::{dependent_buffer_source::ForwardedFrame, dependent_syscall, hash, native, native_constant,
     obligations::ResolvedCall, publication, validation, Package, Program, Result, Server, ServerError};
 use llmlang_spg::constant::Declaration as Constant;
-use llmlang_spg::{canonical_ast::PackageCall, unified_imports::{Import, ImportType}, FunctionSignature};
+use llmlang_spg::{canonical_ast::{file_read::FileRead, PackageCall}, named_function_text::NamedFunctionText,
+    semantic_identity::SemanticFunction, unified_imports::{Import, ImportType}, FunctionSignature};
 use llmlang_spg::structure::{
     receiver_type, Declaration, MemberType, ReceiverMode, ResourceProfile,
 };
@@ -59,21 +60,22 @@ pub(super) fn check_linux_source(package: &Package, signature: &Value, source: &
 #[serde(deny_unknown_fields)]
 pub(super) struct LinuxReadRequest {
     owner: String,
-    signature: String,
-    source: String,
-    contract: String,
-    requirement: PackageCall,
+    candidate: SemanticFunction,
     import: Import,
 }
 
 impl LinuxReadRequest {
     /// Retain the checked source and the exact provider request for later replay.
-    pub(super) fn new(owner: &str, signature: &FunctionSignature, source: &str, contract: &str,
+    pub(super) fn new(package: &mut Package, owner: &str, signature: &FunctionSignature, source: &str, contract: &str,
         requirement: PackageCall, import: Import,
     ) -> Result<Self> {
-        let body: Block = syn::parse_str(source).map_err(validation)?;
-        Ok(Self { owner: owner.into(), signature: llmlang_spg::function_signature_text(&signature.typed).map_err(validation)?,
-            source: body.to_token_stream().to_string(), contract: contract.into(), requirement, import })
+        let (named, body) = NamedFunctionText::from_file_read(source, signature, requirement).map_err(validation)?;
+        let prototype = package.stage_function_signature(&signature.typed).map_err(validation)?;
+        let target = native::LINUX_X86_64;
+        let mut candidate = SemanticFunction::new(&prototype, body, contract, target.0, target.1).map_err(validation)?;
+        candidate.named_text = Some(named);
+        candidate.validate().map_err(validation)?;
+        Ok(Self { owner: owner.into(), candidate, import })
     }
 }
 
@@ -101,22 +103,30 @@ pub(super) fn with_linux_read_selection(server: &Server, owner: &Program, mut er
 fn replay_linux_read(server: &Server, owner: &Program, request: &LinuxReadRequest) -> Result<Value> {
     let package = owner.package();
     let target = native::LINUX_X86_64;
+    let candidate = &request.candidate;
+    candidate.validate().map_err(validation)?;
+    let read = FileRead::from_body(&candidate.canonical_body).map_err(validation)?;
     let imports = llmlang_spg::unified_imports::from_rows(&package.tables["imports"], false).map_err(validation)?;
     let import = llmlang_spg::unified_imports::resolve_import(&imports, "syscalls", ImportType::NativePackage)
         .map_err(validation)?;
     if request.owner != owner.name || request.owner != "stdlib" || request.import.kind != ImportType::NativePackage
         || &request.import != import || import.version.is_none()
-        || super::changes::pinned_package_requirement(&package, "syscalls", "syscalls.read")? != request.requirement
+        || (candidate.arch.as_str(), candidate.os.as_str()) != target
+        || super::changes::pinned_package_requirement(&package, "syscalls", "syscalls.read")? != read.read
         || !native::slice_len_is_intrinsic(&owner.manifest.language_version, &Server::native_catalog(owner)?)
     {
         return Err(validation("File read requires its exact owner, syscalls import and slice length intrinsic"));
     }
-    let signature = llmlang_spg::parse_function_signature(&package.manifest, &request.signature).map_err(validation)?;
-    super::changes::check_exact_function_contract(&package, &request.contract)?;
-    let mut rules = package.tables["contract_rules"].values().filter(|row| row["contract_hash"] == request.contract);
+    let named = candidate.named_text.as_ref().ok_or_else(|| validation("missing named File read"))?;
+    let signature_text = named.scalar_signature.as_deref().ok_or_else(|| validation("missing File read prototype"))?;
+    let signature = llmlang_spg::resolve_function_signature(&package.manifest, &candidate.function_signature_hash,
+        signature_text).map_err(validation)?;
+    let contract = &candidate.provided_contract_hash;
+    super::changes::check_exact_function_contract(&package, contract)?;
+    let mut rules = package.tables["contract_rules"].values().filter(|row| row["contract_hash"] == *contract);
     let Some(rule) = rules.next() else { return Err(validation("missing File read prefix rule")) };
     if rule["kind"] != "ensures" || rule["predicate"] != super::syscall_contracts::READ_PREFIX || rules.next().is_some()
-        || !matches!(check_linux_source(&package, &signature.typed, &request.source), Some(Proof::Proved))
+        || !matches!(check_linux_source(&package, &signature.typed, &named.text), Some(Proof::Proved))
     {
         return Err(validation("File read source cannot establish its single prefix contract"));
     }
@@ -124,7 +134,7 @@ fn replay_linux_read(server: &Server, owner: &Program, request: &LinuxReadReques
     pins.path.push(owner.name.clone());
     let (_, provider) = pins.select(server, owner, import)?
         .ok_or_else(|| pins.missing.expect("unresolved exact read pin"))?;
-    let required = &request.requirement;
+    let required = &read.read;
     let selected = publication::select_package_binding(provider, required, "syscalls.read", target)?;
     let binding = selected.resolved_dependent_binding(target, &provider.publication_inputs()?)?;
     let implementation = selected.implementation_hash;
@@ -144,13 +154,13 @@ fn replay_linux_read(server: &Server, owner: &Program, request: &LinuxReadReques
     let call = ResolvedCall { callee_impl_hash: implementation.into(), required_contract_hash: required.required_contract_hash.clone(),
         binding: Some(binding) };
     let mut evidence = json!({
-        "status": "CHECKED_CONDITIONAL", "rule_hash": rule["rule_hash"],
+        "status": "CHECKED_CONDITIONAL", "rule_hash": rule["rule_hash"], "caller_impl_hash": candidate.impl_hash,
         "call": call, "primitive": reviewed.primitive, "provider_correspondence": reviewed.correspondence,
         "substitution": {"destination_parameter": 1, "count": "slice_length_of_destination"},
         "outcomes": {"empty_request": "unchanged", "invalid_access": "unchanged", "errno": "no_success_frame",
             "eof": "unchanged", "positive_count": "preserve_suffix_from_returned_count"},
     });
-    evidence["query_hash"] = json!(hash(&("llmlang-file-read-prefix/v1", target, &owner.manifest.language_version,
+    evidence["query_hash"] = json!(hash(&("llmlang-file-read-prefix/v2", target, &owner.manifest.language_version,
         &owner.manifest.language_component_registry_digest, request, &evidence))?);
     Ok(evidence)
 }

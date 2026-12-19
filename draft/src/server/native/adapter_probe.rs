@@ -1078,6 +1078,13 @@ fn check_file_read_prefix(server: &mut Server, workspace: &Value, revision: &Val
     assert_eq!(report["status"], "REQUIRES_NATIVE_LOWERING", "{report}");
     let evidence = &report["evidence"];
     assert_eq!(evidence["status"], "CHECKED_CONDITIONAL", "{report}");
+    let candidate: SemanticFunction = serde_json::from_value(report["request"]["candidate"].clone())?;
+    candidate.validate().map_err(validation)?;
+    let operation = llmlang_spg::canonical_ast::file_read::FileRead::from_body(&candidate.canonical_body).map_err(validation)?;
+    assert_eq!(operation.record_impl_hash, file);
+    assert_eq!(operation.outcome_constant_hash, outcome);
+    assert_eq!(operation.read.qualified_interface, "syscalls.read");
+    assert_eq!(candidate.impl_hash, evidence["caller_impl_hash"]);
     assert_eq!(evidence["call"]["callee_impl_hash"], read);
     assert_eq!(evidence["call"]["binding"]["interface"]["version_hash"], version);
     assert_eq!(evidence["outcomes"]["errno"], "no_success_frame");

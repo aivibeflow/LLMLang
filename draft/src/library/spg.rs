@@ -644,6 +644,9 @@ fn check_semantic_record(
                 canonical_ast::syscall_adapter::check_admission(&function.canonical_body)?;
                 canonical_ast::file_release::check_admission(manifest, &function)?;
                 canonical_ast::file_acquisition::check_admission(manifest, &function)?;
+                if function.canonical_body["body"]["kind"] == "file_read" {
+                    return Err(invalid("functions: File read row requires executable admission"));
+                }
                 canonical_ast::dependent_call::check_admission(&function.canonical_body)?;
                 if published && canonical_ast::dependent_call::scoped_abi_reference(&function.canonical_body).is_some()
                     && (manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION

@@ -1726,7 +1726,7 @@ fn put_unified_function(
             }
             let reference = pinned_package_requirement(package, "syscalls", "syscalls.read")?;
             let import = pinned_native_import(package, "syscalls")?;
-            let request = super::read_prefix::LinuxReadRequest::new(owner, parsed, source, provided, reference, import)?;
+            let request = super::read_prefix::LinuxReadRequest::new(package, owner, parsed, source, provided, reference, import)?;
             return Err(invalid("read Result requires the checked resource body with its admitted syscall provider")
                 .with_verification(json!({"file_read": {"request": request, "status": "REQUIRES_PROVIDER_REPLAY"}})));
         }
