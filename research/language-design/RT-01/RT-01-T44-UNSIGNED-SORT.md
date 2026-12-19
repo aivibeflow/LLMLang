@@ -27,6 +27,8 @@ The duplicate-store control writes the minimum into both swapped locations. It p
 
 The restored-neighbor control reads the position before the granted range, overwrites it and restores it. Final arrays, outside frames and sentinels match the reference over the entire matrix. Ordered observations detect its unauthorized accesses in 4,150 cases per optimization. The control records the operations in the instrumented source route. It does not assert whether an optimizer would eliminate unobserved dead stores from an uninstrumented clone. The checked access frame deliberately concerns intermediate events as well as the completed memory.
 
+The [ten public organizer controls](RT-01-T44-ORGANIZER-CONTROLS.md) separately check restored frame violations, scoped proof reuse, and the result of delegating to an allocating helper.
+
 ## Reproduce
 
 Use Linux x86-64, CPython 3.12.14, Lean 4.36.0 and Toolchain revision `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1` with the [pinned verifier environment](RT-01-T05-T06-PROVIDER-REPLAY.md#reproduce). The [candidate](T44-UNSIGNED-SORT-01/sort.llmlang), [Lean model](T44-UNSIGNED-SORT-01/Trace.lean), [runner](T44-UNSIGNED-SORT-01/run.py) and [receipt](T44-UNSIGNED-SORT-01/evidence.json) retain model and subject identities, exact axiom reports, full stream digests, access counts and representative observations. Lean reports only `propext`, `Classical.choice` and `Quot.sound` where needed. Counts are exhaustive for the finite input matrix.
