@@ -99,6 +99,7 @@ pub(crate) fn compile_bound(
 
     let mut emitted = BTreeSet::new();
     let mut io = BTreeMap::new();
+    let mut metadata_symbols = BTreeMap::new();
     for (export, entry) in Server::native_catalog(source)? {
         let (_, old) = entry.select(LINUX_X86_64, &source.tables["functions"])?;
         let function = functions
@@ -132,6 +133,11 @@ pub(crate) fn compile_bound(
         assert_eq!(item.sig.inputs.len(), arity);
         assert!(matches!(item.vis, syn::Visibility::Public(_)) && item.sig.unsafety.is_some());
         output.source.push_str(&wrapper);
+        if matches!(name, "stat" | "fstat") {
+            assert_eq!(number, if name == "stat" { 4 } else { 5 });
+            assert_eq!(arity, 2);
+            metadata_symbols.insert(name.to_owned(), symbol.clone());
+        }
         if matches!(name, "read" | "write") {
             assert_eq!(number, u16::from(name == "write"));
             assert_eq!(arity, 3);
@@ -177,9 +183,44 @@ pub(crate) fn compile_bound(
     for (name, optimize) in [("libadapters_o0.rlib", false), ("libadapters_o3.rlib", true)] {
         let path = directory.path().join(name);
         compile(&output, &path, LINUX_X86_64, false, optimize, None)?;
-        assert!(fs::metadata(path)?.len() > 0);
+        assert!(fs::metadata(&path)?.len() > 0);
+        let optimization = if optimize { "opt-level=3" } else { "opt-level=0" };
+        exercise_metadata(
+            directory.path(), &path, &metadata_symbols["stat"], &metadata_symbols["fstat"], optimization,
+        )?;
     }
     exercise_io(provider_archive, &binding.pin.version_hash, &target, &io, transfer_provider, premises)
+}
+
+/// Observe restamped metadata wrappers linked to the exact resolved builtin.
+fn exercise_metadata(
+    directory: &Path,
+    archive: &Path,
+    stat: &syn::Ident,
+    fstat: &syn::Ident,
+    optimization: &str,
+) -> Result<()> {
+    let sandbox = tempfile::tempdir_in(directory)?;
+    fs::write(sandbox.path().join("regular"), b"metadata")?;
+    fs::create_dir(sandbox.path().join("directory"))?;
+    let source = sandbox.path().join("metadata.rs");
+    let executable = sandbox.path().join("metadata");
+    let witness = crate::stdio_open_probe::metadata_witness(
+        parse_quote!(llmlang_native::#stat),
+        parse_quote!(llmlang_native::#fstat),
+    );
+    fs::write(source.as_path(), format!("{witness}\nfn main() {{ check_metadata_writes(); }}"))?;
+    let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
+    run_build_tool(Command::new(rustc)
+        .args(["--edition=2021", "--target", "x86_64-unknown-linux-gnu", "-C", optimization])
+        .arg("--extern")
+        .arg(format!("llmlang_native={}", archive.display()))
+        .arg(source)
+        .arg("-o")
+        .arg(&executable))?;
+    let observed = Command::new(executable).current_dir(sandbox.path()).output()?;
+    assert!(observed.status.success(), "{optimization}: {}", String::from_utf8_lossy(&observed.stderr));
+    Ok(())
 }
 
 /// Restore the raw provider, publish the ordinary transfers and observe both native forms.

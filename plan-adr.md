@@ -4630,6 +4630,15 @@ After a symlink changes from the regular file to a directory, `stat`
 reports the directory, while `fstat` on the held descriptor still reports
 the regular file.
 
+The [unified builtin comparison](draft/src/server/native/adapter_probe.rs)
+reuses the same metadata witness for the canonical wrappers linked to the
+exact active `builtin.syscall` implementation. Both wrappers pass two
+operands and return signed I64, with the canonical zero padding checked
+before lowering. The witness runs at O0 and O3 against the comparison
+artifacts. It checks the raw return channel, the destination guards, and
+which object supplies the mode. Production metadata publication still
+requires scoped buffer and kernel premises.
+
 At the Linux revision recorded in the archived syscall rules,
 `newstat` resolves a NUL-terminated pathname and follows its final
 symlink. `newfstat` looks up the supplied U32 descriptor. A successful
