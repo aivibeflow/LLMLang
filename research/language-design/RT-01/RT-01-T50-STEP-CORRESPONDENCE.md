@@ -35,6 +35,8 @@ The one unobserved internal edge is at image-relative `0x1154`, whose unsigned b
 
 The bounded evidence covers this exact ELF, host architecture and normal entry state. It does not establish general x86 decoding, arbitrary loaded binaries, fault behavior, concurrent access, semantics for every processor flag, or compiler correctness. An unexpected register or flag, changed destination byte, changed entry bytes, or execution of the excluded branch under these premises would falsify the corresponding result.
 
+The [public organizer-control replay](RT-01-T50-ORGANIZER-CONTROLS.md) uses this exact ELF in nine reference executions and checks six byte or manifest changes separately from reference correctness.
+
 ## Reproduce
 
 Use Linux x86-64, kernel 6.18.64, CPython 3.12.14, GCC 14.2.0 and Lean 4.36.0. The [decoder and step model](T50-STEP-CORRESPONDENCE-01/isa.py), [runner](T50-STEP-CORRESPONDENCE-01/check.py) and [receipt](T50-STEP-CORRESPONDENCE-01/evidence.json) retain exact source and tool hashes, frequency counts, observations and the Lean axiom list. The runs at hash seeds 37 and 91 reproduce byte-identical receipts. The diagram was inspected against the actual stages. Hosted rendering was not exercised.
