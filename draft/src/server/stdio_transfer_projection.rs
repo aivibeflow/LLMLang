@@ -1,4 +1,4 @@
-//! Compare the archived Linux File transfers at the reviewed dependent syscall interfaces.
+//! Compare the archived Linux File transfers and standard streams at the reviewed syscall interfaces.
 use super::{
     framing_projection::emitted,
     native, obligations,
@@ -15,12 +15,18 @@ use serde_json::{json, Value};
 use std::collections::BTreeMap;
 use syn::{parse_quote, Item, ItemFn};
 
+#[path = "stdio_acquisition_projection.rs"]
+mod acquisition;
+
+const FILE: &str = "b696c03cf5606543546a390abcc5e9ae1c8aff95d2b5482c293ae75ba6c437ae";
+const ACCESS: &str = "04b5a3a9134a00dd5838b21caa93d8ef8129f2d276a89344b0f35e4b0db2771b";
+const ERROR: &str = "1388b92c579697fab97647513904002f7b4e2e13f70940381f8bf22e67f228c7";
 const READ: &str = "b128be45aa0496db2f3997e016f6f233849db009edcfa47c3a380fe94b7bcfcc";
 const WRITE: &str = "76aa5e88d18e07ff8ca9c2171c27413f339ed6b9533191f5e12bf5d8e8e35b34";
 const RAW: &str = "19658493cb4c10f2de01323bd32426b74f36e3e869b080e9de3f50b26b3fded7";
 const CONTRACT: &str = "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509";
 
-/// Compare both selected File transfers from their real historical dependency closure.
+/// Compare the selected File operations from their historical dependency closure.
 pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, String)>> {
     let dir = super::tests::private_state_directory();
     let mut server = Server::open(dir.path())?;
@@ -32,10 +38,16 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
     }
     let target = native::LINUX_X86_64;
     let catalog = Server::native_catalog(stdlib)?;
-    let roots: BTreeMap<String, String> = BTreeMap::from([
+    let roots: BTreeMap<String, String> = [
         ("stdlib.io.read".into(), READ.into()),
         ("stdlib.io.write".into(), WRITE.into()),
-    ]);
+    ]
+    .into_iter()
+    .chain(
+        acquisition::ROOTS
+            .map(|(name, implementation)| (name.to_owned(), implementation.to_owned())),
+    )
+    .collect();
     for (name, implementation) in &roots {
         if catalog[name].select(target, &package.tables["functions"])?
             != (target, implementation.as_str())
@@ -78,77 +90,23 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
         ),
     ] {
         let name = format!("syscalls.{operation}");
-        let binding = &providers[&name];
-        let edges = output
-            .calls
-            .get(caller)
-            .ok_or_else(|| validation("missing File transfer call"))?;
-        let stored = package.tables["verification_obligations"]
-            .iter()
-            .filter(|(_, row)| {
-                row["kind"] == "call_compatibility" && row["caller_impl_hash"] == caller
-            })
-            .map(|(id, row)| (id.clone(), row.clone()))
-            .collect();
-        if edges.len() != 1
-            || !edges.iter().any(|edge| {
-                edge.callee_impl_hash == syscall
-                    && edge.required_contract_hash == CONTRACT
-                    && edge
-                        .binding
-                        .as_ref()
-                        .is_some_and(|found| found.interface == binding.pin)
-            })
-            || obligations::rows(&linked, &BTreeMap::from([(caller.into(), edges.clone())]))?
-                != stored
-            || binding.select(target, &provider.tables["functions"])? != (target, syscall)
-        {
-            return Err(validation(format!(
-                "changed archived File {operation} call obligation"
-            )));
-        }
-        let raw = native::source_symbol(RAW);
-        let wrapper = format_ident!("llmlang_syscall_{operation}__{syscall}");
-        let expected_wrapper: ItemFn = parse_quote! {
-            pub unsafe fn #wrapper(word_0: usize, word_1: usize, word_2: usize) -> isize {
-                unsafe { #raw(#number as usize, word_0, word_1, word_2, 0, 0, 0) }
-            }
-        };
-        if emitted(&file, wrapper.clone())?
-            .to_token_stream()
-            .to_string()
-            != expected_wrapper.to_token_stream().to_string()
-        {
-            return Err(validation(format!("changed archived {name} ABI wrapper")));
-        }
-
-        let row = &provider.tables["functions"][syscall];
-        let signature = provider.function_signature(row).map_err(validation)?;
-        if llmlang_spg::function_signature_text(&signature.typed).map_err(validation)?
-            != format!("(fd: U32, buf: {buffer}<count>, count: Usize) -> AbiResult")
-            || row["provided_contract_hash"] != CONTRACT
-        {
-            return Err(validation(format!("changed archived {name} signature")));
-        }
-        let active = llmlang_spg::parse_function_signature(
-            &provider.manifest,
+        require_edge(
+            package,
+            &linked,
+            &output,
+            caller,
+            syscall,
+            &providers[&name],
+        )?;
+        let wrapper = three_word_wrapper(&file, operation, syscall, number)?;
+        let reference = current_requirement(
+            &provider,
+            syscall,
+            &name,
+            &format!("(fd: U32, buf: {buffer}<count>, count: Usize) -> AbiResult"),
             &format!("(fd: U32, buf: {buffer}<count>, count: USize) -> I64"),
-        )
-        .map_err(validation)?;
-        let signature = Package::empty(provider.manifest.clone())
-            .stage_function_signature(&active.typed)
-            .map_err(validation)?;
-        if signature != active_pin {
-            return Err(validation(format!("changed reviewed {name} signature")));
-        }
-        let reference = PackageCall {
-            package_slot: "syscalls".into(),
-            qualified_interface: name.clone(),
-            required_interface_hash: interface_hash(&name, CONTRACT, &signature)
-                .map_err(validation)?,
-            required_contract_hash: CONTRACT.into(),
-            function_signature_hash: signature,
-        };
+            active_pin,
+        )?;
         let historical = historical_body(&file, caller, wrapper, operation, &reference)?;
         let row = &package.tables["functions"][caller];
         let signature = package.function_signature(row).map_err(validation)?;
@@ -172,22 +130,115 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
             (before, body_hash(&named).map_err(validation)?),
         );
     }
+    for (implementation, pair) in
+        acquisition::compare(package, &linked, &provider, &providers, &output, &file)?
+    {
+        if pairs.insert(implementation, pair).is_some() {
+            return Err(validation("duplicate archived File operation"));
+        }
+    }
     Ok(pairs)
 }
 
-/// Recognize the complete historical Rust body, then independently encode its observable branches.
-fn historical_body(
-    file: &syn::File,
+/// Reproduce the one archived call obligation for the selected Linux binding.
+fn require_edge(
+    package: &Package,
+    linked: &Package,
+    output: &native::Output,
     caller: &str,
-    wrapper: syn::Ident,
+    callee: &str,
+    binding: &native::InterfaceBinding,
+) -> Result<()> {
+    let target = native::LINUX_X86_64;
+    let edges = output
+        .calls
+        .get(caller)
+        .ok_or_else(|| validation("missing archived File call"))?;
+    let stored = package.tables["verification_obligations"]
+        .iter()
+        .filter(|(_, row)| row["kind"] == "call_compatibility" && row["caller_impl_hash"] == caller)
+        .map(|(id, row)| (id.clone(), row.clone()))
+        .collect();
+    if edges.len() != 1
+        || !edges.iter().any(|edge| {
+            edge.callee_impl_hash == callee
+                && edge.required_contract_hash == CONTRACT
+                && edge
+                    .binding
+                    .as_ref()
+                    .is_some_and(|found| found.interface == binding.pin)
+        })
+        || obligations::rows(linked, &BTreeMap::from([(caller.into(), edges.clone())]))? != stored
+        || binding.select(target, &linked.tables["functions"])? != (target, callee)
+    {
+        return Err(validation(format!(
+            "changed archived File call obligation for {caller}"
+        )));
+    }
+    Ok(())
+}
+
+/// Check the historical Linux wrapper's three operands and signed native result.
+fn three_word_wrapper(
+    file: &syn::File,
     operation: &str,
-    reference: &PackageCall,
-) -> Result<Value> {
-    const FILE: &str = "b696c03cf5606543546a390abcc5e9ae1c8aff95d2b5482c293ae75ba6c437ae";
-    const ACCESS: &str = "04b5a3a9134a00dd5838b21caa93d8ef8129f2d276a89344b0f35e4b0db2771b";
-    const ERROR: &str = "1388b92c579697fab97647513904002f7b4e2e13f70940381f8bf22e67f228c7";
-    const OUTCOME: &str = "6b3eb99b6c42b13151ac028368e4bf6b4f2629f4e2a5572c55ae49c169a2ff47";
-    let symbol = native::source_symbol(caller);
+    syscall: &str,
+    number: u16,
+) -> Result<syn::Ident> {
+    let raw = native::source_symbol(RAW);
+    let wrapper = format_ident!("llmlang_syscall_{operation}__{syscall}");
+    let expected: ItemFn = parse_quote! {
+        pub unsafe fn #wrapper(word_0: usize, word_1: usize, word_2: usize) -> isize {
+            unsafe { #raw(#number as usize, word_0, word_1, word_2, 0, 0, 0) }
+        }
+    };
+    if emitted(file, wrapper.clone())?
+        .to_token_stream()
+        .to_string()
+        != expected.to_token_stream().to_string()
+    {
+        return Err(validation(format!(
+            "changed archived {operation} ABI wrapper"
+        )));
+    }
+    Ok(wrapper)
+}
+
+/// Restamp a checked historical syscall prototype to its reviewed current interface.
+fn current_requirement(
+    provider: &Package,
+    syscall: &str,
+    name: &str,
+    old: &str,
+    active: &str,
+    active_pin: &str,
+) -> Result<PackageCall> {
+    let row = &provider.tables["functions"][syscall];
+    let signature = provider.function_signature(row).map_err(validation)?;
+    if llmlang_spg::function_signature_text(&signature.typed).map_err(validation)? != old
+        || row["provided_contract_hash"] != CONTRACT
+    {
+        return Err(validation(format!("changed archived {name} signature")));
+    }
+    let active =
+        llmlang_spg::parse_function_signature(&provider.manifest, active).map_err(validation)?;
+    let signature = Package::empty(provider.manifest.clone())
+        .stage_function_signature(&active.typed)
+        .map_err(validation)?;
+    if signature != active_pin {
+        return Err(validation(format!("changed reviewed {name} signature")));
+    }
+    Ok(PackageCall {
+        package_slot: "syscalls".into(),
+        qualified_interface: name.into(),
+        required_interface_hash: interface_hash(name, CONTRACT, &signature).map_err(validation)?,
+        required_contract_hash: CONTRACT.into(),
+        function_signature_hash: signature,
+    })
+}
+
+/// Find a unique emitted owner function, at the root or in its record namespace.
+fn owner_function<'a>(file: &'a syn::File, symbol: &syn::Ident) -> Result<&'a syn::ItemFn> {
     let mut items = file
         .items
         .iter()
@@ -198,12 +249,28 @@ fn historical_body(
         .flatten()
         .chain(file.items.iter())
         .filter_map(|item| match item {
-            Item::Fn(function) if function.sig.ident == symbol => Some(function),
+            Item::Fn(function) if function.sig.ident == *symbol => Some(function),
             _ => None,
         });
-    let (Some(item), None) = (items.next(), items.next()) else {
-        return Err(validation("expected one emitted File transfer"));
-    };
+    match (items.next(), items.next()) {
+        (Some(item), None) => Ok(item),
+        _ => Err(validation(format!(
+            "missing or duplicated owner function {symbol}"
+        ))),
+    }
+}
+
+/// Recognize the complete historical Rust body, then independently encode its observable branches.
+fn historical_body(
+    file: &syn::File,
+    caller: &str,
+    wrapper: syn::Ident,
+    operation: &str,
+    reference: &PackageCall,
+) -> Result<Value> {
+    const OUTCOME: &str = "6b3eb99b6c42b13151ac028368e4bf6b4f2629f4e2a5572c55ae49c169a2ff47";
+    let symbol = native::source_symbol(caller);
+    let item = owner_function(file, &symbol)?;
     let file_type = format_ident!("Record_{FILE}");
     let access_type = format_ident!("Constant_{ACCESS}");
     let error = format_ident!("Constant_{ERROR}");

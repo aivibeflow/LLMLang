@@ -1301,10 +1301,11 @@
       "status": "NOT_REPRESENTABLE"
     },
     {
+      "body_hash": "fd3be8e5543eb68313eae6139892ed865e4fd9f61a96e50519eb76b7cd45acd7",
       "impl_hash": "4716a49894069082456fea7cfebe68a87fcb1781996dc5f88aae2b87011c48cb",
       "package": "packages/stdlib",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "18b9f35525bd938966afc09fdb7a608531c4a41875761f53e6e57e823f7af69d",
@@ -2495,10 +2496,11 @@
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "b4f930c495db521f3dc182f33a2f0661b8c3b5dc9d272aeebe770e5ff3c6e784",
       "impl_hash": "82b274493d26bc975456543af8c457404b456a1e6054abe95207c58a263c9e65",
       "package": "packages/stdlib",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "83b69bec82575d4588dbffff5ad04b40ec37b8740afb1d7d6959d9608c8e9423",
@@ -3787,10 +3789,11 @@
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "3cc8938304c2667b6cb0ef434a8a9812d4f7fcc1a476ccbfd04760eac08a14bb",
       "impl_hash": "c5a8150dd3cedc57b118bd05ccf800ddfbe32a73f5aff0b76f18ae68eb35d7ac",
       "package": "packages/stdlib",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "210989a1c6f8c0f1a01f2e10909b41b190a35808a7ae900171854cbde028d36f",
@@ -4506,10 +4509,11 @@
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "5c7dec320711f469034fcc5fad508cc69d69d20c6746a267e14418bc1ff92a52",
       "impl_hash": "ec321dcc12dcdf629e856354e2145c2ecde1e96db20d6be3b00e836f736581a1",
       "package": "packages/stdlib",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "bf5c651656b80222d6eedbf013f645569ce6a42158ee561f066983c0372c4f25",

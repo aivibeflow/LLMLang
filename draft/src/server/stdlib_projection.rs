@@ -753,7 +753,7 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
     }
     for (implementation, transfer) in super::stdio_transfer_projection::compare(package)? {
         if pairs.insert(implementation, transfer).is_some() {
-            return Err(validation("duplicate File transfer comparison"));
+            return Err(validation("duplicate archived File operation comparison"));
         }
     }
     Ok(pairs)
@@ -765,7 +765,7 @@ fn shipped_traversals_agree_and_require_the_snapshot() -> Result<()> {
         .0
         .package();
     let pairs = compare(&package)?;
-    assert_eq!(pairs.len(), 24);
+    assert_eq!(pairs.len(), 28);
     for (id, (historical, projected)) in &pairs {
         assert_eq!(historical, projected, "{id}");
     }
