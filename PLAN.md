@@ -320,7 +320,7 @@ Extend source, graph and backend correspondence and integrated CI coverage. Comp
 **Decision:** [ADR-082](draft/adr/082-native-verification-ir-and-vcg.md) accepted; implementation, proof and migration **open**.
 **Coordination:** RT-07, RT-32, RT-33, RT-36, LL-028 and LL-029; [research protocol](research/formal-verification/RT-33/NATIVE-VCG-RESEARCH.md).
 
-- [ ] VCG-01: inventory existing scalar/state/native obligations and failure/publication behavior; freeze pinned positive/negative fixtures. Define scope and independent semantic oracle.
+- [ ] VCG-01: inventory existing scalar/state/native obligations and failure/publication behavior; freeze pinned positive/negative fixtures. Define scope and independent semantic oracle. The [frozen scalar baseline](research/formal-verification/RT-33/RT-33-NATIVE-VCG-BASELINE.md) replays 25 exact inputs, records individual legacy procedure dispositions, and pins distinct stateful, ABI, temporal and admission sources.
 - [ ] VCG-02: define versioned typed VIR derived from SPG; compare existing relational query IR, checked arithmetic, source/contract identities and semantics. Formalize unsupported construct rejection.
 - [ ] VCG-03: implement native generation (compare WP, SP, SSA/passification); prove basic local rules for assignments, assume/assert, branching and errors; require non-vacuity and complete enumeration.
 - [ ] VCG-04: implement modular calls, pinned provider and public refinement, frame/effect rules, loops and recursion with separate termination obligations. Expand by admitted profile.

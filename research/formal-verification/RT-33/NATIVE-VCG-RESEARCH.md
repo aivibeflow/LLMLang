@@ -18,6 +18,8 @@ shows why exact obligation binding matters; the [batch comparison](RT-33-WHY3-BO
 shows configuration-specific costs, not native VCG performance. No new
 measurements or checked theorems are reported here.
 
+The [frozen scalar baseline](RT-33-NATIVE-VCG-BASELINE.md) replays selected exact legacy obligations and captures separate historical publication and witness roles for VCG-01.
+
 ## Candidate algorithm and proof work
 
 Compare weakest precondition (WP), strongest postcondition (SP), SSA/passification
