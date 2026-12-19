@@ -1605,6 +1605,30 @@ fn put_unified_function(
             package, parsed, llmlang_spg::canonical_ast::vector_extend_body(), provided, (arch, os), Some(text),
         );
     }
+    if owner == "stdlib" && source.contains("release")
+        && llmlang_spg::named_function_text::file_close_signature(parsed)
+    {
+        if (arch, os) != native::LINUX_X86_64 {
+            return Err(invalid("explicit File close requires Linux x86-64 scope"));
+        }
+        let reference = pinned_package_requirement(package, "syscalls", "syscalls.close")?;
+        let import = pinned_native_import(package, "syscalls")?;
+        let (named, body) = llmlang_spg::named_function_text::NamedFunctionText::from_file_close(
+            source, parsed, reference,
+        ).map_err(crate::validation)?;
+        let signature = package.stage_function_signature(&parsed.typed).map_err(crate::validation)?;
+        let mut candidate = llmlang_spg::semantic_identity::SemanticFunction::new(
+            &signature, body, provided, arch, os,
+        ).map_err(crate::validation)?;
+        candidate.named_text = Some(named);
+        candidate.validate().map_err(crate::validation)?;
+        return Err(invalid("explicit File close requires checked ownership and native evidence")
+            .with_verification(json!({"file_close": {
+                "status": "REQUIRES_VERIFICATION",
+                "candidate": candidate,
+                "retained_import": import,
+            }})));
+    }
     if (arch, os) == native::LINUX_X86_64 && source.contains("release")
         && super::native_resource::stdio_shape::has_file_cleanup_receiver(package, &parsed.typed)?
     {

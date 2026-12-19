@@ -38,7 +38,7 @@ pub(crate) fn check_acquisition(package: &Package, signature: &Value, source: &s
 }
 
 /// Require each constructor to belong to the pinned enum and carry no payload.
-fn require_unit_variants(package: &Package, pin: &str, required: &[&str]) -> Result<()> {
+pub(super) fn require_unit_variants(package: &Package, pin: &str, required: &[&str]) -> Result<()> {
     use llmlang_spg::constant::Declaration;
 
     let Declaration::Enum { variants, .. } = crate::native_constant::declaration(package, pin)? else {

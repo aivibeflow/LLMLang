@@ -3,18 +3,173 @@
 use super::{checked_release, AcquisitionOutcome, AdmittedAcquisition, Checker, Error};
 use crate::{
     changes, hash, native,
+    native_resource::stdio_shape,
     obligations::{self, ResolvedCall},
-    syscall_contracts, validation, Result,
+    primitive_contracts, syscall_contracts, validation, Program, Result, Server, ServerError,
 };
 use llmlang_spg::{
     canonical_ast::{file_release::FileRelease, PackageCall},
     semantic_identity::SemanticFunction,
     structure_layout::ExactLayout,
+    unified_imports::{self, ImportType},
     Manifest,
 };
 use quote::{format_ident, ToTokens};
 use serde_json::{json, Value};
+use std::collections::{BTreeMap, BTreeSet};
 use syn::{parse_quote, File, ItemFn};
+
+/// Attach conditional evidence to a refused owned-close proposal without staging a function.
+pub(crate) fn with_selection(
+    server: &Server,
+    owner: &Program,
+    mut error: ServerError,
+) -> ServerError {
+    let Some(report) = error
+        .verification
+        .as_deref_mut()
+        .and_then(|value| value.get_mut("file_close"))
+    else {
+        return error;
+    };
+    match verify_proposal(server, owner, report) {
+        Ok(evidence) => {
+            report["status"] = json!("REQUIRES_EXECUTABLE_ADMISSION");
+            report["evidence"] = evidence;
+            error.message = "explicit File close requires executable admission".into();
+        }
+        Err(reason) => {
+            report["status"] = json!("REJECTED");
+            report["reason"] = json!({"code": reason.code, "message": reason.message});
+        }
+    }
+    error
+}
+
+/// Re-derive the current cleanup, native owner and provider evidence for the candidate.
+fn verify_proposal(server: &Server, owner: &Program, report: &Value) -> Result<Value> {
+    let candidate: SemanticFunction = serde_json::from_value(report["candidate"].clone())?;
+    candidate.validate().map_err(validation)?;
+    let package = owner.package();
+    let imports =
+        unified_imports::from_rows(&package.tables["imports"], false).map_err(validation)?;
+    let import = unified_imports::resolve_import(&imports, "syscalls", ImportType::NativePackage)
+        .map_err(validation)?;
+    if import.version.is_none() || serde_json::to_value(import)? != report["retained_import"] {
+        return Err(validation(
+            "owned close requires the current workspace's exact syscall import",
+        ));
+    }
+
+    let error = pin(&candidate.canonical_body["body"]["error"]["constant_hash"])?;
+    stdio_shape::require_unit_variants(
+        &package,
+        error,
+        &[
+            "PermissionDenied",
+            "Interrupted",
+            "StorageFull",
+            "Unsupported",
+            "Other",
+        ],
+    )?;
+    let catalog = Server::native_catalog(owner)?;
+    let cleanup = catalog
+        .get("stdlib.File.dispose")
+        .ok_or_else(|| validation("missing selected File cleanup"))?
+        .select(native::LINUX_X86_64, &package.tables["functions"])?
+        .1;
+    let cleanup_row = &package.tables["functions"][cleanup];
+    let cleanup_body =
+        FileRelease::from_body(&cleanup_row["canonical_body"]).map_err(validation)?;
+    let (replay, release) =
+        stdio_shape::replay_staged(server, owner, &package, cleanup, cleanup_row)?
+            .ok_or_else(|| validation("missing verified File cleanup"))?;
+    stdio_shape::check_staged_obligation(&package, cleanup, &replay)?;
+    let release = release.ok_or_else(|| validation("missing selected File cleanup layout"))?;
+
+    let (_, provider) = server
+        .active_unified("syscalls")?
+        .ok_or_else(|| validation("missing current close publication"))?;
+    let publication_inputs = provider.publication_inputs()?;
+    if import.version.as_deref() != publication_inputs["version_hash"].as_str() {
+        return Err(validation(
+            "owned close requires its pinned syscall publication",
+        ));
+    }
+    let provider_package = server.combined_package(provider)?;
+    let close = release.close.callee_impl_hash.as_str();
+    let raw = release.raw.callee_impl_hash.as_str();
+    let reachable = BTreeSet::from([close, raw]);
+    let calls = BTreeMap::from([(close, vec![raw])]);
+    let boundaries =
+        primitive_contracts::resolve(&provider_package, &reachable, &calls, native::LINUX_X86_64)?;
+    let records = server.review_scoped_transfers(
+        provider,
+        &provider_package,
+        &reachable,
+        &boundaries.rows,
+    )?;
+    let replayed = records
+        .get(close)
+        .ok_or_else(|| validation("missing replayed owned close provider"))?;
+
+    let mut linked = server.validate(owner)?;
+    let output = server.native_output(owner, &mut linked, native::LINUX_X86_64)?;
+    let file = syn::parse_file(&output.source).map_err(validation)?;
+    let item = emit(&candidate, close)?;
+    let evidence = Evidence {
+        manifest: &owner.manifest,
+        file: &file,
+        layout: &release.layout,
+        selection: &replay["selected_cleanup"],
+        cleanup,
+        cleanup_body: &cleanup_body,
+        resolved_close: &release.close,
+        resolved_raw: &release.raw,
+        provider: &replay["provider"],
+        replayed,
+        publication_inputs: &publication_inputs,
+    };
+    evidence.check(&candidate, &item)
+}
+
+/// Generate the owned close comparison inside the selected File's Rust record module.
+pub(crate) fn emit(candidate: &SemanticFunction, provider: &str) -> Result<ItemFn> {
+    candidate.validate().map_err(validation)?;
+    let body = &candidate.canonical_body["body"];
+    if body["kind"] != "file_close" {
+        return Err(validation("expected an explicit File close candidate"));
+    }
+    let provider = native::source_symbol(provider);
+    let record = format_ident!("Record_{}", pin(&body["receiver"]["record_impl_hash"])?);
+    let error = format_ident!("Constant_{}", pin(&body["error"]["constant_hash"])?);
+    let arms: Vec<llmlang_spg::canonical_ast::file_transfer::ErrnoArm> =
+        serde_json::from_value(body["errno"].clone())?;
+    let arms = arms.iter().map(|arm| {
+        let codes = arm.values.iter().map(|value| {
+            syn::LitInt::new(
+                &format!("{}i64", value.unsigned_abs()),
+                proc_macro2::Span::call_site(),
+            )
+        });
+        let variant = format_ident!("{}", arm.variant);
+        quote::quote!(#(-#codes)|* => #error::#variant,)
+    });
+    Ok(parse_quote! {
+        fn checked_owned_close(mut file: #record) -> Result<Result<(), #error>, LlmlangError> {
+            let mut status = 0i64;
+            file.__llmlang_resource_release_checked(|fd| {
+                status = #provider(fd as u32)?;
+                Ok(status)
+            })?;
+            if status < 0i64 {
+                return Ok(Err(match status { #(#arms)* _ => #error::Other, }));
+            }
+            Ok(Ok(()))
+        }
+    })
+}
 
 /// Exact source-independent inputs from cold File cleanup and provider replay.
 pub(crate) struct Evidence<'a> {

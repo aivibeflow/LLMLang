@@ -4580,9 +4580,14 @@ recorded Linux close premise. Changes to the retained publication, the
 selected File layout, the replayed provider evidence or the emitted
 caller are refused.
 
-The obligation is exercised through the private probe. Normal workspace
-authoring, publication and cold execution of a published owned-close
-function remain open.
+The ordinary `apply_change_set` route can now evaluate this obligation
+for a proposed named close. It checks the retained syscall import,
+replays the selected File cleanup, and compares the proposed call with
+the provider and helper emitted from the current workspace. A successful
+check returns conditional evidence and leaves the workspace revision
+and functions unchanged. A changed descriptor expression is refused.
+The private native probe uses the same emitter. Staging, publication and
+cold execution of a published owned-close function remain open.
 
 #### Unified Linux builtin result restamp (123, 124, 126, 127)
 

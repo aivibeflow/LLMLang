@@ -7,6 +7,11 @@ use crate::{
 };
 use serde_json::Value;
 
+/// Identify the exact owned close signature eligible for a verification preview.
+pub fn file_close_signature(signature: &FunctionSignature) -> bool {
+    file_close::prototype(&signature.typed).is_some()
+}
+
 impl NamedFunctionText {
     /// Project the owned close body using its retained Linux interface.
     pub fn from_file_close(

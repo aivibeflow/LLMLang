@@ -30,6 +30,7 @@ mod file_write_all;
 mod stdio_entry;
 mod file_release;
 mod file_close;
+pub use file_close::file_close_signature;
 mod owned;
 mod range;
 mod context;

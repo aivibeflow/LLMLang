@@ -2,19 +2,19 @@
 
 use crate::{
     native::{self, LINUX_X86_64},
-    native_resource::affine::owned_close::Evidence,
+    native_resource::affine::owned_close::{emit, Evidence},
     obligations::ResolvedCall,
-    validation, Result,
+    validation, Result, Server,
 };
 use llmlang_spg::{
     canonical_ast::{file_release::FileRelease, PackageCall},
     named_function_text::NamedFunctionText,
     semantic_identity::SemanticFunction,
     structure_layout::ExactLayout,
-    Package,
+    FunctionSignature, Manifest, Package,
 };
 use quote::{format_ident, ToTokens};
-use serde_json::Value;
+use serde_json::{json, Value};
 use syn::{parse_quote, visit_mut::VisitMut, File, Ident, Item, ItemFn};
 
 /// Inputs already verified during cold replay of the selected File cleanup.
@@ -35,6 +35,119 @@ const ARCHIVED_CLOSE: &str = "8508c0c6631f9b02a4a33a85454599b44b3a0a0ba69659b1b9
 const OLD_FILE: &str = "b696c03cf5606543546a390abcc5e9ae1c8aff95d2b5482c293ae75ba6c437ae";
 const OLD_ERROR: &str = "1388b92c579697fab97647513904002f7b4e2e13f70940381f8bf22e67f228c7";
 
+struct ArchivedClose {
+    manifest: Manifest,
+    signature: FunctionSignature,
+    source: String,
+    contract: String,
+}
+
+/// Read the shipped explicit close and substitute only the selected nominal type identities.
+fn archived_close(record: &str, error: &str) -> Result<ArchivedClose> {
+    let historical = llmlang_spg::load(
+        &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages/stdlib"),
+        crate::VERSIONS,
+        llmlang_spg::LoadOptions::default(),
+    )
+    .map_err(validation)?;
+    let row = &historical.tables["functions"][ARCHIVED_CLOSE];
+    let signature = historical.function_signature(row).map_err(validation)?;
+    let signature = llmlang_spg::function_signature_text(&signature.typed)
+        .map_err(validation)?
+        .replace(OLD_FILE, record)
+        .replace(OLD_ERROR, error);
+    let signature = llmlang_spg::parse_function_signature(&historical.manifest, &signature)
+        .map_err(validation)?;
+    let source = row["canonical_body"]
+        .as_str()
+        .ok_or_else(|| validation("missing archived explicit close source"))?
+        .replace(OLD_FILE, record)
+        .replace(
+            &format!("Constant_{OLD_ERROR}"),
+            &format!("Constant_{error}"),
+        );
+    let contract = row["provided_contract_hash"]
+        .as_str()
+        .ok_or_else(|| validation("missing archived explicit close contract"))?
+        .to_owned();
+    Ok(ArchivedClose {
+        manifest: historical.manifest,
+        signature,
+        source,
+        contract,
+    })
+}
+
+/// Exercise the ordinary authoring diagnostic with the cold published File and syscall providers.
+pub(super) fn check_mcp(server: &mut Server, record: &str, error: &str) -> Result<()> {
+    let archived = archived_close(record, error)?;
+    let signature =
+        llmlang_spg::function_signature_text(&archived.signature.typed).map_err(validation)?;
+    let opened = server.call("open_workspace", json!({"package_name": "stdlib"}))?;
+    let workspace = opened["workspace_id"]
+        .as_str()
+        .expect("close preview workspace");
+    let revision = opened["revision"].as_u64().expect("close preview revision");
+    let functions = server.workspace(workspace)?.program.tables["functions"].clone();
+    let request = |key: &str, source: &str| {
+        json!({
+            "workspace_id": workspace, "expected_revision": revision, "idempotency_key": key,
+            "operations": [{"op": "put_function", "id": "explicit_close", "signature": signature,
+                "canonical_body": source, "provided_contract": archived.contract, "arch": "x86_64", "os": "linux"}],
+        })
+    };
+    let mut previous = None;
+    for key in ["owned-close-preview", "owned-close-preview-repeat"] {
+        let refused = server
+            .call("apply_change_set", request(key, &archived.source))
+            .expect_err("owned close preview must not stage executable code");
+        assert_eq!(
+            refused.message, "explicit File close requires executable admission",
+            "{refused}"
+        );
+        let report = &refused
+            .verification
+            .expect("conditional owned close preview")["file_close"];
+        assert_eq!(report["status"], "REQUIRES_EXECUTABLE_ADMISSION");
+        let evidence = &report["evidence"];
+        assert_eq!(evidence["status"], "CHECKED_CONDITIONAL");
+        assert_eq!(
+            evidence["row"]["caller_impl_hash"],
+            report["candidate"]["impl_hash"]
+        );
+        assert_eq!(evidence["query"]["file"]["record"], record);
+        assert_eq!(
+            evidence["query"]["close"]["binding"]["interface"]["name"],
+            "syscalls.close"
+        );
+        assert_eq!(
+            evidence["query"]["paths"]
+                .as_array()
+                .expect("ownership paths")
+                .len(),
+            7
+        );
+        if let Some(prior) = &previous {
+            assert_eq!(evidence, prior);
+        }
+        previous = Some(evidence.clone());
+    }
+    let altered = archived.source.replace("close (fd)", "close (0u32)");
+    assert_ne!(altered, archived.source);
+    let refused = server
+        .call(
+            "apply_change_set",
+            request("owned-close-bad-operand", &altered),
+        )
+        .expect_err("changed close operand must fail before evidence is issued");
+    assert!(refused.message.contains("changed the release"), "{refused}");
+    assert!(refused.verification.is_none());
+    let current = server.workspace(workspace)?;
+    assert_eq!(current.revision, revision);
+    assert_eq!(current.program.tables["functions"], functions);
+    Ok(())
+}
+
 /// Build the private candidate and its runtime controls in the restored File's own module.
 pub(super) fn items(
     file: &File,
@@ -43,51 +156,32 @@ pub(super) fn items(
     fcntl: &Ident,
     inputs: Inputs<'_>,
 ) -> Result<Vec<Item>> {
-    let historical = llmlang_spg::load(
-        &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages/stdlib"),
-        crate::VERSIONS,
-        llmlang_spg::LoadOptions::default(),
-    )
-    .map_err(validation)?;
-    let row = &historical.tables["functions"][ARCHIVED_CLOSE];
-    let repin = |text: &str| {
-        text.replace(OLD_FILE, record_pin)
-            .replace(&format!("Constant_{OLD_ERROR}"), &error.to_string())
-    };
-    let old_signature = historical.function_signature(row).map_err(validation)?;
     let error_symbol = error.to_string();
     let error_pin = error_symbol
         .strip_prefix("Constant_")
         .ok_or_else(|| validation("missing owned close error pin"))?;
-    let signature = llmlang_spg::function_signature_text(&old_signature.typed)
-        .map_err(validation)?
-        .replace(OLD_FILE, record_pin)
-        .replace(OLD_ERROR, error_pin);
-    let signature = llmlang_spg::parse_function_signature(&historical.manifest, &signature)
-        .map_err(validation)?;
-    let source = row["canonical_body"]
-        .as_str()
-        .ok_or_else(|| validation("missing historical owned close source"))?;
+    let archived = archived_close(record_pin, error_pin)?;
     let (named, body) =
-        NamedFunctionText::from_file_close(&repin(source), &signature, inputs.reference)
+        NamedFunctionText::from_file_close(&archived.source, &archived.signature, inputs.reference)
             .map_err(validation)?;
-    let signature = Package::empty(historical.manifest.clone())
-        .stage_function_signature(&signature.typed)
+    let signature = Package::empty(archived.manifest.clone())
+        .stage_function_signature(&archived.signature.typed)
         .map_err(validation)?;
-    let contract = row["provided_contract_hash"]
-        .as_str()
-        .ok_or_else(|| validation("missing historical owned close contract"))?;
-    let mut candidate =
-        SemanticFunction::new(&signature, body, contract, LINUX_X86_64.0, LINUX_X86_64.1)
-            .map_err(validation)?;
+    let mut candidate = SemanticFunction::new(
+        &signature,
+        body,
+        &archived.contract,
+        LINUX_X86_64.0,
+        LINUX_X86_64.1,
+    )
+    .map_err(validation)?;
     candidate.named_text = Some(named);
     candidate.validate().map_err(validation)?;
 
     let provider = native::source_symbol(&inputs.selected.callee_impl_hash);
-    let record = format_ident!("Record_{record_pin}");
-    let item = emit(&candidate, &provider, &record, error)?;
+    let item = emit(&candidate, &inputs.selected.callee_impl_hash)?;
     let evidence = Evidence {
-        manifest: &historical.manifest,
+        manifest: &archived.manifest,
         file,
         layout: inputs.layout,
         selection: inputs.selection,
@@ -157,41 +251,6 @@ pub(super) fn items(
         Item::Fn(scripted),
         runtime_probe(&provider, fcntl, error),
     ])
-}
-
-/// Generate private Rust from the checked semantic body using the live File release helper.
-fn emit(
-    candidate: &SemanticFunction,
-    provider: &Ident,
-    record: &Ident,
-    error: &Ident,
-) -> Result<ItemFn> {
-    let body = &candidate.canonical_body["body"];
-    let arms: Vec<llmlang_spg::canonical_ast::file_transfer::ErrnoArm> =
-        serde_json::from_value(body["errno"].clone())?;
-    let arms = arms.iter().map(|arm| {
-        let codes = arm.values.iter().map(|value| {
-            syn::LitInt::new(
-                &format!("{}i64", value.unsigned_abs()),
-                proc_macro2::Span::call_site(),
-            )
-        });
-        let variant = format_ident!("{}", arm.variant);
-        quote::quote!(#(-#codes)|* => #error::#variant,)
-    });
-    Ok(parse_quote! {
-        fn checked_owned_close(mut file: #record) -> Result<Result<(), #error>, LlmlangError> {
-            let mut status = 0i64;
-            file.__llmlang_resource_release_checked(|fd| {
-                status = #provider(fd as u32)?;
-                Ok(status)
-            })?;
-            if status < 0i64 {
-                return Ok(Err(match status { #(#arms)* _ => #error::Other, }));
-            }
-            Ok(Ok(()))
-        }
-    })
 }
 
 struct SubstituteClose<'a>(&'a Ident);
