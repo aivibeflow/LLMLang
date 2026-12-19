@@ -4583,9 +4583,14 @@ caller are refused.
 The ordinary `apply_change_set` route can now evaluate this obligation
 for a proposed named close. It checks the retained syscall import,
 replays the selected File cleanup, and compares the proposed call with
-the provider and helper emitted from the current workspace. A successful
-check returns conditional evidence and leaves the workspace revision
-and functions unchanged. A changed descriptor expression is refused.
+the provider and helper emitted from the current workspace. The
+obligation reference projection and the target closure walk independently
+recover the proposal's call. The resolved implementation, retained
+contract and target binding must agree with the selected cleanup. A
+successful check returns conditional evidence and leaves the workspace
+revision and functions unchanged. The controls refuse a changed
+descriptor expression and a rehashed interface with a substituted
+required contract.
 The private native probe uses the same emitter. Staging, publication and
 cold execution of a published owned-close function remain open.
 

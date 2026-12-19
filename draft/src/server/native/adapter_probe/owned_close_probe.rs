@@ -2,7 +2,7 @@
 
 use crate::{
     native::{self, LINUX_X86_64},
-    native_resource::affine::owned_close::{emit, Evidence},
+    native_resource::affine::owned_close::{emit, with_selection, Evidence},
     obligations::ResolvedCall,
     validation, Result, Server,
 };
@@ -103,7 +103,7 @@ pub(super) fn check_mcp(server: &mut Server, record: &str, error: &str) -> Resul
             .expect_err("owned close preview must not stage executable code");
         assert_eq!(
             refused.message, "explicit File close requires executable admission",
-            "{refused}"
+            "{refused:?}"
         );
         let report = &refused
             .verification
@@ -129,6 +129,48 @@ pub(super) fn check_mcp(server: &mut Server, record: &str, error: &str) -> Resul
         );
         if let Some(prior) = &previous {
             assert_eq!(evidence, prior);
+        } else {
+            let candidate: SemanticFunction = serde_json::from_value(report["candidate"].clone())?;
+            let mut reference: PackageCall = serde_json::from_value(
+                candidate.canonical_body["body"]["close"]["reference"].clone(),
+            )?;
+            reference.required_contract_hash = "ab".repeat(32);
+            reference.required_interface_hash = llmlang_spg::semantic_identity::interface_hash(
+                &reference.qualified_interface,
+                &reference.required_contract_hash,
+                &reference.function_signature_hash,
+            )
+            .map_err(validation)?;
+            let (named, body) = NamedFunctionText::from_file_close(
+                &archived.source,
+                &archived.signature,
+                reference,
+            )
+            .map_err(validation)?;
+            let mut rebound = SemanticFunction::new(
+                &candidate.function_signature_hash,
+                body,
+                &candidate.provided_contract_hash,
+                LINUX_X86_64.0,
+                LINUX_X86_64.1,
+            )
+            .map_err(validation)?;
+            rebound.named_text = Some(named);
+            let proposal =
+                crate::invalid("owned close comparison").with_verification(json!({"file_close": {
+                    "candidate": rebound, "retained_import": report["retained_import"],
+                }}));
+            let owner = &server.workspace(workspace)?.program;
+            let refused = with_selection(server, owner, proposal)
+                .verification
+                .expect("rejected close preview");
+            let report = &refused["file_close"];
+            assert_eq!(report["status"], "REJECTED");
+            assert_eq!(
+                report["reason"]["message"],
+                "owned close and File cleanup select different close bindings"
+            );
+            assert!(report.get("evidence").is_none());
         }
         previous = Some(evidence.clone());
     }

@@ -344,6 +344,11 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
     {
         return Ok(json!({"package_call": close}));
     }
+    if let Some(close) = llmlang_spg::canonical_ast::owned_file_close_requirement(&row["canonical_body"])
+        .map_err(validation)?
+    {
+        return Ok(json!({"package_call": close}));
+    }
     if super::native::dependent_tail::is_body(&row["canonical_body"]) {
         if let Some(reference) = super::dependent_syscall::scoped_requirement(&row["canonical_body"])? {
             return Ok(json!({"package_call": reference}));

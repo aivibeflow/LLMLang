@@ -5,10 +5,11 @@ use crate::{
     changes, hash, native,
     native_resource::stdio_shape,
     obligations::{self, ResolvedCall},
-    primitive_contracts, syscall_contracts, validation, Program, Result, Server, ServerError,
+    primitive_contracts, publication, syscall_contracts, validation, Program, Result, Server,
+    ServerError,
 };
 use llmlang_spg::{
-    canonical_ast::{file_release::FileRelease, PackageCall},
+    canonical_ast::{file_release::FileRelease, owned_file_close_requirement, PackageCall},
     semantic_identity::SemanticFunction,
     structure_layout::ExactLayout,
     unified_imports::{self, ImportType},
@@ -88,9 +89,51 @@ fn verify_proposal(server: &Server, owner: &Program, report: &Value) -> Result<V
     stdio_shape::check_staged_obligation(&package, cleanup, &replay)?;
     let release = release.ok_or_else(|| validation("missing selected File cleanup layout"))?;
 
+    let reference = owned_file_close_requirement(&candidate.canonical_body)
+        .map_err(validation)?
+        .ok_or_else(|| validation("missing owned close package requirement"))?;
+    let proposed = stdio_shape::close_candidate(owner, &candidate, &reference, import.clone())?;
+    let (direct, requirements) = obligations::from_ir(&proposed.package())?;
+    if !direct.is_empty()
+        || requirements
+            != BTreeMap::from([(
+                candidate.impl_hash.clone(),
+                BTreeSet::from([reference.clone()]),
+            )])
+    {
+        return Err(validation(
+            "owned close must carry exactly one package call",
+        ));
+    }
+    let mut members = publication::verification_members(
+        server,
+        &proposed,
+        native::LINUX_X86_64,
+        &BTreeSet::from([candidate.impl_hash.as_str()]),
+    )?;
+    let key = (candidate.impl_hash.clone(), reference.clone());
+    let resolved = ResolvedCall {
+        callee_impl_hash: members
+            .links
+            .remove(&key)
+            .ok_or_else(|| validation("missing linked owned close"))?,
+        required_contract_hash: reference.required_contract_hash,
+        binding: Some(
+            members
+                .dependent_bindings
+                .remove(&key)
+                .ok_or_else(|| validation("missing exact owned close binding"))?,
+        ),
+    };
+    if resolved != release.close {
+        return Err(validation(
+            "owned close and File cleanup select different close bindings",
+        ));
+    }
     let (_, provider) = server
-        .active_unified("syscalls")?
-        .ok_or_else(|| validation("missing current close publication"))?;
+        .active_unified(&reference.package_slot)?
+        .filter(|(id, _)| members.providers.contains(*id))
+        .ok_or_else(|| validation("missing reached owned close publication"))?;
     let publication_inputs = provider.publication_inputs()?;
     if import.version.as_deref() != publication_inputs["version_hash"].as_str() {
         return Err(validation(
@@ -98,7 +141,7 @@ fn verify_proposal(server: &Server, owner: &Program, report: &Value) -> Result<V
         ));
     }
     let provider_package = server.combined_package(provider)?;
-    let close = release.close.callee_impl_hash.as_str();
+    let close = resolved.callee_impl_hash.as_str();
     let raw = release.raw.callee_impl_hash.as_str();
     let reachable = BTreeSet::from([close, raw]);
     let calls = BTreeMap::from([(close, vec![raw])]);
@@ -125,7 +168,7 @@ fn verify_proposal(server: &Server, owner: &Program, report: &Value) -> Result<V
         selection: &replay["selected_cleanup"],
         cleanup,
         cleanup_body: &cleanup_body,
-        resolved_close: &release.close,
+        resolved_close: &resolved,
         resolved_raw: &release.raw,
         provider: &replay["provider"],
         replayed,

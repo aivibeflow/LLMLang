@@ -15,6 +15,7 @@ pub mod utf8_transfer;
 pub mod syscall_adapter;
 pub mod file_acquisition;
 pub(crate) mod file_close;
+pub use file_close::close_requirement as owned_file_close_requirement;
 pub mod file_transfer;
 pub mod file_write_all;
 pub mod stdio_entry;

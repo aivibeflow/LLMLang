@@ -84,6 +84,17 @@ pub(super) fn canonical_body(ast: &Value) -> Result<Value> {
     Ok(canonical)
 }
 
+/// Extract the exact package requirement after checking the whole owned close node.
+pub fn close_requirement(ast: &Value) -> Result<Option<PackageCall>> {
+    if ast["body"]["kind"] != "file_close" {
+        return Ok(None);
+    }
+    let canonical = canonical_body(ast)?;
+    Ok(Some(serde_json::from_value(
+        canonical["body"]["close"]["reference"].clone(),
+    )?))
+}
+
 /// Check the complete named release, consume-before-return shape and exact error arms.
 pub(crate) fn project_source(
     signature: &Value,

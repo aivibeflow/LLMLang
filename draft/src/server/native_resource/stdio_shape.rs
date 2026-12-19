@@ -491,7 +491,7 @@ fn close_selection(server: &Server, caller: &Program, request: &Value) -> Result
     {
         return Err(validation("File release candidate differs from its checked ownership or retained close requirement"));
     }
-    let proposed = cleanup_candidate(caller, &candidate, &reference, import)?;
+    let proposed = close_candidate(caller, &candidate, &reference, import)?;
     let (direct, requirements) = obligations::from_ir(&proposed.package())?;
     if !direct.is_empty() || requirements != BTreeMap::from([(
         candidate.impl_hash.clone(), BTreeSet::from([reference.clone()]),
@@ -554,8 +554,8 @@ fn close_selection(server: &Server, caller: &Program, request: &Value) -> Result
     }), release, raw))
 }
 
-/// Build the isolated verification root for a refused change set using its proposed import.
-fn cleanup_candidate(caller: &Program, candidate: &SemanticFunction, reference: &PackageCall, import: Import) -> Result<Program> {
+/// Build an isolated close verification root using the proposal's exact import.
+pub(super) fn close_candidate(caller: &Program, candidate: &SemanticFunction, reference: &PackageCall, import: Import) -> Result<Program> {
     if import.library != reference.package_slot || import.kind != ImportType::NativePackage || import.version.is_none() {
         return Err(validation("File cleanup requires its exact retained native import"));
     }

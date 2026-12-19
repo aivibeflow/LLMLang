@@ -619,7 +619,7 @@ fn visit_implementation<'a>(
         if provider.unified {
             let key = (impl_hash.to_owned(), reference.clone());
             if super::native::dependent_tail::is_body(&function["canonical_body"])
-                || matches!(function["canonical_body"]["body"]["kind"].as_str(), Some("file_release" | "file_acquisition" | "file_read" | "file_write" | "stdio_entry"))
+                || matches!(function["canonical_body"]["body"]["kind"].as_str(), Some("file_release" | "file_close" | "file_acquisition" | "file_read" | "file_write" | "stdio_entry"))
             {
                 let binding = selected.resolved_dependent_binding(target, &provider.publication_inputs()?)?;
                 if members.dependent_bindings.insert(key.clone(), binding.clone())
@@ -656,11 +656,13 @@ fn visit_implementation<'a>(
 
 /// Follow the exact stdlib File pin through the reached owner's declarations.
 /// Its associated binding resolves close through that same owner's imports.
+/// An isolated verification root carries no associated bindings.
 fn reached_file_cleanup(
     owner: &Program, row: &Value, target: (&str, &str),
 ) -> Result<Option<(String, String)>> {
     if !owner.unified || owner.name != "stdlib" || target != super::native::LINUX_X86_64
         || row["canonical_body"]["body"]["kind"] == "file_release"
+        || owner.tables["bindings"].is_empty()
     {
         return Ok(None);
     }
