@@ -18,7 +18,7 @@ The register is textual because its primary purpose is to locate evidence by wor
 
 ## Current compatibility evidence
 
-The [plan reconciliation](research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md#continuation-evidence-and-external-prerequisites) inventories 103 checklist entries. With the initial VCG-01 through VCG-03 profiles checked, 70 items are checked and 33 are open. The [architecture recommendations](research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md) cover all 29 numbered LL questions while leaving them open for separate project decisions.
+The [plan reconciliation](research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md#continuation-evidence-and-external-prerequisites) inventories 103 checklist entries. With the initial VCG-01 through VCG-03 and VCG-05 profiles checked, 71 items are checked and 32 are open. The [architecture recommendations](research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md) cover all 29 numbered LL questions while leaving them open for separate project decisions.
 
 
 The [feature audit](research/research-management/planning-and-synthesis/FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md) assesses the pinned 144-feature registry, 18 material pairs and 26 higher-order interactions. The [parsed profile comparison](research/research-management/planning-and-synthesis/PARSED-PROFILE-PUBLICATION-COMPARISON.md) checks the shared source corpus through 24,576 exact local publication cases. Each conclusion has a stated compatibility scope and outline of unresolved evidence.
@@ -568,6 +568,7 @@ The [balanced recursion pilot](research/formal-verification/RT-34/RT-34-MERGE-RE
 - The [state and native route inventory](research/formal-verification/RT-33/RT-33-NATIVE-VCG-ROUTE-INVENTORY.md) completes the initial VCG-01 baseline with seven production test suites and exact observed publication and refusal boundaries.
 - The [versioned subject admission replay](research/formal-verification/RT-33/RT-33-VIR-SUBJECT-BINDING.md) completes the initial scalar VCG-02 profile with fresh Toolchain readback and 19 authority, version and typed-projection refusal controls.
 - The [source attribution audit](research/formal-verification/RT-33/RT-33-VCG-SOURCE-ATTRIBUTION.md) completes the initial local VCG-03 profile by binding the checked emitter's eight stored-subject paths to exact source roles and byte intervals.
+- The [independent scalar SMT wire audit](research/formal-verification/RT-33/RT-33-VCG-SMT-WIRE-AUDIT.md) completes the initial VCG-05 adapter profile by reconstructing exact command sequences and evaluating their parsed assertions over all archived SAT projections.
 
 ### 2.8 Self-hosted SAT/SMT solver and certified proof checking
 

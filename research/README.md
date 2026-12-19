@@ -101,6 +101,8 @@ Start with [Research State 2026-11-19](research-management/RESEARCH-STATE-2026-1
 
 [ADR-082](../draft/adr/082-native-verification-ir-and-vcg.md) sets the target architecture; [RT-33 native VCG protocol](formal-verification/RT-33/NATIVE-VCG-RESEARCH.md) and [PLAN §2.7](../PLAN.md#27-native-verification-ir-and-certified-vcg) track open work. Existing Boogie/Why3 results remain scoped comparative evidence.
 
+The [independent scalar wire audit](formal-verification/RT-33/RT-33-VCG-SMT-WIRE-AUDIT.md) checks exact question and domain binding at the Z3 and cvc5 transport boundary.
+
 ## Self-hosted SAT/SMT and certified proof checking
 
 [ADR-083](../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) adds a strategic native solver and independently certified checker. [Research protocol](formal-verification/RT-33/SELF-HOSTED-SMT-RESEARCH.md) and [plan-smt.md](../plan-smt.md) track the open work.
