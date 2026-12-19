@@ -2,7 +2,7 @@
 
 use crate::{
     native::{self, LINUX_X86_64},
-    native_resource::affine::owned_close::{assemble, emit, with_selection, Evidence},
+    native_resource::affine::owned_close::{assemble, derive, emit, Evidence},
     obligations::ResolvedCall,
     validation, Result, Server,
 };
@@ -13,7 +13,7 @@ use llmlang_spg::{
     structure_layout::ExactLayout,
     FunctionSignature, Manifest, Package,
 };
-use quote::{format_ident, ToTokens};
+use quote::{format_ident, quote, ToTokens};
 use serde_json::{json, Value};
 use syn::{parse_quote, visit_mut::VisitMut, File, Ident, Item, ItemFn};
 
@@ -78,102 +78,42 @@ fn archived_close(record: &str, error: &str) -> Result<ArchivedClose> {
     })
 }
 
-/// Exercise the ordinary authoring diagnostic with the cold published File and syscall providers.
-pub(super) fn check_mcp(server: &mut Server, record: &str, error: &str) -> Result<()> {
+/// Publish the exact owned close, restore it in a cold catalog and call the built Linux symbol.
+pub(super) fn check_mcp(
+    server: &mut Server,
+    record: &str,
+    error: &str,
+    dependencies: [&std::path::Path; 2],
+) -> Result<()> {
+    use std::{
+        fs,
+        os::fd::OwnedFd,
+        os::unix::net::UnixStream,
+        process::{Command, Stdio},
+    };
+
     let archived = archived_close(record, error)?;
     let signature =
         llmlang_spg::function_signature_text(&archived.signature.typed).map_err(validation)?;
     let opened = server.call("open_workspace", json!({"package_name": "stdlib"}))?;
     let workspace = opened["workspace_id"]
         .as_str()
-        .expect("close preview workspace");
-    let revision = opened["revision"].as_u64().expect("close preview revision");
-    let functions = server.workspace(workspace)?.program.tables["functions"].clone();
+        .expect("owned close workspace");
+    let revision = opened["revision"].as_u64().expect("owned close revision");
     let request = |key: &str, source: &str| {
         json!({
             "workspace_id": workspace, "expected_revision": revision, "idempotency_key": key,
-            "operations": [{"op": "put_function", "id": "explicit_close", "signature": signature,
-                "canonical_body": source, "provided_contract": archived.contract, "arch": "x86_64", "os": "linux"}],
+            "operations": [
+                {"op": "put_function", "id": "explicit_close", "signature": signature,
+                 "canonical_body": source, "provided_contract": archived.contract, "arch": "x86_64", "os": "linux"},
+                {"op": "put_interface", "id": "explicit_close_interface", "name": "stdlib.io.close",
+                 "signature": signature, "public_contract": archived.contract},
+                {"op": "bind", "interface": {"local": "explicit_close_interface"},
+                 "implementation": {"local": "explicit_close"}, "expected_implementation": null,
+                 "arch": "x86_64", "os": "linux"}
+            ],
         })
     };
-    let mut previous = None;
-    for key in ["owned-close-preview", "owned-close-preview-repeat"] {
-        let refused = server
-            .call("apply_change_set", request(key, &archived.source))
-            .expect_err("owned close preview must not stage executable code");
-        assert_eq!(
-            refused.message, "explicit File close requires executable admission",
-            "{refused:?}"
-        );
-        let report = &refused
-            .verification
-            .expect("conditional owned close preview")["file_close"];
-        assert_eq!(report["status"], "REQUIRES_EXECUTABLE_ADMISSION");
-        let evidence = &report["evidence"];
-        assert_eq!(evidence["status"], "CHECKED_CONDITIONAL");
-        assert_eq!(
-            evidence["row"]["caller_impl_hash"],
-            report["candidate"]["impl_hash"]
-        );
-        assert_eq!(evidence["query"]["file"]["record"], record);
-        assert_eq!(
-            evidence["query"]["close"]["binding"]["interface"]["name"],
-            "syscalls.close"
-        );
-        assert_eq!(
-            evidence["query"]["paths"]
-                .as_array()
-                .expect("ownership paths")
-                .len(),
-            7
-        );
-        if let Some(prior) = &previous {
-            assert_eq!(evidence, prior);
-        } else {
-            let candidate: SemanticFunction = serde_json::from_value(report["candidate"].clone())?;
-            let mut reference: PackageCall = serde_json::from_value(
-                candidate.canonical_body["body"]["close"]["reference"].clone(),
-            )?;
-            reference.required_contract_hash = "ab".repeat(32);
-            reference.required_interface_hash = llmlang_spg::semantic_identity::interface_hash(
-                &reference.qualified_interface,
-                &reference.required_contract_hash,
-                &reference.function_signature_hash,
-            )
-            .map_err(validation)?;
-            let (named, body) = NamedFunctionText::from_file_close(
-                &archived.source,
-                &archived.signature,
-                reference,
-            )
-            .map_err(validation)?;
-            let mut rebound = SemanticFunction::new(
-                &candidate.function_signature_hash,
-                body,
-                &candidate.provided_contract_hash,
-                LINUX_X86_64.0,
-                LINUX_X86_64.1,
-            )
-            .map_err(validation)?;
-            rebound.named_text = Some(named);
-            let proposal =
-                crate::invalid("owned close comparison").with_verification(json!({"file_close": {
-                    "candidate": rebound, "retained_import": report["retained_import"],
-                }}));
-            let owner = &server.workspace(workspace)?.program;
-            let refused = with_selection(server, owner, proposal)
-                .verification
-                .expect("rejected close preview");
-            let report = &refused["file_close"];
-            assert_eq!(report["status"], "REJECTED");
-            assert_eq!(
-                report["reason"]["message"],
-                "owned close and File cleanup select different close bindings"
-            );
-            assert!(report.get("evidence").is_none());
-        }
-        previous = Some(evidence.clone());
-    }
     let altered = archived.source.replace("close (fd)", "close (0u32)");
     assert_ne!(altered, archived.source);
     let refused = server
@@ -181,12 +121,183 @@ pub(super) fn check_mcp(server: &mut Server, record: &str, error: &str) -> Resul
             "apply_change_set",
             request("owned-close-bad-operand", &altered),
         )
-        .expect_err("changed close operand must fail before evidence is issued");
+        .expect_err("changed close operand must fail before staging");
     assert!(refused.message.contains("changed the release"), "{refused}");
-    assert!(refused.verification.is_none());
-    let current = server.workspace(workspace)?;
-    assert_eq!(current.revision, revision);
-    assert_eq!(current.program.tables["functions"], functions);
+    assert_eq!(server.workspace(workspace)?.revision, revision);
+
+    let staged = server.call("apply_change_set", request("owned-close", &archived.source))?;
+    let implementation = staged["identities"]["explicit_close"]
+        .as_str()
+        .expect("staged close");
+    let owner = &server.workspace(workspace)?.program;
+    let candidate =
+        SemanticFunction::from_row(implementation, &owner.tables["functions"][implementation])
+            .map_err(validation)?;
+    let mut reference: PackageCall =
+        serde_json::from_value(candidate.canonical_body["body"]["close"]["reference"].clone())?;
+    reference.required_contract_hash = "ab".repeat(32);
+    reference.required_interface_hash = llmlang_spg::semantic_identity::interface_hash(
+        &reference.qualified_interface,
+        &reference.required_contract_hash,
+        &reference.function_signature_hash,
+    )
+    .map_err(validation)?;
+    let (named, body) =
+        NamedFunctionText::from_file_close(&archived.source, &archived.signature, reference)
+            .map_err(validation)?;
+    let mut rebound = SemanticFunction::new(
+        &candidate.function_signature_hash,
+        body,
+        &candidate.provided_contract_hash,
+        LINUX_X86_64.0,
+        LINUX_X86_64.1,
+    )
+    .map_err(validation)?;
+    rebound.named_text = Some(named);
+    let refused = derive(server, owner, rebound)
+        .err()
+        .expect("changed close interface must fail replay");
+    assert_eq!(
+        refused.message,
+        "owned close and File cleanup select different close bindings"
+    );
+
+    let scope = json!({"workspace_id": workspace, "expected_revision": staged["revision"]});
+    let verified = server.call("verify_workspace", scope.clone())?;
+    assert_eq!(verified["report"]["ok"], true, "{verified}");
+    let report = &verified["report"]["report"];
+    assert_eq!(report["file_close_native_source"], "CHECKED_CONDITIONAL");
+    let evidence = &report["file_close"][implementation];
+    assert_eq!(evidence["row"]["caller_impl_hash"], implementation);
+    assert_eq!(evidence["query"]["file"]["record"], record);
+    assert_eq!(
+        evidence["query"]["close"]["binding"]["interface"]["name"],
+        "syscalls.close"
+    );
+    assert_eq!(
+        evidence["query"]["paths"]
+            .as_array()
+            .expect("ownership paths")
+            .len(),
+        7
+    );
+    let published = server.call("commit_workspace", scope)?;
+    let (_, active) = server
+        .active_unified("stdlib")?
+        .expect("published owned close");
+    let catalog = Server::native_catalog(active)?;
+    let stdin = catalog["stdlib.io.stdin"]
+        .select(LINUX_X86_64, &active.tables["functions"])?
+        .1;
+    let stdin = native::source_symbol(stdin);
+    let close = native::source_symbol(implementation);
+
+    let directory = crate::tests::private_state_directory();
+    let mut cold = Server::open_with_store(directory.path(), crate::StateStore::File)?;
+    let archive = json!({"path": published["package_path"]});
+    assert_eq!(
+        cold.call("import_package", archive.clone())
+            .unwrap_err()
+            .code,
+        "MissingDependency"
+    );
+    for dependency in dependencies {
+        cold.call("import_package", json!({"path": dependency}))?;
+    }
+    let mut stale = active.clone();
+    let rows = stale
+        .tables
+        .get_mut("verification_obligations")
+        .expect("owned close obligation table");
+    let key = evidence["obligation_hash"]
+        .as_str()
+        .expect("owned close obligation hash");
+    let mut row = rows.remove(key).expect("stored owned close obligation");
+    row.as_object_mut()
+        .expect("obligation row")
+        .remove("obligation_hash");
+    row["verification_context_hash"] = json!("ff".repeat(32));
+    let stale_key = crate::hash(&("llmlang-verification-obligation/v1", &row))?;
+    row["obligation_hash"] = json!(stale_key);
+    rows.insert(stale_key, row);
+    let substitute = directory.path().join("stale-owned-close");
+    llmlang_spg::save(
+        &substitute,
+        &stale.package(),
+        llmlang_spg::SaveOptions {
+            write_text_dump: false,
+        },
+    )
+    .map_err(validation)?;
+    crate::publication_storage::write_package_metadata(&substitute, &stale)?;
+    let refused = cold
+        .call("import_package", json!({"path": substitute}))
+        .unwrap_err();
+    assert!(
+        refused
+            .message
+            .contains("call obligations disagree with the resolved source"),
+        "{refused}"
+    );
+    assert!(cold.active_unified("stdlib")?.is_none());
+    let restored = cold.call("import_package", archive)?;
+    assert_eq!(restored["version_hash"], published["version_hash"]);
+
+    let source = directory.path().join("owned-close-consumer.rs");
+    let executable = directory.path().join("owned-close-consumer");
+    let library = directory.path().join("librestored_close.rlib");
+    fs::write(
+        &source,
+        quote! {
+            extern "C" { fn fcntl(fd: i32, command: i32, ...) -> i32; }
+            fn main() {
+                let file = restored_close::#stdin().unwrap().unwrap();
+                let fd = file.__llmlang_resource_get() as i32;
+                assert!(unsafe { fcntl(fd, 1) } >= 0);
+                restored_close::#close(file).unwrap().unwrap();
+                assert_eq!(unsafe { fcntl(fd, 1) }, -1);
+                assert_eq!(std::io::Error::last_os_error().raw_os_error(), Some(9));
+                assert!(unsafe { fcntl(0, 1) } >= 0);
+            }
+        }
+        .to_string(),
+    )?;
+    let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
+    for optimize in [false, true] {
+        let built = cold.call("build_package", json!({
+            "package_name": "stdlib", "target": "linux-x86_64", "optimize": optimize,
+            "expected_version_hash": published["version_hash"],
+            "expected_imports": {"syscalls:native_package": evidence["query"]["close_inputs"]["version_hash"]},
+        }))?;
+        fs::copy(
+            built["artifact"]
+                .as_str()
+                .expect("restored owned-close library"),
+            &library,
+        )?;
+        native::run_build_tool(
+            Command::new(&rustc)
+                .args([
+                    "--edition=2021",
+                    "--target",
+                    "x86_64-unknown-linux-gnu",
+                    "--extern",
+                ])
+                .arg(format!("restored_close={}", library.display()))
+                .arg(&source)
+                .arg("-o")
+                .arg(&executable),
+        )?;
+        let (input, _peer) = UnixStream::pair()?;
+        let run = Command::new(&executable)
+            .stdin(Stdio::from(OwnedFd::from(input)))
+            .output()?;
+        assert!(
+            run.status.success(),
+            "owned close consumer: {}",
+            String::from_utf8_lossy(&run.stderr)
+        );
+    }
     Ok(())
 }
 
@@ -239,20 +350,20 @@ pub(super) fn items(
         replayed: inputs.replayed,
         publication_inputs: inputs.publication_inputs,
     };
-    let checked = evidence.check_assembled(&candidate)?;
+    let checked = evidence.check_assembled(&candidate, false)?;
     assert_eq!(checked["status"], "CHECKED_CONDITIONAL");
     assert_eq!(checked["row"]["caller_impl_hash"], candidate.impl_hash);
     assert_ne!(
         checked["row"]["obligation_hash"],
         inputs.provider["call_compatibility"]["obligation_hash"]
     );
-    assert_eq!(checked, evidence.check_assembled(&candidate)?);
+    assert_eq!(checked, evidence.check_assembled(&candidate, false)?);
     assert_eq!(
         Evidence {
             file: &misplaced,
             ..evidence
         }
-        .check_assembled(&candidate)
+        .check_assembled(&candidate, false)
         .unwrap_err()
         .message,
         "owned close has no unique assembled File owner"
@@ -264,7 +375,7 @@ pub(super) fn items(
             file: &duplicate,
             ..evidence
         }
-        .check_assembled(&candidate)
+        .check_assembled(&candidate, false)
         .unwrap_err()
         .message,
         "owned close has no unique assembled File owner"
@@ -275,7 +386,7 @@ pub(super) fn items(
         publication_inputs: &stale,
         ..evidence
     }
-    .check_assembled(&candidate)
+    .check_assembled(&candidate, false)
     .is_err());
     let mut stale_layout = inputs.selection.clone();
     stale_layout["type_hash"] = serde_json::json!("ff".repeat(32));
@@ -283,7 +394,7 @@ pub(super) fn items(
         selection: &stale_layout,
         ..evidence
     }
-    .check_assembled(&candidate)
+    .check_assembled(&candidate, false)
     .is_err());
     let mut stale_provider = inputs.provider.clone();
     stale_provider["provider_evidence"]["query_hash"] = serde_json::json!("ff".repeat(32));
@@ -291,7 +402,7 @@ pub(super) fn items(
         provider: &stale_provider,
         ..evidence
     }
-    .check_assembled(&candidate)
+    .check_assembled(&candidate, false)
     .is_err());
     let source = item.to_token_stream().to_string();
     for (before, after) in [
@@ -315,7 +426,7 @@ pub(super) fn items(
                 file: &mutated,
                 ..evidence
             }
-            .check_assembled(&candidate)
+            .check_assembled(&candidate, false)
             .is_err(),
             "{before}"
         );

@@ -1612,22 +1612,14 @@ fn put_unified_function(
             return Err(invalid("explicit File close requires Linux x86-64 scope"));
         }
         let reference = pinned_package_requirement(package, "syscalls", "syscalls.close")?;
-        let import = pinned_native_import(package, "syscalls")?;
         let (named, body) = llmlang_spg::named_function_text::NamedFunctionText::from_file_close(
             source, parsed, reference,
         ).map_err(crate::validation)?;
-        let signature = package.stage_function_signature(&parsed.typed).map_err(crate::validation)?;
-        let mut candidate = llmlang_spg::semantic_identity::SemanticFunction::new(
-            &signature, body, provided, arch, os,
-        ).map_err(crate::validation)?;
-        candidate.named_text = Some(named);
-        candidate.validate().map_err(crate::validation)?;
-        return Err(invalid("explicit File close requires checked ownership and native evidence")
-            .with_verification(json!({"file_close": {
-                "status": "REQUIRES_VERIFICATION",
-                "candidate": candidate,
-                "retained_import": import,
-            }})));
+        let empty = contract_identity(&package.manifest, "function", &Value::Null, std::iter::empty())?;
+        if provided != empty {
+            return Err(invalid("owned File close requires the reviewed rule-free contract"));
+        }
+        return stage_unified_function(package, parsed, body, provided, (arch, os), Some(named));
     }
     if (arch, os) == native::LINUX_X86_64 && source.contains("release")
         && super::native_resource::stdio_shape::has_file_cleanup_receiver(package, &parsed.typed)?

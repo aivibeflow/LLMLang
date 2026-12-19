@@ -4551,8 +4551,8 @@ preserves the original File and error identities and uses the reviewed
 prototype. The [inventory](draft/build/server/tests/fixtures/package_equivalence_snapshot.json)
 records a matching BodyHash after that restamp. The controls change the
 descriptor, the errno mapping and the zero-status branch. Each change
-is refused. A valid comparison row is also refused by unified
-workspace admission.
+is refused. The unified record reader requires the exact named source
+for the Linux x86-64 profile.
 
 The [private native comparison](draft/src/server/native/adapter_probe/owned_close_probe.rs)
 regenerates the named candidate with the selected File and IoError pins.
@@ -4580,23 +4580,24 @@ recorded Linux close premise. Changes to the retained publication, the
 selected File layout, the replayed provider evidence or the emitted
 caller are refused.
 
-The ordinary `apply_change_set` route can now evaluate this obligation
-for a proposed named close. It checks the retained syscall import,
-replays the selected File cleanup, and compares the proposed call with
-the provider and helper emitted from the current workspace. The
-obligation reference projection and the target closure walk independently
-recover the proposal's call. The resolved implementation, retained
-contract and target binding must agree with the selected cleanup. A
-successful check returns conditional evidence and leaves the workspace
-revision and functions unchanged. The controls refuse a changed
-descriptor expression and a rehashed interface with a substituted
-required contract.
-The preview places the generated implementation symbol in the inline
-module that owns the selected File resource and rechecks the item there.
-The O0/O3 native probe uses the same assembly route. Its controls refuse
-a matching function placed outside the owner and duplicate definitions
-inside it. Staging, publication and cold execution of a published
-owned-close function remain open.
+The ordinary `apply_change_set` route stages the named Linux
+`stdlib.io.close` with its exact rule-free contract and one derived call
+obligation. The obligation reference projection and target closure walk
+independently recover the call. Its implementation, retained contract
+and target binding must agree with the selected cleanup. Verification,
+publication and cold import replay the persisted obligation and check the
+compiled Rust source in the inline module that owns the exact File
+resource. The source and ownership claim remains conditional on the
+reviewed close premise and the recorded Rust operations.
+
+The controls refuse a changed descriptor, a rehashed interface with a
+substituted required contract, a function outside the File owner and
+duplicate definitions inside it. Cold import refuses a missing provider
+and a rehashed but substituted obligation. The [cold build and consumer
+test](draft/src/server/native/adapter_probe/owned_close_probe.rs) calls
+the published symbol at O0 and O3, observes that the owned descriptor
+closes and confirms that the original standard input descriptor remains
+open.
 
 #### Unified Linux builtin result restamp (123, 124, 126, 127)
 

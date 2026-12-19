@@ -643,9 +643,7 @@ fn check_semantic_record(
                 }
                 canonical_ast::syscall_adapter::check_admission(&function.canonical_body)?;
                 canonical_ast::file_release::check_admission(manifest, &function)?;
-                if function.canonical_body["body"]["kind"] == "file_close" {
-                    return Err(invalid("functions: explicit File close is available only for comparison"));
-                }
+                canonical_ast::file_close::check_admission(manifest, &function)?;
                 canonical_ast::file_acquisition::check_admission(manifest, &function)?;
                 if function.canonical_body["body"]["kind"] == "stdio_entry" {
                     if manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
@@ -858,6 +856,9 @@ fn check_local_rows(package: &Package) -> Result<()> {
             }
             if let Some(close) = canonical_ast::file_release::FileRelease::close_requirement(&row["canonical_body"])? {
                 canonical_ast::file_release::check_archive(package, key, &close)?;
+            }
+            if let Some(close) = canonical_ast::owned_file_close_requirement(&row["canonical_body"])? {
+                canonical_ast::file_close::check_archive(package, key, &close)?;
             }
             if row["canonical_body"]["body"]["kind"] == "file_acquisition" {
                 let acquisition = canonical_ast::file_acquisition::FileAcquisition::from_body(&row["canonical_body"])?;

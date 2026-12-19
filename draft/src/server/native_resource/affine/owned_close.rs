@@ -6,7 +6,6 @@ use crate::{
     native_resource::stdio_shape,
     obligations::{self, ResolvedCall},
     primitive_contracts, publication, syscall_contracts, validation, Program, Result, Server,
-    ServerError,
 };
 use llmlang_spg::{
     canonical_ast::{file_release::FileRelease, owned_file_close_requirement, PackageCall},
@@ -20,48 +19,86 @@ use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
 use syn::{parse_quote, File, Ident, Item, ItemFn, ItemMod};
 
-/// Attach conditional evidence to a refused owned-close proposal without staging a function.
-pub(crate) fn with_selection(
-    server: &Server,
-    owner: &Program,
-    mut error: ServerError,
-) -> ServerError {
-    let Some(report) = error
-        .verification
-        .as_deref_mut()
-        .and_then(|value| value.get_mut("file_close"))
-    else {
-        return error;
-    };
-    match verify_proposal(server, owner, report) {
-        Ok(evidence) => {
-            report["status"] = json!("REQUIRES_EXECUTABLE_ADMISSION");
-            report["evidence"] = evidence;
-            error.message = "explicit File close requires executable admission".into();
-        }
-        Err(reason) => {
-            report["status"] = json!("REJECTED");
-            report["reason"] = json!({"code": reason.code, "message": reason.message});
-        }
-    }
-    error
+/// Exact File cleanup and syscall selections replayed for the owned caller.
+pub(crate) struct NativeClose {
+    candidate: SemanticFunction,
+    manifest: Manifest,
+    pub call: ResolvedCall,
+    pub cleanup: String,
+    pub release: stdio_shape::NativeRelease,
+    cleanup_body: FileRelease,
+    cleanup_evidence: Value,
+    provider: Value,
+    publication_inputs: Value,
 }
 
-/// Re-derive the current cleanup, native owner and provider evidence for the candidate.
-fn verify_proposal(server: &Server, owner: &Program, report: &Value) -> Result<Value> {
-    let candidate: SemanticFunction = serde_json::from_value(report["candidate"].clone())?;
+impl NativeClose {
+    /// Reproduce the call obligation from the exact selected close.
+    pub(crate) fn obligation(&self) -> Result<(String, Value)> {
+        obligations::compatibility_row(
+            &self.manifest,
+            &self.candidate.impl_hash,
+            &self.candidate.provided_contract_hash,
+            &self.call.required_contract_hash,
+            &self.call,
+        )
+    }
+
+    /// Emit the owned File operation using the replayed provider.
+    pub(crate) fn item(&self) -> Result<ItemFn> {
+        emit(&self.candidate, &self.call.callee_impl_hash)
+    }
+
+    /// Return the exact conditional syscall catalog used by this operation.
+    pub(crate) fn assumption(&self) -> Result<&str> {
+        pin(&self.provider["correspondence"]["catalog_digest"])
+    }
+
+    /// Check the complete placed item against the same selections used to derive its obligation.
+    pub(crate) fn check_assembled(&self, file: &File, public: bool) -> Result<Value> {
+        let evidence = Evidence {
+            manifest: &self.manifest,
+            file,
+            layout: &self.release.layout,
+            selection: &self.cleanup_evidence["selected_cleanup"],
+            cleanup: &self.cleanup,
+            cleanup_body: &self.cleanup_body,
+            resolved_close: &self.call,
+            resolved_raw: &self.release.raw,
+            provider: &self.cleanup_evidence["provider"],
+            replayed: &self.provider,
+            publication_inputs: &self.publication_inputs,
+        }
+        .check_assembled(&self.candidate, public)?;
+        if evidence["row"] != self.obligation()?.1 {
+            return Err(validation(
+                "assembled owned close differs from its derived obligation",
+            ));
+        }
+        Ok(evidence)
+    }
+}
+
+/// Derive the candidate's call and exact cleanup without recursively lowering the owning package.
+pub(crate) fn derive(
+    server: &Server,
+    owner: &Program,
+    candidate: SemanticFunction,
+) -> Result<NativeClose> {
     candidate.validate().map_err(validation)?;
+    if owner.name != "stdlib"
+        || (candidate.arch.as_str(), candidate.os.as_str()) != native::LINUX_X86_64
+    {
+        return Err(validation("owned close requires its Linux stdlib owner"));
+    }
     let package = owner.package();
     let imports =
         unified_imports::from_rows(&package.tables["imports"], false).map_err(validation)?;
     let import = unified_imports::resolve_import(&imports, "syscalls", ImportType::NativePackage)
         .map_err(validation)?;
-    if import.version.is_none() || serde_json::to_value(import)? != report["retained_import"] {
-        return Err(validation(
-            "owned close requires the current workspace's exact syscall import",
-        ));
+    if import.version.is_none() {
+        return Err(validation("owned close requires its exact syscall import"));
     }
-
     let error = pin(&candidate.canonical_body["body"]["error"]["constant_hash"])?;
     stdio_shape::require_unit_variants(
         &package,
@@ -86,7 +123,6 @@ fn verify_proposal(server: &Server, owner: &Program, report: &Value) -> Result<V
     let (replay, release) =
         stdio_shape::replay_staged(server, owner, &package, cleanup, cleanup_row)?
             .ok_or_else(|| validation("missing verified File cleanup"))?;
-    stdio_shape::check_staged_obligation(&package, cleanup, &replay)?;
     let release = release.ok_or_else(|| validation("missing selected File cleanup layout"))?;
 
     let reference = owned_file_close_requirement(&candidate.canonical_body)
@@ -157,25 +193,53 @@ fn verify_proposal(server: &Server, owner: &Program, report: &Value) -> Result<V
         .get(close)
         .ok_or_else(|| validation("missing replayed owned close provider"))?;
 
-    let mut linked = server.validate(owner)?;
-    let output = server.native_output(owner, &mut linked, native::LINUX_X86_64)?;
-    let mut file = syn::parse_file(&output.source).map_err(validation)?;
-    let item = emit(&candidate, close)?;
-    assemble(&mut file, release.layout.declaration_hash(), item)?;
-    let evidence = Evidence {
-        manifest: &owner.manifest,
-        file: &file,
-        layout: &release.layout,
-        selection: &replay["selected_cleanup"],
-        cleanup,
-        cleanup_body: &cleanup_body,
-        resolved_close: &resolved,
-        resolved_raw: &release.raw,
-        provider: &replay["provider"],
-        replayed,
-        publication_inputs: &publication_inputs,
-    };
-    evidence.check_assembled(&candidate)
+    let empty = changes::contract_identity(
+        &owner.manifest,
+        "function",
+        &Value::Null,
+        std::iter::empty(),
+    )?;
+    if candidate.provided_contract_hash != empty
+        || resolved.required_contract_hash != empty
+        || candidate.canonical_body["body"]["receiver"]["record_impl_hash"]
+            != release.layout.declaration_hash()
+    {
+        return Err(validation(
+            "owned close requires the selected File and its exact rule-free contract",
+        ));
+    }
+    Ok(NativeClose {
+        candidate,
+        manifest: owner.manifest.clone(),
+        call: resolved,
+        cleanup: cleanup.to_owned(),
+        release,
+        cleanup_body,
+        cleanup_evidence: replay,
+        provider: replayed.clone(),
+        publication_inputs,
+    })
+}
+
+/// Replay the persisted operation, requiring exactly the freshly derived obligation.
+pub(crate) fn replay_staged(
+    server: &Server,
+    owner: &Program,
+    implementation: &str,
+    row: &Value,
+) -> Result<NativeClose> {
+    let candidate = SemanticFunction::from_row(implementation, row).map_err(validation)?;
+    let plan = derive(server, owner, candidate)?;
+    let package = owner.package();
+    stdio_shape::check_staged_obligation(&package, &plan.cleanup, &plan.cleanup_evidence)?;
+    let (_, obligation) = plan.obligation()?;
+    stdio_shape::check_call_obligation(
+        &package,
+        implementation,
+        &obligation,
+        "owned close differs from its exact stored obligation",
+    )?;
+    Ok(plan)
 }
 
 /// Generate the owned close with its ordinary implementation symbol.
@@ -216,7 +280,8 @@ pub(crate) fn emit(candidate: &SemanticFunction, provider: &str) -> Result<ItemF
     })
 }
 
-/// Place the projected function in the same inline module as the File resource.
+/// Place the comparison probe in the inline module as the File resource.
+#[cfg(test)]
 pub(crate) fn assemble(file: &mut File, record: &str, item: ItemFn) -> Result<()> {
     let index = record_owner(file, record)?;
     let Item::Mod(ItemMod {
@@ -271,7 +336,11 @@ pub(crate) struct Evidence<'a> {
 
 impl Evidence<'_> {
     /// Recover the exact function placed in the File module before checking the release.
-    pub(crate) fn check_assembled(&self, candidate: &SemanticFunction) -> Result<Value> {
+    pub(crate) fn check_assembled(
+        &self,
+        candidate: &SemanticFunction,
+        public: bool,
+    ) -> Result<Value> {
         candidate.validate().map_err(validation)?;
         let owner = record_owner(self.file, self.layout.declaration_hash())?;
         let name = native::source_symbol(&candidate.impl_hash);
@@ -295,11 +364,18 @@ impl Evidence<'_> {
             candidate,
             checked.ok_or_else(|| validation("missing assembled owned close"))?,
             &module.ident,
+            public,
         )
     }
 
     /// Bind the separately checked owned caller and its affine exits to its own call obligation.
-    fn check(&self, candidate: &SemanticFunction, item: &ItemFn, module: &Ident) -> Result<Value> {
+    fn check(
+        &self,
+        candidate: &SemanticFunction,
+        item: &ItemFn,
+        module: &Ident,
+        public: bool,
+    ) -> Result<Value> {
         let named = candidate
             .named_text
             .as_ref()
@@ -384,7 +460,7 @@ impl Evidence<'_> {
                 "owned close provider differs from its verified Rust return",
             ));
         }
-        let emitted = check_item(candidate, &close.callee_impl_hash, item)?;
+        let emitted = check_item(candidate, &close.callee_impl_hash, item, public)?;
         let (obligation_hash, row) = obligations::compatibility_row(
             self.manifest,
             &candidate.impl_hash,
@@ -431,14 +507,24 @@ fn pin(value: &Value) -> Result<&str> {
 }
 
 /// Match the full emitted caller, including its result channels and exact resolved provider.
-fn check_item(candidate: &SemanticFunction, provider: &str, item: &ItemFn) -> Result<String> {
+fn check_item(
+    candidate: &SemanticFunction,
+    provider: &str,
+    item: &ItemFn,
+    public: bool,
+) -> Result<String> {
     let name = native::source_symbol(&candidate.impl_hash);
     let node = &candidate.canonical_body["body"];
     let provider = native::source_symbol(provider);
     let record = format_ident!("Record_{}", pin(&node["receiver"]["record_impl_hash"])?);
     let error = format_ident!("Constant_{}", pin(&node["error"]["constant_hash"])?);
+    let visibility: syn::Visibility = if public {
+        parse_quote!(pub)
+    } else {
+        parse_quote!(pub(crate))
+    };
     let expected: ItemFn = parse_quote! {
-        pub(crate) fn #name(mut file: #record) -> Result<Result<(), #error>, LlmlangError> {
+        #visibility fn #name(mut file: #record) -> Result<Result<(), #error>, LlmlangError> {
             let mut status = 0i64;
             file.__llmlang_resource_release_checked(|fd| {
                 status = #provider(fd as u32)?;

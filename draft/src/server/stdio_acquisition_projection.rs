@@ -210,18 +210,17 @@ fn compare_close(package: &Package, file: &File, close: PackageCall) -> Result<(
     )
     .map_err(validation)?;
     function.named_text = Some(named);
-    let candidate = function.to_row().map_err(validation)?;
+    let mut unnamed = function.clone();
+    unnamed.named_text = None;
+    let candidate = unnamed.to_row().map_err(validation)?;
     let refused = llmlang_spg::unified_record_proto_json(
         &package.manifest,
         "functions",
-        &function.impl_hash,
+        &unnamed.impl_hash,
         &candidate,
     )
-    .expect_err("comparison-only close must refuse unified workspace admission");
-    if !refused
-        .to_string()
-        .contains("explicit File close is available only for comparison")
-    {
+    .expect_err("explicit close without exact named source must be refused");
+    if !refused.to_string().contains("owned File close requires exact named Linux x86-64 source") {
         return Err(validation(refused));
     }
     Ok((

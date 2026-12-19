@@ -439,7 +439,7 @@ pub(crate) fn check_staged_obligation(package: &Package, implementation: &str, r
 }
 
 /// Match the required call compatibility row against the only stored row for this implementation.
-fn check_call_obligation(package: &Package, implementation: &str, obligation: &Value, message: &str) -> Result<()> {
+pub(super) fn check_call_obligation(package: &Package, implementation: &str, obligation: &Value, message: &str) -> Result<()> {
     let mut stored = package.tables["verification_obligations"].values().filter(|row| {
         row["kind"] == "call_compatibility" && row["caller_impl_hash"] == implementation
     });

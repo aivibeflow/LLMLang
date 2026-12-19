@@ -506,7 +506,7 @@ pub(super) fn decode_row(package: &Package, row: &Value) -> Result<AstEnvelope> 
 pub(super) fn is_total_row(package: &Package, row: &Value) -> Result<bool> {
     if is_vector_extend(row) || is_vector_clone(row) || is_vector_push(row) || super::decimal_text::applies(row)
         || super::owned_text::form(row).is_some()
-        || matches!(row["canonical_body"]["body"]["kind"].as_str(), Some("file_release" | "file_acquisition" | "file_read" | "file_write" | "file_write_all" | "stdio_entry"))
+        || matches!(row["canonical_body"]["body"]["kind"].as_str(), Some("file_release" | "file_close" | "file_acquisition" | "file_read" | "file_write" | "file_write_all" | "stdio_entry"))
     {
         return Ok(false);
     }

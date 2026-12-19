@@ -460,6 +460,7 @@ pub(super) struct CallBindings {
     pub dependent_bindings: BTreeMap<(String, llmlang_spg::canonical_ast::PackageCall), super::obligations::ResolvedBinding>,
     pub file_cleanups: BTreeMap<String, super::native_resource::stdio_shape::NativeRelease>,
     pub file_acquisitions: BTreeMap<String, super::native_resource::stdio_shape::NativeAcquisition>,
+    pub file_closes: BTreeMap<String, super::native_resource::affine::owned_close::NativeClose>,
     pub file_transfers: BTreeMap<String, super::read_prefix::NativeFileTransfer>,
     pub file_write_loops: BTreeMap<String, super::write_all::Plan>,
     pub stdio_entries: BTreeMap<String, super::stdio_entry::Plan>,
@@ -3313,6 +3314,7 @@ pub(super) struct Output {
     freestanding: bool,
     pub exports: Value,
     pub calls: CallsByCaller,
+    pub file_closes: BTreeMap<String, Value>,
     pub imports: BTreeMap<String, llmlang_spg::CImport>,
     /// The resolved unified native imports of the reachable foreign
     /// declarations (plan item 054): the production resolution records the
@@ -4772,6 +4774,34 @@ pub(super) fn lower(
             resolved_calls.insert(implementation, BTreeSet::from([plan.call.clone()]));
             continue;
         }
+        if let Some(reference) = llmlang_spg::canonical_ast::owned_file_close_requirement(&row["canonical_body"])
+            .map_err(validation)?
+        {
+            let plan = bindings.file_closes.get(&implementation)
+                .ok_or_else(|| validation("native owned close has no replayed evidence"))?;
+            let record = plan.release.layout.declaration_hash();
+            let key = (implementation.clone(), reference);
+            if target != LINUX_X86_64
+                || cleanup_provider(package, bindings, owners, record, target)? != plan.cleanup
+                || bindings.package_links.get(&key) != Some(&plan.call.callee_impl_hash)
+                || bindings.dependent_bindings.get(&key) != plan.call.binding.as_ref()
+                || owners.get(&implementation) != owners.get(&plan.cleanup)
+            {
+                return Err(validation("native owned close differs from its replayed selection"));
+            }
+            records.add_signature(&package.function_signature(row).map_err(validation)?.typed);
+            records.add_checked_release(&plan.release.layout)?;
+            checked_arithmetic = true;
+            requirements.requires_std = true;
+            let item = plan.item()?;
+            functions.push(native_record::Function {
+                owner: owners.get(&implementation).cloned().flatten(), name: item.sig.ident.clone(),
+                public: public_sources.contains(&implementation), item,
+            });
+            pending.insert(plan.call.callee_impl_hash.clone());
+            resolved_calls.insert(implementation, BTreeSet::from([plan.call.clone()]));
+            continue;
+        }
         if row["canonical_body"]["body"]["kind"] == "file_acquisition" {
             let plan = bindings.file_acquisitions.get(&implementation)
                 .ok_or_else(|| validation("native File acquisition has no replayed evidence"))?;
@@ -5266,12 +5296,15 @@ pub(super) fn lower(
         .filter(|(implementation, _)| emitted.contains(*implementation)).peekable();
     let mut emitted_acquisitions = bindings.file_acquisitions.iter()
         .filter(|(implementation, _)| emitted.contains(*implementation)).peekable();
+    let mut emitted_closes = bindings.file_closes.iter()
+        .filter(|(implementation, _)| emitted.contains(*implementation)).peekable();
+    let mut file_closes = BTreeMap::new();
     let mut emitted_transfers = bindings.file_transfers.iter().filter(|(implementation, _)| emitted.contains(*implementation)).peekable();
     let mut emitted_write_loops = bindings.file_write_loops.iter()
         .filter(|(implementation, _)| emitted.contains(*implementation)).peekable();
     let stdio_entry = main.and_then(|implementation| bindings.stdio_entries.get(implementation));
     if emitted_file_cleanups.peek().is_some() || emitted_acquisitions.peek().is_some() || emitted_transfers.peek().is_some()
-        || emitted_write_loops.peek().is_some() || stdio_entry.is_some()
+        || emitted_write_loops.peek().is_some() || emitted_closes.peek().is_some() || stdio_entry.is_some()
     {
         use super::native_resource::affine::checked_release;
 
@@ -5298,6 +5331,14 @@ pub(super) fn lower(
                 return Err(validation("native File acquisition differs from its replayed cleanup or primitive"));
             }
             super::native_resource::affine::stdio_rust::check_assembled(&file, implementation, plan)?;
+        }
+        for (implementation, plan) in emitted_closes {
+            if cleanups.get(plan.release.layout.declaration_hash()) != Some(&plan.cleanup)
+                || resolved_calls.get(&plan.call.callee_impl_hash) != Some(&BTreeSet::from([plan.release.raw.clone()]))
+            {
+                return Err(validation("assembled owned close differs from its cleanup or primitive call"));
+            }
+            file_closes.insert(implementation.clone(), plan.check_assembled(&file, public_sources.contains(implementation))?);
         }
         for (implementation, plan) in emitted_transfers {
             let row = &package.tables["functions"][implementation];
@@ -5329,6 +5370,7 @@ pub(super) fn lower(
         freestanding,
         exports: json!(symbols),
         calls: resolved_calls,
+        file_closes,
         native_resolutions: resolutions,
         imports,
         local_tasks: requirements.local_tasks,

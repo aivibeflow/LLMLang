@@ -803,6 +803,28 @@ impl Gate<'_> {
                             check["assumptions"] = json!([format!("sha256:{catalog}")]);
                             return Ok(());
                         }
+                        if row["canonical_body"]["body"]["kind"] == "file_close" {
+                            if target != native::LINUX_X86_64 || path != "/canonical_body/body/close" {
+                                return Err(validation("owned close requires its exact Linux close site"));
+                            }
+                            let plan = native_resource::affine::owned_close::replay_staged(self.server, owner, caller, row)?;
+                            let expected = obligations::dependent_provider_inputs(version, &inputs["imports"])?;
+                            if plan.call.callee_impl_hash != implementation || plan.call.required_contract_hash != call.required_contract_hash
+                                || plan.call.binding.as_ref().is_none_or(|selected| {
+                                    selected.interface != binding.pin || selected.provider_inputs_hash.as_deref() != Some(expected.as_str())
+                                })
+                            {
+                                return Err(validation("owned close replay selected a different syscall publication"));
+                            }
+                            check["obligation"] = json!("dependency_compatibility");
+                            check["refinement_proof"] = json!("identical_empty_contract");
+                            check["implementation_proof"] = json!({
+                                "backend": "checked_owned_close", "status": "CHECKED_CONDITIONAL",
+                                "obligation_hash": plan.obligation()?.0, "cleanup_impl_hash": plan.cleanup,
+                            });
+                            check["assumptions"] = json!([format!("sha256:{}", plan.assumption()?)]);
+                            return Ok(());
+                        }
                         if row["canonical_body"]["body"]["kind"] == "file_acquisition" {
                             if target != native::LINUX_X86_64 || path != "/canonical_body/body/fcntl" {
                                 return Err(validation("File acquisition requires its exact Linux fcntl site"));

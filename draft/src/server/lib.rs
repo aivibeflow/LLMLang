@@ -822,8 +822,7 @@ impl Server {
         }).map_err(|error| {
             let error = dependent_buffer_source::with_provider_selection(self, current, error);
             let error = native_resource::stdio_shape::with_acquisition_selection(self, current, error);
-            let error = native_resource::stdio_shape::with_close_selection(self, current, error);
-            native_resource::affine::owned_close::with_selection(self, current, error)
+            native_resource::stdio_shape::with_close_selection(self, current, error)
         })?;
         workspace.program.manifest = package.manifest;
         workspace.program.tables = package.tables;
@@ -1307,6 +1306,14 @@ impl Server {
             {
                 return Err(validation("File acquisition requires its exact Linux contract and ordinary binding"));
             }
+            if function["canonical_body"]["body"]["kind"] == "file_close"
+                && (name != "stdlib.io.close" || program.name != "stdlib"
+                    || interface["public_contract_hash"] != function["provided_contract_hash"]
+                    || llmlang_spg::target_scope(binding).map_err(validation)? != native::LINUX_X86_64
+                    || program.native_export(interface_hash).is_some())
+            {
+                return Err(validation("owned File close requires its exact Linux contract and ordinary binding"));
+            }
             if let Some(mode) = llmlang_spg::canonical_ast::file_transfer::Mode::from_body(&function["canonical_body"]) {
                 if name != mode.interface() || interface["public_contract_hash"] != function["provided_contract_hash"]
                     || llmlang_spg::target_scope(binding).map_err(validation)? != native::LINUX_X86_64
@@ -1518,12 +1525,12 @@ impl Server {
     }
 
     /// Require the checked Linux output for each File resource operation owned by a publication.
-    fn check_file_resource_output(&self, program: &Program, package: &Package) -> Result<()> {
+    fn check_file_resource_output(&self, program: &Program, package: &Package) -> Result<BTreeMap<String, Value>> {
         let mut resources = program.tables["functions"].iter()
             .filter(|(_, row)| matches!(row["canonical_body"]["body"]["kind"].as_str(),
-                Some("file_release" | "file_acquisition" | "file_read" | "file_write" | "file_write_all" | "stdio_entry"))).peekable();
+                Some("file_release" | "file_close" | "file_acquisition" | "file_read" | "file_write" | "file_write_all" | "stdio_entry"))).peekable();
         if resources.peek().is_none() {
-            return Ok(());
+            return Ok(BTreeMap::new());
         }
         let (output, _) = self.native_output_for(program, &mut package.clone(), native::LINUX_X86_64, false,
             RuntimeProfile::Auto, None, #[cfg(test)] None)?;
@@ -1532,8 +1539,13 @@ impl Server {
             if !output.calls.get(implementation).is_some_and(|calls| calls.len() == expected) {
                 return Err(validation("File resource publication requires its checked operation in the Linux output"));
             }
+            if row["canonical_body"]["body"]["kind"] == "file_close"
+                && !output.file_closes.contains_key(implementation)
+            {
+                return Err(validation("File close publication requires its checked assembled operation"));
+            }
         }
-        Ok(())
+        Ok(output.file_closes)
     }
 
     fn selected_providers(&self, members: &publication::ClosureMembers) -> Result<BTreeMap<String, &Program>> {
@@ -1647,6 +1659,12 @@ impl Server {
                         let transfer = read_prefix::replay_staged(self, owner, implementation, row)?;
                         if catalog.file_transfers.insert(implementation.clone(), transfer).is_some() {
                             return Err(validation("ambiguous native File transfer owner"));
+                        }
+                    }
+                    if row["canonical_body"]["body"]["kind"] == "file_close" && members.reaches(implementation) {
+                        let plan = native_resource::affine::owned_close::replay_staged(self, owner, implementation, row)?;
+                        if catalog.file_closes.insert(implementation.clone(), plan).is_some() {
+                            return Err(validation("ambiguous native owned close owner"));
                         }
                     }
                     if row["canonical_body"]["body"]["kind"] != "file_acquisition"
@@ -2052,6 +2070,13 @@ impl Server {
                 let contract = row["provided_contract_hash"].as_str().ok_or_else(|| validation("missing acquisition contract"))?;
                 let (key, obligation) = obligations::compatibility_row(&local.manifest, implementation, contract,
                     &call.required_contract_hash, &call)?;
+                rows.insert(key, obligation);
+            }
+            if row["canonical_body"]["body"]["kind"] == "file_close" {
+                let candidate = llmlang_spg::semantic_identity::SemanticFunction::from_row(implementation, row)
+                    .map_err(validation)?;
+                let plan = native_resource::affine::owned_close::derive(self, program, candidate)?;
+                let (key, obligation) = plan.obligation()?;
                 rows.insert(key, obligation);
             }
             if let Some((replay, _)) = native_resource::stdio_shape::replay_staged(self, program, &local, implementation, row)? {
@@ -3419,6 +3444,8 @@ impl Server {
         }
         let acquisitions = program.tables["functions"].values()
             .any(|row| row["canonical_body"]["body"]["kind"] == "file_acquisition");
+        let closes = program.tables["functions"].values()
+            .any(|row| row["canonical_body"]["body"]["kind"] == "file_close");
         let reads = program.tables["functions"].values()
             .any(|row| row["canonical_body"]["body"]["kind"] == "file_read");
         let writes = program.tables["functions"].values()
@@ -3435,11 +3462,18 @@ impl Server {
                 stdio_entries.insert(id.clone(), plan.evidence);
             }
         }
-        if acquisitions || reads || writes || !staged_cleanups.is_empty() || !write_loops.is_empty() || !stdio_entries.is_empty() {
+        if acquisitions || closes || reads || writes || !staged_cleanups.is_empty() || !write_loops.is_empty() || !stdio_entries.is_empty() {
             report["report"]["file_cleanup"] = json!(staged_cleanups);
             if report["ok"] == true {
                 if all_bound {
-                    self.check_file_resource_output(program, &package)?;
+                    let file_closes = self.check_file_resource_output(program, &package)?;
+                    if closes {
+                        report["report"]["file_close_native_source"] = json!("CHECKED_CONDITIONAL");
+                        report["report"]["file_close"] = json!(file_closes);
+                        if let Some(ids) = report["report"]["no_behavioral_obligations"].as_array_mut() {
+                            ids.retain(|id| !id.as_str().is_some_and(|id| file_closes.contains_key(id)));
+                        }
+                    }
                     report["report"]["file_cleanup_native_source"] = json!("CHECKED");
                     if acquisitions {
                         report["report"]["file_acquisition_native_source"] = json!("CHECKED_CONDITIONAL");
