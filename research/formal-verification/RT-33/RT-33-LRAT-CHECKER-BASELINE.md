@@ -41,6 +41,8 @@ The exact negative controls distinguish two checker refusals (swapped formula an
 
 The [wrapper theorem](LRAT-CHECKER-BASELINE-01/Strict.lean) uses `LRAT.check_sound` to establish `formula.Unsat` from successful checking of an action array. Lean reports `propext`, `Classical.choice` and `Quot.sound` for the theorem and all three truth-table proofs. The separate runtime comparison of decoded action arrays is bounded observational evidence. General parser correctness, runtime-to-kernel correspondence, and correctness of translating typed VIR obligations into propositional clauses remain open. This route qualifies a Lean-hosted checker experiment under the existing research policy. The LLMLang-hosted checker and admission policy remain open. The [Alethe experiment](RT-33-ALETHE-CERTIFICATE-SCOPE.md) covers a separate SMT evidence format.
 
+The [matched DRAT follow-up](RT-33-DRAT-MATCHED-SCOPE.md) checks different transport and reference-checker closure on the same three DIMACS formulas.
+
 ## Reproduction
 
 From the repository root, run the detached fixture with the Linux x86-64 Lean 4.36.0 archive (`611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9`), its bundled CaDiCaL 2.1.2, and CPython 3.12.14. The runner invokes `cadical --lrat --no-binary` with one exact DIMACS file and an output path per solver input. Working files live in a temporary directory. No nondefault solver seed is passed. Both Python hash seeds below produced byte-identical receipts.
