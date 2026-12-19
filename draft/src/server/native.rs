@@ -458,6 +458,7 @@ pub(super) struct CallBindings {
     pub foreign: Option<BTreeMap<String, super::unified_native::ForeignSlot>>,
     pub package_links: BTreeMap<(String, llmlang_spg::canonical_ast::PackageCall), String>,
     pub dependent_bindings: BTreeMap<(String, llmlang_spg::canonical_ast::PackageCall), super::obligations::ResolvedBinding>,
+    pub file_cleanups: BTreeMap<String, super::native_resource::stdio_shape::NativeRelease>,
     #[cfg(test)]
     pub byte_transfer_comparisons: BTreeMap<String, ResolvedCall>,
     pub interfaces: BTreeMap<String, std::sync::Arc<Catalog>>,
@@ -1962,6 +1963,11 @@ pub(super) fn implementation_identity_for_body(
 pub(super) fn implicit_resource_cleanup(package: &Package, row: &Value) -> Result<bool> {
     use llmlang_spg::structure::{receiver_type, ReceiverMode};
 
+    if llmlang_spg::canonical_ast::file_release::FileRelease::close_requirement(&row["canonical_body"])
+        .map_err(validation)?.is_some()
+    {
+        return Ok(true);
+    }
     let signature = package.function_signature(row).map_err(validation)?.typed;
     let parameters = signature["parameters"].as_array().expect("parsed signature");
     let [receiver] = parameters.as_slice() else {
@@ -4386,7 +4392,13 @@ fn cleanup_provider(
             "structure cleanup {name} requires an owner-defined safe synchronous (self: &mut exact record) -> Unit implementation"
         )));
     }
-    if declaration.resource.is_some() {
+    if row["canonical_body"]["body"]["kind"] == "file_release" {
+        let plan = bindings.file_cleanups.get(implementation)
+            .ok_or_else(|| validation("native File cleanup has no replayed evidence"))?;
+        if plan.layout.declaration_hash() != hash || target != LINUX_X86_64 {
+            return Err(validation("native File cleanup differs from its selected record or target"));
+        }
+    } else if declaration.resource.is_some() {
         super::native_resource::require_consuming_cleanup(row)?;
     }
     if package.tables["contract_rules"].values().any(|rule| {
@@ -4542,6 +4554,11 @@ pub(super) fn lower(
     for (export, implementation) in exports {
         let row = &package.tables["functions"][implementation];
         if implicit_resource_cleanup(package, row)? {
+            if row["canonical_body"]["body"]["kind"] == "file_release" {
+                let plan = bindings.file_cleanups.get(implementation)
+                    .ok_or_else(|| validation("native File cleanup has no replayed evidence"))?;
+                records.add_checked_release(&plan.layout)?;
+            }
             continue;
         }
         require_function_target(row, target)?;
@@ -4679,6 +4696,39 @@ pub(super) fn lower(
             continue;
         }
         let row = &package.tables["functions"][&implementation];
+        if row["canonical_body"]["body"]["kind"] == "file_release" {
+            let plan = bindings.file_cleanups.get(&implementation)
+                .ok_or_else(|| validation("native File cleanup has no replayed evidence"))?;
+            let operation = llmlang_spg::canonical_ast::file_release::FileRelease::from_body(&row["canonical_body"])
+                .map_err(validation)?;
+            let key = (implementation.clone(), operation.close);
+            if target != LINUX_X86_64 || plan.layout.declaration_hash() != operation.record_impl_hash
+                || bindings.package_links.get(&key) != Some(&plan.close.callee_impl_hash)
+                || bindings.dependent_bindings.get(&key) != plan.close.binding.as_ref()
+                || cleanups.get(&operation.record_impl_hash) != Some(&implementation)
+            {
+                return Err(validation("native File cleanup differs from its replayed selection"));
+            }
+            records.add_checked_release(&plan.layout)?;
+            checked_arithmetic = true;
+            requirements.requires_std = true;
+            let record = native_record::symbol(&operation.record_impl_hash);
+            let name = source_symbol(&implementation);
+            let body = super::native_resource::affine::checked_release::call_body(&parse_quote!(owner), &plan.close);
+            let item = parse_quote! {
+                fn #name(owner: &mut #record) {
+                    if #body.is_err() {
+                        std::process::abort();
+                    }
+                }
+            };
+            functions.push(native_record::Function {
+                owner: owners.get(&implementation).cloned().flatten(), name, public: false, item,
+            });
+            pending.insert(plan.close.callee_impl_hash.clone());
+            resolved_calls.insert(implementation, BTreeSet::from([plan.close.clone()]));
+            continue;
+        }
         // A unified-profile foreign declaration resolves its own
         // `(library, type)` import slot through the production resolver
         // (plan item 053): discovery, eligibility, linkage selection and the
@@ -4991,6 +5041,22 @@ pub(super) fn lower(
             return Err(validation("pinned heavy loop requires a Linux x86-64 executable with a pinned launch"));
         }
         pinned_heavy_loop::apply(package, exports, profile, &mut functions)?;
+    }
+    for (implementation, plan) in &bindings.file_cleanups {
+        if !emitted.contains(implementation) {
+            continue;
+        }
+        let close_name = source_symbol(&plan.close.callee_impl_hash);
+        let close = functions.iter().find(|function| function.name == close_name)
+            .ok_or_else(|| validation("native File cleanup did not emit the selected close"))?;
+        let close_return_hash = super::native_resource::affine::checked_release::check_close_status(
+            &close.item.block, &plan.raw.callee_impl_hash,
+        )?;
+        if close_return_hash != plan.close_return_hash
+            || resolved_calls.get(&plan.close.callee_impl_hash) != Some(&BTreeSet::from([plan.raw.clone()]))
+        {
+            return Err(validation("native File cleanup close differs from its replayed return path"));
+        }
     }
     #[cfg(test)]
     let lifecycle_probe = if let Some(probe) = pinned_probe {

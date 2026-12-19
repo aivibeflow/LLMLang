@@ -30,13 +30,17 @@ pub(crate) fn comparison(
     let helper = native_record::checked_resource_release_method(&field);
     let record = native_record::symbol(&operation.record_impl_hash);
     let caller = native::source_symbol(&candidate.impl_hash);
-    let close = native::source_symbol(&edge.callee_impl_hash);
+    let body = call_body(&syn::parse_quote!(owner), edge);
     let emitted = parse_quote! {
-        pub(super) fn #caller(owner: &mut #record) -> core::result::Result<(), LlmlangError> {
-            owner.__llmlang_resource_release_checked(|fd| #close(fd as u32))
-        }
+        pub(super) fn #caller(owner: &mut #record) -> core::result::Result<(), LlmlangError> #body
     };
     check(candidate, operation, edge, ownership, &helper, &emitted)
+}
+
+/// Emit the same checked call for explicit comparison and native destruction.
+pub(crate) fn call_body(owner: &syn::Ident, edge: &ResolvedCall) -> Block {
+    let close = native::source_symbol(&edge.callee_impl_hash);
+    parse_quote!({ #owner.__llmlang_resource_release_checked(|fd| #close(fd as u32)) })
 }
 
 /// Check the complete pair of emitted items independently of their generators.

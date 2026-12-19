@@ -373,7 +373,7 @@ fn exercise_io(
     assert_eq!(built["exports"]["syscalls.openat"], native_openat.to_string());
     let close = &exports["syscalls.close"];
     let close_return = check_native_close_return(&native_source, &native_close, &builtin_impl)?;
-    let (cleanup_source, caller_symbol) = check_file_cleanup_provider(&mut cold,
+    let (cleanup_source, caller_symbol, native_file_source) = check_file_cleanup_provider(&mut cold,
         loaded["version_hash"].as_str().expect("syscalls version"),
         close, &builtin_impl, &ordinary[close], &close_return)?;
     let close_symbol = super::source_symbol(close);
@@ -492,14 +492,14 @@ fn exercise_io(
             peer.set_read_timeout(deadline).unwrap();
             let fd = descriptor.into_raw_fd();
             {
-                let file = checked_cleanup::acquire(fd).unwrap();
+                let file = native_file::acquire(fd).unwrap();
                 assert_eq!(file.__llmlang_resource_get(), fd);
                 assert!(ordinary_workspace::#native_fcntl(fd as u32, 3, 0).unwrap() >= 0);
             }
             assert_eq!(peer.read(&mut [0; 1]).unwrap(), 0);
             assert_eq!(ordinary_workspace::#native_fcntl(fd as u32, 3, 0).unwrap(), -9);
             // Automatic cleanup discards a returned EBADF just as explicit cleanup does.
-            drop(checked_cleanup::acquire(fd).unwrap());
+            drop(native_file::acquire(fd).unwrap());
 
             let root = c"fixture";
             let leaf = c"payload";
@@ -556,7 +556,7 @@ fn exercise_io(
     fs::write(&source, format!(
         "{read_wrapper}\n{write_wrapper}\n{dependent_source}\nmod ordinary_workspace {{\n{native_source}\n\
          pub(super) mod checked_cleanup {{\n{close_import}\n{cleanup_source}\n}}\n}}\n\
-         use ordinary_workspace::checked_cleanup;\n{driver}"
+         use ordinary_workspace::checked_cleanup;\nmod native_file {{\n{native_file_source}\n}}\n{driver}"
     ))?;
     fs::create_dir(directory.path().join("fixture"))?;
     fs::write(directory.path().join("fixture/payload"), b"exact")?;
@@ -599,7 +599,7 @@ fn check_native_close_return(source: &str, close: &syn::Ident, builtin: &str) ->
 /// Replay the shipped cleanup shape against the cold ordinary close provider.
 fn check_file_cleanup_provider(
     server: &mut Server, version: &str, close: &str, builtin: &str, expected: &Value, close_return: &str,
-) -> Result<(String, syn::Ident)> {
+) -> Result<(String, syn::Ident, String)> {
     let workspace = server.call("create_package", json!({
         "name": "stdlib", "unified": true, "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
     }))?;
@@ -730,20 +730,25 @@ fn check_file_cleanup_provider(
         import(&"ff".repeat(32)),
     ])).unwrap_err();
     assert_eq!(stale.code, "MissingDependency", "{stale}");
-    let different_layout = server.call("apply_change_set", request(revision, "cleanup-replace-selected-type", vec![
+    let replacement = |fields: Value| vec![
         json!({"op": "put_structure", "id": "replacement", "name": "stdlib.File", "parents": [],
             "copy_policy": "forbidden", "cleanup": "dispose", "resource": {"field": "fd", "profile": "linux_file_descriptor"},
             "fields": [{"name": "fd", "type": "I32"}, {"name": "access", "type": {
                 "constant_hash": prepared["identities"]["access"]
             }}, {"name": "tag", "type": "U32"}]}),
         json!({"op": "put_structure_layout", "id": "replacement_layout", "structure": {"local": "replacement"},
-            "target_abi_profile": {"abi": "linux-x86_64-sysv", "version": 1}, "fields": []}),
+            "target_abi_profile": {"abi": "linux-x86_64-sysv", "version": 1}, "fields": fields}),
         json!({"op": "put_structure_type", "id": "replacement_type", "layout": {"local": "replacement_layout"}}),
         json!({"op": "bind_structure_type", "name": "stdlib.File",
             "target_abi_profile": {"abi": "linux-x86_64-sysv", "version": 1},
             "chosen_type": {"local": "replacement_type"}, "expected_type": layout["identities"]["record_type"]}),
-    ])).unwrap_err();
+    ];
+    let different_layout = server.call("apply_change_set", request(revision, "cleanup-replace-selected-type",
+        replacement(json!([])))).unwrap_err();
     assert!(different_layout.message.contains("requires its selected structure revision"), "{different_layout}");
+    let network_layout = server.call("apply_change_set", request(revision, "cleanup-replace-byte-order",
+        replacement(json!([{"name": "tag", "options": [{"byte_order": "be"}]}])))).unwrap_err();
+    assert!(network_layout.message.contains("requires a flat host-order layout"), "{network_layout}");
     let strengthened = server.call("apply_change_set", request(revision, "cleanup-strengthened-contract", vec![
         json!({"op": "put_contract", "id": "stronger", "rules": [{"kind": "ensures", "predicate": "false"}]}),
         {
@@ -784,6 +789,10 @@ fn check_file_cleanup_provider(
     rows.insert(changed_id, changed);
     let rejected = server.validate(&tampered).err().expect("re-keyed obligation must be rejected");
     assert!(rejected.message.contains("call obligations disagree with the resolved source"), "{rejected}");
+    let mut linked_tampered = server.combined_package(&tampered)?;
+    let rejected = server.native_output_for(&tampered, &mut linked_tampered, LINUX_X86_64, false,
+        crate::RuntimeProfile::Auto, None, None).err().expect("native File cleanup must reject stale evidence");
+    assert!(rejected.message.contains("differs from its exact stored obligation"), "{rejected}");
     let package = workspace.program.package();
     let file_layout = crate::native_resource::stdio_shape::selected_file_layout(&package,
         Server::unified_version_hash(&workspace.program)?, "stdlib.File", LINUX_X86_64)?;
@@ -793,7 +802,37 @@ fn check_file_cleanup_provider(
     assert_eq!(file_layout.geometry().size, 8);
     assert_eq!(file_layout.geometry().alignment, 4);
     let access = prepared["identities"]["access"].as_str().expect("File access enum identity");
-    emit_file_cleanup_probe(&package, access, &file_layout, rust)
+    let (source, symbol) = emit_file_cleanup_probe(&package, access, &file_layout, rust)?;
+    let mut linked = server.combined_package(&workspace.program)?;
+    let (native, _) = server.native_output_for(&workspace.program, &mut linked, LINUX_X86_64, false,
+        crate::RuntimeProfile::Auto, None, None)?;
+    assert_eq!(native.calls[cleanup].len(), 1);
+    assert_eq!(native.calls[cleanup].first().expect("native File release call").callee_impl_hash, close);
+    assert!(native.exports.get("stdlib.File.dispose").is_none());
+    let compiled = expose_file_acquire(&native.source, pin, access)?;
+    Ok((source, symbol, compiled))
+}
+
+/// Add a test entry into the ordinary emitter's owning record module.
+fn expose_file_acquire(source: &str, pin: &str, access: &str) -> Result<String> {
+    use quote::ToTokens;
+    let mut file = syn::parse_file(source).map_err(validation)?;
+    let resource = quote::format_ident!("llmlang_resource_{pin}");
+    let (owner, items) = file.items.iter_mut().find_map(|item| {
+        let syn::Item::Mod(module) = item else { return None };
+        let (_, items) = module.content.as_mut()?;
+        items.iter().any(|item| matches!(item, syn::Item::Mod(inner) if inner.ident == resource))
+            .then_some((module.ident.clone(), items))
+    }).ok_or_else(|| validation("missing native File record module"))?;
+    let record = native_record::symbol(pin);
+    let access = crate::native_constant::symbol(access);
+    items.push(syn::parse_quote! {
+        pub(crate) fn acquire(fd: i32) -> core::result::Result<#record, i64> {
+            #record::__llmlang_resource_acquire(#access::ReadOnly, fd as isize)
+        }
+    });
+    file.items.push(syn::parse_quote!(pub(crate) use #owner::acquire;));
+    Ok(file.into_token_stream().to_string())
 }
 
 /// Assemble the diagnostic caller with the emitted exact record and private release helper.
@@ -807,9 +846,7 @@ fn emit_file_cleanup_probe(
         .expect("checked cleanup source")).map_err(validation)?;
     let caller_symbol = caller.sig.ident.clone();
     let mut reachable = native_record::Reachable::default();
-    reachable.add_signature(&json!({"struct_impl_hash": pin}));
-    reachable.add_foreign_layouts(&BTreeMap::from([(pin.into(), layout.clone())]))?;
-    reachable.compare_checked_release(pin);
+    reachable.add_checked_release(layout)?;
     let acquire = syn::parse_quote! {
         fn acquire(fd: i32) -> core::result::Result<#record, i64> {
             #record::__llmlang_resource_acquire(#access::ReadOnly, fd as isize)
@@ -828,18 +865,10 @@ fn emit_file_cleanup_probe(
             }), Ok(()));
         }
     };
-    let drop_implementation = crate::hash(&("llmlang-file-drop-probe/v1", layout.layout_hash(), rust))?;
-    let drop_symbol = super::source_symbol(&drop_implementation);
-    let drop_bridge = syn::parse_quote! {
-        fn #drop_symbol(file: &mut #record) {
-            assert_eq!(#caller_symbol(file), Ok(()), "checked error reached the automatic cleanup probe");
-        }
-    };
-    let functions = [caller, acquire, check_language_failure, drop_bridge].map(|item: syn::ItemFn| native_record::Function {
+    let functions = [caller, acquire, check_language_failure].map(|item: syn::ItemFn| native_record::Function {
         owner: Some("stdlib".into()), name: item.sig.ident.clone(), public: false, item,
     }).into();
-    let cleanups = BTreeMap::from([(pin.into(), drop_implementation)]);
-    let (source, requires_state_verification) = native_record::emit(package, reachable, functions, &cleanups)?;
+    let (source, requires_state_verification) = native_record::emit(package, reachable, functions, &BTreeMap::new())?;
     assert!(!requires_state_verification);
     assert!(source.contains(rust["rust_source"]["helper"].as_str().expect("checked helper source")));
     Ok((source, caller_symbol))

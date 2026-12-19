@@ -4,7 +4,7 @@ use crate::{dependent_syscall, hash, obligations::{self, ResolvedCall}, primitiv
     syscall_contracts, Program, Server, ServerError};
 use llmlang_spg::{canonical_ast::{file_release::FileRelease, PackageCall}, semantic_identity::SemanticFunction,
     structure::{receiver_type, CopyPolicy, MemberType, ReceiverMode, ResourceProfile},
-    structure_layout::{ExactLayout, TargetAbiProfile},
+    structure_layout::{ByteOrder, ExactLayout, TargetAbiProfile},
     unified_imports::{self, Import, ImportType}};
 use quote::{quote, ToTokens};
 use serde_json::{json, Value};
@@ -276,16 +276,24 @@ pub(crate) fn with_close_selection(server: &Server, caller: &Program, mut error:
         return error;
     };
     report["provider"] = match close_selection(server, caller, report) {
-        Ok(evidence) => evidence,
+        Ok((evidence, _, _)) => evidence,
         Err(reason) => json!({"status": "REJECTED", "code": reason.code, "message": reason.message}),
     };
     error
 }
 
+/// Inputs the native emitter may use after replaying the selected File cleanup.
+pub(crate) struct NativeRelease {
+    pub layout: ExactLayout,
+    pub close: ResolvedCall,
+    pub raw: ResolvedCall,
+    pub close_return_hash: String,
+}
+
 /// Recheck a staged File release using its owning package and the current exact dependency closure.
 pub(crate) fn replay_staged(
     server: &Server, owner: &Program, package: &Package, key: &str, row: &Value,
-) -> Result<Option<Value>> {
+) -> Result<Option<(Value, Option<NativeRelease>)>> {
     let Some(reference) = FileRelease::close_requirement(&row["canonical_body"]).map_err(validation)? else {
         return Ok(None);
     };
@@ -301,6 +309,7 @@ pub(crate) fn replay_staged(
     let ownership = check_cleanup_helper(package, &signature.typed)?;
     let cleanup_name = format!("{}.dispose", declaration.name);
     let mut selected = None;
+    let mut selected_layout = None;
     for binding in owner.tables["bindings"].values().filter(|binding| binding["impl_hash"] == key) {
         let interface = binding["interface_hash"].as_str().ok_or_else(|| validation("missing File cleanup interface"))?;
         if package.tables["interfaces"][interface]["name"] != cleanup_name {
@@ -323,6 +332,7 @@ pub(crate) fn replay_staged(
             "layout_hash": layout.layout_hash(),
             "target_abi_profile": layout.target_abi_profile(),
         }));
+        selected_layout = Some(layout);
     }
     let imports = unified_imports::from_rows(&owner.tables["imports"], false).map_err(validation)?;
     let import = unified_imports::resolve_import(&imports, &reference.package_slot, ImportType::NativePackage)
@@ -337,12 +347,29 @@ pub(crate) fn replay_staged(
     if let Some(selection) = selected {
         request["selected_cleanup"] = selection;
     }
-    let evidence = close_selection(server, owner, &request)?;
+    let (evidence, close, raw) = close_selection(server, owner, &request)?;
     if evidence["call_compatibility"]["status"] != "CHECKED_CONDITIONAL" {
         return Err(validation("staged File release requires exact checked conditional compatibility"));
     }
+    let native = selected_layout.map(|layout| -> Result<_> {
+        let close_return_hash = evidence["checked_close_return"]["body_check_hash"].as_str()
+            .ok_or_else(|| validation("missing checked native close return"))?.to_owned();
+        Ok(NativeRelease { layout, close, raw, close_return_hash })
+    }).transpose()?;
     request["provider"] = evidence;
-    Ok(Some(request))
+    Ok(Some((request, native)))
+}
+
+/// Reject a missing, substituted or extra call obligation in the owning workspace.
+pub(crate) fn check_staged_obligation(package: &Package, implementation: &str, replay: &Value) -> Result<()> {
+    let obligation = &replay["provider"]["call_compatibility"]["row"];
+    let mut stored = package.tables["verification_obligations"].values().filter(|row| {
+        row["kind"] == "call_compatibility" && row["caller_impl_hash"] == implementation
+    });
+    if stored.next() != Some(obligation) || stored.next().is_some() {
+        return Err(validation("staged File release differs from its exact stored obligation"));
+    }
+    Ok(())
 }
 
 /// Recover the ABI layout selected by the owning version for a Linux File cleanup.
@@ -360,12 +387,20 @@ pub(crate) fn selected_file_layout(
     let layout_hash = package.tables["structure_types"].get(type_hash)
         .and_then(|row| row["layout_hash"].as_str())
         .ok_or_else(|| validation("missing selected File layout"))?;
-    crate::changes::exact_layouts(package, &[])?.remove(layout_hash)
-        .ok_or_else(|| validation("missing checked File layout"))
+    let layout = crate::changes::exact_layouts(package, &[])?.remove(layout_hash)
+        .ok_or_else(|| validation("missing checked File layout"))?;
+    let declaration = native_record::declaration(package, layout.declaration_hash())?;
+    if declaration.fields.iter().any(|field| layout.field_byte_order(&field.name) != ByteOrder::Host
+        || layout.nested_layout_hash(&field.name).is_some())
+        || !declaration.parents.is_empty()
+    {
+        return Err(validation("native File cleanup requires a flat host-order layout"));
+    }
+    Ok(layout)
 }
 
 /// Replay the selected ordinary close body's exact obligation and conditional syscall premise.
-fn close_selection(server: &Server, caller: &Program, request: &Value) -> Result<Value> {
+fn close_selection(server: &Server, caller: &Program, request: &Value) -> Result<(Value, ResolvedCall, ResolvedCall)> {
     let import: Import = serde_json::from_value(request["retained_import"].clone())?;
     let reference: PackageCall = serde_json::from_value(request["required_release"].clone())?;
     let target = native::LINUX_X86_64;
@@ -428,7 +463,7 @@ fn close_selection(server: &Server, caller: &Program, request: &Value) -> Result
     let rust = super::affine::checked_release::comparison(&candidate, &operation, &release, ownership)?;
     let compatibility = super::affine::file_close::compatibility(&caller.manifest, &candidate, &release,
         &rust, &evidence, &close_result)?;
-    Ok(json!({
+    Ok((json!({
         "status": "CONDITIONAL",
         "query_hash": hash(&("llmlang-file-cleanup-provider/v6", request, &compatibility, &raw, &evidence, &rust, &close_result))?,
         "caller_body_hash": candidate.body_hash,
@@ -439,7 +474,7 @@ fn close_selection(server: &Server, caller: &Program, request: &Value) -> Result
         "provider_evidence": evidence,
         "checked_close_return": {"if_raw_returns": "Ok(I64)", "body_check_hash": close_result},
         "rust_comparison": rust,
-    }))
+    }), release, raw))
 }
 
 /// Build the isolated verification root for a refused change set using its proposed import.

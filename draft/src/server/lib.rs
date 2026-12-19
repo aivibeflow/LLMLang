@@ -1548,6 +1548,22 @@ impl Server {
         let proof_dependencies = selected.as_ref().map(|(dependencies, _)| *dependencies);
         let (owners, bindings) = if let Some((dependencies, members)) = selected {
             let mut catalog = self.selected_catalogs(program, dependencies)?;
+            for (owner, implementation) in std::iter::once(program).chain(dependencies.values().copied())
+                .flat_map(|owner| owner.tables["functions"].iter()
+                    .filter(|(id, row)| row["canonical_body"]["body"]["kind"] == "file_release"
+                        && members.links.keys().any(|(caller, _)| caller == *id))
+                    .map(move |(id, _)| (owner, id)))
+            {
+                let local = owner.package();
+                let row = &owner.tables["functions"][implementation];
+                let Some((replay, Some(release))) = native_resource::stdio_shape::replay_staged(self, owner, &local, implementation, row)? else {
+                    return Err(validation("native File cleanup requires its checked associated binding"));
+                };
+                native_resource::stdio_shape::check_staged_obligation(&local, implementation, &replay)?;
+                if catalog.file_cleanups.insert(implementation.clone(), release).is_some() {
+                    return Err(validation("ambiguous native File cleanup owner"));
+                }
+            }
             catalog.package_links = members.links;
             catalog.dependent_bindings = members.dependent_bindings;
             catalog.foreign = Some(members.foreign);
@@ -1914,7 +1930,7 @@ impl Server {
         }
         let mut rows = obligations::rows(package, &calls)?;
         for (implementation, row) in &program.tables["functions"] {
-            if let Some(replay) = native_resource::stdio_shape::replay_staged(self, program, &local, implementation, row)? {
+            if let Some((replay, _)) = native_resource::stdio_shape::replay_staged(self, program, &local, implementation, row)? {
                 let obligation = &replay["provider"]["call_compatibility"]["row"];
                 let id = obligation["obligation_hash"].as_str()
                     .ok_or_else(|| validation("missing staged File release obligation identity"))?;
@@ -3236,14 +3252,8 @@ impl Server {
                 continue;
             }
             let local = local.get_or_insert_with(|| program.package());
-            if let Some(replay) = native_resource::stdio_shape::replay_staged(self, program, local, implementation, row)? {
-                let obligation = &replay["provider"]["call_compatibility"]["row"];
-                let mut stored = local.tables["verification_obligations"].values().filter(|row| {
-                    row["kind"] == "call_compatibility" && row["caller_impl_hash"] == *implementation
-                });
-                if stored.next() != Some(obligation) || stored.next().is_some() {
-                    return Err(validation("staged File release differs from its exact stored obligation"));
-                }
+            if let Some((replay, _)) = native_resource::stdio_shape::replay_staged(self, program, local, implementation, row)? {
+                native_resource::stdio_shape::check_staged_obligation(local, implementation, &replay)?;
                 staged_cleanups.insert(implementation, replay);
             }
         }

@@ -479,7 +479,9 @@ pub(super) fn decode_row(package: &Package, row: &Value) -> Result<AstEnvelope> 
 /// Whether the unified body is a total callable form (the scalar-IR
 /// counterpart of [`scalar_source::is_total_source`]).
 pub(super) fn is_total_row(package: &Package, row: &Value) -> Result<bool> {
-    if is_vector_extend(row) || is_vector_clone(row) || is_vector_push(row) || super::decimal_text::applies(row) || super::owned_text::form(row).is_some() {
+    if is_vector_extend(row) || is_vector_clone(row) || is_vector_push(row) || super::decimal_text::applies(row)
+        || super::owned_text::form(row).is_some() || row["canonical_body"]["body"]["kind"] == "file_release"
+    {
         return Ok(false);
     }
     Ok(decode_row(package, row)?.body.callable_form

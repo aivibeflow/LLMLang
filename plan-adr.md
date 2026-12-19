@@ -3915,15 +3915,26 @@ premises. The probe compares the check identity with the independently
 compiled translation unit and rejects a changed native provider or an
 extra checked-error branch.
 
-The O0 and O3 run now exercises the ordinary record emitter's Rust Drop
-edge. The probe binds that edge to a Unit wrapper that asserts the
-checked cleanup returns Ok. Exiting a scope holding a socket produces
-peer EOF and an invalid descriptor. Automatic cleanup of a slot whose
-descriptor was already closed also completes on a returned EBADF.
-The Unit wrapper's assertion belongs to the probe and supplies no
-general cleanup-error policy. The archive codec still rejects File
-release rows. Production admission requires binding automatic cleanup
-to the published body and verifying the package closure.
+The ordinary native lowerer replays the associated cleanup from its
+owning workspace, checks the exact stored obligation and validates the
+selected layout and both call edges before emitting Rust Drop. It selects
+the checked private slot helper and calls a Unit destructor. The
+destructor aborts on an unexpected checked error. The exact emitted
+close body receives an independent return-path check, which establishes
+that a returning raw syscall
+produces the ABI status inside Ok. This guard is scoped to the exact
+hosted Linux fragment with a flat, host-order File layout.
+
+The O0 and O3 probe invokes the ordinary native output path on the
+staged package. A test entry into the generated owning module
+constructs the emitted File record. Scope exit with a real socket
+produces peer EOF and an invalid descriptor. Automatic cleanup of an
+already closed descriptor completes on a returned EBADF. The comparison
+also exercises a simulated checked error separately through the helper.
+The archive codec and commit gate still reject File release rows.
+Publication requires closing the remaining package admission checks,
+including cold import and coverage of implicit cleanup reached from
+dependent packages.
 
 The correspondence query now carries the conditional byte-transfer
 model under the ordinary ImplHash. It derives the result domain and
