@@ -280,6 +280,8 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
     pairs.insert(super::bootstrap_lengths::QUOTED_LENGTH.into(), quoted);
     let field_bytes = super::bootstrap_path::compare_field_bytes(package, &bootstrap, &file)?;
     pairs.insert(super::bootstrap_path::FIELD_BYTES.into(), field_bytes);
+    let utf8 = super::bootstrap_utf8_comparison::compare(package, &bootstrap, &file)?;
+    pairs.insert(super::bootstrap_utf8_comparison::SCANNER.into(), utf8);
     let verification_record = super::bootstrap_path::compare_verification_record(package, &bootstrap, &file)?;
     pairs.insert(super::bootstrap_path::VERIFICATION_RECORD.into(), verification_record);
     let order = super::bootstrap_order::compare_order(package, &bootstrap, &file)?;
@@ -293,7 +295,7 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
 fn shipped_private_validators_agree() -> Result<()> {
     let package = Server::load_snapshot(&Path::new(PACKAGES).join(OWNER))?.0.package();
     let pairs = compare(&package)?;
-    assert_eq!(pairs.len(), 17);
+    assert_eq!(pairs.len(), 18);
     assert_eq!(
         pairs[super::bootstrap_profile::PROFILE].0,
         "8db1894597ab92c895d80ac4c2d43d615e4a1d151e5f07a905a77d7c57d2568b"

@@ -366,6 +366,17 @@ caller. An independent encoder reproduces the full BodyHash. Admission
 still requires effect, bounds and borrow evidence for the writes and
 final verification call.
 
+The [framing UTF-8 scanner](../src/server/bootstrap_utf8_comparison.rs)
+compares the complete historical emission and both incoming call
+obligations. The independent BodyHash preimage preserves the lead-byte
+ranges, truncation guard, first continuation restrictions and counted
+continuation loop. The active named comparison restamps type-position
+`Usize` as `USize` and retains the decoded operations. The native
+comparison covers all one- and two-byte inputs, selected malformed
+continuations, every Unicode scalar and each encoded scalar with its
+last byte removed. It compares results at O0 and O3. The callers
+remain separate inventory entries.
+
 The [compiler row projector](../src/server/bootstrap_projector_equivalence.rs)
 reverses the historical emitter's call adaptations for its eight exact
 direct calls and its two stdlib vector bindings. The historical and

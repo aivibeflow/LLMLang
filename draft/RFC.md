@@ -2627,6 +2627,13 @@ comparison preserves both append sites, the U8 counter and the exact
 direct and stdlib argument roles. The bounded views and specialized
 appends still require separate unified admission and proof.
 
+The framing UTF-8 scanner comparison retains the exact historical
+lead-byte ranges, remaining-length check, first continuation
+restrictions and counted continuation loop. It compares the normalized
+BodyHash and the two original incoming call obligations. A separate
+native run compares the legacy scanner and the checked UTF-8 lowering
+on short inputs, boundary continuations and every Unicode scalar.
+
 The verification-record writer uses the same packed span helper for
 fields one through four. It starts with the versioned verification-run
 label, appends a delimiter and the selected payload bytes for each

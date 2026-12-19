@@ -70,6 +70,8 @@ mod bootstrap_calls;
 #[cfg(test)]
 mod bootstrap_path;
 #[cfg(test)]
+mod bootstrap_utf8_comparison;
+#[cfg(test)]
 mod bootstrap_profile;
 #[cfg(test)]
 mod bootstrap_decimal;
