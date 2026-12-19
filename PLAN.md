@@ -747,7 +747,7 @@ Use the [trial protocol](agent-test-tasks/PROTOCOL.md) for live comparisons in Â
 
 If a live comparison cannot run, exercise its scoring, failure attribution and accounting with reference solutions, seeded defects and synthetic traces. Report the missing observations and exact replay procedure. These checks evaluate the harness only. Withhold estimates of agent performance, cost and relative rankings for the missing trials.
 
-The [paired analysis replay](research/language-design/RT-01/RT-01-PAIRED-ANALYSIS-REPLAY.md) checks frozen slot admission and cluster resampling on synthetic public controls. Live execution remains open. The [paired design sensitivity check](research/language-design/RT-01/RT-01-PAIRED-DESIGN-SENSITIVITY.md) gives exact sign-test limits for four public tasks and seven paired projects under explicitly hypothetical outcomes.
+The [paired analysis replay](research/language-design/RT-01/RT-01-PAIRED-ANALYSIS-REPLAY.md) checks frozen slot admission and cluster resampling on synthetic public controls. Live execution remains open. The [paired design sensitivity check](research/language-design/RT-01/RT-01-PAIRED-DESIGN-SENSITIVITY.md) gives exact sign-test limits for four public tasks and seven paired projects under explicitly hypothetical outcomes. The [staged judge archive replay](research/language-design/RT-01/RT-01-STAGED-JUDGE-ARCHIVE.md) checks issued settings, exact report contents, ordered snapshots and the rule inventory before scoring.
 
 - [ ] Run the [agent pilot](agent-test-tasks/README.md) on the first
   independently preflighted tasks. Freeze the reasoning level, baselines,
