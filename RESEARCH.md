@@ -376,6 +376,8 @@ Prototype role-review counts are not reconciled: the inventory aggregate says 24
 **Research output (2026-11-23):** [RT-15 prior-art identity and storage comparison](research/toolchain-and-collaboration/RT-15/RT-15-PRIOR-ART-IDENTITY-AND-STORAGE-COMPARISON-2026-11-23.md) reviews primary sources for Unison, Git, LLVM, Nix, Bazel, OCI, and Maven. Candidate synthesis keeps semantic objects, Git history, ActionKeys, artifact bytes, package references, and authenticated evidence as distinct layers. This closes the comparative survey only; the semantic object model, canonical identity payloads, dependency closure, compatibility rules, and trust policy remain open under §§1.1–1.3, 3.1–3.3, and 7.4.
 ## Stage 2 — Formal semantics and verification foundation
 
+- [Dafny P04 links](research/formal-verification/RT-07/RT-07-DAFNY-P04-NATIVE-LINK.md) checks parameterized reciprocity preservation and separates link and frame failures across 80,388 native calls.
+
 - [Dafny P02 search](research/formal-verification/RT-07/RT-07-DAFNY-P02-NATIVE-SEARCH.md) checks complete match coverage and termination in Lean and compares every selected index against the typed toolchain build at two optimization settings.
 
 **RT-08 · [Caller and helper coverage](research/formal-verification/RT-08/RT-08-HELPER-COVERAGE.md).** The 80,040 public T04 inputs reach 36,508 of the rebate helper’s 80,002 valid inputs. The seeded error at 2,999 cents occurs outside that set. Count direct contract coverage separately from caller exercise. This finite Python result leaves the LLMLang verifier trial open.
