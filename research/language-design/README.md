@@ -44,6 +44,7 @@ This direction groups related research studies without changing their RT identif
 - [T33 threaded wakes](RT-01/RT-01-T33-THREADED-WAKE.md) checks duplicate and obsolete wakers against the exact native local runtime.
 - [T51 overlapping writers](RT-01/RT-01-T51-OVERLAPPING-WRITERS.md) checks lock refusal, stale retry and atomic receipt visibility over 4,608 controlled publication histories.
 - [T42 operational copy proof](RT-01/RT-01-T42-OPERATIONAL-COPY.md) checks ordered trace equivalence under the exact stored body's scoped interpretation.
+- [Formal pilot recheck](RT-01/RT-01-FORMAL-PILOT-RECHECK.md) reconciles six fresh T33, T42 and T51 executions and records each qualified scope and unsupported claim.
 - [RT-01 formal pilot qualification](RT-01/RT-01-FORMAL-PILOT-QUALIFICATION.md) checks T33, T42 and T51 reference discriminators and preserves correspondence limits. The [T33 runtime projection](RT-01/RT-01-T33-RUNTIME-CANCELLATION-PROJECTION.md) compares local-executor cleanup acknowledgments and flags.
 - [RT-01 shipped length API migration](RT-01/RT-01-SHIPPED-LENGTH-MIGRATION.md) checks an archived syscall package edit and three matched language controls through one process oracle.
 - [RT-01 native T04 qualification](RT-01/RT-01-T04-NATIVE-QUALIFICATION.md) checks seeded rebate defects through exact contracts, native execution and the independent helper oracle.

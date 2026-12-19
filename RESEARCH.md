@@ -378,6 +378,8 @@ Prototype role-review counts are not reconciled: the inventory aggregate says 24
 **Research output (2026-11-23):** [RT-15 prior-art identity and storage comparison](research/toolchain-and-collaboration/RT-15/RT-15-PRIOR-ART-IDENTITY-AND-STORAGE-COMPARISON-2026-11-23.md) reviews primary sources for Unison, Git, LLVM, Nix, Bazel, OCI, and Maven. Candidate synthesis keeps semantic objects, Git history, ActionKeys, artifact bytes, package references, and authenticated evidence as distinct layers. This closes the comparative survey only; the semantic object model, canonical identity payloads, dependency closure, compatibility rules, and trust policy remain open under §§1.1–1.3, 3.1–3.3, and 7.4.
 ## Stage 2 — Formal semantics and verification foundation
 
+- [Formal pilot recheck](research/language-design/RT-01/RT-01-FORMAL-PILOT-RECHECK.md) repeats six T33, T42 and T51 checks and independently reconciles their exact subjects, counterexamples and observation boundaries.
+
 - [T33 cancellation histories](research/language-design/RT-01/RT-01-T33-CANCELLATION-HISTORIES.md) checks finite real-time order witnesses for 176 native histories and rejects 64 deliberately altered histories.
 
 - [T33 cooperative handoff](research/language-design/RT-01/RT-01-T33-COOPERATIVE-HANDOFF.md) checks one physical worker migration in 72 native histories and compares all resulting receipts with the nonmigrating prototype.
