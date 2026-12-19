@@ -4,7 +4,23 @@ use crate::{hash, native, native_record, obligations::ResolvedCall, validation, 
 use llmlang_spg::{canonical_ast::file_release::FileRelease, semantic_identity::SemanticFunction};
 use quote::{format_ident, ToTokens};
 use serde_json::{json, Value};
-use syn::{parse_quote, ImplItemFn, ItemFn};
+use syn::{parse_quote, Block, ImplItemFn, ItemFn};
+
+/// Check that the selected Linux close wrapper can return only an I64 ABI status inside Ok.
+pub(crate) fn check_close_status(body: &Block, primitive: &str) -> Result<String> {
+    llmlang_spg::check_hash(primitive).map_err(validation)?;
+    let raw = format_ident!("llmlang_source_{}", primitive);
+    let number = 3_u64;
+    let padding = [0_u64; 5];
+    let expected: Block = parse_quote!({
+        core::result::Result::Ok(unsafe { #raw(#number as usize, fd as usize, #(#padding as usize),*) })
+    });
+    let emitted = body.to_token_stream().to_string();
+    if emitted != expected.into_token_stream().to_string() {
+        return Err(validation("emitted close must return the exact raw status through Ok"));
+    }
+    hash(&("llmlang-close-rust-result/v1", native::LINUX_X86_64, primitive, emitted))
+}
 
 /// Emit and check the release helper and exact call site for the diagnostic.
 pub(crate) fn comparison(

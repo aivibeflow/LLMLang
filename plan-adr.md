@@ -3844,11 +3844,25 @@ size 8 and alignment 4, and Rust checks the emitted geometry again during
 compilation. The run exercises socket EOF, repeated explicit cleanup,
 EBADF and a simulated checked language error on that record.
 
-The probe selects the checked helper only in its test build. The FUNCTIONS
-codec keeps the comparison outside workspace and publication records.
-Executable admission still requires binding automatic cleanup edges to
-the checked body, resolving checked errors on that path and verifying
-the complete package closure.
+The diagnostic also independently checks the lowered close body. It
+requires one call to the exact raw implementation with Linux syscall
+number 3, the forwarded descriptor and five zero words. If the raw call
+returns, the wrapper returns its I64 status inside Ok. This local check
+covers the Rust result channel and retains the conditional Linux
+premises. The probe compares the check identity with the independently
+compiled translation unit and rejects a changed native provider or an
+extra checked-error branch.
+
+The O0 and O3 run now exercises the ordinary record emitter's Rust Drop
+edge. The probe binds that edge to a Unit wrapper that asserts the
+checked cleanup returns Ok. Exiting a scope holding a socket produces
+peer EOF and an invalid descriptor. Automatic cleanup of a slot whose
+descriptor was already closed also completes on a returned EBADF.
+The Unit wrapper's assertion belongs to the probe and supplies no
+general cleanup-error policy. The FUNCTIONS codec keeps the comparison
+outside workspace and publication records. Production admission still
+requires binding automatic cleanup to the published body and verifying
+the package closure.
 
 The correspondence query now carries the conditional byte-transfer
 model under the ordinary ImplHash. It derives the result domain and

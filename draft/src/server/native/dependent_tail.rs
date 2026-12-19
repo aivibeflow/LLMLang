@@ -206,7 +206,7 @@ pub(crate) fn resolved_calls(
 }
 
 /// Lower the same checked call occurrences in source branch order.
-pub(super) fn lower(
+pub(crate) fn lower(
     package: &Package, row: &Value, bindings: &CallBindings, target: Target<'_>,
 ) -> Result<(syn::Block, BTreeSet<ResolvedCall>)> {
     if let Some(reference) = crate::dependent_syscall::scoped_requirement(&row["canonical_body"])? {

@@ -320,6 +320,11 @@ fn close_selection(server: &Server, caller: &Program, request: &Value) -> Result
         package_links: members.links, dependent_bindings: members.dependent_bindings, ..Default::default()
     };
     let raw = dependent_syscall::resolved_scoped_call(&linked, row, raw_requirement, &native_bindings)?;
+    let (close_body, lowered_calls) = native::dependent_tail::lower(&linked, row, &native_bindings, target)?;
+    if lowered_calls != BTreeSet::from([raw.clone()]) {
+        return Err(validation("lowered close differs from the checked raw call"));
+    }
+    let close_result = super::affine::checked_release::check_close_status(&close_body, &raw.callee_impl_hash)?;
     let reachable = BTreeSet::from([close, raw.callee_impl_hash.as_str()]);
     let edges = BTreeMap::from([(close, vec![raw.callee_impl_hash.as_str()])]);
     let primitive = primitive_contracts::resolve(&linked, &reachable, &edges, target)?;
@@ -333,12 +338,13 @@ fn close_selection(server: &Server, caller: &Program, request: &Value) -> Result
     let rust = super::affine::checked_release::comparison(&candidate, &operation, &release, ownership)?;
     Ok(json!({
         "status": "CONDITIONAL",
-        "query_hash": hash(&("llmlang-file-cleanup-provider/v3", request, &release, &raw, &evidence, &rust))?,
+        "query_hash": hash(&("llmlang-file-cleanup-provider/v4", request, &release, &raw, &evidence, &rust, &close_result))?,
         "caller_body_hash": candidate.body_hash,
         "caller_impl_hash": candidate.impl_hash,
         "release": release,
         "primitive_call": raw,
         "provider_evidence": evidence,
+        "checked_close_return": {"if_raw_returns": "Ok(I64)", "body_check_hash": close_result},
         "rust_comparison": rust,
     }))
 }

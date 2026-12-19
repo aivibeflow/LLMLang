@@ -372,9 +372,10 @@ fn exercise_io(
     assert_eq!(built["exports"]["syscalls.open"], native_open.to_string());
     assert_eq!(built["exports"]["syscalls.openat"], native_openat.to_string());
     let close = &exports["syscalls.close"];
+    let close_return = check_native_close_return(&native_source, &native_close, &builtin_impl)?;
     let (cleanup_source, caller_symbol) = check_file_cleanup_provider(&mut cold,
         loaded["version_hash"].as_str().expect("syscalls version"),
-        close, &builtin_impl, &ordinary[close])?;
+        close, &builtin_impl, &ordinary[close], &close_return)?;
     let close_symbol = super::source_symbol(close);
     let IoAdapter { symbol: read, wrapper: read_wrapper, .. } = &io["read"];
     let IoAdapter { symbol: write, wrapper: write_wrapper, .. } = &io["write"];
@@ -487,6 +488,19 @@ fn exercise_io(
 
             checked_cleanup::check_language_failure();
 
+            let (descriptor, mut peer) = UnixStream::pair().unwrap();
+            peer.set_read_timeout(deadline).unwrap();
+            let fd = descriptor.into_raw_fd();
+            {
+                let file = checked_cleanup::acquire(fd).unwrap();
+                assert_eq!(file.__llmlang_resource_get(), fd);
+                assert!(ordinary_workspace::#native_fcntl(fd as u32, 3, 0).unwrap() >= 0);
+            }
+            assert_eq!(peer.read(&mut [0; 1]).unwrap(), 0);
+            assert_eq!(ordinary_workspace::#native_fcntl(fd as u32, 3, 0).unwrap(), -9);
+            // Automatic cleanup discards a returned EBADF just as explicit cleanup does.
+            drop(checked_cleanup::acquire(fd).unwrap());
+
             let root = c"fixture";
             let leaf = c"payload";
             let path = c"fixture/payload";
@@ -559,9 +573,32 @@ fn exercise_io(
     Ok(())
 }
 
+/// Check that the exact emitted close body can return only through the I64 status channel.
+fn check_native_close_return(source: &str, close: &syn::Ident, builtin: &str) -> Result<String> {
+    use crate::native_resource::affine::checked_release::check_close_status;
+    let file = syn::parse_file(source).map_err(validation)?;
+    let mut selected = file.items.iter().filter_map(|item| match item {
+        syn::Item::Fn(function) if function.sig.ident == *close => Some(function),
+        _ => None,
+    });
+    let function = selected.next().ok_or_else(|| validation("missing emitted close provider"))?;
+    if selected.next().is_some() {
+        return Err(validation("multiple emitted close providers"));
+    }
+    let body = &function.block;
+    let checked = check_close_status(body, builtin)?;
+    let checked_failure = syn::parse_quote!({
+        if fd == 0 { return core::result::Result::Err(LlmlangError::InvalidInput); }
+        #body
+    });
+    assert!(check_close_status(&checked_failure, builtin).is_err());
+    assert!(check_close_status(body, &"ff".repeat(32)).is_err());
+    Ok(checked)
+}
+
 /// Replay the shipped cleanup shape against the cold ordinary close provider.
 fn check_file_cleanup_provider(
-    server: &mut Server, version: &str, close: &str, builtin: &str, expected: &Value,
+    server: &mut Server, version: &str, close: &str, builtin: &str, expected: &Value, close_return: &str,
 ) -> Result<(String, syn::Ident)> {
     let workspace = server.call("create_package", json!({
         "name": "stdlib", "unified": true, "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
@@ -630,6 +667,9 @@ fn check_file_cleanup_provider(
     assert_eq!(provider["caller_impl_hash"], candidate["impl_hash"]);
     assert_eq!(provider["release"]["callee_impl_hash"], close);
     assert_eq!(provider["primitive_call"]["callee_impl_hash"], builtin);
+    assert_eq!(provider["checked_close_return"], json!({
+        "if_raw_returns": "Ok(I64)", "body_check_hash": close_return,
+    }));
     let rust = &provider["rust_comparison"];
     assert_eq!(rust["status"], "CHECKED_RUST_COMPARISON");
     assert_eq!(rust["caller_impl_hash"], candidate["impl_hash"]);
@@ -709,10 +749,18 @@ fn emit_file_cleanup_probe(
             }), Ok(()));
         }
     };
-    let functions = [caller, acquire, check_language_failure].map(|item: syn::ItemFn| native_record::Function {
+    let drop_implementation = crate::hash(&("llmlang-file-drop-probe/v1", layout.layout_hash(), rust))?;
+    let drop_symbol = super::source_symbol(&drop_implementation);
+    let drop_bridge = syn::parse_quote! {
+        fn #drop_symbol(file: &mut #record) {
+            assert_eq!(#caller_symbol(file), Ok(()), "checked error reached the automatic cleanup probe");
+        }
+    };
+    let functions = [caller, acquire, check_language_failure, drop_bridge].map(|item: syn::ItemFn| native_record::Function {
         owner: Some("stdlib".into()), name: item.sig.ident.clone(), public: false, item,
     }).into();
-    let (source, requires_state_verification) = native_record::emit(package, reachable, functions, &BTreeMap::new())?;
+    let cleanups = BTreeMap::from([(pin.into(), drop_implementation)]);
+    let (source, requires_state_verification) = native_record::emit(package, reachable, functions, &cleanups)?;
     assert!(!requires_state_verification);
     assert!(source.contains(rust["rust_source"]["helper"].as_str().expect("checked helper source")));
     Ok((source, caller_symbol))
