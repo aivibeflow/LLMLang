@@ -66,6 +66,8 @@ This direction groups related research studies without changing their RT identif
 - [T21 nested transactions](RT-01/RT-01-T21-NESTED-TRANSACTIONS.md) checks owner and outsider views through real SQLite savepoints over 155,582 observations.
 - [T22 asynchronous cancellation](RT-01/RT-01-T22-ASYNC-CANCELLATION.md) checks every request subset with real asyncio task cancellation and keeps delivery, publication and lease release observable.
 - [T23 out-of-order events](RT-01/RT-01-T23-OUT-OF-ORDER-EVENTS.md) checks stream-local prefix application and exact running-total logs against independent replay.
+- [T24 distributed reservations](RT-01/RT-01-T24-DISTRIBUTED-RESERVATIONS.md) checks 1,016 persisted coordinator and participant histories, including loss, duplicate delivery and restart after local commits.
+- [T25 hierarchical quotas](RT-01/RT-01-T25-HIERARCHICAL-QUOTAS.md) compares 28,828 sequential observations and 30 real overlapping admissions against ticket-derived subtree usage.
 - [RT-02 source-blind reconstruction routing](RT-02/RT-02-SOURCE-BLIND-RECONSTRUCTION-ROUTING-2026-11-25.md) — compares checked deterministic rendering, independent check and fallback on seeded drafts.
 - [RT-02 scoped clarification overrides](RT-02/RT-02-SCOPED-CLARIFICATION-OVERRIDES-2026-11-25.md) — checks overlapping sources and exact local supersession across a finite scope.
 - [Scenario 03 — Requirement impact](RT-02/RESEARCH-SCENARIO-03-REQUIREMENT-IMPACT.md)
