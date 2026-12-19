@@ -39,6 +39,22 @@ The [construct matrix](RT-07-DAFNY-CONSTRUCT-TRANSFER-2026-11-25.md) compares Da
 
 Dafny is an executable reference and a candidate target for fragments whose types, read/write observations, frames, aliases, call pins, bounds and proof guidance can be translated and checked faithfully. An independent LLMLang verification interface still needs to carry the exact subject and assumptions across the backend result boundary. A production decision to reuse a particular adapter would require source correspondence and preserved negative verdicts for the target fragment. The checked recurrence and finite native comparisons provide different parts of that evidence. General pointer validity, overflow and stack guarantees, effectful calls and cross-target correspondence remain open. Live agent comparisons and human readability remain unmeasured.
 
+## Cross-check of exact source interpretations
+
+The [source cross-check](DAFNY-SUBJECT-CROSSCHECK-01/check.py) records the 39 Dafny method clauses for the five cases, identifies 11 distinct published LLMLang implementations and verifies their generated Lean theorem source and earlier native source identities. The clause inventory records explicit preconditions, postconditions, modifications, invariants and decreases clauses. Predicate and datatype bodies still belong to the linked Dafny source. The comparison links each proof's scope to those original obligations without equating backend dispositions or trusted memory models.
+
+| Case | Checked source interpretation | Premise or distinction that survives transfer |
+| --- | --- | --- |
+| P01 | The two exact snapshot bodies stage byte values before writing to data. The reference preserves both value frames; the shifted control violates the destination and data frame on the original witness. [P01 proof](RT-07-DAFNY-P01-SNAPSHOT-PROOF.md) | The original Dafny data array uses mathematical integers. The exact LLMLang subject admits U8 data and needs a separate scratch region. Overlap is allowed between the two data ranges, while data and scratch are disjoint. |
+| P02 | Signed midpoint, retained matches, read bounds and progress are checked for the reference. Two separate source shapes expose a false miss and nonprogress. [P02 proof](RT-07-DAFNY-P02-SIGNED-LOOP.md) | LLMLang uses an immutable, sorted I32 prefix with nonnegative I64 length. The ordered read trace belongs to the source model. Native observations are returned indices and bounded timeouts. |
+| P03 | The minimum scan and physical stores refine a budgeted selection trace. Permutation and outside frame hold with any budget, and final ordering holds when all passes finish. The duplicate-write control can be sorted while losing an occurrence. [P03 proof](RT-07-DAFNY-P03-ORDERED-PASSES.md) | Dafny requests a complete sort. The LLMLang budget can stop after any pass and its complete case requires at least the selected length. |
+| P04 | The exact reference performs two framed stores that restore reciprocity. The unilateral body has the reference's first-store effect and violates reciprocity. [P04 proof](RT-07-DAFNY-P04-ARENA-PROOF.md) | Dafny requires local validity of the two endpoints and the unrelated node. The abstract Lean theorem also handles local validity, while the generated arena subject theorem takes an initially reciprocal arena. The sequential prefix proof does not determine concurrent visibility. |
+| P05 | The exact recursive subjects have an identified self-callee. The flat-arena reference yields the tree count, and the decreasing wrong-child recurrence still returns a wrong count on asymmetric shapes. [P05 proof](RT-07-DAFNY-P05-ARENA-PROOF.md) | The physical model assumes a well-formed postorder arena and a count bound. The conversion proof does not bound the native stack or validate allocation provenance. |
+
+Each comparison rests on a small source recognizer and a checked interpretation under its own premises. The 34 rejected source shapes exercise the recognition boundary. The stored status is `ASSUMPTIONS_RECORDED` for all 11 subjects, including the intentional faults. The generated Lean proofs and concrete witnesses supply evidence outside that Toolchain status. Full Dafny verifier rejection, checked properties of an interpreted LLMLang body and observed native failures each establish different claims. The existing diagram applies to these layers. The new comparison is categorical and adds no measured series to plot. General production proof attachment and matched authoring trials remain open.
+
+The [cross-check receipt](DAFNY-SUBJECT-CROSSCHECK-01/evidence.json) reproduces under CPython 3.12.14 with hash seeds 37 and 91. Its checker verifies archived bindings and intentionally does not rerun the native or Lean tools. The five linked reports give those replays.
+
 ## Reproduce the evidence comparison
 
 Use CPython 3.12.14. The [comparison checker](DAFNY-NATIVE-TRANSFER-01/check.py) reads all seven ledgers and their exact declared source files. It checks both optimization results, the selected fault witnesses and the native replay totals. The original executables can be rerun with their linked source reports. The diagram was checked against the two verification routes. Hosted rendering was not tested.
@@ -47,10 +63,11 @@ Use CPython 3.12.14. The [comparison checker](DAFNY-NATIVE-TRANSFER-01/check.py)
 fixture=research/formal-verification/RT-07/DAFNY-NATIVE-TRANSFER-01
 PYTHONHASHSEED=91 python3 -B "$fixture/check.py" > dafny-native-transfer.json
 cmp "$fixture/evidence.json" dafny-native-transfer.json
+crosscheck=research/formal-verification/RT-07/DAFNY-SUBJECT-CROSSCHECK-01
+PYTHONHASHSEED=91 python3 -B "$crosscheck/check.py" > dafny-subjects.json
+cmp "$crosscheck/evidence.json" dafny-subjects.json
 
 snapshot=research/formal-verification/RT-07/DAFNY-P01-SNAPSHOT-FAULT-01
 PYTHONHASHSEED=91 python3 -B "$snapshot/run.py" "$LLMLANG_SERVER" > dafny-p01-shift.json
 cmp "$snapshot/evidence.json" dafny-p01-shift.json
 ~~~
-
-The [P05 follow-up](RT-07-DAFNY-P05-ARENA-PROOF.md) checks the narrow flat-memory interpretation of the two exact recursive bodies and shows that the faulty variant decreases and still returns the wrong count.
