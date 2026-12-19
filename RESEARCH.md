@@ -84,6 +84,8 @@ The [continuation claim review](research/research-management/RT-00/RT-00-CONTINU
 
 - [Continuation relationship review](research/research-management/RT-00/RT-00-RELATIONSHIP-CONTINUATION-REVIEW.md) records 97 additional candidate pairs and judges seven of them. Four independently identified predecessor links escape the screen, keeping its candidate counts separate from semantic completeness.
 
+- [Relationship cue extension](research/research-management/RT-00/RT-00-RELATIONSHIP-CUE-EXTENSION.md) compares three broader cue lists and reviews 24 sampled additions. Historical wording recovers the four known missed relationships at a cost of 490 extra candidates.
+
 **Corpus text-overlap screen (2026-11-24):** The [RT-00 B12 screen](research/research-management/RT-00/RT-00-B-12-TEXT-OVERLAP-2026-11-24.md) checks all 87,990 Markdown/MDX pairs and reviews the 18 selected candidates. Four known translation or supersession controls escape the filter. Retain explicit claim lineage and manual semantic review. The Scenario 16 numbering gap needs author or archive evidence.
 
 **Known semantic-relation controls (2026-11-25):** The [RT-00 B13 recheck](research/research-management/RT-00/RT-00-B-13-KNOWN-RELATIONSHIP-CONTROLS-2026-11-25.md) revalidates B12's four missed controls against exact current-main document blobs and scoped source relationships. It closes only those four controls. Full corpus semantic-pair review, paragraph/claim lineage, orphan adjudication, cross-cutting contradiction reconciliation, and Scenario 16's external archive/author dependency remain open.

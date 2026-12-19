@@ -1,0 +1,200 @@
+{
+  "followup": [
+    {
+      "paths": [
+        "research/packages-and-ecosystem/RT-18/RESEARCH-SCENARIO-110-WIRE-SCHEMA-EVOLUTION-AND-DEFAULTS.md",
+        "research/packages-and-ecosystem/RT-18/RESEARCH-SCENARIO-47-PUBLIC-RECORD-EVOLUTION.md"
+      ],
+      "disposition": "scope-specific",
+      "reason": "Wire-format consumer and producer probes extend a record-evolution comparison at a separate compatibility layer."
+    },
+    {
+      "paths": [
+        "research/formal-verification/RT-33/RT-33-F64-BACKEND-CORRESPONDENCE.md",
+        "research/formal-verification/RT-33/RT-33-F64-NATIVE-BRIDGE.md"
+      ],
+      "disposition": "scope-specific",
+      "reason": "The unsigned-word native bridge exercises providers studied through exact F64 backend queries."
+    },
+    {
+      "paths": [
+        "research/language-design/RT-01/RT-01-T33-MOVABLE-CLEANUP.md",
+        "research/language-design/RT-01/RT-01-T42-OPERATIONAL-COPY.md"
+      ],
+      "disposition": "co-cited",
+      "reason": "A formal pilot overview groups scheduler cleanup and guarded copy, which have separate subjects."
+    },
+    {
+      "paths": [
+        "research/formal-verification/RT-07/LLMLang-FORMAL-VERIFICATION.md",
+        "research/formal-verification/RT-07/RT-07-TYPED-JSON-CORRESPONDENCE.md"
+      ],
+      "disposition": "scope-specific",
+      "reason": "The formal-verification overview cites the typed decode follow-up for reconstruction of exact admitted terms."
+    },
+    {
+      "paths": [
+        "research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md",
+        "research/semantic-representation/RT-06/RT-06-SCOPED-BINDING-READ-DEPENDENCIES.md"
+      ],
+      "disposition": "navigation",
+      "reason": "A generic related-work pointer connects the dependency and refinement reports without a specific evidence claim here."
+    },
+    {
+      "paths": [
+        "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/EVIDENCE-COMPOSITION.md",
+        "research/research-management/RT-00/RT-00-QUALITY-RULES-THREE-BACKEND-REPLAY-2026-11-24.md"
+      ],
+      "disposition": "scope-specific",
+      "reason": "The later experiment regenerates backend artifacts for the existing register-transition composition fixture."
+    },
+    {
+      "paths": [
+        "research/toolchain-and-collaboration/RT-19/RT-19-EXTERNAL-RECEIPT-RECOVERY-2026-11-25.md",
+        "research/toolchain-and-collaboration/RT-19/RT-19-MUTABLE-LOG-RECOVERY-2026-11-25.md"
+      ],
+      "disposition": "scope-specific",
+      "reason": "The later recovery study extends the immutable single effect to a shared cooperating append log."
+    },
+    {
+      "paths": [
+        "research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md",
+        "research/toolchain-and-collaboration/RT-14/RFC-DEVELOPMENT-ENGINE.md"
+      ],
+      "disposition": "navigation",
+      "reason": "A candidate engine proposal lists the earlier public-interface research as related work."
+    }
+  ],
+  "history": [
+    {
+      "paths": [
+        "research/runtime-and-systems/RT-38/RT-38-SEL4-LOOKUP-SOURCE-DECODER-2026-11-25.md",
+        "research/runtime-and-systems/RT-38/RT-38-SEL4-LOOKUP-TRANSFER-AND-CONTROLS-2026-11-25.md"
+      ],
+      "disposition": "scope-specific",
+      "reason": "The transfer study independently compares the earlier generated source-decoder bytes at the same pinned upstream inputs."
+    },
+    {
+      "paths": [
+        "research/toolchain-and-collaboration/RT-19/RT-19-SQLITE-GIT-PROCESS-RECOVERY-2026-11-24.md",
+        "research/toolchain-and-collaboration/RT-23/RT-23-GIT-PREPARED-REF-CRASH-2026-11-24.md"
+      ],
+      "disposition": "scope-specific",
+      "reason": "The prepared-ref experiment adds an interruption inside the Git command to prior command-boundary recovery studies."
+    },
+    {
+      "paths": [
+        "research/toolchain-and-collaboration/RT-14/RT-14-KNOWLEDGE-CONTEXT-MCP-2026-11-25.md",
+        "research/toolchain-and-collaboration/RT-19/RT-19-MCP-STDIO-SCHEMA-INTEROPERABILITY-2026-11-24.md"
+      ],
+      "disposition": "navigation",
+      "reason": "One hosted context study links a workspace MCP replay as prior protocol work, with no matching context constraint."
+    },
+    {
+      "paths": [
+        "research/toolchain-and-collaboration/RT-24/RT-24-CANONICAL-SEMANTIC-REPRESENTATION-DIFF-AND-MERGE.md",
+        "research/toolchain-and-collaboration/RT-24/RT-24-CLOSED-THREE-WAY-MERGE.md"
+      ],
+      "disposition": "navigation",
+      "reason": "The closed merge report links a contract matrix and previous work in its bibliography line."
+    },
+    {
+      "paths": [
+        "research/runtime-and-systems/RT-38/RT-38-SEL4-LOOKUP-SOURCE-DECODER-2026-11-25.md",
+        "research/runtime-and-systems/RT-38/RT-38-SEL4-REFINED-LOOKUP-2026-11-24.md"
+      ],
+      "disposition": "scope-specific",
+      "reason": "The source decoder moves wrapper admission and evaluation into Isabelle after the earlier shallow export path."
+    },
+    {
+      "paths": [
+        "research/runtime-and-systems/RT-10/RT-10-POSIX-READ-CONTINUATION-PROOF-2026-11-25.md",
+        "research/runtime-and-systems/RT-10/RT-10-POSIX-STARTUP-IO-SLICE-2026-11-25.md"
+      ],
+      "disposition": "scope-specific",
+      "reason": "The standard-library crosswalk maps native read behavior to a separate abstract continuation proof with explicit premises."
+    },
+    {
+      "paths": [
+        "research/formal-verification/RT-07/RT-07-PROOF-STATUS-HISTORY-2026-11-25.md",
+        "research/formal-verification/RT-36/RT-36-FORMAL-VERIFICATION-ASSUMPTIONS-AND-TRUST.md"
+      ],
+      "disposition": "scope-specific",
+      "reason": "The proof-status history uses the candidate trust dimensions while measuring the effect of verdict delivery order."
+    },
+    {
+      "paths": [
+        "research/toolchain-and-collaboration/RT-27/GIT-BINARY-SPG-STORAGE-EFFICIENCY.md",
+        "research/toolchain-and-collaboration/RT-27/RT-27-SHARDED-GIT-HISTORY-2026-11-24.md"
+      ],
+      "disposition": "navigation",
+      "reason": "Earlier pack benchmarking appears as a source link in the sharded-history study."
+    }
+  ],
+  "study": [
+    {
+      "paths": [
+        "research/formal-verification/README.md",
+        "research/formal-verification/RT-32/RT-32-DARWIN-SPG-OBSERVATION-REPLAY-2026-12-18.md"
+      ],
+      "disposition": "navigation",
+      "reason": "The formal verification index links a platform replay with a short descriptor."
+    },
+    {
+      "paths": [
+        "research/research-management/RT-00/RT-00-C-RT06-PATH-COMPLETENESS-REPLAY-2026-11-25.md",
+        "research/research-management/RT-00/RT-00-DEPENDENCY-REGISTER-AND-PATH-BOUNDARY-2026-11-25.md"
+      ],
+      "disposition": "scope-specific",
+      "reason": "The register audit uses the source path-completeness negative control as evidence for DEP-010."
+    },
+    {
+      "paths": [
+        "research/research-management/RT-00/RT-00-CORTEX-COHORT-REPLAY-2026-11-25.md",
+        "research/runtime-and-systems/RT-37/RT-37-RESOURCE-AND-DEADLINE-BOUNDS-2026-11-25.md"
+      ],
+      "disposition": "scope-specific",
+      "reason": "The cohort replay retains the exact deadline model source and reports its bounded scenarios and threshold counts."
+    },
+    {
+      "paths": [
+        "research/formal-verification/RT-32/RT-32-PERSISTENT-PROOF-CACHE-2026-11-25.md",
+        "research/research-management/RT-00/RT-00-RT32-LIFETIME-REPLAY-2026-11-25.md"
+      ],
+      "disposition": "scope-specific",
+      "reason": "The lifetime audit attributes four cache-key distinctions and the recovery observation to the exact persistent cache study."
+    },
+    {
+      "paths": [
+        "research/research-management/RT-00/RT-00-C-EVIDENCE-LEDGER-IDENTITIES-2026-11-25.md",
+        "research/research-management/RT-00/RT-00-C-NESTED-SOURCE-IDENTITIES-2026-11-25.md"
+      ],
+      "disposition": "scope-specific",
+      "reason": "The nested audit covers the seven source identities intentionally deferred in the earlier flat audit."
+    },
+    {
+      "paths": [
+        "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/cases/CF-008-linux-pipe-transfer.md",
+        "research/runtime-and-systems/RT-10/RT-10-POSIX-READ-INTERRUPTION.md"
+      ],
+      "disposition": "scope-specific",
+      "reason": "The proposed pipe proof adopts the pre-progress interruption contract and has a separate safety and termination scope."
+    },
+    {
+      "paths": [
+        "research/language-design/RT-04/RESEARCH-SCENARIO-118-ATOMIC-EXECUTION-RELATIONS.md",
+        "research/research-management/RESEARCH-TAXONOMY.md"
+      ],
+      "disposition": "scope-specific",
+      "reason": "The taxonomy maps the explicit atomic-execution comparison to three research areas and reports its fixture bounds."
+    },
+    {
+      "paths": [
+        "research/formal-verification/RT-07/RT-07-CALL-EVALUATION-2026-11-25.md",
+        "research/research-management/RESEARCH-DEPENDENCY-MAP.md"
+      ],
+      "disposition": "scope-specific",
+      "reason": "The call-evaluation experiment links separate native and Lean observations to the stated order dependencies."
+    }
+  ]
+}
