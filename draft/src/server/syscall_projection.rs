@@ -444,8 +444,7 @@ fn evaluate_inner(package: &Package, controls: bool) -> Result<Evidence> {
                 &tail, &active, projected.call.clone(),
             ).map_err(validation)?;
             assert_eq!(independent_ast, named.syscall_adapter_body().map_err(validation)?);
-            let signature = Package::empty(converted.program.manifest.clone())
-                .stage_function_signature(&active).map_err(validation)?;
+            let signature = transfer_catalog.stage_function_signature(&active).map_err(validation)?;
             assert_ne!(signature, field(row, "function_signature_hash")?);
             let mut active_function = SemanticFunction::new(
                 &signature, independent_ast, field(row, "provided_contract_hash")?, "x86_64", "linux",
@@ -462,6 +461,8 @@ fn evaluate_inner(package: &Package, controls: bool) -> Result<Evidence> {
             syscall_contracts::projection::stage_transfer_review_rule(
                 &mut transfer_catalog, package, rule, &active_function, &provider.selected["builtin.syscall"],
             )?;
+            transfer_catalog.tables.get_mut("functions").expect("function table")
+                .insert(active_function.impl_hash.clone(), active_function.to_row().map_err(validation)?);
             transfers.insert(witness.syscall.clone(), json!({
                 "historical": {
                     "implementation_hash": id, "signature": llmlang_spg::function_signature_text(&typed).map_err(validation)?,
@@ -476,7 +477,7 @@ fn evaluate_inner(package: &Package, controls: bool) -> Result<Evidence> {
                     "provided_contract_hash": active_function.provided_contract_hash,
                     "selected_builtin_implementation": provider.selected["builtin.syscall"],
                     "selected_builtin_version": Server::unified_version_hash(&converted.program)?,
-                    "status": "review_required",
+                    "status": "comparison_only",
                 },
             }));
             if controls {
@@ -568,6 +569,9 @@ fn evaluate_inner(package: &Package, controls: bool) -> Result<Evidence> {
         "transfers": transfers
     });
     assert_eq!(transfers.len(), 2);
+    if controls {
+        syscall_contracts::projection::check_transfer_catalog_mutations(&transfer_catalog)?;
+    }
     Ok(Evidence { hashes, report, rule_keys, transfer_review })
 }
 

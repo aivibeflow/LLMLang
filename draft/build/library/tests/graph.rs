@@ -1250,7 +1250,7 @@ mod unified_admission {
             Graph::from_linked_package(&package, Some(PACKAGE_NAME)).unwrap_err(),
             save(&path, &package, SaveOptions::default()).unwrap_err(),
         ] {
-            assert!(error.to_string().contains("approved unified ADR-059 catalog"), "{error}");
+            assert!(error.to_string().contains("dedicated syscall adapter is comparison-only"), "{error}");
         }
     }
 

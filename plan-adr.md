@@ -246,7 +246,7 @@ same record layout and original contracts as the two provider checks.
 | Non-U8 vector calls | The archived graph has 52 callers of `to_vec` `5e4ebcf6…`, 48 of `extend_from_slice` `72988878…` and 28 of `push_value` `9ec49a7e…`, counted per provider. Their vector paths in the compiler, framing and examples carry bytes. No independent shipped non-U8 caller was identified. The other numeric generic edges in `c67c12d4…` and `83b69bec…` use I64 or U64 operands through iteration and checked arithmetic, with the entry I/O and callback or iterator forms still gated. |
 | Option / Result | `92393a11… → b4199476…` is the provider-to-caller route from `first_byte` to the owned C-string result. The exact caller stops at the unsupported `CStringResult` surface before it can check either outcome or the allocation calls. The `0f467c51…` Result-to-Option provider has only `c67c12d4…` as a stored caller, inside the calculator's I/O and higher-order path. |
 | Decimal record to owned text | The published `stdlib.to_string` chain joins `12fb5c46… → 7ecf5a08…` and `12fb5c46… → b2328050…` with the exact registered trap. The same cold replay publishes the three shipped borrowed-text bodies and verifies the exact `push_char → push_str` edge. |
-| Linux resource chains | The `stdlib.io` Result clients still require the exact active read/write adapters and cleanup. The two proposed ADR-059 facts remain an owner decision. The real catalog and compiler require that admitted dependency before their top-level entries can publish. |
+| Linux resource chains | The `stdlib.io` Result clients still require verified ordinary read/write calls and cleanup. The owner approved the exact two ADR-059 facts. The real catalog and compiler require the admitted dependency before their top-level entries can publish. |
 | Independent bootstrap frontier | The shipped `557e374a… → b87a1e99…` tuple-match closure has a unified publication. Its next actual caller is the `217293a4…` launcher, whose command path needs exact stdlib I/O. The separate exclusive-output path is `64e3911b… → 407de300…`. |
 
 ### Guarded source-projector tuple match (018, 128, 150)
@@ -758,7 +758,7 @@ do not block regeneration of current development packages.
 | 121 | For supported release inputs test original hashes, recorded pins, builds and applicability of historical proofs. Keep this release replay separate from the codec vectors in 031. | Release cases cover replay and failed restoration. No prior development build is required to exercise a codec vector. | PARTIAL | The historical fixture checks 113 signatures and reopens a callable-effects consumer with the original snapshot and call obligation after refusal. Release build and proof replay require a qualifying release pair and provider mapping. [tests.rs](draft/src/server/migration/tests.rs) `registered_system_signatures_replay_only_in_the_historical_profile` [079-release-only-package-migration.md](draft/adr/079-release-only-package-migration.md) | 120 | historical SPG readers, migration, mapping, verification, replay tests |
 | 122 | Update the bootstrap Toolchain: readers, builders, package generation, publication, resolver, compiler and verification pipeline. Enable new-profile package creation without manual intervention. | Bootstrap reproducibly creates and verifies the new SPG profile. | PARTIAL | The conformance daemon publishes and reimports a scalar program with repeatable Stage 0 emission. The ordinary daemon and full toolchain closure remain outside this path. [unified_profile_gate.py](tools/bootstrap/unified_profile_gate.py) [lib.rs](draft/src/server/lib.rs) `unified_vertical_path_runs_a_minimal_package` | 023,039,068 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
 | 123 | Update builtin for the new profile with new identities and content-addressed publication. Use the supported migrator for release transitions. Agents regenerate development packages with the current tools. | The new-profile builtin builds, verifies and publishes. | PARTIAL | The registered wrappers lower and publish in the fixture with recorded primitive assumptions. The active builtin package still has its V15 manifest. [lib.rs](draft/src/server/lib.rs) `unified_builtin_wrappers_author_verify_publish_and_lower_without_scalar_substitution` [manifest.json](draft/packages/builtin/manifest.json) | 122 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
-| 124 | Migrate the syscalls package and required Linux-specific dependencies. Use the new IMPORTS and exact VersionHash values. | The new-profile Linux backend builds and verifies. | PARTIAL | All 358 projections and 359 obligations agree offline and 355 ordinary wrappers compile. The [Linux I/O admission decision](#linux-io-admission-decision-and-remaining-criteria-124-126-127) covers the missing catalog and verification of non-scalar sites that block publication. [closure.rs](draft/src/server/syscall_projection/closure.rs) [check_syscall_projections.py](tools/check_syscall_projections.py) | 123 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
+| 124 | Migrate the syscalls package and required Linux-specific dependencies. Use the new IMPORTS and exact VersionHash values. | The new-profile Linux backend builds and verifies. | PARTIAL | All 358 projections and 359 obligations agree offline and 355 ordinary wrappers compile. The [Linux I/O admission decision](#linux-io-admission-decision-and-remaining-criteria-124-126-127) approves two exact read/write assumptions. Verification of the ordinary dependent calls and active package publication remain open. [closure.rs](draft/src/server/syscall_projection/closure.rs) [check_syscall_projections.py](tools/check_syscall_projections.py) | 123 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
 | 125 | Migrate the darwin_io package and required macOS-specific dependencies. Use foreign declarations with callingConvention and the new native resolver. | The new-profile macOS backend builds and verifies. | PARTIAL | All ten [Darwin declaration checks](#darwin-declarations-and-simd-store-boundary-018-125) preserve their signatures and resolve to the exact System slot. All ten ABI model results agree with the reference under Darwin formula 2. The [separate unified System smoke](#unified-system-smoke-and-clean-git-stage-0-125-128) records the native work deferred under the [Darwin review scope](#darwin-native-evidence-deferred-for-pr-1069-055-125-126-129-147-149). [tests.rs](draft/src/server/migration/tests.rs) `the_shipped_darwin_io_converts_with_its_foreign_contract_rules` [manifest.json](draft/packages/darwin_io/manifest.json) | 124 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
 | 126 | Migrate stdlib to the new profile. Preserve separate Linux and macOS target bindings. Remove manifest.dependencies from the new stdlib and use IMPORTS. | stdlib has a content-addressed version and correct target-reachable dependencies. | PARTIAL | A [regenerated public stdlib leaf](#active-stdlib-digit-leaf-on-linux-126) builds through an exact unified package pin and agrees with the shipped Linux implementation on every byte. The [Linux I/O witness](#linux-read-and-write-dependency-boundary-126-127) reaches the exact unified builtin in the private comparison harness. The [framing vector callers](#exact-u8-vector-calls-in-framing-012-126-150) select the original generic stdlib declarations with verified U8 call sites. The full active stdlib and its target-specific dependency closures still require regeneration. The publication guard remains in force under the [Darwin review scope](#darwin-native-evidence-deferred-for-pr-1069-055-125-126-129-147-149). [manifest.json](draft/packages/stdlib/manifest.json) | 125 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
 | 127 | Migrate the remaining active packages, fixtures, examples and programs in dependency-graph order. Leave historical archive packages unchanged. | All supported active packages are compatible with the new profile. | NOT VERIFIED | All ten active package and ten example manifests still use V15 or V17. The [shipped Linux hello-world](#linux-read-and-write-dependency-boundary-126-127) runs from a cold catalog; its unchanged entry stops at retained stdlib package requirements in unified authoring. The [balance-transfer replay](#balance-transfer-provider-replacement-127-130) covers two private helpers and their exact contracts. [package_equivalence_snapshot.json](draft/build/server/tests/fixtures/package_equivalence_snapshot.json) [check_unified_coverage.py](tools/check_unified_coverage.py) | 126 | bootstrap, shipped packages builtin/syscalls/darwin_io/stdlib, fixtures |
@@ -2601,7 +2601,7 @@ workspace with their original public contracts and exact current
 signatures. The checked read source reaches the existing exact
 `syscalls.read` version-pin requirement. A changed count or suffix
 contract fails before that requirement. The two raw adapter candidates
-still require the approved ADR-059 catalog.
+remain comparison evidence for the verified ordinary-call route.
 
 The same test publishes a separate move-only plain record `Result` with
 exact declaration and Linux x86-64 layout pins. It restores the named
@@ -3161,7 +3161,7 @@ The owner selected ordinary LLMLang `I64` for the active unified
 Linux x86-64 syscall boundary. The following signatures and identities
 record the historical source and the earlier comparison. The raw builtin
 implementation is covered separately below. The stdlib public resource
-types and any consumer catalog approval remain open.
+types and approval for any catalog beyond the exact two transfers remain open.
 
 The [dependent-buffer MCP controls](draft/build/server/tests/active_linux_io_boundary_e2e.py)
 read the exact bindings and original source of Linux `syscalls.read` and
@@ -3181,19 +3181,22 @@ adapter AST for each operation. MCP resolves the raw builtin by exact
 VersionHash and checks its selected implementation and registration.
 Wrong count, mode, syscall number, operand order, scope and old or
 unavailable pins refuse. A scalar provider with the same signature
-refuses independently of the catalog gate. Both valid adapters still
-require an approved unified ADR-059 catalog. No adapter row is
-published and the released historical package bytes stay intact.
+refuses during primitive resolution. The dedicated adapter representation
+still fails graph admission. The released historical package bytes stay intact.
 
 The [two-transfer review packet](draft/reports/implementation-073-075-linux-transfer-review.md)
 records the exact historical rules and paired active identities. Its
 reproduction compares the complete canonical bodies and keeps the
 assumption about Linux kernel behavior separate from approval of the
-new profile. The version 2 packet includes the exact two-entry proposed
+new profile. The version 2 packet includes the exact two-entry approved
 catalog digest and its re-keyed rule and contract rows. The independent
 checker rebuilds those identities from the historical catalog and the
-verified adapter projection. The catalog remains pending an owner
-decision.
+verified adapter projection. The owner approved
+`0d395dec669cc85e2b8cad35177340c53a4eb21149cffe29924253d5d04b8652` for
+the general Linux x86-64 route. The production registry accepts that
+exact catalog and rejects a removed rule, a changed primitive pin or a
+changed count bound. Provider evidence, caller proof and publication
+remain separate gates.
 
 The owner selected the general route. Ordinary unified bodies will carry
 dependent byte-buffer borrows. At each call derive the extent and access
@@ -3401,7 +3404,8 @@ separate exact package VersionHash.
 
 The shipped syscalls binding version 39 uses trusted historical catalog
 `83cc4698bcb6d70cb5e9d2392e4235a07fbb275f1e264e82de9470f0ff0fcb04`.
-The other trusted catalog is also historical and covers version 40.
+The trusted historical version 40 catalog is separate from the approved
+two-entry unified catalog.
 The [comparison report](tools/check_syscall_projections.py) derives
 `3bb54600bf133b1388db4adf79ad79f8fbb4240a1bbb82d6be328fda79983da5`
 for the 358 re-keyed facts. This digest is unapproved. The FUNCTIONS
@@ -3465,8 +3469,8 @@ for the successful count, errno and a zero-write result.
    and the unchanged hello-world test remains a historical witness
    until its caller can use the approved public prototypes.
 
-The remaining public I/O path needs review of the catalog and the dependency verifier for the ordinary
-`read`/`write` adapters while the three dedicated continuations stay
+The remaining public I/O path needs provider and dependency verification for the ordinary
+`read`/`write` calls while the three dedicated continuations stay
 unbound. Then review the exact `fcntl`, resource cleanup and stdlib
 requirements reached by hello-world. Acceptance requires a cold
 Protobuf restore and build of the unchanged example with exact

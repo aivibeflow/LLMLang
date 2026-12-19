@@ -4,14 +4,12 @@ This review covers two ordinary-return adapters from the released
 `syscalls` version 39. The [machine-readable review packet](implementation-073-075-linux-transfer-review.json)
 pairs each historical rule, scope, signature and implementation with its
 named unified body, typed projection, recomputed identities and exact
-selected raw builtin. It is an input to an admission decision. The
-current graph and storage gates still reject the unified adapters.
-The packet's version 2 records a separate two-entry proposed catalog
-with the active rule and contract rows and its exact digest. Compare the
-proposal with the trusted historical catalog and the native observation.
-Approval would authorize two scoped assumptions for the general
-dependent-call path. It would leave provider conformance, caller proof
-and publication as distinct checks.
+selected raw builtin. The packet's version 2 records the two catalog
+entries, their rule and contract rows and the approved digest. The owner
+approved these two scoped assumptions for the general dependent-call
+path in PR #1069. The graph and storage gates still reject the dedicated
+adapter representation. Provider conformance, caller proof and
+publication require their own evidence.
 
 | Operation | Historic implementation | Candidate implementation | Candidate BodyHash |
 | --- | --- | --- | --- |
@@ -43,11 +41,11 @@ returning call.
 
 The historical rules assume the pinned Linux kernel behavior on native
 x86-64 with no return interposition. Those kernel and environment
-assumptions remain assumptions. The comparison proves the checked
-operand and identity correspondence for each candidate. Authorizing
-either candidate would additionally require an explicit unified
-admission decision bound to the exact candidate and provider, with the
-dependent result bound and buffer frame verified in that profile.
+assumptions remain assumptions. The comparison checks operand and
+identity correspondence for each candidate. The owner's approval is
+bound to the exact catalog, candidate identities and primitive pin.
+The general route must still verify the dependent result bound and
+buffer frame for the resolved provider.
 
 For an eight-byte request, success six fits the historical model and
 success nine falls outside it. A result of six accompanied by a write
@@ -58,11 +56,15 @@ read, unchanged suffix, EOF, negative errno, partial write and the
 existing stdlib consumer. These checks complement the historical
 conditional model.
 
-## Exact proposal
+## Approved catalog
 
 The current digest is
 `0d395dec669cc85e2b8cad35177340c53a4eb21149cffe29924253d5d04b8652`
-and the packet records `review_required`.
+and the packet records `approved` for its catalog and `comparison_only`
+for its candidate adapter rows. The verifier trusts this exact digest.
+The production catalog loader rejects a missing entry, a substituted
+primitive or a changed result bound. The original decision input remains
+available at its [pinned revision](https://github.com/aivibeflow/LLMLang/blob/47155005eabba868f90ff2925b757e38f3389cdc/draft/reports/implementation-073-075-linux-transfer-review.md).
 
 `proposed_catalog.digest` is the lowercase SHA-256 digest of the
 compact sorted-key ADR-059 JSON catalog. The catalog header retains the
@@ -72,8 +74,8 @@ comparison identities and carry no legacy builtin aliases. The
 `contract_rules` map is keyed by `contract_hash:rule_hash` and carries
 the exact re-keyed facts. The `contracts` map is keyed by
 `contract_hash` and contains one function contract per rule. The
-`status` field records whether the exact digest belongs to the trusted
-catalog set. The external verifier recomputes the candidate signature,
+`status` field records the exact digest's approval. The external verifier
+recomputes the candidate signature,
 body, implementation, rule, contract and catalog identities from the
 historical snapshot and the independently checked projection.
 

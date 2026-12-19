@@ -514,7 +514,7 @@ def exercise(binary):
             check_file_syscall_prototypes(client)
         with session(binary, root / "active") as client:
             check_active_adapter_gate(client, provider_body=BODY,
-                                      expected_boundary="syscall adapter requires an approved unified ADR-059 catalog")
+                                      expected_boundary="dedicated syscall adapter is comparison-only")
         with session(binary, root / "substituted") as client:
             check_active_adapter_gate(client, provider_body="{ return 9; }",
                                       expected_boundary="not the exact registered builtin implementation")

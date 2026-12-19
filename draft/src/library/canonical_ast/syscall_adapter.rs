@@ -285,11 +285,11 @@ impl SyscallTail {
     }
 }
 
-/// U124 permits comparisons and re-keying experiments. Active graphs may
-/// only use transfer assumptions backed by an approved unified catalog.
+/// U124 retains this codec for comparison. Active graphs use the general
+/// dependent-call route after its verification and publication gates pass.
 pub fn check_admission(ast: &Value) -> Result<()> {
     if ast["body"]["kind"] == "syscall_adapter" {
-        return Err(invalid("functions: syscall adapter requires an approved unified ADR-059 catalog"));
+        return Err(invalid("functions: dedicated syscall adapter is comparison-only; unified publication requires verified ordinary dependent calls"));
     }
     Ok(())
 }

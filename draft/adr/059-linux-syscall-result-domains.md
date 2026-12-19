@@ -47,6 +47,15 @@ uretprobe trampoline retain their separate continuation rules.
 Admission of the raw builtin gives no approval to a re-keyed consumer
 catalog.
 
+For PR #1069 the owner approved the two-entry catalog
+`0d395dec669cc85e2b8cad35177340c53a4eb21149cffe29924253d5d04b8652` for
+the general dependent-call route on native Linux x86-64 without return
+interposition. It pins the exact unified `read` and `write` wrappers,
+their provided contracts and the selected raw builtin. The larger re-keyed
+catalog has no approval. Provider correspondence, caller obligations and
+publication still require their own checks. The dedicated adapter
+remains a comparison representation. [Exact review packet](../reports/implementation-073-075-linux-transfer-review.md)
+
 ### Registry
 
 Contract facts are based on public Linux behavior declarations, primarily

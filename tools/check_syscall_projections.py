@@ -367,7 +367,7 @@ def check(report):
 
 
 def check_transfer_review(packet, report):
-    """Re-key the two trusted historical facts without admitting the candidate catalog."""
+    """Recompute the owner's exact two approved assumptions and their adapter evidence."""
     if (packet["schema"] != "llmlang-linux-transfer-review/v2"
             or packet["target"] != "linux-x86_64"
             or packet["historical_package_snapshot"] != report["package_snapshot"]
@@ -408,13 +408,15 @@ def check_transfer_review(packet, report):
                 or candidate["implementation_hash"] != expected["impl_hash"]
                 or candidate["provided_contract_hash"] != row["contract"]
                 or candidate["selected_builtin_implementation"] != builtin
-                or candidate["selected_builtin_version"] != report["provider_version"]):
+                or candidate["selected_builtin_version"] != report["provider_version"]
+                or candidate["status"] != "comparison_only"):
             raise ValueError(f"{name}: mismatched active transfer identity or provider")
         entry["primitive_implementation_hash"] = builtin
         catalog["wrappers"][expected["impl_hash"]] = entry
     proposed = packet["proposed_catalog"]
-    if digest(catalog) != proposed["digest"]:
-        raise ValueError("active transfer catalog digest mismatch")
+    approved = "0d395dec669cc85e2b8cad35177340c53a4eb21149cffe29924253d5d04b8652"
+    if digest(catalog) != approved or proposed["digest"] != approved or proposed["status"] != "approved":
+        raise ValueError("active transfer catalog differs from the approved digest or status")
     hashes = boundary_hashes(manifest, catalog)
     if set(proposed["contracts"]) != {pair["contract_hash"] for pair in hashes.values()}:
         raise ValueError("wrong active transfer contract membership")
@@ -428,7 +430,7 @@ def check_transfer_review(packet, report):
         }
     if proposed["contract_rules"] != expected_rules:
         raise ValueError("wrong active transfer rule rows")
-    print(f"Checked exact read/write catalog proposal {proposed['digest']}.")
+    print(f"Checked exact approved read/write catalog {approved}.")
 
 
 if __name__ == "__main__":

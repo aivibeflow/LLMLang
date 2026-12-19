@@ -378,7 +378,7 @@ pub(super) fn replay(
         for function in functions.values() {
             let error = llmlang_spg::canonical_ast::syscall_adapter::check_admission(&function.canonical_body)
                 .unwrap_err();
-            assert!(error.to_string().contains("syscall adapter requires an approved unified ADR-059 catalog"), "{error}");
+            assert!(error.to_string().contains("dedicated syscall adapter is comparison-only"), "{error}");
         }
         assert!(publication::verification_members(
             &server,

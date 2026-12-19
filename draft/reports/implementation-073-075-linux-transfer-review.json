@@ -187,7 +187,7 @@
             }
         },
         "digest": "0d395dec669cc85e2b8cad35177340c53a4eb21149cffe29924253d5d04b8652",
-        "status": "review_required"
+        "status": "approved"
     },
     "schema": "llmlang-linux-transfer-review/v2",
     "target": "linux-x86_64",
@@ -332,7 +332,7 @@
                 "selected_builtin_implementation": "7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037",
                 "selected_builtin_version": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
                 "signature": "(fd: U32, buf: WriteBuffer<count>, count: USize) -> I64",
-                "status": "review_required"
+                "status": "comparison_only"
             }
         },
         "write": {
@@ -475,7 +475,7 @@
                 "selected_builtin_implementation": "7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037",
                 "selected_builtin_version": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
                 "signature": "(fd: U32, buf: ReadBuffer<count>, count: USize) -> I64",
-                "status": "review_required"
+                "status": "comparison_only"
             }
         }
     }

@@ -4380,6 +4380,16 @@ contract, raw primitive, and target ABI. A reachable wrapper without an
 approved matching fact reports `UNSUPPORTED`. Package publication
 preserves the contract rows.
 
+The owner approved catalog
+`0d395dec669cc85e2b8cad35177340c53a4eb21149cffe29924253d5d04b8652` in
+PR #1069 for the general dependent-call route. Its only entries are the
+exact unified `read` and `write` wrappers on native Linux x86-64 without
+return interposition, with their provided contracts and selected raw
+builtin. The larger re-keyed catalog has no approval. Provider
+correspondence, caller obligations and publication still require their
+own checks. The dedicated adapter remains a comparison representation.
+[Exact review packet](reports/implementation-073-075-linux-transfer-review.md)
+
 #### Syscall registry
 
 Contract facts are based on public Linux behavior declarations, primarily

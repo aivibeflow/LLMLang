@@ -394,7 +394,7 @@ pub(crate) fn stage_transfer_review_rule(
     insert_boundary(candidate, rule, contract.clone())
 }
 
-/// Identify exactly the two proposed active facts and their rule membership.
+/// Reproduce the exact approved transfer facts and their rule membership.
 pub(crate) fn transfer_review_catalog(candidate: &Package) -> Result<Value> {
     changes::check_definition_identities(candidate)?;
     let rules = &candidate.tables["contract_rules"];
@@ -406,13 +406,42 @@ pub(crate) fn transfer_review_catalog(candidate: &Package) -> Result<Value> {
     }
     let catalog = Registry::catalog(rules)?.ok_or_else(|| validation("empty transfer review catalog"))?;
     let digest = crate::hash(&catalog)?;
-    let status = if super::TRUSTED_CATALOGS.contains(&digest.as_str()) { "approved" } else { "review_required" };
+    if digest != super::UNIFIED_TRANSFER_CATALOG {
+        return Err(validation("active read/write facts differ from their approved catalog"));
+    }
+    super::Catalogs::default().insert(&candidate.tables["functions"], rules)?;
     Ok(json!({
         "digest": digest,
-        "status": status,
+        "status": "approved",
         "contracts": candidate.tables["contracts"],
         "contract_rules": rules,
     }))
+}
+
+/// Reject incomplete or changed transfer facts at the production catalog gate.
+pub(crate) fn check_transfer_catalog_mutations(candidate: &Package) -> Result<()> {
+    let exact = &candidate.tables["contract_rules"];
+    let read_key = exact.iter().find_map(|(key, row)| {
+        (row["predicate"]["syscall_boundary"]["entry"]["syscall"] == "read").then_some(key)
+    }).ok_or_else(|| validation("missing read assumption control"))?;
+    let mut incomplete = exact.clone();
+    incomplete.remove(read_key);
+
+    let mut different_provider = exact.clone();
+    different_provider.get_mut(read_key).expect("read rule")["predicate"]["syscall_boundary"]
+        ["entry"]["primitive_implementation_hash"] = json!("ff".repeat(32));
+
+    let mut different_bound = exact.clone();
+    different_bound.get_mut(read_key).expect("read rule")["predicate"]["syscall_boundary"]
+        ["entry"]["outcome"]["max_success"] = json!(8);
+
+    for rules in [incomplete, different_provider, different_bound] {
+        match super::Catalogs::default().insert(&candidate.tables["functions"], &rules) {
+            Err(error) if error.message == "untrusted package syscall contracts" => {}
+            _ => return Err(validation("changed read/write assumptions passed the catalog gate")),
+        }
+    }
+    Ok(())
 }
 
 /// Rehearse rekeying only the ADR-059 facts in memory. The caller has

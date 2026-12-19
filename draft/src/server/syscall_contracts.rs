@@ -9,10 +9,14 @@ use std::ops::Range;
 use std::sync::Arc;
 
 const SCHEMA: &str = "llmlang-linux-syscall-contracts/v3";
+// Owner-approved Linux x86-64 read/write assumptions in PR #1069.
+// See draft/reports/implementation-073-075-linux-transfer-review.md.
+const UNIFIED_TRANSFER_CATALOG: &str = "0d395dec669cc85e2b8cad35177340c53a4eb21149cffe29924253d5d04b8652";
 const TRUSTED_CATALOGS: &[&str] = &[
     "83cc4698bcb6d70cb5e9d2392e4235a07fbb275f1e264e82de9470f0ff0fcb04",
     // Binding version 40 adds the corrected native clone wrapper and its boundary.
     "bbcd8f55db79a1bcfe9d238969f7ffac1be3c322f526218b94191713ef217de6",
+    UNIFIED_TRANSFER_CATALOG,
 ];
 const RANGE: &str = "abi_result_range(";
 pub(super) const READ_PREFIX: &str = "read_writes_prefix(dst)";
