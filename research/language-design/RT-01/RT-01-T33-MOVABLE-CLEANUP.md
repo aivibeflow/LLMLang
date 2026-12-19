@@ -46,6 +46,8 @@ The pending-cleanup observations refute the simple projection in which an ordina
 
 A T33-facing adapter would need a distinct cleanup state and a cancellation gate that protects it, together with evidence binding matching ready deliveries, cleanup completion and the frozen result. A cooperative cleanup route could also carry this state away from the bare movable-future interface. Neither is adopted or implemented by this experiment. The direct native operating path from the fixture remains useful for detecting equivalence failures. General concurrent linearization, scheduler fairness, migration and an implementation of the stronger cleanup-wait contract remain open.
 
+The [phase-aware cooperative follow-up](RT-01-T33-COOPERATIVE-CLEANUP.md) tests an application-level cancellation gate and reproduces the raw failure as a bypass control.
+
 ## Reproduce
 
 Use the exact runtime at `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1`, Rust 1.85.1, CPython 3.12.14 and Linux x86-64. The [source probe](T33-MOVABLE-CLEANUP-01/probe.rs), [independent phase oracle and replayer](T33-MOVABLE-CLEANUP-01/run.py), and [receipt](T33-MOVABLE-CLEANUP-01/evidence.json) preserve runtime and compiler digests, the 37 transcripts, and the two wrong-registration controls. Python hash seeds 37 and 91 match. The table contains categorical counts over a finite grid and no timing estimates. Mermaid source was compared with the trace order. Hosted rendering was not exercised.
