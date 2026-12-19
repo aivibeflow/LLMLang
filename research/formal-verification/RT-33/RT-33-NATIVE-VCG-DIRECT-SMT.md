@@ -39,6 +39,8 @@ Under the original narrowed domains for increment and negative guard, overflow h
 
 An option that merely compares both solver replies would detect adapter disagreements, but it would miss a shared encoding defect. A single exact formula with explicit domain and independent arithmetic test isolates a stronger correspondence check for this one-variable cohort. General certificate admission, source-to-query proof, physical solver crashes, wall-clock deadline recovery and support for more variables or theories remain separate. No required backend or CI gate changes.
 
+The [independent kernel follow-up](RT-33-NATIVE-VCG-INDEPENDENT.md) checks the exact wire statements and re-derives the refutations and replayed witnesses in Lean without importing the solver proofs.
+
 ## Reproduction
 
 Use CPython 3.12.14, Z3 4.13.3 and cvc5 1.4.2. The [checker](NATIVE-VCG-DIRECT-SMT-01/check.py) reads the exact VIR receipt from pin `5cabd3226aef1a8c273e21ca330b3d9feb98c0fc`. The [evidence](NATIVE-VCG-DIRECT-SMT-01/evidence.json) retains typed formulas, SMT-LIB bytes and digests, domain partitions, tool identities and all replayed values. Each solver invocation has a ten-second process limit. The experiment does not record timings.
