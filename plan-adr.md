@@ -4653,6 +4653,18 @@ admission still needs a checked owned C-string result and its call
 boundary. The finite corpus does not establish allocation or lifetime
 properties for arbitrary inputs.
 
+The [proof input replay](draft/src/server/c_string_proof.rs) independently
+extracts the conversion parameters from archived source and from the
+canonical comparison body. Both feed the existing sequence query
+builder and must reproduce identical queries and exact provider
+implementation and rule keys for `owns_c_string(input)`. A rehashed
+interface with a substituted append contract fails selection. The
+optional Z3 test replays the query and checks counterexamples for a
+changed capacity, scan byte, terminator and error position. The queries
+remain conditional on the checked providers and the hosted allocation
+and Rust C-string operations. This replay covers the comparison body
+while unified publication still requires an admitted owned result.
+
 #### Unified Linux builtin result restamp (123, 124, 126, 127)
 
 The raw unified `builtin.syscall` returns plain `I64` under

@@ -43,7 +43,8 @@ fn byte(expression: &Expr, suffix: &str) -> Result<u8> {
     let Lit::Int(value) = &expression.lit else {
         return Err(unsupported());
     };
-    if !expression.attrs.is_empty() || !matches!(value.suffix(), "" | "u8" | "usize")
+    if !expression.attrs.is_empty()
+        || !matches!(value.suffix(), "" | "u8" | "usize")
         || !value.suffix().is_empty() && value.suffix() != suffix
     {
         return Err(unsupported());
@@ -54,6 +55,11 @@ fn byte(expression: &Expr, suffix: &str) -> Result<u8> {
 struct Source {
     find: String,
     append: String,
+    conversion: Conversion,
+}
+
+/// The checked inputs to the owned-byte contract, independent of source or solver syntax.
+struct Conversion {
     capacity_extra: u8,
     needle: u8,
     terminator: u8,
@@ -102,7 +108,8 @@ impl Source {
         let index_offset = if path_is(&error.args[1], "position") {
             0
         } else if let Expr::Binary(offset) = &error.args[1] {
-            if !offset.attrs.is_empty() || !matches!(offset.op, BinOp::Add(_))
+            if !offset.attrs.is_empty()
+                || !matches!(offset.op, BinOp::Add(_))
                 || !path_is(&offset.left, "position")
             {
                 return Err(unsupported());
@@ -153,15 +160,26 @@ impl Source {
         Ok(Self {
             find: find_name,
             append: append_name,
-            capacity_extra,
-            needle,
-            terminator: terminal_byte,
-            index_offset,
+            conversion: Conversion {
+                capacity_extra,
+                needle,
+                terminator: terminal_byte,
+                index_offset,
+            },
         })
     }
+}
 
+impl Conversion {
+    /// Render the existing solver query for the checked conversion values.
     fn conditions(&self) -> String {
-        let Self { capacity_extra, needle, terminator, index_offset, .. } = self;
+        let Self {
+            capacity_extra,
+            needle,
+            terminator,
+            index_offset,
+            ..
+        } = self;
         // The native Rust byte slice has at most isize::MAX bytes. After successful allocation,
         // append starts on an empty owner. The two conversion boundaries accept
         // exactly the represented input/index or the singly terminated bytes.
@@ -189,7 +207,9 @@ impl Source {
                         (not (= terminated_index len))))))"
         )
     }
+}
 
+impl Source {
     fn providers(&self, package: &Package, catalog: &Catalog) -> Result<Value> {
         let (find, signature, find_rule) = proof_provider(package, catalog, &self.find)?;
         let Some([bytes, needle]) = signature["parameters"].as_array().map(Vec::as_slice) else {
@@ -197,7 +217,8 @@ impl Source {
         };
         let bytes_name = bytes["name"].as_str().ok_or_else(unsupported)?;
         let needle_name = needle["name"].as_str().ok_or_else(unsupported)?;
-        if bytes["type"] != "ByteSlice" || needle["type"] != "U8"
+        if bytes["type"] != "ByteSlice"
+            || needle["type"] != "U8"
             || signature["result"] != "Option<Usize>"
             || find_rule["predicate"] != format!("first_byte({bytes_name}, {needle_name})")
         {
@@ -209,9 +230,11 @@ impl Source {
         };
         let output_name = output["name"].as_str().ok_or_else(unsupported)?;
         let input_name = input["name"].as_str().ok_or_else(unsupported)?;
-        if output["type"] != "&mut Allocation<U8>" || input["type"] != "Sequence<U8>"
+        if output["type"] != "&mut Allocation<U8>"
+            || input["type"] != "Sequence<U8>"
             || signature["result"] != "Bool"
-            || append_rule["predicate"] != format!("appends_bytes_within_capacity({output_name}, {input_name})")
+            || append_rule["predicate"]
+                != format!("appends_bytes_within_capacity({output_name}, {input_name})")
         {
             return Err(unsupported());
         }
@@ -233,16 +256,143 @@ pub(super) fn query(
         return Err(unsupported());
     };
     let name = input["name"].as_str().ok_or_else(unsupported)?;
-    let checked_boundaries = ["slice::len", "allocation::values", "c_string::from_terminated", "c_string::nul_error"];
-    if input["type"] != "ByteSlice" || signature["result"] != "CStringResult"
-        || rule["kind"] != "ensures" || !rule["check_boundary"].is_null()
+    let checked_boundaries = [
+        "slice::len",
+        "allocation::values",
+        "c_string::from_terminated",
+        "c_string::nul_error",
+    ];
+    if input["type"] != "ByteSlice"
+        || signature["result"] != "CStringResult"
+        || rule["kind"] != "ensures"
+        || !rule["check_boundary"].is_null()
         || rule["predicate"] != format!("{PREDICATE}{name})")
-        || !checked_boundaries.into_iter().all(|op| native::collection_operation_is_intrinsic(
-            op, &package.manifest.language_version, catalog,
-        ))
+        || !checked_boundaries.into_iter().all(|op| {
+            native::collection_operation_is_intrinsic(
+                op,
+                &package.manifest.language_version,
+                catalog,
+            )
+        })
     {
         return Err(unsupported());
     }
     let source = Source::parse(source, name)?;
-    Ok((source.conditions(), source.providers(package, catalog)?))
+    Ok((
+        source.conversion.conditions(),
+        source.providers(package, catalog)?,
+    ))
+}
+
+/// Derive the same proof inputs from the canonical comparison and exact archived call selections.
+#[cfg(test)]
+pub(super) fn comparison_query(
+    package: &Package,
+    ast: &Value,
+    catalog: &Catalog,
+) -> Result<(String, Value)> {
+    use llmlang_spg::{canonical_ast::PackageCall, semantic_identity::interface_hash};
+    if ast["body"]["kind"] != "owned_c_string" {
+        return Err(unsupported());
+    }
+    llmlang_spg::canonical_ast::encode_body(ast).map_err(super::validation)?;
+    let node = &ast["body"];
+    let scan: PackageCall = serde_json::from_value(node["scan"]["call"].clone())?;
+    let append: PackageCall = serde_json::from_value(node["copy"]["call"].clone())?;
+    let trap: PackageCall = serde_json::from_value(node["on_append_failure"].clone())?;
+    for call in [&scan, &append, &trap] {
+        let binding = catalog
+            .get(&call.qualified_interface)
+            .ok_or_else(unsupported)?;
+        let (_, implementation) =
+            binding.select(native::LINUX_X86_64, &package.tables["functions"])?;
+        let row = &package.tables["functions"][implementation];
+        let signature = row["function_signature_hash"]
+            .as_str()
+            .ok_or_else(unsupported)?;
+        if signature != call.function_signature_hash
+            || binding.pin.required_contract_hash != call.required_contract_hash
+            || call.required_interface_hash
+                != interface_hash(
+                    &call.qualified_interface,
+                    &call.required_contract_hash,
+                    signature,
+                )
+                .map_err(super::validation)?
+        {
+            return Err(super::validation(
+                "C-string comparison selects a different provider prototype or contract",
+            ));
+        }
+    }
+    let byte = |value: &Value| -> Result<u8> {
+        value
+            .as_u64()
+            .and_then(|value| u8::try_from(value).ok())
+            .ok_or_else(unsupported)
+    };
+    let source = Source {
+        find: scan.qualified_interface.replace('.', "::"),
+        append: append.qualified_interface.replace('.', "::"),
+        conversion: Conversion {
+            capacity_extra: byte(&node["capacity"]["extra_bytes"])?,
+            needle: byte(&node["scan"]["needle"])?,
+            terminator: byte(&node["outcomes"][1]["append"][0])?,
+            index_offset: 0,
+        },
+    };
+    Ok((
+        source.conversion.conditions(),
+        source.providers(package, catalog)?,
+    ))
+}
+
+// Exercise the existing query adapter independently from the bounded executable comparison.
+#[test]
+#[ignore = "requires Z3"]
+fn owned_c_string_query_rejects_mutated_conversion_values() {
+    use crate::z3_solver::{Outcome, Solver};
+    use std::time::{Duration, Instant};
+
+    let original = "{ let mut buffer: Allocation<U8> = allocation::values(slice::len(input) + 1);
+        let nul_position = stdlib::first_byte(input, 0u8);
+        if !stdlib::append_bytes(&mut buffer, input) { builtin::trap(); }
+        match nul_position {
+            Some(position) => c_string::nul_error(buffer, position),
+            None => {
+                if !stdlib::append_bytes(&mut buffer, &[0u8]) { builtin::trap(); }
+                c_string::from_terminated(buffer)
+            }
+        }
+    }";
+    let mut solver = Solver::spawn().expect("configured C-string solver");
+    let mut verdict = |source: &str, witness: &str| {
+        let source = Source::parse(source, "input").expect("recognized C-string operation");
+        let query = format!("{}\n{witness}", source.conversion.conditions());
+        solver
+            .check(&query, &[], false, Instant::now() + Duration::from_secs(5))
+            .unwrap()
+    };
+    assert!(matches!(verdict(original, ""), Outcome::Unsat(_)));
+    for (from, to, witness) in [
+        ("+ 1", "+ 0", "(assert (= len 0))"),
+        (
+            "input, 0u8",
+            "input, 1u8",
+            "(assert (= input (seq.unit 0)))",
+        ),
+        ("&[0u8]", "&[1u8]", "(assert (= len 0))"),
+        (
+            "buffer, position",
+            "buffer, position + 1",
+            "(assert (= input (seq.unit 0)))",
+        ),
+    ] {
+        let mutated = original.replace(from, to);
+        assert_ne!(mutated, original);
+        assert!(
+            matches!(verdict(&mutated, witness), Outcome::Sat(_)),
+            "{from}"
+        );
+    }
 }

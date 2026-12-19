@@ -116,12 +116,62 @@ fn lower(package: &Package) -> Result<(native::Output, [PackageCall; 3])> {
             function_signature_hash: signature.into(),
         });
     }
-    Ok((
-        output,
-        calls
-            .try_into()
-            .map_err(|_| validation("missing C-string reference"))?,
-    ))
+    let calls = calls
+        .try_into()
+        .map_err(|_| validation("missing C-string reference"))?;
+    check_proof_inputs(&linked, &catalog.interfaces[IMPLEMENTATION], &calls)?;
+    Ok((output, calls))
+}
+
+/// Require the same query and callee proof keys before carrying the archived evidence forward.
+fn check_proof_inputs(
+    package: &Package,
+    catalog: &native::Catalog,
+    calls: &[PackageCall; 3],
+) -> Result<()> {
+    let row = &package.tables["functions"][IMPLEMENTATION];
+    let signature = package.function_signature(row).map_err(validation)?;
+    let source = row["canonical_body"]
+        .as_str()
+        .ok_or_else(|| validation("missing C-string source"))?;
+    let mut rules = package.tables["contract_rules"]
+        .values()
+        .filter(|rule| rule["contract_hash"] == row["provided_contract_hash"]);
+    let rule = rules
+        .next()
+        .ok_or_else(|| validation("missing C-string body contract"))?;
+    if rules.next().is_some() {
+        return Err(validation("ambiguous C-string body contract"));
+    }
+    let (_, ast) =
+        NamedFunctionText::from_c_string(source, &signature, calls.clone()).map_err(validation)?;
+    let legacy = super::c_string_proof::query(package, &signature.typed, rule, source, catalog)?;
+    let canonical = super::c_string_proof::comparison_query(package, &ast, catalog)?;
+    if canonical != legacy {
+        return Err(validation(
+            "C-string comparison changed the query or required provider proofs",
+        ));
+    }
+    let mut shifted = calls.clone();
+    let append = &mut shifted[1];
+    append.required_contract_hash = "ff".repeat(32);
+    append.required_interface_hash = interface_hash(
+        &append.qualified_interface,
+        &append.required_contract_hash,
+        &append.function_signature_hash,
+    )
+    .map_err(validation)?;
+    let (_, altered) =
+        NamedFunctionText::from_c_string(source, &signature, shifted).map_err(validation)?;
+    let refused = super::c_string_proof::comparison_query(package, &altered, catalog)
+        .expect_err("a rehashed provider contract must change the selected proof context");
+    assert!(
+        refused
+            .message
+            .contains("different provider prototype or contract"),
+        "{refused}"
+    );
+    Ok(())
 }
 
 /// Check the complete emitted operation and its two Rust C-string helpers.
