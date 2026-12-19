@@ -10,9 +10,7 @@ use super::{
 use serde_json::{json, Map, Value};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
-use std::fs;
-use std::io::{self, Write};
-use std::os::unix::{ffi::OsStrExt, fs::DirBuilderExt};
+use std::os::unix::ffi::OsStrExt;
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
@@ -90,31 +88,15 @@ impl ReceiptCache {
     }
 
     fn read(&self, key: &str) -> Option<Value> {
-        let receipt: Value =
-            serde_json::from_slice(&fs::read(self.directory.join(key)).ok()?).ok()?;
-        let row = receipt["proof"].as_object()?;
-        (receipt["digest"] == digest(json!([key, row]))?
-            && row.get("status").is_some_and(|status| status == "VERIFIED")
+        let proof = super::proof_receipts::read_receipt(&self.directory, key, "proof")?;
+        let row = proof.as_object()?;
+        (row.get("status").is_some_and(|status| status == "VERIFIED")
             && !row.contains_key("primitive_assumptions"))
-        .then(|| receipt["proof"].clone())
+        .then_some(proof)
     }
 
     fn save(&self, key: &str, row: &Value) {
-        let write = || -> io::Result<()> {
-            let Some(integrity) = digest(json!([key, row])) else {
-                return Ok(());
-            };
-            fs::DirBuilder::new()
-                .mode(0o700)
-                .recursive(true)
-                .create(&self.directory)?;
-            let mut pending = tempfile::NamedTempFile::new_in(&self.directory)?;
-            serde_json::to_writer(&mut pending, &json!({"proof":row, "digest":integrity}))?;
-            pending.flush()?;
-            pending.persist(self.directory.join(key))?;
-            Ok(())
-        };
-        let _ = write();
+        super::proof_receipts::save_receipt(&self.directory, key, "proof", row);
     }
 }
 

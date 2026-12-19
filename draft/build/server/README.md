@@ -50,9 +50,11 @@ and artifact paths refer to the server filesystem. Requests with an HTTP
 `Origin` header are rejected.
 
 The default `--state-store memory` keeps server state for the lifetime of the
-process. Use `--state-store json --state-dir PATH` to persist state in JSON,
-including when reopening an existing state directory, or
-`--state-store sqlite --state-dir PATH` to persist state in SQLite.
+process. Use `--state-store file --state-dir PATH` (alias `json`) for
+persistent files or `--state-store sqlite --state-dir PATH` for SQLite.
+Unified state and journals use Protobuf in `state.pb` and `pending.pb`
+or database blobs. Historical-only file catalogs keep `state.json` and
+`pending.json`.
 [State store options](../../docs/server.md#choose-the-state-store)
 
 The server creates its state directory if it is missing. It verifies scalar
@@ -166,6 +168,20 @@ Run the file and stream integration checks from the repository root.
 ```sh
 python3 draft/build/server/tests/macos_stdlib_io.py \
   draft/build/server/target/debug/llmlang-server
+```
+
+On Apple Silicon, run the separate unified receipt and variadic call
+check with the conformance binary built from the same checkout. This
+checks the exact SDK System provider, replay and changed-pin refusal,
+then observes the created file mode and the minimum descriptor returned
+by `fcntl`. The default command above exercises the shipped historical
+stdlib path.
+
+```sh
+cargo +1.85.1 build --locked --manifest-path draft/build/server/Cargo.toml \
+  --features unified-conformance --bin llmlang-server --target-dir /tmp/llmlang-darwin-conformance
+RUSTUP_TOOLCHAIN=1.85.1 python3 -B draft/build/server/tests/macos_stdlib_io.py --unified-variadic \
+  /tmp/llmlang-darwin-conformance/debug/llmlang-server
 ```
 
 ### Contract verification tests
@@ -348,9 +364,10 @@ outcome until it has been checked.
 Pass `run_process_cases: true` to execute an entry point's finite behavioral
 cases. [Executable contract verification](../../docs/server.md#verify-executable-contracts)
 Workspaces persist across restart. `commit_workspace` verifies the exact
-revision again. A successful commit writes a source-backed package with
-per-table debug ProtoJSON to
-`<state-dir>/packages/<package-name>/<binding-version>`.
+revision again. The historical server profile writes the source-backed package and per-table
+debug ProtoJSON to `<state-dir>/packages/<package-name>/<binding-version>`.
+A unified commit writes binary files to `<state-dir>/packages/<package-name>/@unified`.
+Use `inspect_spg` to view decoded rows.
 
 Both workspace operations return a `cache_stats` object for this
 verification, with the same keys even when all counts are zero:
@@ -381,13 +398,25 @@ Each function row points to its canonical signature text in the
 same Change Set as their functions and restores typed signatures for
 verification and compilation.
 
-The package contains the standard SPG manifest, table dumps and indexes, plus
+A historical package contains the SPG manifest, table dumps and indexes, plus
 `package.json` with the package name, selected binding version, optional entry point,
 and snapshot ID used by this server. Import verifies the package, reconstructs
 its identity, and registers the snapshot. Import dependencies before
 importing a package that uses them. The manifest maps each dependency name
 to one exact binding version. Both import and commit return the selected
 version alongside the snapshot ID.
+
+A unified package uses `package.pb`, `manifest.pb`, framed Protobuf dumps
+and `<table>.index.pb`. Commit and import return `package_name`,
+`version_hash` and `imports`. Open, inspect and build the current
+publication by name. Save the `build_inputs` object returned by
+`build_package`. To replay the build, repeat the request with the same
+target and options and pass the complete object as `expected_build_inputs`.
+The server compares the resolved packages, bindings, native artifacts,
+language and compiler settings and generated source digest before
+compiling. For replacement and individual replay checks, follow the
+[unified authoring guide](../../docs/server.md#author-a-unified-profile-package).
+
 Native imports validate storage, graph references and selected interfaces.
 They report verification status `unchecked`.
 
@@ -708,6 +737,31 @@ Every package includes `constants.dump` and `constants.index.json` in
 repository profile v15. Constants are stored as typed Protobuf rows. MCP
 exposes their logical declarations and exact identities.
 
+### Unified interface declarations
+
+The [conformance build](../../docs/server.md#author-a-unified-profile-package)
+exercises the [unified SPG candidate](../library/README.md#unified-profile-candidate).
+The ordinary server refuses unified authoring pending AG-3.
+On a unified workspace, `put_interface` requires a qualified name, a public
+contract and exactly one prototype. Pass `signature` in the same syntax as
+`put_function`, or pin a stored signature with `function_signature_hash`.
+The interface identity commits to the resulting signature hash. Different
+interfaces may share a contract and declare different prototypes. Every
+target binding must implement its interface's exact prototype.
+
+```json
+{
+  "op": "put_interface",
+  "id": "twice_interface",
+  "name": "example.twice",
+  "signature": "(value: I32) -> I32",
+  "public_contract": {"local": "plain"}
+}
+```
+
+An importer can retain a provider's prototype this way without declaring
+a local implementation. Historical workspaces omit both prototype fields.
+
 ### Hosted C export
 
 In edition `2.5.8.1.1`, declare an interface with `put_interface`,
@@ -765,7 +819,9 @@ A checked language failure or panic aborts the process at this boundary.
 
 ### Hosted C imports
 
-In edition `2.5.8.1.1`, use `put_import` to declare a library provider.
+For the historical v17 profile of edition `2.5.8.1.1`, use `put_import`
+to declare a library provider. The unified candidate uses
+[flat import rows](../library/README.md#unified-profile-candidate).
 Author a function with a LLMLang `signature`, target, provided contract,
 and `canonical_body.foreign` containing an import reference and a symbol.
 Bind the implementation to a regular interface and call it in a

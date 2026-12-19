@@ -178,7 +178,7 @@ fn collect_errors(body: &[Value], errors: &mut BTreeSet<String>) -> Result<()> {
 }
 
 pub(super) fn error_tags(functions: &Map<String, Value>, contracts: &Value) -> Result<ErrorTags> {
-    error_tags_with_public_declarations(functions, contracts, &[])
+    error_tags_with_public_declarations(functions, contracts, &declarations(contracts)?)
 }
 
 fn error_tags_with_public_declarations(
@@ -227,6 +227,11 @@ impl Procedure<'_> {
         names: &Bindings,
         out: &mut Vec<String>,
     ) -> Result<(String, String)> {
+        if expr.get("package_call").is_some() {
+            return Err(unsupported(
+                "package calls require resolved provider compatibility",
+            ));
+        }
         let pieces = list(expr)?;
         let kind = text(
             pieces
@@ -521,6 +526,31 @@ impl PublicDeclaration<'_> {
     }
 }
 
+pub(super) fn public_declaration(
+    manifest: &Value, interface_hash: &str, required_contract_hash: &str,
+    signature: &Value, public: &Value,
+) -> Result<Value> {
+    let declaration = PublicDeclaration {
+        interface_hash, required_contract_hash,
+        params: &signature["params"], result: &signature["result"], public,
+    };
+    Ok(json!({
+        "interface_hash": interface_hash, "required_contract_hash": required_contract_hash,
+        "declaration_identity": declaration.identity(manifest)?,
+        "typed_signature": signature, "public": {"ir": public},
+    }))
+}
+
+fn declarations(contracts: &Value) -> Result<Vec<PublicDeclaration<'_>>> {
+    object(contracts)?.values().filter(|row| row.get("declaration_identity").is_some())
+        .map(|row| Ok(PublicDeclaration {
+            interface_hash: text(&row["interface_hash"])?,
+            required_contract_hash: text(&row["required_contract_hash"])?,
+            params: &row["typed_signature"]["params"], result: &row["typed_signature"]["result"],
+            public: &row["public"]["ir"],
+        })).collect()
+}
+
 struct ProcedureSignature {
     arguments: Vec<String>,
     signature: String,
@@ -558,6 +588,18 @@ impl ProcedureSignature {
         })
     }
 
+    // The same universal implication checks apply both to implementation
+    // contracts refining public ones and public ones refining caller requirements.
+    fn refinement(
+        &self, refinement: &str, pre_public: &str, pre_provided: &str,
+        post_provided: &str, post_public: &str,
+    ) -> String {
+        let Self { signature, ranges, result_type, result_range, .. } = self;
+        format!(
+            "procedure {refinement}({signature})\n  requires {ranges};\n  requires {pre_public};\n{{\n  var result_value: {result_type};\n  var result_error: int;\n  assert {{:msg \"{PROVIDER_REQUIREMENT}\"}} {pre_provided};\n  havoc result_value, result_error;\n  assume {result_range};\n  assume {post_provided};\n  assume {{:captureState \"refinement_outcome\"}} true;\n  assert {{:msg \"{PROVIDER_GUARANTEE}\"}} {post_public};\n}}"
+        )
+    }
+
     fn required(&self, alias: &str, public: &Value, errors: &ErrorTags) -> Result<String> {
         let Self { arguments, signature, ranges, result_type, result_range } = self;
         let pre = precondition(public, arguments)?;
@@ -566,6 +608,22 @@ impl ProcedureSignature {
             "procedure required_body_{alias}({signature}) returns (result_value: {result_type}, result_error: int);\n  requires {ranges};\n  requires {pre};\n  ensures {result_range};\n  ensures {post};",
         ))
     }
+}
+
+/// A contract-only VC. No implementation can discharge it by exhibiting
+/// just a subset of the outcomes the candidate public contract permits.
+pub(super) fn dependency_refinement(signature: &Value, required: &Value, public: &Value) -> Result<String> {
+    let shape = ProcedureSignature::new(list(&signature["params"])?, text(&signature["result"])?)?;
+    let args = &shape.arguments;
+    let labels = object(&required["errors"])?.keys()
+        .chain(object(&public["errors"])?.keys()).collect::<BTreeSet<_>>();
+    let errors = labels.into_iter().enumerate().map(|(i, name)| (name.clone(), i + 1)).collect();
+    let procedure = shape.refinement(
+        "dependency_refinement",
+        &precondition(required, args)?, &precondition(public, args)?,
+        &outcome(public, args, &errors)?, &outcome(required, args, &errors)?,
+    );
+    Ok(format!("{SUPPORT}\n{procedure}\n"))
 }
 
 fn lower_function(
@@ -631,8 +689,8 @@ fn lower_function(
     let required = shape.required(name, public, errors)?;
     declarations.push(required.clone());
 
-    declarations.push(format!(
-        "procedure {refinement}({signature})\n  requires {ranges};\n  requires {pre_public};\n{{\n  var result_value: {result_type};\n  var result_error: int;\n  assert {{:msg \"{PROVIDER_REQUIREMENT}\"}} {pre_provided};\n  havoc result_value, result_error;\n  assume {result_range};\n  assume {post_provided};\n  assume {{:captureState \"refinement_outcome\"}} true;\n  assert {{:msg \"{PROVIDER_GUARANTEE}\"}} {post_public};\n}}"
+    declarations.push(shape.refinement(
+        &refinement, &pre_public, &pre_provided, &post_provided, &post_public,
     ));
     let mut domains = Map::new();
     for (role, ir, pre) in [
@@ -669,7 +727,7 @@ pub(super) fn lower(
     manifest: &Value,
     cache: &super::proof_derivations::Derivations<Chunk>,
 ) -> Result<Value> {
-    lower_with_public_declarations(program, contracts, manifest, cache, &[])
+    lower_with_public_declarations(program, contracts, manifest, cache, &declarations(contracts)?)
 }
 
 fn lower_with_public_declarations(
@@ -686,7 +744,9 @@ fn lower_with_public_declarations(
     for public in public_declarations {
         let identity = public.identity(manifest)?;
         let alias = format!("interface_{identity}");
-        if calls.contains_key(&alias) || !call_contracts[&alias].is_null() {
+        if calls.contains_key(&alias) || (!call_contracts[&alias].is_null()
+            && call_contracts[&alias]["declaration_identity"] != identity)
+        {
             return Err(unsupported("duplicate scalar public declaration"));
         }
         let shape = ProcedureSignature::new(list(public.params)?, text(public.result)?)?;
@@ -728,8 +788,16 @@ fn lower_with_public_declarations(
         callees.insert(name.as_str(), direct);
     }
     let mut proof_inputs = Map::new();
+    let mut contract_only = Map::new();
     for check in &checks {
         let name = text(&check["function"])?;
+        let platform = &functions[name]["platform_premises"];
+        if !callees[name].is_empty()
+            && callees[name].iter().all(|alias| required_declarations.contains_key(alias))
+            && (platform.is_null() || platform.as_array().is_some_and(Vec::is_empty))
+        {
+            contract_only.insert(name.into(), json!(true));
+        }
         let required = callees[name]
             .iter()
             .map(|callee| {
@@ -752,7 +820,9 @@ fn lower_with_public_declarations(
         );
     }
     let source = declarations.join("\n\n") + "\n";
-    Ok(json!({"source":source, "checks":checks, "proof_inputs":proof_inputs}))
+    Ok(json!({
+        "source":source, "checks":checks, "proof_inputs":proof_inputs, "contract_only":contract_only,
+    }))
 }
 
 pub(super) fn prepare_portable_call(
@@ -781,7 +851,8 @@ pub(super) fn prepare_portable_call(
     let prepared = lower_with_public_declarations(&program, &contracts, manifest, cache, &[declaration])?;
     // Carry only the declaration used for this proof into diagnostic replay.
     // It is not an executable function or part of the proof cache input.
-    contracts[&alias] = json!({"declaration_identity": identity, "public": {"ir": public.ir}});
+    contracts[&alias] = public_declaration(manifest, &pin.interface_hash, &pin.required_contract_hash,
+        &json!({"params": params, "result": result}), &public.ir)?;
     Ok((program, contracts, prepared))
 }
 
@@ -822,11 +893,13 @@ mod tests {
         let cache = Default::default();
 
         assert!(lower(&program, &contracts, &manifest, &cache).is_err());
+        let declarations = [declaration];
         let prepared = lower_with_public_declarations(
-            &program, &contracts, &manifest, &cache, &[declaration],
+            &program, &contracts, &manifest, &cache, &declarations,
         ).unwrap();
         let checks = prepared["checks"].as_array().unwrap();
         assert_eq!(checks.len(), 1);
+        assert_eq!(prepared["contract_only"]["caller"], true);
         assert_eq!(checks[0]["impl_hash"], "caller-implementation");
         let source = prepared["source"].as_str().unwrap();
         assert_eq!(source.matches(&format!("procedure required_body_{alias}(")).count(), 1);
@@ -839,5 +912,22 @@ mod tests {
         let premise = premises[0].as_str().unwrap();
         assert!(premise.contains(&format!("procedure required_body_{alias}(")));
         assert!(premise.contains("result_value >= 0"));
+
+        // Platform assumptions and direct implementation edges both require
+        // concrete evidence, even in a package with public declarations.
+        let mut program = program;
+        let mut contracts = contracts;
+        program["functions"]["caller"]["platform_premises"] = json!(["linux-x86_64"]);
+        program["functions"]["direct"] = json!({
+            "impl_hash": "direct-implementation", "provided_contract_hash": "caller-contract",
+            "params": params, "result": result,
+            "body": [["return", ["call", "caller", [], "caller-implementation"]]],
+        });
+        contracts["direct"] = contracts["caller"].clone();
+        let exact = lower_with_public_declarations(
+            &program, &contracts, &manifest, &cache, &declarations,
+        ).unwrap();
+        assert_eq!(exact["contract_only"], json!({}));
+        assert_ne!(prepared["proof_inputs"]["caller"], exact["proof_inputs"]["caller"]);
     }
 }

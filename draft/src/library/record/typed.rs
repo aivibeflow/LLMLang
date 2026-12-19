@@ -68,6 +68,85 @@ impl Column for u64 {
     }
 }
 
+// The VERSIONS selection has no enclosing version stamp or import pins.
+// All repeated fields reconstruct as arrays, including empty collections.
+message!(SelectedManifestRecord {
+    profile => ("profile", "profile", true),
+    implementations => ("implementations", "implementations", true),
+    interfaces => ("interfaces", "interfaces", true),
+    bindings => ("bindings", "bindings", true),
+    structure_bindings => ("structure_bindings", "structureBindings", true),
+    imports => ("imports", "imports", true),
+    exports => ("exports", "exports", true),
+    constants => ("constants", "constants", true),
+    structures => ("structures", "structures", true),
+    static_variables => ("static_variables", "staticVariables", true),
+    contract_requests => ("contract_requests", "contractRequests", true),
+    roots => ("roots", "roots", true),
+});
+message!(SelectedFunctionBinding {
+    interface_hash => ("interface_hash", "interfaceHash", true),
+    arch => ("arch", "arch", true),
+    os => ("os", "os", true),
+    impl_hash => ("impl_hash", "implHash", true),
+});
+message!(SelectedStructureBinding {
+    structure_name => ("structure_name", "structureName", true),
+    target_abi_profile => ("target_abi_profile", "targetAbiProfile", true),
+    type_hash => ("type_hash", "typeHash", true),
+});
+message!(SelectedImport {
+    library => ("library", "library", true),
+    import_type => ("type", "type", true),
+});
+message!(SelectedExport {
+    interface_hash => ("interface_hash", "interfaceHash", true),
+    declaration => ("declaration", "declaration", true),
+});
+message!(SelectedContractRequest {
+    contract_hash => ("contract_hash", "contractHash", true),
+    user_request_texts => ("user_request_texts", "userRequestTexts", true),
+});
+
+impl Column for wire::SelectedRoot {
+    fn read(value: Option<&Value>) -> Result<Self> {
+        use crate::selected_manifest::SemanticRoot;
+        use wire::selected_root::Role;
+        let role = match serde_json::from_value(required(value)?.clone())? {
+            SemanticRoot::EntryPoint { impl_hash } => Role::EntryPoint(impl_hash),
+            SemanticRoot::StructureType { type_hash } => Role::StructureType(type_hash),
+            SemanticRoot::StructureLayout { layout_hash } => Role::StructureLayout(layout_hash),
+            SemanticRoot::Constant { constant_hash } => Role::Constant(constant_hash),
+            SemanticRoot::ContractRequest { contract_hash } => Role::ContractRequest(contract_hash),
+        };
+        Ok(Self { role: Some(role) })
+    }
+
+    fn logical(&self) -> Result<Option<Value>> {
+        use crate::selected_manifest::SemanticRoot;
+        use wire::selected_root::Role;
+        let root = match self.role.clone().ok_or_else(|| invalid("versions: missing root role"))? {
+            Role::EntryPoint(impl_hash) => SemanticRoot::EntryPoint { impl_hash },
+            Role::StructureType(type_hash) => SemanticRoot::StructureType { type_hash },
+            Role::StructureLayout(layout_hash) => SemanticRoot::StructureLayout { layout_hash },
+            Role::Constant(constant_hash) => SemanticRoot::Constant { constant_hash },
+            Role::ContractRequest(contract_hash) => SemanticRoot::ContractRequest { contract_hash },
+        };
+        Ok(Some(serde_json::to_value(root)?))
+    }
+
+    fn proto_json(&self) -> Option<Value> {
+        use wire::selected_root::Role;
+        Some(match self.role.as_ref()? {
+            Role::EntryPoint(hash) => json!({"entryPoint": hash}),
+            Role::StructureType(hash) => json!({"structureType": hash}),
+            Role::StructureLayout(hash) => json!({"structureLayout": hash}),
+            Role::Constant(hash) => json!({"constant": hash}),
+            Role::ContractRequest(hash) => json!({"contractRequest": hash}),
+        })
+    }
+}
+
 message!(CExportDeclaration {
     abi => ("abi", "abi", true),
     symbol => ("symbol", "symbol", true),

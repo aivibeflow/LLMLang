@@ -10,7 +10,14 @@ The Change Set operation `put_function` takes a `signature` string. Use `I8`, `I
 (value: I64) -> Bool
 ```
 
-A `canonical_body` is a braced source string. The server also accepts a nonempty array of structured statements as Change Set shorthand and renders it to source before storage. The notation below uses `EXPR`, `THEN`, `ELSE`, and `REF` as placeholders for the structured form.
+For historical scalar workspaces, `canonical_body` is a braced source string.
+The server also accepts a nonempty array of structured statements as
+Change Set shorthand and renders it to source before storage. The separate
+[unified conformance workflow](server.md#author-a-unified-profile-package)
+lowers supported source to a canonical AST envelope in the
+[unified functions table](../build/library/README.md#unified-profile-candidate).
+The notation below uses `EXPR`, `THEN`, `ELSE`, and `REF` as placeholders
+for the structured form.
 
 | Kind | JSON shape |
 | --- | --- |
@@ -47,7 +54,7 @@ and `if` with optional `else` or `else if`. A `let` or `return` ends with a semi
 Direct calls use `call("implementation_hash", "required_contract_hash", args...)`,
 where the two quoted values are existing lowercase SHA-256 identities.
 Structured bodies additionally support local references in the same batch and
-the explicit error statement for the `builtin` package. The server retains
+the explicit error statement for the `builtin` package. The historical profile retains
 source text in `canonical_body` and uses its typed lowering for validation,
 verification, and dependency analysis. [MCP example](server.md#verify-a-scalar-workspace)
 

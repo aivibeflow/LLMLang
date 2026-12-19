@@ -1,0 +1,542 @@
+//! Typed call operands for the ordinary returning Linux byte-transfer route.
+
+use super::{
+    dependent_buffer_source::ForwardedFrame, hash, native, obligations, publication,
+    syscall_contracts::ByteCountResult, unified_source, validation, Package, Program, Result, Server,
+};
+use llmlang_spg::{
+    canonical_ast::{
+        syscall_adapter::{Integer, SyscallAdapter, SyscallTail, Transfer, Word},
+        dependent_call, AbiOperand, AstEnvelope, BodyType, BorrowRole, Expression, PackageCall, PackageCallSignature,
+        ScalarBody, ScalarType, Statement, AST_ENCODING_VERSION,
+    },
+    semantic_identity::SemanticFunction,
+    FunctionSignature,
+};
+use serde::Serialize;
+use serde_json::{json, Value};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub(super) enum Width {
+    U16,
+    U32,
+    U64,
+    #[serde(rename = "usize")]
+    USize,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub(super) enum Operand {
+    Literal {
+        value: u16,
+    },
+    Unsigned {
+        parameter: u8,
+        width: Width,
+    },
+    SignedI32 {
+        parameter: u8,
+    },
+    CStringAddress {
+        parameter: u8,
+    },
+    BufferAddress {
+        parameter: u8,
+        extent_parameter: u8,
+        writable: bool,
+    },
+}
+
+#[derive(Serialize)]
+pub(super) struct Call {
+    pub requirement: PackageCall,
+    pub arguments: [Operand; 7],
+}
+
+/// The reviewed result and successful read frame in the ordinary caller's parameter space.
+#[derive(serde::Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct OrdinaryTransfer {
+    pub buffer_parameter: usize,
+    pub count_parameter: usize,
+    pub requires_writable_buffer: bool,
+    pub result: ByteCountResult,
+    pub successful_read_frame: Option<ForwardedFrame>,
+}
+
+/// The selected wrapper's checked correspondence and exact primitive obligation.
+pub(super) struct ReviewedOrdinaryTransfer {
+    pub premise: OrdinaryTransfer,
+    pub correspondence: Value,
+    pub primitive: obligations::ResolvedCall,
+    pub wrapper: syn::Block,
+}
+
+/// Re-derive the primitive edge of an ordinary byte-transfer publication.
+pub(super) fn replay_ordinary_transfer(
+    server: &Server, provider: &Program, implementation: &str,
+) -> Result<ReviewedOrdinaryTransfer> {
+    let row = provider.tables["functions"].get(implementation)
+        .ok_or_else(|| validation("missing ordinary transfer implementation"))?;
+    let requirement = scoped_requirement(&row["canonical_body"])?
+        .ok_or_else(|| validation("selected transfer has no ordinary scoped ABI body"))?;
+    let members = publication::verification_members(server, provider, native::LINUX_X86_64,
+        &std::collections::BTreeSet::from([implementation]))?;
+    let package = server.combined_package(provider)?;
+    let bindings = native::CallBindings {
+        package_links: members.links, dependent_bindings: members.dependent_bindings, ..Default::default()
+    };
+    let primitive = resolved_scoped_call(&package, row, requirement, &bindings)?;
+    let function = SemanticFunction::from_row(implementation, row).map_err(validation)?;
+    let correspondence = ordinary_review(&package, &function, &primitive)?
+        .ok_or_else(|| validation("missing approved ordinary byte-transfer correspondence"))?;
+    let premise = serde_json::from_value(correspondence["conditional_transfer"].clone())
+        .map_err(|_| validation("selected ordinary wrapper is outside the approved byte-transfer profile"))?;
+    let (key, expected) = obligations::compatibility_row(&provider.manifest, implementation,
+        &function.provided_contract_hash, &primitive.required_contract_hash, &primitive)?;
+    let mut stored = provider.tables["verification_obligations"].iter()
+        .filter(|(_, row)| row["kind"] == "call_compatibility" && row["caller_impl_hash"] == implementation);
+    if stored.next() != Some((&key, &expected)) || stored.next().is_some() {
+        return Err(validation("selected ordinary transfer differs from its exact stored primitive obligation"));
+    }
+    let (wrapper, calls) = native::dependent_tail::lower(&package, row, &bindings, native::LINUX_X86_64)?;
+    if calls.len() != 1 || !calls.contains(&primitive) {
+        return Err(validation("lowered transfer differs from the checked primitive call"));
+    }
+    Ok(ReviewedOrdinaryTransfer { premise, correspondence, primitive, wrapper })
+}
+
+/// Resolve the registered primitive through the normal target selection and pin its publication inputs.
+pub(super) fn resolve_builtin(provider: &Program, reference: &PackageCall) -> Result<obligations::ResolvedCall> {
+    let target = native::LINUX_X86_64;
+    let primitive = unified_source::registered_builtin_selection(provider, reference, "builtin__syscall", target)?;
+    let selected = publication::select_package_binding(provider, reference, "builtin.syscall", target)?;
+    let binding = selected.resolved_dependent_binding(target, &provider.publication_inputs()?)?;
+    if selected.implementation_hash != primitive
+        || binding.interface.name != reference.qualified_interface
+        || binding.interface.interface_hash != reference.required_interface_hash
+        || binding.interface.required_contract_hash != reference.required_contract_hash
+    {
+        return Err(validation("the selected dependent call differs from the registered syscall interface"));
+    }
+    Ok(obligations::ResolvedCall {
+        callee_impl_hash: primitive,
+        required_contract_hash: reference.required_contract_hash.clone(),
+        binding: Some(binding),
+    })
+}
+
+/// Replay correspondence from the ordinary body to a reviewed adapter and the selected primitive.
+pub(super) fn ordinary_review(
+    package: &Package, ordinary: &SemanticFunction, edge: &obligations::ResolvedCall,
+) -> Result<Option<Value>> {
+    ordinary.validate().map_err(validation)?;
+    let target = (ordinary.arch.as_str(), ordinary.os.as_str());
+    let body: AstEnvelope = serde_json::from_value(ordinary.canonical_body.clone())?;
+    let call = Call::from_ordinary(&body)?;
+    let binding = edge.binding.as_ref().ok_or_else(|| validation("missing ordinary byte-transfer binding"))?;
+    let requirement = &call.requirement;
+    if target != native::LINUX_X86_64
+        || (binding.target_arch.as_str(), binding.target_os.as_str()) != target
+        || (binding.binding_arch.as_str(), binding.binding_os.as_str()) != target
+        || binding.interface.name != requirement.qualified_interface
+        || binding.interface.interface_hash != requirement.required_interface_hash
+        || binding.interface.required_contract_hash != requirement.required_contract_hash
+        || edge.required_contract_hash != requirement.required_contract_hash
+    {
+        return Err(validation("ordinary byte transfer has a different selected primitive edge"));
+    }
+    let signature = package.function_signature(&serde_json::to_value(ordinary)?).map_err(validation)?;
+    if call.ordinary_body(&signature)? != body {
+        return Err(validation("ordinary byte transfer differs from its exact prototype"));
+    }
+    let comparison = SemanticFunction::new(&ordinary.function_signature_hash, call.comparison_body()?,
+        &ordinary.provided_contract_hash, target.0, target.1,
+    ).map_err(validation)?;
+    let (obligation_hash, row) = obligations::compatibility_row(&package.manifest,
+        &ordinary.impl_hash, &ordinary.provided_contract_hash, &requirement.required_contract_hash, edge,
+    )?;
+    let comparison_row = serde_json::to_value(&comparison)?;
+    if matches!(call.arguments[0], Operand::Literal { value: 2 | 3 | 72 | 257 }) {
+        let Some((catalog_digest, descriptor)) = super::syscall_contracts::approved_descriptor(
+            &comparison_row, &binding.interface.version_hash, &edge.callee_impl_hash, binding.provider_inputs_hash.as_deref(),
+        )? else { return Ok(None) };
+        let mut evidence = json!({
+            "status": "CONDITIONAL",
+            "catalog_digest": catalog_digest,
+            "ordinary_implementation_hash": ordinary.impl_hash,
+            "reviewed_implementation_hash": comparison.impl_hash,
+            "primitive_obligation_hash": obligation_hash,
+            "verification_context_hash": row["verification_context_hash"],
+            "conditional_descriptor": descriptor,
+        });
+        evidence["query_hash"] = json!(hash(&("llmlang-ordinary-descriptor-correspondence/v1", &evidence, edge))?);
+        return Ok(Some(evidence));
+    }
+    let Some(reviewed) = super::syscall_contracts::approved_byte_transfer(
+        &comparison_row, &binding.interface.version_hash,
+        &edge.callee_impl_hash, binding.provider_inputs_hash.as_deref(),
+    )? else { return Ok(None) };
+    let Operand::BufferAddress { parameter, extent_parameter, writable } = call.arguments[2] else {
+        return Err(validation("ordinary transfer is missing the reviewed buffer operand"));
+    };
+    let (buffer_parameter, count_parameter) = (usize::from(parameter), usize::from(extent_parameter));
+    if signature.typed["parameters"][buffer_parameter]["name"] != reviewed.buffer_name
+        || signature.typed["parameters"][count_parameter]["name"] != reviewed.count_name
+        || writable != reviewed.requires_writable_buffer
+    {
+        return Err(validation("ordinary transfer differs from the reviewed buffer access or extent"));
+    }
+    let transfer = OrdinaryTransfer {
+        buffer_parameter,
+        count_parameter,
+        requires_writable_buffer: writable,
+        result: reviewed.result,
+        successful_read_frame: reviewed.successful_read_prefix.then_some(ForwardedFrame::PreserveReadSuffix {
+            buffer_parameter, count_parameter,
+        }),
+    };
+    let mut evidence = json!({
+        "status": "CONDITIONAL",
+        "catalog_digest": reviewed.catalog_digest,
+        "ordinary_implementation_hash": ordinary.impl_hash,
+        "reviewed_implementation_hash": comparison.impl_hash,
+        "primitive_obligation_hash": obligation_hash,
+        "verification_context_hash": row["verification_context_hash"],
+        "conditional_transfer": transfer,
+    });
+    evidence["query_hash"] = json!(hash(&("llmlang-ordinary-byte-transfer-correspondence/v1", &evidence, edge))?);
+    Ok(Some(evidence))
+}
+
+/// Extract the retained edge from an ordinary scoped ABI body before target selection.
+pub(super) fn scoped_requirement(ast: &Value) -> Result<Option<PackageCall>> {
+    let call = &ast["body"]["statements"][0]["value"];
+    if call["kind"] != "package_call" || call["signature"].get("abi_operands").is_none() {
+        return Ok(None);
+    }
+    let body: AstEnvelope = serde_json::from_value(ast.clone())?;
+    Ok(Some(Call::from_ordinary(&body)?.requirement))
+}
+
+/// Rebuild the reviewed primitive obligation from the ordinary body and target walk.
+pub(super) fn resolved_scoped_call(
+    package: &Package, row: &Value, requirement: PackageCall, bindings: &native::CallBindings,
+) -> Result<obligations::ResolvedCall> {
+    let caller = row["impl_hash"].as_str().ok_or_else(|| validation("missing ordinary ABI caller"))?;
+    let function = SemanticFunction::from_row(caller, row).map_err(validation)?;
+    let key = (caller.to_owned(), requirement.clone());
+    let implementation = bindings.package_links.get(&key)
+        .ok_or_else(|| validation("missing selected ordinary ABI implementation"))?;
+    let binding = bindings.dependent_bindings.get(&key)
+        .ok_or_else(|| validation("missing selected ordinary ABI binding"))?;
+    let callee = package.tables["functions"].get(implementation)
+        .ok_or_else(|| validation("missing linked ordinary ABI implementation"))?;
+    let primitive = SemanticFunction::from_row(implementation, callee).map_err(validation)?;
+    if (primitive.arch.as_str(), primitive.os.as_str()) != native::LINUX_X86_64
+        || primitive.function_signature_hash != requirement.function_signature_hash
+        || primitive.provided_contract_hash != requirement.required_contract_hash
+        || unified_source::primitive_name(callee)? != Some("builtin__syscall")
+    {
+        return Err(validation("ordinary ABI call requires the registered primitive and exact prototype"));
+    }
+    let edge = obligations::ResolvedCall {
+        callee_impl_hash: implementation.clone(),
+        required_contract_hash: requirement.required_contract_hash,
+        binding: Some(binding.clone()),
+    };
+    if ordinary_review(package, &function, &edge)?.is_none() {
+        return Err(validation("ordinary ABI call requires the reviewed primitive publication"));
+    }
+    Ok(edge)
+}
+
+impl Call {
+    /// Recover every native word from a validated ordinary call without consulting named text.
+    fn from_ordinary(ordinary: &AstEnvelope) -> Result<Self> {
+        ordinary.validate().map_err(validation)?;
+        let [Statement::Return { value: Expression::PackageCall {
+            reference, signature: PackageCallSignature::ScopedAbi { abi_operands, .. }, arguments,
+        } }] = ordinary.body.statements.as_slice() else {
+            return Err(validation("expected an ordinary scoped byte-transfer call"));
+        };
+        let mut words = [Operand::Literal { value: 0 }; 7];
+        for ((word, adaptation), expression) in words.iter_mut().zip(abi_operands).zip(arguments) {
+            let slot = |id| u8::try_from(id).map_err(validation);
+            *word = match (adaptation, expression) {
+                (AbiOperand::Word, Expression::Integer { ty: ScalarType::Usize, value }) =>
+                    Operand::Literal { value: value.parse().map_err(validation)? },
+                (AbiOperand::Word, Expression::Binding { id }) => {
+                    let width = match ordinary.body.parameters.get(*id as usize) {
+                        Some(BodyType::Scalar(ScalarType::Usize)) => Width::USize,
+                        Some(BodyType::Scalar(ScalarType::U64)) => Width::U64,
+                        _ => return Err(validation("unsupported scoped ABI word type")),
+                    };
+                    Operand::Unsigned { parameter: slot(*id)?, width }
+                }
+                (AbiOperand::ZeroExtendU32, Expression::Binding { id }) =>
+                    Operand::Unsigned { parameter: slot(*id)?, width: Width::U32 },
+                (AbiOperand::ZeroExtendU16, Expression::Binding { id }) =>
+                    Operand::Unsigned { parameter: slot(*id)?, width: Width::U16 },
+                (AbiOperand::SignExtendI32, Expression::Binding { id }) =>
+                    Operand::SignedI32 { parameter: slot(*id)? },
+                (AbiOperand::CStringAddress, Expression::Binding { id }) =>
+                    Operand::CStringAddress { parameter: slot(*id)? },
+                (AbiOperand::BufferAddress { extent_operand, role }, Expression::Binding { id }) => {
+                    let Some(Expression::Binding { id: extent }) = arguments.get(usize::from(*extent_operand)) else {
+                        return Err(validation("ordinary byte-transfer address is missing its extent binding"));
+                    };
+                    Operand::BufferAddress { parameter: slot(*id)?, extent_parameter: slot(*extent)?, writable: *role == BorrowRole::Exclusive }
+                }
+                _ => return Err(validation("unsupported ordinary byte-transfer operand")),
+            };
+        }
+        Ok(Self { requirement: reference.clone(), arguments: words })
+    }
+
+    /// Represent the scoped operands inside one ordinary returning package call.
+    pub(super) fn ordinary_body(&self, signature: &FunctionSignature) -> Result<AstEnvelope> {
+        let prototype = dependent_call::scoped_abi_prototype(signature).map_err(validation)?
+            .ok_or_else(|| validation("missing ordinary scoped ABI prototype"))?;
+        let mut abi_operands = [AbiOperand::Word; 7];
+        let mut arguments = Vec::with_capacity(abi_operands.len());
+        for (adaptation, operand) in abi_operands.iter_mut().zip(self.arguments) {
+            let argument = match operand {
+                Operand::Literal { value } => Expression::Integer { ty: ScalarType::Usize, value: value.to_string() },
+                Operand::Unsigned { parameter, width } => {
+                    *adaptation = match width {
+                        Width::U16 => AbiOperand::ZeroExtendU16,
+                        Width::U32 => AbiOperand::ZeroExtendU32,
+                        Width::U64 | Width::USize => AbiOperand::Word,
+                    };
+                    Expression::Binding { id: u32::from(parameter) }
+                }
+                Operand::SignedI32 { parameter } => {
+                    *adaptation = AbiOperand::SignExtendI32;
+                    Expression::Binding { id: u32::from(parameter) }
+                }
+                Operand::CStringAddress { parameter } => {
+                    *adaptation = AbiOperand::CStringAddress;
+                    Expression::Binding { id: u32::from(parameter) }
+                }
+                Operand::BufferAddress { parameter, extent_parameter, writable } => {
+                    if self.arguments[3] != (Operand::Unsigned { parameter: extent_parameter, width: Width::USize }) {
+                        return Err(validation("ordinary byte-transfer address has a different count operand"));
+                    }
+                    let role = if writable { BorrowRole::Exclusive } else { BorrowRole::Shared };
+                    *adaptation = AbiOperand::BufferAddress { extent_operand: 3, role };
+                    Expression::Binding { id: u32::from(parameter) }
+                }
+            };
+            arguments.push(argument);
+        }
+        let body = ScalarBody {
+            callable_form: Default::default(), callable_kind: Default::default(),
+            parameters: prototype.parameters, result: BodyType::Scalar(prototype.result),
+            statements: vec![Statement::Return { value: Expression::PackageCall {
+                reference: self.requirement.clone(),
+                signature: PackageCallSignature::ScopedAbi { abi_operands, result: prototype.result },
+                arguments,
+            } }],
+        };
+        let envelope = AstEnvelope { encoding_version: AST_ENCODING_VERSION, body };
+        envelope.validate().map_err(validation)?;
+        Ok(envelope)
+    }
+
+    /// Project the ordered ABI operands using the authored names and resolved loans.
+    pub(super) fn project(
+        tail: &SyscallTail,
+        signature: &FunctionSignature,
+        requirement: PackageCall,
+    ) -> Result<Self> {
+        if matches!(tail.number, 0 | 1) {
+            tail.check_byte_transfer_signature(&signature.typed).map_err(validation)?;
+        } else if tail.fallback.is_some() || !matches!((tail.number, tail.args.len()), (2, 3) | (3, 1) | (72, 3) | (257, 4)) {
+            return Err(validation("unsupported scoped descriptor operands or fallback"));
+        }
+        let loans = signature.dependent_byte_buffers().map_err(validation)?;
+        let parameters = signature.typed["parameters"]
+            .as_array()
+            .ok_or_else(|| validation("missing byte-transfer parameters"))?;
+        let mut arguments = [Operand::Literal { value: 0 }; 7];
+        arguments[0] = Operand::Literal { value: tail.number };
+        for (argument, name) in arguments[1..].iter_mut().zip(&tail.args) {
+            let name = name.to_string();
+            let parameter = parameters
+                .iter()
+                .position(|parameter| parameter["name"] == name)
+                .ok_or_else(|| validation("unbound byte-transfer operand"))?;
+            let slot = u8::try_from(parameter).map_err(validation)?;
+            *argument = if let Some(loan) = loans.iter().find(|loan| loan.parameter == parameter) {
+                Operand::BufferAddress {
+                    parameter: slot,
+                    extent_parameter: u8::try_from(loan.length_parameter).map_err(validation)?,
+                    writable: loan.access == llmlang_spg::ByteBufferAccess::Write,
+                }
+            } else {
+                match parameters[parameter]["type"].as_str() {
+                    Some("CString") => Operand::CStringAddress { parameter: slot },
+                    Some("I32") => Operand::SignedI32 { parameter: slot },
+                    Some(kind) => {
+                        let width = match kind {
+                            "U16" => Width::U16,
+                            "U32" => Width::U32,
+                            "U64" => Width::U64,
+                            "USize" => Width::USize,
+                            _ => return Err(validation("unsupported scoped ABI operand type")),
+                        };
+                        Operand::Unsigned { parameter: slot, width }
+                    }
+                    None => return Err(validation("unsupported scoped ABI operand type")),
+                }
+            };
+        }
+        Ok(Self {
+            requirement,
+            arguments,
+        })
+    }
+
+    /// Replay the ordinary operand plan against the exact dedicated comparison body.
+    #[cfg(test)]
+    pub(super) fn from_comparison(package: &Package, row: &Value) -> Result<Self> {
+        let implementation = row["impl_hash"]
+            .as_str()
+            .ok_or_else(|| validation("missing byte-transfer implementation"))?;
+        let function = SemanticFunction::from_row(implementation, row).map_err(validation)?;
+        if (function.arch.as_str(), function.os.as_str()) != super::native::LINUX_X86_64 {
+            return Err(validation(
+                "dependent byte-transfer ABI requires Linux x86-64",
+            ));
+        }
+        let signature = package.function_signature(row).map_err(validation)?;
+        let text = function
+            .named_text
+            .ok_or_else(|| validation("missing named byte transfer"))?;
+        let tail: SyscallTail = syn::parse_str(&text.text).map_err(validation)?;
+        let reference = serde_json::from_value(function.canonical_body["body"]["call"].clone())?;
+        let call = Self::project(&tail, &signature, reference)?;
+        call.check_comparison(&function.canonical_body)?;
+        Ok(call)
+    }
+
+    /// Reconstruct the reviewed adapter bytes from a returning call's complete register vector.
+    fn comparison_body(&self) -> Result<Value> {
+        let [Operand::Literal {
+            value: number_operand,
+        }, arguments @ ..] = self.arguments
+        else {
+            return Err(validation("missing constant byte-transfer number"));
+        };
+        let words = arguments
+            .into_iter()
+            .map(|argument| {
+                Ok(match argument {
+                    Operand::Literal { value: 0 } => Word::Zero,
+                    Operand::Literal { .. } => {
+                        return Err(validation("nonzero byte-transfer padding"))
+                    }
+                    Operand::Unsigned { parameter, width } => Word::Integer {
+                        parameter,
+                        source: match width {
+                            Width::U16 => Integer::U16,
+                            Width::U32 => Integer::U32,
+                            Width::U64 => Integer::U64,
+                            Width::USize => Integer::Usize,
+                        },
+                    },
+                    Operand::SignedI32 { parameter } => Word::Integer { parameter, source: Integer::I32 },
+                    Operand::CStringAddress { parameter } => Word::CString { parameter, nullable: false },
+                    Operand::BufferAddress {
+                        parameter,
+                        extent_parameter,
+                        writable,
+                    } => Word::Buffer {
+                        parameter,
+                        length_parameter: extent_parameter,
+                        writable,
+                    },
+                })
+            })
+            .collect::<Result<Vec<_>>>()?;
+        let adapter = SyscallAdapter {
+            call: self.requirement.clone(),
+            number_operand,
+            words,
+            transfer: Transfer::Return,
+        };
+        adapter.canonical_body().map_err(validation)
+    }
+
+    /// Compare the complete register and borrowing correspondence with the archived shape.
+    #[cfg(test)]
+    pub(super) fn check_comparison(&self, comparison: &Value) -> Result<()> {
+        if self.comparison_body()? != *comparison {
+            return Err(validation(
+                "ordinary call operands differ from the checked byte-transfer comparison",
+            ));
+        }
+        Ok(())
+    }
+
+    /// Record ABI correspondence for the selected primitive on an authoring refusal.
+    pub(super) fn diagnostic(&self, package: &Package, row: &Value, edge: &obligations::ResolvedCall) -> Result<Value> {
+        let binding = edge.binding.as_ref().ok_or_else(|| validation("missing byte-transfer primitive binding"))?;
+        let version = &binding.interface.version_hash;
+        let primitive = &edge.callee_impl_hash;
+        let caller = row["impl_hash"].as_str().ok_or_else(|| validation("missing byte-transfer implementation"))?;
+        let contract = row["provided_contract_hash"].as_str().ok_or_else(|| validation("missing byte-transfer contract"))?;
+        let (_, obligation) = obligations::compatibility_row(
+            &package.manifest, caller, contract, &binding.interface.required_contract_hash, edge,
+        )?;
+        let signature = package.function_signature(row).map_err(validation)?;
+        let ordinary = self.ordinary_body(&signature)?;
+        let signature_hash = row["function_signature_hash"].as_str().ok_or_else(|| validation("missing byte-transfer signature"))?;
+        let ordinary = SemanticFunction::new(signature_hash, serde_json::to_value(ordinary)?, contract,
+            native::LINUX_X86_64.0, native::LINUX_X86_64.1,
+        ).map_err(validation)?;
+        let (_, ordinary_obligation) = obligations::compatibility_row(&package.manifest,
+            &ordinary.impl_hash, contract, &binding.interface.required_contract_hash, edge,
+        )?;
+        let mut result = json!({
+            "status": "ABI_PROJECTION_CHECKED",
+            "caller_impl_hash": row["impl_hash"],
+            "comparison_body_hash": row["body_hash"],
+            "target": {"arch": "x86_64", "os": "linux"},
+            "builtin_version_hash": version,
+            "builtin_impl_hash": primitive,
+            "call": self,
+            "ordinary_candidate": {
+                "body": ordinary.canonical_body, "body_hash": ordinary.body_hash, "implementation_hash": ordinary.impl_hash,
+                "call_compatibility": ordinary_obligation,
+            },
+            "primitive_call": edge,
+            "call_compatibility": obligation,
+        });
+        if let Some(catalog) = super::syscall_contracts::approved_byte_transfer_catalog(
+            row, version, primitive, binding.provider_inputs_hash.as_deref(),
+        )? {
+            result["matching_reviewed_catalog"] = json!(catalog);
+        }
+        if let Some(checked) = ordinary_review(package, &ordinary, edge)? {
+            result["ordinary_candidate"]["reviewed_correspondence"] = checked;
+        }
+        result["projection_hash"] = json!(hash(&("llmlang-dependent-syscall-abi/v1", &result))?);
+        Ok(result)
+    }
+}
+
+/// Preserve the comparison diagnostic when an ordinary workspace candidate lacks review evidence.
+pub(super) fn unreviewed_diagnostic(
+    package: &Package, row: &Value, edge: &obligations::ResolvedCall,
+) -> Result<Value> {
+    let ordinary: SemanticFunction = serde_json::from_value(row.clone())?;
+    let body = serde_json::from_value(ordinary.canonical_body.clone())?;
+    let call = Call::from_ordinary(&body)?;
+    let comparison = SemanticFunction::new(&ordinary.function_signature_hash, call.comparison_body()?,
+        &ordinary.provided_contract_hash, &ordinary.arch, &ordinary.os).map_err(validation)?;
+    call.diagnostic(package, &serde_json::to_value(comparison)?, edge)
+}

@@ -1,0 +1,121 @@
+{
+  "exact_runs": [
+    {
+      "compiler_snapshots": {
+        "O0": "e31b94bd4df95ce5b01fca6dcc2a208be894c2b5d9d1e370ccd3505672baf3c3",
+        "O3": "2c2e315fc61fd2337f7e0b61724e0eeb2f49e3a4ca688f6c50f052d69134f622"
+      },
+      "proof_subjects_sha256": "a0810b2c7ce75f3aecb231d38471c912d75fb1453fdf849391aa78f32d5d9221",
+      "server_sha256": "7557f2c52d823b1baf85d29e4778a1123e7389ffa06f14932722ed1171003ece",
+      "stage0_sha256": "5675434737086ee0cd1616f3c326b6b7cd03e35d87c9090373179190aac44f98"
+    },
+    {
+      "compiler_snapshots": {
+        "O0": "c34424a08549d12d398ea6e20cb0a702cc98a3fc042bd8588b9d67026093c6a5",
+        "O3": "a523b6a8e0a00d67db2218e389daf44c01201c4d5bde2fc580a7c6b40aee67ed"
+      },
+      "proof_subjects_sha256": "64214876faf0b6e5216df629e9cb730c243f99602682c825280b16ea6acd9551",
+      "server_sha256": "770a8dd1bdbe14bd72010f97557f0d49a3bf893b7e6adc6ee8d541542eee5791",
+      "stage0_sha256": "3123be25d88e24c17b4df92dbf0d43bb02b3fbff4a388d928b83f085b6265d67"
+    }
+  ],
+  "inputs": {
+    "cargo_build_flags": [
+      "--offline",
+      "--locked",
+      "--features",
+      "unified-conformance",
+      "--bin",
+      "llmlang-server",
+      "--bin",
+      "llmlang-stage0"
+    ],
+    "cargo_incremental": 0,
+    "cargo_profile_dev_debug": 0,
+    "git_trees": {
+      "draft/build": "7655e7581345aa45bad9d5e17b2a347cc563afe1",
+      "draft/packages": "42719c250247e21e4b065ac24732a71018cc4283",
+      "draft/src": "fa52c78d03fdb97f524c36239dc6f6ac8e6cfdfc",
+      "tools/bootstrap": "535207cc9b0736948404e547ecb5cefdd1ea47ae"
+    },
+    "historical_stdlib_commit": "c8298b23db9e15d996271d31e2bd8bbd71ef6526",
+    "host_target": "x86_64-unknown-linux-gnu",
+    "replay_flags": [
+      "--stage0",
+      "<fresh Stage 0 binary>",
+      "--full-lowerer",
+      "--dispatch-closure"
+    ],
+    "rustc_version": "1.85.1 (4eb161250 2025-03-15)",
+    "z3_version": "4.13.3"
+  },
+  "reproduced": {
+    "dispatch_closure": {
+      "full_lowerer_self_projection_sha256": "e818722f758d6c14488cfb86f5c46fc4dc6284cd22d0fd1e9f96931967cc087b",
+      "launcher_frame_sha256": "72a654b3cdeac7feca2a0843dbc21f34ebec1de3b68fcddf472590f9622cf6c9",
+      "launcher_impl_hash": "006411aad9003952729bc9d717a10e96c6988a4e37dbd81de493d90fd37dc7c4",
+      "launcher_rust_sha256": "d7b1e6521ce17e245c9822022b4299ceed7387e42a66c2f4640527af887143b6",
+      "modules": 34,
+      "renderer_rust_sha256": "9e3f98de8bc7e0c3be85f591323ad9899fa4bec03f50f6eb7ba28db4a3e447d3",
+      "reproduced_modules": 34,
+      "rule_table_sha256": "b6c910ef0ac12f598bc6906ed1792e888f0e59727f199fe0fd84d060e2a3b3db",
+      "runtime_cases": 22,
+      "rust_sha256": "856d43c8993cf354d2e06dabed54a9e3b733dda232b462470c898a475bffadb6",
+      "scalar_self_projections": 2,
+      "verified_omissions": 34
+    },
+    "field_end": "d74cc35d3f9fd456f7b22395c5c273a73a082250aef8b1162da4ff2199bb75bc",
+    "full_lowerer": {
+      "entry_frame_bytes": 5343,
+      "entry_impl_hash": "006411aad9003952729bc9d717a10e96c6988a4e37dbd81de493d90fd37dc7c4",
+      "entry_projection_status": 1,
+      "frame_bytes": 125128,
+      "frame_sha256": "20bbb6c7ba7c1f4282e03deaf28246d861325a4d50f0b817ead652935633fb9e",
+      "lowered_rust_sha256": "5e1c3f0508002448ede29908f109180baf1b6fb5505682b01d1f905cd3c3e2ee"
+    },
+    "implementations": {
+      "184ee0382ceda231744b3f3fe8e0b4f7876466bf3461b099bec057ba1a61acb9": "50723142bce6dad1bb9ae20f1b866da602ba7e6528aa48befe468ed1d95fb477",
+      "217293a4911d3d5bcfe8c4a41fb16c094b2bee96d389962f8b321f7a29d733ac": "006411aad9003952729bc9d717a10e96c6988a4e37dbd81de493d90fd37dc7c4",
+      "3f6971a5ebc9e96b7cc94b585a44592ab9b6feea39e5c503915f3ecedaae50d5": "451a41cb5dbffa9bb2fde6af80e45394c33b50f12c37177a3b5de859072e0bfb",
+      "557e374a4116e4ea642faab3c1331f35a464d8e485bd735aaa5701b08bcf66b0": "a143c4a5d926141a0d1c38190a7e63db045a246e8f431c5240b5954fb26fbf9c",
+      "6f7374deaa5abc549f743537e8cb9065d57a7415e146b1b8e21cf3709d45adf3": "cff6ef4b1e9a07295b20a824d8a7e8af93194ec9c7b4899f54b14091aafe8c91",
+      "820eee7cca8e10be85028b7f106b090f6c900b14d29be2d12de7c8e7875b72e1": "7c388cac97536d319e7d015a1355bc8087c7e2f6123fab29452dbcb15188cdac",
+      "8c5b6bfe701a47abbd951de209b61b23dcd9de829aed91eaf9b18c5a3cef137b": "33b3171e6741d8323fedfad170fd71bc787611d82e2d0385f90f6111bd9c5600",
+      "b87a1e99ce4336b67880c8366f529f220cc03775eec60615f076523aff0448af": "41cccfec65326e000a105408f16bad7624c2905867c3945fe16ac4911118f6ac",
+      "bf5eb11befeeb583b339ca9c595fd57ad7851eee13d046fe5b1aa778f38e2238": "012bb925cd2ff1144715299e2082c86e1424256cf805a43ac792d44818915d3a"
+    },
+    "offset_rust_sha256": "80247df3122ff5de3e390caeb43a58e923c36ece37558635ce8029ce19b622f7",
+    "projector_rust_sha256": "2df24801486b4872bfabb2e9c3dc189fc7dd8474057330d5425c4e98d4c2722a",
+    "proof_obligations": 116,
+    "proof_obligations_sha256": "e0e19784f14a458213f871186ab4be29be2a6a434202601c7d1c8826a18302ab",
+    "stage0_inputs": {
+      "bindings": [
+        {
+          "implementation": "006411aad9003952729bc9d717a10e96c6988a4e37dbd81de493d90fd37dc7c4",
+          "interface": "bootstrap_rust_compiller.main",
+          "required_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+        },
+        {
+          "implementation": "0c06f96f9f48c9958841e15cce8bef621fbe3fab7301c775e3ff3e3fdb2ff86a",
+          "interface": "bootstrap_rust_compiller.render_exact_projection",
+          "required_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+        },
+        {
+          "implementation": "55968948544817feadaeddee8153768c8cfa004bdd3e35ba8aefce0b8b4d9c45",
+          "interface": "bootstrap_rust_compiller.run_frame",
+          "required_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+        }
+      ],
+      "dependency_snapshots": {
+        "builtin": "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
+        "darwin_io": "ac4c18045c2193d6b5c91ae20c185424366a75f65809edc398011fcc0147e8a7",
+        "stdlib": "eee98608ddb8b3ee84c2617287605ecc103c93b2fb2907688598dc752a1e1b2f",
+        "syscalls": "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661"
+      },
+      "entry_point": "bootstrap_rust_compiller.main",
+      "profile": "llmlang.stage0.linux-x86_64.v1"
+    },
+    "stage1_rust_sha256": "aa6877942600da67db318267cd28ca61ba78a041b074b66c9a2e97a7d695a711"
+  },
+  "scope": "Hosted historical-format compiler rehearsal under U128 and U149"
+}

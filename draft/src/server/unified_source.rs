@@ -1,0 +1,1301 @@
+//! The unified-profile body path: the canonical AST as the single source of
+//! bodies.
+//!
+//! A loaded unified function has a validated canonical AST envelope for
+//! identity and lowering. The storage reader reconstructs that envelope
+//! from named text for the supported U150 forms. Scalar bodies use the
+//! shared converter into historical scalar IR. The guarded byte reads and
+//! local byte-vector bodies check their closed AST shapes before native
+//! lowering. Byte-vector copies also prove the retained sequence contract
+//! through the sequence verifier. All paths use the same canonical body for
+//! verification and code generation (plan items 037 and 038). Admission
+//! strictly validates the envelope, and lowering uses its canonical AST.
+//!
+//! Supported subset of this increment: the statements `let`, `return`,
+//! `fail`, `if` and `block`, and the expressions `bool`, `i64`, fixed-width
+//! integer literals, bindings, integer conversions, comparisons, checked
+//! arithmetic and exact direct calls. Resolved package calls carry their
+//! exact required-reference object into the scalar IR for the obligation and
+//! admission views (plan item 102). The proof backend consumes a retained
+//! interface declaration. Native emission links the selected implementation
+//! in a transient copy of the IR. Unsupported nodes fail closed. The byte
+//! scan recognizes two length guards, unit iteration and pure scalar
+//! predicates over the current byte. Ordered range matches over a bound U8
+//! value use the same scalar branches. The scalar IR does not cover general
+//! matches, sums, records, floats, logical operators, truncating word casts, SIMD,
+//! assembly, callbacks, closures or awaits in this increment. A unified
+//! foreign declaration is not lowered at all: it stays an opaque body in
+//! the historical foreign machinery (U-FN-10). Registered primitive wrappers
+//! are checked and lowered directly against their typed registration.
+
+use super::{validation, Package, Result, ServerError};
+#[cfg(test)]
+use super::scalar_source;
+use llmlang_spg::canonical_ast::{
+    AstEnvelope, BodyType, CheckedArithmetic, Comparison, DirectCallSignature, Expression,
+    MatchArm, PackageCallSignature, Pattern, ScalarType, Statement,
+};
+use serde_json::{json, Value};
+
+fn unsupported(kind: impl std::fmt::Display) -> ServerError {
+    validation(format!(
+        "the unified AST lowering does not support the {kind} node in this increment"
+    ))
+}
+
+/// Whether the row is a unified-profile function implementation: the
+/// candidate is a unified package, the row carries no C import, its body is
+/// the canonical AST envelope object rather than source text, and it is not
+/// a foreign declaration. A unified foreign declaration is the canonical
+/// foreign envelope (U-FN-1, U-FN-10): it stays an opaque body in the
+/// historical foreign machinery like every C import row, and its identity
+/// re-derives through the shared semantic function validation.
+pub(super) fn is_unified_row(package: &Package, row: &Value) -> bool {
+    package.is_unified_profile()
+        && row["c_import"].is_null()
+        && row["canonical_body"].is_object()
+        && !is_foreign_row(package, row)
+}
+
+/// Whether the row is a unified-profile foreign declaration: the candidate
+/// is a unified package and the body is the canonical foreign envelope. The
+/// declaration resolves its own `(library, type)` import row through the
+/// graph admission (U-FN-10).
+pub(super) fn is_foreign_row(package: &Package, row: &Value) -> bool {
+    package.is_unified_profile()
+        && row["c_import"].is_null()
+        && row["canonical_body"].get("encoding_version").is_some()
+        && row["canonical_body"].get("foreign").is_some()
+}
+
+/// Project the single tail call accepted for a registered primitive wrapper.
+/// Only direct references to the signature parameters, in declaration order,
+/// can be replaced by the corresponding binding IDs without changing behavior.
+pub(super) fn project_primitive(source: &str, signature: &Value, provided: &str) -> Result<Option<Value>> {
+    if !source.contains(super::builtin::PREFIX) {
+        return Ok(None);
+    }
+    let Some(name) = super::builtin::find_builtin(source, |name| matches!(name,
+        super::builtin::SYSCALL | "builtin__trap" |
+        "builtin__libc_task_errno_slot" | "builtin__libc_thread_errno_slot"
+    ))? else { return Ok(None) };
+    if name == super::builtin::SYSCALL && signature["result"] != "I64" {
+        return Err(validation("the unified Linux syscall primitive requires an I64 result"));
+    }
+    let invalid = || validation(format!("expected the exact registered tail call to {name}"));
+    let block: syn::Block = syn::parse_str(source).map_err(validation)?;
+    let [syn::Stmt::Expr(syn::Expr::Call(call), None)] = block.stmts.as_slice() else {
+        return Err(invalid());
+    };
+    let named = |expr: &syn::Expr, expected: &str| matches!(expr,
+        syn::Expr::Path(path) if path.attrs.is_empty() && path.qself.is_none() && path.path.is_ident(expected)
+    );
+    let params = signature["parameters"].as_array().ok_or_else(invalid)?;
+    if name == super::builtin::SYSCALL && params.iter().any(|parameter| parameter["type"] != "USize") {
+        return Err(validation("the unified Linux syscall primitive requires USize parameters"));
+    }
+    if !call.attrs.is_empty() || !named(&call.func, &name) || call.args.len() != params.len()
+        || !call.args.iter().zip(params).all(|(arg, param)| {
+            param["name"].as_str().is_some_and(|expected| named(arg, expected))
+        })
+    {
+        return Err(invalid());
+    }
+    llmlang_spg::primitive::wrapper_body(&name, provided).map(Some).map_err(validation)
+}
+
+/// Format an already projected registered primitive for Protobuf storage.
+pub(super) fn named_primitive(
+    source: &str, provided: &str,
+) -> Result<llmlang_spg::named_function_text::NamedFunctionText> {
+    use quote::ToTokens;
+    let syntax: syn::Block = syn::parse_str(source).map_err(validation)?;
+    llmlang_spg::named_function_text::NamedFunctionText::from_primitive(
+        syntax.to_token_stream(), provided,
+    ).map_err(validation)
+}
+
+/// Match a newly formatted closed body against its existing AST row.
+pub(super) fn same_with_existing_ast(existing: &Value, candidate: &Value) -> bool {
+    if existing.get("named_text").is_some() {
+        return false;
+    }
+    let primitive = candidate["named_text"]["primitive_reference"].is_string();
+    let store = candidate["named_text"]["scalar_signature"].is_string()
+        && candidate["canonical_body"]["body"]["result"] == "Unit"
+        && candidate["canonical_body"]["body"]["statements"][0]["value"]["kind"] == "simd_store";
+    let result = candidate["canonical_body"]["body"]["result"].as_str();
+    let named_byte = matches!(result, Some("bool" | "Vector<U8>"))
+        && candidate.get("named_text").is_some_and(|text| {
+            serde_json::from_value::<llmlang_spg::named_function_text::NamedFunctionText>(text.clone())
+                .is_ok_and(|text| match result {
+                    Some("bool") => text.is_framing_scan() || text.is_guarded_range() || text.is_bounded_byte_append(),
+                    _ => text.byte_copy_body().is_ok_and(|body| body.is_some()),
+                })
+        });
+    if !(primitive || store || named_byte) {
+        return false;
+    }
+    let mut ast_row = candidate.clone();
+    ast_row.as_object_mut().expect("semantic function row").remove("named_text");
+    &ast_row == existing
+}
+
+/// Resolve the registered primitive from a unified wrapper's immutable inputs.
+/// Check the exact selected implementation for a registered builtin
+/// requirement. A package name or a compatible scalar prototype alone
+/// cannot establish primitive semantics.
+pub(super) fn registered_builtin_selection(
+    provider: &super::Program,
+    reference: &llmlang_spg::canonical_ast::PackageCall,
+    registration: &str,
+    (arch, os): super::native::Target<'_>,
+) -> Result<String> {
+    let reject = || validation("the selected binding is not the exact registered builtin implementation");
+    if !provider.unified || provider.name != reference.package_slot {
+        return Err(reject());
+    }
+    let mut bindings = provider.tables["bindings"].values().filter(|binding| {
+        binding["interface_hash"] == reference.required_interface_hash
+            && binding["arch"] == arch && binding["os"] == os
+    });
+    let binding = bindings.next().ok_or_else(reject)?;
+    if bindings.next().is_some() {
+        return Err(reject());
+    }
+    let pin = binding["impl_hash"].as_str().ok_or_else(reject)?;
+    let row = provider.tables["functions"].get(pin).ok_or_else(reject)?;
+    let function = llmlang_spg::semantic_identity::SemanticFunction::from_row(pin, row)
+        .map_err(validation)?;
+    if function.arch != arch || function.os != os
+        || function.function_signature_hash != reference.function_signature_hash
+        || function.provided_contract_hash != reference.required_contract_hash
+        || primitive_name(row)? != Some(registration)
+    {
+        return Err(reject());
+    }
+    Ok(pin.to_owned())
+}
+
+pub(super) fn primitive_name(row: &Value) -> Result<Option<&'static str>> {
+    if !row["canonical_body"].is_object() || row["canonical_body"].get("body").is_none() {
+        return Ok(None);
+    }
+    llmlang_spg::primitive::wrapper_name(
+        &row["canonical_body"], row["provided_contract_hash"].as_str().unwrap_or_default(),
+    ).map_err(validation)
+}
+
+/// Adapter calls live on the transfer itself. Keep their locations for
+/// per-site checks and their complete prototypes for membership and linkage.
+pub(super) fn adapter_calls(
+    node: &Value,
+) -> Result<Vec<(&'static str, llmlang_spg::canonical_ast::PackageCall)>> {
+    llmlang_spg::canonical_ast::syscall_adapter::call_sites(node)
+        .map_err(validation)?
+        .into_iter()
+        .map(|(path, reference)| Ok((path, serde_json::from_value(reference.clone())?)))
+        .collect()
+}
+
+pub(super) fn is_vector_push(row: &Value) -> bool {
+    row["canonical_body"]["body"]["kind"] == "generic_vector_push"
+}
+
+pub(super) fn vector_push_rule(signature: &Value, rule: &Value) -> bool {
+    llmlang_spg::named_function_text::vector_push_parameters(signature).is_some_and(|(output, value)| {
+        rule["kind"] == "ensures" && rule["check_boundary"].is_null()
+            && rule["predicate"] == format!("moves_to_vector_tail({output}, {value})")
+    })
+}
+
+pub(super) fn check_vector_push_contract(package: &Package, contract: &str, signature: &Value) -> Result<()> {
+    super::changes::check_exact_function_contract(package, contract)?;
+    let mut rules = package.tables["contract_rules"].values().filter(|rule| rule["contract_hash"] == contract);
+    if matches!((rules.next(), rules.next()), (Some(rule), None) if vector_push_rule(signature, rule)) {
+        return Ok(());
+    }
+    Err(validation("generic vector push requires its exact move-to-tail contract"))
+}
+
+pub(super) fn vector_push_intrinsics(version: &str, catalog: &super::native::Catalog) -> bool {
+    use super::native::{collection_operation_is_intrinsic, VECTOR_PUSH, VECTOR_RESERVE};
+    [VECTOR_RESERVE, VECTOR_PUSH].into_iter().all(|op| collection_operation_is_intrinsic(op, version, catalog))
+}
+
+pub(super) fn is_vector_extend(row: &Value) -> bool {
+    row["canonical_body"]["body"]["kind"] == "generic_vector_extend"
+}
+
+pub(super) fn is_vector_clone(row: &Value) -> bool {
+    row["canonical_body"]["body"]["kind"] == "generic_vector_clone"
+}
+
+pub(super) fn vector_clone_trap(row: &Value) -> Result<llmlang_spg::canonical_ast::PackageCall> {
+    Ok(serde_json::from_value(row["canonical_body"]["body"]["on_push_failure"]["reference"].clone())?)
+}
+
+pub(super) fn vector_clone_call(
+    row: &Value, dependencies: &std::collections::BTreeMap<String, &super::Program>,
+) -> Result<super::obligations::ResolvedCall> {
+    let trap = vector_clone_trap(row)?;
+    let provider = dependencies.values().find(|provider| provider.name == trap.package_slot)
+        .ok_or_else(|| validation("vector clone requires the selected builtin trap provider"))?;
+    let pin = registered_builtin_selection(provider, &trap, "builtin__trap", ("", ""))?;
+    Ok(super::obligations::ResolvedCall {
+        callee_impl_hash: pin,
+        required_contract_hash: trap.required_contract_hash,
+        binding: None,
+    })
+}
+
+pub(super) fn vector_clone_rule(signature: &Value, rule: &Value) -> bool {
+    llmlang_spg::named_function_text::vector_clone_parameter(signature).is_some_and(|source| {
+        rule["kind"] == "ensures" && rule["check_boundary"].is_null()
+            && rule["predicate"] == format!("clones_sequence({source})")
+    })
+}
+
+pub(super) fn vector_clone_intrinsics(version: &str, catalog: &super::native::Catalog) -> bool {
+    use super::native::{collection_operation_is_intrinsic, SLICE_LEN, VALUE_CLONE};
+    [SLICE_LEN, VALUE_CLONE, "allocation::values", "allocation::push", "allocation::into_values"]
+        .into_iter().all(|op| collection_operation_is_intrinsic(op, version, catalog))
+}
+
+pub(super) fn vector_extend_rule(signature: &Value, rule: &Value) -> bool {
+    llmlang_spg::named_function_text::vector_extend_parameters(signature)
+        .is_some_and(|(output, source)| {
+            rule["kind"] == "ensures" && rule["check_boundary"].is_null()
+                && rule["predicate"] == format!("appends_clones_in_order({output}, {source})")
+        })
+}
+
+pub(super) fn check_vector_contract(package: &Package, contract: &str, signature: &Value, clone: bool) -> Result<()> {
+    super::changes::check_exact_function_contract(package, contract)?;
+    let mut rules = package.tables["contract_rules"].values().filter(|rule| rule["contract_hash"] == contract);
+    let matches = if clone { vector_clone_rule } else { vector_extend_rule };
+    if matches!((rules.next(), rules.next()), (Some(rule), None) if matches(signature, rule)) {
+        return Ok(());
+    }
+    Err(validation("generic vector operation requires its exact ordered clone contract"))
+}
+
+pub(super) fn vector_extend_intrinsics(version: &str, catalog: &super::native::Catalog) -> bool {
+    use super::native::{collection_operation_is_intrinsic, SLICE_LEN, VALUE_CLONE, VECTOR_PUSH, VECTOR_RESERVE};
+    [SLICE_LEN, VECTOR_RESERVE, VECTOR_PUSH, VALUE_CLONE]
+        .into_iter().all(|op| collection_operation_is_intrinsic(op, version, catalog))
+}
+
+pub(super) fn prefix_rewrite_signature(typed: &Value) -> bool {
+    typed["result"] == "ByteVec" && llmlang_spg::function_signature_text(typed).is_ok_and(|text| {
+        text == llmlang_spg::canonical_ast::prefix_rewrite::SIGNATURE
+    })
+}
+
+pub(super) fn check_prefix_rewrite_contract(package: &Package, contract: &str) -> Result<()> {
+    super::changes::check_exact_function_contract(package, contract)?;
+    if package.tables["contract_rules"].values().any(|rule| rule["contract_hash"] == contract) {
+        return Err(validation("the bootstrap prefix rewrite requires its empty provided contract"));
+    }
+    Ok(())
+}
+
+pub(super) fn prefix_rewrite(
+    package: &Package, row: &Value,
+) -> Result<Option<[llmlang_spg::canonical_ast::PackageCall; 2]>> {
+    let signature = package.function_signature(row).map_err(validation)?.typed;
+    if !prefix_rewrite_signature(&signature) {
+        return Ok(None);
+    }
+    let body = decode_row(package, row)?.body;
+    let Some((clone, append)) = llmlang_spg::canonical_ast::prefix_rewrite::requirements(&body) else {
+        return Ok(None);
+    };
+    let contract = row["provided_contract_hash"].as_str().ok_or_else(|| validation("missing prefix rewrite contract"))?;
+    check_prefix_rewrite_contract(package, contract)?;
+    Ok(Some([clone.clone(), append.clone()]))
+}
+
+/// Preserve primitive references for pin inspection without admitting the
+/// special result types to the ordinary scalar compiler or proof backend.
+pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
+    if row["canonical_body"]["body"]["kind"] == "file_acquisition" {
+        let operation = llmlang_spg::canonical_ast::file_acquisition::FileAcquisition::from_body(&row["canonical_body"])
+            .map_err(validation)?;
+        return Ok(json!({"package_call": operation.fcntl}));
+    }
+    if let Some(close) = llmlang_spg::canonical_ast::file_release::FileRelease::close_requirement(&row["canonical_body"])
+        .map_err(validation)?
+    {
+        return Ok(json!({"package_call": close}));
+    }
+    if super::native::dependent_tail::is_body(&row["canonical_body"]) {
+        if let Some(reference) = super::dependent_syscall::scoped_requirement(&row["canonical_body"])? {
+            return Ok(json!({"package_call": reference}));
+        }
+        let envelope = decode_row(package, row)?;
+        let sites = llmlang_spg::canonical_ast::dependent_call::call_sites_from_body(&envelope.body)
+            .map_err(validation)?;
+        return Ok(json!(sites.into_iter().map(|site| json!({"package_call": site.requirement}))
+            .collect::<Vec<_>>()));
+    }
+    if is_vector_clone(row) {
+        let signature = package.function_signature(row).map_err(validation)?;
+        let contract = row["provided_contract_hash"].as_str().ok_or_else(|| validation("missing vector clone contract"))?;
+        check_vector_contract(package, contract, &signature.typed, true)?;
+        return Ok(json!({"package_call": vector_clone_trap(row)?}));
+    }
+    if is_vector_push(row) {
+        let signature = package.function_signature(row).map_err(validation)?.typed;
+        let contract = row["provided_contract_hash"].as_str().ok_or_else(|| validation("missing vector push contract"))?;
+        check_vector_push_contract(package, contract, &signature)?;
+        return Ok(row["canonical_body"].clone());
+    }
+    if is_vector_extend(row) {
+        let signature = package.function_signature(row).map_err(validation)?;
+        let contract = row["provided_contract_hash"].as_str().ok_or_else(|| validation("missing vector append contract"))?;
+        check_vector_contract(package, contract, &signature.typed, false)?;
+        return Ok(row["canonical_body"].clone());
+    }
+    if primitive_name(row)?.is_some() {
+        return Ok(row["canonical_body"].clone());
+    }
+    if super::owned_text::form(row).is_some() {
+        return super::owned_text::reference_ir(package, row);
+    }
+    if super::unit_simd_store::checked_row(package, row)?.is_some() {
+        return Ok(row["canonical_body"].clone());
+    }
+    let declaration = package.function_signature(row).map_err(validation)?;
+    if llmlang_spg::canonical_ast::utf8_transfer::signature(&declaration) {
+        super::utf8_transfer::checked_row(package, row)?;
+        return Ok(json!([]));
+    }
+    if let Some(calls) = super::bootstrap_byte_emitter::row_calls(package, row, &declaration)? {
+        let references: Vec<_> = calls.emitter.direct().iter().map(|call| json!({
+            "callee_impl_hash": call.callee_impl_hash,
+            "required_contract_hash": call.required_contract_hash,
+        })).chain(calls.vectors.into_iter().map(|requirement| json!({"package_call": requirement}))).collect();
+        return Ok(json!(references));
+    }
+    if let Some(call) = super::token_guard::quoted_call(package, row)? {
+        return Ok(json!([{"callee_impl_hash": call.callee_impl_hash,
+                          "required_contract_hash": call.required_contract_hash}]));
+    }
+    if let Some(calls) = super::token_guard::checked_binary(package, row)? {
+        return Ok(json!(calls.references().map(|call| json!({
+            "callee_impl_hash": call.callee_impl_hash, "required_contract_hash": call.required_contract_hash,
+        })).collect::<Vec<_>>()));
+    }
+    if let Some(calls) = super::token_guard::checked_call_operands(package, row)? {
+        return Ok(json!(calls.iter().map(|call| json!({
+            "callee_impl_hash": call.callee_impl_hash, "required_contract_hash": call.required_contract_hash,
+        })).collect::<Vec<_>>()));
+    }
+    if let Some(call) = super::shared_byte_order::checked_row(package, row)? {
+        return Ok(json!(call.into_iter().map(|call| json!({
+            "callee_impl_hash": call.callee_impl_hash, "required_contract_hash": call.required_contract_hash,
+        })).collect::<Vec<_>>()));
+    }
+    if let Some((_, dispatch)) = super::launch_arguments::checked_row(package, row)? {
+        let references: Vec<_> = super::launch_arguments::frame_ref(&dispatch, package)?.into_iter().map(|call| json!({
+            "callee_impl_hash": call.callee_impl_hash,
+            "required_contract_hash": call.required_contract_hash,
+        })).collect();
+        return Ok(json!(references));
+    }
+    if super::decimal_text::applies(row) {
+        return super::decimal_text::reference_ir(package, row);
+    }
+    if let Some(calls) = super::decimal_write::checked_calls(package, row)? {
+        return Ok(json!(calls.iter().map(|call| json!({
+            "callee_impl_hash": call.callee_impl_hash,
+            "required_contract_hash": call.required_contract_hash,
+        })).collect::<Vec<_>>()));
+    }
+    if super::structural_result::checked_row(package, row)?.is_some() {
+        return Ok(json!([]));
+    }
+    if let Some(calls) = super::frame_layout::checked_row(package, row)? {
+        return Ok(json!(calls));
+    }
+    if checked_byte_read(package, row)?.is_some() || checked_owned_byte_vec(package, row)?.is_some() {
+        // The structural check discharges the range and ownership obligations.
+        // These bodies have no call references and stay outside scalar IR.
+        return Ok(row["canonical_body"].clone());
+    }
+    let signature = declaration.typed;
+    if super::token_guard::covers(&signature) {
+        let call = super::token_guard::row_call(package, row)?;
+        return Ok(json!([{"callee_impl_hash": call.callee_impl_hash,
+                          "required_contract_hash": call.required_contract_hash}]));
+    }
+    if super::byte_search::covers(&signature) {
+        super::byte_search::check_row(package, row, &signature)?;
+        return Ok(row["canonical_body"].clone());
+    }
+    if super::byte_update::covers(&signature) {
+        super::byte_update::check_row(package, row, &signature)?;
+        return Ok(row["canonical_body"].clone());
+    }
+    if super::bounded_byte_append::covers(&signature) {
+        super::bounded_byte_append::row_byte(package, row, &signature)?;
+        return Ok(row["canonical_body"].clone());
+    }
+    if let Some([clone, append]) = prefix_rewrite(package, row)? {
+        return Ok(json!([{"package_call": clone}, {"package_call": append}]));
+    }
+    scalar_ir(package, row)
+}
+
+pub(super) fn checked_byte_read(package: &Package, row: &Value) -> Result<Option<syn::Block>> {
+    let signature = package.function_signature(row).map_err(validation)?.typed;
+    if !super::guarded_byte_read::covers(&signature) {
+        return Ok(None);
+    }
+    let provided = row["provided_contract_hash"].as_str()
+        .ok_or_else(|| validation("missing guarded byte read contract"))?;
+    super::guarded_byte_read::checked_lowering(package, provided, &signature, &decode_row(package, row)?.body)
+        .map(Some)
+}
+
+pub(super) fn checked_owned_byte_vec(package: &Package, row: &Value) -> Result<Option<syn::Block>> {
+    let signature = package.function_signature(row).map_err(validation)?.typed;
+    if !super::owned_byte_vec::covers(&signature) {
+        return Ok(None);
+    }
+    let provided = row["provided_contract_hash"].as_str()
+        .ok_or_else(|| validation("missing local ByteVec contract"))?;
+    super::owned_byte_vec::checked_lowering(package, provided, &signature, &decode_row(package, row)?.body)
+        .map(Some)
+}
+
+/// Decode the strictly validated canonical AST envelope of one unified row.
+pub(super) fn decode_row(package: &Package, row: &Value) -> Result<AstEnvelope> {
+    if !is_unified_row(package, row) {
+        return Err(validation("expected a unified-profile AST body"));
+    }
+    let envelope: AstEnvelope = serde_json::from_value(row["canonical_body"].clone())
+        .map_err(|error| validation(format!("invalid unified AST envelope: {error}")))?;
+    envelope.validate().map_err(validation)?;
+    Ok(envelope)
+}
+
+/// Whether the unified body is a total callable form (the scalar-IR
+/// counterpart of [`scalar_source::is_total_source`]).
+pub(super) fn is_total_row(package: &Package, row: &Value) -> Result<bool> {
+    if is_vector_extend(row) || is_vector_clone(row) || is_vector_push(row) || super::decimal_text::applies(row)
+        || super::owned_text::form(row).is_some()
+        || matches!(row["canonical_body"]["body"]["kind"].as_str(), Some("file_release" | "file_acquisition"))
+    {
+        return Ok(false);
+    }
+    Ok(decode_row(package, row)?.body.callable_form
+        == llmlang_spg::canonical_ast::ScalarCallableForm::Total)
+}
+
+/// Keep USize distinct in the scalar IR and canonical AST. Its native
+/// representation and proof range are fixed at 64 bits.
+pub(super) fn tag(kind: ScalarType) -> Result<&'static str> {
+    match kind {
+        ScalarType::Bool => Ok("bool"),
+        ScalarType::I8 => Ok("i8"),
+        ScalarType::I16 => Ok("i16"),
+        ScalarType::I32 => Ok("i32"),
+        ScalarType::I64 => Ok("i64"),
+        ScalarType::U8 => Ok("u8"),
+        ScalarType::U16 => Ok("u16"),
+        ScalarType::U32 => Ok("u32"),
+        ScalarType::U64 => Ok("u64"),
+        ScalarType::Usize => Ok("usize"),
+    }
+}
+
+fn integer(kind: ScalarType, value: &str) -> Result<Value> {
+    let tag = tag(kind)?;
+    let number = value
+        .parse::<i128>()
+        .map_err(|_| validation("invalid unified integer literal"))?;
+    if number < 0 {
+        return Ok(json!([tag, i64::try_from(number)
+            .map_err(|_| validation("integer literal outside i64 range"))?]));
+    }
+    Ok(json!([tag, u64::try_from(number)
+        .map_err(|_| validation("integer literal outside u64 range"))?]))
+}
+
+/// Convert one canonical AST statement list into the historical scalar IR.
+fn statement_list(items: &[Statement], parameters: &[String]) -> Result<Vec<Value>> {
+    let mut result = Vec::new();
+    for item in items {
+        match item {
+            Statement::Match { scrutinee: Expression::Binding { id }, arms, temporary: None }
+                if arms.iter().any(|arm| matches!(arm.pattern, Pattern::ByteRanges { .. })) =>
+            {
+                result.extend(byte_match(*id, arms, parameters)?);
+            }
+            _ => result.push(statement(item, parameters)?),
+        }
+    }
+    Ok(result)
+}
+
+fn statement(item: &Statement, parameters: &[String]) -> Result<Value> {
+    Ok(match item {
+        Statement::Let { id, initializer, .. } => {
+            json!(["let", binding_name(*id, parameters), expression(initializer, parameters)?])
+        }
+        Statement::Return { value } => json!(["return", expression(value, parameters)?]),
+        Statement::Fail { error } => json!(["fail", serde_json::to_value(error)?]),
+        // A block is pure scoping in the canonical AST: the binding
+        // identifiers are already unique across the whole body, so splicing
+        // the block statements into the enclosing list preserves the
+        // evaluation order and every binding exactly.
+        Statement::Block { statements: items } => json!(statement_list(items, parameters)?),
+        Statement::If { condition, then_branch, else_branch } => json!([
+            "if", expression(condition, parameters)?, statement_list(then_branch, parameters)?,
+            statement_list(else_branch, parameters)?,
+        ]),
+        Statement::TempLet { .. } => return Err(unsupported("temp_let")),
+        Statement::Match { .. } => return Err(unsupported("match")),
+        Statement::While { .. } => return Err(unsupported("while")),
+        Statement::Assign { .. } => return Err(unsupported("assign")),
+        Statement::Break => return Err(unsupported("break")),
+        Statement::Continue => return Err(unsupported("continue")),
+        Statement::For { .. } => return Err(unsupported("for")),
+        Statement::Loop { .. } => return Err(unsupported("loop")),
+        Statement::Discard { .. } => return Err(unsupported("discard")),
+    })
+}
+
+/// Partition the finite byte domain by the first matching arm. The emitted
+/// comparison tree reads only a typed binding, so it introduces no repeated
+/// evaluation of the original scrutinee and never executes unselected arms.
+fn byte_match(id: u32, arms: &[MatchArm], parameters: &[String]) -> Result<Vec<Value>> {
+    let variable = json!(["var", binding_name(id, parameters)]);
+    let mut runs = Vec::new();
+    for byte in 0..=u8::MAX {
+        let arm = arms.iter().position(|arm| match &arm.pattern {
+            Pattern::Wildcard => true,
+            Pattern::ByteRanges { ranges } => ranges.iter().any(|range| (range.start..=range.end).contains(&byte)),
+            _ => false,
+        }).ok_or_else(|| validation("nonexhaustive byte match in scalar lowering"))?;
+        if runs.last().is_none_or(|&(_, previous)| previous != arm) {
+            runs.push((byte, arm));
+        }
+    }
+
+    fn tree(runs: &[(u8, usize)], variable: &Value, arms: &[MatchArm], parameters: &[String]) -> Result<Vec<Value>> {
+        if let [(_, arm)] = runs {
+            return statement_list(&arms[*arm].statements, parameters);
+        }
+        let (below, above) = runs.split_at(runs.len() / 2);
+        Ok(vec![json!(["if", ["bin", "<", variable, ["u8", above[0].0]],
+            tree(below, variable, arms, parameters)?, tree(above, variable, arms, parameters)?])])
+    }
+
+    if arms.iter().any(|arm| !matches!(arm.pattern, Pattern::Wildcard | Pattern::ByteRanges { .. })) {
+        return Err(unsupported("mixed byte match patterns"));
+    }
+    tree(&runs, &variable, arms, parameters)
+}
+
+fn expression(expr: &Expression, parameters: &[String]) -> Result<Value> {
+    Ok(match expr {
+        Expression::Bool { value } => json!(["bool", value]),
+        Expression::I64 { value } => json!(["i64", value]),
+        Expression::Integer { ty, value } => integer(*ty, value)?,
+        Expression::Binding { id } => json!(["var", binding_name(*id, parameters)]),
+        Expression::IntegerConversion { target, mode, operand, .. } => {
+            // The scalar IR carries diagnostic coordinates at this position
+            // and both backends require nonzero values; the canonical AST
+            // excludes them from identity, so the converter emits fixed
+            // deterministic coordinates instead of source positions.
+            json!(["integer_conversion", tag(*target)?, serde_json::to_value(mode)?, 1, 1,
+                expression(operand, parameters)?])
+        }
+        Expression::Compare { operator, left, right } => {
+            json!(["bin", comparison(operator), expression(left, parameters)?,
+                expression(right, parameters)?])
+        }
+        Expression::CheckedArithmetic { operator, left, right } => {
+            json!(["bin", arithmetic(operator), expression(left, parameters)?,
+                expression(right, parameters)?])
+        }
+        Expression::DirectCall { signature: DirectCallSignature::Borrowed { .. }, .. } =>
+            return Err(unsupported("borrowed direct_call")),
+        Expression::DirectCall { signature: DirectCallSignature::Checked { .. }, .. } =>
+            return Err(unsupported("observed checked direct_call")),
+        Expression::DirectCall { reference, arguments, .. } => json!({
+            "callee_impl_hash": reference.impl_hash,
+            "required_contract_hash": reference.required_contract_hash,
+            "arguments": arguments.iter().map(|argument| expression(argument, parameters))
+                .collect::<Result<Vec<_>>>()?,
+        }),
+        // The resolved package call keeps its exact required-reference object
+        // in the scalar IR, exactly like the historical obligation view: the
+        // reference carries the declared slot, the required interface and
+        // contract identities and the pinned signature, so graph admission
+        // and the obligation derivation see the same resolved reference the
+        // authoring catalog produced (plan item 102). The proof declaration
+        // and native target link are derived outside this converter.
+        Expression::PackageCall { signature: PackageCallSignature::Specialized { .. }, .. } =>
+            return Err(unsupported("specialized package_call")),
+        Expression::PackageCall { signature: PackageCallSignature::Dependent { .. }, .. } =>
+            return Err(unsupported("dependent package_call")),
+        Expression::PackageCall { reference, arguments, .. } => json!({
+            "package_call": serde_json::to_value(reference)?,
+            "arguments": arguments.iter().map(|argument| expression(argument, parameters))
+                .collect::<Result<Vec<_>>>()?,
+        }),
+        Expression::FloatLiteral { .. } => return Err(unsupported("float_literal")),
+        Expression::FloatArithmetic { .. } => return Err(unsupported("float_arithmetic")),
+        Expression::FloatNegate { .. } => return Err(unsupported("float_negate")),
+        Expression::FloatCompare { .. } => return Err(unsupported("float_compare")),
+        Expression::FloatCast { .. } => return Err(unsupported("float_cast")),
+        Expression::FloatToBits { .. } => return Err(unsupported("float_to_bits")),
+        Expression::FloatFromBits { .. } => return Err(unsupported("float_from_bits")),
+        Expression::F80FromWords { .. } => return Err(unsupported("f80_from_words")),
+        Expression::F80SignExponent { .. } => return Err(unsupported("f80_sign_exponent")),
+        Expression::F80Significand { .. } => return Err(unsupported("f80_significand")),
+        Expression::LayoutQuery { .. } => return Err(unsupported("layout_query")),
+        Expression::RecordLiteral { .. } => return Err(unsupported("record_literal")),
+        Expression::FieldAccess { .. } => return Err(unsupported("field_access")),
+        Expression::MethodCall { .. } => return Err(unsupported("method_call")),
+        Expression::LogicalAnd { .. } => return Err(unsupported("logical_and")),
+        Expression::LogicalOr { .. } => return Err(unsupported("logical_or")),
+        Expression::LogicalNot { .. } => return Err(unsupported("logical_not")),
+        Expression::WordCast { .. } => return Err(unsupported("word_cast")),
+        Expression::U128 { .. } => return Err(unsupported("u128")),
+        Expression::ByteString { .. } => return Err(unsupported("byte_string")),
+        Expression::F80FromInteger { .. } => return Err(unsupported("f80_from_integer")),
+        Expression::F80ToInteger { .. } => return Err(unsupported("f80_to_integer")),
+        Expression::SomeInteger { .. } => return Err(unsupported("some_integer")),
+        Expression::OptionNone { .. } => return Err(unsupported("option_none")),
+        Expression::Some { .. } => return Err(unsupported("some")),
+        Expression::None { .. } => return Err(unsupported("none")),
+        Expression::Ok { .. } => return Err(unsupported("ok")),
+        Expression::Err { .. } => return Err(unsupported("err")),
+        Expression::Try { .. } => return Err(unsupported("try")),
+        Expression::Await { .. } => return Err(unsupported("await")),
+        Expression::CallbackCall { .. } => return Err(unsupported("callback_call")),
+        Expression::Closure { .. } => return Err(unsupported("closure")),
+        Expression::FloatDirectCall { .. } => return Err(unsupported("float_direct_call")),
+        Expression::PrimitiveCall { .. } => return Err(unsupported("primitive_call")),
+        Expression::WordShift { .. } => return Err(unsupported("word_shift")),
+        Expression::DynamicWordShift { .. } => return Err(unsupported("dynamic_word_shift")),
+        Expression::BitwiseAnd { .. } => return Err(unsupported("bitwise_and")),
+        Expression::BitwiseOr { .. } => return Err(unsupported("bitwise_or")),
+        Expression::BitwiseXor { .. } => return Err(unsupported("bitwise_xor")),
+        Expression::BitwiseNot { .. } => return Err(unsupported("bitwise_not")),
+        Expression::SliceLen { .. } => return Err(unsupported("slice_len")),
+        Expression::Index { .. } => return Err(unsupported("index")),
+        Expression::ArrayLiteral { .. } => return Err(unsupported("array_literal")),
+        Expression::RangeSlice { .. } => return Err(unsupported("range_slice")),
+        Expression::Values { .. } => return Err(unsupported("allocation_values")),
+        Expression::TryValues { .. } => return Err(unsupported("allocation_try_values")),
+        Expression::Push { .. } => return Err(unsupported("allocation_push")),
+        Expression::Pop { .. } => return Err(unsupported("allocation_pop")),
+        Expression::Len { .. } => return Err(unsupported("allocation_len")),
+        Expression::Capacity { .. } => return Err(unsupported("allocation_capacity")),
+        Expression::IntoValues { .. } => return Err(unsupported("allocation_into_values")),
+        Expression::IntoUtf8 { .. } => return Err(unsupported("allocation_into_utf8")),
+        Expression::InterfaceCall { .. } => return Err(unsupported("interface_call")),
+        Expression::FromFn { .. } => return Err(unsupported("from_fn")),
+        Expression::IntoIter { .. } => return Err(unsupported("into_iter")),
+        Expression::SimdLoad { .. } => return Err(unsupported("simd_load")),
+        Expression::SimdAddSat { .. } => return Err(unsupported("simd_add_sat")),
+        Expression::SimdStore { .. } => return Err(unsupported("simd_store")),
+        Expression::VectorFromArray { .. } => return Err(unsupported("vector_from_array")),
+        Expression::VectorToArray { .. } => return Err(unsupported("vector_to_array")),
+        Expression::CpuSupports { .. } => return Err(unsupported("cpu_supports")),
+        Expression::AsmXmmU64 { .. } => return Err(unsupported("asm_xmm_u64")),
+        Expression::AsmXmmV128 { .. } => return Err(unsupported("asm_xmm_v128")),
+        Expression::AsmRegU32 { .. } => return Err(unsupported("asm_reg_u32")),
+    })
+}
+
+fn comparison(operator: &Comparison) -> &'static str {
+    match operator {
+        Comparison::Equal => "==",
+        Comparison::NotEqual => "!=",
+        Comparison::Less => "<",
+        Comparison::LessOrEqual => "<=",
+        Comparison::Greater => ">",
+        Comparison::GreaterOrEqual => ">=",
+    }
+}
+
+fn arithmetic(operator: &CheckedArithmetic) -> &'static str {
+    match operator {
+        CheckedArithmetic::Add => "+",
+        CheckedArithmetic::Subtract => "-",
+        CheckedArithmetic::Multiply => "*",
+        CheckedArithmetic::Divide => "/",
+        CheckedArithmetic::Remainder => "%",
+    }
+}
+
+/// The scalar IR binding names of one unified row's parameters. The
+/// canonical AST normalizes parameter bindings to the first identifiers, so
+/// binding identifier `i` below the parameter count is parameter `i`; its
+/// authored spelling comes from the row's own immutable signature. Later
+/// bindings synthesize `v{id}`, which cannot collide with a parameter
+/// identifier slot: let-bound identifiers are allocated after the
+/// parameters. A parameter literally named `v{id}` with `id` at or above the
+/// parameter count would collide with a synthesized spelling and fails
+/// closed instead of shadowing.
+fn binding_names(package: &Package, row: &Value) -> Result<Vec<String>> {
+    let signature = package.function_signature(row).map_err(validation)?;
+    let parameters = signature.typed["parameters"].as_array()
+        .ok_or_else(|| validation("missing function parameters"))?;
+    let names = parameters.iter().map(|parameter| {
+        parameter["name"].as_str()
+            .ok_or_else(|| validation("missing parameter name"))
+            .map(str::to_owned)
+    }).collect::<Result<Vec<_>>>()?;
+    for name in &names {
+        let Some(number) = name.strip_prefix('v').and_then(|digits| digits.parse::<usize>().ok())
+        else { continue };
+        if number >= names.len() {
+            return Err(validation(format!(
+                "parameter {name:?} collides with a synthesized unified binding name"
+            )));
+        }
+    }
+    Ok(names)
+}
+
+/// The scalar IR binding name of one canonical binding identifier. The
+/// identifiers are unique per body (the canonical normalization allocates
+/// them), so the synthesized names cannot collide with each other.
+fn binding_name(id: u32, parameters: &[String]) -> String {
+    parameters
+        .get(id as usize)
+        .cloned()
+        .unwrap_or_else(|| format!("v{id}"))
+}
+
+fn check_named_scalar_references(package: &Package, row: &Value) -> Result<()> {
+    use llmlang_spg::{canonical_ast::scalar_signature_from_row, named_function_text::ScalarReference};
+    let Some(references) = row["named_text"].get("scalar_references") else { return Ok(()); };
+    let references: Vec<ScalarReference> = serde_json::from_value(references.clone())?;
+    for entry in &references {
+        let (signature_hash, expected) = match entry {
+            ScalarReference::Direct { reference, signature } => {
+                let hash = package.tables["functions"].get(&reference.impl_hash)
+                    .and_then(|callee| callee["function_signature_hash"].as_str())
+                    .ok_or_else(|| validation("unresolved exact named scalar callee"))?;
+                (hash, signature)
+            }
+            ScalarReference::RecordDirect { .. } => {
+                return Err(validation("record direct calls must pass checked record lowering"));
+            }
+            ScalarReference::Package { reference, signature } =>
+                (reference.function_signature_hash.as_str(), signature),
+        };
+        let actual = scalar_signature_from_row(&package.manifest, signature_hash,
+            &package.tables["function_signatures"]).map_err(validation)?;
+        if actual != *expected {
+            return Err(validation("named scalar call type disagrees with its exact signature"));
+        }
+    }
+    Ok(())
+}
+
+/// The scalar IR of one unified row: the exact converter output every
+/// compiler and verification lowering for the row consumes.
+pub(super) fn scalar_ir(package: &Package, row: &Value) -> Result<Value> {
+    check_named_scalar_references(package, row)?;
+    let envelope = decode_row(package, row)?;
+    let parameters = binding_names(package, row)?;
+    if envelope.body.parameters == [BodyType::Scalar(ScalarType::Usize)]
+        && envelope.body.result == BodyType::Scalar(ScalarType::Usize)
+    {
+        if let [Statement::Return { value: Expression::WordShift { left_shift, operand, count } }]
+            = envelope.body.statements.as_slice()
+        {
+            if matches!(operand.as_ref(), Expression::Binding { id: 0 }) {
+                let argument = expression(operand, &parameters)?;
+                let result = if *count == 0 {
+                    argument
+                } else if *left_shift {
+                    // x mod 2^(64-k) is the low part that survives the left shift.
+                    // Each intermediate operation fits USize, including k=63.
+                    let modulus = json!(["usize", 1u64 << (64 - count)]);
+                    let quotient = json!(["bin", "/", argument, modulus]);
+                    let low = json!(["bin", "-", argument, ["bin", "*", quotient, modulus]]);
+                    json!(["bin", "*", low, ["usize", 1u64 << count]])
+                } else {
+                    json!(["bin", "/", argument, ["usize", 1u64 << count]])
+                };
+                return Ok(json!([["return", result]]));
+            }
+        }
+    }
+    Ok(json!(statement_list(&envelope.body.statements, &parameters)?))
+}
+
+/// Detect package references before lowering. The proof backend needs
+/// public declarations for these calls. Stage 0 refuses them because its
+/// standalone scalar compiler has no dependency resolver.
+pub(super) fn contains_package_call(body: &Value) -> bool {
+    fn scan(value: &Value) -> bool {
+        if value.get("package_call").is_some() {
+            return true;
+        }
+        match value {
+            Value::Array(items) => items.iter().any(scan),
+            Value::Object(fields) => fields.values().any(scan),
+            _ => false,
+        }
+    }
+    scan(body)
+}
+
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use llmlang_spg::canonical_ast::{
+        project_scalar_ir, ScalarCallSignature, ScalarCallableForm,
+    };
+    use serde_json::json;
+    use std::collections::BTreeMap;
+
+    fn unified_package() -> Package {
+        Package::empty(llmlang_spg::Manifest {
+            language_version: llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+            dependencies: BTreeMap::new(),
+        })
+        .as_unified_profile()
+        .unwrap()
+    }
+
+    #[test]
+    fn primitive_projection_preserves_the_registered_argument_order() {
+        let package = unified_package();
+        let signature = llmlang_spg::parse_function_signature(
+            &package.manifest,
+            "(number: USize, arg0: USize, arg1: USize, arg2: USize, arg3: USize, arg4: USize, arg5: USize) -> I64",
+        ).unwrap().typed;
+        let provided = crate::changes::contract_identity(
+            &package.manifest, "function", &Value::Null, std::iter::empty(),
+        ).unwrap();
+        let call = "builtin__syscall(number, arg0, arg1, arg2, arg3, arg4, arg5)";
+        let source = format!("{{ {call} }}");
+        let body = project_primitive(&source, &signature, &provided).unwrap().unwrap();
+        let value = &body["body"]["statements"][0]["value"];
+        assert_eq!(value["arguments"][6]["id"], 6);
+        assert_eq!(value["result"], "i64");
+        assert_eq!(value["reference"], "sha256:21897e1982b774950870dddc43d15732340ad77b0f85287ff59062d0210690b7");
+        assert_eq!(llmlang_spg::semantic_identity::body_hash(&body).unwrap(),
+            "c529afadfe2b2a3ef29b3ddc6d942192c74f802d9c3394d9ef701a800b235abd");
+        let mut old = body.clone();
+        old["body"]["result"] = json!("AbiResult");
+        old["body"]["statements"][0]["value"]["result"] = json!("AbiResult");
+        old["body"]["statements"][0]["value"]["reference"] =
+            json!("sha256:40df6df1fc736bb80e32fc1830a008e21531450ccf2d072af9528c5f5f37b3f2");
+        assert_eq!(llmlang_spg::semantic_identity::body_hash(&old).unwrap(),
+            "96dab0f3871b5adc18c7ee81aa16428574fd9c7e311fd0c3458fd5bca7fd0fc1");
+        assert!(llmlang_spg::primitive::wrapper_name(&old, &provided).is_err());
+        let mut legacy_signature = signature.clone();
+        legacy_signature["result"] = json!("AbiResult");
+        assert!(project_primitive(&source, &legacy_signature, &provided).is_err());
+        for spelling in ["Usize", "ISize", "U64"] {
+            let mut mismatched = signature.clone();
+            mismatched["parameters"][0]["type"] = json!(spelling);
+            assert!(project_primitive(&source, &mismatched, &provided).is_err(), "{spelling}");
+        }
+        for invalid in [
+            source.replace("arg0, arg1", "arg1, arg0"),
+            source.replace("arg5", "arg4"),
+            source.replace("number", "1"),
+            format!("{{ {call}; }}"),
+            format!("{{ unsafe {{ {call} }} }}"),
+            format!("{{ let ignored = 0; {call} }}"),
+            format!("{{ other::{call} }}"),
+        ] {
+            assert!(project_primitive(&invalid, &signature, &provided).is_err(), "{invalid}");
+        }
+        assert!(project_primitive(&source, &signature, &"00".repeat(32)).is_err());
+        assert!(project_primitive("{ builtin__fail(InvalidInput) }", &signature, &provided)
+            .unwrap().is_none());
+    }
+
+    fn row_with_body(
+        package: &mut Package, typed: Value, body: &llmlang_spg::canonical_ast::ScalarBody,
+    ) -> Value {
+        let signature_hash = package.stage_function_signature(&typed).unwrap();
+        json!({
+            "impl_hash": "ab".repeat(32),
+            "function_signature_hash": signature_hash,
+            "canonical_body": serde_json::to_value(
+                AstEnvelope { encoding_version: 1, body: body.clone() },
+            ).unwrap(),
+            "body_hash": "ef".repeat(32),
+            "provided_contract_hash": "12".repeat(32),
+            "arch": "", "os": "",
+        })
+    }
+
+    #[test]
+    fn grouped_named_byte_copy_can_reuse_its_exact_existing_ast_row() {
+        use llmlang_spg::named_function_text::NamedFunctionText;
+        let mut package = unified_package();
+        let signature = llmlang_spg::parse_authored_function_signature(
+            &package.manifest, "(input: ByteSlice) -> ByteVec", |_| unreachable!(),
+        ).unwrap();
+        let source = "{
+            let mut output: Allocation<U8> = allocation::values(slice::len(input));
+            for byte in (input) { allocation::push(&mut output, *byte); }
+            return allocation::into_values(output);
+        }";
+        let body = crate::callable_source::project_byte_collection(&package, signature.clone(), source).unwrap();
+        let expected = AstEnvelope { encoding_version: llmlang_spg::canonical_ast::AST_ENCODING_VERSION, body };
+        assert!(NamedFunctionText::from_byte_copy(source, &signature).unwrap().is_none());
+        let text = NamedFunctionText::from_checked_byte_copy(source, &signature, &expected).unwrap().unwrap();
+        assert!(text.text.contains("for byte in input"));
+        let existing = row_with_body(&mut package, signature.typed, &expected.body);
+        let mut candidate = existing.clone();
+        candidate["named_text"] = json!(text);
+        assert!(same_with_existing_ast(&existing, &candidate));
+        candidate["provided_contract_hash"] = json!("aa".repeat(32));
+        assert!(!same_with_existing_ast(&existing, &candidate));
+    }
+
+    #[test]
+    fn grouped_named_bounded_append_reuses_only_the_exact_existing_ast_row() {
+        use llmlang_spg::named_function_text::NamedFunctionText;
+        let mut package = unified_package();
+        let signature = llmlang_spg::parse_authored_function_signature(
+            &package.manifest, r#"(output: "&mut Allocation<U8>", input: Sequence<U8>) -> Bool"#,
+            |_| unreachable!(),
+        ).unwrap();
+        let source = "{
+            let room = (allocation::capacity(output) - allocation::len(output));
+            if slice::len(input) > room { return false; }
+            for byte in (input) {
+                if let Err(_) = allocation::push(output, *byte) { return false; }
+            }
+            true
+        }";
+        let body = crate::callable_source::project_byte_collection(&package, signature.clone(), source).unwrap();
+        let constant = crate::bounded_byte_append::byte(&body).unwrap();
+        let expected = AstEnvelope { encoding_version: llmlang_spg::canonical_ast::AST_ENCODING_VERSION, body };
+        assert!(NamedFunctionText::from_typed_compound(source, &signature, &expected).unwrap().is_none());
+        let text = NamedFunctionText::from_checked_bounded_append(source, &signature, &expected, constant)
+            .unwrap().unwrap();
+        assert!(text.text.contains("for byte in input"));
+        let existing = row_with_body(&mut package, signature.typed, &expected.body);
+        let mut candidate = existing.clone();
+        candidate["named_text"] = json!(text);
+        assert!(same_with_existing_ast(&existing, &candidate));
+        candidate["provided_contract_hash"] = json!("aa".repeat(32));
+        assert!(!same_with_existing_ast(&existing, &candidate));
+    }
+
+    fn scalar_signature() -> Value {
+        json!({"parameters": [{"name": "a", "type": "I64"}, {"name": "b", "type": "I64"}],
+            "result": "I64"})
+    }
+
+    fn projected(source: &str) -> llmlang_spg::canonical_ast::ScalarBody {
+        let ir = scalar_source::lower(source, llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION)
+            .unwrap();
+        project_scalar_ir(
+            &[("a".into(), ScalarType::I64), ("b".into(), ScalarType::I64)],
+            ScalarType::I64,
+            &ir,
+        )
+        .unwrap()
+    }
+
+    #[test]
+    fn converted_ast_lowers_to_the_historical_scalar_ir() {
+        let mut package = unified_package();
+        for source in [
+            "{ return a; }",
+            "{ return a + b; }",
+            "{ return a - b; }",
+            "{ return a * b; }",
+            "{ return a / b; }",
+            "{ let x = a * b; return x - 7; }",
+            "{ if a == b { return 1i64; } return 0i64; }",
+            "{ if a < b { return 1i64; } else { return 2i64; } }",
+            "{ if a >= b { return 1i64; } else if a > b { return 2i64; } return 3i64; }",
+            "{ if a != b { return builtin__fail(\"DivisionByZero\"); } return 0i64; }",
+        ] {
+            let body = projected(source);
+            let row = row_with_body(&mut package, scalar_signature(), &body);
+            let converted = scalar_ir(&package, &row).unwrap();
+            // Reprojecting the converted IR through the shared scalar-IR
+            // projection (the same one the historical lowering feeds) must
+            // rebuild the identical canonical body: the converter loses no
+            // semantic information, so the AST-derived IR and the
+            // historical lowering of the same source are two spellings of
+            // one projection. Parameters keep their authored spellings, so
+            // the reprojection reuses them.
+            let reprojected = project_scalar_ir(
+                &[("a".into(), ScalarType::I64), ("b".into(), ScalarType::I64)],
+                ScalarType::I64,
+                &converted,
+            ).unwrap();
+            assert_eq!(reprojected, body, "{source}");
+            // The converted IR compiles like the historical IR.
+            scalar_source::compile(&converted)
+                .unwrap_or_else(|error| panic!("{source}: {}", error.message));
+        }
+        // The let-free bodies are exactly the historical lowering's IR:
+        // parameter bindings keep their authored spellings, so no renaming
+        // is needed.
+        for source in ["{ return a + b; }", "{ if a == b { return 1i64; } return 0i64; }"] {
+            let body = projected(source);
+            let row = row_with_body(&mut package, scalar_signature(), &body);
+            let converted = scalar_ir(&package, &row).unwrap();
+            let historical = scalar_source::lower(
+                source, llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            ).unwrap();
+            assert_eq!(converted, historical, "{source}");
+        }
+    }
+
+    #[test]
+    fn narrowing_keeps_its_checked_semantics_with_deterministic_coordinates() {
+        let mut package = unified_package();
+        let ir = scalar_source::lower(
+            "{ let narrow: U8 = narrow_u8(a, runtime); return 0i64; }",
+            llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+        ).unwrap();
+        let body = project_scalar_ir(
+            &[("a".into(), ScalarType::I64)], ScalarType::I64, &ir,
+        ).unwrap();
+        let row = row_with_body(&mut package,
+            json!({"parameters": [{"name": "a", "type": "I64"}], "result": "I64"}), &body);
+        let converted = scalar_ir(&package, &row).unwrap();
+        let [statement, ..] = converted.as_array().unwrap().as_slice() else {
+            panic!("expected statements");
+        };
+        let [tag, name, conversion] = statement.as_array().unwrap().as_slice() else {
+            panic!("expected a let statement");
+        };
+        let [_, target, mode, line, column, value] = conversion.as_array().unwrap().as_slice()
+        else {
+            panic!("expected an integer conversion");
+        };
+        assert_eq!((tag.as_str().unwrap(), name.as_str().unwrap()), ("let", "v1"));
+        assert_eq!((target.as_str().unwrap(), mode.as_str().unwrap()), ("u8", "runtime"));
+        assert_eq!((line.clone(), column.clone()), (json!(1), json!(1)),
+            "the converter emits fixed deterministic coordinates");
+        let _ = value;
+        // The compiled body still performs the runtime range check.
+        let compiled = scalar_source::compile(&converted).unwrap();
+        let text = quote::ToTokens::to_token_stream(&compiled).to_string();
+        assert!(text.contains("try_from"), "{text}");
+    }
+
+    #[test]
+    fn block_statements_splice_into_the_enclosing_list() {
+        let inner = vec![
+            Statement::Let {
+                id: 2,
+                ty: llmlang_spg::canonical_ast::BodyType::Scalar(ScalarType::I64),
+                initializer: Expression::I64 { value: 5 },
+            },
+            Statement::Return { value: Expression::Binding { id: 2 } },
+        ];
+        let converted = statement(&Statement::Block { statements: inner }, &[]).unwrap();
+        assert_eq!(converted, json!([
+            ["let", "v2", ["i64", 5]],
+            ["return", ["var", "v2"]],
+        ]));
+    }
+
+    #[test]
+    fn fail_closed_nodes_reject_the_unified_lowering() {
+        // Node-level boundaries of this increment: the whole-body admission
+        // rejects malformed constructions before the converter runs, so the
+        // converter's exhaustive match arms are exercised directly.
+        let statements = [
+            Statement::While {
+                condition: Expression::Bool { value: true },
+                body: Vec::new(),
+                measure: llmlang_spg::canonical_ast::LoopMeasure {
+                    counter: 1,
+                    bound: Expression::I64 { value: 3 },
+                    direction: llmlang_spg::canonical_ast::LoopDirection::IncrementToBound,
+                },
+            },
+            Statement::Match { scrutinee: Expression::I64 { value: 0 }, arms: Vec::new(), temporary: None },
+            Statement::Assign {
+                place: llmlang_spg::canonical_ast::Place::Local { id: 0 },
+                value: Expression::I64 { value: 1 },
+            },
+            Statement::TempLet {
+                id: 2,
+                ty: llmlang_spg::canonical_ast::BodyType::Scalar(ScalarType::I64),
+                initializer: Expression::I64 { value: 1 },
+            },
+            Statement::For {
+                iterator: Expression::I64 { value: 0 },
+                pattern: llmlang_spg::canonical_ast::Pattern::Wildcard,
+                body: Vec::new(),
+            },
+            Statement::Loop { body: Vec::new() },
+            Statement::Discard { value: Expression::I64 { value: 1 } },
+            Statement::Break,
+            Statement::Continue,
+        ];
+        for item in &statements {
+            let error = statement(item, &[]).unwrap_err();
+            assert!(
+                error.message.contains("does not support"),
+                "{}: {}", error, error.message
+            );
+        }
+        let expressions: Vec<Expression> = vec![
+            Expression::LogicalAnd {
+                left: Box::new(Expression::Bool { value: true }),
+                right: Box::new(Expression::Bool { value: false }),
+            },
+            Expression::U128 { value: "3".into() },
+            Expression::SomeInteger {
+                payload: ScalarType::I64,
+                operand: Box::new(Expression::I64 { value: 1 }),
+            },
+            Expression::WordCast {
+                source: llmlang_spg::canonical_ast::WordType::U64,
+                target: llmlang_spg::canonical_ast::WordType::I64,
+                operand: Box::new(Expression::I64 { value: 1 }),
+            },
+        ];
+        for expr in &expressions {
+            let error = expression(expr, &[]).unwrap_err();
+            assert!(
+                error.message.contains("does not support"),
+                "{}: {}", error, error.message
+            );
+        }
+    }
+
+    /// A resolved package call carries its exact required-reference object
+    /// into the scalar IR (plan item 102): the reference and the ordered
+    /// arguments keep their identities, so the obligation derivation and
+    /// graph admission see the same resolved reference the authoring catalog
+    /// produced. Proof lowering and native emission keep rejecting the node.
+    #[test]
+    fn package_call_lowering_keeps_the_resolved_reference() {
+        let reference = llmlang_spg::canonical_ast::PackageCall {
+            package_slot: "p".into(),
+            qualified_interface: "p.i".into(),
+            required_interface_hash: "ab".repeat(32),
+            required_contract_hash: "cd".repeat(32),
+            function_signature_hash: "ef".repeat(32),
+        };
+        let call = Expression::PackageCall {
+            reference: reference.clone(),
+            signature: PackageCallSignature::Scalar(ScalarCallSignature {
+                parameters: Vec::new(), result: ScalarType::I64,
+            }),
+            arguments: vec![Expression::I64 { value: 1 }],
+        };
+        assert_eq!(
+            expression(&call, &[]).unwrap(),
+            json!({"package_call": {
+                "package_slot": "p", "qualified_interface": "p.i",
+                "required_interface_hash": "ab".repeat(32),
+                "required_contract_hash": "cd".repeat(32),
+                "function_signature_hash": "ef".repeat(32),
+            }, "arguments": [["i64", 1]]}),
+        );
+    }
+
+    #[test]
+    fn borrowed_direct_roles_cannot_disappear_in_scalar_lowering() {
+        let call: Expression = serde_json::from_value(json!({
+            "kind":"direct_call", "reference":{"impl_hash":"ab".repeat(32),"required_contract_hash":"cd".repeat(32)},
+            "signature":{"parameters":["Sequence<U8>","Sequence<U8>"],"argument_roles":["shared","shared"],"result":"bool"},
+            "arguments":[{"kind":"binding","id":0},{"kind":"binding","id":1}],
+        })).unwrap();
+        let error = expression(&call, &["left".into(), "right".into()]).unwrap_err();
+        assert!(error.message.contains("borrowed direct_call"));
+
+        let observed = Expression::DirectCall {
+            reference: llmlang_spg::canonical_ast::DirectCall {
+                impl_hash: llmlang_spg::canonical_ast::ACTIVE_BOOTSTRAP_STRIDE.into(),
+                required_contract_hash: llmlang_spg::canonical_ast::BOOTSTRAP_LENGTH_CONTRACT.into(),
+            },
+            signature: DirectCallSignature::Checked {
+                checked_scalar: ScalarCallSignature { parameters: vec![ScalarType::I32], result: ScalarType::I32 },
+            },
+            arguments: vec![Expression::Binding { id: 0 }],
+        };
+        let error = expression(&observed, &["index".into()]).unwrap_err();
+        assert!(error.message.contains("observed checked direct_call"));
+    }
+
+    #[test]
+    fn non_unified_rows_fail_closed() {
+        let mut package = unified_package();
+        let historical = json!({"impl_hash": "ab".repeat(32), "canonical_body": "{ return 1; }"});
+        assert!(!is_unified_row(&package, &historical));
+        assert!(scalar_ir(&package, &historical).is_err());
+        let other = Package::empty(llmlang_spg::Manifest {
+            language_version: llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+            dependencies: BTreeMap::new(),
+        });
+        let mut ast_package = unified_package();
+        let ast_row = row_with_body(&mut ast_package, scalar_signature(),
+            &projected("{ return a; }"));
+        assert!(!is_unified_row(&other, &ast_row));
+        assert!(scalar_ir(&other, &ast_row).is_err());
+        let _ = &mut package;
+    }
+
+    #[test]
+    fn total_form_is_reported_like_the_scalar_total_source() {
+        let mut package = unified_package();
+        let empty_signature =
+            json!({"parameters": [], "result": "I64"});
+        let ir = json!([["return", ["i64", 1]]]);
+        let body = project_scalar_ir(&[], ScalarType::I64, &ir).unwrap();
+        let ordinary = row_with_body(&mut package, empty_signature.clone(), &body);
+        assert!(!is_total_row(&package, &ordinary).unwrap());
+        let mut total = body;
+        total.callable_form = ScalarCallableForm::Total;
+        let row = row_with_body(&mut package, empty_signature, &total);
+        assert!(is_total_row(&package, &row).unwrap());
+    }
+
+    #[test]
+    fn call_nodes_keep_their_exact_pins_and_argument_order() {
+        let implementation = "ab".repeat(32);
+        let contract = "cd".repeat(32);
+        let source = format!(r#"{{ return call("{implementation}", "{contract}", a, b); }}"#);
+        let ir = scalar_source::lower(
+            &source, llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+        ).unwrap();
+        let mut catalog = BTreeMap::new();
+        catalog.insert((implementation, contract), ScalarCallSignature {
+            parameters: vec![ScalarType::I64, ScalarType::I64], result: ScalarType::I64,
+        });
+        let body = llmlang_spg::canonical_ast::project_scalar_ir_with_calls(
+            &[("a".into(), ScalarType::I64), ("b".into(), ScalarType::I64)],
+            ScalarType::I64, &ir, &catalog,
+        ).unwrap();
+        let mut package = unified_package();
+        let row = row_with_body(&mut package, scalar_signature(), &body);
+        let converted = scalar_ir(&package, &row).unwrap();
+        // Reprojecting the converted IR rebuilds the same canonical body:
+        // the call node keeps its exact implementation and contract pins
+        // and its ordered arguments.
+        let reprojected = llmlang_spg::canonical_ast::project_scalar_ir_with_calls(
+            &[("a".into(), ScalarType::I64), ("b".into(), ScalarType::I64)],
+            ScalarType::I64, &converted, &catalog,
+        ).unwrap();
+        assert_eq!(reprojected, body);
+    }
+}

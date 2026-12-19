@@ -80,7 +80,7 @@ and `cursor`. Reject unknown fields and malformed descriptors.
 
 | Field | Shape and behavior |
 | --- | --- |
-| `scope` | Exactly `{snapshot_id: String}` or `{workspace_id: String, expected_revision: Revision}` using existing server identifiers. A stale revision fails; the lookup never rewrites the workspace. |
+| `scope` | Select the current unified publication with `{package_name: String}`, a historical package with `{snapshot_id: String}`, or a workspace with `{workspace_id: String, expected_revision: Revision}`. Supply exactly one scope. Reject stale revisions. The query is read-only. |
 | `parameters` | An array of selectors `{type: TypeSelector, passing?: "any" \| "value" \| "shared" \| "exclusive"}`. The count is the required arity; `[]` asks for zero-argument functions. The default `passing` is `any`. |
 | `TypeSelector` | Exactly `{descriptor: TypeDescriptor}` using an exact canonical signature type descriptor without an outer parameter borrow, or `{name: QualifiedIdentifier}` for a named type. Resolve a name in the requesting package and its pinned dependency context for the selected target. Reject absence or ambiguity rather than selecting a different revision. |
 | `target` | Optional existing build-target identifier. If omitted, include only target-independent selections; never assume the server host target. |
@@ -101,7 +101,7 @@ complete assignment exists rather than taking the first greedy match.
 
 ```json
 {
-  "scope": {"snapshot_id": "<snapshot>"},
+  "scope": {"package_name": "example"},
   "parameters": [
     {"type": {"name": "example.A"}},
     {"type": {"name": "example.B"}}

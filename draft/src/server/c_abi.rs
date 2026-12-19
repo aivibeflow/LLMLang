@@ -446,7 +446,7 @@ fn archive_namespace(name: &str) -> String {
 }
 
 fn linked_symbol(import: &CImport) -> String {
-    if import.abi == llmlang_spg::LINUX_X86_64_C_ABI {
+    if import.linkage == CImportLinkage::StaticArchive && import.abi == llmlang_spg::LINUX_X86_64_C_ABI {
         format!("llmlang_import_{}_{}", archive_namespace(&import.library), import.symbol)
     } else {
         import.symbol.clone()
@@ -508,9 +508,26 @@ pub(super) fn emit_import(
     let symbol = linked_symbol(import);
     let public = public.then(|| quote!(pub));
     let safety = native::requires_unsafe_call(version, &signature, row).then(|| quote!(unsafe));
-    if import.linkage == CImportLinkage::SystemLibrary {
+    if matches!(import.linkage, CImportLinkage::SystemLibrary | CImportLinkage::StagedShared) {
         let library = &import.library;
-        let variable = darwin_library_variable(library);
+        let (variable, loader, errno_symbol, mode) = if import.linkage == CImportLinkage::StagedShared {
+            // Linux resolves the selected file and all relocations on first use.
+            let mode = quote!({
+                const RTLD_NOW: c_int = 0x2;
+                const RTLD_LOCAL: c_int = 0;
+                RTLD_NOW | RTLD_LOCAL
+            });
+            (linux_library_variable(library), quote!(#[link(name = "dl")]), "__errno_location", mode)
+        } else {
+            // RTLD_FIRST limits Darwin lookup to the chosen dylib and its reexports.
+            let mode = quote!({
+                const RTLD_FIRST: c_int = 0x100;
+                const RTLD_LAZY: c_int = 0x1;
+                const RTLD_LOCAL: c_int = 0x4;
+                RTLD_FIRST | RTLD_LAZY | RTLD_LOCAL
+            });
+            (darwin_library_variable(library), quote!(), "__error", mode)
+        };
         let name = format!("{symbol}\0");
         let diagnostic = format!("unable to resolve C import {library}:{symbol}");
         return Ok(quote! {
@@ -521,23 +538,19 @@ pub(super) fn emit_import(
                     function
                 } else {
                     use std::ffi::{c_char, c_int, c_void};
+                    #loader
                     extern "C" {
                         fn dlopen(path: *const c_char, mode: c_int) -> *mut c_void;
                         fn dlsym(handle: *mut c_void, name: *const c_char) -> *mut c_void;
-                        fn __error() -> *mut c_int;
+                        #[link_name = #errno_symbol]
+                        fn errno_location() -> *mut c_int;
                     }
                     // Resolve an import without changing the caller's thread-local errno.
-                    let errno = unsafe { __error() };
+                    let errno = unsafe { errno_location() };
                     let saved_errno = unsafe { *errno };
                     let function = FUNCTION.get_or_init(|| {
-                        // RTLD_FIRST limits symbol lookup to the chosen dylib and its reexports.
-                        const RTLD_FIRST: c_int = 0x100;
-                        const RTLD_LAZY: c_int = 0x1;
-                        const RTLD_LOCAL: c_int = 0x4;
                         let path = concat!(env!(#variable), "\0");
-                        let handle = unsafe {
-                            dlopen(path.as_ptr().cast(), RTLD_FIRST | RTLD_LAZY | RTLD_LOCAL)
-                        };
+                        let handle = unsafe { dlopen(path.as_ptr().cast(), #mode) };
                         let address = if handle.is_null() {
                             std::ptr::null_mut()
                         } else {
@@ -547,7 +560,7 @@ pub(super) fn emit_import(
                             eprintln!("{}", #diagnostic);
                             std::process::abort();
                         }
-                        // Keep the dylib loaded for the lifetime of the cached address.
+                        // Keep the library loaded for the lifetime of the cached address.
                         unsafe { std::mem::transmute::<*mut c_void, Foreign>(address) }
                     });
                     unsafe { *errno = saved_errno; }
@@ -574,17 +587,143 @@ pub(super) struct LinkInputs {
     pub environment: BTreeMap<String, String>,
 }
 
+#[derive(Clone, Copy)]
+struct SelectedArtifact<'a> {
+    path: &'a Path,
+    identity: &'a str,
+}
+
+fn linux_library_variable(library: &str) -> String {
+    format!("LLMLANG_LINUX_LIBRARY_{library}")
+}
+
+/// Bind the generated loader to the exact digest-named file published next
+/// to the artifact. Never consult a search path or retry an archive here.
+fn bind_linux_shared(
+    environment: &mut BTreeMap<String, String>,
+    target: native::Target<'_>,
+    key: &str,
+    import: &CImport,
+    resolution: Option<&super::unified_native::ResolvedNativeImport>,
+) -> Result<()> {
+    use llmlang_spg::native_candidates::ArtifactProvenance;
+    use llmlang_spg::unified_imports::ImportType;
+    if target != native::LINUX_X86_64
+        || !cfg!(all(target_os = "linux", target_arch = "x86_64", target_env = "gnu"))
+    {
+        return Err(ServerError::new("BuildFailed",
+            "staged shared C imports require a native Linux x86-64 GNU build"));
+    }
+    let selected = resolution.filter(|selected| {
+        selected.impl_hash == key && selected.library == import.library
+            && selected.symbol == import.symbol && selected.abi == import.abi
+            && selected.abi == llmlang_spg::LINUX_X86_64_C_ABI
+            && selected.contract.target_abi == selected.abi
+            && matches!(selected.kind, ImportType::SharedLibraryOnly
+                | ImportType::SharedLibraryFirst | ImportType::StaticLibraryFirst)
+            && selected.linkage == "shared" && selected.provenance == ArtifactProvenance::Staged
+            && selected.identity.len() == 64
+            && selected.identity.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
+    }).ok_or_else(|| ServerError::new("BuildFailed",
+        format!("missing or inconsistent selected staged shared library for {}:{}",
+            import.library, import.symbol)))?;
+    let variable = linux_library_variable(&import.library);
+    let path = format!("$ORIGIN/{}", super::unified_native::shared_filename(&selected.identity));
+    if environment.get(&variable).is_some_and(|prior| prior != &path) {
+        return Err(ServerError::new("BuildFailed",
+            format!("conflicting selected shared libraries for {}", import.library)));
+    }
+    environment.insert(variable, path);
+    Ok(())
+}
+
+#[cfg(all(target_os = "linux", target_arch = "x86_64", target_env = "gnu"))]
+#[test]
+fn linux_shared_imports_require_one_selected_identity_per_library() {
+    use super::unified_native::ResolvedNativeImport;
+    use llmlang_spg::{abi_contract::function_abi_contract, native_candidates::ArtifactProvenance,
+        unified_imports::ImportType, LINUX_X86_64_C_ABI};
+    let mut import = CImport {
+        abi: LINUX_X86_64_C_ABI.into(), symbol: "probe".into(),
+        linkage: CImportLinkage::StagedShared, library: "probe-1.0".into(),
+        effect: None, call_abi: None, signature: None,
+    };
+    let key = "aa".repeat(32);
+    let mut selected = ResolvedNativeImport {
+        owners: BTreeMap::new(), impl_hash: key.clone(), assumed_contract_hash: "ab".repeat(32),
+        symbol: import.symbol.clone(), library: import.library.clone(), kind: ImportType::SharedLibraryFirst,
+        abi: LINUX_X86_64_C_ABI, linkage: "shared", identity: "ef".repeat(32),
+        path: "libprobe-1.0.so".into(), provenance: ArtifactProvenance::Staged, version: None,
+        contract: function_abi_contract(LINUX_X86_64_C_ABI, "C", llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            &[], &json!("I32"), &BTreeMap::new(), &Default::default()).unwrap(),
+        layouts: BTreeMap::new(),
+    };
+    let mut env = BTreeMap::new();
+    let target = native::LINUX_X86_64;
+    assert_eq!(linked_symbol(&import), "probe");
+    assert!(bind_linux_shared(&mut env, target, &key, &import, None).is_err());
+    assert!(bind_linux_shared(&mut env, native::MACOS_AARCH64, &key, &import, Some(&selected)).is_err());
+    assert!(env.is_empty());
+    bind_linux_shared(&mut env, target, &key, &import, Some(&selected)).unwrap();
+    let path = format!("$ORIGIN/libllmlang_native_{}.so", selected.identity);
+    assert_eq!(env[&linux_library_variable(&import.library)], path);
+
+    import.symbol = "another".into();
+    selected.symbol = import.symbol.clone();
+    selected.impl_hash = "bb".repeat(32);
+    let key = &selected.impl_hash;
+    bind_linux_shared(&mut env, target, key, &import, Some(&selected)).unwrap();
+    selected.identity = "fe".repeat(32);
+    let error = bind_linux_shared(&mut env, target, key, &import, Some(&selected)).unwrap_err();
+    assert!(error.message.contains("conflicting selected shared libraries"));
+    assert_eq!(env.len(), 1);
+    assert_eq!(env[&linux_library_variable(&import.library)], path);
+    import.linkage = CImportLinkage::StaticArchive;
+    assert_ne!(linked_symbol(&import), "another");
+}
+
 pub(super) fn stage_archives(
-    imports: &BTreeMap<String, CImport>,
+    output: &native::Output,
     state_root: Option<&Path>,
     directory: &Path,
     target: native::Target<'_>,
 ) -> Result<LinkInputs> {
+    let imports = &output.imports;
+    // A library can have separate static and shared imports. Each group
+    // must agree on its selected provider before staging or probing.
+    let mut archives = BTreeMap::new();
+    let mut providers = BTreeMap::new();
+    let mut environment = BTreeMap::new();
+    for (key, import) in imports {
+        let resolution = output.native_resolutions.get(key);
+        let (selected, kind) = match import.linkage {
+            CImportLinkage::StaticArchive => (&mut archives, "archives"),
+            CImportLinkage::SystemLibrary if target == native::MACOS_AARCH64 => {
+                (&mut providers, "SDK providers")
+            }
+            CImportLinkage::SystemLibrary => return Err(ServerError::new(
+                "BuildFailed", "system C imports require the macOS aarch64 SDK")),
+            CImportLinkage::StagedShared => {
+                bind_linux_shared(&mut environment, target, key, import, resolution)?;
+                continue;
+            }
+        };
+        if let Some(resolution) = resolution {
+            let artifact = SelectedArtifact { path: &resolution.path, identity: &resolution.identity };
+            if selected.insert(import.library.as_str(), artifact)
+                .is_some_and(|prior| prior.identity != artifact.identity
+                    || (import.linkage == CImportLinkage::SystemLibrary && prior.path != artifact.path))
+            {
+                return Err(ServerError::new("BuildFailed",
+                    format!("conflicting selected {kind} for {}", import.library)));
+            }
+        }
+    }
     if target == native::MACOS_AARCH64 {
-        return stage_darwin_archives(imports, state_root, directory);
+        return stage_darwin_archives(imports, &archives, &providers, state_root, directory);
     }
     let mut needed = BTreeMap::<_, BTreeMap<_, _>>::new();
-    for import in imports.values() {
+    for import in imports.values().filter(|import| import.linkage == CImportLinkage::StaticArchive) {
         needed.entry(import.library.as_str()).or_default()
             .insert(&import.symbol, linked_symbol(import));
     }
@@ -592,7 +731,7 @@ pub(super) fn stage_archives(
     for (name, symbols) in needed {
         let namespace = archive_namespace(name);
         let original = directory.join(format!("provider_{namespace}.a"));
-        stage_archive(name, state_root, target, &original)?;
+        stage_archive(name, archives.get(name).copied(), state_root, target, &original)?;
         let headers = inspect_archive(
             Command::new("readelf")
                 .args(["--file-header", "--syms", "--wide"])
@@ -676,7 +815,7 @@ pub(super) fn stage_archives(
     }
     Ok(LinkInputs {
         static_libraries: libraries,
-        ..LinkInputs::default()
+        environment,
     })
 }
 
@@ -706,13 +845,23 @@ fn resolve_archive(filename: &str, state_root: Option<&Path>, target: native::Ta
 }
 
 fn stage_archive(
-    name: &str, state_root: Option<&Path>, target: native::Target<'_>, original: &Path,
+    name: &str, selected: Option<SelectedArtifact<'_>>,
+    state_root: Option<&Path>, target: native::Target<'_>, original: &Path,
 ) -> Result<()> {
-    let filename = format!("lib{name}.a");
-    let path = resolve_archive(&filename, state_root, target)?;
+    let path = match selected {
+        Some(archive) => archive.path.to_owned(),
+        None => resolve_archive(&format!("lib{name}.a"), state_root, target)?,
+    };
     fs::copy(&path, original).map_err(|error| {
         ServerError::new("BuildFailed", format!("cannot read C import archive {}: {error}", path.display()))
     })?;
+    // Check the actual staged bytes before any platform-specific rewriting.
+    if let Some(archive) = selected {
+        if super::verification_runs::file_digest(original)? != archive.identity {
+            return Err(ServerError::new("BuildFailed",
+                format!("selected C import archive for {name} changed after resolution")));
+        }
+    }
     let mut magic = Vec::with_capacity(8);
     fs::File::open(original)?.take(8).read_to_end(&mut magic)?;
     if magic != b"!<arch>\n" {
@@ -724,8 +873,32 @@ fn stage_archive(
     Ok(())
 }
 
+#[test]
+fn unified_archive_changes_after_resolution_are_terminal() {
+    let root = tempfile::tempdir().unwrap();
+    let local = root.path().join("native-libraries/linux-x86_64");
+    fs::create_dir_all(&local).unwrap();
+    let path = root.path().join("selected.a");
+    fs::write(&path, b"!<arch>\n").unwrap();
+    fs::copy(&path, local.join("libprobe.a")).unwrap();
+    let identity = super::verification_runs::file_digest(&path).unwrap();
+    let selected = SelectedArtifact { path: &path, identity: &identity };
+    fs::write(&path, b"!<arch>\nchanged").unwrap();
+    let staged = root.path().join("staged.a");
+    let error = stage_archive("probe", Some(selected), Some(root.path()), native::LINUX_X86_64, &staged)
+        .unwrap_err();
+    assert_eq!(error.code, "BuildFailed");
+    assert!(error.message.contains("changed after resolution"), "{error}");
+
+    // Historical imports still use the ordinary lookup order.
+    stage_archive("probe", None, Some(root.path()), native::LINUX_X86_64, &staged).unwrap();
+    assert_eq!(fs::read(&staged).unwrap(), b"!<arch>\n");
+}
+
 fn stage_darwin_archives(
     imports: &BTreeMap<String, CImport>,
+    archives: &BTreeMap<&str, SelectedArtifact<'_>>,
+    providers: &BTreeMap<&str, SelectedArtifact<'_>>,
     state_root: Option<&Path>,
     directory: &Path,
 ) -> Result<LinkInputs> {
@@ -735,6 +908,8 @@ fn stage_darwin_archives(
         let libraries = match import.linkage {
             CImportLinkage::StaticArchive => &mut needed,
             CImportLinkage::SystemLibrary => &mut system,
+            CImportLinkage::StagedShared => return Err(ServerError::new(
+                "BuildFailed", "staged shared C imports require a native Linux x86-64 GNU build")),
         };
         libraries.entry(import.library.as_str()).or_default().insert(import.symbol.as_str());
     }
@@ -754,7 +929,7 @@ fn stage_darwin_archives(
         let namespace = archive_namespace(name);
         let library = format!("llmlang_import_{namespace}");
         let staged = directory.join(format!("lib{library}.a"));
-        stage_archive(name, state_root, native::MACOS_AARCH64, &staged)?;
+        stage_archive(name, archives.get(name).copied(), state_root, native::MACOS_AARCH64, &staged)?;
         let headers = inspect_archive(Command::new("otool").arg("-hv").arg(&staged))?;
         let mut headers = headers.lines().filter(|line| line.trim_start().starts_with("MH_")).peekable();
         if headers.peek().is_none() || headers.any(|line| {
@@ -801,7 +976,7 @@ fn stage_darwin_archives(
             )));
         }
     }
-    staged_imports.environment = check_darwin_system_libraries(system, directory)?;
+    staged_imports.environment = check_darwin_system_libraries(system, providers, directory)?;
     Ok(staged_imports)
 }
 
@@ -809,8 +984,74 @@ fn darwin_library_variable(library: &str) -> String {
     format!("LLMLANG_DARWIN_LIBRARY_{library}")
 }
 
+fn darwin_probe_input(
+    sdk: &Path, library: &str, selected: Option<SelectedArtifact<'_>>, directory: &Path,
+) -> Result<PathBuf> {
+    let sdk_library = sdk.join("usr/lib");
+    let stub = sdk_library.join(format!("lib{library}.tbd"));
+    let dylib = sdk_library.join(format!("lib{library}.dylib"));
+    let Some(provider) = selected else {
+        return Ok(if stub.is_file() { stub } else { dylib });
+    };
+    if provider.path != stub && provider.path != dylib {
+        return Err(ServerError::new("BuildFailed",
+            format!("selected macOS system library {library} is outside the current SDK")));
+    }
+
+    // Probe a private copy outside the static linker search path so a
+    // later SDK change cannot alter the checked input.
+    let probes = directory.join("system_imports");
+    fs::create_dir_all(&probes)?;
+    let staged = probes.join(provider.path.file_name().expect("checked SDK library path"));
+    fs::copy(provider.path, &staged).map_err(|error| {
+        ServerError::new("BuildFailed",
+            format!("cannot read selected macOS system library {library}: {error}"))
+    })?;
+    if super::verification_runs::file_digest(&staged)? != provider.identity {
+        return Err(ServerError::new("BuildFailed",
+            format!("selected macOS system library {library} changed after resolution")));
+    }
+    Ok(staged)
+}
+
+#[test]
+fn unified_darwin_probe_uses_only_the_selected_sdk_file() {
+    let sdk = tempfile::tempdir().unwrap();
+    let directory = tempfile::tempdir().unwrap();
+    let root = sdk.path().join("usr/lib");
+    fs::create_dir_all(&root).unwrap();
+    let stub = root.join("libprobe.tbd");
+    let dylib = root.join("libprobe.dylib");
+    fs::write(&dylib, b"library").unwrap();
+    let digest = super::verification_runs::file_digest(&dylib).unwrap();
+    let selected = SelectedArtifact { path: &dylib, identity: &digest };
+    let input = |provider| darwin_probe_input(sdk.path(), "probe", provider, directory.path());
+    assert_eq!(input(None).unwrap(), dylib);
+
+    // A late stub changes historical lookup only.
+    fs::write(&stub, b"stub").unwrap();
+    assert_eq!(input(None).unwrap(), stub);
+    let staged = input(Some(selected)).unwrap();
+    assert_eq!(staged, directory.path().join("system_imports/libprobe.dylib"));
+    fs::write(&dylib, b"replacement").unwrap();
+    assert_eq!(fs::read(staged).unwrap(), b"library");
+    assert_eq!(input(Some(selected)).unwrap_err().code, "BuildFailed");
+
+    // A missing selected stub cannot fall back to a dylib or another SDK.
+    let digest = super::verification_runs::file_digest(&stub).unwrap();
+    let selected = SelectedArtifact { path: &stub, identity: &digest };
+    assert_eq!(fs::read(input(Some(selected)).unwrap()).unwrap(), b"stub");
+    let other = tempfile::tempdir().unwrap();
+    let error = darwin_probe_input(other.path(), "probe", Some(selected), directory.path()).unwrap_err();
+    assert_eq!(error.code, "BuildFailed");
+    fs::remove_file(&stub).unwrap();
+    assert_eq!(input(None).unwrap(), dylib);
+    assert_eq!(input(Some(selected)).unwrap_err().code, "BuildFailed");
+}
+
 fn check_darwin_system_libraries(
     libraries: BTreeMap<&str, BTreeSet<&str>>,
+    providers: &BTreeMap<&str, SelectedArtifact<'_>>,
     directory: &Path,
 ) -> Result<BTreeMap<String, String>> {
     if libraries.is_empty() {
@@ -835,10 +1076,7 @@ fn check_darwin_system_libraries(
 
         // Link only the requested SDK dylib, so implicitly linked libSystem cannot
         // satisfy a symbol missing from this provider.
-        let sdk_library = sdk.join("usr/lib");
-        let stub = sdk_library.join(format!("lib{library}.tbd"));
-        let dylib = sdk_library.join(format!("lib{library}.dylib"));
-        let input = if stub.is_file() { stub } else { dylib };
+        let input = darwin_probe_input(sdk, library, providers.get(library).copied(), directory)?;
         let probe_name = "llmlang-system-import-probe";
         inspect_archive(Command::new("xcrun")
             .args(["--sdk", "macosx", "clang", "-arch", "arm64", "-dynamiclib", "-nostdlib"])

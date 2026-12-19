@@ -1,18 +1,26 @@
 //! Check the source profile that lifts the native read prefix into stdlib.
 
-use super::{native, native_constant, validation, Package, Result};
+use super::{dependent_buffer_source::ForwardedFrame, dependent_syscall, hash, native, native_constant,
+    obligations::ResolvedCall, publication, validation, Package, Program, Result, Server, ServerError};
 use llmlang_spg::constant::Declaration as Constant;
+use llmlang_spg::{canonical_ast::{file_read::FileRead, PackageCall}, named_function_text::NamedFunctionText,
+    semantic_identity::SemanticFunction, unified_imports::{Import, ImportType}, FunctionSignature};
 use llmlang_spg::structure::{
     receiver_type, Declaration, MemberType, ReceiverMode, ResourceProfile,
 };
 use quote::ToTokens;
-use serde_json::Value;
+use serde_json::{json, Value};
 use syn::{parse_quote, Block, Expr, Ident, Lit, Pat, Stmt};
+
+pub(crate) mod native_read;
 
 pub(super) enum Proof {
     Proved,
     WritesSuffix { value: u8 },
 }
+
+/// The short-read observation used for the suffix-store counterexample.
+pub(super) const SUFFIX_WITNESS: (u64, i64, u64) = (2, 1, 1);
 
 pub(super) struct DarwinRead<'a> {
     pub symbol: &'a str,
@@ -40,6 +48,129 @@ pub(super) fn check(
         return Ok(None);
     }
     Ok(prove(package, &signature, row, profile, foreign_read))
+}
+
+/// Reuse the source-shape check during unified authoring. The caller still
+/// has to admit the exact syscall provider and prove the transfer bound.
+pub(super) fn check_linux_source(package: &Package, signature: &Value, source: &str) -> Option<Proof> {
+    prove(package, signature, &serde_json::json!({"canonical_body": source}),
+        ResourceProfile::LinuxFileDescriptor, None)
+}
+
+/// Bind the named read body and its single dependency to the requested contract.
+#[derive(serde::Deserialize, serde::Serialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct LinuxReadRequest {
+    owner: String,
+    candidate: SemanticFunction,
+    import: Import,
+}
+
+impl LinuxReadRequest {
+    /// Retain the checked source and the exact provider request for later replay.
+    pub(super) fn new(package: &mut Package, owner: &str, signature: &FunctionSignature, source: &str, contract: &str,
+        requirement: PackageCall, import: Import,
+    ) -> Result<Self> {
+        let (named, body) = NamedFunctionText::from_file_read(source, signature, requirement).map_err(validation)?;
+        let prototype = package.stage_function_signature(&signature.typed).map_err(validation)?;
+        let target = native::LINUX_X86_64;
+        let mut candidate = SemanticFunction::new(&prototype, body, contract, target.0, target.1).map_err(validation)?;
+        candidate.named_text = Some(named);
+        candidate.validate().map_err(validation)?;
+        Ok(Self { owner: owner.into(), candidate, import })
+    }
+}
+
+/// Report the conditional source claim for the proposed read while lowering remains gated.
+pub(super) fn with_linux_read_selection(server: &Server, owner: &Program, mut error: ServerError) -> ServerError {
+    let Some(report) = error.verification.as_deref_mut().and_then(|value| value.get_mut("file_read")) else {
+        return error;
+    };
+    match serde_json::from_value(report["request"].clone()).map_err(ServerError::from)
+        .and_then(|request| replay_linux_read(server, owner, &request))
+    {
+        Ok((evidence, native)) => {
+            report["status"] = json!("REQUIRES_EXECUTABLE_ADMISSION");
+            report["evidence"] = evidence;
+            report["native"] = native;
+        }
+        Err(reason) => {
+            if let Some(fields) = report.as_object_mut() {
+                fields.remove("evidence");
+                fields.remove("native");
+            }
+            report["status"] = json!("UNRESOLVED");
+            report["failure"] = json!({"code": reason.code, "message": reason.message});
+        }
+    }
+    error
+}
+
+/// Replay the read branches under the selected syscall's result and successful-prefix premise.
+fn replay_linux_read(server: &Server, owner: &Program, request: &LinuxReadRequest) -> Result<(Value, Value)> {
+    let package = owner.package();
+    let target = native::LINUX_X86_64;
+    let candidate = &request.candidate;
+    candidate.validate().map_err(validation)?;
+    let read = FileRead::from_body(&candidate.canonical_body).map_err(validation)?;
+    let imports = llmlang_spg::unified_imports::from_rows(&package.tables["imports"], false).map_err(validation)?;
+    let import = llmlang_spg::unified_imports::resolve_import(&imports, "syscalls", ImportType::NativePackage)
+        .map_err(validation)?;
+    if request.owner != owner.name || request.owner != "stdlib" || request.import.kind != ImportType::NativePackage
+        || &request.import != import || import.version.is_none()
+        || (candidate.arch.as_str(), candidate.os.as_str()) != target
+        || super::changes::pinned_package_requirement(&package, "syscalls", "syscalls.read")? != read.read
+        || !native::slice_len_is_intrinsic(&owner.manifest.language_version, &Server::native_catalog(owner)?)
+    {
+        return Err(validation("File read requires its exact owner, syscalls import and slice length intrinsic"));
+    }
+    let named = candidate.named_text.as_ref().ok_or_else(|| validation("missing named File read"))?;
+    let signature_text = named.scalar_signature.as_deref().ok_or_else(|| validation("missing File read prototype"))?;
+    let signature = llmlang_spg::resolve_function_signature(&package.manifest, &candidate.function_signature_hash,
+        signature_text).map_err(validation)?;
+    let contract = &candidate.provided_contract_hash;
+    super::changes::check_exact_function_contract(&package, contract)?;
+    let mut rules = package.tables["contract_rules"].values().filter(|row| row["contract_hash"] == *contract);
+    let Some(rule) = rules.next() else { return Err(validation("missing File read prefix rule")) };
+    if rule["kind"] != "ensures" || rule["predicate"] != super::syscall_contracts::READ_PREFIX || rules.next().is_some()
+        || !matches!(check_linux_source(&package, &signature.typed, &named.text), Some(Proof::Proved))
+    {
+        return Err(validation("File read source cannot establish its single prefix contract"));
+    }
+    let mut pins = super::unified_resolution::RequiredPins::default();
+    pins.path.push(owner.name.clone());
+    let (_, provider) = pins.select(server, owner, import)?
+        .ok_or_else(|| pins.missing.expect("unresolved exact read pin"))?;
+    let required = &read.read;
+    let selected = publication::select_package_binding(provider, required, "syscalls.read", target)?;
+    let binding = selected.resolved_dependent_binding(target, &provider.publication_inputs()?)?;
+    let implementation = selected.implementation_hash;
+    if binding.interface.interface_hash != required.required_interface_hash
+        || binding.interface.required_contract_hash != required.required_contract_hash
+        || provider.tables["functions"][implementation]["provided_contract_hash"] != required.required_contract_hash
+    {
+        return Err(validation("File read requires the exact selected read contract and interface"));
+    }
+    let reviewed = dependent_syscall::replay_ordinary_transfer(server, provider, implementation)?;
+    let premise = &reviewed.premise;
+    if !premise.requires_writable_buffer || (premise.buffer_parameter, premise.count_parameter) != (1, 2)
+        || premise.successful_read_frame != Some(ForwardedFrame::PreserveReadSuffix { buffer_parameter: 1, count_parameter: 2 })
+    {
+        return Err(validation("File read requires the approved exclusive destination and matching count"));
+    }
+    let call = ResolvedCall { callee_impl_hash: implementation.into(), required_contract_hash: required.required_contract_hash.clone(),
+        binding: Some(binding) };
+    let mut evidence = json!({
+        "status": "CHECKED_CONDITIONAL", "rule_hash": rule["rule_hash"], "caller_impl_hash": candidate.impl_hash,
+        "call": call, "primitive": reviewed.primitive, "provider_correspondence": reviewed.correspondence,
+        "substitution": {"destination_parameter": 1, "count": "slice_length_of_destination"},
+        "outcomes": {"empty_request": "unchanged", "invalid_access": "unchanged", "errno": "no_success_frame",
+            "eof": "unchanged", "positive_count": "preserve_suffix_from_returned_count"},
+    });
+    evidence["query_hash"] = json!(hash(&("llmlang-file-read-prefix/v2", target, &owner.manifest.language_version,
+        &owner.manifest.language_component_registry_digest, request, &evidence))?);
+    let native = native_read::comparison(&read, &call, &reviewed.primitive, &reviewed.wrapper, &evidence)?;
+    Ok((evidence, native))
 }
 
 fn prove(
@@ -158,12 +289,12 @@ fn prove(
     }
 
     // A one-byte read for a two-byte request reaches a store in the suffix.
-    let value = suffix_store(body.stmts.get(6)?)?;
+    let value = suffix_store(body.stmts.get(6)?, package.is_unified_profile())?;
     body.stmts.remove(6);
     (body.to_token_stream().to_string() == expected).then_some(Proof::WritesSuffix { value })
 }
 
-fn suffix_store(statement: &Stmt) -> Option<u8> {
+fn suffix_store(statement: &Stmt, unified: bool) -> Option<u8> {
     let Stmt::Expr(Expr::If(guard), _) = statement else {
         return None;
     };
@@ -179,8 +310,9 @@ fn suffix_store(statement: &Stmt) -> Option<u8> {
     if !literal.attrs.is_empty() || !matches!(value.suffix(), "" | "u8") {
         return None;
     }
+    let index: syn::Ident = if unified { parse_quote!(USize) } else { parse_quote!(Usize) };
     let expected: Stmt = parse_quote! {
-        if result < count as I64 { dst[result as Usize] = #value; }
+        if result < count as I64 { dst[result as #index] = #value; }
     };
     if statement.to_token_stream().to_string() != expected.to_token_stream().to_string() {
         return None;

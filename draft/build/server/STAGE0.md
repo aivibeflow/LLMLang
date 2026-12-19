@@ -13,14 +13,22 @@ rustc +1.85.1 --edition=2021 --target x86_64-unknown-linux-gnu --crate-type rlib
 ```
 
 The input directory contains `package.json`, `manifest.json`, and the
-canonical SPG tables for one snapshot with a selected binding version.
-The `functions.json` dump can help inspect the source. Stage 0 reads the
+canonical SPG tables for one snapshot. Historical packages select a
+binding version by label. The unified candidate uses the VersionHash
+and can omit the label. An optional `functions.json` dump shows the
+stored bodies for inspection. Stage 0 reads the
 SPG records, validates the snapshot and function bodies, resolves the
 selected bindings, then writes a Rust translation unit to stdout. It
 reports input errors on stderr, exits nonzero, and emits no source for
 rejected input. Invoke `rustc` separately on successful output.
 
-This profile accepts dependency-free edition 2.5.8.1.1 libraries with
+Stage 0 reads historical packages of edition `2.5.8.1.1` and exercises
+a subset of the [unified candidate](../library/README.md#unified-profile-candidate)
+for that edition. A manifest whose `profile` equals its `language_version`
+selects the unified reader. The manifest omits `dependencies`, the import
+slots live in `imports`, and every body has a canonical AST envelope.
+
+The historical library path accepts dependency-free edition 2.5.8.1.1 libraries with
 portable bindings and synchronous checked scalar functions over `Bool`
 and fixed-width integer types. It supports the existing scalar control
 flow, comparison, checked arithmetic, and exact scalar calls.
@@ -33,6 +41,45 @@ by prefixing its selected implementation hash with `llmlang_source_`.
 The library profile rejects foreign imports and exports, local constants and
 records, and proof-dependent lowering such as `total_scalar`.
 
+## Admit unified-profile packages
+
+A unified-profile library passes portable checked-scalar admission
+through the same AST to scalar IR conversion as the native build.
+The converter's supported subset is the body surface of the current
+increment — scalar parameters and results, `let`/`return`/`fail`/`if`
+statements, integer conversions, comparisons, checked arithmetic and
+exact direct calls. A total callable form, a proof-dependent narrowing
+conversion, a resolved package call, or any node outside that subset
+fails closed with the Stage 0 profile diagnostic, like the historical
+`total_scalar` refusal. A unified foreign declaration is the canonical
+foreign envelope and stays outside the library profile like every C
+import row.
+
+A unified-profile library must declare no `native_package` IMPORTS slots:
+like the historical manifest dependencies, the package dependencies of an
+executable reach Stage 0 only through the bundle. Native-library rows are
+admitted but authorize nothing without a foreign declaration, which the
+profile rejects.
+
+An executable bundle that imports unified dependencies needs a Stage 0
+binary built with `--features unified-conformance`. Use a Protobuf
+`stage0-bundle.pb` with the hosted or freestanding transport profile.
+For the root and each dependency, give the relative `path`,
+`package_name`, `version_hash` and complete `imports` map. Entries
+must agree with the loaded publications. The executable declares
+`builtin` and `stdlib` in its `native_package` slots. The resolver checks
+the selected versions and fails on a missing or mismatched provider.
+Historical bundles keep `stage0-bundle.json` and the original positional
+dependency and identity checks.
+
+Run the [unified-profile gate](../../../tools/bootstrap/README.md#qualify-the-unified-profile-publication-and-stage-0-path)
+to exercise a single library. The conformance server publishes the
+probe and imports it into a fresh state. The ordinary server must
+refuse both unified creation and import pending AG-3. Stage 0 emits
+the library twice for byte comparison and a compiled oracle check.
+This probe leaves the clean compiler bootstrap and executable bundle
+qualification separate.
+
 ## Translate the compiler kernel
 
 The executable profile uses the existing hosted Linux x86-64 Rust backend.
@@ -44,7 +91,7 @@ It uses the normal native graph validation and verification gates.
 Provide Z3 4.13.3 through the `Z3` environment variable or on `PATH` for
 the native build's byte-sequence checks.
 
-For the [current compiler](../../packages/bootstrap_rust_compiller), copy
+For the [historical-profile compiler](../../packages/bootstrap_rust_compiller), copy
 that package and its dependency closure into a bundle directory. Write
 `stage0-bundle.json` using the copied packages' metadata. The Stage 0
 reader recomputes each snapshot ID and checks the exact versions declared
@@ -181,19 +228,33 @@ rustc +1.85.1 --edition=2021 --target x86_64-unknown-linux-gnu \
   -C target-cpu=x86-64 -C debuginfo=2 -C overflow-checks=yes \
   -C panic=abort -C relocation-model=static -C link-arg=-nostartfiles \
   -C link-arg=-static -C "linker=$bootstrap_linker" reader.rs -o reader
-./reader < draft/packages/stdlib/functions.dump
+./reader < /absolute/reader-inputs/draft/packages/stdlib/functions.dump
 ```
 
 To check the complete path, build the Stage 0 binary as above and run the
-smoke test with `readelf` available. Pass the canonical reader package
-from the reader checkout.
+smoke test with `readelf` available. Restore the reader and its system
+packages into the same package directory. The active reader uses hosted
+stdlib I/O and has a separate
+[MCP smoke test](tests/bootstrap_spg_framing_e2e.py).
 
 ```sh
+reader_inputs=$(mktemp -d)
+git archive 364c533136f1a452878f960ae376a8f65f02a316 \
+  draft/packages/builtin draft/packages/syscalls draft/packages/stdlib |
+  tar -xf - -C "$reader_inputs"
+git archive aae7e37715a2cf23c7a82fc8dbd32a8fa4637448 \
+  draft/packages/bootstrap_spg_framing |
+  tar -xf - -C "$reader_inputs"
 python3 -B draft/build/server/tests/stage0_spg_reader_e2e.py \
   draft/build/server/target/debug/llmlang-stage0 \
-  /absolute/reader-checkout/draft/packages/bootstrap_spg_framing \
+  "$reader_inputs/draft/packages/bootstrap_spg_framing" \
   --linker "$bootstrap_linker"
 ```
+
+The test defaults to dependency packages beside the supplied reader.
+Use `--packages` if the archived system packages are in a separate
+directory. The default dump is `stdlib/functions.dump` from those
+dependencies.
 
 The smoke test checks byte-for-byte repeat emission, profile and dependency
 pin rejection, and a binary with no ELF interpreter or shared library

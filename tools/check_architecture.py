@@ -9,6 +9,17 @@ ROOT = Path(__file__).resolve().parents[1]
 BEGIN = "<!-- begin ADR list -->"
 END = "<!-- end ADR list -->"
 
+# Supporting designs for ADR-073/074/075 live beside the numbered decisions.
+# A broad filename prefix would also hide misspelled or misfiled ADRs.
+IMPLEMENTATION_NOTES = {
+    "implementation-073-075-ast.md",
+    "implementation-073-075-float-equivalence-oracle.md",
+    "implementation-073-075-migration-algorithm.md",
+    "implementation-073-075-migration-inventory.md",
+    "implementation-073-075-sequences-loop-family.md",
+    "implementation-073-075-unified-profile.md",
+}
+
 
 def require(condition, reason):
     if not condition:
@@ -21,6 +32,12 @@ def decisions(directory):
         if path.name == "README.md":
             continue
         header = path.read_text(encoding="utf-8").split("\n## ", 1)[0]
+        if path.name in IMPLEMENTATION_NOTES:
+            require(header.startswith(("# ADR-073/074/075 implementation design — ",
+                                       "# Implementation design: the float equivalence oracle (ADR-073/074/075)"))
+                    and not re.search(r"^- \*\*Status:?\*\*", header, re.M),
+                    f"{path}: expected an implementation note, not a decision")
+            continue
         title = re.match(r"# (ADR-(\d{3,})(?: — |: ).+)", header)
         require(title and path.name.startswith(title[2] + "-"), f"{path}: title/file ID mismatch")
         number = title[2]
@@ -42,15 +59,37 @@ def render_list(text, records, rfc):
     require(text.count(BEGIN) == text.count(END) == 1, "expected one marked ADR list")
     before, rest = text.split(BEGIN)
     _, after = rest.split(END)
+    outside = before + after
     if rfc:
         require(before.count("\n## Sources\n") == 1, "ADR list must be in RFC Sources")
-    require(not re.search(r"\]\((?:\./)?adr/", before + after), "ADR link outside generated list")
+        body, sources = outside.split("\n## Sources\n", 1)
+        sources, _, tail = sources.partition("\n## ")
+        for target in re.findall(r"\]\((?:\./)?adr/([^\n)]*)", sources):
+            require(target.partition("#")[0] in IMPLEMENTATION_NOTES, "ADR link outside generated list")
+        outside = body + tail
+    require(not re.search(r"\]\((?:\./)?adr/", outside), "ADR link outside generated list")
     return before + BEGIN + "\n" + "\n".join(records) + "\n" + END + after
 
 
 def profile_matrix(doc, source, versions):
-    """Match the two published profile matrices to the shipped codec names."""
-    names = re.findall(r'Self::V\d+\s*=>\s*"(llmlang\.spg\.tables\.v\d+)"', source)
+    """Match the historical wire names and keep the edition-keyed profile unnamed."""
+    arms = re.search(r'impl WireProfile\s*\{.*?fn name\(self\)[^{]+\{\s*match self\s*\{([^}]+)\}', source, re.S)
+    require(arms, "missing WireProfile::name")
+    mappings = re.findall(r'^\s*Self::(\w+)\s*=>\s*"([^"]*)"', arms[1], re.M)
+    names = []
+    for variant, name in mappings:
+        if variant == "Unified":
+            require(name == "", "WireProfile::Unified must have no fixed wire name")
+            require(re.search(r"if profile == language_version\s*\{\s*return Ok\(Self::Unified\)", source)
+                    and "`profile` equals its `language_version`" in doc,
+                    "WireProfile::Unified must select by language edition")
+        else:
+            require(re.fullmatch(r"V\d+", variant) and name == f"llmlang.spg.tables.{variant.lower()}",
+                    f"WireProfile::{variant} has an unexpected wire name")
+            names.append(name)
+    variants = re.search(r'enum WireProfile\s*\{([^}]+)\}', source)
+    require(variants and sorted(re.findall(r"\b(\w+)\s*,", variants[1])) == sorted(v for v, _ in mappings),
+            "WireProfile::name must cover every wire profile")
     rows = re.findall(r"^\| `(llmlang\.spg\.tables\.v\d+)` \| (.*?) \| (.+) \|$", doc, re.M)
     require(names and sorted(names) == sorted(row[0] for row in rows),
             "repository profiles differ from WireProfile::name")
@@ -109,7 +148,7 @@ def check(root, write=False):
     primitives = read("src/server/primitive_contracts.rs")
     for doc in (read("adr/040-native-primitive-contracts.md"), rfc):
         runtime_contract(doc, primitives)
-    print(f"Checked {len(records)} ADRs, {len(matrix)} repository codecs and runtime digest inputs.")
+    print(f"Checked {len(records)} ADRs, {len(matrix)} named repository profiles and runtime digest inputs.")
 
 
 def main():

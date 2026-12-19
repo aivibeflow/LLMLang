@@ -14,6 +14,39 @@ use syn::{
     Block, ExprStruct, Ident, Member, Path, Type, TypePath,
 };
 
+/// Emit the affine descriptor take and its guarded callback for a resource record.
+pub(super) fn resource_release_method(field: &Ident) -> syn::ImplItemFn {
+    parse_quote! {
+        pub(super) fn __llmlang_resource_release(
+            &mut self,
+            release: impl FnOnce(i32) -> isize,
+        ) -> i64 {
+            let acquired = core::mem::replace(&mut self.#field, -1);
+            if acquired == -1 {
+                return 0;
+            }
+            release(acquired) as i64
+        }
+    }
+}
+
+/// Emit the checked release comparison inside the descriptor's defining module.
+pub(super) fn checked_resource_release_method(field: &Ident) -> syn::ImplItemFn {
+    parse_quote! {
+        pub(super) fn __llmlang_resource_release_checked<E>(
+            &mut self,
+            release: impl FnOnce(i32) -> core::result::Result<i64, E>,
+        ) -> core::result::Result<(), E> {
+            let acquired = core::mem::replace(&mut self.#field, -1);
+            if acquired == -1 {
+                return core::result::Result::Ok(());
+            }
+            let _ = release(acquired)?;
+            core::result::Result::Ok(())
+        }
+    }
+}
+
 fn named_path(path: &Path) -> Option<String> {
     let first = path.segments.first()?;
     if first.ident != "record"
@@ -507,13 +540,35 @@ pub(super) struct Reachable {
     constants: BTreeSet<String>,
     exact_types: BTreeMap<String, String>,
     ordinary_exact_types: BTreeSet<String>,
+    foreign_layouts: BTreeMap<String, ExactLayout>,
+    checked_release_records: BTreeSet<String>,
 }
 
 type Definitions = BTreeMap<String, Vec<(Ident, TokenStream)>>;
 
 impl Reachable {
+    /// Select the checked release helper and verified geometry for this exact File record.
+    pub(super) fn add_checked_release(&mut self, layout: &ExactLayout) -> Result<()> {
+        let record = layout.declaration_hash().to_owned();
+        self.pins.insert(record.clone());
+        self.checked_release_records.insert(record.clone());
+        self.add_foreign_layouts(&BTreeMap::from([(record, layout.clone())]))
+    }
+
     pub fn into_pins(self) -> BTreeSet<String> {
         self.pins
+    }
+
+    pub fn add_foreign_layouts(&mut self, layouts: &BTreeMap<String, ExactLayout>) -> Result<()> {
+        for (pin, layout) in layouts {
+            if let Some(previous) = self.foreign_layouts.insert(pin.clone(), layout.clone()) {
+                if previous != *layout {
+                    return Err(validation(format!("conflicting foreign layouts for {pin}: {} and {}",
+                        previous.layout_hash(), layout.layout_hash())));
+                }
+            }
+        }
+        Ok(())
     }
 
     pub fn add_signature(&mut self, signature: &Value) {
@@ -634,9 +689,13 @@ impl Reachable {
         if self.pins.is_empty() {
             return Ok((BTreeMap::new(), self.constants, false));
         }
-        let mut combined = package.clone();
-        combined.manifest.dependencies.clear();
-        let graph = llmlang_spg::Graph::from_package(&combined).map_err(validation)?;
+        let graph = if package.is_unified_profile() {
+            None
+        } else {
+            let mut combined = package.clone();
+            combined.manifest.dependencies.clear();
+            Some(llmlang_spg::Graph::from_package(&combined).map_err(validation)?)
+        };
         let mut pending = self.pins;
         let mut resolved = BTreeSet::new();
         let mut ordered = Vec::new();
@@ -672,8 +731,6 @@ impl Reachable {
                 .rsplit_once('.')
                 .expect("admitted qualified declaration")
                 .0;
-            let row = &package.tables["structures"][&hash];
-            let type_hash = row["type_hash"].as_str().expect("admitted structure type");
             if let Some(variants) = &declaration.variants {
                 let name = symbol(&hash);
                 let definition = native_constant::enum_definition(
@@ -718,9 +775,12 @@ impl Reachable {
             let derive = (declaration.copy_policy == CopyPolicy::Copyable)
                 .then(|| quote!(#[derive(Clone, Copy)]));
             let name = symbol(&hash);
-            let layout = graph
-                .c_structure_layout(type_hash)
-                .ok_or_else(|| validation("missing target layout for record"))?;
+            let layout = if let Some(graph) = &graph {
+                package.tables["structures"][&hash]["type_hash"].as_str()
+                    .and_then(|pin| graph.c_structure_layout(pin))
+            } else {
+                self.foreign_layouts.get(&hash).map(ExactLayout::geometry)
+            }.ok_or_else(|| validation("missing target layout for record"))?;
             let geometry = check_geometry(&name, members.iter().map(|(name, _)| name), layout);
             let cleanup = cleanups.get(&hash).map(|implementation| {
                 let function = native::source_symbol(implementation);
@@ -741,6 +801,9 @@ impl Reachable {
             let definition = if let Some(resource) = &declaration.resource {
                 let module = format_ident!("llmlang_resource_{hash}");
                 let field = field_ident(&resource.field)?;
+                let release_method = resource_release_method(&field);
+                let checked_release = self.checked_release_records.contains(&hash)
+                    .then(|| checked_resource_release_method(&field));
                 let mut arguments = Vec::new();
                 let mut initializers = Vec::new();
                 for (index, (name, ty)) in members.iter().enumerate() {
@@ -770,16 +833,8 @@ impl Reachable {
                                 self.#field
                             }
 
-                            pub(super) fn __llmlang_resource_release(
-                                &mut self,
-                                release: impl FnOnce(i32) -> isize,
-                            ) -> i64 {
-                                let acquired = core::mem::replace(&mut self.#field, -1);
-                                if acquired == -1 {
-                                    return 0;
-                                }
-                                release(acquired) as i64
-                            }
+                            #release_method
+                            #checked_release
                         }
                     }
                     pub use #module::#name;

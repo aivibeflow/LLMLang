@@ -20,6 +20,25 @@ if str(SERVER) not in sys.path:
 from draft.build.server import mcp_supervisor
 
 
+class ProtocolTest(unittest.TestCase):
+    def test_prompts_follow_the_selected_daemon(self):
+        supervisor = mcp_supervisor.Supervisor.__new__(mcp_supervisor.Supervisor)
+        supervisor.current_version = Mock(return_value="v12")
+        for capabilities in ({"prompts": {}}, {}):
+            supervisor.child = Mock(server={"capabilities": capabilities})
+            supervisor.session = "new"
+            hello = supervisor.dispatch("initialize", {})
+            self.assertEqual("prompts" in hello["capabilities"], "prompts" in capabilities)
+
+    def test_supervisor_tool_error_keeps_json_text_and_metadata_in_sync(self):
+        error = {"code": "UpgradeInProgress", "message": "Upgrade in progress"}
+        result = mcp_supervisor.tool_result(error, is_error=True)
+        self.assertTrue(result["isError"])
+        self.assertNotIn("structuredContent", result)
+        self.assertEqual(json.loads(result["content"][0]["text"]), error)
+        self.assertEqual(result["_meta"]["llmlang/toolError"], error)
+
+
 class ReleaseCommandTest(unittest.TestCase):
     def test_builds_the_state_dir_command_for_a_valid_release(self):
         command = mcp_supervisor.release_command(
@@ -56,6 +75,20 @@ class SharedJournalTest(unittest.TestCase):
 
 
 class UpgradeRetryTest(unittest.TestCase):
+    def test_historical_upgrade_cannot_treat_unified_data_as_an_empty_catalog(self):
+        supervisor = mcp_supervisor.Supervisor.__new__(mcp_supervisor.Supervisor)
+        supervisor.command = Mock()
+        for filename in ("state.pb", "pending.pb"):
+            with self.subTest(filename=filename), TemporaryDirectory() as directory:
+                root = Path(directory)
+                mcp_supervisor.require_release_catalog(root)
+                (root / filename).write_bytes(b"unified")
+                for route in ((11, 12), (12, 12)):
+                    with self.assertRaises(mcp_supervisor.UpgradeError) as caught:
+                        supervisor.prepare_release("v12", root, route)
+                    self.assertEqual(caught.exception.code, "UnsupportedUpgrade")
+                supervisor.command.assert_not_called()
+
     def test_reuses_operation_committed_while_acquiring_lock(self):
         supervisor = mcp_supervisor.Supervisor.__new__(mcp_supervisor.Supervisor)
         supervisor.lock = threading.Lock()

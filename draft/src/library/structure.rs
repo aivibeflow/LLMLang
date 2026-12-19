@@ -147,7 +147,13 @@ pub struct Field {
     pub kind: MemberType,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+/// The ownership role of an exact record receiver. The role is a typed
+/// semantic fact of a receiver operand: an owned value handed to the call,
+/// a shared borrow, or an exclusive borrow. The canonical AST stores it as
+/// part of receiver-call identity, so the serialization is part of the
+/// wire format.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum ReceiverMode {
     Owned,
     Shared,

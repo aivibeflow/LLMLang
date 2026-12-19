@@ -9,7 +9,7 @@ import tempfile
 
 
 @contextmanager
-def daemon(executable, *args, env=None):
+def daemon(executable, *args, env=None, shutdown_timeout=10):
     token = secrets.token_urlsafe(32)
     env = {**(os.environ if env is None else env), "LLMLANG_MCP_TOKEN": token}
     command = [executable, "--daemon", "--listen", "127.0.0.1:0", *args]
@@ -27,7 +27,7 @@ def daemon(executable, *args, env=None):
             finally:
                 process.terminate()
                 try:
-                    _, stderr = process.communicate(timeout=10)
+                    _, stderr = process.communicate(timeout=shutdown_timeout)
                 except subprocess.TimeoutExpired:
                     process.kill()
                     process.communicate()

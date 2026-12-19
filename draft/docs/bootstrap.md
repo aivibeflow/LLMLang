@@ -23,6 +23,13 @@ requests, tool arguments, and resource reads. Use the
 [example publishing](example-publishing.md) ·
 [toolchain environment](toolchain-environment.md).
 
+For repository storage and compiler bootstrap, see the
+[SPG profile and table guide](../build/library/README.md) and the
+[Stage 0 emitter](../build/server/STAGE0.md). The
+[unified-profile probe](../../tools/bootstrap/README.md#qualify-the-unified-profile-publication-and-stage-0-path)
+checks one library with a conformance server. The ordinary server
+refuses unified publication pending AG-3.
+
 ## Choose the workflow
 
 | Task | Start with |
@@ -346,11 +353,15 @@ Configure the verifier before starting the server. Set
 1. Connect to the server and use `tools/list` and `resources/templates/list`
    to discover the interface. For a local session, use the [Python MCP client](#run-the-python-mcp-client).
    Call `create_package` with `language_version: "0.1.0.0.0"`. Keep the returned `workspace_id` and
-   `revision`.
+   `revision`. To test the unified candidate, use the separate
+   [conformance build and workflow](server.md#author-a-unified-profile-package)
+   with `unified: true` and language version `2.5.8.1.1`.
 2. Describe the behavior with typed signatures, contracts, and implementation
    bodies. Submit the batch with `apply_change_set`, the current
-   `expected_revision`, and a fresh idempotency key. Pin the exact callee
-   implementation and required contract for each call.
+   `expected_revision`, and a fresh idempotency key. Direct calls pin the
+   exact callee implementation and required contract. Unified package
+   calls retain the interface, required contract and signature through
+   the declared import slot.
 3. Call `verify_workspace` with the returned revision. Check
    `report.report.status` and inspect diagnostics when it differs from
    `VERIFIED`. The report applies to that revision.

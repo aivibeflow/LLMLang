@@ -5,6 +5,10 @@ edition = "2021"
 rust-version = "1.85"
 default-run = "llmlang-server"
 
+[features]
+# CI exercises the candidate profile in a dedicated, unpublished binary.
+unified-conformance = []
+
 [lib]
 path = "../../src/server/lib.rs"
 

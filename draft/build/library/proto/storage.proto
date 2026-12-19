@@ -1,0 +1,40 @@
+syntax = "proto3";
+
+package llmlang.spg.storage.v7;
+
+// All three fields must be present. Dependencies belong to IMPORTS.
+message UnifiedPackageManifest {
+  optional string profile = 1;
+  optional string language_version = 2;
+  optional string language_component_registry_digest = 3;
+}
+
+// Entries are in strictly increasing order of their 32-byte Content Hash.
+message UnifiedTableIndex {
+  repeated UnifiedIndexEntry entries = 1;
+}
+
+message UnifiedIndexEntry {
+  bytes content_hash = 1;
+  uint64 offset = 2;
+}
+
+// A lossless tree for objects with schema-specific logical validation.
+// Object children alone carry keys, in strictly increasing UTF-8 order.
+// Markers must be true. Only containers may have children. Integer values
+// use the negative arm below zero and the unsigned arm otherwise.
+// The real arm accepts finite binary64 values only.
+message StoredValue {
+  optional string key = 1;
+  oneof kind {
+    bool null = 2;
+    bool boolean = 3;
+    sint64 negative = 4;
+    uint64 unsigned = 5;
+    double real = 6;
+    string text = 7;
+    bool array = 8;
+    bool object = 9;
+  }
+  repeated StoredValue children = 10;
+}

@@ -85,6 +85,7 @@ pub(crate) fn bind_exit(
             target_os: target.1.into(),
             binding_arch: arch.into(),
             binding_os: os.into(),
+            provider_inputs_hash: None,
             interface: binding.pin.clone(),
         }),
     };

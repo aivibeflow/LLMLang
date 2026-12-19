@@ -1,0 +1,379 @@
+//! Resolve exact, portable byte-slice calls for the linked comparison.
+//! The immutable caller names the implementation and contract directly.
+use super::{
+    canonical, diagnostic, shared_byte_string, unparenthesized, validation, ArgumentRole, AuthoredExpression,
+    BodyType, DirectCall, Expr, Lower, OwnerBorrow, OwnerKind, Result, ScalarType,
+};
+use crate::{changes, native};
+use canonical::DirectCallSignature;
+use syn::{spanned::Spanned, Block, ExprCall, ExprIf, Stmt};
+
+impl Lower<'_> {
+    pub(super) fn borrowed_byte_choice(&mut self, choice: &ExprIf) -> Result<(AuthoredExpression, BodyType)> {
+        let unsupported = || diagnostic(choice.span(), "expression outside the callable-source fragment");
+        let Some((_, otherwise)) = &choice.else_branch else { return Err(unsupported()) };
+        let Expr::Block(otherwise) = unparenthesized(otherwise) else { return Err(unsupported()) };
+        if !choice.attrs.is_empty() || !otherwise.attrs.is_empty() || otherwise.label.is_some() {
+            return Err(unsupported());
+        }
+        let literal = |block: &Block| {
+            let [Stmt::Expr(value, None)] = block.stmts.as_slice() else { return Err(unsupported()) };
+            let Some(Expr::Lit(syn::ExprLit { attrs, lit: syn::Lit::ByteStr(bytes) })) =
+                super::full_shared_view(unparenthesized(value))
+            else { return Err(unsupported()) };
+            if !attrs.is_empty() || !bytes.suffix().is_empty() {
+                return Err(unsupported());
+            }
+            Ok(Box::new(AuthoredExpression::ByteString(bytes.value())))
+        };
+        let then_value = literal(&choice.then_branch)?;
+        let else_value = literal(&otherwise.block)?;
+        let Expr::Binary(test) = unparenthesized(&choice.cond) else { return Err(unsupported()) };
+        if !test.attrs.is_empty()
+            || !matches!(unparenthesized(&test.left), Expr::Path(_))
+            || !matches!(unparenthesized(&test.right), Expr::Lit(syn::ExprLit {
+                attrs, lit: syn::Lit::Int(number)
+            }) if attrs.is_empty() && matches!(number.suffix(), "" | "usize"))
+        {
+            return Err(unsupported());
+        }
+        let (condition, test_type) = self.expr(&choice.cond)?;
+        if test_type != BodyType::Scalar(ScalarType::Bool) {
+            return Err(diagnostic(choice.cond.span(), "a shared byte literal choice requires a boolean condition"));
+        }
+        let ty = canonical::parse_body_type_annotation("ByteSlice").map_err(validation)?;
+        Ok((AuthoredExpression::ValueIf {
+            ty: ty.clone(),
+            condition: Box::new(condition),
+            then_statements: Vec::new(),
+            then_value,
+            else_statements: Vec::new(),
+            else_value,
+        }, ty))
+    }
+
+    pub(super) fn borrowed_direct_call(
+        &mut self,
+        call: &ExprCall,
+        implementation: &str,
+        required: &str,
+        operands: &[&Expr],
+    ) -> Result<Option<(AuthoredExpression, BodyType)>> {
+        let row = self.package.tables["functions"]
+            .get(implementation)
+            .ok_or_else(|| validation("missing direct callee row"))?;
+        let declaration = self.package.function_signature(row).map_err(validation)?;
+        if self.package.is_unified_profile() {
+            return self.unified_signed_byte_call(call, implementation, required, operands, row, &declaration);
+        }
+        if declaration.callable_kind() != llmlang_spg::CallableKind::Synchronous
+            || declaration.typed.get("safety").is_some()
+            || declaration.typed.get("type_parameters").is_some()
+            || row["impl_hash"] != implementation
+            || row["provided_contract_hash"] != required
+            || changes::function_identity(&declaration.typed, &row["canonical_body"], required, ("", ""))?
+                != implementation
+        {
+            return Err(validation("inconsistent direct byte callee or contract"));
+        }
+        native::check_direct_target(row)?;
+        changes::check_exact_function_contract(self.package, required)?;
+        let inputs =
+            declaration.typed["parameters"].as_array().ok_or_else(|| validation("missing callee parameters"))?;
+        let kinds: Vec<_> = inputs.iter().map(|p| p["type"].as_str().unwrap_or_default()).collect();
+        let result = declaration.typed["result"].as_str().unwrap_or_default();
+        // This signature is supported only for the observed portable length-field pin.
+        let length_field = implementation == canonical::BOOTSTRAP_LENGTH_FIELD
+            && required == canonical::BOOTSTRAP_LENGTH_CONTRACT
+            && (kinds.as_slice(), result) == (&["ByteSlice", "Usize"][..], "Usize");
+        let framing_order = implementation == canonical::BOOTSTRAP_BYTE_ORDER
+            && required == canonical::BOOTSTRAP_LENGTH_CONTRACT
+            && (kinds.as_slice(), result) == (&["ByteSlice", "ByteSlice"][..], "I32");
+        let guard_operands = implementation == canonical::BOOTSTRAP_GUARD_OPERANDS
+            && required == canonical::BOOTSTRAP_LENGTH_CONTRACT
+            && (kinds.as_slice(), result) == (&["ByteSlice", "&mut [U8]"][..], "Bool");
+        let packed_span = implementation == canonical::BOOTSTRAP_FIELD_SPAN
+            && required == canonical::BOOTSTRAP_LENGTH_CONTRACT
+            && (kinds.as_slice(), result) == (&["ByteSlice", "U8"][..], "U64");
+        let verification_material = implementation == canonical::BOOTSTRAP_VERIFY_MATERIAL
+            && required == canonical::BOOTSTRAP_LENGTH_CONTRACT
+            && (kinds.as_slice(), result) == (&["ByteSlice", "ByteSlice"][..], "Bool");
+        // The framing type renderer relies on these two archived provider pins.
+        let wire_field = implementation == canonical::BOOTSTRAP_WIRE_FIELD
+            && required == canonical::BOOTSTRAP_LENGTH_CONTRACT
+            && (kinds.as_slice(), result) == (&["ByteSlice", "Usize"][..], "U64");
+        let hex_validator = implementation == "a4a69c6cb551d3c3675afeae00a15f7e6c730d00656da5b21c37ad2bcbbcbf2c"
+            && required == canonical::BOOTSTRAP_LENGTH_CONTRACT
+            && (kinds.as_slice(), result) == (&["ByteSlice"][..], "Bool");
+        let render_json = implementation == canonical::BOOTSTRAP_JSON_RENDERER
+            && required == canonical::BOOTSTRAP_LENGTH_CONTRACT
+            && (kinds.as_slice(), result) == (&["ByteSlice", "ByteSlice"][..], "ByteVec");
+        let render_decimal = implementation == canonical::BOOTSTRAP_DECIMAL_RENDERER
+            && required == canonical::BOOTSTRAP_LENGTH_CONTRACT
+            && (kinds.as_slice(), result) == (&["U64", "Bool", "ByteSlice"][..], "ByteVec");
+        let decode_varint = implementation == canonical::BOOTSTRAP_VARINT
+            && required == canonical::BOOTSTRAP_LENGTH_CONTRACT
+            && (kinds.as_slice(), result) == (&["ByteSlice"][..], "U64");
+        let quoted_length = implementation == canonical::BOOTSTRAP_QUOTED_LENGTH
+            && required == canonical::BOOTSTRAP_LENGTH_CONTRACT
+            && (kinds.as_slice(), result) == (&["ByteSlice"][..], "Usize");
+        let wire_span = implementation == canonical::BOOTSTRAP_WIRE_SPAN
+            && required == canonical::BOOTSTRAP_LENGTH_CONTRACT
+            && (kinds.as_slice(), result) == (&["ByteSlice", "Usize", "U8"][..], "U64");
+        let identifier = implementation == canonical::BOOTSTRAP_IDENTIFIER
+            && required == canonical::BOOTSTRAP_LENGTH_CONTRACT
+            && (kinds.as_slice(), result) == (&["ByteSlice", "Bool"][..], "Bool");
+        let scalar_frame = required == canonical::BOOTSTRAP_LENGTH_CONTRACT && matches!(
+            (implementation, kinds.as_slice(), result),
+            (canonical::BOOTSTRAP_SCALAR_FRAME_VALIDATOR, ["ByteSlice", "U8"], "Bool")
+                | (canonical::BOOTSTRAP_SCALAR_FRAME_RENDERER, ["ByteSlice", "Bool", "U8"], "ByteVec")
+        );
+        if !scalar_frame && !identifier && !wire_span && !render_decimal && !decode_varint && !quoted_length && !wire_field && !hex_validator && !length_field && !framing_order && !guard_operands && !packed_span && !matches!(
+            (kinds.as_slice(), result),
+            (["ByteSlice"], "ByteVec")
+                | (["ByteSlice", "ByteSlice"], "Bool" | "ByteVec")
+                | (["ByteSlice", "Usize", "ByteSlice"], "Usize")
+                | (["ByteSlice", "Usize"], "U8")
+        ) {
+            return Ok(None);
+        }
+        let parameters = kinds
+            .into_iter()
+            .map(canonical::parse_body_type_annotation)
+            .collect::<llmlang_spg::Result<Vec<_>>>()
+            .map_err(validation)?;
+        let result = canonical::parse_body_type_annotation(result).map_err(validation)?;
+        let signature = DirectCallSignature::borrowed(parameters, result.clone()).map_err(validation)?;
+        let DirectCallSignature::Borrowed { parameters, argument_roles, .. } = &signature else {
+            return Err(validation("missing borrowed signature"));
+        };
+        if operands.len() != parameters.len() {
+            return Err(diagnostic(call.span(), "direct call argument count mismatch"));
+        }
+        let mut arguments = Vec::new();
+        for (position, ((operand, expected), role)) in operands.iter().zip(parameters).zip(argument_roles).enumerate() {
+            let operand = unparenthesized(operand);
+            if *role == ArgumentRole::Exclusive {
+                let Some(Expr::Path(path)) = super::complete_slice_view(operand, true) else {
+                    return Err(diagnostic(operand.span(), "expected a complete exclusive view of the guard array"));
+                };
+                let name = self.binding_path(path)?;
+                if !self.slot(&name).is_some_and(|slot| slot.mutable
+                    && matches!(&slot.ty, BodyType::Array { element, length: 4 }
+                        if **element == BodyType::Scalar(ScalarType::U8)))
+                {
+                    return Err(diagnostic(operand.span(), "expected a mutable four-byte guard array"));
+                }
+                arguments.push(AuthoredExpression::Name(name));
+                continue;
+            }
+            if framing_order && position == 0 {
+                let shared_range = match operand {
+                    Expr::Reference(view) if self.bootstrap_comparison && view.attrs.is_empty()
+                        && view.mutability.is_none() => match unparenthesized(&view.expr) {
+                            Expr::Index(index) if matches!(unparenthesized(&index.index),
+                                Expr::Range(range) if range.start.is_some() && range.end.is_some()) => Some(index),
+                            _ => None,
+                        },
+                    _ => None,
+                };
+                let (window, actual) = if let Some(index) = shared_range {
+                    self.range_view(index, false)?
+                } else {
+                    self.expr(operand)?
+                };
+                // The canonical direct-call checker binds an exclusive base
+                // to the archived comparator's exact 32-byte shared loan.
+                let temporary_shared = shared_range.is_some()
+                    && matches!(&actual, BodyType::Sequence { element, role: canonical::BorrowRole::Exclusive }
+                        if **element == BodyType::Scalar(ScalarType::U8));
+                if !(actual == *expected || temporary_shared)
+                    || !matches!(&window, AuthoredExpression::RangeSlice { end: Some(_), .. }) {
+                    return Err(diagnostic(operand.span(), "byte order requires a bounded shared signature window"));
+                }
+                arguments.push(window);
+                continue;
+            }
+            let bounded_json_window = render_json && matches!(operand, Expr::Reference(view)
+                if matches!(unparenthesized(&view.expr), Expr::Index(index)
+                    if matches!(unparenthesized(&index.index), Expr::Range(range)
+                        if range.start.is_some() && range.end.is_some())));
+            if (bounded_json_window || decode_varint || quoted_length) && position == 0 {
+                let (window, actual) = self.expr(operand)?;
+                if actual != *expected || !matches!(&window, AuthoredExpression::RangeSlice { end, .. }
+                    if end.is_some() == render_json)
+                {
+                    return Err(diagnostic(operand.span(), "expected the archived framing input window"));
+                }
+                arguments.push(window);
+                continue;
+            }
+            if wire_span && position == 2 {
+                let (tag, actual) = self.expr(operand)?;
+                if actual != *expected || !matches!(tag, AuthoredExpression::Integer { ty: ScalarType::U8, .. }) {
+                    return Err(diagnostic(operand.span(), "expected a literal U8 wire tag"));
+                }
+                arguments.push(tag);
+                continue;
+            }
+            if (render_decimal || identifier) && position == 1 {
+                let (signed, actual) = self.expr(operand)?;
+                if actual != *expected || !matches!(signed, AuthoredExpression::Bool(_)) {
+                    return Err(diagnostic(operand.span(), "expected a literal framing flag"));
+                }
+                arguments.push(signed);
+                continue;
+            }
+            if scalar_frame && *role == ArgumentRole::Value {
+                let (value, actual) = self.expr(operand)?;
+                if actual != *expected {
+                    return Err(diagnostic(operand.span(), "wrong scalar frame argument type"));
+                }
+                arguments.push(value);
+                continue;
+            }
+            if verification_material && position == 0
+                && matches!(operand, Expr::Reference(view)
+                    if view.attrs.is_empty() && view.mutability.is_none()
+                    && matches!(unparenthesized(&view.expr), Expr::Index(index)
+                        if matches!(unparenthesized(&index.index), Expr::Range(range) if range.end.is_some())))
+            {
+                let (window, actual) = self.expr(operand)?;
+                if actual != *expected {
+                    return Err(diagnostic(operand.span(), "verification requires a bounded shared key"));
+                }
+                arguments.push(window);
+                continue;
+            }
+            if *role == ArgumentRole::Shared {
+                if let Some(bytes) = shared_byte_string(operand) {
+                    arguments.push(AuthoredExpression::ByteString(bytes));
+                    continue;
+                }
+            }
+            let (input, full_view) = match super::full_shared_view(operand) {
+                Some(base) if *role == ArgumentRole::Shared => (base, true),
+                _ => (operand, false),
+            };
+            if let Expr::Lit(syn::ExprLit { attrs, lit: syn::Lit::Int(n) }) = input {
+                if *role == ArgumentRole::Value && attrs.is_empty() && matches!(n.suffix(), "" | "usize") {
+                    arguments.push(AuthoredExpression::Integer {
+                        ty: ScalarType::Usize,
+                        value: n.base10_digits().into(),
+                    });
+                    continue;
+                }
+            }
+            if let Expr::Array(array) = input {
+                if full_view && array.attrs.is_empty() && array.elems.len() == 1 {
+                    if let Expr::Path(path) = unparenthesized(&array.elems[0]) {
+                        let name = self.binding_path(path)?;
+                        if self.slot(&name).is_some_and(|slot| slot.ty == BodyType::Scalar(ScalarType::U8)) {
+                            arguments.push(AuthoredExpression::ArrayLiteral {
+                                elements: vec![AuthoredExpression::Name(name)],
+                            });
+                            continue;
+                        }
+                    }
+                }
+            }
+            let Expr::Path(path) = input else {
+                return Err(diagnostic(operand.span(), "expected a complete byte view or Usize input"));
+            };
+            let name = self.binding_path(path)?;
+            let slot = self.slot(&name).ok_or_else(|| diagnostic(path.span(), "unbound direct input"))?;
+            // Rust does not implicitly turn a vector value into a slice.
+            // The canonical checker also checks the original owner binding.
+            let compatible = if full_view {
+                matches!(&slot.ty, BodyType::Owner {
+                    kind: OwnerKind::Vector, borrow: OwnerBorrow::Owned, element
+                } if **element == BodyType::Scalar(ScalarType::U8))
+                    || &slot.ty == expected
+            } else {
+                &slot.ty == expected
+            };
+            if !compatible {
+                return Err(diagnostic(operand.span(), "invalid direct byte input or borrow"));
+            }
+            arguments.push(AuthoredExpression::Name(name));
+        }
+        let reference = DirectCall { impl_hash: implementation.into(), required_contract_hash: required.into() };
+        Ok(Some((AuthoredExpression::DirectCall { reference, signature, arguments }, result)))
+    }
+    fn unified_signed_byte_call(
+        &mut self, call: &ExprCall, implementation: &str, required: &str, operands: &[&Expr],
+        row: &serde_json::Value, declaration: &llmlang_spg::FunctionSignature,
+    ) -> Result<Option<(AuthoredExpression, BodyType)>> {
+        use crate::unified_source;
+        let kinds = &declaration.typed["parameters"];
+        llmlang_spg::semantic_identity::SemanticFunction::from_row(implementation, row)
+            .map_err(validation)?;
+        native::check_direct_target(row)?;
+        changes::check_exact_function_contract(self.package, required)?;
+        if row["provided_contract_hash"] != required || declaration.callable_kind() != llmlang_spg::CallableKind::Synchronous
+            || declaration.typed.get("safety").is_some() || declaration.typed.get("type_parameters").is_some()
+        {
+            return Err(validation("inconsistent exact unified callee or contract"));
+        }
+        if !kinds.as_array().is_some_and(|parameters| {
+            parameters.iter().any(|parameter| parameter["type"] == "ByteSlice")
+        }) {
+            return Ok(None);
+        }
+        if required != canonical::BOOTSTRAP_LENGTH_CONTRACT
+            || !matches!(kinds.as_array().map(Vec::as_slice),
+                Some([input, offset]) if input["type"] == "ByteSlice" && offset["type"] == "I32")
+            || declaration.typed["result"] != "I32"
+        {
+            return Err(validation("unsupported exact unified borrowed byte callee"));
+        }
+        let exact_body = match implementation {
+            canonical::ACTIVE_BOOTSTRAP_SIGNED_READ =>
+                unified_source::decode_row(self.package, row)?.body == llmlang_spg::named_function_text::signed_read_body(),
+            canonical::ACTIVE_BOOTSTRAP_FRAME_LAYOUT =>
+                crate::frame_layout::checked_row(self.package, row)?.is_some(),
+            _ => false,
+        };
+        if !exact_body {
+            return Err(validation("unsupported exact unified borrowed byte callee"));
+        }
+        let [input, offset] = operands else {
+            return Err(diagnostic(call.span(), "signed byte call requires two arguments"));
+        };
+        let Expr::Path(path) = unparenthesized(input) else {
+            return Err(diagnostic(input.span(), "signed byte call requires a shared byte binding"));
+        };
+        let name = self.binding_path(path)?;
+        let shared = canonical::parse_body_type_annotation("ByteSlice").map_err(validation)?;
+        let signed = BodyType::Scalar(ScalarType::I32);
+        let (offset, offset_type) = match unparenthesized(offset) {
+            Expr::Cast(cast) if cast.attrs.is_empty()
+                && implementation == canonical::ACTIVE_BOOTSTRAP_FRAME_LAYOUT
+                && matches!(cast.ty.as_ref(), syn::Type::Path(path)
+                    if path.qself.is_none() && path.path.is_ident("I32")) =>
+            {
+                let (operand, ty) = self.expr(&cast.expr)?;
+                if ty != BodyType::Scalar(ScalarType::Usize) {
+                    return Err(diagnostic(cast.span(), "frame count narrowing requires USize"));
+                }
+                (AuthoredExpression::IntegerConversion {
+                    source: ScalarType::Usize,
+                    target: ScalarType::I32,
+                    mode: canonical::ConversionMode::Proof,
+                    operand: Box::new(operand),
+                }, signed.clone())
+            }
+            _ => self.expr(offset)?,
+        };
+        if !self.slot(&name).is_some_and(|slot| slot.ty == shared) || offset_type != signed {
+            return Err(diagnostic(call.span(), "signed byte call requires a shared byte binding and an I32 argument"));
+        }
+        let signature = DirectCallSignature::borrowed(vec![shared, signed.clone()], signed.clone())
+            .map_err(validation)?;
+        let reference = DirectCall { impl_hash: implementation.into(), required_contract_hash: required.into() };
+        Ok(Some((AuthoredExpression::DirectCall {
+            reference, signature, arguments: vec![AuthoredExpression::Name(name), offset],
+        }, signed)))
+    }
+
+}

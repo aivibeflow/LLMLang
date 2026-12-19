@@ -25,6 +25,30 @@ static TOOL_FAILURE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"(?i)prover (?:error|warning)|fatal error|internal error").unwrap()
 });
 
+/// Run the single contract-only VC without reusing body proofs. Require
+/// an unambiguous successful result, including the procedure count.
+pub(super) fn dependency_refinement(source: &str) -> super::Result<()> {
+    let result = boogie_process::run(&json!({"action":"prove", "source":source, "procedures":[]}));
+    let output = format!("{}\n{}", result["stdout"].as_str().unwrap_or_default(),
+        result["stderr"].as_str().unwrap_or_default());
+    let mut summaries = SUMMARY.captures_iter(&output);
+    if result["status"] == "complete" && result["returncode"] == 0
+        && !TOOL_FAILURE.is_match(&output) && !INDETERMINATE.is_match(&output)
+        && summaries.next().is_some_and(|summary| &summary[1] == "1" && &summary[2] == "0")
+        && summaries.next().is_none()
+    {
+        return Ok(());
+    }
+    let reason = if output.contains(boogie_lower::PROVIDER_REQUIREMENT) {
+        "candidate public precondition may be stronger than required"
+    } else if output.contains(boogie_lower::PROVIDER_GUARANTEE) {
+        "candidate public guarantees may be weaker than required"
+    } else {
+        "missing or inconclusive dependency refinement proof"
+    };
+    Err(super::ServerError::new("VerificationFailed", reason))
+}
+
 fn proof_cache(request: &Value, toolchain: &Value) -> Option<ProofReceipts> {
     let settings = &request["proof_cache"];
     let directory = PathBuf::from(settings["directory"].as_str()?);
@@ -330,19 +354,27 @@ pub(super) fn verify(
     let mut reused = BTreeSet::new();
     let mut reused_verified = 0;
     let mut reused_probes = 0;
-    if let Some(cache) = &cache {
+    let public_calls = request["package"]["tables"]["package_declarations"].is_object();
+    if cache.is_some() || public_calls {
+        let manifest = &request["package"]["manifest"];
         for check in &mut checks {
             let name = check["function"]
                 .as_str()
                 .expect("typed function check")
                 .to_owned();
-            let manifest = &request["package"]["manifest"];
             let query = json!([
                 "llmlang-boogie-query/v2",
                 manifest["language_version"],
                 manifest["language_component_registry_digest"],
                 prepared["proof_inputs"][&name],
             ]);
+            // Only a caller relying entirely on public declarations can
+            // omit concrete selections from its stored proof context.
+            // Keep direct pins and platform-specific assumptions exact.
+            if public_calls && prepared["contract_only"][&name] == true {
+                check["modular_query_hash"] = json!(super::hash(&query)?);
+            }
+            let Some(cache) = &cache else { continue };
             if let Some(key) = cache.key(&query) {
                 if let Some((verified, probes)) = cache.reuse(&key, |proof| {
                     let restored = restore(check, &proof, &mut reused);

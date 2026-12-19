@@ -1,6 +1,7 @@
 //! Derive unchecked call compatibility obligations from resolved calls.
 
 use super::{hash, scalar_source, validation, Package, Result};
+use llmlang_spg::Manifest;
 use serde::Serialize;
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
@@ -19,21 +20,87 @@ pub(super) struct ResolvedBinding {
     pub binding_arch: String,
     pub binding_os: String,
     pub interface: super::native::InterfacePin,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub provider_inputs_hash: Option<String>,
+}
+
+/// Pin the exact publication inputs of a provider used by dependent call evidence.
+pub(super) fn dependent_provider_inputs(version: &str, imports: &Value) -> Result<String> {
+    llmlang_spg::check_hash(version).map_err(validation)?;
+    if !imports.is_object() {
+        return Err(validation("missing dependent provider import pins"));
+    }
+    hash(&("llmlang-dependent-provider-inputs/v1", version, imports))
 }
 
 pub(super) type CallsByCaller = BTreeMap<String, BTreeSet<ResolvedCall>>;
 
-pub(super) fn from_ir(package: &Package) -> Result<CallsByCaller> {
+/// Exact retained package requirements per caller, projected from lowered
+/// scalar bodies. The ADR-073 dependency upgrade gate checks the selected
+/// providers separately, retaining the original interface pins.
+pub(super) type PackageCallsByCaller = BTreeMap<String, BTreeSet<llmlang_spg::canonical_ast::PackageCall>>;
+
+/// Derive direct pins and retained package references from one candidate.
+/// Use its own view so provider rows never contribute caller requirements.
+/// Unified references are in the stored AST. Historical qualified source
+/// calls continue through native resolution in the owning snapshot.
+pub(super) fn from_ir(package: &Package) -> Result<(CallsByCaller, PackageCallsByCaller)> {
     let mut result = BTreeMap::new();
+    let mut packages: PackageCallsByCaller = BTreeMap::new();
     for (caller, row) in &package.tables["functions"] {
         let mut calls = BTreeSet::new();
-        let body = scalar_source::body(package, row)?;
+        // An adapter has package references but no scalar IR. Inspect the
+        // validated transfer without making it executable by the scalar path.
+        let node = &row["canonical_body"]["body"];
+        if super::unified_source::is_unified_row(package, row) && node["kind"] == "syscall_adapter" {
+            packages.insert(caller.clone(), super::unified_source::adapter_calls(node)?
+                .into_iter().map(|(_, call)| call).collect());
+            continue;
+        }
+        // Unified-profile rows carry the canonical AST envelope: their pins
+        // derive from the same AST→scalar-IR converter the compiler
+        // consumes, never from source text (plan item 037).
+        let body = if super::unified_source::is_unified_row(package, row) {
+            std::borrow::Cow::Owned(super::unified_source::reference_ir(package, row)?)
+        } else {
+            scalar_source::obligation_body(package, row)?
+        };
         collect_pins(&body, &mut calls);
+        collect_package_calls(&body, packages.entry(caller.clone()).or_default())?;
         if !calls.is_empty() {
             result.insert(caller.clone(), calls);
         }
     }
-    Ok(result)
+    packages.retain(|_, references| !references.is_empty());
+    Ok((result, packages))
+}
+
+pub(super) fn collect_package_calls(
+    value: &Value,
+    calls: &mut BTreeSet<llmlang_spg::canonical_ast::PackageCall>,
+) -> Result<()> {
+    match value {
+        Value::Object(fields) => {
+            if let Some(reference) = fields.get("package_call") {
+                let parsed: llmlang_spg::canonical_ast::PackageCall =
+                    serde_json::from_value(reference.clone()).map_err(|error| {
+                        validation(format!("invalid package call reference: {error}"))
+                    })?;
+                parsed.validate().map_err(|error| validation(error.to_string()))?;
+                calls.insert(parsed);
+            }
+            for child in fields.values() {
+                collect_package_calls(child, calls)?;
+            }
+        }
+        Value::Array(items) => {
+            for item in items {
+                collect_package_calls(item, calls)?;
+            }
+        }
+        _ => {}
+    }
+    Ok(())
 }
 
 pub(super) fn collect_pins(value: &Value, calls: &mut BTreeSet<ResolvedCall>) {
@@ -84,31 +151,43 @@ pub(super) fn rows(package: &Package, calls: &CallsByCaller) -> Result<BTreeMap<
             {
                 return Err(validation("unresolved call contract"));
             }
-            let mut context = json!({
-                "language_version": package.manifest.language_version,
-                "language_component_registry_digest": package.manifest.language_component_registry_digest,
-                "caller_provided_contract_hash": caller_provided,
-                "callee_provided_contract_hash": provided,
-            });
-            if let Some(binding) = &call.binding {
-                context["binding"] = json!(binding);
-            } else {
-                context["dependencies"] = json!(package.manifest.dependencies);
-            }
-            let context_hash = hash(&("llmlang-verification-context/v1", context))?;
-            let mut row = json!({
-                "kind": "call_compatibility",
-                "caller_impl_hash": caller,
-                "callee_impl_hash": callee,
-                "caller_required_contract_hash": required,
-                "verification_context_hash": context_hash,
-            });
-            let id = hash(&("llmlang-verification-obligation/v1", &row))?;
-            row["obligation_hash"] = json!(id);
+            let (id, row) = compatibility_row(&package.manifest, caller, caller_provided, provided, call)?;
             rows.insert(id, row);
         }
     }
     Ok(rows)
+}
+
+/// Derive an obligation identity from an already checked caller and call edge.
+pub(super) fn compatibility_row(
+    manifest: &Manifest,
+    caller: &str,
+    caller_provided: &str,
+    callee_provided: &str,
+    call: &ResolvedCall,
+) -> Result<(String, Value)> {
+    let mut context = json!({
+        "language_version": manifest.language_version,
+        "language_component_registry_digest": manifest.language_component_registry_digest,
+        "caller_provided_contract_hash": caller_provided,
+        "callee_provided_contract_hash": callee_provided,
+    });
+    if let Some(binding) = &call.binding {
+        context["binding"] = json!(binding);
+    } else {
+        context["dependencies"] = json!(manifest.dependencies);
+    }
+    let context_hash = hash(&("llmlang-verification-context/v1", context))?;
+    let mut row = json!({
+        "kind": "call_compatibility",
+        "caller_impl_hash": caller,
+        "callee_impl_hash": call.callee_impl_hash,
+        "caller_required_contract_hash": call.required_contract_hash,
+        "verification_context_hash": context_hash,
+    });
+    let id = hash(&("llmlang-verification-obligation/v1", &row))?;
+    row["obligation_hash"] = json!(id);
+    Ok((id, row))
 }
 
 pub(super) fn replace(package: &mut Package, expected: BTreeMap<String, Value>) {

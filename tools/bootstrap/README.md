@@ -152,6 +152,59 @@ same-run captures, raw process parity, and complete Rust bytes. No
 historical comparison directory is needed. Native parity is recorded as
 unmeasured for this cold command.
 
+## Qualify the unified-profile publication and Stage 0 path
+
+The suite above pins the historical revisions v14 through v24, and those
+pins stay untouched. The [unified-profile gate](unified_profile_gate.py)
+is the separate gate for the unified SPG profile (ADR-073/074/075): it
+qualifies the new-profile toolchain path beside the pinned chain without
+revising it. The gate publishes one `syscalls.unified-probe` candidate
+through the shipped-package publisher's unified branch
+(`syscalls_package.py --unified-probe` and the shared
+[`unified_publishing.py`](../../draft/build/server/unified_publishing.py)
+helper), imports the committed publication into a fresh server with its
+content-addressed identity and no version label, and runs Stage 0 on the
+committed unified package twice. The two emissions must be byte-identical,
+and the compiled emission must pass an oracle over the admitted
+checked-scalar body. Two fail-closed controls complete the receipt:
+unified authoring refuses a total-form body before publication, and
+Stage 0 refuses a unified library whose `native_package` IMPORTS slot is
+only reachable through an executable bundle.
+
+Use the [conformance server](../../draft/docs/server.md#author-a-unified-profile-package)
+for publication and fresh import. Supply the ordinary binary separately
+to check that both `create_package` and `import_package` return
+`UnsupportedProfile` for the candidate pending AG-3. The ordinary Stage 0
+binary reads the dependency-free library probe. The gate starts one
+daemon per private state directory and stops them when it ends.
+
+Run from the repository root with Python 3.11+, Rust 1.85.1 and the
+[verifier toolchain](../../draft/docs/toolchain-environment.md). Choose
+a temporary directory outside the checkout. As in the
+[CI build](../../.github/workflows/llmlang-server-build.yml), save the
+conformance binary before rebuilding with the default features.
+
+```sh
+work=$(mktemp -d)
+manifest=draft/build/server/Cargo.toml
+cargo +1.85.1 build --locked --manifest-path "$manifest" --target-dir "$work/build" \
+  --bin llmlang-server --features unified-conformance
+cp "$work/build/debug/llmlang-server" "$work/llmlang-server-conformance"
+cargo +1.85.1 build --locked --manifest-path "$manifest" --target-dir "$work/build" \
+  --bin llmlang-server --bin llmlang-stage0
+PYTHONPATH=tools RUSTUP_TOOLCHAIN=1.85.1 python3 -B tools/bootstrap/unified_profile_gate.py \
+  --checkout "$PWD" --output "$work/result" \
+  --server "$work/llmlang-server-conformance" \
+  --production-server "$work/build/debug/llmlang-server" \
+  --stage0 "$work/build/debug/llmlang-stage0"
+```
+
+Inspect `$work/result/unified-profile-gate.json` for the package name,
+VersionHash, emitted Rust digest, commands and four refusal controls.
+The receipt includes temporary paths, so compare identifiers and digests
+across runs. This one library check does not qualify the shipped packages,
+a clean compiler bootstrap or a release migration.
+
 ## Check the historical seed-built LS1 kernel
 
 Use the [archived hosted LS1 kernel checkout](https://github.com/aivibeflow/LLMLang/tree/d8f9469c1db0ce75eeadaacbd3d6de25c9e7df41)

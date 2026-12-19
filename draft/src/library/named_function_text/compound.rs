@@ -1,0 +1,219 @@
+//! Shared named-syntax printer for the admitted compound body shapes.
+//! The shape-specific projections and graph checks still establish semantics.
+use crate::{invalid, Result};
+use syn::{BinOp, Block, Expr, Lit, Pat, Path, Stmt, Type};
+
+pub(super) fn parse(source: &str) -> Result<Block> {
+    syn::parse_str(source).map_err(|error| invalid(error.to_string()))
+}
+
+pub(super) fn render(body: &Block) -> Result<String> {
+    block(body, 0)
+}
+
+pub(super) fn check_canonical(body: &Block, text: &str) -> Result<()> {
+    if render(body)? != text {
+        return Err(invalid("noncanonical named compound body text"));
+    }
+    Ok(())
+}
+
+fn block(body: &Block, depth: usize) -> Result<String> {
+    let indent = "    ".repeat(depth);
+    let inner = format!("{indent}    ");
+    let mut text = String::from("{\n");
+    for statement in &body.stmts {
+        text.push_str(&inner);
+        text.push_str(&render_statement(statement, depth + 1)?);
+        text.push('\n');
+    }
+    text.push_str(&indent);
+    text.push('}');
+    Ok(text)
+}
+
+fn name(path: &Path) -> Result<String> {
+    if path.leading_colon.is_some() || path.segments.iter().any(|part| !part.arguments.is_empty()) {
+        return Err(invalid("expected a plain compound body path"));
+    }
+    Ok(path.segments.iter().map(|part| part.ident.to_string()).collect::<Vec<_>>().join("::"))
+}
+
+fn render_statement(statement: &Stmt, depth: usize) -> Result<String> {
+    match statement {
+        Stmt::Local(local) if local.attrs.is_empty() => {
+            let (pat, annotation) = match &local.pat {
+                Pat::Type(typed) if typed.attrs.is_empty() => {
+                    let Type::Path(ty) = typed.ty.as_ref() else { return Err(invalid("expected a named compound type")); };
+                    if ty.qself.is_some() {
+                        return Err(invalid("expected a named compound type"));
+                    }
+                    let type_name = match ty.path.segments.first() {
+                        Some(segment) if ty.path.leading_colon.is_none() && ty.path.segments.len() == 1
+                            && segment.ident == "Allocation" && matches!(&segment.arguments,
+                                syn::PathArguments::AngleBracketed(arguments) if arguments.colon2_token.is_none()
+                                    && arguments.args.len() == 1
+                                    && matches!(arguments.args.first(), Some(syn::GenericArgument::Type(Type::Path(item)))
+                                        if item.qself.is_none() && item.path.is_ident("U8"))) =>
+                            "Allocation<U8>".into(),
+                        _ if super::vector_concat::historical_vector_type(&ty.path) => "Vec<u8>".into(),
+                        _ if super::utf8_transfer::result_annotation(&typed.ty) => "Result<Text, Allocation<U8>>".into(),
+                        _ => name(&ty.path)?,
+                    };
+                    (typed.pat.as_ref(), format!(": {type_name}"))
+                }
+                pat => (pat, String::new()),
+            };
+            let Pat::Ident(binding) = pat else { return Err(invalid("expected a named compound binding")); };
+            if !binding.attrs.is_empty() || binding.by_ref.is_some() || binding.subpat.is_some() {
+                return Err(invalid("expected a plain compound binding"));
+            }
+            let init = local.init.as_ref().filter(|init| init.diverge.is_none())
+                .ok_or_else(|| invalid("missing compound initializer"))?;
+            let mode = if binding.mutability.is_some() { "mut " } else { "" };
+            Ok(format!("let {mode}{}{annotation} = {};", binding.ident, expr(&init.expr)?))
+        }
+        Stmt::Expr(Expr::While(loop_), None) if loop_.attrs.is_empty() && loop_.label.is_none() =>
+            Ok(format!("while {} {}", expr(&loop_.cond)?, block(&loop_.body, depth)?)),
+        Stmt::Expr(Expr::ForLoop(loop_), None) if loop_.attrs.is_empty() && loop_.label.is_none() =>
+            Ok(format!("for {} in {} {}", pattern(&loop_.pat)?, expr(&loop_.expr)?, block(&loop_.body, depth)?)),
+        Stmt::Expr(Expr::If(branch), None) if branch.attrs.is_empty() => {
+            let arm = match branch.then_branch.stmts.as_slice() {
+                [statement @ Stmt::Expr(Expr::Return(_), Some(_))] if branch.else_branch.is_none() =>
+                    format!("{{ {} }}", render_statement(statement, depth)?),
+                _ => block(&branch.then_branch, depth)?,
+            };
+            let tail = match branch.else_branch.as_ref().map(|(_, expr)| expr.as_ref()) {
+                None => String::new(),
+                Some(Expr::Block(other)) if other.attrs.is_empty() && other.label.is_none() =>
+                    format!(" else {}", block(&other.block, depth)?),
+                _ => return Err(invalid("expected a named compound else block")),
+            };
+            Ok(format!("if {} {arm}{tail}", expr(&branch.cond)?))
+        }
+        Stmt::Expr(Expr::Return(output), Some(_)) if output.attrs.is_empty() => {
+            let output = output.expr.as_ref().ok_or_else(|| invalid("missing compound result"))?;
+            Ok(format!("return {};", expr(output)?))
+        }
+        Stmt::Expr(Expr::Assign(update), Some(_)) if update.attrs.is_empty() =>
+            Ok(format!("{} = {};", expr(&update.left)?, expr(&update.right)?)),
+        Stmt::Expr(Expr::Binary(update), Some(_))
+            if update.attrs.is_empty() && matches!(update.op, BinOp::AddAssign(_)) =>
+            Ok(format!("{} += {};", expr(&update.left)?, expr(&update.right)?)),
+        Stmt::Expr(Expr::Call(call), Some(_)) => Ok(format!("{};", expr(&Expr::Call(call.clone()))?)),
+        Stmt::Expr(value, None) => expr(value),
+        _ => Err(invalid("unsupported named compound statement")),
+    }
+}
+
+fn expr(expr_: &Expr) -> Result<String> {
+    match expr_ {
+        Expr::Path(value) if value.attrs.is_empty() && value.qself.is_none() => name(&value.path),
+        Expr::Lit(syn::ExprLit { attrs, lit: Lit::Int(value) }) if attrs.is_empty() => Ok(value.to_string()),
+        Expr::Lit(syn::ExprLit { attrs, lit: Lit::Bool(value) }) if attrs.is_empty() => Ok(value.value.to_string()),
+        Expr::Lit(syn::ExprLit { attrs, lit: Lit::Byte(value) })
+            if attrs.is_empty() && value.suffix().is_empty() =>
+            Ok(proc_macro2::Literal::byte_character(value.value()).to_string()),
+        Expr::Lit(syn::ExprLit { attrs, lit: Lit::ByteStr(value) })
+            if attrs.is_empty() && value.suffix().is_empty() =>
+            Ok(proc_macro2::Literal::byte_string(&value.value()).to_string()),
+        Expr::Let(value) if value.attrs.is_empty() =>
+            Ok(format!("let {} = {}", pattern(&value.pat)?, expr(&value.expr)?)),
+        Expr::Try(value) if value.attrs.is_empty() =>
+            Ok(format!("{}?", expr(&value.expr)?)),
+        Expr::Match(branch) if branch.attrs.is_empty() => {
+            let arms = branch.arms.iter().map(|arm| {
+                if !arm.attrs.is_empty() || arm.guard.is_some() {
+                    return Err(invalid("unsupported named compound match arm"));
+                }
+                Ok(format!("{} => {}", pattern(&arm.pat)?, expr(&arm.body)?))
+            }).collect::<Result<Vec<_>>>()?;
+            Ok(format!("match {} {{ {} }}", expr(&branch.expr)?, arms.join(", ")))
+        }
+        Expr::Call(value) if value.attrs.is_empty() => {
+            let operands = value.args.iter().map(expr).collect::<Result<Vec<_>>>()?;
+            Ok(format!("{}({})", expr(&value.func)?, operands.join(", ")))
+        }
+        Expr::Field(value) if value.attrs.is_empty() => {
+            let syn::Member::Named(member) = &value.member else {
+                return Err(invalid("expected a named compound field"));
+            };
+            Ok(format!("{}.{member}", expr(&value.base)?))
+        }
+        Expr::Struct(value) if value.attrs.is_empty() && value.qself.is_none() && value.rest.is_none() => {
+            let fields = value.fields.iter().map(|field| {
+                let syn::Member::Named(member) = &field.member else {
+                    return Err(invalid("expected a named record initializer"));
+                };
+                if !field.attrs.is_empty() || field.colon_token.is_none() {
+                    return Err(invalid("expected an explicit record initializer"));
+                }
+                Ok(format!("{member}: {}", expr(&field.expr)?))
+            }).collect::<Result<Vec<_>>>()?;
+            Ok(format!("{} {{ {} }}", name(&value.path)?, fields.join(", ")))
+        }
+        Expr::Cast(value) if value.attrs.is_empty() => {
+            let Type::Path(ty) = value.ty.as_ref() else {
+                return Err(invalid("expected a named cast type"));
+            };
+            if ty.qself.is_some() {
+                return Err(invalid("expected a named cast type"));
+            }
+            Ok(format!("{} as {}", expr(&value.expr)?, name(&ty.path)?))
+        }
+        Expr::Repeat(value) if value.attrs.is_empty() =>
+            Ok(format!("[{}; {}]", expr(&value.expr)?, expr(&value.len)?)),
+        Expr::Array(value) if value.attrs.is_empty() => {
+            let elements = value.elems.iter().map(expr).collect::<Result<Vec<_>>>()?;
+            Ok(format!("[{}]", elements.join(", ")))
+        }
+        Expr::Reference(value) if value.attrs.is_empty() => {
+            let mode = if value.mutability.is_some() { "mut " } else { "" };
+            Ok(format!("&{mode}{}", expr(&value.expr)?))
+        }
+        Expr::Unary(value) if value.attrs.is_empty() && matches!(value.op, syn::UnOp::Not(_)) =>
+            Ok(format!("!{}", expr(&value.expr)?)),
+        Expr::Unary(value) if value.attrs.is_empty() && matches!(value.op, syn::UnOp::Deref(_)) =>
+            Ok(format!("*{}", expr(&value.expr)?)),
+        Expr::Paren(value) if value.attrs.is_empty() => Ok(format!("({})", expr(&value.expr)?)),
+        Expr::Range(value) if value.attrs.is_empty() && matches!(value.limits, syn::RangeLimits::HalfOpen(_)) => {
+            let start = value.start.as_deref().map(expr).transpose()?.unwrap_or_default();
+            let end = value.end.as_deref().map(expr).transpose()?.unwrap_or_default();
+            Ok(format!("{start}..{end}"))
+        }
+        Expr::Index(value) if value.attrs.is_empty() =>
+            Ok(format!("{}[{}]", expr(&value.expr)?, expr(&value.index)?)),
+        Expr::Binary(value) if value.attrs.is_empty() => {
+            let operator = match value.op {
+                BinOp::Add(_) => "+",
+                BinOp::Sub(_) => "-",
+                BinOp::Mul(_) => "*",
+                BinOp::Div(_) => "/",
+                BinOp::And(_) => "&&",
+                BinOp::Or(_) => "||",
+                BinOp::Lt(_) => "<",
+                BinOp::Gt(_) => ">",
+                BinOp::Ge(_) => ">=",
+                BinOp::Eq(_) => "==",
+                BinOp::Ne(_) => "!=",
+                BinOp::Le(_) => "<=",
+                _ => return Err(invalid("unsupported named compound operator")),
+            };
+            Ok(format!("{} {operator} {}", expr(&value.left)?, expr(&value.right)?))
+        }
+        _ => Err(invalid("unsupported named compound expression")),
+    }
+}
+
+fn pattern(value: &Pat) -> Result<String> {
+    match value {
+        Pat::Ident(binding) if binding.attrs.is_empty() && binding.by_ref.is_none()
+            && binding.mutability.is_none() && binding.subpat.is_none() => Ok(binding.ident.to_string()),
+        Pat::Wild(wildcard) if wildcard.attrs.is_empty() => Ok("_".into()),
+        Pat::TupleStruct(tuple) if tuple.attrs.is_empty() && tuple.qself.is_none() => {
+            let items = tuple.elems.iter().map(pattern).collect::<Result<Vec<_>>>()?;
+            Ok(format!("{}({})", name(&tuple.path)?, items.join(", ")))
+        }
+        _ => Err(invalid("unsupported named compound pattern")),
+    }
+}

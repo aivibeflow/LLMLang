@@ -1,68 +1,129 @@
 # Implementation tasks for structures and class-like behavior
 
-Implement the accepted synchronous profile and discovery query in [ADR-054](draft/adr/054-structure-operations-and-object-behavior.md) in the current LLMLang package, server, compiler, and verification pipeline. The first deliverable is a real structure and verified operation authored through MCP. The final deliverable adds inherited subobjects and read-only parameter-type function discovery. Dynamic dispatch is outside this plan. Structure declarations, function implementations, and contracts keep separate identities.
+Implement the accepted synchronous profile and discovery query in [ADR-054](draft/adr/054-structure-operations-and-object-behavior.md) in the current LLMLang package, server, compiler, and verification pipeline. The first deliverable is a real structure and verified operation authored through MCP. The release gate covers ordinary functions, read-only parameter-type discovery, ordered parent subobjects and the managed example. Dynamic dispatch is outside this plan. Structure declarations, function implementations, and contracts keep separate identities.
 
-ADR-054 is accepted for the synchronous profile and parameter-type discovery. Coroutine-dependent behavior remains proposed. This plan assigns implementation and conformance work; acceptance does not close its gates. Follow the existing [structure layout](draft/adr/021-structures-and-data-layout.md), [state contract](draft/adr/026-structure-contracts-and-invariant-verification.md), and [SPG projection](draft/adr/028-structure-relational-projection.md) decisions. Reuse common ownership and effect work from [plan-threads.md](plan-threads.md) and native ABI work from [plan-libc.md](plan-libc.md). The [ADR acceptance order](draft/ARCHITECTURE-DECISIONS.md#acceptance-order-for-memory-concurrency-and-object-semantics) distinguishes synchronous object semantics from coroutine-dependent acceptance.
+ADR-054 is accepted for the synchronous profile and parameter-type discovery. Coroutine-dependent behavior remains proposed. This plan tracks implementation and conformance separately from ADR acceptance. Follow the existing [structure layout](draft/adr/021-structures-and-data-layout.md), [state contract](draft/adr/026-structure-contracts-and-invariant-verification.md), and [SPG projection](draft/adr/028-structure-relational-projection.md) decisions, including the [exact-layout amendment](draft/adr/068-network-byte-order-in-structure-layouts.md) for adopting profiles. Reuse common ownership and effect work from [plan-threads.md](plan-threads.md) and native ABI work from [plan-libc.md](plan-libc.md). The [ADR acceptance order](draft/ARCHITECTURE-DECISIONS.md#acceptance-order-for-memory-concurrency-and-object-semantics) distinguishes synchronous object semantics from coroutine-dependent acceptance.
 
 ## How to execute the plan
 
 - Take one assignment and use its acceptance cases as tests. Exercise the real feature entry points. A handcrafted SPG, generated Rust fixture, or research oracle can test an isolated component. The corresponding end-to-end gate uses the published MCP interface and server compiler.
-- Keep LLMLang source in `functions.canonical_body` and canonical signatures in `function_signatures`. Store derived call and verification data in the ordinary SPG relations. Exclude standalone `.llmlang` sources and compiler output from the package.
+- Keep canonical signatures in `function_signatures`. Preserve historical source and foreign body encodings under their original profiles. In the [unified profile](draft/adr/implementation-073-075-unified-profile.md), store canonical AST envelope bytes in `functions.canonical_body` and check `body_hash` on import. Store derived call and verification data in the ordinary SPG relations. Exclude standalone `.llmlang` sources and compiler output from the package.
 - Implement class libraries and the managed-region runtime in LLMLang packages wherever existing language facilities can preserve the required checked contracts. Keep record identity, layout, borrow and effect checks, and invariant obligations in the compiler and verifier. [Primitive admission](draft/adr/034-built-in-function-prefix.md)
 - Keep exact identity pins, version selection, ABI derivation, and proof evidence separate. Build in temporary storage. Add logical fields and records only where the ADR specifies them.
 - Record the affected paths, exact test commands, observed results, and any unsupported cases in each task's handoff. When a required behavior cannot be implemented under the published rules, report a minimal conflicting program and the relevant rule. Do not replace a required proof with a best-effort runtime check.
 
 ## Order and common dependencies
 
-| Task | Deliverable | Depends on |
-| --- | --- | --- |
-| C01 | Versioned records, canonical structure references, and identities | Existing SPG and language-version pipeline |
-| C02 | MCP structure and state-contract operations | C01 |
-| C03 | Record construction, field access, ownership, and layout | C01, C02, shared ownership checks |
-| C04 | Ordinary structure calls and MCP parameter-type discovery | C03 |
-| C05 | State contract obligations and verifier integration | C02, C03 |
-| C06 | Composition and observation checks | Ordinary call and ownership checks, C05, shared effect checks |
-| C07 | Managed regions and atomic publication | C06, synchronization boundary |
-| C08 | Multiple inheritance and explicit parent projections | C03, C05, C06 |
-| C11 | Examples, ABI checks, CI, and release evidence | C01–C08 |
+| ID | Status | Depends on | ADRs | Edition / profile | Acceptance | Negative control | Evidence | Remaining |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| C01 | partial | - | 021, 028, 061, 068, 075 | v15, v16, unified | Preserve exact pins through isolated replay | Reject conflicting versions or layouts | v16 nested layouts survive import | Test atomic replacement at unchanged VersionHash |
+| C02 | partial | C01 | 026, 028, 031, 068 | v15, v16 | Commit profile-specific bindings atomically | Reject stale selection without revision change | MCP round-trips exact type selections | Check stale pins in both profiles |
+| C03 | partial | C01, C02, T02, T03, L01 | 019, 021, 052, 063, 068 | v15, v16 | Verify ownership, cleanup and ABI layout | Reject projections after move | Imported parents survive a move | Cover partial initialization across profiles |
+| C04 | partial | C03 | 054, 063, 079 | legacy, adopting | Discover and call ordinary functions | Reject adopting-edition dot calls | Legacy discovery preserves argument order | Verify ordinary cleanup and multiple arguments |
+| C05 | partial | C02, C03 | 026, 054 | v15, v16 | Prove construction and state transitions | Block publication on unknown required proofs | Negative constructor yields a witness | Prove computed initializers |
+| C06 | partial | C04, C05, T02, T03 | 026, 052, 054 | synchronous v15, v16 | Check enclosing invariants before observation | Reject observable invalid intermediate states | Projected calls expose invalid midpoints | Extend checks across nested mutators |
+| C07 | partial | C06, T05, T06 | 026, 052, 054 | v15 shared, v16 local | Publish balances and journal atomically | Preserve old state on journal failure | v16 local rollback passes O0/O3 | Complete concurrent publication and isolation checks |
+| C08 | partial | C03, C05, C06 | 021, 026, 054, 063, 068 | v15, v16 | Preserve distinct ordered parent paths | Reject ambiguous diamond access | C probe confirms exact parent bytes | Extend proofs beyond private observers |
+| C11 | partial | C01, C02, C03, C04, C05, C06, C07, C08 | 019, 032, 054, 060, 068 | Linux x86-64, adopting | Match standalone CLI output and status | Require exit 2 on /dev/full | Managed C driver matches CLI cases | Admit exact main and stream providers |
 
 C08 can proceed alongside C07 after their prerequisites pass. The shared ownership work is T02–T03 in [the threads plan](plan-threads.md). Use the effect checks from T07 for the suspension gate and the synchronization semantics from T05–T06 for the concurrent publication gate. Synchronous record and contract fixtures can run before coroutine support. Derive record layout with the shared rules from [the C ABI plan](plan-libc.md#1-define-data-representation-at-the-c-boundary). A C ABI acceptance test is due when that build path is available.
 
 ## C01. Canonicalize and resolve structure declarations
 
-The v16 structural profile supports authoring a declaration, deriving
+**Existing evidence.** The v16 structural profile supports authoring a declaration, deriving
 its layout and type, and selecting the type in a versioned target
 binding. The MCP fixture verifies the selected graph, commits and
 imports it fresh, then selects another layout in a new package version.
 The admitting graph checks nested layout pins and rejects forged
 geometry. Native leaf functions pin exact types in their signatures and
 record constructors. The C ABI test exchanges a nested network-order
-record after fresh import at O0 and O3. A dependency catalog may contain
-another layout, and selecting it alongside the nested layout rejects
-the combined graph with both paths. A statically pinned source call to
+record after fresh import at O0 and O3. The fixture rejects a second
+reachable layout for the same declaration and ABI profile alongside
+the nested layout and reports both paths. A statically pinned source call to
 a dependency also contributes the layouts reached by its callee body.
 The fixture rejects a conflicting layout through that call and rebuilds
 the accepted call after fresh import. The current managed balance-transfer
 proof uses its existing v15 profile.
 [Exact structure layouts](draft/build/server/README.md#exact-structure-layouts)
 
-**Implement.** Start in [the SPG record mappings](draft/src/library/record.rs), [graph loader](draft/src/library/graph.rs), [signature parser](draft/src/library/signature.rs), and [language version registry](draft/src/library/language_version.rs). Encode the proposed declaration payload using exactly the ADR's named fields, ordered types and parent pins, copy policy and optional structure contract. Use the target C ABI layout for every structure in this edition. Compute structural identity from shape, type identity from shape and exact member types within the edition, and declaration identity from exact named payload and dependencies. Derive target layout separately. Include structure bindings in the version selection digest.
+**Implement.** Use the [record mappings](draft/src/library/record.rs),
+[graph loader](draft/src/library/graph.rs), [signature parser](draft/src/library/signature.rs)
+and [language version registry](draft/src/library/language_version.rs).
+Keep fields and parent aliases ordered and preserve copy policy and exact
+contract and component pins. Compute C layout for the target ABI. Apply
+the identity rules of the selected edition and storage profile.
 
-Parse authored names against the selected catalog. Canonicalize them to exact structure references in signatures and body source. Supply golden examples for the chosen hash-reference spelling and round-trip it through declaration, field construction, receiver, and nested types. Pin imported type references in the dependency closure. Keep the rules and grammar edition-gated. A canonical declaration cannot include method implementation pins that would introduce a cycle.
+| Profile | Identity inputs and bindings | Acceptance control |
+| --- | --- | --- |
+| v15 declaration model (`2.5.8.1.1`) | The ordered logical shape gives `identity_hash`. The shape and ordered member types determine `type_hash` for the same representation. The named declaration and its pins, together with the type, determine `struct_impl_hash`. Signatures pin the declaration. Derive `layout_hash` separately from the type, target ABI profile and resolved descriptor. | Changing only the target ABI profile changes the layout hash and preserves the declaration. Changing only a field name or an attached contract preserves shape and type hashes and changes the declaration hash. A call pinned to the original declaration cannot substitute the other declaration. |
+| v16 exact layouts (`2.5.9.1.1`) | `identity_hash` represents logical shape, including the ordered logical member types. `struct_impl_hash` commits to the named logical declaration and its pins. `layout_hash` commits to that declaration, target ABI profile, geometry, byte orders and nested layouts. `type_hash` pins that layout. Signatures and constructors select the exact type. | Changing a field name or a contract preserves the shape hash and changes the declaration, layout and type hashes. Changing only a field's byte order from host to network preserves the shape and declaration and changes the layout and type hashes. |
 
-**Acceptance.** Two structures with the same ordered field types share a type identity while differing by field names or contracts in their declaration identities. Changing target layout changes its layout identity without changing the language declaration. Bind two package versions to different declarations with the same name. A caller authored against the old version resolves the original hash after fresh import. Reject missing pins, type/field mismatches, duplicate fields, and by-value cycles. Verify earlier scalar package identities and dumps.
+Compare hashes **within** a profile. Preserve the existing hash domains
+on replay. Resolve authored names against the selected graph, round-trip
+canonical references in signatures, constructors, borrows and nested types,
+and include structure bindings in the version selection. Reject missing
+pins, mismatched fields, duplicate names, by-value cycles and circular
+references from declarations to operation implementations. Retain the
+earlier scalar package identity and dump checks.
+
+**Acceptance across versions.** Under the [single active package rule](draft/adr/075-content-addressed-binding-versions.md),
+each server resolves at most one active version and one current snapshot
+per exact package name across workspaces and targets. Stage the replacement
+in isolation. Revalidate affected consumers and require the expected
+current state before switching atomically. Check that a stale or incompatible
+replacement leaves the prior state unchanged. For the unified profile,
+repeat with a compatible change to an import version alone. Check that the
+importer's `VersionHash` stays fixed and the Snapshot ID changes. A receipt
+for the superseded snapshot must fail against the current catalog. For replay
+within this profile or for a supported release, restore the exact inputs
+on a fresh isolated server. Fail when those inputs are unavailable. A missing or mismatched
+active dependency must fail without consulting historical versions.
+
+Keep two negative cases separate. A dependency diamond demanding different
+versions of the same name must report both paths and required pins. A
+single-version closure reaching two different layouts for one declaration
+and ABI profile must report both layout paths, including paths through
+a direct callee. The [historical layout fixture](https://github.com/aivibeflow/LLMLang/blob/524a4c50cdf9bc03fb497ac4e31e5201c5def3f7/draft/build/server/tests/exact_layout_target.py#L298-L407)
+also exercises a multi-version catalog. Retain its observations separately
+from acceptance of the single active version rule.
 
 ## C02. Add structure and state-contract authoring through MCP
 
-**Implement.** Extend [ChangeSet operations](draft/src/server/changes.rs) with `put_state_contract`, `put_structure`, `bind_structure`, and `unbind_structure` using the inputs and output identities in the ADR. Validate typed local IDs and exact imported references. Compute hashes on the server. A structure attachment accepts a `structure` contract with a matching `self` view. A domain contract has named typed roles. Validate `invariant` and `transition` predicates and their declared boundaries. Keep the candidate binding selection revision-scoped and enforce the nullable expected binding when setting it. Treat these operations and ordinary function operations as one atomic ChangeSet.
+**Implement.** Use [Change Set operations](draft/src/server/changes.rs).
+Both paths use `put_state_contract` and `put_structure`. A structure contract
+has a matching `self` view. A domain contract has named typed roles. Check
+`invariant` and `transition` predicates and their boundaries. Resolve typed
+local IDs and exact imported references. Compute hashes on the server.
 
-**Acceptance.** In a fresh workspace, create a state contract, declaration and name binding alongside an ordinary scalar function in one ChangeSet. Use a well-typed invariant whose attached field shape is obvious and create no runtime instances in this fixture. Read the canonical objects and dependency edges, verify and commit, and import the dump into a fresh server. Compare the exact selection and identity. C03 adds a factory and reader in the same batch and C05 verifies the resulting state obligations. In separate negative cases, submit mismatched contract kind, incompatible state signature, wrong local reference kind, unauthorized selection, and stale expected binding. Each failed ChangeSet leaves the prior revision intact. Unbinding a name preserves exact historic pins and prevents new lookup through that selection.
+- In the v15 declaration path, `bind_structure` selects `structure` for
+  the name and target scope. Require `expected_structure` to be null for
+  initial selection or the prior declaration hash for replacement.
+  `unbind_structure` requires the existing declaration hash. Unbinding
+  removes the selection for new lookups and preserves historic exact pins.
+- In the [v16 exact path](draft/build/server/README.md#exact-structure-layouts),
+  use `put_structure_layout` with `structure`, `target_abi_profile` and
+  `fields`, then `put_structure_type` with the exact `layout` reference.
+  Use `bind_structure_type` with `name`, `target_abi_profile`, `chosen_type`
+  and `expected_type` (null initially, prior type hash on replacement).
+  Check the selected layout and nested pins against the same ABI.
+  Reject the legacy declaration bind and unbind operations in this path.
+
+**Acceptance.** In each profile use one atomic Change Set to create a
+state contract, declaration and profile-specific selection alongside a
+supported ordinary scalar function. Start with an invariant over known
+fields and no instances. Read the canonical objects and dependency edges,
+verify, commit and reimport the dump on a fresh server. Compare exact pins
+and selection. Extend the batch with a factory and reader in C03, then
+check the resulting obligations in C05. Separately test a mismatched
+contract kind, incompatible state signature, wrong local reference kind,
+unauthorized selection, stale expected pin and stale workspace revision.
+Every rejected batch leaves the previous revision intact.
 
 ## C03. Lower owned records, field access, and lifecycle
 
 **Implement.** Extend the typed frontend and [native compiler](draft/src/server/native.rs) for record literals, checked field projections, reads and writes, owned and borrowed record values, and target layout. Document the minimal source grammar with concrete valid and invalid examples. Apply the same ownership and contract rules to fields across project, dependency, exact-call and imported-dump paths. Use the shared ownership checker for moves and borrows. Track initialization per own field and parent subobject. Expose only fully initialized values that satisfy the obligations from C05. Interim compilation tests can use contract-free records. Destroy only initialized values on failure, in reverse order. Move the aggregate together with its cleanup obligations. Honor the declared Copy guarantee and reject copyable declarations with a non-copyable member.
 
-**Acceptance.** Construct and read a record through a function admitted by the server. Test declaration-ordered initializers with observable effects, duplicate and missing initializers, reads of uninitialized fields, use after move, shared receiver mutation, and a field projection by an external package. Check construction and projection in a dependent package. A failed initializer destroys each earlier initialized field once in reverse order. Copyable records are usable after a copy. A record with an owning resource or prohibited Copy moves once and destroys each component once. Compare size, alignment, offsets and stride of supported C-layout records with a separately built C fixture.
+**Acceptance.** Construct and read a record through a function admitted by the server. Test declaration-ordered initializers with observable effects, duplicate and missing initializers, reads of uninitialized fields, use after move, unauthorized mutation through a shared borrow, and a field projection by an external package. Check construction and projection in a dependent package. A failed initializer destroys each earlier initialized field once in reverse order. Copyable records are usable after a copy. A record with an owning resource or prohibited Copy moves once and destroys each component once. Compare size, alignment, offsets and stride of supported C-layout records with a separately built C fixture.
 
 The [dependent record fixture](draft/build/server/tests/dependent_record_target.py)
 constructs an exact imported record with two same-type parent subobjects.
@@ -72,9 +133,35 @@ It imports both packages into a fresh server before both native builds.
 
 ## C04. Use ordinary calls and add MCP parameter-type discovery
 
-**Implement.** Enable a new edition with ordinary function calls and no special receiver. Preserve the existing published method syntax, canonical signatures and hashes in legacy editions. Add the read-only `find_functions_by_parameter_types` Toolchain/MCP query scoped to an exact snapshot or workspace revision and target. Match the entire parameter multiset and keep the original argument list and exact contract and implementation identities in the result. Querying does not go through ChangeSet or alter call resolution.
+**Implement.** Register the adopting edition after integrating
+[automatic cleanup](draft/adr/063-structure-cleanup.md). Use ordinary
+functions with structure arguments at any position. A function can take
+several such arguments. Evaluate arguments in source order and check
+every affected place. The structure contract's `self` names an instance
+in a state predicate and grants no receiver semantics. Preserve published
+method syntax, canonical signatures and hashes in legacy editions.
 
-**Acceptance.** For a pinned `A, B` query, find both `(A, B)` and `(B, A)`; reject `(A, B, C)` and `(A, A)`. Check two copies of one type, exact revision mismatch, passing-mode constraints, target and visibility boundaries, stable pagination and stale workspace revisions. The compiler still checks order, ownership, and call contracts when a discovered function is used. Old published packages reimport and build unchanged; the adopting edition rejects dot calls and bound methods. Test the cleanup binding with an arbitrary parameter name while preserving legacy exact signatures.
+Scope the read-only `find_functions_by_parameter_types` Toolchain/MCP
+query to an exact snapshot or workspace revision. Include only
+target-independent selections when the target is omitted. Match the
+entire parameter multiset. Retain the original argument list and exact
+contract and implementation identities in the result. Discovery leaves
+the workspace and call resolution unchanged.
+
+**Acceptance.** For a pinned `A, B` query, find both `(A, B)` and
+`(B, A)`. Exclude `(A, B, C)` and `(A, A)`. Check two copies of one
+type, exact revision mismatch, passing-mode constraints, target and
+visibility boundaries, stable pagination and stale workspace revisions.
+The compiler still checks order, ownership and call contracts when a
+discovered function is used. Reimport and build applicable
+[release cases](draft/adr/079-release-only-package-migration.md). Use current
+fixtures for legacy call forms without rebuilding an old development revision. The adopting edition rejects dot calls and bound methods.
+Test an ordinary function with a structure in second position and another
+with two affected structure arguments. Reject implicit parent conversion.
+For cleanup require one exclusive borrow of the exact owner and a `Unit`
+result. Accept an arbitrary parameter name in the adopting edition and
+preserve the existing `self` spelling and signatures in legacy cleanup.
+Check that dot field projection remains available.
 
 The [parameter discovery fixture](draft/build/server/tests/parameter_discovery.py)
 checks whole-list multiset matching, exact revisions, passing modes,
@@ -171,7 +258,7 @@ receiver, a flat I64 reader, and no escaping references. The fixture checks
 proof reuse, refuses an observation through chained local aliases,
 and executes the supported paths at O0 and O3 after a fresh import.
 
-**Implement.** Derive affected paths for embedded values, checked aliases, nested calls, and ownership projections. Include enclosing obligations that depend on a component. Place checks at a write, operation exit, or an earlier actual observation when applicable. Track exposure by callback, reference escape, shared publication, or suspension. A proven disjoint effect can run during private staging. Treat a missing foreign effect declaration conservatively. Use the shared callable-effect mechanism for suspension. Ordinary field access and method calls must use the same affected-state analysis.
+**Implement.** Derive affected paths for embedded values, checked aliases, nested calls, and ownership projections. Include enclosing obligations that depend on a component. Place checks at a write, operation exit, or an earlier actual observation when applicable. Track exposure by callback, reference escape, shared publication, or suspension. A proven disjoint effect can run during private staging. Treat a missing foreign effect declaration conservatively. Use the shared callable-effect mechanism for suspension. Apply the same affected-state analysis to field access, ordinary calls and any legacy method syntax admitted by the selected edition.
 
 **Acceptance.** Use bounds initially `[0,0]` and finally `[1,1]`. A callback after the lower-first write would observe `[1,0]`; reject it even when the return state or rollback is valid. An upper-first update permits that observation, and a provably disjoint callback can run during private staging. Reject an enclosing invariant violation caused by a direct component field write. Verify nested field footprints, an alias crossing publication, a safe suspension with no reachable invalid state where supported, and an invalid escape across await. [Callback observation fixture](research/language-design/RT-04/RT-04-CALLBACK-CONTRACT-INVARIANT-2026-11-25.md)
 
@@ -637,8 +724,13 @@ no runnable bundle.
 The first output boundary in the historical `0010` entry is acquiring
 `stdlib.io.stderr()` for the invalid-input diagnostic. The success and
 business-refusal branches acquire `stdlib.io.stdout()` and write the
-formatted result using `stdlib.io.write_all`. The checked-in provider
-is `stdlib` 0.9.41 in edition `2.5.8.1.1`. The exact-layout
+formatted result using `stdlib.io.write_all`. The [historical package manifest](https://github.com/aivibeflow/LLMLang/blob/4a8804cde1e275a051e9d50f27db9ead5a515cfd/draft/examples/0010-balance-transfer/manifest.json)
+pinned `stdlib` 0.9.41 in edition `2.5.8.1.1`. The
+[example manifest](draft/examples/0010-balance-transfer/manifest.json)
+and [provider selection](draft/packages/stdlib/versions.json) at
+[the review baseline](https://github.com/aivibeflow/LLMLang/commit/524a4c50cdf9bc03fb497ac4e31e5201c5def3f7)
+use `stdlib` 0.9.42 in that edition. Resolve the actual checkout's pins
+for new runs and record them with the evidence. The exact-layout
 consumer uses `2.5.9.1.1`, and the dependency exception covers older
 registered system packages only for the callable-effects consumer.
 The private hosted fixture also requires dependency-free authoring for
@@ -738,4 +830,18 @@ python3 -B draft/build/server/tests/mcp_e2e.py draft/build/server/target/debug/l
 python3 -B draft/build/server/tests/native_build_e2e.py draft/build/server/target/debug/llmlang-server
 ```
 
-The artifact for this plan is complete when an independently authored package follows the normal server path with structures, explicit receivers, observed invariant boundaries, and ordered parent subobjects. A partial milestone records which of those behaviors actually passed.
+**Release decision.** Record each C01–C08 gate by edition, target and
+profile. The C driver demonstrates ABI and CLI parity for the managed
+library. An independent exact-layout executable still needs a supported
+`main` binding and same-edition stream providers. Check stdout, stderr and
+status at O0 and O3, including exit 2 for a failed write to `/dev/full`,
+before claiming that port. Keep the v15 concurrent publication results and
+the v16 local update results distinct from the proposed v16 shared handle.
+
+For full plan acceptance, require the C11 gates above and an independently
+authored package through the normal server path in the adopting edition.
+Demonstrate ordinary functions with explicit structure arguments, read-only
+discovery, invariant checks at observation boundaries and ordered parent
+subobjects. Legacy receiver tests alone cannot establish C04. Report partial
+results and any narrower compiler handoff against the precise capabilities
+exercised. Coroutine-dependent object behavior remains separate.

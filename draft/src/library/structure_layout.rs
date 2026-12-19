@@ -3,8 +3,8 @@
 //! The legacy package graph does not read or write these identities.
 
 use super::c_abi::{record_layout, RecordLayout, LINUX_X86_64_C_ABI};
-use super::structure::{exact_digest, Declaration, MemberType};
-use super::{c_scalar_type, invalid, Result, Tables};
+use super::{c_scalar_type, constant, invalid, Result, Tables};
+use super::structure::{exact_digest, variant_layout, Declaration, MemberType};
 use serde::de::{MapAccess, Visitor};
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::{json, Value};
@@ -20,10 +20,15 @@ pub struct TargetAbiProfile {
 }
 
 impl TargetAbiProfile {
-    pub fn binding_key(&self, version_hash: &str, name: &str) -> Result<String> {
+    pub(crate) fn validate(&self) -> Result<()> {
         if self.abi.is_empty() || self.abi.contains(':') || self.version == 0 {
             return Err(invalid("invalid structure binding target ABI profile"));
         }
+        Ok(())
+    }
+
+    pub fn binding_key(&self, version_hash: &str, name: &str) -> Result<String> {
+        self.validate()?;
         Ok(format!(
             "{version_hash}:{name}:{}:{}",
             self.abi, self.version
@@ -128,6 +133,20 @@ impl ExactLayout {
         options: FieldLayouts,
         resolve_nested: impl Fn(&str) -> Option<&'a Self>,
     ) -> Result<Self> {
+        Self::derive_record_with_enums(struct_impl_hash, declaration, profile, options,
+            resolve_nested, |_| Ok(None))
+    }
+
+    /// Ordinary unified records may carry ADR-066 enum fields. A resolver
+    /// must verify and derive the exact nominal enum row for the field.
+    pub fn derive_record_with_enums<'a>(
+        struct_impl_hash: &str,
+        declaration: &Declaration,
+        profile: TargetAbiProfile,
+        options: FieldLayouts,
+        resolve_nested: impl Fn(&str) -> Option<&'a Self>,
+        resolve_enum: impl Fn(&str) -> Result<Option<RecordLayout>>,
+    ) -> Result<Self> {
         if !exact_digest(struct_impl_hash) {
             return Err(invalid(
                 "exact layout requires a structure declaration digest",
@@ -185,10 +204,14 @@ impl ExactLayout {
                     let geometry = nested.geometry();
                     (geometry.size, geometry.alignment)
                 }
-                MemberType::Constant { .. } => {
-                    return Err(invalid(format!(
+                MemberType::Constant { constant_hash } => {
+                    if field.layout_hash.is_some() {
+                        return Err(invalid(format!("enum field {name} cannot select a nested layout")));
+                    }
+                    let geometry = resolve_enum(constant_hash)?.ok_or_else(|| invalid(format!(
                         "field {name} requires an unsupported exact layout member type"
-                    )));
+                    )))?;
+                    (geometry.size, geometry.alignment)
                 }
             };
             dimensions.push(dimension);
@@ -221,6 +244,10 @@ impl ExactLayout {
 
     pub fn declaration_hash(&self) -> &str {
         &self.struct_impl_hash
+    }
+
+    pub fn target_abi_profile(&self) -> &TargetAbiProfile {
+        &self.target_abi_profile
     }
 
     pub fn geometry(&self) -> &RecordLayout {
@@ -286,12 +313,98 @@ pub fn exact_declaration_row(
     Ok(row)
 }
 
+/// Match an ADR-062 initializer against the exact declaration, following
+/// each nested pin rather than looking up potentially ambiguous type names.
+/// Consume the canonical spelling directly, so no expression parser can
+/// accept a call, omitted field, alternate spelling or trailing expression.
+fn validate_static_initializer(
+    declarations: &BTreeMap<&str, Declaration>,
+    structure: &str,
+    mut input: &str,
+) -> Result<()> {
+    fn consume(input: &mut &str, expected: &str) -> Result<()> {
+        *input = input.strip_prefix(expected).ok_or_else(|| {
+            invalid(format!("static initializer expected {expected:?}"))
+        })?;
+        Ok(())
+    }
+
+    // One frame per nested literal, independent of the host call stack.
+    let mut pending = vec![(structure, 0)];
+    while let Some((pin, index)) = pending.pop() {
+        let declaration = declarations.get(pin)
+            .ok_or_else(|| invalid(format!("missing static structure declaration {pin}")))?;
+        if index == 0 {
+            if declaration.contract_hash.is_some() || declaration.cleanup.is_some() {
+                return Err(invalid("static initializer requires unsupported contract or cleanup obligations"));
+            }
+            consume(&mut input, declaration.name.rsplit('.').next().unwrap())?;
+            consume(&mut input, " { ")?;
+        } else if index == declaration.parents.len() + declaration.fields.len() {
+            consume(&mut input, " }")?;
+            continue;
+        } else {
+            consume(&mut input, ", ")?;
+        }
+        pending.push((pin, index + 1));
+        if let Some(parent) = declaration.parents.get(index) {
+            consume(&mut input, &parent.name)?;
+            consume(&mut input, ": ")?;
+            pending.push((&parent.struct_impl_hash, 0));
+            continue;
+        }
+        let field = &declaration.fields[index - declaration.parents.len()];
+        consume(&mut input, &field.name)?;
+        consume(&mut input, ": ")?;
+        match &field.kind {
+            MemberType::Structure { struct_impl_hash } => pending.push((struct_impl_hash, 0)),
+            MemberType::Constant { .. } => return Err(invalid("unsupported static initializer field")),
+            MemberType::Scalar(kind) => {
+                let end = input.find([',', ' ']).unwrap_or(input.len());
+                let (literal, rest) = input.split_at(end);
+                let value = match literal {
+                    "true" => Value::Bool(true),
+                    "false" => Value::Bool(false),
+                    _ => Value::String(literal.into()),
+                };
+                super::constant::validate_literal(kind, &value)
+                    .map_err(|error| invalid(format!("static initializer for {}: {error}", field.name)))?;
+                input = rest;
+            }
+        }
+    }
+    if !input.is_empty() {
+        return Err(invalid("trailing text in static initializer"));
+    }
+    Ok(())
+}
+
 /// Validate the structural rows in a decoded exact-layout dependency graph.
 ///
 /// The caller supplies the linked tables, including pinned declarations,
 /// contracts, constants and versions. Independent layouts of a declaration
 /// may coexist here. Apply the one-layout rule to the selected build roots.
 pub fn admit_exact_structure_rows(tables: &Tables) -> Result<BTreeMap<String, ExactLayout>> {
+    admit_structure_rows(tables, false)
+}
+
+pub fn admit_unified_structure_rows(tables: &Tables) -> Result<BTreeMap<String, ExactLayout>> {
+    admit_structure_rows(tables, true)
+}
+
+pub fn unit_enum_geometry(pin: &str, row: &Value) -> Result<RecordLayout> {
+    let name = row["name"].as_str().ok_or_else(|| invalid("missing enum layout name"))?;
+    let declaration = &row["canonical_declaration"];
+    constant::validate_row(pin, name, declaration)?;
+    match serde_json::from_value(declaration.clone())? {
+        constant::Declaration::Enum { variants, .. } if variants.iter().all(|variant| variant.payload.is_empty()) => {
+            variant_layout(&variants)
+        }
+        _ => Err(invalid("exact unified record fields currently require a unit-only enum")),
+    }
+}
+
+fn admit_structure_rows(tables: &Tables, unit_enums: bool) -> Result<BTreeMap<String, ExactLayout>> {
     let table = |name| {
         tables
             .get(name)
@@ -346,6 +459,16 @@ pub fn admit_exact_structure_rows(tables: &Tables) -> Result<BTreeMap<String, Ex
         },
     )?;
 
+    if let Some(variables) = tables.get("static_variables") {
+        for row in variables.values() {
+            validate_static_initializer(
+                &declarations,
+                row["struct_impl_hash"].as_str().ok_or_else(|| invalid("missing static structure pin"))?,
+                row["canonical_initializer"].as_str().ok_or_else(|| invalid("missing static initializer"))?,
+            )?;
+        }
+    }
+
     let layout_rows = table("structure_layouts")?;
     let options = layout_rows
         .iter()
@@ -380,12 +503,17 @@ pub fn admit_exact_structure_rows(tables: &Tables) -> Result<BTreeMap<String, Ex
                 "missing exact structure declaration {struct_impl_hash}"
             ))
         })?;
-        let layout = ExactLayout::derive_record(
+        let layout = ExactLayout::derive_record_with_enums(
             struct_impl_hash,
             declaration,
             serde_json::from_value(row["target_abi_profile"].clone())?,
             options[hash].clone(),
             |pin| layouts.get(pin),
+            |pin| if unit_enums {
+                constants.get(pin).map(|row| unit_enum_geometry(pin, row)).transpose()
+            } else {
+                Ok(None)
+            },
         )?;
         if layout.layout_hash != hash || serde_json::to_value(&layout)? != *row {
             return Err(invalid(format!(

@@ -2,6 +2,8 @@ syntax = "proto3";
 
 package llmlang.spg.storage.v7;
 
+import "storage.proto";
+
 // Each dump selects one message below by table name.
 message VersionRecord {
   reserved 1;
@@ -17,6 +19,16 @@ message InterfaceRecord {
   optional string interface_hash = 2;
   optional string name = 3;
   optional string public_contract_hash = 4;
+}
+
+// ADR-073. The public prototype is part of the interface revision.
+message UnifiedInterfaceRecord {
+  reserved 1;
+  reserved "key";
+  optional string interface_hash = 2;
+  optional string name = 3;
+  optional string public_contract_hash = 4;
+  optional string function_signature_hash = 5;
 }
 
 message FunctionSignatureRecord {
@@ -167,6 +179,149 @@ message ForeignFunctionBody {
 message ImportRecord {
   optional string import_hash = 1;
   CImportProvider provider = 2;
+}
+
+// ADR-073: flat import record. Historical ImportRecord remains unchanged.
+message UnifiedImportRecord {
+  optional string library = 1;
+  optional string import_type = 2 [json_name = "type"];
+  optional string version = 3;
+}
+
+// ADR-074. Reconstruct the canonical logical AST before computing BodyHash.
+message SemanticFunctionRecord {
+  optional string impl_hash = 1;
+  optional string function_signature_hash = 2;
+  SemanticAst canonical_body = 3;
+  optional string body_hash = 4;
+  optional string provided_contract_hash = 5;
+  optional string arch = 6;
+  optional string os = 7;
+  CanonicalFunctionText canonical_text = 8;
+}
+
+message CanonicalFunctionText {
+  optional uint32 version = 1;
+  optional string text = 2;
+  optional string primitive_reference = 3;
+  FunctionPackageReference adapter_reference = 4;
+  FunctionPackageReference vector_clone_trap = 5;
+  // Required references in the named body's fixed semantic order.
+  repeated FunctionPackageReference package_references = 6;
+  // Exact named signature for scalar and compound bodies that need it before graph loading.
+  optional string scalar_signature = 7;
+  repeated NamedScalarReference scalar_references = 8;
+  // Resolved record type and scalar result required before the graph is loaded.
+  NamedRecordFieldType record_field_type = 9;
+  // Exact output type of a named record constructor.
+  optional string record_constructor_type_hash = 10;
+}
+
+message NamedRecordFieldType {
+  string type_hash = 1;
+  string result = 2;
+}
+
+message NamedScalarReference {
+  oneof reference {
+    NamedScalarDirectReference direct = 1;
+    FunctionPackageReference package = 2;
+  }
+  repeated string parameters = 3;
+  optional string result = 4;
+}
+
+message NamedScalarDirectReference {
+  string impl_hash = 1;
+  string required_contract_hash = 2;
+}
+
+message FunctionPackageReference {
+  string package_slot = 1;
+  string qualified_interface = 2;
+  string required_interface_hash = 3;
+  string required_contract_hash = 4;
+  string function_signature_hash = 5;
+}
+
+// The closed AST schema is selected by encoding_version. Both arms contain
+// an object tree checked against that schema, including exact integer types.
+message SemanticAst {
+  optional uint32 encoding_version = 1;
+  oneof implementation {
+    StoredValue body = 2;
+    StoredValue foreign = 3;
+  }
+}
+
+// ADR-075. VersionHash commits to the canonical logical selection.
+message SelectedVersionRecord {
+  optional string version_hash = 1;
+  SelectedManifestRecord selected_manifest = 2;
+}
+
+message SelectedManifestRecord {
+  optional string profile = 1;
+  repeated string implementations = 2;
+  repeated string interfaces = 3;
+  repeated SelectedFunctionBinding bindings = 4;
+  repeated SelectedStructureBinding structure_bindings = 5;
+  repeated SelectedImport imports = 6;
+  repeated SelectedExport exports = 7;
+  repeated string constants = 8;
+  repeated string structures = 9;
+  repeated string static_variables = 10;
+  repeated SelectedContractRequest contract_requests = 11;
+  repeated SelectedRoot roots = 12;
+}
+
+message SelectedFunctionBinding {
+  optional string interface_hash = 1;
+  optional string arch = 2;
+  optional string os = 3;
+  optional string impl_hash = 4;
+}
+
+message SelectedStructureBinding {
+  optional string structure_name = 1;
+  TargetAbiProfile target_abi_profile = 2;
+  optional string type_hash = 3;
+}
+
+// Only the slot enters VersionHash. IMPORTS carries the selected version.
+message SelectedImport {
+  optional string library = 1;
+  optional string import_type = 2 [json_name = "type"];
+}
+
+message SelectedExport {
+  optional string interface_hash = 1;
+  CExportDeclaration declaration = 2;
+}
+
+message SelectedContractRequest {
+  optional string contract_hash = 1;
+  repeated string user_request_texts = 2;
+}
+
+message SelectedRoot {
+  oneof role {
+    string entry_point = 1;
+    string structure_type = 2;
+    string structure_layout = 3;
+    string constant = 4;
+    string contract_request = 5;
+  }
+}
+
+// Unified profile STATIC_VARIABLES row (ADR-062, specification sections 4.6
+// and 5.8). All four columns are required (U-SV-1). The static identity
+// formula remains a conformance candidate pending owner approval.
+message StaticVariableRecord {
+  optional string static_variable_hash = 1;
+  optional string name = 2;
+  optional string struct_impl_hash = 3;
+  optional string canonical_initializer = 4;
 }
 
 message CImportProvider {

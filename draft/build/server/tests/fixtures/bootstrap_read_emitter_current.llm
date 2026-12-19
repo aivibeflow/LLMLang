@@ -1,0 +1,51 @@
+{
+    let tokens = [
+        &b"{"[..], &b"if"[..], &b"offset"[..], &b"<"[..], &b"0_i32"[..], &b"{"[..],
+        &b"return"[..], &b"<fallback>"[..], &b";"[..], &b"}"[..],
+        &b"let"[..], &b"index"[..], &b"="[..], &b"offset"[..], &b"as"[..], &b"USize"[..], &b";"[..],
+        &b"if"[..], &b"index"[..], &b">="[..], &b"slice"[..], &b"::"[..], &b"len"[..],
+        &b"("[..], &b"input"[..], &b")"[..], &b"{"[..],
+        &b"return"[..], &b"<fallback>"[..], &b";"[..], &b"}"[..],
+        &b"return"[..], &b"input"[..], &b"["[..], &b"index"[..], &b"]"[..],
+        &b"as"[..], &b"I32"[..], &b";"[..], &b"}"[..], &b""[..],
+    ];
+    let length = slice::len(input);
+    let mut at: USize = 0;
+    let mut token: USize = 0;
+    let mut fallback = [0_u8; 4];
+    let mut seen_fallback = false;
+    while token < slice::len(tokens) {
+        let expected = tokens[token];
+        if expected == b"<fallback>" {
+            let minus = call("9cad208e72c24b3c3f4f225d6a89d492cfd88b096e3877885673b70c7bcd1e78", "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509", input, at, b"-");
+            let negative = minus <= length;
+            let start = if negative { minus } else { at };
+            let mut value = [0_u8; 4];
+            at = call("d9fa7126b614d19e3bf11508cafcb56627b77d4baa24424a0c55d046b42c61ca", "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509", input, start, &mut value[..]);
+            if negative {
+                let magnitude = ((value[0] as I64) << 24) | ((value[1] as I64) << 16)
+                    | ((value[2] as I64) << 8) | (value[3] as I64);
+                let bits = (0_i64 - magnitude) as U32;
+                value = [(bits >> 24) as U8, (bits >> 16) as U8, (bits >> 8) as U8, bits as U8];
+            }
+            if seen_fallback && fallback != value {
+                return stdlib::to_vec(b"");
+            }
+            fallback = value;
+            seen_fallback = true;
+        } else {
+            at = call("9cad208e72c24b3c3f4f225d6a89d492cfd88b096e3877885673b70c7bcd1e78", "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509", input, at, expected);
+        }
+        if at > length {
+            return stdlib::to_vec(b"");
+        }
+        token += 1;
+    }
+    if at != length {
+        return stdlib::to_vec(b"");
+    }
+    let mut frame = stdlib::to_vec(b"LSR\x02p\x00\x00\x00\x00p\x01\x00\x00\x00");
+    stdlib::extend_from_slice(frame, &[b'c', fallback[0], fallback[1], fallback[2], fallback[3]]);
+    stdlib::extend_from_slice(frame, b"G\x00\x01\x02\x00");
+    frame
+}

@@ -49,7 +49,7 @@ fn lower_checked_exit(
         format!("{}.cleanup_witness", fact.owner_package), fact.caller.clone(),
     )]);
     let output = native::lower(&fact.owner_package, package, &exports, bindings, owners,
-        fact.target, None, None)?;
+        fact.target, None, None, None)?;
     witness_cleanup_exit(package, &output, fact)
 }
 
@@ -307,7 +307,7 @@ fn lower_bound_provider(fixture: &TestPackage, package: &Package) -> native::Out
     // This is the existing LLMLang binding, selected alone as a library root.
     native::lower(&fixture.program.name, package,
         &BTreeMap::from([(name.to_owned(), implementation.to_owned())]),
-        &fixture.bindings, &fixture.owners, LINUX_X86_64, None, None).unwrap()
+        &fixture.bindings, &fixture.owners, LINUX_X86_64, None, None, None).unwrap()
 }
 
 #[test]
@@ -420,6 +420,7 @@ fn own_cleanup_provider_commits_and_imported_caller_still_uses_public_contract()
     let packages = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages");
     consumer.import(&packages.join("builtin")).unwrap();
     consumer.import(&packages.join("syscalls")).unwrap();
+    consumer.import(&packages.join("darwin_io")).unwrap();
     let imported = consumer.import(Path::new(published["package_path"].as_str().unwrap())).unwrap();
     assert_eq!(imported["snapshot_id"], snapshot);
     assert_eq!(imported["verification_status"], "unchecked");

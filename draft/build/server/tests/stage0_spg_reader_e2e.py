@@ -1,4 +1,4 @@
-"""Build the real SPG reader with the Stage 0 CLI and check its framing behavior."""
+"""Build the archived freestanding SPG reader and check its framing behavior."""
 
 import argparse
 import os
@@ -6,16 +6,22 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-from stage0_kernel_e2e import FREESTANDING_PROFILE, PACKAGES, PROFILE, emit, prepare_bundle, reject
+from stage0_kernel_e2e import FREESTANDING_PROFILE, PROFILE, emit, prepare_bundle, reject
 
 
-def check_reader(stage0, reader, dump, linker, *, packages=PACKAGES):
+def check_reader(stage0, reader, dump, linker, *, packages):
     data = dump.read_bytes()
     assert data.startswith(b"LLSPG\x0b\r\n") and len(data) > 8, "expected a nonempty canonical dump"
     with tempfile.TemporaryDirectory() as directory:
         work = Path(directory)
         bundle = work / "bundle"
         index = prepare_bundle(bundle, reader, profile=FREESTANDING_PROFILE, packages=packages)
+
+        first = emit(stage0, bundle, index)
+        assert (first.returncode, first.stderr) == (0, b"") and first.stdout, (
+            f"{reader}: expected freestanding Rust emission, got exit {first.returncode}"
+            f" and {len(first.stdout)} stdout bytes\n{first.stderr.decode(errors='replace')}"
+        )
 
         hosted = {**index, "profile": PROFILE}
         reject(stage0, bundle, hosted, b"Stage 0 requires a hosted executable")
@@ -24,8 +30,6 @@ def check_reader(stage0, reader, dump, linker, *, packages=PACKAGES):
         reject(stage0, bundle, {**index, "dependencies": wrong_pin},
                b"bundle snapshot pin mismatch")
 
-        first = emit(stage0, bundle, index)
-        assert (first.returncode, first.stderr) == (0, b"") and first.stdout, first.stderr
         second = emit(stage0, bundle, index)
         assert (second.returncode, second.stdout, second.stderr) == (0, first.stdout, b"")
 
@@ -53,15 +57,17 @@ def check_reader(stage0, reader, dump, linker, *, packages=PACKAGES):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stage0", type=Path)
-    parser.add_argument("reader_package", type=Path, help="canonical bootstrap_spg_framing package")
-    parser.add_argument("--packages", type=Path, default=PACKAGES,
-                        help="dependency package directory for the selected reader")
+    parser.add_argument("reader_package", type=Path,
+                        help="archived freestanding bootstrap_spg_framing package")
+    parser.add_argument("--packages", type=Path,
+                        help="dependency package directory (defaults to the reader's siblings)")
     parser.add_argument("--dump", type=Path)
     parser.add_argument("--linker", type=Path, required=True, help="absolute path of the pinned linker driver")
     args = parser.parse_args()
-    packages = args.packages.resolve(strict=True)
+    reader = args.reader_package.resolve(strict=True)
+    packages = args.packages.resolve(strict=True) if args.packages else reader.parent
     dump = args.dump or packages / "stdlib" / "functions.dump"
-    check_reader(args.stage0.resolve(strict=True), args.reader_package.resolve(strict=True),
+    check_reader(args.stage0.resolve(strict=True), reader,
                  dump.resolve(strict=True), args.linker.resolve(strict=True), packages=packages)
     print("stage0_spg_reader_e2e: passed (seed-built freestanding reader)")
 

@@ -115,6 +115,16 @@ fn projection_input(program: &Program, dependencies: &BTreeMap<String, &Program>
         .iter()
         .filter(|(_, row)| row["kind"] == "call_compatibility")
         .collect();
+    if program.unified {
+        let selected = dependencies.values().map(|provider| {
+            Ok((&provider.name, provider.publication_inputs()?))
+        }).collect::<Result<BTreeMap<_, _>>>()?;
+        return hash(&(
+            "llmlang-unified-verification-input/v1",
+            &program.name, &program.manifest, &program.selection,
+            tables, calls, selected, "linux-x86_64",
+        ));
+    }
     hash(&(
         "llmlang-verification-input/v1",
         &program.name,
@@ -250,6 +260,7 @@ fn report_hit(result: &mut Value, run: &Value, source: &str, certificate: bool) 
 }
 
 struct Attempt<'a> {
+    registered_primitive: bool,
     status: &'a str,
     certificate: Option<&'a Value>,
     local_proof_key: Option<&'a str>,
@@ -396,10 +407,21 @@ fn project<'a>(
                 context[key] = check.evidence[key].clone();
             }
         }
+        if program.unified && context["check_kind"] == "primitive_conformance" {
+            context["primitive_contract_hash"] = check.evidence["primitive_contract_hash"].clone();
+            context["target"] = check.evidence["target"].clone();
+        }
         if let Some(proof) = check.evidence.get("provider_cleanup_proof_hash") {
             context["provider_cleanup_proof_hash"] = proof.clone();
         }
-        let id = obligation(&mut row, &context, &input)?;
+        // A scalar theorem about the retained public declaration has
+        // exactly the premises used to build its Boogie query. Its
+        // applicability to the selected providers is a separate check in
+        // dependency_upgrade. Other checks keep the full resolution input.
+        let premise = check.evidence["modular_query_hash"].as_str()
+            .filter(|_| program.unified && check.evidence["function"].is_string())
+            .unwrap_or(&input);
+        let id = obligation(&mut row, &context, premise)?;
         let certificate = if check.status == "VERIFIED"
             && (row["kind"] == "structure_contract_check" || context.get("certificate_query_digest").is_some()) {
             check.evidence.get("checked_certificate")
@@ -408,6 +430,10 @@ fn project<'a>(
         };
         obligations.insert(id.clone(), row);
         outcomes.insert(id, Attempt {
+            registered_primitive: context["check_kind"] == "primitive_conformance"
+                && check.status == "ASSUMED"
+                && check.evidence["primitive_contract_hash"].is_string()
+                && check.evidence["primitive_contract"].is_object(),
             status: check.status,
             certificate,
             local_proof_key: (check.status == "VERIFIED" && context.get("certificate_query_digest").is_some())
@@ -557,6 +583,7 @@ fn project<'a>(
             "UNKNOWN"
         });
         outcomes.insert(id.clone(), Attempt {
+            registered_primitive: false,
             status, certificate: None, local_proof_key: None, local_certificate: false, reused_run_id: None,
         });
     }
@@ -564,6 +591,20 @@ fn project<'a>(
         obligations,
         outcomes,
     })
+}
+
+/// Use the same projection and recorder as commit. Preserve the exact IDs
+/// of registered primitive obligations for the migration-only VF-4 gate.
+pub(super) fn record_migration(
+    server: &Server, program: &mut Program, report: &Value,
+) -> Result<BTreeSet<String>> {
+    let projection = project(program, server.dependency_packages(program)?, report)?;
+    let assumptions = projection.outcomes.iter()
+        .filter(|(_, attempt)| attempt.registered_primitive)
+        .map(|(id, _)| id.clone())
+        .collect();
+    record_projection(server, program, report, projection)?;
+    Ok(assumptions)
 }
 
 pub(super) fn record(
@@ -599,6 +640,7 @@ pub(super) fn record_portable(
     // an interface premise, so it does not certify those rows.
     let outcomes = [&body_id, &refinement_id].into_iter().map(|id| {
         (id.clone(), Attempt {
+            registered_primitive: false,
             status: "VERIFIED", certificate: None, local_proof_key: None,
             local_certificate: false, reused_run_id: None,
         })

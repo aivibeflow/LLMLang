@@ -33,6 +33,27 @@ class ArchitectureTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "duplicate"):
                 gate.decisions(folder)
 
+    def test_only_the_six_supporting_designs_are_excluded(self):
+        adr = self.draft / "adr"
+        notes = {path.name for path in adr.glob("implementation-*.md")}
+        self.assertEqual(len(notes), 6)
+        self.assertEqual(notes, gate.IMPLEMENTATION_NOTES)
+        self.assertFalse(any("adr/implementation-" in row for row in gate.decisions(adr)))
+        with TemporaryDirectory() as name:
+            folder = Path(name)
+            (folder / "001-test.md").write_text(
+                "# ADR-001 — Test\n\n- **Status** — Proposed\n", encoding="utf-8")
+            note = "implementation-073-075-ast.md"
+            stray = folder / "implementation-073-075-extra.md"
+            stray.write_bytes((adr / note).read_bytes())
+            with self.assertRaisesRegex(ValueError, "title/file ID"):
+                gate.decisions(folder)
+            stray.unlink()
+            (folder / note).write_text(
+                "# ADR-002 — Hidden decision\n\n- **Status** — Accepted\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "implementation note"):
+                gate.decisions(folder)
+
     def test_changed_adr_requires_rfc(self):
         gate.changed_together(["PLAN.md"])
         gate.changed_together(["draft/adr/001-a.md", "draft/RFC.md"])
@@ -43,6 +64,17 @@ class ArchitectureTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "outside"):
             gate.render_list("[stray](adr/001-a.md)\n" + self.rfc, [], True)
 
+    def test_implementation_links_stay_in_rfc_sources(self):
+        note = "[AST](adr/implementation-073-075-ast.md#scope)\n"
+        self.assertTrue(gate.render_list(self.rfc + note, [], True).endswith(note))
+        with self.assertRaisesRegex(ValueError, "outside"):
+            gate.render_list(note + self.rfc, [], True)
+        with self.assertRaisesRegex(ValueError, "outside"):
+            gate.render_list(self.rfc + note, [], False)
+        for link in ("[extra](adr/implementation-073-075-extra.md)", "[ADR](./adr/073-test.md)"):
+            with self.assertRaisesRegex(ValueError, "outside"):
+                gate.render_list(self.rfc + link, [], True)
+
     def test_drift_in_profile_or_edition(self):
         rust = (self.draft / "src/library/record.rs").read_text(encoding="utf-8")
         versions = (self.draft / "src/library/language_version.rs").read_text(encoding="utf-8")
@@ -50,6 +82,17 @@ class ArchitectureTests(unittest.TestCase):
             gate.profile_matrix(self.rfc, rust.replace("tables.v17", "tables.v18"), versions)
         with self.assertRaisesRegex(ValueError, "edition"):
             gate.profile_matrix(self.rfc, rust, versions.replace("2.5.9.1.1", "3.0.0.0.0"))
+
+    def test_invalid_wire_names(self):
+        rust = (self.draft / "src/library/record.rs").read_text(encoding="utf-8")
+        versions = (self.draft / "src/library/language_version.rs").read_text(encoding="utf-8")
+        for changed in (rust.replace('Self::Unified => ""', 'Self::Unified => "llmlang.spg.tables.v18"'),
+                        rust.replace("Self::V15 =>", "Self::V16 =>"),
+                        rust.replace("if profile == language_version", "if profile != language_version"),
+                        rust.replace("tables.v16", "tables.renamed")):
+            self.assertNotEqual(changed, rust)
+            with self.assertRaisesRegex(ValueError, "WireProfile"):
+                gate.profile_matrix(self.rfc, changed, versions)
 
     def test_changed_digest_inputs_and_field_order(self):
         rust = (self.draft / "src/server/primitive_contracts.rs").read_text(encoding="utf-8")

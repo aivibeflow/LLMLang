@@ -1,12 +1,14 @@
 //! The braced source dialect for the executable scalar semantics.
 
 use super::{validation, Package, Result};
+use llmlang_spg::canonical_ast::PackageCall;
+use llmlang_spg::unified_imports::{slot_prefixes_interface, ImportType};
 use proc_macro2::Span;
 use serde_json::{json, Value};
-use std::{borrow::Cow, collections::BTreeMap};
+use std::{borrow::Cow, collections::{BTreeMap, BTreeSet}};
 use syn::{
-    spanned::Spanned, visit_mut::{self, VisitMut}, BinOp, Block, Expr, ExprIf, Lit, LitInt, Pat,
-    Stmt, UnOp,
+    spanned::Spanned, visit_mut::{self, VisitMut}, BinOp, Block, Expr, ExprCall, ExprIf, Lit, LitInt,
+    Pat, Stmt, UnOp,
 };
 
 fn diagnostic(span: Span, message: impl std::fmt::Display) -> super::ServerError {
@@ -49,6 +51,14 @@ pub(super) fn is_total_source(package: &Package, row: &Value) -> bool {
 }
 
 pub(super) fn lower(source: &str, language_version: &str) -> Result<Value> {
+    lower_source(source, language_version, SourceContext::default())
+}
+
+pub(super) fn lower_unified(source: &str, language_version: &str) -> Result<Value> {
+    lower_source(source, language_version, SourceContext { active_size: true, calls: None })
+}
+
+fn lower_source(source: &str, language_version: &str, context: SourceContext<'_>) -> Result<Value> {
     let syntax: Block = syn::parse_str(source).map_err(|error| diagnostic(error.span(), error))?;
     let block = if language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
         total_body(&syntax).unwrap_or(&syntax)
@@ -58,7 +68,138 @@ pub(super) fn lower(source: &str, language_version: &str) -> Result<Value> {
     if block.stmts.is_empty() {
         return Err(diagnostic(block.span(), "expected a nonempty function body"));
     }
-    Ok(json!(statements(block)?))
+    Ok(json!(statements_with_calls(block, context)?))
+}
+
+/// Experimental canonical projection of the resolved scalar source boundary.
+/// This does not replace production package/contract/edition admission.
+#[allow(dead_code)]
+pub(super) fn project_canonical_source(
+    signature: llmlang_spg::FunctionSignature,
+    source: &str,
+    language_version: &str,
+) -> Result<llmlang_spg::canonical_ast::ScalarBody> {
+    project_canonical_source_with_references(signature, source, language_version, &[],
+        &BTreeMap::new(), &BTreeMap::new(), &BTreeMap::new())
+}
+
+/// The historical lowering projected into the canonical AST under the same
+/// schema and edition as [`project_canonical_source`]: the production
+/// historical lowering (the proof dispatch with its overflow-option form)
+/// followed by the same scalar-IR projection and callable-form admission.
+/// `Err` means the historical path has no canonical AST coverage for the
+/// body, which blocks the EQUIVALENT classification of that body.
+#[allow(dead_code)]
+pub(super) fn project_historical_scalar_source(
+    signature: llmlang_spg::FunctionSignature,
+    source: &str,
+    language_version: &str,
+) -> Result<llmlang_spg::canonical_ast::ScalarBody> {
+    use llmlang_spg::canonical_ast::{project_scalar_ir, ScalarCallableForm, ScalarType};
+    let syntax: Block = syn::parse_str(source).map_err(|error| diagnostic(error.span(), error))?;
+    let (form, signature, ir) = if language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+        && overflow_option_type(&signature, source).is_some()
+    {
+        (ScalarCallableForm::OverflowOption,
+            project_signature(signature, source).map_err(validation)?,
+            lower_overflow_option(source)?)
+    } else {
+        let form = if language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+            && total_body(&syntax).is_some()
+        {
+            ScalarCallableForm::Total
+        } else {
+            ScalarCallableForm::Ordinary
+        };
+        (form, signature.into_scalar().map_err(validation)?, lower(source, language_version)?)
+    };
+    let scalar_type = |value: &Value| serde_json::from_value::<ScalarType>(value.clone()).map_err(validation);
+    let params = signature.typed["params"].as_array().ok_or_else(|| validation("missing scalar parameters"))?
+        .iter().map(|param| {
+            let name = param[0].as_str().ok_or_else(|| validation("missing scalar parameter name"))?;
+            Ok((name.to_owned(), scalar_type(&param[1])?))
+        }).collect::<Result<Vec<_>>>()?;
+    let result = scalar_type(&signature.typed["result"])?;
+    project_scalar_ir(&params, result, &ir)
+        .and_then(|body| body.with_callable_form(form))
+        .map_err(validation)
+}
+
+/// Experimental source adapter. The caller must supply authorized requirements
+/// and authorized exact record revisions, not the selected provider's current
+/// interface, implementation identity or layout spelling.
+#[allow(dead_code)]
+pub(super) fn project_canonical_source_with_references(
+    signature: llmlang_spg::FunctionSignature,
+    source: &str,
+    language_version: &str,
+    imports: &[llmlang_spg::unified_imports::Import],
+    calls: &llmlang_spg::canonical_ast::ScalarCallCatalog,
+    packages: &llmlang_spg::canonical_ast::ScalarPackageCallCatalog,
+    layouts: &llmlang_spg::canonical_ast::ScalarLayoutQueryCatalog,
+) -> Result<llmlang_spg::canonical_ast::ScalarBody> {
+    use llmlang_spg::canonical_ast::{project_scalar_ir_with_references, ScalarCallableForm, ScalarType};
+    let syntax: Block = syn::parse_str(source).map_err(|error| diagnostic(error.span(), error))?;
+    let (form, signature, ir) = if language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+        && overflow_option_type(&signature, source).is_some()
+    {
+        (ScalarCallableForm::OverflowOption, project_signature(signature, source).map_err(validation)?,
+            lower_overflow_option(source)?)
+    } else {
+        let form = if language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+            && total_body(&syntax).is_some()
+        {
+            ScalarCallableForm::Total
+        } else {
+            ScalarCallableForm::Ordinary
+        };
+        let block = if form == ScalarCallableForm::Total { total_body(&syntax).unwrap() } else { &syntax };
+        let context = SourceContext {
+            active_size: false, calls: Some(QualifiedCalls { imports, packages }),
+        };
+        (form, signature.into_scalar().map_err(validation)?, json!(statements_with_calls(block, context)?))
+    };
+    let scalar_type = |value: &Value| serde_json::from_value::<ScalarType>(value.clone()).map_err(validation);
+    let params = signature.typed["params"].as_array().ok_or_else(|| validation("missing scalar parameters"))?
+        .iter().map(|param| {
+            let name = param[0].as_str().ok_or_else(|| validation("missing scalar parameter name"))?;
+            Ok((name.to_owned(), scalar_type(&param[1])?))
+        }).collect::<Result<Vec<_>>>()?;
+    let result = scalar_type(&signature.typed["result"])?;
+    project_scalar_ir_with_references(&params, result, &ir, calls, packages, layouts)
+        .and_then(|body| body.with_callable_form(form)).map_err(validation)
+}
+
+/// The authorized exact layout-query resolver for a candidate package: every
+/// `size_of` query in the lowered scalar IR must resolve against the
+/// candidate's own structure rows exactly like the historical
+/// `size_type_hash` resolution, with record-revision admission confirmed
+/// through the callback. Missing rows, non-C records and unadmitted
+/// revisions fail closed at authoring.
+pub(super) fn exact_layout_query_catalog(
+    package: &Package,
+    ir: &Value,
+    admitted_record: impl FnMut(&llmlang_spg::canonical_ast::ExactLayoutQuery) -> llmlang_spg::Result<()>,
+) -> Result<llmlang_spg::canonical_ast::ScalarLayoutQueryCatalog> {
+    fn records(value: &Value, pins: &mut BTreeSet<String>) {
+        match value {
+            Value::Array(items) => items.iter().for_each(|item| records(item, pins)),
+            Value::Object(fields) => {
+                if let Some(record) = fields.get("exact_layout_size").and_then(Value::as_str) {
+                    pins.insert(record.to_owned());
+                }
+                fields.values().for_each(|value| records(value, pins));
+            }
+            _ => {}
+        }
+    }
+    let mut pins = BTreeSet::new();
+    records(ir, &mut pins);
+    llmlang_spg::canonical_ast::build_exact_layout_query_catalog(
+        &package.tables["structures"],
+        &pins.into_iter().collect::<Vec<_>>(),
+        admitted_record,
+    ).map_err(validation)
 }
 
 // A checked-arithmetic Option is projected to the existing success and
@@ -98,8 +239,15 @@ pub(super) fn is_overflow_option(package: &Package, row: &Value) -> bool {
 pub(super) fn proof_signature(
     package: &Package, row: &Value,
 ) -> llmlang_spg::Result<llmlang_spg::FunctionSignature> {
+    if llmlang_spg::canonical_ast::dependent_call::scoped_abi_reference(&row["canonical_body"]).is_some() {
+        return Err(llmlang_spg::Error::Invalid("scoped ABI calls use the reviewed native boundary".into()));
+    }
     let signature = package.function_signature(row)?;
-    if package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+    if super::unified_source::is_unified_row(package, row)
+        && matches!(super::unified_source::primitive_name(row), Ok(None))
+    {
+        signature.into_unified_scalar()
+    } else if package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
         project_signature(signature, row["canonical_body"].as_str().unwrap_or_default())
     } else {
         signature.into_scalar()
@@ -224,10 +372,17 @@ fn return_scalar_tail(block: &mut Block) {
     }
 }
 
+/// Historical scalar proof lowering without platform premises. Native
+/// source bodies stay intact for the owning snapshot's binding catalog.
 pub(super) fn body<'a>(package: &Package, row: &'a Value) -> Result<Cow<'a, Value>> {
     proof_body(package, row).map(|(body, _)| body)
 }
 
+/// Source rows use historical lowering for obligation derivation too.
+/// Unified callers derive their references directly from stored AST nodes.
+pub(super) use body as obligation_body;
+
+/// Proof lowering of a function body together with its platform premises.
 pub(super) fn proof_body<'a>(package: &Package, row: &'a Value) -> Result<(Cow<'a, Value>, Vec<Value>)> {
     let mut platform_premises = Vec::new();
     let source = &row["canonical_body"];
@@ -321,106 +476,220 @@ pub(super) fn lower_overflow_option(source: &str) -> Result<Value> {
     Ok(json!([["return", term]]))
 }
 
-/// Normalize the structured Change Set shorthand to the source stored in SPG.
 pub(super) fn render(value: &Value) -> Result<String> {
-    fn expr(value: &Value) -> Result<String> {
+    llmlang_spg::named_function_text::render_scalar_ir(value).map_err(validation)
+}
+
+#[derive(Clone, Copy, Default)]
+struct SourceContext<'a> {
+    active_size: bool,
+    calls: Option<QualifiedCalls<'a>>,
+}
+
+#[derive(Clone, Copy)]
+struct QualifiedCalls<'a> {
+    imports: &'a [llmlang_spg::unified_imports::Import],
+    packages: &'a llmlang_spg::canonical_ast::ScalarPackageCallCatalog,
+}
+
+/// The caller's declared slots and retained prototypes. Provider versions
+/// and selected implementations stay outside the package-call identity.
+pub(super) struct RequirementContext {
+    imports: Vec<llmlang_spg::unified_imports::Import>,
+    packages: llmlang_spg::canonical_ast::ScalarPackageCallCatalog,
+}
+
+impl RequirementContext {
+    /// The exact retained requirement catalog of the context: the projection
+    /// consumes it as the authoritative package-call resolver.
+    pub(super) fn packages(&self) -> &llmlang_spg::canonical_ast::ScalarPackageCallCatalog {
+        &self.packages
+    }
+}
+
+pub(super) fn has_qualified_calls(source: &str) -> bool {
+    use syn::visit_mut::VisitMut;
+    if !source.contains("::") {
+        return false;
+    }
+    struct Qualified(bool);
+    impl VisitMut for Qualified {
+        fn visit_expr_call_mut(&mut self, call: &mut ExprCall) {
+            if let Expr::Path(path) = call.func.as_ref() {
+                self.0 |= path.qself.is_none() && path.path.segments.len() >= 2;
+            }
+            visit_mut::visit_expr_call_mut(self, call);
+        }
+    }
+    let Ok(mut block) = syn::parse_str::<Block>(source) else {
+        return false;
+    };
+    let mut visit = Qualified(false);
+    visit.visit_block_mut(&mut block);
+    visit.0
+}
+
+/// Build the retained requirement catalog from the adopting profile's own
+/// native-package imports and declared interface prototypes. Neither an
+/// edition nor the spelling of a historical source call opts into ADR-073.
+pub(super) fn unified_requirement_context(package: &Package) -> Result<Option<RequirementContext>> {
+    if !package.is_unified_profile() {
+        return Ok(None);
+    }
+    let imports = llmlang_spg::unified_imports::from_rows(&package.tables["imports"], false)
+        .map_err(validation)?;
+    let mut requirements = BTreeSet::new();
+    for import in imports.iter().filter(|row| row.kind == ImportType::NativePackage) {
+        for (hash, row) in &package.tables["interfaces"] {
+            let name = row["name"].as_str().ok_or_else(|| validation("missing interface name"))?;
+            if !slot_prefixes_interface(&import.library, name).map_err(validation)? {
+                continue;
+            }
+            let revision = llmlang_spg::semantic_identity::UnifiedInterface::from_row(hash, row)
+                .map_err(validation)?;
+            requirements.insert(PackageCall {
+                package_slot: import.library.clone(),
+                qualified_interface: revision.name,
+                required_interface_hash: revision.interface_hash,
+                required_contract_hash: revision.public_contract_hash,
+                function_signature_hash: revision.function_signature_hash,
+            });
+        }
+    }
+    if requirements.is_empty() {
+        return Ok(None);
+    }
+    let packages = llmlang_spg::canonical_ast::build_unified_scalar_package_catalog(
+        package, &imports, &requirements.into_iter().collect::<Vec<_>>(),
+        super::changes::exact_package_requirement_admission(package),
+    ).map_err(|error| validation(error.to_string()))?;
+    Ok(Some(RequirementContext { imports, packages }))
+}
+
+/// Lowering with the exact requirement resolver: identical mechanics to
+/// [`lower`] except that qualified call paths resolve against the retained
+/// requirements. Package call arguments are checked against the exact required
+/// signature (count and IR-inferable types) before the body is admitted.
+pub(super) fn lower_with_requirements(
+    source: &str, language_version: &str, parameters: &[(String, String)], context: &RequirementContext,
+    active_size: bool,
+) -> Result<Value> {
+    let calls = Some(QualifiedCalls { imports: &context.imports, packages: &context.packages });
+    let ir = lower_source(source, language_version, SourceContext { active_size, calls })?;
+    check_package_call_arguments(&ir, parameters, context)?;
+    Ok(ir)
+}
+
+/// Infer the scalar IR type tag of an expression. Direct calls have no IR-level
+/// type, so package call arguments pinned through them cannot be checked here.
+fn ir_type(
+    value: &Value, types: &BTreeMap<String, String>, context: &RequirementContext,
+) -> Option<String> {
+    match value.as_array().map(Vec::as_slice) {
+        Some([tag, _]) if tag == "bool" => Some("bool".into()),
+        Some([tag, _]) if tag == "i64" => Some("i64".into()),
+        Some([tag, _]) if tag.as_str().and_then(rust_integer).is_some() => {
+            Some(tag.as_str().unwrap_or_default().to_owned())
+        }
+        Some([tag, name]) if tag == "var" => types.get(name.as_str()?).cloned(),
+        Some([tag, operator, left, _]) if tag == "bin" => {
+            if matches!(operator.as_str(), Some("==" | "!=" | "<" | "<=" | ">" | ">=")) {
+                Some("bool".into())
+            } else {
+                ir_type(left, types, context)
+            }
+        }
+        Some([tag, target, ..]) if tag == "integer_conversion" => target.as_str().map(str::to_owned),
+        _ => {
+            let reference: llmlang_spg::canonical_ast::PackageCall =
+                serde_json::from_value(value.get("package_call")?.clone()).ok()?;
+            let signature = context.packages.get(&reference)?;
+            serde_json::to_value(&signature.result).ok()?
+                .as_str().map(|tag| tag.to_lowercase())
+        }
+    }
+}
+
+/// Check every package call in the lowered IR against its exact required
+/// signature. Counts and IR-inferable argument types must match; arguments of
+/// unknown IR type (direct pins) fail closed instead of deferring the check.
+fn check_package_call_arguments(
+    ir: &Value, parameters: &[(String, String)], context: &RequirementContext,
+) -> Result<()> {
+    fn walk(value: &Value, types: &mut BTreeMap<String, String>, context: &RequirementContext) -> Result<()> {
         match value.as_array().map(Vec::as_slice) {
-            Some([tag, literal])
-                if tag == "i64" && literal.is_i64() || tag == "bool" && literal.is_boolean() =>
-            {
-                Ok(literal.to_string())
+            Some([tag, name, initializer]) if tag == "let" => {
+                walk(initializer, types, context)?;
+                if let Some(kind) = ir_type(initializer, types, context) {
+                    let name = name.as_str().ok_or_else(|| validation("missing scalar binding"))?;
+                    types.insert(name.to_owned(), kind);
+                }
+                Ok(())
             }
-            Some([tag, value])
-                if tag.as_str().and_then(rust_integer).is_some()
-                    && (value.is_i64() || value.is_u64()) =>
-            {
-                Ok(format!("{value}{}", tag.as_str().unwrap()))
+            Some([tag, value]) if tag == "return" => walk(value, types, context),
+            Some([tag, _]) if tag == "fail" => Ok(()),
+            Some([tag, condition, yes, no]) if tag == "if" => {
+                walk(condition, types, context)?;
+                walk(yes, types, context)?;
+                walk(no, types, context)
             }
-            Some([tag, name]) if tag == "var" => {
-                let name = name
-                    .as_str()
-                    .ok_or_else(|| validation("missing local name"))?;
-                syn::parse_str::<syn::Ident>(name).map_err(validation)?;
-                Ok(name.to_owned())
+            Some(items) => {
+                for item in items {
+                    walk(item, types, context)?;
+                }
+                Ok(())
             }
-            Some([tag, op, left, right])
-                if tag == "bin"
-                    && matches!(
-                        op.as_str(),
-                        Some("+" | "-" | "*" | "/" | "==" | "!=" | "<" | "<=" | ">" | ">=")
-                    ) =>
-            {
-                Ok(format!(
-                    "({} {} {})",
-                    expr(left)?,
-                    op.as_str().unwrap(),
-                    expr(right)?
-                ))
+            None if value.is_object() => {
+                if let Some(reference) = value.get("package_call") {
+                    let parsed: llmlang_spg::canonical_ast::PackageCall =
+                        serde_json::from_value(reference.clone())
+                            .map_err(|error| validation(format!("invalid package call reference: {error}")))?;
+                    let signature = context.packages.get(&parsed)
+                        .ok_or_else(|| validation("unresolved exact package interface requirement"))?;
+                    let arguments = value["arguments"].as_array()
+                        .ok_or_else(|| validation("missing package call arguments"))?;
+                    if arguments.len() != signature.parameters.len() {
+                        return Err(validation("package call argument count mismatch"));
+                    }
+                    for (argument, expected) in arguments.iter().zip(&signature.parameters) {
+                        walk(argument, types, context)?;
+                        let actual = ir_type(argument, types, context).ok_or_else(|| {
+                            validation("package call argument type cannot be checked in the scalar fragment")
+                        })?;
+                        let expected = serde_json::to_value(expected).ok()
+                            .and_then(|tag| tag.as_str().map(str::to_owned))
+                            .ok_or_else(|| validation("invalid package call parameter type"))?
+                            .to_lowercase();
+                        if actual != expected {
+                            return Err(validation(format!(
+                                "package call argument type mismatch: expected {expected}, got {actual}")));
+                        }
+                    }
+                    return Ok(());
+                }
+                if let Some(arguments) = value.get("arguments") {
+                    return walk(arguments, types, context);
+                }
+                Ok(())
             }
-            _ if value.is_object() => {
-                let callee = value["callee_impl_hash"]
-                    .as_str()
-                    .ok_or_else(|| validation("missing callee identity"))?;
-                let contract = value["required_contract_hash"]
-                    .as_str()
-                    .ok_or_else(|| validation("missing required contract identity"))?;
-                let arguments = value["arguments"]
-                    .as_array()
-                    .ok_or_else(|| validation("missing call arguments"))?
-                    .iter()
-                    .map(expr)
-                    .collect::<Result<Vec<_>>>()?;
-                let suffix = if arguments.is_empty() {
-                    String::new()
-                } else {
-                    format!(", {}", arguments.join(", "))
-                };
-                Ok(format!("call({callee:?}, {contract:?}{suffix})"))
-            }
-            _ => Err(validation("invalid scalar expression")),
+            None => Ok(()),
         }
     }
-    fn block(value: &Value, allow_empty: bool) -> Result<String> {
-        let items = value
-            .as_array()
-            .filter(|items| allow_empty || !items.is_empty())
-            .ok_or_else(|| validation("expected a nonempty scalar body"))?;
-        let mut statements = Vec::new();
-        for item in items {
-            let statement = match item.as_array().map(Vec::as_slice) {
-                Some([tag, name, value]) if tag == "let" => {
-                    let name = expr(&json!(["var", name]))?;
-                    format!("let {name} = {};", expr(value)?)
-                }
-                Some([tag, value]) if tag == "return" => format!("return {};", expr(value)?),
-                Some([tag, name]) if tag == "fail" => {
-                    let name = name
-                        .as_str()
-                        .ok_or_else(|| validation("missing error label"))?;
-                    format!("return {}({name:?});", super::builtin::FAIL)
-                }
-                Some([tag, condition, yes, no]) if tag == "if" => {
-                    let tail = if no.as_array().is_some_and(Vec::is_empty) {
-                        String::new()
-                    } else {
-                        format!(" else {}", block(no, false)?)
-                    };
-                    format!("if {} {}{tail}", expr(condition)?, block(yes, false)?)
-                }
-                _ => return Err(validation("invalid scalar statement")),
-            };
-            statements.push(statement);
-        }
-        Ok(format!("{{ {} }}", statements.join(" ")))
-    }
-    block(value, false)
+    let mut types = parameters.iter()
+        .map(|(name, kind)| (name.clone(), kind.clone()))
+        .collect();
+    walk(ir, &mut types, context)
 }
 
 fn statements(block: &Block) -> Result<Vec<Value>> {
-    block.stmts.iter().map(statement).collect()
+    statements_with_calls(block, SourceContext::default())
 }
 
-fn statement(stmt: &Stmt) -> Result<Value> {
+fn statements_with_calls(block: &Block, context: SourceContext<'_>) -> Result<Vec<Value>> {
+    block.stmts.iter().map(|stmt| statement(stmt, context)).collect()
+}
+
+fn statement(stmt: &Stmt, context: SourceContext<'_>) -> Result<Value> {
     match stmt {
         Stmt::Local(local) if local.attrs.is_empty() => {
             let (pattern, target) = if let Pat::Type(typed) = &local.pat {
@@ -428,7 +697,13 @@ fn statement(stmt: &Stmt) -> Result<Value> {
                     syn::Type::Path(path) if path.qself.is_none() => path
                         .path
                         .get_ident()
-                        .and_then(|name| llmlang_spg::scalar_integer_kind(&name.to_string())),
+                        .and_then(|name| {
+                            if context.active_size && name == "USize" {
+                                Some("usize")
+                            } else {
+                                llmlang_spg::scalar_integer_kind(&name.to_string())
+                            }
+                        }),
                     _ => None,
                 }
                 .ok_or_else(|| {
@@ -460,9 +735,9 @@ fn statement(stmt: &Stmt) -> Result<Value> {
                 .filter(|init| init.diverge.is_none())
                 .ok_or_else(|| diagnostic(local.span(), "expected one local initializer"))?;
             let value = if let Some(target) = target {
-                integer_initializer(&init.expr, target)?
+                integer_initializer(&init.expr, target, context)?
             } else {
-                expression(&init.expr)?
+                expression_with_calls(&init.expr, context)?
             };
             Ok(json!(["let", name.ident.to_string(), value]))
         }
@@ -486,17 +761,17 @@ fn statement(stmt: &Stmt) -> Result<Value> {
                     return Err(diagnostic(call.span(), "expected one literal error label"));
                 }
             }
-            Ok(json!(["return", expression(value)?]))
+            Ok(json!(["return", expression_with_calls(value, context)?]))
         }
-        Stmt::Expr(Expr::If(branch), None) => branch_statement(branch),
+        Stmt::Expr(Expr::If(branch), None) => branch_statement(branch, context),
         _ => Err(diagnostic(stmt.span(), "expected let, return, or if")),
     }
 }
 
-fn integer_initializer(expr: &Expr, target: &str) -> Result<Value> {
+fn integer_initializer(expr: &Expr, target: &str, context: SourceContext<'_>) -> Result<Value> {
     let expr = if let Expr::Paren(parens) = expr {
         if parens.attrs.is_empty() {
-            return integer_initializer(&parens.expr, target);
+            return integer_initializer(&parens.expr, target, context);
         }
         expr
     } else {
@@ -541,14 +816,20 @@ fn integer_initializer(expr: &Expr, target: &str) -> Result<Value> {
         }
         _ => ("proof", expr),
     };
-    let start = expr.span().start();
+    integer_conversion(expr.span(), target, mode, value, context)
+}
+
+fn integer_conversion(
+    span: Span, target: &str, mode: &str, value: &Expr, context: SourceContext<'_>,
+) -> Result<Value> {
+    let start = span.start();
     Ok(json!([
         "integer_conversion",
         target,
         mode,
         start.line,
         start.column + 1,
-        expression(value)?
+        expression_with_calls(value, context)?
     ]))
 }
 
@@ -560,7 +841,7 @@ pub(super) fn requires_narrowing_proof(body: &Value) -> bool {
     })
 }
 
-fn branch_statement(branch: &ExprIf) -> Result<Value> {
+fn branch_statement(branch: &ExprIf, context: SourceContext<'_>) -> Result<Value> {
     if !branch.attrs.is_empty() || branch.then_branch.stmts.is_empty() {
         return Err(diagnostic(
             branch.span(),
@@ -569,16 +850,16 @@ fn branch_statement(branch: &ExprIf) -> Result<Value> {
     }
     let otherwise = match branch.else_branch.as_ref().map(|(_, body)| body.as_ref()) {
         None => Vec::new(),
-        Some(Expr::If(nested)) => vec![branch_statement(nested)?],
+        Some(Expr::If(nested)) => vec![branch_statement(nested, context)?],
         Some(Expr::Block(body)) if body.attrs.is_empty() && body.label.is_none() => {
-            statements(&body.block)?
+            statements_with_calls(&body.block, context)?
         }
         Some(body) => return Err(diagnostic(body.span(), "expected else block")),
     };
     Ok(json!([
         "if",
-        expression(&branch.cond)?,
-        statements(&branch.then_branch)?,
+        expression_with_calls(&branch.cond, context)?,
+        statements_with_calls(&branch.then_branch, context)?,
         otherwise
     ]))
 }
@@ -599,11 +880,13 @@ fn integer_suffix(suffix: &str) -> Option<(&'static str, u32)> {
 }
 
 pub(super) fn rust_integer(kind: &str) -> Option<syn::Ident> {
-    let (kind, _) = integer_suffix(kind)?;
-    Some(quote::format_ident!("{kind}"))
+    match kind {
+        "usize" => Some(quote::format_ident!("u64")),
+        other => integer_suffix(other).map(|(name, _)| quote::format_ident!("{name}")),
+    }
 }
 
-fn integer(lit: &LitInt, negated: bool) -> Result<Value> {
+fn integer(lit: &LitInt, negated: bool, active_size: bool) -> Result<Value> {
     let spelling = lit.to_string();
     let digits = spelling.strip_suffix(lit.suffix()).unwrap();
     if !digits
@@ -617,8 +900,12 @@ fn integer(lit: &LitInt, negated: bool) -> Result<Value> {
     } else {
         lit.suffix()
     };
-    let (kind, width) = integer_suffix(suffix)
-        .ok_or_else(|| diagnostic(lit.span(), "unsupported fixed-width integer suffix"))?;
+    let (kind, width) = if active_size && suffix == "usize" {
+        ("usize", 64)
+    } else {
+        integer_suffix(suffix)
+            .ok_or_else(|| diagnostic(lit.span(), "unsupported fixed-width integer suffix"))?
+    };
     let magnitude = lit
         .base10_parse::<u64>()
         .map_err(|_| diagnostic(lit.span(), "integer literal out of range"))?;
@@ -654,9 +941,13 @@ fn integer(lit: &LitInt, negated: bool) -> Result<Value> {
 }
 
 fn expression(expr: &Expr) -> Result<Value> {
+    expression_with_calls(expr, SourceContext::default())
+}
+
+fn expression_with_calls(expr: &Expr, context: SourceContext<'_>) -> Result<Value> {
     match expr {
         Expr::Lit(literal) if literal.attrs.is_empty() => match &literal.lit {
-            Lit::Int(lit) => integer(lit, false),
+            Lit::Int(lit) => integer(lit, false, context.active_size),
             Lit::Bool(lit) => Ok(json!(["bool", lit.value])),
             _ => Err(diagnostic(expr.span(), "expected a scalar literal")),
         },
@@ -664,7 +955,7 @@ fn expression(expr: &Expr) -> Result<Value> {
             if let Expr::Lit(literal) = unary.expr.as_ref() {
                 if let Lit::Int(lit) = &literal.lit {
                     if literal.attrs.is_empty() {
-                        return integer(lit, true);
+                        return integer(lit, true, context.active_size);
                     }
                 }
             }
@@ -673,7 +964,13 @@ fn expression(expr: &Expr) -> Result<Value> {
                 "unary minus requires an integer literal",
             ))
         }
-        Expr::Paren(parens) if parens.attrs.is_empty() => expression(&parens.expr),
+        Expr::Cast(cast) if context.active_size && cast.attrs.is_empty()
+            && matches!(cast.ty.as_ref(), syn::Type::Path(path)
+                if path.qself.is_none() && path.path.is_ident("USize")) =>
+        {
+            integer_conversion(cast.span(), "usize", "proof", &cast.expr, context)
+        }
+        Expr::Paren(parens) if parens.attrs.is_empty() => expression_with_calls(&parens.expr, context),
         Expr::Path(path) if path.qself.is_none() && path.attrs.is_empty() => {
             let name = path
                 .path
@@ -700,8 +997,8 @@ fn expression(expr: &Expr) -> Result<Value> {
             Ok(json!([
                 "bin",
                 operator,
-                expression(&binary.left)?,
-                expression(&binary.right)?
+                expression_with_calls(&binary.left, context)?,
+                expression_with_calls(&binary.right, context)?
             ]))
         }
         Expr::Call(call) if super::native_record::size_query(call).is_some() => {
@@ -714,10 +1011,27 @@ fn expression(expr: &Expr) -> Result<Value> {
             let mut args = call.args.iter();
             let callee = exact_hash(args.next(), call.span(), "implementation")?;
             let required = exact_hash(args.next(), call.span(), "contract")?;
-            let arguments = args.map(expression).collect::<Result<Vec<_>>>()?;
+            let arguments = args.map(|arg| expression_with_calls(arg, context)).collect::<Result<Vec<_>>>()?;
             Ok(
                 json!({"callee_impl_hash": callee, "required_contract_hash": required, "arguments": arguments}),
             )
+        }
+        Expr::Call(call) if context.calls.is_some() && call.attrs.is_empty() => {
+            let qualified = context.calls.unwrap();
+            let Expr::Path(path) = call.func.as_ref() else {
+                return Err(diagnostic(call.span(), "expected qualified interface path"));
+            };
+            if path.qself.is_some() || !path.attrs.is_empty() || path.path.leading_colon.is_some()
+                || path.path.segments.len() < 2
+                || path.path.segments.iter().any(|segment| !segment.arguments.is_empty() || segment.ident.to_string().starts_with("r#"))
+            {
+                return Err(diagnostic(path.span(), "expected explicit qualified interface path"));
+            }
+            let authored = path.path.segments.iter().map(|segment| segment.ident.to_string()).collect::<Vec<_>>().join("::");
+            let reference = llmlang_spg::canonical_ast::resolve_scalar_package_call(&authored, qualified.imports, qualified.packages)
+                .map_err(|error| diagnostic(path.span(), error))?;
+            let arguments = call.args.iter().map(|arg| expression_with_calls(arg, context)).collect::<Result<Vec<_>>>()?;
+            Ok(json!({"package_call": reference, "arguments": arguments}))
         }
         _ => Err(diagnostic(expr.span(), "unsupported scalar expression")),
     }
@@ -750,6 +1064,9 @@ pub(super) fn compile(body: &Value) -> Result<Block> {
 
     fn operand(value: &Value) -> Result<TokenStream> {
         if value.is_object() {
+            if value.get("package_call").is_some() {
+                return Err(validation("package calls require resolved provider compatibility"));
+            }
             let callee = value["callee_impl_hash"]
                 .as_str()
                 .ok_or_else(|| validation("missing call implementation"))?;
@@ -866,4 +1183,1412 @@ pub(super) fn compile(body: &Value) -> Result<Block> {
 
     let statements = statements(body)?;
     syn::parse2(quote!({ #(#statements)* })).map_err(validation)
+}
+
+#[cfg(test)]
+pub(crate) mod canonical_ast_tests {
+    use super::*;
+    use llmlang_spg::canonical_ast::{
+        project_scalar_ir, AuthoredExpression, AuthoredStatement, BodyType, CheckedArithmetic,
+        Comparison, ConversionMode, Expression, Pattern, Place, ScalarType, Statement,
+    };
+
+    /// Fail-closed downstream: replay, checked compilation and the Boogie
+    /// emitter keep rejecting package call nodes until provider resolution
+    /// reaches production (ADR-073 steps 040 and later).
+    #[test]
+    fn replay_rejects_package_call_bodies() {
+        let reference = json!({
+            "package_slot": "org.pkg", "qualified_interface": "org.pkg.io.read",
+            "required_interface_hash": "ab".repeat(32),
+            "required_contract_hash": "cd".repeat(32),
+            "function_signature_hash": "ef".repeat(32),
+        });
+        let ir = json!([["return", {"package_call": reference, "arguments": []}]]);
+        let program = json!({"schema": "llmlang-spg/v1", "functions": {"f": {
+            "params": [], "result": "i64", "body": ir,
+        }}});
+        let replay = super::super::scalar_replay::evaluate(
+            &program, "f", &serde_json::Map::new(), |_, _, _| Ok(()),
+        ).unwrap_err();
+        assert!(replay.diagnostic().contains("package call"), "{}", replay.diagnostic());
+        assert!(compile(&ir).err().is_some_and(|error| error.message.contains("package call")));
+
+        let manifest = json!({
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "language_component_registry_digest": "test-registry",
+        });
+        let guarantee = json!({
+            "parameters": [], "requires": [],
+            "ensures": [{"op": ">=", "args": [
+                {"op": "variable", "name": "result", "type": "Int"},
+                {"op": "literal", "value": "0", "type": "Int"},
+            ]}],
+            "errors": {},
+        });
+        let boogie_program = json!({"functions": {"caller": {
+            "impl_hash": "caller-implementation", "provided_contract_hash": "caller-contract",
+            "params": [], "result": "i64", "body": ir,
+        }}});
+        let contract = json!({"ir": guarantee, "hash": "caller-contract"});
+        let contracts = json!({"caller": {"provided": contract, "public": contract}});
+        let lowered = super::super::boogie_lower::lower(
+            &boogie_program, &contracts, &manifest, &Default::default(),
+        ).unwrap_err();
+        assert!(lowered.message.contains("package call"), "{}", lowered.message);
+    }
+
+    #[test]
+    fn body_identity_ignores_scalar_source_spelling() {
+        let hash = |source, parameter: &str| {
+            let ir = lower(source, llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION).unwrap();
+            let parameters = [(parameter.to_owned(), ScalarType::I64)];
+            project_scalar_ir(&parameters, ScalarType::I64, &ir)
+                .unwrap()
+                .body_hash()
+                .unwrap()
+        };
+        let original = hash(
+            "{ let value = input; let input = 1000; return value; }",
+            "input",
+        );
+        let formatted = hash(
+            "{
+                // Copy the argument before shadowing it.
+                let saved = (number);
+                let number = 1_000i64;
+                return (saved); /* trailing comment */
+            }",
+            "number",
+        );
+        assert_eq!(original, formatted);
+        assert_ne!(
+            original,
+            hash(
+                "{ let value = input; let input = 1000; return input; }",
+                "input",
+            ),
+        );
+    }
+
+    #[test]
+    fn qualified_source_adapter_keeps_provider_versions_out_of_identity() {
+        use llmlang_spg::canonical_ast::{PackageCall, ScalarCallSignature};
+        use llmlang_spg::unified_imports::{Import, ImportType};
+        let reference = PackageCall {
+            package_slot: "org.pkg".into(), qualified_interface: "org.pkg.io.read".into(),
+            required_interface_hash: "ab".repeat(32), required_contract_hash: "cd".repeat(32),
+            function_signature_hash: "ef".repeat(32),
+        };
+        let packages = BTreeMap::from([(reference.clone(), ScalarCallSignature {
+            parameters: vec![ScalarType::I64], result: ScalarType::I64,
+        })]);
+        let imports = |version: &str| vec![Import {
+            library: "org.pkg".into(), kind: ImportType::NativePackage, version: Some(version.into()),
+        }];
+        let project = |source: &str, version: &str| project_canonical_source_with_references(
+            llmlang_spg::FunctionSignature { typed: json!({"parameters":[{"name":"a","type":"I64"}],"result":"I64"}) },
+            source, llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION, &imports(version), &BTreeMap::new(), &packages, &BTreeMap::new());
+        let source = "{ let b = org::pkg::io::read(a); return org::pkg::io::read(b); }";
+        let a = project(source, &"01".repeat(32)).unwrap();
+        let b = project(source, &"02".repeat(32)).unwrap();
+        assert_eq!(a.body_hash().unwrap(), b.body_hash().unwrap());
+        let Statement::Let { initializer: Expression::PackageCall { reference: actual, .. }, .. } = &a.statements[0] else {
+            panic!("expected package call");
+        };
+        assert_eq!(actual, &reference);
+        assert!(project("{ return read(a); }", &"01".repeat(32)).is_err());
+        assert!(project("{ return alias::io::read(a); }", &"01".repeat(32)).is_err());
+        assert!(project("{ return org::pkg::io::read(true); }", &"01".repeat(32)).is_err());
+        assert!(lower(source, llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION).is_err());
+    }
+
+    #[test]
+    fn canonical_source_size_of_keeps_exact_revision_and_defers_numeric_size() {
+        use llmlang_spg::canonical_ast::{ExactLayoutQuery, Expression, LayoutQueryKind};
+        let mut package = Package::empty(llmlang_spg::Manifest {
+            language_version: llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+            dependencies: BTreeMap::new(),
+        });
+        let wide = package.stage_structure(&serde_json::from_value(json!({
+            "name": "records.Wide", "parents": [], "copy_policy": "forbidden",
+            "fields": [{"name": "value", "type": "I64"}],
+        })).unwrap()).unwrap();
+        let split = package.stage_structure(&serde_json::from_value(json!({
+            "name": "records.Split", "parents": [], "copy_policy": "forbidden",
+            "fields": [{"name": "low", "type": "I32"}, {"name": "high", "type": "I32"}],
+        })).unwrap()).unwrap();
+        let wide_hash = package.tables["structures"][&wide]["type_hash"].as_str().unwrap().to_owned();
+        let split_hash = package.tables["structures"][&split]["type_hash"].as_str().unwrap().to_owned();
+        // Both revisions carry the same numeric size under distinct identities.
+        let graph = llmlang_spg::Graph::from_package(&package).unwrap();
+        assert_eq!(graph.c_structure_layout(&wide_hash).unwrap().size, 8);
+        assert_eq!(graph.c_structure_layout(&split_hash).unwrap().size, 8);
+        let signature = || llmlang_spg::FunctionSignature { typed: json!({"parameters": [], "result": "U64"}) };
+        let source = |pin: &str| format!("{{ return size_of::<Record_{pin}>(); }}");
+        let catalog = |pin: &str, admit: bool| {
+            let ir = lower(&source(pin), llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION).unwrap();
+            exact_layout_query_catalog(&package, &ir, |_query| if admit { Ok(()) }
+                else { Err(llmlang_spg::Error::Invalid("unadmitted record revision".into())) })
+                .map(|catalog| (ir, catalog.get(pin).cloned().unwrap()))
+                .map(|(ir, query)| (ir, BTreeMap::from([(pin.to_owned(), query)])))
+        };
+        let (wide_ir, wide_layouts) = catalog(&wide, true).unwrap();
+        let project = |pin: &str, layouts: &BTreeMap<String, ExactLayoutQuery>| {
+            project_canonical_source_with_references(signature(), &source(pin),
+                llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+                &[], &BTreeMap::new(), &BTreeMap::new(), layouts)
+        };
+        let body = project(&wide, &wide_layouts).unwrap();
+        let llmlang_spg::canonical_ast::Statement::Return {
+            value: Expression::LayoutQuery { reference },
+        } = &body.statements[0] else {
+            panic!("expected an exact layout query");
+        };
+        assert_eq!(reference, &ExactLayoutQuery {
+            kind: LayoutQueryKind::Size, type_hash: wide_hash.clone(),
+        });
+        // Equal numeric size, distinct record revisions: distinct BodyHash.
+        let (_, split_layouts) = catalog(&split, true).unwrap();
+        let split_body = project(&split, &split_layouts).unwrap();
+        assert_ne!(body.body_hash().unwrap(), split_body.body_hash().unwrap());
+        // Unresolvable record revisions fail closed at authoring.
+        assert!(catalog("ab".repeat(32).as_str(), true).is_err());
+        assert!(catalog(&wide, false).is_err());
+        assert!(project_canonical_source_with_references(signature(), &source(&wide),
+            llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            &[], &BTreeMap::new(), &BTreeMap::new(), &BTreeMap::new()).is_err());
+        // The lowered IR carries only the authored pin, never the type hash.
+        assert_eq!(wide_ir, json!([["return", {"exact_layout_size": wide}]]));
+    }
+
+    #[test]
+    fn canonical_direct_source_call_retains_exact_pins() {
+        use llmlang_spg::canonical_ast::{project_scalar_ir_with_calls, DirectCall, ScalarCallSignature};
+        let implementation = "ab".repeat(32);
+        let contract = "cd".repeat(32);
+        let source = format!("{{ return call({:?}, {:?}, a, 2); }}", implementation, contract);
+        let ir = lower(&source, llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION).unwrap();
+        let signature = ScalarCallSignature { parameters: vec![ScalarType::I64, ScalarType::I64], result: ScalarType::I64 };
+        let catalog = BTreeMap::from([((implementation.clone(), contract.clone()), signature.clone())]);
+        let body = project_scalar_ir_with_calls(&[("a".into(), ScalarType::I64)], ScalarType::I64, &ir, &catalog).unwrap();
+        assert_eq!(body.statements, vec![Statement::Return { value: Expression::DirectCall {
+            reference: DirectCall { impl_hash: implementation, required_contract_hash: contract },
+            signature: signature.into(),
+            arguments: vec![Expression::Binding { id: 0 }, Expression::I64 { value: 2 }],
+        }}]);
+    }
+
+    #[test]
+    fn canonical_explicit_failure_preserves_label_and_branch_position() {
+        use llmlang_spg::canonical_ast::ScalarError;
+        let params = [("flag".to_owned(), ScalarType::Bool)];
+        for (label, error) in [
+            ("ArithmeticOverflow", ScalarError::ArithmeticOverflow),
+            ("DivisionByZero", ScalarError::DivisionByZero),
+            ("InvalidInput", ScalarError::InvalidInput),
+        ] {
+            let source = format!("{{ if flag {{ return builtin__fail({:?}); }} return 7; }}", label);
+            let ir = lower(&source, llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION).unwrap();
+            let body = project_scalar_ir(&params, ScalarType::I64, &ir).unwrap();
+            let Statement::If { then_branch, else_branch, .. } = &body.statements[0] else {
+                panic!("expected conditional exit");
+            };
+            assert_eq!(then_branch.as_slice(), &[Statement::Fail { error }]);
+            assert!(else_branch.is_empty());
+            let program = json!({"schema":"llmlang-spg/v1","functions":{"f":{
+                "params":[["flag","bool"]],"result":"i64","body":ir
+            }}});
+            for flag in [true, false] {
+                let args = json!({"flag":flag});
+                let replay = super::super::scalar_replay::evaluate(
+                    &program, "f", args.as_object().unwrap(), |_, _, _| Ok(())
+                ).unwrap_or_else(|error| panic!("{}", error.diagnostic()));
+                let expected = if flag { json!({"value":null,"error":label}) }
+                    else { json!({"value":7,"error":null}) };
+                assert_eq!(replay, expected);
+            }
+        }
+    }
+
+    #[test]
+    fn canonical_source_retains_callable_boundary_before_proof_projection() {
+        use llmlang_spg::canonical_ast::ScalarCallableForm;
+        let signature = |result: &str| llmlang_spg::FunctionSignature {
+            typed: json!({"parameters":[{"name":"a","type":"I64"}],"result":result}),
+        };
+        let edition = llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION;
+        let ordinary = project_canonical_source(signature("I64"), "{ return a + 1; }", edition).unwrap();
+        let total = project_canonical_source(signature("I64"), "{ total_scalar({ return a + 1; }) }", edition).unwrap();
+        let option = project_canonical_source(signature("Option<I64>"), "{ return try_arithmetic(a + 1); }", edition).unwrap();
+        assert_eq!(ordinary.statements, total.statements);
+        assert_eq!(ordinary.statements, option.statements);
+        assert_eq!(ordinary.callable_form, ScalarCallableForm::Ordinary);
+        assert_eq!(total.callable_form, ScalarCallableForm::Total);
+        assert_eq!(option.callable_form, ScalarCallableForm::OverflowOption);
+        assert_ne!(ordinary.body_hash().unwrap(), total.body_hash().unwrap());
+        assert_ne!(total.body_hash().unwrap(), option.body_hash().unwrap());
+        assert!(project_canonical_source(signature("I64"), "{ total_scalar({ return a + 1; }) }",
+            llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION).is_err());
+        assert!(project_canonical_source(signature("Option<I64>"), "{ return try_arithmetic(a / 1); }", edition).is_err());
+        assert!(project_canonical_source(signature("I64"), "{ return try_arithmetic(a + 1); }", edition).is_err());
+        assert!(project_canonical_source(signature("Option<U64>"), "{ return try_arithmetic(a + 1); }", edition).is_err());
+    }
+
+    #[test]
+    fn canonical_integer_conversion_preserves_policy_and_replay_outcomes() {
+        for (initializer, mode) in [
+            ("a", ConversionMode::Proof),
+            ("narrow_u8(a, runtime)", ConversionMode::Runtime),
+            ("narrow_u8(a, disable)", ConversionMode::Disable),
+        ] {
+            let source = format!("{{ let b: U8 = {}; return b; }}", initializer);
+            let ir = lower(&source, llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION).unwrap();
+            let params = [("a".to_owned(), ScalarType::I64)];
+            let body = project_scalar_ir(&params, ScalarType::U8, &ir).unwrap();
+            assert_eq!(body.statements[0], Statement::Let {
+                id: 1, ty: llmlang_spg::canonical_ast::BodyType::Scalar(ScalarType::U8),
+                initializer: Expression::IntegerConversion {
+                    source: ScalarType::I64, target: ScalarType::U8, mode,
+                    operand: Box::new(Expression::Binding { id: 0 }),
+                },
+            });
+            let reformatted = format!("{{\n // shift diagnostic position\n let b: U8 = {}; return b; }}", initializer);
+            let shifted = lower(&reformatted, llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION).unwrap();
+            assert_eq!(body.body_hash().unwrap(),
+                project_scalar_ir(&params, ScalarType::U8, &shifted).unwrap().body_hash().unwrap());
+            let program = json!({"schema":"llmlang-spg/v1","functions":{"f":{
+                "params":[["a","i64"]],"result":"u8","body":ir
+            }}});
+            for a in [i64::MIN, -1, 0, 255, 256, i64::MAX] {
+                let args = json!({"a":a});
+                let replay = super::super::scalar_replay::evaluate(
+                    &program, "f", args.as_object().unwrap(), |_, _, _| Ok(())
+                );
+                if (0..=255).contains(&a) {
+                    assert_eq!(replay.unwrap_or_else(|error| panic!("{}", error.diagnostic())),
+                        json!({"value":a,"error":null}));
+                } else {
+                    match mode {
+                        ConversionMode::Proof => assert!(matches!(replay,
+                            Err(super::super::scalar_replay::ReplayError::Narrowing { .. }))),
+                        ConversionMode::Runtime => assert_eq!(
+                            replay.unwrap_or_else(|error| panic!("{}", error.diagnostic())),
+                            json!({"value":null,"error":"ArithmeticOverflow"})),
+                        ConversionMode::Disable => assert_eq!(
+                            replay.unwrap_or_else(|error| panic!("{}", error.diagnostic())),
+                            json!({"value":a.rem_euclid(256),"error":null})),
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn canonical_fixed_width_source_literals_match_replay() {
+        for (kind, ty, literal, expected) in [
+            ("i8", ScalarType::I8, "-128i8", json!(-128)),
+            ("i16", ScalarType::I16, "-32768i16", json!(-32768)),
+            ("i32", ScalarType::I32, "-2147483648i32", json!(i32::MIN)),
+            ("u8", ScalarType::U8, "255u8", json!(255)),
+            ("u16", ScalarType::U16, "65535u16", json!(65535)),
+            ("u32", ScalarType::U32, "4294967295u32", json!(u32::MAX)),
+            ("u64", ScalarType::U64, "18446744073709551615u64", json!(u64::MAX)),
+        ] {
+            let source = format!("{{ return {}; }}", literal);
+            let ir = lower(&source, llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION).unwrap();
+            let body = project_scalar_ir(&[], ty, &ir).unwrap();
+            assert_eq!(body.statements, vec![Statement::Return {
+                value: Expression::Integer { ty, value: expected.to_string() },
+            }]);
+            let program = json!({"schema":"llmlang-spg/v1","functions":{"f":{
+                "params":[],"result":kind,"body":ir
+            }}});
+            let args = json!({});
+            let replay = super::super::scalar_replay::evaluate(
+                &program, "f", args.as_object().unwrap(), |_, _, _| Ok(())
+            ).unwrap_or_else(|error| panic!("{}", error.diagnostic()));
+            assert_eq!(replay, json!({"value":expected,"error":null}));
+        }
+    }
+
+    #[test]
+    fn canonical_checked_i64_arithmetic_agrees_with_replay() {
+        for (symbol, expected_op) in [
+            ("+", CheckedArithmetic::Add), ("-", CheckedArithmetic::Subtract),
+            ("*", CheckedArithmetic::Multiply), ("/", CheckedArithmetic::Divide),
+        ] {
+            let source = format!("{{ return a {} b; }}", symbol);
+            let ir = lower(&source, llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION).unwrap();
+            let parameters = [("a".to_owned(), ScalarType::I64), ("b".to_owned(), ScalarType::I64)];
+            let body = project_scalar_ir(&parameters, ScalarType::I64, &ir).unwrap();
+            let [Statement::Return { value: Expression::CheckedArithmetic { operator, left, right } }] =
+                body.statements.as_slice() else { panic!("expected checked arithmetic"); };
+            assert_eq!(*operator, expected_op);
+            assert_eq!(**left, Expression::Binding { id: 0 });
+            assert_eq!(**right, Expression::Binding { id: 1 });
+            let program = json!({"schema":"llmlang-spg/v1","functions":{"f":{
+                "params":[["a","i64"],["b","i64"]],"result":"i64","body":ir
+            }}});
+            for (a, b) in [(7, 2), (-7, 2), (0, 0), (i64::MAX, 1),
+                (i64::MIN, 1), (i64::MIN, -1), (i64::MAX, 2), (i64::MIN, 2)] {
+                let value = match operator {
+                    CheckedArithmetic::Add => a.checked_add(b),
+                    CheckedArithmetic::Subtract => a.checked_sub(b),
+                    CheckedArithmetic::Multiply => a.checked_mul(b),
+                    CheckedArithmetic::Divide => a.checked_div(b),
+                        CheckedArithmetic::Remainder => a.checked_rem(b),
+                };
+                let expected = match value {
+                    Some(value) => json!({"value":value,"error":null}),
+                    None if *operator == CheckedArithmetic::Divide && b == 0 =>
+                        json!({"value":null,"error":"DivisionByZero"}),
+                    None => json!({"value":null,"error":"ArithmeticOverflow"}),
+                };
+                let args = json!({"a":a,"b":b});
+                let replay = super::super::scalar_replay::evaluate(
+                    &program, "f", args.as_object().unwrap(), |_, _, _| Ok(())
+                ).unwrap_or_else(|error| panic!("{}", error.diagnostic()));
+                assert_eq!(replay, expected, "{} {} {}", a, symbol, b);
+            }
+        }
+    }
+
+    /// The fixture call harness of the interface-call evaluation: the
+    /// resolver supplies the projected statements of one pinned callee by
+    /// its implementation hash, so the estimator can interpret bodies that
+    /// call the candidate's own functions.
+    pub(crate) trait InterfaceCalls {
+        fn resolve(&self, implementation: &str) -> Option<(&[Statement], usize)>;
+    }
+
+    /// The call-free evaluator: every interface call panics.
+    struct NoCalls;
+
+    impl InterfaceCalls for NoCalls {
+        fn resolve(&self, _implementation: &str) -> Option<(&[Statement], usize)> {
+            None
+        }
+    }
+
+    /// The initialized elements of one owner-shaped fixture value: the
+    /// vector spelling carries its elements directly, the allocation
+    /// spelling carries them under `initialized`.
+    fn owner_elements(value: &Value) -> &Vec<Value> {
+        if let Some(elements) = value.get("vector").and_then(Value::as_array) {
+            return elements;
+        }
+        value.get("allocation")
+            .and_then(|allocation| allocation.get("initialized"))
+            .and_then(Value::as_array)
+            .expect("fixture owner values carry their initialized elements")
+    }
+
+    /// Whether one fixture value carries an owner shape.
+    fn is_owner_value(value: &Value) -> bool {
+        value.get("vector").is_some() || value.get("allocation").is_some()
+    }
+
+    /// The storage elements of one owner value, for the shared view pass.
+    fn owner_view(value: Value) -> Value {
+        match value {
+            Value::Array(_) => value,
+            value if value.get("vector").is_some() => value["vector"].clone(),
+            value if value.get("allocation").is_some() => value["allocation"]["initialized"].clone(),
+            value => value,
+        }
+    }
+
+    /// Evaluate the canonical scalar nodes of the branch fixture
+    /// independently of the projection and of the replay engine. Owner
+    /// bindings mutate in place through the allocation operations, and
+    /// interface calls resolve through the fixture harness.
+    fn expression(
+        expr: &Expression,
+        bindings: &mut BTreeMap<u32, Value>,
+        calls: &dyn InterfaceCalls,
+    ) -> Value {
+        match expr {
+            Expression::Bool { value } => json!(value),
+            Expression::I64 { value } => json!(value),
+            Expression::IntegerConversion { .. } | Expression::DirectCall { .. } | Expression::PackageCall { .. } | Expression::LayoutQuery { .. }
+            | Expression::RecordLiteral { .. }
+            | Expression::MethodCall { .. }
+            | Expression::FloatLiteral { .. } | Expression::FloatArithmetic { .. }
+            | Expression::FloatNegate { .. } | Expression::FloatCompare { .. }
+            | Expression::FloatCast { .. } | Expression::FloatToBits { .. }
+            | Expression::FloatFromBits { .. } | Expression::F80FromWords { .. }
+            | Expression::F80SignExponent { .. } | Expression::F80Significand { .. }
+            | Expression::WordCast { .. } | Expression::U128 { .. }
+            | Expression::ByteString { .. }
+            | Expression::F80FromInteger { .. } | Expression::F80ToInteger { .. }
+            | Expression::Ok { .. } | Expression::Err { .. }
+            | Expression::Try { .. }
+            | Expression::Await { .. } | Expression::CallbackCall { .. }
+            | Expression::Closure { .. }
+            | Expression::FloatDirectCall { .. } | Expression::PrimitiveCall { .. }
+            | Expression::WordShift { .. } | Expression::DynamicWordShift { .. }
+            | Expression::BitwiseAnd { .. } | Expression::BitwiseOr { .. }
+            | Expression::BitwiseXor { .. } | Expression::BitwiseNot { .. }
+            | Expression::SimdLoad { .. } | Expression::SimdAddSat { .. }
+            | Expression::SimdStore { .. } | Expression::VectorFromArray { .. }
+            | Expression::VectorToArray { .. } | Expression::CpuSupports { .. }
+            | Expression::AsmXmmU64 { .. } | Expression::AsmXmmV128 { .. }
+            | Expression::AsmRegU32 { .. }
+            => panic!("expression outside branch fixture"),
+            // The iterator constructors evaluate to the inert fixture
+            // marker: no admitted node consumes an iterator, so the value
+            // is carried but never read. The pull semantics are checked by
+            // the pull-step harness below.
+            Expression::FromFn { .. } | Expression::IntoIter { .. } => {
+                json!({"iterator": true})
+            }
+            Expression::Integer { value, .. } => {
+                let number = value.parse::<u64>().map(i128::from)
+                    .or_else(|_| value.parse::<i128>())
+                    .expect("fixture integer literals are exact");
+                json!(number)
+            }
+            Expression::Some { operand } => json!({"some": expression(operand, bindings, calls)}),
+            Expression::None { .. } => json!({"none": null}),
+            Expression::SomeInteger { operand, .. } => {
+                json!({"some": expression(operand, bindings, calls)})
+            }
+            Expression::OptionNone { .. } => json!({"none": null}),
+            Expression::FieldAccess { base, field, .. } => {
+                let base = expression(base, bindings, calls);
+                base.as_object().expect("fixture record bases are objects")
+                    [field.as_str()].clone()
+            }
+            Expression::LogicalAnd { left, right } => json!(
+                expression(left, bindings, calls).as_bool().unwrap()
+                    && expression(right, bindings, calls).as_bool().unwrap()
+            ),
+            Expression::LogicalOr { left, right } => json!(
+                expression(left, bindings, calls).as_bool().unwrap()
+                    || expression(right, bindings, calls).as_bool().unwrap()
+            ),
+            Expression::LogicalNot { operand } => {
+                json!(!expression(operand, bindings, calls).as_bool().unwrap())
+            }
+            Expression::SliceLen { operand } => {
+                let value = expression(operand, bindings, calls);
+                match value {
+                    Value::Array(elements) => json!(elements.len()),
+                    owner if is_owner_value(&owner) => json!(owner_elements(&owner).len()),
+                    value => json!(value.as_array().map(Vec::len)),
+                }
+            }
+            Expression::Index { base, index } => {
+                let base = expression(base, bindings, calls);
+                let position = expression(index, bindings, calls).as_u64()
+                    .expect("fixture indices are usize") as usize;
+                base.as_array().expect("fixture bases are arrays")[position].clone()
+            }
+            Expression::RangeSlice { base, start, end } => {
+                let base = expression(base, bindings, calls);
+                let start = expression(start, bindings, calls).as_u64()
+                    .expect("fixture bounds are usize") as usize;
+                let end = match end {
+                    Some(end) => expression(end, bindings, calls).as_u64()
+                        .expect("fixture bounds are usize") as usize,
+                    None => owner_elements(&base).len().max(base.as_array().map(Vec::len).unwrap_or(0)),
+                };
+                match base {
+                    Value::Array(elements) => Value::Array(elements[start..end].to_vec()),
+                    owner => Value::Array(owner_elements(&owner)[start..end].to_vec()),
+                }
+            }
+            // The allocation family over the owner-shaped fixture values.
+            Expression::Values { capacity } => {
+                let capacity = expression(capacity, bindings, calls).as_u64()
+                    .expect("fixture capacities are usize");
+                json!({"allocation": {"initialized": [], "capacity": capacity}})
+            }
+            Expression::TryValues { capacity } => {
+                let capacity = expression(capacity, bindings, calls).as_u64()
+                    .expect("fixture capacities are usize");
+                json!({"some": {"allocation": {"initialized": [], "capacity": capacity}}})
+            }
+            Expression::Push { owner, value } => {
+                let owner_value = expression(owner, bindings, calls);
+                let byte = expression(value, bindings, calls);
+                let allocation = owner_value.get("allocation")
+                    .expect("push mutates an allocation fixture value");
+                let initialized = allocation["initialized"].as_array()
+                    .expect("fixture allocations carry their elements").clone();
+                let capacity = allocation["capacity"].as_u64()
+                    .expect("fixture allocations carry their capacity");
+                if initialized.len() as u64 >= capacity {
+                    return json!({"err": byte});
+                }
+                let mut initialized = initialized;
+                initialized.push(byte);
+                let mutated = json!({
+                    "allocation": {"initialized": initialized, "capacity": capacity},
+                });
+                if let Expression::Binding { id } = owner.as_ref() {
+                    bindings.insert(*id, mutated.clone());
+                }
+                json!({"ok": null})
+            }
+            Expression::Pop { owner } => {
+                let owner_value = expression(owner, bindings, calls);
+                let allocation = owner_value.get("allocation")
+                    .expect("pop mutates an allocation fixture value");
+                let initialized = allocation["initialized"].as_array()
+                    .expect("fixture allocations carry their elements").clone();
+                let capacity = allocation["capacity"].as_u64()
+                    .expect("fixture allocations carry their capacity");
+                let mut initialized = initialized;
+                let popped = initialized.pop();
+                let mutated = json!({
+                    "allocation": {"initialized": initialized, "capacity": capacity},
+                });
+                if let Expression::Binding { id } = owner.as_ref() {
+                    bindings.insert(*id, mutated.clone());
+                }
+                match popped {
+                    Some(byte) => json!({"some": byte}),
+                    None => json!({"none": null}),
+                }
+            }
+            Expression::Len { owner } => {
+                json!(owner_elements(&expression(owner, bindings, calls)).len())
+            }
+            Expression::Capacity { owner } => {
+                let owner_value = expression(owner, bindings, calls);
+                json!(owner_value.get("allocation")
+                    .and_then(|allocation| allocation.get("capacity"))
+                    .and_then(Value::as_u64)
+                    .expect("fixture allocations carry their capacity"))
+            }
+            Expression::IntoUtf8 { .. } => panic!("UTF-8 ownership is outside the scalar fixture evaluator"),
+            Expression::IntoValues { owner } => {
+                let owner_value = expression(owner, bindings, calls);
+                if let Expression::Binding { id } = owner.as_ref() {
+                    // The consumption moves the owner: the binding keeps its
+                    // last state for the fixture harness, and the produced
+                    // vector carries the elements.
+                    bindings.insert(*id, owner_value.clone());
+                }
+                match owner_value {
+                    value if value.get("allocation").is_some() => json!({"vector": value["allocation"]["initialized"]}),
+                    value if value.get("vector").is_some() => value,
+                    _ => panic!("into_values consumes an allocation fixture value"),
+                }
+            }
+            Expression::InterfaceCall { reference, arguments, argument_roles, .. } => {
+                let (callee_statements, arity) = calls.resolve(&reference.impl_hash)
+                    .expect("fixture interface calls resolve through the harness");
+                assert_eq!(arity, arguments.len(), "fixture call arity");
+                let mut callee_bindings = BTreeMap::new();
+                for (index, argument) in arguments.iter().enumerate() {
+                    let role = argument_roles.get(index).copied()
+                        .unwrap_or(llmlang_spg::canonical_ast::ArgumentRole::Value);
+                    let value = expression(argument, bindings, calls);
+                    // A shared view pass lends the owner storage; an
+                    // exclusive pass keeps the owner state for the
+                    // copy-back below.
+                    let value = if role == llmlang_spg::canonical_ast::ArgumentRole::Shared
+                        && is_owner_value(&value)
+                    {
+                        owner_view(value)
+                    } else {
+                        value
+                    };
+                    callee_bindings.insert(index as u32, value);
+                }
+                let (result, final_bindings) =
+                    run_with_calls(callee_statements, callee_bindings, calls);
+                // The exclusively borrowed arguments keep the callee's
+                // final owner state in the caller's bindings.
+                for (index, role) in argument_roles.iter().enumerate() {
+                    if *role == llmlang_spg::canonical_ast::ArgumentRole::Exclusive {
+                        if let Expression::Binding { id } = &arguments[index] {
+                            if let Some(value) = final_bindings.get(&(index as u32)) {
+                                bindings.insert(*id, value.clone());
+                            }
+                        }
+                    }
+                }
+                result.expect("fixture interface calls return")
+            }
+            Expression::ArrayLiteral { elements, .. } => json!(
+                elements.iter().map(|element| expression(element, bindings, calls))
+                    .collect::<Vec<_>>()
+            ),
+            Expression::Binding { id } => bindings[id].clone(),
+            Expression::CheckedArithmetic { operator, left, right } => {
+                let left = number_of(&expression(left, bindings, calls));
+                let right = number_of(&expression(right, bindings, calls));
+                let result = match operator {
+                    CheckedArithmetic::Add => left.checked_add(right),
+                    CheckedArithmetic::Subtract => left.checked_sub(right),
+                    CheckedArithmetic::Multiply => left.checked_mul(right),
+                    CheckedArithmetic::Divide => left.checked_div(right),
+                        CheckedArithmetic::Remainder => left.checked_rem(right),
+                }.expect("branch fixture must not fail arithmetic");
+                json!(result)
+            }
+            Expression::Compare { operator, left, right } => {
+                let left = expression(left, bindings, calls);
+                let right = expression(right, bindings, calls);
+                let ordered = |value: &Value| number_of(value);
+                json!(match operator {
+                    Comparison::Equal => left == right,
+                    Comparison::NotEqual => left != right,
+                    Comparison::Less => ordered(&left) < ordered(&right),
+                    Comparison::LessOrEqual => ordered(&left) <= ordered(&right),
+                    Comparison::Greater => ordered(&left) > ordered(&right),
+                    Comparison::GreaterOrEqual => ordered(&left) >= ordered(&right),
+                })
+            }
+        }
+    }
+
+    /// Whether one constructor pattern matches a fixture sum value,
+    /// binding the payload of a binding pattern.
+    fn fixture_match(
+        pattern: &llmlang_spg::canonical_ast::Pattern,
+        value: &Value,
+        bindings: &mut BTreeMap<u32, Value>,
+    ) -> bool {
+        use llmlang_spg::canonical_ast::Pattern;
+        match pattern {
+            Pattern::Wildcard => true,
+            Pattern::ByteRanges { ranges } => value.as_u64().and_then(|byte| u8::try_from(byte).ok())
+                .is_some_and(|byte| ranges.iter().any(|range| (range.start..=range.end).contains(&byte))),
+            Pattern::ByteString { bytes, length } => value.as_array().is_some_and(|items| {
+                items.len() as u64 == *length && items.iter().map(Value::as_u64)
+                    .eq(bytes.iter().map(|byte| Some(u64::from(*byte))))
+            }),
+            Pattern::Binding { id } => {
+                bindings.insert(*id, value.clone());
+                true
+            }
+            Pattern::Some { payload } => value.get("some")
+                .map(|payload_value| fixture_match(payload, payload_value, bindings))
+                .unwrap_or(false),
+            Pattern::None => value.get("none").is_some(),
+            Pattern::Ok { payload } => value.get("ok")
+                .map(|payload_value| fixture_match(payload, payload_value, bindings))
+                .unwrap_or(false),
+            Pattern::Err { payload } => value.get("err")
+                .map(|payload_value| fixture_match(payload, payload_value, bindings))
+                .unwrap_or(false),
+        }
+    }
+
+    /// The binding identifiers one pattern introduces.
+    fn fixture_pattern_bindings(
+        pattern: &llmlang_spg::canonical_ast::Pattern,
+    ) -> Vec<u32> {
+        use llmlang_spg::canonical_ast::Pattern;
+        match pattern {
+            Pattern::Binding { id } => vec![*id],
+            Pattern::Some { payload } | Pattern::Ok { payload } | Pattern::Err { payload } => {
+                fixture_pattern_bindings(payload)
+            }
+            Pattern::Wildcard | Pattern::None | Pattern::ByteRanges { .. } | Pattern::ByteString { .. } => Vec::new(),
+        }
+    }
+
+    /// The exact integer value of one evaluated fixture value.
+    fn number_of(value: &Value) -> i128 {
+        value.as_i64().map(i128::from)
+            .or_else(|| value.as_u64().map(i128::from))
+            .expect("fixture values are exact integers")
+    }
+
+    /// The canonical statement evaluator of the scalar fixtures, shared with
+    /// the callable-source loop fixtures through the test build.
+    pub(crate) fn evaluate(statements: &[Statement], bindings: BTreeMap<u32, Value>) -> Option<Value> {
+        run_with_calls(statements, bindings, &NoCalls).0
+    }
+
+    /// The evaluator with the fixture call harness: interface calls resolve
+    /// through the supplied callee statements.
+    pub(crate) fn run_with_calls(
+        statements: &[Statement],
+        bindings: BTreeMap<u32, Value>,
+        calls: &dyn InterfaceCalls,
+    ) -> (Option<Value>, BTreeMap<u32, Value>) {
+        match run_flow(statements, bindings, calls) {
+            (Flow::Exit(value), bindings) => (Some(value), bindings),
+            (_, bindings) => (None, bindings),
+        }
+    }
+
+    /// The control-flow exit of one evaluated block.
+    enum Flow {
+        Normal,
+        Break,
+        Continue,
+        Exit(Value),
+    }
+
+    /// The bounded unroll budget of the loop-aware estimator. Admission
+    /// guarantees every counted loop terminates, so the budget is only a
+    /// test-harness runaway bound, not a semantics boundary.
+    const LOOP_UNROLL_BUDGET: u64 = 4096;
+
+    /// Run one statement list and return its exit value together with the
+    /// bindings it leaves behind.
+    pub(crate) fn run(
+        statements: &[Statement],
+        bindings: BTreeMap<u32, Value>,
+    ) -> (Option<Value>, BTreeMap<u32, Value>) {
+        run_with_calls(statements, bindings, &NoCalls)
+    }
+
+    /// The pull-step harness of the from_fn fixtures: evaluates the pull
+    /// closure a limited number of times against the state its captures
+    /// seed, collecting the option each step returns. The step limit is the
+    /// harness unroll bound; admission admits no iterator consumption, so
+    /// the steps are a fixture-level evaluation of the dialect's pull
+    /// semantics ("each step calls pull exactly once"), not a canonical
+    /// node. The assigns of the pull body mutate the retained state, which
+    /// is how the cursor keeps its position between steps.
+    pub(crate) fn evaluate_pull_steps(
+        pull: &Expression,
+        bindings: &BTreeMap<u32, Value>,
+        steps: usize,
+    ) -> Vec<Value> {
+        let Expression::Closure { captures, parameters, statements, .. } = pull else {
+            panic!("the fixture pull is a closure");
+        };
+        assert!(parameters.is_empty(), "the fixture pull is zero-argument");
+        let mut state = BTreeMap::new();
+        for capture in captures {
+            let value = bindings.get(&capture.id)
+                .expect("the pull captures live bindings")
+                .clone();
+            state.insert(capture.id, value);
+        }
+        let mut results = Vec::with_capacity(steps);
+        for _ in 0..steps {
+            let (value, inner) = run_with_calls(statements, state.clone(), &NoCalls);
+            let value = value.expect("the pull exits on every path");
+            results.push(value);
+            state = inner;
+        }
+        results
+    }
+
+    /// Run one statement list with loop control: `break` and `continue`
+    /// propagate to the nearest enclosing loop, and a counted `while` or a
+    /// `for` traversal unrolls under the fixed budget.
+    fn run_flow(
+        statements: &[Statement],
+        mut bindings: BTreeMap<u32, Value>,
+        calls: &dyn InterfaceCalls,
+    ) -> (Flow, BTreeMap<u32, Value>) {
+        for statement in statements {
+            let flow = match statement {
+                Statement::Let { id, initializer, .. } => {
+                    let value = expression(initializer, &mut bindings, calls);
+                    bindings.insert(*id, value);
+                    Flow::Normal
+                }
+                Statement::Return { value } => {
+                    return (Flow::Exit(expression(value, &mut bindings, calls)), bindings);
+                }
+                Statement::Fail { .. } => panic!("explicit failure outside branch fixture"),
+                Statement::Discard { .. } => panic!("discard outside branch fixture"),
+                Statement::Match { scrutinee, arms, temporary } => {
+                    // The constructor match over a closed sum: the first
+                    // matching arm runs in its own scope, the scrutinee
+                    // temporary stays visible to every arm, and the pattern
+                    // bindings keep the arm scope only.
+                    let scrutinee_value = expression(scrutinee, &mut bindings, calls);
+                    let live: BTreeSet<u32> = bindings.keys().copied().collect();
+                    let mut executed = false;
+                    for arm in arms {
+                        let mut arm_bindings = bindings.clone();
+                        if let Some(id) = temporary {
+                            arm_bindings.insert(*id, scrutinee_value.clone());
+                        }
+                        if fixture_match(&arm.pattern, &scrutinee_value, &mut arm_bindings) {
+                            let (flow, inner) = run_flow(&arm.statements, arm_bindings, calls);
+                            match flow {
+                                Flow::Break => return (Flow::Break, bindings),
+                                Flow::Continue => return (Flow::Continue, bindings),
+                                Flow::Exit(value) => return (Flow::Exit(value), bindings),
+                                Flow::Normal => {
+                                    bindings.extend(inner.into_iter().filter(|(id, _)| {
+                                        live.contains(id) || *id >= 1 << 31
+                                    }));
+                                    if let Some(id) = temporary {
+                                        bindings.remove(&id);
+                                    }
+                                    for id in fixture_pattern_bindings(&arm.pattern) {
+                                        bindings.remove(&id);
+                                    }
+                                }
+                            }
+                            executed = true;
+                            break;
+                        }
+                    }
+                    assert!(executed, "fixture matches are exhaustive");
+                    Flow::Normal
+                }
+                // A join temporary binds its branch value like a local.
+                Statement::TempLet { id, initializer, .. } => {
+                    let value = expression(initializer, &mut bindings, calls);
+                    bindings.insert(*id, value);
+                    Flow::Normal
+                }
+                // Block locals keep their scope.
+                Statement::Block { statements } => {
+                    let (inner, _) = run_flow(statements, bindings.clone(), calls);
+                    inner
+                }
+                Statement::If { condition, then_branch, else_branch } => {
+                    let guard = expression(condition, &mut bindings, calls).as_bool().unwrap();
+                    let branch = if guard { then_branch } else { else_branch };
+                    // Assignments to bindings that exist before the branch
+                    // persist past it exactly like the canonical block
+                    // scope; the branch's own locals keep their scope, and
+                    // only the temporary a value-position form joins
+                    // outlives its branch.
+                    let live: BTreeSet<u32> = bindings.keys().copied().collect();
+                    let (flow, inner) = run_flow(branch, bindings.clone(), calls);
+                    if matches!(flow, Flow::Normal) {
+                        bindings.extend(inner.into_iter().filter(|(id, _)| {
+                            live.contains(id) || *id >= 1 << 31
+                        }));
+                    }
+                    flow
+                }
+                Statement::For { iterator, pattern, body } => {
+                    // The traversal pulls one element per iteration, binds
+                    // it to the pattern, runs the body and ends at
+                    // exhaustion. The element binding keeps the loop's own
+                    // scope, and the persisting-binding rule matches the
+                    // while unrolling.
+                    let elements: Vec<Value> = {
+                        let value = expression(iterator, &mut bindings, calls);
+                        match value {
+                            Value::Array(elements) => elements,
+                            owner if is_owner_value(&owner) => owner_elements(&owner).clone(),
+                            value => panic!("fixture for iterators are arrays or owners: {value}"),
+                        }
+                    };
+                    let live: BTreeSet<u32> = bindings.keys().copied().collect();
+                    let bound = match pattern {
+                        llmlang_spg::canonical_ast::Pattern::Binding { id } => Some(*id),
+                        _ => None,
+                    };
+                    for element in elements {
+                        if let Some(id) = bound {
+                            bindings.insert(id, element.clone());
+                        }
+                        let (flow, inner) = run_flow(body, bindings.clone(), calls);
+                        match flow {
+                            Flow::Break => break,
+                            Flow::Continue | Flow::Normal => {
+                                bindings.extend(inner.into_iter().filter(|(id, _)| {
+                                    live.contains(id) || *id >= 1 << 31
+                                }));
+                            }
+                            Flow::Exit(value) => return (Flow::Exit(value), bindings),
+                        }
+                    }
+                    if let Some(id) = bound {
+                        bindings.remove(&id);
+                    }
+                    Flow::Normal
+                }
+                Statement::While { condition, body, .. } => {
+                    // Assignments to bindings that exist before the loop
+                    // (the counter, accumulators) persist across iterations;
+                    // fresh loop-body locals keep their scope.
+                    let live: BTreeSet<u32> = bindings.keys().copied().collect();
+                    let mut iterations = 0;
+                    loop {
+                        if !expression(condition, &mut bindings, calls).as_bool().unwrap() {
+                            break;
+                        }
+                        iterations += 1;
+                        if iterations > LOOP_UNROLL_BUDGET {
+                            panic!("loop unroll budget exhausted");
+                        }
+                        let (flow, inner) = run_flow(body, bindings.clone(), calls);
+                        match flow {
+                            Flow::Break => break,
+                            Flow::Continue | Flow::Normal => {
+                                bindings.extend(inner.into_iter().filter(|(id, _)| {
+                                    live.contains(id) || *id >= 1 << 31
+                                }));
+                            }
+                            Flow::Exit(value) => return (Flow::Exit(value), bindings),
+                        }
+                    }
+                    Flow::Normal
+                }
+                Statement::Loop { body } => {
+                    // The unconditional loop runs until a `break` binds to
+                    // it; the persisting-binding rule matches the while
+                    // unrolling, and the budget stays the harness runaway
+                    // bound. A diverging loop only ever exits through the
+                    // budget or a return inside the body.
+                    let live: BTreeSet<u32> = bindings.keys().copied().collect();
+                    let mut iterations = 0;
+                    loop {
+                        iterations += 1;
+                        if iterations > LOOP_UNROLL_BUDGET {
+                            panic!("loop unroll budget exhausted");
+                        }
+                        let (flow, inner) = run_flow(body, bindings.clone(), calls);
+                        match flow {
+                            Flow::Break => break,
+                            Flow::Continue | Flow::Normal => {
+                                bindings.extend(inner.into_iter().filter(|(id, _)| {
+                                    live.contains(id) || *id >= 1 << 31
+                                }));
+                            }
+                            Flow::Exit(value) => return (Flow::Exit(value), bindings),
+                        }
+                    }
+                    Flow::Normal
+                }
+                Statement::Assign { place, value } => {
+                    match place {
+                        Place::Local { id } => {
+                            let value = expression(value, &mut bindings, calls);
+                        bindings.insert(*id, value);
+                        }
+                        Place::Element { base, index } => {
+                            let Expression::Binding { id } = base.as_ref() else {
+                                panic!("fixture element bases are bindings");
+                            };
+                            let position = expression(index, &mut bindings, calls).as_u64()
+                                .expect("fixture indices are usize") as usize;
+                            let element = expression(value, &mut bindings, calls);
+                            let array = bindings.get_mut(id)
+                                .expect("assignment to a live binding");
+                            array.as_array_mut().expect("fixture bases are arrays")[position]
+                                = element;
+                        }
+                    }
+                    Flow::Normal
+                }
+                Statement::Break => return (Flow::Break, bindings),
+                Statement::Continue => return (Flow::Continue, bindings),
+            };
+            if !matches!(flow, Flow::Normal) {
+                return (flow, bindings);
+            }
+        }
+        (Flow::Normal, bindings)
+    }
+
+    #[test]
+    fn canonical_scalar_branch_agrees_with_existing_replay() {
+        let source = "{
+            let fallback = seed;
+            if outer {
+                let choice = 9;
+                if inner != (seed < 0) { return choice; }
+            } else {
+                if inner != (seed < 0) { return -9; }
+            }
+            return fallback;
+        }";
+        let ir = lower(source, llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION).unwrap();
+        let parameters = [
+            ("seed".to_owned(), ScalarType::I64),
+            ("outer".to_owned(), ScalarType::Bool),
+            ("inner".to_owned(), ScalarType::Bool),
+        ];
+        let body = project_scalar_ir(&parameters, ScalarType::I64, &ir).unwrap();
+        let program = json!({
+            "schema": "llmlang-spg/v1",
+            "functions": {"f": {
+                "params": [["seed", "i64"], ["outer", "bool"], ["inner", "bool"]],
+                "result": "i64",
+                "body": ir,
+            }},
+        });
+        for seed in [i64::MIN, 0, i64::MAX] {
+            for (outer, inner) in [(false, false), (false, true), (true, false), (true, true)] {
+                let arguments = json!({"seed": seed, "outer": outer, "inner": inner});
+                let previous = super::super::scalar_replay::evaluate(
+                    &program,
+                    "f",
+                    arguments.as_object().unwrap(),
+                    |_, _, _| Ok(()),
+                )
+                .unwrap_or_else(|error| panic!("{}", error.diagnostic()));
+                let canonical = evaluate(
+                    &body.statements,
+                    BTreeMap::from([(0, json!(seed)), (1, json!(outer)), (2, json!(inner))]),
+                );
+                let expected = if inner != (seed < 0) {
+                    if outer { 9 } else { -9 }
+                } else {
+                    seed
+                };
+                assert_eq!(canonical, Some(json!(expected)));
+                assert_eq!(previous, json!({"value": expected, "error": null}));
+            }
+        }
+    }
+
+    /// A value-position if joins a temporary that stays visible after the
+    /// statement: the independent evaluator runs the authored form directly
+    /// and agrees with the reference for every combination of the guards.
+    #[test]
+    fn canonical_temporary_join_agrees_with_independent_evaluation() {
+        let body = llmlang_spg::canonical_ast::ScalarBody::normalize(
+            &[
+                ("seed".to_owned(), BodyType::Scalar(ScalarType::I64)),
+                ("outer".to_owned(), BodyType::Scalar(ScalarType::Bool)),
+                ("inner".to_owned(), BodyType::Scalar(ScalarType::Bool)),
+            ],
+            BodyType::Scalar(ScalarType::I64),
+            &[
+                AuthoredStatement::Let {
+                    name: "choice".to_owned(),
+                    ty: BodyType::Scalar(ScalarType::I64),
+                    initializer: AuthoredExpression::ValueIf {
+                        ty: BodyType::Scalar(ScalarType::I64),
+                        condition: Box::new(AuthoredExpression::Name("outer".to_owned())),
+                        then_statements: Vec::new(),
+                        then_value: Box::new(AuthoredExpression::I64(9)),
+                        else_statements: Vec::new(),
+                        else_value: Box::new(AuthoredExpression::I64(-9)),
+                    },
+                },
+                AuthoredStatement::If {
+                    condition: AuthoredExpression::Name("inner".to_owned()),
+                    then_branch: vec![AuthoredStatement::Return(AuthoredExpression::Name("choice".to_owned()))],
+                    else_branch: Vec::new(),
+                },
+                AuthoredStatement::Return(AuthoredExpression::Name("seed".to_owned())),
+            ],
+        )
+        .unwrap();
+        let [Statement::If { then_branch, else_branch, .. }, Statement::Let { initializer, .. }, ..] =
+            body.statements.as_slice()
+        else {
+            panic!("expected a hoisted value-if join: {:?}", body.statements)
+        };
+        let (Statement::TempLet { id: then_temporary, .. }, Statement::TempLet { id: else_temporary, .. }) =
+            (then_branch.last().unwrap(), else_branch.last().unwrap())
+        else {
+            panic!("both branches end with the temporary binding")
+        };
+        assert_eq!(then_temporary, else_temporary);
+        assert!(matches!(initializer, Expression::Binding { id } if id == then_temporary));
+        let evaluate_join = |seed: i64, outer: bool, inner: bool| {
+            let bindings = BTreeMap::from([(0, json!(seed)), (1, json!(outer)), (2, json!(inner))]);
+            evaluate(&body.statements, bindings)
+        };
+        for seed in [i64::MIN, -1, 0, i64::MAX] {
+            for (outer, inner) in [(false, false), (false, true), (true, false), (true, true)] {
+                let expected = if inner { if outer { 9 } else { -9 } } else { seed };
+                assert_eq!(evaluate_join(seed, outer, inner), Some(json!(expected)),
+                    "{seed} {outer} {inner}");
+            }
+        }
+    }
+
+    /// The flow of one sum expression: a plain value, or the body result a
+    /// `try` propagates.
+    enum SumFlow {
+        Value(Value),
+        Exit(Value),
+    }
+
+    /// The success payload of an option or result value, or `None` for its
+    /// failure variant.
+    fn success(value: &Value) -> Option<&Value> {
+        value.get("some").or_else(|| value.get("ok"))
+    }
+
+    /// The plain payload of a sum constructor of the fixture.
+    fn payload(expr: &Expression, bindings: &mut BTreeMap<u32, Value>) -> Value {
+        match sum_expression(expr, bindings) {
+            SumFlow::Value(value) => value,
+            SumFlow::Exit(_) => panic!("constructor payloads are plain values"),
+        }
+    }
+
+    /// The U64 word of one arithmetic or comparison operand of the fixture.
+    fn word(expr: &Expression, bindings: &mut BTreeMap<u32, Value>) -> u64 {
+        payload(expr, bindings).as_u64().expect("fixture operands are U64 words")
+    }
+
+    /// Evaluate one expression of the integer-sum fixture. Sums are JSON
+    /// objects (`{"some": v}`, `{"none": null}`, `{"ok": v}`, `{"err": v}`);
+    /// a `try` yields the success payload or propagates the failure.
+    fn sum_expression(expr: &Expression, bindings: &mut BTreeMap<u32, Value>) -> SumFlow {
+        match expr {
+            Expression::Integer { value, .. } => {
+                SumFlow::Value(json!(value.parse::<u64>().unwrap()))
+            }
+            Expression::SomeInteger { operand, .. } | Expression::Some { operand } => {
+                SumFlow::Value(json!({"some": payload(operand, bindings)}))
+            }
+            Expression::Ok { operand } => {
+                SumFlow::Value(json!({"ok": payload(operand, bindings)}))
+            }
+            Expression::Err { operand } => {
+                SumFlow::Value(json!({"err": payload(operand, bindings)}))
+            }
+            Expression::Try { operand } => match sum_expression(operand, bindings) {
+                SumFlow::Value(value) => match success(&value) {
+                    Some(payload) => SumFlow::Value(payload.clone()),
+                    None => SumFlow::Exit(value),
+                },
+                exit => exit,
+            },
+            Expression::CheckedArithmetic { operator, left, right } => {
+                let (left, right) = (word(left, bindings), word(right, bindings));
+                let value = match operator {
+                    CheckedArithmetic::Add => left.checked_add(right),
+                    CheckedArithmetic::Subtract => left.checked_sub(right),
+                    CheckedArithmetic::Multiply => left.checked_mul(right),
+                    CheckedArithmetic::Divide => left.checked_div(right),
+                        CheckedArithmetic::Remainder => left.checked_rem(right),
+                }
+                .expect("fixture arithmetic must not fail");
+                SumFlow::Value(json!(value))
+            }
+            Expression::Compare { operator, left, right } => {
+                let (left, right) = (word(left, bindings), word(right, bindings));
+                let compared = match operator {
+                    Comparison::Equal => left == right,
+                    Comparison::NotEqual => left != right,
+                    Comparison::Less => left < right,
+                    Comparison::LessOrEqual => left <= right,
+                    Comparison::Greater => left > right,
+                    Comparison::GreaterOrEqual => left >= right,
+                };
+                SumFlow::Value(json!(compared))
+            }
+            other => SumFlow::Value(expression(other, bindings, &NoCalls)),
+        }
+    }
+
+    /// Whether one pattern matches a sum value of the integer-sum fixture,
+    /// binding the payload of a binding pattern.
+    fn sum_match(pattern: &Pattern, value: &Value, bindings: &mut BTreeMap<u32, Value>) -> bool {
+        match pattern {
+            Pattern::ByteRanges { .. } | Pattern::ByteString { .. } => fixture_match(pattern, value, bindings),
+            Pattern::Wildcard => true,
+            Pattern::Binding { id } => {
+                bindings.insert(*id, value.clone());
+                true
+            }
+            Pattern::None => value.get("none").is_some(),
+            Pattern::Some { payload } => match value.get("some") {
+                Some(inner) => sum_match(payload, inner, bindings),
+                None => false,
+            },
+            Pattern::Ok { payload } => match value.get("ok") {
+                Some(inner) => sum_match(payload, inner, bindings),
+                None => false,
+            },
+            Pattern::Err { payload } => match value.get("err") {
+                Some(inner) => sum_match(payload, inner, bindings),
+                None => false,
+            },
+        }
+    }
+
+    /// Match guards, let-else and the discard form of `?` agree with an
+    /// independent evaluation of the same authored program: the let-else
+    /// keeps its pattern binding alive after the statement, the discarded
+    /// `try` propagates its failure and drops its success payload, and a
+    /// false guard moves on to the next arm in the authored order. The
+    /// reference is the same program written in Rust.
+    #[test]
+    fn canonical_guards_let_else_and_discard_try_agree_with_independent_evaluation() {
+        use llmlang_spg::canonical_ast::{AuthoredMatchArm, AuthoredPattern};
+        type Sum = std::result::Result<u64, u64>;
+        let u64_type = BodyType::Scalar(ScalarType::U64);
+        let result_type = BodyType::Result(Box::new(u64_type.clone()), Box::new(u64_type.clone()));
+        let name = |binding: &str| AuthoredExpression::Name(binding.to_owned());
+        let integer = |value: u64| AuthoredExpression::Integer {
+            ty: ScalarType::U64,
+            value: value.to_string(),
+        };
+        let add = |left: &str, right: u64| AuthoredExpression::CheckedArithmetic {
+            operator: CheckedArithmetic::Add,
+            left: Box::new(name(left)),
+            right: Box::new(integer(right)),
+        };
+        let ok = |payload: AuthoredExpression| AuthoredExpression::Ok { operand: Box::new(payload) };
+        let err = |payload: AuthoredExpression| AuthoredExpression::Err { operand: Box::new(payload) };
+        let payload_binding =
+            |binding: &str| AuthoredPattern::Ok(Box::new(AuthoredPattern::Binding(binding.to_owned())));
+        let arm = |pattern: AuthoredPattern, guard: Option<AuthoredExpression>, value: AuthoredExpression| {
+            AuthoredMatchArm { pattern, guard, statements: vec![AuthoredStatement::Return(value)] }
+        };
+        let body = llmlang_spg::canonical_ast::ScalarBody::normalize(
+            &[
+                ("r".to_owned(), result_type.clone()),
+                ("flag".to_owned(), BodyType::Scalar(ScalarType::Bool)),
+                ("step".to_owned(), result_type.clone()),
+            ],
+            result_type,
+            &[
+                // let Ok(v) = r else { return Err(7); };
+                AuthoredStatement::LetElse {
+                    scrutinee: name("r"),
+                    pattern: payload_binding("v"),
+                    binding: Some(u64_type.clone()),
+                    else_statements: vec![AuthoredStatement::Return(err(integer(7)))],
+                },
+                // step?;
+                AuthoredStatement::Discard(AuthoredExpression::Try { operand: Box::new(name("step")) }),
+                // match r {
+                //     Ok(x) if x > 1 => Ok(v + 1),
+                //     Ok(x) if flag => Ok(v + 2),
+                //     Ok(x) => Ok(x),
+                //     Err(e) => Err(e),
+                // }
+                AuthoredStatement::Match {
+                    scrutinee: name("r"),
+                    arms: vec![
+                        arm(
+                            payload_binding("x"),
+                            Some(AuthoredExpression::Compare {
+                                operator: Comparison::Greater,
+                                left: Box::new(name("x")),
+                                right: Box::new(integer(1)),
+                            }),
+                            ok(add("v", 1)),
+                        ),
+                        arm(payload_binding("x"), Some(name("flag")), ok(add("v", 2))),
+                        arm(payload_binding("x"), None, ok(name("x"))),
+                        arm(
+                            AuthoredPattern::Err(Box::new(AuthoredPattern::Binding("e".to_owned()))),
+                            None,
+                            err(name("e")),
+                        ),
+                    ],
+                },
+            ],
+        )
+        .unwrap();
+        // The lowered shape: the let-else joins the pattern binding, the
+        // guarded match owns the next scrutinee temporary, and the discard
+        // carries the try.
+        let [Statement::Match { temporary: None, .. },
+            Statement::Discard { value: Expression::Try { .. } },
+            Statement::Match { temporary: Some(_), .. }] = body.statements.as_slice() else {
+            panic!("expected the let-else, the discard-try and the guarded match: {:?}", body.statements)
+        };
+
+        /// Run one statement list of the fixture and return its exit value
+        /// together with the bindings it leaves behind. A match arm runs in
+        /// a copy of the bindings; when it falls through, only the join
+        /// temporary it binds outlives the arm — the scrutinee temporary and
+        /// the pattern bindings keep their scope.
+        fn run(
+            statements: &[Statement],
+            mut bindings: BTreeMap<u32, Value>,
+        ) -> (Option<Value>, BTreeMap<u32, Value>) {
+            for statement in statements {
+                match statement {
+                    Statement::Let { id, initializer, .. }
+                    | Statement::TempLet { id, initializer, .. } => match sum_expression(initializer, &mut bindings) {
+                        SumFlow::Value(value) => {
+                            bindings.insert(*id, value);
+                        }
+                        SumFlow::Exit(value) => return (Some(value), bindings),
+                    },
+                    Statement::Return { value } => {
+                        let value = match sum_expression(value, &mut bindings) {
+                            SumFlow::Value(value) | SumFlow::Exit(value) => value,
+                        };
+                        return (Some(value), bindings);
+                    }
+                    Statement::Discard { value } => {
+                        if let SumFlow::Exit(value) = sum_expression(value, &mut bindings) {
+                            return (Some(value), bindings);
+                        }
+                    }
+                    Statement::Match { scrutinee, arms, temporary } => {
+                        let SumFlow::Value(scrutinee) = sum_expression(scrutinee, &mut bindings) else {
+                            panic!("the fixture scrutinees are plain names")
+                        };
+                        let mut matched = false;
+                        for arm in arms {
+                            let mut arm_bindings = bindings.clone();
+                            if let Some(id) = temporary {
+                                arm_bindings.insert(*id, scrutinee.clone());
+                            }
+                            if !sum_match(&arm.pattern, &scrutinee, &mut arm_bindings) {
+                                continue;
+                            }
+                            matched = true;
+                            let (exit, mut inner) = run(&arm.statements, arm_bindings);
+                            if exit.is_some() {
+                                return (exit, inner);
+                            }
+                            inner.retain(|id, _| *id >= 1 << 31 && Some(*id) != *temporary);
+                            bindings.extend(inner);
+                            break;
+                        }
+                        assert!(matched, "the fixture matches are exhaustive");
+                    }
+                    // A guarded arm is the guard `if` over the arm body with
+                    // its fallthrough match in the else branch.
+                    Statement::If { condition, then_branch, else_branch } => {
+                        let SumFlow::Value(guard) = sum_expression(condition, &mut bindings) else {
+                            panic!("fixture conditions are plain values")
+                        };
+                        let branch = if guard.as_bool().unwrap() { then_branch } else { else_branch };
+                        let (exit, _) = run(branch, bindings.clone());
+                        if exit.is_some() {
+                            return (exit, bindings);
+                        }
+                    }
+                    other => panic!("statement outside the sum guard fixture: {other:?}"),
+                }
+            }
+            (None, bindings)
+        }
+
+        let reference = |r: Sum, flag: bool, step: Sum| -> Sum {
+            let Ok(v) = r else { return Err(7) };
+            step?;
+            match r {
+                Ok(x) if x > 1 => Ok(v + 1),
+                Ok(_) if flag => Ok(v + 2),
+                Ok(x) => Ok(x),
+                Err(error) => Err(error),
+            }
+        };
+        let datum = |value: &Sum| match value {
+            Ok(payload) => json!({"ok": payload}),
+            Err(error) => json!({"err": error}),
+        };
+        let exit = |value: Value| match value {
+            Value::Object(sum) if sum.contains_key("ok") => Ok(sum["ok"].as_u64().unwrap()),
+            Value::Object(sum) => Err(sum["err"].as_u64().unwrap()),
+            other => panic!("expected a result value: {other:?}"),
+        };
+        for r in [Ok(0), Ok(1), Ok(2), Err(3)] {
+            for flag in [false, true] {
+                for step in [Ok(9), Err(4)] {
+                    let bindings = BTreeMap::from([
+                        (0u32, datum(&r)),
+                        (1, json!(flag)),
+                        (2, datum(&step)),
+                    ]);
+                    let (actual, _) = run(&body.statements, bindings);
+                    let actual = actual.expect("every path of the fixture exits");
+                    assert_eq!(exit(actual), reference(r, flag, step), "{r:?} {flag} {step:?}");
+                }
+            }
+        }
+    }
 }

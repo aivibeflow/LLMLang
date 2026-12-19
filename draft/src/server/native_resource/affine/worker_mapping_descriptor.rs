@@ -93,6 +93,7 @@ mod tests {
                     target_os: LINUX_X86_64.1.into(),
                     binding_arch: arch.into(),
                     binding_os: os.into(),
+                    provider_inputs_hash: None,
                     interface: binding.pin.clone(),
                 }),
             }

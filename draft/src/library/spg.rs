@@ -1,5 +1,16 @@
 //! Deterministic repository persistence for LLMLang Semantic Program Graph tables.
 
+pub mod unified_imports;
+pub mod native_candidates;
+pub mod abi_contract;
+pub mod semantic_identity;
+pub mod canonical_ast;
+pub mod named_function_text;
+pub mod primitive;
+pub mod float_literal;
+pub mod float_conversion;
+pub mod selected_manifest;
+pub mod graph_membership;
 mod c_abi;
 mod atomic_type;
 pub use atomic_type::{atomic_lane, atomic_type, is_atomic_constructor, AtomicLane, AtomicType};
@@ -13,6 +24,8 @@ mod graph;
 pub use graph::*;
 mod language_version;
 mod record;
+mod storage;
+pub use storage::{decode_object, encode_object};
 pub use record::{SchedulingEffectEvidence, SchedulingExclusionCheck};
 use language_version::check_manifest;
 pub use language_version::{
@@ -27,15 +40,20 @@ pub use simd_type::{is_simd_constructor, simd_type, SimdType};
 mod signature;
 pub use signature::{managed_option_type, managed_read_type, ManagedReadType};
 pub use signature::{
-    authored_constant_names, authored_structure_names, decode_v9_signature, function_signature_text,
+    authored_constant_names, authored_structure_names, check_forwarded_byte_buffers, decode_v9_signature, function_signature_text,
     parse_authored_function_signature, parse_authored_function_signature_with_constants, parse_function_signature,
-    resolve_function_signature, scalar_integer_kind, CallableKind, FunctionSignature,
+    resolve_function_signature, scalar_integer_kind, ByteBufferAccess, CallableKind,
+    DependentByteBuffer, FunctionSignature,
 };
 
 pub use record::content_hash;
 mod verification_certificate;
 pub use verification_certificate::VerificationCertificate;
-use record::{digest, TableRecord as Record, WireProfile};
+use record::{
+    decode_unified_function_row, decode_unified_import_row, decode_unified_version_row, digest,
+    encode_unified_function_row, encode_unified_import_row, encode_unified_version_row,
+    unified_function_proto_json, unified_version_proto_json, TableRecord as Record, WireProfile,
+};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::BTreeMap;
@@ -62,7 +80,8 @@ pub const TABLES: [&str; 15] = [
     "versions",
 ];
 
-const MANIFEST: &str = "manifest.json";
+const HISTORICAL_MANIFEST: &str = "manifest.json";
+const UNIFIED_MANIFEST: &str = "manifest.pb";
 const MAGIC: &[u8; 8] = b"LLSPG\x0b\r\n";
 const HEADER: u64 = 40;
 const MAX_RECORD: usize = 1 << 20;
@@ -112,7 +131,9 @@ pub fn target_scope(row: &Value) -> Result<(&str, &str)> {
     }
     Ok((arch, os))
 }
-const MAX_METADATA: usize = 16 << 20;
+
+/// Per-file bound for package manifests, indexes and package metadata.
+pub const MAX_METADATA: usize = 16 << 20;
 
 pub type Rows = BTreeMap<String, Value>;
 pub type Tables = BTreeMap<String, Rows>;
@@ -134,6 +155,19 @@ pub fn package_record_proto_json(
 ) -> Result<Value> {
     let profile = package_profile(manifest, tables)?;
     Ok(Record::new_for(profile, table, key, row)?.proto_json())
+}
+
+/// Render a row from an explicitly identified unified workspace, including
+/// unpublished import slots. Use the same typed projection as a text dump.
+pub fn unified_record_proto_json(
+    manifest: &Manifest, table: &str, key: &str, row: &Value,
+) -> Result<Value> {
+    check_semantic_record(WireProfile::Unified, manifest, table, key, row, false)?;
+    if unified_row_table(table) {
+        unified_row_text(table, row)
+    } else {
+        Ok(Record::new_for(WireProfile::Unified, table, key, row)?.proto_json())
+    }
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -167,6 +201,11 @@ pub struct Manifest {
 pub struct Package {
     pub manifest: Manifest,
     pub tables: Tables,
+    /// Explicit unified-profile registration (specification section 2.4,
+    /// plan item 024). The flag is never inferred from the manifest members
+    /// or the table set; only `load` of a unified manifest and the explicit
+    /// `as_unified_profile` constructor set it.
+    unified_profile: bool,
     legacy_signatures: std::collections::BTreeSet<String>,
 }
 
@@ -175,8 +214,36 @@ impl Package {
         Self {
             manifest,
             tables,
+            unified_profile: false,
             legacy_signatures: Default::default(),
         }
+    }
+
+    /// Register the package explicitly as a unified-profile package
+    /// (plan item 024). A unified manifest prohibits dependencies (R-1), so
+    /// a nonempty dependency set is rejected here as well. The unified
+    /// profile carries the closed 17-table set (T-1): the 15 repository
+    /// tables plus `imports` and `static_variables`, each with a dump and
+    /// an index even when unused, so registration normalizes the table map
+    /// to that complete set.
+    pub fn as_unified_profile(mut self) -> Result<Self> {
+        if !self.manifest.dependencies.is_empty() {
+            return Err(invalid(
+                "a unified profile manifest cannot declare dependencies",
+            ));
+        }
+        for table in ["imports", "static_variables"] {
+            self.tables.entry(table.to_owned()).or_default();
+        }
+        self.unified_profile = true;
+        for table in WireProfile::Unified.tables() {
+            self.tables.entry(table.into()).or_default();
+        }
+        Ok(self)
+    }
+
+    pub fn is_unified_profile(&self) -> bool {
+        self.unified_profile
     }
 
     /// Keep the original edition of signatures in a transient linked view.
@@ -193,7 +260,14 @@ impl Package {
         let signatures = tables.get("function_signatures")
             .ok_or_else(|| invalid("missing system dependency signature table"))?;
         for (hash, row) in signatures {
-            check_semantic_record(dependency, "function_signatures", hash, row)?;
+            check_semantic_record(
+                WireProfile::for_manifest(dependency),
+                dependency,
+                "function_signatures",
+                hash,
+                row,
+                true,
+            )?;
         }
         self.legacy_signatures.extend(signatures.keys().cloned());
         Ok(())
@@ -207,6 +281,7 @@ impl Package {
     pub fn empty(manifest: Manifest) -> Self {
         Self {
             manifest,
+            unified_profile: false,
             legacy_signatures: Default::default(),
             tables: TABLES
                 .into_iter()
@@ -238,28 +313,68 @@ struct PackageManifest {
     dependencies: BTreeMap<String, String>,
 }
 
+/// The manifest alone selects the profile. Require the matching encoding and
+/// reject ambiguous inputs before inspecting any table or derived index.
 fn read_manifest(path: &Path, supported_versions: &[&str]) -> Result<(Manifest, WireProfile)> {
-    let manifest: PackageManifest = serde_json::from_slice(&read_metadata(&path.join(MANIFEST))?)?;
-    let result = Manifest {
-        language_version: manifest.language_version,
-        language_component_registry_digest: manifest.language_component_registry_digest,
-        dependencies: manifest.dependencies,
-    };
-    let base = WireProfile::for_manifest(&result);
-    let profile = if manifest.profile == base.name() {
-        base
-    } else if manifest.profile == WireProfile::V17.name()
-        && result.language_version == CALLABLE_EFFECTS_LANGUAGE_VERSION
-    {
-        WireProfile::V17
+    let historical = path.join(HISTORICAL_MANIFEST);
+    let unified = path.join(UNIFIED_MANIFEST);
+    let (result, profile) = if unified.try_exists()? {
+        if historical.try_exists()? {
+            return Err(invalid("multiple package manifests"));
+        }
+        let manifest = storage::decode_manifest(&read_metadata(&unified)?)?;
+        (manifest, WireProfile::Unified)
     } else {
-        return Err(invalid(format!("unsupported repository profile {}", manifest.profile)));
+        let manifest: PackageManifest = serde_json::from_slice(&read_metadata(&historical)?)?;
+        let profile = WireProfile::identify(&manifest.profile, &manifest.language_version)?;
+        if profile == WireProfile::Unified {
+            return Err(invalid("a unified profile requires a Protobuf manifest"));
+        }
+        (Manifest {
+            language_version: manifest.language_version,
+            language_component_registry_digest: manifest.language_component_registry_digest,
+            dependencies: manifest.dependencies,
+        }, profile)
     };
     check_manifest(&result, supported_versions)?;
     Ok((result, profile))
 }
 
+/// Check the closed table set on full-package reads. A single-record
+/// lookup or index rebuild only needs the manifest and its own table.
+fn read_package_manifest(path: &Path, supported_versions: &[&str]) -> Result<(Manifest, WireProfile)> {
+    let (result, profile) = read_manifest(path, supported_versions)?;
+    if profile == WireProfile::Unified {
+        // T-1: the unified table set is closed. A missing table fails when
+        // the scan reaches it; an extra table is rejected before any record
+        // is read. Non-table files, including the optional text dumps, stay
+        // outside the check.
+        let expected: std::collections::BTreeSet<&str> = profile.tables().collect();
+        for entry in fs::read_dir(path)? {
+            let name = entry?.file_name().to_string_lossy().into_owned();
+            if let Some(table) = name
+                .strip_suffix(".dump")
+                .or_else(|| name.strip_suffix(".index.pb"))
+                .or_else(|| name.strip_suffix(".index.json"))
+            {
+                if !expected.contains(table) {
+                    return Err(invalid(format!(
+                        "unified profile package carries the unexpected table {table}"
+                    )));
+                }
+                if name.ends_with(".index.json") {
+                    return Err(invalid(format!("unexpected JSON index for unified table {table}")));
+                }
+            }
+        }
+    }
+    Ok((result, profile))
+}
+
 fn package_profile(manifest: &Manifest, tables: &Tables) -> Result<WireProfile> {
+    // Historical in-memory inference only (rule R-4): the presence-based
+    // selection stays confined to historical packages and never names the
+    // unified profile.
     if tables.contains_key("imports") {
         if manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION {
             return Err(invalid("imports require the callable-effects edition"));
@@ -273,34 +388,86 @@ fn package_profile(manifest: &Manifest, tables: &Tables) -> Result<WireProfile> 
 /// Write a complete package and publish it at a new directory.
 pub fn save(path: &Path, package: &Package, options: SaveOptions) -> Result<()> {
     check_manifest(&package.manifest, &[&package.manifest.language_version])?;
-    if !valid_table_layout(&package.tables) {
+    let unified = package.is_unified_profile();
+    if unified && !package.manifest.dependencies.is_empty() {
+        // A unified manifest prohibits dependencies, empty or not (R-1).
         return Err(invalid(
-            "package must contain exactly the repository profile tables",
+            "a unified profile manifest cannot declare dependencies",
         ));
     }
-    check_local_rows(package)?;
-    let staging = stage(path)?;
-    let profile = package_profile(&package.manifest, &package.tables)?;
-    let manifest = PackageManifest {
-        profile: profile.name().into(),
-        language_version: package.manifest.language_version.clone(),
-        language_component_registry_digest: package
-            .manifest
-            .language_component_registry_digest
-            .clone(),
-        dependencies: package.manifest.dependencies.clone(),
+    // Validation, writing and reading share the exact profile-specific table
+    // list (plan item 031): the unified profile publishes the complete table
+    // set, so omitting any required table fails before publication, and an
+    // unused table still gets an empty dump and index.
+    let profile_tables: Vec<&str> = if unified {
+        // The unified profile carries the closed 17-table set (T-1); the
+        // historical layout check below never names the unified tables.
+        if !unified_table_layout(&package.tables) {
+            return Err(invalid(
+                "a unified profile package must contain exactly the unified profile tables",
+            ));
+        }
+        WireProfile::Unified.tables().collect()
+    } else {
+        if !valid_table_layout(&package.tables) {
+            return Err(invalid(
+                "package must contain exactly the repository profile tables",
+            ));
+        }
+        package.tables.keys().map(String::as_str).collect()
     };
-    write_json(File::create(staging.path().join(MANIFEST))?, &manifest)?;
-    for (table, rows) in &package.tables {
+    check_local_rows(package)?;
+    if unified {
+        Graph::check_stored_publication(package)?;
+    }
+    let staging = stage(path)?;
+    let profile = if unified {
+        // The unified profile is explicit; it is never inferred from the
+        // table set (plan items 024 and 025).
+        WireProfile::Unified
+    } else {
+        package_profile(&package.manifest, &package.tables)?
+    };
+    if unified {
+        write_metadata(
+            File::create(staging.path().join(UNIFIED_MANIFEST))?,
+            &storage::encode_manifest(&package.manifest),
+        )?;
+    } else {
+        let manifest = PackageManifest {
+            profile: profile.name().into(),
+            language_version: package.manifest.language_version.clone(),
+            language_component_registry_digest: package
+                .manifest
+                .language_component_registry_digest
+                .clone(),
+            dependencies: package.manifest.dependencies.clone(),
+        };
+        write_metadata(
+            File::create(staging.path().join(HISTORICAL_MANIFEST))?,
+            &json_bytes(&manifest)?,
+        )?;
+    }
+    for table in profile_tables {
+        let rows = &package.tables[table];
         let mut dump = BufWriter::new(File::create(dump_path(staging.path(), table))?);
         dump.write_all(MAGIC)?;
         let mut index = Index::new();
         let mut offset = MAGIC.len() as u64;
         let mut text = TextDump::open(staging.path(), table, options.write_text_dump)?;
         for (key, row) in rows {
-            let record = Record::new_for(profile, table, key, row)?;
-            check_semantic_record(&package.manifest, table, key, row)?;
-            let raw = record.encode_to_vec();
+            let (raw, record) = if unified && unified_row_table(table) {
+                // The unified row-bridge tables store their dedicated record
+                // frames; the text projection follows section 5.9.
+                check_semantic_record(profile, &package.manifest, table, key, row, true)?;
+                let raw = encode_unified_row(table, key, row)?;
+                (raw, None)
+            } else {
+                let record = Record::new_for(profile, table, key, row)?;
+                check_semantic_record(profile, &package.manifest, table, key, row, true)?;
+                let raw = record.encode_to_vec();
+                (raw, Some(record))
+            };
             if raw.len() > MAX_RECORD {
                 return Err(invalid("record exceeds byte limit"));
             }
@@ -313,18 +480,21 @@ pub fn save(path: &Path, package: &Package, options: SaveOptions) -> Result<()> 
             dump.write_all(&hash)?;
             dump.write_all(&compressed)?;
             offset += HEADER + compressed.len() as u64;
-            text.record(&record)?;
+            text.record(|| match record {
+                Some(record) => Ok(record.proto_json()),
+                None => unified_row_text(table, row),
+            })?;
         }
         dump.flush()?;
         text.finish()?;
-        write_index(staging.path(), table, &index)?;
+        write_index(staging.path(), profile, table, &index)?;
     }
     publish(staging, path)
 }
 
 /// Read all records and verify that every index describes its companion dump.
 pub fn load(path: &Path, supported_versions: &[&str], options: LoadOptions<'_>) -> Result<Package> {
-    let (manifest, profile) = read_manifest(path, supported_versions)?;
+    let (manifest, profile) = read_package_manifest(path, supported_versions)?;
     let text = if options.write_text_dump {
         let destination = options
             .text_dump_dir
@@ -341,15 +511,14 @@ pub fn load(path: &Path, supported_versions: &[&str], options: LoadOptions<'_>) 
     };
     let mut tables = Tables::new();
     for table in profile.tables() {
-        let expected = read_index(path, table)?;
+        let expected = read_index(path, profile, table)?;
         let mut rows = Rows::new();
         let mut output = TextDump::open(
             text.as_ref().map_or(path, |(stage, _)| stage.path()),
             table,
             text.is_some(),
         )?;
-        let observed = scan(path, &manifest, profile, table, |frame| {
-            output.record(&frame.record)?;
+        let observed = scan(path, &manifest, profile, table, Some(&mut output), |frame| {
             rows.insert(frame.key, frame.row);
             Ok(())
         })?;
@@ -360,8 +529,15 @@ pub fn load(path: &Path, supported_versions: &[&str], options: LoadOptions<'_>) 
         tables.insert(table.into(), rows);
     }
     let package = Package::with_tables(manifest, tables);
+    let unified = profile == WireProfile::Unified;
+    let package = Package {
+        unified_profile: unified,
+        ..package
+    };
     check_local_rows(&package)?;
-    if WireProfile::for_manifest(&package.manifest) == WireProfile::V16
+    if unified {
+        Graph::check_stored_publication(&package)?;
+    } else if WireProfile::for_manifest(&package.manifest) == WireProfile::V16
         && package.manifest.dependencies.is_empty()
     {
         Graph::from_package(&package)?;
@@ -372,7 +548,236 @@ pub fn load(path: &Path, supported_versions: &[&str], options: LoadOptions<'_>) 
     Ok(package)
 }
 
-fn check_semantic_record(manifest: &Manifest, table: &str, key: &str, row: &Value) -> Result<()> {
+/// The unified tables whose rows are encoded and decoded by the dedicated
+/// row codecs instead of the historical records (rules R-3 and R-5).
+fn unified_row_table(table: &str) -> bool {
+    matches!(table, "imports" | "functions" | "versions")
+}
+
+fn encode_unified_row(table: &str, key: &str, row: &Value) -> Result<Vec<u8>> {
+    match table {
+        "imports" => encode_unified_import_row(key, row),
+        "functions" => encode_unified_function_row(key, row),
+        "versions" => encode_unified_version_row(key, row),
+        _ => Err(invalid(format!("unknown SPG table {table}"))),
+    }
+}
+
+fn decode_unified_row(table: &str, raw: &[u8]) -> Result<(String, Value)> {
+    match table {
+        "imports" => decode_unified_import_row(raw),
+        "functions" => decode_unified_function_row(raw),
+        "versions" => decode_unified_version_row(raw),
+        _ => Err(invalid(format!("unknown SPG table {table}"))),
+    }
+}
+
+/// The text projection of a unified row. IMPORTS keeps its canonical logical
+/// row, whose members equal the message's Protobuf JSON names; FUNCTIONS and
+/// VERSIONS render their nested Protobuf fields as logical documents
+/// (specification section 5.9).
+fn unified_row_text(table: &str, row: &Value) -> Result<Value> {
+    match table {
+        "imports" => Ok(row.clone()),
+        "functions" => unified_function_proto_json(row),
+        "versions" => unified_version_proto_json(row),
+        _ => Err(invalid(format!("unknown SPG table {table}"))),
+    }
+}
+
+fn check_semantic_record(
+    profile: WireProfile,
+    manifest: &Manifest,
+    table: &str,
+    key: &str,
+    row: &Value,
+    published: bool,
+) -> Result<()> {
+    if profile == WireProfile::Unified {
+        match table {
+            "imports" => {
+                // The unified IMPORTS row is the canonical flat `Import`
+                // keyed by `(library, type)`; unknown or excluded columns fail
+                // the strict deserialization. The caller states the package
+                // state. A stored unified package is published, so
+                // a native_package row must carry its selected version
+                // (U-IMP-3), while an in-memory workspace candidate may still
+                // be unresolved until selection.
+                let import: crate::unified_imports::Import = serde_json::from_value(row.clone())
+                    .map_err(|error| invalid(format!("imports: {error}")))?;
+                if import.key() != key {
+                    return Err(invalid("imports: row key does not match primary key columns"));
+                }
+                return crate::unified_imports::validate_imports(
+                    std::slice::from_ref(&import), published,
+                );
+            }
+            "interfaces" => {
+                crate::semantic_identity::UnifiedInterface::from_row(key, row)?;
+                return Ok(());
+            }
+            "function_signatures" => {
+                let text = row["function_signature_content"].as_str()
+                    .ok_or_else(|| invalid("missing function signature content"))?;
+                resolve_function_signature(manifest, key, text)?.dependent_byte_buffers()?;
+                return Ok(());
+            }
+            "functions" => {
+                // The unified FUNCTIONS row carries its full identity
+                // preimage: the strict row parse rejects unknown or excluded
+                // columns, and the re-derivation recomputes BodyHash from the
+                // carried envelope and ImplHash from the identity inputs
+                // (U-FN-2, U-FN-3). A substituted hash or a tampered body,
+                // including a foreign declaration with an unsupported calling
+                // convention, fails closed (U-FN-9, U-FN-10). Reference
+                // resolution stays with graph admission (U-FN-8).
+                let function: crate::semantic_identity::SemanticFunction =
+                    serde_json::from_value(row.clone())
+                        .map_err(|error| invalid(format!("functions: {error}")))?;
+                if function.impl_hash != key {
+                    return Err(invalid("functions: row key does not match primary key columns"));
+                }
+                function.validate()?;
+                if let Some(signature) = function.named_text.as_ref().and_then(|text| text.scalar_signature.as_deref()) {
+                    resolve_function_signature(manifest, &function.function_signature_hash, signature)?;
+                }
+                canonical_ast::syscall_adapter::check_admission(&function.canonical_body)?;
+                canonical_ast::file_release::check_admission(manifest, &function)?;
+                canonical_ast::file_acquisition::check_admission(manifest, &function)?;
+                if function.canonical_body["body"]["kind"] == "file_read" {
+                    return Err(invalid("functions: File read row requires executable admission"));
+                }
+                canonical_ast::dependent_call::check_admission(&function.canonical_body)?;
+                if published && canonical_ast::dependent_call::scoped_abi_reference(&function.canonical_body).is_some()
+                    && (manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
+                        || (function.arch.as_str(), function.os.as_str()) != ("x86_64", "linux"))
+                {
+                    return Err(invalid("scoped ABI publication requires the callable-effects profile on Linux x86-64"));
+                }
+                canonical_ast::fixed_integer_comparison::check_admission(&function.canonical_body)?;
+                let specialized = canonical_ast::package_call::contains_specialization(&function.canonical_body);
+                let prefix_rewrite = specialized && manifest.language_version == CALLABLE_EFFECTS_LANGUAGE_VERSION
+                    && (function.arch.as_str(), function.os.as_str()) == ("x86_64", "linux")
+                    && serde_json::from_value::<canonical_ast::AstEnvelope>(function.canonical_body.clone())
+                        .is_ok_and(|ast| canonical_ast::prefix_rewrite::requirements(&ast.body).is_some());
+                let bootstrap_emitter = specialized && manifest.language_version == CALLABLE_EFFECTS_LANGUAGE_VERSION
+                    && (function.arch.as_str(), function.os.as_str()) == ("x86_64", "linux")
+                    && function.named_text.as_ref().is_some_and(|text| text.has_bootstrap_emitter_shape());
+                if function.canonical_body["body"]["result"].as_str().is_some_and(|result| result.starts_with("Result<Record_")) {
+                    let text = function.named_text.as_ref()
+                        .ok_or_else(|| invalid("owned record Result requires named body text"))?;
+                    if text.record_outcome_body()?.is_none() {
+                        return Err(invalid("owned record Result requires its exact move body"));
+                    }
+                }
+                let launch_arguments = function.canonical_body["body"]["parameters"] == serde_json::json!(["LaunchArgs"]);
+                if launch_arguments {
+                    if manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
+                        || (function.arch.as_str(), function.os.as_str()) != ("x86_64", "linux")
+                    {
+                        return Err(invalid("LaunchArgs requires callable-effects Linux x86-64 scope"));
+                    }
+                    let text = function.named_text.as_ref()
+                        .ok_or_else(|| invalid("LaunchArgs requires a named dispatch body"))?;
+                    resolve_function_signature(manifest, &function.function_signature_hash,
+                        &text.launch_arguments_signature()?)?;
+                }
+                let frame_layout = if let Some(text) = function.named_text.as_ref() {
+                    if text.frame_layout_body()?.is_some() {
+                        if manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION {
+                            return Err(invalid("frame layout requires callable-effects types"));
+                        }
+                        resolve_function_signature(
+                            manifest, &function.function_signature_hash, &text.frame_layout_signature()?,
+                        )?;
+                        true
+                    } else {
+                        false
+                    }
+                } else {
+                    false
+                };
+                if !prefix_rewrite && !bootstrap_emitter && !launch_arguments && !frame_layout
+                    && canonical_ast::direct_call::comparison_only(&function.canonical_body)
+                    && !serde_json::from_value::<canonical_ast::AstEnvelope>(function.canonical_body.clone())
+                        .is_ok_and(|ast| canonical_ast::GuardedByteRange::check(&ast.body).is_some()
+                            || (function.named_text.is_some()
+                                && ast.body == crate::named_function_text::token_scan_body())
+                            || function.named_text.as_ref().is_some_and(|text| text.has_checked_borrowed_shape()))
+                {
+                    return Err(invalid("functions: borrowed direct calls and byte sequence comparisons are comparison-only"));
+                }
+                if prefix_rewrite {
+                    resolve_function_signature(
+                        manifest, &function.function_signature_hash, canonical_ast::prefix_rewrite::SIGNATURE,
+                    )?;
+                }
+                if bootstrap_emitter {
+                    resolve_function_signature(
+                        manifest, &function.function_signature_hash,
+                        &function.named_text.as_ref().expect("named emitter").bootstrap_emitter_signature()?,
+                    )?;
+                }
+                if specialized && !prefix_rewrite && !bootstrap_emitter {
+                    return Err(invalid("functions: specialized package calls are comparison-only"));
+                }
+                if matches!(function.canonical_body["body"]["kind"].as_str(), Some("generic_vector_extend" | "generic_vector_clone" | "generic_vector_push"))
+                    && (manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION || function.named_text.is_none())
+                {
+                    return Err(invalid("generic vector operations require their named callable-effects bodies"));
+                }
+                if function.canonical_body["body"]["kind"] == "generic_vector_clone"
+                    && (function.arch.as_str(), function.os.as_str()) != ("x86_64", "linux")
+                {
+                    return Err(invalid("generic vector clone requires Linux x86-64 scope for its exact trap"));
+                }
+                return primitive::check_function(manifest, &function);
+            }
+            "versions" => {
+                // The unified VERSIONS row is self-verifying: the strict
+                // two-column parse rejects the historical version and
+                // binding_hash columns (U-VER-1), the recomputation hashes
+                // the canonical logical projection and rejects any
+                // substitution (U-VER-2), and the document must be the
+                // canonical projection under the strict schema (U-VER-3).
+                // The selected profile equals the package manifest's
+                // language_version (U-VER-4). Once the local rows resolve,
+                // graph admission validates the full publication closure
+                // on both the package and graph read paths (U-VER-5..7).
+                let row: record::SelectedVersionRow = serde_json::from_value(row.clone())
+                    .map_err(|error| invalid(format!("versions: {error}")))?;
+                if row.version_hash != key {
+                    return Err(invalid("versions: row key does not match primary key columns"));
+                }
+                let (selected, bytes) = record::parse_unified_selected_manifest(
+                    &row.selected_manifest,
+                )?;
+                if crate::selected_manifest::version_hash_bytes(&bytes) != row.version_hash {
+                    return Err(invalid(
+                        "versions: version hash does not match the carried manifest",
+                    ));
+                }
+                if selected.profile != manifest.language_version {
+                    return Err(invalid(
+                        "versions: selected manifest profile does not match the package manifest",
+                    ));
+                }
+                return Ok(());
+            }
+            "static_variables" => {
+                // The unified STATIC_VARIABLES row has exactly the four
+                // required columns (U-SV-1): the strict parse rejects
+                // unknown or missing columns, the primary key and both hash
+                // columns carry the repository digest spelling (T-2, T-4),
+                // the name is an ASCII identifier and the initializer is
+                // nonempty ASCII. Named graph admission separately checks
+                // the candidate owner binding. Its identity formula remains
+                // open. The table carries no version stamp (U-SV-3).
+                return record::validate_unified_static_variable(key, row);
+            }
+            _ => {}
+        }
+    }
     if table == "function_signatures" {
         let text = row["function_signature_content"]
             .as_str()
@@ -393,9 +798,62 @@ fn check_semantic_record(manifest: &Manifest, table: &str, key: &str, row: &Valu
 fn check_local_rows(package: &Package) -> Result<()> {
     constant::validate_names(package.tables["constants"].values())?;
     if let Some(imports) = package.tables.get("imports") {
-        for (key, row) in imports {
-            c_abi::check_import_row(&package.manifest, key, &row["provider"])?;
+        if package.is_unified_profile() {
+            // The unified IMPORTS table holds canonical flat rows keyed by
+            // `(library, type)`; a stored package is published (U-IMP-3).
+            crate::unified_imports::from_rows(imports, true)?;
+        } else {
+            for (key, row) in imports {
+                c_abi::check_import_row(&package.manifest, key, &row["provider"])?;
+            }
         }
+    }
+    if package.is_unified_profile() {
+        // The unified FUNCTIONS and VERSIONS rows re-derive their identity
+        // from the carried preimage; the historical import and signature
+        // resolution below never sees a unified row (rules R-3 and R-5).
+        let functions = &package.tables["functions"];
+        for (key, row) in functions {
+            check_semantic_record(WireProfile::Unified, &package.manifest, "functions", key, row, true)?;
+            if let Some(close) = canonical_ast::file_release::FileRelease::close_requirement(&row["canonical_body"])? {
+                canonical_ast::file_release::check_archive(package, key, &close)?;
+            }
+            if row["canonical_body"]["body"]["kind"] == "file_acquisition" {
+                let acquisition = canonical_ast::file_acquisition::FileAcquisition::from_body(&row["canonical_body"])?;
+                canonical_ast::file_acquisition::check_archive(package, key, &acquisition)?;
+            }
+            if let Some(reference) = canonical_ast::dependent_call::scoped_abi_reference(&row["canonical_body"]) {
+                let has_pin = package.tables["imports"].values().any(|import| {
+                    import["library"] == reference["package_slot"] && import["type"] == "native_package"
+                        && import["version"].is_string()
+                });
+                let mut edges = package.tables["verification_obligations"].values().filter(|edge| {
+                    edge["kind"] == "call_compatibility" && edge["caller_impl_hash"] == key.as_str()
+                });
+                if !has_pin || !edges.next().is_some_and(|edge| {
+                    edge["caller_required_contract_hash"] == reference["required_contract_hash"]
+                }) || edges.next().is_some() {
+                    return Err(invalid("scoped ABI archive requires a pinned import and one primitive call obligation"));
+                }
+            }
+        }
+        let versions = &package.tables["versions"];
+        for (key, row) in versions {
+            check_semantic_record(WireProfile::Unified, &package.manifest, "versions", key, row, true)?;
+        }
+        // The static variable name is unique in the owning package
+        // (U-SV-1, ADR-062), and each row passes the strict table rules.
+        let mut static_names = std::collections::BTreeSet::new();
+        for (key, row) in &package.tables["static_variables"] {
+            check_semantic_record(
+                WireProfile::Unified, &package.manifest, "static_variables", key, row, true,
+            )?;
+            let name = row["name"].as_str().expect("validated static variable name");
+            if !static_names.insert(name) {
+                return Err(invalid(format!("duplicate static variable name {name}")));
+            }
+        }
+        return Ok(());
     }
     for function in package.tables["functions"].values() {
         let import = package.c_import(function)?;
@@ -419,7 +877,7 @@ pub fn rebuild_index(path: &Path, supported_versions: &[&str], table: &str) -> R
     let (manifest, profile) = read_manifest(path, supported_versions)?;
     check_table(profile, table)?;
     let mut constant_names = std::collections::BTreeSet::new();
-    let index = scan(path, &manifest, profile, table, |frame| {
+    let index = scan(path, &manifest, profile, table, None, |frame| {
         if table == "constants" {
             let name = frame.row["name"].as_str().expect("validated constant name");
             if !constant_names.insert(name.to_owned()) {
@@ -428,7 +886,7 @@ pub fn rebuild_index(path: &Path, supported_versions: &[&str], table: &str) -> R
         }
         Ok(())
     })?;
-    write_index(path, table, &index)?;
+    write_index(path, profile, table, &index)?;
     Ok(index)
 }
 
@@ -444,14 +902,17 @@ pub fn load_record(
     let (manifest, profile) = read_manifest(path, supported_versions)?;
     check_table(profile, table)?;
     check_hash(hash)?;
-    let index = read_index(path, table)?;
+    let index = read_index(path, profile, table)?;
     let Some(&offset) = index.get(hash) else {
         return Ok(None);
     };
     if let Some((key, row)) = cache.and_then(|cache| cache.get(hash)) {
-        check_semantic_record(&manifest, table, key, row)?;
-        let record = Record::new_for(profile, table, key, row)?;
-        let size = record.encode_to_vec().len();
+        check_semantic_record(profile, &manifest, table, key, row, true)?;
+        let size = if profile == WireProfile::Unified && unified_row_table(table) {
+            encode_unified_row(table, key, row)?.len()
+        } else {
+            Record::new_for(profile, table, key, row)?.encode_to_vec().len()
+        };
         if size > MAX_RECORD || hex::encode(digest(key, row)?) != hash {
             return Err(invalid(
                 "cached record content hash mismatch or invalid size",
@@ -463,7 +924,7 @@ pub fn load_record(
     }
     let (mut dump, size) = open_dump(path, table)?;
     dump.seek(SeekFrom::Start(offset))?;
-    let frame = read_frame(&mut dump, &manifest, profile, offset, size, table)?;
+    let frame = read_frame(&mut dump, &manifest, profile, offset, size, table, None)?;
     if hex::encode(frame.hash) != hash {
         return Err(invalid("indexed offset points to a different record"));
     }
@@ -471,7 +932,6 @@ pub fn load_record(
 }
 
 struct Frame {
-    record: Record,
     key: String,
     row: Value,
     hash: [u8; 32],
@@ -497,6 +957,7 @@ fn read_frame(
     offset: u64,
     size: u64,
     table: &str,
+    text: Option<&mut TextDump>,
 ) -> Result<Frame> {
     if offset < MAGIC.len() as u64 || size.saturating_sub(offset) < HEADER {
         return Err(invalid("frame header outside dump"));
@@ -519,13 +980,30 @@ fn read_frame(
     if raw_bytes.len() != raw {
         return Err(invalid("decompressed record size mismatch"));
     }
-    let (record, key, row) = Record::parse_for(profile, table, &raw_bytes)?;
-    check_semantic_record(manifest, table, &key, &row)?;
-    if digest(&key, &row)? != hash {
-        return Err(invalid("record content hash mismatch"));
-    }
+    let (key, row) = if profile == WireProfile::Unified && unified_row_table(table) {
+        // Rule R-3: the unified reader decodes its row-bridge tables with
+        // the unified codecs alone, never with the historical records.
+        let (key, row) = decode_unified_row(table, &raw_bytes)?;
+        check_semantic_record(profile, manifest, table, &key, &row, true)?;
+        if digest(&key, &row)? != hash {
+            return Err(invalid("record content hash mismatch"));
+        }
+        if let Some(text) = text {
+            text.record(|| unified_row_text(table, &row))?;
+        }
+        (key, row)
+    } else {
+        let (record, key, row) = Record::parse_for(profile, table, &raw_bytes)?;
+        check_semantic_record(profile, manifest, table, &key, &row, true)?;
+        if digest(&key, &row)? != hash {
+            return Err(invalid("record content hash mismatch"));
+        }
+        if let Some(text) = text {
+            text.record(|| Ok(record.proto_json()))?;
+        }
+        (key, row)
+    };
     Ok(Frame {
-        record,
         key,
         row,
         hash,
@@ -538,6 +1016,7 @@ fn scan(
     manifest: &Manifest,
     profile: WireProfile,
     table: &str,
+    mut text: Option<&mut TextDump>,
     mut record: impl FnMut(Frame) -> Result<()>,
 ) -> Result<Index> {
     let (mut dump, size) = open_dump(path, table)?;
@@ -545,7 +1024,9 @@ fn scan(
     let mut index = Index::new();
     let mut previous = String::new();
     while offset < size {
-        let frame = read_frame(&mut dump, manifest, profile, offset, size, table)?;
+        let frame = read_frame(
+            &mut dump, manifest, profile, offset, size, table, text.as_deref_mut(),
+        )?;
         if frame.key <= previous {
             return Err(invalid("duplicate or unordered record key"));
         }
@@ -569,6 +1050,17 @@ pub fn valid_table_layout(tables: &Tables) -> bool {
         && TABLES.iter().all(|table| tables.contains_key(*table))
 }
 
+/// The closed 17-table set of the unified profile (T-1, specification
+/// section 4.1): the 15 repository tables plus `imports` and
+/// `static_variables`. A historical package with a static-variables table
+/// is not a unified package and never passes this check.
+pub fn unified_table_layout(tables: &Tables) -> bool {
+    tables.len() == TABLES.len() + 2
+        && TABLES.iter().all(|table| tables.contains_key(*table))
+        && tables.contains_key("imports")
+        && tables.contains_key("static_variables")
+}
+
 fn check_table(profile: WireProfile, table: &str) -> Result<()> {
     if !profile.tables().any(|candidate| candidate == table) {
         return Err(invalid(format!("unknown SPG table {table}")));
@@ -588,7 +1080,9 @@ pub fn check_hash(hash: &str) -> Result<()> {
     Ok(())
 }
 
-fn read_metadata(path: &Path) -> Result<Vec<u8>> {
+/// Read one package metadata file under the current implementation budget.
+/// State journals and table payloads use separate readers.
+pub fn read_metadata(path: &Path) -> Result<Vec<u8>> {
     let mut data = Vec::new();
     File::open(path)?
         .take((MAX_METADATA + 1) as u64)
@@ -603,30 +1097,36 @@ fn dump_path(path: &Path, table: &str) -> std::path::PathBuf {
     path.join(format!("{table}.dump"))
 }
 
-fn index_path(path: &Path, table: &str) -> std::path::PathBuf {
-    path.join(format!("{table}.index.json"))
+fn index_path(path: &Path, profile: WireProfile, table: &str) -> std::path::PathBuf {
+    let extension = if profile == WireProfile::Unified { "pb" } else { "json" };
+    path.join(format!("{table}.index.{extension}"))
 }
 
 fn json_bytes(value: &impl Serialize) -> Result<Vec<u8>> {
     let mut bytes = serde_json::to_vec(value)?;
     bytes.push(b'\n');
-    if bytes.len() > MAX_METADATA {
-        return Err(invalid("metadata exceeds byte limit"));
-    }
     Ok(bytes)
 }
 
-fn write_json(mut output: impl Write, value: &impl Serialize) -> Result<()> {
-    output.write_all(&json_bytes(value)?)?;
+fn write_metadata(mut output: impl Write, bytes: &[u8]) -> Result<()> {
+    if bytes.len() > MAX_METADATA {
+        return Err(invalid("metadata exceeds byte limit"));
+    }
+    output.write_all(bytes)?;
     Ok(())
 }
 
-fn read_index(path: &Path, table: &str) -> Result<Index> {
-    let data = read_metadata(&index_path(path, table))?;
-    let index: Index = serde_json::from_slice(&data)?;
-    if json_bytes(&index)? != data {
-        return Err(invalid(format!("{table}: noncanonical index")));
-    }
+fn read_index(path: &Path, profile: WireProfile, table: &str) -> Result<Index> {
+    let data = read_metadata(&index_path(path, profile, table))?;
+    let index = if profile == WireProfile::Unified {
+        storage::decode_index(&data)?
+    } else {
+        let index: Index = serde_json::from_slice(&data)?;
+        if json_bytes(&index)? != data {
+            return Err(invalid(format!("{table}: noncanonical index")));
+        }
+        index
+    };
     for (hash, &offset) in &index {
         check_hash(hash)?;
         if offset < MAGIC.len() as u64 {
@@ -636,10 +1136,15 @@ fn read_index(path: &Path, table: &str) -> Result<Index> {
     Ok(index)
 }
 
-fn write_index(path: &Path, table: &str, index: &Index) -> Result<()> {
+fn write_index(path: &Path, profile: WireProfile, table: &str, index: &Index) -> Result<()> {
+    let bytes = if profile == WireProfile::Unified {
+        storage::encode_index(index)?
+    } else {
+        json_bytes(index)?
+    };
     let mut file = NamedTempFile::new_in(path)?;
-    write_json(&mut file, index)?;
-    file.persist(index_path(path, table))
+    write_metadata(&mut file, &bytes)?;
+    file.persist(index_path(path, profile, table))
         .map_err(|error| error.error)?;
     Ok(())
 }
@@ -683,13 +1188,15 @@ impl TextDump {
         Ok(Self(output, true))
     }
 
-    fn record(&mut self, record: &Record) -> Result<()> {
+    /// Render a validated row only when a text dump was requested.
+    fn record(&mut self, project: impl FnOnce() -> Result<Value>) -> Result<()> {
         if let Some(output) = &mut self.0 {
+            let text = project()?;
             if !self.1 {
                 output.write_all(b",")?;
             }
             output.write_all(b"\n")?;
-            serde_json::to_writer(output, &record.proto_json())?;
+            serde_json::to_writer(output, &text)?;
             self.1 = false;
         }
         Ok(())

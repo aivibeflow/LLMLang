@@ -1,0 +1,65 @@
+{
+  "package_source_revision": "955c34d68f9a4ef29ffbca24552372a53cb67be5",
+  "reproduction": [
+    "git archive 955c34d68f9a4ef29ffbca24552372a53cb67be5 draft/packages | tar -x -C \"$archive\"",
+    "RUSTUP_TOOLCHAIN=1.85.1 python3 -B draft/build/server/tests/bootstrap_current_cold_boundary_e2e.py \"$stage0\" --packages \"$archive/draft/packages\""
+  ],
+  "result": {
+    "builds": {
+      "0": {
+        "checks": {
+          "call_projection": {
+            "accepted": 72,
+            "frames_sha256": "903e9b363de3f3be90b163df3721f7a982f85c902e4eab2f820c3476434eb904",
+            "rejected": 1586
+          },
+          "exact_current_status": 1,
+          "scalar_rust_sha256": "734ab36475e356aa1ac9b812700e6712746938cd9867c3a4d2ed52522d53cc43",
+          "stale_metadata_control_rust_sha256": "7411ad2866ef3057e0b306004ceebac9318fa753374614992277c1919475fd3a"
+        },
+        "dependencies": {
+          "builtin": "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
+          "darwin_io": "ac4c18045c2193d6b5c91ae20c185424366a75f65809edc398011fcc0147e8a7",
+          "stdlib": "eee98608ddb8b3ee84c2617287605ecc103c93b2fb2907688598dc752a1e1b2f",
+          "syscalls": "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661"
+        },
+        "rust_sha256": "c17c045497153c94a63bd86e3123687d35a43034f676a11b161b80303058cb93"
+      },
+      "3": {
+        "checks": {
+          "call_projection": {
+            "accepted": 72,
+            "frames_sha256": "903e9b363de3f3be90b163df3721f7a982f85c902e4eab2f820c3476434eb904",
+            "rejected": 1586
+          },
+          "exact_current_status": 1,
+          "scalar_rust_sha256": "734ab36475e356aa1ac9b812700e6712746938cd9867c3a4d2ed52522d53cc43",
+          "stale_metadata_control_rust_sha256": "7411ad2866ef3057e0b306004ceebac9318fa753374614992277c1919475fd3a"
+        },
+        "dependencies": {
+          "builtin": "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
+          "darwin_io": "ac4c18045c2193d6b5c91ae20c185424366a75f65809edc398011fcc0147e8a7",
+          "stdlib": "eee98608ddb8b3ee84c2617287605ecc103c93b2fb2907688598dc752a1e1b2f",
+          "syscalls": "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661"
+        },
+        "rust_sha256": "c17c045497153c94a63bd86e3123687d35a43034f676a11b161b80303058cb93"
+      }
+    },
+    "call_projection_pins": {
+      "field_reader": "d74cc35d3f9fd456f7b22395c5c273a73a082250aef8b1162da4ff2199bb75bc",
+      "helper_recognizer": "a1109f16d71323ca0097f4150f6e8d7a6996835a260b3af8344a8ad4ae68e2d9",
+      "operand_writer": "407de3000b6f5a0a1e18bc79a6453c7e61b51da63f3b01ddefb746bebfcc6690",
+      "projector": "64e3911b7d6c8311a51622eae824ff5afd55ba5dd795e55428dd510db9013bd0"
+    },
+    "compiler": "f8a82d8b2a08e2d12d3a86d37567d97227519b9cd97255a36f9ef875b3bc695d",
+    "frame_sha256": "2b91913e34db47851572538fccee64b4467de2863d508aa329ad059ff95469b8",
+    "stage0_sha256": "9be92a1e80988f51b9ac94eb5a42a00e0fd7df4e86cc7d3316aa575ae87a7243"
+  },
+  "status": "bounded_historical_native_observation",
+  "tool_versions": {
+    "python": "3.12.14",
+    "rustc": "1.85.1 (4eb161250 2025-03-15)",
+    "target": "linux-x86_64",
+    "z3": "4.13.3"
+  }
+}

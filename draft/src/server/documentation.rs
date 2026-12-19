@@ -4,7 +4,7 @@ use serde_json::{json, Value};
 
 pub const URI_PREFIX: &str = "llmlang://doc/";
 pub const MIME_TYPE: &str = "text/markdown";
-pub const INSTRUCTIONS: &str = "Start with llmlang://doc/bootstrap.md. Read documents with resources/read and find them in resources/list or llmlang://doc/index.md.";
+pub const INSTRUCTIONS: &str = "Start with llmlang://doc/bootstrap.md. Read documents with resources/read and find them in resources/list or llmlang://doc/index.md. Discover read-only workflows with prompts/list. Check create_package.inputSchema in tools/list for unified support before using unified operations. Keep workspace_id and revision from each response. Review verification and dependency failures before committing.";
 
 const INDEX: &str = "index.md";
 const INDEX_TITLE: &str = "LLMLang documentation";

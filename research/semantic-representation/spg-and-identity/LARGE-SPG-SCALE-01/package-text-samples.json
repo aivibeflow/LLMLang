@@ -1,0 +1,664 @@
+{
+  "schema": 1,
+  "baseline_revision": "d12c4dc46e2d58e547073580b3d3dc49bf496fda",
+  "candidate_source_blobs": {
+    "draft/src/library/spg.rs": "2c87512465006cf7a70bcc3b000f535babef7f1b",
+    "draft/src/library/graph.rs": "ba2961d3b8944dbf826bd5774927caed1b5b9831",
+    "draft/build/library/tests/unified_profile.rs": "6fce7c5c0acfe3ce4e5ad05dca00d8254b2f9516"
+  },
+  "fixture": "binary-only library call chain",
+  "runs": {
+    "baseline": [
+      {
+        "schema": 1,
+        "study": "ADR-073-075-LARGE-SPG-SCALE-01",
+        "generated_at": "2026-12-19T06:25:43Z",
+        "revision": "d12c4dc46e2d58e547073580b3d3dc49bf496fda",
+        "parameters": {
+          "library_points": [
+            100,
+            1000,
+            5000
+          ],
+          "migration_points": [
+            100,
+            2000,
+            5000
+          ],
+          "seed": 4,
+          "run_profile": "cargo test --locked --release",
+          "measurement": "single-run wall-clock stage timings and process peak RSS, journaled by the suites as diagnostics; correctness-only asserts"
+        },
+        "machine": {
+          "host": "1b1ce4729b9b",
+          "kernel": "6.18.64",
+          "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+          "cpu_count": 5,
+          "memory_kib": 18440076,
+          "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)",
+          "cargo": "cargo 1.85.1 (d73d2caf9 2024-12-31)",
+          "python": "3.12.14"
+        },
+        "samples": [
+          {
+            "n": 100,
+            "peak_rss_kib_process": 12408,
+            "revision": "d12c4dc46e2d58e547073580b3d3dc49bf496fda",
+            "schema": 1,
+            "seed": 4,
+            "stages_ns": {
+              "body_index_build": 3016994,
+              "body_index_rebuild": 3153040,
+              "closure_projection": 109486,
+              "closure_validation": 386904,
+              "fixture_authoring": 1981681,
+              "fixture_stamp_publication": 3680405,
+              "graph_admission": 3639634,
+              "package_equality": 129997,
+              "package_load": 12004710,
+              "package_save": 16619195,
+              "version_hash": 167633
+            },
+            "suite": "library",
+            "command": "cargo test --locked --release --manifest-path draft/build/library/Cargo.toml --test large_spg_scale -- --ignored --exact large_spg_scale_surfaces"
+          },
+          {
+            "n": 1000,
+            "peak_rss_kib_process": 57408,
+            "revision": "d12c4dc46e2d58e547073580b3d3dc49bf496fda",
+            "schema": 1,
+            "seed": 4,
+            "stages_ns": {
+              "body_index_build": 37872104,
+              "body_index_rebuild": 35331269,
+              "closure_projection": 1770712,
+              "closure_validation": 5070373,
+              "fixture_authoring": 24121179,
+              "fixture_stamp_publication": 47316980,
+              "graph_admission": 44586974,
+              "package_equality": 2785695,
+              "package_load": 115952367,
+              "package_save": 111671807,
+              "version_hash": 1631723
+            },
+            "suite": "library",
+            "command": "cargo test --locked --release --manifest-path draft/build/library/Cargo.toml --test large_spg_scale -- --ignored --exact large_spg_scale_surfaces"
+          },
+          {
+            "n": 5000,
+            "peak_rss_kib_process": 258728,
+            "revision": "d12c4dc46e2d58e547073580b3d3dc49bf496fda",
+            "schema": 1,
+            "seed": 4,
+            "stages_ns": {
+              "body_index_build": 195653669,
+              "body_index_rebuild": 818223431,
+              "closure_projection": 14449830,
+              "closure_validation": 33680667,
+              "fixture_authoring": 105479139,
+              "fixture_stamp_publication": 238852272,
+              "graph_admission": 231831435,
+              "package_equality": 15665325,
+              "package_load": 696883050,
+              "package_save": 609951305,
+              "version_hash": 8811540
+            },
+            "suite": "library",
+            "command": "cargo test --locked --release --manifest-path draft/build/library/Cargo.toml --test large_spg_scale -- --ignored --exact large_spg_scale_surfaces"
+          }
+        ]
+      },
+      {
+        "schema": 1,
+        "study": "ADR-073-075-LARGE-SPG-SCALE-01",
+        "generated_at": "2026-12-19T06:25:48Z",
+        "revision": "d12c4dc46e2d58e547073580b3d3dc49bf496fda",
+        "parameters": {
+          "library_points": [
+            100,
+            1000,
+            5000
+          ],
+          "migration_points": [
+            100,
+            2000,
+            5000
+          ],
+          "seed": 4,
+          "run_profile": "cargo test --locked --release",
+          "measurement": "single-run wall-clock stage timings and process peak RSS, journaled by the suites as diagnostics; correctness-only asserts"
+        },
+        "machine": {
+          "host": "1b1ce4729b9b",
+          "kernel": "6.18.64",
+          "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+          "cpu_count": 5,
+          "memory_kib": 18440076,
+          "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)",
+          "cargo": "cargo 1.85.1 (d73d2caf9 2024-12-31)",
+          "python": "3.12.14"
+        },
+        "samples": [
+          {
+            "n": 100,
+            "peak_rss_kib_process": 12464,
+            "revision": "d12c4dc46e2d58e547073580b3d3dc49bf496fda",
+            "schema": 1,
+            "seed": 4,
+            "stages_ns": {
+              "body_index_build": 2975802,
+              "body_index_rebuild": 3079768,
+              "closure_projection": 108684,
+              "closure_validation": 406684,
+              "fixture_authoring": 1973599,
+              "fixture_stamp_publication": 3485781,
+              "graph_admission": 3549618,
+              "package_equality": 325751,
+              "package_load": 11411434,
+              "package_save": 12223541,
+              "version_hash": 187353
+            },
+            "suite": "library",
+            "command": "cargo test --locked --release --manifest-path draft/build/library/Cargo.toml --test large_spg_scale -- --ignored --exact large_spg_scale_surfaces"
+          },
+          {
+            "n": 1000,
+            "peak_rss_kib_process": 57300,
+            "revision": "d12c4dc46e2d58e547073580b3d3dc49bf496fda",
+            "schema": 1,
+            "seed": 4,
+            "stages_ns": {
+              "body_index_build": 95894224,
+              "body_index_rebuild": 54838653,
+              "closure_projection": 4547404,
+              "closure_validation": 6252467,
+              "fixture_authoring": 19127472,
+              "fixture_stamp_publication": 130346661,
+              "graph_admission": 527694306,
+              "package_equality": 3032307,
+              "package_load": 129706089,
+              "package_save": 146105973,
+              "version_hash": 1713026
+            },
+            "suite": "library",
+            "command": "cargo test --locked --release --manifest-path draft/build/library/Cargo.toml --test large_spg_scale -- --ignored --exact large_spg_scale_surfaces"
+          },
+          {
+            "n": 5000,
+            "peak_rss_kib_process": 258708,
+            "revision": "d12c4dc46e2d58e547073580b3d3dc49bf496fda",
+            "schema": 1,
+            "seed": 4,
+            "stages_ns": {
+              "body_index_build": 204519613,
+              "body_index_rebuild": 178748974,
+              "closure_projection": 14884777,
+              "closure_validation": 35084296,
+              "fixture_authoring": 115263690,
+              "fixture_stamp_publication": 248323401,
+              "graph_admission": 236349658,
+              "package_equality": 16251120,
+              "package_load": 729909571,
+              "package_save": 1189722411,
+              "version_hash": 9032975
+            },
+            "suite": "library",
+            "command": "cargo test --locked --release --manifest-path draft/build/library/Cargo.toml --test large_spg_scale -- --ignored --exact large_spg_scale_surfaces"
+          }
+        ]
+      },
+      {
+        "schema": 1,
+        "study": "ADR-073-075-LARGE-SPG-SCALE-01",
+        "generated_at": "2026-12-19T06:25:52Z",
+        "revision": "d12c4dc46e2d58e547073580b3d3dc49bf496fda",
+        "parameters": {
+          "library_points": [
+            100,
+            1000,
+            5000
+          ],
+          "migration_points": [
+            100,
+            2000,
+            5000
+          ],
+          "seed": 4,
+          "run_profile": "cargo test --locked --release",
+          "measurement": "single-run wall-clock stage timings and process peak RSS, journaled by the suites as diagnostics; correctness-only asserts"
+        },
+        "machine": {
+          "host": "1b1ce4729b9b",
+          "kernel": "6.18.64",
+          "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+          "cpu_count": 5,
+          "memory_kib": 18440076,
+          "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)",
+          "cargo": "cargo 1.85.1 (d73d2caf9 2024-12-31)",
+          "python": "3.12.14"
+        },
+        "samples": [
+          {
+            "n": 100,
+            "peak_rss_kib_process": 12416,
+            "revision": "d12c4dc46e2d58e547073580b3d3dc49bf496fda",
+            "schema": 1,
+            "seed": 4,
+            "stages_ns": {
+              "body_index_build": 2978966,
+              "body_index_rebuild": 3072898,
+              "closure_projection": 109776,
+              "closure_validation": 421807,
+              "fixture_authoring": 2130736,
+              "fixture_stamp_publication": 3592403,
+              "graph_admission": 3585562,
+              "package_equality": 160312,
+              "package_load": 10958080,
+              "package_save": 13520809,
+              "version_hash": 162315
+            },
+            "suite": "library",
+            "command": "cargo test --locked --release --manifest-path draft/build/library/Cargo.toml --test large_spg_scale -- --ignored --exact large_spg_scale_surfaces"
+          },
+          {
+            "n": 1000,
+            "peak_rss_kib_process": 57380,
+            "revision": "d12c4dc46e2d58e547073580b3d3dc49bf496fda",
+            "schema": 1,
+            "seed": 4,
+            "stages_ns": {
+              "body_index_build": 34478151,
+              "body_index_rebuild": 33343949,
+              "closure_projection": 1445572,
+              "closure_validation": 4539783,
+              "fixture_authoring": 18911604,
+              "fixture_stamp_publication": 38778592,
+              "graph_admission": 41979234,
+              "package_equality": 2925276,
+              "package_load": 118358662,
+              "package_save": 110868887,
+              "version_hash": 1634567
+            },
+            "suite": "library",
+            "command": "cargo test --locked --release --manifest-path draft/build/library/Cargo.toml --test large_spg_scale -- --ignored --exact large_spg_scale_surfaces"
+          },
+          {
+            "n": 5000,
+            "peak_rss_kib_process": 258736,
+            "revision": "d12c4dc46e2d58e547073580b3d3dc49bf496fda",
+            "schema": 1,
+            "seed": 4,
+            "stages_ns": {
+              "body_index_build": 203857724,
+              "body_index_rebuild": 180090925,
+              "closure_projection": 14233891,
+              "closure_validation": 30184174,
+              "fixture_authoring": 696007910,
+              "fixture_stamp_publication": 256819847,
+              "graph_admission": 234410847,
+              "package_equality": 25393037,
+              "package_load": 1413248359,
+              "package_save": 685409266,
+              "version_hash": 9577077
+            },
+            "suite": "library",
+            "command": "cargo test --locked --release --manifest-path draft/build/library/Cargo.toml --test large_spg_scale -- --ignored --exact large_spg_scale_surfaces"
+          }
+        ]
+      }
+    ],
+    "candidate": [
+      {
+        "schema": 1,
+        "study": "ADR-073-075-LARGE-SPG-SCALE-01",
+        "generated_at": "2026-12-19T06:27:39Z",
+        "revision": "d12c4dc46e2d58e547073580b3d3dc49bf496fda",
+        "parameters": {
+          "library_points": [
+            100,
+            1000,
+            5000
+          ],
+          "migration_points": [
+            100,
+            2000,
+            5000
+          ],
+          "seed": 4,
+          "run_profile": "cargo test --locked --release",
+          "measurement": "single-run wall-clock stage timings and process peak RSS, journaled by the suites as diagnostics; correctness-only asserts"
+        },
+        "machine": {
+          "host": "1b1ce4729b9b",
+          "kernel": "6.18.64",
+          "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+          "cpu_count": 5,
+          "memory_kib": 18440076,
+          "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)",
+          "cargo": "cargo 1.85.1 (d73d2caf9 2024-12-31)",
+          "python": "3.12.14"
+        },
+        "samples": [
+          {
+            "n": 100,
+            "peak_rss_kib_process": 12488,
+            "revision": "d12c4dc46e2d58e547073580b3d3dc49bf496fda",
+            "schema": 1,
+            "seed": 4,
+            "stages_ns": {
+              "body_index_build": 3862901,
+              "body_index_rebuild": 4018997,
+              "closure_projection": 115024,
+              "closure_validation": 518202,
+              "fixture_authoring": 2387233,
+              "fixture_stamp_publication": 4110826,
+              "graph_admission": 4593503,
+              "package_equality": 215895,
+              "package_load": 14079112,
+              "package_save": 13529943,
+              "version_hash": 245541
+            },
+            "suite": "library",
+            "command": "cargo test --locked --release --manifest-path draft/build/library/Cargo.toml --test large_spg_scale -- --ignored --exact large_spg_scale_surfaces"
+          },
+          {
+            "n": 1000,
+            "peak_rss_kib_process": 57252,
+            "revision": "d12c4dc46e2d58e547073580b3d3dc49bf496fda",
+            "schema": 1,
+            "seed": 4,
+            "stages_ns": {
+              "body_index_build": 32309993,
+              "body_index_rebuild": 31648705,
+              "closure_projection": 1452002,
+              "closure_validation": 4443237,
+              "fixture_authoring": 17430412,
+              "fixture_stamp_publication": 36974384,
+              "graph_admission": 36062288,
+              "package_equality": 2612614,
+              "package_load": 103253015,
+              "package_save": 98659008,
+              "version_hash": 1559534
+            },
+            "suite": "library",
+            "command": "cargo test --locked --release --manifest-path draft/build/library/Cargo.toml --test large_spg_scale -- --ignored --exact large_spg_scale_surfaces"
+          },
+          {
+            "n": 5000,
+            "peak_rss_kib_process": 258716,
+            "revision": "d12c4dc46e2d58e547073580b3d3dc49bf496fda",
+            "schema": 1,
+            "seed": 4,
+            "stages_ns": {
+              "body_index_build": 200467362,
+              "body_index_rebuild": 658999124,
+              "closure_projection": 14365445,
+              "closure_validation": 34490555,
+              "fixture_authoring": 109427229,
+              "fixture_stamp_publication": 235279643,
+              "graph_admission": 234304310,
+              "package_equality": 15868674,
+              "package_load": 716740075,
+              "package_save": 611866064,
+              "version_hash": 9376974
+            },
+            "suite": "library",
+            "command": "cargo test --locked --release --manifest-path draft/build/library/Cargo.toml --test large_spg_scale -- --ignored --exact large_spg_scale_surfaces"
+          }
+        ]
+      },
+      {
+        "schema": 1,
+        "study": "ADR-073-075-LARGE-SPG-SCALE-01",
+        "generated_at": "2026-12-19T06:27:43Z",
+        "revision": "d12c4dc46e2d58e547073580b3d3dc49bf496fda",
+        "parameters": {
+          "library_points": [
+            100,
+            1000,
+            5000
+          ],
+          "migration_points": [
+            100,
+            2000,
+            5000
+          ],
+          "seed": 4,
+          "run_profile": "cargo test --locked --release",
+          "measurement": "single-run wall-clock stage timings and process peak RSS, journaled by the suites as diagnostics; correctness-only asserts"
+        },
+        "machine": {
+          "host": "1b1ce4729b9b",
+          "kernel": "6.18.64",
+          "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+          "cpu_count": 5,
+          "memory_kib": 18440076,
+          "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)",
+          "cargo": "cargo 1.85.1 (d73d2caf9 2024-12-31)",
+          "python": "3.12.14"
+        },
+        "samples": [
+          {
+            "n": 100,
+            "peak_rss_kib_process": 12400,
+            "revision": "d12c4dc46e2d58e547073580b3d3dc49bf496fda",
+            "schema": 1,
+            "seed": 4,
+            "stages_ns": {
+              "body_index_build": 3207572,
+              "body_index_rebuild": 3231868,
+              "closure_projection": 114954,
+              "closure_validation": 393234,
+              "fixture_authoring": 2120901,
+              "fixture_stamp_publication": 3816812,
+              "graph_admission": 3807939,
+              "package_equality": 154333,
+              "package_load": 11186247,
+              "package_save": 11790728,
+              "version_hash": 163667
+            },
+            "suite": "library",
+            "command": "cargo test --locked --release --manifest-path draft/build/library/Cargo.toml --test large_spg_scale -- --ignored --exact large_spg_scale_surfaces"
+          },
+          {
+            "n": 1000,
+            "peak_rss_kib_process": 57416,
+            "revision": "d12c4dc46e2d58e547073580b3d3dc49bf496fda",
+            "schema": 1,
+            "seed": 4,
+            "stages_ns": {
+              "body_index_build": 63009565,
+              "body_index_rebuild": 62750804,
+              "closure_projection": 2271599,
+              "closure_validation": 5562737,
+              "fixture_authoring": 20306533,
+              "fixture_stamp_publication": 287190491,
+              "graph_admission": 204958102,
+              "package_equality": 2845806,
+              "package_load": 131186590,
+              "package_save": 157690550,
+              "version_hash": 1903364
+            },
+            "suite": "library",
+            "command": "cargo test --locked --release --manifest-path draft/build/library/Cargo.toml --test large_spg_scale -- --ignored --exact large_spg_scale_surfaces"
+          },
+          {
+            "n": 5000,
+            "peak_rss_kib_process": 258748,
+            "revision": "d12c4dc46e2d58e547073580b3d3dc49bf496fda",
+            "schema": 1,
+            "seed": 4,
+            "stages_ns": {
+              "body_index_build": 199548576,
+              "body_index_rebuild": 179959234,
+              "closure_projection": 15950047,
+              "closure_validation": 32452999,
+              "fixture_authoring": 113600474,
+              "fixture_stamp_publication": 241313421,
+              "graph_admission": 230161638,
+              "package_equality": 16345945,
+              "package_load": 677392847,
+              "package_save": 1233494603,
+              "version_hash": 9003461
+            },
+            "suite": "library",
+            "command": "cargo test --locked --release --manifest-path draft/build/library/Cargo.toml --test large_spg_scale -- --ignored --exact large_spg_scale_surfaces"
+          }
+        ]
+      },
+      {
+        "schema": 1,
+        "study": "ADR-073-075-LARGE-SPG-SCALE-01",
+        "generated_at": "2026-12-19T06:27:47Z",
+        "revision": "d12c4dc46e2d58e547073580b3d3dc49bf496fda",
+        "parameters": {
+          "library_points": [
+            100,
+            1000,
+            5000
+          ],
+          "migration_points": [
+            100,
+            2000,
+            5000
+          ],
+          "seed": 4,
+          "run_profile": "cargo test --locked --release",
+          "measurement": "single-run wall-clock stage timings and process peak RSS, journaled by the suites as diagnostics; correctness-only asserts"
+        },
+        "machine": {
+          "host": "1b1ce4729b9b",
+          "kernel": "6.18.64",
+          "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+          "cpu_count": 5,
+          "memory_kib": 18440076,
+          "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)",
+          "cargo": "cargo 1.85.1 (d73d2caf9 2024-12-31)",
+          "python": "3.12.14"
+        },
+        "samples": [
+          {
+            "n": 100,
+            "peak_rss_kib_process": 12420,
+            "revision": "d12c4dc46e2d58e547073580b3d3dc49bf496fda",
+            "schema": 1,
+            "seed": 4,
+            "stages_ns": {
+              "body_index_build": 3340633,
+              "body_index_rebuild": 3235484,
+              "closure_projection": 114383,
+              "closure_validation": 413935,
+              "fixture_authoring": 2109024,
+              "fixture_stamp_publication": 3551901,
+              "graph_admission": 4093830,
+              "package_equality": 113221,
+              "package_load": 10799081,
+              "package_save": 11030120,
+              "version_hash": 166982
+            },
+            "suite": "library",
+            "command": "cargo test --locked --release --manifest-path draft/build/library/Cargo.toml --test large_spg_scale -- --ignored --exact large_spg_scale_surfaces"
+          },
+          {
+            "n": 1000,
+            "peak_rss_kib_process": 57416,
+            "revision": "d12c4dc46e2d58e547073580b3d3dc49bf496fda",
+            "schema": 1,
+            "seed": 4,
+            "stages_ns": {
+              "body_index_build": 32591668,
+              "body_index_rebuild": 31739421,
+              "closure_projection": 1467765,
+              "closure_validation": 6743820,
+              "fixture_authoring": 17979170,
+              "fixture_stamp_publication": 51293549,
+              "graph_admission": 49477608,
+              "package_equality": 46262835,
+              "package_load": 429323219,
+              "package_save": 103491093,
+              "version_hash": 1576650
+            },
+            "suite": "library",
+            "command": "cargo test --locked --release --manifest-path draft/build/library/Cargo.toml --test large_spg_scale -- --ignored --exact large_spg_scale_surfaces"
+          },
+          {
+            "n": 5000,
+            "peak_rss_kib_process": 258616,
+            "revision": "d12c4dc46e2d58e547073580b3d3dc49bf496fda",
+            "schema": 1,
+            "seed": 4,
+            "stages_ns": {
+              "body_index_build": 194419032,
+              "body_index_rebuild": 181191295,
+              "closure_projection": 13706420,
+              "closure_validation": 30371416,
+              "fixture_authoring": 110973769,
+              "fixture_stamp_publication": 243088250,
+              "graph_admission": 231075506,
+              "package_equality": 18993481,
+              "package_load": 968011832,
+              "package_save": 671471468,
+              "version_hash": 8912274
+            },
+            "suite": "library",
+            "command": "cargo test --locked --release --manifest-path draft/build/library/Cargo.toml --test large_spg_scale -- --ignored --exact large_spg_scale_surfaces"
+          }
+        ]
+      }
+    ]
+  },
+  "storage_boundary": {
+    "command": "LLMLANG_LARGE_SPG_SEED=4 cargo +1.85.1 test --locked --release --manifest-path draft/build/library/Cargo.toml --test large_spg_scale -- --ignored --exact version_record_boundary --nocapture",
+    "variant": "candidate",
+    "cases": [
+      {
+        "rejected": {
+          "contracts": 7821,
+          "functions": 7821,
+          "raw_bytes": 1048637,
+          "suffix_bytes": 0
+        },
+        "saved": {
+          "contracts": 7820,
+          "functions": 7820,
+          "raw_bytes": 1048503,
+          "suffix_bytes": 0
+        },
+        "seed": 4,
+        "version_hash": "9a61c8977e6525a4ae5f4ee1d01c6d7bd2952e5b70517e61505e1e22572ae7ca"
+      },
+      {
+        "rejected": {
+          "contracts": 1,
+          "functions": 15878,
+          "raw_bytes": 1048639,
+          "suffix_bytes": 0
+        },
+        "saved": {
+          "contracts": 1,
+          "functions": 15877,
+          "raw_bytes": 1048573,
+          "suffix_bytes": 0
+        },
+        "seed": 4,
+        "version_hash": "f43cfa274f93e8e8d0c71af77bda4d8ac37dc9370fdb3102b05e6b0ffdf1e46b"
+      },
+      {
+        "rejected": {
+          "contracts": 7820,
+          "functions": 7820,
+          "raw_bytes": 1048577,
+          "suffix_bytes": 73
+        },
+        "saved": {
+          "contracts": 7820,
+          "functions": 7820,
+          "raw_bytes": 1048576,
+          "suffix_bytes": 72
+        },
+        "seed": 4,
+        "version_hash": "7b291fc95125c8457a5d316a2b485c026451f4cb48859e8561345f57aedf158b"
+      }
+    ]
+  }
+}

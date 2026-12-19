@@ -6,6 +6,9 @@ mod boogie_report;
 mod boogie_verify;
 mod boolean_certificates;
 mod bootstrap_scalar;
+mod bounded_byte_append;
+mod byte_search;
+mod byte_update;
 pub use bootstrap_scalar::emit_bootstrap_scalar;
 mod cache_stats;
 mod c_abi;
@@ -13,6 +16,7 @@ mod c_string_proof;
 mod contract_frontend;
 mod bitcast;
 mod builtin;
+mod callable_source;
 mod changes;
 mod concurrency_checks;
 mod concurrency_execution;
@@ -25,7 +29,21 @@ mod floating_native;
 mod floating_predicate;
 mod floating_terms;
 mod generic_arithmetic;
+mod graph_validation;
+mod guarded_byte_read;
+mod token_guard;
+mod shared_byte_order;
+mod bootstrap_byte_emitter;
+mod bootstrap_row_projector;
+mod bootstrap_guard_projector;
+mod bootstrap_command_lowering;
+mod launch_arguments;
+mod startup_frame;
+mod frame_layout;
 mod inspection;
+mod live_publication;
+#[cfg(test)]
+mod transaction_tests;
 pub mod bootstrap;
 mod parameter_discovery;
 mod native;
@@ -33,30 +51,136 @@ mod native_record;
 mod native_exact_body;
 #[cfg(test)]
 mod exact_import_tests;
+#[cfg(test)]
+mod float_oracle;
+#[cfg(test)]
+mod float_channels_tests;
+#[cfg(test)]
+mod native_projection;
+#[cfg(test)]
+mod simd_dispatch_comparison;
+#[cfg(test)]
+mod simd_horizontal_comparison;
+#[cfg(test)]
+mod simd_projection;
+#[cfg(test)]
+mod stdlib_projection;
+#[cfg(test)]
+mod stdlib_decimal_comparison;
+#[cfg(test)]
+mod stdlib_owned_text_comparison;
+#[cfg(test)]
+mod stdlib_vector_comparison;
+#[cfg(test)]
+mod layout_projection;
+#[cfg(test)]
+mod framing_projection;
+#[cfg(test)]
+mod fixed_integer_comparison;
+#[cfg(test)]
+mod framing_decimal_comparison;
+#[cfg(test)]
+mod framing_json_comparison;
+#[cfg(test)]
+mod framing_manifest_comparison;
+#[cfg(test)]
+mod framing_type_comparison;
+#[cfg(test)]
+mod framing_literal_comparison;
+#[cfg(test)]
+mod framing_map_comparison;
+#[cfg(test)]
+mod framing_enum_comparison;
+#[cfg(test)]
+mod framing_payload_comparison;
+#[cfg(test)]
+mod framing_lz4_comparison;
+#[cfg(test)]
+mod framing_labels_comparison;
+#[cfg(test)]
+mod framing_status_comparison;
+#[cfg(test)]
+mod framing_schema_comparison;
+#[cfg(test)]
+mod bootstrap_calls;
+#[cfg(test)]
+mod bootstrap_path;
+#[cfg(test)]
+mod bootstrap_utf8_comparison;
+#[cfg(test)]
+mod bootstrap_profile;
+#[cfg(test)]
+mod bootstrap_decimal;
+#[cfg(test)]
+mod bootstrap_lengths;
+#[cfg(test)]
+mod bootstrap_order;
+#[cfg(test)]
+mod bootstrap_index;
+#[cfg(test)]
+mod bootstrap_layout_comparison;
+#[cfg(test)]
+mod bootstrap_size_boundary;
+#[cfg(test)]
+mod bootstrap_prefix;
+#[cfg(test)]
+mod bootstrap_delimiters;
+#[cfg(test)]
+mod bootstrap_direct;
+#[cfg(test)]
+mod bootstrap_rewrite_equivalence;
+#[cfg(test)]
+mod bootstrap_projector_equivalence;
+#[cfg(test)]
+mod bootstrap_tokens;
+#[cfg(test)]
+mod balance_projection;
 mod native_region;
 mod native_constant;
 mod native_resource;
 mod native_methods;
+mod migration;
+#[cfg(test)]
+mod size_spelling;
 mod obligations;
+mod owned_byte_vec;
+mod owned_text;
+mod utf8_transfer;
 mod primitive_contracts;
 mod proof_certificates;
 mod proof_derivations;
 mod proof_platform;
 mod provider_admission;
+mod dependency_upgrade;
 mod proof_receipts;
 mod process_contract;
+mod publication;
+mod publication_storage;
+use publication_storage::*;
 mod run_timing;
 mod scalar_backend;
 mod scalar_frontend;
 mod scalar_replay;
 mod scalar_source;
 mod sequence_proof;
+mod unified_source;
+mod dependent_buffer_source;
+mod dependent_syscall;
+mod unit_simd_store;
+mod unified_native;
+mod unified_resolution;
 mod errno_framing_proof;
 mod suffix_proof;
 mod pointer_origin;
 mod syscall_contracts;
+#[cfg(test)]
+mod syscall_projection;
 mod read_prefix;
 mod record_result;
+mod structural_result;
+mod decimal_write;
+mod decimal_text;
+mod record_source;
 mod upgrade;
 mod verification_report;
 mod state_solver;
@@ -71,6 +195,7 @@ use state_storage::Storage;
 use changes::Selection;
 use fs2::FileExt;
 use llmlang_spg::{Graph, LoadOptions, Manifest, Package, Rows, SaveOptions, Tables};
+use llmlang_spg::semantic_identity::FunctionIndex;
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
@@ -154,6 +279,13 @@ struct Program {
     manifest: Manifest,
     #[serde(serialize_with = "serialize_program_tables", deserialize_with = "program_tables")]
     tables: Tables,
+    /// Explicit unified-profile registration (specification section 2.4,
+    /// plan item 024). Only creating a unified-profile workspace sets it;
+    /// the flag is never inferred from the manifest members or the table
+    /// set, and it is omitted from serialized state while false so every
+    /// historical snapshot identity and journal stay byte-identical.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    unified: bool,
 }
 
 fn program_tables<'de, D: serde::Deserializer<'de>>(input: D) -> std::result::Result<Tables, D::Error> {
@@ -170,6 +302,24 @@ fn serialize_program_tables<S: serde::Serializer>(tables: &Tables, output: S) ->
     }))
 }
 
+/// C-6 separates recognizing a package from enabling its production use.
+/// Only the conformance build may exercise the candidate edition until
+/// the AST coverage matrix and the complete verifier/emitter pass AG-3.
+fn require_profile(unified: bool, edition: &str) -> Result<()> {
+    if !unified {
+        return Ok(());
+    }
+    if edition != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+        return Err(ServerError::new("UnsupportedProfile",
+            "the unified profile has no adoption decision for this language edition"));
+    }
+    if !cfg!(any(test, feature = "unified-conformance")) {
+        return Err(ServerError::new("UnsupportedProfile",
+            "unified production authoring, publication and builds await AG-3"));
+    }
+    Ok(())
+}
+
 impl Program {
     fn is_archived_builtin_with_retired_simd(&self) -> Result<bool> {
         let expected = match (self.name.as_str(), self.selection.binding_version.as_deref()) {
@@ -181,7 +331,15 @@ impl Program {
     }
 
     fn package(&self) -> Package {
-        Package::with_tables(self.manifest.clone(), self.tables.clone())
+        let package = Package::with_tables(self.manifest.clone(), self.tables.clone());
+        // The explicit registration rides the program; the unified package
+        // carries the closed 17-table set, so an unregistered historical
+        // package never gains unified tables here (plan item 024).
+        if self.unified {
+            package.as_unified_profile().expect("registered unified tables")
+        } else {
+            package
+        }
     }
 
     fn native_export(&self, hash: &str) -> Option<&Value> {
@@ -193,6 +351,8 @@ impl Program {
 #[derive(Clone, Serialize, Deserialize)]
 struct Workspace {
     base_snapshot: String,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    superseded: bool,
     revision: u64,
     committed: Option<String>,
     program: Program,
@@ -208,6 +368,11 @@ struct RevisionVerification {
 impl RevisionVerification {
     fn record(self, server: &Server, program: &mut Program) -> Result<Value> {
         let Self { mut response, portable } = self;
+        if response["dependency_upgrade"]["ok"] == false {
+            // No ordinary proof plan ran. Keep the candidate and its
+            // verification history intact for the next correction.
+            return Ok(response);
+        }
         if let Some(attempt) = portable {
             match verification_runs::record_portable(server, program, attempt) {
                 Ok(recorded) => {
@@ -225,6 +390,8 @@ impl RevisionVerification {
             }
         } else {
             verification_runs::record(server, program, &mut response)?;
+            // Run history cannot change the provider requirements that
+            // were just checked against this revision.
         }
         Ok(response)
     }
@@ -256,7 +423,8 @@ struct PackageMetadata {
 #[derive(Clone, Serialize, Deserialize)]
 struct PendingCommit {
     state: State,
-    snapshot_id: String,
+    #[serde(alias = "snapshot_id")]
+    catalog_key: String,
 }
 
 struct VerificationPlan {
@@ -267,6 +435,7 @@ struct VerificationPlan {
     primitive_boundaries: Vec<Value>,
     syscall_boundaries: Vec<Value>,
     syscall_checks: Vec<Value>,
+    ordinary_transfers: BTreeMap<String, Value>,
     sequence_checks: Vec<Value>,
     pointer_origin_checks: Vec<Value>,
     no_solver_jobs: bool,
@@ -285,6 +454,18 @@ pub struct Server {
     state_compositions: proof_derivations::Derivations<Value>,
     principal_uid: u32,
     state: State,
+    /// Serialize catalog checks, the directory exchange and the state
+    /// write under the same lock for both commit and import.
+    publication: std::sync::Arc<std::sync::Mutex<()>>,
+    /// Derived, rebuildable BodyHash → Set<ImplHash> duplicate index over the
+    /// committed snapshot catalog (ADR-074). The index is never persisted:
+    /// it is rebuilt when a state opens and kept current by commit and
+    /// import for unified-profile programs.
+    body_index: FunctionIndex,
+    /// Exact slot selections for committed roots. These derived receipts
+    /// are invalidated with the catalog on replacement.
+    resolution_receipts:
+        std::sync::Mutex<BTreeMap<String, BTreeMap<(String, String), String>>>,
     workspace_prefix: Option<String>,
     storage: Storage,
     _lock: StateDirectoryLock,
@@ -310,12 +491,51 @@ impl Server {
     pub fn migrate(state_dir: &Path, format: u8) -> Result<Value> {
         if !state_dir.is_dir()
             || state_dir.join("pending.json").try_exists()?
+            || state_dir.join("pending.pb").try_exists()?
             || state_dir.join("pending-package").try_exists()?
         {
             return Err(conflict("state must be an offline copy with no pending commit"));
         }
-        let mut server = Self::open_state(state_dir, StateStore::Json)?;
-        upgrade::migrate(&mut server, format)
+        let mut server = Self::open_state(state_dir, StateStore::File)?;
+        if server.root.join("state.pb").try_exists()? || server.storage.has_pending()? {
+            return Err(conflict("legacy migration requires an offline historical state"));
+        }
+        let migrated = upgrade::migrate(&mut server, format)?;
+        server.body_index = Self::rebuild_body_index(&server.state.snapshots)?;
+        Ok(migrated)
+    }
+
+    /// Rehearse or perform the offline unified conversion on a private
+    /// JSON-store copy with no pending commit. ADR-079 limits migration
+    /// support to explicitly released endpoints.
+    ///
+    /// The lock covers journal recovery, conversion, verification and the
+    /// final swap. A scope selects historical package labels and their
+    /// provider closure. Foreign declarations require ABI witnesses, and
+    /// system libraries also need linkage evidence. Historical snapshots
+    /// remain immutable. Each converted name has one live unified publication,
+    /// with the identity changes recorded in the accompanying mapping.
+    pub fn migrate_unified_copy(
+        state_dir: &Path,
+        evidence: Option<&Value>,
+        scope: Option<&[(String, String)]>,
+    ) -> Result<Value> {
+        if !state_dir.is_dir()
+            || state_dir.join("pending.json").try_exists()?
+            || state_dir.join("pending.pb").try_exists()?
+            || state_dir.join("pending-package").try_exists()?
+        {
+            return Err(conflict("state must be an offline copy with no pending commit"));
+        }
+        // RF-02: the file store only.
+        if state_dir.join("state.sqlite3").try_exists()? {
+            return Err(invalid("state migration requires the file state store (alias json)"));
+        }
+        let mut server = Self::open_state_with_migration(state_dir, StateStore::File, true)?;
+        // RF-05: a state an earlier format migration has not reached refuses
+        // with the message of the state check.
+        check_current_state(&server.state)?;
+        migration::run(&mut server, evidence, scope)
     }
 
     /// Open an in-memory server in an owner-private working directory.
@@ -329,10 +549,15 @@ impl Server {
         let mut server = Self::open_state(state_dir, store)?;
         check_current_state(&server.state)?;
         server.recover()?;
+        server.revalidate_catalog(&server.state)?;
         Ok(server)
     }
 
     fn open_state(state_dir: &Path, store: StateStore) -> Result<Self> {
+        Self::open_state_with_migration(state_dir, store, false)
+    }
+
+    fn open_state_with_migration(state_dir: &Path, store: StateStore, migrate: bool) -> Result<Self> {
         fs::DirBuilder::new()
             .recursive(true)
             .mode(0o700)
@@ -353,6 +578,23 @@ impl Server {
         lock.try_lock_exclusive()
             .map_err(|_| conflict("state directory is already in use"))?;
         let lock = StateDirectoryLock(lock);
+        // AT-11 of the unified migration algorithm: a directory that still
+        // carries a migration journal is not opened; re-running the migration
+        // command replays the journal first.
+        if root.join("migration-journal.json").try_exists()? {
+            return Err(conflict("unfinished historical migration requires its original toolchain"));
+        }
+        if migrate {
+            // RF-04: neither journal replay nor the pending-commit check
+            // may race a live writer.
+            if root.join("pending.json").try_exists()? || root.join("pending.pb").try_exists()?
+                || root.join("pending-package").try_exists()? {
+                return Err(conflict("state must be an offline copy with no pending commit"));
+            }
+            migration::replay_journal(&root)?;
+        } else if root.join(migration::JOURNAL_FILE).try_exists()? {
+            return Err(conflict("state directory carries an unfinished migration journal"));
+        }
         let storage = Storage::open(&root, store)?;
         let workspace_prefix = if store == StateStore::Memory {
             // A stale client must never address a new workspace after restart.
@@ -365,8 +607,13 @@ impl Server {
         };
         fs::create_dir_all(root.join("packages"))?;
         fs::create_dir_all(root.join("artifacts"))?;
+        let state = storage.state()?;
+        let body_index = Self::rebuild_body_index(&state.snapshots)?;
         let server = Self {
-            state: storage.state()?,
+            state,
+            publication: std::sync::Arc::new(std::sync::Mutex::new(())),
+            body_index,
+            resolution_receipts: std::sync::Mutex::new(BTreeMap::new()),
             workspace_prefix,
             storage,
             root,
@@ -392,6 +639,7 @@ impl Server {
         match tool {
             "create_package" => {
                 let args: Create = serde_json::from_value(args)?;
+                require_profile(args.unified, &args.language_version)?;
                 safe_name(&args.name)?;
                 if !VERSIONS.contains(&args.language_version.as_str()) {
                     return Err(ServerError::new(
@@ -405,12 +653,22 @@ impl Server {
                         llmlang_spg::language_component_registry_digest(),
                     dependencies: BTreeMap::new(),
                 });
+                let package = if args.unified {
+                    package.as_unified_profile().map_err(validation)?
+                } else {
+                    package
+                };
                 let program = Program {
                     name: args.name,
                     selection: Selection::default(),
                     manifest: package.manifest,
                     tables: package.tables,
+                    unified: args.unified,
                 };
+                if program.unified {
+                    // A draft is not a publication, even as an empty base.
+                    return self.start_workspace(self.state.clone(), "", program);
+                }
                 let id = snapshot_id(&program)?;
                 let mut next = self.state.clone();
                 next.snapshots.insert(id.clone(), program);
@@ -418,7 +676,8 @@ impl Server {
             }
             "open_workspace" => {
                 let args: SnapshotInput = serde_json::from_value(args)?;
-                self.open_workspace(self.state.clone(), &args.snapshot_id)
+                let key = self.selection_key(args.package_name.as_deref(), args.snapshot_id.as_deref())?;
+                self.open_workspace(self.state.clone(), &key)
             }
             "inspect_workspace" => {
                 let args: WorkspaceInput = serde_json::from_value(args)?;
@@ -444,7 +703,8 @@ impl Server {
             "commit_workspace" => self.commit(serde_json::from_value(args)?),
             "import_package" => {
                 let args: Import = serde_json::from_value(args)?;
-                self.import(Path::new(&args.path))
+                let (program, id) = Self::load_snapshot(Path::new(&args.path))?;
+                self.import_snapshot_expected(program, id, args.expected_current.as_ref())
             }
             "build_package" => self.build(serde_json::from_value(args)?),
             _ => Err(invalid("unknown tool")),
@@ -472,12 +732,17 @@ impl Server {
         Ok(workspace)
     }
 
-    fn open_workspace(&mut self, mut next: State, id: &str) -> Result<Value> {
+    fn open_workspace(&mut self, next: State, id: &str) -> Result<Value> {
         let program = next
             .snapshots
             .get(id)
             .ok_or_else(|| missing("unknown snapshot"))?
             .clone();
+        self.start_workspace(next, id, program)
+    }
+
+    fn start_workspace(&mut self, mut next: State, id: &str, program: Program) -> Result<Value> {
+        require_profile(program.unified, &program.manifest.language_version)?;
         next.sequence = next
             .sequence
             .checked_add(1)
@@ -486,6 +751,7 @@ impl Server {
         let workspace_id = format!("{prefix}-{}", next.sequence);
         let workspace = Workspace {
             base_snapshot: id.into(),
+            superseded: false,
             revision: 0,
             committed: None,
             program,
@@ -511,6 +777,8 @@ impl Server {
             run_process_cases: false,
         };
         let id = &revision.workspace_id;
+        let current = &self.workspace(id)?.program;
+        require_profile(current.unified, &current.manifest.language_version)?;
         if let Some(receipt) = self.workspace(id)?.requests.get(&args.idempotency_key) {
             return if receipt.digest == request {
                 Ok(receipt.result.clone())
@@ -528,7 +796,8 @@ impl Server {
             },
         )?;
         let changes = run_timing::measure("mcp-stage", "apply_change_set/apply operations", || {
-            changes::apply(
+            changes::apply_with_provider_check(
+                &workspace.program.name,
                 &mut package,
                 &mut workspace.program.selection,
                 args.operations.clone(),
@@ -536,13 +805,33 @@ impl Server {
                     Ok(self.dependencies_for_manifest(manifest)?.into_values()
                         .map(|program| &program.tables).collect())
                 },
+                |import, reference| {
+                    let mut pins = unified_resolution::RequiredPins::default();
+                    pins.path.push(current.name.clone());
+                    let (_, provider) = pins.select(self, current, import)?
+                        .ok_or_else(|| pins.missing.expect("unresolved exact pin"))?;
+                    dependent_syscall::resolve_builtin(provider, reference)
+                },
             )
+        }).map_err(|error| {
+            let error = dependent_buffer_source::with_provider_selection(self, current, error);
+            let error = native_resource::stdio_shape::with_acquisition_selection(self, current, error);
+            let error = read_prefix::with_linux_read_selection(self, current, error);
+            native_resource::stdio_shape::with_close_selection(self, current, error)
         })?;
         workspace.program.manifest = package.manifest;
         workspace.program.tables = package.tables;
         run_timing::measure("mcp-stage", "apply_change_set/validate edited program", || {
             self.validate_edit(&mut workspace.program)
-        })?;
+        }).map_err(|error| dependency_upgrade::with_verified_selection(self, &workspace, error))?;
+        let diagnostics = run_timing::measure(
+            "mcp-stage", "apply_change_set/staged duplicate discovery", || {
+                Self::staged_duplicate_diagnostics(
+                    &self.body_index, &self.state.snapshots, &workspace.program,
+                    current, &changes.proposed_functions,
+                )
+            },
+        )?;
         workspace.revision = workspace
             .revision
             .checked_add(1)
@@ -550,6 +839,7 @@ impl Server {
         let mut result = view(id, &workspace);
         result["identities"] = json!(changes.identities);
         result["affected_functions"] = json!(changes.affected_functions);
+        result["diagnostics"] = json!(diagnostics);
         workspace.requests.insert(
             args.idempotency_key,
             Receipt {
@@ -568,8 +858,21 @@ impl Server {
         Ok(result)
     }
 
+    fn authorize_call_membership(&self, program: &Program, combined: &Package) -> Result<()> {
+        let dependencies = self.dependency_packages(program)?;
+        let authorized = graph_validation::AuthorizedGraph {
+            local: program,
+            dependencies: &dependencies,
+            combine: &|owner| self.combined_package(owner),
+        };
+        graph_validation::validate_call_membership(&authorized, combined)
+    }
+
     fn validate_edit(&self, program: &mut Program) -> Result<()> {
         let combined = self.combined_package(program)?;
+        // Membership precedes obligation derivation: an unauthorized pin is
+        // rejected before the resolved-call obligations are generated.
+        self.authorize_call_membership(program, &combined)?;
         let rows = self.call_rows(program, &combined)?;
         let mut candidate = program.package();
         obligations::replace(&mut candidate, rows);
@@ -583,7 +886,8 @@ impl Server {
             .snapshots
             .iter()
             .find(|(_, candidate)| {
-                candidate.name == name && candidate.selection.binding_version.as_deref() == Some(version)
+                !candidate.unified && candidate.name == name
+                    && candidate.selection.binding_version.as_deref() == Some(version)
             })
             .ok_or_else(|| {
                 ServerError::new("MissingDependency", format!("unavailable {name} at {version}"))
@@ -594,6 +898,9 @@ impl Server {
         &'a self,
         program: &Program,
     ) -> Result<BTreeMap<String, &'a Program>> {
+        if program.unified {
+            return self.resolve_unified_dependencies(program);
+        }
         self.dependencies_for_manifest(&program.manifest)
     }
 
@@ -635,10 +942,14 @@ impl Server {
     }
 
     fn combined_package(&self, program: &Program) -> Result<Package> {
+        self.combine_selected(program, &self.dependency_packages(program)?)
+    }
+
+    fn combine_selected(&self, program: &Program, dependencies: &BTreeMap<String, &Program>) -> Result<Package> {
         // Check the owner of each function while package rows are still separate.
         check_builtin_access(program)?;
         let mut package = program.package();
-        for dependency in self.dependency_packages(program)?.values() {
+        for dependency in dependencies.values() {
             check_builtin_access(dependency)?;
             if dependency.manifest.language_version != package.manifest.language_version {
                 package.link_legacy_system_signatures(
@@ -648,14 +959,32 @@ impl Server {
                 ).map_err(validation)?;
             }
             for (table, rows) in &dependency.tables {
-                // Catalog selections are package-local. Dependencies supply pinned objects.
+                // Catalog selections and static storage are package-local.
+                // A dependency cannot grant access to its static variables,
+                // even by exact hash (ADR-062).
                 if matches!(
                     table.as_str(),
-                    "versions" | "bindings" | "exports" | "structure_bindings" | "verification_runs"
+                    "versions" | "bindings" | "exports" | "structure_bindings"
+                        | "static_variables" | "verification_runs"
                 ) {
                     continue;
                 }
                 for (key, row) in rows {
+                    if program.unified && table == "imports" {
+                        // Only the structural key is shared. Each owner was
+                        // admitted separately. Package pins and native version
+                        // constraints resolve in the owning closure, including
+                        // when two packages declare the same key.
+                        package.tables.get_mut("imports").expect("unified imports")
+                            .entry(key.clone()).or_insert_with(|| {
+                                let mut slot = row.clone();
+                                if let Some(fields) = slot.as_object_mut() {
+                                    fields.remove("version");
+                                }
+                                slot
+                            });
+                        continue;
+                    }
                     let stored = package
                         .tables
                         .entry(table.clone())
@@ -699,7 +1028,8 @@ impl Server {
             return Err(ServerError::new("UnsupportedProfile", "exact layout functions require the adopting entry-point model"));
         }
         let package = self.combined_package(program)?;
-        changes::check_identities(&program.package(), &program.selection)?;
+        self.authorize_call_membership(program, &package)?;
+        changes::check_identities(&program.name, &program.package(), &program.selection)?;
         self.validate_native(program, &package)?;
         self.validate_sources(program, &package)?;
         let conversion_contracts: BTreeSet<_> = package.tables["contract_rules"]
@@ -737,31 +1067,64 @@ impl Server {
         Ok(())
     }
 
-    fn check_graph(&self, package: &Package) -> Result<()> {
+    fn check_graph(&self, program: &Program, package: &Package) -> Result<()> {
+        // Only the owner's rows can establish its published membership.
+        // Validate that claim before resolving the linked build graph.
+        if program.unified {
+            publication::publication_view(self, program)?;
+        }
         let mut combined = package.clone();
-        combined.manifest.dependencies.clear();
-        Graph::from_package(&combined).map_err(validation)?;
+        inspection::resolved_graph(&program.name, &mut combined)?;
         Ok(())
     }
 
-    fn native_catalog(program: &Program) -> Result<native::Catalog> {
-        let Some(version) = program.selection.binding_version.as_deref() else {
-            return Ok(native::Catalog::new());
-        };
-        let mut versions = program.tables["versions"]
-            .values()
-            .filter(|row| row["version"] == version);
-        let version_hash = versions
-            .next()
-            .and_then(|row| row["version_hash"].as_str())
+    /// The content-addressed VersionHash of a unified program: the key of its
+    /// exactly one self-verifying VERSIONS row (U-VER-1). The binding version
+    /// of a unified program is this content-addressed hash, and the authoring
+    /// label only selects the workspace. Several rows cannot be resolved by
+    /// any selection policy, so they fail closed instead of guessing the
+    /// newest one.
+    fn unified_version_hash(program: &Program) -> Result<&str> {
+        let mut rows = program.tables["versions"].values();
+        let hash = rows.next().and_then(|row| row["version_hash"].as_str())
             .ok_or_else(|| validation("selected binding version is absent from the package"))?;
-        if versions.next().is_some() {
+        if rows.next().is_some() {
             return Err(validation("ambiguous binding version"));
         }
+        Ok(hash)
+    }
+
+    fn native_catalog(program: &Program) -> Result<native::Catalog> {
+        // Plan item 068: a unified program keys its stamped bindings by the
+        // content-addressed VersionHash, so no binding-version label is
+        // required — the binding metadata discloses the VersionHash as the
+        // binding version (the binding version of a unified program IS the
+        // content-addressed hash). The historical path still selects the
+        // version by its manual label.
+        let (version, version_hash) = if program.unified {
+            let version_hash = Self::unified_version_hash(program)?.to_owned();
+            (version_hash.clone(), version_hash)
+        } else {
+            let Some(version) = program.selection.binding_version.as_deref() else {
+                return Ok(native::Catalog::new());
+            };
+            let mut versions = program.tables["versions"]
+                .values()
+                .filter(|row| row["version"] == version);
+            let version_hash = versions
+                .next()
+                .and_then(|row| row["version_hash"].as_str())
+                .ok_or_else(|| validation("selected binding version is absent from the package"))?;
+            if versions.next().is_some() {
+                return Err(validation("ambiguous binding version"));
+            }
+            (version.to_owned(), version_hash.to_owned())
+        };
         let mut catalog = native::Catalog::new();
+        let version_key = version_hash.as_str();
         for binding in program.tables["bindings"]
             .values()
-            .filter(|row| row["version_hash"] == version_hash)
+            .filter(|row| row["version_hash"] == version_key)
         {
             let interface_hash = binding["interface_hash"]
                 .as_str()
@@ -806,10 +1169,10 @@ impl Server {
                     .entry(name.to_owned())
                     .or_insert_with(|| native::InterfaceBinding {
                         associated,
-                        version: version.into(),
+                        version: version.clone(),
                         pin: native::InterfacePin {
                             name: name.into(),
-                            version_hash: version_hash.into(),
+                            version_hash: version_hash.clone(),
                             interface_hash: interface_hash.into(),
                             required_contract_hash: contract.into(),
                         },
@@ -830,7 +1193,10 @@ impl Server {
     }
 
     fn native_catalogs(&self, program: &Program) -> Result<native::CallBindings> {
-        let dependencies = self.dependency_packages(program)?;
+        self.selected_catalogs(program, &self.dependency_packages(program)?)
+    }
+
+    fn selected_catalogs(&self, program: &Program, dependencies: &BTreeMap<String, &Program>) -> Result<native::CallBindings> {
         let mut bindings = native::CallBindings::default();
         for candidate in std::iter::once(program).chain(dependencies.values().copied()) {
             bindings.syscall_contracts.insert(
@@ -856,7 +1222,7 @@ impl Server {
     }
 
     fn validate_native(&self, program: &Program, package: &Package) -> Result<()> {
-        self.check_graph(package)?;
+        self.check_graph(program, package)?;
         Self::check_entry_point(program)?;
         let local = program.package();
         let mut atomic_wrappers = BTreeMap::new();
@@ -890,9 +1256,17 @@ impl Server {
                 }
             }
         }
-        for (version, row) in &local.tables["versions"] {
-            if row["binding_hash"] != changes::binding_identity(&local, version)? {
-                return Err(validation("invalid version binding hash"));
+        if program.unified {
+            // The unified VERSIONS row is self-verifying: the VersionHash
+            // re-derivation over the carried selected manifest ran at the
+            // shared record validation point, and the stamped-table
+            // equality is the check_identities unified branch (U-VER-1 to
+            // U-VER-5). There is no historical binding hash.
+        } else {
+            for (version, row) in &local.tables["versions"] {
+                if row["binding_hash"] != changes::binding_identity(&local, version)? {
+                    return Err(validation("invalid version binding hash"));
+                }
             }
         }
         let mut kinds = BTreeMap::new();
@@ -916,6 +1290,13 @@ impl Server {
             let interface_hash = binding["interface_hash"].as_str().unwrap();
             let interface = &local.tables["interfaces"][interface_hash];
             let name = interface["name"].as_str().unwrap();
+            if function["canonical_body"]["body"]["kind"] == "file_acquisition"
+                && (interface["public_contract_hash"] != function["provided_contract_hash"]
+                    || llmlang_spg::target_scope(binding).map_err(validation)? != native::LINUX_X86_64
+                    || program.native_export(interface_hash).is_some())
+            {
+                return Err(validation("File acquisition requires its exact Linux contract and ordinary binding"));
+            }
             let short_name = name.strip_prefix("builtin.").unwrap_or(name);
             let imported_wrapper = if local.tables["functions"].contains_key(implementation) {
                 None
@@ -969,15 +1350,21 @@ impl Server {
             ) {
                 let version = binding["version_hash"].as_str().unwrap();
                 let scope = llmlang_spg::target_scope(binding).map_err(validation)?;
-                let selected = llmlang_spg::structure::select_target(scope, |arch, os| {
-                    let mut key = format!("{version}:{structure}");
-                    if !arch.is_empty() || !os.is_empty() {
-                        key.push_str(&format!(":{arch}:{os}"));
-                    }
-                    Ok(local.tables["structure_bindings"].get(&key))
-                }).map_err(validation)?
-                    .and_then(|binding| binding["struct_impl_hash"].as_str())
-                    .ok_or_else(|| validation(format!("associated operation {name} requires a selected structure")))?;
+                let selected = if function["canonical_body"]["body"]["kind"] == "file_release" {
+                    native_resource::stdio_shape::selected_file_layout(&local, version, structure, scope)?
+                        .declaration_hash().to_owned()
+                } else {
+                    llmlang_spg::structure::select_target(scope, |arch, os| {
+                        let mut key = format!("{version}:{structure}");
+                        if !arch.is_empty() || !os.is_empty() {
+                            key.push_str(&format!(":{arch}:{os}"));
+                        }
+                        Ok(local.tables["structure_bindings"].get(&key))
+                    }).map_err(validation)?
+                        .and_then(|binding| binding["struct_impl_hash"].as_str())
+                        .ok_or_else(|| validation(format!("associated operation {name} requires a selected structure")))?
+                        .to_owned()
+                };
                 let parameters = signature.typed["parameters"].as_array().expect("canonical parameters");
                 let receiver = parameters.first().filter(|parameter| parameter["name"] == "self")
                     .and_then(|parameter| llmlang_spg::structure::receiver_type(&parameter["type"]))
@@ -1027,9 +1414,12 @@ impl Server {
     }
 
     fn native_owners(&self, program: &Program, package: &Package) -> Result<BTreeMap<String, Option<String>>> {
+        Self::selected_owners(program, package, &self.dependency_packages(program)?)
+    }
+
+    fn selected_owners(program: &Program, package: &Package, dependencies: &BTreeMap<String, &Program>) -> Result<BTreeMap<String, Option<String>>> {
         let mut owners = BTreeMap::new();
         if !package.tables["structures"].is_empty() {
-            let dependencies = self.dependency_packages(program)?;
             for candidate in std::iter::once(program).chain(dependencies.values().copied()) {
                 for implementation in candidate.tables["functions"].keys() {
                     let owner = owners.entry(implementation.clone()).or_insert_with(|| Some(candidate.name.clone()));
@@ -1076,6 +1466,62 @@ impl Server {
         c_shared: bool,
         runtime_profile: RuntimeProfile,
         pinned_heavy_loop: Option<native::PinnedHeavyLoop<'_>>,
+        #[cfg(test)] pinned_probe: Option<native::PinnedProbe<'_>>,
+    ) -> Result<(native::Output, Option<String>)> {
+        // Process-contract checks and internal builds must resolve declarations
+        // in the same owner scope as build_package, including unpublished roots.
+        let dependencies;
+        let selected = if program.unified {
+            let members = publication::target_members(self, program, target, c_shared)?;
+            dependencies = self.selected_providers(&members)?;
+            Some((&dependencies, members))
+        } else {
+            None
+        };
+        self.native_output_selected(program, package, target, c_shared, runtime_profile, pinned_heavy_loop, selected, None,
+            #[cfg(test)]
+            pinned_probe,
+        )
+    }
+
+    /// Require the checked Linux output for each File resource operation owned by a publication.
+    fn check_file_resource_output(&self, program: &Program, package: &Package) -> Result<()> {
+        let mut resources = program.tables["functions"].iter()
+            .filter(|(_, row)| matches!(row["canonical_body"]["body"]["kind"].as_str(),
+                Some("file_release" | "file_acquisition"))).peekable();
+        if resources.peek().is_none() {
+            return Ok(());
+        }
+        let (output, _) = self.native_output_for(program, &mut package.clone(), native::LINUX_X86_64, false,
+            RuntimeProfile::Auto, None, #[cfg(test)] None)?;
+        for (implementation, _) in resources {
+            if !output.calls.get(implementation).is_some_and(|calls| calls.len() == 1) {
+                return Err(validation("File resource publication requires its checked operation in the Linux output"));
+            }
+        }
+        Ok(())
+    }
+
+    fn selected_providers(&self, members: &publication::ClosureMembers) -> Result<BTreeMap<String, &Program>> {
+        let mut dependencies = BTreeMap::new();
+        for id in &members.providers {
+            let provider = self.state.snapshots.get(id).ok_or_else(|| missing("provider vanished"))?;
+            publication::check_revision(self, provider)?;
+            dependencies.insert(id.clone(), provider);
+        }
+        Ok(dependencies)
+    }
+
+    fn native_output_selected(
+        &self,
+        program: &Program,
+        package: &mut Package,
+        target: native::Target<'_>,
+        c_shared: bool,
+        runtime_profile: RuntimeProfile,
+        pinned_heavy_loop: Option<native::PinnedHeavyLoop<'_>>,
+        selected: Option<(&BTreeMap<String, &Program>, publication::ClosureMembers)>,
+        expected_native: Option<&Vec<Value>>,
         #[cfg(test)] pinned_probe: Option<native::PinnedProbe<'_>>,
     ) -> Result<(native::Output, Option<String>)> {
         #[cfg(test)]
@@ -1126,8 +1572,45 @@ impl Server {
                 "archived builtin exports retired SIMD providers",
             ));
         }
-        let owners = self.native_owners(program, package)?;
-        let bindings = self.native_catalogs(program)?;
+        let proof_dependencies = selected.as_ref().map(|(dependencies, _)| *dependencies);
+        let (owners, bindings) = if let Some((dependencies, members)) = selected {
+            let mut catalog = self.selected_catalogs(program, dependencies)?;
+            for (owner, implementation) in std::iter::once(program).chain(dependencies.values().copied())
+                .flat_map(|owner| owner.tables["functions"].iter()
+                    .filter(|(id, row)| row["canonical_body"]["body"]["kind"] == "file_release"
+                        && members.links.keys().any(|(caller, _)| caller == *id))
+                    .map(move |(id, _)| (owner, id)))
+            {
+                let local = owner.package();
+                let row = &owner.tables["functions"][implementation];
+                let Some((replay, Some(release))) = native_resource::stdio_shape::replay_staged(self, owner, &local, implementation, row)? else {
+                    return Err(validation("native File cleanup requires its checked associated binding"));
+                };
+                native_resource::stdio_shape::check_staged_obligation(&local, implementation, &replay)?;
+                if catalog.file_cleanups.insert(implementation.clone(), release).is_some() {
+                    return Err(validation("ambiguous native File cleanup owner"));
+                }
+            }
+            for owner in std::iter::once(program).chain(dependencies.values().copied()) {
+                for (implementation, row) in &owner.tables["functions"] {
+                    if row["canonical_body"]["body"]["kind"] != "file_acquisition"
+                        || !members.links.keys().any(|(caller, _)| caller == implementation)
+                    {
+                        continue;
+                    }
+                    let acquisition = native_resource::stdio_shape::replay_acquisition(self, owner, &owner.package(), implementation, row)?;
+                    if catalog.file_acquisitions.insert(implementation.clone(), acquisition).is_some() {
+                        return Err(validation("ambiguous native File acquisition owner"));
+                    }
+                }
+            }
+            catalog.package_links = members.links;
+            catalog.dependent_bindings = members.dependent_bindings;
+            catalog.foreign = Some(members.foreign);
+            (Self::selected_owners(program, package, dependencies)?, catalog)
+        } else {
+            (self.native_owners(program, package)?, self.native_catalogs(program)?)
+        };
         let mut output = native::lower(
             &program.name,
             package,
@@ -1136,16 +1619,26 @@ impl Server {
             &owners,
             target,
             pinned_heavy_loop,
+            Some(&self.root),
             #[cfg(test)]
             pinned_probe,
         )?;
+        if let Some(expected) = expected_native {
+            if !program.unified {
+                return Err(invalid("expected_native_resolutions only applies to unified builds"));
+            }
+            if unified_native::receipt(&output)?.as_array() != Some(expected) {
+                return Err(ServerError::new("MissingDependency",
+                    "recorded native resolution does not match the selected artifacts or assumptions"));
+            }
+        }
         if runtime_profile == RuntimeProfile::Independent {
             output.require_independent_runtime()?;
         }
         // Keep the selected call graph in the build's transient SPG.
         let rows = obligations::rows(package, &output.calls)?;
         obligations::replace(package, rows);
-        self.check_graph(package)?;
+        self.check_graph(program, package)?;
         let emitted = output
             .calls
             .keys()
@@ -1157,9 +1650,18 @@ impl Server {
                 managed_requirements.insert(hash);
             }
         }
-        let total_requirements = emitted.iter().copied().filter(|hash| {
-            scalar_source::is_total_source(package, &package.tables["functions"][*hash])
-        }).collect::<BTreeSet<_>>();
+        let mut total_requirements = BTreeSet::new();
+        for hash in &emitted {
+            let row = &package.tables["functions"][&hash[..]];
+            let total = if unified_source::is_unified_row(package, row) {
+                unified_source::is_total_row(package, row)?
+            } else {
+                scalar_source::is_total_source(package, row)
+            };
+            if total {
+                total_requirements.insert(*hash);
+            }
+        }
         let generic_requirements = generic_arithmetic::providers(package, &emitted)?;
         let current_errno_contracts = pointer_origin::current_errno_contracts(package);
         let current_errno_requirements = emitted.iter().copied().filter(|hash| {
@@ -1168,9 +1670,20 @@ impl Server {
         }).collect::<BTreeSet<_>>();
         let buffer_requirements = sequence_proof::buffer_proof_requirements(package, &emitted);
         let integral_admission = float_verification::integral_admission(package, &output.calls)?;
+        let mut frame_requirements = BTreeSet::new();
+        for &id in &emitted {
+            if frame_layout::checked_row(package, &package.tables["functions"][id])?.is_some() {
+                frame_requirements.insert(id);
+            }
+        }
         let requires_proof = || -> Result<bool> {
             for hash in output.calls.keys() {
-                let body = scalar_source::body(package, &package.tables["functions"][hash])?;
+                let row = &package.tables["functions"][hash];
+                let body = if unified_source::is_unified_row(package, row) {
+                    unified_source::reference_ir(package, row)?
+                } else {
+                    scalar_source::body(package, row)?.into_owned()
+                };
                 if scalar_source::requires_narrowing_proof(&body) {
                     return Ok(true);
                 }
@@ -1183,13 +1696,17 @@ impl Server {
         let scoped_proof_roots = current_errno_requirements.iter().copied()
             .chain(buffer_requirements.iter().map(|(implementation, _)| *implementation))
             .chain(integral_admission.roots())
+            .chain(frame_requirements.iter().copied())
             .collect::<BTreeSet<_>>();
         if needs_existing_proofs || !scoped_proof_roots.is_empty() {
             let roots = if needs_existing_proofs { &emitted } else { &scoped_proof_roots };
             let cleanup = native::cleanup_verification::Emission::for_target(
                 target, &output, &bindings, &owners,
             );
-            let report = self.backend_with_native_cleanup("verify", program, package, Some(roots), cleanup)?;
+            let context = unified_native::verification_context(&output)?;
+            let report = self.backend_with_native_cleanup(
+                "verify", program, package, Some(roots), cleanup, proof_dependencies, context.as_ref(),
+            )?;
             let missing_state_evidence = output.requires_state_verification
                 && ["state_construction_checks", "state_mutation_checks"].iter().all(|section| {
                     !report["report"][*section].as_array().is_some_and(|checks| !checks.is_empty())
@@ -1289,10 +1806,68 @@ impl Server {
             return self.exact_call_rows(program, package);
         }
         let catalogs = self.native_catalogs(program)?;
-        let mut calls = obligations::from_ir(&program.package())?;
+        let local = program.package();
+        let (mut calls, package_calls) = obligations::from_ir(&local)?;
+        let dependent: BTreeSet<_> = package_calls.keys().filter(|caller| {
+            native::dependent_tail::is_body(&program.tables["functions"][*caller]["canonical_body"])
+        }).map(String::as_str).collect();
+        if !dependent.is_empty() {
+            let target = native::LINUX_X86_64;
+            for caller in &dependent {
+                let row = &program.tables["functions"][*caller];
+                if llmlang_spg::target_scope(row).map_err(validation)? != target {
+                    return Err(validation("dependent transfer obligations require exact Linux x86-64 scope"));
+                }
+            }
+            let members = publication::verification_members(self, program, target, &dependent)?;
+            let bindings = native::CallBindings {
+                package_links: members.links, dependent_bindings: members.dependent_bindings,
+                ..Default::default()
+            };
+            for caller in dependent {
+                let row = &program.tables["functions"][caller];
+                calls.insert(caller.into(), native::dependent_tail::resolved_calls(package, row, &bindings, target)?);
+            }
+        }
+        for (caller, references) in &mut calls {
+            let row = &program.tables["functions"][caller];
+            if owned_text::form(row).is_some() {
+                let (shape, call, _) = owned_text::checked_row(package, row)?;
+                let catalog = catalogs.interfaces.get(caller)
+                    .ok_or_else(|| validation("missing UTF-8 ownership binding catalog"))?;
+                *references = owned_text::select(package, catalog, shape, call)?.into_iter().collect();
+            } else if decimal_text::applies(row) {
+                let (calls, _) = decimal_text::checked_row(package, row)?;
+                let catalog = catalogs.interfaces.get(caller)
+                    .ok_or_else(|| validation("missing owned decimal Text binding catalog"))?;
+                *references = decimal_text::select(package, catalog, calls)?.into_iter().collect();
+            } else if let Some(decimal) = decimal_write::checked_calls(package, row)? {
+                let catalog = catalogs.interfaces.get(caller)
+                    .ok_or_else(|| validation("missing exact decimal caller binding catalog"))?;
+                *references = decimal_write::select_bindings(package, catalog, decimal)?.into_iter().collect();
+            } else if bootstrap_row_projector::is_row_projector(&program.tables["functions"][caller])?
+                || bootstrap_guard_projector::is_dispatch(&program.tables["functions"][caller])?
+            {
+                let catalog = catalogs.interfaces.get(caller)
+                    .ok_or_else(|| validation("missing exact row-projector binding catalog"))?;
+                *references = bootstrap_row_projector::select_bindings(package, catalog, std::mem::take(references))?
+                    .into_iter().collect();
+            } else if !references.is_empty()
+                && launch_arguments::checked_row(package, &program.tables["functions"][caller])?
+                    .is_some_and(|(_, entry)| entry.frame().is_some())
+            {
+                let catalog = catalogs.interfaces.get(caller)
+                    .ok_or_else(|| validation("missing exact startup frame binding catalog"))?;
+                *references = std::mem::take(references).into_iter()
+                    .map(|call| launch_arguments::select_frame(package, catalog, call))
+                    .collect::<Result<_>>()?;
+            }
+        }
         for call in calls.values().flatten() {
             if let Some(callee) = package.tables["functions"].get(&call.callee_impl_hash) {
-                native::check_direct_target(callee)?;
+                if call.binding.is_none() {
+                    native::check_direct_target(callee)?;
+                }
                 let signature = package.function_signature(callee).map_err(validation)?;
                 if native::generic_arithmetic(package, callee, &signature.typed).is_some() {
                     return Err(validation("generic checked arithmetic calls require a package binding"));
@@ -1319,7 +1894,52 @@ impl Server {
                 }
                 continue;
             }
+            // Unified-profile rows: the canonical AST is the only body, so
+            // the row identity re-derives through the shared semantic
+            // function validation (BodyHash over the envelope bytes and
+            // ImplHash over signature, body, provided contract and scope).
+            // The call pins already came from the AST through the same
+            // converter the compiler consumes. The foreign declaration
+            // envelope is a unified row of the same identity rules.
+            if unified_source::is_unified_row(package, row)
+                || unified_source::is_foreign_row(package, row)
+            {
+                llmlang_spg::semantic_identity::SemanticFunction::from_row(implementation, row)
+                    .map_err(validation)?;
+                if llmlang_spg::canonical_ast::utf8_transfer::signature(&signature) {
+                    let catalog = catalogs.interfaces.get(implementation)
+                        .ok_or_else(|| validation("missing standalone UTF-8 binding catalog"))?;
+                    utf8_transfer::check_intrinsic(package, catalog)?;
+                }
+                if unified_source::is_vector_clone(row) {
+                    unified_source::vector_clone_call(row, &self.dependency_packages(program)?)?;
+                } else if decimal_text::applies(row) {
+                    let (_, trap) = decimal_text::checked_row(package, row)?;
+                    decimal_text::verify_trap(trap, &self.dependency_packages(program)?)?;
+                } else if owned_text::form(row).is_some() {
+                    if let Some(trap) = owned_text::checked_row(package, row)?.2 {
+                        decimal_text::verify_trap(trap, &self.dependency_packages(program)?)?;
+                    }
+                }
+                continue;
+            }
             let source = &row["canonical_body"];
+            // ADR-073 package-call bodies: identity is the authored source
+            // identity and the calls stay provider-unresolved, so no native
+            // resolution and no call compatibility obligations apply yet.
+            // The caller set is the classification `obligations::from_ir`
+            // derived once from the lowered local view (program.package()),
+            // never from the merged graph.
+            if package_calls.contains_key(implementation) {
+                let authored = changes::function_identity(
+                    &signature.typed, source, contract,
+                    llmlang_spg::target_scope(row).map_err(validation)?,
+                )?;
+                if authored != *implementation {
+                    return Err(validation("function source identity mismatch"));
+                }
+                continue;
+            }
             let authored = changes::function_identity(
                 &signature.typed, source, contract, llmlang_spg::target_scope(row).map_err(validation)?,
             )?;
@@ -1348,7 +1968,23 @@ impl Server {
                 );
             }
         }
-        obligations::rows(package, &calls)
+        let mut rows = obligations::rows(package, &calls)?;
+        for (implementation, row) in &program.tables["functions"] {
+            if row["canonical_body"]["body"]["kind"] == "file_acquisition" {
+                let call = native_resource::stdio_shape::acquisition_call(self, program, &local, implementation, row)?;
+                let contract = row["provided_contract_hash"].as_str().ok_or_else(|| validation("missing acquisition contract"))?;
+                let (key, obligation) = obligations::compatibility_row(&local.manifest, implementation, contract,
+                    &call.required_contract_hash, &call)?;
+                rows.insert(key, obligation);
+            }
+            if let Some((replay, _)) = native_resource::stdio_shape::replay_staged(self, program, &local, implementation, row)? {
+                let obligation = &replay["provider"]["call_compatibility"]["row"];
+                let id = obligation["obligation_hash"].as_str()
+                    .ok_or_else(|| validation("missing staged File release obligation identity"))?;
+                rows.insert(id.into(), obligation.clone());
+            }
+        }
+        Ok(rows)
     }
 
     fn exact_call_rows(&self, program: &Program, package: &Package) -> Result<BTreeMap<String, Value>> {
@@ -1356,7 +1992,7 @@ impl Server {
 
         let mut linked = package.clone();
         linked.manifest.dependencies.clear();
-        let graph = Graph::from_package(&linked).map_err(validation)?;
+        let graph = Graph::from_linked_package(&linked, Some(&program.name)).map_err(validation)?;
         let bindings = self.native_catalogs(program)?;
         let mut calls = BTreeMap::new();
         let mut guarded_results = BTreeSet::new();
@@ -1426,11 +2062,25 @@ impl Server {
         // Keep pinned snapshot provenance for routes whose dependencies cannot
         // yet be projected narrowly. Run history cannot affect the generator.
         let dependencies = self.dependency_packages(program)?;
+        Self::selected_generator_inputs(domain, program, roots, call_rows, &dependencies)
+    }
+
+    fn selected_generator_inputs(
+        domain: &str, program: &Program, roots: Option<&BTreeSet<&str>>,
+        call_rows: Option<&Rows>, dependencies: &BTreeMap<String, &Program>,
+    ) -> Result<String> {
         let tables = program.tables.iter().filter(|(table, _)| {
             !matches!(table.as_str(), "verification_runs" | "verification_obligations")
         }).collect::<BTreeMap<_, _>>();
         let calls = call_rows.map(|rows| rows.values()
             .filter(|row| row["kind"] == "call_compatibility").collect::<Vec<_>>());
+        if program.unified {
+            let providers = dependencies.values().map(|provider| {
+                Ok((&provider.name, provider.publication_inputs()?))
+            }).collect::<Result<BTreeMap<_, _>>>()?;
+            return hash(&(domain, &program.name, &program.manifest, &program.selection,
+                roots, tables, calls, providers));
+        }
         hash(&(domain, &program.name, &program.manifest, &program.selection, roots,
             tables, calls, dependencies.keys().collect::<Vec<_>>()))
     }
@@ -1442,7 +2092,7 @@ impl Server {
         package: &Package,
         roots: Option<&BTreeSet<&str>>,
     ) -> Result<Value> {
-        self.backend_with_native_cleanup(action, program, package, roots, None)
+        self.backend_with_native_cleanup(action, program, package, roots, None, None, None)
     }
 
     fn backend_with_native_cleanup(
@@ -1452,6 +2102,8 @@ impl Server {
         package: &Package,
         roots: Option<&BTreeSet<&str>>,
         cleanup: Option<native::cleanup_verification::Emission<'_>>,
+        selected: Option<&BTreeMap<String, &Program>>,
+        native_context: Option<&Value>,
     ) -> Result<Value> {
         let stats = (action == "verify" && !cache_stats::active() && cache_stats::journal_enabled())
             .then(cache_stats::Scope::start);
@@ -1460,9 +2112,28 @@ impl Server {
         } else {
             ("llmlang-backend-validation-input/v1", "workspace validation obligations")
         };
-        let key = self.generator_inputs(domain, program, roots, Some(&package.tables["verification_obligations"]))?;
+        // A scoped native build has already selected the reachable graph.
+        // Re-opening all declared slots here would invalidate target isolation.
+        let resolved;
+        let dependencies = match selected {
+            Some(dependencies) => dependencies,
+            None => {
+                resolved = self.dependency_packages(program)?;
+                &resolved
+            }
+        };
+        let key = Self::selected_generator_inputs(domain, program, roots,
+            Some(&package.tables["verification_obligations"]), dependencies)?;
+        // The build's proof context is tied to the selected bytes and ABI.
+        // Workspace verification and historical inputs retain their original keys.
+        let key = match native_context {
+            Some(context) => hash(&("llmlang-native-verification-input/v1", key, context))?,
+            None => key,
+        };
         let plan = self.verification_plans.get_or_generate(key.clone(), || {
-            run_timing::measure("generator", step, || self.prepare_backend(action, program, package, roots))
+            run_timing::measure("generator", step, || {
+                self.prepare_selected_backend(action, program, package, roots, dependencies, false)
+            })
         })?;
         let history_program = (action == "verify" && roots.is_none()).then_some(program);
         let provider = if history_program.is_some() {
@@ -1491,8 +2162,11 @@ impl Server {
                     && imported_call.as_ref().is_none_or(|proof| !proof.covers(row))
             }).collect(),
         };
-        let result = self.check_plan(action, &plan, package, history_program, &unsupported)
+        let result = self.check_plan_in_context(action, &plan, package, history_program, &unsupported, native_context)
             .map(|mut reply| {
+                if let Some(context) = native_context {
+                    reply["verification_context"] = context.clone();
+                }
                 if let Some(proof) = provider {
                     proof.attach(&mut reply);
                 }
@@ -1515,6 +2189,52 @@ impl Server {
         package: &Package,
         roots: Option<&BTreeSet<&str>>,
     ) -> Result<VerificationPlan> {
+        self.prepare_selected_backend(action, program, package, roots, &self.dependency_packages(program)?, false)
+    }
+
+    fn prepare_selected_backend(
+        &self,
+        action: &str,
+        program: &Program,
+        package: &Package,
+        roots: Option<&BTreeSet<&str>>,
+        dependencies: &BTreeMap<String, &Program>,
+        prove_provider_roots: bool,
+    ) -> Result<VerificationPlan> {
+        // The named compositions retain the abort requirement. Resolve the
+        // selected wrapper in the linked proof view, where its implementation
+        // and its admission evidence are available together.
+        let mut abort_calls = obligations::CallsByCaller::new();
+        if action == "verify" {
+            for (identity, row) in &program.tables["functions"] {
+                if roots.is_some_and(|roots| !roots.contains(identity.as_str())) {
+                    continue;
+                }
+                let trap = if unified_source::is_vector_clone(row) {
+                    Some(unified_source::vector_clone_call(row, dependencies)?)
+                } else if decimal_text::applies(row) {
+                    let (_, trap) = decimal_text::checked_row(package, row)?;
+                    Some(decimal_text::verify_trap(trap, dependencies)?)
+                } else if owned_text::form(row).is_some() {
+                    owned_text::checked_row(package, row)?.2
+                        .map(|trap| decimal_text::verify_trap(trap, dependencies)).transpose()?
+                } else {
+                    None
+                };
+                if let Some(trap) = trap {
+                    abort_calls.insert(identity.clone(), BTreeSet::from([trap]));
+                }
+            }
+        }
+        let abort_proof_view = if abort_calls.is_empty() {
+            None
+        } else {
+            let mut view = package.clone();
+            view.tables.get_mut("verification_obligations").expect("obligation table")
+                .extend(obligations::rows(package, &abort_calls)?);
+            Some(view)
+        };
+        let package = abort_proof_view.as_ref().unwrap_or(package);
         let version_hash = program.tables["versions"]
             .values()
             .find(|row| row["version"].as_str() == program.selection.binding_version.as_deref())
@@ -1572,6 +2292,7 @@ impl Server {
         let mut boundaries = primitive_contracts::Boundaries::default();
         let mut syscalls = syscall_contracts::Boundaries::default();
         let mut syscall_checks = Vec::new();
+        let mut ordinary_transfers = BTreeMap::new();
         let mut no_solver_jobs = false;
         let mut platform_premises = Vec::new();
         if action == "validate" {
@@ -1598,11 +2319,11 @@ impl Server {
             }
         }
         if action == "verify" {
-            let catalogs = self.native_catalogs(program)?;
+            let catalogs = self.selected_catalogs(program, dependencies)?;
             boundaries =
                 primitive_contracts::resolve(package, &checked, &edges, native::LINUX_X86_64)?;
             unsupported.append(&mut boundaries.missing);
-            let dependencies = self.dependency_packages(program)?;
+            ordinary_transfers = self.review_scoped_transfers(program, package, &checked, &boundaries.rows)?;
             let wrappers = std::iter::once(program)
                 .chain(dependencies.values().copied())
                 .flat_map(|owner| {
@@ -1690,6 +2411,13 @@ impl Server {
                 };
                 let foreign_read = read_name.map(|symbol| read_prefix::DarwinRead { symbol, errno: errno_name });
                 if let Some(proof) = read_prefix::check(package, row, profile, foreign_read)? {
+                    let (len, result, index) = read_prefix::SUFFIX_WITNESS;
+                    if profile == ResourceProfile::LinuxFileDescriptor
+                        && matches!(proof, read_prefix::Proof::WritesSuffix { .. })
+                        && !syscalls.read_preserves_byte(read_id, len, result, index)
+                    {
+                        continue;
+                    }
                     prefix_proofs.insert(implementation, (proof, premise_kind, native_read, errno_boundary, fact));
                 }
             }
@@ -1769,7 +2497,7 @@ impl Server {
             {
                 let mut linked = package.clone();
                 linked.manifest.dependencies.clear();
-                let graph = Graph::from_package(&linked).map_err(validation)?;
+                let graph = Graph::from_linked_package(&linked, Some(&program.name)).map_err(validation)?;
                 for &hash in &checked {
                     let row = &package.tables["functions"][hash];
                     let signature = package.function_signature(row).map_err(validation)?;
@@ -1969,8 +2697,9 @@ impl Server {
                                 }
                                 read_prefix::Proof::WritesSuffix { value } => {
                                     check["status"] = json!("REJECTED");
+                                    let (len, result, index) = read_prefix::SUFFIX_WITNESS;
                                     check["counterexample"] = json!({
-                                        "dst_len": 2, "bytes_read": 1, "index": 1,
+                                        "dst_len": len, "bytes_read": result, "index": index,
                                         "value_before": u8::from(*value == 0), "value_after": value,
                                     });
                                 }
@@ -2030,9 +2759,21 @@ impl Server {
                 }
             }
             for &hash in &checked {
-                let body = scalar_source::body(package, &package.tables["functions"][hash])?;
-                let kind = if scalar_source::is_total_source(package, &package.tables["functions"][hash]) {
+                let row = &package.tables["functions"][hash];
+                let body = if unified_source::is_unified_row(package, row) {
+                    unified_source::reference_ir(package, row)?
+                } else {
+                    scalar_source::body(package, row)?.into_owned()
+                };
+                let kind = if scalar_source::is_total_source(package, row)
+                    || unified_source::is_total_row(package, row).unwrap_or(false)
+                {
                     "total_scalar"
+                } else if unified_source::is_unified_row(package, row)
+                    && unified_source::contains_package_call(&body)
+                    && scalar_source::supported_signature(package, row)
+                {
+                    "package_call"
                 } else if scalar_source::requires_narrowing_proof(&body) {
                     "narrowing_range"
                 } else {
@@ -2050,18 +2791,32 @@ impl Server {
                     pending.push(hash);
                 }
             }
+            // The dependency gate requires a separate body and public
+            // refinement proof even when neither contract carries rules.
+            if prove_provider_roots {
+                pending.extend(roots.into_iter().flatten().copied());
+            }
             // A proof can also depend on a callee whose own contract has no rules.
             while let Some(hash) = pending.pop() {
                 if proof_scope.insert(hash) {
                     pending.extend(edges.get(hash).into_iter().flatten().copied());
                 }
             }
+            let mut frame_proofs = BTreeSet::new();
+            for &hash in &checked {
+                if let Some(job) = frame_layout::proof_job(package, &package.tables["functions"][hash])? {
+                    frame_proofs.insert(hash);
+                    sequence_checks.push(job);
+                }
+            }
             no_behavioral_obligations.extend(checked.iter().copied().filter(|hash| {
                 !obligations.contains_key(hash)
+                    && !frame_proofs.contains(hash)
                     && !generic_providers.contains(hash)
                     && !proof_scope.contains(hash)
                     && !state_checks.contains(hash)
                     && !boundaries.dependencies.contains_key(hash)
+                    && !ordinary_transfers.contains_key(*hash)
             }));
             checked = proof_scope;
             for (hash, row) in &program.tables["contracts"] {
@@ -2085,6 +2840,7 @@ impl Server {
                 && state_mutation_jobs.is_empty() && managed_region_jobs.is_empty()
                 && concurrency_jobs.is_empty();
         }
+        let mut package_declarations = Rows::new();
         let mut tables = package.tables.clone();
         tables
             .get_mut("functions")
@@ -2092,7 +2848,26 @@ impl Server {
             .retain(|id, _| checked.contains(id.as_str()));
         for hash in checked {
             let row = &package.tables["functions"][hash];
-            let (body, premises) = if let Some(body) = portable_scalar_bodies.remove(hash) {
+            // Unified-profile rows lower through the one AST→scalar-IR
+            // converter of the unified body path: the verified IR is derived
+            // from the same canonical AST the compiler consumes, so the
+            // verified AST is the compiled AST (plan item 038).
+            let (body, premises) = if unified_source::is_unified_row(package, row) {
+                // A unified hosted main has no scalar proof signature; like
+                // the historical path, the main row stays out of the scalar
+                // program.
+                match scalar_source::proof_signature(package, row) {
+                    Ok(_) => {
+                        let body = unified_source::scalar_ir(package, row)?;
+                        dependency_upgrade::declare_calls(package, &body, &mut package_declarations)?;
+                        (body, Vec::new())
+                    }
+                    Err(_) => {
+                        tables.get_mut("functions").unwrap().remove(hash);
+                        continue;
+                    }
+                }
+            } else if let Some(body) = portable_scalar_bodies.remove(hash) {
                 (body?, Vec::new())
             } else if scalar_source::supported_signature(package, row) {
                 let (body, premises) = scalar_source::proof_body(package, row)?;
@@ -2113,7 +2888,9 @@ impl Server {
                     });
                 }
             }
-            if scalar_source::is_total_source(package, row) {
+            if scalar_source::is_total_source(package, row)
+                || unified_source::is_total_row(package, row).unwrap_or(false)
+            {
                 view["scalar_total"] = json!(true);
             }
             view["typed_signature"] = scalar_source::proof_signature(package, row)
@@ -2156,6 +2933,9 @@ impl Server {
             "functions" | "interfaces" | "contracts" | "contract_rules" | "bindings"
             | "verification_obligations" | "structures"
         ));
+        if !package_declarations.is_empty() {
+            tables.insert("package_declarations".into(), package_declarations);
+        }
         let request = json!({
             "action": action,
             "package": {"manifest": package.manifest, "tables": tables},
@@ -2174,9 +2954,56 @@ impl Server {
             request, generic_projection,
             no_behavioral_obligations: no_behavioral_obligations.into_iter().map(str::to_owned).collect(),
             unsupported, primitive_boundaries: boundaries.rows,
-            syscall_boundaries: syscalls.rows, syscall_checks, sequence_checks,
+            syscall_boundaries: syscalls.rows, syscall_checks, ordinary_transfers, sequence_checks,
             pointer_origin_checks, no_solver_jobs, platform_premises,
         })
+    }
+
+    /// Replay ordinary syscall evidence from the verified workspace's graph and exact stored obligation.
+    fn review_scoped_transfers(
+        &self, program: &Program, package: &Package, reachable: &BTreeSet<&str>, primitive_boundaries: &[Value],
+    ) -> Result<BTreeMap<String, Value>> {
+        let mut requirements = BTreeMap::new();
+        for (implementation, row) in &program.tables["functions"] {
+            if reachable.contains(implementation.as_str()) {
+                if let Some(reference) = dependent_syscall::scoped_requirement(&row["canonical_body"])? {
+                    requirements.insert(implementation.as_str(), reference);
+                }
+            }
+        }
+        if requirements.is_empty() {
+            return Ok(BTreeMap::new());
+        }
+        let target = native::LINUX_X86_64;
+        let members = publication::verification_members(self, program, target, &requirements.keys().copied().collect())?;
+        let bindings = native::CallBindings { package_links: members.links, dependent_bindings: members.dependent_bindings,
+            ..Default::default() };
+        requirements.into_iter().map(|(implementation, requirement)| {
+            let row = &program.tables["functions"][implementation];
+            let edge = dependent_syscall::resolved_scoped_call(package, row, requirement, &bindings)?;
+            let function = llmlang_spg::semantic_identity::SemanticFunction::from_row(implementation, row).map_err(validation)?;
+            let (id, obligation) = obligations::compatibility_row(&package.manifest, implementation,
+                &function.provided_contract_hash, &edge.required_contract_hash, &edge)?;
+            let mut stored = package.tables["verification_obligations"].values().filter(|row| {
+                row["kind"] == "call_compatibility" && row["caller_impl_hash"] == implementation
+            });
+            if stored.next() != Some(&obligation) || stored.next().is_some() {
+                return Err(validation("ordinary transfer requires its exact stored primitive obligation"));
+            }
+            let primitive = primitive_boundaries.iter().find(|row| {
+                row["implementation_hash"] == edge.callee_impl_hash && row["status"] == "ASSUMED"
+                    && row["primitive"] == "builtin__syscall"
+            }).ok_or_else(|| validation("ordinary transfer requires the resolved syscall primitive premise"))?;
+            let correspondence = dependent_syscall::ordinary_review(package, &function, &edge)?
+                .ok_or_else(|| validation("ordinary transfer verification requires reviewed correspondence"))?;
+            let evidence = json!({
+                "status": "CONDITIONAL", "implementation_hash": implementation, "obligation_hash": id,
+                "correspondence": correspondence, "primitive_contract_hash": primitive["primitive_contract_hash"],
+                "query_hash": hash(&("llmlang-workspace-ordinary-transfer/v1", implementation, &obligation,
+                    &correspondence, primitive))?,
+            });
+            Ok((implementation.into(), evidence))
+        }).collect()
     }
 
     fn check_plan(
@@ -2184,6 +3011,23 @@ impl Server {
         history_program: Option<&Program>,
         unsupported: &[&Value],
     ) -> Result<Value> {
+        self.check_plan_in_context(action, plan, package, history_program, unsupported, None)
+    }
+
+    fn proof_directory(&self, native_context: Option<&Value>) -> Result<PathBuf> {
+        let base = self.root.join("proof-cache");
+        Ok(match native_context {
+            Some(context) => base.join("native").join(hash(context)?),
+            None => base,
+        })
+    }
+
+    fn check_plan_in_context(
+        &self, action: &str, plan: &VerificationPlan, package: &Package,
+        history_program: Option<&Program>,
+        unsupported: &[&Value], native_context: Option<&Value>,
+    ) -> Result<Value> {
+        let proof_directory = self.proof_directory(native_context)?;
         let mut platform_refusals = Vec::new();
         for premise in &plan.platform_premises {
             platform_refusals.extend(premise.refusal(package)?);
@@ -2201,13 +3045,13 @@ impl Server {
         let mut sequence_checks = plan.sequence_checks.clone();
         if !sequence_checks.is_empty() {
             self.with_z3_solver(|solver| sequence_proof::solve(
-                &mut sequence_checks, solver, &self.root.join("proof-cache"),
+                &mut sequence_checks, solver, &proof_directory,
                 &plan.request["package"]["manifest"], history.as_ref(),
             ))?;
         }
         if plan.no_solver_jobs {
             let mut reply = if unsupported.is_empty() {
-                let status = if plan.primitive_boundaries.is_empty() {
+                let status = if plan.primitive_boundaries.is_empty() && plan.ordinary_transfers.is_empty() {
                     "NO_OBLIGATIONS"
                 } else {
                     "ASSUMPTIONS_RECORDED"
@@ -2222,6 +3066,9 @@ impl Server {
                     "primitive_boundaries": plan.primitive_boundaries}})
             };
             syscall_contracts::attach(&plan.syscall_boundaries, &mut reply, &plan.syscall_checks);
+            if !plan.ordinary_transfers.is_empty() {
+                reply["report"]["ordinary_transfers"] = json!(plan.ordinary_transfers);
+            }
             sequence_proof::attach(&mut reply, sequence_checks);
             pointer_origin::attach(&mut reply, plan.pointer_origin_checks.clone());
             return Ok(reply);
@@ -2229,7 +3076,7 @@ impl Server {
         let mut request = plan.request.clone();
         if action == "verify" {
             request["proof_cache"] = json!({
-                "directory": self.root.join("proof-cache"),
+                "directory": proof_directory,
                 "server_digest": verification_runs::server_digest()?,
             });
         }
@@ -2295,11 +3142,14 @@ impl Server {
                     reply["report"]["status"] = json!("UNSUPPORTED");
                     reply["message"] = json!("required obligations are unsupported");
                 }
-            } else if reply["ok"] == true && !plan.primitive_boundaries.is_empty() {
+            } else if reply["ok"] == true && (!plan.primitive_boundaries.is_empty() || !plan.ordinary_transfers.is_empty()) {
                 reply["report"]["status"] = json!("PARTIALLY_VERIFIED");
             }
             reply["report"]["primitive_boundaries"] = json!(plan.primitive_boundaries);
             syscall_contracts::attach(&plan.syscall_boundaries, &mut reply, &plan.syscall_checks);
+            if !plan.ordinary_transfers.is_empty() {
+                reply["report"]["ordinary_transfers"] = json!(plan.ordinary_transfers);
+            }
             sequence_proof::attach(&mut reply, sequence_checks);
             pointer_origin::attach(&mut reply, plan.pointer_origin_checks.clone());
         }
@@ -2323,15 +3173,164 @@ impl Server {
         result
     }
 
+    /// Plan item 070 (ADR-073): compare the workspace's previous (base)
+    /// snapshot with the candidate workspace and report every added, removed
+    /// and changed `native_package` IMPORTS pin. Detection runs through the
+    /// existing `llmlang_spg::unified_imports::changed_package_pins`
+    /// primitive over the parsed IMPORTS rows; the added/removed/changed
+    /// classification is the per-library declared-slot presence check across
+    /// the two sides. The primitive reports a library whenever its declared
+    /// row or its selected version differs, so every reported library falls
+    /// into exactly one bucket: a slot that appears is added (pinned or
+    /// still unpinned), a slot that disappears is removed, and a slot
+    /// declared on both sides changed its pin state (unpinned -> pinned,
+    /// pinned -> unpinned, or one pinned version -> another). A slot absent
+    /// from both sides is never reported — its map entries compare equal —
+    /// and if that invariant ever broke, the diagnostic reports itself
+    /// unavailable instead of guessing a bucket. The summary describes
+    /// direct edits. The mandatory dependency gate also verifies transitive
+    /// selections, even if the direct pin summary is empty.
+    fn changed_package_pins_diagnostic(
+        &self,
+        workspace: &Workspace,
+        candidate: &Program,
+    ) -> Option<Value> {
+        if !candidate.unified {
+            return None;
+        }
+        let unavailable = |reason: String| Some(json!({"available": false, "reason": reason}));
+        let previous = self.state.snapshots.get(&workspace.base_snapshot);
+        if workspace.superseded || (!workspace.base_snapshot.is_empty() && previous.is_none()) {
+            return unavailable("the workspace base has been superseded".into());
+        }
+        let imports = |program: &Program| -> Result<Vec<llmlang_spg::unified_imports::Import>> {
+            llmlang_spg::unified_imports::from_rows(&program.tables["imports"], false)
+                .map_err(validation)
+        };
+        let (before, after) = match (previous.map(imports).unwrap_or_else(|| Ok(Vec::new())), imports(candidate)) {
+            (Ok(before), Ok(after)) => (before, after),
+            (Err(error), _) | (_, Err(error)) => return unavailable(error.message),
+        };
+        let changed = match llmlang_spg::unified_imports::changed_package_pins(&before, &after) {
+            Ok(changed) => changed,
+            Err(error) => return unavailable(error.to_string()),
+        };
+        // One native-package slot per library: `None` is the row's absence,
+        // `Some` carries the row's own version (an unpinned row is present
+        // without a version), so an added or removed unpinned row is
+        // distinguishable from an unchanged absent row.
+        let native_slot = |rows: &[llmlang_spg::unified_imports::Import], library: &str| rows
+            .iter()
+            .find(|row| row.library == library
+                && row.kind == llmlang_spg::unified_imports::ImportType::NativePackage)
+            .map(|row| row.version.clone());
+        let mut added = BTreeSet::new();
+        let mut removed = BTreeSet::new();
+        let mut changed_pins = BTreeSet::new();
+        for library in changed {
+            match (native_slot(&before, &library), native_slot(&after, &library)) {
+                (None, Some(_)) => { added.insert(library); }
+                (Some(_), None) => { removed.insert(library); }
+                (Some(_), Some(_)) => { changed_pins.insert(library); }
+                (None, None) => return unavailable(format!(
+                    "the pins primitive reported {library} without a declared slot on either side",
+                )),
+            }
+        }
+        Some(json!({
+            "available": true,
+            "added": added.into_iter().collect::<Vec<_>>(),
+            "removed": removed.into_iter().collect::<Vec<_>>(),
+            "changed": changed_pins.into_iter().collect::<Vec<_>>(),
+        }))
+    }
+
     fn verify_revision(&self, args: &RevisionInput) -> Result<RevisionVerification> {
         let stats = cache_stats::Scope::start();
-        let program = &self.checked_workspace(args)?.program;
-        let package = self.validate(program)?;
+        let workspace = self.checked_workspace(args)?;
+        self.check_workspace_base(workspace)?;
+        let program = &workspace.program;
+        let package = self.validate(program)
+            .map_err(|error| dependency_upgrade::with_verified_selection(self, workspace, error))?;
+        // The same closure check runs again on the final stamped candidate.
+        run_timing::measure("mcp-stage", "verify_revision/publication gate", || {
+            publication::check_revision(self, program)
+        })?;
+        // Diagnostic-only ADR-075 publication projection: reported in the
+        // verify response, never written to the wire or any publication path.
+        let publication = run_timing::measure(
+            "mcp-stage", "verify_revision/publication projection",
+            || Ok::<_, ServerError>(publication::diagnostic(self, program)),
+        )?;
+        let changed_pins = self.changed_package_pins_diagnostic(workspace, program);
+        // Re-run this gate in commit (which calls verify_revision), even
+        // without a direct pin edit. An active transitive selection can
+        // change beneath an otherwise unchanged direct VersionHash.
+        let upgrade = run_timing::measure("mcp-stage", "verify_revision/dependency upgrade", || {
+            dependency_upgrade::check(self, program, &workspace.base_snapshot)
+        })?;
+        if let Some(ref gate) = upgrade {
+            if gate["ok"] != true {
+                let report = json!({
+                    "ok": false, "message": gate["message"],
+                    "report": {"status": "REJECTED", "checks": []},
+                });
+                let response = json!({
+                    "cache_stats": stats.report(&report["report"]),
+                    "workspace_id": args.workspace_id,
+                    "revision": args.expected_revision,
+                    "publication_projection": publication,
+                    "changed_package_pins": changed_pins,
+                    "dependency_upgrade": gate, "report": report, "failures": gate["failures"],
+                });
+                return Ok(RevisionVerification { portable: None, response });
+            }
+        }
         let portable = self.verify_portable_call(program, &package)?;
         let mut report = match &portable {
             Some(attempt) => json!({"report": attempt.caller_report}),
             None => self.backend("verify", program, &package, None)?,
         };
+        // Replay the conditional obligation and require the checked associated output for publication.
+        let mut local = None;
+        let mut staged_cleanups = BTreeMap::new();
+        let mut all_bound = true;
+        for (implementation, row) in &program.tables["functions"] {
+            if row["canonical_body"]["body"]["kind"] != "file_release" {
+                continue;
+            }
+            let local = local.get_or_insert_with(|| program.package());
+            if let Some((replay, selected)) = native_resource::stdio_shape::replay_staged(self, program, local, implementation, row)? {
+                native_resource::stdio_shape::check_staged_obligation(local, implementation, &replay)?;
+                all_bound &= selected.is_some();
+                staged_cleanups.insert(implementation, replay);
+            }
+        }
+        let acquisitions = program.tables["functions"].values()
+            .any(|row| row["canonical_body"]["body"]["kind"] == "file_acquisition");
+        if acquisitions || !staged_cleanups.is_empty() {
+            report["report"]["file_cleanup"] = json!(staged_cleanups);
+            if report["ok"] == true {
+                if all_bound {
+                    self.check_file_resource_output(program, &package)?;
+                    report["report"]["file_cleanup_native_source"] = json!("CHECKED");
+                    if acquisitions {
+                        report["report"]["file_acquisition_native_source"] = json!("CHECKED_CONDITIONAL");
+                    }
+                } else {
+                    report["ok"] = json!(false);
+                    report["report"]["status"] = json!("UNSUPPORTED");
+                    report["message"] = json!("File release publication requires its checked associated binding");
+                }
+            }
+        }
+        if report["ok"] == true
+            && sequence_proof::missing_record_suffix_evidence(&package, &program.tables["functions"], &report["report"])?
+        {
+            report["ok"] = json!(false);
+            report["report"]["status"] = json!("REJECTED");
+            report["message"] = json!("record suffix requires verified body conformance for its exact contract");
+        }
         let cases = process_contract::cases(program, &package)?;
         if !cases.is_empty() {
             let selected = &cases[0]["implementation_hash"];
@@ -2377,13 +3376,21 @@ impl Server {
             Vec::new()
         };
         let cache_stats = stats.report(&report["report"]);
-        Ok(RevisionVerification { portable, response: json!({
+        let mut response = json!({
             "cache_stats": cache_stats,
             "workspace_id": args.workspace_id,
             "revision": args.expected_revision,
+            "publication_projection": publication,
             "report": report,
             "failures": failures,
-        }) })
+        });
+        if let Some(pins) = changed_pins {
+            response["changed_package_pins"] = pins;
+        }
+        if let Some(upgrade) = upgrade {
+            response["dependency_upgrade"] = upgrade;
+        }
+        Ok(RevisionVerification { portable, response })
     }
 
     fn commit(&mut self, args: RevisionInput) -> Result<Value> {
@@ -2391,12 +3398,14 @@ impl Server {
             Ok::<_, ServerError>(self.checked_workspace(&args)?.clone())
         })?;
         let program = &workspace.program;
-        let version = program
-            .selection
-            .binding_version
-            .as_deref()
-            .ok_or_else(|| invalid("select a binding version first"))?;
-        safe_name(version)?;
+        require_profile(program.unified, &program.manifest.language_version)?;
+        // Unified publications use the selected content version. Only the
+        // historical API requires a manual binding label.
+        match program.selection.binding_version.as_deref() {
+            Some(label) => safe_name(label)?,
+            None if program.unified => {}
+            None => return Err(invalid("select a binding version first")),
+        }
         let constants_only = program.tables["functions"].is_empty()
             && program.tables.get("constants").is_some_and(|rows| !rows.is_empty());
         let structures_only = program.manifest.language_version == llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION
@@ -2407,11 +3416,31 @@ impl Server {
             return Err(validation("package must select an export or entry point"));
         }
         run_timing::measure("mcp-stage", "commit_workspace/check provisional identity", || {
-            self.check_binding_version(program, &snapshot_id(program)?)
+            self.check_binding_version(program, &catalog_key(program)?)
         })?;
         let verification = run_timing::measure("mcp-stage", "commit_workspace/verify revision", || {
             self.verify_revision(&args)
         })?;
+        if verification.response["report"]["ok"] == true {
+            let report = &verification.response["report"]["report"];
+            for (implementation, row) in &program.tables["functions"] {
+                if dependent_syscall::scoped_requirement(&row["canonical_body"])?.is_some()
+                    && report["ordinary_transfers"][implementation]["status"] != "CONDITIONAL"
+                {
+                    return Err(validation("scoped syscall publication requires replayed conditional evidence"));
+                }
+            }
+        }
+        if program.unified {
+            if let Some(previous) = workspace.reports.get(&args.expected_revision) {
+                if previous["report"]["ok"] == true
+                    && previous["dependency_upgrade"]["providers"]
+                        != verification.response["dependency_upgrade"]["providers"]
+                {
+                    return Err(dependency_upgrade::changed_selection(program, previous, &verification.response));
+                }
+            }
+        }
         cache_stats::journal("commit_workspace", &verification.response["cache_stats"]);
         let verification = run_timing::measure("mcp-stage", "commit_workspace/record verification history", || {
             verification.record(self, &mut workspace.program)
@@ -2448,88 +3477,54 @@ impl Server {
             .with_verification(verification));
         }
         let program = &workspace.program;
-        let (id, path) = run_timing::measure(
-            "mcp-stage", "commit_workspace/resolve publication", || -> Result<_> {
-                let id = snapshot_id(program)?;
-                self.check_binding_version(program, &id)?;
-                let path = self.package_path(program)?;
-                if path.exists() {
-                    return Err(conflict("package destination already exists"));
-                }
-                Ok((id, path))
-            },
-        )?;
-
-        let staged = self.root.join("pending-package");
-        run_timing::measure("mcp-stage", "commit_workspace/write package tables", || {
-            llmlang_spg::save(
-                &staged,
-                &program.package(),
-                SaveOptions {
-                    write_text_dump: true,
-                },
-            )
-            .map_err(validation)
+        // The publication closure gate runs once more on the current
+        // candidate before anything is resolved or written: a candidate that
+        // changed after the verify, or whose membership stopped closing,
+        // fails here and the commit stays a no-op — the previous committed
+        // snapshot remains untouched and nothing is published.
+        run_timing::measure("mcp-stage", "commit_workspace/publication gate", || {
+            publication::check_revision(self, program)
         })?;
-        let version = program.selection.binding_version.clone().expect("checked binding version");
-        let metadata = PackageMetadata {
-            name: program.name.clone(),
-            selection: program.selection.clone(),
-            snapshot_id: id.clone(),
-        };
-        if let Err(error) = run_timing::measure("mcp-stage", "commit_workspace/write package metadata", || {
-            write_atomic(&staged.join("package.json"), &metadata)
-        }) {
-            fs::remove_dir_all(&staged)?;
-            return Err(error);
+        // Plan item 067: hold the publication gate across the whole
+        // resolve-to-store section, so concurrent publications — identical
+        // or different selections — never interleave inside it: the
+        // collision checks, the reuse decision, the atomic rename and the
+        // state persist each observe one catalog generation. The guard is
+        // released when the commit returns.
+        let publication = std::sync::Arc::clone(&self.publication);
+        let _publication = publication.lock().unwrap();
+        self.check_workspace_base(&workspace)?;
+        let id = catalog_key(program)?;
+        self.check_binding_version(program, &id)?;
+        let path = self.package_path(program)?;
+        let mut next = self.state.clone();
+        next.activate(&id, workspace.program.clone());
+        workspace.committed = Some(id.clone());
+        next.workspaces.insert(args.workspace_id, workspace);
+        self.persist_publication(next, &id, &path, "commit_workspace")?;
+        let published = &self.state.snapshots[&id];
+        let mut response = json!({"version": published.selection.binding_version, "package_path": path,
+            "revision": args.expected_revision, "cache_stats": verification["cache_stats"]});
+        published.describe_publication(&mut response)?;
+        for field in ["changed_package_pins", "dependency_upgrade"] {
+            if let Some(value) = verification.get(field) {
+                response[field] = value.clone();
+            }
         }
-        let (next, pending) = run_timing::measure(
-            "mcp-stage", "commit_workspace/stage state", || -> Result<_> {
-                let mut next = self.state.clone();
-                next.snapshots.insert(id.clone(), workspace.program.clone());
-                workspace.committed = Some(id.clone());
-                next.workspaces.insert(args.workspace_id, workspace);
-                let pending = PendingCommit {
-                    state: next.clone(),
-                    snapshot_id: id.clone(),
-                };
-                Ok((next, pending))
-            },
-        )?;
-        if let Err(error) = run_timing::measure("mcp-stage", "commit_workspace/write pending journal", || {
-            self.storage.save_pending(pending)
-        }) {
-            fs::remove_dir_all(staged)?;
-            return Err(error);
-        }
-        if let Err(error) = run_timing::measure("mcp-stage", "commit_workspace/publish package", || {
-            publish_new(&staged, &path)
-        }) {
-            self.clear_pending()?;
-            return Err(error);
-        }
-        if let Err(error) = run_timing::measure("mcp-stage", "commit_workspace/persist state", || {
-            self.storage.save_state(&next)
-        }) {
-            // The journal remains available if restoring the previous generation fails.
-            fs::rename(&path, &staged)?;
-            self.clear_pending()?;
-            return Err(error);
-        }
-        self.state = next;
-        // A stale journal is safe to replay after state and package publication.
-        let _ = self.storage.clear_pending();
-        Ok(json!({"snapshot_id": id, "version": version, "package_path": path,
-            "revision": args.expected_revision, "cache_stats": verification["cache_stats"]}))
+        Ok(response)
     }
 
     fn package_path(&self, program: &Program) -> Result<PathBuf> {
+        safe_name(&program.name)?;
+        // @ cannot occur in a historical binding-version label.
+        if program.unified {
+            return Ok(self.root.join("packages").join(&program.name).join("@unified"));
+        }
         let version = program
             .selection
             .binding_version
             .as_deref()
             .ok_or_else(|| invalid("binding version is required"))?;
-        safe_name(&program.name)?;
         safe_name(version)?;
         Ok(self.root.join("packages").join(&program.name).join(version))
     }
@@ -2539,6 +3534,16 @@ impl Server {
             old_id != id
                 && old.name == program.name
                 && old.selection.binding_version == program.selection.binding_version
+                // A unified label is an alias. Replacement authority is
+                // checked against the current publication separately.
+                && !(old.unified && program.unified)
+                // The unified migration publishes its snapshots without a
+                // label beside the untouched historical ones (SC-4, SB-5).
+                // A historical snapshot without a label is the workspace-base
+                // placeholder of create_package: no publication, no package
+                // directory, and unreachable by the historical label
+                // resolver, so the pair can never redirect a resolution.
+                && !(program.unified && old.selection.binding_version.is_none())
         }) {
             return Err(conflict(
                 "binding version already identifies another snapshot for this package",
@@ -2547,26 +3552,80 @@ impl Server {
         Ok(())
     }
 
+    /// Plan item 066: the VersionHash collision check at publication and
+    /// catalog insertion (022). The content-addressed invariant is that one
+    /// `(package, VersionHash)` pair commits to exactly one canonical
+    /// selected content: the candidate's claimed selected manifest must be
+    /// identical to the manifest of every authorized publication already
+    /// carrying the same VersionHash for the same package. A difference
+    /// under the equal hash is a hash collision or a tampering attempt and
+    /// fails closed as an integrity error instead of publishing or reusing
+    /// anything. A change of an excluded field never reaches this check:
+    /// import pins (U-IMP-6) and the binding-version label (plan item 063)
+    /// stay outside the hashed projection, so a candidate that differs only
+    /// in them keeps the same VersionHash with the same projection and is a
+    /// replacement of the same version (plan item 064).
+    fn check_version_hash_integrity(&self, program: &Program) -> Result<()> {
+        if !program.unified {
+            return Ok(());
+        }
+        let version_hash = Self::unified_version_hash(program)?;
+        let document = &program.tables["versions"][version_hash]["selected_manifest"];
+        for (old_id, old) in &self.state.snapshots {
+            if !old.unified || old.name != program.name {
+                continue;
+            }
+            let Ok(old_hash) = Self::unified_version_hash(old) else { continue };
+            if old_hash != version_hash {
+                continue;
+            }
+            if old.tables["versions"][old_hash]["selected_manifest"] != *document {
+                return Err(validation(format!(
+                    "VersionHash integrity failure: package {} at {version_hash} already carries \
+                     a different canonical selected content in catalog entry {old_id}",
+                    program.name,
+                )));
+            }
+        }
+        Ok(())
+    }
+
     fn load_snapshot(path: &Path) -> Result<(Program, String)> {
-        let metadata: PackageMetadata = run_timing::measure("mcp-stage", "import_package/read metadata", || {
-            read_json(&path.join("package.json"))
-        })?;
+        let historical = path.join("package.json");
+        let unified = path.join("package.pb");
+        let (metadata, expected) = if unified.try_exists()? {
+            if historical.try_exists()? {
+                return Err(validation("ambiguous package metadata"));
+            }
+            (read_object::<UnifiedMetadata>(&unified)?, None)
+        } else {
+            let meta: PackageMetadata = read_json(&historical)?;
+            (UnifiedMetadata { name: meta.name, selection: meta.selection }, Some(meta.snapshot_id))
+        };
         let package = run_timing::measure("mcp-stage", "import_package/load package tables", || {
             llmlang_spg::load(path, VERSIONS, LoadOptions::default()).map_err(validation)
         })?;
+        if package.is_unified_profile() != expected.is_none() {
+            return Err(validation("metadata and package profiles differ"));
+        }
         let program = Program {
+            unified: package.is_unified_profile(),
             name: metadata.name,
             selection: metadata.selection,
             manifest: package.manifest,
             tables: package.tables,
         };
-        let id = run_timing::measure("mcp-stage", "import_package/check snapshot identity", || {
-            let id = snapshot_id(&program)?;
-            if metadata.snapshot_id != id {
-                return Err(validation("package snapshot identity mismatch"));
-            }
-            Ok(id)
-        })?;
+        let id = if let Some(pin) = expected {
+            run_timing::measure("mcp-stage", "import_package/check snapshot identity", || {
+                let id = snapshot_id(&program)?;
+                if pin != id {
+                    return Err(validation("package snapshot identity mismatch"));
+                }
+                Ok(id)
+            })?
+        } else {
+            catalog_key(&program)?
+        };
         Ok((program, id))
     }
 
@@ -2576,38 +3635,210 @@ impl Server {
     }
 
     fn import_snapshot(&mut self, program: Program, id: String) -> Result<Value> {
-        self.package_path(&program)?;
+        self.import_snapshot_expected(program, id, None)
+    }
+
+    fn import_snapshot_expected(
+        &mut self, program: Program, id: String, expected: Option<&Value>,
+    ) -> Result<Value> {
+        require_profile(program.unified, &program.manifest.language_version)?;
+        // Plan item 067: the import joins the same publication gate, so a
+        // concurrent commit and import never interleave inside their
+        // resolve-to-store sections.
+        let publication = std::sync::Arc::clone(&self.publication);
+        let _publication = publication.lock().unwrap();
+        let path = self.package_path(&program)?;
         self.check_binding_version(&program, &id)?;
-        run_timing::measure("mcp-stage", "import_package/validate loaded program", || {
+        if expected.is_some() && !program.unified {
+            return Err(invalid("expected_current only applies to unified imports"));
+        }
+        if catalog_key(&program)? != id {
+            return Err(validation("package catalog key mismatch"));
+        }
+        self.check_replacement(&program, expected)?;
+        let package = run_timing::measure("mcp-stage", "import_package/validate loaded program", || {
             self.validate(&program)
         })?;
-        let (next, version, versions) = run_timing::measure(
-            "mcp-stage", "import_package/stage state", || -> Result<_> {
-                let mut next = self.state.clone();
-                let version = program.selection.binding_version.clone().expect("checked binding version");
-                let versions: BTreeSet<_> = next
-                    .snapshots
-                    .values()
-                    .filter(|old| old.name == program.name)
-                    .filter_map(|old| old.selection.binding_version.clone())
-                    .chain(program.selection.binding_version.clone())
-                    .collect();
-                next.snapshots.insert(id.clone(), program);
-                Ok((next, version, versions))
-            },
-        )?;
-        run_timing::measure("mcp-stage", "import_package/persist state", || self.store(next))?;
-        Ok(json!({"snapshot_id": id, "version": version, "versions": versions,
-            "verification_status": "unchecked"}))
+        // Plan item 062: an imported unified package reconstructs its
+        // claimed SelectedManifest and recomputes the VersionHash over its
+        // own publication view, so substituted stamped tuples and content
+        // that does not re-project to the claimed manifest fail closed
+        // before the snapshot is admitted.
+        run_timing::measure("mcp-stage", "import_package/reconstruct published selection", || {
+            publication::check_import(self, &program)
+        })?;
+        self.check_file_resource_output(&program, &package)?;
+        if program.unified {
+            let previous = self.active_unified(&program.name)?.map_or("", |(id, _)| id.as_str());
+            if let Some(gate) = dependency_upgrade::check(self, &program, previous)? {
+                if gate["ok"] != true {
+                    return Err(ServerError::new("VerificationFailed",
+                        gate["message"].as_str().unwrap_or("dependency upgrade failed"))
+                        .with_verification(json!({"dependency_upgrade": gate})));
+                }
+            }
+        }
+        let mut next = self.state.clone();
+        let unified = program.unified;
+        next.activate(&id, program);
+        if unified {
+            self.persist_publication(next, &id, &path, "import_package")?;
+        } else {
+            run_timing::measure("mcp-stage", "import_package/persist state", || self.store(next))?;
+        }
+        let published = &self.state.snapshots[&id];
+        let version = &published.selection.binding_version;
+        let versions: BTreeSet<_> = self.state.snapshots.values()
+            .filter(|old| old.name == published.name)
+            .filter_map(|old| old.selection.binding_version.as_ref())
+            .collect();
+        let mut response = json!({"version": version, "versions": versions,
+            "verification_status": "unchecked"});
+        published.describe_publication(&mut response)?;
+        Ok(response)
+    }
+
+    /// Index one program's FUNCTIONS rows for duplicate discovery (ADR-074).
+    /// Only unified-profile programs are indexed: their FUNCTIONS rows are
+    /// canonical SemanticFunction records that already passed the strict
+    /// semantic record admission, so the identity re-derivation here fails
+    /// closed only on an internal invariant violation. An exact
+    /// implementation identity inserts idempotently; a conflicting payload
+    /// under an existing identity is rejected.
+    fn index_unified_program(index: &mut FunctionIndex, program: &Program) -> Result<()> {
+        if !program.unified {
+            return Ok(());
+        }
+        for (implementation, row) in &program.tables["functions"] {
+            let function = llmlang_spg::semantic_identity::SemanticFunction::from_row(
+                implementation, row,
+            )
+            .map_err(validation)?;
+            index.insert(function).map_err(validation)?;
+        }
+        Ok(())
+    }
+
+    /// Index the retained workspace rows first, then check each proposal
+    /// in request order. The final FUNCTIONS table has one row per ImplHash
+    /// and cannot distinguish repeated proposals from an untouched row.
+    /// The single-principal service exposes only its committed catalog and
+    /// this workspace. The temporary index never survives a failed apply.
+    fn staged_duplicate_diagnostics(
+        committed: &FunctionIndex,
+        snapshots: &BTreeMap<String, Program>,
+        program: &Program,
+        previous: &Program,
+        proposals: &[String],
+    ) -> Result<Vec<llmlang_spg::semantic_identity::DuplicateWarning>> {
+        let mut diagnostics = Vec::new();
+        if !program.unified || proposals.is_empty() {
+            return Ok(diagnostics);
+        }
+        let mut staged = committed.clone();
+        let functions = &program.tables["functions"];
+        let mut insert = |implementation: &str| {
+            // A removal in the same batch can retire a proposed or prior row.
+            let Some(row) = functions.get(implementation) else {
+                return Ok(None);
+            };
+            let function = llmlang_spg::semantic_identity::SemanticFunction::from_row(
+                implementation, row,
+            ).map_err(validation)?;
+            staged.insert(function).map_err(validation)
+        };
+        for implementation in previous.tables["functions"].keys() {
+            let _ = insert(implementation)?;
+        }
+        for implementation in proposals {
+            diagnostics.extend(insert(implementation)?);
+        }
+        for warning in &mut diagnostics {
+            for candidate in &mut warning.candidates {
+                candidate.context =
+                    Self::published_candidate_context(snapshots, &candidate.impl_hash);
+            }
+        }
+        Ok(diagnostics)
+    }
+
+    /// Resolve the accessible published context of one candidate
+    /// implementation (ADR-074, plan item 097): the committed unified
+    /// snapshot that carries the ImplHash, reported as its package name,
+    /// binding version and the interface name through which a BINDINGS row
+    /// publishes the implementation. The catalog iteration keeps the
+    /// reported location deterministic when several published snapshots
+    /// carry the same identity. Only names and versions are disclosed —
+    /// never a canonical body or contract content (plan item 095); a
+    /// candidate absent from the catalog keeps the context empty.
+    fn published_candidate_context(
+        snapshots: &BTreeMap<String, Program>,
+        implementation: &str,
+    ) -> Option<llmlang_spg::semantic_identity::DuplicateCandidateContext> {
+        for program in snapshots.values() {
+            if !program.unified
+                || !program.tables["functions"].contains_key(implementation)
+            {
+                continue;
+            }
+            // Plan item 068: the disclosed version context is the
+            // binding-version label when the snapshot carries one and the
+            // content-addressed VersionHash otherwise, so duplicate
+            // diagnostics keep naming their candidate for label-less
+            // unified publications.
+            let version = match program.selection.binding_version.as_deref() {
+                Some(label) => label.to_owned(),
+                None => Self::unified_version_hash(program).ok()?.to_owned(),
+            };
+            let interface = program.tables["bindings"].values()
+                .find(|row| row["impl_hash"].as_str() == Some(implementation))
+                .and_then(|row| row["interface_hash"].as_str())
+                .and_then(|hash| program.tables["interfaces"].get(hash))
+                .and_then(|row| row["name"].as_str())
+                .map(str::to_owned);
+            return Some(llmlang_spg::semantic_identity::DuplicateCandidateContext {
+                package: program.name.clone(),
+                version,
+                interface,
+            });
+        }
+        None
+    }
+
+    /// Rebuild the derived BodyHash → Set<ImplHash> duplicate index from the
+    /// committed snapshots in catalog order (ADR-074). The index is
+    /// derived state and never persisted; the sorted snapshot iteration and
+    /// the ImplHash-keyed FUNCTIONS tables make the result independent of the
+    /// import and commit order.
+    fn rebuild_body_index(snapshots: &BTreeMap<String, Program>) -> Result<FunctionIndex> {
+        let mut index = FunctionIndex::default();
+        for program in snapshots.values() {
+            Self::index_unified_program(&mut index, program)?;
+        }
+        Ok(index)
     }
 
     fn build(&self, args: Build) -> Result<Value> {
-        let program = self
-            .state
-            .snapshots
-            .get(&args.snapshot_id)
-            .filter(|program| program.selection.binding_version.is_some())
-            .ok_or_else(|| missing("unknown committed snapshot"))?;
+        let key = self.selection_key(args.package_name.as_deref(), args.snapshot_id.as_deref())?;
+        let program = self.state.snapshots.get(&key)
+            .filter(|program| program.unified || program.selection.binding_version.is_some())
+            .ok_or_else(|| missing("unknown committed package"))?;
+        if args.expected_build_inputs.is_some() && !program.unified {
+            return Err(invalid("expected_build_inputs requires a unified package"));
+        }
+        if args.expected_version_hash.is_some() || args.expected_imports.is_some() {
+            if !program.unified {
+                return Err(invalid("root version and import checks require a unified package"));
+            }
+            let inputs = program.publication_inputs()?;
+            if args.expected_version_hash.as_ref().is_some_and(|hash| inputs["version_hash"] != *hash)
+                || args.expected_imports.as_ref().is_some_and(|pins| inputs["imports"] != *pins)
+            {
+                return Err(ServerError::new("MissingDependency",
+                    "recorded build inputs no longer match the current unified package"));
+            }
+        }
+        require_profile(program.unified, &program.manifest.language_version)?;
         if program.manifest.language_version == llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION
             && program.tables["bindings"].is_empty()
         {
@@ -2642,12 +3873,52 @@ impl Server {
         }
         let area = tempfile::tempdir_in(self.root.join("artifacts"))?;
         let staged = area.path().join("program");
-        let mut package = self.validate(program)?;
-        let (output, header) = self.native_output_for(
-            program, &mut package, target, c_shared, args.runtime_profile, pinned_heavy_loop,
+        // A committed unified publication has already passed all-target
+        // validation. Recheck its local identities and resolve only the
+        // providers reached by the selected target, recursively.
+        let dependencies;
+        let mut receipt = json!([]);
+        let mut selected_bindings = json!([]);
+        let (mut package, selected) = if program.unified {
+            publication::check_revision(self, program)?;
+            changes::check_identities(&program.name, &program.package(), &program.selection)?;
+            let members = publication::target_members(self, program, target, c_shared)?;
+            dependencies = self.selected_providers(&members)?;
+            receipt = members.receipt();
+            selected_bindings = members.selected_bindings();
+            (self.combine_selected(program, &dependencies)?, Some((&dependencies, members)))
+        } else {
+            (self.validate(program)?, None)
+        };
+        if let Some(expected) = &args.expected_dependencies {
+            if !program.unified {
+                return Err(invalid("expected_dependencies only applies to unified builds"));
+            }
+            if receipt.as_array() != Some(expected) {
+                return Err(ServerError::new("MissingDependency",
+                    "recorded dependency selection no longer matches the current unified catalog"));
+            }
+        }
+        let (output, header) = self.native_output_selected(
+            program, &mut package, target, c_shared, args.runtime_profile, pinned_heavy_loop, selected,
+            args.expected_native_resolutions.as_ref(),
             #[cfg(test)]
             None,
         )?;
+        let native_receipt = unified_native::receipt(&output)?;
+        let build_inputs = if program.unified {
+            let inputs = args.build_inputs(program, &receipt, selected_bindings, &native_receipt,
+                &output.source, pinned_heavy_loop)?;
+            if args.expected_build_inputs.as_ref().is_some_and(|expected| *expected != inputs) {
+                return Err(ServerError::new("MissingDependency",
+                    "recorded build inputs differ from the resolved build"));
+            }
+            Some(inputs)
+        } else {
+            None
+        };
+        let native_context = unified_native::verification_context(&output)?;
+        let shared_providers = unified_native::stage_shared(&output, area.path())?;
         let runtime = native::compile(&output, &staged, target, c_shared, args.optimize, Some(&self.root))?;
         let (executable, exports) = (output.executable, output.exports);
         if !staged.is_file() {
@@ -2669,20 +3940,53 @@ impl Server {
             }
             variant
         }).unwrap_or_default();
-        let name = if c_shared {
-            format!("libllmlang_{}{optimization}.so", args.snapshot_id)
-        } else if executable {
-            format!("{}-{}{optimization}{heavy_variant}", args.snapshot_id, args.target)
-        } else if target == native::MACOS_AARCH64 {
-            format!("libllmlang_{}-macos-aarch64{optimization}.rlib", args.snapshot_id)
+        let artifact_base = if program.unified {
+            format!("{}-{}", program.name, Self::unified_version_hash(program)?)
         } else {
-            format!("libllmlang_{}{optimization}.rlib", args.snapshot_id)
+            key
+        };
+        let name = if c_shared {
+            format!("libllmlang_{}{optimization}.so", artifact_base)
+        } else if executable {
+            format!("{}-{}{optimization}{heavy_variant}", artifact_base, args.target)
+        } else if target == native::MACOS_AARCH64 {
+            format!("libllmlang_{}-macos-aarch64{optimization}.rlib", artifact_base)
+        } else {
+            format!("libllmlang_{}{optimization}.rlib", artifact_base)
         };
         let artifact = self.root.join("artifacts").join(&name);
-        let mut response = json!({"snapshot_id": args.snapshot_id, "target": args.target,
+        let mut response = json!({"target": args.target,
             "artifact": artifact, "exports": exports, "verification_status": "unchecked"});
+        program.describe_publication(&mut response)?;
+        if let Some(inputs) = build_inputs {
+            response["build_inputs"] = inputs;
+            response["resolved_dependencies"] = receipt;
+        }
         if !output.imports.is_empty() {
             response["native_imports"] = json!(output.imports);
+        }
+        // Plan item 054 (ADR-073): the build receipt records the exact
+        // resolved native artifacts beside the historical native_imports
+        // field: the resolved slot, the actual linkage, the selected artifact
+        // identity, its provenance and version and the Function ABI Contract
+        // the emitted call was admitted against. The record is derived report
+        // data: it never enters the artifact, the wire identity or the
+        // VersionHash projection, and the same resolution replays
+        // deterministically when the same inputs are rebuilt.
+        if let Some(context) = native_context {
+            response["native_resolutions"] = native_receipt;
+            response["verification_context"] = context;
+        }
+        if !shared_providers.is_empty() {
+            let mut providers = Vec::new();
+            for path in shared_providers {
+                let soname = path.file_name().unwrap().to_str().expect("ASCII native provider filename");
+                let destination = artifact.with_file_name(soname);
+                // Publish immutable companions before making their consumer visible.
+                fs::rename(&path, &destination)?;
+                providers.push(json!({"soname": soname, "artifact": destination}));
+            }
+            response["native_providers"] = json!(providers);
         }
         if let Some(runtime) = runtime {
             let soname = runtime.file_name().and_then(|name| name.to_str())
@@ -2715,6 +4019,30 @@ impl Server {
         Ok(())
     }
 
+    /// Recheck content identities before using restored catalog rows. This
+    /// does not require the other packages of a stale caller to be active.
+    fn revalidate_catalog(&self, state: &State) -> Result<()> {
+        for (id, program) in &state.snapshots {
+            let check = || -> Result<()> {
+                if catalog_key(program)? != *id {
+                    return Err(validation("snapshot identity mismatch"));
+                }
+                if program.unified {
+                    self.check_version_hash_integrity(program)?;
+                    publication::check_import(self, program)?;
+                    let (disk, stored_id) = Self::load_snapshot(&self.package_path(program)?)?;
+                    if stored_id != *id || !disk.same_stored_program(program)
+                    {
+                        return Err(validation("active package differs from the restored catalog"));
+                    }
+                }
+                Ok(())
+            };
+            check().map_err(|error| validation(format!("catalog entry {id}: {error}")))?;
+        }
+        Ok(())
+    }
+
     fn recover(&mut self) -> Result<()> {
         if let Some(pending) = self.storage.pending()? {
             check_state_layout(&pending.state)?;
@@ -2722,22 +4050,29 @@ impl Server {
             let program = pending
                 .state
                 .snapshots
-                .get(&pending.snapshot_id)
-                .ok_or_else(|| validation("journal snapshot missing"))?;
+                .get(&pending.catalog_key)
+                .ok_or_else(|| validation("journal catalog entry missing"))?;
             let path = self.package_path(program)?;
-            if path.exists() && !self.root.join("pending-package").exists() {
-                let metadata: PackageMetadata = read_json(&path.join("package.json"))?;
-                if metadata.snapshot_id != pending.snapshot_id {
-                    return Err(conflict(
-                        "pending package publication conflicts with destination",
-                    ));
+            if path.try_exists()? {
+                let (published, id) = Self::load_snapshot(&path)?;
+                if id == pending.catalog_key && published.same_stored_program(program) {
+                    self.revalidate_catalog(&pending.state)?;
+                    let index = Self::rebuild_body_index(&pending.state.snapshots)?;
+                    self.store(pending.state)?;
+                    self.body_index = index;
+                    self.invalidate_publication_caches();
+                } else if !program.unified || !self.state.snapshots.get(&id)
+                    .is_some_and(|old| published.same_stored_program(old))
+                    || published.name != program.name || !published.unified
+                {
+                    return Err(conflict("pending package publication conflicts with destination"));
                 }
-                let package = llmlang_spg::load(&path, VERSIONS, LoadOptions::default())
-                    .map_err(validation)?;
-                if package != program.package() {
-                    return Err(validation("pending package differs from journal"));
-                }
-                self.store(pending.state)?;
+                // If the predecessor is still live, abort the interrupted
+                // write. Staging cleanup itself may already have started.
+            } else if program.unified && self.active_unified(&program.name)?.is_some() {
+                // An exchange cannot leave an absent destination. Keep
+                // both the journal and staged contents for recovery.
+                return Err(conflict("pending unified publication is missing its live directory"));
             }
         }
         self.clear_pending()
@@ -2745,8 +4080,11 @@ impl Server {
 
     fn clear_pending(&mut self) -> Result<()> {
         let staged = self.root.join("pending-package");
-        if staged.exists() {
+        if staged.try_exists()? {
             fs::remove_dir_all(staged)?;
+            File::open(&self.root)?.sync_all()?;
+            #[cfg(test)]
+            transaction_tests::exit_after("publication-retired");
         }
         self.storage.clear_pending()
     }
@@ -2774,13 +4112,10 @@ impl Server {
                 let program = &self.workspace(id)?.program;
                 self.object_resource(program, "workspace", id, table, key)
             }
-            ["snapshot", id, "object", table, key] => {
-                let program = self
-                    .state
-                    .snapshots
-                    .get(*id)
-                    .ok_or_else(|| missing("unknown snapshot"))?;
-                self.object_resource(program, "snapshot", id, table, key)
+            [scope @ ("snapshot" | "package"), id, "object", table, key] => {
+                let selected = self.selection_key((*scope == "package").then_some(*id),
+                    (*scope == "snapshot").then_some(*id))?;
+                self.object_resource(&self.state.snapshots[&selected], scope, id, table, key)
             }
             _ => Err(invalid("unsupported resource URI")),
         }
@@ -2795,7 +4130,7 @@ impl Server {
         key: &str,
     ) -> Result<Value> {
         let mut package = self.combined_package(program)?;
-        let graph = inspection::resolved_graph(&mut package)?;
+        let graph = inspection::resolved_graph(&program.name, &mut package)?;
         let node = graph
             .objects()
             .find(|node| node.object().table == table && node.object().storage_key == key)
@@ -2897,6 +4232,11 @@ fn check_builtin_access(program: &Program) -> Result<()> {
         if program.name == BUILTIN {
             continue;
         }
+        if program.unified && llmlang_spg::primitive::contains_call(body) {
+            return Err(validation(format!(
+                "primitive calls require package {BUILTIN} (found in package {})", program.name
+            )));
+        }
         let builtin = if let Some(source) = body.as_str() {
             builtin::referenced_builtin(source)?
         } else {
@@ -2924,6 +4264,7 @@ fn scalar_uses_fail(node: &Value) -> bool {
 }
 
 fn check_current_state(state: &State) -> Result<()> {
+    state.check_active_names()?;
     let registry = llmlang_spg::language_component_registry_digest();
     if state
         .snapshots
@@ -2985,7 +4326,15 @@ fn check_state_layout(state: &State) -> Result<()> {
             .map(|workspace| &workspace.program),
     );
     for program in programs {
-        if !llmlang_spg::valid_table_layout(&program.tables) {
+        let ok = if program.unified {
+            // The explicit unified registration carries the closed 17-table
+            // set (T-1); a historical layout stays historical (R-5).
+            program.manifest.dependencies.is_empty()
+                && llmlang_spg::unified_table_layout(&program.tables)
+        } else {
+            llmlang_spg::valid_table_layout(&program.tables)
+        };
+        if !ok {
             return Err(ServerError::new(
                 "UnsupportedProfile",
                 "server state uses another package table layout",
@@ -3004,10 +4353,8 @@ fn view(id: &str, workspace: &Workspace) -> Value {
     }).collect();
     let mut result = json!({
         "workspace_id": id,
-        "base_snapshot": workspace.base_snapshot,
         "revision": workspace.revision,
         "state": if workspace.committed.is_some() { "committed" } else { "open" },
-        "snapshot_id": workspace.committed,
         "package": program.name,
         "version": program.selection.binding_version,
         "manifest": program.manifest,
@@ -3015,6 +4362,12 @@ fn view(id: &str, workspace: &Workspace) -> Value {
         "entry_point": program.selection.entry_point,
         "resource_uri": format!("llmlang://workspace/{id}"),
     });
+    if program.unified {
+        result["package_name"] = json!(program.name);
+    } else {
+        result["base_snapshot"] = json!(workspace.base_snapshot);
+        result["snapshot_id"] = json!(workspace.committed);
+    }
     if matches!(program.manifest.language_version.as_str(),
         llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION | llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION)
     {
@@ -3088,11 +4441,19 @@ fn hash(value: &impl Serialize) -> Result<String> {
     Ok(format!("{:x}", Sha256::digest(serde_json::to_vec(value)?)))
 }
 
+/// Historical wire identity, retained only for the original profile.
 fn snapshot_id(program: &Program) -> Result<String> {
+    if program.unified {
+        return Err(invalid("unified packages are selected by name"));
+    }
     hash(&("llmlang-server-snapshot/v1", program))
 }
 
 fn read_json<T: DeserializeOwned>(path: &Path) -> Result<T> {
+    if path.file_name().is_some_and(|name| name == "package.json") {
+        let bytes = llmlang_spg::read_metadata(path).map_err(validation)?;
+        return Ok(serde_json::from_slice(&bytes)?);
+    }
     // Buffer the JSON deserialization so the parser reads 64 KiB chunks
     // instead of issuing one read syscall per byte through serde_json's
     // IoRead, which otherwise consumes the reader one byte at a time.
@@ -3127,6 +4488,7 @@ fn write_atomic(path: &Path, value: &impl Serialize) -> Result<()> {
     }
     temp.as_file().sync_all()?;
     temp.persist(path).map_err(|error| error.error)?;
+    File::open(parent)?.sync_all()?;
     Ok(())
 }
 
@@ -3174,18 +4536,31 @@ fn rename_new(staged: &Path, destination: &Path) -> io::Result<()> {
 struct Create {
     name: String,
     language_version: String,
+    /// Explicit unified-profile registration (plan items 023 and 024). The
+    /// profile is identified by the manifest language version; the flag
+    /// only registers the workspace package as a unified-profile package
+    /// with the closed 17-table set. A unified manifest declares no
+    /// dependencies (R-1), and unified graph admission and publication
+    /// fail closed until their increments admit the missing pieces.
+    #[serde(default)]
+    unified: bool,
 }
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Import {
     path: String,
+    #[serde(default, deserialize_with = "present_build_option")]
+    expected_current: Option<Value>,
 }
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct SnapshotInput {
-    snapshot_id: String,
+    #[serde(default, deserialize_with = "present_build_option")]
+    package_name: Option<String>,
+    #[serde(default, deserialize_with = "present_build_option")]
+    snapshot_id: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -3215,7 +4590,20 @@ struct ChangeInput {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Build {
-    snapshot_id: String,
+    #[serde(default, deserialize_with = "present_build_option")]
+    package_name: Option<String>,
+    #[serde(default, deserialize_with = "present_build_option")]
+    snapshot_id: Option<String>,
+    #[serde(default, deserialize_with = "present_build_option")]
+    expected_version_hash: Option<String>,
+    #[serde(default, deserialize_with = "present_build_option")]
+    expected_imports: Option<Value>,
+    #[serde(default, deserialize_with = "present_build_option")]
+    expected_build_inputs: Option<Value>,
+    #[serde(default, deserialize_with = "present_build_option")]
+    expected_dependencies: Option<Vec<Value>>,
+    #[serde(default, deserialize_with = "present_build_option")]
+    expected_native_resolutions: Option<Vec<Value>>,
     target: String,
     #[serde(default)]
     artifact_kind: ArtifactKind,
@@ -3239,7 +4627,7 @@ where
     T::deserialize(deserializer).map(Some)
 }
 
-#[derive(Default, Deserialize, PartialEq, Eq)]
+#[derive(Default, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 enum ArtifactKind {
     #[default]
@@ -3247,7 +4635,7 @@ enum ArtifactKind {
     CShared,
 }
 
-#[derive(Clone, Copy, Default, Deserialize, PartialEq, Eq)]
+#[derive(Clone, Copy, Default, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 enum RuntimeProfile {
     #[default]
@@ -3609,9 +4997,10 @@ mod tests {
         }));
         let mut program = Program {
             name: "exact_abi".into(),
-            selection: Selection { binding_version: Some("1".into()), entry_point: None },
+            selection: Selection { binding_version: Some("1".into()), entry_point: None, publication_projection: false },
             manifest: package.manifest,
             tables: package.tables,
+            unified: false,
         };
         let source = private_state_directory();
         let save = |program: &Program, name: &str| {
@@ -3756,6 +5145,3638 @@ mod tests {
         server.state.workspaces.remove(id).unwrap().program
     }
 
+    /// A minimal unified-profile program goes from canonical AST to an
+    /// executable result (plan item 037): two functions — a callee and a
+    /// hosted main calling it through its exact ImplHash pin — are authored
+    /// from braced source, stored as canonical AST envelopes, verified,
+    /// committed, built and executed. The stored rows carry no source text
+    /// (U-FN-6); the build compiles the exact converter output of the AST.
+    #[test]
+    fn unified_build_compiles_the_canonical_ast_bodies() {
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let workspace = server.call("create_package", json!({
+            "name": "unified_minimal",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap();
+        // The explicit unified registration carries the closed 17-table
+        // set (T-1) and stores no source text anywhere in the workspace.
+        assert!(llmlang_spg::unified_table_layout(
+            &server.state.workspaces[id].program.tables
+        ));
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": "unified-callee",
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "add", "signature": "(a: I32, b: I32) -> I32",
+                 "canonical_body": "{ let sum = a + b; return sum; }",
+                 "provided_contract": {"local": "plain"}},
+            ],
+        })).unwrap();
+        let add = staged["identities"]["add"].as_str().unwrap().to_owned();
+        let plain = staged["identities"]["plain"].as_str().unwrap().to_owned();
+        let row = server.state.workspaces[id].program.tables["functions"][&add].clone();
+        assert_eq!(row["arch"], json!(""));
+        // The stored body is the canonical AST envelope, not source text.
+        assert!(row["canonical_body"].is_object());
+        assert_eq!(row["canonical_body"]["encoding_version"], json!(1));
+        assert_eq!(
+            row["body_hash"].as_str().unwrap(),
+            llmlang_spg::semantic_identity::body_hash(&row["canonical_body"]).unwrap(),
+        );
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": staged["revision"],
+            "idempotency_key": "unified-caller",
+            "operations": [
+                {"op": "put_function", "id": "main", "signature": "() -> ExitStatus",
+                 "canonical_body": format!(
+                     r#"{{ return call("{add}", "{plain}", 2i32, 3i32); }}"#),
+                 "provided_contract": plain},
+                {"op": "put_interface", "signature": "() -> ExitStatus", "id": "entry", "name": "unified_minimal.main",
+                 "public_contract": plain},
+                {"op": "bind", "interface": {"local": "entry"}, "implementation": {"local": "main"},
+                 "expected_implementation": null},
+                {"op": "set_entry_point", "implementation": {"local": "main"},
+                 "expected_implementation": null},
+            ],
+        })).unwrap();
+        let program = &server.state.workspaces[id].program;
+        // The publication stamp: one self-verifying VERSIONS row keyed by
+        // the VersionHash of the candidate's own membership closure, with
+        // the stamped BINDINGS row carrying that hash (U-VER-1, U-VER-2).
+        assert_eq!(program.tables["versions"].len(), 1);
+        let (version_hash, version_row) = program.tables["versions"].iter().next().unwrap();
+        assert_eq!(version_row["version_hash"], json!(version_hash));
+        assert!(version_row.get("version").is_none());
+        assert!(version_row["selected_manifest"].is_object());
+        let main = program.selection.entry_point.as_deref().expect("entry point");
+        assert!(program.tables["bindings"].values().any(|binding| {
+            binding["version_hash"] == &**version_hash
+                && binding["impl_hash"] == program.tables["functions"][main]["impl_hash"]
+        }));
+
+        let scope = json!({"workspace_id": id, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        let committed = server.call("commit_workspace", scope).unwrap();
+        let built = server.call("build_package", json!({
+            "package_name": committed["package_name"], "target": "linux-x86_64",
+        })).unwrap();
+        let artifact = built["artifact"].as_str().unwrap().to_owned();
+        let outcome = std::process::Command::new(&artifact).output().unwrap();
+        assert_eq!(outcome.status.code(), Some(5), "{}", outcome.status);
+        assert!(outcome.stdout.is_empty());
+    }
+
+    /// The verifier derives its scalar view of a unified body from the same
+    /// AST→scalar-IR converter the compiler consumes (plan item 038): a
+    /// contracted unified function proves its provided contract through the
+    /// Boogie obligations generated from that converter output, the caller
+    /// proves the callee precondition, and a tampered AST fails the identity
+    /// re-derivation before any verification runs, so the verified AST is
+    /// the compiled AST.
+    #[test]
+    #[ignore = "requires Z3"]
+    fn unified_verification_derives_obligations_from_the_canonical_ast() {
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let workspace = server.call("create_package", json!({
+            "name": "unified_verified",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap();
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": "unified-verified-callee",
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_contract", "id": "sum", "rules": [
+                    {"kind": "requires", "predicate": "a >= 0"},
+                    {"kind": "requires", "predicate": "b >= 0"},
+                    {"kind": "ensures", "predicate": "result == a + b"},
+                    {"kind": "error_declaration", "error_label": "ArithmeticOverflow"},
+                ]},
+                {"op": "put_function", "id": "add", "signature": "(a: I32, b: I32) -> I32",
+                 "canonical_body": "{ let sum = a + b; return sum; }",
+                 "provided_contract": {"local": "sum"}},
+                {"op": "put_contract", "id": "sequence", "rules": [
+                    {"kind": "ensures", "predicate": "result == 3"},
+                    {"kind": "error_declaration", "error_label": "ArithmeticOverflow"},
+                ]},
+            ],
+        })).unwrap();
+        let add = staged["identities"]["add"].as_str().unwrap().to_owned();
+        let sum = staged["identities"]["sum"].as_str().unwrap().to_owned();
+        let plain = staged["identities"]["plain"].as_str().unwrap().to_owned();
+        let sequence = staged["identities"]["sequence"].as_str().unwrap().to_owned();
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": staged["revision"],
+            "idempotency_key": "unified-verified-caller",
+            "operations": [
+                {"op": "put_function", "id": "double_call", "signature": "() -> I32",
+                 "canonical_body": format!(
+                     r#"{{ let first = call("{add}", "{sum}", 2i32, 0i32); return call("{add}", "{sum}", first, 1i32); }}"#),
+                 "provided_contract": sequence},
+            ],
+        })).unwrap();
+        let helper = staged["identities"]["double_call"].as_str().unwrap().to_owned();
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": staged["revision"],
+            "idempotency_key": "unified-verified-entry",
+            "operations": [
+                // The entry point reaches the contracted callee only through
+                // the plain caller, whose own exact call pin carries the
+                // callee's precondition obligation.
+                {"op": "put_function", "id": "main", "signature": "() -> ExitStatus",
+                 "canonical_body": format!(r#"{{ return call("{helper}", "{sequence}"); }}"#),
+                 "provided_contract": plain},
+                {"op": "put_interface", "signature": "() -> ExitStatus", "id": "entry", "name": "unified_verified.main",
+                 "public_contract": plain},
+                {"op": "bind", "interface": {"local": "entry"}, "implementation": {"local": "main"},
+                 "expected_implementation": null},
+                {"op": "set_entry_point", "implementation": {"local": "main"},
+                 "expected_implementation": null},
+            ],
+        })).unwrap();
+        let scope = json!({"workspace_id": id, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        assert_eq!(verified["report"]["report"]["status"], json!("VERIFIED"), "{verified}");
+        // The callee body conformance and the caller call-compatibility and
+        // body-conformance obligations verify through the AST-derived
+        // Boogie program; the verifier reports one check per function.
+        let checks = verified["report"]["report"]["checks"].as_array().unwrap();
+        assert_eq!(checks.len(), 2, "{checks:?}");
+        assert_eq!(
+            checks.iter().filter(|check| check["body"] == "verified").count(), 2,
+            "{checks:?}"
+        );
+        let verified_functions: BTreeSet<_> = checks.iter()
+            .filter(|check| check["body"] == "verified")
+            .filter_map(|check| check["function"].as_str())
+            .collect();
+        assert_eq!(verified_functions.len(), 2, "{checks:?}");
+
+        // Substituting the verified body between verification and
+        // compilation is impossible: the tampered AST no longer re-derives
+        // the stored ImplHash, so graph admission rejects the candidate
+        // before any verification or compilation runs.
+        let row = server.state.workspaces[id].program.tables["functions"][&helper].clone();
+        let tampered_ast = json!({"encoding_version": 1, "body": {
+            "parameters": ["i32"], "result": "i32",
+            "statements": [{"kind": "return", "value": {"kind": "integer", "ty": "i32", "value": "0"}}],
+        }});
+        assert_ne!(row["canonical_body"], tampered_ast);
+        server.state.workspaces.get_mut(id).unwrap()
+            .program.tables.get_mut("functions").unwrap()
+            .get_mut(&helper).unwrap()["canonical_body"] = tampered_ast;
+        let refused = server.call("verify_workspace", scope).unwrap_err();
+        assert!(
+            refused.message.contains("identity mismatch"),
+            "{refused}"
+        );
+    }
+
+    /// The complete vertical path of a minimal unified-profile package with
+    /// no external dependencies (plan item 039), through the production
+    /// Server API with no isolated test stubs: authoring from source into
+    /// canonical AST envelopes, verification whose Boogie obligations are
+    /// derived from the same AST the compiler consumes, content-addressed
+    /// publication over the closed 17-table set, Graph admission of the
+    /// loaded package with the ADR-075 membership closure, import into a
+    /// fresh server, native compilation and execution of the artifact.
+    #[test]
+    #[ignore = "requires Z3"]
+    fn unified_vertical_path_runs_a_minimal_package() {
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let workspace = server.call("create_package", json!({
+            "name": "unified_vertical",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap();
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": "vertical-callee",
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_contract", "id": "sum", "rules": [
+                    {"kind": "requires", "predicate": "a >= 0"},
+                    {"kind": "requires", "predicate": "b >= 0"},
+                    {"kind": "ensures", "predicate": "result == a + b"},
+                    {"kind": "error_declaration", "error_label": "ArithmeticOverflow"},
+                ]},
+                {"op": "put_contract", "id": "sequence", "rules": [
+                    {"kind": "ensures", "predicate": "result == 3"},
+                    {"kind": "error_declaration", "error_label": "ArithmeticOverflow"},
+                ]},
+                {"op": "put_function", "id": "add", "signature": "(a: I32, b: I32) -> I32",
+                 "canonical_body": "{ let sum = a + b; return sum; }",
+                 "provided_contract": {"local": "sum"}},
+            ],
+        })).unwrap();
+        let add = staged["identities"]["add"].as_str().unwrap().to_owned();
+        let sum = staged["identities"]["sum"].as_str().unwrap().to_owned();
+        let sequence = staged["identities"]["sequence"].as_str().unwrap().to_owned();
+        let plain = staged["identities"]["plain"].as_str().unwrap().to_owned();
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": staged["revision"],
+            "idempotency_key": "vertical-wrapper",
+            "operations": [
+                {"op": "put_function", "id": "wrap", "signature": "() -> I32",
+                 "canonical_body": format!(
+                     r#"{{ let first = call("{add}", "{sum}", 2i32, 0i32); return call("{add}", "{sum}", first, 1i32); }}"#),
+                 "provided_contract": sequence},
+            ],
+        })).unwrap();
+        let wrap = staged["identities"]["wrap"].as_str().unwrap().to_owned();
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": staged["revision"],
+            "idempotency_key": "vertical-entry",
+            "operations": [
+                {"op": "put_function", "id": "main", "signature": "() -> ExitStatus",
+                 "canonical_body": format!(r#"{{ return call("{wrap}", "{sequence}"); }}"#),
+                 "provided_contract": plain},
+                {"op": "put_interface", "signature": "() -> ExitStatus", "id": "entry", "name": "unified_vertical.main",
+                 "public_contract": plain},
+                {"op": "bind", "interface": {"local": "entry"}, "implementation": {"local": "main"},
+                 "expected_implementation": null},
+                {"op": "set_entry_point", "implementation": {"local": "main"},
+                 "expected_implementation": null},
+            ],
+        })).unwrap();
+        let main = staged["identities"]["main"].as_str().unwrap().to_owned();
+
+        // Verify: the Boogie obligations are generated from the AST-derived
+        // scalar program (plan item 038).
+        let scope = json!({"workspace_id": id, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        assert_eq!(verified["report"]["report"]["status"], json!("VERIFIED"), "{verified}");
+
+        // Commit: the content-addressed publication over the closed
+        // 17-table set.
+        let committed = server.call("commit_workspace", scope).unwrap();
+        let path = PathBuf::from(committed["package_path"].as_str().unwrap());
+        let package = llmlang_spg::load(&path, VERSIONS, LoadOptions::default()).unwrap();
+        assert!(package.is_unified_profile());
+        // Graph admission of the loaded package: the semantic call
+        // references are the AST call pins (plan item 035), so the closure
+        // reaches every implementation from the entry point.
+        let graph = llmlang_spg::Graph::from_named_package(&package, Some("unified_vertical"))
+            .unwrap();
+        let entry = graph.get("functions", &[&main]).unwrap();
+        let callees: BTreeSet<_> = entry.call_references()
+            .flat_map(|(callee, _)| vec![callee.object().storage_key.clone()])
+            .collect();
+        assert_eq!(callees, BTreeSet::from([wrap.clone()]), "main reaches wrap");
+        let wrapper = graph.get("functions", &[&wrap]).unwrap();
+        let wrapper_callees: BTreeSet<_> = wrapper.call_references()
+            .flat_map(|(callee, _)| vec![callee.object().storage_key.clone()])
+            .collect();
+        assert_eq!(wrapper_callees, BTreeSet::from([add.clone()]), "wrap reaches add");
+        // The ADR-075 membership closure re-projects the carried manifest
+        // over the admitted graph and requires identity (U-VER-5, U-VER-6).
+        let version_row = package.tables["versions"].values().next().unwrap();
+        let manifest: llmlang_spg::selected_manifest::SelectedManifest =
+            serde_json::from_value(version_row["selected_manifest"].clone()).unwrap();
+        assert_eq!(manifest.profile, json!(llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION));
+        assert_eq!(
+            manifest.implementations.iter().collect::<BTreeSet<_>>(),
+            BTreeSet::from([&add, &wrap, &main]),
+            "the closure selects every reached implementation",
+        );
+        llmlang_spg::graph_membership::validate_membership_closure(&graph, &manifest).unwrap();
+
+        // Import into a fresh server and build the executable from the
+        // canonical AST bodies.
+        let fresh = private_state_directory();
+        let mut builder = Server::open(fresh.path()).unwrap();
+        let imported = builder.call("import_package",
+            json!({"path": committed["package_path"]})).unwrap();
+        assert_eq!(imported["version_hash"], committed["version_hash"]);
+        let built = builder.call("build_package", json!({
+            "package_name": imported["package_name"], "target": "linux-x86_64",
+        })).unwrap();
+        let artifact = built["artifact"].as_str().unwrap().to_owned();
+        let outcome = std::process::Command::new(&artifact).output().unwrap();
+        assert_eq!(outcome.status.code(), Some(3), "{}", outcome.status);
+        assert!(outcome.stdout.is_empty());
+    }
+
+    #[test]
+    fn package_metadata_uses_the_spg_reader_budget() {
+        let state = private_state_directory();
+        let path = state.path().join("package.json");
+        File::create(&path).unwrap().set_len(64 << 20).unwrap();
+        let error = read_json::<Value>(&path).unwrap_err();
+        assert!(error.message.contains("metadata exceeds byte limit"), "{error}");
+    }
+
+    #[test]
+    fn reopens_only_matching_unified_catalogs() {
+        for store in [StateStore::File, StateStore::Sqlite] {
+            let state = private_state_directory();
+            let id = {
+                let mut server = Server::open_with_store(state.path(), store).unwrap();
+                publish_unified_provider(&mut server, "restore_probe", "1", 42).0
+            };
+            {
+                let mut server = Server::open_with_store(state.path(), store).unwrap();
+                let mut changed = server.state.clone();
+                changed.snapshots.get_mut(&id).unwrap().name = "changed".into();
+                server.storage.save_state(&changed).unwrap();
+            }
+            let error = Server::open_with_store(state.path(), store).err().expect("mismatched snapshot");
+            assert!(error.message.contains(&id), "{error}");
+        }
+    }
+
+    fn published_slot(response: &Value) -> String {
+        assert!(response.get("snapshot_id").is_none(), "{response}");
+        unified_key(response["package_name"].as_str().unwrap())
+    }
+
+    fn slot_name(key: &str) -> &str {
+        key.strip_prefix("unified:").unwrap()
+    }
+
+    /// Publish a minimal unified-profile provider: one constant function
+    /// bound to its entry interface. Returns the catalog slot and VersionHash.
+    pub(super) fn publish_unified_provider(
+        server: &mut Server, name: &str, label: &str, result: i64,
+    ) -> (String, String) {
+        let workspace = server.call("create_package", json!({
+            "name": name,
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap().to_owned();
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": format!("{name}-{label}-authoring"),
+            "operations": [
+                {"op": "set_version", "version": label, "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "value", "signature": "() -> I32",
+                 "canonical_body": format!("{{ return {result}i32; }}"),
+                 "provided_contract": {"local": "plain"}},
+                {"op": "put_interface", "signature": "() -> I32", "id": "entry", "name": format!("{name}.value"),
+                 "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "entry"}, "implementation": {"local": "value"},
+                 "expected_implementation": null},
+                {"op": "set_entry_point", "implementation": {"local": "value"},
+                 "expected_implementation": null},
+            ],
+        })).unwrap();
+        let scope = json!({"workspace_id": id, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        let committed = server.call("commit_workspace", scope).unwrap();
+        let snapshot = published_slot(&committed);
+        let version_hash = server.state.snapshots[&snapshot].tables["versions"]
+            .keys().next().unwrap().clone();
+        (snapshot, version_hash)
+    }
+
+    /// Author the new contents on a separate server. Replacing a live
+    /// publication by import requires the previously observed inputs.
+    pub(super) fn replace_unified_provider(
+        server: &mut Server, name: &str, label: &str, result: i64,
+    ) -> (String, String) {
+        let directory = private_state_directory();
+        let mut source = Server::open(directory.path()).unwrap();
+        let (id, version) = publish_unified_provider(&mut source, name, label, result);
+        let path = source.package_path(&source.state.snapshots[&id]).unwrap();
+        let current = server.active_unified(name).unwrap().unwrap().1.publication_inputs().unwrap();
+        let imported = server.call("import_package", json!({
+            "path": path, "expected_current": current,
+        })).unwrap();
+        assert_eq!(published_slot(&imported), id);
+        assert_eq!(imported["version_hash"], version);
+        (id, version)
+    }
+
+    /// Open a unified consumer workspace with one exact native-package import
+    /// slot declared in its IMPORTS table before authoring, so the stamped
+    /// publication projection carries the declared slot.
+    fn stage_unified_consumer_slot(
+        server: &mut Server, name: &str, slot: &str, version: Option<&str>,
+    ) -> String {
+        let workspace = server.call("create_package", json!({
+            "name": name,
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap().to_owned();
+        let mut row = json!({"library": slot, "type": "native_package"});
+        if let Some(version) = version {
+            row["version"] = json!(version);
+        }
+        server.state.workspaces.get_mut(&id).unwrap().program.tables
+            .get_mut("imports").unwrap()
+            .insert(format!("{slot}:native_package"), row);
+        id
+    }
+
+    /// Author the minimal body of a unified consumer candidate: one function
+    /// bound to its entry interface, no calls. The entry interface belongs to
+    /// the candidate's own package namespace. The raw result is returned so
+    /// a rejected ChangeSet surfaces its resolver error.
+    fn author_unified_consumer(
+        server: &mut Server, id: &str, revision: u64, key: &str,
+    ) -> Result<Value> {
+        let name = server.state.workspaces[id].program.name.clone();
+        server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": revision,
+            "idempotency_key": key,
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "main", "signature": "() -> I32",
+                 "canonical_body": "{ return 1i32; }", "provided_contract": {"local": "plain"}},
+                {"op": "put_interface", "signature": "() -> I32", "id": "entry", "name": format!("{name}.main"),
+                 "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "entry"}, "implementation": {"local": "main"},
+                 "expected_implementation": null},
+            ],
+        }))
+    }
+
+    /// The production unified resolver (plan item 040): an available exact
+    /// dependency resolves. The active unified provider must have the
+    /// exact pinned VersionHash. Verify and commit admit the consumer
+    /// with the resolved provider feeding the authorized
+    /// graph, and the ADR-075 publication projection keeps the provider
+    /// outside the caller's membership while the declared slot enters it
+    /// without its selected version (U-IMP-6). Re-pinning the slot to another
+    /// published snapshot of the same package resolves the new selection and
+    /// changes the consumer’s import pins without changing its
+    /// VersionHash (ADR-073).
+    #[test]
+    fn unified_import_slot_resolves_the_published_provider() {
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let (first_id, first_hash) =
+            publish_unified_provider(&mut server, "unified_provider", "1", 7);
+        let id = stage_unified_consumer_slot(
+            &mut server, "unified_consumer", "unified_provider", Some(&first_hash));
+        let staged = author_unified_consumer(&mut server, &id, 0, "unified-consumer").unwrap();
+        let scope = json!({"workspace_id": id, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        let projection = &verified["publication_projection"];
+        assert_eq!(projection["available"], json!(true), "{verified}");
+        // The caller's own publication view: the provider rows feed the
+        // authorized graph but never the caller's membership, and the
+        // declared slot is projected without its selected version.
+        let implementations = projection["projection"]["implementations"].as_array().unwrap();
+        assert_eq!(implementations.len(), 1, "{projection}");
+        let provider_value = server.state.snapshots[&first_id].tables["functions"]
+            .keys().next().unwrap().clone();
+        assert_ne!(implementations[0], json!(provider_value), "{projection}");
+        assert_eq!(
+            projection["projection"]["imports"],
+            json!([{"library": "unified_provider", "type": "native_package"}]),
+            "{projection}",
+        );
+
+        let committed = server.call("commit_workspace", scope).unwrap();
+        let first_snapshot = published_slot(&committed);
+        let consumer_version = server.state.snapshots[&first_snapshot].tables["versions"]
+            .keys().next().unwrap().clone();
+        assert_eq!(
+            server.state.snapshots[&first_snapshot].tables["imports"]
+                ["unified_provider:native_package"]["version"],
+            json!(first_hash),
+        );
+
+        let (second_id, second_hash) =
+            replace_unified_provider(&mut server, "unified_provider", "2", 8);
+        assert_ne!(first_hash, second_hash, "distinct selections carry distinct VersionHashes");
+        assert_eq!(first_id, second_id);
+
+        // Re-pin the same slot to the second published snapshot of the same
+        // package: the exact new pin resolves (the first provider cannot
+        // satisfy it), the resolved import changes and the consumer's
+        // VersionHash stays the same (ADR-073, U-IMP-6).
+        let reopened = server.call("open_workspace", json!({"package_name": slot_name(&first_snapshot)})).unwrap();
+        let reopened_id = reopened["workspace_id"].as_str().unwrap().to_owned();
+        server.state.workspaces.get_mut(&reopened_id).unwrap().program.tables
+            .get_mut("imports").unwrap()
+            .insert("unified_provider:native_package".to_owned(),
+                json!({"library": "unified_provider", "type": "native_package", "version": second_hash}));
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": reopened_id, "expected_revision": reopened["revision"],
+            "idempotency_key": "unified-consumer-repin",
+            "operations": [
+                {"op": "set_version", "version": "2", "expected_version": "1"},
+            ],
+        })).unwrap();
+        let scope = json!({"workspace_id": reopened_id, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        let committed = server.call("commit_workspace", scope).unwrap();
+        let second_snapshot = published_slot(&committed);
+        assert_eq!(second_snapshot, first_snapshot);
+        assert_eq!(
+            server.state.snapshots[&second_snapshot].tables["versions"]
+                .keys().next().unwrap(),
+            &consumer_version,
+            "re-pinning preserves the caller VersionHash",
+        );
+        assert_eq!(
+            server.state.snapshots[&second_snapshot].tables["imports"]
+                ["unified_provider:native_package"]["version"],
+            json!(second_hash),
+        );
+    }
+
+    #[test]
+    fn unified_catalog_uses_names_and_rejects_historical_selectors() {
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let (slot, version) = publish_unified_provider(&mut server, "identity_provider", "1", 1);
+        let path = server.package_path(&server.state.snapshots[&slot]).unwrap();
+        assert!(path.join("package.pb").is_file() && !path.join("package.json").exists());
+        let package = server.call("import_package", json!({"path": path})).unwrap();
+        assert_eq!(package["version_hash"], version);
+        assert_eq!(package["imports"], json!({}));
+        let workspace = server.call("open_workspace", json!({"package_name":"identity_provider"})).unwrap();
+        assert!(workspace.get("base_snapshot").is_none());
+        let (same, other) = replace_unified_provider(&mut server, "identity_provider", "2", 2);
+        assert_eq!(same, slot);
+        assert_ne!(version, other);
+        assert_eq!(server.state.snapshots.len(), 1);
+        assert!(server.call("build_package", json!({"package_name":"identity_provider",
+            "target":"linux-x86_64", "expected_version_hash": version})).is_err());
+        assert!(server.call("build_package", json!({"package_name":"identity_provider",
+            "target":"linux-x86_64", "expected_imports":{"invented":"bogus"}})).is_err());
+        for value in [package, workspace] {
+            assert!(value.get("snapshot_id").is_none());
+        }
+        for args in [json!({"snapshot_id":slot}), json!({"snapshot_id":other}),
+                     json!({"package_name":"identity_provider","snapshot_id":slot})] {
+            assert!(server.call("open_workspace", args).is_err());
+        }
+        assert!(server.call("import_package", json!({"path":path, "expected_snapshot_id":slot})).is_err());
+
+        // The historical identities stay unchanged: the shipped builtin
+        // package imports under its pinned historical Snapshot ID.
+        let draft = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let imported = server.import(&draft.join("packages/builtin")).unwrap();
+        assert_eq!(
+            imported["snapshot_id"],
+            json!("d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f"),
+        );
+    }
+
+    #[test]
+    fn unified_package_metadata_requires_a_named_protobuf_object() {
+        let directory = private_state_directory();
+        let mut server = Server::open(directory.path()).unwrap();
+        let (slot, _) = publish_unified_provider(&mut server, "metadata", "1", 1);
+        let program = &server.state.snapshots[&slot];
+        let path = server.package_path(program).unwrap();
+        let file = path.join("package.pb");
+        let fields = json!([program.name, program.selection]);
+        write_object(&file, &fields).unwrap();
+        let error = server.call("import_package", json!({"path":path})).unwrap_err();
+        assert!(error.message.contains("noncanonical Protobuf object"), "{error}");
+        write_package_metadata(&path, &server.state.snapshots[&slot]).unwrap();
+        fs::write(path.join("package.json"), b"{}").unwrap();
+        let error = server.call("import_package", json!({"path":path})).unwrap_err();
+        assert!(error.message.contains("ambiguous package metadata"), "{error}");
+    }
+
+    /// Missing, wrong-pinned, ambiguous and edition-incompatible unified
+    /// dependencies are rejected fail-closed (plan item 040): the resolver
+    /// never substitutes a version for a missing selected one, ambiguity
+    /// reports the conflicting catalog slots in sorted order (022) and the
+    /// ADR-061 edition compatibility is rechecked after selection without
+    /// another search (C-4). Every rejection is an atomic ChangeSet refusal.
+    #[test]
+    fn unified_import_slots_fail_closed_on_missing_ambiguous_and_incompatible_providers() {
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let (provider_id, provider_hash) =
+            publish_unified_provider(&mut server, "unified_provider", "1", 7);
+        let (legacy_id, legacy_hash) =
+            publish_unified_provider(&mut server, "unified_legacy", "1", 9);
+        let wrong_pin = "ab".repeat(32);
+
+        // Missing package: no catalog snapshot carries the library name.
+        let id = stage_unified_consumer_slot(
+            &mut server, "unified_consumer", "unified_absent", Some(&provider_hash));
+        let error = author_unified_consumer(&mut server, &id, 0, "missing-consumer").unwrap_err();
+        assert_eq!(error.code, "MissingDependency", "{error}");
+
+        // Wrong pin: the exact selected version is unavailable and no other
+        // snapshot of the same package may substitute for it.
+        let id = stage_unified_consumer_slot(
+            &mut server, "unified_consumer", "unified_provider", Some(&wrong_pin));
+        let error = author_unified_consumer(&mut server, &id, 0, "wrong-pin-consumer").unwrap_err();
+        assert_eq!(error.code, "MissingDependency", "{error}");
+        assert!(error.message.contains(wrong_pin.as_str()), "{error}");
+
+        // Simulate a corrupt catalog with a duplicate name. Neither
+        // publication can be selected even when the version is identical.
+        let mut replica = server.state.snapshots[&provider_id].clone();
+        replica.tables.get_mut("imports").unwrap()
+            .insert("libcrypto:shared_library_only".to_owned(),
+                json!({"library": "libcrypto", "type": "shared_library_only",
+                    "version": "3.0"}));
+        let replica_id = format!("invalid-duplicate-{provider_id}");
+        assert_ne!(replica_id, provider_id);
+        server.state.snapshots.insert(replica_id.clone(), replica);
+        let id = stage_unified_consumer_slot(
+            &mut server, "unified_consumer", "unified_provider", Some(&provider_hash));
+        let error = author_unified_consumer(&mut server, &id, 0, "ambiguous-consumer").unwrap_err();
+        assert_eq!(error.code, "ValidationFailed", "{error}");
+        assert!(
+            error.message.contains("ambiguous unified package import unified_provider"),
+            "{error}",
+        );
+        let (first, second) = if provider_id < replica_id {
+            (&provider_id, &replica_id)
+        } else {
+            (&replica_id, &provider_id)
+        };
+        let first_at = error.message.find(first.as_str()).expect("first candidate listed");
+        let second_at = error.message.find(second.as_str()).expect("second candidate listed");
+        assert!(first_at < second_at, "candidates are listed in sorted order: {error}");
+
+        // Incompatible edition: the only candidate under the exact pin is
+        // selected first and then rejected on the ADR-061 edition rule; the
+        // resolver never searches for another selection afterwards.
+        server.state.snapshots.get_mut(&legacy_id).unwrap()
+            .manifest.language_version = llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION.into();
+        let id = stage_unified_consumer_slot(
+            &mut server, "unified_consumer", "unified_legacy", Some(&legacy_hash));
+        let error = author_unified_consumer(&mut server, &id, 0, "edition-consumer").unwrap_err();
+        assert_eq!(error.code, "UnsupportedProfile", "{error}");
+        assert!(error.message.contains("dependency language version differs"), "{error}");
+    }
+
+    /// The unpinned branch of the exact resolution policy (022): a single
+    /// authorized snapshot under the package is taken, several candidates are
+    /// ambiguous and zero are missing; no implicit fallback to a newest
+    /// snapshot and no substitution.
+    #[test]
+    fn unified_resolver_takes_the_single_unpinned_candidate() {
+        fn unpinned_slot_program(server: &mut Server, name: &str, slot: &str) -> Program {
+            let workspace = server.call("create_package", json!({
+                "name": name,
+                "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+                "unified": true,
+            })).unwrap();
+            let id = workspace["workspace_id"].as_str().unwrap().to_owned();
+            server.state.workspaces.get_mut(&id).unwrap().program.tables
+                .get_mut("imports").unwrap()
+                .insert(format!("{slot}:native_package"),
+                    json!({"library": slot, "type": "native_package"}));
+            server.state.workspaces.remove(&id).unwrap().program
+        }
+
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let (provider_id, _hash) =
+            publish_unified_provider(&mut server, "unified_provider", "1", 7);
+
+        let program = unpinned_slot_program(&mut server, "unified_consumer", "unified_provider");
+        let resolved = server.resolve_unified_dependencies(&program).unwrap();
+        assert_eq!(resolved.len(), 1);
+        assert!(resolved.contains_key(&provider_id));
+
+        let missing = unpinned_slot_program(&mut server, "unified_other", "unified_absent");
+        let error = match server.resolve_unified_dependencies(&missing) {
+            Err(error) => error,
+            Ok(_) => panic!("a missing unpinned dependency was accepted"),
+        };
+        assert_eq!(error.code, "MissingDependency", "{error}");
+
+        // A second authorized snapshot under the same package makes the
+        // unpinned request ambiguous. It is an equal version with a
+        // different included import pin — a separate snapshot under the same
+        // (package, VersionHash) pair (022, plan item 063).
+        let mut replica = server.state.snapshots[&provider_id].clone();
+        replica.tables.get_mut("imports").unwrap()
+            .insert("libcrypto:shared_library_only".to_owned(),
+                json!({"library": "libcrypto", "type": "shared_library_only",
+                    "version": "3.0"}));
+        let replica_id = format!("invalid-duplicate-{provider_id}");
+        assert_ne!(replica_id, provider_id);
+        server.state.snapshots.insert(replica_id.clone(), replica);
+        let error = match server.resolve_unified_dependencies(&program) {
+            Err(error) => error,
+            Ok(_) => panic!("an ambiguous unpinned dependency was accepted"),
+        };
+        assert_eq!(error.code, "ValidationFailed", "{error}");
+        assert!(
+            error.message.contains("ambiguous unified package import unified_provider")
+                && error.message.contains(provider_id.as_str())
+                && error.message.contains(replica_id.as_str()),
+            "{error}",
+        );
+    }
+
+    /// The unified IMPORTS rows author through the production change-set
+    /// surface (plan item 101): the declared slot pins the published
+    /// provider's exact VersionHash, verify resolves the slot through the
+    /// production resolver against the catalog, and the committed snapshot
+    /// carries the pinned IMPORTS row without any internal-file editing.
+    #[test]
+    fn unified_import_slots_author_through_the_change_set() {
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let (provider_id, provider_hash) =
+            publish_unified_provider(&mut server, "unified_provider", "1", 7);
+
+        let workspace = server.call("create_package", json!({
+            "name": "unified_consumer",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap().to_owned();
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": "unified-import-authoring",
+            "operations": [
+                {"op": "put_import", "library": "unified_provider",
+                 "type": "native_package", "version": provider_hash},
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "main", "signature": "() -> I32",
+                 "canonical_body": "{ return 1i32; }", "provided_contract": {"local": "plain"}},
+                {"op": "put_interface", "signature": "() -> I32", "id": "entry", "name": "unified_consumer.main",
+                 "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "entry"},
+                 "implementation": {"local": "main"}, "expected_implementation": null},
+                {"op": "set_entry_point", "implementation": {"local": "main"},
+                 "expected_implementation": null},
+            ],
+        })).unwrap();
+        let imports = server.state.workspaces[&id].program.tables["imports"].clone();
+        assert_eq!(imports.len(), 1, "{imports:?}");
+        assert_eq!(
+            imports["unified_provider:native_package"],
+            json!({"library": "unified_provider", "type": "native_package",
+                "version": provider_hash}),
+        );
+
+        // The resolver consumes the declared slot at verification: the exact
+        // pin selects the published provider and its rows feed the authorized
+        // graph while staying outside the caller's membership (U-IMP-6).
+        let scope = json!({"workspace_id": id, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        assert_eq!(
+            verified["publication_projection"]["projection"]["imports"],
+            json!([{"library": "unified_provider", "type": "native_package"}]),
+            "{verified}",
+        );
+
+        let committed = server.call("commit_workspace", scope).unwrap();
+        let snapshot = published_slot(&committed);
+        assert_ne!(snapshot, provider_id);
+        assert_eq!(
+            server.state.snapshots[&snapshot].tables["imports"]
+                ["unified_provider:native_package"]["version"],
+            json!(provider_hash),
+        );
+    }
+
+    /// An unpinned native_package slot is workspace state until selection
+    /// (U-IMP-3): the change set admits it, the resolver takes the single
+    /// authorized candidate at verification, and the publication refuses it
+    /// until the exact selected version is pinned through the same
+    /// put_import operation.
+    #[test]
+    fn unified_unpinned_slot_pins_before_publication() {
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let (provider_id, provider_hash) =
+            publish_unified_provider(&mut server, "unified_provider", "1", 7);
+
+        let workspace = server.call("create_package", json!({
+            "name": "unified_consumer",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap().to_owned();
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": "unified-unpinned-slot",
+            "operations": [
+                {"op": "put_import", "library": "unified_provider",
+                 "type": "native_package"},
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "main", "signature": "() -> I32",
+                 "canonical_body": "{ return 1i32; }", "provided_contract": {"local": "plain"}},
+                {"op": "put_interface", "signature": "() -> I32", "id": "entry", "name": "unified_consumer.main",
+                 "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "entry"},
+                 "implementation": {"local": "main"}, "expected_implementation": null},
+                {"op": "set_entry_point", "implementation": {"local": "main"},
+                 "expected_implementation": null},
+            ],
+        })).unwrap();
+        assert_eq!(
+            server.state.workspaces[&id].program.tables["imports"]
+                ["unified_provider:native_package"],
+            json!({"library": "unified_provider", "type": "native_package"}),
+        );
+
+        // The resolver resolves the unpinned slot against the single
+        // authorized candidate at verification.
+        let scope = json!({"workspace_id": id, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        // The unpinned slot over the empty base is a detected added slot:
+        // the classification keys on declared-slot presence, never on the
+        // selected version (regression: this comparison used to panic).
+        assert_eq!(verified["changed_package_pins"], json!({
+            "available": true,
+            "added": ["unified_provider"],
+            "removed": [],
+            "changed": [],
+        }), "{verified}");
+
+        // The publication requires the selected version (U-IMP-3): the
+        // commit fails closed and nothing is published.
+        let error = server.call("commit_workspace", scope.clone()).unwrap_err();
+        assert!(
+            error.message.contains("published native package import has no selected version"),
+            "{error}",
+        );
+        assert!(
+            !server.state.snapshots.values().any(|program| program.name == "unified_consumer"
+                && Server::unified_version_hash(program).is_ok()),
+            "nothing was published",
+        );
+
+        // Pin the exact selected version in place and publish.
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": staged["revision"],
+            "idempotency_key": "unified-pin-selected-version",
+            "operations": [
+                {"op": "put_import", "library": "unified_provider",
+                 "type": "native_package", "version": provider_hash},
+            ],
+        })).unwrap();
+        let scope = json!({"workspace_id": id, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        // The same base now sees the slot pinned: still an added slot.
+        assert_eq!(verified["changed_package_pins"], json!({
+            "available": true,
+            "added": ["unified_provider"],
+            "removed": [],
+            "changed": [],
+        }), "{verified}");
+        let committed = server.call("commit_workspace", scope).unwrap();
+        let snapshot = published_slot(&committed);
+        assert_ne!(snapshot, provider_id);
+    }
+
+    /// A qualified package/interface call authors through the production
+    /// change-set surface (plan item 102): the consumer declares the exact
+    /// slot through put_import, retains the requirement rows (the interface,
+    /// its public contract and the exact signature) without staging a local
+    /// implementation. The suspending caller's qualified spelling lowers
+    /// through the retained catalog into the resolved AST reference. Unknown
+    /// spellings and undeclared slots fail closed at authoring; the stored
+    /// body keeps the resolved reference — never the spelling (U-FN-6) — and
+    /// verify, commit and the save/load round-trip admit it.
+    #[test]
+    fn unified_qualified_package_call_authors_through_the_change_set() {
+        use llmlang_spg::canonical_ast::AstEnvelope;
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let (provider_id, provider_hash) =
+            publish_unified_provider(&mut server, "unified_provider", "1", 7);
+
+        let workspace = server.call("create_package", json!({
+            "name": "unified_consumer",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap().to_owned();
+
+        // The declared slot and the retained requirement rows: the interface
+        // and public contract re-derive the provider's exact identities.
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": "unified-package-call-retained-rows",
+            "operations": [
+                {"op": "put_import", "library": "unified_provider",
+                 "type": "native_package", "version": provider_hash},
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_interface", "signature": "() -> I32", "id": "requirement",
+                 "name": "unified_provider.value", "public_contract": {"local": "plain"}},
+            ],
+        })).unwrap();
+        let program = &server.state.workspaces[&id].program;
+        let contract_hash = staged["identities"]["plain"].as_str().unwrap().to_owned();
+        let requirement = program.tables["interfaces"].values().next().unwrap().clone();
+        assert_eq!(requirement["name"], json!("unified_provider.value"));
+        let provider_interface = server.state.snapshots[&provider_id].tables["interfaces"]
+            .values().next().unwrap().clone();
+        assert_eq!(requirement["interface_hash"], provider_interface["interface_hash"],
+            "the retained interface re-derives the provider's exact identity");
+        assert!(program.tables["functions"].is_empty());
+        assert_eq!(requirement["function_signature_hash"], provider_interface["function_signature_hash"]);
+        let raw = server.call("inspect_spg", json!({"workspace_id":id})).unwrap();
+        let key = requirement["interface_hash"].as_str().unwrap();
+        assert_eq!(raw["tables"]["interfaces"][key]["functionSignatureHash"],
+            requirement["function_signature_hash"]);
+        let inline = server.call("inspect_spg", json!({
+            "workspace_id":id, "mode":"inline", "table":"interfaces", "key":key,
+        })).unwrap();
+        assert_eq!(inline["tables"]["interfaces"][key]["function_signature"]["text"], "() -> I32");
+
+        // Unknown spellings and undeclared slots fail closed at authoring.
+        // Local IDs live inside one change set, so the later operations pin
+        // the retained contract by its exact hash.
+        let revision = staged["revision"].as_u64().unwrap();
+        let error = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": revision,
+            "idempotency_key": "unified-package-call-unknown-spelling",
+            "operations": [
+                {"op": "put_function", "id": "caller",
+                 "signature": "() -> I32 effects(suspends)",
+                 "canonical_body": "{ return unified_provider::missing(); }",
+                 "provided_contract": contract_hash},
+            ],
+        })).unwrap_err();
+        assert!(
+            error.message.contains("missing qualified package interface"),
+            "{error}",
+        );
+        let error = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": revision,
+            "idempotency_key": "unified-package-call-undeclared-slot",
+            "operations": [
+                {"op": "put_function", "id": "caller",
+                 "signature": "() -> I32 effects(suspends)",
+                 "canonical_body": "{ return other_pkg::value(); }",
+                 "provided_contract": contract_hash},
+            ],
+        })).unwrap_err();
+        assert!(
+            error.message.contains("missing qualified package interface")
+                || error.message.contains("does not resolve"),
+            "{error}",
+        );
+
+        // The resolved call: the qualified spelling lowers through the
+        // retained catalog and the stored body is the AST envelope with the
+        // exact package-call reference.
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": revision,
+            "idempotency_key": "unified-package-call-authoring",
+            "operations": [
+                {"op": "put_function", "id": "caller",
+                 "signature": "() -> I32 effects(suspends)",
+                 "canonical_body": "{ return unified_provider::value(); }",
+                 "provided_contract": contract_hash},
+                {"op": "put_interface", "signature": "() -> I32 effects(suspends)", "id": "api", "name": "unified_consumer.caller",
+                 "public_contract": contract_hash},
+                {"op": "bind", "interface": {"local": "api"},
+                 "implementation": {"local": "caller"}, "expected_implementation": null},
+            ],
+        })).unwrap();
+        let caller = staged["identities"]["caller"].as_str().unwrap().to_owned();
+        let row = server.state.workspaces[&id].program.tables["functions"][&caller].clone();
+        let envelope: AstEnvelope = serde_json::from_value(row["canonical_body"].clone()).unwrap();
+        assert!(
+            !row["canonical_body"].as_str().is_some(),
+            "the unified body is the AST envelope, never the source spelling",
+        );
+        let statements = envelope.body.statements;
+        let llmlang_spg::canonical_ast::Statement::Return {
+            value: llmlang_spg::canonical_ast::Expression::PackageCall { reference, .. },
+        } = &statements[0] else {
+            panic!("expected the resolved package call, got {statements:?}");
+        };
+        assert_eq!(reference.package_slot, "unified_provider");
+        assert_eq!(reference.qualified_interface, "unified_provider.value");
+        assert_eq!(reference.required_interface_hash, requirement["interface_hash"]);
+        assert_eq!(reference.function_signature_hash, requirement["function_signature_hash"]);
+
+        // Verify, commit and the save/load round-trip admit the resolved
+        // reference. The suspending caller stays outside the scalar proof
+        // program, but the selected provider must still be proved.
+        let scope = json!({"workspace_id": id, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        let committed = server.call("commit_workspace", scope).unwrap();
+        let path = PathBuf::from(committed["package_path"].as_str().unwrap());
+        let loaded = llmlang_spg::load(&path, VERSIONS, LoadOptions::default()).map_err(validation).unwrap();
+        assert_eq!(
+            loaded.tables["functions"][&caller]["canonical_body"],
+            row["canonical_body"],
+            "the resolved reference survives the save/load round-trip",
+        );
+    }
+
+    /// A unified foreign declaration authors through the production
+    /// change-set surface (plan item 102): the put_function body is the
+    /// canonical foreign declaration (the ADR-073 fields with the C calling
+    /// convention), it resolves its exact `(library, type)` row in the
+    /// candidate's own IMPORTS table, and the stored FUNCTIONS row is the
+    /// canonical foreign envelope under the ADR-074 identity. Verify, commit
+    /// and the save/load round-trip admit it; referencing declarations fail
+    /// closed.
+    #[test]
+    fn unified_foreign_declaration_authors_through_the_change_set() {
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let workspace = server.call("create_package", json!({
+            "name": "unified_foreign",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap().to_owned();
+
+        // The declaration references a native-library row by (library, type);
+        // a missing row or a package slot fails closed (U-FN-10).
+        let error = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": "unified-foreign-undeclared-row",
+            "operations": [
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "work", "signature": "() -> I32",
+                 "canonical_body": {"foreign": {"library": "support",
+                     "type": "shared_library_only", "symbol": "work",
+                     "callingConvention": "C"}},
+                 "provided_contract": {"local": "plain"}},
+            ],
+        })).unwrap_err();
+        assert!(error.message.contains("missing reachable import"), "{error}");
+
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": "unified-foreign-authoring",
+            "operations": [
+                {"op": "put_import", "library": "support",
+                 "type": "shared_library_only"},
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "work", "signature": "() -> I32",
+                 "arch": "x86_64", "os": "linux",
+                 "canonical_body": {"foreign": {"library": "support",
+                     "type": "shared_library_only", "symbol": "work",
+                     "callingConvention": "C"}},
+                 "provided_contract": {"local": "plain"}},
+                {"op": "put_interface", "signature": "() -> I32", "id": "entry", "name": "unified_foreign.work",
+                 "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "entry"},
+                 "implementation": {"local": "work"}, "expected_implementation": null,
+                 "arch": "x86_64", "os": "linux"},
+            ],
+        })).unwrap();
+        let work = staged["identities"]["work"].as_str().unwrap().to_owned();
+        let row = server.state.workspaces[&id].program.tables["functions"][&work].clone();
+        assert_eq!(
+            row["canonical_body"],
+            json!({"encoding_version": 1, "foreign": {
+                "library": "support", "type": "shared_library_only",
+                "symbol": "work", "callingConvention": "C"}}),
+            "{row:?}",
+        );
+        llmlang_spg::semantic_identity::SemanticFunction::from_row(&work, &row)
+            .map_err(validation).unwrap();
+
+        // A package-slot reference and an unsupported convention fail closed.
+        let contract_hash = staged["identities"]["plain"].as_str().unwrap().to_owned();
+        let revision = staged["revision"].as_u64().unwrap();
+        let error = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": revision,
+            "idempotency_key": "unified-foreign-package-slot",
+            "operations": [
+                {"op": "put_function", "id": "wrong", "signature": "() -> I32",
+                 "canonical_body": {"foreign": {"library": "support",
+                     "type": "native_package", "symbol": "work",
+                     "callingConvention": "C"}},
+                 "provided_contract": contract_hash},
+            ],
+        })).unwrap_err();
+        assert!(error.message.contains("requires a native library import"), "{error}");
+
+        // The removal guard: the import row cannot be removed while the
+        // declaration references it.
+        let error = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": revision,
+            "idempotency_key": "unified-foreign-removal-guard",
+            "operations": [
+                {"op": "remove_import", "library": "support",
+                 "type": "shared_library_only"},
+            ],
+        })).unwrap_err();
+        assert!(
+            error.message.contains("the foreign declaration of") && error.message.contains(work.as_str()),
+            "{error}",
+        );
+
+        let scope = json!({"workspace_id": id, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        let committed = server.call("commit_workspace", scope).unwrap();
+        let path = PathBuf::from(committed["package_path"].as_str().unwrap());
+        let loaded = llmlang_spg::load(&path, VERSIONS, LoadOptions::default()).map_err(validation).unwrap();
+        assert_eq!(
+            loaded.tables["functions"][&work]["canonical_body"],
+            row["canonical_body"],
+            "the foreign envelope survives the save/load round-trip",
+        );
+    }
+
+    /// The unified foreign envelope consumes the recorded foreign contract
+    /// rules of its provided contract at admission (U-FN-10, owner decision
+    /// of 2026-12-15): the ownership effect and the explicit call ABI are
+    /// macOS aarch64 surfaces keyed on the exact binding, the shared-only
+    /// slot resolves its macOS linkage as the system SDK whose effect must
+    /// match the registry, and the recorded attributes classify with the
+    /// 051-052 model over the exact signature. The recorded `open` surface —
+    /// the `acquire_descriptor` effect with the `pointerOnly`/`variadicAfter`
+    /// call ABI of the shipped darwin_io rules — authors, verifies and
+    /// commits; every recorded-surface negative refuses fail-closed like the
+    /// historical admission.
+    #[test]
+    fn unified_foreign_declaration_admits_its_recorded_contract_rules() {
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let workspace = server.call("create_package", json!({
+            "name": "unified_rules",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap().to_owned();
+        let rules = json!([
+            {"kind": "foreign_effect", "predicate": "acquire_descriptor"},
+            {"kind": "foreign_abi", "predicate": {"pointer_only": [0], "variadic_after": 2}},
+        ]);
+        let declaration = |library: &str, kind: &str, symbol: &str| json!({
+            "library": library, "type": kind, "symbol": symbol,
+            "callingConvention": "C",
+        });
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": "unified-rules-declaration",
+            "operations": [
+                {"op": "put_import", "library": "System", "type": "shared_library_only"},
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "open_surface", "rules": rules},
+                {"op": "put_function", "id": "open",
+                 "signature": "unsafe (path: ByteSlice, flags: I32, mode: I32) -> I32",
+                 "arch": "aarch64", "os": "macos",
+                 "canonical_body": {"foreign": declaration("System", "shared_library_only", "open")},
+                 "provided_contract": {"local": "open_surface"}},
+                {"op": "put_interface", "signature": "unsafe (path: ByteSlice, flags: I32, mode: I32) -> I32", "id": "api", "name": "unified_rules.open",
+                 "public_contract": {"local": "open_surface"}},
+                {"op": "bind", "interface": {"local": "api"}, "implementation": {"local": "open"},
+                 "expected_implementation": null, "arch": "aarch64", "os": "macos"},
+            ],
+        })).unwrap();
+        let scope = json!({"workspace_id": id, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        let committed = server.call("commit_workspace", scope).unwrap();
+        assert!(committed["package_name"].is_string(), "{committed}");
+
+        // The negative surfaces, each through the production change-set
+        // admission over one ruled declaration.
+        let refused = |server: &mut Server, key: &str, name: &str,
+                       rules: Value, canonical_body: Value, signature: &str,
+                       arch: &str, os: &str, phrase: &str| {
+            let workspace = server.call("create_package", json!({
+                "name": name,
+                "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+                "unified": true,
+            })).unwrap();
+            let id = workspace["workspace_id"].as_str().unwrap().to_owned();
+            let error = server.call("apply_change_set", json!({
+                "workspace_id": id, "expected_revision": 0,
+                "idempotency_key": key,
+                "operations": [
+                    {"op": "put_import", "library": "System", "type": "shared_library_only"},
+                    {"op": "put_contract", "id": "surface", "rules": rules},
+                    {"op": "put_function", "id": "foreign", "signature": signature,
+                     "arch": arch, "os": os,
+                     "canonical_body": canonical_body,
+                     "provided_contract": {"local": "surface"}},
+                ],
+            })).unwrap_err();
+            assert!(error.message.contains(phrase), "{error}");
+        };
+        let envelope = |declaration: Value| json!({"foreign": declaration});
+        // An ownership effect off the macOS aarch64 binding refuses.
+        refused(&mut server, "unified-rules-effect-linux", "unified_rules_effect_linux",
+            json!([{"kind": "foreign_effect", "predicate": "acquire_descriptor"}]),
+            envelope(declaration("System", "shared_library_only", "open")),
+            "unsafe (path: ByteSlice, flags: I32, mode: I32) -> I32",
+            "x86_64", "linux",
+            "C import effects require a macOS aarch64 C provider");
+        // An explicit call ABI off the macOS aarch64 binding refuses.
+        refused(&mut server, "unified-rules-abi-linux", "unified_rules_abi_linux",
+            json!([{"kind": "foreign_abi", "predicate": {"pointer_only": [0], "variadic_after": 2}}]),
+            envelope(declaration("System", "shared_library_only", "open")),
+            "unsafe (path: ByteSlice, flags: I32, mode: I32) -> I32",
+            "x86_64", "linux",
+            "explicit C call ABI is available on macOS aarch64");
+        // A shared-only slot resolves its macOS linkage as the system SDK, so
+        // an effect that does not match the registry of its symbol refuses.
+        refused(&mut server, "unified-rules-registry", "unified_rules_registry",
+            json!([{"kind": "foreign_effect", "predicate": "close_descriptor"}]),
+            envelope(declaration("System", "shared_library_only", "open")),
+            "unsafe (path: ByteSlice, flags: I32, mode: I32) -> I32",
+            "aarch64", "macos",
+            "system C import effect does not match its symbol");
+        // An unrecognized system effect surface refuses.
+        refused(&mut server, "unified-rules-unknown-symbol", "unified_rules_unknown",
+            json!([{"kind": "foreign_effect", "predicate": "read_prefix"}]),
+            envelope(declaration("System", "shared_library_only", "write")),
+            "unsafe (fd: I32, src: \"&[U8]\") -> I64",
+            "aarch64", "macos",
+            "unrecognized system C import effect");
+        // A pointer-only slot that addresses no borrowed scalar slice
+        // parameter refuses through the 051-052 attribute validation.
+        refused(&mut server, "unified-rules-non-slice", "unified_rules_non_slice",
+            json!([{"kind": "foreign_abi", "predicate": {"pointer_only": [0]}}]),
+            envelope(declaration("System", "shared_library_only", "stat")),
+            "unsafe (fd: I32, command: I32) -> I32",
+            "aarch64", "macos",
+            "pointer_only requires borrowed scalar slice parameters");
+        // A foreign rule on the contract of a non-foreign unified row
+        // refuses like the historical profile.
+        refused(&mut server, "unified-rules-non-foreign", "unified_rules_non_foreign",
+            json!([{"kind": "foreign_effect", "predicate": "acquire_descriptor"}]),
+            json!("{ return 1i64; }"),
+            "() -> I64",
+            "aarch64", "macos",
+            "foreign rules require an imported implementation");
+    }
+
+    /// Compile one C static-archive fixture with the host toolchain. The
+    /// archive defines `symbol` as `int symbol(int value)` computing the
+    /// authored body.
+    fn static_archive_fixture(root: &Path, name: &str, symbol: &str, body: &str) -> PathBuf {
+        let source = root.join(format!("{name}.c"));
+        fs::write(&source, format!("int {symbol}(int value) {{ {body} }}\n")).unwrap();
+        let object = root.join(format!("{name}.o"));
+        let compiled = std::process::Command::new("cc")
+            .args(["-std=c17", "-fPIC", "-c"])
+            .arg(&source).arg("-o").arg(&object)
+            .output().unwrap();
+        assert!(compiled.status.success(), "{}", String::from_utf8_lossy(&compiled.stderr));
+        let archive = root.join(format!("lib{name}.a"));
+        let archived = std::process::Command::new("ar")
+            .arg("rcs").arg(&archive).arg(&object)
+            .output().unwrap();
+        assert!(archived.status.success(), "{}", String::from_utf8_lossy(&archived.stderr));
+        archive
+    }
+
+    /// Stage one archive under the server state root's native-library
+    /// directory of one target: the production discovery location of the
+    /// historical archive staging and the unified artifact environment.
+    fn install_staged_archive(state: &Path, target: &str, archive: &Path) {
+        let directory = state.join("native-libraries").join(target);
+        fs::create_dir_all(&directory).unwrap();
+        fs::copy(archive, directory.join(archive.file_name().unwrap())).unwrap();
+    }
+
+    /// Author, verify and commit one unified package whose exported binding
+    /// selects one static-library foreign declaration (the native import
+    /// fixture of plan item 053). The declaration is portable, so its exact
+    /// `(library, type)` slot resolves per build target; the binding selects
+    /// it for the Linux x86-64 target and the C export publishes it. Returns
+    /// the catalog slot.
+    fn commit_unified_foreign_export_fixture(
+        server: &mut Server, name: &str, library: &str, symbol: &str, export_symbol: &str,
+    ) -> String {
+        commit_unified_foreign_export_with_policy(
+            server, name, library, symbol, export_symbol, "static_library_only",
+        )
+    }
+
+    fn commit_unified_foreign_export_with_policy(
+        server: &mut Server, name: &str, library: &str, symbol: &str, export_symbol: &str, policy: &str,
+    ) -> String {
+        let workspace = server.call("create_package", json!({
+            "name": name,
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap().to_owned();
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": format!("{name}-declaration"),
+            "operations": [
+                {"op": "put_import", "library": library, "type": policy},
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "foreign", "signature": "(value: I32) -> I32",
+                 "canonical_body": {"foreign": {"library": library,
+                     "type": policy, "symbol": symbol,
+                     "callingConvention": "C"}},
+                 "provided_contract": {"local": "plain"}},
+                {"op": "put_interface", "signature": "(value: I32) -> I32", "id": "api", "name": format!("{name}.foreign"),
+                 "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "api"}, "implementation": {"local": "foreign"},
+                 "expected_implementation": null, "arch": "x86_64", "os": "linux"},
+                {"op": "put_export", "interface": {"local": "api"},
+                 "declaration": {"abi": "linux-x86_64-sysv", "symbol": export_symbol}},
+            ],
+        })).unwrap();
+        let scope = json!({"workspace_id": id, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        let committed = server.call("commit_workspace", scope).unwrap();
+        published_slot(&committed)
+    }
+
+    /// The native lowering of one unified foreign declaration links a real
+    /// static archive through the production resolver (plan item 053): the
+    /// exact slot resolution (047), the artifact discovery, eligibility
+    /// exclusion and linkage selection (048–049) and the deterministic
+    /// artifact choice with its machine validation (050) run inside the
+    /// build lowering, before the historical C-import emission and staging
+    /// machinery links the selected archive unchanged. A missing artifact
+    /// fails the resolver before any compilation runs; the historical C
+    /// import paths and byte outputs are untouched (the branch is
+    /// unified-profile-only). Calling a foreign declaration from a unified
+    /// source body stays with the caller-side integration work; the build
+    /// reaches the declaration through its binding and C export.
+    #[test]
+    fn unified_foreign_declaration_links_a_static_archive_through_the_production_resolver() {
+        let state = private_state_directory();
+        let fixtures = tempfile::tempdir().unwrap();
+        let archive = static_archive_fixture(fixtures.path(), "llmlang_vertical_math",
+            "llmlang_vertical_double", "return value * 2;");
+        let mut server = Server::open(state.path()).unwrap();
+        let snapshot = commit_unified_foreign_export_fixture(&mut server, "unified_native",
+            "llmlang_vertical_math", "llmlang_vertical_double", "llmlang_c_double");
+
+        // Without the artifact the production resolver refuses the build with
+        // its own diagnostic naming the exact slot and target.
+        let failure = server.call("build_package", json!({
+            "package_name": slot_name(&snapshot), "target": "linux-x86_64", "artifact_kind": "c_shared",
+        })).unwrap_err();
+        assert_eq!(failure.code, "BuildFailed");
+        assert!(failure.message.contains(
+            "no eligible native artifact candidate for llmlang_vertical_math:static_library_only on linux-x86_64-sysv"),
+            "{failure}");
+
+        // The staged archive resolves through the production chain, links
+        // through the historical staging machinery and the artifact computes
+        // the foreign function's result.
+        install_staged_archive(state.path(), "linux-x86_64", &archive);
+        let built = server.call("build_package", json!({
+            "package_name": slot_name(&snapshot), "target": "linux-x86_64", "artifact_kind": "c_shared",
+        })).unwrap();
+        let imports = built["native_imports"].as_object().unwrap();
+        assert_eq!(imports.len(), 1, "{built}");
+        let import = imports.values().next().unwrap();
+        assert_eq!(import["library"], "llmlang_vertical_math", "{built}");
+        assert_eq!(import["symbol"], "llmlang_vertical_double", "{built}");
+        assert_eq!(import["linkage"], "static_archive", "{built}");
+        assert_eq!(import["abi"], "linux-x86_64-sysv", "{built}");
+        let header = PathBuf::from(built["header"].as_str().unwrap());
+        let library = PathBuf::from(built["artifact"].as_str().unwrap());
+        let consumer = fixtures.path().join("consumer.c");
+        fs::write(&consumer, format!(
+            "#include \"{header_name}\"\n#include <assert.h>\n\nint main(void) {{\n    assert(llmlang_c_double(21) == 42);\n    return 0;\n}}\n",
+            header_name = header.file_name().unwrap().to_string_lossy(),
+        )).unwrap();
+        let binary = fixtures.path().join("unified_foreign_consumer");
+        let compiled = std::process::Command::new("cc")
+            .arg("-I").arg(header.parent().unwrap())
+            .arg(&consumer).arg(&library).arg("-o").arg(&binary)
+            .output().unwrap();
+        assert!(compiled.status.success(), "{}", String::from_utf8_lossy(&compiled.stderr));
+        let outcome = std::process::Command::new(&binary).output().unwrap();
+        assert!(outcome.status.success(), "{}", outcome.status);
+    }
+
+    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+    #[test]
+    fn unified_archive_staging_honors_the_selected_identity() {
+        let library = "llmlang_ranked";
+        const OTHER: &str = "LLMLANG_TEST_OTHER_ARCHIVE";
+        const SYMBOL: &str = "LLMLANG_TEST_RANKED_SYMBOL";
+        let Some(other) = std::env::var_os(OTHER) else {
+            // Only the higher ranked archive defines the requested symbol.
+            // Put it second in path order, with LIBRARY_PATH local to a child.
+            let first = tempfile::tempdir().unwrap();
+            let second = tempfile::tempdir().unwrap();
+            let mut candidates = [(&first, "ranked_first"), (&second, "ranked_second")]
+                .map(|(root, symbol)| {
+                    let path = static_archive_fixture(root.path(), library, symbol, "return value;");
+                    (verification_runs::file_digest(&path).unwrap(), path, symbol)
+                });
+            candidates.sort();
+            let [(_, other, _), (_, selected, symbol)] = candidates;
+            let output = std::process::Command::new(std::env::current_exe().unwrap())
+                .args(["--exact", "tests::unified_archive_staging_honors_the_selected_identity"])
+                .env(OTHER, other).env(SYMBOL, symbol)
+                .env("LIBRARY_PATH", selected.parent().unwrap())
+                .output().unwrap();
+            assert!(output.status.success(), "{}{}", String::from_utf8_lossy(&output.stdout),
+                String::from_utf8_lossy(&output.stderr));
+            return;
+        };
+
+        let state = private_state_directory();
+        install_staged_archive(state.path(), "linux-x86_64", Path::new(&other));
+        let symbol = std::env::var(SYMBOL).unwrap();
+        let directory = PathBuf::from(std::env::var_os("LIBRARY_PATH").unwrap());
+        let identity = verification_runs::file_digest(&directory.join(format!("lib{library}.a"))).unwrap();
+        let mut server = Server::open(state.path()).unwrap();
+        let snapshot = commit_unified_foreign_export_fixture(
+            &mut server, "unified_ranked", library, &symbol, "llmlang_c_ranked",
+        );
+        let built = server.call("build_package", json!({
+            "package_name": slot_name(&snapshot), "target": "linux-x86_64", "artifact_kind": "c_shared",
+        })).unwrap();
+        let receipt = &built["native_resolutions"][0];
+        assert_eq!(receipt["identity"], identity);
+        assert!(receipt.get("path").is_none());
+    }
+
+    #[cfg(all(target_os = "linux", target_arch = "x86_64", target_env = "gnu"))]
+    #[test]
+    fn unified_shared_provider_is_bound_to_the_checked_companion_without_archive_fallback() {
+        let state = private_state_directory();
+        let fixtures = tempfile::tempdir().unwrap();
+        let library = "llmlang_dynamic_fixture";
+        let symbol = "llmlang_dynamic_multiply";
+        let archive = static_archive_fixture(fixtures.path(), library, symbol, "return -1;");
+        install_staged_archive(state.path(), "linux-x86_64", &archive);
+        let source = fixtures.path().join("shared.c");
+        let so = state.path().join("native-libraries/linux-x86_64").join(format!("lib{library}.so"));
+        let compile = |definition: &str| {
+            fs::write(&source, definition).unwrap();
+            let status = std::process::Command::new("cc").args(["-shared", "-fPIC"])
+                .arg(&source).arg("-o").arg(&so).status().unwrap();
+            assert!(status.success());
+        };
+        let mut server = Server::open(state.path()).unwrap();
+        let snapshot = commit_unified_foreign_export_with_policy(&mut server,
+            "dynamic_fixture", library, symbol, "llmlang_c_multiply", "shared_library_first");
+        let args = json!({"package_name": slot_name(&snapshot), "target": "linux-x86_64", "artifact_kind": "c_shared"});
+        for bad in ["int other(int x) { return x; }", "int llmlang_dynamic_multiply = 7;"] {
+            compile(bad);
+            let error = server.call("build_package", args.clone()).unwrap_err();
+            assert_eq!(error.code, "BuildFailed");
+            assert!(error.message.contains("does not define function"), "{error}");
+        }
+        compile("extern int missing_native_helper(int);\n\
+            int llmlang_dynamic_multiply(int x) { return missing_native_helper(x); }");
+        let error = server.call("build_package", args.clone()).unwrap_err();
+        assert_eq!(error.code, "BuildFailed");
+        assert!(error.message.contains("cannot link staged shared native artifact"), "{error}");
+        compile("#include <errno.h>\n__attribute__((constructor)) static void init(void) { errno = 99; }\n\
+            int llmlang_dynamic_multiply(int x) { return 7 * x; }");
+        let expected = verification_runs::file_digest(&so).unwrap();
+        let built = server.call("build_package", args).unwrap();
+        let selected = &built["native_resolutions"][0];
+        assert_eq!(selected["linkage"], "shared");
+        assert_eq!(selected["identity"], expected);
+        let provider = &built["native_providers"][0];
+        assert_eq!(provider["soname"], unified_native::shared_filename(&expected));
+        let copy = Path::new(provider["artifact"].as_str().unwrap());
+        assert_eq!(verification_runs::file_digest(copy).unwrap(), expected);
+        fs::remove_file(so).unwrap();
+        // Relocate the consumer and the checked companion together. No source
+        // directory, search path, archive or original provider is required.
+        let relocated = fixtures.path().join("relocated");
+        fs::create_dir(&relocated).unwrap();
+        let library = relocated.join("libclient.so");
+        fs::copy(built["artifact"].as_str().unwrap(), &library).unwrap();
+        fs::copy(copy, relocated.join(copy.file_name().unwrap())).unwrap();
+        let client = relocated.join("client");
+        fs::write(&source, "#include <errno.h>\nextern int llmlang_c_multiply(int);\n\
+            int main(void) { errno = 17; return llmlang_c_multiply(6) != 42 || errno != 17 \
+                || llmlang_c_multiply(3) != 21 || errno != 17; }").unwrap();
+        assert!(std::process::Command::new("cc").arg(&source).arg(&library)
+            .arg("-o").arg(&client).status().unwrap().success());
+        let run = std::process::Command::new(&client).current_dir(fixtures.path()).output().unwrap();
+        assert!(run.status.success(), "{}", String::from_utf8_lossy(&run.stderr));
+    }
+
+    #[test]
+    fn unified_transitive_foreign_import_uses_the_declaring_packages_slot() {
+        let state = private_state_directory();
+        let fixtures = tempfile::tempdir().unwrap();
+        let mut server = Server::open(state.path()).unwrap();
+        let library = "llmlang_private_math";
+        let archive = static_archive_fixture(fixtures.path(), library, "triple", "return 3 * value;");
+        install_staged_archive(state.path(), "linux-x86_64", &archive);
+        let vendor = commit_unified_foreign_export_fixture(&mut server, "vendor", library, "triple", "llmlang_c_triple");
+        let version = Server::unified_version_hash(&server.state.snapshots[&vendor]).unwrap().to_owned();
+        let client = server.call("create_package", json!({
+            "name": "client", "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = &client["workspace_id"];
+        let requirements = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0, "idempotency_key": "requirement",
+            "operations": [
+                {"op":"put_import","library":"vendor","type":"native_package","version":version},
+                {"op":"put_import","library":library,"type":"static_library_only","version":"unavailable"},
+                {"op":"put_contract","id":"plain","rules":[]},
+                {"op":"put_interface","signature":"(value: I32) -> I32","id":"requirement",
+                 "name":"vendor.foreign","public_contract":{"local":"plain"}}
+            ],
+        })).unwrap();
+        let contract = &requirements["identities"]["plain"];
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id":id, "expected_revision":requirements["revision"], "idempotency_key":"caller",
+            "operations":[
+                {"op":"put_function","id":"main","signature":"() -> ExitStatus",
+                 "canonical_body":"{ return vendor::foreign(7i32); }","provided_contract":contract,
+                 "arch":"x86_64","os":"linux"},
+                {"op":"put_interface","signature":"() -> ExitStatus","id":"entry",
+                 "name":"client.main","public_contract":contract},
+                {"op":"bind","interface":{"local":"entry"},"implementation":{"local":"main"},
+                 "expected_implementation":null,"arch":"x86_64","os":"linux"},
+                {"op":"set_entry_point","implementation":{"local":"main"},"expected_implementation":null}
+            ],
+        })).unwrap();
+        let scope = json!({"workspace_id":id,"expected_revision":staged["revision"]});
+        let program = &server.state.workspaces[id.as_str().unwrap()].program;
+        let members = publication::target_members(&server, program, native::LINUX_X86_64, false).unwrap();
+        let package = server.combine_selected(program, &server.selected_providers(&members).unwrap()).unwrap();
+        server.check_graph(program, &package).unwrap();
+        let (implementation, slot) = members.foreign.iter().next().unwrap();
+        assert_eq!(members.foreign.len(), 1);
+        assert_eq!(slot.slot.version, None);
+        let row = &package.tables["functions"][implementation];
+        let resolve = |scope| unified_native::resolve_scoped_declaration(
+            &package, row, native::LINUX_X86_64, Some(state.path()), scope,
+        );
+        assert_eq!(resolve(None).unwrap_err().code, "BuildFailed");
+        let (_, receipt) = resolve(Some(slot)).unwrap();
+        assert_eq!(receipt.owners, BTreeMap::from([("vendor".into(), version)]));
+        assert_eq!(receipt.identity, verification_runs::file_digest(&archive).unwrap());
+        // Resolution does not prove a linked foreign implementation. Keep the
+        // scalar dependency gate closed for this unsupported call boundary.
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], false, "{verified}");
+        assert_eq!(verified["dependency_upgrade"]["failures"][0]["qualified_interface"], "vendor.foreign");
+        assert_eq!(server.call("commit_workspace", scope).unwrap_err().code, "VerificationFailed");
+    }
+
+    /// The build receipt records the exact resolved native artifact and the
+    /// resolution replays reproducibly (plan item 054): the receipt carries
+    /// the artifact identity, provenance, actual linkage, resolved slot and
+    /// the Function ABI Contract beside the historical native_imports field
+    /// and the 065 resolved-dependency receipt, and a repeated build of the
+    /// same snapshot records the identical fields, so the saved context fully
+    /// reproduces the native dependency resolution.
+    #[test]
+    fn unified_build_receipt_records_the_resolved_native_artifact_reproducibly() {
+        let state = private_state_directory();
+        let fixtures = tempfile::tempdir().unwrap();
+        let archive = static_archive_fixture(fixtures.path(), "llmlang_receipt_math",
+            "llmlang_receipt_triple", "return value * 3;");
+        let mut server = Server::open(state.path()).unwrap();
+        let snapshot = commit_unified_foreign_export_fixture(&mut server, "unified_receipt",
+            "llmlang_receipt_math", "llmlang_receipt_triple", "llmlang_c_triple");
+        install_staged_archive(state.path(), "linux-x86_64", &archive);
+        let args = json!({"package_name": slot_name(&snapshot), "target": "linux-x86_64",
+            "artifact_kind": "c_shared"});
+        let first = server.call("build_package", args.clone()).unwrap();
+        let mut replay = args.clone();
+        replay["expected_native_resolutions"] = first["native_resolutions"].clone();
+        let second = server.call("build_package", replay.clone()).unwrap();
+
+        // The resolved artifact fields: the exact slot, the actual linkage,
+        // the content-hash artifact identity, its provenance and the computed
+        // Function ABI Contract of the emitted call.
+        let resolutions = first["native_resolutions"].as_array().unwrap();
+        assert_eq!(resolutions.len(), 1, "{first}");
+        let resolution = &resolutions[0];
+        assert_eq!(resolution["library"], "llmlang_receipt_math", "{first}");
+        assert_eq!(resolution["owners"], json!({"unified_receipt": Server::unified_version_hash(&server.state.snapshots[&snapshot]).unwrap()}));
+        let declaration = server.state.snapshots[&snapshot].tables["functions"].values().next().unwrap();
+        assert_eq!(resolution["impl_hash"], declaration["impl_hash"]);
+        assert_eq!(resolution["assumed_contract_hash"], declaration["provided_contract_hash"]);
+        assert_eq!(resolution["type"], "static_library_only", "{first}");
+        assert_eq!(resolution["symbol"], "llmlang_receipt_triple", "{first}");
+        assert_eq!(resolution["abi"], "linux-x86_64-sysv", "{first}");
+        assert_eq!(resolution["linkage"], "static", "{first}");
+        assert_eq!(resolution["provenance"], "staged", "{first}");
+        let identity = resolution["identity"].as_str().unwrap();
+        assert_eq!(identity.len(), 64, "{first}");
+        assert!(
+            identity.bytes().all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte)),
+            "{first}",
+        );
+        assert_eq!(resolution["contract"]["target_abi"], "linux-x86_64-sysv", "{first}");
+        assert_eq!(resolution["contract"]["calling_convention"], "C", "{first}");
+        assert_eq!(resolution["contract"]["data_model"], "LP64", "{first}");
+        assert_eq!(resolution["contract"]["parameters"][0]["class"], "integer", "{first}");
+        assert_eq!(
+            resolution["contract"]["parameters"][0]["placement"]["registers"],
+            json!(["rdi"]), "{first}",
+        );
+        assert_eq!(resolution["contract"]["result"]["placement"]["registers"], json!(["rax"]), "{first}");
+
+        // The resolution replays: the repeated build records the identical
+        // resolved artifacts, linkage and dependency fields.
+        assert_eq!(first["verification_context"]["foreign_assumptions"], "ASSUMED");
+        assert_eq!(first["verification_context"]["native_resolutions_digest"],
+            hash(&first["native_resolutions"]).unwrap());
+        for field in ["native_imports", "native_resolutions", "verification_context", "resolved_dependencies"] {
+            assert_eq!(first[field], second[field], "{field} of {first} vs {second}");
+        }
+        for field in ["identity", "impl_hash", "assumed_contract_hash", "owners", "symbol", "contract",
+            "linkage", "provenance", "version"] {
+            let mut changed = replay.clone();
+            changed["expected_native_resolutions"][0][field] = json!("changed");
+            let error = server.call("build_package", changed).unwrap_err();
+            assert_eq!(error.code, "MissingDependency", "{field}: {error}");
+        }
+        let published = Path::new(first["artifact"].as_str().unwrap());
+        let before = verification_runs::file_digest(published).unwrap();
+        let replacement = static_archive_fixture(fixtures.path(), "llmlang_receipt_math",
+            "llmlang_receipt_triple", "return value * 4;");
+        install_staged_archive(state.path(), "linux-x86_64", &replacement);
+        assert_eq!(server.call("build_package", replay).unwrap_err().code, "MissingDependency");
+        assert_eq!(verification_runs::file_digest(published).unwrap(), before);
+        let rebuilt = server.call("build_package", args).unwrap();
+        assert_ne!(rebuilt["native_resolutions"][0]["identity"], identity);
+        assert_ne!(rebuilt["verification_context"], first["verification_context"]);
+        let directory = |result: &Value| server.proof_directory(Some(&result["verification_context"])).unwrap();
+        assert_ne!(directory(&first), directory(&rebuilt));
+        assert_eq!(directory(&first), directory(&second));
+        assert_eq!(server.proof_directory(None).unwrap(), state.path().join("proof-cache"));
+    }
+
+    #[test]
+    fn active_darwin_build_rejects_version_one_native_receipts_before_linking() {
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let workspace = server.call("create_package", json!({
+            "name": "darwin_receipt", "unified": true,
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+        })).unwrap();
+        let signature = "unsafe (fd: I32, command: I32, minimum: I32) -> I32";
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": workspace["workspace_id"], "expected_revision": 0,
+            "idempotency_key": "darwin-variadic-receipt",
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_import", "library": "darwin_receipt_probe", "type": "static_library_only"},
+                {"op": "put_contract", "id": "variadic", "rules": [
+                    {"kind": "foreign_abi", "predicate": {"variadic_after": 2}}
+                ]},
+                {"op": "put_function", "id": "foreign", "signature": signature,
+                 "canonical_body": {"foreign": {"library": "darwin_receipt_probe",
+                     "type": "static_library_only", "symbol": "fcntl", "callingConvention": "C"}},
+                 "provided_contract": {"local": "variadic"}, "arch": "aarch64", "os": "macos"},
+                {"op": "put_interface", "id": "api", "name": "darwin_receipt.foreign",
+                 "signature": signature, "public_contract": {"local": "variadic"}},
+                {"op": "bind", "interface": {"local": "api"}, "implementation": {"local": "foreign"},
+                 "arch": "aarch64", "os": "macos", "expected_implementation": null},
+            ],
+        })).unwrap();
+        let committed = server.call("commit_workspace", json!({
+            "workspace_id": workspace["workspace_id"], "expected_revision": staged["revision"],
+        })).unwrap();
+
+        // Discovery reads the archive header and hashes the contents. This
+        // empty archive isolates that pre-link path without claiming an SDK
+        // provider, a linkable fcntl implementation or a Darwin execution.
+        let directory = state.path().join("native-libraries/macos-aarch64");
+        fs::create_dir_all(&directory).unwrap();
+        fs::write(directory.join("libdarwin_receipt_probe.a"), b"!<arch>\n").unwrap();
+        let snapshot = published_slot(&committed);
+        let program = &server.state.snapshots[&snapshot];
+        let target = native::MACOS_AARCH64;
+        let members = publication::target_members(&server, program, target, false).unwrap();
+        let dependencies = server.selected_providers(&members).unwrap();
+        let dependency_receipt = members.receipt();
+        let bindings = members.selected_bindings();
+        let mut package = server.combine_selected(program, &dependencies).unwrap();
+        let (output, _) = server.native_output_selected(
+            program, &mut package, target, false, RuntimeProfile::Auto, None,
+            Some((&dependencies, members)), None, None,
+        ).unwrap();
+        let receipt = unified_native::receipt(&output).unwrap();
+        assert_eq!(receipt.as_array().unwrap().len(), 1);
+        assert_eq!(receipt[0]["contract"]["formula_version"], 2);
+        assert_eq!(receipt[0]["contract"]["parameters"][2]["placement"],
+            json!({"stack_slot": {"byte_offset": 0, "byte_size": 8}}));
+
+        // Version 1 recorded x2. Write the old receipt as historical data,
+        // then read it back through the existing JSON request reader.
+        let args = json!({"package_name": "darwin_receipt", "target": "macos-aarch64"});
+        let build: Build = serde_json::from_value(args.clone()).unwrap();
+        let active = build.build_inputs(program, &dependency_receipt, bindings, &receipt, &output.source, None).unwrap();
+        let mut historical = active.clone();
+        historical["native_resolutions"][0]["contract"]["formula_version"] = json!(1);
+        historical["native_resolutions"][0]["contract"]["parameters"][2]["placement"] = json!({"registers": ["x2"]});
+        let path = state.path().join("historical-build-inputs.json");
+        let bytes = serde_json::to_vec(&historical).unwrap();
+        fs::write(&path, &bytes).unwrap();
+        let saved: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+
+        let mut native_replay = args.clone();
+        native_replay["expected_native_resolutions"] = saved["native_resolutions"].clone();
+        let error = server.call("build_package", native_replay).unwrap_err();
+        assert_eq!(error.code, "MissingDependency");
+        assert!(error.message.contains("recorded native resolution does not match"), "{error}");
+
+        let mut full_replay = args;
+        full_replay["expected_build_inputs"] = saved;
+        let error = server.call("build_package", full_replay).unwrap_err();
+        assert_eq!(error.code, "MissingDependency");
+        assert!(error.message.contains("recorded build inputs differ"), "{error}");
+        assert_eq!(fs::read(path).unwrap(), bytes);
+    }
+
+    /// The two-target vertical (plan item 055): one unified package carries
+    /// two target bindings of two foreign declarations with different
+    /// external dependencies — a staged static archive for Linux x86-64 and
+    /// a system SDK provider for macOS aarch64 — and every build resolves
+    /// only its own target's declarations through the production resolver
+    /// (`build_package`), never through the isolated selection functions.
+    /// The Linux build links and runs its own archive without any macOS
+    /// backend; the macOS build fails closed with the resolver's
+    /// missing-candidate diagnostic for its own required dependency (the
+    /// macOS SDK backend is absent on this Linux host), and an artifact
+    /// installed for one target never satisfies the other target's slot.
+    /// Boundary, recorded honestly: the full two-target rustc compilation
+    /// needs both compiler toolchains, so on this Linux host the vertical is
+    /// verified to the resolution and linkage level, which is where the
+    /// criterion is decided; a full macOS build requires a macOS host
+    /// outside this scope.
+    #[test]
+    fn unified_two_target_vertical_resolves_only_its_own_target_dependencies() {
+        let state = private_state_directory();
+        let fixtures = tempfile::tempdir().unwrap();
+        let archive = static_archive_fixture(fixtures.path(), "llmlang_two_target_math",
+            "llmlang_two_target_double", "return value * 2;");
+        let mut server = Server::open(state.path()).unwrap();
+        let workspace = server.call("create_package", json!({
+            "name": "unified_two_target",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap().to_owned();
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": "two-target-declarations",
+            "operations": [
+                {"op": "put_import", "library": "llmlang_two_target_math",
+                 "type": "static_library_only"},
+                {"op": "put_import", "library": "System", "type": "shared_library_only"},
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "main", "signature": "() -> ExitStatus",
+                 "canonical_body": "{ return 1i32; }", "provided_contract": {"local": "plain"}},
+                {"op": "put_function", "id": "foreign_math", "signature": "(value: I32) -> I32",
+                 "canonical_body": {"foreign": {"library": "llmlang_two_target_math",
+                     "type": "static_library_only", "symbol": "llmlang_two_target_double",
+                     "callingConvention": "C"}},
+                 "provided_contract": {"local": "plain"}},
+                {"op": "put_function", "id": "foreign_system", "signature": "(value: I32) -> I32",
+                 "canonical_body": {"foreign": {"library": "System",
+                     "type": "shared_library_only", "symbol": "llmlang_two_target_abs",
+                     "callingConvention": "C"}},
+                 "provided_contract": {"local": "plain"}},
+                {"op": "put_interface", "signature": "() -> ExitStatus", "id": "entry", "name": "unified_two_target.main",
+                 "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "entry"},
+                 "implementation": {"local": "main"}, "expected_implementation": null},
+                {"op": "put_interface", "signature": "(value: I32) -> I32", "id": "linux_api",
+                 "name": "unified_two_target.linux_math", "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "linux_api"},
+                 "implementation": {"local": "foreign_math"}, "expected_implementation": null,
+                 "arch": "x86_64", "os": "linux"},
+                {"op": "put_interface", "signature": "(value: I32) -> I32", "id": "macos_api",
+                 "name": "unified_two_target.macos_system", "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "macos_api"},
+                 "implementation": {"local": "foreign_system"}, "expected_implementation": null,
+                 "arch": "aarch64", "os": "macos"},
+                {"op": "set_entry_point", "implementation": {"local": "main"},
+                 "expected_implementation": null},
+            ],
+        })).unwrap();
+        let scope = json!({"workspace_id": id, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        let committed = server.call("commit_workspace", scope).unwrap();
+        let snapshot = published_slot(&committed);
+
+        // The Linux build resolves and links its own static archive and never
+        // probes the macOS backend: the missing macOS implementation of the
+        // macOS-only binding is not a Linux dependency, so the executable
+        // builds and runs.
+        install_staged_archive(state.path(), "linux-x86_64", &archive);
+        let built = server.call("build_package", json!({
+            "package_name": slot_name(&snapshot), "target": "linux-x86_64",
+        })).unwrap();
+        assert_eq!(built["target"], "linux-x86_64", "{built}");
+        let imports = built["native_imports"].as_object().unwrap();
+        assert_eq!(imports.len(), 1, "{built}");
+        assert_eq!(imports.values().next().unwrap()["library"], "llmlang_two_target_math", "{built}");
+        let outcome = std::process::Command::new(built["artifact"].as_str().unwrap()).output().unwrap();
+        assert_eq!(outcome.status.code(), Some(1), "{}", outcome.status);
+
+        // The macOS build requires its own System SDK dependency: even with
+        // the Linux archive installed, the production resolver refuses the
+        // macOS target with its own missing-candidate diagnostic naming the
+        // exact slot and the macOS ABI.
+        let failure = server.call("build_package", json!({
+            "package_name": slot_name(&snapshot), "target": "macos-aarch64",
+        })).unwrap_err();
+        assert_eq!(failure.code, "BuildFailed");
+        assert!(failure.message.contains(
+            "no eligible native artifact candidate for System:shared_library_only on macos-aarch64-c"),
+            "{failure}");
+
+        // Target isolation: the same archive installed only for the macOS
+        // target never satisfies the Linux slot — the Linux build fails with
+        // its own missing-candidate diagnostic while a macOS artifact of the
+        // same library exists.
+        fs::remove_file(
+            state.path().join("native-libraries/linux-x86_64/libllmlang_two_target_math.a"),
+        ).unwrap();
+        install_staged_archive(state.path(), "aarch64-macos", &archive);
+        let failure = server.call("build_package", json!({
+            "package_name": slot_name(&snapshot), "target": "linux-x86_64",
+        })).unwrap_err();
+        assert_eq!(failure.code, "BuildFailed");
+        assert!(failure.message.contains(
+            "no eligible native artifact candidate for llmlang_two_target_math:static_library_only on linux-x86_64-sysv"),
+            "{failure}");
+    }
+
+    /// Change the selected import pin while preserving the version
+    /// projection when the same slot was already declared.
+    pub(super) fn republish_with_changed_pin(
+        server: &mut Server, snapshot: &str, slot: &str, new_pin: &str, key: &str,
+    ) -> Value {
+        let reopened = server.call("open_workspace", json!({"package_name": slot_name(&snapshot)})).unwrap();
+        let workspace_id = reopened["workspace_id"].as_str().unwrap().to_owned();
+        let revision = reopened["revision"].as_u64().unwrap();
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": workspace_id, "expected_revision": revision,
+            "idempotency_key": key,
+            "operations": [
+                {"op": "put_import", "library": slot, "type": "native_package", "version": new_pin},
+            ],
+        })).unwrap();
+        let scope = json!({"workspace_id": workspace_id, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        server.call("commit_workspace", scope).unwrap()
+    }
+
+    #[test]
+    fn unified_publication_replaces_one_live_directory_and_discards_retired_snapshots() {
+        for store in [StateStore::File, StateStore::Sqlite] {
+            let state = private_state_directory();
+            let mut server = Server::open_with_store(state.path(), store).unwrap();
+            let (old_helper, old_pin) = publish_unified_provider(&mut server, "helper", "1", 7);
+            let old_body = server.state.snapshots[&old_helper].tables["functions"]
+                .values().next().unwrap()["body_hash"].as_str().unwrap().to_owned();
+            let workspace = stage_unified_consumer_slot(
+                &mut server, "provider", "helper", Some(&old_pin));
+            let staged = author_unified_consumer(&mut server, &workspace, 0, "provider").unwrap();
+            let published = server.call("commit_workspace", json!({
+                "workspace_id": workspace, "expected_revision": staged["revision"],
+            })).unwrap();
+            let first_id = &*published_slot(&published);
+            let path = server.package_path(&server.state.snapshots[first_id]).unwrap();
+            let draft = server.call("open_workspace", json!({"package_name": slot_name(&first_id)})).unwrap();
+            let draft_scope = json!({"workspace_id": draft["workspace_id"], "expected_revision": 0});
+            server.call("verify_workspace", draft_scope.clone()).unwrap();
+
+            let (helper, new_pin) = replace_unified_provider(&mut server, "helper", "2", 8);
+            assert!(server.body_index.candidates(&old_body).next().is_none());
+            let replacement = republish_with_changed_pin(
+                &mut server, first_id, "helper", &new_pin, "provider-repin",
+            );
+            let second_id = &*published_slot(&replacement);
+            assert_eq!(second_id, first_id);
+            assert_ne!(published["imports"], replacement["imports"]);
+            assert_eq!(replacement["version_hash"], published["version_hash"]);
+            assert_eq!(replacement["package_path"], published["package_path"]);
+            assert_eq!(server.call("commit_workspace", draft_scope).unwrap_err().code, "Conflict");
+            assert!(server.state.workspaces.contains_key(draft["workspace_id"].as_str().unwrap()));
+            assert!(!server.state.workspaces.contains_key(&workspace));
+            assert_eq!(server.state.snapshots.len(), 2);
+            assert!(server.state.snapshots.contains_key(&helper));
+            assert!(server.state.snapshots.contains_key(second_id));
+            assert_eq!(server.state.snapshots[first_id].publication_inputs().unwrap()["imports"], replacement["imports"]);
+            assert!(server.resolution_receipts.lock().unwrap().is_empty());
+            drop(server);
+
+            let mut server = Server::open_with_store(state.path(), store).unwrap();
+            assert_eq!(Server::load_snapshot(&path).unwrap().1, second_id);
+            assert_eq!(fs::read_dir(path.parent().unwrap()).unwrap().count(), 1);
+            assert!(!state.path().join("pending-package").exists());
+            assert!(!server.storage.has_pending().unwrap());
+            assert!(server.body_index.candidates(&old_body).next().is_none());
+            assert_eq!(server.state.snapshots[first_id].publication_inputs().unwrap()["imports"], replacement["imports"]);
+            let imported = server.call("import_package", json!({"path": path})).unwrap();
+            assert_eq!(imported["imports"], replacement["imports"]);
+            assert_eq!(server.state.snapshots.len(), 2);
+        }
+    }
+
+    #[test]
+    fn unified_reuse_preserves_the_published_alias_across_restart() {
+        let directory = private_state_directory();
+        let mut server = Server::open_with_store(directory.path(), StateStore::File).unwrap();
+        let (current, _) = publish_unified_provider(&mut server, "same", "1", 7);
+        let source_dir = private_state_directory();
+        let mut source = Server::open(source_dir.path()).unwrap();
+        let (same, _) = publish_unified_provider(&mut source, "same", "2", 7);
+        assert_eq!(current, same);
+        let path = source.package_path(&source.state.snapshots[&same]).unwrap();
+        let response = server.call("import_package", json!({"path": path})).unwrap();
+        assert_eq!(response["version"], "1");
+        drop(server);
+        let server = Server::open_with_store(directory.path(), StateStore::File).unwrap();
+        assert_eq!(server.state.snapshots[&same].selection.binding_version.as_deref(), Some("1"));
+    }
+
+    #[test]
+    fn unified_import_rejects_implicit_and_stale_replacements() {
+        let directory = private_state_directory();
+        let mut server = Server::open(directory.path()).unwrap();
+        let (current, _) = publish_unified_provider(&mut server, "replace", "1", 7);
+        let source_dir = private_state_directory();
+        let mut source = Server::open(source_dir.path()).unwrap();
+        let (new, _) = publish_unified_provider(&mut source, "replace", "2", 8);
+        let path = source.package_path(&source.state.snapshots[&new]).unwrap();
+        let live = server.package_path(&server.state.snapshots[&current]).unwrap();
+        let before = server.state.snapshots[&current].publication_inputs().unwrap();
+        let after = source.state.snapshots[&new].publication_inputs().unwrap();
+        for args in [json!({"path": path}), json!({"path": path, "expected_current": after})] {
+            assert_eq!(server.call("import_package", args).unwrap_err().code, "Conflict");
+            assert_eq!(Server::load_snapshot(&live).unwrap().1, current);
+            assert_eq!(server.state.snapshots[&current].publication_inputs().unwrap(), before);
+            assert!(!server.root.join("pending-package").exists());
+        }
+        let args = json!({"path": path, "expected_current": before});
+        server.call("import_package", args.clone()).unwrap();
+        assert_eq!(server.call("import_package", args).unwrap_err().code, "Conflict");
+        assert_eq!(Server::load_snapshot(&live).unwrap().1, new);
+        assert_eq!(server.state.snapshots[&current].publication_inputs().unwrap(), after);
+    }
+
+    #[test]
+    fn unified_replacement_invalidates_verified_and_replayed_transitive_inputs() {
+        let directory = private_state_directory();
+        let mut server = Server::open(directory.path()).unwrap();
+        let (_, first_pin) = publish_unified_provider(&mut server, "leaf", "1", 7);
+        let mut consumer = |name: &str, slot: &str, pin: &str| {
+            let workspace = stage_unified_consumer_slot(&mut server, name, slot, Some(pin));
+            let staged = author_unified_consumer(&mut server, &workspace, 0, name).unwrap();
+            server.call("commit_workspace", json!({
+                "workspace_id": workspace, "expected_revision": staged["revision"],
+            })).unwrap()
+        };
+        let middle = consumer("middle", "leaf", &first_pin);
+        let caller = consumer("caller", "middle", middle["version_hash"].as_str().unwrap());
+        let root = &*published_slot(&caller);
+        let workspace = server.call("open_workspace", json!({"package_name": slot_name(&root)})).unwrap();
+        let scope = json!({"workspace_id": workspace["workspace_id"], "expected_revision": 0});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], true);
+        server.resolve_unified_dependencies(&server.state.snapshots[root]).unwrap();
+        let previous = server.resolution_receipts.lock().unwrap()[root].clone();
+        assert_eq!(previous.len(), 2);
+
+        let (_, second_pin) = replace_unified_provider(&mut server, "leaf", "2", 8);
+        let replacement = republish_with_changed_pin(
+            &mut server, published_slot(&middle).as_str(), "leaf", &second_pin, "repin",
+        );
+        assert_eq!(middle["version_hash"], replacement["version_hash"]);
+        let error = server.call("commit_workspace", scope.clone()).unwrap_err();
+        assert_eq!(error.code, "Conflict");
+        assert!(error.message.contains("verified dependency selections changed"));
+        let refreshed = server.call("verify_workspace", scope).unwrap();
+        assert_eq!(refreshed["dependency_upgrade"]["providers"]["middle"]["imports"],
+            replacement["imports"]);
+        server.resolution_receipts.lock().unwrap().insert(root.to_owned(), previous);
+        let error = server.resolve_unified_dependencies(&server.state.snapshots[root]).err().unwrap();
+        assert_eq!(error.code, "MissingDependency");
+    }
+
+    #[test]
+    fn unified_recovery_handles_both_sides_of_the_directory_exchange() {
+        let source_dir = private_state_directory();
+        let mut source = Server::open(source_dir.path()).unwrap();
+        let (new, _) = publish_unified_provider(&mut source, "recovery", "2", 8);
+        let candidate = &source.state.snapshots[&new];
+        for store in [StateStore::File, StateStore::Sqlite] {
+            for exchanged in [false, true] {
+                let directory = private_state_directory();
+                let mut server = Server::open_with_store(directory.path(), store).unwrap();
+                let (old, _) = publish_unified_provider(&mut server, "recovery", "1", 7);
+                let live = server.package_path(candidate).unwrap();
+                let staged = server.root.join("pending-package");
+                llmlang_spg::save(&staged, &candidate.package(), SaveOptions::default()).unwrap();
+                write_package_metadata(&staged, candidate).unwrap();
+                let old_program = server.state.snapshots[&old].clone();
+                let mut next = server.state.clone();
+                next.activate(&new, candidate.clone());
+                server.storage.save_pending(PendingCommit {
+                    state: next, catalog_key: new.clone(),
+                }).unwrap();
+                if exchanged {
+                    live_publication::exchange(&staged, &live).unwrap();
+                }
+                drop(server);
+
+                let server = Server::open_with_store(directory.path(), store).unwrap();
+                let expected = if exchanged { &new } else { &old };
+                let expected_program = if exchanged { candidate } else { &old_program };
+                assert!(server.state.snapshots[expected].same_stored_program(expected_program));
+                assert!(Server::load_snapshot(&live).unwrap().0.same_stored_program(expected_program));
+                assert_eq!(&Server::load_snapshot(&live).unwrap().1, expected);
+                assert_eq!(server.state.snapshots.keys().collect::<Vec<_>>(), vec![expected]);
+                assert_snapshot_indexed(&server, expected);
+                assert!(!server.storage.has_pending().unwrap());
+                assert!(!staged.exists());
+            }
+        }
+    }
+
+    #[test]
+    fn unified_exchange_recovery_distinguishes_exact_pins_at_one_version() {
+        let publish = |server: &mut Server, value| {
+            let (_, pin) = publish_unified_provider(server, "leaf", "1", value);
+            let (slot, _) = publish_unified_provider(server, "middle", "1", 1);
+            republish_with_changed_pin(server, &slot, "leaf", &pin, "initial")
+        };
+        let source_dir = private_state_directory();
+        let mut source = Server::open(source_dir.path()).unwrap();
+        let replacement = publish(&mut source, 8);
+        for store in [StateStore::File, StateStore::Sqlite] {
+            for (step, switched) in [("publication-journal", false), ("publication-switched", true)] {
+                let directory = private_state_directory();
+                let mut server = Server::open_with_store(directory.path(), store).unwrap();
+                let original = publish(&mut server, 7);
+                assert_eq!(original["version_hash"], replacement["version_hash"]);
+                assert_ne!(original["imports"], replacement["imports"]);
+                replace_unified_provider(&mut server, "leaf", "1", 8);
+                drop(server);
+                transaction_tests::interrupt(directory.path(), step, json!({
+                    "sqlite": store == StateStore::Sqlite, "tool": "import_package",
+                    "args": {"path": replacement["package_path"], "expected_current": {
+                        "version_hash": original["version_hash"], "imports": original["imports"],
+                    }},
+                }));
+                let server = Server::open_with_store(directory.path(), store).unwrap();
+                let expected = if switched { &replacement } else { &original };
+                let (_, active) = server.active_unified("middle").unwrap().unwrap();
+                assert_eq!(active.publication_inputs().unwrap()["imports"], expected["imports"]);
+                let (disk, _) = Server::load_snapshot(&server.package_path(active).unwrap()).unwrap();
+                assert!(disk.same_stored_program(active));
+                assert!(!server.storage.has_pending().unwrap());
+                assert!(!directory.path().join("pending-package").exists());
+            }
+        }
+    }
+
+    #[test]
+    fn unified_state_write_failure_restores_the_live_package() {
+        let directory = private_state_directory();
+        let mut server = Server::open_with_store(directory.path(), StateStore::File).unwrap();
+        let (current, _) = publish_unified_provider(&mut server, "rollback", "1", 7);
+        let source_dir = private_state_directory();
+        let mut source = Server::open(source_dir.path()).unwrap();
+        let (new, _) = publish_unified_provider(&mut source, "rollback", "2", 8);
+        let path = source.package_path(&source.state.snapshots[&new]).unwrap();
+        let live = server.package_path(&server.state.snapshots[&current]).unwrap();
+        // Force only the state persist to fail after the directory exchange.
+        let before = server.state.snapshots[&current].publication_inputs().unwrap();
+        let state = server.root.join("state.pb");
+        let saved = server.root.join("saved.pb");
+        fs::rename(&state, &saved).unwrap();
+        fs::create_dir(&state).unwrap();
+        let err = server.call("import_package", json!({
+            "path": path, "expected_current": before,
+        })).unwrap_err();
+        assert_eq!(err.code, "IoError");
+        fs::remove_dir(&state).unwrap();
+        fs::rename(&saved, &state).unwrap();
+        assert_eq!(Server::load_snapshot(&live).unwrap().1, current);
+        assert!(server.state.snapshots.contains_key(&current));
+        assert_eq!(Server::load_snapshot(&live).unwrap().0.publication_inputs().unwrap(), before);
+        assert!(!server.storage.has_pending().unwrap());
+        assert!(!server.root.join("pending-package").exists());
+        drop(server);
+        let server = Server::open_with_store(directory.path(), StateStore::File).unwrap();
+        assert_snapshot_indexed(&server, &current);
+    }
+
+    /// Plan item 066: the VersionHash collision check at publication. A
+    /// catalog snapshot that claims the same `(package, VersionHash)` with
+    /// a different canonical selected manifest is an integrity failure
+    /// (022): republishing the identical candidate surfaces the integrity
+    /// error instead of reusing the published snapshot, and the failed
+    /// commit writes nothing. A changed import pin under the same
+    /// VersionHash is not a collision — the pin is an excluded field
+    /// (U-IMP-6) — and stays a separate snapshot (plan item 064).
+    #[test]
+    fn unified_publication_fails_closed_on_a_version_hash_collision() {
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let (first_id, _) = publish_unified_provider(&mut server, "collision_provider", "1", 5);
+        let version_hash = server.state.snapshots[&first_id].tables["versions"]
+            .keys().next().unwrap().clone();
+
+        // Open the workspace on the untampered snapshot before the surgery,
+        // so the candidate itself stays the exact published content.
+        let reopened = server.call("open_workspace", json!({"package_name": slot_name(&first_id)})).unwrap();
+        let scope = json!({
+            "workspace_id": reopened["workspace_id"], "expected_revision": reopened["revision"],
+        });
+
+        // Catalog surgery: a second authorized snapshot joins the catalog
+        // claiming the same VersionHash with a different canonical selected
+        // manifest. The staged candidate keeps the identical manifest, so
+        // only the collision check can tell the two apart.
+        let mut replica = server.state.snapshots[&first_id].clone();
+        replica.tables.get_mut("versions").unwrap()
+            .get_mut(&version_hash).unwrap()
+            .get_mut("selected_manifest").unwrap()
+            ["constants"] = json!(["ab".repeat(32)]);
+        let replica_id = format!("collision-replica-{first_id}");
+        server.state.snapshots.insert(replica_id.clone(), replica);
+        let before: BTreeSet<_> = server.state.snapshots.keys().cloned().collect();
+
+        let error = match server.call("commit_workspace", scope) {
+            Err(error) => error,
+            Ok(_) => panic!("a VersionHash collision was published or reused silently"),
+        };
+        assert_eq!(error.code, "ValidationFailed", "{error}");
+        assert!(error.message.contains("VersionHash integrity failure"), "{error}");
+        assert!(
+            error.message.contains(&replica_id) && error.message.contains(&version_hash),
+            "{error}",
+        );
+
+        // The failed publication wrote nothing: the catalog keeps exactly
+        // the snapshots it held before and the published package is
+        // unchanged in its live directory.
+        let after: BTreeSet<_> = server.state.snapshots.keys().cloned().collect();
+        assert_eq!(after, before, "{after:?}");
+        let live = server.package_path(&server.state.snapshots[&first_id]).unwrap();
+        assert!(Server::load_snapshot(&live).unwrap().0.same_stored_program(&server.state.snapshots[&first_id]));
+    }
+
+    /// Concurrent identical writes are idempotent. Competing drafts
+    /// with different contents cannot silently replace the winner.
+    #[test]
+    fn concurrent_unified_publications_are_atomic() {
+        fn prepare_workspace(
+            server: &mut Server, name: &str, label: Option<&str>, result: i64, key: &str,
+        ) -> Value {
+            let opened = server.call("create_package", json!({
+                "name": name,
+                "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+                "unified": true,
+            })).unwrap();
+            let id = opened["workspace_id"].as_str().unwrap().to_owned();
+            let mut operations = Vec::new();
+            if let Some(label) = label {
+                operations.push(json!({"op": "set_version", "version": label, "expected_version": null}));
+            }
+            operations.extend([
+                json!({"op": "put_contract", "id": "plain", "rules": []}),
+                json!({"op": "put_function", "id": "value", "signature": "() -> I32",
+                 "canonical_body": format!("{{ return {result}i32; }}"),
+                 "provided_contract": {"local": "plain"}}),
+                json!({"op": "put_interface", "signature": "() -> I32", "id": "entry", "name": format!("{name}.value"),
+                 "public_contract": {"local": "plain"}}),
+                json!({"op": "bind", "interface": {"local": "entry"}, "implementation": {"local": "value"},
+                 "expected_implementation": null}),
+                json!({"op": "set_entry_point", "implementation": {"local": "value"},
+                 "expected_implementation": null}),
+            ]);
+            let staged = server.call("apply_change_set", json!({
+                "workspace_id": id, "expected_revision": 0,
+                "idempotency_key": key, "operations": operations,
+            })).unwrap();
+            json!({"workspace_id": id, "expected_revision": staged["revision"]})
+        }
+
+        fn commit_all(
+            server: &std::sync::Arc<std::sync::Mutex<Server>>, scopes: Vec<Value>,
+        ) -> Vec<Result<Value>> {
+            std::thread::scope(|threads| {
+                let jobs: Vec<_> = scopes.into_iter().map(|scope| {
+                    let server = std::sync::Arc::clone(server);
+                    threads.spawn(move || server.lock().unwrap().call("commit_workspace", scope))
+                }).collect();
+                jobs.into_iter().map(|job| job.join().unwrap()).collect()
+            })
+        }
+
+        let state = private_state_directory();
+        let server = std::sync::Arc::new(std::sync::Mutex::new(
+            Server::open(state.path()).unwrap(),
+        ));
+        let mut scopes = Vec::new();
+        for index in 0..4 {
+            let mut server = server.lock().unwrap();
+            scopes.push(prepare_workspace(
+                &mut server, "atomic_same", Some("1"), 42, &format!("atomic-same-{index}"),
+            ));
+        }
+        for index in 0..4 {
+            let mut server = server.lock().unwrap();
+            scopes.push(prepare_workspace(
+                &mut server, "atomic_different", Some("1"), index as i64 + 1,
+                &format!("atomic-different-{index}"),
+            ));
+        }
+        let (identical, different) = scopes.split_at(4);
+
+        // Identical selections: every concurrent commit succeeds with the
+        // same version and the catalog keeps exactly one publication.
+        let ids: BTreeSet<String> = commit_all(&server, identical.to_vec()).into_iter()
+            .map(|result| {
+                let committed = result.unwrap();
+                assert_eq!(committed["version"], json!("1"), "{committed}");
+                published_slot(&committed)
+            })
+            .collect();
+        assert_eq!(ids.len(), 1, "{ids:?}");
+        {
+            let catalog = server.lock().unwrap();
+            let retained: Vec<&String> = catalog.state.snapshots.iter()
+                .filter(|(_, program)| {
+                    program.name == "atomic_same" && !program.tables["versions"].is_empty()
+                })
+                .map(|(id, _)| id)
+                .collect();
+            assert_eq!(retained, vec![ids.iter().next().unwrap()], "{retained:?}");
+        }
+
+        let writes = commit_all(&server, different.to_vec());
+        assert_eq!(writes.iter().filter(|result| result.is_ok()).count(), 1);
+        assert_eq!(writes.iter().filter_map(|result| result.as_ref().err())
+            .filter(|error| error.code == "Conflict").count(), 3);
+        let winner = writes.into_iter().find_map(Result::ok).unwrap();
+        let catalog = server.lock().unwrap();
+        let (id, program) = catalog.active_unified("atomic_different").unwrap().unwrap();
+        assert_eq!(winner["version_hash"], Server::unified_version_hash(program).unwrap());
+        assert_eq!(Server::load_snapshot(&catalog.package_path(program).unwrap()).unwrap().1, *id);
+    }
+
+    /// Plan item 068: the production publication pipeline computes the
+    /// identifiers of a unified package automatically. A unified candidate
+    /// authors and publishes without any set_version operation or manual
+    /// binding version: the commit response carries the content-addressed
+    /// package name and VersionHash stamped into the published VERSIONS
+    /// row, the optional label stays unset, the published package
+    /// re-imports with the same identity and the identical republish
+    /// reuses the snapshot. The historical API is unchanged: a historical
+    /// candidate still cannot select exports without a manual binding
+    /// version.
+    #[test]
+    fn unified_publication_computes_identifiers_without_a_manual_binding_version() {
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let workspace = server.call("create_package", json!({
+            "name": "auto_identified",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap().to_owned();
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": "auto-identified-authoring",
+            "operations": [
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "value", "signature": "() -> I32",
+                 "canonical_body": "{ return 9i32; }",
+                 "provided_contract": {"local": "plain"}},
+                {"op": "put_interface", "signature": "() -> I32", "id": "entry", "name": "auto_identified.value",
+                 "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "entry"}, "implementation": {"local": "value"},
+                 "expected_implementation": null},
+                {"op": "set_entry_point", "implementation": {"local": "value"},
+                 "expected_implementation": null},
+            ],
+        })).unwrap();
+        let scope = json!({"workspace_id": id, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        let committed = server.call("commit_workspace", scope).unwrap();
+
+        // The response carries both content-addressed identifiers beside
+        // the unset optional label.
+        let snapshot = published_slot(&committed);
+        let version_hash = committed["version_hash"].as_str().unwrap().to_owned();
+        assert_eq!(committed["version"], json!(null), "{committed}");
+        assert_eq!(
+            &server.state.snapshots[&snapshot].tables["versions"][&version_hash]
+                ["selected_manifest"].to_string(),
+            &server.state.snapshots[&snapshot].tables["versions"].values().next().unwrap()
+                ["selected_manifest"].to_string(),
+            "the response VersionHash addresses the stamped selected manifest",
+        );
+        assert_eq!(
+            server.state.snapshots[&snapshot].selection.binding_version,
+            None,
+            "no label was supplied and none is synthesized",
+        );
+
+        // The published package re-imports with the same identity and the
+        // same unset label, and the identical republish reuses the
+        // snapshot without any manual binding version.
+        let path = committed["package_path"].as_str().unwrap();
+        let fresh_state = private_state_directory();
+        let mut fresh = Server::open(fresh_state.path()).unwrap();
+        let imported = fresh.call("import_package", json!({"path": path})).unwrap();
+        assert_eq!(published_slot(&imported), snapshot);
+        assert_eq!(imported["version"], json!(null));
+        let reopened = server.call("open_workspace", json!({"package_name": slot_name(&snapshot)})).unwrap();
+        let recommitted = server.call("commit_workspace", json!({
+            "workspace_id": reopened["workspace_id"], "expected_revision": reopened["revision"],
+        })).unwrap();
+        assert_eq!(published_slot(&recommitted), snapshot);
+        assert_eq!(recommitted["version_hash"], json!(version_hash));
+
+        // The historical API is unchanged: a historical candidate still
+        // cannot select exports without a manual binding version.
+        let historical = server.call("create_package", json!({
+            "name": "auto_identified_historical",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+        })).unwrap();
+        let error = match server.call("apply_change_set", json!({
+            "workspace_id": historical["workspace_id"], "expected_revision": 0,
+            "idempotency_key": "auto-identified-historical-authoring",
+            "operations": [
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "value", "signature": "() -> I32",
+                 "canonical_body": "{ return 1i32; }",
+                 "provided_contract": {"local": "plain"}},
+                {"op": "put_interface", "id": "entry", "name": "auto_identified_historical.value",
+                 "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "entry"}, "implementation": {"local": "value"},
+                 "expected_implementation": null},
+            ],
+        })) {
+            Err(error) => error,
+            Ok(_) => panic!("a historical candidate authored exports without a binding version"),
+        };
+        assert_eq!(error.code, "InvalidArguments", "{error}");
+        assert!(
+            error.message.contains("set a binding version before"),
+            "{error}",
+        );
+    }
+
+    fn commit_calling_consumer(server: &mut Server, name: &str, slot: &str, version: &str) -> String {
+        let workspace = server.call("create_package", json!({
+            "name": name, "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = &workspace["workspace_id"];
+        let requirements = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0, "idempotency_key": "requirement",
+            "operations": [
+                {"op": "put_import", "library": slot, "type": "native_package", "version": version},
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_interface", "signature": "() -> I32", "id": "requirement",
+                 "name": format!("{slot}.value"), "public_contract": {"local": "plain"}},
+            ],
+        })).unwrap();
+        let contract = &requirements["identities"]["plain"];
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": requirements["revision"],
+            "idempotency_key": "caller",
+            "operations": [
+                {"op": "put_function", "id": "main", "signature": "() -> ExitStatus",
+                 "canonical_body": format!("{{ return {slot}::value(); }}"), "provided_contract": contract},
+                {"op": "put_interface", "signature": "() -> ExitStatus", "id": "entry",
+                 "name": format!("{name}.main"), "public_contract": contract},
+                {"op": "bind", "interface": {"local": "entry"}, "implementation": {"local": "main"},
+                 "expected_implementation": null},
+                {"op": "set_entry_point", "implementation": {"local": "main"},
+                 "expected_implementation": null},
+            ],
+        })).unwrap();
+        let scope = json!({"workspace_id": id, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        let committed = server.call("commit_workspace", scope).unwrap();
+        published_slot(&committed)
+    }
+
+    #[test]
+    fn unified_linux_build_ignores_an_unavailable_macos_only_dependency() {
+        let directory = private_state_directory();
+        let mut server = Server::open(directory.path()).unwrap();
+        let (_, version) = publish_unified_provider(&mut server, "maclib", "1", 7);
+        let id = stage_unified_consumer_slot(&mut server, "portable", "maclib", Some(&version));
+        let requirements = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0, "idempotency_key": "requirement",
+            "operations": [
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_interface", "signature": "() -> I32", "id": "requirement",
+                 "name": "maclib.value", "public_contract": {"local": "plain"}},
+            ],
+        })).unwrap();
+        let contract = &requirements["identities"]["plain"];
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": requirements["revision"],
+            "idempotency_key": "target-roots",
+            "operations": [
+                {"op": "put_function", "id": "main", "signature": "() -> ExitStatus",
+                 "canonical_body": "{ return 4i32; }", "provided_contract": contract},
+                {"op": "put_interface", "signature": "() -> ExitStatus", "id": "entry",
+                 "name": "portable.main", "public_contract": contract},
+                {"op": "bind", "interface": {"local": "entry"}, "implementation": {"local": "main"},
+                 "expected_implementation": null},
+                {"op": "set_entry_point", "implementation": {"local": "main"},
+                 "expected_implementation": null},
+                {"op": "put_function", "id": "apple", "signature": "() -> I32",
+                 "canonical_body": "{ return maclib::value(); }", "provided_contract": contract},
+                {"op": "put_interface", "signature": "() -> I32", "id": "apple_api",
+                 "name": "portable.apple", "public_contract": contract},
+                {"op": "bind", "interface": {"local": "apple_api"}, "implementation": {"local": "apple"},
+                 "arch": "aarch64", "os": "macos", "expected_implementation": null},
+            ],
+        })).unwrap();
+        let published = server.call("commit_workspace", json!({
+            "workspace_id": id, "expected_revision": staged["revision"],
+        })).unwrap();
+        replace_unified_provider(&mut server, "maclib", "2", 8);
+        let linux = server.call("build_package", json!({
+            "package_name": published["package_name"], "target": "linux-x86_64",
+        })).unwrap();
+        assert_eq!(linux["resolved_dependencies"], json!([]));
+        let mac = server.call("build_package", json!({
+            "package_name": published["package_name"], "target": "macos-aarch64",
+        })).unwrap_err();
+        assert_eq!(mac.code, "MissingDependency", "{mac}");
+        assert!(mac.message.contains("maclib") && mac.message.contains(&version));
+    }
+
+    #[test]
+    fn unified_build_replays_only_the_exact_active_dependency_receipt() {
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let (_, initial_pin) = publish_unified_provider(&mut server, "helper", "1", 42);
+        let (base, _) = publish_unified_provider(&mut server, "receipt_provider", "1", 7);
+        let first = republish_with_changed_pin(&mut server, &base, "helper", &initial_pin, "add");
+        let provider_id = &published_slot(&first);
+        let consumer_id = commit_calling_consumer(
+            &mut server, "receipt_consumer", "receipt_provider", first["version_hash"].as_str().unwrap(),
+        );
+
+        // The first build records every reached slot and its selected inputs (022).
+        let built = server.call("build_package", json!({
+            "package_name": slot_name(&consumer_id), "target": "linux-x86_64",
+        })).unwrap();
+        assert_eq!(built["resolved_dependencies"], json!([
+            {"importer": "receipt_consumer", "library": "receipt_provider",
+             "version_hash": first["version_hash"], "imports": first["imports"]},
+        ]), "{built}");
+
+        let replay = json!({
+            "package_name": slot_name(&consumer_id), "target": "linux-x86_64",
+            "expected_dependencies": built["resolved_dependencies"],
+        });
+        let exact = json!({
+            "package_name": "receipt_consumer", "target": "linux-x86_64",
+            "expected_build_inputs": built["build_inputs"],
+        });
+        let rebuilt = server.call("build_package", exact.clone()).unwrap();
+        assert_eq!(built["build_inputs"], rebuilt["build_inputs"]);
+        assert_eq!(built["resolved_dependencies"], rebuilt["resolved_dependencies"]);
+        for field in ["rustc", "generated_source_sha256", "language_version",
+            "language_component_registry_digest", "target", "runtime_profile"]
+        {
+            let mut forged = exact.clone();
+            forged["expected_build_inputs"][field] = json!("changed");
+            assert_eq!(server.call("build_package", forged).unwrap_err().code, "MissingDependency");
+        }
+        for key in ["version_hash", "imports", "library", "importer"] {
+            let mut forged = replay.clone();
+            forged["expected_dependencies"][0][key] = json!("ab".repeat(32));
+            assert_eq!(server.call("build_package", forged).unwrap_err().code, "MissingDependency");
+        }
+        // Change only a provider pin outside its VersionHash. The caller
+        // still selects the same VersionHash but its old receipt is stale.
+        let (_, second_pin) = replace_unified_provider(&mut server, "helper", "2", 43);
+        let second = republish_with_changed_pin(&mut server, provider_id, "helper", &second_pin, "edit");
+        assert_eq!(first["version_hash"], second["version_hash"]);
+        assert_ne!(first["imports"], second["imports"]);
+        assert_eq!(server.call("build_package", replay).unwrap_err().code, "MissingDependency");
+        assert_eq!(server.call("build_package", exact).unwrap_err().code, "MissingDependency");
+        let fresh = server.call("build_package", json!({
+            "package_name": slot_name(&consumer_id), "target": "linux-x86_64",
+        })).unwrap();
+        assert_eq!(fresh["resolved_dependencies"], json!([
+            {"importer": "receipt_consumer", "library": "receipt_provider",
+             "version_hash": second["version_hash"], "imports": second["imports"]},
+        ]));
+    }
+
+    /// Plan item 070 (ADR-073): the workspace comparison detects every
+    /// added, removed and changed `native_package` IMPORTS pin
+    /// automatically. The verify response reports the detected slots beside
+    /// the publication projection as diagnostic-only report data: a fresh
+    /// consumer detects its declared slot as added over the empty base, the
+    /// unchanged workspace reports nothing, a re-pinned candidate detects
+    /// the changed slot and a candidate without the base's slot detects the
+    /// removal. The historical label path carries no pin diagnostic.
+    #[test]
+    fn unified_verify_detects_added_removed_and_changed_package_pins() {
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let (first_id, first_hash) =
+            publish_unified_provider(&mut server, "pins_provider", "1", 7);
+        // A fresh consumer over the empty base detects its declared slot as
+        // added.
+        let id = stage_unified_consumer_slot(
+            &mut server, "pins_consumer", "pins_provider", Some(&first_hash));
+        let staged = author_unified_consumer(&mut server, &id, 0, "pins-consumer").unwrap();
+        let scope = json!({"workspace_id": id, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        assert_eq!(verified["changed_package_pins"], json!({
+            "available": true,
+            "added": ["pins_provider"],
+            "removed": [],
+            "changed": [],
+        }), "{verified}");
+
+        // The committed candidate against itself: no pin changes.
+        let committed = server.call("commit_workspace", scope).unwrap();
+        let snapshot = published_slot(&committed);
+        let reopened = server.call("open_workspace", json!({"package_name": slot_name(&snapshot)})).unwrap();
+        let verified = server.call("verify_workspace", json!({
+            "workspace_id": reopened["workspace_id"],
+            "expected_revision": reopened["revision"],
+        })).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        assert_eq!(verified["changed_package_pins"], json!({
+            "available": true,
+            "added": [],
+            "removed": [],
+            "changed": [],
+        }), "{verified}");
+
+        let (second_id, second_hash) =
+            replace_unified_provider(&mut server, "pins_provider", "2", 8);
+        assert_eq!(first_id, second_id);
+        assert_ne!(first_hash, second_hash);
+
+        // Re-pin the slot to the second published version: the changed pin
+        // is detected.
+        let reopened = server.call("open_workspace", json!({"package_name": slot_name(&snapshot)})).unwrap();
+        let repinned = reopened["workspace_id"].as_str().unwrap().to_owned();
+        server.state.workspaces.get_mut(&repinned).unwrap().program.tables
+            .get_mut("imports").unwrap()
+            .insert("pins_provider:native_package".to_owned(),
+                json!({"library": "pins_provider", "type": "native_package",
+                    "version": second_hash}));
+        let verified = server.call("verify_workspace", json!({
+            "workspace_id": repinned, "expected_revision": reopened["revision"],
+        })).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        assert_eq!(verified["changed_package_pins"], json!({
+            "available": true,
+            "added": [],
+            "removed": [],
+            "changed": ["pins_provider"],
+        }), "{verified}");
+
+        // Drop the declared slot: the removal is detected. Dropping a slot
+        // changes the publication closure, so the authoring re-stamp
+        // (set_version) refreshes the stamped tables over the candidate
+        // before the verify.
+        let reopened = server.call("open_workspace", json!({"package_name": slot_name(&snapshot)})).unwrap();
+        let dropped = reopened["workspace_id"].as_str().unwrap().to_owned();
+        server.state.workspaces.get_mut(&dropped).unwrap().program.tables
+            .get_mut("imports").unwrap()
+            .remove("pins_provider:native_package");
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": dropped, "expected_revision": reopened["revision"],
+            "idempotency_key": "pins-consumer-drop",
+            "operations": [
+                {"op": "set_version", "version": "2", "expected_version": "1"},
+            ],
+        })).unwrap();
+        let verified = server.call("verify_workspace", json!({
+            "workspace_id": dropped, "expected_revision": staged["revision"],
+        })).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        assert_eq!(verified["changed_package_pins"], json!({
+            "available": true,
+            "added": [],
+            "removed": ["pins_provider"],
+            "changed": [],
+        }), "{verified}");
+
+        // The historical label path is unchanged: a historical candidate
+        // carries no pin diagnostic.
+        let workspace = server.call("create_package", json!({
+            "name": "pins_historical",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap().to_owned();
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": "pins-historical-authoring",
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "main", "signature": "() -> I32",
+                 "canonical_body": "{ return 1i32; }", "provided_contract": {"local": "plain"}},
+                {"op": "put_interface", "id": "entry", "name": "pins_historical.main",
+                 "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "entry"}, "implementation": {"local": "main"},
+                 "expected_implementation": null},
+            ],
+        })).unwrap();
+        let verified = server.call("verify_workspace", json!({
+            "workspace_id": id, "expected_revision": staged["revision"],
+        })).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        assert!(verified.get("changed_package_pins").is_none(), "{verified}");
+    }
+
+    #[test]
+    fn unified_changed_pin_resolves_the_new_provider() {
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let (_provider1_id, first_hash) =
+            publish_unified_provider(&mut server, "pins_provider", "1", 7);
+        let consumer_id = commit_calling_consumer(
+            &mut server, "pins_consumer", "pins_provider", &first_hash,
+        );
+
+        // The build resolves fresh and records the receipt for the committed
+        // consumer (022).
+        let built = server.call("build_package", json!({
+            "package_name": slot_name(&consumer_id), "target": "linux-x86_64",
+        })).unwrap();
+        assert_eq!(built["resolved_dependencies"], json!([
+            {"importer": "pins_consumer", "library": "pins_provider",
+             "version_hash": first_hash, "imports": {}},
+        ]), "{built}");
+        #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+        assert_eq!(std::process::Command::new(built["artifact"].as_str().unwrap())
+            .status().unwrap().code(), Some(7));
+
+        let (_provider2_id, second_hash) =
+            replace_unified_provider(&mut server, "pins_provider", "2", 8);
+
+        // Re-pinning the slot makes the candidate a new resolved context:
+        // the resolution is fresh (the recorded provider does not carry the
+        // new pin), the verify diagnostic names the changed pin and the
+        // commit response carries it.
+        let reopened = server.call("open_workspace", json!({"package_name": slot_name(&consumer_id)})).unwrap();
+        let repinned = reopened["workspace_id"].as_str().unwrap().to_owned();
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": repinned, "expected_revision": reopened["revision"],
+            "idempotency_key": "repin",
+            "operations": [
+                {"op": "put_import", "library": "pins_provider", "type": "native_package",
+                 "version": second_hash},
+            ],
+        })).unwrap();
+        let scope = json!({
+            "workspace_id": repinned, "expected_revision": staged["revision"],
+        });
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        assert_eq!(
+            verified["changed_package_pins"]["changed"],
+            json!(["pins_provider"]),
+            "{verified}",
+        );
+        let committed = server.call("commit_workspace", scope).unwrap();
+        assert_eq!(
+            committed["changed_package_pins"]["changed"],
+            json!(["pins_provider"]),
+            "{committed}",
+        );
+        let republished = published_slot(&committed);
+
+        // The re-pinned publication resolves fresh: its receipt selects the
+        // newly pinned provider snapshot.
+        let built = server.call("build_package", json!({
+            "package_name": slot_name(&republished), "target": "linux-x86_64",
+        })).unwrap();
+        assert_eq!(built["resolved_dependencies"], json!([
+            {"importer": "pins_consumer", "library": "pins_provider",
+             "version_hash": second_hash, "imports": {}},
+        ]), "{built}");
+        #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+        assert_eq!(std::process::Command::new(built["artifact"].as_str().unwrap())
+            .status().unwrap().code(), Some(8));
+    }
+
+    /// Publish a minimal historical-profile provider: one function bound to
+    /// its entry interface and entry point under the given binding-version
+    /// label. Returns the commit response.
+    fn publish_historical_provider(server: &mut Server, name: &str, label: &str, result: i64) -> Value {
+        let workspace = server.call("create_package", json!({
+            "name": name,
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap().to_owned();
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": format!("{name}-{label}-authoring"),
+            "operations": [
+                {"op": "set_version", "version": label, "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "value", "signature": "() -> I32",
+                 "canonical_body": format!("{{ return {result}i32; }}"),
+                 "provided_contract": {"local": "plain"}},
+                {"op": "put_interface", "id": "entry", "name": format!("{name}.value"),
+                 "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "entry"}, "implementation": {"local": "value"},
+                 "expected_implementation": null},
+                {"op": "set_entry_point", "implementation": {"local": "value"},
+                 "expected_implementation": null},
+            ],
+        })).unwrap();
+        let scope = json!({"workspace_id": id, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        server.call("commit_workspace", scope).unwrap()
+    }
+
+    /// Plan item 064 keeps the historical publication byte-for-byte: a
+    /// historical package still publishes one snapshot per binding-version
+    /// label (the label conflict), an identical historical republish still
+    /// conflicts on the occupied destination, and the historical package
+    /// directory stays `packages/<name>/<label>`.
+    #[test]
+    fn historical_publication_keeps_the_single_label_snapshot_rule() {
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let first = publish_historical_provider(&mut server, "legacy_provider", "1", 7);
+        let first_id = first["snapshot_id"].as_str().unwrap().to_owned();
+
+        // A changed candidate under the same label keeps the historical
+        // binding-version conflict.
+        let reopened = server.call("open_workspace", json!({"snapshot_id": first_id})).unwrap();
+        let reopened_id = reopened["workspace_id"].as_str().unwrap().to_owned();
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": reopened_id, "expected_revision": reopened["revision"],
+            "idempotency_key": "legacy-provider-change",
+            "operations": [
+                {"op": "put_constant", "id": "extra", "name": "legacy_provider.EXTRA",
+                 "type": "I32", "value": "8"},
+            ],
+        })).unwrap();
+        let scope = json!({"workspace_id": reopened_id, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        let error = server.call("commit_workspace", scope).unwrap_err();
+        assert!(
+            error.message.contains("binding version already identifies another snapshot"),
+            "{error}",
+        );
+
+        // An identical historical republish still conflicts on the occupied
+        // destination instead of silently reusing or rewriting it.
+        let reopened = server.call("open_workspace", json!({"snapshot_id": first_id})).unwrap();
+        let error = server.call("commit_workspace", json!({
+            "workspace_id": reopened["workspace_id"],
+            "expected_revision": reopened["revision"],
+        })).unwrap_err();
+        assert_eq!(error.message, "package destination already exists", "{error}");
+
+        // The historical destination stays the label-keyed directory and the
+        // catalog keeps exactly one snapshot under the label.
+        let destination = server.package_path(&server.state.snapshots[&first_id]).unwrap();
+        assert!(destination.ends_with("legacy_provider/1"), "{destination:?}");
+        assert!(destination.is_dir());
+        let labeled = server.state.snapshots.values()
+            .filter(|program| program.name == "legacy_provider"
+                && program.selection.binding_version.as_deref() == Some("1"))
+            .count();
+        assert_eq!(labeled, 1);
+    }
+
+    /// Rewrite one unified workspace function into a body whose single
+    /// statement returns one exact package-call reference. The construction
+    /// mirrors the production authoring path (`put_unified_function`) with
+    /// the retained requirement catalog supplied explicitly so tests can
+    /// control the exact pin independently of qualified source resolution.
+    /// The identity uses the same `SemanticFunction` formulas. Returns the new
+    /// implementation identity.
+    fn reproject_unified_package_call(
+        program: &mut Program, impl_hash: &str,
+        reference: llmlang_spg::canonical_ast::PackageCall,
+    ) -> String {
+        use llmlang_spg::canonical_ast::{
+            project_scalar_ir_with_references, AstEnvelope, ScalarCallSignature, ScalarType,
+        };
+        let ir = json!([["return", {
+            "package_call": serde_json::to_value(&reference).unwrap(),
+            "arguments": [],
+        }]]);
+        let catalog = BTreeMap::from([(reference.clone(), ScalarCallSignature {
+            parameters: Vec::new(), result: ScalarType::I32,
+        })]);
+        let body = project_scalar_ir_with_references(
+            &[], ScalarType::I32, &ir, &BTreeMap::new(), &catalog, &BTreeMap::new(),
+        ).unwrap();
+        let ast = serde_json::to_value(AstEnvelope { encoding_version: 1, body }).unwrap();
+        let mut package = program.package();
+        let row = package.tables["functions"][impl_hash].clone();
+        let signature = row["function_signature_hash"].as_str().unwrap().to_owned();
+        let provided = row["provided_contract_hash"].as_str().unwrap().to_owned();
+        let function = llmlang_spg::semantic_identity::SemanticFunction::new(
+            &signature, ast, &provided, "", "").unwrap();
+        let identity = function.impl_hash.clone();
+        let functions = package.tables.get_mut("functions").unwrap();
+        functions.remove(impl_hash).expect("reprojected function row");
+        functions.insert(identity.clone(), function.to_row().unwrap());
+        program.tables = package.tables;
+        identity
+    }
+
+    /// Re-stamp a mutated unified program: the publication stamp recomputes
+    /// the VersionHash over the current selection and restamps the BINDINGS
+    /// rows with the moved implementation identities.
+    fn restamp_unified(program: &mut Program, moved: &BTreeMap<String, String>) {
+        let entry = program.selection.entry_point.clone()
+            .map(|hash| moved.get(&hash).cloned().unwrap_or(hash));
+        let bindings: Vec<(String, String, String, String)> = program.tables["bindings"]
+            .values().map(|row| (
+                row["interface_hash"].as_str().unwrap().to_owned(),
+                row["arch"].as_str().unwrap().to_owned(),
+                row["os"].as_str().unwrap().to_owned(),
+                moved.get(row["impl_hash"].as_str().unwrap()).cloned()
+                    .unwrap_or_else(|| row["impl_hash"].as_str().unwrap().to_owned()),
+            )).collect();
+        let mut package = program.package();
+        changes::stamp_unified_selection(&program.name, &mut package, entry.as_deref(), bindings).unwrap();
+        program.tables = package.tables;
+        program.selection.entry_point = entry;
+    }
+
+    #[test]
+    fn unified_transitive_resolution_reports_both_conflicting_paths_and_shares_matches() {
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let (first_id, first_hash) =
+            publish_unified_provider(&mut server, "unified_shared", "1", 1);
+        let (second_id, second_hash) =
+            replace_unified_provider(&mut server, "unified_shared", "2", 2);
+        assert_eq!(first_id, second_id);
+        assert_ne!(first_hash, second_hash);
+
+        // The middle provider declares its own slot on the shared package,
+        // pinned to the second version in its own context.
+        let middle = stage_unified_consumer_slot(
+            &mut server, "unified_middle", "unified_shared", Some(&second_hash));
+        let staged = author_unified_consumer(&mut server, &middle, 0, "unified-middle").unwrap();
+        let scope = json!({"workspace_id": middle, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        let committed = server.call("commit_workspace", scope).unwrap();
+        let middle_id = published_slot(&committed);
+        let middle_hash = server.state.snapshots[&middle_id].tables["versions"]
+            .keys().next().unwrap().clone();
+
+        // The consumer declares the SAME library name pinned to the FIRST
+        // version plus a slot on the middle provider.
+        let consumer = stage_unified_consumer_slot(
+            &mut server, "unified_consumer", "unified_shared", Some(&first_hash));
+        server.state.workspaces.get_mut(&consumer).unwrap().program.tables
+            .get_mut("imports").unwrap()
+            .insert("unified_middle:native_package".to_owned(),
+                json!({"library": "unified_middle", "type": "native_package",
+                    "version": middle_hash}));
+        let mut program = server.state.workspaces.remove(&consumer).unwrap().program;
+        let error = server.resolve_unified_dependencies(&program).err().unwrap();
+        assert_eq!(error.code, "MissingDependency");
+        for text in ["unified_consumer -> unified_shared",
+            "unified_consumer -> unified_middle -> unified_shared", &first_hash, &second_hash]
+        {
+            assert!(error.message.contains(text), "{error}");
+        }
+        program.tables.get_mut("imports").unwrap()
+            .get_mut("unified_shared:native_package").unwrap()["version"] = json!(second_hash);
+        let resolved = server.resolve_unified_dependencies(&program).unwrap();
+        assert_eq!(resolved.len(), 2);
+        assert!(resolved.contains_key(&second_id));
+        assert!(resolved.contains_key(&middle_id));
+    }
+
+    /// A package dependency cycle in the publication catalog fails the
+    /// transitive resolution with a deterministic diagnostic (plan item 041
+    /// cycle detection; the minimal 046 rejection). ADR-073 requires cycle
+    /// diagnostics consistent with the existing graph rules without
+    /// legalizing package import cycles, so the resolver rejects every
+    /// cycle it can observe. The cycle is built by re-pinning the committed
+    /// slot of the middle package to a rebuilt version of the first one
+    /// (the selected version is outside the VersionHash projection,
+    /// U-IMP-6), so both publications stay self-consistent.
+    #[test]
+    fn unified_dependency_cycle_fails_closed_with_diagnostics() {
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let (base_id, base_hash) =
+            publish_unified_provider(&mut server, "cyclic_a", "1", 1);
+        let second = stage_unified_consumer_slot(
+            &mut server, "cyclic_b", "cyclic_a", Some(&base_hash));
+        let staged = author_unified_consumer(&mut server, &second, 0, "cyclic-b").unwrap();
+        let scope = json!({"workspace_id": second, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        let committed = server.call("commit_workspace", scope).unwrap();
+        let second_id = published_slot(&committed);
+        let second_hash = server.state.snapshots[&second_id].tables["versions"]
+            .keys().next().unwrap().clone();
+
+        // Rebuild the first package as a snapshot that imports the second:
+        // the mutated program is re-stamped under its own content identity
+        // and replaces the original snapshot.
+        let mut cyclic = server.state.snapshots[&base_id].clone();
+        cyclic.tables.get_mut("imports").unwrap()
+            .insert("cyclic_b:native_package".to_owned(),
+                json!({"library": "cyclic_b", "type": "native_package",
+                    "version": second_hash}));
+        restamp_unified(&mut cyclic, &BTreeMap::new());
+        let cyclic_id = catalog_key(&cyclic).unwrap();
+        let cyclic_hash = cyclic.tables["versions"].keys().next().unwrap().clone();
+        server.state.activate(&cyclic_id, cyclic);
+
+        // Re-pin the committed slot of the second package to the rebuilt
+        // first snapshot, closing the cycle A -> B -> A.
+        server.state.snapshots.get_mut(&second_id).unwrap().tables
+            .get_mut("imports").unwrap()
+            .get_mut("cyclic_a:native_package").unwrap()["version"] = json!(cyclic_hash);
+
+        let candidate = stage_unified_consumer_slot(
+            &mut server, "cyclic_consumer", "cyclic_a", Some(&cyclic_hash));
+        let program = server.state.workspaces.remove(&candidate).unwrap().program;
+        let error = match server.resolve_unified_dependencies(&program) {
+            Err(error) => error,
+            Ok(_) => panic!("a package dependency cycle was accepted"),
+        };
+        assert_eq!(error.code, "ValidationFailed", "{error}");
+        assert!(error.message.contains("unified dependency cycle"), "{error}");
+        assert!(
+            error.message.contains("cyclic_a") && error.message.contains("cyclic_b"),
+            "{error}",
+        );
+    }
+
+    /// Build a unified package whose complete selection was stamped by the
+    /// production stamp: the exact structure family, one bound function
+    /// providing a contract, its interface, a staged C export and the
+    /// self-verifying VERSIONS row with the stamped BINDINGS,
+    /// STRUCTURE_BINDINGS and EXPORTS rows. Returns the program and the
+    /// identities the assertions use.
+    fn stamped_unified_fixture(state: &Path, name: &str) -> (Program, String, String) {
+        let mut package = Package::empty(Manifest {
+            language_version: llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+            dependencies: BTreeMap::new(),
+        })
+        .as_unified_profile()
+        .unwrap();
+        let declaration: llmlang_spg::structure::Declaration =
+            serde_json::from_value(json!({
+                "name": format!("{name}.Address"), "parents": [], "copy_policy": "copyable",
+                "fields": [{"name": "port", "type": "U16"}],
+            }))
+            .unwrap();
+        let row = llmlang_spg::structure_layout::exact_declaration_row(
+            &declaration, |_| unreachable!("scalar record"),
+        )
+        .unwrap();
+        let structure = row["struct_impl_hash"].as_str().unwrap().to_owned();
+        let target = llmlang_spg::structure_layout::TargetAbiProfile {
+            abi: llmlang_spg::LINUX_X86_64_C_ABI.into(),
+            version: 1,
+        };
+        let layout = llmlang_spg::structure_layout::ExactLayout::derive_record(
+            &structure,
+            &declaration,
+            target.clone(),
+            serde_json::from_value(json!({"port": {"byte_order": "net"}})).unwrap(),
+            |_| None,
+        )
+        .unwrap();
+        let type_hash = layout.type_hash().unwrap().to_owned();
+        for (table, key, value) in [
+            ("structures", structure.clone(), row),
+            ("structure_layouts", layout.layout_hash().to_owned(),
+                serde_json::to_value(&layout).unwrap()),
+            ("structure_types", type_hash.clone(),
+                json!({"type_hash": type_hash, "layout_hash": layout.layout_hash()})),
+            ("structure_bindings", declaration.name.clone(), json!({
+                "structure_name": declaration.name, "target_abi_profile": target,
+                "type_hash": type_hash,
+            })),
+        ] {
+            package.tables.get_mut(table).unwrap().insert(key, value);
+        }
+        let contract = changes::contract_identity(
+            &package.manifest, "function", &Value::Null, std::iter::empty(),
+        )
+        .unwrap();
+        package.tables.get_mut("contracts").unwrap().insert(contract.clone(), json!({
+            "contract_hash": contract, "contract_kind": "function",
+            "user_request_texts": [], "review_records": [],
+        }));
+        let signature = package
+            .stage_function_signature(&json!({"parameters": [], "result": "I64"}))
+            .unwrap();
+        let interface = llmlang_spg::semantic_identity::interface_hash(
+            &format!("{name}.I"), &contract, &signature,
+        ).unwrap();
+        package.tables.get_mut("interfaces").unwrap().insert(interface.clone(), json!({
+            "interface_hash": interface, "name": format!("{name}.I"),
+            "public_contract_hash": contract, "function_signature_hash": signature,
+        }));
+        let function = llmlang_spg::semantic_identity::SemanticFunction::new(
+            &signature,
+            json!({"encoding_version": 1, "body": {"parameters": [], "result": "i64",
+                "statements": [{"kind": "return", "value": {"kind": "i64", "value": 42}}]}}),
+            &contract, "", "",
+        )
+        .unwrap();
+        let implementation = function.impl_hash.clone();
+        package
+            .tables
+            .get_mut("functions")
+            .unwrap()
+            .insert(implementation.clone(), function.to_row().unwrap());
+        package.tables.get_mut("exports").unwrap().insert(interface.clone(), json!({
+            "interface_hash": interface,
+            "declaration": {"abi": llmlang_spg::LINUX_X86_64_C_ABI, "symbol": "llmlang_c_answer"},
+        }));
+        changes::stamp_unified_selection(
+            name, &mut package, None,
+            vec![(interface.clone(), String::new(), String::new(), implementation.clone())],
+        )
+        .unwrap();
+        let program = Program {
+            unified: true,
+            name: name.to_owned(),
+            selection: Selection {
+                binding_version: Some("1".into()),
+                entry_point: None,
+                publication_projection: false,
+            },
+            manifest: package.manifest,
+            tables: package.tables,
+        };
+        (program, implementation, structure)
+    }
+
+    /// Save one variant of the stamped fixture under its own snapshot
+    /// identity and import it into a fresh server.
+    fn import_variant(
+        server: &mut Server, state: &Path, program: &Program, name: &str,
+    ) -> Result<Value> {
+        let path = state.join(name);
+        llmlang_spg::save(&path, &program.package(), SaveOptions::default()).map_err(validation)?;
+        write_package_metadata(&path, program)?;
+        server.call("import_package", json!({"path": path}))
+    }
+
+    /// A published unified package reconstructs its claimed SelectedManifest
+    /// and recomputes the VersionHash at import (plan item 062): a clean
+    /// package imports, and a package whose stamped tables or claimed
+    /// manifest no longer re-project to each other is rejected before the
+    /// snapshot is admitted.
+    #[test]
+    fn imported_unified_selection_reconstruction_rejects_tampering() {
+        let state = private_state_directory();
+        let target_state = private_state_directory();
+        let mut server = Server::open(target_state.path()).unwrap();
+        let (program, implementation, _structure) =
+            stamped_unified_fixture(state.path(), "stamp_import");
+        let imported = import_variant(&mut server, state.path(), &program, "clean").unwrap();
+        assert_eq!(imported["package_name"], program.name);
+        let snapshot = published_slot(&imported);
+        let stored = &server.state.snapshots[&snapshot];
+        let version_hash = stored.tables["versions"].keys().next().unwrap().clone();
+        assert_eq!(stored.tables["bindings"].values().next().unwrap()["version_hash"], json!(version_hash));
+        assert_eq!(stored.tables["exports"].values().next().unwrap()["version_hash"], json!(version_hash));
+        assert_eq!(
+            stored.tables["structure_bindings"].values().next().unwrap()["version_hash"],
+            json!(version_hash),
+        );
+
+        // A substituted binding tuple no longer matches the claimed manifest:
+        // the re-derived selection moves the VersionHash away from the stored
+        // row and the import fails closed. The row key follows the columns,
+        // so the substitution survives the record codec.
+        let tamper_binding = |program: &mut Program| {
+            let version_hash = program.tables["versions"].keys().next().unwrap().clone();
+            let binding_key = program.tables["bindings"].keys().next().unwrap().clone();
+            let interface = binding_key
+                .strip_prefix(&format!("{version_hash}:"))
+                .unwrap()
+                .strip_suffix(":").unwrap()
+                .to_owned();
+            let mut row = program.tables["bindings"][&binding_key].clone();
+            row["os"] = json!("linux");
+            let bindings = program.tables.get_mut("bindings").unwrap();
+            bindings.remove(binding_key.as_str());
+            bindings.insert(format!("{version_hash}:{interface}:linux"), row);
+        };
+        let (mut tampered, _, _) = stamped_unified_fixture(state.path(), "stamp_binding");
+        tamper_binding(&mut tampered);
+        let error =
+            import_variant(&mut server, state.path(), &tampered, "substituted_binding").unwrap_err();
+        assert!(error.message.contains("is not stamped by a version-stamped"), "{error}");
+        assert!(!server.state.snapshots.contains_key(&catalog_key(&tampered).unwrap()));
+
+        // A substituted export declaration and a dropped structure binding
+        // row are rejected the same way.
+        let (mut tampered, _, _) = stamped_unified_fixture(state.path(), "stamp_export");
+        let export_key = tampered.tables["exports"].keys().next().unwrap().clone();
+        tampered.tables.get_mut("exports").unwrap().get_mut(&export_key).unwrap()
+            ["declaration"]["symbol"] = json!("llmlang_c_other");
+        let error =
+            import_variant(&mut server, state.path(), &tampered, "substituted_export").unwrap_err();
+        assert!(error.message.contains("is not stamped by a version-stamped"), "{error}");
+
+        let (mut tampered, _, _) = stamped_unified_fixture(state.path(), "stamp_structure");
+        let structure_key = tampered.tables["structure_bindings"].keys().next().unwrap().clone();
+        tampered.tables.get_mut("structure_bindings").unwrap().remove(&structure_key);
+        let error =
+            import_variant(&mut server, state.path(), &tampered, "dropped_structure").unwrap_err();
+        assert!(error.message.contains("is not stamped by a version-stamped"), "{error}");
+
+        // A tampered VERSIONS row is rejected before the import path even
+        // runs: the self-verifying record decode recomputes the VersionHash
+        // from the carried manifest bytes (U-VER-2).
+        let (mut tampered, _, _) = stamped_unified_fixture(state.path(), "stamp_hash");
+        let version_key = tampered.tables["versions"].keys().next().unwrap().clone();
+        let mut row = tampered.tables["versions"][&version_key].clone();
+        row["version_hash"] = json!("ab".repeat(32));
+        let versions = tampered.tables.get_mut("versions").unwrap();
+        versions.remove(version_key.as_str());
+        versions.insert("ab".repeat(32), row);
+        let path = state.path().join("substituted_hash");
+        llmlang_spg::save(&path, &tampered.package(), SaveOptions::default()).unwrap_err();
+        let outcome = llmlang_spg::load(&path, VERSIONS, LoadOptions::default());
+        assert!(outcome.is_err(), "the substituted version hash must fail the read");
+    }
+
+    /// The reconstruction itself (plan item 062, the graph/closure level): a
+    /// package whose rows no longer re-project to the claimed manifest — the
+    /// claimed manifest still recomputes its own VersionHash, but a row's
+    /// semantic content moved under it — fails the closure validation, and
+    /// the unmutated claim closes.
+    #[test]
+    fn imported_selection_closure_rejects_content_that_does_not_reproject() {
+        use llmlang_spg::selected_manifest::SelectedManifest;
+        let state = private_state_directory();
+        let (program, _implementation, _structure) =
+            stamped_unified_fixture(state.path(), "closure_import");
+        let server = Server::open(state.path()).unwrap();
+        publication::check_import(&server, &program).unwrap();
+
+        // The sidecar cannot turn an ordinary bound function into an entry
+        // point while retaining exactly the original package identity.
+        let mut redirected = program.clone();
+        redirected.selection.entry_point = redirected.tables["functions"].keys().next().cloned();
+        assert_eq!(program.publication_inputs().unwrap(), redirected.publication_inputs().unwrap());
+        let error = publication::check_import(&server, &redirected).unwrap_err();
+        assert!(error.message.contains("entry point"), "{error}");
+
+        // The claimed manifest is untouched and self-consistent, but the
+        // contract row's request texts moved under it: the re-projection
+        // over the admitted graph no longer equals the claim.
+        let mut tampered = program.clone();
+        let contract = tampered.tables["contracts"].keys().next().unwrap().clone();
+        tampered.tables.get_mut("contracts").unwrap().get_mut(&contract).unwrap()
+            ["user_request_texts"] = json!(["a moved requirement text"]);
+        let error = publication::check_import(&server, &tampered).unwrap_err();
+        assert!(
+            error.message.contains("does not close over the declared roots"),
+            "{error}",
+        );
+
+        // A stranger manifest whose own hash is consistent is rejected as
+        // well: its version-stamped rows pin the original VersionHash, so
+        // the stranger's stamp dangles and admission fails closed.
+        let mut stranger = program.clone();
+        let (old_key, row) = {
+            let versions = &stranger.tables["versions"];
+            (versions.keys().next().unwrap().clone(), versions.values().next().unwrap().clone())
+        };
+        let mut claimed: SelectedManifest =
+            serde_json::from_value(row["selected_manifest"].clone()).unwrap();
+        claimed.bindings.clear();
+        let projection = claimed.projection().unwrap();
+        let new_hash = claimed.version_hash().unwrap();
+        let versions = stranger.tables.get_mut("versions").unwrap();
+        versions.remove(old_key.as_str());
+        versions.insert(new_hash.clone(), json!({
+            "version_hash": new_hash, "selected_manifest": projection,
+        }));
+        assert!(publication::check_import(&server, &stranger).is_err());
+    }
+
+    /// The multi-target publication fixture (plan items 041-043): the
+    /// transitive leaf provider, the middle provider whose bound value
+    /// function package-calls the leaf, and a consumer with a portable
+    /// binding and a macOS-only binding, each body one exact package call
+    /// into the middle provider. The consumer also carries the middle
+    /// provider's retained requirement rows (the two bound interfaces, their
+    /// public contract and the call signature), which stay members of the
+    /// caller's publication (ADR-075) and make the candidate's own
+    /// publication graph admit the package-call pins, so the ADR-075
+    /// publication projection is computable over it. Returns the mutated
+    /// consumer program and the identities the assertions use.
+    struct MultiTargetFixture {
+        program: Program,
+        candidate_key: String,
+        middle_key: String,
+        leaf_key: String,
+        /// The exact import pins of the consumer's slot and the middle
+        /// provider's own slot (the rebuilt and the leaf catalog slot).
+        middle_hash: String,
+        leaf_hash: String,
+        main_impl: String,
+        aux_impl: String,
+        value_impl: String,
+        extra_impl: String,
+        leaf_impl: String,
+    }
+
+    fn multi_target_fixture(server: &mut Server) -> MultiTargetFixture {
+        // The transitive leaf provider Q: one bound function.
+        let (leaf_id, leaf_hash) =
+            publish_unified_provider(server, "unified_transitive", "1", 9);
+        let (leaf_interface, leaf_contract, leaf_signature, leaf_impl) = {
+            let leaf = &server.state.snapshots[&leaf_id];
+            (
+                leaf.tables["interfaces"].keys().next().unwrap().clone(),
+                leaf.tables["contracts"].keys().next().unwrap().clone(),
+                leaf.tables["function_signatures"].keys().next().unwrap().clone(),
+                leaf.tables["functions"].keys().next().unwrap().clone(),
+            )
+        };
+
+        // The middle provider P with two bound functions: the closure must
+        // reach exactly one of them.
+        let workspace = server.call("create_package", json!({
+            "name": "unified_provider",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let middle = workspace["workspace_id"].as_str().unwrap().to_owned();
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": middle, "expected_revision": 0,
+            "idempotency_key": "unified-two-functions",
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "value", "signature": "() -> I32",
+                 "canonical_body": "{ return 1i32; }", "provided_contract": {"local": "plain"}},
+                {"op": "put_function", "id": "extra", "signature": "() -> I32",
+                 "canonical_body": "{ return 2i32; }", "provided_contract": {"local": "plain"}},
+                {"op": "put_interface", "signature": "() -> I32", "id": "entry", "name": "unified_provider.value",
+                 "public_contract": {"local": "plain"}},
+                {"op": "put_interface", "signature": "() -> I32", "id": "extra_entry", "name": "unified_provider.extra",
+                 "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "entry"}, "implementation": {"local": "value"},
+                 "expected_implementation": null},
+                {"op": "bind", "interface": {"local": "extra_entry"}, "implementation": {"local": "extra"},
+                 "expected_implementation": null},
+                {"op": "set_entry_point", "implementation": {"local": "value"},
+                 "expected_implementation": null},
+            ],
+        })).unwrap();
+        let base_value = staged["identities"]["value"].as_str().unwrap().to_owned();
+        let extra_impl = staged["identities"]["extra"].as_str().unwrap().to_owned();
+        let scope = json!({"workspace_id": middle, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        let committed = server.call("commit_workspace", scope).unwrap();
+        let base_id = published_slot(&committed);
+
+        // Rebuild the middle snapshot with its own package call into the
+        // leaf: the value function's body becomes one exact package call and
+        // the caller carries the leaf's retained requirement rows (its
+        // interface, contract and signature), which stay members of the
+        // caller's publication (ADR-075). The mutated program is re-stamped
+        // under its own content identity and replaces the original snapshot.
+        let (middle_value_interface, middle_extra_interface, middle_contract, middle_signature) = {
+            let base = &server.state.snapshots[&base_id];
+            let interface = |name: &str| base.tables["interfaces"].iter()
+                .find(|(_, row)| row["name"] == json!(name))
+                .unwrap().0.clone();
+            (
+                interface("unified_provider.value"),
+                interface("unified_provider.extra"),
+                base.tables["contracts"].keys().next().unwrap().clone(),
+                base.tables["function_signatures"].keys().next().unwrap().clone(),
+            )
+        };
+        let mut middle_program = server.state.snapshots[&base_id].clone();
+        middle_program.tables.get_mut("imports").unwrap()
+            .insert("unified_transitive:native_package".to_owned(),
+                json!({"library": "unified_transitive", "type": "native_package",
+                    "version": leaf_hash}));
+        for (table, hash) in [
+            ("interfaces", &leaf_interface), ("contracts", &leaf_contract),
+            ("function_signatures", &leaf_signature),
+        ] {
+            let row = server.state.snapshots[&leaf_id].tables[table][hash].clone();
+            middle_program.tables.get_mut(table).unwrap().insert(hash.clone(), row);
+        }
+        let leaf_reference = llmlang_spg::canonical_ast::PackageCall {
+            package_slot: "unified_transitive".into(),
+            qualified_interface: "unified_transitive.value".into(),
+            required_interface_hash: leaf_interface.clone(),
+            required_contract_hash: leaf_contract.clone(),
+            function_signature_hash: leaf_signature.clone(),
+        };
+        let new_value = reproject_unified_package_call(&mut middle_program, &base_value, leaf_reference);
+        restamp_unified(&mut middle_program,
+            &BTreeMap::from([(base_value.clone(), new_value.clone())]));
+        let middle_id = catalog_key(&middle_program).unwrap();
+        let middle_hash = middle_program.tables["versions"].keys().next().unwrap().clone();
+        server.state.activate(&middle_id, middle_program);
+
+        // The consumer: a portable binding for its entry and a macOS-only
+        // binding for an auxiliary function, each body one exact package
+        // call into the middle provider. The import slot is pinned to the
+        // rebuilt middle snapshot.
+        let consumer = stage_unified_consumer_slot(
+            server, "unified_consumer", "unified_provider", Some(&middle_hash));
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": consumer, "expected_revision": 0,
+            "idempotency_key": "unified-closure-consumer",
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "main", "signature": "() -> I32",
+                 "canonical_body": "{ return 0i32; }", "provided_contract": {"local": "plain"}},
+                {"op": "put_function", "id": "aux", "signature": "() -> I32",
+                 "canonical_body": "{ return 7i32; }", "provided_contract": {"local": "plain"}},
+                {"op": "put_interface", "signature": "() -> I32", "id": "entry", "name": "unified_consumer.main",
+                 "public_contract": {"local": "plain"}},
+                {"op": "put_interface", "signature": "() -> I32", "id": "aux_entry", "name": "unified_consumer.aux",
+                 "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "entry"}, "implementation": {"local": "main"},
+                 "expected_implementation": null},
+                {"op": "bind", "interface": {"local": "aux_entry"}, "implementation": {"local": "aux"},
+                 "arch": "aarch64", "os": "macos", "expected_implementation": null},
+                {"op": "set_entry_point", "implementation": {"local": "main"},
+                 "expected_implementation": null},
+            ],
+        })).unwrap();
+        let main_impl = staged["identities"]["main"].as_str().unwrap().to_owned();
+        let aux_impl = staged["identities"]["aux"].as_str().unwrap().to_owned();
+        assert_ne!(main_impl, aux_impl, "distinct bodies carry distinct identities");
+
+        // Rewrite both consumer bodies before restamping the bindings,
+        // entry point and retained requirements as one coherent selection.
+        let mut program = server.state.workspaces.remove(&consumer).unwrap().program;
+        let reference = |interface: &String| llmlang_spg::canonical_ast::PackageCall {
+            package_slot: "unified_provider".into(),
+            qualified_interface: "unified_provider.value".into(),
+            required_interface_hash: interface.clone(),
+            required_contract_hash: middle_contract.clone(),
+            function_signature_hash: middle_signature.clone(),
+        };
+        let value_reference = reference(&middle_value_interface);
+        let extra_reference = llmlang_spg::canonical_ast::PackageCall {
+            qualified_interface: "unified_provider.extra".into(),
+            required_interface_hash: middle_extra_interface.clone(),
+            ..value_reference.clone()
+        };
+        let new_main = reproject_unified_package_call(&mut program, &main_impl, value_reference);
+        let new_aux = reproject_unified_package_call(&mut program, &aux_impl, extra_reference);
+        let moved = BTreeMap::from([
+            (main_impl.clone(), new_main.clone()), (aux_impl.clone(), new_aux.clone()),
+        ]);
+        // The middle provider's retained requirement rows stay members of the
+        // caller's publication (ADR-075) and make the candidate's own graph
+        // admit the package-call pins, so the publication projection is
+        // computable over the consumer.
+        for (table, hash) in [
+            ("interfaces", &middle_value_interface),
+            ("interfaces", &middle_extra_interface),
+            ("contracts", &middle_contract),
+            ("function_signatures", &middle_signature),
+        ] {
+            let row = server.state.snapshots[&middle_id].tables[table][hash].clone();
+            program.tables.get_mut(table).unwrap().insert(hash.clone(), row);
+        }
+
+        restamp_unified(&mut program, &moved);
+
+        MultiTargetFixture {
+            candidate_key: "unified_consumer[candidate]".to_owned(),
+            middle_key: format!("unified_provider[{middle_id}]"),
+            leaf_key: format!("unified_transitive[{leaf_id}]"),
+            middle_hash,
+            leaf_hash,
+            main_impl: new_main,
+            aux_impl: new_aux,
+            value_impl: new_value,
+            extra_impl,
+            leaf_impl,
+            program,
+        }
+    }
+
+    /// The target-reachable build closure (plan items 042 and 043, reported
+    /// in the diagnostic publication view): the entry point and the BINDINGS
+    /// selected for the target seed the walk, package-call references resolve
+    /// the slot in the caller's own import context and select the exact
+    /// implementation through the existing binding selection before its
+    /// dependencies are traversed, and the closure collects only the
+    /// implementations and package pins the target actually reaches to a
+    /// fixed point — transitively across packages (candidate -> provider ->
+    /// transitive provider). A provider function the reached roots never
+    /// call stays outside the closure, and a binding bound to another target
+    /// contributes nothing to this target's closure.
+    #[test]
+    fn build_closure_reports_the_target_reachable_implementations() {
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let fixture = multi_target_fixture(&mut server);
+
+        let report = publication::diagnostic(&server, &fixture.program);
+        let closures = &report["build_closures"];
+        assert_eq!(closures["available"], json!(true), "{report}");
+        let portable = &closures["targets"]["portable"];
+        assert_eq!(portable["available"], json!(true), "{report}");
+        let implementations = portable["implementations"].as_object().unwrap();
+        let candidate_key = &fixture.candidate_key;
+        let middle_key = &fixture.middle_key;
+        let leaf_key = &fixture.leaf_key;
+        assert_eq!(implementations[candidate_key].as_array().unwrap(), &[json!(fixture.main_impl)], "{report}");
+        assert_eq!(implementations[middle_key].as_array().unwrap(), &[json!(fixture.value_impl)], "{report}");
+        assert_eq!(implementations[leaf_key].as_array().unwrap(), &[json!(fixture.leaf_impl)], "{report}");
+        // The middle provider's second function is bound but never reached
+        // from the portable roots: the build for this target does not
+        // require it.
+        assert!(!implementations[middle_key].as_array().unwrap().contains(&json!(fixture.extra_impl)));
+        // The reached package slots become exact pins in the caller's own
+        // context (plan item 041), converted through the shared helper.
+        assert_eq!(
+            portable["package_pins"][candidate_key],
+            json!({"unified_provider": fixture.middle_hash}),
+            "{report}",
+        );
+        assert_eq!(
+            portable["package_pins"][middle_key],
+            json!({"unified_transitive": fixture.leaf_hash}),
+            "{report}",
+        );
+        // The macOS-only binding contributes nothing to the portable closure
+        // (plan item 042): its dependencies stay out. The macOS closure
+        // seeds the auxiliary function and reaches the extra implementation.
+        assert!(!implementations[candidate_key].as_array().unwrap().contains(&json!(fixture.aux_impl)));
+        let macos = &closures["targets"]["aarch64-macos"];
+        assert_eq!(macos["available"], json!(true), "{report}");
+        let macos_implementations = macos["implementations"].as_object().unwrap();
+        let macos_candidate = macos_implementations[candidate_key].as_array().unwrap();
+        assert!(
+            macos_candidate.contains(&json!(fixture.main_impl))
+                && macos_candidate.contains(&json!(fixture.aux_impl)),
+            "{macos}",
+        );
+        assert!(
+            macos_implementations[middle_key].as_array().unwrap().contains(&json!(fixture.extra_impl)),
+            "{macos}",
+        );
+        assert!(
+            macos_implementations[leaf_key].as_array().unwrap().contains(&json!(fixture.leaf_impl)),
+            "{macos}",
+        );
+    }
+
+    #[test]
+    fn unified_build_conflicting_pins_include_the_two_reached_paths() {
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let fixture = multi_target_fixture(&mut server);
+        let mut program = fixture.program;
+        let wrong_pin = "ab".repeat(32);
+        program.tables.get_mut("imports").unwrap().insert(
+            "unified_transitive:native_package".into(), json!({
+                "library": "unified_transitive", "type": "native_package", "version": wrong_pin,
+            }),
+        );
+        let (_, leaf) = server.active_unified("unified_transitive").unwrap().unwrap();
+        let (interface, row) = leaf.tables["interfaces"].iter().next().unwrap();
+        program.tables.get_mut("interfaces").unwrap().insert(interface.clone(), row.clone());
+        let reference = llmlang_spg::canonical_ast::PackageCall {
+            package_slot: leaf.name.clone(), qualified_interface: "unified_transitive.value".into(),
+            required_interface_hash: interface.clone(),
+            required_contract_hash: row["public_contract_hash"].as_str().unwrap().into(),
+            function_signature_hash: row["function_signature_hash"].as_str().unwrap().into(),
+        };
+        let new = reproject_unified_package_call(&mut program, &fixture.aux_impl, reference);
+        restamp_unified(&mut program, &BTreeMap::from([(fixture.aux_impl, new)]));
+        publication::target_members(&server, &program, native::LINUX_X86_64, false).unwrap();
+        let error = publication::target_members(&server, &program, native::MACOS_AARCH64, false)
+            .err().unwrap();
+        assert_eq!(error.code, "MissingDependency");
+        for text in ["unified_consumer -> unified_transitive",
+            "unified_consumer -> unified_provider -> unified_transitive", &wrong_pin, &fixture.leaf_hash]
+        {
+            assert!(error.message.contains(text), "{error}");
+        }
+    }
+
+    /// Plan item 057: the publication projection is the full multi-target
+    /// selection — the union across all supported targets, not a single
+    /// build's closure. The macOS-only auxiliary binding contributes its
+    /// members, the projection contains every candidate implementation each
+    /// per-target build closure reaches, and recomputing the projection is
+    /// idempotent.
+    #[test]
+    fn publication_projection_covers_the_union_of_the_target_build_closures() {
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let fixture = multi_target_fixture(&mut server);
+
+        let report = publication::diagnostic(&server, &fixture.program);
+        assert_eq!(report["available"], json!(true), "{report}");
+        let implementations = report["projection"]["implementations"].as_array().unwrap();
+        assert_eq!(implementations.len(), 2, "{report}");
+        let members: BTreeSet<&str> = implementations.iter()
+            .map(|value| value.as_str().unwrap()).collect();
+        // Union completeness: the portable binding selects main and the
+        // macOS-only binding selects aux; both are members of the
+        // publication.
+        assert!(members.contains(fixture.main_impl.as_str()), "{report}");
+        assert!(members.contains(fixture.aux_impl.as_str()), "{report}");
+        // The retained requirement rows of the package calls stay members of
+        // the caller's publication (ADR-075).
+        assert_eq!(report["projection"]["interfaces"].as_array().unwrap().len(), 4, "{report}");
+        // Consistency: every candidate implementation each per-target build
+        // closure reaches is a member of the union projection.
+        let closures = &report["build_closures"]["targets"];
+        for target in ["portable", "aarch64-macos"] {
+            let reached = closures[target]["implementations"][&fixture.candidate_key]
+                .as_array().unwrap();
+            assert!(!reached.is_empty(), "{report}");
+            for implementation in reached {
+                assert!(
+                    members.contains(implementation.as_str().unwrap()),
+                    "the {target} closure member {implementation} is not a member: {report}",
+                );
+            }
+        }
+        // The portable build closure alone misses the macOS-only member: the
+        // publication is not a single build's closure.
+        let portable = closures["portable"]["implementations"][&fixture.candidate_key]
+            .as_array().unwrap();
+        assert!(!portable.contains(&json!(fixture.aux_impl)), "{report}");
+        // Idempotency: recomputing the projection reports the identical
+        // digest and projection.
+        let again = publication::diagnostic(&server, &fixture.program);
+        assert_eq!(report["version_hash"], again["version_hash"], "{report}");
+        assert_eq!(report["projection"], again["projection"]);
+    }
+
+    /// The target-reachable build closure (plan items 042 and 043, reported
+    /// in the diagnostic publication view): the entry point and the BINDINGS
+    /// selected for the target seed the walk, package-call references resolve
+    /// the slot in the caller's own import context and select the exact
+    /// implementation through the existing binding selection before its
+    /// dependencies are traversed, and the closure collects only the
+    /// implementations and package pins the target actually reaches to a
+    /// fixed point — transitively across packages. A provider function the
+    /// reached roots never call stays outside the closure, and a binding
+    /// bound to another target contributes nothing to this target's closure.
     #[test]
     fn native_build_resolves_the_same_caller_for_each_platform() {
         let directory = private_state_directory();
@@ -3840,6 +8861,74 @@ mod tests {
             .contains("has no binding for (aarch64, linux)"));
     }
 
+    /// Importing the production syscalls and libm catalogs into a fresh server
+    /// runs the full admission gate over bodies with qualified calls
+    /// (`builtin::syscall`, `libm::...`) and provider rows with non-scalar
+    /// anchor signatures. The gate must classify package-call callers from
+    /// each candidate's own package view, so the merged requirement catalog
+    /// never rejects the import.
+    #[test]
+    fn imports_syscalls_and_libm_catalogs_into_a_fresh_server() {
+        let directory = private_state_directory();
+        let draft = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let mut server = Server::open(directory.path()).unwrap();
+        server.import(&draft.join("packages/builtin")).unwrap();
+        for name in ["syscalls", "libm"] {
+            let imported = server.import(&draft.join("packages").join(name)).unwrap();
+            assert_eq!(imported["verification_status"], json!("unchecked"));
+            if name == "syscalls" {
+                let provider = &server.state.snapshots[imported["snapshot_id"].as_str().unwrap()];
+                let catalog = Server::native_catalog(provider).unwrap();
+                for (interface, obligation, read) in [
+                    ("syscalls.read", "4f9e96aa6aea003f336036ff54fa34668309ef93f321eaf5f0dc8ef150430433", true),
+                    ("syscalls.write", "b0f0256c90fc90ac9cba5a5c457bdaa3c2bd7b4bd3e3bdc7466587d693bd3dca", false),
+                ] {
+                    let (_, wrapper) = catalog[interface]
+                        .select(native::LINUX_X86_64, &provider.tables["functions"]).unwrap();
+                    let premise = |provider: &Program| syscall_contracts::selected_transfer_premise(
+                        &server, provider, wrapper, native::LINUX_X86_64,
+                    );
+                    let checked = premise(provider).unwrap().unwrap();
+                    assert_eq!(checked.successful_read_prefix, read);
+                    assert_eq!((checked.buffer_parameter, checked.count_parameter), (1, 2));
+                    assert_eq!(checked.primitive_call.obligation_hash, obligation);
+                    assert_eq!(
+                        checked.primitive_call.verification_context_hash,
+                        "63a42a220eb38ffe778cc72927143746e8cd00d6f8294c0e28ac8ab8c599552b",
+                    );
+                    assert_eq!(
+                        checked.primitive_call.callee_impl_hash,
+                        "19658493cb4c10f2de01323bd32426b74f36e3e869b080e9de3f50b26b3fded7",
+                    );
+                    assert_eq!(
+                        checked.primitive_call.caller_required_contract_hash,
+                        "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                    );
+                    assert!(syscall_contracts::selected_transfer_premise(
+                        &server, provider, wrapper, native::MACOS_AARCH64,
+                    ).unwrap().is_none());
+                    for field in ["verification_context_hash", "callee_impl_hash", "caller_required_contract_hash"] {
+                        let mut changed = provider.clone();
+                        changed.tables.get_mut("verification_obligations").unwrap()
+                            .get_mut(obligation).unwrap()[field] = json!("00".repeat(32));
+                        let Err(error) = premise(&changed) else { panic!("accepted changed {field}") };
+                        assert!(error.message.contains("differ from the provider snapshot"), "{error}");
+                    }
+                    let mut changed = provider.clone();
+                    let rows = changed.tables.get_mut("verification_obligations").unwrap();
+                    let original = rows.remove(obligation).unwrap();
+                    let Err(error) = premise(&changed) else { panic!("accepted absent obligation") };
+                    assert!(error.message.contains("differ from the provider snapshot"), "{error}");
+                    let rows = changed.tables.get_mut("verification_obligations").unwrap();
+                    rows.insert(obligation.into(), original.clone());
+                    rows.insert("00".repeat(32), original);
+                    let Err(error) = premise(&changed) else { panic!("accepted an extra obligation") };
+                    assert!(error.message.contains("differ from the provider snapshot"), "{error}");
+                }
+            }
+        }
+    }
+
     #[test]
     fn rejects_unregistered_legacy_system_snapshot_with_matching_name_and_version() {
         let directory = private_state_directory();
@@ -3851,9 +8940,10 @@ mod tests {
         });
         let claimed = Program {
             name: "builtin".into(),
-            selection: Selection { binding_version: Some("0.3.1".into()), entry_point: None },
+            selection: Selection { binding_version: Some("0.3.1".into()), entry_point: None, publication_projection: false },
             manifest: legacy.manifest.clone(),
             tables: legacy.tables,
+            unified: false,
         };
         server.state.snapshots.insert(snapshot_id(&claimed).unwrap(), claimed);
 
@@ -3891,12 +8981,12 @@ mod tests {
         write_atomic(&directory.path().join("state.json"), &server.state).unwrap();
         drop(server);
 
-        let error = Server::open_with_store(directory.path(), StateStore::Json).err().unwrap();
+        let error = Server::open_with_store(directory.path(), StateStore::File).err().unwrap();
         assert_eq!(error.code, "UnsupportedProfile");
         let migrated = Server::migrate(directory.path(), 11).unwrap();
         let migrated_id = migrated["snapshot_ids"][&legacy_id].as_str().unwrap();
         assert_ne!(migrated_id, legacy_id);
-        let reopened = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+        let reopened = Server::open_with_store(directory.path(), StateStore::File).unwrap();
         let program = &reopened.state.snapshots[migrated_id];
         assert_eq!(program.selection.binding_version, expected_version);
         assert_eq!(program.manifest.dependencies["builtin"], version);
@@ -4063,6 +9153,188 @@ mod tests {
         assert!(fs::read_dir(build_dir.path().join("artifacts")).unwrap().next().is_none());
     }
 
+    /// Author `operations` in a fresh server and lower the reachable
+    /// closure for Linux x86-64 the way `build_package` does before its
+    /// proof gate: the native translation unit handed to rustc.
+    fn lowered_translation_unit(name: &str, unified: bool, operations: Value) -> String {
+        let directory = private_state_directory();
+        let mut server = Server::open(directory.path()).unwrap();
+        let workspace = server.call("create_package", json!({
+            "name": name,
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": unified,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap();
+        server.call("apply_change_set", json!({
+            "workspace_id": id,
+            "expected_revision": 0,
+            "idempotency_key": "lowering",
+            "operations": operations,
+        })).unwrap();
+        let program = &server.state.workspaces[id].program;
+        let mut package = server.validate(program).unwrap();
+        let exports = Server::native_catalog(program).unwrap().into_iter()
+            .map(|(name, binding)| {
+                let (_, implementation) = binding
+                    .select(native::LINUX_X86_64, &package.tables["functions"])
+                    .unwrap();
+                (name, implementation.to_owned())
+            })
+            .collect::<BTreeMap<_, _>>();
+        let owners = server.native_owners(program, &package).unwrap();
+        let bindings = server.native_catalogs(program).unwrap();
+        native::lower(
+            &program.name, &package, &exports, &bindings, &owners, native::LINUX_X86_64, None, None, None,
+        ).unwrap().source
+    }
+
+    #[test]
+    fn unified_builtin_wrappers_author_verify_publish_and_lower_without_scalar_substitution() {
+        let directory = private_state_directory();
+        let mut server = Server::open(directory.path()).unwrap();
+        let workspace = server.call("create_package", json!({
+            "name": BUILTIN, "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap();
+        let mut operations = vec![json!({"op":"put_contract","id":"plain","rules":[]})];
+        let syscall = "(number: USize, arg0: USize, arg1: USize, arg2: USize, arg3: USize, arg4: USize, arg5: USize) -> I64";
+        for (name, signature, args) in [
+            ("syscall", syscall, "number, arg0, arg1, arg2, arg3, arg4, arg5"),
+            ("trap", "() -> Never", ""),
+            ("libc_thread_errno_slot", "() -> CMutPtr<I32>", ""),
+            ("libc_task_errno_slot", "() -> CMutPtr<I32>", ""),
+        ] {
+            let (arch, os) = if name == "trap" { ("", "") } else { native::LINUX_X86_64 };
+            let api = format!("api_{name}");
+            operations.extend([
+                json!({"op":"put_function","id":name,"signature":signature,
+                    "canonical_body":format!("{{ builtin__{name}({args}) }}"),"arch":arch,"os":os,
+                    "provided_contract":{"local":"plain"}}),
+                json!({"op":"put_interface","id":api,"name":format!("builtin.{name}"),
+                    "signature":signature,"public_contract":{"local":"plain"}}),
+                json!({"op":"bind","interface":{"local":api},"implementation":{"local":name},
+                    "arch":arch,"os":os,"expected_implementation":null}),
+            ]);
+        }
+        let changed = server.call("apply_change_set", json!({
+            "workspace_id":id, "expected_revision":0, "idempotency_key":"unified-builtins",
+            "operations":operations,
+        })).unwrap();
+        let program = &server.state.workspaces[id].program;
+        let package = program.package();
+        assert_eq!(program.tables["functions"].len(), 4);
+        assert!(program.tables["verification_obligations"].is_empty(), "raw primitives create no call pins");
+        for row in program.tables["functions"].values() {
+            assert!(unified_source::primitive_name(row).unwrap().is_some());
+            assert!(unified_source::scalar_ir(&package, row).is_err());
+        }
+        let mut other = program.clone();
+        other.name = "other".into();
+        assert!(check_builtin_access(&other).is_err());
+        let scope = json!({"workspace_id":id,"expected_revision":changed["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], true, "{verified}");
+        let committed = server.call("commit_workspace", scope).unwrap();
+        let published = &server.state.snapshots[&published_slot(&committed)];
+        assert_eq!(published.tables["verification_obligations"].len(), 4);
+        let runs = &published.tables["verification_runs"];
+        assert!(runs.values().all(|run| run["status"] == "ASSUMED"));
+        // Verify and commit may record separate attempts on each obligation.
+        let attempted: BTreeSet<_> = runs.values().map(|run| run["obligation_hash"].as_str().unwrap()).collect();
+        assert_eq!(attempted, published.tables["verification_obligations"].keys().map(String::as_str).collect());
+
+        #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+        {
+            let built = server.call("build_package", json!({
+                "package_name":committed["package_name"], "target":"linux-x86_64",
+            })).unwrap();
+            assert!(Path::new(built["artifact"].as_str().unwrap()).is_file());
+        }
+
+        let source = lowered_translation_unit(BUILTIN, true, json!(operations));
+        let tokens: String = source.split_whitespace().collect();
+        assert!(tokens.contains("invoke_syscall(number,[arg0,arg1,arg2,arg3,arg4,arg5])"));
+        assert!(tokens.contains("std::process::abort()"));
+        assert!(!tokens.contains("Result<i64"));
+    }
+
+    fn exported_function(name: &str, signature: &str, body: &str) -> Value {
+        json!([
+            {"op": "set_version", "version": "1", "expected_version": null},
+            {"op": "put_contract", "id": "plain", "rules": []},
+            {"op": "put_function", "id": "exported", "signature": signature,
+             "canonical_body": body, "provided_contract": {"local": "plain"}},
+            {"op": "put_interface", "id": "api", "name": format!("{name}.exported"),
+             "public_contract": {"local": "plain"}},
+            {"op": "bind", "interface": {"local": "api"}, "implementation": {"local": "exported"},
+             "expected_implementation": null},
+        ])
+    }
+
+    /// The result type spelled by the one `llmlang_source_` function item.
+    fn lowered_result_type(source: &str) -> &str {
+        let start = source.find("fn llmlang_source_").expect("a lowered function item");
+        let signature = start + source[start..].find(" {").expect("the item body");
+        source[start..signature].rsplit("->").next().unwrap().trim()
+    }
+
+    /// `lower_body` compiles every scalar-profile body inside the
+    /// checked-error closure. A total and an overflow-option body unwrap
+    /// that closure, so they name `LlmlangError` although their own result
+    /// type stays unwrapped, and the translation unit must declare the error
+    /// type as soon as one such body is reachable even when the package has
+    /// no ordinary checked body (Required CI runs 49191400396 and
+    /// 49199801729 failed `check_total_scalar` with rustc E0412/E0433).
+    #[test]
+    fn native_lowering_declares_the_error_type_for_unwrapping_scalar_bodies() {
+        for (name, signature, body, result) in [
+            ("total", "(value: I64) -> I64", "{ total_scalar({ return value + 1; }) }", "i64"),
+            ("option", "(value: I64) -> Option<I64>",
+                "{ return try_arithmetic(value + 1); }", "Option < i64 >"),
+        ] {
+            let source = lowered_translation_unit(name, false,
+                exported_function(name, signature, body));
+            assert!(source.contains("Result < _ , LlmlangError >"),
+                "{name}: the body runs inside the checked-error closure\n{source}");
+            assert_eq!(lowered_result_type(&source), result,
+                "{name}: an unwrapping body keeps its plain result type\n{source}");
+            assert!(source.contains("pub enum LlmlangError"),
+                "{name}: the error type is used but not declared\n{source}");
+        }
+    }
+
+    /// A unified body compiles through the same checked-error channel. An
+    /// ordinary unified body returns the error to its caller and the hosted
+    /// `ExitStatus` main unwraps the closure, so each names `LlmlangError`;
+    /// a package whose only unified body is the main must still declare the
+    /// error type.
+    #[test]
+    fn native_lowering_declares_the_error_type_for_unified_bodies() {
+        let signature = "(a: I32, b: I32) -> I32";
+        let mut operations = exported_function("unified_sum", signature, "{ return a + b; }");
+        operations[3]["signature"] = json!(signature);
+        let ordinary = lowered_translation_unit("unified_sum", true, operations);
+        assert!(ordinary.contains("Result < I32 , LlmlangError >"), "{ordinary}");
+        assert!(ordinary.contains("pub enum LlmlangError"), "{ordinary}");
+
+        let hosted = lowered_translation_unit("unified_entry", true, json!([
+            {"op": "set_version", "version": "1", "expected_version": null},
+            {"op": "put_contract", "id": "plain", "rules": []},
+            {"op": "put_function", "id": "main", "signature": "() -> ExitStatus",
+             "canonical_body": "{ return 3i32; }", "provided_contract": {"local": "plain"}},
+            {"op": "put_interface", "signature": "() -> ExitStatus", "id": "entry", "name": "unified_entry.main",
+             "public_contract": {"local": "plain"}},
+            {"op": "bind", "interface": {"local": "entry"}, "implementation": {"local": "main"},
+             "expected_implementation": null},
+            {"op": "set_entry_point", "implementation": {"local": "main"},
+             "expected_implementation": null},
+        ]));
+        assert!(hosted.contains("{ (| | -> Result < _ , LlmlangError >"), "{hosted}");
+        assert!(hosted.contains("pub enum LlmlangError"),
+            "the unified hosted main names the error type but it is not declared\n{hosted}");
+    }
+
     #[test]
     fn checks_native_builtin_access_at_import_and_build() {
         let directory = private_state_directory();
@@ -4079,9 +9351,11 @@ mod tests {
             selection: Selection {
                 binding_version: Some("0.3.0".into()),
                 entry_point: None,
+                publication_projection: false,
             },
             manifest: package.manifest.clone(),
             tables: package.tables.clone(),
+            unified: false,
         };
         let id = snapshot_id(&legacy).unwrap();
         let path = directory.path().join("legacy-package");
@@ -4137,7 +9411,7 @@ mod tests {
 
     #[test]
     fn json_recovers_published_package_after_interruption() {
-        check_published_package_recovery(StateStore::Json);
+        check_published_package_recovery(StateStore::File);
     }
 
     #[test]
@@ -4156,9 +9430,11 @@ mod tests {
             selection: Selection {
                 binding_version: Some("1".into()),
                 entry_point: None,
+                publication_projection: false,
             },
             manifest: package.manifest.clone(),
             tables: package.tables.clone(),
+            unified: false,
         };
         let id = snapshot_id(&program).unwrap();
         let destination = server.package_path(&program).unwrap();
@@ -4179,7 +9455,7 @@ mod tests {
             .storage
             .save_pending(PendingCommit {
                 state: successor,
-                snapshot_id: id.clone(),
+                catalog_key: id.clone(),
             })
             .unwrap();
         publish_new(&staged, &destination).unwrap();
@@ -4204,5 +9480,1265 @@ mod tests {
         fs::set_permissions(directory.path(), fs::Permissions::from_mode(0o755)).unwrap();
         let error = Server::open(directory.path()).err().unwrap();
         assert_eq!(error.code, "AccessDenied");
+    }
+
+    /// Publish a unified-profile package that binds one constant function
+    /// per result to its own entry interface (no entry point, no calls, so
+    /// verification carries no obligations). The commit indexes the
+    /// functions in the server body index (plan items 091/092).
+    fn publish_unified_functions(
+        server: &mut Server, name: &str, label: &str, results: &[i64],
+    ) -> Value {
+        let workspace = server.call("create_package", json!({
+            "name": name,
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap();
+        let mut operations = vec![
+            json!({"op": "set_version", "version": label, "expected_version": null}),
+            json!({"op": "put_contract", "id": "plain", "rules": []}),
+        ];
+        for (index, result) in results.iter().enumerate() {
+            operations.push(json!({
+                "op": "put_function", "id": format!("value{index}"),
+                "signature": "() -> I32",
+                "canonical_body": format!("{{ return {result}i32; }}"),
+                "provided_contract": {"local": "plain"},
+            }));
+            operations.push(json!({
+                "op": "put_interface", "signature": "() -> I32", "id": format!("entry{index}"),
+                "name": format!("{name}.value{index}"),
+                "public_contract": {"local": "plain"},
+            }));
+            operations.push(json!({
+                "op": "bind", "interface": {"local": format!("entry{index}")},
+                "implementation": {"local": format!("value{index}")},
+                "expected_implementation": null,
+            }));
+        }
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": format!("{name}-{label}-authoring"),
+            "operations": operations,
+        })).unwrap();
+        let scope = json!({"workspace_id": id, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        server.call("commit_workspace", scope).unwrap()
+    }
+
+    /// Assert that every FUNCTIONS row of one snapshot is the single index
+    /// candidate of its own BodyHash (ADR-074 BodyHash → Set<ImplHash>).
+    fn assert_snapshot_indexed(server: &Server, snapshot: &str) {
+        let program = &server.state.snapshots[snapshot];
+        assert!(program.unified, "{snapshot} must be a unified snapshot");
+        let rows = &program.tables["functions"];
+        assert!(!rows.is_empty(), "{snapshot} must carry functions");
+        for (implementation, row) in rows {
+            let body = row["body_hash"].as_str().unwrap();
+            assert_eq!(
+                server.body_index.candidates(body).collect::<Vec<_>>(),
+                vec![implementation.as_str()],
+                "body {body} must index exactly {implementation}",
+            );
+        }
+    }
+
+    /// Plan item 091: the body index is built from the actual catalog.
+    /// Historical packages stay unindexed; committed and imported unified
+    /// FUNCTIONS rows land in the index exactly once, and the import path
+    /// reproduces the commit path's index.
+    #[test]
+    fn body_index_tracks_only_unified_functions() {
+        let source = private_state_directory();
+        let mut server = Server::open(source.path()).unwrap();
+        let packages = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages");
+        server.call("import_package", json!({"path": packages.join("builtin")})).unwrap();
+        assert_eq!(
+            server.body_index,
+            llmlang_spg::semantic_identity::FunctionIndex::default(),
+            "historical catalog packages are not indexed",
+        );
+
+        let committed = publish_unified_functions(&mut server, "unified_index_track", "1", &[3, 5]);
+        let snapshot = &*published_slot(&committed);
+        assert_snapshot_indexed(&server, snapshot);
+
+        let destination = private_state_directory();
+        let mut fresh = Server::open(destination.path()).unwrap();
+        let imported = fresh.call("import_package", json!({"path": committed["package_path"]})).unwrap();
+        assert_eq!(imported["version_hash"], committed["version_hash"]);
+        assert_snapshot_indexed(&fresh, snapshot);
+        assert_eq!(fresh.body_index, server.body_index);
+    }
+
+    /// Plan item 092: the rebuilt index is identical to the pre-restart
+    /// index after a full reopen of the persisted state.
+    #[test]
+    fn body_index_rebuilds_identically_after_reopen() {
+        let directory = private_state_directory();
+        let mut server = Server::open_with_store(directory.path(), StateStore::File).unwrap();
+        let committed = publish_unified_functions(&mut server, "unified_index_reopen", "1", &[7, 8]);
+        let snapshot = published_slot(&committed);
+        assert_snapshot_indexed(&server, &snapshot);
+        let expected = server.body_index.clone();
+        drop(server);
+
+        let reopened = Server::open_with_store(directory.path(), StateStore::File).unwrap();
+        assert_eq!(reopened.body_index, expected);
+        assert_snapshot_indexed(&reopened, &snapshot);
+    }
+
+    /// Plan item 092: rebuilding over the committed snapshots is independent
+    /// of the import and commit order, so two servers that imported the same
+    /// packages in opposite orders hold equal indexes.
+    #[test]
+    fn body_index_rebuild_is_independent_of_import_order() {
+        let author_directory = private_state_directory();
+        let mut author = Server::open(author_directory.path()).unwrap();
+        let first = publish_unified_functions(&mut author, "unified_order_first", "1", &[7]);
+        let second = publish_unified_functions(&mut author, "unified_order_second", "1", &[9]);
+        let committed = author.body_index.clone();
+
+        let left_directory = private_state_directory();
+        let mut left = Server::open(left_directory.path()).unwrap();
+        let right_directory = private_state_directory();
+        let mut right = Server::open(right_directory.path()).unwrap();
+        left.call("import_package", json!({"path": first["package_path"]})).unwrap();
+        left.call("import_package", json!({"path": second["package_path"]})).unwrap();
+        right.call("import_package", json!({"path": second["package_path"]})).unwrap();
+        right.call("import_package", json!({"path": first["package_path"]})).unwrap();
+        assert_eq!(left.body_index, right.body_index);
+        assert_eq!(left.body_index, committed);
+    }
+
+    /// Stage two functions with the same BodyHash and different ImplHashes
+    /// — the same signature, body and contract under the portable and the
+    /// Linux x86-64 target scopes (ADR-074) — together with one export per
+    /// function, and return the apply response (plan items 093-095).
+    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+    fn stage_same_body_functions(server: &mut Server, name: &str, key: &str) -> Value {
+        let workspace = server.call("create_package", json!({
+            "name": name,
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap();
+        server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": key,
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "first", "signature": "() -> I32",
+                 "canonical_body": "{ return 42i32; }", "provided_contract": {"local": "plain"}},
+                {"op": "put_function", "id": "second", "signature": "() -> I32",
+                 "canonical_body": "{ return 42i32; }", "provided_contract": {"local": "plain"},
+                 "arch": "x86_64", "os": "linux"},
+                {"op": "put_interface", "signature": "() -> I32", "id": "first_entry",
+                 "name": format!("{name}.first"), "public_contract": {"local": "plain"}},
+                {"op": "put_interface", "signature": "() -> I32", "id": "second_entry",
+                 "name": format!("{name}.second"), "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "first_entry"},
+                 "implementation": {"local": "first"}, "expected_implementation": null},
+                {"op": "bind", "interface": {"local": "second_entry"},
+                 "implementation": {"local": "second"}, "expected_implementation": null,
+                 "arch": "x86_64", "os": "linux"},
+            ],
+        })).unwrap()
+    }
+
+    /// Plan items 093/094: duplicate discovery runs over the staged
+    /// ChangeSet before commit. Two functions staged by one apply with the
+    /// same BodyHash and different ImplHashes produce one non-blocking
+    /// advisory in the apply response while the committed index stays
+    /// untouched; a rejected change set leaves the index unchanged; the
+    /// commit inserts both staged rows into the committed index.
+    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+    #[test]
+    fn body_index_staged_change_set_duplicates() {
+        let source = private_state_directory();
+        let mut server = Server::open(source.path()).unwrap();
+        let staged = stage_same_body_functions(&mut server, "unified_staged_duplicates",
+            "staged-duplicates-authoring");
+        let first = staged["identities"]["first"].as_str().unwrap().to_owned();
+        let second = staged["identities"]["second"].as_str().unwrap().to_owned();
+        assert_ne!(first, second, "target scopes must produce distinct implementations");
+        let diagnostics = staged["diagnostics"].as_array().unwrap();
+        assert_eq!(diagnostics.len(), 1, "{staged}");
+        assert_eq!(diagnostics[0]["code"], "DuplicateFunctionBody");
+        assert_eq!(diagnostics[0]["severity"], "warning");
+        let candidates = diagnostics[0]["candidates"].as_array().unwrap();
+        assert_eq!(candidates.len(), 1, "{diagnostics:?}");
+        assert_eq!(candidates[0]["impl_hash"], first, "{diagnostics:?}");
+        assert_eq!(candidates[0]["exact_identity"], json!(false));
+        assert_eq!(candidates[0]["compatibility"], "not_checked");
+        // The candidates are workspace-local staged rows, not published
+        // catalog rows, so the plan item 097 context stays empty.
+        assert!(
+            !candidates[0].as_object().unwrap().contains_key("context"),
+            "{diagnostics:?}",
+        );
+        assert_eq!(
+            server.body_index,
+            llmlang_spg::semantic_identity::FunctionIndex::default(),
+            "staging must leave the committed index untouched",
+        );
+
+        // A rejected change set leaves the committed index untouched.
+        let id = staged["workspace_id"].as_str().unwrap();
+        assert!(server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": staged["revision"],
+            "idempotency_key": "staged-duplicates-rejected",
+            "operations": [
+                {"op": "put_function", "id": "refused", "signature": "() -> I32",
+                 "canonical_body": "{ return total_scalar; }",
+                 "provided_contract": {"local": "plain"}},
+            ],
+        })).is_err());
+        assert_eq!(
+            server.body_index,
+            llmlang_spg::semantic_identity::FunctionIndex::default(),
+            "a rejected change set must leave the committed index untouched",
+        );
+
+        // The advisory is non-blocking: verification and commit proceed,
+        // and the committed snapshot's rows enter the committed index.
+        let scope = json!({"workspace_id": id, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        let committed = server.call("commit_workspace", scope).unwrap();
+        let snapshot = &*published_slot(&committed);
+        let program = &server.state.snapshots[snapshot];
+        assert_eq!(program.tables["functions"].len(), 2);
+        let body = program.tables["functions"][&first]["body_hash"].as_str().unwrap();
+        assert_eq!(
+            server.body_index.candidates(body).collect::<Vec<_>>(),
+            {
+                let mut implementations = vec![first.as_str(), second.as_str()];
+                implementations.sort();
+                implementations
+            },
+        );
+    }
+
+    /// Plan item 095: the duplicate advisory discloses hashes and
+    /// signature, contract and scope identifiers only — never the canonical
+    /// body or the authored source text.
+    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+    #[test]
+    fn body_index_diagnostics_disclose_no_function_bodies() {
+        let source = private_state_directory();
+        let mut server = Server::open(source.path()).unwrap();
+        let staged = stage_same_body_functions(&mut server, "unified_diagnostic_isolation",
+            "diagnostic-isolation-authoring");
+        let diagnostics = staged["diagnostics"].as_array().unwrap();
+        assert_eq!(diagnostics.len(), 1, "{staged}");
+        let disclosure = serde_json::to_string(&staged["diagnostics"]).unwrap();
+        assert!(!disclosure.contains("canonical_body"), "{disclosure}");
+        assert!(!disclosure.contains("return 42i32"), "{disclosure}");
+        assert!(!disclosure.contains("statements"), "{disclosure}");
+        let warning = diagnostics[0].as_object().unwrap();
+        assert_eq!(warning.len(), 5, "{warning:?}");
+        for field in ["body_hash", "candidates", "code", "recommendation", "severity"] {
+            assert!(warning.contains_key(field), "{warning:?}");
+        }
+        let candidate = diagnostics[0]["candidates"][0].as_object().unwrap();
+        assert_eq!(candidate.len(), 7, "{candidate:?}");
+        for field in ["arch", "compatibility", "exact_identity", "function_signature_hash",
+            "impl_hash", "os", "provided_contract_hash"]
+        {
+            assert!(candidate.contains_key(field), "{candidate:?}");
+        }
+    }
+
+    /// Plan item 097: a duplicate of a function published in an accessible
+    /// catalog package names that package, its binding version and the
+    /// interface through which the candidate is published, so the agent can
+    /// locate and evaluate the existing implementation; the advisory still
+    /// discloses no bodies.
+    #[test]
+    fn body_index_diagnostics_carry_published_context() {
+        let source = private_state_directory();
+        let mut server = Server::open(source.path()).unwrap();
+        let published = publish_unified_functions(&mut server, "unified_dupctx_published", "1", &[42]);
+        let snapshot = published_slot(&published);
+        let program = &server.state.snapshots[&snapshot];
+        assert_eq!(program.tables["functions"].len(), 1, "the published package must carry one function");
+        let identity = program.tables["functions"].keys().next().unwrap().to_owned();
+
+        // Authoring the identical signature, body, contract and target scope
+        // in a fresh workspace re-derives the published ImplHash and must
+        // report the published candidate with its accessible context.
+        let workspace = server.call("create_package", json!({
+            "name": "unified_dupctx_follower",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap();
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": "dupctx-authoring",
+            "operations": [
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "twin", "signature": "() -> I32",
+                 "canonical_body": "{ return 42i32; }", "provided_contract": {"local": "plain"}},
+            ],
+        })).unwrap();
+        assert_eq!(staged["identities"]["twin"].as_str().unwrap(), identity, "{staged}");
+        let diagnostics = staged["diagnostics"].as_array().unwrap();
+        assert_eq!(diagnostics.len(), 1, "{staged}");
+        assert_eq!(diagnostics[0]["code"], "DuplicateFunctionBody");
+        let candidates = diagnostics[0]["candidates"].as_array().unwrap();
+        assert_eq!(candidates.len(), 1, "{diagnostics:?}");
+        assert_eq!(candidates[0]["impl_hash"].as_str().unwrap(), identity);
+        assert_eq!(candidates[0]["exact_identity"], json!(true));
+        assert_eq!(candidates[0]["context"], json!({
+            "package": "unified_dupctx_published",
+            "version": "1",
+            "interface": "unified_dupctx_published.value0",
+        }));
+        let disclosure = serde_json::to_string(&diagnostics).unwrap();
+        assert!(!disclosure.contains("canonical_body"), "{disclosure}");
+        assert!(!disclosure.contains("return 42i32"), "{disclosure}");
+        assert!(!disclosure.contains("statements"), "{disclosure}");
+    }
+
+    fn assert_exact_advisory(response: &Value, identity: &str) {
+        let warnings = response["diagnostics"].as_array().unwrap();
+        assert_eq!(warnings.len(), 1, "{response}");
+        let warning = &warnings[0];
+        assert_eq!(warning["code"], "DuplicateFunctionBody");
+        assert_eq!(warning["severity"], "warning");
+        assert!(warning["recommendation"].as_str().unwrap().contains("Reuse"));
+        let candidates = warning["candidates"].as_array().unwrap();
+        assert_eq!(candidates.len(), 1);
+        assert_eq!(candidates[0]["impl_hash"], identity);
+        assert_eq!(candidates[0]["exact_identity"], true);
+        assert_eq!(candidates[0]["compatibility"], "proven");
+    }
+
+    #[test]
+    fn body_index_exact_proposals_survive_normalization_and_request_replay() {
+        let source = private_state_directory();
+        let mut server = Server::open(source.path()).unwrap();
+        let workspace = server.call("create_package", json!({
+            "name": "unified_alias_proposals",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap();
+        // The resolver can visit local IDs in a different order. The
+        // contract is a forward reference. Both proposals retain the same
+        // local name and format to the same immutable text.
+        let request = json!({
+            "workspace_id": id, "expected_revision": 0, "idempotency_key": "aliases",
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_function", "id": "z", "signature": "() -> I32",
+                 "canonical_body": "{ let result = 7i32; return result; }",
+                 "provided_contract": {"local": "plain"}},
+                {"op": "put_function", "id": "a", "signature": "() -> I32",
+                 "canonical_body": "{let result = (7i32); return (result);}",
+                 "provided_contract": {"local": "plain"}},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_interface", "id": "left", "signature": "() -> I32",
+                 "name": "unified_alias_proposals.left", "public_contract": {"local": "plain"}},
+                {"op": "put_interface", "id": "right", "signature": "() -> I32",
+                 "name": "unified_alias_proposals.right", "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "left"},
+                 "implementation": {"local": "z"}, "expected_implementation": null},
+                {"op": "bind", "interface": {"local": "right"},
+                 "implementation": {"local": "a"}, "expected_implementation": null},
+            ],
+        });
+        let response = server.call("apply_change_set", request.clone()).unwrap();
+        let identity = response["identities"]["z"].as_str().unwrap();
+        assert_eq!(response["identities"]["a"], identity);
+        assert_exact_advisory(&response, identity);
+        assert_eq!(server.call("apply_change_set", request).unwrap(), response);
+        assert_eq!(server.state.workspaces[id].revision, 1);
+        assert_eq!(server.state.workspaces[id].program.tables["functions"].len(), 1);
+        let metadata = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 1, "idempotency_key": "no-function",
+            "operations": [{"op": "put_contract", "id": "again", "rules": []}],
+        })).unwrap();
+        assert_eq!(metadata["diagnostics"], json!([]));
+        let committed = server.call("commit_workspace", json!({
+            "workspace_id": id, "expected_revision": metadata["revision"],
+        })).unwrap();
+        let published = &server.state.snapshots[published_slot(&committed).as_str()];
+        assert_eq!(published.tables["functions"].len(), 1);
+        assert_eq!(published.tables["functions"][identity]["named_text"]["text"],
+                   "{ let result = 7i32; return result; }");
+        assert_eq!(published.tables["bindings"].len(), 2);
+    }
+
+    /// Plan item 096: re-putting an identical function returns the existing
+    /// identity without staging a second row, and a conflicting payload
+    /// under an existing identity fails the change set closed.
+    #[test]
+    fn body_index_reput_identical_function_is_idempotent() {
+        let source = private_state_directory();
+        let mut server = Server::open(source.path()).unwrap();
+        let workspace = server.call("create_package", json!({
+            "name": "unified_reput_idempotent",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap().to_owned();
+        let first = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": "reput-authoring",
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "only", "signature": "() -> I32",
+                 "canonical_body": "{ return 7i32; }", "provided_contract": {"local": "plain"}},
+            ],
+        })).unwrap();
+        let identity = first["identities"]["only"].as_str().unwrap().to_owned();
+        assert_eq!(first["diagnostics"].as_array().unwrap().len(), 0, "{first}");
+
+        // Re-putting the identical function returns the existing identity
+        // and keeps exactly one FUNCTIONS row. The contract is re-staged
+        // per apply namespace and lands on the identical existing row.
+        let replay = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": first["revision"],
+            "idempotency_key": "reput-identical",
+            "operations": [
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "twin", "signature": "() -> I32",
+                 "canonical_body": "{ return 7i32; }", "provided_contract": {"local": "plain"}},
+            ],
+        })).unwrap();
+        assert_eq!(replay["identities"]["twin"].as_str().unwrap(), identity, "{replay}");
+        assert_exact_advisory(&replay, &identity);
+        let functions = &server.state.workspaces[&id].program.tables["functions"];
+        assert_eq!(functions.len(), 1, "{functions:?}");
+        assert!(functions.contains_key(&identity));
+
+        // A conflicting payload under the same immutable identity fails the
+        // change set closed (simulated identity collision).
+        let workspace_program = server.state.workspaces.get_mut(&id).unwrap();
+        let row = workspace_program.program.tables
+            .get_mut("functions").unwrap()
+            .get_mut(&identity).unwrap();
+        row["canonical_body"]["body"]["statements"][0]["value"]["value"] = json!(8);
+        let conflict = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": replay["revision"],
+            "idempotency_key": "reput-conflict",
+            "operations": [
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "twin", "signature": "() -> I32",
+                 "canonical_body": "{ return 7i32; }", "provided_contract": {"local": "plain"}},
+            ],
+        })).err().expect("the conflicting payload must refuse");
+        assert!(
+            conflict.message.contains("conflicting immutable implementation"),
+            "{conflict}",
+        );
+    }
+
+    /// Plan item 099 (ADR-074): the put_function authoring path delivers
+    /// the duplicate advisory through the MCP apply_change_set response.
+    /// The warning is non-blocking — no waiver and no automatic
+    /// substitution — so the agent receives the recommendation and can
+    /// still create an admissible duplicate with a separate ImplHash, an
+    /// identical proposal reuses the object with an advisory, and the
+    /// workspace verifies and commits.
+    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+    #[test]
+    fn body_index_mcp_put_function_duplicate_is_non_blocking() {
+        let source = private_state_directory();
+        let mut server = Server::open(source.path()).unwrap();
+        let workspace = server.call("create_package", json!({
+            "name": "unified_mcp_put_warning",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap().to_owned();
+        let first = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": "mcp-put-original",
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "original", "signature": "() -> I32",
+                 "canonical_body": "{ return 42i32; }", "provided_contract": {"local": "plain"}},
+                {"op": "put_interface", "signature": "() -> I32", "id": "original_entry",
+                 "name": "unified_mcp_put_warning.original", "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "original_entry"},
+                 "implementation": {"local": "original"}, "expected_implementation": null},
+            ],
+        })).unwrap();
+        assert_eq!(first["diagnostics"].as_array().unwrap().len(), 0, "{first}");
+        let original = first["identities"]["original"].as_str().unwrap().to_owned();
+
+        // A body-duplicate put_function reaches the agent as a warning in
+        // the apply response while the duplicate keeps a separate ImplHash.
+        let duplicate = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": first["revision"],
+            "idempotency_key": "mcp-put-duplicate",
+            "operations": [
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "twin", "signature": "() -> I32",
+                 "canonical_body": "{ return 42i32; }", "provided_contract": {"local": "plain"},
+                 "arch": "x86_64", "os": "linux"},
+                {"op": "put_interface", "signature": "() -> I32", "id": "twin_entry",
+                 "name": "unified_mcp_put_warning.twin", "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "twin_entry"},
+                 "implementation": {"local": "twin"}, "expected_implementation": null,
+                 "arch": "x86_64", "os": "linux"},
+            ],
+        })).unwrap();
+        let twin = duplicate["identities"]["twin"].as_str().unwrap().to_owned();
+        assert_ne!(twin, original, "the duplicate must keep its own ImplHash");
+        let diagnostics = duplicate["diagnostics"].as_array().unwrap();
+        assert_eq!(diagnostics.len(), 1, "{duplicate}");
+        assert_eq!(diagnostics[0]["code"], "DuplicateFunctionBody");
+        assert_eq!(diagnostics[0]["severity"], "warning");
+        let candidates = diagnostics[0]["candidates"].as_array().unwrap();
+        assert_eq!(candidates.len(), 1, "{diagnostics:?}");
+        assert_eq!(candidates[0]["impl_hash"], json!(original));
+        assert_eq!(candidates[0]["compatibility"], "not_checked");
+        assert_eq!(candidates[0]["exact_identity"], json!(false));
+        let disclosure = serde_json::to_string(&diagnostics).unwrap();
+        assert!(!disclosure.contains("equivalent"), "{disclosure}");
+
+        // A new proposal for the original still reports both visible
+        // candidates. Only the exact match establishes compatibility.
+        let replay = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": duplicate["revision"],
+            "idempotency_key": "mcp-put-identical",
+            "operations": [
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "original_reput", "signature": "() -> I32",
+                 "canonical_body": "{ return 42i32; }", "provided_contract": {"local": "plain"}},
+            ],
+        })).unwrap();
+        assert_eq!(
+            replay["identities"]["original_reput"].as_str().unwrap(),
+            original,
+            "{replay}",
+        );
+        let warnings = replay["diagnostics"].as_array().unwrap();
+        assert_eq!(warnings.len(), 1, "{replay}");
+        let candidates = warnings[0]["candidates"].as_array().unwrap();
+        assert_eq!(candidates.len(), 2);
+        assert!(candidates[0]["impl_hash"].as_str() < candidates[1]["impl_hash"].as_str());
+        for (hash, exact, compatibility) in [
+            (&original, true, "proven"), (&twin, false, "not_checked"),
+        ] {
+            let candidate = candidates.iter().find(|row| row["impl_hash"] == hash.as_str()).unwrap();
+            assert_eq!(candidate["exact_identity"], exact);
+            assert_eq!(candidate["compatibility"], compatibility);
+        }
+
+        // The advisory never blocks: the admissible duplicate with its own
+        // ImplHash verifies and commits alongside the original.
+        let scope = json!({"workspace_id": id, "expected_revision": replay["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        let committed = server.call("commit_workspace", scope).unwrap();
+        let program = &server.state.snapshots[published_slot(&committed).as_str()];
+        assert_eq!(program.tables["functions"].len(), 2);
+        assert!(program.tables["functions"].contains_key(&original));
+        assert!(program.tables["functions"].contains_key(&twin));
+    }
+
+    /// Commit one portable unified function under the given provided
+    /// contract and return the catalog slot with the function's
+    /// immutable identity and BodyHash (plan item 100: duplicate discovery
+    /// over the committed catalog).
+    fn commit_one_portable_function(
+        server: &mut Server, name: &str, key: &str, contract: &str, rules: Value,
+    ) -> (String, String, String) {
+        let workspace = server.call("create_package", json!({
+            "name": name,
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap().to_owned();
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": key,
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": contract, "rules": rules},
+                {"op": "put_function", "id": "original", "signature": "() -> I32",
+                 "canonical_body": "{ return 42i32; }",
+                 "provided_contract": {"local": contract}},
+                {"op": "put_interface", "signature": "() -> I32", "id": "original_entry",
+                 "name": format!("{name}.original"),
+                 "public_contract": {"local": contract}},
+                {"op": "bind", "interface": {"local": "original_entry"},
+                 "implementation": {"local": "original"}, "expected_implementation": null},
+            ],
+        })).unwrap();
+        assert_eq!(staged["diagnostics"].as_array().unwrap().len(), 0, "{staged}");
+        let identity = staged["identities"]["original"].as_str().unwrap().to_owned();
+        let scope = json!({"workspace_id": id, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        let committed = server.call("commit_workspace", scope).unwrap();
+        let snapshot = published_slot(&committed);
+        let body = server.state.snapshots[&snapshot].tables["functions"][&identity]
+            ["body_hash"].as_str().unwrap().to_owned();
+        (snapshot, identity, body)
+    }
+
+    /// Plan item 100: duplicate discovery over the committed catalog. A
+    /// Linux x86-64 variant of an already committed portable function finds
+    /// the committed row as its only candidate, the advisory stays
+    /// non-blocking and makes no equivalence claim (not_checked, ADR-074),
+    /// and the commit admits both implementations: two snapshots whose rows
+    /// share one BodyHash and keep distinct ImplHashes under one committed
+    /// index entry.
+    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+    #[test]
+    fn body_index_scoped_duplicate_against_committed_catalog() {
+        let source = private_state_directory();
+        let mut server = Server::open(source.path()).unwrap();
+        let (original_snapshot, original, body) = commit_one_portable_function(
+            &mut server, "unified_scope_original", "scope-committed-original",
+            "plain", json!([]),
+        );
+        assert_eq!(
+            server.state.snapshots[&original_snapshot].tables["functions"].len(), 1,
+        );
+
+        // The scoped variant stages in a fresh package: the committed
+        // portable row is the candidate and the advisory discloses the
+        // candidate's declared scope without a reuse claim.
+        let workspace = server.call("create_package", json!({
+            "name": "unified_scope_twin",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap();
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": "scope-committed-twin",
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "twin", "signature": "() -> I32",
+                 "canonical_body": "{ return 42i32; }",
+                 "provided_contract": {"local": "plain"},
+                 "arch": "x86_64", "os": "linux"},
+                {"op": "put_interface", "signature": "() -> I32", "id": "twin_entry",
+                 "name": "unified_scope_twin.twin", "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "twin_entry"},
+                 "implementation": {"local": "twin"}, "expected_implementation": null,
+                 "arch": "x86_64", "os": "linux"},
+            ],
+        })).unwrap();
+        let twin = staged["identities"]["twin"].as_str().unwrap().to_owned();
+        assert_ne!(twin, original, "target scopes must produce distinct implementations");
+        let diagnostics = staged["diagnostics"].as_array().unwrap();
+        assert_eq!(diagnostics.len(), 1, "{staged}");
+        assert_eq!(diagnostics[0]["code"], "DuplicateFunctionBody");
+        assert_eq!(diagnostics[0]["severity"], "warning");
+        let candidates = diagnostics[0]["candidates"].as_array().unwrap();
+        assert_eq!(candidates.len(), 1, "{diagnostics:?}");
+        assert_eq!(candidates[0]["impl_hash"], json!(original));
+        assert_eq!(candidates[0]["exact_identity"], json!(false));
+        assert_eq!(candidates[0]["compatibility"], "not_checked");
+        assert_eq!(candidates[0]["arch"], json!(""));
+        assert_eq!(candidates[0]["os"], json!(""));
+
+        // The advisory is non-blocking: the scoped duplicate verifies and
+        // commits, and both implementations share one BodyHash under the
+        // committed index while each snapshot keeps its own row.
+        let scope = json!({"workspace_id": id, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        let committed = server.call("commit_workspace", scope).unwrap();
+        let twin_snapshot = &*published_slot(&committed);
+        let twin_body = server.state.snapshots[twin_snapshot].tables["functions"][&twin]
+            ["body_hash"].as_str().unwrap();
+        assert_eq!(twin_body, body, "the variants must share one BodyHash");
+        assert_eq!(
+            server.state.snapshots[&original_snapshot].tables["functions"].len(), 1,
+        );
+        let mut implementations = vec![original.as_str(), twin.as_str()];
+        implementations.sort();
+        assert_eq!(
+            server.body_index.candidates(&body).collect::<Vec<_>>(),
+            implementations,
+            "the committed index must hold both implementations",
+        );
+    }
+
+    /// Plan item 100: a differing provided contract rules the candidate out.
+    /// A fresh package stages a function with the same BodyHash under
+    /// another contract; the advisory reports the fact of the two immutable
+    /// identities (incompatible) and the authoring is never substituted by
+    /// the candidate (ADR-074). Committing the contract-differing pair
+    /// additionally requires the contract proof gate, which stays with the
+    /// verification suites and outside the duplicate-discovery scope.
+    #[test]
+    fn body_index_contract_mismatch_candidate_is_incompatible() {
+        let source = private_state_directory();
+        let mut server = Server::open(source.path()).unwrap();
+        let (original_snapshot, original, body) = commit_one_portable_function(
+            &mut server, "unified_contract_original", "contract-committed-original",
+            "plain", json!([]),
+        );
+        let plain = server.state.snapshots[&original_snapshot].tables["functions"]
+            [&original]["provided_contract_hash"].as_str().unwrap().to_owned();
+
+        let workspace = server.call("create_package", json!({
+            "name": "unified_contract_twin",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap();
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": "contract-committed-twin",
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "strict", "rules": [
+                    {"kind": "ensures", "predicate": "result == 42"},
+                ]},
+                {"op": "put_function", "id": "twin", "signature": "() -> I32",
+                 "canonical_body": "{ return 42i32; }",
+                 "provided_contract": {"local": "strict"}},
+                {"op": "put_interface", "signature": "() -> I32", "id": "twin_entry",
+                 "name": "unified_contract_twin.twin",
+                 "public_contract": {"local": "strict"}},
+                {"op": "bind", "interface": {"local": "twin_entry"},
+                 "implementation": {"local": "twin"}, "expected_implementation": null},
+            ],
+        })).unwrap();
+        let twin = staged["identities"]["twin"].as_str().unwrap().to_owned();
+        let strict = staged["identities"]["strict"].as_str().unwrap().to_owned();
+        assert_ne!(strict, plain, "the contracts must keep distinct identities");
+        assert_ne!(twin, original, "the contract difference must change the ImplHash");
+        let diagnostics = staged["diagnostics"].as_array().unwrap();
+        assert_eq!(diagnostics.len(), 1, "{staged}");
+        assert_eq!(diagnostics[0]["code"], "DuplicateFunctionBody");
+        assert_eq!(diagnostics[0]["severity"], "warning");
+        let candidates = diagnostics[0]["candidates"].as_array().unwrap();
+        assert_eq!(candidates.len(), 1, "{diagnostics:?}");
+        assert_eq!(candidates[0]["impl_hash"], json!(original));
+        assert_eq!(candidates[0]["provided_contract_hash"], json!(plain));
+        assert_eq!(candidates[0]["exact_identity"], json!(false));
+        assert_eq!(candidates[0]["compatibility"], "incompatible");
+
+        // The advisory never substitutes the candidate: the twin keeps its
+        // own identity, its own provided contract and its own workspace row,
+        // and both rows share the proposed BodyHash.
+        let twin_row = &server.state.workspaces[id].program.tables["functions"][&twin];
+        assert_eq!(twin_row["provided_contract_hash"], json!(strict));
+        assert_eq!(twin_row["body_hash"], json!(body));
+    }
+
+    /// Plan item 100: persistence drives discovery and idempotent reuse.
+    /// After a full reopen the rebuilt committed index powers duplicate
+    /// discovery before any commit: an identical put_function in a fresh
+    /// package returns the committed immutable identity with the proven
+    /// exact-identity advisory, and the commit keeps exactly one physical
+    /// object (ADR-074).
+    #[test]
+    fn body_index_exact_reput_after_reopen_reuses_committed_identity() {
+        let directory = private_state_directory();
+        let mut server = Server::open_with_store(directory.path(), StateStore::File).unwrap();
+        let (_snapshot, identity, body) = commit_one_portable_function(
+            &mut server, "unified_reput_reopen", "reput-reopen-original", "plain", json!([]),
+        );
+        drop(server);
+
+        let mut reopened = Server::open_with_store(directory.path(), StateStore::File).unwrap();
+        assert_eq!(
+            reopened.body_index.candidates(&body).collect::<Vec<_>>(),
+            vec![identity.as_str()],
+            "the rebuilt index must drive discovery after the reopen",
+        );
+
+        // The identical function stages in a fresh package: the committed
+        // identity is reused and the advisory reports the exact proven match.
+        let workspace = reopened.call("create_package", json!({
+            "name": "unified_reput_reopen_twin",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap();
+        let staged = reopened.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": "reput-reopen-twin",
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "twin", "signature": "() -> I32",
+                 "canonical_body": "{ return 42i32; }",
+                 "provided_contract": {"local": "plain"}},
+                {"op": "put_interface", "signature": "() -> I32", "id": "twin_entry",
+                 "name": "unified_reput_reopen_twin.twin",
+                 "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "twin_entry"},
+                 "implementation": {"local": "twin"}, "expected_implementation": null},
+            ],
+        })).unwrap();
+        assert_eq!(staged["identities"]["twin"], json!(identity), "{staged}");
+        let diagnostics = staged["diagnostics"].as_array().unwrap();
+        assert_eq!(diagnostics.len(), 1, "{staged}");
+        assert_eq!(diagnostics[0]["code"], "DuplicateFunctionBody");
+        let candidates = diagnostics[0]["candidates"].as_array().unwrap();
+        assert_eq!(candidates.len(), 1, "{diagnostics:?}");
+        assert_eq!(candidates[0]["impl_hash"], json!(identity));
+        assert_eq!(candidates[0]["exact_identity"], json!(true));
+        assert_eq!(candidates[0]["compatibility"], "proven");
+
+        // The commit keeps exactly one physical object under the identity.
+        let scope = json!({"workspace_id": id, "expected_revision": staged["revision"]});
+        let verified = reopened.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        let committed = reopened.call("commit_workspace", scope).unwrap();
+        let twin_snapshot = &*published_slot(&committed);
+        let functions = &reopened.state.snapshots[twin_snapshot].tables["functions"];
+        assert_eq!(functions.len(), 1, "{functions:?}");
+        assert!(functions.contains_key(&identity));
+        assert_eq!(
+            reopened.body_index.candidates(&body).collect::<Vec<_>>(),
+            vec![identity.as_str()],
+            "the reuse must keep one index entry",
+        );
+    }
+
+    /// Plan item 100 (with plan item 094): rollback after the duplicates are
+    /// committed. A rejected apply — a validation failure, not a duplicate
+    /// advisory — rolls the workspace back to its prior staged state, leaves
+    /// the committed index and snapshot untouched, and the surviving staged
+    /// state still drives duplicate discovery.
+    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+    #[test]
+    fn body_index_rejected_apply_rolls_back_to_prior_staged_state() {
+        let source = private_state_directory();
+        let mut server = Server::open(source.path()).unwrap();
+        let staged = stage_same_body_functions(&mut server, "unified_rollback_committed",
+            "rollback-committed-authoring");
+        let id = staged["workspace_id"].as_str().unwrap().to_owned();
+        let scope = json!({"workspace_id": id, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        let committed = server.call("commit_workspace", scope).unwrap();
+        let snapshot = published_slot(&committed);
+        assert_eq!(server.state.snapshots[&snapshot].tables["functions"].len(), 2);
+        let expected = server.body_index.clone();
+
+        // A second workspace stages one row; the committed catalog is
+        // non-empty and staging leaves it untouched.
+        let workspace = server.call("create_package", json!({
+            "name": "unified_rollback_staged",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let staged_id = workspace["workspace_id"].as_str().unwrap();
+        let seeded = server.call("apply_change_set", json!({
+            "workspace_id": staged_id, "expected_revision": 0,
+            "idempotency_key": "rollback-seed",
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "seed", "signature": "() -> I32",
+                 "canonical_body": "{ return 3i32; }",
+                 "provided_contract": {"local": "plain"}},
+                {"op": "put_interface", "signature": "() -> I32", "id": "seed_entry",
+                 "name": "unified_rollback_staged.seed",
+                 "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "seed_entry"},
+                 "implementation": {"local": "seed"}, "expected_implementation": null},
+            ],
+        })).unwrap();
+        let seed = seeded["identities"]["seed"].as_str().unwrap().to_owned();
+        assert_eq!(seeded["diagnostics"].as_array().unwrap().len(), 0, "{seeded}");
+        assert_eq!(
+            server.body_index, expected,
+            "staging must leave the committed index untouched",
+        );
+
+        // The rejected apply for an unrelated reason rolls the workspace
+        // back to the seeded state and leaves the committed state untouched.
+        assert!(server.call("apply_change_set", json!({
+            "workspace_id": staged_id, "expected_revision": seeded["revision"],
+            "idempotency_key": "rollback-refused",
+            "operations": [
+                {"op": "put_function", "id": "refused", "signature": "() -> I32",
+                 "canonical_body": "{ return total_scalar; }",
+                 "provided_contract": {"local": "plain"}},
+            ],
+        })).is_err());
+        assert_eq!(server.body_index, expected);
+        assert_eq!(server.state.workspaces[staged_id].revision, 1);
+        let program = &server.state.workspaces[staged_id].program;
+        assert_eq!(program.tables["functions"].len(), 1, "the seed row must survive");
+        assert!(program.tables["functions"].contains_key(&seed));
+        assert_eq!(server.state.snapshots[&snapshot].tables["functions"].len(), 2);
+
+        // The surviving staged state still drives duplicate discovery: the
+        // same body under another contract finds the staged seed row.
+        let retry = server.call("apply_change_set", json!({
+            "workspace_id": staged_id, "expected_revision": seeded["revision"],
+            "idempotency_key": "rollback-retry",
+            "operations": [
+                {"op": "put_contract", "id": "strict", "rules": [
+                    {"kind": "ensures", "predicate": "result == 3"},
+                ]},
+                {"op": "put_function", "id": "twin", "signature": "() -> I32",
+                 "canonical_body": "{ return 3i32; }",
+                 "provided_contract": {"local": "strict"}},
+                {"op": "put_interface", "signature": "() -> I32", "id": "twin_entry",
+                 "name": "unified_rollback_staged.twin",
+                 "public_contract": {"local": "strict"}},
+                {"op": "bind", "interface": {"local": "twin_entry"},
+                 "implementation": {"local": "twin"}, "expected_implementation": null},
+            ],
+        })).unwrap();
+        assert_eq!(retry["revision"], json!(2), "{retry}");
+        let diagnostics = retry["diagnostics"].as_array().unwrap();
+        assert_eq!(diagnostics.len(), 1, "{retry}");
+        let candidates = diagnostics[0]["candidates"].as_array().unwrap();
+        assert_eq!(candidates.len(), 1, "{diagnostics:?}");
+        assert_eq!(candidates[0]["impl_hash"], json!(seed));
+        assert_eq!(candidates[0]["compatibility"], "incompatible");
+        assert_eq!(
+            server.body_index, expected,
+            "staging must still not touch the committed index",
+        );
+    }
+
+    // Both workspaces propose the same pair of functions. Before publication,
+    // each sees only the earlier proposal from its own batch.
+    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+    #[test]
+    fn body_index_staged_candidates_isolated_between_workspaces() {
+        let root = private_state_directory();
+        let mut server = Server::open(root.path()).unwrap();
+        let first = stage_same_body_functions(&mut server, "scope_one", "one");
+        let second = stage_same_body_functions(&mut server, "scope_two", "two");
+        assert_eq!(first["identities"]["first"], second["identities"]["first"]);
+        assert_eq!(first["identities"]["second"], second["identities"]["second"]);
+        assert_eq!(first["diagnostics"], second["diagnostics"]);
+        assert_eq!(second["diagnostics"].as_array().unwrap().len(), 1);
+        let candidates = second["diagnostics"][0]["candidates"].as_array().unwrap();
+        assert_eq!(candidates.len(), 1);
+        assert_eq!(candidates[0]["impl_hash"], second["identities"]["first"]);
+        assert_eq!(candidates[0]["exact_identity"], false);
+        assert!(candidates[0].get("context").is_none());
+    }
+
+    /// Plan item 100 (with plan item 095): duplicate discovery is scoped to
+    /// the caller's own server state. A second server never sees the first
+    /// server's staged candidates — staging into a fresh server emits no
+    /// advisory and discloses no first-server identity — while the second
+    /// server's own committed row drives its own advisory. The staged rows
+    /// of the first server stay uncommitted and undisclosed (ADR-074).
+    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+    #[test]
+    fn body_index_staged_candidates_isolated_between_servers() {
+        let first_directory = private_state_directory();
+        let mut first = Server::open(first_directory.path()).unwrap();
+        let staged = stage_same_body_functions(&mut first, "unified_isolation_a",
+            "isolation-a-authoring");
+        let first_impls = [
+            staged["identities"]["first"].as_str().unwrap().to_owned(),
+            staged["identities"]["second"].as_str().unwrap().to_owned(),
+        ];
+        assert_eq!(staged["diagnostics"].as_array().unwrap().len(), 1, "{staged}");
+        assert_eq!(
+            first.body_index,
+            llmlang_spg::semantic_identity::FunctionIndex::default(),
+            "the first server's staged rows must stay uncommitted",
+        );
+
+        // Match the first server's body exactly. An architecture-only
+        // target gives this implementation its own distinguishable hash.
+        let second_directory = private_state_directory();
+        let mut second = Server::open(second_directory.path()).unwrap();
+        let workspace = second.call("create_package", json!({
+            "name": "unified_isolation_b",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap();
+        let own = second.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": "isolation-b-original",
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "original", "signature": "() -> I32",
+                 "canonical_body": "{ return 42i32; }", "arch": "x86_64",
+                 "provided_contract": {"local": "plain"}},
+                {"op": "put_interface", "signature": "() -> I32", "id": "original_entry",
+                 "name": "unified_isolation_b.original",
+                 "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "original_entry"},
+                 "implementation": {"local": "original"}, "expected_implementation": null,
+                 "arch": "x86_64"},
+            ],
+        })).unwrap();
+        let own_impl = own["identities"]["original"].as_str().unwrap().to_owned();
+        let other_id = staged["workspace_id"].as_str().unwrap();
+        assert_eq!(
+            first.state.workspaces[other_id].program.tables["functions"][&first_impls[0]]["body_hash"],
+            second.state.workspaces[id].program.tables["functions"][&own_impl]["body_hash"],
+        );
+        assert_eq!(own["diagnostics"].as_array().unwrap().len(), 0, "{own}");
+        let disclosure = serde_json::to_string(&own).unwrap();
+        assert!(!disclosure.contains(&first_impls[0]), "{disclosure}");
+        assert!(!disclosure.contains(&first_impls[1]), "{disclosure}");
+        assert_eq!(
+            second.body_index,
+            llmlang_spg::semantic_identity::FunctionIndex::default(),
+        );
+
+        // The second server's own committed row drives its own advisory; the
+        // response still names no first-server identity.
+        let scope = json!({"workspace_id": id, "expected_revision": own["revision"]});
+        let verified = second.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        second.call("commit_workspace", scope).unwrap();
+        let twin_workspace = second.call("create_package", json!({
+            "name": "unified_isolation_b_twin",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let twin_id = twin_workspace["workspace_id"].as_str().unwrap();
+        let twin = second.call("apply_change_set", json!({
+            "workspace_id": twin_id, "expected_revision": 0,
+            "idempotency_key": "isolation-b-twin",
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "strict", "rules": [
+                    {"kind": "ensures", "predicate": "result == 42"},
+                ]},
+                {"op": "put_function", "id": "twin", "signature": "() -> I32",
+                 "canonical_body": "{ return 42i32; }",
+                 "provided_contract": {"local": "strict"}},
+                {"op": "put_interface", "signature": "() -> I32", "id": "twin_entry",
+                 "name": "unified_isolation_b_twin.twin",
+                 "public_contract": {"local": "strict"}},
+                {"op": "bind", "interface": {"local": "twin_entry"},
+                 "implementation": {"local": "twin"}, "expected_implementation": null},
+            ],
+        })).unwrap();
+        let diagnostics = twin["diagnostics"].as_array().unwrap();
+        assert_eq!(diagnostics.len(), 1, "{twin}");
+        assert_eq!(diagnostics[0]["code"], "DuplicateFunctionBody");
+        assert_eq!(diagnostics[0]["candidates"].as_array().unwrap().len(), 1);
+        assert_eq!(diagnostics[0]["candidates"][0]["impl_hash"], json!(own_impl));
+        assert_eq!(diagnostics[0]["candidates"][0]["compatibility"], "incompatible");
+        let disclosure = serde_json::to_string(&twin).unwrap();
+        assert!(!disclosure.contains(&first_impls[0]), "{disclosure}");
+        assert!(!disclosure.contains(&first_impls[1]), "{disclosure}");
+    }
+
+    /// Plan item 106 (ADR-073–075): the end-to-end cycle over the production
+    /// MCP surface. A provider package is authored, verified and committed;
+    /// the consumer workspace declares its native-package import slot and
+    /// authors two contracts and three functions — the entry caller reaches
+    /// the scalar callee through the exact call pin, and a target-scoped
+    /// twin of the callee repeats its BodyHash under the contracted sum
+    /// surface — the unpinned slot verifies through the single authorized
+    /// candidate but the publication refuses closed (U-IMP-3) before the
+    /// pin, the duplicate apply returns the non-blocking
+    /// DuplicateFunctionBody warning naming the workspace candidate under a
+    /// separate ImplHash, the pinned candidate verifies VERIFIED with the
+    /// publication projection of the declared slot beside the report, the
+    /// commit response carries the package name and exact pins alongside
+    /// the VersionHash, and the re-imported publications
+    /// build and run in a fresh server.
+    #[test]
+    #[ignore = "requires Z3"]
+    fn unified_mcp_cycle_covers_the_full_vertical_path() {
+        // Publication phase: the provider itself goes through the production
+        // create/apply/verify/commit calls, so the consumer has a real
+        // publication to declare and pin.
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let provider_workspace = server.call("create_package", json!({
+            "name": "unified_provider",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let provider_workspace_id = provider_workspace["workspace_id"].as_str().unwrap();
+        let provider_staged = server.call("apply_change_set", json!({
+            "workspace_id": provider_workspace_id, "expected_revision": 0,
+            "idempotency_key": "mcp-cycle-provider",
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "value", "signature": "() -> I32",
+                 "canonical_body": "{ return 7i32; }", "provided_contract": {"local": "plain"}},
+                {"op": "put_interface", "signature": "() -> I32", "id": "entry", "name": "unified_provider.value",
+                 "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "entry"}, "implementation": {"local": "value"},
+                 "expected_implementation": null},
+                {"op": "set_entry_point", "implementation": {"local": "value"},
+                 "expected_implementation": null},
+            ],
+        })).unwrap();
+        let provider_scope = json!({"workspace_id": provider_workspace_id,
+            "expected_revision": provider_staged["revision"]});
+        let provider_verified = server.call("verify_workspace", provider_scope.clone()).unwrap();
+        assert_eq!(provider_verified["report"]["ok"], json!(true), "{provider_verified}");
+        let provider_committed = server.call("commit_workspace", provider_scope).unwrap();
+        let provider_snapshot = published_slot(&provider_committed);
+        let provider_hash = provider_committed["version_hash"].as_str().unwrap().to_owned();
+
+        // Workspace creation, import declaration and function creation: the
+        // slot starts unpinned, and the callee authors first so the caller
+        // can pin it exactly in the next apply.
+        let workspace = server.call("create_package", json!({
+            "name": "unified_mcp_cycle",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap().to_owned();
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": "mcp-cycle-import-and-callee",
+            "operations": [
+                {"op": "put_import", "library": "unified_provider", "type": "native_package"},
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_contract", "id": "sum", "rules": [
+                    {"kind": "requires", "predicate": "a >= 0"},
+                    {"kind": "requires", "predicate": "b >= 0"},
+                    {"kind": "ensures", "predicate": "result == a + b"},
+                    {"kind": "error_declaration", "error_label": "ArithmeticOverflow"},
+                ]},
+                {"op": "put_function", "id": "add", "signature": "(a: I32, b: I32) -> I32",
+                 "canonical_body": "{ let sum = a + b; return sum; }",
+                 "provided_contract": {"local": "plain"}},
+            ],
+        })).unwrap();
+        let add = staged["identities"]["add"].as_str().unwrap().to_owned();
+        let sum = staged["identities"]["sum"].as_str().unwrap().to_owned();
+        let plain = staged["identities"]["plain"].as_str().unwrap().to_owned();
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": staged["revision"],
+            "idempotency_key": "mcp-cycle-caller",
+            "operations": [
+                {"op": "put_function", "id": "main", "signature": "() -> ExitStatus",
+                 "canonical_body": format!(
+                     r#"{{ return call("{add}", "{plain}", 2i32, 1i32); }}"#),
+                 "provided_contract": plain},
+                {"op": "put_interface", "signature": "() -> ExitStatus", "id": "entry", "name": "unified_mcp_cycle.main",
+                 "public_contract": plain},
+                {"op": "bind", "interface": {"local": "entry"}, "implementation": {"local": "main"},
+                 "expected_implementation": null},
+                {"op": "set_entry_point", "implementation": {"local": "main"},
+                 "expected_implementation": null},
+            ],
+        })).unwrap();
+
+        // Fail-closed intermediate check (U-IMP-3): the unpinned slot
+        // verifies through the single authorized candidate but the
+        // publication refuses it until the selected version is pinned, and
+        // nothing is published.
+        let scope = json!({"workspace_id": id, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        assert_eq!(verified["changed_package_pins"], json!({
+            "available": true,
+            "added": ["unified_provider"],
+            "removed": [],
+            "changed": [],
+        }), "{verified}");
+        let error = server.call("commit_workspace", scope).unwrap_err();
+        assert!(
+            error.message.contains("published native package import has no selected version"),
+            "{error}",
+        );
+        assert!(
+            !server.state.snapshots.values().any(|program| program.name == "unified_mcp_cycle"
+                && Server::unified_version_hash(program).is_ok()),
+            "the unpinned publication published nothing",
+        );
+
+        // The exact selected version is pinned through the same put_import
+        // operation.
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": staged["revision"],
+            "idempotency_key": "mcp-cycle-pin",
+            "operations": [
+                {"op": "put_import", "library": "unified_provider",
+                 "type": "native_package", "version": provider_hash},
+            ],
+        })).unwrap();
+
+        // Duplicate discovery: the target-scoped twin repeats the callee's
+        // BodyHash under a different provided contract and a separate
+        // ImplHash; the apply response carries the non-blocking warning
+        // naming the earlier workspace candidate.
+        let duplicate = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": staged["revision"],
+            "idempotency_key": "mcp-cycle-duplicate",
+            "operations": [
+                {"op": "put_function", "id": "twin", "signature": "(a: I32, b: I32) -> I32",
+                 "canonical_body": "{ let sum = a + b; return sum; }",
+                 "provided_contract": sum,
+                 "arch": "x86_64", "os": "linux"},
+            ],
+        })).unwrap();
+        let twin = duplicate["identities"]["twin"].as_str().unwrap().to_owned();
+        assert_ne!(twin, add, "the duplicate must keep its own ImplHash");
+        let diagnostics = duplicate["diagnostics"].as_array().unwrap();
+        assert_eq!(diagnostics.len(), 1, "{duplicate}");
+        assert_eq!(diagnostics[0]["code"], "DuplicateFunctionBody");
+        assert_eq!(diagnostics[0]["severity"], "warning");
+        let candidates = diagnostics[0]["candidates"].as_array().unwrap();
+        assert_eq!(candidates.len(), 1, "{diagnostics:?}");
+        assert_eq!(candidates[0]["impl_hash"], json!(add));
+        assert_eq!(candidates[0]["exact_identity"], json!(false));
+        // The candidate contracts disagree (plain provided, sum required):
+        // the advisory reports the same-body pair as incompatible.
+        assert_eq!(candidates[0]["compatibility"], "incompatible");
+
+        // The pinned candidate verifies VERIFIED with the publication
+        // projection of the declared slot beside the report.
+        let scope = json!({"workspace_id": id, "expected_revision": duplicate["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        assert_eq!(verified["report"]["report"]["status"], json!("VERIFIED"), "{verified}");
+        assert_eq!(
+            verified["publication_projection"]["projection"]["imports"],
+            json!([{"library": "unified_provider", "type": "native_package"}]),
+            "{verified}",
+        );
+
+        // The commit response carries the package name and its VersionHash.
+        let committed = server.call("commit_workspace", scope).unwrap();
+        let consumer_snapshot = published_slot(&committed);
+        assert!(committed["version_hash"].as_str().is_some(), "{committed}");
+        assert_ne!(consumer_snapshot, provider_snapshot);
+
+        // Re-import and build in a fresh server: both publications land
+        // through import_package and the consumer build resolves the
+        // re-imported provider through the pinned slot.
+        let fresh_directory = private_state_directory();
+        let mut fresh = Server::open(fresh_directory.path()).unwrap();
+        let provider_import = fresh.call("import_package",
+            json!({"path": provider_committed["package_path"]})).unwrap();
+        assert_eq!(published_slot(&provider_import), provider_snapshot);
+        let consumer_import = fresh.call("import_package",
+            json!({"path": committed["package_path"]})).unwrap();
+        assert_eq!(published_slot(&consumer_import), consumer_snapshot);
+        let built = fresh.call("build_package", json!({
+            "package_name": slot_name(&consumer_snapshot), "target": "linux-x86_64",
+        })).unwrap();
+        // The build reaches local calls only. The declared provider is
+        // part of publication and verification, but no target call uses it.
+        assert_eq!(built["resolved_dependencies"], json!([]), "{built}");
+        let artifact = built["artifact"].as_str().unwrap().to_owned();
+        let outcome = std::process::Command::new(&artifact).output().unwrap();
+        assert_eq!(outcome.status.code(), Some(3), "{}", outcome.status);
+        assert!(outcome.stdout.is_empty());
     }
 }

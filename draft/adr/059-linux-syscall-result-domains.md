@@ -25,6 +25,43 @@ contract, raw primitive, and target ABI. A reachable wrapper without an
 approved matching fact reports `UNSUPPORTED`. Package publication
 preserves the contract rows.
 
+### Unified Linux x86-64 return type
+
+The active unified Linux x86-64 boundary returns ordinary LLMLang
+`I64`. The toolchain converts the signed native return word to that
+fixed-width type after the call. The legacy `AbiResult` shape remains
+readable in its historical publications, with its historical identities
+and rules. Darwin C signatures retain their platform ABI.
+
+An `I64` result alone proves no syscall property. The verifier checks
+the exact provider, target, syscall number, operand conversions, SPG
+contract and approved primitive and wrapper facts. An ordinary raw
+errno remains in `[-4095, -1]` where the operation reserves that
+interval. A successful byte transfer returns a count in
+`[0, min(requested, buffer_extent)]`. A read requires a writable buffer
+of the requested extent, initializes only the successfully read prefix
+and preserves the remaining bytes. A write requires an initialized
+read-only prefix of the requested extent. EOF and errno remain separate
+outcomes. Signal restoration, shared-stack child execution and the
+uretprobe trampoline retain their separate continuation rules.
+Admission of the raw builtin gives no approval to a re-keyed consumer
+catalog.
+
+For PR #1069 the owner approved the two-entry transfer catalog
+`0d395dec669cc85e2b8cad35177340c53a4eb21149cffe29924253d5d04b8652` for
+the general dependent-call route on native Linux x86-64 without return
+interposition. It pins the exact unified `read` and `write` wrappers,
+their provided contracts and the selected raw builtin. The same scope
+applies to the separate descriptor catalog
+`1f16d13be3423b745dc8c413725f4d5fdde788346f16605c20f75fb2ea1fb1c7`
+for `open`, `openat`, `close` and the recorded `fcntl` command groups.
+The exact union
+`269d4ad89de945f181888db1cfa0b006ea045d2048fa04b3c4fc814978606998`
+supports one catalog containing all six. The 358-entry re-keyed catalog
+has no approval. Provider correspondence, caller obligations and
+publication still require their own checks. The dedicated adapter remains
+a comparison representation. [Exact review packet](../reports/implementation-073-075-linux-transfer-review.md)
+
 ### Registry
 
 Contract facts are based on public Linux behavior declarations, primarily

@@ -1,5 +1,7 @@
 mod documentation;
 mod http;
+mod mcp_schema;
+mod prompts;
 
 use llmlang_server::{Server, ServerError, StateStore};
 use serde_json::{json, Map, Value};
@@ -14,18 +16,27 @@ use std::process::ExitCode;
 const PROTOCOL_VERSION: &str = "2025-11-25";
 const SUPPORTED_VERSIONS: &[&str] = &[PROTOCOL_VERSION, "2025-06-18"];
 const USAGE: &str = "Usage: llmlang-server [--state-dir PATH]
-  --state-store STORE          memory (default), json, or sqlite (env: LLMLANG_STATE_STORE)
-  --state-dir PATH             Required for json and sqlite, optional for memory
+  --state-store STORE          memory (default), file (alias json), or sqlite (env: LLMLANG_STATE_STORE)
+  --state-dir PATH             Required for file, json and sqlite, optional for memory
   --daemon [--listen IP:PORT]   Serve MCP at /mcp and the SPG inspector at /spg (default 127.0.0.1:8765)
   --migrate-v{6,7,8,9,10,11}-copy   Migrate an offline copy of the state
+  --migrate-unified-copy       Convert an offline copy of the state to the unified profile
+  --migration-evidence PATH    The evidence document for the unified migration
+  --migration-scope LIST       Comma-separated name@label pairs for the unified migration
 
 Exactly one mode flag is required: --daemon serves MCP over HTTP, while the
---migrate-vN-copy flags migrate an offline copy of the state and exit.";
+migration flags migrate an offline copy of the state and exit.
+For MCP authoring use prompts/list, prompts/get and llmlang://doc/server.md.
+Check tools/list for the active profile before creating a workspace.";
 
 #[derive(Debug)]
 enum Mode {
     Daemon,
     Migrate(u8),
+    MigrateUnified {
+        evidence: Option<PathBuf>,
+        scope: Option<Vec<(String, String)>>,
+    },
 }
 
 #[derive(Debug)]
@@ -45,8 +56,10 @@ impl Options {
         let mut args = args.into_iter();
         let mut state_dir = None;
         let mut state_store = None;
-        let mut mode = None;
+        let mut mode: Option<Mode> = None;
         let mut listen = None;
+        let mut evidence = None;
+        let mut scope = None;
         while let Some(flag) = args.next() {
             match flag.to_str() {
                 Some("--help" | "-h") => return Ok(None),
@@ -73,29 +86,65 @@ impl Options {
                 Some("--migrate-v9-copy") if mode.is_none() => mode = Some(Mode::Migrate(9)),
                 Some("--migrate-v10-copy") if mode.is_none() => mode = Some(Mode::Migrate(10)),
                 Some("--migrate-v11-copy") if mode.is_none() => mode = Some(Mode::Migrate(11)),
+                Some("--migrate-unified-copy") if mode.is_none() => {
+                    mode = Some(Mode::MigrateUnified {
+                        evidence: None,
+                        scope: None,
+                    })
+                }
+                Some("--migration-evidence") if evidence.is_none() => {
+                    evidence = Some(PathBuf::from(
+                        args.next().ok_or("missing evidence document path")?,
+                    ));
+                }
+                Some("--migration-scope") if scope.is_none() => {
+                    let value = args.next().ok_or("missing migration scope")?;
+                    scope = Some(parse_scope(
+                        value.to_str().ok_or("invalid migration scope")?,
+                    )?);
+                }
                 _ => return Err(format!("unexpected argument {}", flag.to_string_lossy())),
+            }
+        }
+        if let Some(mode) = &mode {
+            match mode {
+                Mode::MigrateUnified { .. } => {}
+                _ if evidence.is_some() || scope.is_some() => {
+                    return Err(
+                        "--migration-evidence and --migration-scope require --migrate-unified-copy"
+                            .into(),
+                    )
+                }
+                _ => {}
             }
         }
         if listen.is_some() && !matches!(mode, Some(Mode::Daemon)) {
             return Err("--listen requires --daemon".into());
         }
-        let migrating = matches!(mode, Some(Mode::Migrate(_)));
+        let migrating = match &mode {
+            Some(Mode::Migrate(_)) | Some(Mode::MigrateUnified { .. }) => true,
+            _ => false,
+        };
         let state_store = match state_store {
             Some(store) => store,
             None => match env::var_os("LLMLANG_STATE_STORE") {
                 Some(value) => parse_state_store(value.to_str())?,
-                None if migrating => StateStore::Json,
+                None if migrating => StateStore::File,
                 None => StateStore::default(),
             },
         };
-        if migrating && state_store != StateStore::Json {
-            return Err("state migration requires the json state store".into());
+        if migrating && state_store != StateStore::File {
+            return Err("state migration requires the file state store (alias json)".into());
         }
         if state_store != StateStore::Memory && state_dir.is_none() {
-            return Err("--state-dir is required for json and sqlite".into());
+            return Err("--state-dir is required for file, json and sqlite".into());
         }
-        let mode =
-            mode.ok_or("no mode selected: pass --daemon (HTTP transport) or --migrate-vN-copy")?;
+        let mode = mode.ok_or("no mode selected: pass --daemon (HTTP transport), --migrate-vN-copy or --migrate-unified-copy")?;
+        // The unified migration options ride the already parsed mode.
+        let mode = match mode {
+            Mode::MigrateUnified { .. } => Mode::MigrateUnified { evidence, scope },
+            other => other,
+        };
         Ok(Some(Self {
             state_dir,
             state_store,
@@ -108,10 +157,24 @@ impl Options {
 fn parse_state_store(value: Option<&str>) -> Result<StateStore, String> {
     match value {
         Some("memory") => Ok(StateStore::Memory),
-        Some("json") => Ok(StateStore::Json),
+        Some("file" | "json") => Ok(StateStore::File),
         Some("sqlite") => Ok(StateStore::Sqlite),
-        _ => Err("state store must be memory, json, or sqlite".into()),
+        _ => Err("state store must be memory, file, json, or sqlite".into()),
     }
+}
+
+/// The explicit migration scope: comma-separated `name@label` pairs (SC-2).
+fn parse_scope(value: &str) -> Result<Vec<(String, String)>, String> {
+    value
+        .split(',')
+        .filter(|pair| !pair.is_empty())
+        .map(|pair| {
+            let (name, label) = pair
+                .split_once('@')
+                .ok_or("migration scope entries are name@label pairs")?;
+            Ok((name.to_owned(), label.to_owned()))
+        })
+        .collect()
 }
 
 struct RpcError {
@@ -234,7 +297,7 @@ impl Adapter {
                 return Ok(json!({
                     "protocolVersion": version,
                     "serverInfo": {"name": "llmlang-server", "version": env!("CARGO_PKG_VERSION")},
-                    "capabilities": {"tools": {}, "resources": {}},
+                    "capabilities": {"tools": {}, "resources": {}, "prompts": {}},
                     "instructions": documentation::INSTRUCTIONS,
                 }));
             }
@@ -245,6 +308,8 @@ impl Adapter {
             _ => {}
         }
         match method {
+            "prompts/list" => prompts::list(params),
+            "prompts/get" => prompts::get(params),
             "tools/list" => Ok(json!({"tools": self.tools})),
             "tools/call" => {
                 let name = required_string(params, "name")?;
@@ -307,10 +372,14 @@ fn tool_result(result: Result<Value, ServerError>) -> Value {
             "structuredContent": value,
             "isError": false,
         }),
-        Err(error) => json!({
-            "content": [{"type": "text", "text": domain_error(&error).to_string()}],
-            "isError": true,
-        }),
+        Err(error) => {
+            let detail = domain_error(&error);
+            json!({
+                "content": [{"type": "text", "text": detail.to_string()}],
+                "_meta": {"llmlang/toolError": detail},
+                "isError": true,
+            })
+        }
     }
 }
 
@@ -339,7 +408,7 @@ fn record(properties: &[(&str, Value)], optional: &[&str], additional: bool) -> 
 }
 
 fn tool(name: &str, description: &str, input: Value, output: Value) -> Value {
-    json!({"name": name, "description": description, "inputSchema": input, "outputSchema": output})
+    json!({"name": name, "description": description, "inputSchema": input, "outputSchema": mcp_schema::output(name, output)})
 }
 
 fn string() -> Value {
@@ -370,8 +439,73 @@ fn revision() -> Value {
     json!({"type": "integer", "minimum": 0})
 }
 
+/// Wire schema of the non-blocking authoring advisories carried in the
+/// `diagnostics` array of the apply_change_set result (ADR-074). The
+/// candidate compatibility status is established only from immutable
+/// identities; `not_checked` makes no equivalence claim.
+fn duplicate_warning_schema() -> Value {
+    let candidate = record(
+        &[
+            ("impl_hash", string()),
+            ("function_signature_hash", string()),
+            ("provided_contract_hash", string()),
+            ("arch", json!({"type": "string", "pattern": "^[A-Za-z0-9_-]*$"})),
+            ("os", json!({"type": "string", "pattern": "^[A-Za-z0-9_-]*$"})),
+            ("exact_identity", json!({"type": "boolean"})),
+            ("compatibility", json!({
+                "enum": ["proven", "incompatible", "not_checked"],
+                "description": "Established only from immutable identities: proven marks the exact ImplHash match; incompatible marks a differing signature or contract identity; not_checked marks the same body under a different target scope and claims no equivalence.",
+            })),
+            ("context", json!({"oneOf": [
+                record(&[
+                    ("package", string()),
+                    ("version", string()),
+                    ("interface", string()),
+                ], &["interface"], false),
+                {"type": "null"},
+            ], "description":
+                "Published location of the candidate among packages accessible to the caller: the package name, its binding version and, when a binding publishes the implementation, the interface name. Present only for a candidate with a published row; only names and versions are disclosed, never a body or contract content. Import that package and call through the qualified spelling or reuse the exact identity instead of staging a second copy."})),
+        ],
+        &["context"],
+        false,
+    );
+    record(
+        &[
+            ("code", json!({"const":"DuplicateFunctionBody"})),
+            ("severity", json!({"const":"warning"})),
+            ("body_hash", string()),
+            ("candidates", json!({"type": "array", "items": candidate})),
+            ("recommendation", string()),
+        ],
+        &[],
+        false,
+    )
+}
+
 fn nullable(schema: Value) -> Value {
     json!({"anyOf": [schema, {"type": "null"}]})
+}
+
+/// Wire schema of the diagnostic-only `changed_package_pins` report carried
+/// by the verify and commit responses (plan item 070, ADR-073): the sorted
+/// added, removed and changed `native_package` import pins of a unified
+/// candidate relative to its workspace base publication. Diagnostic-only data —
+/// it never fails a revision and is not a publication path.
+fn package_pins_schema() -> Value {
+    let names = || json!({"type": "array", "items": string()});
+    json!({"oneOf": [
+        record(&[
+            ("available", json!({"const": true})),
+            ("added", names()),
+            ("removed", names()),
+            ("changed", names()),
+        ], &[], false),
+        record(&[
+            ("available", json!({"const": false})),
+            ("reason", string()),
+        ], &[], false),
+    ], "description":
+        "Report of the candidate's `native_package` import pins relative to the workspace base publication (unified candidates only; historical candidates carry no pin report): the sorted added, removed and changed library names, or `available: false` with a `reason` when the comparison could not run."})
 }
 
 fn object_ref() -> Value {
@@ -531,11 +665,29 @@ fn operation_schema() -> Value {
     let mut function = put("put_function", &[
         ("signature", string()),
         ("canonical_body", json!({"oneOf": [
-            string(),
+            json!({"type": "string", "minLength": 1, "description":
+                "Canonical source body. On a unified candidate it must be a braced scalar source body: the server lowers it into the canonical AST and stores only the resolved AST, with qualified package calls resolved against the candidate's declared IMPORTS slots (the spelling is never kept as source text)."}),
             {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/statement"}},
-            record(&[("foreign", record(&[("import", object_ref()), ("symbol", string())], &[], false))], &[], false),
+            record(&[("foreign", json!({"oneOf": [
+                record(&[("import", object_ref()), ("symbol", string())], &[], false),
+                record(&[
+                    ("library", string()),
+                    ("type", json!({"enum": [
+                        "shared_library_only", "shared_library_first",
+                        "static_library_only", "static_library_first",
+                    ]})),
+                    ("symbol", json!({"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"})),
+                    ("callingConvention", json!({"const": "C"})),
+                ], &[], false),
+            ], "description":
+                "Historical profiles declare the `import` reference shape. A unified-profile candidate declares the ADR-073 fields (a native-library import policy, the exact symbol and the C calling convention); the declaration must resolve its exact `(library, type)` IMPORTS row."}))], &[], false),
         ]})),
-        ("c_import", import_declaration),
+        ("c_import", {
+            let mut declaration = import_declaration;
+            declaration["description"] = json!(
+                "Historical C import declaration; a unified-profile function cannot declare a C import.");
+            declaration
+        }),
         ("provided_contract", object_ref()),
         ("arch", json!({"type": "string", "pattern": "^[A-Za-z0-9_-]*$", "default": ""})),
         ("os", json!({"type": "string", "pattern": "^[A-Za-z0-9_-]*$", "default": ""})),
@@ -546,9 +698,26 @@ fn operation_schema() -> Value {
         ("linkage", json!({"enum": ["static_archive", "system_library"]})),
         ("library", string()),
     ], &[], false);
+    // The unified IMPORTS authoring shapes (plan item 101): one canonical
+    // flat row keyed by `(library, type)`, with the optional exact version
+    // pin. `put_import` creates the row or replaces it in place; the type
+    // selects the linkage policy from the closed ADR-073 list.
+    let import_type = json!({"enum": [
+        "native_package", "shared_library_only", "shared_library_first",
+        "static_library_only", "static_library_first",
+    ]});
+    let unified_import = operation("put_import", &[
+        ("library", string()),
+        ("type", import_type.clone()),
+        ("version", json!({"type": "string", "minLength": 1, "description":
+            "Exact selected version: the provider VersionHash for native_package, the stored native-library version for the native-library types."})),
+    ], &["version"]);
+    let remove_unified_import = operation("remove_import", &[
+        ("library", string()), ("type", import_type),
+    ], &[]);
     json!({"oneOf": [
         operation("set_version", &[
-            ("version", json!({"type": "string", "description": "Label for the package's binding set."})),
+            ("version", json!({"type": "string", "description": "Label for the package's binding set. Optional for a unified candidate: it records an alias label for the historical resolver and human-readable listings and never enters the content-addressed identity."})),
             ("expected_version", nullable(string())),
         ], &[]),
         operation("pin_dependency", &[
@@ -576,9 +745,12 @@ fn operation_schema() -> Value {
         ], &[]),
         function,
         operation("put_import", &[("id", string()), ("provider", import_provider)], &[]),
+        unified_import,
+        remove_unified_import,
         put("put_interface", &[
             ("name", string()), ("public_contract", object_ref()),
-        ], &[]),
+            ("signature", string()), ("function_signature_hash", string()),
+        ], &["signature", "function_signature_hash"]),
         operation("put_export", &[
             ("interface", object_ref()),
             ("declaration", record(&[
@@ -602,6 +774,12 @@ fn operation_schema() -> Value {
             ("variants", json!({"type": "array", "minItems": 1, "items": record(&[
                 ("name", string()), ("payload", json!({"type": "array", "items": string()})),
             ], &[], false)})),
+        ], &[]),
+        put("put_static_variable", &[
+            ("name", json!({"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"})),
+            ("structure", object_ref()),
+            ("canonical_initializer", json!({"type": "string", "minLength": 1,
+                "description": "Unified packages only. Supply a closed literal in declaration order, such as Pair { first: 0, second: 1 }. To replace a declaration supply previous and expected_hash."})),
         ], &[]),
         operation("put_structure", &[
             ("id", string()), ("name", string()),
@@ -647,7 +825,7 @@ fn operation_schema() -> Value {
             ("implementation", nullable(object_ref())), ("expected_implementation", nullable(string())),
         ], &[]),
         operation("remove_object", &[
-            ("table", json!({"enum": ["contracts", "functions", "imports", "interfaces"]})),
+            ("table", json!({"enum": ["contracts", "functions", "imports", "interfaces", "static_variables"]})),
             ("identity", string()), ("expected_hash", string()),
         ], &[]),
     ]})
@@ -671,38 +849,86 @@ fn change_set_schema() -> Value {
     schema
 }
 
+/// Unified tools select the live package by name. A historical request
+/// cannot also select a live publication or specify unified build pins.
+fn package_scope(mut schema: Value) -> Value {
+    schema["oneOf"] = json!([
+        {"required": ["package_name"]},
+        {"required": ["snapshot_id"]},
+    ]);
+    if schema["properties"].get("expected_version_hash").is_some() {
+        schema["dependentRequired"] = json!({
+            "expected_build_inputs": ["package_name"],
+            "expected_version_hash": ["package_name"], "expected_imports": ["package_name"],
+            "expected_dependencies": ["package_name"], "expected_native_resolutions": ["package_name"],
+        });
+    }
+    schema
+}
+
+fn workspace_schema(mut schema: Value) -> Value {
+    schema["oneOf"] = json!([
+        {"required": ["package_name"], "not": {"anyOf": [
+            {"required": ["base_snapshot"]}, {"required": ["snapshot_id"]}
+        ]}},
+        {"required": ["base_snapshot"], "not": {"required": ["package_name"]}},
+    ]);
+    schema
+}
+
+/// Unified publications disclose concrete pins. A unified build additionally
+/// returns the complete inputs needed for exact replay.
+fn publication_schema(mut schema: Value) -> Value {
+    schema["oneOf"] = json!([
+        {"required": ["package_name", "version_hash", "imports"], "not": {"required": ["snapshot_id"]}},
+        {"required": ["snapshot_id"], "not": {"anyOf": [
+            {"required": ["package_name"]}, {"required": ["version_hash"]}, {"required": ["imports"]}
+        ]}},
+    ]);
+    if schema["properties"].get("build_inputs").is_some() {
+        schema["dependentRequired"] = json!({
+            "package_name": ["build_inputs"], "build_inputs": ["package_name"],
+        });
+    }
+    schema
+}
+
 fn spg_inspection_tool() -> Value {
     let mut input = record(
         &[
             ("snapshot_id", string()),
+            ("package_name", string()),
             ("workspace_id", string()),
             ("mode", json!({"enum": ["raw", "inline"], "default": "raw"})),
             ("table", string()),
             ("key", string()),
             ("include_record_graph", json!({"type": "boolean", "default": false})),
         ],
-        &["snapshot_id", "workspace_id", "mode", "table", "key", "include_record_graph"],
+        &["snapshot_id", "package_name", "workspace_id", "mode", "table", "key", "include_record_graph"],
         false,
     );
     input["dependentRequired"] = json!({"key": ["table"]});
     input["oneOf"] = json!([
         {"not": {"anyOf": [
             {"required": ["snapshot_id"]},
+            {"required": ["package_name"]},
             {"required": ["workspace_id"]},
             {"required": ["table"]},
+            {"properties": {"include_record_graph": {"const": true}}, "required": ["include_record_graph"]},
         ]}},
-        {"required": ["snapshot_id"], "not": {"required": ["workspace_id"]}},
-        {"required": ["workspace_id"], "not": {"required": ["snapshot_id"]}},
+        {"required": ["snapshot_id"]},
+        {"required": ["package_name"]},
+        {"required": ["workspace_id"]},
     ]);
-    let package = record(
-        &[
-            ("name", string()),
-            ("version", string()),
-            ("snapshot_id", string()),
-        ],
-        &[],
-        false,
-    );
+    let package = json!({"oneOf": [
+        record(&[
+            ("name", string()), ("version", nullable(string())),
+            ("version_hash", mcp_schema::digest()), ("imports", mcp_schema::imports()),
+        ], &[], false),
+        record(&[
+            ("name", string()), ("version", nullable(string())), ("snapshot_id", string()),
+        ], &[], false),
+    ]});
     let node = record(
         &[
             ("id", string()),
@@ -735,6 +961,8 @@ fn spg_inspection_tool() -> Value {
             ("name", string()),
             ("version", nullable(string())),
             ("revision", revision()),
+            ("version_hash", mcp_schema::digest()),
+            ("imports", mcp_schema::imports()),
             ("manifest", json!({"type": "object"})),
             (
                 "tables",
@@ -746,12 +974,12 @@ fn spg_inspection_tool() -> Value {
             ("record_graph", json!({"type": "object"})),
             ("record_graph_error", string()),
         ],
-        &["revision", "record_graph", "record_graph_error"],
+        &["revision", "version_hash", "imports", "record_graph", "record_graph_error"],
         true,
     );
     tool(
         "inspect_spg",
-        "List published package snapshots or inspect the SPG tables and call graph of a snapshot or workspace. Inline mode resolves function signatures, contracts, and verification records. For a full raw selection, include_record_graph adds typed references between records and their pinned dependency targets.",
+        "List published packages or inspect the SPG tables and call graph of a unified package by name, a historical snapshot or a workspace. Inline mode resolves function signatures, contracts, and verification records. For a full raw selection, include_record_graph adds typed references between records and their pinned dependency targets.",
         input,
         json!({"type": "object", "oneOf": [
             record(&[("packages", json!({"type": "array", "items": package}))], &[], false),
@@ -762,6 +990,7 @@ fn spg_inspection_tool() -> Value {
 
 fn parameter_discovery_tool() -> Value {
     let scope = json!({"oneOf": [
+        record(&[("package_name", string())], &[], false),
         record(&[("snapshot_id", string())], &[], false),
         record(&[("workspace_id", string()), ("expected_revision", revision())], &[], false),
     ]});
@@ -784,7 +1013,7 @@ fn parameter_discovery_tool() -> Value {
     ], &["binding_version", "interface_name"], false);
     let mut definition = tool(
         "find_functions_by_parameter_types",
-        "Find visible concrete functions in a pinned snapshot or workspace revision by their whole parameter type multiset. Results retain the original signature order and exact function and contract identities. Omit target to search portable selections.",
+        "Find visible concrete functions in a unified package, historical snapshot or workspace revision by their whole parameter type multiset. Results retain the original signature order and exact function and contract identities. Omit target to search portable selections.",
         record(&[
             ("scope", scope),
             ("parameters", json!({"type": "array", "items": parameter})),
@@ -802,16 +1031,19 @@ fn parameter_discovery_tool() -> Value {
 }
 
 fn tools() -> Vec<Value> {
+    let base_snapshot = || json!({"type": "string", "description":
+        "Base snapshot of a historical workspace."});
     let workspace = || {
-        record(
+        workspace_schema(record(
             &[
                 ("workspace_id", string()),
-                ("base_snapshot", string()),
+                ("package_name", string()),
+                ("base_snapshot", base_snapshot()),
                 ("revision", revision()),
             ],
-            &[],
+            &["package_name", "base_snapshot"],
             true,
-        )
+        ))
     };
     let mutation = || {
         record(
@@ -831,51 +1063,60 @@ fn tools() -> Vec<Value> {
     vec![
         tool(
             "create_package",
-            "Open an empty in-memory scalar workspace.",
-            record(
-                &[("name", string()), ("language_version", string())],
-                &[],
-                false,
-            ),
+            "Open an empty in-memory scalar workspace. See llmlang://doc/server.md.",
+            {
+                let mut fields = vec![("name", string()), ("language_version", string())];
+                if cfg!(feature = "unified-conformance") {
+                    fields.push(("unified", json!({"type": "boolean", "description":
+                        "Exercise unified profile conformance on 2.5.8.1.1."})));
+                }
+                record(&fields, &["unified"], false)
+            },
             workspace(),
         ),
         tool(
             "import_package",
-            "Read and validate a committed package and its selected binding version.",
-            record(&[("path", string())], &[], false),
-            record(
+            "Validate and import a package. To replace a unified publication, supply its current version_hash and import pins in expected_current.",
+            record(&[("path", string()), ("expected_current", mcp_schema::publication_inputs())],
+                &["expected_current"], false),
+            publication_schema(record(
                 &[
+                    ("package_name", string()),
+                    ("version_hash", mcp_schema::digest()),
+                    ("imports", mcp_schema::imports()),
                     ("snapshot_id", string()),
-                    ("version", string()),
-                    ("versions", json!({"type": "array"})),
+                    ("version", nullable(string())),
+                    ("versions", json!({"type": "array","items":string()})),
                 ],
-                &[],
+                &["package_name", "version_hash", "imports", "snapshot_id"],
                 true,
-            ),
+            )),
         ),
         tool(
             "open_workspace",
-            "Open an isolated workspace on an immutable snapshot.",
-            record(&[("snapshot_id", string())], &[], false),
+            "Open an isolated workspace on a unified package by name or a historical snapshot.",
+            package_scope(record(&[("package_name", string()), ("snapshot_id", string())],
+                &["package_name", "snapshot_id"], false)),
             workspace(),
         ),
         tool(
             "inspect_workspace",
             "Inspect a workspace revision, package selection, and graph views.",
             record(&[("workspace_id", string())], &[], false),
-            record(
+            workspace_schema(record(
                 &[
                     ("workspace_id", string()),
-                    ("base_snapshot", string()),
+                    ("package_name", string()),
+                    ("base_snapshot", base_snapshot()),
                     ("revision", revision()),
                     ("state", string()),
                     ("manifest", object()),
                     ("exports", json!({})),
                     ("entry_point", json!({})),
                 ],
-                &[],
+                &["package_name", "base_snapshot"],
                 true,
-            ),
+            )),
         ),
         spg_inspection_tool(),
         parameter_discovery_tool(),
@@ -892,6 +1133,14 @@ fn tools() -> Vec<Value> {
                         "affected_functions",
                         json!({"type": "array", "items": string()}),
                     ),
+                    (
+                        "diagnostics",
+                        json!({
+                            "type": "array",
+                            "items": duplicate_warning_schema(),
+                            "description": "Non-blocking authoring advisories; currently DuplicateFunctionBody duplicate recommendations (ADR-074). They never reject a change set and require no waiver.",
+                        }),
+                    ),
                 ],
                 &[],
                 true,
@@ -899,57 +1148,41 @@ fn tools() -> Vec<Value> {
         ),
         tool(
             "verify_workspace",
-            "Verify an exact workspace revision and record the results.",
+            "Verify the exact revision. Inspect report.ok, failures, dependency_upgrade and changed_package_pins before publication.",
             mutation(),
-            record(
-                &[
-                    ("workspace_id", string()),
-                    ("revision", revision()),
-                    ("report", object()),
-                    ("cache_stats", cache_stats_schema()),
-                    ("run_ids", json!({"type": "array", "items": string()})),
-                    (
-                        "failures",
-                        json!({"type": "array", "items": {
-                            "type": "object",
-                            "required": ["kind", "contract_role", "function", "contract", "evidence"],
-                            "properties": {
-                                "kind": {"enum": ["body-postcondition", "provider-precondition",
-                                    "provider-guarantee", "callee-precondition", "empty-domain", "process-case", "narrowing-range"]},
-                                "contract_role": {"enum": ["provided", "public_or_required", "required"]},
-                                "function": {"type": "object"}, "contract": {"type": "object"},
-                                "evidence": {"type": "object"}, "comparison_contract": {"type": "object"},
-                                "callee": {"type": "object"}
-                            },
-                            "additionalProperties": false
-                        }}),
-                    ),
-                ],
-                &["run_ids"],
-                true,
-            ),
+            mcp_schema::verification(),
         ),
         tool(
             "commit_workspace",
-            "Verify and publish a workspace under its package name and binding version.",
+            "Reverify and publish the exact revision. Unified publications return a package name, version_hash and import pins. The version label is optional.",
             mutation(),
-            record(
+            publication_schema(record(
                 &[
+                    ("package_name", string()),
+                    ("version_hash", mcp_schema::digest()),
+                    ("imports", mcp_schema::imports()),
                     ("snapshot_id", string()),
-                    ("version", string()),
+                    ("version", nullable(string())),
+                    ("changed_package_pins", package_pins_schema()),
+                    ("dependency_upgrade", mcp_schema::dependency_upgrade()),
                     ("package_path", string()),
                     ("revision", revision()),
                     ("cache_stats", cache_stats_schema()),
                 ],
-                &[],
+                &["package_name", "version_hash", "imports", "snapshot_id", "changed_package_pins", "dependency_upgrade"],
                 true,
-            ),
+            )),
         ),
         tool(
             "build_package",
-            "Build a selected snapshot for a supported target.",
-            record(
-                &[("snapshot_id", string()), ("target", string()),
+            "Build the current unified package by name or a historical snapshot. For exact replay of a unified build, repeat the request with build_inputs as expected_build_inputs.",
+            package_scope(record(
+                &[("package_name", string()), ("snapshot_id", string()), ("target", string()),
+                  ("expected_build_inputs", mcp_schema::build_inputs()),
+                  ("expected_version_hash", mcp_schema::digest()),
+                  ("expected_imports", mcp_schema::imports()),
+                  ("expected_dependencies", mcp_schema::resolved_dependencies()),
+                  ("expected_native_resolutions", mcp_schema::native_resolutions()),
                   ("artifact_kind", json!({"enum": ["native", "c_shared"]})),
                   ("runtime_profile", json!({"enum": ["auto", "independent"]})),
                   ("optimize", json!({"type": "boolean"})),
@@ -959,22 +1192,33 @@ fn tools() -> Vec<Value> {
                       "description": "CPU nanoseconds for a rotating pinned countdown, default 200000."})),
                   ("pinned_heavy_policy", json!({"enum": ["fifo", "uniform", "fair-share"],
                       "description": "Explicit one-worker policy for an opted-in pinned countdown."}))],
-                &["artifact_kind", "runtime_profile", "optimize",
+                &["package_name", "snapshot_id", "expected_build_inputs", "expected_version_hash", "expected_imports", "expected_dependencies",
+                  "expected_native_resolutions", "artifact_kind", "runtime_profile", "optimize",
                   "pinned_heavy_loop", "pinned_heavy_quantum_ns", "pinned_heavy_policy"],
                 false,
-            ),
-            record(
+            )),
+            publication_schema(record(
                 &[
                     ("artifact", string()),
+                    ("build_inputs", mcp_schema::build_inputs()),
+                    ("imports", mcp_schema::imports()),
+                    ("package_name", string()),
+                    ("version_hash", mcp_schema::digest()),
                     ("debug_artifact", string()),
+                    ("resolved_dependencies", mcp_schema::resolved_dependencies()),
+                    ("native_resolutions", mcp_schema::native_resolutions()),
+                    ("verification_context", mcp_schema::build_verification_context()),
                     ("header", string()),
                     ("runtime_provider", record(&[("soname", string()), ("artifact", string())], &[], false)),
+                    ("native_providers", json!({"type": "array", "items":
+                        record(&[("soname", string()), ("artifact", string())], &[], false)})),
                     ("snapshot_id", string()),
                     ("target", string()),
                 ],
-                &["debug_artifact", "header", "runtime_provider"],
+                &["package_name", "snapshot_id", "build_inputs", "version_hash", "imports", "debug_artifact", "header", "runtime_provider",
+                  "native_providers", "native_resolutions", "resolved_dependencies", "verification_context"],
                 true,
-            ),
+            )),
         ),
     ]
 }
@@ -983,6 +1227,7 @@ fn resource_templates() -> Value {
     json!([
         {"name": "workspace", "uriTemplate": "llmlang://workspace/{workspace_id}", "mimeType": "application/json"},
         {"name": "workspace_object", "uriTemplate": "llmlang://workspace/{workspace_id}/object/{table}/{id}", "mimeType": "application/json"},
+        {"name": "package_object", "uriTemplate": "llmlang://package/{package_name}/object/{table}/{id}", "mimeType": "application/json"},
         {"name": "snapshot_object", "uriTemplate": "llmlang://snapshot/{snapshot_id}/object/{table}/{id}", "mimeType": "application/json"},
         {"name": "verification", "uriTemplate": "llmlang://workspace/{workspace_id}/verification/{revision}", "mimeType": "application/json"}
     ])
@@ -992,6 +1237,30 @@ fn run(options: Options) -> Result<(), String> {
     if let Mode::Migrate(format) = options.mode {
         let state_dir = options.state_dir.as_deref().ok_or("--state-dir is required")?;
         let result = Server::migrate(state_dir, format).map_err(|error| error.to_string())?;
+        println!("{result}");
+        return Ok(());
+    }
+    if let Mode::MigrateUnified { evidence, scope } = options.mode {
+        let state_dir = options.state_dir.as_deref().ok_or("--state-dir is required")?;
+        let document = match &evidence {
+            Some(path) => {
+                let text = std::fs::read_to_string(path).map_err(|error| error.to_string())?;
+                // EV-1: the document bytes are canonical JSON. A single
+                // trailing newline is the file convention and does not
+                // participate.
+                let trimmed = text.strip_suffix('\n').unwrap_or(&text);
+                let document: Value = serde_json::from_str(trimmed)
+                    .map_err(|error| format!("migration evidence document: {error}"))?;
+                if serde_json::to_string(&document).map_err(|error| error.to_string())? != trimmed
+                {
+                    return Err("migration evidence document is not canonical JSON".into());
+                }
+                Some(document)
+            }
+            None => None,
+        };
+        let result = Server::migrate_unified_copy(state_dir, document.as_ref(), scope.as_deref())
+            .map_err(|error| error.to_string())?;
         println!("{result}");
         return Ok(());
     }
@@ -1053,7 +1322,9 @@ mod tests {
     fn bare_invocation_is_rejected() {
         let error = options(&[]).unwrap_err();
         assert!(
-            error.contains("no mode selected: pass --daemon (HTTP transport) or --migrate-vN-copy"),
+            error.contains(
+                "no mode selected: pass --daemon (HTTP transport), --migrate-vN-copy or --migrate-unified-copy",
+            ),
             "{error}"
         );
     }
@@ -1121,5 +1392,47 @@ mod tests {
                 "{flag}"
             );
         }
+    }
+
+    #[test]
+    fn unified_migration_mode_parses_with_evidence_and_scope() {
+        let parsed = options(&["--migrate-unified-copy", "--state-dir", "state"])
+            .unwrap()
+            .unwrap();
+        assert!(matches!(
+            parsed.mode,
+            Mode::MigrateUnified { evidence: None, scope: None }
+        ));
+        assert_eq!(parsed.state_store, StateStore::File);
+        let parsed = options(&[
+            "--migrate-unified-copy",
+            "--state-dir",
+            "state",
+            "--migration-scope",
+            "builtin@0.4.32,stdlib@0.9.42",
+        ])
+        .unwrap()
+        .unwrap();
+        match parsed.mode {
+            Mode::MigrateUnified { evidence: None, scope: Some(scope) } => {
+                assert_eq!(
+                    scope,
+                    vec![
+                        ("builtin".to_owned(), "0.4.32".to_owned()),
+                        ("stdlib".to_owned(), "0.9.42".to_owned()),
+                    ]
+                );
+            }
+            other => panic!("unexpected mode {other:?}"),
+        }
+        // The evidence and scope options belong to the unified migration
+        // mode only.
+        let error = options(&["--daemon", "--migration-scope", "a@1"]).unwrap_err();
+        assert!(
+            error.contains("--migration-evidence and --migration-scope require --migrate-unified-copy"),
+            "{error}"
+        );
+        let error = options(&["--migrate-unified-copy", "--migration-scope", "a"]).unwrap_err();
+        assert!(error.contains("name@label pairs"), "{error}");
     }
 }

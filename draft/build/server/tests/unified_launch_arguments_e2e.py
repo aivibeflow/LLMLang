@@ -1,0 +1,785 @@
+"""Verify, restore and run the unified ADR-032 argument dispatch."""
+import argparse
+import json
+from pathlib import Path
+import re
+import subprocess
+from tempfile import TemporaryDirectory
+
+from active_linux_io_boundary_e2e import LINUX_IO
+from bootstrap_decimal_reference import arithmetic as ast_arithmetic, binding, compare, guard, integer, local as ast_local, logical, return_value, write_local
+from bootstrap_length_reference import fingerprint
+from bootstrap_u149_repin_e2e import run_bound_queries
+from unified_cycle_e2e import publish, verify
+from unified_duplicates_e2e import create, session
+from unified_size_spelling_e2e import apply, digest, public_function
+from unified_stdlib_byte_sequence_e2e import clean_git_package
+from unified_stdlib_vector_e2e import run_native_witness
+
+
+PACKAGE = "startup_dispatch"
+SIGNATURE = "(args: LaunchArgs) -> ExitStatus"
+LAUNCHER = "006411aad9003952729bc9d717a10e96c6988a4e37dbd81de493d90fd37dc7c4"
+RUN_FRAME = "55968948544817feadaeddee8153768c8cfa004bdd3e35ba8aefce0b8b4d9c45"
+VALIDATOR = "8dc9f7c8411264f3d20a5d692a51828960aa010e4a3bbbdc89606a0f9a10dda4"
+RENDERER = "bcf4453a3eca6a08e1cc5c336988377bc51d65a74c604afac9c72e1bb15a6ae3"
+EMPTY_CONTRACT = "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+STDLIB_VERSION = "252c0f5bbba1e3932c75d8ec7c3ffbb1f323c39f7717bb759cb94b507824d1f1"
+
+DISPATCH = r"""{
+    match slice::len(args) {
+        0 => return 3,
+        1 if &args[0][..] == b"\xff" => return 7,
+        2 if &args[1][..] == b"" => return 9,
+        2 if &args[1][..] == b"" => return 12,
+        _ => return 1,
+    }
+}"""
+MODE = r"""{
+    let mode: U8 = match slice::len(args) {
+        0 => 3,
+        1 if &args[0][..] == b"\xff" => 255,
+        2 if &args[1][..] == b"" => 9,
+        2 if &args[1][..] == b"" => 12,
+        _ => return 1,
+    };
+    return mode as I32;
+}"""
+CASES = [
+    ([], 3), ([b""], 1), ([b"\xff"], 255), ([b"\xc3\xbf"], 1),
+    ([b"\xff", b""], 9), ([b"", b"\xff"], 1), ([b"x", b"", b"x"], 1),
+]
+
+
+def operations(source, *, signature=SIGNATURE, arch="x86_64", os_name="linux", rules=()):
+    rows = public_function(PACKAGE, "main", signature, source)
+    for operation in rows:
+        if operation["op"] in ("put_function", "bind"):
+            operation.update(arch=arch, os=os_name)
+    return [{"op": "put_contract", "id": "plain", "rules": list(rules)}, *rows]
+
+
+def stored(client, pin):
+    tables = client.call("inspect_spg", {"package_name": PACKAGE, "mode": "raw"})["tables"]
+    row = tables["functions"][pin]
+    assert tables["function_signatures"][row["functionSignatureHash"]]["functionSignatureContent"] == SIGNATURE
+    assert pin == digest("llmlang-implementation/v2", {
+        "function_signature_hash": row["functionSignatureHash"],
+        "body_hash": row["bodyHash"],
+        "provided_contract_hash": row["providedContractHash"],
+        "arch": "x86_64",
+        "os": "linux",
+    })
+    return row
+
+
+def exact_mode_dispatch(package):
+    compiler = {row["implHash"]: row for row in json.loads((package / "functions.json").read_text())}
+    signatures = {item["functionSignatureHash"]: item["functionSignatureContent"]
+                  for item in json.loads((package / "function_signatures.json").read_text())}
+    row = compiler[LAUNCHER]
+    frame = compiler[RUN_FRAME]
+    assert signatures[row["functionSignatureHash"]] == SIGNATURE
+    assert signatures[frame["functionSignatureHash"]] == "() -> U8"
+    assert frame["providedContractHash"] == EMPTY_CONTRACT and (frame["arch"], frame["os"]) == ("x86_64", "linux")
+    calls = re.findall(r'\bcall\s*\(\s*"([0-9a-f]{64})"\s*,\s*"([0-9a-f]{64})"', frame["canonicalBody"])
+    assert [pin for pin, _ in calls] == [VALIDATOR, VALIDATOR, RENDERER, RENDERER, VALIDATOR, RENDERER]
+    for pin, required in calls:
+        assert compiler[pin]["providedContractHash"] == required == EMPTY_CONTRACT
+    verify_frame_windows(frame["canonicalBody"])
+    source = row["canonicalBody"]
+    stdlib = package.parent / "stdlib"
+    names = set(re.findall(r"stdlib\s*::\s*io\s*::\s*(\w+)", source))
+    assert names == LINUX_IO.keys()
+    interfaces = {interface["interfaceHash"]: interface
+                  for interface in json.loads((stdlib / "interfaces.json").read_text())}
+    functions = {function["implHash"]: function
+                 for function in json.loads((stdlib / "functions.json").read_text())}
+    for name, pin in LINUX_IO.items():
+        function = functions[pin]
+        assert (function["arch"], function["os"]) == ("x86_64", "linux")
+        binding, = (binding for binding in json.loads((stdlib / "bindings.json").read_text())
+                    if binding["implHash"] == pin and interfaces[binding["interfaceHash"]]["name"] == f"stdlib.io.{name}")
+        assert binding["versionHash"] == STDLIB_VERSION
+        assert interfaces[binding["interfaceHash"]]["publicContractHash"] == function["providedContractHash"]
+    print(json.dumps({"historical_linux_io": LINUX_IO, "stdlib_version": STDLIB_VERSION}, sort_keys=True))
+    mode = re.search(r"let mode\s*:\s*U8\s*=\s*match\s+slice\s*::\s*len\s*\(args\)\s*\{.*?\}\s*;", source, re.S)[0]
+    # Observe the selected mode as an exit status. The stock launcher's
+    # subsequent processing and I/O stay outside this dispatch witness.
+    cases = [([], 0), ([b"project-call"], 1), ([b"bad"], 1)]
+    for length, flag, status in re.findall(r'(\d+) if &\s*args\s*\[0\]\s*\[\.\.\]\s*== b"([^"]+)"\s*=>\s*(\d+)', mode):
+        args = [flag.encode(), *([b"\xff"] * (int(length) - 1))]
+        cases.extend(((args, int(status)), (args + [b""], 1), ([b"?" + args[0], *args[1:]], 1)))
+    assert len(cases) == 36, cases
+    start, stop = source.index("let full_lowerer ="), source.index("let mut input")
+    preflight = source[start:stop]
+    exact_pins = [value.encode() for value in re.findall(r'b"([0-9a-f]{64})"', preflight)]
+    assert len(exact_pins) == 5
+    arguments = [b"project-launcher-projector", *exact_pins]
+    cases.append((arguments, 11))
+    for offset in range(1, len(arguments)):
+        modified = arguments.copy()
+        modified[offset] = b"f" * 64
+        cases.append((modified, 11 if offset == 1 else 1))
+    cases.append(([b"project-validator-projector", *exact_pins], 10))
+    return "{ " + mode + " " + preflight + " return mode as I32; }", cases, source
+
+
+def check_file_resource_dependencies(launcher):
+    stdlib = launcher.parent / "stdlib"
+    syscalls = launcher.parent / "syscalls"
+    if not (syscalls / "contract_rules.json").exists():
+        raise AssertionError("stock frame evidence requires the exact adjacent syscalls package")
+    functions = {row["implHash"]: row for row in json.loads((stdlib / "functions.json").read_text())}
+    rules = json.loads((syscalls / "contract_rules.json").read_text())
+    boundaries = {rule["predicate"]["syscallBoundary"]["entry"]["recorded"]["syscall"]:
+                  (rule["contractHash"], rule["predicate"]["syscallBoundary"])
+                  for rule in rules if "recorded" in rule["predicate"].get("syscallBoundary", {}).get("entry", {})}
+    fcntl_hash, fcntl = boundaries["fcntl"]
+    close_hash, close = boundaries["close"]
+    assert fcntl_hash == "afe38c12c55ab7b2e28a13d8dff242329c55aa5295c4d2c31704a9660c4a483a"
+    assert close_hash == "83e947b82534fa4e8700e0efc081f956d5aee0d3d39795dc4da274a0d5a165e3"
+    assert fcntl["implementationHash"] == "c930fee5b24eff685fac413254799c9a87339c1d349b5158a92ec136194830ed"
+    assert close["implementationHash"] == "f110cded299a0c02ce07b3155baa9b8967a466786208f8aa0d16841fbf6b1fdd"
+    fcntl_row = fcntl["entry"]["recorded"]
+    close_row = close["entry"]["recorded"]
+    assert (fcntl_row["number"], close_row["number"]) == (72, 3)
+    assert "control_descriptor" in fcntl_row["effects"] and "may_close_descriptor" in close_row["effects"]
+    assert close_row["outcome"] == {"kind": "value_range", "minSuccess": "0", "maxSuccess": "0",
+                                    "meaning": "status", "canFail": True}
+    commands = {name: value for group in fcntl_row["outcome"]["groups"]
+                for name, value in group["commands"].items()}
+    assert commands["F_DUPFD_CLOEXEC"] == 1030 and commands["F_GETFL"] == 3
+
+    for name, fd in (("stdin", 0), ("stdout", 1)):
+        source = "".join(functions[LINUX_IO[name]]["canonicalBody"].split())
+        assert f"syscalls::fcntl({fd}u32,1030u32,3u64)" in source
+        assert "syscalls::fcntl(resource::get(&stream)asU32,3u32,0u64)" in source
+        assert source.index("resource::acquire(") < source.index("letflags=") < source.index("Ok(stream)}")
+        assert "ifflags<0i64" in source and "letmode=flags&3i64" in source
+        assert f"flags&0x200000i64!=0i64||(mode!={fd}i64&&mode!=2i64)" in source
+    cleanup = functions["c5a8150dd3cedc57b118bd05ccf800ddfbe32a73f5aff0b76f18ae68eb35d7ac"]["canonicalBody"]
+    assert "".join(cleanup.split()) == "{let_=resource::release(self,|fd|unsafe{syscalls::close(fd)});}"
+    print("Exact historical File path uses F_DUPFD_CLOEXEC, F_GETFL and close")
+
+
+def check_stock_frame_receive(server, work, launcher):
+    check_file_resource_dependencies(launcher)
+    compiler = {row["implHash"]: row for row in json.loads((launcher / "functions.json").read_text())}
+    row = compiler[RUN_FRAME]
+    original = row["canonicalBody"]
+    source = re.sub(r"\bUsize\b", "USize", original)
+    assert source != original and row["providedContractHash"] == EMPTY_CONTRACT
+    cases = [
+        ("exact", source, "exact stdlib version pin"),
+        ("old-spelling", original, "exact owned file, bounded buffer and shared prefix"),
+        ("wrong-capacity", source.replace("let limit: USize = 1285", "let limit: USize = 1286"),
+         "exact owned file, bounded buffer and shared prefix"),
+        ("wrong-prefix", re.sub(r"buffer\s*\[\s*\.\.\s*used\s*\]", "buffer[..limit]", source),
+         "exact owned file, bounded buffer and shared prefix"),
+        ("shared-input", re.sub(r"&\s*mut input", "&input", source),
+         "preserve exclusive bounds, progress and outcome order"),
+        ("wrong-advance", source.replace("used += count", "used += 1 + count"),
+         "preserve exclusive bounds, progress and outcome order"),
+        ("retry-becomes-break", source.replace("Interrupted) => continue", "Interrupted) => break"),
+         "preserve exclusive bounds, progress and outcome order"),
+        ("short-header", source.replace("used < 5", "used < 4"),
+         "preserve the ordered header and both bounded record windows"),
+        ("wrong-window", source.replace("used - split < 9", "used - split < 8"),
+         "preserve the ordered header and both bounded record windows"),
+        ("write-wrong-result", source.replace("Ok (()) => 0", "Ok (()) => 2"),
+         "preserve its exclusive file and both exit outcomes"),
+        ("write-shared-file", re.sub(r"&\s*mut stdout", "&stdout", source),
+         "preserve its exclusive file and both exit outcomes"),
+    ]
+    for backend in ("file", "sqlite"):
+        with session(server, work / backend, backend) as client:
+            assert client.call("inspect_spg", {})["packages"] == []
+            workspace = create(client, "bootstrap_rust_compiller")
+            for name, text, boundary in cases:
+                assert name == "exact" or text != source, name
+                error = apply(client, workspace, name, [
+                    {"op": "put_contract", "id": "plain", "rules": []},
+                    {"op": "put_function", "id": "run_frame", "signature": "() -> U8",
+                     "canonical_body": text, "provided_contract": {"local": "plain"},
+                     "arch": "x86_64", "os": "linux"},
+                ], succeeds=False)
+                assert boundary in error["message"], (name, error)
+            current = client.call("inspect_workspace", {"workspace_id": workspace["workspace_id"]})
+            assert current["revision"] == workspace["revision"] and not current["exports"]
+    print(f"Exact stock receive {RUN_FRAME}: {len(cases)} authoring conditions per cold backend")
+
+
+def check_frame_scalar_dependencies(server, work, launcher):
+    rows = {row["implHash"]: row for row in json.loads((launcher / "functions.json").read_text())}
+    signatures = {row["functionSignatureHash"]: row["functionSignatureContent"]
+                  for row in json.loads((launcher / "function_signatures.json").read_text())}
+
+    def number(value):
+        return integer(value, "i32")
+
+    def checked(operator, left, right):
+        return {"kind": "checked_arithmetic", "operator": operator, "left": left, "right": right}
+
+    index, limit = binding(0), binding(1)
+    failed = return_value(number(-1))
+    expectations = {
+        "bounded_capacity": (
+            "5209a0ce2db345ef13c44c84f1e1237b682b60036da2162b67f29a4a9338be90",
+            fingerprint(["i32", "i32"], "i32", guard(compare("less", limit, index), return_value(number(0))),
+                        return_value(number(1))),
+        ),
+        "stride_offset": (
+            "40241c204762e55e99cf2df233668edabb2bb669f8d7d4f87aa52c7fdc827139",
+            fingerprint(["i32"], "i32", guard(compare("less", index, number(0)), failed),
+                        guard(compare("less", number(255), index), failed),
+                        return_value(checked("add", number(4), checked("multiply", index, number(5))))),
+        ),
+    }
+    name = "frame_scalar_prerequisites"
+    with session(server, work / "author") as client:
+        workspace = create(client, name)
+        changes = [{"op": "put_contract", "id": "plain", "rules": []}]
+        for leaf, (pin, _) in expectations.items():
+            row = rows[pin]
+            assert row["providedContractHash"] == EMPTY_CONTRACT and not row["arch"] and not row["os"]
+            changes.extend(public_function(name, leaf, signatures[row["functionSignatureHash"]], row["canonicalBody"]))
+        staged = apply(client, workspace, "frame-scalar-prerequisites", changes)
+        verify(client, staged)
+        package = publish(client, staged)
+        table_rows = client.call("inspect_spg", {"package_name": name, "mode": "raw"})["tables"]["functions"]
+        for leaf, (_, expected) in expectations.items():
+            row = table_rows[staged["identities"][leaf]]
+            assert row["canonicalTextVersion"] == 1 and row["bodyHash"] == expected, (leaf, row, expected)
+            assert row["providedContractHash"] == EMPTY_CONTRACT
+        offset_row = rows[expectations["stride_offset"][0]]
+        changed = offset_row["canonicalBody"].replace("* 5_i32", "* 6_i32")
+        assert changed != offset_row["canonicalBody"]
+        changed_workspace = create(client, "changed_frame_stride")
+        changed_staged = apply(client, changed_workspace, "changed-stride", [
+            changes[0],
+            *public_function("changed_frame_stride", "stride_offset",
+                             signatures[offset_row["functionSignatureHash"]], changed),
+        ])
+        changed_graph = client.call("inspect_spg", {"workspace_id": changed_workspace["workspace_id"],
+                                                   "mode": "raw"})["tables"]["functions"]
+        assert changed_graph[changed_staged["identities"]["stride_offset"]]["bodyHash"] != expectations["stride_offset"][1]
+        build = {"package_name": name, "target": "linux-x86_64"}
+        receipts = {level: client.call("build_package", {**build, "optimize": bool(level)})["build_inputs"]
+                    for level in (0, 3)}
+
+    for backend in ("file", "sqlite"):
+        restored = clean_git_package(work / backend, package)
+        with session(server, work / f"cold-{backend}", backend) as client:
+            assert client.call("inspect_spg", {})["packages"] == []
+            assert client.call("import_package", {"path": str(restored)})["version_hash"] == package["version_hash"]
+            for level, receipt in receipts.items():
+                artifact = client.call("build_package", {**build, "optimize": bool(level),
+                                                         "expected_build_inputs": receipt})
+                capacity, stride = (artifact["exports"][f"{name}.{leaf}"] for leaf in expectations)
+                run_native_witness(work, artifact, level, f"{backend}_frame_scalars", f"""
+fn main() {{
+    for length in [i32::MIN, -1, 0, 9, 1284, 1285, i32::MAX] {{
+        for capacity in [i32::MIN, 0, 9, 1284, i32::MAX] {{
+            assert_eq!(llmlang_native::{capacity}(length, capacity).unwrap(), i32::from(length <= capacity));
+        }}
+    }}
+    for index in [i32::MIN, -1, 256, i32::MAX].into_iter().chain(0..=255) {{
+        let expected = if (0..=255).contains(&index) {{ 4 + 5 * index }} else {{ -1 }};
+        assert_eq!(llmlang_native::{stride}(index).unwrap(), expected);
+    }}
+}}
+""")
+    print(f"Exact frame scalar prerequisites {package['version_hash']}: {expectations}; 295 cases per build")
+
+
+def layout_identity(stride, read):
+    def number(value):
+        return integer(value, "i32")
+
+    def call(pin, signature, *args):
+        return dict(kind="direct_call", reference=dict(impl_hash=pin, required_contract_hash=EMPTY_CONTRACT),
+                    signature=signature, arguments=list(args))
+
+    def load(offset):
+        return call(read, dict(parameters=["Sequence<U8>", "i32"], argument_roles=["shared", "value"],
+                               result="i32"), binding(0), binding(offset))
+
+    def add(a, b):
+        return ast_arithmetic("add", a, b)
+
+    failed = return_value(number(0))
+    join = 1 << 31
+    captured = dict(kind="match",
+                    scrutinee=call(stride, dict(checked_scalar=dict(parameters=["i32"], result="i32")), binding(2)),
+                    arms=[
+                        dict(pattern=dict(kind="ok", payload=binding(4)),
+                             statements=[dict(kind="temp_let", id=join, ty="i32", initializer=binding(4))]),
+                        dict(pattern=dict(kind="err", payload=dict(kind="wildcard")), statements=[failed]),
+                    ])
+    loop = dict(kind="while", condition=compare("less", binding(2), binding(1)),
+                measure=dict(counter=2, bound=binding(1), direction="increment_to_bound"),
+                body=[
+                    captured, ast_local(5, "i32", binding(join)),
+                    guard(logical("logical_or", compare("less", binding(5), number(0)),
+                                  compare("greater", binding(5), number(1279))), failed),
+                    ast_local(6, "i32", add(binding(5), number(4))),
+                    guard(compare("less", load(6), number(0)), failed),
+                    write_local(3, add(binding(6), number(1))),
+                    write_local(2, add(binding(2), number(1))),
+                ])
+    return fingerprint(
+        ["Sequence<U8>", "i32"], "i32",
+        guard(logical("logical_or", compare("less", binding(1), number(1)),
+                      compare("greater", binding(1), number(256))), failed),
+        ast_local(2, "i32", number(0)), ast_local(3, "i32", number(4)), loop,
+        guard(compare("greater_or_equal", load(3), number(0)), failed), return_value(number(1)),
+    )
+
+
+def check_validator_frame_bounds(source):
+    """Check the stock window and loop bounds using the three admitted helper bodies."""
+    compact = "".join(source.split())
+    clauses = (
+        "iflength>2_147_483_647{returnfalse;}", "letsize=lengthasI32;",
+        "9_i32,size),", "size,1284_i32),", "(Ok(1),Ok(1))=>(),_=>returnfalse",
+        "letcount=(length-4)/5;", "input,countasI32)!=1{returnfalse;}",
+        "whileindex<count{", "indexasI32)", "input,offsetasI32)",
+        "input[offset+1]", "input[offset+2]", "input[offset+3]", "input[offset+4]",
+        "first<index{kinds[first]}", "second<index{kinds[second]}",
+        "kinds[count-1]",
+    )
+    positions = [compact.index(clause) for clause in clauses]
+    assert positions == sorted(positions)
+    arithmetic = """
+(declare-const length Int)
+(declare-const index Int)
+(declare-const first Int)
+(declare-const second Int)
+(define-fun count () Int (div (- length 4) 5))
+(define-fun offset () Int (+ 4 (* 5 index)))
+(define-fun framed () Bool (and (<= 9 length 1284) (= length (+ 4 (* 5 count)))))
+(define-fun in-loop () Bool (and (<= 0 index) (< index count)))
+"""
+    cases = (
+        ("header-after-two-capacity-successes", "(<= 9 length 1284)",
+         "(and (< 3 length) (<= 0 length 2147483647) (<= 1 count 256))", "unsat"),
+        ("four-operand-bytes-after-layout-success", "(and framed in-loop)",
+         "(and (<= 0 offset (+ offset 4)) (< (+ offset 4) length) (<= offset 2147483647))", "unsat"),
+        ("last-kind-after-layout-success", "framed", "(<= 0 (- count 1) 255)", "unsat"),
+        ("prior-kind-lookups", "(and framed in-loop (<= 0 first) (<= 0 second))",
+         "(and (=> (< first index) (<= 0 first 255)) (=> (< second index) (<= 0 second 255)))", "unsat"),
+        ("capacity-does-not-imply-exact-layout", "(= length 10)",
+         "(= length (+ 4 (* 5 count)))", "sat"),
+        ("stride-count-guard-required", "(and (= count 257) (= index 256))",
+         "(<= index 255)", "sat"),
+    )
+    print(run_bound_queries([(name, f"{arithmetic}\n(assert {premise})\n(assert (not {goal}))", outcome)
+                             for name, premise, goal, outcome in cases]))
+
+
+def check_renderer_call_bounds(rows):
+    """Separate caller-established frame safety from the renderer's empty contract."""
+    validator = "".join(rows[VALIDATOR]["canonicalBody"].split())
+    renderer = "".join(rows[RENDERER]["canonicalBody"].split())
+    assert "letcapacity=first*256+second;ifcapacity==0||capacity>1285{returnfalse;}" in validator
+    assert "hex[length/256]" in renderer and "(firstasUsize)*256+(secondasUsize)" in renderer
+    assert "input[2]" in renderer and "input[3]" in renderer
+    assert "whilebyte_offset<=4{letbyte=input[offset+byte_offset]" in renderer
+    assert "offset+=5;index+=1;" in renderer
+    assert rows[RENDERER]["providedContractHash"] == EMPTY_CONTRACT
+
+    caller = rows[RUN_FRAME]["canonicalBody"]
+    calls = re.findall(r'call\s*\(\s*"([0-9a-f]{64})"\s*,\s*"([0-9a-f]{64})"\s*,\s*(\w+)', caller)
+    assert calls == [(pin, EMPTY_CONTRACT, view) for pin, view in (
+        (VALIDATOR, "helper_body"), (VALIDATOR, "caller_body"),
+        (RENDERER, "helper_body"), (RENDERER, "caller_body"),
+        (VALIDATOR, "bytes"), (RENDERER, "bytes"),
+    )]
+    # This frame is long enough but its wide allocation has capacity 4096.
+    # It reaches the renderer's high hex digit if validation is bypassed.
+    invalid = b"LSW\x00A\x10\x00\x00\x00c\x00\x00\x00\x00"
+    assert len(invalid) == 14
+    high_digit = int.from_bytes(invalid[5:7], "big") // 256
+    assert high_digit == 16
+    prelude = """
+(declare-const count Int)
+(declare-const index Int)
+(declare-const slot Int)
+(declare-const first Int)
+(declare-const second Int)
+(define-fun length () Int (+ 4 (* 5 count)))
+(define-fun offset () Int (+ 4 (* 5 index)))
+(define-fun capacity () Int (+ (* 256 first) second))
+"""
+    cases = (
+        ("renderer-header-after-validator", "(<= 1 count 256)", "(< 3 length)", "unsat"),
+        ("renderer-record-and-constant-after-validator",
+         "(and (<= 1 count 256) (<= 0 index) (< index count) (<= 1 slot 4))",
+         "(and (<= 4 offset) (< (+ offset slot) length) (<= (+ offset 5) length))", "unsat"),
+        ("renderer-digits-after-wide-capacity-guard", "(<= 1 capacity 1285)",
+         "(<= 0 (div capacity 256) 15)", "unsat"),
+        ("renderer-digits-without-wide-capacity-guard", "(and (= first 16) (= second 0))",
+         "(<= 0 (div capacity 256) 15)", "sat"),
+        ("direct-empty-renderer-input", "(= count 0)", "(<= 0 (- count 1) 255)", "sat"),
+    )
+    print(run_bound_queries([(name, f"{prelude}\n(assert {premise})\n(assert (not {claim}))", outcome)
+                             for name, premise, claim, outcome in cases]))
+
+
+def check_stock_layout_projection(server, work, launcher):
+    rows = {row["implHash"]: row for row in json.loads((launcher / "functions.json").read_text())}
+    signatures = {row["functionSignatureHash"]: row["functionSignatureContent"]
+                  for row in json.loads((launcher / "function_signatures.json").read_text())}
+    pins = {
+        "stride": "40241c204762e55e99cf2df233668edabb2bb669f8d7d4f87aa52c7fdc827139",
+        "read": "c9a88278ef7f90135613ec97fd04e9b72b4a1e0fa30ca75d4006778351fa150c",
+        "layout": "5719c493aed854c2dff5b4cdd11f541cdacd00f8639f7f709dac159558f0f274",
+    }
+    source = rows[pins["layout"]]["canonicalBody"]
+    compact = "".join(source.split())
+    for predicate in ("count<1_i32||count>256_i32", "whileindex<count",
+                      "letoffset=matchcall(", "Ok(value)=>value", "Err(_)=>return0_i32",
+                      "offset<0_i32||offset>1279_i32", "letlast=offset+4_i32", "end=last+1_i32", "index+=1_i32"):
+        assert predicate in compact, (predicate, source)
+    stride = "".join(rows[pins["stride"]]["canonicalBody"].split())
+    assert stride == "{ifindex<0_i32{return-1_i32;}if255_i32<index{return-1_i32;}return4_i32+index*5_i32;}"
+    arithmetic = """
+(declare-const index Int)
+(declare-const count Int)
+(declare-const length Int)
+(define-fun offset () Int (+ 4 (* index 5)))
+(define-fun last () Int (+ offset 4))
+(define-fun end () Int (+ last 1))
+(define-fun cursor () Bool (and (<= 0 index) (< index count)))
+"""
+    known = "(and cursor (<= 1 count 256))"
+    cases = (
+        ("stride-input", known, "(<= 0 index 255)", "unsat"),
+        ("stride-and-last-fit", known, "(and (<= 4 offset 1279) (<= 8 last 1283))", "unsat"),
+        ("progress-and-end", known, "(and (<= 1 (+ index 1) count) (<= 9 end 1284))", "unsat"),
+        ("missing-count-upper-bound", "(and cursor (= count 257))", "(<= index 255)", "sat"),
+        ("short-input-reaches-rejection", f"(and {known} (= length 8))", "(< last length)", "sat"),
+    )
+    print(run_bound_queries([(name, f"{arithmetic}\n(assert {premise})\n(assert (not {goal}))", outcome)
+                             for name, premise, goal, outcome in cases]))
+    name = "bootstrap_rust_compiller"
+    with session(server, work / "author") as client:
+        workspace = create(client, name)
+        plain = {"op": "put_contract", "id": "plain", "rules": []}
+        operations = [plain]
+        for leaf in ("stride", "read"):
+            row = rows[pins[leaf]]
+            operations.append(public_function(name, leaf, signatures[row["functionSignatureHash"]],
+                                             re.sub(r"\bUsize\b", "USize", row["canonicalBody"]))[0])
+        staged = apply(client, workspace, "actual-leaves", operations)
+        leaves = staged["identities"]
+        for leaf in ("stride", "read"):
+            source = source.replace(pins[leaf], leaves[leaf])
+        signature = signatures[rows[pins["layout"]]["functionSignatureHash"]]
+        altered = create(client, "frame_altered_stride")
+        stride_row = rows[pins["stride"]]
+        overflow = stride_row["canonicalBody"].replace("* 5_i32", "* 2147483647_i32")
+        assert overflow != stride_row["canonicalBody"]
+        overflow_stage = apply(client, altered, "changed-overflow-provider", [
+            plain,
+            public_function("frame_altered_stride", "stride",
+                            signatures[stride_row["functionSignatureHash"]], overflow)[0],
+        ])
+        overflow_pin = overflow_stage["identities"]["stride"]
+        assert overflow_pin != leaves["stride"]
+        for label, bad, diagnostic in (
+            ("wrong-stride-pin", source.replace(staged["identities"]["stride"], pins["stride"]),
+             "checked stride"),
+            ("wrong-read-pin", source.replace(staged["identities"]["read"], pins["read"]),
+             "signed byte call requires its exact pin"),
+            ("changed-error", source.replace("Err(_) => return 0_i32", "Err(_) => return 1_i32"), None),
+            ("lost-error", source.replace("Err(_) => return 0_i32,", ""), None),
+            ("changed-bound", source.replace("count > 256_i32", "count > 257_i32"), None),
+        ):
+            assert bad != source, label
+            error = apply(client, staged, label, [plain, *public_function(name, "layout", signature, bad)],
+                          succeeds=False)
+            assert diagnostic is None or diagnostic in error["message"], (label, error)
+        bad_contract = public_function(name, "layout", signature, source)
+        bad_contract[0]["provided_contract"] = {"local": "bad"}
+        error = apply(client, staged, "false-contract", [
+            plain, {"op": "put_contract", "id": "bad", "rules": [{"kind": "ensures", "predicate": False}]},
+            *bad_contract,
+        ], succeeds=False)
+        assert "exact empty provided contract" in error["message"], error
+
+        staged = apply(client, staged, "exact-layout", [plain, *public_function(name, "layout", signature, source)])
+        pin = staged["identities"]["layout"]
+        capacity = rows["5209a0ce2db345ef13c44c84f1e1237b682b60036da2162b67f29a4a9338be90"]
+        staged = apply(client, staged, "validator-capacity", [
+            plain, *public_function(name, "capacity",
+                                    signatures[capacity["functionSignatureHash"]], capacity["canonicalBody"]),
+        ])
+        capacity_pin = staged["identities"]["capacity"]
+        assert capacity_pin == "1e7222ad99ceb96ed99a992df63c941a42c8d6f14cd0718c5ee3d677ba17ada7", capacity_pin
+        report = verify(client, staged)["report"]["report"]
+        proof, = (check for check in report["sequence_checks"] if check["kind"] == "checked_frame_layout")
+        assert proof["status"] == "VERIFIED" and proof["implementation_hash"] == pin, report
+        assert {provider["callee_impl_hash"] for provider in proof["providers"]} == {leaves["stride"], leaves["read"]}
+        package = publish(client, staged)
+        graph = client.call("inspect_spg", {"package_name": name, "mode": "raw"})["tables"]
+        stored = graph["functions"][pin]
+        expected = layout_identity(leaves["stride"], leaves["read"])
+        assert stored["bodyHash"] == expected and stored["canonicalTextVersion"] == 1, (stored, expected)
+        assert stored["providedContractHash"] == EMPTY_CONTRACT
+        for named in ("let mut index", "let mut end", "let offset", "Ok (value) => value",
+                      "Err (_) => return 0_i32", "let last"):
+            assert named in stored["canonicalBody"], (named, stored)
+        exact = {row["calleeImplHash"] for row in graph["verification_obligations"].values()
+                 if row["kind"] == "call_compatibility" and row["callerImplHash"] == pin}
+        assert exact == {leaves["stride"], leaves["read"]}
+        args = {"package_name": name, "target": "linux-x86_64"}
+        receipts = {level: client.call("build_package", {**args, "optimize": bool(level)})["build_inputs"]
+                    for level in (0, 3)}
+
+        validator = rows[VALIDATOR]
+        validator_workspace = client.call("open_workspace", {"package_name": name})
+        check_validator_frame_bounds(validator["canonicalBody"])
+        check_renderer_call_bounds(rows)
+        validator_source = re.sub(r"\bUsize\b", "USize", validator["canonicalBody"])
+        for historical, active in ((pins["layout"], pin), (pins["stride"], leaves["stride"]),
+                                   (pins["read"], leaves["read"]),
+                                   (capacity["implHash"], capacity_pin)):
+            assert historical in validator_source
+            validator_source = validator_source.replace(historical, active)
+        error = apply(client, validator_workspace, "exact-validator-dependencies", [
+            plain, public_function(name, "validator",
+                                   signatures[validator["functionSignatureHash"]], validator_source)[0],
+        ], succeeds=False)
+        assert "does not admit the ByteSlice type" in error["message"], error
+        print(f"Stock validator {VALIDATOR} with four active dependencies: {error['message']}")
+
+    for backend in ("file", "sqlite"):
+        restored = clean_git_package(work / backend, package)
+        with session(server, work / f"cold-{backend}", backend) as client:
+            assert client.call("inspect_spg", {})["packages"] == []
+            assert client.call("import_package", {"path": str(restored)})["version_hash"] == package["version_hash"]
+            current = client.call("inspect_spg", {"package_name": name, "mode": "raw"})["tables"]["functions"][pin]
+            assert current == stored
+            for level, receipt in receipts.items():
+                artifact = client.call("build_package", {**args, "optimize": bool(level),
+                                                         "expected_build_inputs": receipt})
+                assert artifact["build_inputs"] == receipt
+                symbol = artifact["exports"][f"{name}.layout"]
+                capacity_symbol = artifact["exports"][f"{name}.capacity"]
+                run_native_witness(work, artifact, level, f"{backend}_checked_frame_layout", f"""
+fn main() {{
+    let bytes: Vec<u8> = (0..1285).map(|i| (i * 17) as u8).collect();
+    for count in 1..=256 {{
+        let end = 4 + 5 * count as usize;
+        for length in [0, end - 1, end, end + 1] {{
+            assert_eq!(llmlang_native::{symbol}(&bytes[..length], count).unwrap(), i32::from(length == end));
+        }}
+    }}
+    for count in [i32::MIN, -1, 0, 257, i32::MAX] {{
+        assert_eq!(llmlang_native::{symbol}(&bytes, count).unwrap(), 0);
+    }}
+    for size in [i32::MIN, -1, i32::MAX].into_iter().chain(0..=1285) {{
+        let minimum = llmlang_native::{capacity_symbol}(9, size);
+        let maximum = llmlang_native::{capacity_symbol}(size, 1284);
+        assert_eq!(minimum.unwrap(), i32::from(size >= 9));
+        assert_eq!(maximum.unwrap(), i32::from(size <= 1284));
+    }}
+}}
+""")
+    print(f"Published exact layout {pins['layout']} as {pin}, BodyHash {expected}, "
+          f"VersionHash {package['version_hash']}, 1029 layout and 1289 paired capacity cases per build")
+
+
+def verify_frame_windows(source):
+    normalized = "".join(source.split())
+    assert "letsplit=5+(bytes[3]asUsize)*256+(bytes[4]asUsize)" in normalized
+    assert "ifsplit<14||split>used||used-split<9{return1;}" in normalized
+    assert "Ok(())=>0,Err(_)=>2" in normalized
+    prelude = """
+(set-logic QF_LIA)
+(declare-const used Int)
+(declare-const hi Int)
+(declare-const lo Int)
+(define-fun split () Int (+ 5 (* 256 hi) lo))
+(assert (<= 5 used 1284))
+(assert (<= 0 hi 255))
+(assert (<= 0 lo 255))
+(assert (<= 14 split used))
+"""
+    queries = [
+        ("two-borrowed-frames", "(>= (- used split) 9)", "(and (<= 5 split used) (<= 9 (- split 5)) (<= 9 (- used split)))", "unsat"),
+        ("truncated-caller", "(< (- used split) 9)", "(<= 9 (- used split))", "sat"),
+    ]
+    observed = run_bound_queries([
+        (name, f"{prelude}\n(assert {condition})\n(assert (not {claim}))", expected)
+        for name, condition, claim, expected in queries
+    ])
+    print(f"Historical run_frame windows and call order: {observed}", flush=True)
+
+
+def check_launcher_read_window(source):
+    """Prove launcher arithmetic conditional on the existing read contract."""
+    capacity = int(re.search(r"\[0_u8;\s*(\d+)\]", source)[1])
+    limits = re.search(r"let limit:\s*Usize\s*=\s*match mode\s*\{([^}]+)\}", source)[1]
+    limits = [int(value) for value in re.findall(r"=>\s*(\d+)", limits)]
+    assert limits and max(limits) == capacity
+    assert "buffer[used..limit]" in source and "if used == limit { return 1 ; }" in source
+    prelude = f"""
+(set-logic QF_LIA)
+(declare-const limit Int)
+(declare-const used Int)
+(declare-const count Int)
+(assert (or {' '.join(f'(= limit {limit})' for limit in limits)}))
+(assert (<= 0 used))
+(assert (< used limit))
+"""
+    edge = "(<= 1 count (- limit used))"
+    tests = [
+        ("exclusive-destination", "true", f"(<= 0 used limit {capacity})", "unsat"),
+        ("successful-read", edge, "(< used (+ used count) (+ limit 1))", "unsat"),
+        ("short-read-preserves-next-window", f"(and {edge} (< (+ used count) limit))",
+         "(<= 0 (+ used count) limit)", "unsat"),
+        ("full-read-exit", f"(and {edge} (= (+ used count) limit))", "(not (< (+ used count) limit))", "unsat"),
+        ("fabricated-success-nine-for-eight", "(and (= (- limit used) 8) (= count 9))",
+         "(<= (+ used count) limit)", "sat"),
+    ]
+    return run_bound_queries([
+        (name, f"{prelude}\n(assert {premise})\n(assert (not {goal}))", outcome)
+        for name, premise, goal, outcome in tests
+    ])
+
+
+def exercise(server, work, launcher, frame_control=False):
+    source, cases, full = exact_mode_dispatch(launcher) if launcher else (MODE, CASES, None)
+    native = {"package_name": PACKAGE, "target": "linux-x86_64"}
+    with session(server, work / "author", "file") as client:
+        assert client.call("inspect_spg", {})["packages"] == []
+        workspace = create(client, PACKAGE)
+        for label, candidate, reason in (
+            ("out-of-bounds", MODE.replace("args[0]", "args[1]"), "below the matched count"),
+            ("mutable-borrow", MODE.replace("&args[0]", "&mut args[0]"), "ordered LaunchArgs"),
+            ("wrong-mode-type", MODE.replace("mode: U8", "mode: USize"), "requires U8"),
+            ("mode-overflow", MODE.replace("=> 255", "=> 256"), "too large to fit"),
+            ("wrong-binding", MODE.replace("return mode", "return unbound_mode"), "selected mode binding"),
+            ("wrong-result", MODE.replace("mode as I32", "mode as U8"), "lossless U8 to I32"),
+        ):
+            error = apply(client, workspace, label, operations(candidate), succeeds=False)
+            assert reason in error["message"], (label, error)
+
+        if full is not None:
+            arm = '6 if &args[0][..] == b"project-launcher-projector"'
+            assert source.count(arm) == 1
+            shortened = source.replace(arm, "4" + arm[1:])
+            error = apply(client, workspace, "insufficient-mode-count", operations(shortened), succeeds=False)
+            assert "exceeds a selected mode's count" in error["message"], error
+            error = apply(client, workspace, "original-full-launcher", operations(full), succeeds=False)
+            assert "missing exact unified Linux binding for bootstrap_rust_compiller.run_frame" in error["message"], error
+            print(f"Exact launcher {LAUNCHER}: {error['message']}", flush=True)
+            print(json.dumps({"conditional_read_window": check_launcher_read_window(full)}, sort_keys=True))
+        frame_pin = None
+        if frame_control:
+            provider = public_function(PACKAGE, "run_frame", "() -> U8", "{ return 42u8; }")
+            for operation in provider:
+                if operation["op"] in ("put_function", "bind"):
+                    operation.update(arch="x86_64", os="linux")
+            workspace = apply(client, workspace, "frame-provider", [
+                {"op": "put_contract", "id": "plain", "rules": []}, *provider,
+            ])
+            frame_pin = workspace["identities"]["run_frame"]
+            contract = workspace["identities"]["plain"]
+            continuation = "let full_lowerer" if full else "return mode as I32;"
+            source = source.replace(continuation,
+                                    f"if mode == 0 {{ return {PACKAGE}::run_frame() as I32; }} {continuation}", 1)
+            wrong = source.replace(f"{PACKAGE}::run_frame()", f'call("{ "f" * 64 }", "{contract}")')
+            refused = apply(client, workspace, "wrong-frame-pin", operations(wrong), succeeds=False)
+            assert "missing exact unified run_frame implementation" in refused["message"], refused
+            old = source.replace(f"{PACKAGE}::run_frame()", f'call("{RUN_FRAME}", "{contract}")')
+            refused = apply(client, workspace, "historical-frame-pin", operations(old), succeeds=False)
+            assert "missing exact unified run_frame implementation" in refused["message"], refused
+            wrong_contract = source.replace(f"{PACKAGE}::run_frame()", f'call("{frame_pin}", "{ "f" * 64 }")')
+            refused = apply(client, workspace, "wrong-frame-contract", operations(wrong_contract), succeeds=False)
+            assert "exact unified Linux provider and contract" in refused["message"], refused
+            cases = [(args, 42 if not args else code) for args, code in cases]
+        stage = apply(client, workspace, "startup-dispatch", operations(source))
+        verify(client, stage)
+        package = publish(client, stage)
+        pin = stage["identities"]["main"]
+        original = stored(client, pin)
+        assert original["canonicalTextVersion"] == 1
+        assert "let mode: U8 = match slice::len(args)" in original["canonicalBody"]
+        body = original["semanticBody"]["body"]
+        assert body["parameters"] == ["LaunchArgs"]
+        count, decision, mode, *preflight, result = body["statements"]
+        assert count == {"kind": "let", "id": 1, "ty": "usize",
+                         "initializer": {"kind": "slice_len", "operand": {"kind": "binding", "id": 0}}}
+        assert mode == {"kind": "let", "id": 2, "ty": "u8",
+                        "initializer": {"kind": "binding", "id": 2**31}}
+        assert result == {"kind": "return", "value": {"kind": "integer_conversion", "source": "u8",
+                          "target": "i32", "mode": "proof", "operand": {"kind": "binding", "id": 2}}}
+        selected = []
+        while decision["kind"] == "if":
+            arm, = decision["then_branch"]
+            assert arm["kind"] == "temp_let" and arm["id"] == 2**31 and arm["ty"] == "u8"
+            selected.append(int(arm["initializer"]["value"]))
+            decision, = decision["else_branch"]
+        assert decision == {"kind": "return", "value": {"kind": "integer", "ty": "i32", "value": "1"}}
+        if frame_control:
+            call_branch, *preflight = preflight
+            call = call_branch["then_branch"][0]["value"]["operand"]
+            assert call["reference"]["impl_hash"] == frame_pin
+            assert call["reference"]["required_contract_hash"] == contract
+            assert call["signature"] == {"parameters": [], "result": "u8"}
+            package_rows = client.call("inspect_spg", {"package_name": PACKAGE, "mode": "raw"})["tables"]
+            reference, = (row for row in package_rows["verification_obligations"].values()
+                          if row["kind"] == "call_compatibility" and row["callerImplHash"] == pin)
+            assert reference["calleeImplHash"] == frame_pin
+        if full:
+            binding, guard = preflight
+            assert binding["kind"] == "let" and binding["id"] == 3 and binding["ty"] == "bool"
+            assert binding["initializer"]["kind"] == "logical_and"
+            assert guard["kind"] == "if" and guard["condition"]["left"] == {"kind": "binding", "id": 3}
+            assert "let full_lowerer = mode == 11" in original["canonicalBody"]
+        else:
+            assert not preflight
+        assert selected == (list(range(12)) if full else [3, 255, 9, 12])
+        assert original["bodyHash"] == digest("llmlang-semantic-ast/v1", original["semanticBody"])
+        receipts = {level: client.call("build_package", {**native, "optimize": bool(level),
+                   "expected_version_hash": package["version_hash"]})["build_inputs"] for level in (0, 3)}
+
+    for backend in ("file", "sqlite"):
+        path = clean_git_package(work / backend, package)
+        with session(server, work / f"cold-{backend}", backend) as client:
+            assert client.call("inspect_spg", {})["packages"] == []
+            assert client.call("import_package", {"path": str(path)})["version_hash"] == package["version_hash"]
+            assert stored(client, pin) == original
+            refused = client.call("build_package", {**native, "expected_version_hash": "f" * 64}, succeeds=False)
+            assert refused["code"] == "MissingDependency", refused
+            for level, receipt in receipts.items():
+                built = client.call("build_package", {**native, "optimize": bool(level), "expected_build_inputs": receipt})
+                assert built["build_inputs"] == receipt
+                for args, status in cases:
+                    process = subprocess.run([built["artifact"], *args], timeout=10, capture_output=True)
+                    assert (process.returncode, process.stdout, process.stderr) == (status, b"", b""), (args, process)
+    return {"implementation": pin, "body_hash": original["bodyHash"], "version": package["version_hash"],
+            "cases_per_build": len(cases)}
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("server", type=Path)
+    parser.add_argument("--launcher-package", type=Path)
+    parser.add_argument("--frame-control", action="store_true")
+    parser.add_argument("--stock-receive", action="store_true")
+    args = parser.parse_args()
+    with TemporaryDirectory(prefix="llmlang-launch-arguments-") as directory:
+        if args.stock_receive:
+            if args.launcher_package is None:
+                parser.error("--stock-receive requires --launcher-package")
+            server = args.server.resolve(strict=True)
+            check_stock_frame_receive(server, Path(directory) / "receive", args.launcher_package)
+            check_frame_scalar_dependencies(server, Path(directory) / "prerequisites", args.launcher_package)
+            check_stock_layout_projection(server, Path(directory) / "layout", args.launcher_package)
+        else:
+            print(json.dumps(exercise(args.server.resolve(strict=True), Path(directory), args.launcher_package, args.frame_control), sort_keys=True))

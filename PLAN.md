@@ -8,7 +8,43 @@ Use the [ADR crosswalk](research/research-management/ACCEPTED-ADR-RESEARCH-BASEL
 
 The stages express dependencies. Work in parallel on independent questions. When another study needs a choice that has no accepted answer yet, run the relevant alternatives under explicit assumptions and carry the differences into synthesis. Use [§2](#autonomous-research) for research completion even where an older issue, study or linked implementation plan calls for a decision or a participant.
 
-The [synchronous file I/O migration plan](plan-stdlib-io.md) tracks the language and package changes needed for the hosted Linux implementation.
+### Implementation plans
+
+[Package migration support](draft/adr/079-release-only-package-migration.md)
+applies to all plans. Support package migration only between released
+versions. Build current development packages with the current toolchain.
+Agents adapt minor format differences in the same change and revalidate
+affected dependencies. Earlier development revisions require no legacy
+build, migration path or CI matrix. Archived evidence and focused codec
+fixtures do not extend support.
+
+| Work | Scope and handoff |
+| --- | --- |
+| [Unified imports and identity](plan-adr.md) | U001–U149 track the adoption of ADR-073/074/075 and the separate ADR-080 word types and size spelling. Check the profile before using a new identity or replay rule. |
+| [Structures](plan-classes.md) | C01–C08 cover types, ordinary functions and invariants. C11 checks the integrated examples. |
+| [Threads](plan-threads.md) and [libc](plan-libc.md) | T06 and T11 supply the in-process runtime. L04 and L06 consume it before cross-library checks. L07 feeds T15. T16a–c are optional. |
+| [Synchronous I/O and cleanup](plan-stdlib-io.md) | IO01–IO06 check file behavior, IO07–IO08 check cleanup and IO09 adds coroutine constraints. |
+| [Bootstrap](plan-bootstrap.md) | B0–B5 distinguish the seed, independent rebuilds, full release and server. |
+| [Dafny parity](plan-dafny.md) and [Lean](plan-lean.md) | D00–D08 define the shared corpus. LEAN-00–06 begin with the P01 specification and executable fixture. |
+| [TLA+](plan-tla.md) | TLA-01–05 check the model, implementation correspondence and trace evidence alongside T15. |
+
+Read each task's scope in its numbered section. The register gives its
+direct prerequisites for acceptance, applicable ADR numbers, edition or
+target profile, positive case, negative control, evidence and remaining work.
+A dash means no entry. The local section describes conditional checks such
+as suspension or a particular ABI. A scoped edge such as `D05:P01`
+requires only that deliverable. `LL-020` names the production decision below.
+For libc, L01–L07 map to steps 1–7. The unified plan retains its numbered
+audit table and evidence vocabulary. Prefix those numbers with U across plans.
+
+Use `planned` for outstanding work, `ready` when prerequisites are met,
+`in_progress` for active work, `blocked` with the missing input in Remaining,
+and `partial` for bounded evidence with open criteria. Use `done` only with
+reproducible evidence for the declared scope, including the negative case,
+and no remaining work. Cite the revision, commands and observed results
+in the task section or a linked report. Keep historical results scoped to
+their original inputs. These implementation states are separate from the
+research vocabulary below. Run `python3 tools/check_plans.py` after edits.
 
 The following proposed plans connect contribution checks to broad distribution. Begin contract experiments during bootstrap. The release decision requires both self-hosted components and independent checks of their contracts.
 
@@ -467,7 +503,7 @@ Start with a small executable example that exercises the semantic core and initi
 
 Compare extensions of the accepted type and ownership rules covering primitive, algebraic and dependent representations, polymorphism, native ownership and typestate, effects, inference and provider compatibility.
 
-Start with ownership, borrowing, transfer and synchronization semantics shared by all three implementation plans. Develop canonical structure references and MCP authoring alongside that work. The first object slice builds an owned record, resolves a method with an explicit receiver and verifies an invariant. Add composition and managed publication after the effect and synchronization checks are available. Validate inheritance and dynamic protocols on their own acceptance cases. [Decision index](draft/ARCHITECTURE-DECISIONS.md) · [Structure and object plan](plan-classes.md)
+Start with ownership, borrowing, transfer and synchronization semantics shared by all three implementation plans. Develop canonical structure references and MCP authoring alongside that work. The first object slice builds an owned record, calls an ordinary function with an explicit structure argument and verifies an invariant. Add composition and managed publication after the effect and synchronization checks are available. Validate inheritance and dynamic protocols on their own acceptance cases. [Decision index](draft/ARCHITECTURE-DECISIONS.md) · [Structure and object plan](plan-classes.md)
 
 ## 5.2 Execution semantics and runtime architecture
 
@@ -479,7 +515,7 @@ For runtime integration, implement native threads and TLS, then validate the com
 
 ### 5.2.1 Hierarchical resource accounting and limits (RT-26)
 
-**Status** — ADR-056 and ADR-057 establish the accounting and limit policies. The experiments have bounded coverage. Runtime integration starts with stable task and scope identity at dispatch and cleanup, and exact invocation identity through foreign settlement and delegated blocking work. These boundaries are owned by T08, T10 and T13 in the threads plan. They can be tested independently of the budget API. [Threads and coroutine plan](plan-threads.md) · [Accounting decision](draft/adr/056-resource-accounting-and-attribution.md) · [Limits decision](draft/adr/057-resource-limits-and-policy.md)
+**Status** — The accepted ADR-056 and ADR-057 establish the accounting and limit policies. The experiments have bounded coverage. Runtime integration starts with stable task and scope identity at dispatch and cleanup, and exact invocation identity through foreign settlement and delegated blocking work. These boundaries are owned by T08, T10 and T13 in the threads plan. They can be tested independently of the budget API. [Threads and coroutine plan](plan-threads.md) · [Accounting decision](draft/adr/056-resource-accounting-and-attribution.md) · [Limits decision](draft/adr/057-resource-limits-and-policy.md)
 
 1. **Test a shared logical-read budget.** Compare a model with the available executor and cancellation paths. Reserve capacity in the task and ancestors before mediated I/O. For a shared limit of five bytes, grant an initial three-byte reservation and refuse a competing request for three. A two-byte terminal result releases one byte of the reservation and makes three available for a new request. A cancellation acknowledgment keeps the hold pending until the matching invocation settles. [Reservation study](research/runtime-and-systems/RT-26/RT-26-COOPERATIVE-BUDGET-RESERVATION.md) · [Cancellation study](research/runtime-and-systems/RT-26/RT-26-CANCELLATION-ACCOUNTING.md)
 2. **Compare modeled attribution with observations from available executors and providers.** Account for CPU per execution interval on its worker, sum intervals by stable task identity, and verify delegated attribution and cleanup after migration. Report separate logical, virtual and resident memory metrics, and distinguish delivered data from device or transport traffic. Expose missing coverage in the observation. [Task-switch study](research/runtime-and-systems/RT-26/RT-26-TASK-SWITCH-ACCOUNTING-2026-11-25.md) · [Native I/O study](research/runtime-and-systems/RT-26/RT-26-NATIVE-READ-ADMISSION-AND-RESOURCE-SYNTHESIS-2026-11-25.md)
@@ -598,7 +634,7 @@ Broaden platform and effect coverage using the same reference programs on at lea
 - [ ] Compare a shared backend with mode-specific alternatives for Debug, Release and JIT. Report correctness against the reference before comparing performance, portability and maintenance costs. For unavailable modes, document the missing capabilities and reproducible test inputs.
 - [ ] Recommend an initial configuration and fallback behavior. List non-goals, unsupported target combinations and evidence that would change the recommendation. [ADR-016](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/016-compiler-bootstrap.md) establishes the Rust bootstrap route and calls for fallback investigation. The production backend configuration remains open.
 
-Extend the target matrix and check target-specific preservation under optimization, including overflow, pointer bounds and ordered effects.
+Use direct LLVM IR for B3a through B4a. Compare production candidates under LL-020 before B4b. Extend the target matrix and lowering validation. Check target-specific preservation under optimization, including overflow, pointer bounds and ordered effects. Apply the accepted size-aware transformation policy to the future LLVM backend. [Optimization decision](draft/adr/081-size-aware-llvm-optimization.md)
 
 ## 6.4 Implementation discovery, selection, and optimization
 
@@ -1334,7 +1370,7 @@ Use the §0.1 provenance findings to distinguish each of the eight original runs
 
 - **GitHub issue:** [#347](https://github.com/aivibeflow/LLMLang/issues/347)
 
-- **Status:** Repository dump profile decided; cross-profile canonical encoding and migration policy open.
+- **Status:** Repository dump profile and release-only package migration scope decided. Cross-profile canonical encoding and digest migration mechanisms remain open.
 - **Decision record:** [ADR-024](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/024-package-directory-and-protobuf-dumps.md), [ADR-030](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/030-per-table-package-dumps.md) apply only to repository packages.
 - **Priority:** P0
 - **Question:** What canonical serialization, domain separation, digest format, and hash-algorithm migration policy should LLMLang use?
@@ -1510,7 +1546,7 @@ Use the §0.1 provenance findings to distinguish each of the eight original runs
 - **Priority:** P1
 - **Question:** Should the public API mirror POSIX closely, or expose a safer typed façade while preserving a documented mapping to POSIX semantics?
 - **Context:** A direct mapping improves familiarity and portability; a typed façade can make ownership, errors, and capabilities explicit but may change the surface API.
-- **Decision for files:** Use the typed `stdlib.io` interface for LLMLang. A POSIX compatibility interface follows its own descriptor and error conventions. Implementation and end-to-end validation are pending. [ADR-060](draft/adr/060-stdlib-io-sync-files.md)
+- **Decision for files:** Use the typed `stdlib.io` interface for LLMLang. A POSIX compatibility interface follows its own descriptor and error conventions. The [stdlib 0.9.42 baseline](draft/packages/stdlib/README.md#available-backends) covers seven regular-file operations and three standard-stream constructors on hosted Linux x86-64 and Apple Silicon macOS. Check each target independently. [IO06–IO09](plan-stdlib-io.md#io06-public-parity) separate parity from provider, borrower and coroutine cleanup. [ADR-060](draft/adr/060-stdlib-io-sync-files.md)
 - **Related:** [POSIX Runtime Architecture](research/runtime-and-systems/RT-10/POSIX-RUNTIME-ARCHITECTURE.md), section 13.
 
 <a name="ll-015--define-the-first-portable-and-native-runtime-vertical-slices"></a>
@@ -1587,7 +1623,7 @@ Use the §0.1 provenance findings to distinguish each of the eight original runs
 
 - **GitHub issue:** [#364](https://github.com/aivibeflow/LLMLang/issues/364)
 
-- **Status:** Production backend decision open; shared typed semantics and the Rust bootstrap route accepted.
+- **Status:** Production backend decision open. Shared typed semantics and the Rust seed are accepted. The [bootstrap plan](plan-bootstrap.md) uses direct LLVM IR for the first native full compiler and its self-rebuild.
 - **Decision record:** [ADR-016](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/016-compiler-bootstrap.md), [ADR-039](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/039-unified-compilation-and-contract-verification.md) do not select LLVM or a Debug/Release/JIT split.
 - **Priority:** P1
 - **Question:** Should LLVM be the initial native-code backend, an optional backend among several, or only one implementation of a replaceable backend interface; and what exact semantic guarantees must the LLMLang-to-LLVM lowering preserve?
@@ -1599,8 +1635,8 @@ Use the §0.1 provenance findings to distinguish each of the eight original runs
   - WebAssembly through LLVM or a dedicated toolchain, evaluated as a target/runtime profile rather than assumed to be a separate compiler architecture.
   - A mode-specific strategy (for example, different backends for Debug, Release, and JIT) only if the same semantic conformance requirements can be demonstrated.
   - A target support matrix covering architecture, operating system, ABI, object format, linker, sysroot/system libraries, runtime, and required tooling.
-- **Recommendation:** Keep every backend behind a replaceable boundary and preserve SPG/LLMLang semantics as the source of truth. Evaluate LLVM as the leading native-code candidate. Establish a small semantic subset and conservative lowering contract before implementation claims. Compare candidates on the same reproducible workloads for compilation latency and throughput, runtime behavior, output size, memory use, target coverage, diagnostics, debug information, toolchain burden and semantic conformance. Do not build a custom backend merely for architectural purity. Treat LLVM verification and compilation as distinct from proof of source-contract correctness.
-- **Research output:** Report the target support matrix, benchmark protocol, workload corpus, semantic-conformance checks, candidate results and maintenance costs. Explain which initial configuration and Debug/Release/JIT split the evidence supports, or why the choice remains open. Label unknown and unsupported combinations explicitly. A favorable benchmark cannot compensate for missing correctness evidence.
+- **Recommendation:** Keep every backend behind a replaceable boundary and preserve SPG/LLMLang semantics as the source of truth. Evaluate LLVM as the leading native-code candidate. The first LLVM build establishes feasibility for its tested inputs. Establish a small semantic subset and conservative lowering contract before implementation claims. Select the production backend and any Debug/Release/JIT split after comparing the same reproducible workloads for compile latency and throughput, runtime behavior, output size, memory use, target coverage, diagnostics, debug information, toolchain burden and semantic conformance. Build a custom backend only where the evidence justifies that choice. Treat LLVM verification and compilation as distinct from proof of source-contract correctness.
+- **Decision gate:** Report the target support matrix, benchmark protocol, workload corpus, semantic-conformance checks, candidate results and maintenance costs. Explain which initial configuration and Debug/Release/JIT split the evidence supports or why the decision remains open. Record unknown and unsupported combinations explicitly. Require semantic-conformance evidence alongside benchmark results.
 - **Related** — [LLVM Backend Architecture](research/compiler-and-translation/RT-13/LLVM-BACKEND-ARCHITECTURE.md) · [Translation and Target Backends](research/compiler-and-translation/RT-13/TRANSLATION-AND-TARGET-BACKENDS.md) · [LLVM integer preservation evidence](research/compiler-and-translation/RT-13/RESEARCH-SCENARIO-96A-LLVM-INTEGER-PRESERVATION.md)
 
 <a name="ll-021--define-semantic-action-caching-and-incremental-compilation"></a>

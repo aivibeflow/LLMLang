@@ -29,6 +29,12 @@ pub(super) fn path_is(expr: &Expr, name: &str) -> bool {
 }
 
 pub(super) fn binding(stmt: &Stmt, mutable: bool) -> Result<(&syn::Ident, &Expr)> {
+    binding_with_size(stmt, mutable, "Usize")
+}
+
+pub(super) fn binding_with_size<'a>(
+    stmt: &'a Stmt, mutable: bool, spelling: &str,
+) -> Result<(&'a syn::Ident, &'a Expr)> {
     let Stmt::Local(local) = stmt else {
         return Err(unsupported());
     };
@@ -36,7 +42,7 @@ pub(super) fn binding(stmt: &Stmt, mutable: bool) -> Result<(&syn::Ident, &Expr)
         Pat::Type(typed)
             if typed.attrs.is_empty()
                 && matches!(typed.ty.as_ref(), syn::Type::Path(path)
-                if path.qself.is_none() && path.path.is_ident("Usize")) =>
+                if path.qself.is_none() && path.path.is_ident(spelling)) =>
         {
             typed.pat.as_ref()
         }
@@ -1529,9 +1535,13 @@ fn allocation_copy_conditions(source: &str, owner: &str, input: &str) -> Result<
         }
         _ => return Err(unsupported()),
     };
+    Ok(allocation_append_conditions(&value))
+}
+
+fn allocation_append_conditions(value: &str) -> String {
     // Preflight rejects before mutation. For a successful prefix, each
     // iteration has room for one more item and preserves every earlier item.
-    Ok(format!(
+    format!(
         "(declare-const capacity Int)
          (declare-const initial Int)
          (declare-const count Int)
@@ -1553,7 +1563,7 @@ fn allocation_copy_conditions(source: &str, owner: &str, input: &str) -> Result<
                        (=> (<= 0 probe (- initial 1)) (= (after probe) (before probe)))
                        (=> (<= initial probe (- len 1)) (= (after probe) (source (- probe initial)))))))
            (and (= processed count) (not (= len (+ initial count))))))"
-    ))
+    )
 }
 
 pub(super) fn proof_provider<'a>(
@@ -1608,6 +1618,9 @@ pub(super) fn buffer_proof_requirements<'a>(
                         || predicate.starts_with("copies_sequence(")
                         || predicate.starts_with("appends_clones_in_order(")
                         || predicate.starts_with("moves_to_vector_tail(")
+                        || ((predicate.starts_with("first_byte(") || predicate.starts_with("append_initialized_byte(")
+                            || predicate.starts_with("writes_trimmed_record_suffix("))
+                            && super::unified_source::is_unified_row(package, &package.tables["functions"][implementation]))
                         || predicate.starts_with("owns_utf8_copy(")
                         || predicate.starts_with("appends_utf8(")
                         || predicate.starts_with("appends_utf8_scalar(")
@@ -1616,6 +1629,36 @@ pub(super) fn buffer_proof_requirements<'a>(
                 })
         }).map(move |rule| (implementation, rule["rule_hash"].as_str().expect("checked rule identity")))
     }).collect()
+}
+
+/// Publication and import-time build use the same exact suffix proof requirement.
+pub(super) fn missing_record_suffix_evidence(
+    package: &Package,
+    functions: &llmlang_spg::Rows,
+    report: &Value,
+) -> Result<bool> {
+    for (implementation, row) in functions {
+        if row["named_text"]["record_field_type"].is_null() {
+            continue;
+        }
+        let signature = package.function_signature(row).map_err(super::validation)?;
+        if llmlang_spg::named_function_text::record_suffix_parameters(&signature.typed).is_none() {
+            continue;
+        }
+        let provided = &row["provided_contract_hash"];
+        let verified = report["sequence_checks"].as_array().is_some_and(|checks| checks.iter().any(|check| {
+            check["kind"] == "body_conformance" && check["status"] == "VERIFIED"
+                && check["implementation_hash"] == *implementation
+                && check["contract_hash"] == *provided
+                && package.tables["contract_rules"].values().any(|rule| {
+                    rule["contract_hash"] == *provided && rule["rule_hash"] == check["rule_hash"]
+                })
+        }));
+        if !verified {
+            return Ok(true);
+        }
+    }
+    Ok(false)
 }
 
 fn allocation_copy_job(
@@ -1953,8 +1996,12 @@ fn text_copy_conditions(
     // A normal target reserve leaves at least the requested spare capacity.
     // The verified byte append leaves all old bytes intact and appends the
     // selected input in order. String constructors only publish valid UTF-8.
-    let initial = if other.is_some() { "old_len" } else { "0" };
-    Ok(format!(
+    Ok(text_copy_query(other.is_some(), &length, &content))
+}
+
+fn text_copy_query(append: bool, length: &str, content: &str) -> String {
+    let initial = if append { "old_len" } else { "0" };
+    format!(
         "(declare-const old_len Int)
          (declare-const source_len Int)
          (declare-const index Int)
@@ -1970,7 +2017,34 @@ fn text_copy_conditions(
                       (<= expected_end 18446744073709551615)))
          (assert (or (distinct actual_end expected_end)
              (and (<= 0 index) (< index expected_end) (distinct actual expected))))"
-    ))
+    )
+}
+
+// The provider's checked append preserves the occupied prefix and copies
+// the shared bytes in order when spare capacity covers the view. Successful
+// reserve preserves that prefix and provides at least the requested space.
+// Allocation failure retains the hosted policy without a successful result.
+fn checked_utf8_copy_query(append: bool) -> String {
+    let initial = if append { "old_len" } else { "0" };
+    format!(
+        "(declare-const old_len Int)
+         (declare-const source_len Int)
+         (declare-const capacity Int)
+         (declare-const index Int)
+         (declare-fun before (Int) Int)
+         (declare-fun source (Int) Int)
+         (define-fun start () Int {initial})
+         (define-fun end () Int (+ start source_len))
+         (define-fun copied_len () Int (ite (<= source_len (- capacity start)) end start))
+         (define-fun result () Int
+           (ite (< index start) (before index)
+             (ite (< index copied_len) (source (- index start)) 0)))
+         (assert (and (<= 0 old_len) (<= 0 source_len) (<= end capacity)
+                      (<= capacity 18446744073709551615)))
+         (assert (or (distinct copied_len end)
+             (and (<= 0 index) (< index start) (distinct (before index) result))
+             (and (<= start index) (< index end) (distinct (source (- index start)) result))))"
+    )
 }
 
 fn text_copy_job(
@@ -2195,7 +2269,14 @@ fn vector_copy_job(
     // The source shape admits one clone inside each push, no clones on
     // reservation failure, and no further calls after an unwinding clone.
     // Each successful push preserves all earlier cells of both projections.
-    let query = format!(
+    let query = ordered_copy_conditions(index, model);
+    let mut job = sequence_job(check, implementation, rule, query);
+    job["primitive_assumptions"] = json!([trap["primitive_contract_hash"]]);
+    Ok(Some(job))
+}
+
+fn ordered_copy_conditions(index: &str, model: &str) -> String {
+    format!(
         "(declare-sort Element 0)
          (declare-const count Int)
          (declare-const processed Int)
@@ -2217,10 +2298,7 @@ fn vector_copy_job(
                            (and (= (after probe) (model probe probe)) (= (after_trace probe) probe))))))
            (and (= processed count) (<= 0 probe) (< probe count)
              (not (and (= (prefix probe) (model probe probe)) (= (trace probe) probe))))))"
-    );
-    let mut job = sequence_job(check, implementation, rule, query);
-    job["primitive_assumptions"] = json!([trap["primitive_contract_hash"]]);
-    Ok(Some(job))
+    )
 }
 
 fn vector_extend_job(
@@ -2295,11 +2373,16 @@ fn vector_extend_job(
     } else {
         return Ok(None);
     };
+    let query = vector_extend_conditions(input_index, overwrites_prefix);
+    Ok(Some(sequence_job(check, implementation, rule, query)))
+}
+
+fn vector_extend_conditions(input_index: &str, overwrites_prefix: bool) -> String {
     // A successful reservation preserves all existing elements and makes room
     // for the whole suffix. Each push moves exactly the one result obtained
     // from the observed clone, so earlier elements and calls stay unchanged.
     let (slot, written_length) = if overwrites_prefix { ("0", "used") } else { ("used", "(+ used 1)") };
-    let query = format!(
+    format!(
         "(declare-sort Element 0)
          (declare-const initial Int)
          (declare-const count Int)
@@ -2330,8 +2413,7 @@ fn vector_extend_job(
                           (=> (and (<= 0 probe) (< probe initial)) (= (contents probe) (before probe)))
                           (=> (and (<= initial probe) (< probe used)) (= (contents probe) (appended probe)))
                           (=> (and (<= 0 probe) (< probe count)) (= (trace probe) probe)))))))"
-    );
-    Ok(Some(sequence_job(check, implementation, rule, query)))
+    )
 }
 
 fn vector_push_job(
@@ -2387,9 +2469,13 @@ fn vector_push_job(
     } else {
         return Ok(None);
     };
+    Ok(Some(sequence_job(check, implementation, rule, vector_push_conditions(slot, written_length))))
+}
+
+fn vector_push_conditions(slot: &str, written_length: &str) -> String {
     // Reservation itself preserves the old vector. The unchanged value is
     // consumed once when the checked operation writes to the selected cell.
-    let query = format!(
+    format!(
         "(declare-sort Element 0)
          (declare-const initial Int)
          (declare-const probe Int)
@@ -2400,8 +2486,7 @@ fn vector_push_job(
          (assert (not (and (= {written_length} (+ initial 1))
                            (= (after initial) value)
                            (=> (and (<= 0 probe) (< probe initial)) (= (after probe) (before probe))))))"
-    );
-    Ok(Some(sequence_job(check, implementation, rule, query)))
+    )
 }
 
 /// Select a supported sequence proof and bind its conditions to the rule.
@@ -2430,6 +2515,137 @@ pub(super) fn job(
         .typed;
     if signature.get("callable_kind").is_some() || signature.get("safety").is_some() {
         return Ok(None);
+    }
+    if let ([rule], Some(catalog), Some(_)) = (rules, catalog, super::owned_text::form(row)) {
+        use llmlang_spg::canonical_ast::owned_text::Form;
+        let (form, provider, _) = super::owned_text::checked_row(package, row)?;
+        super::owned_text::select(package, catalog, form, provider)?;
+        let (query, trap) = if form == Form::PushChar {
+            // The checked body encodes the original Unicode scalar into a
+            // live four-byte buffer, then reborrows the complete UTF-8 view
+            // into the exact append provider. Its public proof is a call
+            // obligation of this row.
+            (checked_utf8_copy_query(true), None)
+        } else {
+            let Some(trap) = abort_assumption(implementation, boundaries) else { return Ok(None); };
+            (checked_utf8_copy_query(form == Form::Append), Some(trap))
+        };
+        let mut evidence = sequence_job(check, implementation, rule, query);
+        if let Some(trap) = trap { evidence["primitive_assumptions"] = json!([trap]); }
+        return Ok(Some(evidence));
+    }
+    if let [rule] = rules {
+        if super::unified_source::is_vector_clone(row)
+            && super::unified_source::vector_clone_rule(&signature, rule)
+            && catalog.is_some_and(|catalog| super::unified_source::vector_clone_intrinsics(
+                &package.manifest.language_version, catalog,
+            ))
+        {
+            if let Some(trap) = abort_assumption(implementation, boundaries) {
+                let query = ordered_copy_conditions("processed", "(clone_at ordinal (input source_index))");
+                let mut job = sequence_job(check, implementation, rule, query);
+                job["primitive_assumptions"] = json!([trap]);
+                return Ok(Some(job));
+            }
+        }
+        if super::unified_source::is_vector_push(row)
+            && super::unified_source::vector_push_rule(&signature, rule)
+            && !boundaries.dependencies.contains_key(implementation)
+            && catalog.is_some_and(|catalog| super::unified_source::vector_push_intrinsics(
+                &package.manifest.language_version, catalog,
+            ))
+        {
+            return Ok(Some(sequence_job(
+                check, implementation, rule, vector_push_conditions("initial", "(+ initial 1)"),
+            )));
+        }
+        if super::unified_source::is_vector_extend(row)
+            && super::unified_source::vector_extend_rule(&signature, rule)
+            && !boundaries.dependencies.contains_key(implementation)
+            && catalog.is_some_and(|catalog| super::unified_source::vector_extend_intrinsics(
+                &package.manifest.language_version, catalog,
+            ))
+        {
+            return Ok(Some(sequence_job(
+                check, implementation, rule, vector_extend_conditions("processed", false),
+            )));
+        }
+        if !row["named_text"]["record_field_type"].is_null()
+            && llmlang_spg::named_function_text::record_suffix_parameters(&signature).is_some()
+            && !boundaries.dependencies.contains_key(implementation)
+            && catalog.is_some_and(|catalog| {
+                super::native::slice_len_is_intrinsic(&package.manifest.language_version, catalog)
+            })
+        {
+            super::structural_result::checked_row(package, row)?;
+            if let Some(source) = row["named_text"]["text"].as_str() {
+                if let Some(query) = super::suffix_proof::query(package, &signature, rule, source)? {
+                    return Ok(Some(sequence_job(check, implementation, rule, query)));
+                }
+            }
+        }
+        if super::unified_source::is_unified_row(package, row)
+            && super::byte_search::covers(&signature)
+            && super::byte_search::matches_rule(&signature, rule)
+            && catalog.is_some_and(|catalog| super::native::slice_len_is_intrinsic(
+                &package.manifest.language_version, catalog,
+            ))
+        {
+            super::byte_search::check_row(package, row, &signature)?;
+            // Translate the checked reference-free AST to the exact
+            // traversal understood by the existing sequence proof.
+            let traversal = r#"{
+                let mut index: Usize = 0;
+                let length = slice::len(bytes);
+                while index < length {
+                    if bytes[index] == needle { return Some(index); }
+                    index = index + 1;
+                }
+                None
+            }"#;
+            let conditions = first_observation_conditions(traversal, "bytes", Observation::ByteEquals("needle"))?;
+            return Ok(Some(sequence_job(check, implementation, rule, conditions)));
+        }
+        if super::unified_source::is_unified_row(package, row)
+            && super::byte_update::covers(&signature)
+            && super::byte_update::matches_rule(&signature, rule)
+            && catalog.is_some_and(|catalog| super::native::slice_len_is_intrinsic(
+                &package.manifest.language_version, catalog,
+            ))
+        {
+            super::byte_update::check_row(package, row, &signature)?;
+            let update = r#"{
+                let capacity = slice::len(bytes);
+                if index < capacity { bytes[index] = value; index + 1 } else { index }
+            }"#;
+            let conditions = byte_update_conditions(update, "bytes", "index", "value")?;
+            return Ok(Some(sequence_job(check, implementation, rule, conditions)));
+        }
+        if super::unified_source::is_unified_row(package, row)
+            && super::bounded_byte_append::covers(&signature)
+            && super::bounded_byte_append::matches_rule(&signature, rule)
+            && catalog.is_some_and(|catalog| super::bounded_byte_append::operations_are_intrinsic(
+                &package.manifest.language_version, catalog,
+            ))
+        {
+            let byte = super::bounded_byte_append::row_byte(package, row, &signature)?;
+            let value = byte.map_or_else(|| "(source processed)".to_owned(), |value| value.to_string());
+            return Ok(Some(sequence_job(check, implementation, rule, allocation_append_conditions(&value))));
+        }
+        if super::unified_source::is_unified_row(package, row)
+            && super::owned_byte_vec::covers(&signature)
+            && signature["parameters"][0]["type"] == "ByteSlice"
+            && super::owned_byte_vec::is_copy_rule(&signature, rule)
+            && catalog.is_some_and(|catalog| super::owned_byte_vec::copy_operations_are_intrinsic(
+                &package.manifest.language_version, catalog,
+            ))
+            && super::unified_source::checked_owned_byte_vec(package, row)?.is_some()
+        {
+            // The checked AST fixes the reservation, traversal, single push
+            // and consuming return. The element is copied without a clone call.
+            let query = ordered_copy_conditions("processed", "(input source_index)");
+            return Ok(Some(sequence_job(check, implementation, rule, query)));
+        }
     }
     if let ([rule], Some(source)) = (rules, row["canonical_body"].as_str()) {
         if signature.get("type_parameters").is_none() {

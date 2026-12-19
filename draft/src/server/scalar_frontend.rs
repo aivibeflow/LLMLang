@@ -32,6 +32,7 @@ struct Lowerer<'a, 'b> {
     functions: &'b BTreeMap<&'a str, &'a Value>,
     aliases: &'b BTreeMap<Pin<'a>, String>,
     contract_hashes: &'b BTreeMap<String, String>,
+    declarations: &'a Value,
     completed: Map<String, Value>,
     active: BTreeSet<Pin<'a>>,
 }
@@ -40,11 +41,13 @@ pub(super) fn compile<'a>(
     functions: &BTreeMap<&'a str, &'a Value>,
     aliases: &BTreeMap<Pin<'a>, String>,
     contract_hashes: &BTreeMap<String, String>,
+    declarations: &'a Value,
 ) -> Result<Value> {
     let mut lowerer = Lowerer {
         functions,
         aliases,
         contract_hashes,
+        declarations,
         completed: Map::new(),
         active: BTreeSet::new(),
     };
@@ -176,20 +179,27 @@ impl<'a> Lowerer<'a, '_> {
         bindings: &Bindings,
     ) -> Result<(Value, String)> {
         if expression.is_object() {
-            let pin = (
-                string(&expression["callee_impl_hash"])?,
-                string(&expression["required_contract_hash"])?,
-            );
-            let callee = self
-                .functions
-                .get(pin.0)
-                .copied()
-                .ok_or_else(|| invalid(format!("missing scalar implementation {}", pin.0)))?;
-            let alias = self
-                .aliases
-                .get(&pin)
-                .ok_or_else(|| invalid("unresolved exact scalar call"))?
-                .clone();
+            let (callee, alias, pin) = if let Some(call) = expression.get("package_call") {
+                let key = string(&call["required_interface_hash"])?;
+                let declaration = &self.declarations[key];
+                let identity = declaration["declaration_identity"].as_str()
+                    .ok_or_else(|| invalid("package calls require resolved provider compatibility"))?;
+                if declaration["required_contract_hash"] != call["required_contract_hash"]
+                    || declaration["interface_hash"] != key {
+                    return Err(invalid("wrong package proof declaration"));
+                }
+                (declaration, format!("interface_{identity}"), None)
+            } else {
+                let pin = (
+                    string(&expression["callee_impl_hash"])?,
+                    string(&expression["required_contract_hash"])?,
+                );
+                let callee = self.functions.get(pin.0).copied()
+                    .ok_or_else(|| invalid(format!("missing scalar implementation {}", pin.0)))?;
+                let alias = self.aliases.get(&pin)
+                    .ok_or_else(|| invalid("unresolved exact scalar call"))?.clone();
+                (callee, alias, Some(pin))
+            };
             if callee["scalar_total"] == true {
                 return Err(invalid("use a native package binding to call a total scalar function"));
             }
@@ -213,7 +223,10 @@ impl<'a> Lowerer<'a, '_> {
                 }
                 lowered.push(term);
             }
-            let hash = self.function(pin)?;
+            let hash = match pin {
+                Some(pin) => self.function(pin)?,
+                None => string(&callee["declaration_identity"])?.to_owned(),
+            };
             return Ok((json!(["call", alias, lowered, hash]), result.into()));
         }
         match list(expression)? {
