@@ -1,0 +1,534 @@
+{
+  "version": 1,
+  "status": "research_only",
+  "authority": "RT-07 canonical typed relational query; ADR-083 exact evidence obligations",
+  "canonical_binding": [
+    "sorts_and_unique_declarations",
+    "ordered_assertion_terms",
+    "ordered_active_assumptions",
+    "query_polarity",
+    "theory_and_capability_profile",
+    "scope_and_source_subject_identity",
+    "exact_transport_identity",
+    "typed_model_projection",
+    "evidence_policy_and_tool_identities"
+  ],
+  "out_of_scope": [
+    "arbitrary_width_bit_vectors",
+    "general_scalar_division_lowering",
+    "variables_multiplied_by_variables_in_affine_terms",
+    "unbounded_array_model_import",
+    "unlisted_theory_combinations",
+    "quantified_formulas",
+    "floating_point",
+    "strings_and_sequences",
+    "algebraic_datatypes",
+    "uninterpreted_function_application",
+    "solver_specific_opaque_rewrites",
+    "runtime_or_compiler_correspondence"
+  ],
+  "profiles": [
+    {
+      "id": "cnf_bool_3",
+      "closure": "kernel_signed_row_binding_and_fixed_certificate_replay",
+      "sorts": [
+        "Bool"
+      ],
+      "constructors": [
+        "signed_literal",
+        "clause_or",
+        "cnf_and"
+      ],
+      "site": "finite_formula_and_proof_experiment",
+      "transport": "exact canonical signed DIMACS with ordered rows",
+      "bounds": {
+        "minimum_variables": 1,
+        "maximum_variables": 3,
+        "maximum_clauses": 32,
+        "maximum_input_bytes": 1024
+      },
+      "semantics": [
+        "empty_clause_false",
+        "empty_formula_true",
+        "same_boolean_valuation_for_all_signed_occurrences"
+      ],
+      "evidence": [
+        "cnf",
+        "cohort",
+        "lrat_soundness"
+      ]
+    },
+    {
+      "id": "bool_counterexample",
+      "closure": "fixed_source_valuation_and_Alethe_oracle",
+      "sorts": [
+        "Bool"
+      ],
+      "constructors": [
+        "not",
+        "or",
+        "implies",
+        "same_sort_equality"
+      ],
+      "site": "fixed_boolean_contract_queries",
+      "transport": "Boolean-only cases carried in QF_UF",
+      "bounds": {
+        "source_variables_in_projection_fixture": 2
+      },
+      "semantics": [
+        "all_boolean_connectives_total",
+        "counterexample_is_negated_implication",
+        "projection_reinterprets_solver_symbols_as_typed_source_names"
+      ],
+      "evidence": [
+        "projection",
+        "alethe"
+      ]
+    },
+    {
+      "id": "scalar_affine_int",
+      "closure": "exact_one_subject_scalar_wire_and_kernel_label",
+      "sorts": [
+        "Bool",
+        "Int"
+      ],
+      "constructors": [
+        "int_literal",
+        "declared_int",
+        "add",
+        "subtract",
+        "negate",
+        "comparison",
+        "same_sort_equality",
+        "bool_connectives",
+        "same_sort_ite",
+        "integer_literal_multiplication"
+      ],
+      "site": "archived_one_input_scalar_VC_cohort",
+      "transport": "QF_LIA; the constructor list is a profile envelope, with closure on exact fixtures",
+      "bounds": {
+        "integer_symbols_per_frozen_query": 1,
+        "frozen_queries": 23
+      },
+      "semantics": [
+        "mathematical_unbounded_int",
+        "boolean_assertion_roots",
+        "checked_I64_bounds_and_error_tags_are_explicit_paths"
+      ],
+      "evidence": [
+        "scalar",
+        "cohort"
+      ]
+    },
+    {
+      "id": "affine_rational_rows",
+      "closure": "independent_rational_certificate_soundness",
+      "sorts": [
+        "Bool",
+        "Rational"
+      ],
+      "constructors": [
+        "ordered_non_strict_affine_bound"
+      ],
+      "site": "typed_ordered_bound_certificate",
+      "transport": "separate QF_LRA comparison; integer-coefficient typed certificate rule",
+      "bounds": {
+        "rational_symbols": 2,
+        "maximum_rows_or_weights": 8,
+        "maximum_input_bytes": 2048,
+        "maximum_absolute_integer_token": 32
+      },
+      "semantics": [
+        "positive_shared_denominator",
+        "nonnegative_integer_weights",
+        "simultaneous_zero_column_sum_and_strictly_negative_bound"
+      ],
+      "evidence": [
+        "affine",
+        "cohort"
+      ]
+    },
+    {
+      "id": "checked_bv4",
+      "closure": "kernel_exhaustive_four_bit_semantics_and_fixed_wire_replay",
+      "sorts": [
+        "BitVec4",
+        "OutcomeTag"
+      ],
+      "constructors": [
+        "signed_add",
+        "unsigned_add",
+        "signed_left_shift",
+        "unsigned_left_shift",
+        "signed_division"
+      ],
+      "site": "finite_model_and_separately_observed_ground_SMT_Lib_terms",
+      "transport": "QF_BV with independent checked outcome interpretation",
+      "bounds": {
+        "word_bits": 4,
+        "ordered_pairs_per_matrix": 256,
+        "maximum_unsigned_shift_count": 3
+      },
+      "semantics": [
+        "signed_range_minus8_to7",
+        "unsigned_range_0_to15",
+        "checked_result_value_or_tag",
+        "guard_zero_before_smt_signed_division",
+        "guard_minimum_divided_by_minus_one_overflow",
+        "normal_quotient_truncates_towards_zero"
+      ],
+      "evidence": [
+        "bv",
+        "division",
+        "cohort"
+      ]
+    },
+    {
+      "id": "typed_array_frame",
+      "closure": "kernel_frame_laws_and_exact_formula_witnesses",
+      "sorts": [
+        "Bool",
+        "Addr",
+        "Value",
+        "Array[Addr,Value]"
+      ],
+      "constructors": [
+        "select",
+        "store",
+        "same_sort_equality",
+        "not"
+      ],
+      "site": "archived_extensional_frame_formulas",
+      "transport": "QF_AX with independently typed index and element carriers",
+      "bounds": {
+        "frozen_queries": 8
+      },
+      "semantics": [
+        "arrays_total_extensional_functions",
+        "read_at_store_selects_written_value",
+        "other_indices_preserved",
+        "distinct_indices_suffice_for_store_commutation"
+      ],
+      "evidence": [
+        "array",
+        "cohort"
+      ]
+    },
+    {
+      "id": "int_array_header",
+      "closure": "fixture_derived_two_step_frame_with_independent_kernel",
+      "sorts": [
+        "Bool",
+        "Int",
+        "Array[Int,Int]"
+      ],
+      "constructors": [
+        "positive_offset_bound",
+        "affine_add",
+        "select",
+        "store",
+        "same_sort_equality"
+      ],
+      "site": "two_ordered_payload_writes",
+      "transport": "exact named QF_AUFLIA frame fixture",
+      "bounds": {
+        "ordered_stores": 2,
+        "protected_reads": 1
+      },
+      "semantics": [
+        "arithmetic_and_array_indices_share_exact_symbols",
+        "each_store_requires_its_own_positive_offset_guard",
+        "state_chain_carries_first_output_into_second",
+        "payload_writers_may_alias"
+      ],
+      "evidence": [
+        "array_compose"
+      ]
+    }
+  ],
+  "experimental_certificate_selection": {
+    "id": "ordered_ascii_lrat_rup",
+    "status": "chosen_for_this_research_profile",
+    "query_profile": "cnf_bool_3",
+    "rules": [
+      "ordered_RUP",
+      "delete_distinct_live_clauses"
+    ],
+    "maximum_proof_bytes": 4096,
+    "maximum_actions": 64,
+    "final_rule": "unique_empty_clause_as_last_action",
+    "evidence": [
+      "cnf",
+      "lrat_soundness"
+    ],
+    "excluded": [
+      "binary_LRAT",
+      "general_RAT",
+      "proofs_with_unchecked_steps"
+    ]
+  },
+  "artifacts": {
+    "cohort": {
+      "path_from_rt33": "SMT-EXACT-COHORT-01/evidence.json",
+      "sha256": "64fc41b35572e3c7b0cee21d76bc92dde3168b0d192654bb4b9c3031d636b89d"
+    },
+    "cnf": {
+      "path_from_rt33": "LLMLANG-LRAT-DIMACS-01/evidence.json",
+      "sha256": "69264d3da1d0af817ed16ee559130787ad8560d3529f5e97f0e15c15110d96ac"
+    },
+    "scalar": {
+      "path_from_rt33": "NATIVE-VCG-INDEPENDENT-01/evidence.json",
+      "sha256": "c3df9d3c4e434f02ad055bf327af9d0d3b458db3ee4bd5c308fda743423d1471"
+    },
+    "affine": {
+      "path_from_rt33": "LINEAR-CERTIFICATE-BINDING-01/evidence.json",
+      "sha256": "be6d6c62b0c3c248682341c7cec640c1613fb65a41bc14a34e4469f07ab3d972"
+    },
+    "division": {
+      "path_from_rt33": "SMT-SIGNED-DIVISION-SEMANTICS-01/evidence.json",
+      "sha256": "b4c7a829dbb692d6bf0e75c2fd202571194dfcf42803010fe2aa228919412136"
+    },
+    "bv": {
+      "path_from_rt33": "TINY-BV-CHECKED-BOUNDARY-01/evidence.json",
+      "sha256": "3f699355ba01c6a4f94b3f4e8b1fb5963dce2df443a4f5fd9000cbcc9421de32"
+    },
+    "array": {
+      "path_from_rt33": "SMT-ARRAY-FRAME-01/evidence.json",
+      "sha256": "f257cf78d1caf3b9289d871b75fb7eae67ad075901c1aa353d10f758114ce21f"
+    },
+    "array_compose": {
+      "path_from_rt33": "SMT-ARRAY-HEADER-FRAME-01/evidence.json",
+      "sha256": "416eec4d50c4ed0456a3c2cf86b8bb81d9014330f5f68f028a6023085f4c353e"
+    },
+    "projection": {
+      "path_from_rt33": "SMT-PARALLEL-TYPED-PROJECTION-01/evidence.json",
+      "sha256": "f6344b2a85e7b165252982e7077ce42f6c7cb8165bd7fe3f129299d55f83dda1"
+    },
+    "alethe": {
+      "path_from_rt33": "SMT-ALETHE-SUBPROOF-SCOPE-01/evidence.json",
+      "sha256": "da15f34af2c243049c1f0cd097f2c8e5a9e52569d772219dd27f6397c314c77d"
+    },
+    "lrat_soundness": {
+      "path_from_rt33": "LRAT-CHECKER-BASELINE-01/evidence.json",
+      "sha256": "06603e0dab14c816f401df303a402cf95200c1f3b1c01f98e28871470aa23577"
+    }
+  },
+  "observed_bindings": [
+    {
+      "id": "closed_bool_proof",
+      "profile": "cnf_bool_3",
+      "boundary": "evidence_rule",
+      "artifact": "cnf",
+      "pointer": "/proof_outcomes/unit",
+      "expected": "true"
+    },
+    {
+      "id": "reordered_formula_replay",
+      "profile": "cnf_bool_3",
+      "boundary": "query_identity",
+      "artifact": "cnf",
+      "pointer": "/proof_outcomes/order_only",
+      "expected": "false"
+    },
+    {
+      "id": "swapped_formula_replay",
+      "profile": "cnf_bool_3",
+      "boundary": "query_identity",
+      "artifact": "cnf",
+      "pointer": "/proof_outcomes/swapped_formula",
+      "expected": "false"
+    },
+    {
+      "id": "crlf_formula",
+      "profile": "cnf_bool_3",
+      "boundary": "decoder",
+      "artifact": "cnf",
+      "pointer": "/formula_cases/crlf/decoded",
+      "expected": null
+    },
+    {
+      "id": "deleted_hint",
+      "profile": "cnf_bool_3",
+      "boundary": "evidence_rule",
+      "artifact": "cnf",
+      "pointer": "/proof_outcomes/deleted_hint",
+      "expected": "false"
+    },
+    {
+      "id": "missing_empty_ending",
+      "profile": "cnf_bool_3",
+      "boundary": "evidence_rule",
+      "artifact": "cnf",
+      "pointer": "/proof_outcomes/missing_empty_ending",
+      "expected": "false"
+    },
+    {
+      "id": "trailing_proof_step",
+      "profile": "cnf_bool_3",
+      "boundary": "evidence_rule",
+      "artifact": "cnf",
+      "pointer": "/proof_outcomes/extra_step_after_close",
+      "expected": "false"
+    },
+    {
+      "id": "proof_size_limit",
+      "profile": "cnf_bool_3",
+      "boundary": "resource_bound",
+      "artifact": "cnf",
+      "pointer": "/proof_outcomes/oversize_text",
+      "expected": "false"
+    },
+    {
+      "id": "int_equals_bool",
+      "profile": "scalar_affine_int",
+      "boundary": "typed_declarations",
+      "artifact": "scalar",
+      "pointer": "/refusal_controls/ill_sorted/refused",
+      "expected": "wrong operand sort or arity"
+    },
+    {
+      "id": "inserted_formula_assumption",
+      "profile": "scalar_affine_int",
+      "boundary": "active_assumptions",
+      "artifact": "scalar",
+      "pointer": "/refusal_controls/inserted_assumption/refused",
+      "expected": "unexpected scope or declarations"
+    },
+    {
+      "id": "changed_domain",
+      "profile": "scalar_affine_int",
+      "boundary": "query_identity",
+      "artifact": "scalar",
+      "pointer": "/refusal_controls/narrowed_domain/refused",
+      "expected": "wire changes the bound domain or formula"
+    },
+    {
+      "id": "changed_formula_polarity",
+      "profile": "scalar_affine_int",
+      "boundary": "polarity",
+      "artifact": "scalar",
+      "pointer": "/refusal_controls/replaced_polarity/refused",
+      "expected": "wire changes the bound domain or formula"
+    },
+    {
+      "id": "changed_affine_order",
+      "profile": "affine_rational_rows",
+      "boundary": "ordered_assertions",
+      "artifact": "affine",
+      "pointer": "/case_results/changed_order/disposition",
+      "expected": "refused_checker"
+    },
+    {
+      "id": "stale_affine_scope",
+      "profile": "affine_rational_rows",
+      "boundary": "scope_and_source",
+      "artifact": "affine",
+      "pointer": "/case_results/stale_scope/disposition",
+      "expected": "refused_checker"
+    },
+    {
+      "id": "unsupported_affine_rule",
+      "profile": "affine_rational_rows",
+      "boundary": "evidence_rule",
+      "artifact": "affine",
+      "pointer": "/case_results/unknown_rule/disposition",
+      "expected": "refused_wire"
+    },
+    {
+      "id": "missing_affine_proof",
+      "profile": "affine_rational_rows",
+      "boundary": "evidence_policy",
+      "artifact": "affine",
+      "pointer": "/case_results/missing_proof/disposition",
+      "expected": "no_certificate"
+    },
+    {
+      "id": "mixed_sort_division_cvc5",
+      "profile": "checked_bv4",
+      "boundary": "wire_correspondence",
+      "artifact": "division",
+      "pointer": "/solver_replays/cvc5/queries/mixed_sort/exit",
+      "expected": 1
+    },
+    {
+      "id": "mixed_sort_division_z3",
+      "profile": "checked_bv4",
+      "boundary": "wire_correspondence",
+      "artifact": "division",
+      "pointer": "/solver_replays/z3/queries/mixed_sort/exit",
+      "expected": 1
+    },
+    {
+      "id": "array_bad_index_sort",
+      "profile": "typed_array_frame",
+      "boundary": "typed_declarations",
+      "artifact": "array",
+      "pointer": "/sort_controls/index_sort/engines/cvc5/exit",
+      "expected": 1
+    },
+    {
+      "id": "array_bad_value_sort",
+      "profile": "typed_array_frame",
+      "boundary": "typed_declarations",
+      "artifact": "array",
+      "pointer": "/sort_controls/value_sort/engines/cvc5/exit",
+      "expected": 1
+    },
+    {
+      "id": "missing_first_guard",
+      "profile": "int_array_header",
+      "boundary": "active_assumptions",
+      "artifact": "array_compose",
+      "pointer": "/cases/missing_first/frame_admission",
+      "expected": "missing_guard"
+    },
+    {
+      "id": "missing_second_guard",
+      "profile": "int_array_header",
+      "boundary": "active_assumptions",
+      "artifact": "array_compose",
+      "pointer": "/cases/missing_second/frame_admission",
+      "expected": "missing_guard"
+    },
+    {
+      "id": "cross_scope_frame",
+      "profile": "int_array_header",
+      "boundary": "scope_and_source",
+      "artifact": "array_compose",
+      "pointer": "/negative_controls/stale_scope",
+      "expected": "binding_mismatch"
+    },
+    {
+      "id": "foreign_typed_witness",
+      "profile": "bool_counterexample",
+      "boundary": "model_projection",
+      "artifact": "projection",
+      "pointer": "/engines/z3/controls/foreign_decoded_witness_with_current_binding",
+      "expected": "projection_mismatch"
+    },
+    {
+      "id": "foreign_projection_receipt",
+      "profile": "bool_counterexample",
+      "boundary": "query_identity",
+      "artifact": "projection",
+      "pointer": "/engines/z3/controls/foreign_projection_receipt",
+      "expected": "receipt_binding_mismatch"
+    },
+    {
+      "id": "escaped_alethe_assumption_scope",
+      "profile": "bool_counterexample",
+      "boundary": "proof_scope",
+      "artifact": "alethe",
+      "pointer": "/cases/escaped_inner_step/fixed_profile",
+      "expected": "checker_refusal"
+    },
+    {
+      "id": "missing_explicit_alethe_discharge",
+      "profile": "bool_counterexample",
+      "boundary": "evidence_policy",
+      "artifact": "alethe",
+      "pointer": "/cases/omitted_annotation/fixed_profile",
+      "expected": "named_discharge_mismatch"
+    }
+  ]
+}
