@@ -97,7 +97,7 @@ The remaining paths that can write the experimental AST are:
 
 | Producer | Remaining coverage | Work item |
 | --- | --- | --- |
-| [Guarded byte authoring](draft/src/server/changes.rs) | The fixed-length and mode-selected framing scans still write AST. A checked range also retains AST when its admitted source spelling falls outside the shared named-text subset. | 2–3. |
+| [Guarded byte authoring](draft/src/server/changes.rs) | The shipped fixed-length hexadecimal and mode-selected identifier scans have named text. Other admitted scan predicates and checked range spellings outside the shared named-text subset can still write AST. | 2–3. |
 | [Owned byte and append authoring](draft/src/server/changes.rs) | Spellings outside the named renderer retain the independently checked copy, move or append AST. The consuming alias chain, copy and shipped append use named text. Cold replay also covers equivalent tail and explicit returns, parenthesized moves and bare byte bindings in the existing loops. | 1 and 5. |
 | [Ordinary scalar authoring](draft/src/server/changes.rs) | The ordinary synchronous IR forms tested here use named text, including scalar `ExitStatus` entries with direct and package calls. The producer retains AST where the exact signature or named replay cannot represent the admitted body. Callable-effect signatures stay outside this text slice. | 3 for ordinary flow. 9 for callable effects. |
 | [Offline conversion rehearsal](draft/src/server/migration.rs) | Supported ordinary scalar bodies and local exact calls use the authoring text reader and printer after callee remapping. Cross-package direct pins still fail publication. An original group with one semantic implementation and distinct display names retains the experimental AST within that conversion. Hosted entry signatures outside the named reader still use AST. The four registered builtin wrappers and foreign conversion use text. A demonstrated release pair remains a separate ADR-079 requirement. | U144–U146, cross-cutting. |
@@ -115,6 +115,15 @@ remain source operations instantiated in LLMLang callers. Existing
 AST-only rows are reused only if their semantic fields match exactly.
 This evidence preserves the separate
 ADR-059 approval requirement for dependent read/write consumers.
+
+The [guarded framing replay](draft/build/server/tests/unified_guarded_byte_read_e2e.py)
+stores both shipped scan bodies with their original parameter and local
+names. The named reader restores the exact guards, byte counter, read
+order and short-circuit predicates. A changed guard or predicate in the
+stored text fails to reconstruct. The File authoring store and cold
+SQLite import preserve the existing BodyHashes and execute the 1,813
+oracle inputs per build at O0 and O3. Stage 0 checks those same inputs
+from the cold package. These cases cover the shipped scan bodies.
 
 The [storage decoder](draft/src/library/record.rs) preserves existing
 AST rows. Saving one of those immutable rows retains its original

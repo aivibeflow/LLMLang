@@ -633,6 +633,50 @@ mod unified_function_wire_tests {
     }
 
     #[test]
+    fn named_framing_scan_wire_rejects_changed_guard_and_predicate() {
+        use crate::named_function_text::{framing_scan_body, NamedFunctionText};
+        let source = "{
+            if slice::len(key) != 64 { return false; }
+            let mut index: USize = 0;
+            while index < 64 {
+                let byte = key[index];
+                if !(byte >= b'0' && byte <= b'9') && !(byte >= b'a' && byte <= b'f') { return false; }
+                index += 1;
+            }
+            true
+        }";
+        let text = NamedFunctionText::from_source_tokens(source.parse().unwrap()).unwrap();
+        assert!(text.is_framing_scan());
+        assert!(text.text.contains("key [index]"));
+        let signature = crate::FunctionSignature { typed: json!({
+            "parameters": [{"name":"key", "type":"ByteSlice"}], "result":"Bool"
+        }) };
+        text.check_signature(&signature).unwrap();
+        let mut renamed = signature.clone();
+        renamed.typed["parameters"][0]["name"] = json!("other");
+        assert!(text.check_signature(&renamed).is_err());
+        let ast = crate::canonical_ast::AstEnvelope {
+            encoding_version: crate::canonical_ast::AST_ENCODING_VERSION,
+            body: framing_scan_body(false),
+        };
+        let mut function = new_function(&"ab".repeat(32), &serde_json::to_value(ast).unwrap(), &"cd".repeat(32), "", "");
+        function.named_text = Some(text);
+        let row = function.to_row().unwrap();
+        let raw = encode_unified_function_row(&function.impl_hash, &row).unwrap();
+        let wire = wire::SemanticFunctionRecord::decode(raw.as_slice()).unwrap();
+        assert!(wire.canonical_body.is_none());
+        assert_eq!(decode_unified_function_row(&raw).unwrap(), (function.impl_hash, row));
+        for (before, after) in [("while index < 64", "while index <= 64"), ("b'f'", "b'e'")] {
+            let mut changed = wire.clone();
+            let text = changed.canonical_text.as_mut().unwrap().text.as_mut().unwrap();
+            let altered = text.replace(before, after);
+            assert_ne!(&altered, text);
+            *text = altered;
+            assert!(decode_unified_function_row(&changed.encode_to_vec()).is_err());
+        }
+    }
+
+    #[test]
     fn named_simd_store_requires_its_exact_exclusive_prototype_and_canonical_text() {
         use crate::named_function_text::NamedFunctionText;
         let manifest = crate::Manifest {

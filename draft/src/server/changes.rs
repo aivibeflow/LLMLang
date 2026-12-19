@@ -1732,13 +1732,14 @@ fn put_unified_function(
             super::frame_layout::calls(package, provided, &calls)?;
             return stage_unified_function(package, parsed, serde_json::to_value(envelope)?, provided, (arch, os), Some(text));
         }
-        if let Ok(text) = llmlang_spg::named_function_text::NamedFunctionText::from_source_tokens(named.to_token_stream()) {
+        let named_source = llmlang_spg::named_function_text::NamedFunctionText::from_source_tokens(named.to_token_stream());
+        if let Ok(text) = &named_source {
             if text.framing_utf8_scan() {
                 let body = llmlang_spg::canonical_ast::framing_utf8::scan();
                 super::guarded_byte_read::checked_lowering(package, provided, &parsed.typed, &body)?;
                 let ast = llmlang_spg::canonical_ast::AstEnvelope { encoding_version: 1, body };
                 ast.validate().map_err(crate::validation)?;
-                return stage_unified_function(package, parsed, serde_json::to_value(ast)?, provided, (arch, os), Some(text));
+                return stage_unified_function(package, parsed, serde_json::to_value(ast)?, provided, (arch, os), Some(text.clone()));
             }
         }
         let body = super::callable_source::project_named_byte_body(package, parsed.clone(), &named)?;
@@ -1751,14 +1752,12 @@ fn put_unified_function(
             || super::guarded_byte_read::is_framing_header(&parsed.typed)
             || super::guarded_byte_read::is_token_scan(&parsed.typed)
             || (parsed.typed["result"] == "I32" && parsed.typed["parameters"][1]["type"] == "I32") {
-            Some(llmlang_spg::named_function_text::NamedFunctionText::from_source_tokens(
-                named.to_token_stream(),
-            ).map_err(crate::validation)?)
+            Some(named_source.map_err(crate::validation)?)
         } else if guarded_window {
             llmlang_spg::named_function_text::NamedFunctionText::from_typed_compound(source, parsed, &ast)
                 .map_err(crate::validation)?
         } else {
-            None
+            named_source.ok().filter(|text| text.is_framing_scan())
         };
         return stage_unified_function(package, parsed, serde_json::to_value(ast)?, provided, (arch, os), named_text);
     }

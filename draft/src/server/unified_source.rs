@@ -115,13 +115,21 @@ pub(super) fn named_primitive(
     ).map_err(validation)
 }
 
-/// Match a newly formatted primitive or Unit SIMD store against its existing AST row.
+/// Match a newly formatted closed body against its existing AST row.
 pub(super) fn same_with_existing_ast(existing: &Value, candidate: &Value) -> bool {
+    if existing.get("named_text").is_some() {
+        return false;
+    }
     let primitive = candidate["named_text"]["primitive_reference"].is_string();
     let store = candidate["named_text"]["scalar_signature"].is_string()
         && candidate["canonical_body"]["body"]["result"] == "Unit"
         && candidate["canonical_body"]["body"]["statements"][0]["value"]["kind"] == "simd_store";
-    if existing.get("named_text").is_some() || !(primitive || store) {
+    let scan = candidate["canonical_body"]["body"]["result"] == "Bool"
+        && candidate.get("named_text").is_some_and(|text| {
+            serde_json::from_value::<llmlang_spg::named_function_text::NamedFunctionText>(text.clone())
+                .is_ok_and(|text| text.is_framing_scan())
+        });
+    if !(primitive || store || scan) {
         return false;
     }
     let mut ast_row = candidate.clone();

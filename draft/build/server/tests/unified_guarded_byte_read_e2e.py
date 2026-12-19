@@ -216,15 +216,17 @@ def exercise(server, stage0, work):
 
         ids, active = publish(client, workspace, ACTIVE, active_sources)
         graph = client.call("inspect_spg", {"package_name": ACTIVE, "mode": "raw"})["tables"]
+        active_rows = graph["functions"]
         hashes = {}
         for name, (_, implementation, expected_body_hash, _) in ROWS.items():
             canonical = graph["functions"][ids[name]]
             assert canonical["bodyHash"] == expected_body_hash
             assert canonical["implHash"] != implementation
-            semantic = canonical.get("semanticBody", canonical["canonicalBody"])
+            assert canonical["canonicalTextVersion"] == 1
+            assert isinstance(canonical["canonicalBody"], str)
+            semantic = canonical["semanticBody"]
             assert semantic["body"]["parameters"][0] == "Sequence<U8>"
             if name == "read":
-                assert canonical["canonicalTextVersion"] == 1
                 assert "let index = offset as USize" in canonical["canonicalBody"]
             hashes[name] = [ids[name], expected_body_hash]
 
@@ -242,11 +244,11 @@ def exercise(server, stage0, work):
         }
 
     cold_path = clean_git_package(work, active)
-    with session(server, work / "cold") as client:
+    with session(server, work / "cold", "sqlite") as client:
         imported = client.call("import_package", {"path": str(cold_path)})
         assert imported["version_hash"] == active["version_hash"]
         graph = client.call("inspect_spg", {"package_name": ACTIVE, "mode": "raw"})["tables"]
-        assert all(graph["functions"][impl]["bodyHash"] == body for impl, body in hashes.values())
+        assert all(graph["functions"][impl] == active_rows[impl] for impl, _ in hashes.values())
 
         for wrong in ("f" * 64, historical["snapshot_id"]):
             error = client.call("build_package", {

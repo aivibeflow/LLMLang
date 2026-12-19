@@ -77,6 +77,12 @@ value order, and the `Unit` result. The named text reconstructs the
 same semantic `simd_store` node used by verification. Stored AST-only
 rows can be reused when their semantic fields agree exactly.
 
+The named framing scanner forms retain the exact length guard,
+byte traversal and short-circuit predicate. The reader checks the
+parameter names and types and reconstructs the same counted loop, including
+its bound and progress measure. The framing verifier still checks the
+reconstructed body.
+
 Retain arch and os in FUNCTIONS and in ImplHash according to ADR-050.
 Retain target selectors in BINDINGS. The same semantic identity must retain any
 already stored immutable row. A local rename can produce different text

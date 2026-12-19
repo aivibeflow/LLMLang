@@ -37,6 +37,8 @@ mod row_projector;
 mod guard_projector;
 mod framing_decimal;
 mod framing_utf8;
+mod framing_scan;
+pub use framing_scan::body as framing_scan_body;
 mod command_rewrite;
 mod command_dispatch;
 mod vector_concat;
@@ -131,6 +133,8 @@ enum Form {
     GuardRewrite,
     FramingDecimal,
     FramingUtf8Scan,
+    FramingHexScan,
+    FramingIdentifierScan,
     FramingJson,
     CommandMulti,
     CommandLeaf,
@@ -204,6 +208,8 @@ impl Form {
             Self::RowProjector => row_projector::SOURCE,
             Self::FramingDecimal => framing_decimal::SOURCE,
             Self::FramingUtf8Scan => framing_utf8::SCAN,
+            Self::FramingHexScan => framing_scan::HEX,
+            Self::FramingIdentifierScan => framing_scan::IDENTIFIER,
             Self::FramingJson => framing_utf8::RENDER,
             Self::CommandMulti => command_rewrite::MULTI,
             Self::CommandLeaf => command_rewrite::LEAF,
@@ -312,13 +318,13 @@ impl Form {
         if matches!(self, Self::TokenScan | Self::TokenGuard | Self::TokenDecimal | Self::QuotedPin | Self::BinaryOperator | Self::BinaryBody | Self::SharedOrder | Self::SharedWindowSearch | Self::PrefixRewrite | Self::OffsetEmitter | Self::ReadEmitter | Self::RewriteValidator | Self::RewriteRenderer | Self::AuthenticatedRewrite | Self::LinkJoin | Self::LinkValidator | Self::RowProjector | Self::GuardRewrite | Self::GuardDispatch | Self::FramingDecimal | Self::FramingJson | Self::CommandMulti | Self::CommandLeaf | Self::CommandFull | Self::CommandCombined) {
             return render_bindings(self.source().parse().expect("fixed bootstrap byte grammar"), names).to_string();
         }
-        if matches!(self, Self::FrameCapacity | Self::FrameOffset | Self::FrameLayout | Self::FramingHeader | Self::FramingUtf8Scan) {
+        if matches!(self, Self::FrameCapacity | Self::FrameOffset | Self::FrameLayout | Self::FramingHeader | Self::FramingUtf8Scan | Self::FramingHexScan | Self::FramingIdentifierScan) {
             return render_bindings(self.source().parse().expect("fixed frame scalar grammar"), names).to_string();
         }
         let bytes = &names["__bytes"];
         let index = &names["__index"];
         match self {
-            Self::FrameCapacity | Self::FrameOffset | Self::FrameLayout | Self::VectorExtend | Self::VectorPush | Self::VectorClone | Self::FieldEnd | Self::FramingHeader | Self::FramingUtf8Scan | Self::BoundedLiteral | Self::TokenScan | Self::TokenGuard | Self::TokenDecimal | Self::QuotedPin | Self::BinaryOperator | Self::BinaryBody | Self::SharedOrder | Self::SharedWindowSearch | Self::PrefixRewrite | Self::OffsetEmitter | Self::ReadEmitter | Self::RewriteValidator | Self::RewriteRenderer | Self::AuthenticatedRewrite | Self::LinkJoin | Self::LinkValidator | Self::RowProjector | Self::GuardRewrite | Self::GuardDispatch | Self::FramingDecimal | Self::FramingJson | Self::CommandMulti | Self::CommandLeaf | Self::CommandFull | Self::CommandCombined => unreachable!("rendered above"),
+            Self::FrameCapacity | Self::FrameOffset | Self::FrameLayout | Self::VectorExtend | Self::VectorPush | Self::VectorClone | Self::FieldEnd | Self::FramingHeader | Self::FramingUtf8Scan | Self::FramingHexScan | Self::FramingIdentifierScan | Self::BoundedLiteral | Self::TokenScan | Self::TokenGuard | Self::TokenDecimal | Self::QuotedPin | Self::BinaryOperator | Self::BinaryBody | Self::SharedOrder | Self::SharedWindowSearch | Self::PrefixRewrite | Self::OffsetEmitter | Self::ReadEmitter | Self::RewriteValidator | Self::RewriteRenderer | Self::AuthenticatedRewrite | Self::LinkJoin | Self::LinkValidator | Self::RowProjector | Self::GuardRewrite | Self::GuardDispatch | Self::FramingDecimal | Self::FramingJson | Self::CommandMulti | Self::CommandLeaf | Self::CommandFull | Self::CommandCombined => unreachable!("rendered above"),
             Self::Search | Self::Update => unreachable!("compound renderer"),
             Self::SignedRead => {
                 let offset = &names["__offset"];
@@ -365,7 +371,8 @@ impl Form {
                 ("__input", "ByteSlice"), ("__source_signature", "ByteSlice"), ("__implementation", "ByteSlice"),
                 ("__signature", "ByteSlice"), ("__links", "ByteSlice"), ("__full", "Bool"),
             ], "ByteVec"),
-            Self::FramingUtf8Scan => (&[("__input", "ByteSlice")], "Bool"),
+            Self::FramingUtf8Scan | Self::FramingHexScan => (&[("__input", "ByteSlice")], "Bool"),
+            Self::FramingIdentifierScan => (&[("__input", "ByteSlice"), ("__mixed", "Bool")], "Bool"),
             Self::FramingJson => (&[("__input", "ByteSlice"), ("__prefix", "ByteSlice")], "ByteVec"),
             Self::FramingDecimal => (&[("__value", "U64"), ("__signed", "Bool"), ("__prefix", "ByteSlice")], "ByteVec"),
             Self::GuardRewrite => (&[
@@ -414,6 +421,7 @@ impl Form {
             Self::FieldEnd => field_end_body(),
             Self::FramingHeader => framing_header_body(),
             Self::FramingUtf8Scan => crate::canonical_ast::framing_utf8::scan(),
+            Self::FramingHexScan | Self::FramingIdentifierScan => framing_scan_body(matches!(self, Self::FramingIdentifierScan)),
             Self::TokenGuard => token_guard::body(scanner_reference(names)),
             Self::TokenDecimal => token_decimal::body(scanner_reference(names)),
             Self::QuotedPin => quoted_pin::body(scanner_reference(names)),
@@ -1226,6 +1234,11 @@ impl NamedFunctionText {
         self.scalar_signature.is_none() && self.parse().is_ok_and(|(form, _)| matches!(form, Form::CommandMulti | Form::CommandLeaf))
     }
 
+    /// Recognize the two closed framing scan forms eligible for named storage.
+    pub fn is_framing_scan(&self) -> bool {
+        self.parse().is_ok_and(|(form, _)| matches!(form, Form::FramingHexScan | Form::FramingIdentifierScan))
+    }
+
     pub fn framing_utf8_scan(&self) -> bool {
         self.scalar_signature.is_none() && self.parse().is_ok_and(|(form, _)| matches!(form, Form::FramingUtf8Scan))
     }
@@ -1547,7 +1560,7 @@ impl NamedFunctionText {
     }
 
     fn parse_tokens(tokens: TokenStream) -> Result<(Form, BTreeMap<String, String>)> {
-        for form in [Form::FrameLayout, Form::FrameCapacity, Form::FrameOffset, Form::Search, Form::Update, Form::SignedRead, Form::FieldEnd, Form::FramingHeader, Form::TokenScan, Form::TokenGuard, Form::TokenDecimal, Form::QuotedPin, Form::BinaryOperator, Form::BinaryBody, Form::SharedOrder, Form::SharedWindowSearch, Form::PrefixRewrite, Form::OffsetEmitter, Form::ReadEmitter, Form::RewriteValidator, Form::RewriteRenderer, Form::AuthenticatedRewrite, Form::LinkJoin, Form::LinkValidator, Form::RowProjector, Form::GuardRewrite, Form::GuardDispatch, Form::FramingDecimal, Form::FramingUtf8Scan, Form::FramingJson, Form::CommandMulti, Form::CommandLeaf, Form::CommandFull, Form::CommandCombined, Form::BoundedLiteral, Form::VectorExtend, Form::VectorPush, Form::VectorClone] {
+        for form in [Form::FrameLayout, Form::FrameCapacity, Form::FrameOffset, Form::Search, Form::Update, Form::SignedRead, Form::FieldEnd, Form::FramingHeader, Form::TokenScan, Form::TokenGuard, Form::TokenDecimal, Form::QuotedPin, Form::BinaryOperator, Form::BinaryBody, Form::SharedOrder, Form::SharedWindowSearch, Form::PrefixRewrite, Form::OffsetEmitter, Form::ReadEmitter, Form::RewriteValidator, Form::RewriteRenderer, Form::AuthenticatedRewrite, Form::LinkJoin, Form::LinkValidator, Form::RowProjector, Form::GuardRewrite, Form::GuardDispatch, Form::FramingDecimal, Form::FramingUtf8Scan, Form::FramingHexScan, Form::FramingIdentifierScan, Form::FramingJson, Form::CommandMulti, Form::CommandLeaf, Form::CommandFull, Form::CommandCombined, Form::BoundedLiteral, Form::VectorExtend, Form::VectorPush, Form::VectorClone] {
             let mut names = BTreeMap::new();
             if match_tokens(
                 form.source().parse().expect("fixed byte sequence grammar"),
