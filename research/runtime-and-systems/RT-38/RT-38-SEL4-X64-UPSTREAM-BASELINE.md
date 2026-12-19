@@ -43,6 +43,8 @@ L4V_ARCH=X64 ./run_tests -j1 -f -v ASpec ExecSpec Refine CRefine
 
 This invocation is the planned replay, separate from the source check performed in this study. Runtime work may start by reusing the upstream tools in isolation. A Lean import route would still need independently checked logic correspondence and exact artifact binding. The source survey does not change the proposed status of ADR-084 or any existing evidence policy.
 
+The [public CI follow-up](RT-38-SEL4-X64-UPSTREAM-CI.md) binds six official successful X64 job records to the exact l4v commit and records the unavailable runtime configuration and per-session logs.
+
 ## Reproduce the source audit
 
 Use CPython 3.12 and access to `raw.githubusercontent.com`. The [checker](SEL4-X64-UPSTREAM-BASELINE-01/check.py) independently hashes every retrieved Git blob and verifies the named declarations and platform fields. Both seed runs produced byte-identical receipts.

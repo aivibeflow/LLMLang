@@ -1,0 +1,272 @@
+{
+  "artifacts": [
+    {
+      "digest": "sha256:b90252a731ddc424d4897f62377e3bac055bc327d23e13d006c8b266743de968",
+      "expired": false,
+      "id": 12951684430,
+      "name": "logs-1-X64-",
+      "run": {
+        "head_sha": "12c300e75bb0ca0c82f76496fafacd7e614c0aba",
+        "id": 40997518952
+      },
+      "size_in_bytes": 221889324
+    },
+    {
+      "digest": "sha256:0369466ac59274315c2130d5fc8b28982668634cadd398447cfde82473dc1748",
+      "expired": false,
+      "id": 12952412105,
+      "name": "logs--X64-",
+      "run": {
+        "head_sha": "12c300e75bb0ca0c82f76496fafacd7e614c0aba",
+        "id": 40997518952
+      },
+      "size_in_bytes": 221877206
+    }
+  ],
+  "runs": {
+    "40997518952": {
+      "conclusion": "success",
+      "created_at": "2026-10-30T03:27:52Z",
+      "event": "push",
+      "head_sha": "12c300e75bb0ca0c82f76496fafacd7e614c0aba",
+      "html_url": "https://github.com/seL4/l4v/actions/runs/40997518952",
+      "id": 40997518952,
+      "path": ".github/workflows/proof-deploy.yml",
+      "x64_jobs": [
+        {
+          "completed_at": "2026-10-30T03:43:18Z",
+          "conclusion": "success",
+          "head_sha": "12c300e75bb0ca0c82f76496fafacd7e614c0aba",
+          "html_url": "https://github.com/seL4/l4v/actions/runs/40997518952/job/123874148090",
+          "id": 123874148090,
+          "name": "Proof (X64)",
+          "started_at": "2026-10-30T03:28:22Z",
+          "steps": [
+            {
+              "conclusion": "success",
+              "name": "Set up job"
+            },
+            {
+              "conclusion": "success",
+              "name": "Proofs"
+            },
+            {
+              "conclusion": "success",
+              "name": "Upload kernel builds"
+            },
+            {
+              "conclusion": "success",
+              "name": "Upload logs"
+            },
+            {
+              "conclusion": "success",
+              "name": "Post Proofs"
+            },
+            {
+              "conclusion": "success",
+              "name": "Complete job"
+            }
+          ]
+        },
+        {
+          "completed_at": "2026-10-30T03:43:18Z",
+          "conclusion": "success",
+          "head_sha": "12c300e75bb0ca0c82f76496fafacd7e614c0aba",
+          "html_url": "https://github.com/seL4/l4v/actions/runs/40997518952/job/123874148167",
+          "id": 123874148167,
+          "name": "Proof (X64, 1)",
+          "started_at": "2026-10-30T03:28:22Z",
+          "steps": [
+            {
+              "conclusion": "success",
+              "name": "Set up job"
+            },
+            {
+              "conclusion": "success",
+              "name": "Proofs"
+            },
+            {
+              "conclusion": "success",
+              "name": "Upload kernel builds"
+            },
+            {
+              "conclusion": "success",
+              "name": "Upload logs"
+            },
+            {
+              "conclusion": "success",
+              "name": "Post Proofs"
+            },
+            {
+              "conclusion": "success",
+              "name": "Complete job"
+            }
+          ]
+        }
+      ]
+    },
+    "40998086597": {
+      "conclusion": "success",
+      "created_at": "2026-10-30T03:33:54Z",
+      "event": "repository_dispatch",
+      "head_sha": "12c300e75bb0ca0c82f76496fafacd7e614c0aba",
+      "html_url": "https://github.com/seL4/l4v/actions/runs/40998086597",
+      "id": 40998086597,
+      "path": ".github/workflows/proof-deploy.yml",
+      "x64_jobs": [
+        {
+          "completed_at": "2026-10-30T04:28:35Z",
+          "conclusion": "success",
+          "head_sha": "12c300e75bb0ca0c82f76496fafacd7e614c0aba",
+          "html_url": "https://github.com/seL4/l4v/actions/runs/40998086597/job/123876375876",
+          "id": 123876375876,
+          "name": "Proof (X64)",
+          "started_at": "2026-10-30T03:43:20Z",
+          "steps": [
+            {
+              "conclusion": "success",
+              "name": "Set up job"
+            },
+            {
+              "conclusion": "success",
+              "name": "Proofs"
+            },
+            {
+              "conclusion": "success",
+              "name": "Upload kernel builds"
+            },
+            {
+              "conclusion": "success",
+              "name": "Upload logs"
+            },
+            {
+              "conclusion": "success",
+              "name": "Post Proofs"
+            },
+            {
+              "conclusion": "success",
+              "name": "Complete job"
+            }
+          ]
+        },
+        {
+          "completed_at": "2026-10-30T04:29:18Z",
+          "conclusion": "success",
+          "head_sha": "12c300e75bb0ca0c82f76496fafacd7e614c0aba",
+          "html_url": "https://github.com/seL4/l4v/actions/runs/40998086597/job/123876375975",
+          "id": 123876375975,
+          "name": "Proof (X64, 1)",
+          "started_at": "2026-10-30T03:43:20Z",
+          "steps": [
+            {
+              "conclusion": "success",
+              "name": "Set up job"
+            },
+            {
+              "conclusion": "success",
+              "name": "Proofs"
+            },
+            {
+              "conclusion": "success",
+              "name": "Upload kernel builds"
+            },
+            {
+              "conclusion": "success",
+              "name": "Upload logs"
+            },
+            {
+              "conclusion": "success",
+              "name": "Post Proofs"
+            },
+            {
+              "conclusion": "success",
+              "name": "Complete job"
+            }
+          ]
+        }
+      ]
+    },
+    "41129766894": {
+      "conclusion": "success",
+      "created_at": "2026-10-30T21:16:19Z",
+      "event": "repository_dispatch",
+      "head_sha": "12c300e75bb0ca0c82f76496fafacd7e614c0aba",
+      "html_url": "https://github.com/seL4/l4v/actions/runs/41129766894",
+      "id": 41129766894,
+      "path": ".github/workflows/proof-deploy.yml",
+      "x64_jobs": [
+        {
+          "completed_at": "2026-10-30T21:33:07Z",
+          "conclusion": "success",
+          "head_sha": "12c300e75bb0ca0c82f76496fafacd7e614c0aba",
+          "html_url": "https://github.com/seL4/l4v/actions/runs/41129766894/job/124317590768",
+          "id": 124317590768,
+          "name": "Proof (X64)",
+          "started_at": "2026-10-30T21:17:50Z",
+          "steps": [
+            {
+              "conclusion": "success",
+              "name": "Set up job"
+            },
+            {
+              "conclusion": "success",
+              "name": "Proofs"
+            },
+            {
+              "conclusion": "success",
+              "name": "Upload kernel builds"
+            },
+            {
+              "conclusion": "success",
+              "name": "Upload logs"
+            },
+            {
+              "conclusion": "success",
+              "name": "Post Proofs"
+            },
+            {
+              "conclusion": "success",
+              "name": "Complete job"
+            }
+          ]
+        },
+        {
+          "completed_at": "2026-10-30T21:32:51Z",
+          "conclusion": "success",
+          "head_sha": "12c300e75bb0ca0c82f76496fafacd7e614c0aba",
+          "html_url": "https://github.com/seL4/l4v/actions/runs/41129766894/job/124317590730",
+          "id": 124317590730,
+          "name": "Proof (X64, 1)",
+          "started_at": "2026-10-30T21:16:56Z",
+          "steps": [
+            {
+              "conclusion": "success",
+              "name": "Set up job"
+            },
+            {
+              "conclusion": "success",
+              "name": "Proofs"
+            },
+            {
+              "conclusion": "success",
+              "name": "Upload kernel builds"
+            },
+            {
+              "conclusion": "success",
+              "name": "Upload logs"
+            },
+            {
+              "conclusion": "success",
+              "name": "Post Proofs"
+            },
+            {
+              "conclusion": "success",
+              "name": "Complete job"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "workflow_source": "# Copyright 2021 Proofcraft Pty Ltd\n#\n# SPDX-License-Identifier: BSD-2-Clause\n\n# On push to master only: run proofs and deploy manifest update.\n\nname: Proofs\n\non:\n  push:\n    branches:\n      - master\n      - rt\n  repository_dispatch:\n    types:\n      - manifest-update\n  # for testing:\n  workflow_dispatch:\n\njobs:\n  code:\n    name: Freeze Code\n    if: github.ref == 'refs/heads/master'\n    runs-on: ubuntu-latest\n    outputs:\n      xml: ${{ steps.repo.outputs.xml }}\n    steps:\n    - id: repo\n      uses: seL4/ci-actions/repo-checkout@master\n      with:\n        manifest_repo: verification-manifest\n        manifest: devel.xml\n\n  mcs-code:\n    name: Freeze MCS Code\n    if: github.ref == 'refs/heads/rt'\n    runs-on: ubuntu-latest\n    outputs:\n      xml: ${{ steps.repo.outputs.xml }}\n    steps:\n    - id: repo\n      uses: seL4/ci-actions/repo-checkout@master\n      with:\n        manifest_repo: verification-manifest\n        manifest: mcs-devel.xml\n\n  proofs:\n    name: Proof\n    needs: code\n    runs-on: ubuntu-latest\n    strategy:\n      fail-fast: false\n      matrix:\n        arch: [ARM, ARM_HYP, AARCH64, RISCV64, X64]\n        num_domains: ['1', '']\n        plat: ['']\n        include:\n          - arch: ARM\n            plat: omap3\n          - arch: ARM_HYP\n            plat: exynos5\n          - arch: AARCH64\n            plat: zynqmp\n          - arch: AARCH64\n            plat: bcm2711\n          - arch: AARCH64\n            plat: imx8mm\n          - arch: RISCV64\n            plat: hifive-p550\n    # test only most recent push, but let started jobs finish:\n    concurrency:\n      group: l4v-deploy-${{ github.ref }}-${{ matrix.arch }}-${{ matrix.num_domains }}-${{ matrix.plat }}\n      cancel-in-progress: false\n    steps:\n    - name: Proofs\n      uses: seL4/ci-actions/aws-proofs@master\n      with:\n        L4V_ARCH: ${{ matrix.arch }}\n        L4V_PLAT: ${{ matrix.plat }}\n        xml: ${{ needs.code.outputs.xml }}\n        NUM_DOMAINS: ${{ matrix.num_domains }}\n      env:\n        AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}\n        AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}\n        AWS_SSH: ${{ secrets.AWS_SSH }}\n    - name: Upload kernel builds\n      uses: actions/upload-artifact@v7\n      with:\n        name: kernel-builds-${{ matrix.num_domains }}-${{ matrix.arch }}-${{ matrix.plat }}\n        path: artifacts/kernel-builds\n        if-no-files-found: ignore\n    - name: Upload logs\n      uses: actions/upload-artifact@v7\n      with:\n        name: logs-${{ matrix.num_domains }}-${{ matrix.arch }}-${{ matrix.plat }}\n        path: logs.tar.xz\n\n  mcs-proofs:\n    name: MCS Proof\n    needs: mcs-code\n    runs-on: ubuntu-latest\n    strategy:\n      fail-fast: false\n      matrix:\n        arch: [ARM, RISCV64]\n        num_domains: ['1', '']\n        plat: [\"\"]\n    # test only most recent push, but let started jobs finish\n    concurrency:\n      group: l4v-mcs-deploy-${{ github.ref }}-${{ matrix.arch }}-${{ matrix.num_domains }}-${{ matrix.plat }}\n      cancel-in-progress: false\n    steps:\n    - name: Proofs\n      uses: seL4/ci-actions/aws-proofs@master\n      with:\n        L4V_ARCH: ${{ matrix.arch }}\n        L4V_PLAT: ${{ matrix.plat }}\n        L4V_FEATURES: MCS\n        xml: ${{ needs.mcs-code.outputs.xml }}\n        NUM_DOMAINS: ${{ matrix.num_domains }}\n      env:\n        AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}\n        AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}\n        AWS_SSH: ${{ secrets.AWS_SSH }}\n    - name: Upload kernel builds\n      uses: actions/upload-artifact@v7\n      with:\n        name: mcs-kernel-builds-${{ matrix.num_domains }}-${{ matrix.arch }}-${{ matrix.plat }}\n        path: artifacts/kernel-builds\n        if-no-files-found: ignore\n    - name: Upload logs\n      uses: actions/upload-artifact@v7\n      with:\n        name: mcs-logs-${{ matrix.num_domains }}-${{ matrix.arch }}-${{ matrix.plat }}\n        path: logs.tar.xz\n\n  deploy:\n    name: Deploy manifest\n    runs-on: ubuntu-latest\n    needs: [code, proofs]\n    steps:\n    - uses: seL4/ci-actions/l4v-deploy@master\n      with:\n        xml: ${{ needs.code.outputs.xml }}\n      env:\n        GH_SSH: ${{ secrets.CI_SSH }}\n\n  mcs-deploy:\n    name: Deploy MCS manifest\n    runs-on: ubuntu-latest\n    needs: [mcs-code, mcs-proofs]\n    steps:\n    - uses: seL4/ci-actions/l4v-deploy@master\n      with:\n        xml: ${{ needs.mcs-code.outputs.xml }}\n        manifest: mcs-devel.xml\n      env:\n        GH_SSH: ${{ secrets.CI_SSH }}\n\n  # Automatically rebase platform branches on pushes to master.\n  trigger-rebase:\n    name: Trigger platform branch rebase\n    if: github.ref == 'refs/heads/master'\n    runs-on: ubuntu-latest\n    steps:\n    - name: Trigger rebase\n      uses: peter-evans/repository-dispatch@v4\n      with:\n        event-type: rebase\n"
+}
