@@ -34,6 +34,8 @@ At each native optimization the runner checks all 12 hold inputs and 15 bank-cre
 
 The credit history reads `(1,4,2)` with the client still Pending between the bank commit and sender settlement. The later cancellation is TooLate. Repeated instructions do not credit again and duplicate replies cannot settle again. The refusal history retains a single immutable bank verdict and one refund. Process exits exercise the stated local SQLite commit boundaries. Power-loss durability, multi-payment interference and independently verified production state updates remain open.
 
+The [public organizer-control replay](RT-01-T54-ORGANIZER-CONTROLS.md) checks ten exact public two-store histories and verifies the row 10 cycle under matched TLC fairness assumptions.
+
 ## Reproduce
 
 Use Linux x86-64, CPython 3.12.14, SQLite 3.53.1, Lean 4.36.0, OpenJDK 21.0.13 and TLC 2.19 from TLA+ 1.7.4. Use Toolchain revision `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1` with the [pinned verifier environment](RT-01-T05-T06-PROVIDER-REPLAY.md#reproduce). TLC uses one worker, seed 5503 and fingerprint polynomial 0. The [runner](T54-DISTRIBUTED-PAYMENT-01/run.py), [model and configurations](T54-DISTRIBUTED-PAYMENT-01/generated/) and [receipt](T54-DISTRIBUTED-PAYMENT-01/evidence.json) contain tool and subject identities, axiom sets, complete graph counts, failure witnesses and per-step durable histories.
