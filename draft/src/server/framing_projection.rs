@@ -311,6 +311,8 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
     pairs.insert(super::bootstrap_lengths::QUOTED_LENGTH.into(), quoted);
     let labels = super::framing_labels_comparison::compare(package, &bootstrap, &file)?;
     pairs.insert(super::framing_labels_comparison::LABELS.into(), labels);
+    let status = super::framing_status_comparison::compare(package, &bootstrap, &file)?;
+    pairs.insert(super::framing_status_comparison::STATUS.into(), status);
     let field_bytes = super::bootstrap_path::compare_field_bytes(package, &bootstrap, &file)?;
     pairs.insert(super::bootstrap_path::FIELD_BYTES.into(), field_bytes);
     let json = super::framing_json_comparison::compare(package, &bootstrap, &file)?;
@@ -332,7 +334,11 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
 fn shipped_private_validators_agree() -> Result<()> {
     let package = Server::load_snapshot(&Path::new(PACKAGES).join(OWNER))?.0.package();
     let pairs = compare(&package)?;
-    assert_eq!(pairs.len(), 28);
+    assert_eq!(pairs.len(), 29);
+    assert_eq!(
+        pairs[super::framing_status_comparison::STATUS].0,
+        "6b45ed751c31525a1047b77499b225e27fec491f1e86559cb41c8631ae9e8498"
+    );
     assert_eq!(
         pairs[super::framing_labels_comparison::LABELS].0,
         "bd288e6a93a053a151ae36a22066de6dc2d35edaad12c880c73995c3555904d0"

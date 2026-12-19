@@ -1888,6 +1888,15 @@ body. It retains both calls to the pinned quoted-length scanner on
 shared suffixes and every write to the exclusive label buffer.
 The native evidence checks maximum lengths, identifier matching,
 and unchanged output on refusal.
+The archived index status update matches its complete canonical body.
+It searches 41-byte entries with a decreasing `high - low` interval.
+Only the archived comparator pin and its exact contract admit a
+temporary shared 32-byte window of the exclusive index buffer in this
+comparison. After the call, the matching branch reads the following
+eight bytes as a little-endian offset and sets the last byte to one
+only when the offset matches and the status was zero. Native tests at
+O0 and O3 check the whole buffer after acceptance and refusal. The
+active catalog publication and its proof obligations remain open.
 The archived raw LZ4 block decoder comparison preserves its shared
 compressed input and exclusive output, the checked length extensions
 and the two-byte little-endian match distance. A match reads bytes

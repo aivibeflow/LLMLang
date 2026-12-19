@@ -3042,13 +3042,11 @@
       "status": "EQUIVALENT"
     },
     {
-      "callable_probe": {
-        "diagnostic": "callable body line 8, column 174: a shared range view over an exclusive slice is outside this projection"
-      },
+      "body_hash": "6b45ed751c31525a1047b77499b225e27fec491f1e86559cb41c8631ae9e8498",
       "impl_hash": "9e616d9252f2494f1b2561072b6d384566c9d45d00009c8f4485ffb5883c0eb8",
       "package": "packages/bootstrap_spg_framing",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "0dbb85e3735d0138fc4f8d1915057156418a8804971949c94dd471a09f9da6f7",

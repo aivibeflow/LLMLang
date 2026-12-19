@@ -163,8 +163,27 @@ impl Lower<'_> {
                 continue;
             }
             if framing_order && position == 0 {
-                let (window, actual) = self.expr(operand)?;
-                if actual != *expected || !matches!(&window, AuthoredExpression::RangeSlice { end: Some(_), .. }) {
+                let shared_range = match operand {
+                    Expr::Reference(view) if self.bootstrap_comparison && view.attrs.is_empty()
+                        && view.mutability.is_none() => match unparenthesized(&view.expr) {
+                            Expr::Index(index) if matches!(unparenthesized(&index.index),
+                                Expr::Range(range) if range.start.is_some() && range.end.is_some()) => Some(index),
+                            _ => None,
+                        },
+                    _ => None,
+                };
+                let (window, actual) = if let Some(index) = shared_range {
+                    self.range_view(index, false)?
+                } else {
+                    self.expr(operand)?
+                };
+                // The canonical direct-call checker binds an exclusive base
+                // to the archived comparator's exact 32-byte shared loan.
+                let temporary_shared = shared_range.is_some()
+                    && matches!(&actual, BodyType::Sequence { element, role: canonical::BorrowRole::Exclusive }
+                        if **element == BodyType::Scalar(ScalarType::U8));
+                if !(actual == *expected || temporary_shared)
+                    || !matches!(&window, AuthoredExpression::RangeSlice { end: Some(_), .. }) {
                     return Err(diagnostic(operand.span(), "byte order requires a bounded shared signature window"));
                 }
                 arguments.push(window);

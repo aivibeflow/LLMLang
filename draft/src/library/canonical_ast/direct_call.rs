@@ -266,17 +266,26 @@ impl DirectCallSignature {
                 Expression::CheckedArithmetic { operator: super::CheckedArithmetic::Add, left, right }) =
                 (base.as_ref(), start.as_ref(), end.as_ref())
             else {
-                return Err(invalid("byte order requires the exact 64-byte signature window"));
+                return Err(invalid("byte order requires a binding and a fixed-width window"));
+            };
+            let extent = match active.get(base) {
+                Some(ty) if shared_bytes(ty) => "64",
+                // The historical catalog updater lends a 32-byte key to the
+                // comparator for the call. The source buffer stays exclusive
+                // before and after that shared argument.
+                Some(BodyType::Sequence { element, role: BorrowRole::Exclusive })
+                    if **element == BodyType::Scalar(ScalarType::U8)
+                        && reference.impl_hash == BOOTSTRAP_BYTE_ORDER => "32",
+                _ => return Err(invalid("byte order requires its exact shared or temporary read window")),
             };
             if !matches!(reference.impl_hash.as_str(), BOOTSTRAP_BYTE_ORDER | ACTIVE_BOOTSTRAP_BYTE_ORDER)
                 || reference.required_contract_hash != BOOTSTRAP_LENGTH_CONTRACT
-                || !active.get(base).is_some_and(shared_bytes)
                 || !active.get(key).is_some_and(shared_bytes)
                 || active.get(offset) != Some(&BodyType::Scalar(ScalarType::Usize))
                 || left.as_ref() != start.as_ref()
-                || !matches!(right.as_ref(), Expression::Integer { ty: ScalarType::Usize, value } if value == "64")
+                || !matches!(right.as_ref(), Expression::Integer { ty: ScalarType::Usize, value } if value == extent)
             {
-                return Err(invalid("byte order requires the exact comparator pin and 64-byte shared window"));
+                return Err(invalid("byte order requires the exact comparator pin and byte window"));
             }
             return Ok(result.clone());
         }

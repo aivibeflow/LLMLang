@@ -400,6 +400,19 @@ calls, all validation checks and the exclusive output offsets.
 Native O0 and O3 observations check exact output bytes on acceptance
 and preservation of the output buffer on refusal.
 
+The [archived index status updater](../src/server/framing_status_comparison.rs)
+matches the stored and emitted bodies under the exact catalog caller
+and comparator requirements. The comparison keeps the decreasing
+`high - low` search interval over 41-byte entries. The archived
+comparator and its exact contract receive a temporary shared 32-byte
+key window of the exclusive buffer. The matching branch reconstructs
+the next eight bytes as a little-endian offset. It writes one to the
+last byte only when the supplied offset matches and the status was
+zero. A changed window width is rejected. The independent native
+witness checks the full result buffer after three updates and nine
+refusals at each of O0 and O3. Active catalog publication and its
+proof obligations remain open.
+
 The [archived raw LZ4 block decoder](../src/server/framing_lz4_comparison.rs)
 compares its one caller, shared input and exclusive output, and the
 complete emitted decoder. The canonical path retains the sequence
