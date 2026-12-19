@@ -140,23 +140,36 @@ pub(super) struct ForwardingProjection<'a> {
 
 #[derive(serde::Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
-pub(super) struct ResultRangeRule {
+struct ResultRangeRule {
     rule_hash: String,
     min: i64,
     max: i64,
 }
 
-/// Recover the supported result clauses from the candidate's exact contract membership.
-pub(super) fn declared_result_ranges(package: &Package, provided: &str) -> Result<Vec<ResultRangeRule>> {
+#[derive(Default, serde::Deserialize, Serialize)]
+pub(super) struct ForwardingRules {
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    result_range_rules: Vec<ResultRangeRule>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    read_prefix_rule: Option<String>,
+}
+
+/// Recover supported postconditions from the candidate's exact contract membership.
+pub(super) fn declared_forwarding_rules(package: &Package, provided: &str) -> Result<ForwardingRules> {
     super::changes::check_exact_function_contract(package, provided)?;
-    package.tables["contract_rules"].values().filter(|rule| {
+    let mut rules = ForwardingRules::default();
+    for rule in package.tables["contract_rules"].values().filter(|rule| {
         rule["contract_hash"] == provided && rule["kind"] == "ensures"
-            && super::syscall_contracts::is_range(&rule["predicate"])
-    }).map(|rule| {
-        let (min, max) = super::syscall_contracts::parse_range(&rule["predicate"])?;
+    }) {
         let rule_hash = rule["rule_hash"].as_str().ok_or_else(|| validation("missing exact result range rule"))?;
-        Ok(ResultRangeRule { rule_hash: rule_hash.into(), min, max })
-    }).collect()
+        if super::syscall_contracts::is_range(&rule["predicate"]) {
+            let (min, max) = super::syscall_contracts::parse_range(&rule["predicate"])?;
+            rules.result_range_rules.push(ResultRangeRule { rule_hash: rule_hash.into(), min, max });
+        } else if rule["predicate"] == super::syscall_contracts::READ_PREFIX {
+            rules.read_prefix_rule = Some(rule_hash.into());
+        }
+    }
+    Ok(rules)
 }
 
 #[derive(Serialize)]
@@ -277,8 +290,7 @@ pub(super) fn with_provider_selection(server: &Server, caller: &Program, mut err
     });
     if let Some((scope, (_, signature))) = scope.zip(comparison.as_ref()) {
         let body = serde_json::from_value::<AstEnvelope>(candidate["ast"].clone());
-        let rules = if report["result_range_rules"].is_null() { Ok(Vec::new()) }
-            else { serde_json::from_value(report["result_range_rules"].clone()) };
+        let rules = serde_json::from_value::<ForwardingRules>(report.clone());
         if let (Ok(body), Ok(rules)) = (body, rules) {
             if let Ok(Some(coverage)) = forwarding_coverage(&caller.manifest, scope, &body.body, signature, &checked, &rules) {
                 report["conditional_coverage"] = coverage;
@@ -597,6 +609,7 @@ impl TransferQuery<'_> {
         let mut evidence = ResolvedTransferEvidence {
             entry,
             result_domain: outcome.caller_result.domain,
+            successful_read_frame: outcome.successful_read_frame,
             caller_impl_hash: caller,
             obligation_hash,
             verification_context_hash: row["verification_context_hash"].as_str().expect("derived context hash").into(),
@@ -628,6 +641,7 @@ pub(super) struct ResolvedTransferQuery<'a> {
 pub(super) struct ResolvedTransferEvidence {
     pub entry: SiteEvidence,
     result_domain: ByteCountResult,
+    successful_read_frame: Option<ForwardedFrame>,
     pub caller_impl_hash: String,
     pub obligation_hash: String,
     pub verification_context_hash: String,
@@ -637,7 +651,7 @@ pub(super) struct ResolvedTransferEvidence {
 /// Bind individually replayed transfer queries to every reachable leaf of the exact forwarding body.
 pub(super) fn forwarding_coverage(
     manifest: &Manifest, scope: SiteScope<'_>, body: &ScalarBody, signature: &FunctionSignature,
-    checked: &[Option<ResolvedTransferEvidence>], rules: &[ResultRangeRule],
+    checked: &[Option<ResolvedTransferEvidence>], rules: &ForwardingRules,
 ) -> Result<Option<Value>> {
     scope.validate().map_err(validation)?;
     if scope.call_site != 0 || body.body_hash().map_err(validation)? != scope.body_hash {
@@ -655,12 +669,14 @@ pub(super) fn forwarding_coverage(
         return Err(validation("forwarding coverage requires one entry per decoded leaf"));
     }
     let loans = extent::entry_loans(signature).map_err(validation)?;
+    let expected_frame = rules.read_prefix_rule.as_ref().and_then(|_| destination_frame(signature, &loans));
     let caller = llmlang_spg::semantic_identity::implementation_hash(
         scope.function_signature_hash, scope.body_hash, scope.provided_contract_hash, scope.arch, scope.os,
     ).map_err(validation)?;
     let mut leaves = Vec::new();
     let mut lower = i64::MAX;
     let mut upper = i64::MIN;
+    let mut unsupported_frame_sites = Vec::new();
     for (call_site, (site, evidence)) in sites.iter().zip(checked).enumerate() {
         let scope = SiteScope { call_site, ..scope };
         let path = reachability::construct(scope, &site.path_conditions).map_err(validation)?;
@@ -675,6 +691,11 @@ pub(super) fn forwarding_coverage(
         }
         evidence.entry.check(scope, &loans, site).map_err(validation)?;
         llmlang_spg::check_hash(&evidence.query_hash).map_err(validation)?;
+        if rules.read_prefix_rule.is_some()
+            && (expected_frame.is_none() || evidence.successful_read_frame != expected_frame)
+        {
+            unsupported_frame_sites.push(call_site);
+        }
         for (min, max) in evidence.result_domain.ranges(None) {
             lower = lower.min(min);
             upper = upper.max(max);
@@ -686,7 +707,7 @@ pub(super) fn forwarding_coverage(
     }
     let coverage_hash = hash(&("llmlang-dependent-forwarding-coverage/v1", scope, &leaves))?;
     let mut checks = Vec::new();
-    for rule in rules {
+    for rule in &rules.result_range_rules {
         llmlang_spg::check_hash(&rule.rule_hash).map_err(validation)?;
         let implied = rule.min <= lower && upper <= rule.max;
         checks.push(json!({
@@ -696,13 +717,31 @@ pub(super) fn forwarding_coverage(
             "query_hash": hash(&("llmlang-dependent-forwarding-result-range/v1", &coverage_hash, rule, lower, upper))?,
         }));
     }
-    Ok(Some(json!({
+    let mut report = json!({
         "status": "CONDITIONAL",
         "coverage_hash": coverage_hash,
         "leaves": leaves,
         "result_range": [lower, upper],
         "result_range_checks": checks,
-    })))
+    });
+    if let Some(rule_hash) = &rules.read_prefix_rule {
+        llmlang_spg::check_hash(rule_hash).map_err(validation)?;
+        report["read_prefix_check"] = json!({
+            "rule_hash": rule_hash,
+            "status": if unsupported_frame_sites.is_empty() { "CONDITIONAL" } else { "NOT_IMPLIED" },
+            "destination": expected_frame,
+            "unsupported_call_sites": unsupported_frame_sites,
+            "query_hash": hash(&("llmlang-dependent-forwarding-read-prefix/v1", &coverage_hash, rule_hash, expected_frame))?,
+        });
+    }
+    Ok(Some(report))
+}
+
+/// Find the exact writable entry range named by the established read-prefix predicate.
+fn destination_frame(signature: &FunctionSignature, loans: &[extent::EntryLoan]) -> Option<ForwardedFrame> {
+    let dst = signature.typed["parameters"].as_array()?.iter().position(|parameter| parameter["name"] == "dst")?;
+    let loan = loans.iter().find(|loan| loan.buffer_parameter == dst && loan.requires == ExtentAccess::ExclusiveWritableRange)?;
+    Some(ForwardedFrame::PreserveReadSuffix { buffer_parameter: dst, count_parameter: loan.extent_parameter })
 }
 
 #[cfg(test)]
@@ -747,6 +786,7 @@ impl ResolvedTransferQuery<'_> {
         let mut evidence = ResolvedTransferEvidence {
             entry: SiteEvidence::construct(self.transfer.scope, &loans, self.transfer.site).map_err(validation)?,
             result_domain: outcome.caller_result.domain,
+            successful_read_frame: outcome.successful_read_frame,
             caller_impl_hash: self.caller.into(),
             obligation_hash: row["obligation_hash"].as_str().expect("derived obligation hash").into(),
             verification_context_hash: row["verification_context_hash"].as_str().expect("derived context hash").into(),
@@ -761,6 +801,7 @@ impl ResolvedTransferQuery<'_> {
         let (loans, row) = self.inputs()?;
         if evidence.caller_impl_hash != self.caller
             || evidence.result_domain != outcome.caller_result.domain
+            || evidence.successful_read_frame != outcome.successful_read_frame
             || row["obligation_hash"] != evidence.obligation_hash
             || row["verification_context_hash"] != evidence.verification_context_hash
             || evidence.query_hash != self.identity(evidence, outcome)?
@@ -793,8 +834,8 @@ pub(super) struct ForwardedByteCount {
 
 /// The successful-read frame preserves in-bounds indices at or after the
 /// returned byte count. The result domain must admit that count as success.
-#[derive(PartialEq, Eq, Serialize)]
-#[serde(tag = "kind", rename_all = "snake_case")]
+#[derive(Clone, Copy, PartialEq, Eq, serde::Deserialize, Serialize)]
+#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub(super) enum ForwardedFrame {
     PreserveReadSuffix { buffer_parameter: usize, count_parameter: usize },
 }

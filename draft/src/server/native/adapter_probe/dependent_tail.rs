@@ -177,8 +177,8 @@ pub(super) fn comparison(
         package.function_signature(&package.tables["functions"][implementation])
     }).map_err(validation)?;
     let signature_hash = package.stage_function_signature(&signature.typed).map_err(validation)?;
-    let ranges = ["abi_result_range(-4095, 2147479552)", "abi_result_range(0, 2147479552)", "abi_result_range(-4095, 8)"];
-    let rules = ranges.into_iter().map(|predicate| {
+    let predicates = ["abi_result_range(-4095, 2147479552)", "abi_result_range(0, 2147479552)", "abi_result_range(-4095, 8)", "read_writes_prefix(dst)"];
+    let rules = predicates.into_iter().map(|predicate| {
         let rule = json!({"kind": "ensures", "predicate": predicate});
         Ok((crate::changes::rule_identity(&rule)?, rule))
     }).collect::<Result<BTreeMap<_, _>>>()?;
@@ -191,7 +191,7 @@ pub(super) fn comparison(
         rule["contract_hash"] = json!(caller_contract);
         package.tables.get_mut("contract_rules").expect("rule table").insert(format!("{caller_contract}:{rule_hash}"), rule);
     }
-    let ranges = crate::dependent_buffer_source::declared_result_ranges(&package, &caller_contract)?;
+    let rules = crate::dependent_buffer_source::declared_forwarding_rules(&package, &caller_contract)?;
     let caller = SemanticFunction::new(
         &signature_hash, serde_json::to_value(&body)?, &caller_contract,
         "x86_64", "linux",
@@ -335,9 +335,18 @@ pub(super) fn comparison(
             let forced_query = TransferQuery { scope: forced_scope, site: &forced_sites[0], ..query };
             let forced_evidence = forced_query.compose(&package.manifest, &edge, &projection.signature, &outcome)?;
             let covered = crate::dependent_buffer_source::forwarding_coverage(
-                &package.manifest, forced_scope, &forced_body, &projection.signature, &[Some(forced_evidence), None], &ranges,
+                &package.manifest, forced_scope, &forced_body, &projection.signature, &[Some(forced_evidence), None], &rules,
             )?.ok_or_else(|| validation("the literal-false branch requires no provider evidence"))?;
             assert_eq!(covered["leaves"][1]["unreachable"]["witness"], json!({"kind": "contradictory_literal", "guard": 0}));
+            let frame = &covered["read_prefix_check"];
+            assert_eq!(frame["status"], "CONDITIONAL");
+            assert_eq!(frame["destination"], json!({
+                "kind": "preserve_read_suffix", "buffer_parameter": 0, "count_parameter": 2,
+            }));
+            assert_eq!(frame["unsupported_call_sites"], json!([]));
+            let mut forged = serde_json::to_value(&evidence)?;
+            forged["successful_read_frame"]["buffer_parameter"] = json!(1);
+            assert!(composed.check(&serde_json::from_value(forged)?, &outcome).is_err());
         }
         observed_sites.push(ObservedSite {
             query_hash: evidence.query_hash.clone(),
@@ -452,11 +461,13 @@ pub(super) fn comparison(
         arch: LINUX_X86_64.0, os: LINUX_X86_64.1, call_site: 0,
     };
     let coverage = |checked: &[Option<_>]| crate::dependent_buffer_source::forwarding_coverage(
-        &package.manifest, scope, &projection.envelope.body, &projection.signature, checked, &ranges,
+        &package.manifest, scope, &projection.envelope.body, &projection.signature, checked, &rules,
     );
     let covered = coverage(&checked_sites)?.ok_or_else(|| validation("both native branches require checked coverage"))?;
     assert_eq!(covered["status"], "CONDITIONAL");
     assert_eq!(covered["result_range"], json!([-4095, 2147479552]));
+    assert_eq!(covered["read_prefix_check"]["status"], "NOT_IMPLIED");
+    assert_eq!(covered["read_prefix_check"]["unsupported_call_sites"], json!([1]));
     let checks = covered["result_range_checks"].as_array().expect("declared range checks");
     assert_eq!(checks.len(), 3);
     for (range, status) in [

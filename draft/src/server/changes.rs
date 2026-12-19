@@ -1535,9 +1535,9 @@ fn put_unified_function(
             package, parsed, source, owner, provided, (arch, os),
         )?;
         let mut report = serde_json::to_value(projection)?;
-        let ranges = super::dependent_buffer_source::declared_result_ranges(package, provided)?;
-        if !ranges.is_empty() {
-            report["result_range_rules"] = serde_json::to_value(ranges)?;
+        let rules = super::dependent_buffer_source::declared_forwarding_rules(package, provided)?;
+        if let Value::Object(fields) = serde_json::to_value(rules)? {
+            report.as_object_mut().expect("forwarding projection object").extend(fields);
         }
         return Err(crate::validation(
             "ordinary dependent byte-buffer calls require checked extent, outcome and frame evidence",
