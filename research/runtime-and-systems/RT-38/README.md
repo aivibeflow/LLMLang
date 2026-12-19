@@ -158,7 +158,7 @@ An alternative is to port the required specifications and proofs to Lean. That a
 
 - **Status** · Archived RISCV64 ASpec, ExecSpec, AInvs, BaseRefine and Refine receipts bind the scoped capability lookup wrapper and its checked byte decoder to the original executable design. Stock Isabelle/HOL confirms the separate safe-lookup model and automatic counterexample controls. Production source semantics and C/binary correspondence remain open. [Lookup proof transfer](RT-38-SEL4-LOOKUP-TRANSFER-AND-CONTROLS-2026-11-25.md)
 - **LLMLang baseline** · `fe229c3215c42d8bded531d77bbef47761ac5770`.
-- **Candidate upstream baseline** · seL4 17.0.0, single-core RISCV64 without MCS, l4v `12c300e75bb0ca0c82f76496fafacd7e614c0aba`, seL4 source `62e345c240a15671484530b4e6e069ce266c28d7` and Isabelle2025-2 from the release manifest. Record the resolved manifest revision, prover commit and exact build configuration at replay. [Release manifest](https://github.com/seL4/verification-manifest/blob/master/17.0.0.xml) · [Verified configurations](https://docs.sel4.systems/projects/sel4/verified-configurations.html)
+- **Candidate upstream baseline** · seL4 17.0.0, single-core RISCV64 without MCS, l4v `12c300e75bb0ca0c82f76496fafacd7e614c0aba`, seL4 source `62e345c240a15671484530b4e6e069ce266c28d7` and Isabelle2025-2 from the release manifest. Record the resolved manifest revision, prover commit and exact build configuration at replay. [Release manifest](https://github.com/seL4/verification-manifest/blob/769124de60692b1ad9f52596a1db439f4fccd8f6/17.0.0.xml) · [Verified configurations](https://docs.sel4.systems/projects/sel4/verified-configurations.html)
 
 ### Research questions
 
