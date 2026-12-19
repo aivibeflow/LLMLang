@@ -36,6 +36,8 @@ Each variant and optimization also scans the 2,374 original shapes twice. The ca
 
 A valid-looking balanced shape and locally correct caches do not establish complete ownership. The controls identify distinct proof obligations for subtree transfer and exact traversal. The stale receipt check concerns the research binding and does not claim the production verifier accepted a transferred closed proof.
 
+The [public organizer-control replay](RT-01-T46-ORGANIZER-CONTROLS.md) checks each named rotation shape, the height-neutral ancestor size change, the count-only failure and the changed recursion edge.
+
 ## Reproduce
 
 Use Linux x86-64, CPython 3.12.14, Lean 4.36.0 and Toolchain revision `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1` with the [pinned verifier environment](RT-01-T05-T06-PROVIDER-REPLAY.md#reproduce). The [source templates](T46-AVL-TREE-01/), [runner](T46-AVL-TREE-01/run.py) and [receipt](T46-AVL-TREE-01/evidence.json) retain exact tool and subject identities, the recursive dependency graph, proof axioms, denominators, representative rotation cases and ordered observation digests. The axioms are `propext`, `Classical.choice` and `Quot.sound` where needed. Counts are exhaustive in the finite matrix.
