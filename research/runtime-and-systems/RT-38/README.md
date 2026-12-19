@@ -209,3 +209,28 @@ Use the same candidate theorem and adverse variants for tool evaluation. Record 
 ## 9. X86-64 end-to-end extension (planned)
 
 The [X64 roadmap](RT-38-SEL4-X64-END-TO-END.md) extends KRN-01–14 and the specification-reuse study with X64-M0–M7 and SEL4-X64-B01–B12. PC99 single-core non-MCS is the initial target; exact binary refinement, policy security, SMP, virtualization and DMA are separate open gates. The historical RISCV64 results above remain scoped and unchanged. See [proposed ADR-084](../../../draft/adr/084-sel4-x64-end-to-end-verification.md).
+
+## 10. Deferred Sail experiments
+
+**Status: planned, not started.** Begin only after a reproducible LLMLang compiler self-build and a working seL4 port implemented in LLMLang are both demonstrated. Record the self-build lineage and the port's exact configuration, linked image, boot and functional smoke-test evidence. A booting port is a prerequisite, not evidence of formal refinement. These experiments do not block self-hosting or the port, and do not change [the existing X64 roadmap](RT-38-SEL4-X64-END-TO-END.md).
+
+Sail supplies an architectural semantics for instructions, not the LLMLang semantics or the seL4 specification. Compare an external, optional adapter to the [Sail RISC-V model](https://github.com/riscv/sail-riscv) with standalone simulator tests and, if needed, a small reviewed model of the same instruction forms. Tests are useful for coverage and diagnostics; they do not replace a machine-checked correspondence claim. Keep LLMLang semantics and proof obligations independent of Sail, following [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md). [Islaris](https://people.mpi-sws.org/~dreyer/papers/islaris/paper.pdf) is a precedent for checking machine code against Sail-derived semantics, not proof of this pipeline.
+
+```mermaid
+flowchart LR
+  A["Reproducible compiler self-build"] --> G["Both milestones demonstrated"]
+  B["Working seL4 port on LLMLang"] --> G
+  G --> C["SAIL-01: exact RV64 function"]
+  C --> D["SAIL-02: scoped trap entry and return"]
+  D --> E["SAIL-03: audit actual coverage gaps"]
+```
+
+The diagram shows the start gate and experiment order, not evidence that a milestone has been met.
+
+| Pilot | Experiment and exit criterion |
+| --- | --- |
+| **SAIL-01: translation validation** | Independently specify checked signed 64-bit addition and its overflow outcome. For one RV64 function, decode the actual bytes at the entry in the final ELF and check normal results, both overflow boundaries and relevant ABI/state effects against the source relation. Require a checked result for the reference and a witness or checked rejection for a mutated branch that preserves normal results but mishandles overflow. Missing instruction semantics must produce an unsupported result, not a proof. This validates one artifact, not all compiler inputs, optimization passes or link configurations. |
+| **SAIL-02: kernel boundary** | Pin a single-core configuration of the working port and one synchronous trap entry/return path. Relate the exact linked and loaded image and initial architectural state to the independently stated entry/return contract. Check saved/restored registers, return PC, privilege, and allowed memory changes. Use an incorrect restore as a negative control. Track source refinement to the pinned seL4 design separately; this pilot does not establish whole-kernel, SMP or hardware correctness. Explicitly model or exclude MMU/TLB, interrupts, device and DMA effects as applicable to the claim. |
+| **SAIL-03: coverage and extensions** | Inventory reachable instruction forms, extensions and privilege modes used by the pilots. For later targets, audit existing models first (e.g. [Sail x86 from ACL2](https://github.com/rems-project/sail-x86-from-acl2) or [ACL2 X86ISA](https://acl2.org/doc/index-seo.php?xkey=X86ISA____IMPLEMENTED-OPCODES)). Distinguish decoding from execution semantics. Propose missing forms from pinned public vendor documentation, independently review them, and compare against an independent simulator or hardware where feasible. Treat implementation-specific and undocumented behavior as outside scope unless separately justified. |
+
+**Replay and evidence.** Record source/contract and exact artifact identities, the target and ABI, model and checker revisions, load/entry assumptions, supported forms, each control's result, and the trusted computing base. Evaluate reuse through `verification_runs` without changing its schema now: a different binary, model, checker or relevant premise must not silently reuse the verdict. Keep observed tests, conditional results and independently checked proofs distinct. Publish replay instructions and the remaining gaps; no experiments are claimed by this plan.
