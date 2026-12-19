@@ -51,3 +51,5 @@ done
 ```
 
 Both seeds produced byte-identical receipts. The diagram was checked against the route and denominator counts. Hosted rendering was outside this check.
+
+The [historical producer follow-up](RT-00-RECEIPT-PRODUCER-HISTORY.md) verifies the 42 roles that remained open at this checkpoint.

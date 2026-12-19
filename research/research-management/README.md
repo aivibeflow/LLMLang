@@ -43,6 +43,7 @@ This direction groups related research studies without changing their RT identif
 - [Public verification claim audit](RT-00/RT-00-FORMAL-PUBLIC-CLAIMS.md) reconciles eleven T44–T55 studies against 111 pinned Git blobs.
 - [Archived producer path resolution](RT-00/RT-00-RECEIPT-PRODUCER-PATHS.md) reconstructs eleven complete digest maps and resolves 61 prior content-only candidates.
 - [Extended archived producer maps](RT-00/RT-00-RECEIPT-PRODUCER-MAPS.md) check 49 complete digest maps and establish 86 further source roles.
+- [Historical producer input identities](RT-00/RT-00-RECEIPT-PRODUCER-HISTORY.md) establish the final 42 roles in the original 189-field provenance set.
 - [Archived receipt source resolution](RT-00/RT-00-RECEIPT-ALL-FILE-TYPES.md) reviews 376 flagged inputs across every tracked file type.
 - [Shared wording and evidence roles](RT-00/RT-00-TEXT-OVERLAP.md) compares 997,578 document pairs, reviews all ten flagged relationships and replays two exact companion prototype suites.
 - [Technical pass over the 24-document queue](RT-00/RT-00-DOCUMENT-QUEUE-REVIEW.md)
