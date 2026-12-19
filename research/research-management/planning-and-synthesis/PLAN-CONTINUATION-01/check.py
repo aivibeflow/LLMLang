@@ -38,6 +38,7 @@ ROADMAP_CLOSURES = {
     "VCG-03:": "research/formal-verification/RT-33/RT-33-VCG-SOURCE-ATTRIBUTION.md",
     "VCG-04:": "research/formal-verification/RT-33/RT-33-VCG-PROJECTED-CALL.md",
     "VCG-05:": "research/formal-verification/RT-33/RT-33-VCG-SMT-WIRE-AUDIT.md",
+    "VCG-09:": "research/formal-verification/RT-33/RT-33-VCG-COMPLETE-ARTIFACT.md",
 }
 
 
