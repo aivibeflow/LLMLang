@@ -13,6 +13,7 @@ struct IoAdapter {
     symbol: syn::Ident,
     wrapper: String,
     function: SemanticFunction,
+    active_signature: Value,
 }
 
 type Links = BTreeMap<(String, PackageCall), String>;
@@ -128,7 +129,12 @@ pub(crate) fn compile_bound(
         if matches!(name, "read" | "write") {
             assert_eq!(number, u16::from(name == "write"));
             assert_eq!(arity, 3);
-            io.insert(name.to_owned(), IoAdapter { symbol: symbol.clone(), wrapper, function: function.clone() });
+            let mut active_signature = signature;
+            active_signature["result"] = json!("I64");
+            active_signature["parameters"][2]["type"] = json!("USize");
+            io.insert(name.to_owned(), IoAdapter {
+                symbol: symbol.clone(), wrapper, function: function.clone(), active_signature,
+            });
             let key = links.keys().find(|(id, _)| id == &function.impl_hash).unwrap();
             let (_, trap) =
                 catalog["builtin.trap"].select(LINUX_X86_64, &converted.tables["functions"])?;
@@ -187,9 +193,10 @@ fn exercise_io(
     assert_eq!(restored["version_hash"], version);
     assert_eq!(restored["imports"], json!({}));
     let restored_rows = &server.state.snapshots[&unified_key(BUILTIN)].tables["functions"];
-    let (_, syscall) = restored_rows.iter()
+    let (builtin_impl, syscall) = restored_rows.iter()
         .find(|(_, row)| row["canonical_body"]["body"]["result"] == "i64")
         .ok_or_else(|| validation("missing restored raw I64 wrapper"))?;
+    let builtin_impl = builtin_impl.clone();
     let named = &syscall["named_text"];
     assert_eq!(named["version"], 1);
     assert_eq!(named["text"], "{ builtin__syscall(number, arg0, arg1, arg2, arg3, arg4, arg5) }");
@@ -231,7 +238,9 @@ fn exercise_io(
     let artifact = built["artifact"].as_str().ok_or_else(|| validation("missing builtin artifact"))?;
     let IoAdapter { symbol: read, wrapper: read_wrapper, .. } = &io["read"];
     let IoAdapter { symbol: write, wrapper: write_wrapper, .. } = &io["write"];
-    let dependent = dependent_tail::comparison(&server.state.snapshots[&unified_key(BUILTIN)], io)?;
+    let dependent = dependent_tail::comparison(
+        &server.state.snapshots[&unified_key(BUILTIN)], version, &builtin_impl, io,
+    )?;
     let source = directory.path().join("io-probe.rs");
     let output = directory.path().join("io-probe");
     let driver = quote! {

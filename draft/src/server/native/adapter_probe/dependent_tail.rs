@@ -5,23 +5,23 @@ use llmlang_spg::{canonical_ast::dependent_call, named_function_text::NamedFunct
 /// Build the comparison caller around the selected offline syscall wrappers.
 /// The bridges give the raw words their checked slice and descriptor types.
 pub(super) fn comparison(
-    provider: &Program, io: &BTreeMap<String, IoAdapter>,
+    provider: &Program, version: &str, builtin_impl: &str, io: &BTreeMap<String, IoAdapter>,
 ) -> Result<TokenStream> {
     let mut package = provider.package();
     let mut links = BTreeMap::new();
     let mut bridges = TokenStream::new();
+    let approved: Value = serde_json::from_str(include_str!(
+        "../../../../reports/implementation-073-075-linux-transfer-review.json"
+    ))?;
     for (name, adapter) in io {
         let wrapper = &adapter.symbol;
         let contract = &adapter.function.provided_contract_hash;
-        let (kind, slice, pointer) = match name.as_str() {
-            "read" => ("WriteBuffer", quote!(&mut [u8]), quote!(bytes.as_mut_ptr())),
-            "write" => ("ReadBuffer", quote!(&[u8]), quote!(bytes.as_ptr())),
+        let (slice, pointer) = match name.as_str() {
+            "read" => (quote!(&mut [u8]), quote!(bytes.as_mut_ptr())),
+            "write" => (quote!(&[u8]), quote!(bytes.as_ptr())),
             _ => return Err(validation("unexpected dependent I/O provider")),
         };
-        let signature = llmlang_spg::parse_authored_function_signature(&package.manifest,
-            &format!("(fd: U32, bytes: {kind}<n>, n: USize) -> I64"), |_| unreachable!(),
-        ).map_err(validation)?;
-        let function_signature_hash = package.stage_function_signature(&signature.typed).map_err(validation)?;
+        let function_signature_hash = package.stage_function_signature(&adapter.active_signature).map_err(validation)?;
         let qualified_interface = format!("syscalls.{name}");
         let required_interface_hash = llmlang_spg::semantic_identity::interface_hash(
             &qualified_interface, contract, &function_signature_hash,
@@ -31,6 +31,16 @@ pub(super) fn comparison(
         let function = SemanticFunction::new(
             &function_signature_hash, adapter.function.canonical_body.clone(), contract, "x86_64", "linux",
         ).map_err(validation)?;
+        let reviewed = &approved["transfers"][name]["unified_candidate"];
+        if approved["proposed_catalog"]["status"] != "approved"
+            || reviewed["function_signature_hash"] != function.function_signature_hash
+            || reviewed["implementation_hash"] != function.impl_hash
+            || reviewed["body_hash"] != function.body_hash
+            || reviewed["selected_builtin_version"] != version
+            || reviewed["selected_builtin_implementation"] != builtin_impl
+        {
+            return Err(validation("native comparison requires the approved read/write identities"));
+        }
         let symbol = source_symbol(&function.impl_hash);
         bridges.extend(quote! {
             fn #symbol(fd: u32, bytes: #slice, count: u64) -> i64 {
@@ -76,11 +86,38 @@ pub(super) fn comparison(
         ..CallBindings::default()
     };
     let lower = |bindings: &CallBindings, target| super::super::dependent_tail::lower(&package, &row, bindings, target);
+    let projection = super::super::dependent_tail::resolve(&package, &row, &bindings, LINUX_X86_64)?;
+    use dependent_call::{BooleanOperand, BranchCondition, ExtentAccess};
+    assert_eq!(projection.sites.len(), 2);
+    for (ordinal, (arguments, requires)) in [
+        ([4, 0, 2], ExtentAccess::ExclusiveWritableRange),
+        ([4, 1, 2], ExtentAccess::InitializedReadableRange),
+    ].into_iter().enumerate() {
+        let resolved = &projection.sites[ordinal];
+        assert_eq!(resolved.implementation, links[&requirements[ordinal]]);
+        assert_eq!(resolved.site.requirement, requirements[ordinal]);
+        assert_eq!(resolved.site.argument_parameters, arguments);
+        assert_eq!(resolved.site.path_conditions, [BranchCondition {
+            condition: BooleanOperand::Parameter(3), expected: ordinal == 0,
+        }]);
+        let [extent] = resolved.site.extent_obligations.as_slice() else {
+            return Err(validation("expected one byte extent per resolved comparison call"));
+        };
+        assert_eq!((extent.callee_parameter, extent.callee_extent_parameter), (1, 2));
+        assert_eq!((extent.buffer_parameter, extent.extent_parameter, extent.requires),
+            (arguments[1], arguments[2], requires));
+    }
     let (tail, resolved) = lower(&bindings, LINUX_X86_64)?;
     assert_eq!(resolved.iter().map(|edge| &edge.callee_impl_hash).collect::<BTreeSet<_>>(),
         links.values().collect());
     assert!(lower(&CallBindings::default(), LINUX_X86_64).is_err());
     assert!(lower(&bindings, MACOS_AARCH64).is_err());
+    let mut stale = package.clone();
+    stale.tables.get_mut("functions").expect("function table").get_mut(&links[&requirements[0]])
+        .expect("read implementation")["body_hash"] = json!("ff".repeat(32));
+    let refused = super::super::dependent_tail::resolve(&stale, &row, &bindings, LINUX_X86_64)
+        .err().expect("stale provider row");
+    assert!(refused.message.contains("semantic function identity mismatch"), "{refused}");
     let mut substituted = bindings;
     substituted.package_links.insert((caller.impl_hash, requirements[0].clone()), links[&requirements[1]].clone());
     assert!(lower(&substituted, LINUX_X86_64).is_err());

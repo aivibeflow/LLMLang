@@ -3370,11 +3370,17 @@ selected offline adapter wrappers and a builtin restored into a cold
 catalog. The linked observation compares the transferred bytes, short
 read, untouched suffix, EOF and raw errno under Rust optimization
 levels 0 and 3. Missing links and a selected prototype with the wrong
-buffer access fail before emission. The comparison now calls the
-production native body-lowering route directly with staged comparison
-rows, exact package links, and the same slice and fixed-width count
-convention as the build. The publication and verification gates still
-require separately admitted providers and proof evidence.
+buffer access fail before emission. The staged comparison binds both
+wrappers to the exact approved unified signature, BodyHash, ImplHash
+and cold builtin VersionHash. The native lowering path derives an
+ordered typed occurrence per resolved call from those caller and
+provider rows. Each occurrence retains the exact requirement,
+implementation, Boolean path, ordered operands and substituted loan.
+Emission uses those resolved operands and consumes the occurrences in
+branch order. The probe checks both arms against their declared source
+positions and refuses a provider row with a stale BodyHash before
+emitting it. The publication and verification gates still require
+admitted providers and proof evidence.
 
 The remaining steps include deriving the same call sites from the resolved
 SPG in the typed Verification IR, borrow lifetimes and extent evidence,
