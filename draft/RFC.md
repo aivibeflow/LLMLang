@@ -2658,6 +2658,17 @@ implementation and contract pairs and are checked against the persisted
 call obligations. The canonical comparison uses the archive's record
 TypeHash and the unified edition's pointer-width result spelling.
 
+The owned UTF-8 comparison checks the original portable
+`stdlib.to_owned`, `stdlib.push_str` and `stdlib.push_char` functions.
+The copy borrows bytes and allocates for their length. String append
+takes the existing destination allocation, reserves room for the
+shared suffix and restores the destination after conversion. Both
+move an allocation into UTF-8 conversion, preserving the original
+abort on failed append or conversion. Scalar append encodes into
+a four-byte local array and passes a borrowed UTF-8 view to the
+exact string append. The historical emission and the five stored
+call obligations preserve the provider pins and ownership order.
+
 The framing decimal comparison retains eleven incoming call
 obligations and the two exact outgoing U8 vector bindings for
 `stdlib.to_vec` and `stdlib.push_value`. It preserves the signed

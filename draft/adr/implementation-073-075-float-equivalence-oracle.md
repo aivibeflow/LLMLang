@@ -435,6 +435,18 @@ encoding uses the archived record TypeHash, exact implementation and
 contract pairs, and the unified pointer-width result spelling. The
 active publication's layout and repinned calls have separate evidence.
 
+The [owned UTF-8 comparison](../src/server/stdlib_owned_text_comparison.rs)
+checks the exact historical copy, string append and scalar append.
+The copy allocates from the shared byte length. The string append
+separates the shared suffix from the exclusive destination, takes
+the destination's allocation and reserves additional capacity before
+copying. Both pass the allocation by move into the UTF-8 conversion
+and use the same exact archived trap for append and conversion
+failure. Scalar append encodes a character into four local bytes and
+passes the resulting shared UTF-8 view to the archive's string append.
+The comparison checks the five historical call obligations and the
+allocation and text operations emitted alongside these functions.
+
 The [compiler row projector](../src/server/bootstrap_projector_equivalence.rs)
 reverses the historical emitter's call adaptations for its eight exact
 direct calls and its two stdlib vector bindings. The historical and

@@ -14,7 +14,7 @@ use llmlang_spg::{
 use quote::{quote, ToTokens};
 use std::{collections::BTreeMap, path::Path};
 
-const TRAP: &str = "39c2bac38cc6a404e0448efeb1113004c3089fd70c1ea3a3e3e82f9fae774324";
+pub(super) const TRAP: &str = "39c2bac38cc6a404e0448efeb1113004c3089fd70c1ea3a3e3e82f9fae774324";
 const OPERATIONS: [(&str, &str, &str); 3] = [
     ("stdlib.to_vec", TO_VEC, "<T>(value: CloneSequence<T>) -> Vector<T>"),
     ("stdlib.extend_from_slice", EXTEND, "<T>(output: MutVector<T>, source: CloneSequence<T>) -> Unit"),
@@ -22,7 +22,7 @@ const OPERATIONS: [(&str, &str, &str); 3] = [
 ];
 
 /// Authenticate the historical portable trap before retaining its v2 requirement.
-fn trap_reference(package: &Package, provider: &super::Program) -> Result<PackageCall> {
+pub(super) fn trap_reference(package: &Package, provider: &super::Program) -> Result<PackageCall> {
     let catalog = Server::native_catalog(provider)?;
     let binding = catalog.get("builtin.trap").ok_or_else(|| validation("missing historical trap binding"))?;
     let (scope, impl_hash) = binding.select(native::LINUX_X86_64, &provider.tables["functions"])?;

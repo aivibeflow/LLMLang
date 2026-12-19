@@ -19,14 +19,14 @@ use std::{collections::BTreeMap, path::Path};
 const JOIN: &str = "stdlib.join";
 const JOIN_ID: &str = "f27ec01958eefb6b9f4bfe21d502d8abeffcc4e9abc5a81b462fdb6bab4efc7c";
 const TRAP_ID: &str = "39c2bac38cc6a404e0448efeb1113004c3089fd70c1ea3a3e3e82f9fae774324";
-const EXTEND_ID: &str = "b23280508fb94aa9e484831ecc5b76f51b1895066df417c0315121ff3dfb327b";
-const EXTEND_CONTRACT: &str = "531a0d6392db57590c802b73207d45fad215f9df1dd2465c4cd1b0b9d9a4f127";
+pub(super) const EXTEND_ID: &str = "b23280508fb94aa9e484831ecc5b76f51b1895066df417c0315121ff3dfb327b";
+pub(super) const EXTEND_CONTRACT: &str = "531a0d6392db57590c802b73207d45fad215f9df1dd2465c4cd1b0b9d9a4f127";
 const OK: &str = "stdlib.ok";
 const AND_THEN: &str = "stdlib.and_then";
 const EMPTY: &str = "stdlib.is_empty";
 const FIRST: &str = "stdlib.first_byte";
 const APPEND: &str = "stdlib.append_byte";
-const EXTEND: &str = "stdlib.append_bytes";
+pub(super) const EXTEND: &str = "stdlib.append_bytes";
 pub(super) const WRITE: &str = "stdlib.write_decimal_digits";
 pub(super) const DIGITS: &str = "19118acf82c50d9d93ef61edfa7ff6214802e41a48c66f5e6b06f085856afc2a";
 pub(super) const DIGIT_TYPE: &str = "0704a5da3b5c5109d302c5f627cef74c509602d4536b0fc7907f0bb7b396b63a";
@@ -130,6 +130,20 @@ pub(super) fn allocation(items: &[syn::Item]) -> Result<()> {
     )
 }
 
+/// Match the emitted bounded append shared by the sequence and text comparisons.
+pub(super) fn append_bytes(symbol: &syn::Ident) -> syn::ItemFn {
+    syn::parse_quote! {
+        pub fn #symbol(output: &mut Allocation<u8>, input: &[u8]) -> bool {
+            let room = llmlang_allocation_capacity(output) - llmlang_allocation_len(output);
+            if <[_]>::len(&(input)[..]) > room { return false; }
+            for byte in input {
+                if let Err(_) = llmlang_allocation_push(output, *byte) { return false; }
+            }
+            true
+        }
+    }
+}
+
 pub(super) fn historical(name: &str, symbol: &syn::Ident, items: &[syn::Item]) -> Result<ScalarBody> {
     let record = format_ident!("Record_{DIGITS}");
     let digits = (0..20)
@@ -192,16 +206,7 @@ pub(super) fn historical(name: &str, symbol: &syn::Ident, items: &[syn::Item]) -
                 }
             }
         },
-        EXTEND => syn::parse_quote! {
-            pub fn #symbol(output: &mut Allocation<u8>, input: &[u8]) -> bool {
-                let room = llmlang_allocation_capacity(output) - llmlang_allocation_len(output);
-                if <[_]>::len(&(input)[..]) > room { return false; }
-                for byte in input {
-                    if let Err(_) = llmlang_allocation_push(output, *byte) { return false; }
-                }
-                true
-            }
-        },
+        EXTEND => append_bytes(symbol),
         WRITE => {
             require_item(
                 items,
@@ -740,6 +745,7 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
     pairs.extend(super::fixed_integer_comparison::compare(package)?);
     pairs.extend(super::stdlib_vector_comparison::compare(package)?);
     pairs.extend(super::stdlib_decimal_comparison::compare(package)?);
+    pairs.extend(super::stdlib_owned_text_comparison::compare(package)?);
     Ok(pairs)
 }
 
@@ -749,7 +755,7 @@ fn shipped_traversals_agree_and_require_the_snapshot() -> Result<()> {
         .0
         .package();
     let pairs = compare(&package)?;
-    assert_eq!(pairs.len(), 16);
+    assert_eq!(pairs.len(), 19);
     for (id, (historical, projected)) in &pairs {
         assert_eq!(historical, projected, "{id}");
     }
