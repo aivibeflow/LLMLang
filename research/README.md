@@ -12,6 +12,8 @@ The [baseline pin audit](research-management/RT-00/RT-00-RESEARCH-BASELINE-PINS.
 
 The [ADR status reference review](research-management/RT-00/RT-00-ADR-STATUS-REFERENCES.md) reconciles 19 research occurrences with the exact ADR-014 and ADR-015 history and replays the corrected RT-19 source baseline.
 
+The [six-study correspondence audit](research-management/RT-00/RT-00-CONTINUATION-CORRESPONDENCE-CLAIMS.md) checks exact source bindings and derives the finite observations independently of the original fixture code.
+
 The [native comparative claims review](research-management/RT-00/RT-00-NATIVE-COMPARATIVE-CLAIMS.md) independently recomputes selected arithmetic, finite coverage and proof outcomes from eight continuation studies.
 
 The [receipt source resolution audit](research-management/RT-00/RT-00-RECEIPT-SOURCE-RESOLUTION.md) distinguishes verified source paths, historical pins, producer-backed aliases and content-only candidates across 747 evidence receipts.
