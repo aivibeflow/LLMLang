@@ -1,4 +1,4 @@
-//! Compare the shipped stdout entry and its write loop under their original Linux pins.
+//! Compare the shipped stdout entry and target-specific write loops at their original pins.
 use super::{
     framing_projection::emitted, native, native_projection::PACKAGES, obligations, validation,
     Package, Program, Result, Server,
@@ -20,11 +20,11 @@ const EXAMPLE: &str = concat!(
 const ENTRY: &str = "d410c6577582f3ae3d005fe518b1a0a328fb5c84887350d0f61c04b7b06026e3";
 const STDLIB: &str = "eee98608ddb8b3ee84c2617287605ecc103c93b2fb2907688598dc752a1e1b2f";
 const STDOUT: &str = "4716a49894069082456fea7cfebe68a87fcb1781996dc5f88aae2b87011c48cb";
-pub(super) const WRITE: &str = "c3b81edff18abd50f7afe0b2351a5b8a975c51ba86597dba0ecbe72120d52504";
+const WRITE: &str = "c3b81edff18abd50f7afe0b2351a5b8a975c51ba86597dba0ecbe72120d52504";
 const CONTRACT: &str = "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509";
 
-/// Load the immutable entry, resolve its historical provider closure and lower for Linux.
-fn lower() -> Result<(Program, Package, Program, native::Output)> {
+/// Load the immutable entry, resolve its historical provider closure and lower for the selected target.
+fn lower(target: native::Target<'_>) -> Result<(Program, Package, Program, native::Output)> {
     let (program, snapshot) = Server::load_snapshot(Path::new(EXAMPLE))?;
     if snapshot != "f4bc8826897d71c6dd6c8a14d2278a97eb1158052af500e57162b76c381deaa7"
         || program.unified
@@ -55,7 +55,7 @@ fn lower() -> Result<(Program, Package, Program, native::Output)> {
         server.state.snapshots.insert(snapshot, dependency);
     }
     let mut linked = server.validate(&program)?;
-    let output = server.native_output(&program, &mut linked, native::LINUX_X86_64)?;
+    let output = server.native_output(&program, &mut linked, target)?;
     let stdlib = server
         .state
         .snapshots
@@ -66,7 +66,7 @@ fn lower() -> Result<(Program, Package, Program, native::Output)> {
 
 /// Replay the historical archive and compare it with named source at the same interface pins.
 pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, String)>> {
-    let (program, linked, stdlib, output) = lower()?;
+    let (program, linked, stdlib, output) = lower(native::LINUX_X86_64)?;
     if package.manifest != program.manifest || package.tables != program.tables {
         return Err(validation("expected the shipped hello-world archive"));
     }
@@ -219,31 +219,72 @@ fn historical_body(
     }}))
 }
 
-/// Compare the Linux write loop reached by the archived entry at its original writer pin.
-pub(super) fn compare_write_all(package: &Package) -> Result<(String, String)> {
-    const WRITER: &str = "76aa5e88d18e07ff8ca9c2171c27413f339ed6b9533191f5e12bf5d8e8e35b34";
-    const FILE: &str = "b696c03cf5606543546a390abcc5e9ae1c8aff95d2b5482c293ae75ba6c437ae";
+/// Compare each shipped write loop using only its target's original writer and contract.
+pub(super) fn compare_write_loops(package: &Package) -> Result<BTreeMap<String, (String, String)>> {
+    [
+        (
+            native::LINUX_X86_64,
+            WRITE,
+            "76aa5e88d18e07ff8ca9c2171c27413f339ed6b9533191f5e12bf5d8e8e35b34",
+            "b696c03cf5606543546a390abcc5e9ae1c8aff95d2b5482c293ae75ba6c437ae",
+        ),
+        (
+            native::MACOS_AARCH64,
+            "346677c003beb13d852a18e4e92b7f6cbe8b59a917ad96f9b9891f58d0262cca",
+            "5ae4ba06b89d4e3c67999ed7fed94f092963c28cbba3ac0b65c6715a4c17b2b1",
+            "41142a7528b9ef231d508978e271a0bfb8eb2f63e6e3c4ca2d84bae0099cabfb",
+        ),
+    ]
+    .into_iter()
+    .map(|(target, implementation, writer, file_pin)| {
+        compare_write_all(package, target, implementation, writer, file_pin)
+            .map(|pair| (implementation.to_owned(), pair))
+    })
+    .collect()
+}
+
+/// Compare the write loop reached by the archived entry on the selected target.
+fn compare_write_all(
+    package: &Package,
+    target: native::Target<'_>,
+    implementation: &str,
+    writer: &str,
+    file_pin: &str,
+) -> Result<(String, String)> {
     const ERROR: &str = "8d4877a2a761915f823c768bbc0aec04b211a6fb56f1257baec5ca1f6b39eb8f";
     const CAUSE: &str = "1388b92c579697fab97647513904002f7b4e2e13f70940381f8bf22e67f228c7";
 
-    let (_, linked, stdlib, output) = lower()?;
+    let (_, linked, stdlib, output) = lower(target)?;
     if stdlib.manifest != package.manifest || stdlib.tables != package.tables {
         return Err(validation("expected the shipped stdlib archive"));
     }
+    for id in [implementation, writer] {
+        let row = &package.tables["functions"][id];
+        if llmlang_spg::target_scope(row).map_err(validation)? != target {
+            return Err(validation(
+                "archived write loop and writer must match the target",
+            ));
+        }
+    }
     let edges = output
         .calls
-        .get(WRITE)
+        .get(implementation)
         .ok_or_else(|| validation("missing archived write_all calls"))?;
     let stored = package.tables["verification_obligations"]
         .iter()
-        .filter(|(_, row)| row["kind"] == "call_compatibility" && row["caller_impl_hash"] == WRITE)
+        .filter(|(_, row)| {
+            row["kind"] == "call_compatibility" && row["caller_impl_hash"] == implementation
+        })
         .map(|(id, row)| (id.clone(), row.clone()))
         .collect();
     if edges.len() != 1
         || !edges
             .iter()
-            .any(|edge| edge.callee_impl_hash == WRITER && edge.required_contract_hash == CONTRACT)
-        || obligations::rows(&linked, &BTreeMap::from([(WRITE.into(), edges.clone())]))? != stored
+            .any(|edge| edge.callee_impl_hash == writer && edge.required_contract_hash == CONTRACT)
+        || obligations::rows(
+            &linked,
+            &BTreeMap::from([(implementation.into(), edges.clone())]),
+        )? != stored
     {
         return Err(validation(
             "historical write_all changed its exact writer obligation",
@@ -257,9 +298,9 @@ pub(super) fn compare_write_all(package: &Package) -> Result<(String, String)> {
             type Usize = usize;
         ),
     )?;
-    let symbol = native::source_symbol(WRITE);
-    let call = native::source_symbol(WRITER);
-    let file_type = quote::format_ident!("Record_{FILE}");
+    let symbol = native::source_symbol(implementation);
+    let call = native::source_symbol(writer);
+    let file_type = quote::format_ident!("Record_{file_pin}");
     let error_type = quote::format_ident!("Record_{ERROR}");
     let cause_type = quote::format_ident!("Constant_{CAUSE}");
     let mut functions = file
@@ -276,7 +317,9 @@ pub(super) fn compare_write_all(package: &Package) -> Result<(String, String)> {
             _ => None,
         });
     let (Some(emitted), None) = (functions.next(), functions.next()) else {
-        return Err(validation("expected one emitted Linux write_all"));
+        return Err(validation(
+            "expected one emitted write_all for the selected target",
+        ));
     };
     let expected: ItemFn = parse_quote! {
         pub(crate) fn #symbol(file: &mut #file_type, src: &[u8]) -> core::result::Result<(), #error_type> {
@@ -300,11 +343,11 @@ pub(super) fn compare_write_all(package: &Package) -> Result<(String, String)> {
     }
 
     let writer = DirectCall {
-        impl_hash: WRITER.into(),
+        impl_hash: writer.into(),
         required_contract_hash: CONTRACT.into(),
     };
     let historical = json!({"encoding_version": AST_ENCODING_VERSION, "body": {
-        "kind": "file_write_all", "file": {"struct_impl_hash": FILE},
+        "kind": "file_write_all", "file": {"struct_impl_hash": file_pin},
         "error": {"struct_impl_hash": ERROR}, "cause": {"constant_hash": CAUSE},
         "writer": {"kind": "direct_call", "reference": writer},
         "initial_transferred": 0, "length_parameter": 1,
@@ -312,7 +355,7 @@ pub(super) fn compare_write_all(package: &Package) -> Result<(String, String)> {
         "operands": [{"exclusive_file_parameter": 0}, {"shared_suffix_parameter": 1, "start": "transferred"}],
         "branches": ["advance_by_count", "retry_interrupted", "return_cause_and_transferred", "complete"],
     }});
-    let row = &package.tables["functions"][WRITE];
+    let row = &package.tables["functions"][implementation];
     let signature = package.function_signature(row).map_err(validation)?;
     let source = row["canonical_body"]
         .as_str()
