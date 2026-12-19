@@ -1,0 +1,12 @@
+{
+    let magnitude = if amount < 0i64 { (-(amount + 1i64)) as U64 + 1u64 } else { amount as U64 };
+    let mut remainder = 0u64;
+    let mut q = unsafe { t47_wide::divide(magnitude, rate_n, rate_d, &mut remainder as CMutPtr<U64>) };
+    let limit = if amount < 0i64 { 9223372036854775808u64 } else { 9223372036854775807u64 };
+    if q > limit { return 18446744073709551615u64; }
+    if remainder * 2u64 > rate_d || (remainder * 2u64 == rate_d && q % 2u64 == 1u64) {
+        q += 1u64;
+    }
+    if q > limit { return 18446744073709551615u64; }
+    q
+}
