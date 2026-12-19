@@ -57,7 +57,7 @@ pub(super) fn require_item(items: &[syn::Item], expected: proc_macro2::TokenStre
     Ok(())
 }
 
-fn allocation(items: &[syn::Item]) -> Result<()> {
+pub(super) fn allocation(items: &[syn::Item]) -> Result<()> {
     // Check the imported helpers as well as their definitions. The generated
     // names alone would not establish the bounds check or the push result.
     let imported = |name: &str| {
@@ -738,6 +738,7 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
         return Err(validation("missing append or duplicate join"));
     }
     pairs.extend(super::fixed_integer_comparison::compare(package)?);
+    pairs.extend(super::stdlib_vector_comparison::compare(package)?);
     Ok(pairs)
 }
 
@@ -747,7 +748,7 @@ fn shipped_traversals_agree_and_require_the_snapshot() -> Result<()> {
         .0
         .package();
     let pairs = compare(&package)?;
-    assert_eq!(pairs.len(), 11);
+    assert_eq!(pairs.len(), 14);
     for (id, (historical, projected)) in &pairs {
         assert_eq!(historical, projected, "{id}");
     }

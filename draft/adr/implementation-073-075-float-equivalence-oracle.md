@@ -411,6 +411,19 @@ emission check covers the receiver read and the mapping of arithmetic
 overflow to `None`. The unified FUNCTIONS gate rejects this comparison
 form for both staged and published rows.
 
+The [generic vector comparison](../src/server/stdlib_vector_comparison.rs)
+checks the full historical emission of the three selected portable
+`stdlib` providers. The clone allocates for the shared slice and clones
+each element in order. A failed insertion calls the archived
+`builtin.trap` under its exact package version, signature and
+required contract. The append reserves the source slice length before
+cloning into the exclusive destination, and the push reserves one
+slot and moves the supplied value. The comparison checks the clone's
+allocation runtime and exact persisted call obligation. The
+[independent encoder](../build/server/tests/stdlib_vector_reference.py)
+reproduces the three canonical bodies with positional parameters and
+the clone's exact package requirement.
+
 The [compiler row projector](../src/server/bootstrap_projector_equivalence.rs)
 reverses the historical emitter's call adaptations for its eight exact
 direct calls and its two stdlib vector bindings. The historical and

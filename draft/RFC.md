@@ -2636,6 +2636,18 @@ with overflow mapped to `None`. The comparison keeps the ordered
 return operands and requires the selected generic contract and
 prototype. FUNCTIONS admission for this form remains gated.
 
+The portable generic vector comparison checks the original
+`stdlib.to_vec`, `stdlib.extend_from_slice` and `stdlib.push_value`
+providers under their exact generic prototypes and selected contracts.
+The clone allocates for its shared slice and clones elements in
+order. Its allocation push failure uses a package requirement for
+the exact original trap signature and contract, with a matching
+historical call obligation. The append reserves the source length
+before cloning elements into its exclusive vector. The push reserves
+one slot and moves the supplied value into its exclusive vector.
+The historical emission and independent canonical encoder preserve
+these roles and operation order.
+
 The framing decimal comparison retains eleven incoming call
 obligations and the two exact outgoing U8 vector bindings for
 `stdlib.to_vec` and `stdlib.push_value`. It preserves the signed
