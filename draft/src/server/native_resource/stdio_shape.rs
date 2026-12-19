@@ -2,9 +2,10 @@
 use super::{native, native_record, validation, Operation, Package, Result};
 use crate::{dependent_syscall, hash, obligations::ResolvedCall, primitive_contracts, publication,
     syscall_contracts, unified_resolution::RequiredPins, Program, Server, ServerError};
-use llmlang_spg::{canonical_ast::PackageCall, structure::{receiver_type, CopyPolicy, MemberType, ReceiverMode, ResourceProfile},
+use llmlang_spg::{canonical_ast::{file_release::FileRelease, PackageCall}, semantic_identity::SemanticFunction,
+    structure::{receiver_type, CopyPolicy, MemberType, ReceiverMode, ResourceProfile},
     unified_imports::Import};
-use quote::ToTokens;
+use quote::{quote, ToTokens};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
 use syn::{parse_quote, Block, Expr, ExprCall, Pat, Stmt};
@@ -230,6 +231,22 @@ pub(crate) fn check_cleanup(source: &str) -> Result<()> {
             "File cleanup requires a single exact syscalls.close call",
         ));
     }
+    // The exact source comparison excludes closure modifiers, annotations and attributes
+    // while permitting a consistent rename of the bound descriptor.
+    let Expr::Closure(closure) = &release.args[1] else {
+        return Err(validation("missing exact File release callback"));
+    };
+    let Some(Pat::Ident(descriptor)) = closure.inputs.first() else {
+        return Err(validation("missing exact File release descriptor parameter"));
+    };
+    let descriptor = &descriptor.ident;
+    let exact_release = quote!(resource::release(self, |#descriptor| unsafe { syscalls::close(#descriptor) }));
+    let assigned = quote!({ let _ = #exact_release; }).to_string();
+    let discarded = quote!({ #exact_release; }).to_string();
+    let authored = block.to_token_stream().to_string();
+    if authored != assigned && authored != discarded {
+        return Err(validation("File cleanup requires the exact unmodified release callback"));
+    }
     Ok(())
 }
 
@@ -269,6 +286,16 @@ fn close_selection(server: &Server, caller: &Program, request: &Value) -> Result
     let import: Import = serde_json::from_value(request["retained_import"].clone())?;
     let reference: PackageCall = serde_json::from_value(request["required_release"].clone())?;
     let target = native::LINUX_X86_64;
+    let candidate: SemanticFunction = serde_json::from_value(request["canonical_candidate"].clone())?;
+    candidate.validate().map_err(validation)?;
+    let operation = FileRelease::from_body(&candidate.canonical_body).map_err(validation)?;
+    let ownership = &request["ownership"];
+    if operation.close != reference || (candidate.arch.as_str(), candidate.os.as_str()) != target
+        || ownership["status"] != "CHECKED_HELPER" || ownership["record_impl_hash"] != operation.record_impl_hash
+        || ownership["field"] != operation.field
+    {
+        return Err(validation("File release candidate differs from its checked ownership or retained close requirement"));
+    }
     let mut pins = RequiredPins::default();
     pins.path.push(caller.name.clone());
     let (_, provider) = pins.select(server, caller, &import)?
@@ -305,7 +332,9 @@ fn close_selection(server: &Server, caller: &Program, request: &Value) -> Result
         required_contract_hash: reference.required_contract_hash, binding: Some(binding) };
     Ok(json!({
         "status": "CONDITIONAL",
-        "query_hash": hash(&("llmlang-file-cleanup-provider/v1", request, &release, &raw, &evidence))?,
+        "query_hash": hash(&("llmlang-file-cleanup-provider/v2", request, &release, &raw, &evidence))?,
+        "caller_body_hash": candidate.body_hash,
+        "caller_impl_hash": candidate.impl_hash,
         "release": release,
         "primitive_call": raw,
         "provider_evidence": evidence,

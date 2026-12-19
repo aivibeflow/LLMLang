@@ -1590,6 +1590,15 @@ fn put_unified_function(
         let reference = pinned_package_requirement(package, "syscalls", "syscalls.close")?;
         let import = pinned_native_import(package, "syscalls")?;
         let ownership = super::native_resource::stdio_shape::check_cleanup_helper(package, &parsed.typed)?;
+        let operation = llmlang_spg::canonical_ast::file_release::FileRelease {
+            record_impl_hash: string(&ownership, "record_impl_hash")?.into(),
+            field: string(&ownership, "field")?.into(),
+            close: reference.clone(),
+        };
+        let signature = package.stage_function_signature(&parsed.typed).map_err(crate::validation)?;
+        let candidate = llmlang_spg::semantic_identity::SemanticFunction::new(
+            &signature, operation.canonical_body().map_err(crate::validation)?, provided, arch, os,
+        ).map_err(crate::validation)?;
         let source_digest = crate::hash(&("llmlang-file-cleanup-source/v1", owner,
             &package.manifest.language_version, &package.manifest.language_component_registry_digest,
             (arch, os), &parsed.typed, provided, source))?;
@@ -1597,6 +1606,7 @@ fn put_unified_function(
             .with_verification(json!({"file_cleanup": {
                 "status": "REQUIRES_OWNERSHIP_PROOF",
                 "source_digest": source_digest,
+                "canonical_candidate": candidate,
                 "retained_import": import,
                 "required_release": reference,
                 "ownership": ownership,

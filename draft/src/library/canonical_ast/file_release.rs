@@ -1,0 +1,123 @@
+//! Canonical comparison form for the checked Linux File release.
+
+use super::{PackageCall, AST_ENCODING_VERSION};
+use crate::{invalid, Result};
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+
+/// The exact record slot and retained close prototype of a File cleanup.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FileRelease {
+    pub record_impl_hash: String,
+    pub field: String,
+    pub close: PackageCall,
+}
+
+impl FileRelease {
+    /// Build the closed operation with an exclusive receiver and discarded callback status.
+    pub fn canonical_body(&self) -> Result<Value> {
+        crate::check_hash(&self.record_impl_hash)?;
+        self.close.validate()?;
+        let name = "syscalls.close";
+        if !crate::structure::identifier(&self.field)
+            || self.close.package_slot != "syscalls" || self.close.qualified_interface != name
+            || self.close.required_interface_hash != crate::semantic_identity::interface_hash(
+                name, &self.close.required_contract_hash, &self.close.function_signature_hash,
+            )?
+        {
+            return Err(invalid("File release requires an exact field and close interface"));
+        }
+        let manifest = crate::Manifest {
+            language_version: crate::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: crate::language_component_registry_digest(),
+            dependencies: Default::default(),
+        };
+        crate::resolve_function_signature(&manifest, &self.close.function_signature_hash, "(fd: U32) -> I64")?;
+        Ok(json!({
+            "encoding_version": AST_ENCODING_VERSION,
+            "body": {
+                "kind": "file_release",
+                "receiver": {"parameter": 0, "mode": "exclusive", "record_impl_hash": self.record_impl_hash},
+                "field": self.field,
+                "close": self.close,
+                "close_result": "discard",
+            },
+        }))
+    }
+
+    /// Decode the canonical form while rejecting changes to its fixed ownership semantics.
+    pub fn from_body(ast: &Value) -> Result<Self> {
+        let body = &ast["body"];
+        let release: Self = serde_json::from_value(json!({
+            "record_impl_hash": body["receiver"]["record_impl_hash"],
+            "field": body["field"],
+            "close": body["close"],
+        }))?;
+        if release.canonical_body()? != *ast {
+            return Err(invalid("noncanonical File release body"));
+        }
+        Ok(release)
+    }
+}
+
+/// Keep the comparison out of FUNCTIONS until full cleanup admission is available.
+pub(crate) fn check_admission(ast: &Value) -> Result<()> {
+    if ast["body"]["kind"] == "file_release" {
+        return Err(invalid("functions: File release is comparison-only until ownership admission"));
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{canonical_ast::{decode_body, encode_body}, semantic_identity::{interface_hash, SemanticFunction}};
+
+    /// Exercise the independent codec and keep release comparisons out of both FUNCTIONS views.
+    #[test]
+    fn file_release_rejects_mutated_ownership_and_interface() {
+        let manifest = crate::Manifest {
+            language_version: crate::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: crate::language_component_registry_digest(),
+            dependencies: Default::default(),
+        };
+        let mut package = crate::Package::empty(manifest.clone());
+        let signature = crate::parse_function_signature(&manifest, "(fd: U32) -> I64").unwrap();
+        let signature = package.stage_function_signature(&signature.typed).unwrap();
+        let contract = "bc".repeat(32);
+        let release = FileRelease {
+            record_impl_hash: "ab".repeat(32),
+            field: "fd".into(),
+            close: PackageCall {
+                package_slot: "syscalls".into(),
+                qualified_interface: "syscalls.close".into(),
+                required_interface_hash: interface_hash("syscalls.close", &contract, &signature).unwrap(),
+                required_contract_hash: contract.clone(),
+                function_signature_hash: signature,
+            },
+        };
+        let body = release.canonical_body().unwrap();
+        assert_eq!(decode_body(&encode_body(&body).unwrap()).unwrap(), body);
+        assert_eq!(FileRelease::from_body(&body).unwrap(), release);
+        let mut altered = body.clone();
+        altered["body"]["receiver"]["mode"] = json!("shared");
+        assert!(encode_body(&altered).is_err());
+        altered = body.clone();
+        altered["body"]["receiver"]["parameter"] = json!(1);
+        assert!(encode_body(&altered).is_err());
+        altered = body.clone();
+        altered["body"]["close_result"] = json!("return");
+        assert!(encode_body(&altered).is_err());
+        altered = body.clone();
+        altered["body"]["close"]["qualified_interface"] = json!("syscalls.open");
+        assert!(encode_body(&altered).is_err());
+        let function = SemanticFunction::new(&"de".repeat(32), body, &contract, "x86_64", "linux").unwrap();
+        let row = serde_json::to_value(&function).unwrap();
+        for published in [false, true] {
+            let error = crate::check_semantic_record(crate::WireProfile::Unified, &manifest,
+                "functions", &function.impl_hash, &row, published).unwrap_err();
+            assert!(error.to_string().contains("File release is comparison-only"), "{error}");
+        }
+    }
+}

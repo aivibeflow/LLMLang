@@ -3800,9 +3800,30 @@ The native probe compiles the emitted helper at O0 and O3. It observes
 one close on a real socket, checks that a second release skips the
 callback, and observes the same vacant state after a simulated failure.
 Checker mutations cover the wrong record field, delayed consumption and
-a callback on the vacant branch. This evidence covers the emitted
-helper. Authoring and publication of the complete `File.dispose` body
-still require a checked link from its canonical body to the selected
+a callback on the vacant branch.
+
+The diagnostic also projects a canonical `file_release` body from the
+checked source. Its identity carries the exclusive receiver, exact
+record revision, descriptor field, exact `syscalls.close` requirement
+and discarded status. Renaming the callback parameter preserves
+BodyHash and ImplHash. Changing ownership mode, receiver position,
+status disposition or the interface fails a codec check. A modified
+callback form, including an asynchronous closure, fails source
+projection.
+
+```mermaid
+flowchart LR
+    Source["Checked File.dispose source"] --> Body["Canonical comparison body and ImplHash"]
+    Body --> Replay["Conditional diagnostic query"]
+    Helper["Checked helper and exact descriptor field"] --> Replay
+    Close["Selected close interface and raw syscall premises"] --> Replay
+```
+
+The diagnostic query checks the candidate identity against the same
+record and field as the helper and the exact retained close requirement.
+The FUNCTIONS codec keeps the comparison outside workspace and
+publication records. Executable admission still requires lowering the
+canonical cleanup body and comparing the emitted call with the bound
 helper and provider.
 
 The correspondence query now carries the conditional byte-transfer

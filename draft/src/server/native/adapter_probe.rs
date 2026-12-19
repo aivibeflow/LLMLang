@@ -581,6 +581,14 @@ fn check_file_cleanup_provider(
     assert_eq!(report["status"], "REQUIRES_OWNERSHIP_PROOF");
     assert_eq!(report["ownership"]["status"], "CHECKED_HELPER");
     assert_eq!(report["ownership"]["record_impl_hash"], pin);
+    let candidate = &report["canonical_candidate"];
+    assert_eq!(candidate["canonical_body"]["body"], json!({
+        "kind": "file_release",
+        "receiver": {"parameter": 0, "mode": "exclusive", "record_impl_hash": pin},
+        "field": "fd",
+        "close": report["required_release"],
+        "close_result": "discard",
+    }));
     assert_eq!(report["ownership"]["consumes_before_callback"], true);
     assert_eq!(report["ownership"]["transitions"], json!([
         {"entry": "vacant", "exit": "vacant", "close_attempts": 0, "result": "zero"},
@@ -588,12 +596,20 @@ fn check_file_cleanup_provider(
     ]));
     let provider = &report["provider"];
     assert_eq!(provider["status"], "CONDITIONAL", "{report}");
+    assert_eq!(provider["caller_body_hash"], candidate["body_hash"]);
+    assert_eq!(provider["caller_impl_hash"], candidate["impl_hash"]);
     assert_eq!(provider["release"]["callee_impl_hash"], close);
     assert_eq!(provider["primitive_call"]["callee_impl_hash"], builtin);
     let evidence = &provider["provider_evidence"];
     for field in ["obligation_hash", "primitive_contract_hash", "correspondence"] {
         assert_eq!(evidence[field], expected[field]);
     }
+    let renamed = server.call("apply_change_set", request("cleanup-renamed", vec![
+        proposal(&body.replace("|fd|", "|handle|").replace("close(fd)", "close(handle)")),
+    ])).unwrap_err();
+    let renamed = &renamed.verification.expect("renamed cleanup diagnostic")["file_cleanup"];
+    assert_eq!(renamed["canonical_candidate"], *candidate);
+    assert_ne!(renamed["source_digest"], report["source_digest"]);
     let stale = server.call("apply_change_set", request("cleanup-unavailable", vec![
         import(&"ff".repeat(32)), proposal(body),
     ])).unwrap_err();
@@ -605,6 +621,11 @@ fn check_file_cleanup_provider(
     ])).unwrap_err();
     assert!(wrong.message.contains("single exact syscalls.close call"), "{wrong}");
     assert!(wrong.verification.is_none());
+    let async_callback = server.call("apply_change_set", request("cleanup-async", vec![
+        proposal(&body.replace("|fd|", "async |fd|")),
+    ])).unwrap_err();
+    assert!(async_callback.message.contains("exact unmodified release callback"), "{async_callback}");
+    assert!(async_callback.verification.is_none());
     assert_eq!(server.workspace(id.as_str().expect("workspace id"))?.revision,
         file["revision"].as_u64().expect("file revision"));
     Ok(())
