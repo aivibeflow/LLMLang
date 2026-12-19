@@ -14,6 +14,7 @@ const SCHEMA: &str = "llmlang-linux-syscall-contracts/v3";
 const UNIFIED_TRANSFER_CATALOG: &str = "0d395dec669cc85e2b8cad35177340c53a4eb21149cffe29924253d5d04b8652";
 const UNIFIED_DESCRIPTOR_CATALOG: &str = "1f16d13be3423b745dc8c413725f4d5fdde788346f16605c20f75fb2ea1fb1c7";
 const UNIFIED_IO_CATALOG: &str = "269d4ad89de945f181888db1cfa0b006ea045d2048fa04b3c4fc814978606998";
+const UNIFIED_IO_BUILTIN_VERSION: &str = "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc";
 const TRUSTED_CATALOGS: &[&str] = &[
     "83cc4698bcb6d70cb5e9d2392e4235a07fbb275f1e264e82de9470f0ff0fcb04",
     // Binding version 40 adds the corrected native clone wrapper and its boundary.
@@ -459,6 +460,45 @@ impl Registry {
         debug_assert_eq!(registry.schema, SCHEMA);
         Ok(Some(registry))
     }
+}
+
+/// Match a byte-transfer comparison to its exact reviewed catalog and builtin selection.
+pub(super) fn approved_byte_transfer_catalog(
+    function: &Value, builtin_version: &str, builtin_implementation: &str,
+) -> Result<Option<&'static str>> {
+    let operation = match function["canonical_body"]["body"]["number_operand"].as_u64() {
+        Some(0) => "read",
+        Some(1) => "write",
+        _ => return Ok(None),
+    };
+    if builtin_version != UNIFIED_IO_BUILTIN_VERSION
+        || native::LINUX_X86_64 != llmlang_spg::target_scope(function).map_err(validation)?
+    {
+        return Ok(None);
+    }
+    let review: Value = serde_json::from_str(include_str!("../../reports/implementation-073-075-linux-transfer-review.json"))?;
+    let catalog = &review["proposed_catalog"];
+    let rules = serde_json::from_value(catalog["contract_rules"].clone())?;
+    let Some(registry) = Registry::catalog(&rules)? else { return Err(validation("missing reviewed transfer catalog")) };
+    if catalog["status"] != "approved" || catalog["digest"] != UNIFIED_TRANSFER_CATALOG
+        || hash(&registry)? != UNIFIED_TRANSFER_CATALOG
+    {
+        return Err(validation("reviewed transfer catalog differs from the approved identity"));
+    }
+    let candidate = &review["transfers"][operation]["unified_candidate"];
+    let recorded = &registry["wrappers"][function["impl_hash"].as_str().unwrap_or_default()];
+    let matches = candidate["implementation_hash"] == function["impl_hash"]
+        && candidate["body_hash"] == function["body_hash"]
+        && candidate["canonical_ast"] == function["canonical_body"]
+        && candidate["function_signature_hash"] == function["function_signature_hash"]
+        && candidate["provided_contract_hash"] == function["provided_contract_hash"]
+        && candidate["selected_builtin_version"] == builtin_version
+        && candidate["selected_builtin_implementation"] == builtin_implementation
+        && recorded["state"] == "recorded"
+        && recorded["syscall"] == operation
+        && recorded["provided_contract_hash"] == function["provided_contract_hash"]
+        && recorded["primitive_implementation_hash"] == builtin_implementation;
+    Ok(matches.then_some(UNIFIED_TRANSFER_CATALOG))
 }
 
 #[derive(Default)]
@@ -1279,8 +1319,12 @@ impl Boundaries<'_> {
                 primitive_call.builtin_version_hash = Some(binding.interface.version_hash.clone());
             }
         }
-        if package.is_unified_profile() && primitive_call.builtin_version_hash.is_none() {
-            return Err(validation("unified byte transfer requires an exact builtin version"));
+        if package.is_unified_profile() {
+            let version = primitive_call.builtin_version_hash.as_deref()
+                .ok_or_else(|| validation("unified byte transfer requires an exact builtin version"))?;
+            if approved_byte_transfer_catalog(function, version, &primitive_call.callee_impl_hash)?.is_none() {
+                return Err(validation("unified byte transfer differs from the reviewed provider and builtin selection"));
+            }
         }
         Ok(Some(ByteTransferPremise {
             subject: TransferSubject {

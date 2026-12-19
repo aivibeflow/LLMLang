@@ -79,6 +79,12 @@ x86-64 with no return interposition. Those kernel and environment
 assumptions remain assumptions. The comparison checks operand and
 identity correspondence for each candidate. The owner's approval is
 bound to the exact catalog, candidate identities and primitive pin.
+The server matches the candidate against the catalog digest, canonical
+body, signature, contract and exact builtin VersionHash and ImplHash.
+The authoring diagnostic includes the matching catalog digest when these
+identities agree. Unified conditional transfer evidence requires that
+match even when the call obligation has been regenerated. A fresh
+obligation for a different builtin version cannot inherit the approval.
 The general route must still verify the dependent result bound and
 buffer frame for the resolved provider.
 

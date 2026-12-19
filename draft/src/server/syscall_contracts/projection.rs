@@ -440,6 +440,16 @@ pub(crate) fn check_approved_transfer_models(
         if resolved.byte_transfer_premise(linked, wrapper, Some(&repinned)).is_ok() {
             return Err(validation("transfer evidence accepted a different primitive binding"));
         }
+        let mut regenerated = linked.clone();
+        let rows = crate::obligations::rows(linked, &BTreeMap::from([(wrapper.into(), repinned.clone())]))?;
+        let obligations = regenerated.tables.get_mut("verification_obligations").expect("obligation table");
+        obligations.retain(|_, row| row["kind"] != "call_compatibility" || row["caller_impl_hash"] != wrapper);
+        obligations.extend(rows);
+        let refused = resolved.byte_transfer_premise(&regenerated, wrapper, Some(&repinned))
+            .err().ok_or_else(|| validation("regenerated obligation accepted an unreviewed builtin version"))?;
+        if !refused.message.contains("differs from the reviewed provider and builtin selection") {
+            return Err(refused);
+        }
         if premise.requires_writable_buffer != read || premise.successful_read_prefix != read
             || (premise.buffer_parameter, premise.count_parameter) != (1, 2)
         {

@@ -173,6 +173,9 @@ impl Call {
             "builtin_impl_hash": primitive,
             "call": self,
         });
+        if let Some(catalog) = super::syscall_contracts::approved_byte_transfer_catalog(row, version, primitive)? {
+            result["matching_reviewed_catalog"] = json!(catalog);
+        }
         result["projection_hash"] = json!(hash(&("llmlang-dependent-syscall-abi/v1", &result))?);
         Ok(result)
     }

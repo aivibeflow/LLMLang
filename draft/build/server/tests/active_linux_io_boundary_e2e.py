@@ -478,6 +478,7 @@ def check_active_adapter_gate(client, *, provider_body, expected_boundary):
             assert evidence["target"] == target
             assert evidence["builtin_version_hash"] == version
             assert evidence["builtin_impl_hash"] == primitive
+            assert "matching_reviewed_catalog" not in evidence
             assert evidence["call"]["requirement"]["qualified_interface"] == "builtin.syscall"
             assert evidence["call"]["arguments"] == [
                 {"kind": "literal", "value": number},

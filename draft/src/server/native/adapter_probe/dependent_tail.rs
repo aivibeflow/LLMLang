@@ -124,6 +124,8 @@ pub(super) fn comparison(
             return Err(validation("selected transfer differs from the reviewed canonical body"));
         }
         let call = AbiCall::from_comparison(&package, selected)?;
+        let diagnostic = call.diagnostic(selected, version, builtin_impl)?;
+        assert_eq!(diagnostic["matching_reviewed_catalog"], approved["proposed_catalog"]["digest"]);
         let writable = name == "read";
         assert_eq!(call.arguments, [
             Operand::Literal { value: u16::from(!writable) },
