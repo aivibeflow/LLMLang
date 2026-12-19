@@ -71,6 +71,7 @@ pub(super) struct ReviewedOrdinaryTransfer {
     pub premise: OrdinaryTransfer,
     pub correspondence: Value,
     pub primitive: obligations::ResolvedCall,
+    pub wrapper: syn::Block,
 }
 
 /// Re-derive the primitive edge of an ordinary byte-transfer publication.
@@ -100,7 +101,11 @@ pub(super) fn replay_ordinary_transfer(
     if stored.next() != Some((&key, &expected)) || stored.next().is_some() {
         return Err(validation("selected ordinary transfer differs from its exact stored primitive obligation"));
     }
-    Ok(ReviewedOrdinaryTransfer { premise, correspondence, primitive })
+    let (wrapper, calls) = native::dependent_tail::lower(&package, row, &bindings, native::LINUX_X86_64)?;
+    if calls.len() != 1 || !calls.contains(&primitive) {
+        return Err(validation("lowered transfer differs from the checked primitive call"));
+    }
+    Ok(ReviewedOrdinaryTransfer { premise, correspondence, primitive, wrapper })
 }
 
 /// Resolve the registered primitive through the normal target selection and pin its publication inputs.

@@ -4159,6 +4159,25 @@ between that text and a re-keyed errno mapping. The package admission
 gate holds the row until workspace verification and native lowering are
 wired through publication.
 
+The candidate's Rust comparison checks the complete File read item and
+the selected ordinary syscall wrapper. The File read borrows the same
+record and exclusive destination, computes the count from that slice,
+and preserves the order of the two early exits, the errno mapping, EOF
+and the positive byte count. The wrapper check binds its bounds guard,
+exclusive pointer, ordered Linux ABI words and returned raw I64 to the
+same primitive used by the source query. The native query retains both
+checks and the exact definition identities. A changed count, returned
+payload, errno variant or wrapper buffer pointer fails replay.
+
+The [native comparison harness](draft/src/server/native/adapter_probe.rs)
+compiles the checked File read in the exact File record owner with the
+same lowered syscall wrapper at O0 and O3. Socket pairs exercise an
+empty request, a write-only File view, nonblocking errno, a six-byte
+read into an eight-byte slice and EOF. The fixture compares all eight
+bytes after the read and EOF and checks the actual result variants.
+These observations apply to the fixture builds. Authoring, publication
+and a cold build of the ordinary `stdlib.io.read` binding remain open.
+
 A provider that returns `9_i64` for an eight-byte request satisfies
 the scalar result type and violates the successful transfer bound.
 A provider returning 6 may still violate the read contract by writing

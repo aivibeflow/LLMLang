@@ -501,6 +501,7 @@ fn exercise_io(
             // Automatic cleanup discards a returned EBADF just as explicit cleanup does.
             drop(native_file::acquire(fd).unwrap());
             native_file::check_stdio();
+            native_file::check_file_read();
 
             let root = c"fixture";
             let leaf = c"payload";
@@ -899,11 +900,19 @@ struct StdioFixture {
     acquisitions: Vec<syn::ItemFn>,
 }
 
+struct FileReadFixture {
+    provider: syn::Ident,
+    wrapper_hash: String,
+    item: syn::ItemFn,
+    outcome: syn::Ident,
+    outcome_definition: proc_macro2::TokenStream,
+}
+
 /// Replay both historical standard-stream proposals against the cold exact fcntl publication.
 fn check_stdio_acquisition_cases(
     server: &mut Server, workspace: &Value, revision: &Value, file: &str, access: &str,
     contract: &Value, version: &str, dependencies: [&Path; 2],
-) -> Result<StdioFixture> {
+) -> Result<(StdioFixture, FileReadFixture)> {
     let (_, provider) = server.active_unified("syscalls")?.expect("cold descriptor publication");
     let catalog = Server::native_catalog(provider)?;
     let (_, fcntl) = catalog["syscalls.fcntl"].select(LINUX_X86_64, &provider.tables["functions"])?;
@@ -1034,15 +1043,15 @@ fn check_stdio_acquisition_cases(
                 "expected_implementation": null, "arch": "x86_64", "os": "linux"}),
         ]);
     }
-    check_file_read_prefix(server, workspace, &staged["revision"], file, access, error, version, &historical)?;
+    let read = check_file_read_prefix(server, workspace, &staged["revision"], file, access, error, version, &historical)?;
     check_cold_stdio_acquisition(server, operations, dependencies, version)?;
-    Ok(fixture)
+    Ok((fixture, read))
 }
 
 /// Compare the source-level read claim with the exact cold transfer and reject a stale provider input.
 fn check_file_read_prefix(server: &mut Server, workspace: &Value, revision: &Value, file: &str,
     access: &str, error: &str, version: &str, historical: &llmlang_spg::Package,
-) -> Result<()> {
+) -> Result<FileReadFixture> {
     let (_, provider) = server.active_unified("syscalls")?.expect("cold read publication");
     let catalog = Server::native_catalog(provider)?;
     let (_, read) = catalog["syscalls.read"].select(LINUX_X86_64, &provider.tables["functions"])?;
@@ -1075,7 +1084,7 @@ fn check_file_read_prefix(server: &mut Server, workspace: &Value, revision: &Val
     });
     let refused = server.call("apply_change_set", proposal(&source, "file-read-checked-source")).unwrap_err();
     let report = &refused.verification.expect("file read diagnostic")["file_read"];
-    assert_eq!(report["status"], "REQUIRES_NATIVE_LOWERING", "{report}");
+    assert_eq!(report["status"], "REQUIRES_EXECUTABLE_ADMISSION", "{report}");
     let evidence = &report["evidence"];
     assert_eq!(evidence["status"], "CHECKED_CONDITIONAL", "{report}");
     let candidate: SemanticFunction = serde_json::from_value(report["request"]["candidate"].clone())?;
@@ -1094,6 +1103,18 @@ fn check_file_read_prefix(server: &mut Server, workspace: &Value, revision: &Val
     assert_eq!(domain.read_prefix(8, 0), Some(0..0));
     assert_eq!(domain.read_prefix(8, 9), None);
     assert_eq!(domain.read_prefix(8, -9), None);
+    let native = &report["native"];
+    assert_eq!(native["status"], "CHECKED_RUST_COMPARISON", "{report}");
+    assert_eq!(native["source_query_hash"], evidence["query_hash"]);
+    assert_eq!(native["caller_impl_hash"], candidate.impl_hash);
+    let rust = native["rust_source"].as_str().expect("checked File read Rust");
+    let item = syn::parse_str(rust).map_err(validation)?;
+    for (from, to) in [("dst , count", "dst , 0u64"), ("result as u64", "count"), (":: PermissionDenied", ":: Other")] {
+        let changed = rust.replacen(from, to, 1);
+        assert_ne!(rust, changed, "missing native mutation subject {from}");
+        let changed = syn::parse_str(&changed).map_err(validation)?;
+        assert!(crate::read_prefix::native_read::check_item(&operation, &read, &changed).is_err());
+    }
 
     let wrong_extent = source.replace("as U32 , dst , count", "as U32 , dst , 0");
     assert_ne!(wrong_extent, source);
@@ -1101,14 +1122,17 @@ fn check_file_read_prefix(server: &mut Server, workspace: &Value, revision: &Val
     assert!(rejected.message.contains("exact resource and outcome branches"), "{rejected}");
     let mut substituted = report.clone();
     substituted["request"]["import"]["version"] = json!("ff".repeat(32));
-    substituted.as_object_mut().expect("read diagnostic").remove("evidence");
     let owner = &server.workspace(workspace.as_str().expect("read workspace"))?.program;
     let rejected = crate::read_prefix::with_linux_read_selection(server, owner,
         crate::invalid("substituted read provider").with_verification(json!({"file_read": substituted})));
     let report = &rejected.verification.expect("rejected read diagnostic")["file_read"];
     assert_eq!(report["status"], "UNRESOLVED", "{report}");
     assert!(report.get("evidence").is_none(), "{report}");
-    Ok(())
+    assert!(report.get("native").is_none(), "{report}");
+    Ok(FileReadFixture { provider: super::source_symbol(&read), item,
+        wrapper_hash: native["wrapper_hash"].as_str().expect("checked ordinary read wrapper").into(),
+        outcome: crate::native_constant::symbol(outcome),
+        outcome_definition: crate::native_constant::emit(&owner.package(), outcome)? })
 }
 
 /// Publish ordinary stdio bindings and build them after restoring only exact archives.
@@ -1288,10 +1312,11 @@ fn emit_stdio_probe(fixture: &StdioFixture, fcntl: &syn::Ident) -> Result<Vec<sy
 }
 
 /// Add a test entry into the ordinary emitter's owning record module.
-fn expose_file_acquire(source: &str, pin: &str, access: &str, fixture: StdioFixture,
+fn expose_file_acquire(source: &str, pin: &str, access: &str, fixtures: (StdioFixture, FileReadFixture),
     ordinary_source: &str, builtin: &str,
 ) -> Result<String> {
     use quote::ToTokens;
+    let (fixture, read) = fixtures;
     let mut file = syn::parse_file(source).map_err(validation)?;
     let resource = quote::format_ident!("llmlang_resource_{pin}");
     let (owner, items) = file.items.iter_mut().find_map(|item| {
@@ -1309,16 +1334,59 @@ fn expose_file_acquire(source: &str, pin: &str, access: &str, fixture: StdioFixt
     });
     let fcntl = super::source_symbol(&fixture.fcntl);
     items.extend(emit_stdio_probe(&fixture, &fcntl)?);
+    items.extend(syn::parse2::<syn::File>(read.outcome_definition).map_err(validation)?.items);
+    items.push(syn::Item::Fn(read.item));
+    items.push(file_read_probe(&record, &access, &read.outcome, &fixture.error));
     let ordinary = syn::parse_file(ordinary_source).map_err(validation)?;
-    let fcntl = ordinary.items.into_iter().find_map(|item| match item {
-        syn::Item::Fn(function) if function.sig.ident == fcntl => Some(function),
-        _ => None,
-    }).ok_or_else(|| validation("missing ordinary emitted fcntl"))?;
+    let wrapper = |identifier: &syn::Ident| ordinary.items.iter().find_map(|item| match item {
+        syn::Item::Fn(function) if function.sig.ident == *identifier => Some(function.clone()), _ => None,
+    }).ok_or_else(|| validation("missing ordinary emitted descriptor wrapper"));
+    let fcntl = wrapper(&fcntl)?;
+    let provider = wrapper(&read.provider)?;
     assert_eq!(crate::native_resource::affine::stdio_rust::check_fcntl_status(&fcntl.block, builtin)?, fixture.return_hash);
     assert!(crate::native_resource::affine::stdio_rust::check_fcntl_status(&syn::parse_quote!({ Ok(0) }), builtin).is_err());
+    assert_eq!(crate::read_prefix::native_read::check_wrapper(&provider.block, builtin)?, read.wrapper_hash);
+    let changed = provider.block.to_token_stream().to_string().replace("buf . as_mut_ptr", "buf . as_ptr");
+    assert_ne!(changed, provider.block.to_token_stream().to_string());
+    let changed = syn::parse_str(&changed).map_err(validation)?;
+    assert!(crate::read_prefix::native_read::check_wrapper(&changed, builtin).is_err());
     file.items.push(syn::Item::Fn(fcntl));
-    file.items.push(syn::parse_quote!(pub(crate) use #owner::{acquire, check_stdio};));
+    file.items.push(syn::Item::Fn(provider));
+    file.items.push(syn::parse_quote!(pub(crate) use #owner::{acquire, check_stdio, check_file_read};));
     Ok(file.into_token_stream().to_string())
+}
+
+/// Exercise the independently expected outcomes against two actual Linux socket pairs.
+fn file_read_probe(record: &syn::Ident, access: &syn::Ident, outcome: &syn::Ident, error: &syn::Ident) -> syn::Item {
+    syn::parse_quote! {
+        pub(crate) fn check_file_read() {
+            use std::io::Write;
+            use std::net::Shutdown;
+            use std::os::{fd::IntoRawFd, unix::net::UnixStream};
+
+            let (socket, mut peer) = UnixStream::pair().unwrap();
+            socket.set_nonblocking(true).unwrap();
+            let mut file = acquire(socket.into_raw_fd()).unwrap();
+            let mut buffer = [0xcc; 8];
+            assert_eq!(checked_file_read(&mut file, &mut buffer[..0]).unwrap(), Ok(#outcome::EmptyRequest));
+            assert_eq!(checked_file_read(&mut file, &mut buffer).unwrap(), Err(#error::Other));
+            assert_eq!(buffer, [0xcc; 8]);
+            peer.write_all(b"short!").unwrap();
+            peer.shutdown(Shutdown::Write).unwrap();
+            assert_eq!(checked_file_read(&mut file, &mut buffer).unwrap(), Ok(#outcome::Bytes(6)));
+            assert_eq!(&buffer, b"short!\xcc\xcc");
+            assert_eq!(checked_file_read(&mut file, &mut buffer).unwrap(), Ok(#outcome::Eof));
+            assert_eq!(&buffer, b"short!\xcc\xcc");
+
+            let (socket, mut peer) = UnixStream::pair().unwrap();
+            socket.set_nonblocking(true).unwrap();
+            peer.write_all(b"x").unwrap();
+            let mut file = #record::__llmlang_resource_acquire(#access::WriteOnly, socket.into_raw_fd() as isize).unwrap();
+            assert_eq!(checked_file_read(&mut file, &mut buffer[..0]).unwrap(), Ok(#outcome::EmptyRequest));
+            assert_eq!(checked_file_read(&mut file, &mut buffer).unwrap(), Err(#error::InvalidAccess));
+            assert_eq!(&buffer, b"short!\xcc\xcc");
+        }
+    }
 }
 
 /// Assemble the diagnostic caller with the emitted exact record and private release helper.

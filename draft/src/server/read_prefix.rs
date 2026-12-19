@@ -12,6 +12,8 @@ use quote::ToTokens;
 use serde_json::{json, Value};
 use syn::{parse_quote, Block, Expr, Ident, Lit, Pat, Stmt};
 
+pub(crate) mod native_read;
+
 pub(super) enum Proof {
     Proved,
     WritesSuffix { value: u8 },
@@ -87,11 +89,16 @@ pub(super) fn with_linux_read_selection(server: &Server, owner: &Program, mut er
     match serde_json::from_value(report["request"].clone()).map_err(ServerError::from)
         .and_then(|request| replay_linux_read(server, owner, &request))
     {
-        Ok(evidence) => {
-            report["status"] = json!("REQUIRES_NATIVE_LOWERING");
+        Ok((evidence, native)) => {
+            report["status"] = json!("REQUIRES_EXECUTABLE_ADMISSION");
             report["evidence"] = evidence;
+            report["native"] = native;
         }
         Err(reason) => {
+            if let Some(fields) = report.as_object_mut() {
+                fields.remove("evidence");
+                fields.remove("native");
+            }
             report["status"] = json!("UNRESOLVED");
             report["failure"] = json!({"code": reason.code, "message": reason.message});
         }
@@ -100,7 +107,7 @@ pub(super) fn with_linux_read_selection(server: &Server, owner: &Program, mut er
 }
 
 /// Replay the read branches under the selected syscall's result and successful-prefix premise.
-fn replay_linux_read(server: &Server, owner: &Program, request: &LinuxReadRequest) -> Result<Value> {
+fn replay_linux_read(server: &Server, owner: &Program, request: &LinuxReadRequest) -> Result<(Value, Value)> {
     let package = owner.package();
     let target = native::LINUX_X86_64;
     let candidate = &request.candidate;
@@ -162,7 +169,8 @@ fn replay_linux_read(server: &Server, owner: &Program, request: &LinuxReadReques
     });
     evidence["query_hash"] = json!(hash(&("llmlang-file-read-prefix/v2", target, &owner.manifest.language_version,
         &owner.manifest.language_component_registry_digest, request, &evidence))?);
-    Ok(evidence)
+    let native = native_read::comparison(&read, &call, &reviewed.primitive, &reviewed.wrapper, &evidence)?;
+    Ok((evidence, native))
 }
 
 fn prove(
