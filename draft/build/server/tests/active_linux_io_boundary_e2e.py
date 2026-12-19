@@ -181,7 +181,7 @@ def stage_launcher_io(client, historical):
                 }], succeeds=False)
                 assert reason in error["message"], (name, label, error)
         else:
-            assert refusal["code"] == "ValidationFailed" and "unsupported structural Result body" in refusal["message"], refusal
+            assert refusal["code"] == "InvalidArguments" and "exact local Linux stdlib.io.write binding" in refusal["message"], refusal
         protos[name] = {"interface": staged_pin, "signature": signature_pin, "contract": contract}
 
     dispose = historical["functions"]["c5a8150dd3cedc57b118bd05ccf800ddfbe32a73f5aff0b76f18ae68eb35d7ac"]

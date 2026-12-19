@@ -15,6 +15,7 @@ pub mod utf8_transfer;
 pub mod syscall_adapter;
 pub mod file_acquisition;
 pub mod file_transfer;
+pub mod file_write_all;
 pub mod file_release;
 pub mod dependent_call;
 pub mod fixed_integer_comparison;
@@ -112,6 +113,8 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         file_acquisition::FileAcquisition::from_body(ast)?.canonical_body()?
     } else if file_transfer::Mode::from_body(ast).is_some() {
         file_transfer::FileTransfer::from_body(ast)?.canonical_body()?
+    } else if ast["body"]["kind"] == "file_write_all" {
+        file_write_all::FileWriteAll::from_body(ast)?.canonical_body()?
     } else if ast["body"]["kind"] == "generic_vector_extend" {
         vector_extend_body()
     } else if ast["body"]["kind"] == "generic_vector_push" {

@@ -1683,6 +1683,24 @@ fn put_unified_function(
             provided, (arch, os), Some(text));
     }
     if parsed.typed["result"]["result"].is_array() {
+        if owner == "stdlib" && source.contains("while")
+            && llmlang_spg::canonical_ast::file_write_all::prototype(&parsed.typed).is_some()
+        {
+            if (arch, os) != native::LINUX_X86_64 {
+                return Err(invalid("named File write_all requires Linux x86-64 scope"));
+            }
+            let writer = super::write_all::writer(package)?;
+            let (named, body) = llmlang_spg::named_function_text::NamedFunctionText::from_file_write_all(source, parsed, writer)
+                .map_err(crate::validation)?;
+            let signature = package.stage_function_signature(&parsed.typed).map_err(crate::validation)?;
+            let mut candidate = llmlang_spg::semantic_identity::SemanticFunction::new(
+                &signature, body, provided, arch, os,
+            ).map_err(crate::validation)?;
+            candidate.named_text = Some(named);
+            candidate.validate().map_err(crate::validation)?;
+            return Err(invalid("File write_all requires checked native lowering")
+                .with_verification(json!({"file_write_all": {"candidate": candidate}})));
+        }
         if owner == "stdlib" && source.contains("syscalls")
             && llmlang_spg::canonical_ast::file_transfer::Mode::from_signature(&parsed.typed)
                 == Some(llmlang_spg::canonical_ast::file_transfer::Mode::Write)

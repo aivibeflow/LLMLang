@@ -1045,7 +1045,7 @@ fn check_stdio_acquisition_cases(
     }
     let (read, read_prototypes, read_operations) = check_file_read_prefix(server, workspace, &staged["revision"], file, access, error, version, &historical)?;
     operations.extend(read_operations);
-    check_cold_stdio_acquisition(server, read_prototypes, operations, dependencies, version)?;
+    check_cold_stdio_acquisition(server, read_prototypes, operations, dependencies, version, &historical)?;
     Ok((fixture, read))
 }
 
@@ -1166,7 +1166,9 @@ fn check_file_read_prefix(server: &mut Server, workspace: &Value, revision: &Val
 }
 
 /// Publish ordinary stdio bindings and build them after restoring only exact archives.
-fn check_cold_stdio_acquisition(server: &mut Server, prototypes: Vec<Value>, operations: Vec<Value>, dependencies: [&Path; 2], version: &str) -> Result<()> {
+fn check_cold_stdio_acquisition(server: &mut Server, prototypes: Vec<Value>, operations: Vec<Value>, dependencies: [&Path; 2],
+    version: &str, historical: &llmlang_spg::Package,
+) -> Result<()> {
     let workspace = server.call("open_workspace", json!({"package_name": "stdlib"}))?;
     let prepared = server.call("apply_change_set", json!({"workspace_id": workspace["workspace_id"],
         "expected_revision": workspace["revision"], "idempotency_key": "ordinary-file-read-prototypes", "operations": prototypes}))?;
@@ -1237,6 +1239,63 @@ fn check_cold_stdio_acquisition(server: &mut Server, prototypes: Vec<Value>, ope
     }
     assert!(built["exports"].get("stdlib.File.dispose").is_none());
     run_cold_stdio_consumer(directory.path(), &built, stdin, stdout, read, write)?;
+    check_cold_write_all(&mut cold, historical, write)?;
+    Ok(())
+}
+
+/// Replay the historical loop against the restored exact File writer and reject changed inputs.
+fn check_cold_write_all(server: &mut Server, historical: &llmlang_spg::Package, writer: &str) -> Result<()> {
+    use llmlang_spg::canonical_ast::{file_transfer::FileTransfer, file_write_all::FileWriteAll};
+    let archived = &historical.tables["functions"]["c3b81edff18abd50f7afe0b2351a5b8a975c51ba86597dba0ecbe72120d52504"];
+    let signature = historical.function_signature(archived).map_err(validation)?;
+    let (file, error) = llmlang_spg::canonical_ast::file_write_all::prototype(&signature.typed).expect("archived write_all prototype");
+    let (_, active) = server.active_unified("stdlib")?.expect("restored stdlib");
+    let row = &active.tables["functions"][writer];
+    let transfer = FileTransfer::from_body(&row["canonical_body"]).map_err(validation)?;
+    let contract = row["provided_contract_hash"].clone();
+    let workspace = server.call("open_workspace", json!({"package_name": "stdlib"}))?;
+    let prepared = server.call("apply_change_set", json!({"workspace_id": workspace["workspace_id"],
+        "expected_revision": workspace["revision"], "idempotency_key": "file-write-all-error",
+        "operations": [{"op": "put_structure", "id": "transfer_error", "name": "stdlib.TransferError",
+            "parents": [], "copy_policy": "copyable", "fields": [
+                {"name": "cause", "type": {"constant_hash": transfer.error_constant_hash}},
+                {"name": "transferred", "type": "U64"}
+            ]}]}))?;
+    let active_error = prepared["identities"]["transfer_error"].as_str().expect("active TransferError");
+    let repin = |source: &str| source.replace(file, &transfer.record_impl_hash).replace(error, active_error)
+        .replace("1388b92c579697fab97647513904002f7b4e2e13f70940381f8bf22e67f228c7", &transfer.error_constant_hash)
+        .replace("Usize", "USize");
+    let prototype = repin(&llmlang_spg::function_signature_text(&signature.typed).map_err(validation)?);
+    let source = repin(archived["canonical_body"].as_str().expect("archived File write_all"));
+    let proposal = |key: &str, body: &str| json!({"workspace_id": workspace["workspace_id"],
+        "expected_revision": prepared["revision"], "idempotency_key": key, "operations": [
+            {"op": "put_function", "id": "write_all", "signature": prototype, "canonical_body": body,
+                "provided_contract": contract, "arch": "x86_64", "os": "linux"}
+        ]});
+    let refused = server.call("apply_change_set", proposal("file-write-all", &source)).unwrap_err();
+    assert!(refused.message.contains("requires checked native lowering"), "{refused}");
+    let diagnostic = &refused.verification.expect("write_all diagnostic")["file_write_all"];
+    assert_eq!(diagnostic["status"], "REQUIRES_NATIVE_LOWERING", "{diagnostic}");
+    assert_eq!(diagnostic["evidence"]["status"], "CHECKED_CONDITIONAL", "{diagnostic}");
+    assert_eq!(diagnostic["evidence"]["termination"], "unproved", "{diagnostic}");
+    let candidate: SemanticFunction = serde_json::from_value(diagnostic["candidate"].clone())?;
+    candidate.validate().map_err(validation)?;
+    assert_eq!(FileWriteAll::from_body(&candidate.canonical_body).map_err(validation)?.writer.impl_hash, writer);
+    assert_eq!(diagnostic["evidence"]["writer"]["required_contract_hash"], contract);
+
+    let changed = source.replace("transferred as USize", "0u64 as USize");
+    assert_ne!(changed, source);
+    let refused = server.call("apply_change_set", proposal("file-write-all-changed-suffix", &changed)).unwrap_err();
+    assert!(refused.message.contains("changed its shared suffix"), "{refused}");
+
+    let mut stale = server.workspace(workspace["workspace_id"].as_str().expect("workspace id"))?.program.clone();
+    stale.tables.get_mut("verification_obligations").expect("obligation table").retain(|_, row| row["caller_impl_hash"] != writer);
+    let refused = crate::write_all::with_selection(server, &stale, crate::invalid("check stale writer")
+        .with_verification(json!({"file_write_all": diagnostic})));
+    let stale = &refused.verification.expect("stale write_all diagnostic")["file_write_all"];
+    assert_eq!(stale["status"], "UNRESOLVED", "{stale}");
+    assert!(stale.get("evidence").is_none());
+    assert!(stale["failure"]["message"].as_str().unwrap().contains("exact stored obligation"), "{stale}");
     Ok(())
 }
 

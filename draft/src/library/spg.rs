@@ -644,6 +644,9 @@ fn check_semantic_record(
                 canonical_ast::syscall_adapter::check_admission(&function.canonical_body)?;
                 canonical_ast::file_release::check_admission(manifest, &function)?;
                 canonical_ast::file_acquisition::check_admission(manifest, &function)?;
+                if function.canonical_body["body"]["kind"] == "file_write_all" {
+                    return Err(invalid("functions: File write_all requires executable admission"));
+                }
                 if canonical_ast::file_transfer::Mode::from_body(&function.canonical_body).is_some()
                     && (manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
                         || (function.arch.as_str(), function.os.as_str()) != ("x86_64", "linux") || function.named_text.is_none())

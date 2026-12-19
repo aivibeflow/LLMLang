@@ -176,6 +176,7 @@ mod syscall_contracts;
 #[cfg(test)]
 mod syscall_projection;
 mod read_prefix;
+mod write_all;
 mod record_result;
 mod structural_result;
 mod decimal_write;
@@ -816,7 +817,8 @@ impl Server {
         }).map_err(|error| {
             let error = dependent_buffer_source::with_provider_selection(self, current, error);
             let error = native_resource::stdio_shape::with_acquisition_selection(self, current, error);
-            native_resource::stdio_shape::with_close_selection(self, current, error)
+            let error = native_resource::stdio_shape::with_close_selection(self, current, error);
+            write_all::with_selection(self, current, error)
         })?;
         workspace.program.manifest = package.manifest;
         workspace.program.tables = package.tables;
