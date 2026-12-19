@@ -58,6 +58,8 @@ mod float_channels_tests;
 #[cfg(test)]
 mod native_projection;
 #[cfg(test)]
+mod simd_byte_shuffle_comparison;
+#[cfg(test)]
 mod simd_projection;
 #[cfg(test)]
 mod stdlib_projection;

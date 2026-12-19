@@ -1839,10 +1839,14 @@ The historical check matches complete emitted functions for five
 direct SIMD additions, three scalar splats, three shared loads,
 three exclusive whole-block stores and two shuffles. The stores retain
 their exact lane shapes, destination and value operands, and Unit
-completion. The stdlib checks include sequence operations, the
-generic tail matches in `ok` and `and_then` and both passes of `join`
-with their exact call obligations. The callable reader projects the
-stored source separately.
+completion. The byte shuffle dispatcher comparison keeps its SSSE3
+probe, exact block load and store requirements, instruction operands
+and scalar fallback. Its fallback visits sixteen lanes in order,
+zeroing a result if the selector's high bit is set and otherwise
+reading the input lane given by its low four bits. The stdlib checks
+include sequence operations, the generic tail matches in `ok` and
+`and_then` and both passes of `join` with their exact call obligations.
+The callable reader projects the stored source separately.
 The comparison retains signed lane types, saturation, borrow roles,
 loop measures and exact record references. Inside `vector_from_array`,
 an immutable integer binding may expand to identical lanes after the

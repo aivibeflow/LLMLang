@@ -14,7 +14,7 @@ use quote::{format_ident, quote, ToTokens};
 use std::{collections::BTreeMap, path::Path};
 
 #[derive(Clone, Copy)]
-enum Operation {
+pub(super) enum Operation {
     Add(&'static str),
     Splat,
     Load,
@@ -69,7 +69,7 @@ fn shuffle_lane(array: u32, control: u32, shift: u32) -> Expression {
     }
 }
 
-fn historical(
+pub(super) fn historical(
     function: &syn::ItemFn,
     op: Operation,
     lane: ScalarType,
@@ -269,7 +269,7 @@ fn lower(package: &Package) -> Result<(BTreeMap<String, String>, native::Output)
     )
 }
 
-fn vector_runtime(items: &[syn::Item]) -> Result<()> {
+pub(super) fn vector_runtime(items: &[syn::Item]) -> Result<()> {
     require_item(items, quote!(type I32 = i32;))?;
     require_item(items, quote!(type Usize = usize;))?;
     require_item(items, quote!(pub use llmlang_simd::{ReadBlock, Vector, WriteBlock};))?;
@@ -322,6 +322,10 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
             return Err(validation("duplicate SIMD implementation"));
         }
     }
+    let (id, projection) = super::simd_byte_shuffle_comparison::compare(package)?;
+    if pairs.insert(id, projection).is_some() {
+        return Err(validation("duplicate SIMD shuffle implementation"));
+    }
     Ok(pairs)
 }
 
@@ -331,7 +335,7 @@ fn emitted_simd_leaves_preserve_shapes_instructions_and_operand_slots() -> Resul
         .0
         .package();
     let pairs = compare(&package)?;
-    assert_eq!(pairs.len(), OPERATIONS.len());
+    assert_eq!(pairs.len(), OPERATIONS.len() + 1);
     for (id, (old, new)) in &pairs {
         assert_eq!(old, new, "{id}");
     }

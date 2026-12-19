@@ -269,8 +269,19 @@ preserve the shared fixed-size array borrow. The three standalone stores
 preserve the exclusive destination and vector parameter order. Their
 historical witness checks the complete emitted function, including the
 mutable borrow, whole-array write and Unit result. The canonical path
-uses the same typed store projection as unified authoring. Dispatch
-bodies still require their own comparisons.
+uses the same typed store projection as unified authoring.
+
+The [archived SIMD byte shuffle](../src/server/simd_byte_shuffle_comparison.rs)
+checks the full dispatch and original U8 block provider bindings.
+The historical emission and canonical comparison retain the SSSE3
+guard, the two register operands and the scalar fallback. Its
+counted loop reads a selector before overwriting that lane. The
+selector's high bit selects zero and the low four bits select the
+input lane otherwise. The native witness checks all selector
+values at every lane position at O0 and O3 against a fixed
+independent input pattern, including a test-only copy of the
+dispatcher that enters the fallback. Other dispatch bodies require
+their own comparisons.
 
 For [five stdlib operations](../src/server/stdlib_projection.rs),
 match the complete lowered functions to independent typed trees.
