@@ -20,6 +20,10 @@ const GUARD_REWRITE: &str = "b87a1e99ce4336b67880c8366f529f220cc03775eec60615f07
 // Reproduce with tests/bootstrap_projector_reference.py.
 const GUARD_DISPATCH_HASH: &str = "3655a41e0e37204b4c532be668ec23b7575023c548fe4fecf8ad82a703143885";
 const COMMAND_DISPATCH: &str = "217293a4911d3d5bcfe8c4a41fb16c094b2bee96d389962f8b321f7a29d733ac";
+const COMBINED: &str = "6f7374deaa5abc549f743537e8cb9065d57a7415e146b1b8e21cf3709d45adf3";
+const FULL: &str = "8c5b6bfe701a47abbd951de209b61b23dcd9de829aed91eaf9b18c5a3cef137b";
+const MULTI: &str = "820eee7cca8e10be85028b7f106b090f6c900b14d29be2d12de7c8e7875b72e1";
+const LEAF: &str = "bf5eb11befeeb583b339ca9c595fd57ad7851eee13d046fe5b1aa778f38e2238";
 
 fn vector_argument(arg: &Expr) -> Result<&Expr> {
     let Expr::Reference(reference) = arg else {
@@ -286,6 +290,98 @@ fn compare_guard_components(
     ]))
 }
 
+/// Compare the two archived command dispatchers and both rewrite providers.
+fn compare_command_components(
+    package: &Package,
+    bootstrap: &Bootstrap,
+    file: &syn::File,
+) -> Result<BTreeMap<String, (String, String)>> {
+    use super::bootstrap_lengths::LENGTH_FIELD;
+    use llmlang_spg::canonical_ast::{
+        command_dispatch::SIGNATURE as COMBINED_SIGNATURE,
+        command_rewrite::{LEAF_SIGNATURE, MULTI_SIGNATURE},
+        guard_projector::DISPATCH_SIGNATURE,
+    };
+    let [combined, full, multi, leaf] = [COMBINED, FULL, MULTI, LEAF].map(native::source_symbol);
+    let cases: [(_, _, _, syn::Signature, &[_]); 4] = [
+        (COMBINED, COMMAND_DISPATCH, COMBINED_SIGNATURE,
+            parse_quote!(fn #combined(input: &[u8], implementation: &[u8], contract: &[u8],
+                signature: &[u8], links: &[u8], full: bool) -> Vec<u8>),
+            &[(FULL, 5), (LENGTH_FIELD, 2), (MULTI, 6)]),
+        (FULL, COMBINED, DISPATCH_SIGNATURE,
+            parse_quote!(fn #full(input: &[u8], implementation: &[u8], contract: &[u8],
+                signature: &[u8], links: &[u8]) -> Vec<u8>),
+            &[(LENGTH_FIELD, 2), (LEAF, 1)]),
+        (MULTI, COMBINED, MULTI_SIGNATURE,
+            parse_quote!(fn #multi(input: &[u8], source_signature: &[u8], implementation: &[u8],
+                signature: &[u8], links: &[u8], full: bool) -> Vec<u8>),
+            &[]),
+        (LEAF, FULL, LEAF_SIGNATURE,
+            parse_quote!(fn #leaf(input: &[u8]) -> Vec<u8>), &[]),
+    ];
+    let imports = super::bootstrap_calls::byte_vectors(package)?;
+    cases.into_iter().map(|(id, caller, prototype, expected, edges)| {
+        let rewrite = edges.is_empty();
+        bootstrap_path::check_private(package, bootstrap, OWNER, id, prototype, 1,
+            edges.len() + 1 + usize::from(rewrite))?;
+        let append = if rewrite {
+            let (clone, append) = bootstrap_path::byte_vectors(bootstrap, id)?.into_requirements();
+            if clone != imports["stdlib.to_vec"] || append != imports["stdlib.extend_from_slice"] {
+                return Err(validation("changed archived command rewriter vector requirements"));
+            }
+            Some(append)
+        } else {
+            let clone = bootstrap_path::requirement(bootstrap, id, TO_VEC, "stdlib.to_vec",
+                "<T>(value: CloneSequence<T>) -> Vector<T>")?;
+            if clone != imports["stdlib.to_vec"] {
+                return Err(validation("changed archived command dispatcher clone requirement"));
+            }
+            None
+        };
+        if !bootstrap_path::direct(bootstrap, caller, id)
+            || edges.iter().any(|(callee, _)| !bootstrap_path::direct(bootstrap, id, callee))
+        {
+            return Err(validation("missing archived command-projector call edge"));
+        }
+        let item = emitted(file, expected.ident.clone())?;
+        if item.sig.to_token_stream().to_string() != expected.to_token_stream().to_string() {
+            return Err(validation(format!("changed emitted command signature: {id}")));
+        }
+        let row = &package.tables["functions"][id];
+        let signature = package.function_signature(row).map_err(validation)?;
+        let hash = |source: &str| -> Result<String> {
+            let tokens = translate(source).0;
+            let clone = imports["stdlib.to_vec"].clone();
+            let body = if let Some(append) = &append {
+                let (text, body) = NamedFunctionText::from_bootstrap_emitter(tokens, &signature, clone, append.clone())
+                    .map_err(validation)?;
+                if !text.is_command_rewrite() {
+                    return Err(validation("missing archived command rewriter"));
+                }
+                body
+            } else {
+                let (text, body) = NamedFunctionText::from_bootstrap_dispatch(tokens, &signature, clone)
+                    .map_err(validation)?;
+                let calls = text.command_dispatch_calls().map_err(validation)?
+                    .ok_or_else(|| validation("missing archived command dispatch keys"))?;
+                if calls.len() != edges.len()
+                    || calls.iter().zip(edges).any(|(call, (callee, _))| {
+                        call.impl_hash != *callee || call.required_contract_hash != CONTRACT
+                    })
+                {
+                    return Err(validation("changed archived command dispatch keys"));
+                }
+                body
+            };
+            body.body.body_hash().map_err(validation)
+        };
+        let historical = historical_body(item, edges)?.into_token_stream().to_string();
+        let source = row["canonical_body"].as_str()
+            .ok_or_else(|| validation("missing archived command source"))?;
+        Ok((id.into(), (hash(&historical)?, hash(source)?)))
+    }).collect()
+}
+
 pub(super) fn compare(
     package: &Package,
     bootstrap: &Bootstrap,
@@ -367,6 +463,7 @@ pub(super) fn compare(
         .collect::<Result<_>>()?;
     pairs.insert(PROJECTOR.into(), compare_projector(package, bootstrap, file)?);
     pairs.extend(compare_guard_components(package, bootstrap, file)?);
+    pairs.extend(compare_command_components(package, bootstrap, file)?);
     Ok(pairs)
 }
 
@@ -433,6 +530,43 @@ fn archived_guard_components_preserve_frame_scan_and_rewrite_windows() -> Result
             }
         }
         assert!(compare_guard_components(&package, &bootstrap, &mutated).is_err(), "{before}");
+    }
+    Ok(())
+}
+
+/// Detect changes to command routing, provider pins and rewrite bounds.
+#[test]
+fn archived_command_components_keep_routing_and_rewrite_bounds() -> Result<()> {
+    use super::{framing_projection, native_projection::PACKAGES, Server};
+
+    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(OWNER))?.0.package();
+    let bootstrap = framing_projection::lower_entry(OWNER, &package)?;
+    let file = syn::parse_file(&bootstrap.output.source).map_err(validation)?;
+    let pairs = compare_command_components(&package, &bootstrap, &file)?;
+    assert_eq!(pairs.len(), 4);
+    for (id, (historical, candidate)) in &pairs {
+        assert_eq!(historical, candidate, "{id}");
+    }
+    for (id, before, after) in [
+        (COMBINED, "full &&", "! full &&"),
+        (FULL, LEAF, MULTI),
+        (MULTI, "while cursor < limit", "while cursor <= limit"),
+        (LEAF, "while slot < count", "while slot <= count"),
+    ] {
+        let mut changed = file.clone();
+        let symbol = native::source_symbol(id);
+        let item = changed.items.iter_mut().find_map(|item| match item {
+            syn::Item::Fn(function) if function.sig.ident == symbol => Some(function),
+            _ => None,
+        }).expect("emitted command function");
+        let original = item.block.to_token_stream().to_string();
+        let mutated = original.replacen(before, after, 1);
+        assert_ne!(original, mutated, "{id}: {before}");
+        item.block = Box::new(syn::parse_str(&mutated).map_err(validation)?);
+        if let Ok(mutated_pairs) = compare_command_components(&package, &bootstrap, &changed) {
+            let (historical, candidate) = &mutated_pairs[id];
+            assert_ne!(historical, candidate, "{id}: {before}");
+        }
     }
     Ok(())
 }

@@ -1845,6 +1845,13 @@ dispatcher and its source rewriter. It retains both direct call
 pins, the dispatcher field checks and the ordered byte windows of
 the rewriter. Historical emitted functions and stored source bodies
 are checked with the original clone and append requirements.
+The archived command-projector comparison covers the combined and
+full dispatchers and both rewrite providers. It retains the full-mode
+flag, the ordered routes and frame checks, and the original field
+reader and rewrite provider pins. Both rewrite bodies retain their
+exact tables, scan windows, quote handling and vector requirements.
+The native byte oracle compares archival and conformance outputs
+for both dispatcher routes and checks frame and metadata refusals.
 The archived raw LZ4 block decoder comparison preserves its shared
 compressed input and exclusive output, the checked length extensions
 and the two-byte little-endian match distance. A match reads bytes

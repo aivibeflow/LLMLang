@@ -340,6 +340,16 @@ has an independently encoded BodyHash under the archived provider
 pins. Native archive and conformance artifacts are compared against
 the independent byte oracle in the guard-projector integration test.
 
+The [archived command-projector comparison](../src/server/bootstrap_projector_equivalence.rs)
+covers the combined and full dispatchers and their multi and leaf
+rewriters. The comparison rechecks the incoming and outgoing obligations
+on each function and recovers the original pins from emitted calls.
+The canonical bodies keep the original ordered routes, frame and
+platform checks, rewrite tables, cursor limits and quote handling.
+The [native byte oracle](../build/server/tests/unified_first_block_e2e.py)
+checks both dispatch routes against independent expected outputs and
+refusals using the archive and the conformance artifacts.
+
 The [archived raw LZ4 block decoder](../src/server/framing_lz4_comparison.rs)
 compares its one caller, shared input and exclusive output, and the
 complete emitted decoder. The canonical path retains the sequence
