@@ -181,6 +181,65 @@ fn check_prototypes(
         ),
         "{rejected}"
     );
+    let report = &rejected.verification.expect("frame provider diagnostic")["compiler_frame_io"];
+    let evidence = &report["provider_evidence"];
+    assert_eq!(evidence["status"], "CHECKED_CONDITIONAL", "{report}");
+    assert_eq!(evidence["stdlib"]["version_hash"], report["stdlib_version"]);
+    let calls = evidence["calls"].as_array().expect("exact I/O calls");
+    assert_eq!(calls.len(), IO.len());
+    for (call, name) in calls.iter().zip(IO) {
+        let interface = &call["binding"]["interface"];
+        let (pin, _) = provider.tables["interfaces"]
+            .iter()
+            .find(|(_, row)| row["name"] == name)
+            .expect("restored frame prototype");
+        assert_eq!(interface["interface_hash"], *pin);
+        assert_eq!(interface["version_hash"], report["stdlib_version"]);
+        assert!(provider.tables["functions"].contains_key(
+            call["callee_impl_hash"]
+                .as_str()
+                .expect("resolved implementation")
+        ));
+    }
+    for key in [
+        "query_hash",
+        "stdin_ownership_query_hash",
+        "stdout_ownership_query_hash",
+        "read_query_hash",
+        "read_native_query_hash",
+        "write_all_query_hash",
+        "write_all_native_query_hash",
+    ] {
+        assert!(
+            evidence[key].as_str().is_some_and(|pin| pin.len() == 64),
+            "{evidence}"
+        );
+    }
+    let owner = &server
+        .workspace(workspace["workspace_id"].as_str().expect("frame workspace"))?
+        .program;
+    for (field, substituted) in [
+        ("stdlib_version", json!("ff".repeat(32))),
+        ("requirements", {
+            let mut changed = report["requirements"].clone();
+            changed[1]["required_interface_hash"] = json!("ff".repeat(32));
+            changed
+        }),
+    ] {
+        let mut changed = report.clone();
+        changed[field] = substituted;
+        let rejected = crate::startup_frame::with_io_selection(
+            server,
+            owner,
+            validation("frame remains unadmitted")
+                .with_verification(json!({"compiler_frame_io": changed})),
+        );
+        assert_eq!(
+            rejected.verification.expect("rejected provider diagnostic")["compiler_frame_io"]
+                ["provider_evidence"]["status"],
+            "REJECTED"
+        );
+    }
     let current = server.call(
         "inspect_workspace",
         json!({"workspace_id": workspace["workspace_id"]}),

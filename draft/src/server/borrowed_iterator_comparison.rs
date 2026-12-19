@@ -1,4 +1,4 @@
-//! U018 comparison for archived iterator leaves and mutable-predicate searches.
+//! U018 comparison for archived sequence and iterator operations.
 
 use super::{
     framing_projection::emitted,
@@ -24,7 +24,7 @@ struct Leaf {
     operation: Operation,
 }
 
-const LEAVES: [Leaf; 5] = [
+const LEAVES: [Leaf; 7] = [
     Leaf {
         name: "stdlib.iter",
         implementation: "99536059900a45d704e2563ac2643f6d47157f740ef90f6a39d170547d652846",
@@ -61,6 +61,20 @@ const LEAVES: [Leaf; 5] = [
         contract: "8c957cf72501319d03fc2f7e709890a97477ef8021e1675dfead896e8cb7dd3a",
         operation: Operation::IteratorPosition,
     },
+    Leaf {
+        name: "stdlib.filter",
+        implementation: "1df613ef8e4b093ef64f82da3186cf021b27f7bc5a93f6f278edb41b45b604de",
+        signature: "<T>(value: Iterator<T>, predicate: CallableMut<Shared<T>,Bool>) -> Iterator<T>",
+        contract: "2629c3a9065764439057ade995a0d805ed38edf50e3a9c6c058134b5b360b819",
+        operation: Operation::Filter,
+    },
+    Leaf {
+        name: "stdlib.split",
+        implementation: "ca5e3364efc5310a787e901672e3c530960f787d75d6c38e84c7b281feba8265",
+        signature: "<T>(value: Sequence<T>, predicate: CallableMut<Shared<T>,Bool>) -> Iterator<Sequence<T>>",
+        contract: "c9334c0aba3f160263ea4087d1c1c0b6d4a4de6c39a38b3bc6363223d248d76f",
+        operation: Operation::Split,
+    },
 ];
 
 /// Resolve the exact archived bindings and exclude unexpected calls or overrides.
@@ -77,13 +91,16 @@ fn lower(package: &Package) -> Result<native::Output> {
                 .find(|leaf| leaf.name == name)
                 .ok_or_else(|| validation("unknown borrowed iterator leaf"))?;
             let intrinsics: &[&str] = match leaf.operation {
-                Operation::SharedCursor => &["slice::len", native::ITERATOR_FROM_FN],
+                Operation::SharedCursor | Operation::Split => {
+                    &["slice::len", native::ITERATOR_FROM_FN]
+                }
                 Operation::ExclusiveCursor => &[
                     native::ITERATOR_FROM_FN,
                     native::OPTION_TAKE,
                     native::SLICE_SPLIT_FIRST_MUT,
                 ],
                 Operation::SlicePosition => &["slice::len"],
+                Operation::Filter => &[native::ITERATOR_FROM_FN],
                 Operation::Advance | Operation::IteratorPosition => &[],
             };
             if llmlang_spg::function_signature_text(signature).map_err(validation)?
@@ -219,11 +236,74 @@ fn historical(file: &File, leaf: &Leaf) -> Result<Value> {
                 "on_true": "return_index", "on_false": "increment_index", "index_increment": 1
             }),
         ),
+        Operation::Filter => (
+            parse_quote! {
+                pub fn #name<T>(value: impl core::iter::Iterator<Item = T>, mut predicate: impl FnMut(&T) -> bool) -> impl core::iter::Iterator<Item = T> {
+                    let mut value = value;
+                    let mut predicate = predicate;
+                    core::iter::from_fn(move || {
+                        for item in &mut value {
+                            if predicate(&item) { return Some(item); }
+                        }
+                        None
+                    })
+                }
+            },
+            "Iterator<T>",
+            Some("CallableMut<Shared<T>, Bool>"),
+            "filter",
+            "Iterator<T>",
+            json!({
+                "captures": ["owned_iterator", "mutable_predicate"], "evaluation": "on_poll",
+                "input": "borrow_pulled_item_to_predicate", "predicate_calls_per_item": 1,
+                "on_true": "move_item_to_result", "on_false": "drop_item_and_continue",
+                "on_absent_item": "return_none_without_marking_exhaustion"
+            }),
+        ),
+        Operation::Split => (
+            parse_quote! {
+                pub fn #name<'slice, T>(value: &'slice [T], mut predicate: impl FnMut(&T) -> bool + 'slice) -> impl core::iter::Iterator<Item = &'slice [T]> + 'slice {
+                    let length = <[_]>::len(&(value)[..]);
+                    let mut start: Usize = 0;
+                    let mut done = false;
+                    core::iter::from_fn(move || {
+                        if done { return None; }
+                        let mut end: Usize = start;
+                        while end < length {
+                            if predicate(&value[end]) {
+                                let segment = &value[start..end];
+                                start = end + 1;
+                                return Some(segment);
+                            }
+                            end = end + 1;
+                        }
+                        done = true;
+                        Some(&value[start..length])
+                    })
+                }
+            },
+            "Sequence<T>",
+            Some("CallableMut<Shared<T>, Bool>"),
+            "split",
+            "Iterator<Sequence<T>>",
+            json!({
+                "captures": ["shared_input", "mutable_predicate", "length", "start", "done"],
+                "evaluation": "on_poll", "initial_start": 0, "initial_done": false,
+                "scan": "from_start_to_length", "input": "shared_element_at_end",
+                "predicate_calls_per_element": 1, "on_true": "yield_start_to_end_and_skip_separator",
+                "on_false": "increment_end", "index_increment": 1,
+                "on_scan_end": "mark_done_and_yield_final_segment",
+                "on_done": "return_none_without_predicate"
+            }),
+        ),
     };
     let expected: ItemFn = expected;
     if matches!(
         leaf.operation,
-        Operation::SharedCursor | Operation::SlicePosition | Operation::IteratorPosition
+        Operation::SharedCursor
+            | Operation::SlicePosition
+            | Operation::IteratorPosition
+            | Operation::Split
     ) {
         require_item(
             &file.items,
@@ -316,6 +396,16 @@ fn archived_iterators_preserve_borrows_and_exact_pull_progress() -> Result<()> {
                 ("predicate(item)", "!predicate(item)"),
                 ("index + 1", "index + 2"),
             ],
+            Operation::Filter => &[
+                ("predicate(&item)", "!predicate(&item)"),
+                ("return Some(item)", "return None"),
+                ("&mut value", "&mut other"),
+            ],
+            Operation::Split => &[
+                ("start = end + 1", "start = end"),
+                ("done = true", "done = false"),
+                ("value[start..length]", "value[0..length]"),
+            ],
         };
         for (before, after) in changes {
             let changed = source.replace(before, after);
@@ -349,7 +439,7 @@ fn archived_iterators_preserve_borrows_and_exact_pull_progress() -> Result<()> {
             "{refusal}"
         );
     }
-    let [shared, exclusive, advance, position, position_iter] =
+    let [shared, exclusive, advance, position, position_iter, filter, split] =
         LEAVES.map(|leaf| native::source_symbol(leaf.implementation));
     let driver = quote! {
         fn main() {
@@ -423,6 +513,41 @@ fn archived_iterators_preserve_borrows_and_exact_pull_progress() -> Result<()> {
                     assert_eq!(observed, expected);
                     assert_eq!(visits, values[..inspected]);
                     assert_eq!(iterator.next().map(|item| *item), values.get(inspected).copied());
+
+                    let seen = std::cell::Cell::new(0);
+                    let is_separator = |item: &usize| predicate_word & (1 << item) != 0;
+                    let mut filtered = archived::#filter(values.iter().copied(), |item| {
+                        assert_eq!(*item, seen.get());
+                        seen.set(seen.get() + 1);
+                        is_separator(item)
+                    });
+                    assert_eq!(seen.get(), 0);
+                    for expected in values.iter().filter(|item| is_separator(item)) {
+                        assert_eq!(filtered.next(), Some(*expected));
+                        assert_eq!(seen.get(), *expected + 1);
+                    }
+                    assert_eq!(filtered.next(), None);
+                    assert_eq!(seen.get(), length);
+
+                    seen.set(0);
+                    let mut segments = archived::#split(&values, |item| {
+                        assert!(std::ptr::eq(item, &values[seen.get()]));
+                        seen.set(seen.get() + 1);
+                        is_separator(item)
+                    });
+                    assert_eq!(seen.get(), 0);
+                    let ends = values.iter().copied().filter(|index| is_separator(index));
+                    let mut start = 0;
+                    for end in ends.chain(std::iter::once(length)) {
+                        let observed = segments.next().unwrap();
+                        assert_eq!(observed, &values[start..end]);
+                        assert_eq!(observed.as_ptr(), values[start..end].as_ptr());
+                        assert_eq!(seen.get(), (end + 1).min(length));
+                        start = end + 1;
+                    }
+                    assert_eq!(segments.next(), None);
+                    assert_eq!(segments.next(), None);
+                    assert_eq!(seen.get(), length);
                 }
             }
 
@@ -435,6 +560,19 @@ fn archived_iterators_preserve_borrows_and_exact_pull_progress() -> Result<()> {
             }), None);
             assert_eq!(visits, [7]);
             assert_eq!(*iterator.next().unwrap(), 9);
+
+            let original = Box::new(11);
+            let address = std::ptr::from_ref(&*original);
+            let mut input = [Some(Box::new(5)), None, Some(original)].into_iter();
+            let visited = std::cell::Cell::new(0);
+            let mut filtered = archived::#filter(std::iter::from_fn(|| input.next().flatten()), |item| {
+                visited.set(visited.get() + 1);
+                **item > 8
+            });
+            assert!(filtered.next().is_none());
+            assert_eq!(visited.get(), 1);
+            assert!(std::ptr::eq(&*filtered.next().unwrap(), address));
+            assert_eq!(visited.get(), 2);
         }
     };
     let root = super::tests::private_state_directory();

@@ -1,4 +1,4 @@
-//! Closed comparison forms for archived slice cursors, borrowed pulls and position searches.
+//! Closed comparison forms for archived sequence and iterator operations.
 
 use super::AST_ENCODING_VERSION;
 use crate::{invalid, Result};
@@ -14,6 +14,8 @@ pub enum Operation {
     Advance,
     SlicePosition,
     IteratorPosition,
+    Filter,
+    Split,
 }
 
 impl Operation {
@@ -71,6 +73,39 @@ impl Operation {
                     index = index + 1;
                 }
                 None
+            }),
+            Self::Filter => parse_quote!({
+                let mut value = value;
+                let mut predicate = predicate;
+                iterator::from_fn(move || {
+                    for item in &mut value {
+                        if predicate(&item) {
+                            return Some(item);
+                        }
+                    }
+                    None
+                })
+            }),
+            Self::Split => parse_quote!({
+                let length = slice::len(value);
+                let mut start: Usize = 0;
+                let mut done = false;
+                iterator::from_fn(move || {
+                    if done {
+                        return None;
+                    }
+                    let mut end: Usize = start;
+                    while end < length {
+                        if predicate(&value[end]) {
+                            let segment = &value[start..end];
+                            start = end + 1;
+                            return Some(segment);
+                        }
+                        end = end + 1;
+                    }
+                    done = true;
+                    Some(&value[start..length])
+                })
             }),
         };
         let actual: Block =
@@ -145,6 +180,33 @@ impl Operation {
                     "on_true": "return_index", "on_false": "increment_index", "index_increment": 1
                 }),
             ),
+            Self::Filter => (
+                "Iterator<T>",
+                Some("CallableMut<Shared<T>, Bool>"),
+                "filter",
+                "Iterator<T>",
+                json!({
+                    "captures": ["owned_iterator", "mutable_predicate"], "evaluation": "on_poll",
+                    "input": "borrow_pulled_item_to_predicate", "predicate_calls_per_item": 1,
+                    "on_true": "move_item_to_result", "on_false": "drop_item_and_continue",
+                    "on_absent_item": "return_none_without_marking_exhaustion"
+                }),
+            ),
+            Self::Split => (
+                "Sequence<T>",
+                Some("CallableMut<Shared<T>, Bool>"),
+                "split",
+                "Iterator<Sequence<T>>",
+                json!({
+                    "captures": ["shared_input", "mutable_predicate", "length", "start", "done"],
+                    "evaluation": "on_poll", "initial_start": 0, "initial_done": false,
+                    "scan": "from_start_to_length", "input": "shared_element_at_end",
+                    "predicate_calls_per_element": 1, "on_true": "yield_start_to_end_and_skip_separator",
+                    "on_false": "increment_end", "index_increment": 1,
+                    "on_scan_end": "mark_done_and_yield_final_segment",
+                    "on_done": "return_none_without_predicate"
+                }),
+            ),
         };
         let mut body = json!({
             "encoding_version": AST_ENCODING_VERSION,
@@ -172,6 +234,8 @@ pub(super) fn canonical_body(ast: &Value) -> Result<Value> {
         Some("advance") => Operation::Advance,
         Some("slice_position") => Operation::SlicePosition,
         Some("iterator_position") => Operation::IteratorPosition,
+        Some("filter") => Operation::Filter,
+        Some("split") => Operation::Split,
         _ => return Err(invalid("unknown borrowed iterator comparison")),
     };
     let canonical = operation.body();

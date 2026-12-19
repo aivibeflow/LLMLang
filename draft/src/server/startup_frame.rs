@@ -1,9 +1,18 @@
 //! Authoring checks for the compiler's framed input and output path.
-use super::{changes, invalid, launch_arguments, native, validation, Package, Result};
-use llmlang_spg::canonical_ast::PackageCall;
+use super::{
+    changes, hash, invalid, launch_arguments, native, native_resource::stdio_shape,
+    obligations::ResolvedCall, publication, read_prefix, unified_resolution::RequiredPins,
+    validation, write_all, Package, Program, Result, Server, ServerError,
+};
+use llmlang_spg::canonical_ast::{
+    file_acquisition::FileAcquisition,
+    file_transfer::{FileTransfer, Mode},
+    PackageCall,
+};
 use llmlang_spg::structure::{receiver_type, ReceiverMode};
+use llmlang_spg::unified_imports::{self, ImportType};
 use quote::ToTokens;
-use serde_json::Value;
+use serde_json::{json, Value};
 use syn::{parse_quote, Block, Expr, Ident, Pat, Stmt};
 
 fn path_is(expression: &Expr, name: &str) -> bool {
@@ -303,7 +312,170 @@ pub(super) fn check_requirements(
     let stdout = changes::pinned_package_requirement(package, "stdlib", "stdlib.io.stdout")?;
     let write = changes::pinned_package_requirement(package, "stdlib", "stdlib.io.write_all")?;
     check_io_signatures(package, &acquire, &read, &stdout, &write, &pins)?;
-    Err(validation("compiler frame requires verified resource transfer, cleanup and validator/renderer providers"))
+    let imports =
+        unified_imports::from_rows(&package.tables["imports"], false).map_err(validation)?;
+    let import = unified_imports::resolve_import(&imports, "stdlib", ImportType::NativePackage)
+        .map_err(validation)?;
+    Err(validation("compiler frame requires verified resource transfer, cleanup and validator/renderer providers")
+        .with_verification(json!({"compiler_frame_io": {
+            "requirements": [acquire, read, stdout, write],
+            "stdlib_version": import.version,
+        }})))
+}
+
+/// Report provider evidence on a rejected frame proposal without creating an implementation.
+pub(super) fn with_io_selection(
+    server: &Server,
+    owner: &Program,
+    mut error: ServerError,
+) -> ServerError {
+    let Some(report) = error
+        .verification
+        .as_deref_mut()
+        .and_then(|verification| verification.get_mut("compiler_frame_io"))
+    else {
+        return error;
+    };
+    let evidence = serde_json::from_value(report["requirements"].clone())
+        .map_err(validation)
+        .and_then(|requirements| {
+            replay_io(server, owner, &report["stdlib_version"], &requirements)
+        });
+    report["provider_evidence"] = match evidence {
+        Ok(evidence) => evidence,
+        Err(error) => json!({"status": "REJECTED", "message": error.message}),
+    };
+    error
+}
+
+/// Replay the four exact Linux providers and require that they share one owned File type.
+fn replay_io(
+    server: &Server,
+    owner: &Program,
+    proposed_version: &Value,
+    requirements: &[PackageCall; 4],
+) -> Result<Value> {
+    let imports =
+        unified_imports::from_rows(&owner.tables["imports"], false).map_err(validation)?;
+    let import = unified_imports::resolve_import(&imports, "stdlib", ImportType::NativePackage)
+        .map_err(validation)?;
+    if import
+        .version
+        .as_deref()
+        .is_none_or(|version| proposed_version != version)
+    {
+        return Err(validation(
+            "compiler frame requires its own exact staged stdlib version",
+        ));
+    }
+    let mut pins = RequiredPins::default();
+    pins.path.push(owner.name.clone());
+    let (_, provider) = pins
+        .select(server, owner, import)?
+        .ok_or_else(|| pins.missing.expect("unresolved frame stdlib pin"))?;
+    let target = native::LINUX_X86_64;
+    let inputs = provider.publication_inputs()?;
+    let mut bindings = Vec::new();
+    for (reference, name) in requirements.iter().zip([
+        "stdlib.io.stdin",
+        "stdlib.io.read",
+        "stdlib.io.stdout",
+        "stdlib.io.write_all",
+    ]) {
+        if reference.package_slot != "stdlib" || reference.qualified_interface != name {
+            return Err(validation("compiler frame I/O requirement changed"));
+        }
+        let selected = publication::select_package_binding(provider, reference, name, target)?;
+        let row = &provider.tables["functions"][selected.implementation_hash];
+        if selected.interface_hash != reference.required_interface_hash
+            || row["provided_contract_hash"] != reference.required_contract_hash
+        {
+            return Err(validation(format!(
+                "compiler frame requires the exact contract and interface for {name}"
+            )));
+        }
+        bindings.push(selected);
+    }
+    let [stdin, read, stdout, write] = bindings.as_slice() else {
+        return Err(validation(
+            "compiler frame requires four exact I/O bindings",
+        ));
+    };
+    let [stdin_row, read_row, stdout_row] = [stdin, read, stdout]
+        .map(|binding| &provider.tables["functions"][binding.implementation_hash]);
+    let acquired_in =
+        FileAcquisition::from_body(&stdin_row["canonical_body"]).map_err(validation)?;
+    let acquired_out =
+        FileAcquisition::from_body(&stdout_row["canonical_body"]).map_err(validation)?;
+    let reader = FileTransfer::from_body(&read_row["canonical_body"]).map_err(validation)?;
+    let file = &acquired_in.record_impl_hash;
+    let written = write_all::replay(
+        server,
+        provider,
+        write.implementation_hash,
+        &provider.tables["functions"][write.implementation_hash],
+    )?;
+    if acquired_in.standard_descriptor != 0
+        || acquired_out.standard_descriptor != 1
+        || acquired_out.record_impl_hash != *file
+        || reader.record_impl_hash != *file
+        || reader.mode() != Mode::Read
+        || written.operation.file != *file
+    {
+        return Err(validation(
+            "compiler frame I/O providers must share the same exact File and use stdin and stdout",
+        ));
+    }
+    let provider_package = provider.package();
+    let stdin_proof = stdio_shape::replay_acquisition(
+        server,
+        provider,
+        &provider_package,
+        stdin.implementation_hash,
+        stdin_row,
+    )?;
+    let stdout_proof = stdio_shape::replay_acquisition(
+        server,
+        provider,
+        &provider_package,
+        stdout.implementation_hash,
+        stdout_row,
+    )?;
+    let read_proof =
+        read_prefix::replay_staged(server, provider, read.implementation_hash, read_row)?;
+    if stdin_proof.cleanup != stdout_proof.cleanup {
+        return Err(validation(
+            "compiler frame I/O providers disagree on File cleanup",
+        ));
+    }
+    let mut calls = Vec::new();
+    for (selected, reference) in bindings.into_iter().zip(requirements) {
+        calls.push(ResolvedCall {
+            callee_impl_hash: selected.implementation_hash.into(),
+            required_contract_hash: reference.required_contract_hash.clone(),
+            binding: Some(selected.resolved_dependent_binding(target, &inputs)?),
+        });
+    }
+    let mut evidence = json!({
+        "status": "CHECKED_CONDITIONAL",
+        "target": target,
+        "stdlib": inputs,
+        "file": file,
+        "calls": calls,
+        "stdin_ownership_query_hash": stdin_proof.ownership_query_hash,
+        "stdout_ownership_query_hash": stdout_proof.ownership_query_hash,
+        "cleanup": stdin_proof.cleanup,
+        "read_query_hash": read_proof.evidence["query_hash"],
+        "read_native_query_hash": read_proof.native["query_hash"],
+        "write_all_query_hash": written.evidence["query_hash"],
+        "write_all_native_query_hash": written.native["query_hash"],
+    });
+    evidence["query_hash"] = json!(hash(&(
+        "llmlang-frame-io-providers/v1",
+        requirements,
+        &evidence
+    ))?);
+    Ok(evidence)
 }
 
 fn check_io_signatures(
