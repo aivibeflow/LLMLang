@@ -1,0 +1,9 @@
+{
+    unsafe {
+        let cursor = (index * 3u64) as I64;
+        *c_offset(out, cursor) = kind;
+        *c_offset(out, cursor + 1i64) = index as I64;
+        *c_offset(out, cursor + 2i64) = balance;
+    }
+    0i32
+}

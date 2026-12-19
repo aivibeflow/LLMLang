@@ -88,6 +88,7 @@ This direction groups related research studies without changing their RT identif
 - [T45 linked-list reversal](RT-01/RT-01-T45-LIST-REVERSAL.md) checks entry-order progress and exact link changes in Lean and compares both native walks over 3,914 cases per optimization.
 - [T46 AVL insertion and traversal](RT-01/RT-01-T46-AVL-TREE.md) checks structural ordering, balance and both-child traversal in Lean and 21,366 native insertion cases per optimization, including all four rotation choices.
 - [T47 wide signed allocation](RT-01/RT-01-T47-WIDE-ALLOCATION.md) checks exact wide arithmetic and nearest-even rounding, then compares 1,863 native quota vectors and their reversals per optimization.
+- [T48 sequential and chunked equivalence](RT-01/RT-01-T48-CHUNK-EQUIVALENCE.md) proves full trace equality for partitioned inputs in Lean and compares 395,950 native account histories per optimization.
 - [RT-02 source-blind reconstruction routing](RT-02/RT-02-SOURCE-BLIND-RECONSTRUCTION-ROUTING-2026-11-25.md) — compares checked deterministic rendering, independent check and fallback on seeded drafts.
 - [RT-02 scoped clarification overrides](RT-02/RT-02-SCOPED-CLARIFICATION-OVERRIDES-2026-11-25.md) — checks overlapping sources and exact local supersession across a finite scope.
 - [Scenario 03 — Requirement impact](RT-02/RESEARCH-SCENARIO-03-REQUIREMENT-IMPACT.md)

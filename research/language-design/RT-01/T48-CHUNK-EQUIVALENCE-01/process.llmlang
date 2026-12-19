@@ -1,0 +1,21 @@
+{
+    let mut balance = opening;
+    let mut index = start;
+    unsafe {
+        while index < stop {
+            let next = balance + *c_offset(commands, index as I64);
+            if next < 0i64 {
+                t48_chunks::emit(out, index, 1i64, balance);
+                return balance;
+            }
+            if next > cap {
+                t48_chunks::emit(out, index, 2i64, balance);
+                return balance;
+            }
+            balance = next;
+            t48_chunks::emit(out, index, 0i64, balance);
+            index += 1u64;
+        }
+    }
+    balance
+}
