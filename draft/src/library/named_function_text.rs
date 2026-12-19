@@ -689,7 +689,8 @@ impl NamedFunctionText {
     /// Identify named text that records an already checked shared-byte window.
     pub fn is_guarded_range(&self) -> bool {
         match self.scalar_signature.as_deref() {
-            Some(signature) => matches!(context::Context::parse(signature), Ok(Some(context::Context::Range(_)))),
+            Some(signature) => matches!(context::Context::parse(signature), Ok(Some(context::Context::Range(_))))
+                && !self.is_framing_scan(),
             None => self.parse().is_ok_and(|(form, _)| matches!(form, Form::BoundedLiteral)),
         }
     }
@@ -1260,8 +1261,16 @@ impl NamedFunctionText {
         self.scalar_signature.is_none() && self.parse().is_ok_and(|(form, _)| matches!(form, Form::CommandMulti | Form::CommandLeaf))
     }
 
-    /// Recognize the two closed framing scan forms eligible for named storage.
+    /// Recognize named guarded scans, including the two original wire forms.
     pub fn is_framing_scan(&self) -> bool {
+        if let Some(signature) = &self.scalar_signature {
+            return match context::Context::parse(signature) {
+                Ok(Some(context::Context::Scan { .. })) => true,
+                Ok(Some(context::Context::Range(names))) if names.len() == 1 =>
+                    compound::parse(&self.text).is_ok_and(|block| framing_scan::has_loop(&block)),
+                _ => false,
+            };
+        }
         self.parse().is_ok_and(|(form, _)| matches!(form, Form::FramingHexScan | Form::FramingIdentifierScan))
     }
 

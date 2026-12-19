@@ -677,6 +677,58 @@ mod unified_function_wire_tests {
     }
 
     #[test]
+    fn named_guarded_scan_wire_checks_the_typed_predicate_and_scaffold() {
+        use crate::canonical_ast::{AstEnvelope, Comparison, Expression as E, ScalarType, Statement as S};
+        use crate::named_function_text::{framing_scan_body, NamedFunctionText};
+        let source = "{
+            if slice::len(data) != 64 { return false; }
+            let mut at: USize = 0;
+            while at < 64 {
+                let value = data[at];
+                if value < 235 { return false; }
+                at += 1;
+            }
+            true
+        }";
+        let signature = crate::FunctionSignature { typed: json!({
+            "parameters": [{"name":"data", "type":"ByteSlice"}], "result":"Bool"
+        }) };
+        let mut body = framing_scan_body(false);
+        let S::While { body: steps, .. } = &mut body.statements[2] else { panic!("scan loop"); };
+        let S::If { condition, .. } = &mut steps[1] else { panic!("scan rejection"); };
+        *condition = E::Compare {
+            operator: Comparison::Less,
+            left: Box::new(E::Binding { id: 2 }),
+            right: Box::new(E::Integer { ty: ScalarType::U8, value: "235".into() }),
+        };
+        let ast = AstEnvelope { encoding_version: crate::canonical_ast::AST_ENCODING_VERSION, body };
+        let text = NamedFunctionText::from_typed_compound(source, &signature, &ast).unwrap().unwrap();
+        assert!(text.is_framing_scan());
+        assert!(!text.is_guarded_range());
+        text.check_signature(&signature).unwrap();
+        let ast = serde_json::to_value(ast).unwrap();
+        let mut function = new_function(&"ab".repeat(32), &ast, &"cd".repeat(32), "", "");
+        function.named_text = Some(text);
+        let row = function.to_row().unwrap();
+        let bytes = encode_unified_function_row(&function.impl_hash, &row).unwrap();
+        let wire = wire::SemanticFunctionRecord::decode(bytes.as_slice()).unwrap();
+        assert!(wire.canonical_body.is_none());
+        assert_eq!(decode_unified_function_row(&bytes).unwrap(), (function.impl_hash, row));
+        for (before, after) in [
+            ("at < 64", "at <= 64"),
+            ("value < 235", "value < 236"),
+            ("value < 235", "value < 256"),
+            ("value < 235", "data[at] < 235"),
+        ] {
+            let mut changed = wire.clone();
+            let text = changed.canonical_text.as_mut().unwrap().text.as_mut().unwrap();
+            assert!(text.contains(before));
+            *text = text.replace(before, after);
+            assert!(decode_unified_function_row(&changed.encode_to_vec()).is_err());
+        }
+    }
+
+    #[test]
     fn named_simd_store_requires_its_exact_exclusive_prototype_and_canonical_text() {
         use crate::named_function_text::NamedFunctionText;
         let manifest = crate::Manifest {

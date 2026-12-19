@@ -1751,7 +1751,6 @@ fn put_unified_function(
                     .map_err(crate::validation)?),
             _ => None,
         };
-        let guarded_window = range.is_some();
         let ast = llmlang_spg::canonical_ast::AstEnvelope { encoding_version: 1, body };
         let named_text = if let Some(inline) = inline {
             Some(inline)
@@ -1760,11 +1759,11 @@ fn put_unified_function(
             || super::guarded_byte_read::is_token_scan(&parsed.typed)
             || (parsed.typed["result"] == "I32" && parsed.typed["parameters"][1]["type"] == "I32") {
             Some(named_source.map_err(crate::validation)?)
-        } else if guarded_window {
+        } else if let Some(text) = named_source.ok().filter(|text| text.is_framing_scan()) {
+            Some(text)
+        } else {
             llmlang_spg::named_function_text::NamedFunctionText::from_typed_compound(source, parsed, &ast)
                 .map_err(crate::validation)?
-        } else {
-            named_source.ok().filter(|text| text.is_framing_scan())
         };
         return stage_unified_function(package, parsed, serde_json::to_value(ast)?, provided, (arch, os), named_text);
     }

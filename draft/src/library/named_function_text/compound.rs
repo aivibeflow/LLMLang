@@ -111,6 +111,9 @@ fn expr(expr_: &Expr) -> Result<String> {
         Expr::Path(value) if value.attrs.is_empty() && value.qself.is_none() => name(&value.path),
         Expr::Lit(syn::ExprLit { attrs, lit: Lit::Int(value) }) if attrs.is_empty() => Ok(value.to_string()),
         Expr::Lit(syn::ExprLit { attrs, lit: Lit::Bool(value) }) if attrs.is_empty() => Ok(value.value.to_string()),
+        Expr::Lit(syn::ExprLit { attrs, lit: Lit::Byte(value) })
+            if attrs.is_empty() && value.suffix().is_empty() =>
+            Ok(proc_macro2::Literal::byte_character(value.value()).to_string()),
         Expr::Lit(syn::ExprLit { attrs, lit: Lit::ByteStr(value) })
             if attrs.is_empty() && value.suffix().is_empty() =>
             Ok(proc_macro2::Literal::byte_string(&value.value()).to_string()),
@@ -190,6 +193,7 @@ fn expr(expr_: &Expr) -> Result<String> {
                 BinOp::Or(_) => "||",
                 BinOp::Lt(_) => "<",
                 BinOp::Gt(_) => ">",
+                BinOp::Ge(_) => ">=",
                 BinOp::Eq(_) => "==",
                 BinOp::Ne(_) => "!=",
                 BinOp::Le(_) => "<=",

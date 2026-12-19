@@ -102,7 +102,7 @@ The remaining paths that can write the experimental AST are:
 
 | Producer | Remaining coverage | Work item |
 | --- | --- | --- |
-| [Guarded byte authoring](draft/src/server/changes.rs) | The shipped fixed-length hexadecimal and mode-selected identifier scans have named text. Other admitted scan predicates and checked range spellings outside the shared named-text subset can still write AST. | 2–3. |
+| [Guarded byte authoring](draft/src/server/changes.rs) | The shipped scans retain their named text. The exact fixed-length and mode-selected loop forms also accept named text for other pure predicates over the read byte, counter and optional mode. Alternate scan scaffolds and checked range spellings outside the shared named-text subset can still write AST. | 2–3. |
 | [Owned byte and append authoring](draft/src/server/changes.rs) | Spellings outside the named renderer retain the independently checked copy, move or append AST. The consuming alias chain, copy and shipped append use named text. Cold replay also covers equivalent tail and explicit returns, parenthesized moves and bare byte bindings in the existing loops. | 1 and 5. |
 | [Ordinary scalar authoring](draft/src/server/changes.rs) | The ordinary synchronous IR forms tested here use named text, including scalar `ExitStatus` entries with direct and package calls. The producer retains AST where the exact signature or named replay cannot represent the admitted body. Callable-effect signatures stay outside this text slice. | 3 for ordinary flow. 9 for callable effects. |
 | [Offline conversion rehearsal](draft/src/server/migration.rs) | Supported ordinary scalar bodies and local exact calls use the authoring text reader and printer after callee remapping. Cross-package direct pins still fail publication. An original group with one semantic implementation and distinct display names retains the experimental AST within that conversion. Hosted entry signatures outside the named reader still use AST. The four registered builtin wrappers and foreign conversion use text. A demonstrated release pair remains a separate ADR-079 requirement. | U144–U146, cross-cutting. |
@@ -128,7 +128,13 @@ order and short-circuit predicates. A changed guard or predicate in the
 stored text fails to reconstruct. The File authoring store and cold
 SQLite import preserve the existing BodyHashes and execute the 1,813
 oracle inputs per build at O0 and O3. Stage 0 checks those same inputs
-from the cold package. These cases cover the shipped scan bodies.
+from the cold package. The replay also builds a fixed-length scan with a
+numeric byte threshold and a mode-selected scan with a position-dependent
+predicate. It checks their named text and semantic rows after cold import and
+exercises length rejection, first-byte rejection and the final iteration.
+The [wire tests](draft/src/library/record.rs) reject a changed bound, a changed
+predicate under the same identity, an out-of-range byte literal and a second
+indexed read in the predicate.
 
 The [storage decoder](draft/src/library/record.rs) preserves existing
 AST rows. Saving one of those immutable rows retains its original

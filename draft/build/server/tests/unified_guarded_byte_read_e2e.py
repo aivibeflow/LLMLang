@@ -137,6 +137,28 @@ def compare(work, active, historical, level):
     return observations[0]
 
 
+def predicate_oracle(exports, namespace):
+    fixed = exports[f"{ACTIVE}.fixed_predicate"]
+    mode = exports[f"{ACTIVE}.mode_predicate"]
+    return f"""fn main() {{
+        let mut bytes = [235u8; 64];
+        assert!({namespace}{fixed}(&bytes).unwrap());
+        bytes[0] = b'!';
+        assert!(!{namespace}{fixed}(&bytes).unwrap());
+        assert!(!{namespace}{fixed}(&bytes[..63]).unwrap());
+        bytes[0] = 235;
+        bytes[63] = b'!';
+        assert!(!{namespace}{fixed}(&bytes).unwrap());
+        for mixed in [false, true] {{
+            assert!(!{namespace}{mode}(&[], mixed).unwrap());
+            assert!(!{namespace}{mode}(&[b'A'; 65], mixed).unwrap());
+            assert!({namespace}{mode}(b"AA", mixed).unwrap());
+            assert_eq!({namespace}{mode}(b"A!", mixed).unwrap(), mixed);
+            assert!(!{namespace}{mode}(b"!A", mixed).unwrap());
+        }}
+    }}\n"""
+
+
 def check_vectors(client, workspace, plain):
     barriers = {}
     for name, implementation in VECTORS.items():
@@ -156,6 +178,29 @@ def exercise(server, stage0, work):
     historical_sources = {name: (signature, row["canonicalBody"]) for name, (row, signature) in originals.items()}
     active_sources = {name: (signature, source.replace("Usize", "USize"))
                       for name, (signature, source) in historical_sources.items()}
+    predicates = {
+        "fixed_predicate": ("(data: ByteSlice) -> Bool", """{
+            if slice::len(data) != 64 { return false; }
+            let mut at: USize = 0;
+            while at < 64 {
+                let value = data[at];
+                if value < 235 { return false; }
+                at += 1;
+            }
+            true
+        }"""),
+        "mode_predicate": ("(data: ByteSlice, allow_tail: Bool) -> Bool", """{
+            let width = slice::len(data);
+            if width == 0 || width > 64 { return false; }
+            let mut at: USize = 0;
+            while at < width {
+                let value = data[at];
+                if value != b'A' && !(allow_tail && 0usize < at) { return false; }
+                at += 1;
+            }
+            true
+        }"""),
+    }
     assert all(source.count("Usize") == 1 for _, source in historical_sources.values())
     with session(server, work / "state") as client:
         workspace = create(client, ACTIVE)
@@ -214,7 +259,7 @@ def exercise(server, stage0, work):
         error = client.call("commit_workspace", scope(staged), succeeds=False)
         assert error["code"] == "VerificationFailed", error
 
-        ids, active = publish(client, workspace, ACTIVE, active_sources)
+        ids, active = publish(client, workspace, ACTIVE, active_sources | predicates)
         graph = client.call("inspect_spg", {"package_name": ACTIVE, "mode": "raw"})["tables"]
         active_rows = graph["functions"]
         hashes = {}
@@ -229,6 +274,11 @@ def exercise(server, stage0, work):
             if name == "read":
                 assert "let index = offset as USize" in canonical["canonicalBody"]
             hashes[name] = [ids[name], expected_body_hash]
+        for name, (_, source) in predicates.items():
+            canonical = active_rows[ids[name]]
+            assert canonical["canonicalTextVersion"] == 1
+            predicate = next(line.strip() for line in source.splitlines() if line.strip().startswith("if value "))
+            assert predicate in canonical["canonicalBody"]
 
         historical_ws = client.call("create_package", {
             "name": HISTORICAL, "language_version": "2.5.8.1.1",
@@ -249,6 +299,7 @@ def exercise(server, stage0, work):
         assert imported["version_hash"] == active["version_hash"]
         graph = client.call("inspect_spg", {"package_name": ACTIVE, "mode": "raw"})["tables"]
         assert all(graph["functions"][impl] == active_rows[impl] for impl, _ in hashes.values())
+        assert all(graph["functions"][ids[name]] == active_rows[ids[name]] for name in predicates)
 
         for wrong in ("f" * 64, historical["snapshot_id"]):
             error = client.call("build_package", {
@@ -262,6 +313,8 @@ def exercise(server, stage0, work):
             })
             assert new_build["build_inputs"]["version_hash"] == active["version_hash"]
             observations = compare(work, new_build, historical_builds[level], level)
+            assert run_oracle(work, predicate_oracle(new_build["exports"], "native::").encode(), level,
+                              "--extern", f"native={new_build['artifact']}") == []
     receipt = {"identities": hashes, "version": active["version_hash"],
                "observations": 7252, "cases_per_build": 1813, "optimization_levels": [0, 3],
                "byte_vec_barriers": barriers}
@@ -271,6 +324,7 @@ def exercise(server, stage0, work):
         assert source and source == subprocess.check_output(command, timeout=60)
         runner = source + oracle(new_build["exports"], ACTIVE, checked=True, namespace="").encode()
         assert run_oracle(work, runner, 0) == observations
+        assert run_oracle(work, source + predicate_oracle(new_build["exports"], "").encode(), 0) == []
         receipt["stage0_rust_sha256"] = hashlib.sha256(source).hexdigest()
         receipt["observations"] += len(observations)
     print(json.dumps(receipt, sort_keys=True))

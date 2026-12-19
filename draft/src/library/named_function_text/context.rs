@@ -1,5 +1,5 @@
 //! Exact source context for compound bodies that cannot infer parameter types.
-use super::{owned, range};
+use super::{framing_scan, owned, range};
 use crate::{canonical_ast::{AuthoredExpression as Expr, AuthoredStatement as Stmt, BodyType, ScalarBody, ScalarType}, invalid, Result};
 use syn::{Block, Ident, Pat};
 
@@ -8,6 +8,7 @@ pub(super) enum Context {
     Utf8Transfer(Ident),
     Append { output: Ident, input: Ident },
     Range(Vec<Ident>),
+    Scan { input: Ident, mixed: Ident },
     SumTry { input: Ident, result: BodyType },
 }
 
@@ -43,6 +44,11 @@ impl Context {
             let parameters = parameters.split(", ").collect::<Vec<_>>();
             if let [slice, offsets @ ..] = parameters.as_slice() {
                 if let Some(slice) = slice.strip_suffix(": ByteSlice") {
+                    if let [mixed] = offsets {
+                        if let Some(mixed) = mixed.strip_suffix(": Bool") {
+                            return Ok(Some(Self::Scan { input: ident(slice)?, mixed: ident(mixed)? }));
+                        }
+                    }
                     if offsets.len() <= 2 && offsets.iter().all(|offset| offset.ends_with(": USize")) {
                         let mut names = vec![ident(slice)?];
                         for offset in offsets {
@@ -61,7 +67,11 @@ impl Context {
             Self::Utf8Transfer(input) => super::utf8_transfer::project(block, input),
             Self::Move(input) => owned::moved(block, input),
             Self::Append { output, input } => owned::append(block, output, input),
-            Self::Range(parameters) => range::project(block, parameters),
+            Self::Range(parameters) => match parameters.as_slice() {
+                [input] if framing_scan::has_loop(block) => framing_scan::project(block, input, None),
+                _ => range::project(block, parameters),
+            },
+            Self::Scan { input, mixed } => framing_scan::project(block, input, Some(mixed)),
             Self::SumTry { input, result } => sum_try(block, input, result),
         }
     }
