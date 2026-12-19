@@ -15,6 +15,7 @@ use quote::ToTokens;
 use serde_json::{json, Value};
 use syn::{parse_quote, Block, Expr, Ident, Pat, Stmt};
 
+mod dispatch_calls;
 mod receive_proof;
 
 const RECEIVE_CAPACITY: u64 = 1285;
@@ -73,8 +74,8 @@ fn acquisition_binding(statement: &Stmt) -> Result<&Ident> {
         .ok_or_else(|| validation("frame acquisition requires a named successful owner"))
 }
 
-fn check_frame_windows(statements: &[Stmt]) -> Result<()> {
-    let [_, _, _, used, _, view, fallback, output, ..] = statements else {
+fn check_frame_windows(package: &Package, statements: &[Stmt]) -> Result<Value> {
+    let [_, _, _, used, _, view, fallback, output, _, _, _] = statements else {
         return Err(validation("incomplete frame window dispatch"));
     };
     let used = local_name(used)?;
@@ -85,7 +86,7 @@ fn check_frame_windows(statements: &[Stmt]) -> Result<()> {
             "frame dispatch requires a value from either input format",
         ));
     };
-    let [short, split, bounds, helper, caller, tags, arity, ..] =
+    let [short, split, bounds, helper, caller, tags, arity, paired @ ..] =
         dispatch.then_branch.stmts.as_slice()
     else {
         return Err(validation("incomplete two-record frame branch"));
@@ -97,8 +98,10 @@ fn check_frame_windows(statements: &[Stmt]) -> Result<()> {
     let condition: Expr = parse_quote!(
         #used >= 3 && #bytes[0] == b'L' && #bytes[1] == b'S' && #bytes[2] == b'C'
     );
+    let Some((_, single)) = &dispatch.else_branch else {
+        return Err(validation("frame dispatch requires both input formats"));
+    };
     if dispatch.cond.to_token_stream().to_string() != condition.to_token_stream().to_string()
-        || dispatch.else_branch.is_none()
         || !same_statement(fallback, parse_quote!(let #fallback_name = 255_u8;))
         || !same_statement(short, parse_quote!(if #used < 5 { return 1; }))
         || !same_statement(
@@ -140,7 +143,12 @@ fn check_frame_windows(statements: &[Stmt]) -> Result<()> {
             "frame dispatch must preserve the ordered header and both bounded record windows",
         ));
     }
-    Ok(())
+    dispatch_calls::check(
+        package,
+        paired,
+        single,
+        [caller_name, helper_name, bytes, arity_name, fallback_name],
+    )
 }
 
 fn check_send(statements: &[Stmt]) -> Result<()> {
@@ -315,7 +323,7 @@ pub(super) fn check_requirements(
     }
     launch_arguments::check_contract(package, provided)?;
     let pins = receive_loop(&body.stmts)?;
-    check_frame_windows(&body.stmts)?;
+    let frame_calls = check_frame_windows(package, &body.stmts)?;
     check_send(&body.stmts)?;
     let acquire = changes::pinned_package_requirement(package, "stdlib", "stdlib.io.stdin")?;
     let read = changes::pinned_package_requirement(package, "stdlib", "stdlib.io.read")?;
@@ -337,6 +345,7 @@ pub(super) fn check_requirements(
             "requirements": [acquire, read, stdout, write],
             "stdlib_version": import.version,
             "receive_source": receive_source,
+            "dispatch": frame_calls,
         }})))
 }
 

@@ -121,9 +121,9 @@ fn check_prototypes(
             "signature": text, "public_contract": {"local": contract_id}}));
         expected.push((id, pin));
     }
-    let frame = |contract: &Value| {
+    let frame = |contract: &Value, body: &str| {
         json!({"op": "put_function", "id": "run_frame", "signature": prototype,
-            "canonical_body": source, "provided_contract": contract, "arch": "x86_64", "os": "linux"})
+            "canonical_body": body, "provided_contract": contract, "arch": "x86_64", "os": "linux"})
     };
     let without_write = server.call(
         "apply_change_set",
@@ -139,7 +139,7 @@ fn check_prototypes(
             proposed(
                 "frame-missing-write",
                 &without_write["revision"],
-                &[frame(&without_write["identities"]["plain"])],
+                &[frame(&without_write["identities"]["plain"], source)],
             ),
         )
         .unwrap_err();
@@ -171,7 +171,7 @@ fn check_prototypes(
             proposed(
                 "frame-verification-boundary",
                 &prepared["revision"],
-                &[frame(&without_write["identities"]["plain"])],
+                &[frame(&without_write["identities"]["plain"], source)],
             ),
         )
         .unwrap_err();
@@ -182,6 +182,53 @@ fn check_prototypes(
         "{rejected}"
     );
     let report = &rejected.verification.expect("frame provider diagnostic")["compiler_frame_io"];
+    let dispatch = &report["dispatch"];
+    for (name, pin) in [
+        (
+            "validator",
+            "8dc9f7c8411264f3d20a5d692a51828960aa010e4a3bbbdc89606a0f9a10dda4",
+        ),
+        (
+            "renderer",
+            "bcf4453a3eca6a08e1cc5c336988377bc51d65a74c604afac9c72e1bb15a6ae3",
+        ),
+    ] {
+        assert_eq!(dispatch[name]["reference"]["impl_hash"], pin);
+        assert_eq!(dispatch[name]["status"], "MISSING_UNIFIED_PROVIDER");
+    }
+    for (key, from, to) in [
+        ("frame-reordered-guard", "|| ! call", "&& ! call"),
+        (
+            "frame-changed-render-mode",
+            "helper_body , true",
+            "helper_body , false",
+        ),
+        (
+            "frame-changed-append",
+            "stdlib :: extend_from_slice",
+            "stdlib :: push_value",
+        ),
+    ] {
+        let changed = source.replacen(from, to, 1);
+        assert_ne!(changed, source, "{from}");
+        let rejected = server
+            .call(
+                "apply_change_set",
+                proposed(
+                    key,
+                    &prepared["revision"],
+                    &[frame(&without_write["identities"]["plain"], &changed)],
+                ),
+            )
+            .unwrap_err();
+        assert!(
+            rejected
+                .message
+                .contains("must preserve both validation guards"),
+            "{rejected}"
+        );
+        assert!(rejected.verification.is_none(), "{rejected}");
+    }
     let evidence = &report["provider_evidence"];
     assert_eq!(evidence["status"], "CHECKED_CONDITIONAL", "{report}");
     assert_eq!(evidence["stdlib"]["version_hash"], report["stdlib_version"]);
