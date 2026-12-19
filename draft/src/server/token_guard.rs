@@ -30,6 +30,106 @@ pub(super) fn is_binary_helper(signature: &Value) -> bool {
     })
 }
 
+/// Match the signature of the compiler's three-byte operand writer.
+pub(super) fn is_call_operands(signature: &Value) -> bool {
+    signature["result"] == "Bool" && signature["parameters"].as_array().is_some_and(|parameters| {
+        matches!(parameters.as_slice(), [input, implementation, contract, output]
+            if [input, implementation, contract].iter().all(|parameter| parameter["type"] == "ByteSlice")
+                && output["type"] == "&mut [U8]")
+    })
+}
+
+/// Resolve the exact named scan, quote and operator bodies for the writer.
+pub(super) fn resolve_call_operands(
+    package: &Package, provided: &str, [scan, quote, operator]: [DirectCall; 3],
+) -> Result<[ResolvedCall; 3]> {
+    let binary = resolve_binary(package, provided, &scan, Some(operator))?;
+    let quote_row = package.tables["functions"].get(&quote.impl_hash)
+        .ok_or_else(|| validation("missing exact bootstrap quoted-pin provider"))?;
+    native::check_direct_target(quote_row)?;
+    if quote.required_contract_hash != binary.scanner.required_contract_hash
+        || quote_row["provided_contract_hash"] != quote.required_contract_hash
+        || quoted_call(package, quote_row)? != Some(binary.scanner.clone())
+    {
+        return Err(validation("bootstrap quoted-pin provider requires the same exact scanner and empty contract"));
+    }
+    Ok([binary.scanner, ResolvedCall {
+        callee_impl_hash: quote.impl_hash,
+        required_contract_hash: quote.required_contract_hash,
+        binding: None,
+    }, binary.operator.expect("selected operator")])
+}
+
+/// Recheck the stored body before using the writer's calls or emitting code.
+pub(super) fn checked_call_operands(package: &Package, row: &Value) -> Result<Option<[ResolvedCall; 3]>> {
+    let signature = package.function_signature(row).map_err(validation)?;
+    if !is_call_operands(&signature.typed) {
+        return Ok(None);
+    }
+    let function = SemanticFunction::from_row(row["impl_hash"].as_str()
+        .ok_or_else(|| validation("missing bootstrap call operand writer identity"))?, row).map_err(validation)?;
+    let text = function.named_text.ok_or_else(|| validation("missing named bootstrap call operand writer"))?;
+    let (body, references) = text.call_operands(&signature).map_err(validation)?;
+    if super::unified_source::decode_row(package, row)? != body {
+        return Err(validation("bootstrap call operand writer text changes its canonical body"));
+    }
+    resolve_call_operands(package, &function.provided_contract_hash, references).map(Some)
+}
+
+/// Emit the checked writer. The length guard and two iterations account
+/// for both indexed writes in the loop and the last write at slot two.
+pub(super) fn lower_call_operands(signature: &Value, calls: &[ResolvedCall; 3]) -> Result<syn::Block> {
+    let parameters = signature["parameters"].as_array().ok_or_else(|| validation("missing operand parameters"))?;
+    let names = parameters.iter().map(|parameter| {
+        syn::parse_str::<syn::Ident>(parameter["name"].as_str()
+            .ok_or_else(|| validation("missing bootstrap call operand parameter name"))?).map_err(validation)
+    }).collect::<Result<Vec<_>>>()?;
+    let [source, implementation, contract, result] = names.as_slice() else {
+        return Err(validation("expected four bootstrap call operand parameters"));
+    };
+    let [scan, quoted, operator] = calls.each_ref().map(|call| native::source_symbol(&call.callee_impl_hash));
+    Ok(syn::parse_quote!({
+        let (__source, __implementation, __contract, __result) = (#source, #implementation, #contract, #result);
+        let __length = __source.len() as u64;
+        if __result.len() != 3 { return Ok(false); }
+        let mut __at = #scan(__source, 0, b"{")?;
+        __at = #scan(__source, __at, b"let")?;
+        __at = #scan(__source, __at, b"delta")?;
+        __at = #scan(__source, __at, b"=")?;
+        __at = #scan(__source, __at, b"call")?;
+        __at = #scan(__source, __at, b"(")?;
+        __at = #quoted(__source, __at, __implementation)?;
+        __at = #scan(__source, __at, b",")?;
+        __at = #quoted(__source, __at, __contract)?;
+        __at = #scan(__source, __at, b",")?;
+        let mut __argument = 0;
+        while __argument < 2 {
+            let __left = #scan(__source, __at, b"left")?;
+            if __left <= __length {
+                __result[__argument] = 0;
+                __at = __left;
+            } else {
+                __result[__argument] = 1;
+                __at = #scan(__source, __at, b"right")?;
+            }
+            let __delimiter = if __argument == 0 { b"," } else { b")" };
+            __at = #scan(__source, __at, __delimiter)?;
+            __argument += 1;
+        }
+        __at = #scan(__source, __at, b";")?;
+        __at = #scan(__source, __at, b"return")?;
+        __at = #scan(__source, __at, b"delta")?;
+        let __op = #operator(__source, __at)?;
+        __result[2] = __op;
+        __at = #scan(__source, __at, &[__op])?;
+        __at = #scan(__source, __at, b"1_i32")?;
+        __at = #scan(__source, __at, b";")?;
+        __at = #scan(__source, __at, b"}")?;
+        __at = #scan(__source, __at, b"")?;
+        Ok(__op != 0 && __at == __length)
+    }))
+}
+
 pub(super) struct BinaryCalls {
     scanner: ResolvedCall,
     operator: Option<ResolvedCall>,

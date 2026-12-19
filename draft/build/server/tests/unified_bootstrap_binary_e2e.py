@@ -1,6 +1,7 @@
-"""Publish the compiler's two project-call helpers and run their exact cold closure."""
+"""Publish the compiler's project-call helpers and bounded operand writer."""
 
 import argparse
+import json
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
@@ -72,7 +73,7 @@ def body_hashes(scanner, operator, contract):
 
 
 def witness(work, built, level, backend, *, seed=None):
-    choose, body = (built["exports"][f"{PACKAGE}.{name}"] for name in ("operator", "binary"))
+    choose, body, operands = (built["exports"][f"{PACKAGE}.{name}"] for name in ("operator", "binary", "call_operands"))
     program = rf"""
 fn main() {{
     for value in 0..=255u8 {{
@@ -103,6 +104,31 @@ fn main() {{
         }}
         let escaped = format!(" \r\n{{{{\treturn\tleft\t{{}}\tright\t;\t}}}} \t\r\n", char::from(*op));
         assert_eq!(llmlang_native::{body}(escaped.as_bytes()).unwrap(), *op);
+    }}
+    let key = "a".repeat(64);
+    let contract = "b".repeat(64);
+    for (left, first) in [("left", 0), ("right", 1)] {{
+        for (right, second) in [("left", 0), ("right", 1)] {{
+            for op in b"+-*" {{
+                let source = format!("{{{{ let delta = call(\"{{key}}\", \"{{contract}}\", {{left}}, {{right}}); return delta {{}} 1_i32; }}}}", char::from(*op));
+                let run = |input: &str, output: &mut [u8]| llmlang_native::{operands}(
+                    input.as_bytes(), key.as_bytes(), contract.as_bytes(), output).unwrap();
+                let mut output = [255; 3];
+                assert!(run(&source, &mut output));
+                assert_eq!(output, [first, second, *op]);
+                for width in [0, 1, 2, 4, 7] {{
+                    let mut output = vec![255; width];
+                    assert!(!run(&source, &mut output));
+                    assert_eq!(output, vec![255; width]);
+                }}
+                for end in 0..source.len() {{
+                    assert!(!run(&source[..end], &mut output));
+                }}
+                assert!(!run(&source.replace(&key, &"c".repeat(64)), &mut output));
+                assert!(!run(&source.replace(&contract, &"c".repeat(64)), &mut output));
+                assert!(!run(&format!("{{source}} x"), &mut output));
+            }}
+        }}
     }}
 }}
 """
@@ -179,6 +205,24 @@ def exercise(server, work, stage0=None):
         publication = publish(client, staged)
         binary_pin = staged["identities"]["binary"]
         quoted_pin = staged["identities"]["quoted"]
+        workspace = client.call("open_workspace", {"package_name": PACKAGE})
+        caller = caller_source.replace("Usize", "USize")
+        for old, active in ((ORIGINAL, scan_pin), (OPERATOR, op_pin), (QUOTED, quoted_pin)):
+            assert old in caller
+            caller = caller.replace(old, active)
+        for label, changed in (
+            ("old-quoted-provider", caller.replace(quoted_pin, QUOTED)),
+            ("operator-as-quote", caller.replace(quoted_pin, op_pin)),
+            ("three-byte-guard", caller.replace("slice::len(result) != 3", "slice::len(result) != 4")),
+            ("write-outside-buffer", caller.replace("result[2] = op", "result[3] = op")),
+            ("loop-without-progress", caller.replace("argument += 1", "argument += 0")),
+        ):
+            assert changed != caller
+            refuse(client, workspace, "call_operands", label, CALLER_SIGNATURE, changed)
+        staged = apply(client, workspace, "stock-call-operands", operations("call_operands", CALLER_SIGNATURE, caller))
+        verify(client, staged)
+        publication = publish(client, staged)
+        caller_pin = staged["identities"]["call_operands"]
         tables = read(client)
         expected = body_hashes(scan_pin, op_pin, contract)
         assert body_hashes(ORIGINAL, OPERATOR, contract) == (
@@ -198,6 +242,23 @@ def exercise(server, work, stage0=None):
                         if edge["kind"] == "call_compatibility" and edge["callerImplHash"] in (op_pin, binary_pin)}
         assert actual_edges == {(op_pin, scan_pin, contract), (binary_pin, scan_pin, contract),
                                 (binary_pin, op_pin, contract)}, actual_edges
+        caller_row = tables["functions"][caller_pin]
+        archive = historical_row(CALLER)
+        assert caller_row["canonicalTextVersion"] == 1 and "let mut argument" in caller_row["canonicalBody"]
+        assert caller_row["functionSignatureHash"] == archive["functionSignatureHash"]
+        assert caller_row["providedContractHash"] == archive["providedContractHash"]
+        assert caller_row["bodyHash"] == digest("llmlang-semantic-ast/v1", caller_row["semanticBody"])
+        archived_ast = json.dumps(caller_row["semanticBody"])
+        for active, historical in ((scan_pin, ORIGINAL), (op_pin, OPERATOR), (quoted_pin, QUOTED)):
+            archived_ast = archived_ast.replace(active, historical)
+        comparison = Path(__file__).with_name("fixtures") / "package_equivalence_snapshot.json"
+        original, = (row for row in json.loads(comparison.read_bytes())["rows"] if row["impl_hash"] == CALLER)
+        assert original["status"] == "EQUIVALENT"
+        assert digest("llmlang-semantic-ast/v1", json.loads(archived_ast)) == original["body_hash"]
+        assert {(edge["calleeImplHash"], edge["callerRequiredContractHash"])
+                for edge in tables["verification_obligations"].values()
+                if edge["kind"] == "call_compatibility" and edge["callerImplHash"] == caller_pin
+                } == {(pin, contract) for pin in (scan_pin, quoted_pin, op_pin)}
         dump = Path(publication["package_path"]) / "functions.dump"
         initial_bytes = dump.read_bytes()
         workspace = client.call("open_workspace", {"package_name": PACKAGE})
@@ -229,13 +290,9 @@ def exercise(server, work, stage0=None):
             error = refuse(client, workspace, "binary", "cold-old-operator", BINARY_SIGNATURE,
                            body.replace(op_pin, OPERATOR))
             assert "missing exact bootstrap operator" in error["message"], error
-            caller = caller_source.replace("Usize", "USize")
-            for old, active in ((ORIGINAL, scan_pin), (OPERATOR, op_pin), (QUOTED, quoted_pin)):
-                assert old in caller
-                caller = caller.replace(old, active)
-            barrier = refuse(client, workspace, "call_operands", "next-stock-caller", CALLER_SIGNATURE, caller)
-            assert "ByteSlice" in barrier["message"], barrier
-            print(f"Next stock caller {CALLER[:8]} on {backend}: {barrier['message']}")
+            refuse(client, workspace, "call_operands", "cold-old-quoted", CALLER_SIGNATURE,
+                   caller.replace(quoted_pin, QUOTED))
+            print(f"Restored {CALLER[:8]} as {caller_pin} on {backend}.")
             for level, receipt in receipts.items():
                 built = client.call("build_package", {**TARGET, "optimize": bool(level),
                                     "expected_build_inputs": receipt})
@@ -249,6 +306,7 @@ def exercise(server, work, stage0=None):
             witness(work, seed_build, level, "seed", seed=seed)
         print("Cold Stage 0 Rust seed replay passed at O0/O3.")
     print(f"Operator: {op_pin} / {expected[0]}; consumer: {binary_pin} / {expected[1]}")
+    print(f"Call operands: {caller_pin} / {caller_row['bodyHash']}")
     print(f"Cold compiler helper publication {publication['version_hash']} verified on File/SQLite O0/O3.")
 
 

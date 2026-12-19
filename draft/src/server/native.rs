@@ -3613,6 +3613,17 @@ fn lower_body(
             let body = super::token_guard::lower_binary(&signature, &calls)?;
             return Ok((body, calls.references().collect()));
         }
+        if let Some(calls) = super::token_guard::checked_call_operands(package, row)? {
+            let implementation = row["impl_hash"].as_str().expect("admitted operand writer");
+            if !bindings.interfaces.get(implementation).is_some_and(|catalog| {
+                slice_len_is_intrinsic(&package.manifest.language_version, catalog)
+            }) {
+                return Err(validation("call operand writer requires intrinsic slice length in its exact call catalog"));
+            }
+            let body = super::token_guard::lower_call_operands(&declaration.typed, &calls)?;
+            pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));
+            return Ok((body, calls.into_iter().collect()));
+        }
         if let Some(call) = super::shared_byte_order::checked_row(package, row)? {
             let signature = package.function_signature(row).map_err(validation)?.typed;
             let implementation = row["impl_hash"].as_str().expect("admitted shared-byte comparison");

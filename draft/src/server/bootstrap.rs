@@ -130,6 +130,8 @@ fn check_unified_library_body(package: &Package, implementation: &str, row: &Val
         .map_err(|error| unsupported(error.message))?.is_some()
         || super::token_guard::checked_binary(package, row)
             .map_err(|error| unsupported(error.message))?.is_some()
+        || super::token_guard::checked_call_operands(package, row)
+            .map_err(|error| unsupported(error.message))?.is_some()
         || super::shared_byte_order::checked_row(package, row)
             .map_err(|error| unsupported(error.message))?.is_some()
     {

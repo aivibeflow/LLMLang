@@ -1698,6 +1698,17 @@ fn put_unified_function(
             package, parsed, serde_json::to_value(body)?, provided, (arch, os), Some(text),
         );
     }
+    if super::token_guard::is_call_operands(&parsed.typed) {
+        let named: syn::Block = syn::parse_str(source).map_err(crate::validation)?;
+        let text = llmlang_spg::named_function_text::NamedFunctionText::from_source_tokens(
+            named.to_token_stream(),
+        ).map_err(crate::validation)?;
+        let (body, references) = text.call_operands(parsed).map_err(crate::validation)?;
+        super::token_guard::resolve_call_operands(package, provided, references)?;
+        return stage_unified_function(
+            package, parsed, serde_json::to_value(body)?, provided, (arch, os), Some(text),
+        );
+    }
     if super::token_guard::is_binary_helper(&parsed.typed) {
         let named: syn::Block = syn::parse_str(source).map_err(crate::validation)?;
         let text = llmlang_spg::named_function_text::NamedFunctionText::from_source_tokens(

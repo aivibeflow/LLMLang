@@ -540,17 +540,29 @@ old pins, changed contracts, an incorrect offset type and changed token
 roles or order. The component VersionHash is
 `0089eb8779b591a90c0ee0f721fe59474ab6903bf87eab0bf7db2c21a5178adf`.
 
-The blocker on this route is `407de300`, which `64e3911b` invokes with
-`(ByteSlice, ByteSlice, ByteSlice, &mut [U8]) -> Bool` and an exclusive
-three-byte destination. Its typed signature has no enabled body path for
-those three shared parameters plus the output loan. Authoring therefore
-reaches the scalar fallback and refuses the first `ByteSlice`, even with
-all three providers restored and the source re-pinned. The two-input
-[read-only comparison and search](#binary-search-interval-and-borrowed-comparator-018)
-close a separate signature family. The operand writer still needs its output
-shape, write proof and named-text admission before the call-pair projector
-can publish. The normal launcher still needs the real `run_frame`, its I/O
-closure and clean unified Stage 2.
+The [call operand writer replay](draft/build/server/tests/unified_bootstrap_binary_e2e.py)
+publishes the shipped `407de300…` body with three shared byte slices and
+one exclusive destination. It preserves the exact prototype, empty contract,
+and ordered scan, quoted-pin and operator calls under regenerated pins.
+Named text carries the original bindings. With the archived call pins
+restored in the decoded AST, its BodyHash equals the independent U018
+historical comparison.
+
+The shape checker retains the dominating length-three guard, the two
+counted iterations for slots 0 and 1, and the final write at slot 2.
+The three admitted callees read only shared input. Authoring refuses a
+changed guard, nonprogressing counter, out-of-range write or substituted
+callee. Cold Git, File, SQLite and Stage 0 replay the same named writer.
+Native execution at O0 and O3 checks all operand orders and supported
+operators, short and oversized destinations, truncated input and changed
+quoted pins. The helper publication at
+`6348ffffb843da4a6a89413fa161bd8f7c53cd4e8956746894bda3a232bd030e`
+selects the writer at
+`4c54dcb67c1a3570d9e6ab35594ce17bebc3ad1375221f96d09d12a2054a1f0c`,
+with BodyHash
+`56a089347fc925cbd944fd09e5c321de7cc004a9e4f37ee38985eb8a44e6e124`.
+The complete `64e3911b…` caller, the normal launcher's
+`run_frame` provider and a cold unified Stage 2 still require admission.
 
 The clean Git [launcher replay](draft/build/server/tests/bootstrap_project_subcommands_e2e.py)
 uses the shipped hosted entry `217293a4…` and its selected bindings.
