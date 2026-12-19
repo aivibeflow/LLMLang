@@ -23,6 +23,7 @@ The [frozen scalar baseline](RT-33-NATIVE-VCG-BASELINE.md) replays selected exac
 ## Candidate algorithm and proof work
 
 The [scalar predicate-transformer study](RT-33-NATIVE-VCG-TRANSFORMERS.md) compares forward and backward generation with explicit paths and checks one guarded join with a shared continuation.
+The [first-order symbolic generator](RT-33-NATIVE-VCG-SYMBOLIC-PATHS.md) emits explicit guards and outcomes for the local model and independently replays its JSON output for the pinned model and stored-source cohorts.
 
 Compare weakest precondition (WP), strongest postcondition (SP), SSA/passification
 and typed transition relations for exact semantic coverage and query size.

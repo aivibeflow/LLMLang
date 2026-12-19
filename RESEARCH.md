@@ -563,6 +563,7 @@ The [balanced recursion pilot](research/formal-verification/RT-34/RT-34-MERGE-RE
 - [RT-33 native VCG research protocol](research/formal-verification/RT-33/NATIVE-VCG-RESEARCH.md) defines the open experiments and benchmark gates; [plan §2.7](PLAN.md#27-native-verification-ir-and-certified-vcg) tracks them. Existing scoped relational IR, Lean and Boogie/Why3 experiments remain evidence only for their pinned subjects.
 - The [scalar predicate-transformer comparison](research/formal-verification/RT-33/RT-33-NATIVE-VCG-TRANSFORMERS.md) checks forward, backward and explicit-path obligations in Lean and proves one guard-preserving single-assignment join. Production correspondence remains open.
 - The [checked scalar VIR decoder](research/formal-verification/RT-33/RT-33-NATIVE-VIR-LEAN-DECODER.md) consumes the archived canonical signature and body fields directly in Lean and relates every decoded shape to the checked path model.
+- The [first-order symbolic generator](research/formal-verification/RT-33/RT-33-NATIVE-VCG-SYMBOLIC-PATHS.md) proves exact local path generation and independently replays 246 archived observations through its emitted typed JSON.
 
 ### 2.8 Self-hosted SAT/SMT solver and certified proof checking
 
