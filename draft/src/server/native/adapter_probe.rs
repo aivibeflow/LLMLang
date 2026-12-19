@@ -1034,8 +1034,74 @@ fn check_stdio_acquisition_cases(
                 "expected_implementation": null, "arch": "x86_64", "os": "linux"}),
         ]);
     }
+    check_file_read_prefix(server, workspace, &staged["revision"], file, access, error, version, &historical)?;
     check_cold_stdio_acquisition(server, operations, dependencies, version)?;
     Ok(fixture)
+}
+
+/// Compare the source-level read claim with the exact cold transfer and reject a stale provider input.
+fn check_file_read_prefix(server: &mut Server, workspace: &Value, revision: &Value, file: &str,
+    access: &str, error: &str, version: &str, historical: &llmlang_spg::Package,
+) -> Result<()> {
+    let (_, provider) = server.active_unified("syscalls")?.expect("cold read publication");
+    let catalog = Server::native_catalog(provider)?;
+    let (_, read) = catalog["syscalls.read"].select(LINUX_X86_64, &provider.tables["functions"])?;
+    let read = read.to_owned();
+    let row = &provider.tables["functions"][&read];
+    let prototype = provider.package().function_signature(row).map_err(validation)?;
+    let prototype = llmlang_spg::function_signature_text(&prototype.typed).map_err(validation)?;
+    let contract = row["provided_contract_hash"].clone();
+    let archived_read = &historical.tables["functions"]["b128be45aa0496db2f3997e016f6f233849db009edcfa47c3a380fe94b7bcfcc"];
+    let archived_signature = historical.function_signature(archived_read).map_err(validation)?;
+    let archived_outcome = archived_signature.typed["result"]["result"][0]["constant_hash"].as_str().expect("archived ReadOutcome");
+    let prepared = server.call("apply_change_set", json!({"workspace_id": workspace, "expected_revision": revision,
+        "idempotency_key": "file-read-prefix-prototype", "operations": [
+            {"op": "put_enum", "id": "outcome", "name": "stdlib.ReadOutcome", "copy_policy": "copyable", "variants": [
+                {"name": "Bytes", "payload": ["U64"]}, {"name": "Eof", "payload": []}, {"name": "EmptyRequest", "payload": []}
+            ]},
+            {"op": "put_interface", "id": "read_interface", "name": "syscalls.read", "signature": prototype, "public_contract": contract},
+            {"op": "put_contract", "id": "prefix", "rules": [{"kind": "ensures", "predicate": "read_writes_prefix(dst)"}]},
+        ]}))?;
+    let outcome = prepared["identities"]["outcome"].as_str().expect("active ReadOutcome");
+    let repin = |text: &str| text.replace("b696c03cf5606543546a390abcc5e9ae1c8aff95d2b5482c293ae75ba6c437ae", file)
+        .replace("04b5a3a9134a00dd5838b21caa93d8ef8129f2d276a89344b0f35e4b0db2771b", access)
+        .replace("1388b92c579697fab97647513904002f7b4e2e13f70940381f8bf22e67f228c7", error)
+        .replace(archived_outcome, outcome);
+    let signature = repin(&llmlang_spg::function_signature_text(&archived_signature.typed).map_err(validation)?);
+    let source = repin(archived_read["canonical_body"].as_str().expect("archived File read"));
+    let proposal = |source: &str, key: &str| json!({"workspace_id": workspace, "expected_revision": prepared["revision"],
+        "idempotency_key": key, "operations": [{"op": "put_function", "id": "read", "signature": signature,
+            "canonical_body": source, "provided_contract": prepared["identities"]["prefix"], "arch": "x86_64", "os": "linux"}]
+    });
+    let refused = server.call("apply_change_set", proposal(&source, "file-read-checked-source")).unwrap_err();
+    let report = &refused.verification.expect("file read diagnostic")["file_read"];
+    assert_eq!(report["status"], "REQUIRES_NATIVE_LOWERING", "{report}");
+    let evidence = &report["evidence"];
+    assert_eq!(evidence["status"], "CHECKED_CONDITIONAL", "{report}");
+    assert_eq!(evidence["call"]["callee_impl_hash"], read);
+    assert_eq!(evidence["call"]["binding"]["interface"]["version_hash"], version);
+    assert_eq!(evidence["outcomes"]["errno"], "no_success_frame");
+    let domain: crate::syscall_contracts::ByteCountResult = serde_json::from_value(
+        evidence["provider_correspondence"]["conditional_transfer"]["result"].clone())?;
+    assert_eq!(domain.read_prefix(8, 6), Some(0..6));
+    assert_eq!(domain.read_prefix(8, 0), Some(0..0));
+    assert_eq!(domain.read_prefix(8, 9), None);
+    assert_eq!(domain.read_prefix(8, -9), None);
+
+    let wrong_extent = source.replace("as U32 , dst , count", "as U32 , dst , 0");
+    assert_ne!(wrong_extent, source);
+    let rejected = server.call("apply_change_set", proposal(&wrong_extent, "file-read-wrong-extent")).unwrap_err();
+    assert!(rejected.message.contains("exact resource and outcome branches"), "{rejected}");
+    let mut substituted = report.clone();
+    substituted["request"]["import"]["version"] = json!("ff".repeat(32));
+    substituted.as_object_mut().expect("read diagnostic").remove("evidence");
+    let owner = &server.workspace(workspace.as_str().expect("read workspace"))?.program;
+    let rejected = crate::read_prefix::with_linux_read_selection(server, owner,
+        crate::invalid("substituted read provider").with_verification(json!({"file_read": substituted})));
+    let report = &rejected.verification.expect("rejected read diagnostic")["file_read"];
+    assert_eq!(report["status"], "UNRESOLVED", "{report}");
+    assert!(report.get("evidence").is_none(), "{report}");
+    Ok(())
 }
 
 /// Publish ordinary stdio bindings and build them after restoring only exact archives.

@@ -2,7 +2,7 @@
 
 use super::{
     dependent_buffer_source::ForwardedFrame, hash, native, obligations, publication,
-    syscall_contracts::ByteCountResult, unified_source, validation, Package, Program, Result,
+    syscall_contracts::ByteCountResult, unified_source, validation, Package, Program, Result, Server,
 };
 use llmlang_spg::{
     canonical_ast::{
@@ -64,6 +64,43 @@ pub(super) struct OrdinaryTransfer {
     pub requires_writable_buffer: bool,
     pub result: ByteCountResult,
     pub successful_read_frame: Option<ForwardedFrame>,
+}
+
+/// The selected wrapper's checked correspondence and exact primitive obligation.
+pub(super) struct ReviewedOrdinaryTransfer {
+    pub premise: OrdinaryTransfer,
+    pub correspondence: Value,
+    pub primitive: obligations::ResolvedCall,
+}
+
+/// Re-derive the primitive edge of an ordinary byte-transfer publication.
+pub(super) fn replay_ordinary_transfer(
+    server: &Server, provider: &Program, implementation: &str,
+) -> Result<ReviewedOrdinaryTransfer> {
+    let row = provider.tables["functions"].get(implementation)
+        .ok_or_else(|| validation("missing ordinary transfer implementation"))?;
+    let requirement = scoped_requirement(&row["canonical_body"])?
+        .ok_or_else(|| validation("selected transfer has no ordinary scoped ABI body"))?;
+    let members = publication::verification_members(server, provider, native::LINUX_X86_64,
+        &std::collections::BTreeSet::from([implementation]))?;
+    let package = server.combined_package(provider)?;
+    let bindings = native::CallBindings {
+        package_links: members.links, dependent_bindings: members.dependent_bindings, ..Default::default()
+    };
+    let primitive = resolved_scoped_call(&package, row, requirement, &bindings)?;
+    let function = SemanticFunction::from_row(implementation, row).map_err(validation)?;
+    let correspondence = ordinary_review(&package, &function, &primitive)?
+        .ok_or_else(|| validation("missing approved ordinary byte-transfer correspondence"))?;
+    let premise = serde_json::from_value(correspondence["conditional_transfer"].clone())
+        .map_err(|_| validation("selected ordinary wrapper is outside the approved byte-transfer profile"))?;
+    let (key, expected) = obligations::compatibility_row(&provider.manifest, implementation,
+        &function.provided_contract_hash, &primitive.required_contract_hash, &primitive)?;
+    let mut stored = provider.tables["verification_obligations"].iter()
+        .filter(|(_, row)| row["kind"] == "call_compatibility" && row["caller_impl_hash"] == implementation);
+    if stored.next() != Some((&key, &expected)) || stored.next().is_some() {
+        return Err(validation("selected ordinary transfer differs from its exact stored primitive obligation"));
+    }
+    Ok(ReviewedOrdinaryTransfer { premise, correspondence, primitive })
 }
 
 /// Resolve the registered primitive through the normal target selection and pin its publication inputs.

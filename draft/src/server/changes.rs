@@ -1724,8 +1724,11 @@ fn put_unified_function(
                 }
                 None => return Err(invalid("read Result does not preserve the exact resource and outcome branches")),
             }
-            let _ = pinned_package_requirement(package, "syscalls", "syscalls.read")?;
-            return Err(invalid("read Result requires the checked resource body with its admitted syscall provider"));
+            let reference = pinned_package_requirement(package, "syscalls", "syscalls.read")?;
+            let import = pinned_native_import(package, "syscalls")?;
+            let request = super::read_prefix::LinuxReadRequest::new(owner, parsed, source, provided, reference, import)?;
+            return Err(invalid("read Result requires the checked resource body with its admitted syscall provider")
+                .with_verification(json!({"file_read": {"request": request, "status": "REQUIRES_PROVIDER_REPLAY"}})));
         }
         let text = llmlang_spg::named_function_text::NamedFunctionText::from_record_outcome(source, parsed)
             .map_err(crate::validation)?;

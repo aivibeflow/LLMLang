@@ -816,6 +816,7 @@ impl Server {
         }).map_err(|error| {
             let error = dependent_buffer_source::with_provider_selection(self, current, error);
             let error = native_resource::stdio_shape::with_acquisition_selection(self, current, error);
+            let error = read_prefix::with_linux_read_selection(self, current, error);
             native_resource::stdio_shape::with_close_selection(self, current, error)
         })?;
         workspace.program.manifest = package.manifest;

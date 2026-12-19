@@ -4118,8 +4118,8 @@ literal branch that always calls `read` passes conditionally. A reachable
 buffer fails evidence replay. The checked suffix frame applies to
 successful reads only, including the whole destination at EOF. Other
 memory effects require their own proofs.
-Use of the result and frame in a behavioral caller proof, and cold publication of the
-fully resolved stdlib component remain open. At O0 and O3 the test
+Executable caller admission using the result and frame, and cold
+publication of the fully resolved stdlib component remain open. At O0 and O3 the test
 captures the raw result and the eight buffer bytes before and after each
 call. The server-side test checks the five observations against the
 resolved call query hashes and substituted result bounds. For successful
@@ -4132,6 +4132,21 @@ The write trace checks the count result without inferring a memory frame.
 These observations apply to the two native test builds.
 The diagram was checked against the source. GitHub rendering was not
 checked.
+
+The `stdlib.io.read` authoring diagnostic replays the checked Linux
+source against an actual ordinary `syscalls.read` publication. It
+re-derives the selected wrapper's primitive obligation and compares it
+with the only stored row for that wrapper. It substitutes the exclusive
+destination and its intrinsic slice length for the reviewed buffer and
+count parameters. The read source checks the empty-request and invalid-access
+returns before the call, forwards a positive count without another
+write, and uses the successful frame for EOF. An errno carries no
+successful-read frame. The query binds the exact named source, typed
+prototype, contract rule, resolved wrapper and raw primitive. This
+conditional source result still requires canonical body admission and
+correspondence with native output. The cold-provider fixture checks
+short read, EOF, oversized success and errno against the projected
+domain and rejects a changed count operand and a changed syscalls pin.
 
 A provider that returns `9_i64` for an eight-byte request satisfies
 the scalar result type and violates the successful transfer bound.
