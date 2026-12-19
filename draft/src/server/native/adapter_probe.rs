@@ -810,6 +810,28 @@ fn check_file_cleanup_provider(
     assert_eq!(native.calls[cleanup].first().expect("native File release call").callee_impl_hash, close);
     assert!(native.exports.get("stdlib.File.dispose").is_none());
     let compiled = expose_file_acquire(&native.source, pin, access)?;
+    let preview = server.call("apply_change_set", request(revision, "cleanup-reachability", vec![
+        json!({"op": "put_import", "library": "file_probe", "type": "static_library_only"}),
+        json!({"op": "put_function", "id": "with_file", "arch": "x86_64", "os": "linux",
+            "signature": format!(r#"unsafe (file: {{"struct_impl_hash":"{pin}"}}) -> I32"#),
+            "provided_contract": prepared["identities"]["plain"],
+            "canonical_body": {"foreign": {"library": "file_probe", "type": "static_library_only",
+                "symbol": "inspect_file", "callingConvention": "C"}}}),
+        json!({"op": "put_function", "id": "scalar", "arch": "x86_64", "os": "linux",
+            "signature": "() -> I32", "provided_contract": prepared["identities"]["plain"],
+            "canonical_body": "{ return 0i32; }"}),
+    ]))?;
+    let program = &server.workspace(id.as_str().expect("workspace id"))?.program;
+    let walk = |name: &str| crate::publication::verification_members(server, program, LINUX_X86_64,
+        &BTreeSet::from([preview["identities"][name].as_str().expect("reachability root")]));
+    let reached = walk("with_file")?;
+    let requirement: PackageCall = serde_json::from_value(report["required_release"].clone())?;
+    let edge = (cleanup.to_owned(), requirement);
+    assert_eq!(reached.links.get(&edge).map(String::as_str), Some(close));
+    assert_eq!(reached.dependent_bindings[&edge].interface.version_hash, version);
+    let unused = walk("scalar")?;
+    assert!(!unused.links.contains_key(&edge));
+    assert!(unused.providers.is_empty());
     Ok((source, symbol, compiled))
 }
 

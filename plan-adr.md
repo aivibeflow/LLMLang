@@ -3873,6 +3873,8 @@ flowchart LR
     Helper["Checked helper and exact descriptor field"] --> Replay
     Close["Selected close interface and raw syscall premises"] --> Replay
     Body --> Closure["Verification closure from the proposed import"]
+    Receiver["Reached exact File pin in its owning stdlib"] --> Cleanup["Selected associated dispose binding"]
+    Cleanup --> Closure
     Closure --> Close
     Closure --> Obligation["Exact caller compatibility obligation"]
     Obligation --> Replay
@@ -3931,10 +3933,14 @@ constructs the emitted File record. Scope exit with a real socket
 produces peer EOF and an invalid descriptor. Automatic cleanup of an
 already closed descriptor completes on a returned EBADF. The comparison
 also exercises a simulated checked error separately through the helper.
+The target and verification walks follow a reached File declaration in
+the owning stdlib signature or record dependencies to the selected
+associated cleanup, including when a package-call edge reaches the
+stdlib implementation. The implicit edge resolves `syscalls.close`
+from stdlib's own import and retains the exact provider publication.
 The archive codec and commit gate still reject File release rows.
 Publication requires closing the remaining package admission checks,
-including cold import and coverage of implicit cleanup reached from
-dependent packages.
+including a cold import and a compiled dependent-package run.
 
 The correspondence query now carries the conditional byte-transfer
 model under the ordinary ImplHash. It derives the result domain and

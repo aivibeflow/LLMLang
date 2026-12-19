@@ -324,8 +324,8 @@ pub(super) struct ClosureMembers {
 /// bound implementations behind the native exports), selects the
 /// target-specific implementations through the existing BINDINGS selection
 /// before any dependency traversal, and walks the admitted call references
-/// of every reached package to a fixed point. Each reached package resolves
-/// its package-call slots in its own import context (plan item 041), the
+/// and selected File cleanup of every reached package to a fixed point.
+/// Each reached package resolves its package-call slots in its own import context (plan item 041), the
 /// reached slots are converted to exact pins through
 /// [`unified_imports::reachable_package_pins`], and the report carries the
 /// implementations and package pins the build for that target requires.
@@ -640,7 +640,54 @@ fn visit_implementation<'a>(
         )?;
         members.required.path.pop();
     }
+    if let Some((interface, cleanup)) = reached_file_cleanup(owner, function, target)? {
+        members.bindings.insert((owner.name.clone(), interface, cleanup.clone()));
+        visit_implementation(server, owner, owner_key, &cleanup, target, walked, members)?;
+    }
     Ok(())
+}
+
+/// Follow the exact stdlib File pin through the reached owner's declarations.
+/// Its associated binding resolves close through that same owner's imports.
+fn reached_file_cleanup(
+    owner: &Program, row: &Value, target: (&str, &str),
+) -> Result<Option<(String, String)>> {
+    if !owner.unified || owner.name != "stdlib" || target != super::native::LINUX_X86_64
+        || row["canonical_body"]["body"]["kind"] == "file_release"
+    {
+        return Ok(None);
+    }
+    let catalog = Server::native_catalog(owner)?;
+    let Some(binding) = catalog.get("stdlib.File.dispose") else { return Ok(None) };
+    let (_, implementation) = match binding.select(target, &owner.tables["functions"]) {
+        Ok(selection) => selection,
+        Err(error) if error.code == "MissingImplementation" => return Ok(None),
+        Err(error) => return Err(error),
+    };
+    let body = &owner.tables["functions"][implementation]["canonical_body"];
+    if body["body"]["kind"] != "file_release" {
+        return Ok(None);
+    }
+    let release = llmlang_spg::canonical_ast::file_release::FileRelease::from_body(body).map_err(validation)?;
+    let package = owner.package();
+    let signature = package.function_signature(row).map_err(validation)?;
+    let mut records = super::native_record::Reachable::default();
+    records.add_signature(&signature.typed);
+    if let Some(source) = row["canonical_body"].as_str() {
+        records.add_source(source)?;
+    }
+    let mut pending = records.into_pins();
+    let mut seen = BTreeSet::new();
+    while let Some(pin) = pending.pop_first() {
+        if pin == release.record_impl_hash {
+            return Ok(Some((binding.pin.interface_hash.clone(), implementation.to_owned())));
+        }
+        if seen.insert(pin.clone()) && package.tables["structures"].contains_key(&pin) {
+            let declaration = super::native_record::declaration(&package, &pin)?;
+            pending.extend(declaration.dependencies().map(str::to_owned));
+        }
+    }
+    Ok(None)
 }
 
 pub(super) struct SelectedPackageBinding<'a> {
