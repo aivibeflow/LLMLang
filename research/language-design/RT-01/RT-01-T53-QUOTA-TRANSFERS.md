@@ -25,6 +25,8 @@ Weak fairness of both first close actions makes both jobs settle. Removing fairn
 
 The native host uses the compiled guards and path deltas inside one critical section. Both scheduled arrival orders of competing moves to a group with room for only one are exercised by overlapping threads. The first move succeeds, the second is denied and the root remains three. A close and a move of the same job also run in both orders, with the earlier use at A retained after either history. Replaying the use still returns Used without applying new charges. The host validates each reply and every node against the independent immutable event ledger. The races are atomic host observations with a lock, without a durability or lock-free implementation claim.
 
+The [public organizer-control replay](RT-01-T53-ORGANIZER-CONTROLS.md) exercises exact named races, both hierarchy accounting faults and the row 10 replay-only counterexample with Y close fairness removed.
+
 ## Reproduce
 
 Use Linux x86-64, CPython 3.12.14, Lean 4.36.0, OpenJDK 21.0.13 and TLC 2.19 from TLA+ 1.7.4. Use Toolchain revision `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1` with the [pinned verifier environment](RT-01-T05-T06-PROVIDER-REPLAY.md#reproduce). TLC uses one worker, seed 5503 and fingerprint polynomial 0. The [runner](T53-QUOTA-TRANSFERS-01/run.py), [Lean component proofs](T53-QUOTA-TRANSFERS-01/Accounting.lean), [generated models](T53-QUOTA-TRANSFERS-01/generated/) and [machine receipt](T53-QUOTA-TRANSFERS-01/evidence.json) retain sources, typed subjects, axioms, exact counts and observations. The alternate liveness signals and witnesses are retained in [search replays](T53-QUOTA-TRANSFERS-01/liveness-replays.json).
