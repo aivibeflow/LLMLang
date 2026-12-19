@@ -3648,9 +3648,8 @@ Ordinary `read` and `write` can now be staged through the workspace
 authoring API after resolving the exact reviewed builtin publication
 and replaying the correspondence. The ordinary bodies and their
 resolved primitive obligations survive a cold server reopen. The
-workspace codec accepts their scoped call shape, while the published
-codec and commit gate continue to reject these rows. The workspace
-test uses the restored exact builtin. Authoring against a different
+workspace codec accepts their scoped call shape. The workspace test
+uses the restored exact builtin. Authoring against a different
 builtin publication still refuses before any candidate is stored.
 The cold replay uses the File store. Recomputing the local workspace
 selection ignores verification rows with external endpoints, as the
@@ -3664,7 +3663,8 @@ contract hash. It no longer lists these implementations as having no
 behavioral obligations. The dependency gate checks the exact call site,
 public contract and selected Linux implementation. It records the
 primitive registry assumption and the caller's correspondence query in
-the dependency report. The commit gate continues to refuse publication.
+the dependency report. The commit gate requires this replay for every
+scoped ABI body before publication.
 
 Native lowering can use the stored ordinary bodies and the exact
 primitive links from the workspace target walk. The emitter preserves
@@ -3675,7 +3675,17 @@ checks short writes, short reads, the untouched read suffix, EOF and
 invalid descriptors. An out-of-bounds count fails before the primitive
 call. Removing the selected primitive publication
 fingerprint blocks lowering. These bounded observations exercise the
-emitter while publication and behavioral caller proofs remain open.
+emitter. Behavioral caller proofs remain open.
+
+The published representation keeps the ordinary bodies, pinned import
+and call-compatibility obligations. The package codec requires the exact
+target and profile and checks that each scoped call has a pinned import
+and a single matching obligation. The server resolves the imported
+provider and re-derives the entire obligation on import. It also
+replays the approved correspondence through the dependency gate. The
+cold replay refuses an unavailable builtin and a substituted obligation
+context. It imports the exact builtin followed by the published
+ordinary transfers and builds the library through `build_package`.
 
 The correspondence query now carries the conditional byte-transfer
 model under the ordinary ImplHash. It derives the result domain and
@@ -3745,8 +3755,7 @@ literal branch that always calls `read` passes conditionally. A reachable
 buffer fails evidence replay. The checked suffix frame applies to
 successful reads only, including the whole destination at EOF. Other
 memory effects require their own proofs.
-Ordinary provider admission, use of the result
-and frame in a behavioral caller proof, and cold publication of the
+Use of the result and frame in a behavioral caller proof, and cold publication of the
 fully resolved stdlib component remain open. At O0 and O3 the test
 captures the raw result and the eight buffer bytes before and after each
 call. The server-side test checks the five observations against the

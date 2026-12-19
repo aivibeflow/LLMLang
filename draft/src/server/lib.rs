@@ -3303,22 +3303,19 @@ impl Server {
         run_timing::measure("mcp-stage", "commit_workspace/check provisional identity", || {
             self.check_binding_version(program, &catalog_key(program)?)
         })?;
-        if program.unified {
-            for version in program.tables["versions"].values() {
-                if let Some(implementations) = version["selected_manifest"]["implementations"].as_array() {
-                    for implementation in implementations.iter().filter_map(Value::as_str) {
-                        let row = program.tables["functions"].get(implementation)
-                            .ok_or_else(|| validation("publication selects a missing local implementation"))?;
-                        if dependent_syscall::scoped_requirement(&row["canonical_body"])?.is_some() {
-                            return Err(validation("ordinary scoped syscall calls are restricted to workspaces"));
-                        }
-                    }
-                }
-            }
-        }
         let verification = run_timing::measure("mcp-stage", "commit_workspace/verify revision", || {
             self.verify_revision(&args)
         })?;
+        if verification.response["report"]["ok"] == true {
+            let report = &verification.response["report"]["report"];
+            for (implementation, row) in &program.tables["functions"] {
+                if dependent_syscall::scoped_requirement(&row["canonical_body"])?.is_some()
+                    && report["ordinary_transfers"][implementation]["status"] != "CONDITIONAL"
+                {
+                    return Err(validation("scoped syscall publication requires replayed conditional evidence"));
+                }
+            }
+        }
         if program.unified {
             if let Some(previous) = workspace.reports.get(&args.expected_revision) {
                 if previous["report"]["ok"] == true

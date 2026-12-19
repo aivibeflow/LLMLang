@@ -642,7 +642,13 @@ fn check_semantic_record(
                     resolve_function_signature(manifest, &function.function_signature_hash, signature)?;
                 }
                 canonical_ast::syscall_adapter::check_admission(&function.canonical_body)?;
-                canonical_ast::dependent_call::check_admission(&function.canonical_body, published)?;
+                canonical_ast::dependent_call::check_admission(&function.canonical_body)?;
+                if published && canonical_ast::dependent_call::scoped_abi_reference(&function.canonical_body).is_some()
+                    && (manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
+                        || (function.arch.as_str(), function.os.as_str()) != ("x86_64", "linux"))
+                {
+                    return Err(invalid("scoped ABI publication requires the callable-effects profile on Linux x86-64"));
+                }
                 canonical_ast::fixed_integer_comparison::check_admission(&function.canonical_body)?;
                 let specialized = canonical_ast::package_call::contains_specialization(&function.canonical_body);
                 let prefix_rewrite = specialized && manifest.language_version == CALLABLE_EFFECTS_LANGUAGE_VERSION
@@ -804,6 +810,20 @@ fn check_local_rows(package: &Package) -> Result<()> {
         let functions = &package.tables["functions"];
         for (key, row) in functions {
             check_semantic_record(WireProfile::Unified, &package.manifest, "functions", key, row, true)?;
+            if let Some(reference) = canonical_ast::dependent_call::scoped_abi_reference(&row["canonical_body"]) {
+                let has_pin = package.tables["imports"].values().any(|import| {
+                    import["library"] == reference["package_slot"] && import["type"] == "native_package"
+                        && import["version"].is_string()
+                });
+                let mut edges = package.tables["verification_obligations"].values().filter(|edge| {
+                    edge["kind"] == "call_compatibility" && edge["caller_impl_hash"] == key.as_str()
+                });
+                if !has_pin || !edges.next().is_some_and(|edge| {
+                    edge["caller_required_contract_hash"] == reference["required_contract_hash"]
+                }) || edges.next().is_some() {
+                    return Err(invalid("scoped ABI archive requires a pinned import and one primitive call obligation"));
+                }
+            }
         }
         let versions = &package.tables["versions"];
         for (key, row) in versions {

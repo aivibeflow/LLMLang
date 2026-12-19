@@ -179,9 +179,7 @@ pub(crate) fn compile_bound(
     exercise_io(provider_archive, &binding.pin.version_hash, &target, &io, transfer_provider, premises)
 }
 
-/// Restore the actual converted provider in a cold catalog. The consumer
-/// below is only a native observation harness for two canonical adapters.
-/// It does not publish them or take the dependent-buffer checks out of SPG.
+/// Restore the raw provider, publish the ordinary transfers and observe both native forms.
 fn exercise_io(
     archive: &Path,
     version: &str,
@@ -305,10 +303,58 @@ fn exercise_io(
     let native_write = syn::parse_str::<syn::Ident>(native.exports["syscalls.write"].as_str().expect("write symbol"))
         .map_err(validation)?;
     let native_source = native.source;
+    let published = server.call("commit_workspace", json!({
+        "workspace_id": workspace, "expected_revision": revision,
+    }))?;
+    let published_path = published["package_path"].as_str().expect("published syscall archive");
+    let (published_program, _) = Server::load_snapshot(Path::new(published_path))?;
+    assert_eq!(published_program.tables["functions"].keys().cloned().collect::<BTreeSet<_>>(), functions);
+    let mut incomplete = published_program.package();
+    incomplete.tables.get_mut("verification_obligations").expect("call obligations").clear();
+    let refused = llmlang_spg::save(&directory.path().join("incomplete-transfers"), &incomplete,
+        llmlang_spg::SaveOptions { write_text_dump: false }).unwrap_err();
+    assert!(refused.to_string().contains("requires a pinned import and one primitive call obligation"), "{refused}");
+    let mut substituted = published_program.clone();
+    let implementation = &exports["syscalls.read"];
+    let mut edge = native.calls[implementation].first().expect("published read primitive").clone();
+    edge.binding.as_mut().expect("published primitive binding").provider_inputs_hash = Some("ff".repeat(32));
+    let contract = substituted.tables["functions"][implementation]["provided_contract_hash"]
+        .as_str().expect("published read contract");
+    let (key, row) = crate::obligations::compatibility_row(
+        &substituted.manifest, implementation, contract, &edge.required_contract_hash, &edge,
+    )?;
+    let obligations = substituted.tables.get_mut("verification_obligations").expect("call obligations");
+    obligations.retain(|_, row| row["caller_impl_hash"] != implementation.as_str());
+    obligations.insert(key, row);
+    let substituted_path = directory.path().join("substituted-transfers");
+    llmlang_spg::save(&substituted_path, &substituted.package(), llmlang_spg::SaveOptions { write_text_dump: false })
+        .map_err(validation)?;
+    crate::publication_storage::write_package_metadata(&substituted_path, &substituted)?;
+    let cold_directory = crate::tests::private_state_directory();
+    let mut cold = Server::open_with_store(cold_directory.path(), crate::StateStore::File)?;
+    let import = json!({"path": published_path});
+    let missing = cold.call("import_package", import.clone()).unwrap_err();
+    assert_eq!(missing.code, "MissingDependency", "{missing}");
+    cold.call("import_package", json!({"path": archive}))?;
+    let refused = cold.call("import_package", json!({"path": substituted_path})).unwrap_err();
+    assert!(refused.message.contains("call obligations disagree with the resolved source"), "{refused}");
+    let loaded = cold.call("import_package", import)?;
+    assert_eq!(loaded["version_hash"], published["version_hash"]);
+    let expected_imports = json!({"builtin:native_package": version});
+    assert_eq!(loaded["imports"], expected_imports);
+    let built = cold.call("build_package", json!({
+        "package_name": "syscalls", "target": "linux-x86_64",
+        "expected_version_hash": loaded["version_hash"], "expected_imports": expected_imports,
+    }))?;
+    assert_eq!(built["exports"]["syscalls.read"], native_read.to_string());
+    assert_eq!(built["exports"]["syscalls.write"], native_write.to_string());
     let IoAdapter { symbol: read, wrapper: read_wrapper, .. } = &io["read"];
     let IoAdapter { symbol: write, wrapper: write_wrapper, .. } = &io["write"];
+    let comparison_directory = crate::tests::private_state_directory();
+    let mut comparison_server = Server::open_with_store(comparison_directory.path(), crate::StateStore::File)?;
+    comparison_server.call("import_package", json!({"path": archive}))?;
     let dependent = dependent_tail::comparison(
-        &mut server, transfer_provider, version, &builtin_impl, io, premises,
+        &mut comparison_server, transfer_provider, version, &builtin_impl, io, premises,
     )?;
     let dependent_source = &dependent.source;
     let [read_site, write_site] = dependent.sites.each_ref().map(|site| &site.query_hash);
@@ -410,7 +456,7 @@ fn exercise_io(
     Ok(())
 }
 
-/// Rehearse routine workspace authoring while retaining the publication gate.
+/// Stage the two ordinary transfer bodies through routine workspace authoring.
 fn stage_reviewed_transfers(server: &mut Server, builtin_version: &str) -> Result<(String, u64)> {
     let workspace = server.call("create_package", json!({
         "name": "syscalls", "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION, "unified": true,
@@ -448,9 +494,6 @@ fn stage_reviewed_transfers(server: &mut Server, builtin_version: &str) -> Resul
     assert_ne!(staged["identities"]["read"], staged["identities"]["write"]);
     let inspected = server.call("inspect_spg", json!({"workspace_id": id, "mode": "raw"}))?;
     assert_eq!(inspected["tables"]["functions"].as_object().expect("function table").len(), 2);
-    let refused = server.call("commit_workspace", json!({"workspace_id": id, "expected_revision": revision}))
-        .err().expect("workspace-only call was published");
-    assert!(refused.message.contains("restricted to workspaces"), "{refused}");
     assert!(!server.state.snapshots.contains_key(&unified_key("syscalls")));
     Ok((id, revision))
 }

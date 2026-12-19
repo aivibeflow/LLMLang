@@ -402,13 +402,19 @@ fn validate_branch(
     }
 }
 
-/// Check the workspace form while keeping dependent calls out of publications.
-pub(crate) fn check_admission(ast: &Value, published: bool) -> Result<()> {
+/// Identify the restricted returning ABI form after canonical body validation.
+pub(crate) fn scoped_abi_reference(ast: &Value) -> Option<&Value> {
+    let tail = &ast["body"]["statements"][0]["value"];
+    (tail["kind"] == "package_call" && tail["signature"].get("abi_operands").is_some())
+        .then_some(&tail["reference"])
+}
+
+/// Admit only the restricted ABI form, whose provider is checked separately.
+pub(crate) fn check_admission(ast: &Value) -> Result<()> {
     let dependent = ast["body"]["parameters"].as_array().into_iter().flatten().filter_map(Value::as_str)
         .any(|name| name.starts_with("ReadBuffer<") || name.starts_with("WriteBuffer<"));
     if dependent {
-        let tail = &ast["body"]["statements"][0]["value"];
-        if !published && tail["kind"] == "package_call" && tail["signature"].get("abi_operands").is_some() {
+        if scoped_abi_reference(ast).is_some() {
             return Ok(());
         }
         return Err(invalid("dependent package-call bodies require checked extent, outcome and frame evidence"));
@@ -423,9 +429,9 @@ mod tests {
     use crate::canonical_ast::{decode_body, encode_body};
     use crate::semantic_identity::{body_hash, SemanticFunction};
 
-    /// Check the independent wire shape and the workspace-only FUNCTIONS form.
+    /// Check the independent wire shape and its published target restriction.
     #[test]
-    fn scoped_abi_call_round_trips_without_admission() {
+    fn scoped_abi_call_round_trips_only_on_linux_x86_64() {
         let contract = "cd".repeat(32);
         let builtin_signature = "ab".repeat(32);
         let interface = crate::semantic_identity::interface_hash("builtin.syscall", &contract, &builtin_signature).unwrap();
@@ -461,13 +467,17 @@ mod tests {
             language_component_registry_digest: crate::language_component_registry_digest(),
             dependencies: Default::default(),
         };
-        let function = SemanticFunction::new(&"de".repeat(32), ast, &contract, "x86_64", "linux").unwrap();
+        let function = SemanticFunction::new(&"de".repeat(32), ast.clone(), &contract, "x86_64", "linux").unwrap();
         let row = serde_json::to_value(&function).unwrap();
         crate::check_semantic_record(crate::WireProfile::Unified, &manifest,
             "functions", &function.impl_hash, &row, false).unwrap();
+        crate::check_semantic_record(crate::WireProfile::Unified, &manifest,
+            "functions", &function.impl_hash, &row, true).unwrap();
+        let wrong_target = SemanticFunction::new(&"de".repeat(32), ast, &contract, "aarch64", "macos").unwrap();
+        let row = serde_json::to_value(&wrong_target).unwrap();
         let refused = crate::check_semantic_record(crate::WireProfile::Unified, &manifest,
-            "functions", &function.impl_hash, &row, true).unwrap_err();
-        assert!(refused.to_string().contains("require checked extent, outcome and frame evidence"), "{refused}");
+            "functions", &wrong_target.impl_hash, &row, true).unwrap_err();
+        assert!(refused.to_string().contains("Linux x86-64"), "{refused}");
     }
 
     /// The independently encoded vector keeps ordinary branches and positional loans.
