@@ -53,6 +53,8 @@ flowchart LR
     Operands --> Probe["Native comparison emission at O0 and O3"]
     Compare --> Probe
     Binding --> Probe
+    Probe --> Replay["Check captured result and read suffix"]
+    Query["Exact resolved caller query and conditional outcome"] --> Replay
 ```
 
 The comparison emitter consumes the typed operands and lends the slice
@@ -84,10 +86,17 @@ For an eight-byte request, success six fits the historical model and
 success nine falls outside it. A result of six accompanied by a write
 to byte index six also falls outside the read frame. The existing MCP
 controls reject an unregistered replacement that returns nine even
-with the correct scalar signature. The runtime checks observe short
-read, unchanged suffix, EOF, negative errno, partial write and the
-existing stdlib consumer. These checks complement the historical
-conditional model.
+with the correct scalar signature. The O0 and O3 dependent-call test
+captures five observations as JSON on the subprocess's standard output.
+Each carries the resolved call query hash, request size, signed result
+and eight buffer bytes before and after the call. A separate socket
+fixture checks transferred bytes and expected results. The test replays
+the observed counts and successful read suffix against the substituted
+conditional outcome, and rejects traces moved to another call or edited
+to exceed the count, errno range or frame. It applies the read frame
+only on success. The write trace checks the result bound. These bounded
+observations complement the approved assumptions and do not constitute
+general kernel evidence.
 
 ## Approved catalog
 

@@ -246,6 +246,8 @@ fn exercise_io(
     let dependent = dependent_tail::comparison(
         &mut server, transfer_provider, version, &builtin_impl, io, premises,
     )?;
+    let dependent_source = &dependent.source;
+    let [read_site, write_site] = dependent.sites.each_ref().map(|site| &site.query_hash);
     let source = directory.path().join("io-probe.rs");
     let output = directory.path().join("io-probe");
     let driver = quote! {
@@ -283,22 +285,33 @@ fn exercise_io(
             let fd = selected.as_raw_fd() as u32;
             let outgoing = b"\x00data\xff!!";
             let mut buffer = [0xcc; 8];
-            assert_eq!(transfer(&mut buffer, outgoing, 6, false, fd), 6);
+            let mut observations = Vec::new();
+            let mut observe = |buffer: &mut [u8; 8], requested, pick_read, fd| {
+                let before = if pick_read { *buffer } else { *outgoing };
+                let result = transfer(buffer, outgoing, requested, pick_read, fd);
+                let after = if pick_read { *buffer } else { *outgoing };
+                let query_hash = if pick_read { #read_site } else { #write_site };
+                observations.push(format!(
+                    "{{\"query_hash\":{query_hash:?},\"requested\":{requested},\"result\":{result},\"before\":{before:?},\"after\":{after:?}}}"
+                ));
+            };
+            observe(&mut buffer, 6, false, fd);
             let mut received = [0; 6];
             peer.read_exact(&mut received).unwrap();
             assert_eq!(&received, &outgoing[..6]);
             assert_eq!(buffer, [0xcc; 8]);
             peer.write_all(b"short!").unwrap();
             peer.shutdown(Shutdown::Write).unwrap();
-            assert_eq!(transfer(&mut buffer, outgoing, 8, true, fd), 6);
+            observe(&mut buffer, 8, true, fd);
             assert_eq!(&buffer, b"short!\xcc\xcc");
-            assert_eq!(transfer(&mut buffer, outgoing, 8, true, fd), 0);
-            assert_eq!(transfer(&mut buffer, outgoing, 8, true, u32::MAX), -9);
-            assert_eq!(transfer(&mut buffer, outgoing, 8, false, u32::MAX), -9);
+            observe(&mut buffer, 8, true, fd);
+            observe(&mut buffer, 8, true, u32::MAX);
+            observe(&mut buffer, 8, false, u32::MAX);
             assert_eq!(&buffer, b"short!\xcc\xcc");
+            println!("[{}]", observations.join(","));
         }
     };
-    fs::write(&source, format!("{read_wrapper}\n{write_wrapper}\n{dependent}\n{driver}"))?;
+    fs::write(&source, format!("{read_wrapper}\n{write_wrapper}\n{dependent_source}\n{driver}"))?;
     let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
     for opt in ["opt-level=0", "opt-level=3"] {
         run_build_tool(Command::new(&rustc).args([
@@ -307,6 +320,7 @@ fn exercise_io(
         ]).arg(&source).arg("-o").arg(&output))?;
         let observed = Command::new(&output).output()?;
         assert!(observed.status.success(), "{opt}: {}", String::from_utf8_lossy(&observed.stderr));
+        dependent.check_trace(&observed.stdout)?;
     }
     Ok(())
 }

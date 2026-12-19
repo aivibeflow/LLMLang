@@ -3630,6 +3630,8 @@ flowchart LR
     Entry --> Evidence["Bind conditional result and frame evidence"]
     Edge --> Evidence
     Premise --> Evidence
+    Evidence --> Replay["Check result and read suffix in native trace"]
+    Native["O0 and O3 calls with captured buffer bytes"] --> Replay
 ```
 
 The diagram shows the inputs to the conditional evidence. The caller
@@ -3639,9 +3641,17 @@ binding leaves the diagnostic without composed evidence. The positive
 replay currently uses isolated comparison rows for the active read and
 write implementations. Ordinary provider admission, use of the result
 and frame in a behavioral caller proof, and cold publication of the
-fully resolved stdlib component remain open. The current native replay
-covers short read with untouched suffix, EOF and errno. The bounded
-oracle rejects success 9 for count 8 and an out-of-prefix write.
+fully resolved stdlib component remain open. At O0 and O3 the test
+captures the raw result and the eight buffer bytes before and after each
+call. The server-side test checks the five observations against the
+resolved call query hashes and substituted result bounds. For successful
+reads it compares the suffix from the returned count, including the full
+buffer at EOF. The independent socket fixture checks the transferred
+bytes and the expected results. Trace mutations reject swapped sites,
+success 9 for count 8, invalid errno, an excessive extent and changed
+suffix bytes. A negative read result carries no successful-read frame.
+The write trace checks the count result without inferring a memory frame.
+These observations apply to the two native test builds.
 The diagram was checked against the source. GitHub rendering was not
 checked.
 

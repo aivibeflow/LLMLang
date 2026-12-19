@@ -2,14 +2,89 @@
 use super::*;
 use crate::dependent_buffer_source::{forward_premise, ForwardedFrame, ResolvedTransferQuery, TransferQuery};
 use crate::dependent_syscall::{Call as AbiCall, Operand, Width};
+use crate::syscall_contracts::ByteCountResult;
 use llmlang_spg::{canonical_ast::dependent_call, named_function_text::NamedFunctionText};
+
+pub(super) struct Comparison {
+    pub source: TokenStream,
+    pub sites: [ObservedSite; 2],
+}
+
+pub(super) struct ObservedSite {
+    pub query_hash: String,
+    domain: ByteCountResult,
+    successful_read_frame: bool,
+}
+
+#[derive(Clone, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct Observation {
+    query_hash: String,
+    requested: u64,
+    result: i64,
+    before: [u8; 8],
+    after: [u8; 8],
+}
+
+impl ObservedSite {
+    /// Compare one concrete execution with the conditional result and read frame.
+    fn check(&self, observation: &Observation) -> Result<()> {
+        let Observation { query_hash, requested, result, before, after } = observation;
+        if query_hash != &self.query_hash || *requested > before.len() as u64 {
+            return Err(validation("native observation has a different call query or buffer extent"));
+        }
+        if !self.domain.ranges(Some(*requested)).iter().any(|&(min, max)| (min..=max).contains(result)) {
+            return Err(validation("native observation is outside the conditional result domain"));
+        }
+        if self.successful_read_frame {
+            if let Some(prefix) = self.domain.read_prefix(*requested, *result) {
+                if before[prefix.end as usize..] != after[prefix.end as usize..] {
+                    return Err(validation("native observation changed the preserved read suffix"));
+                }
+            }
+        }
+        Ok(())
+    }
+}
+
+impl Comparison {
+    /// Check the bounded native trace and mutations against the resolved sites.
+    pub(super) fn check_trace(&self, stdout: &[u8]) -> Result<()> {
+        let observed: [Observation; 5] = serde_json::from_slice(stdout)?;
+        let [read, write] = &self.sites;
+        for (observation, (site, requested, result)) in observed.iter().zip([
+            (write, 6, 6), (read, 8, 6), (read, 8, 0), (read, 8, -9), (write, 8, -9),
+        ]) {
+            assert_eq!((observation.requested, observation.result), (requested, result));
+            site.check(observation)?;
+        }
+        let mut forged = observed[1].clone();
+        assert!(write.check(&forged).is_err());
+        forged.result = 9;
+        assert!(read.check(&forged).is_err());
+        forged.result = -4096;
+        assert!(read.check(&forged).is_err());
+        forged.result = 6;
+        forged.after[6] ^= 1;
+        assert!(read.check(&forged).is_err());
+        forged = observed[2].clone();
+        forged.after[0] ^= 1;
+        assert!(read.check(&forged).is_err());
+        forged = observed[3].clone();
+        forged.after[0] ^= 1;
+        read.check(&forged)?;
+        forged.requested = 9;
+        assert!(read.check(&forged).is_err());
+        Ok(())
+    }
+}
 
 /// Build the comparison caller around the selected offline syscall wrappers.
 /// The bridges give the raw words their checked slice and descriptor types.
 pub(super) fn comparison(
     server: &mut Server, provider: &Program, version: &str, builtin_impl: &str, io: &BTreeMap<String, IoAdapter>,
     premises: &BTreeMap<String, ByteTransferPremise>,
-) -> Result<TokenStream> {
+) -> Result<Comparison> {
     let mut package = provider.package();
     let mut links = BTreeMap::new();
     let mut bridges = TokenStream::new();
@@ -162,6 +237,7 @@ pub(super) fn comparison(
     let (tail, emitted) = lower(&bindings, LINUX_X86_64)?;
     let obligations = crate::obligations::rows(&package, &BTreeMap::from([(caller.impl_hash.clone(), emitted.clone())]))?;
     assert_eq!(server.call_rows(&program, &package)?, obligations);
+    let mut observed_sites = Vec::new();
     for (ordinal, (arguments, requires)) in [
         ([4, 0, 2], ExtentAccess::ExclusiveWritableRange),
         ([4, 1, 2], ExtentAccess::InitializedReadableRange),
@@ -213,6 +289,11 @@ pub(super) fn comparison(
         composed.check(&evidence, &outcome)?;
         let candidate = query.compose(&package.manifest, &edge, &projection.signature, &outcome)?;
         assert!(candidate == evidence);
+        observed_sites.push(ObservedSite {
+            query_hash: evidence.query_hash.clone(),
+            domain: outcome.caller_result.domain,
+            successful_read_frame: outcome.successful_read_frame.is_some(),
+        });
         let obligation = &obligations[&evidence.obligation_hash];
         assert_eq!(obligation["callee_impl_hash"], resolved.implementation);
         assert_eq!(obligation["verification_context_hash"], evidence.verification_context_hash);
@@ -367,7 +448,10 @@ pub(super) fn comparison(
     let types = prototype.parameters.iter().map(super::super::dependent_tail::parameter_type)
         .collect::<Result<Vec<_>>>()?;
     let parameters = ["dst", "input", "n", "pick_read", "fd"].map(|name| format_ident!("{name}"));
-    Ok(quote!(#bridges fn transfer(#(#parameters: #types),*) -> i64 #tail))
+    Ok(Comparison {
+        source: quote!(#bridges fn transfer(#(#parameters: #types),*) -> i64 #tail),
+        sites: observed_sites.try_into().map_err(|_| validation("expected two observed comparison sites"))?,
+    })
 }
 
 /// Emit the comparison bridge from the typed operands and their buffer extents.
