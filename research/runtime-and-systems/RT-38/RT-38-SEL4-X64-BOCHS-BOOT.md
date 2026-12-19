@@ -1,6 +1,6 @@
 # RT-38 user-mode execution on both exact PC99 images with PCID enabled
 
-The [QEMU boot qualification](RT-38-SEL4-X64-BOOT-QUALIFICATION.md) reaches the early PCID feature check in two exact upstream seL4 images, and confirms a ring-three endpoint in a distinct diagnostic build. QEMU TCG 10.0.13 in that fixture does not expose PCID. This study uses the same exact upstream ELF files, GRUB handoff and module bytes with a second emulator that exposes PCID and INVPCID. It asks whether the pinned images can execute a known user instruction with the required translation-context feature enabled.
+The [QEMU boot qualification](RT-38-SEL4-X64-BOOT-QUALIFICATION.md) reaches the early PCID feature check in two exact upstream seL4 images, and confirms a ring-three endpoint in a distinct diagnostic build. QEMU TCG 10.0.13 in that fixture does not expose PCID. This study uses the same exact upstream kernel ELF files and GRUB script with a second emulator that exposes PCID and INVPCID. QEMU's exact-profile media used the 4,592-byte compact inert probe. Bochs used the same compact prefix padded to 12,582,912 bytes. The exact module identity agrees with QEMU's separately built diagnostic profile. The [media provenance audit](../../research-management/RT-00/RT-00-PC99-REPORT-RELATIONSHIPS.md) compares the receipt hashes and records both differences. It asks whether the pinned images can execute a known user instruction with the required translation-context feature enabled.
 
 ## Boot and observation
 
@@ -9,7 +9,7 @@ Both images are built from seL4 revision `62e345c240a15671484530b4e6e069ce266c28
 ```mermaid
 flowchart LR
   Kernel["Exact upstream PC99 ELF, default or fast path off"] --> Grub["Verify GRUB media bytes and boot"]
-  Probe["Unchanged inert root probe"] --> Grub
+  Probe["Padded inert root probe"] --> Grub
   Grub --> Haswell["Bochs Haswell model exposes PCID and INVPCID"]
   Haswell --> Entry["Stop at the probe's first pause instruction"]
   Entry --> Priv["Check ring-three code segment and R15 marker"]

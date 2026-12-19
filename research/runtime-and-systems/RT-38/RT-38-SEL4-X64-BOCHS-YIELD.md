@@ -46,7 +46,7 @@ This is one repeatable context transition at the ordinary `seL4_Yield` ABI. It d
 | MMU and TLB | The handler uses the sampled kernel CR3 with PCID 0 and the returning thread resumes with the original user CR3 and PCID 1. | Page translation and permission judgments, cached-entry lifetime and cross-core invalidation. The separate [page walk](RT-38-SEL4-X64-PC99-PAGE-WALK.md) reconstructs one translation from physical words, and the [INVPCID run](RT-38-SEL4-X64-PC99-INVPCID.md) observes issue and completion of one boot instruction. |
 | Boot, features and ELF | The test exercises both identified images after the [PCID-enabled boot](RT-38-SEL4-X64-BOCHS-BOOT.md), with the same selected emulated CPU profile. | Broader feature and ELF closure, independent instruction semantics for all reachable forms, and correspondence to physical PC99. |
 
-The emulator, debugger and generated build inputs remain premises of this execution evidence. Running the same probe on two kernel configurations checks that the finding survives that configuration change. The no-op comparison isolates the presence of the call within each configuration. Qualification of the selected ISA model requires separate evidence from these observations.
+The emulator, debugger and generated build inputs remain premises of this execution evidence. Running the same probe on two kernel configurations checks that the finding survives that configuration change. The no-op comparison isolates the presence of the call within each configuration. Qualification of the selected ISA model requires separate evidence from these observations. The [linked Yield dispatch replay](RT-38-SEL4-X64-YIELD-DISPATCH.md) follows the selected case and its scheduler call sites on both exact images.
 
 ## Reproduction
 
