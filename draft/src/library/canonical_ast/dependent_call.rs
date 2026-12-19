@@ -38,7 +38,7 @@ impl SiteScope<'_> {
 }
 
 /// A Boolean input expression in the dependent-call verification fragment.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum BooleanOperand {
     Literal(bool),
@@ -46,7 +46,8 @@ pub enum BooleanOperand {
 }
 
 /// A predicate on entry parameters required to reach a call site.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct BranchCondition {
     pub condition: BooleanOperand,
     pub expected: bool,
@@ -71,7 +72,8 @@ pub struct ExtentObligation {
 }
 
 /// A returning call and its obligations derived from the canonical body.
-#[derive(Debug, PartialEq, Eq, Serialize)]
+#[derive(Debug, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct CallSite {
     pub path_conditions: Vec<BranchCondition>,
     pub requirement: PackageCall,

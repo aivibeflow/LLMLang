@@ -1962,7 +1962,12 @@ the selected contract identities from their rule membership. A contract
 difference requires refinement evidence before a premise can be
 attributed. Resolve the wrapper's outgoing calls in its exact provider
 closure. The derived compatibility rows must equal those retained in
-the provider's SPG. A byte-count premise identifies the primitive
+the provider's SPG. Substitute the premise using the ordered decoded
+call site only after matching its requirement, guards, operand map and
+extent obligations to the source leaf. The premise records the
+candidate BodyHash and zero-based call-site ordinal. A provider
+selection can still be reported when a matching site is unavailable.
+A byte-count premise identifies the primitive
 implementation, required contract, obligation and verification context
 from its single matching row. The diagnostic requires exactly one
 forwarded loan for the provider's buffer and uses the caller's mapped

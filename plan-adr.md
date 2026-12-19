@@ -2531,6 +2531,13 @@ zero length and counterexamples for substituted counts and access.
 The entry capabilities remain premises. Actual memory validity,
 provider conformance and publication remain open.
 
+When the selected provider has a registered byte-transfer premise, the
+diagnostic substitutes it using the typed operands and extents from the
+matched canonical site. It records the BodyHash and ordinal. A branch
+mismatch or a missing comparison site leaves the selection visible
+without attributing the premise. The result domain and frame remain
+explicit provider assumptions.
+
 The remaining steps include deriving the same call sites from the resolved
 SPG in the typed Verification IR, borrow lifetimes and extent evidence,
 verified outcome and frame composition, native lowering, and cold

@@ -1380,17 +1380,19 @@ mod tests {
             assert_eq!(premise.result.success_cap, cap as u32);
             assert_eq!(premise.requires_writable_buffer, name == "read");
             assert_eq!(premise.successful_read_prefix, name == "read");
-            let forwarding = json!({
-                "argument_parameters": [1, 0, 3],
-                "extent_obligations": [{
-                    "callee_parameter": 1, "callee_extent_parameter": 2,
-                    "buffer_parameter": 0, "extent_parameter": 3,
-                    "requires": if name == "read" { "exclusive_writable_range" } else { "initialized_readable_range" },
-                }],
-            });
+            use llmlang_spg::canonical_ast::dependent_call::{ExtentAccess, ExtentObligation};
             use super::super::dependent_buffer_source::{forward_premise, ForwardedFrame};
-            let forward = |transfer: &Value| forward_premise(&premise, transfer);
-            let attributed = forward(&forwarding).unwrap();
+            let slots = [1, 0, 3];
+            let loan = ExtentObligation {
+                callee_parameter: 1, callee_extent_parameter: 2,
+                buffer_parameter: 0, extent_parameter: 3,
+                requires: if name == "read" {
+                    ExtentAccess::ExclusiveWritableRange
+                } else {
+                    ExtentAccess::InitializedReadableRange
+                },
+            };
+            let attributed = forward_premise(&premise, &slots, std::slice::from_ref(&loan)).unwrap();
             let reported = serde_json::to_value(&attributed).unwrap();
             assert_eq!(reported["status"], "ASSUMED");
             assert_eq!(reported["provider_premise"]["syscall_contract_hash"], model.assumption_hash);
@@ -1413,21 +1415,17 @@ mod tests {
                 assert!(attributed.successful_read_frame.is_none());
                 assert_eq!(reported["successful_read_frame"], Value::Null);
             }
-            let mut wrong_extent = forwarding.clone();
-            wrong_extent["argument_parameters"][2] = json!(2);
-            assert!(forward(&wrong_extent).is_err());
-            let mut wrong_access = forwarding.clone();
-            wrong_access["extent_obligations"][0]["requires"] = if name == "read" {
-                json!("initialized_readable_range")
-            } else {
-                json!("exclusive_writable_range")
+            assert!(forward_premise(&premise, &[1, 0, 2], std::slice::from_ref(&loan)).is_err());
+            let wrong_access = ExtentObligation {
+                requires: match loan.requires {
+                    ExtentAccess::ExclusiveWritableRange => ExtentAccess::InitializedReadableRange,
+                    ExtentAccess::InitializedReadableRange => ExtentAccess::ExclusiveWritableRange,
+                },
+                ..loan.clone()
             };
-            assert!(forward(&wrong_access).is_err());
-            let mut ambiguous = forwarding.clone();
-            let mut duplicate = forwarding["extent_obligations"][0].clone();
-            duplicate["callee_extent_parameter"] = json!(0);
-            ambiguous["extent_obligations"].as_array_mut().unwrap().push(duplicate);
-            assert!(forward(&ambiguous).is_err());
+            assert!(forward_premise(&premise, &slots, &[wrong_access]).is_err());
+            let duplicate = ExtentObligation { callee_extent_parameter: 0, ..loan.clone() };
+            assert!(forward_premise(&premise, &slots, &[loan, duplicate]).is_err());
             assert_eq!(model.domain.ranges(None), [(-4095, -1), (0, cap)]);
             assert_eq!(model.domain.ranges(Some(u64::MAX)), [(-4095, -1), (0, cap)]);
             // Independent small oracle: a read may change each byte before

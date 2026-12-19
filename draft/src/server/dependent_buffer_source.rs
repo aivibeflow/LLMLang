@@ -216,28 +216,42 @@ pub(super) fn with_provider_selection(server: &Server, caller: &Program, mut err
         return error;
     };
     let (arch, os) = (arch.to_owned(), os.to_owned());
-    annotate_transfer(&mut report["transfer"], &|reference, pin, transfer| {
-        selected_provider(server, caller, reference, pin, (&arch, &os), transfer)
+    let candidate = &report["canonical_candidate"];
+    let sites = serde_json::from_value::<Vec<CallSite>>(candidate["call_sites"].clone()).ok();
+    let body_hash = candidate["body_hash"].as_str().map(str::to_owned);
+    let mut sites = sites.as_deref().unwrap_or_default().iter().enumerate();
+    annotate_transfer(&mut report["transfer"], &mut sites, &|reference, pin, canonical_site| {
+        let site = body_hash.as_deref().zip(canonical_site).map(|(hash, (index, site))| (hash, index, site));
+        selected_provider(server, caller, reference, pin, (&arch, &os), site)
     });
     error
 }
 
-/// Preserve branch placement when attaching a provider selection or refusal.
-fn annotate_transfer(
+/// Preserve branch placement and match each source leaf to its ordered
+/// canonical site before using that site to substitute a provider premise.
+fn annotate_transfer<'a>(
     transfer: &mut Value,
-    select: &impl Fn(&PackageCall, &str, &Value) -> Result<Value>,
+    sites: &mut impl Iterator<Item = (usize, &'a CallSite)>,
+    select: &impl Fn(&PackageCall, &str, Option<(usize, &CallSite)>) -> Result<Value>,
 ) {
     match transfer["kind"].as_str() {
         Some("if") => {
-            annotate_transfer(&mut transfer["then_transfer"], select);
-            annotate_transfer(&mut transfer["else_transfer"], select);
+            annotate_transfer(&mut transfer["then_transfer"], sites, select);
+            annotate_transfer(&mut transfer["else_transfer"], sites, select);
         }
         Some("call") => {
+            let site = sites.next();
             let result = (|| {
                 let reference: PackageCall = serde_json::from_value(transfer["requirement"].clone())?;
                 let pin = transfer["pinned_version_hash"].as_str()
                     .ok_or_else(|| validation("missing dependent forwarding version pin"))?;
-                select(&reference, pin, transfer)
+                let canonical_site = site.filter(|(_, site)| {
+                    site.requirement == reference
+                        && json!(site.path_conditions) == transfer["path_conditions"]
+                        && json!(site.argument_parameters) == transfer["argument_parameters"]
+                        && json!(site.extent_obligations) == transfer["extent_obligations"]
+                });
+                select(&reference, pin, canonical_site)
             })();
             transfer["provider_selection"] = match result {
                 Ok(selection) => selection,
@@ -257,7 +271,7 @@ fn selected_provider(
     reference: &PackageCall,
     pin: &str,
     target: super::native::Target<'_>,
-    transfer: &Value,
+    site: Option<(&str, usize, &CallSite)>,
 ) -> Result<Value> {
     reference.validate().map_err(validation)?;
     let import = Import {
@@ -288,7 +302,14 @@ fn selected_provider(
             server, provider, selected.implementation_hash, target,
         ).and_then(|premise| {
             let Some(premise) = premise.as_ref() else { return Ok(None) };
-            Ok(Some(serde_json::to_value(forward_premise(premise, transfer)?)?))
+            let (body_hash, ordinal, site) = site
+                .filter(|(_, _, site)| &site.requirement == reference)
+                .ok_or_else(|| validation("missing matching canonical dependent call site"))?;
+            let mut forwarded = serde_json::to_value(forward_premise(
+                premise, &site.argument_parameters, &site.extent_obligations,
+            )?)?;
+            forwarded["canonical_site"] = json!({"body_hash": body_hash, "call_site": ordinal});
+            Ok(Some(forwarded))
         }) {
             Ok(Some(premise)) => premise,
             Ok(None) => json!({"status": "UNAVAILABLE"}),
@@ -320,10 +341,8 @@ fn selected_provider(
 /// Substitute the exact call operands in the registered transfer premise.
 /// The caller must still prove extent, contract refinement and composition.
 pub(super) fn forward_premise<'a>(
-    premise: &'a ByteTransferPremise, transfer: &Value,
+    premise: &'a ByteTransferPremise, slots: &[usize], loans: &[ExtentObligation],
 ) -> Result<ForwardedTransferPremise<'a>> {
-    let slots: Vec<usize> = serde_json::from_value(transfer["argument_parameters"].clone())?;
-    let loans: Vec<ExtentObligation> = serde_json::from_value(transfer["extent_obligations"].clone())?;
     let mut matching = loans.iter().filter(|loan| loan.callee_parameter == premise.buffer_parameter);
     let (Some(loan), None) = (matching.next(), matching.next()) else {
         return Err(validation("registered transfer requires exactly one forwarded buffer loan"));
@@ -526,6 +545,55 @@ fn retained_signature(package: &Package, reference: &PackageCall) -> llmlang_spg
 mod tests {
     use super::*;
 
+    /// Identical operands in distinct arms must keep their canonical ordinal.
+    #[test]
+    fn provider_annotation_requires_the_matching_canonical_arm() {
+        let reference = PackageCall {
+            package_slot: "provider".into(),
+            qualified_interface: "provider.read".into(),
+            required_interface_hash: "aa".repeat(32),
+            required_contract_hash: "bb".repeat(32),
+            function_signature_hash: "cc".repeat(32),
+        };
+        let sites = [true, false].map(|expected| CallSite {
+            path_conditions: vec![BranchCondition { condition: BooleanOperand::Parameter(2), expected }],
+            requirement: reference.clone(),
+            argument_parameters: vec![0, 1],
+            extent_obligations: vec![ExtentObligation {
+                callee_parameter: 0, callee_extent_parameter: 1,
+                buffer_parameter: 0, extent_parameter: 1,
+                requires: ExtentAccess::ExclusiveWritableRange,
+            }],
+        });
+        let leaf = |site: &CallSite| {
+            let mut value = json!(site);
+            value["kind"] = json!("call");
+            value["pinned_version_hash"] = json!("dd".repeat(32));
+            value
+        };
+        let tree = json!({
+            "kind": "if", "then_transfer": leaf(&sites[0]), "else_transfer": leaf(&sites[1]),
+        });
+        let select = |_: &PackageCall, _: &str, site: Option<(usize, &CallSite)>| {
+            Ok(json!(site.map(|(index, _)| index)))
+        };
+        let mut matched = tree.clone();
+        annotate_transfer(&mut matched, &mut sites.iter().enumerate(), &select);
+        assert_eq!(matched["then_transfer"]["provider_selection"], 0);
+        assert_eq!(matched["else_transfer"]["provider_selection"], 1);
+
+        let mut swapped = tree.clone();
+        annotate_transfer(&mut swapped, &mut sites.iter().rev().enumerate(), &select);
+        assert!(swapped["then_transfer"]["provider_selection"].is_null());
+        assert!(swapped["else_transfer"]["provider_selection"].is_null());
+
+        let mut altered = tree;
+        altered["then_transfer"]["argument_parameters"] = json!([1, 0]);
+        annotate_transfer(&mut altered, &mut sites.iter().enumerate(), &select);
+        assert!(altered["then_transfer"]["provider_selection"].is_null());
+        assert_eq!(altered["else_transfer"]["provider_selection"], 1);
+    }
+
     /// The live authoring path distinguishes stale pins and incompatible
     /// prototypes on separate arms, while leaving the candidate atomic.
     #[test]
@@ -553,7 +621,7 @@ mod tests {
             required_contract_hash: interface["public_contract_hash"].as_str().unwrap().into(),
             function_signature_hash: interface["function_signature_hash"].as_str().unwrap().into(),
         };
-        assert_eq!(selected_provider(&server, caller, &reference, &pin, ("x86_64", "linux"), &Value::Null).unwrap(), json!({
+        assert_eq!(selected_provider(&server, caller, &reference, &pin, ("x86_64", "linux"), None).unwrap(), json!({
             "status": "SELECTED", "version_hash": pin, "provider_imports": {}, "interface_hash": interface_hash,
             "implementation_hash": implementation,
             "binding_arch": "", "binding_os": "",
@@ -571,7 +639,7 @@ mod tests {
         ).unwrap();
         let changed_requirement = PackageCall { required_contract_hash, required_interface_hash, ..reference.clone() };
         let selected = selected_provider(&server, caller, &changed_requirement, &pin,
-            ("x86_64", "linux"), &Value::Null).unwrap();
+            ("x86_64", "linux"), None).unwrap();
         assert_eq!(selected["implementation_hash"], implementation.as_str());
         assert_eq!(selected["contract_match"], json!({
             "status": "REFINEMENT_REQUIRED",
@@ -643,7 +711,7 @@ mod tests {
         };
         let select = |server: &Server| {
             let caller = &server.state.workspaces[workspace_id].program;
-            selected_provider(server, caller, &reference, version, ("x86_64", "linux"), &Value::Null).unwrap()
+            selected_provider(server, caller, &reference, version, ("x86_64", "linux"), None).unwrap()
         };
         let first = select(&server);
         let (_, next_leaf) = replace_unified_provider(&mut server, "forward_leaf", "2", 8);
