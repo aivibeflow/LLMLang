@@ -32,6 +32,8 @@ At each of O0 and O3 the runner checks all 7,381 arrays of lengths 0–4 over ni
 
 Separate child processes place the first two values at the end of a read-only page, with an inaccessible third slot. For both signs and optimizations, the checked body returns `Overflow(1)` and the wrapping control hits SIGSEGV as it continues. This is a load-boundary control with a deliberately inaccessible advertised suffix, outside the valid-view premise. It independently detects a physical load after the failure in the tested shape. It does not audit all native load addresses or prove that an optimized binary implements the full ordered trace. The combination of the proof and counterexamples isolates loss of the first-failure guarantee from final-value or buffer comparisons.
 
+The [loaded read-order replay](RT-01-T41-NATIVE-READ-ORDER.md) extends the physical check to three exact O3 exports on 862 arrays and observes every read up to the required return.
+
 ## Reproduce
 
 Use Linux x86-64, CPython 3.12.14, Lean 4.36.0 and Toolchain revision `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1` with the [pinned verifier environment](RT-01-T05-T06-PROVIDER-REPLAY.md#reproduce). The [runner](T41-CHECKED-ARRAY-SUM-01/run.py), [candidate template](T41-CHECKED-ARRAY-SUM-01/sum.llmlang) and [receipt](T41-CHECKED-ARRAY-SUM-01/evidence.json) retain exact source and tool identities, per-build denominators, representative input and output records and a digest of the full ordered observation stream. These are exhaustive counts for the stated finite domain, with no sampling uncertainty or timing result.

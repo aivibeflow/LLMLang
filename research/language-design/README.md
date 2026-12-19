@@ -83,6 +83,7 @@ This direction groups related research studies without changing their RT identif
 - [T39 consensus reconfiguration](RT-01/RT-01-T39-CONSENSUS-RECONFIGURATION.md) checks joint quorum, retained accepted values and delayed durable certificates.
 - [T40 distributed order composition](RT-01/RT-01-T40-DISTRIBUTED-ORDER.md) checks all 2,427 finite states and replays both durable settlement outcomes with journal freeze and a fenced shipment retry.
 - [T41 checked array sum](RT-01/RT-01-T41-CHECKED-ARRAY-SUM.md) checks first-failure read order in Lean, 7,381 arrays per native optimization and protected-suffix controls at both signed limits.
+- [T41 loaded read order](RT-01/RT-01-T41-NATIVE-READ-ORDER.md) traces every load across 2,586 calls to three exact O3 entries.
 - [T43 unsigned binary search](RT-01/RT-01-T43-UNSIGNED-SEARCH.md) checks the unsigned source interpretation and 71,375 native probe observations per optimization against interval and membership oracles.
 - [T44 in-place range sort](RT-01/RT-01-T44-UNSIGNED-SORT.md) checks unsigned access bounds, multiplicity and 10,791 subrange cases per optimization with a monitor that catches writes restored by return.
 - [T45 linked-list reversal](RT-01/RT-01-T45-LIST-REVERSAL.md) checks entry-order progress and exact link changes in Lean and compares both native walks over 3,914 cases per optimization.
