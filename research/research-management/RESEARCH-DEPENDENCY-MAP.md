@@ -792,3 +792,7 @@ See also public-interface refinement and RT-03/04/06/09/10/12/18/19/23/24. The R
 | DEP-260 | RT-08 → RT-38 | Requires | Independent reference and negative controls test kernel claims. | Strong hypothesis |
 | DEP-261 | RT-32 → RT-37 | Influences | Typed evidence graph tracks hardware premise dependencies. | Strong hypothesis |
 | DEP-262 | RT-33 → RT-38 | Influences | Backend-neutral evidence composition scopes source and binary claims. | Strong hypothesis |
+
+### RT-38 X64 extension
+
+The [X64 roadmap](../runtime-and-systems/RT-38/RT-38-SEL4-X64-END-TO-END.md#4-staged-research-and-exit-criteria) specializes existing DEP-252–256, DEP-259–260 and DEP-262 and existing RT-13/32 lowering and proof dependencies; its stage DAG is cross-linked rather than allocating duplicate RT or DEP IDs. It distinguishes the privileged ISA and exact image, security and combined SMP/virtualization dependencies as hypotheses until checked.

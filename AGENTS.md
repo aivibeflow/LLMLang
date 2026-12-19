@@ -14,6 +14,20 @@ Write project files in English. Follow the [project language rule](CONTRIBUTING.
 
 When adding or changing an ADR under `draft/adr/`, follow the [contribution rule for updating the RFC in the same change](CONTRIBUTING.md#keep-the-rfc-in-sync-with-adrs). Make each ADR and the RFC self-contained within its scope. Include the complete design information in the document, including columns, types, keys, and constraints for any schema it defines. Keep ADR links in the RFC's Sources section.
 
+## Verification architecture independence
+
+Apply [ADR-082](draft/adr/082-native-verification-ir-and-vcg.md) to every verification change. LLMLang MUST own its formal semantics, derived typed Verification IR and VCG; external verifiers and solver-specific formats MUST NOT become canonical or mandatory. New core work MUST NOT introduce .NET, JVM, Boogie, Why3 or other mandatory external VCG dependencies. Keep the current legacy verification and CI gates until documented migration acceptance; never bypass evidence to remove a dependency. Optional tools MUST be isolated and explicit.
+
+Preserve the correspondence between source, VIR, generated obligations and exact solver query. Distinguish solver verdicts from independently checked evidence, explicit conditional premises and bounded observations. Record TCB and exact dependency/assumption identities; fail closed on missing, unsupported, stale or inconclusive required evidence. Design toward machine-checked VCG soundness, including correspondence to the implementation, and require independent semantic oracles and negative cases for changes to obligation generation or admission.
+
+## Native solver and independently checked evidence
+
+Apply [ADR-083](draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) to solver, checker and theory code. Keep search and checking separate. Bind proof/model evidence to exact canonical query, polarity, scope, assumptions and versions. Reject invalid or unsupported rules and unresolved evidence under strict policy; never accept a theorem solely because the new solver proves its own correctness. Include independent semantic oracles, malformed certificates, scope/cache mutations, resource-limit checks, and source-to-artifact correspondence when claiming executable guarantees. Use external solvers as optional alternatives and comparison routes; no existing verification gate may be bypassed to promote the native solver.
+
+## Kernel verification evidence
+
+For RT-38 work, follow the [X64 research roadmap](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-END-TO-END.md) and distinguish the proposed [ADR-084](draft/adr/084-sel4-x64-end-to-end-verification.md) from accepted decisions. Do not treat the host architecture, supported platform, bounded model, upstream proof or source contract as proof of an LLMLang kernel binary. Pin upstream revision/theorems, resolved SPG, target profile, exact linked and loaded artifact, policy, machine model and TCB. Keep source, translation, security, SMP, virtualization, DMA, boot and physical observations separate; compose only matching scopes. Require independent positive and negative controls, reject missing or stale required evidence, and retain open gates until checked. No mandatory Isabelle/JVM/.NET dependency or relaxed verification gate is introduced.
+
 ## Function descriptions and contract provenance
 
 When the repository profile and authoring API support the fields described

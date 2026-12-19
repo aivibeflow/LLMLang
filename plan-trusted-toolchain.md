@@ -1,5 +1,9 @@
 # Independent checks for the self-hosted toolchain
 
+**Solver trust extension:** [ADR-083](draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) and [plan-smt.md](plan-smt.md) require independent proof checker soundness, parser/query binding, audited theory composition and exact executable correspondence. Distinguish SAT/UNSAT evidence from unresolved results, preserve independent root and policy, invalidate stale search/cache state, and qualify only reviewed profiles.
+
+**Verification independence:** [ADR-082](draft/adr/082-native-verification-ir-and-vcg.md) adds migration and soundness obligations. Pin the native VIR/VCG, correspondence and checker identities, audit solver-trust configurations, and require an independently reviewed dependency-free core CI run at cutover. Preserve existing gates in the legacy transition and reject stale or substituted proof inputs. See [VCG-06–10](PLAN.md#27-native-verification-ir-and-certified-vcg).
+
 **Proposed implementation plan.** A compiler can reproduce the same erroneous lowering in two generations. A verifier can omit the obligation that would expose its own bug. A server can report a failed commit after changing the active package. Each case needs a decision made outside the candidate's control.
 
 Start protecting contributions while the Rust seed and server are still in use. Require the LLMLang implementations of the compiler and server to pass their own contract and behavior checks before broad distribution. The [bootstrap plan](plan-bootstrap.md) supplies the builds. Here B4a denotes the native self-rebuild in §4, B4b the full compiler release checks in §4 and B5 the native server in §5. The [contract quality plan](plan-contract-quality.md) supplies the independent rules and checks for contract adequacy.
@@ -82,3 +86,7 @@ Rehearse withdrawal of a faulty candidate and restoration from the last approved
 | TT05 | planned | TT04, B4b | 016, 039, 040, 076 | Release compiler | Replay the shipping matrix | Reject stale provider evidence | - | Qualify exact artifacts |
 | TT06 | planned | TT05, B5 | 015, 031, 061, 069, 075 | Native server | Replay publication, isolation and recovery | Detect state changes on failed commit | - | Compare disk and catalog after recovery |
 | TT07 | planned | TT05, TT06 | 016, 031, 069 | Public distribution | Reproduce release and restore prior state | Reject substituted binary | - | Exercise independent promotion and withdrawal |
+
+## Related kernel research
+
+[X64 end-to-end verification research](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-END-TO-END.md) is a downstream consumer of the same exact-artifact, native VCG and independent evidence checks. A hosted compiler qualification alone cannot establish privileged kernel correctness. The kernel-specific scope and mutation gates are defined in RT-38; no existing trusted Toolchain gate is replaced.

@@ -79,6 +79,7 @@ If you're building an LLM-native programming language, a semantic IR for coding 
 - [RT-36 — Formal Verification Assumptions, Trust Boundaries and Conditional Proof Management](research/formal-verification/RT-36/RT-36-FORMAL-VERIFICATION-ASSUMPTIONS-AND-TRUST.md) — explicit external-contract premises, conditional proof closure, trust policy and revocation (P0 research).
 - [RT-37 — Freestanding, embedded and real-time firmware](research/runtime-and-systems/RT-37/README.md) — proposed shared OS-independent execution profile, peripheral contracts, real-time/resource bounds and firmware pilot.
 - [RT-38 — Operating-system kernels and verified microkernel feasibility](research/runtime-and-systems/RT-38/README.md) — proposed privileged runtime, memory isolation, IPC, capabilities and microkernel pilot after RT-37.
+- [X64 end-to-end verification research](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-END-TO-END.md) — planned exact binary, security, SMP and virtualization verification for seL4 on LLMLang.
 
 - [Research taxonomy](research/research-management/RESEARCH-TAXONOMY.md) — research areas, current coverage, and required outputs for each research.
 - [RT-03 — Core Language Semantics](research/language-design/RT-03/CORE-LANGUAGE-SEMANTICS.md) — candidate semantic vectors and four profiles (pure functional, imperative/linear, actor/concurrent, effectful functional), compatibility tensions, downstream dependencies, and experiments. No profile is selected.
@@ -87,6 +88,10 @@ If you're building an LLM-native programming language, a semantic IR for coding 
 - [RT-04 Prototype 01 Results](research/language-design/RT-04/RT-04-PROTOTYPE-01-RESULTS.md) — findings, limits, and next experiments.
 - [RT-04 Prototype 01 Scenarios](research/language-design/RT-04/RT-04-PROTOTYPE-01-SCENARIOS.md) — executable scenario-to-profile outcome matrix.
 - [Cross-aspect dependency map](research/research-management/RESEARCH-DEPENDENCY-MAP.md) — dependency relationships, research waves, and parallelism guidance.
+
+The [native verification architecture decision](draft/adr/082-native-verification-ir-and-vcg.md) establishes an LLMLang-owned typed Verification IR and VCG, optional external verification frameworks and independently checkable evidence. The existing Boogie-based implementation is retained during a gated migration; [research and implementation work](PLAN.md#27-native-verification-ir-and-certified-vcg) remains open.
+
+The [self-hosted SAT/SMT decision](draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) adds a strategic LLMLang-authored solver and independently certified checker, not a mandatory replacement of Z3/cvc5. See [plan-smt.md](plan-smt.md) for the open roadmap.
 
 ## Documents
 

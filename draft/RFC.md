@@ -662,7 +662,7 @@ the public or caller-required precondition must imply the provided precondition,
 and every outcome allowed by the provider on that domain must meet the
 public or caller-required guarantees. Actual call arguments must meet the
 pinned required precondition. Each checked input domain must be inhabited.
-The scalar proof route uses Boogie and Z3. The server replays scalar
+The target scalar proof route uses the native VCG and direct SMT adapters. The current draft implementation uses Boogie and Z3 during migration. The server replays scalar
 counterexample candidates when supported. The revision-bound report
 relates the evidence to the exact functions and contracts. A missing or
 inconclusive proof supplies insufficient evidence for publication.
@@ -2901,6 +2901,192 @@ flowchart LR
 
 This example permits MMIO and interrupts through the selected bare-metal interfaces. It does not permit direct port I/O; a kernel that needs it must add `hw.port_io` and separately pass machine and access checks. The example kernel entry-point clause rejects a reachable stackful suspension even when it is hidden in a helper or generated cleanup. A freestanding profile separately rejects an unresolved file, clock, networking or allocator provider reached through a static initializer; a feature allowlist does not prove absence of those effects. A project that forbids heap allocation or filesystem access even when a provider exists must set an exact dependency or effect policy in addition to the allowlist. Neither check rejects a package merely because an unreachable export requires different capabilities. Checked success applies only to the exact reachable image and target. The machine still needs compatible startup, ABI, linker, interrupt/MMIO support and every other exact build requirement.
 
+### Native verification architecture
+
+LLMLang owns the versioned typed Verification IR (VIR) derived from the
+resolved SPG and its verification condition generator (VCG). Compilation
+and verification share the same language semantics, call and provider
+identities, and target profiles. VIR is a derived view, not a second
+source of truth. Generate and identify all required obligations in a
+solver-independent representation. Include source provenance, typed
+numeric and effect models, assumptions, error paths, frames, non-vacuity,
+call conformance and refinement; termination requires separate obligations.
+Unsupported semantics must not be weakened to fit a solver.
+
+The target core path (generation, direct solver/proof adapters,
+evidence admission and required CI) must not require Boogie, Why3,
+.NET or JVM, directly or transitively. External frameworks may be
+explicitly selected for research, legacy replay, specialized verification
+or differential checks, but may not define core semantics. Direct Z3 and
+cvc5 are candidates behind versioned capability interfaces.
+
+A solver result is not an independently checked proof. Check the
+certificate against the exact formula, polarity, assumptions, declarations
+and query, and establish source-to-VIR and VIR-to-query correspondence.
+Lean or another qualified independent checker may be used for supported
+evidence. Solver-only validity is admissible only under explicit
+trusted-solver policy; keep it distinguishable from checked evidence,
+conditional implications and bounded observations. A source violation
+requires witness replay or a justified refutation. Missing, unknown,
+unsupported or failed required evidence blocks admission.
+
+The long-term target is a machine-checked theorem: for a well-formed
+resolved subject in an admitted profile, complete native generation,
+source-to-VIR correspondence and validity of every generated VC under
+the declared assumptions imply the specified source property under those
+assumptions. Prove or independently validate query correspondence and
+bind the implemented VCG to the formal definition. Total correctness also
+requires termination; machine-code preservation is separate. Record TCB
+and all undischarged assumptions. Cache and invalidate by exact subject,
+provider closure, profile, assumptions, VIR/VCG versions, VC and query
+identity, tool/checker versions and policy; compare with full recomputation.
+
+```mermaid
+flowchart LR
+    S[Resolved SPG] --> V[Typed VIR]
+    V --> G[Native VCG]
+    G --> C[Canonical VCs]
+    C --> A[Solver or proof adapter]
+    A --> E[Evidence]
+    C --> K[Independent checker]
+    E --> K
+    E --> R[Policy admission]
+    K --> R
+    V -. optional .-> X[External verification framework]
+    X -. scoped evidence .-> R
+```
+
+The current Boogie/Z3 scalar route and required CI remain a legacy
+transition, not the target default. Before cutover, run matched native
+and legacy cases with independent semantic oracles, cover existing
+mandatory obligations and failure/admission cases without weakening
+evidence, validate certificate binding and cache freshness, and obtain
+independent review. Demonstrate clean required build/install/verification
+and CI without the prohibited dependencies. Move legacy tools to opt-in
+jobs only after these gates; preserve pinned historical results. After
+cutover there is no implicit fallback to managed runtimes.
+
+### Self-hosted SAT/SMT and certified proof checking
+
+The strategic target is an LLMLang-authored SAT/SMT solver **and** independently
+certified proof checker, integrated with the canonical typed query IR and native VCG.
+This extends, rather than supersedes, the native-VCG ownership decision. The
+solver is not the authority for source semantics; existing direct Z3/cvc5
+routes remain legitimate, including specialized theories, bootstrap and
+differential evaluation. Do not require a native solver before shipping the
+native VCG under its existing migration gates.
+
+| ID | Requirement |
+| --- | --- |
+| SMT-ARCH-001 | The strategic target is a self-hosted LLMLang SAT/SMT solver and proof checker, authored in LLMLang and justified against its formal semantics. |
+| SMT-ARCH-002 | Separate proof search from proof checking; the checker MUST NOT depend on the correctness of the search algorithm or share unverified inference shortcuts. |
+| SMT-ARCH-003 | Independently establish checker soundness, including parsing and formula binding, using a machine-checked proof with an audited root of trust (initially Lean). |
+| SMT-ARCH-004 | The native solver MUST produce checkable UNSAT certificates and SAT models for admitted profiles, or report the result as unresolved when the required evidence cannot be produced. |
+| SMT-ARCH-005 | Implement theory solvers as modules with typed, formally specified interfaces and explicit capabilities, including assumptions and unsupported cases. |
+| SMT-ARCH-006 | Formally justify each admitted theory module and supported combination, including theory lemmas, equality exchange, model construction and compatibility conditions. |
+| SMT-ARCH-007 | Support incremental solving with scoped assertions, assumptions, push/pop, cancellation and sound reuse; stale or cross-context lemmas must not be admitted. |
+| SMT-ARCH-008 | Integrate with the verification cache using exact query, theory, version, policy and dependency identities; cached evidence requires the same admission checks as fresh evidence. |
+| SMT-ARCH-009 | Provide a direct typed, solver-independent API over the canonical query IR; serializing to SMT-LIB text must not be required for the native path. |
+| SMT-ARCH-010 | Provide SMT-LIB import/export for declared supported profiles, with verified or independently validated correspondence; reject unsupported commands or features rather than approximate silently. |
+| SMT-ARCH-011 | Z3, cvc5 and other eligible external solvers MAY remain alternative, specialized, initial bootstrap and differential routes. No mandatory replacement or blanket ban. |
+| SMT-ARCH-012 | SAT, UNSAT, UNKNOWN, unsupported, timeout, resource exhaustion, cancellation, invalid evidence and execution failure MUST remain distinct in evidence and diagnostics; never promote unresolved results. |
+| SMT-ARCH-013 | Self-verification alone MUST NOT establish trust in the solver or checker. Close obligations using independent evidence and explicitly preserve open assumptions. |
+| SMT-ARCH-014 | Claims about executable solver/checker correctness MUST establish correspondence to the exact built artifact, including compiler, runtime, ABI and foreign dependencies or their explicit trust assumptions. |
+| SMT-ARCH-015 | Promote native routes per admitted semantic and evidence profile only after independent review, coverage and non-regression gates; preserve legacy/external checking until replacement is accepted. |
+| SMT-ARCH-016 | Optimizations, rewrites, bit blasting, preprocessing, learned clauses and caching MUST preserve the specified satisfiability/model or proof correspondence for their scope. |
+
+#### Proof and trust boundaries
+
+For a well-formed query F in admitted profile P and declared assumptions A,
+the target theorems have the following distinct scopes:
+
+```text
+CheckUnsat(P, A, F, certificate) = Accept => no model satisfies A and F
+CheckModel(P, A, F, model) = Accept => model satisfies A and F
+Solve(P, A, F) = UNSAT with admitted proof => no model satisfies A and F
+Solve(P, A, F) = SAT with admitted model => model satisfies A and F
+```
+
+Prove soundness of the checker and solver against the formal definition,
+including formula/assumption binding, parser, type checking, rule semantics,
+and proof-model encoding. A separate completeness/termination theorem may
+be claimed only for a precisely specified decidable fragment and a complete
+algorithm without cutoff (or with assumptions sufficient for termination).
+There is no general decidability claim. Resource limits and unsupported
+constructs are unresolved, not UNSAT. A satisfiable negated VC is a candidate
+source counterexample and needs source correspondence and replay; UNSAT of
+that negation supports validity only under the admitted assumptions and the
+native VCG correspondence. A trusted-solver policy may still admit its
+explicitly weaker evidence, never as independent proof. Reject trust steps,
+holes and unknown rules under strict policy. A certificate can be checked
+without trusting the search; theorem and actual implementation/artifact
+correspondence remain separate. Use no circular bootstrap argument.
+
+#### Interface, composition and cache
+
+A direct typed invocation receives a resolved well-formed canonical query,
+profile, typed declarations, assertions, polarity, scoped assumptions,
+requested evidence, fixed limits, and cancellation context. It returns
+a disposition, exact query/context identity, model or proof where available,
+unresolved reason and provenance. These are logical interface requirements,
+not new package schema or status enumerations. Use the existing typed
+query/obligation, backend capability and run-history contracts. External
+formats (SMT-LIB, LRAT, CPC, Alethe or others) are transport and checking
+formats and not the canonical query representation. Treat parser input as
+untrusted; bound memory, recursion and work, reject malformed inputs and
+untranslated proof steps. Validate normalization, bit blasting and model
+reconstruction against the same formula. Do not assume a combination of
+theories is sound or complete merely because each component is.
+
+```mermaid
+flowchart TD
+    Q[Canonical typed query and assumptions] --> N[Native LLMLang solver]
+    Q --> X[External solver adapter]
+    N --> S[CDCL SAT core and theory modules]
+    S --> E[Model or certificate]
+    X --> E
+    Q --> K[Independent LLMLang checker]
+    E --> K
+    E --> R[Policy admission]
+    K --> R
+    L[Independent kernel and audited semantics] -. checks soundness and correspondence .-> K
+    L -. checks soundness and correspondence .-> N
+```
+
+Evidence is admitted against the exact query, not by solver consensus.
+Bind incremental state to assertion stack, assumptions, theory configuration,
+version and scope; discard incompatible learned clauses and results on pop,
+semantic changes or cancellation. Cache certificates and model evidence by
+canonical query, assumptions, exact profile, solver/checker/encoding versions,
+source/provider dependency closure and policy. Persistent internal search
+state needs separate restoration/revalidation invariants and is not proof.
+Compare incremental results and invalidation against full recomputation.
+Keep the search process/resource accounting and diagnostics separate from
+checker cost and evidence strength.
+
+#### Bootstrap and rollout
+
+Stage 0: use current external solvers and independent Lean proofs; pin trusted
+inputs. Stage 1: implement the LLMLang checker for a restricted format and
+prove/check its exact semantics and compiled artifact correspondence with an
+independent root of trust. Stage 2: implement DPLL then CDCL and produce
+checkable certificates; measure against independent semantic oracles. Stage 3:
+extend theory profiles, prove local rules and their supported composition,
+and validate source/model/query correspondence. Stage 4: qualify a native
+solver/checker for particular profiles with exact artifact, compiler and
+runtime dependencies, non-regression and independent review. Retain optional
+alternative solvers and required external routes for uncovered capabilities;
+no proof policy is weakened during transition. Native self-hosting is not
+a proof about the executable, and does not erase the independent trust root.
+
+The checker can be useful before native search exists. Gate promotions on
+negative certificate/model mutation, exact-query and scope binding, trusted
+premise closure, differential disagreements independently resolved against
+source semantics, resource limits, integration and reproducible toolchain
+evidence. Use external solvers as comparators, not the sole oracle. This
+architectural target does not require replacing mature solvers for all
+theories, and establishes no current implementation or benchmark result.
+
 ### Verification routes
 
 Typed obligations retain backend-independent meaning. Select an eligible
@@ -2910,8 +3096,8 @@ to the source obligation before admitting its evidence.
 
 | Obligation | Route and scope |
 | --- | --- |
-| Preconditions, postconditions, arithmetic, and overflow | Boogie generates verification conditions from the supported sequential scalar code and its numeric model. Z3 solves them. |
-| Loop invariants, read/write frames, and termination | Extend the Boogie and Z3 route after the scalar fragment. Use declared invariants and frames where relevant, and an explicit bounded-below, strictly decreasing measure for termination. |
+| Preconditions, postconditions, arithmetic, and overflow | The native VCG generates typed conditions from supported sequential scalar code and its numeric model. A direct SMT adapter discharges them; Boogie + Z3 is the legacy comparison route. |
+| Loop invariants, read/write frames, and termination | Extend the native VCG and direct SMT route after the scalar fragment. Use declared invariants and frames where relevant, and an explicit bounded-below, strictly decreasing measure for termination. |
 | Modular calls | Check the caller using the required callee contract, and check the exact provider separately. Use Lean when the composition proof must be kernel-checked. |
 | Semantic equivalence, translation, and ordered effects | Use Lean against the reference semantics for a supported fragment. |
 | Ownership, cleanup, recursive termination, and resource bounds | Extend the Lean route as semantic and cost models become available. |
@@ -3100,7 +3286,7 @@ changes to the input layout or serialization require a distinct versioned
 domain and replay tests. An edit to the contents of a listed file simply
 changes the digest.
 
-Boogie does not consume native primitive facts as axioms. The floating
+The legacy Boogie route does not consume native primitive facts as axioms. The native VCG must preserve that trust boundary and record any explicitly modeled primitive assumptions. The floating
 proof route uses an exact registered square-root or supported floating
 source operation with one supported outcome and empty `requires` and
 `effects`. It lists the exact model digests in `primitive_assumptions`.
@@ -3840,6 +4026,10 @@ heavy stacks remain separate capabilities.
 
 [standalone scalar MVP release]: https://github.com/aivibeflow/LLMLang/blob/138ba12f754967c9fbc6c0adbf29fc8d591836a3/draft/llmlang_mvp/RELEASE.md
 
+### Open research: seL4 on freestanding x86-64
+
+The proposed RT-38 extension investigates full-kernel refinement against the pinned seL4 specification, independently checked translation to exact linked and loaded machine code, and separate security, SMP and virtualization/DMA theorems. Begin with a single-core PC99 non-MCS profile without fast path or virtualization. Target admission, native VIR/VCG, independently checked evidence, explicit trust and exact source/artifact correspondence remain required by existing architecture; optional Isabelle/HOL reference replay is not a mandatory core route. Specify model, policy, boot and hardware assumptions and separate functional correctness, relational security, liveness and physical observations. Combined profiles require their own composition proof. No new language semantics, profile admission, binary guarantee or completed proof is adopted by this open work. See [research programme](../research/runtime-and-systems/RT-38/RT-38-SEL4-X64-END-TO-END.md).
+
 ## Sources
 
 <!-- begin ADR list -->
@@ -3909,6 +4099,9 @@ heavy stacks remain separate capabilities.
 - [ADR-077 — Pin the required contract in a callback type](adr/077-checked-callback-contract-syntax.md) — Accepted on 2026-12-10.
 - [ADR-078 — Function descriptions and caller contract derivations](adr/078-function-descriptions-and-caller-derivations.md) — Accepted on 2026-12-10.
 - [ADR-081 — Size-aware optimization policy for the LLMLang LLVM backend](adr/081-size-aware-llvm-optimization.md) — Accepted on 2026-12-15.
+- [ADR-082 — Own the Verification IR and verification condition generator](adr/082-native-verification-ir-and-vcg.md) — Accepted on 2026-12-18.
+- [ADR-083 — Self-hosted SAT/SMT solver and certified proof checking](adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) — Accepted on 2026-12-18.
+- [ADR-084 — End-to-end seL4 x86-64 verification research](adr/084-sel4-x64-end-to-end-verification.md) — Proposed.
 <!-- end ADR list -->
 - [IEEE Std 754-2019](https://standards.ieee.org/ieee/754/6210/)
 - [OCP 8-bit Floating Point Specification, revision 1.1](https://www.opencompute.org/documents/ocp-8-bit-floating-point-specification-ofp8-revision-1-1-final-pdf/)

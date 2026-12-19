@@ -240,7 +240,7 @@ the same contract.
    An empty domain rejects verification.
 
 `apply_change_set` checks and resolves candidate rules before advancing the
-revision. Boogie and Z3 check the resulting obligations. The server
+revision. The current legacy Boogie and Z3 route checks the resulting obligations; the target route is the native VCG and direct SMT adapters under [ADR-082](082-native-verification-ir-and-vcg.md). The server
 independently replays candidate counterexamples. A timeout,
 unsupported check, or missing proof has insufficient evidence for
 publication. `verify_workspace` previews the exact revision, and
@@ -253,7 +253,7 @@ flowchart LR
     B --> C["Typed Contract IR"]
     C --> Q["Contract quality in the adopting profile"]
     Q --> R["Revision-bound report"]
-    Q --> D["Boogie and Z3 obligations"]
+    Q --> D["Typed obligations and verification route"]
     P["Function bodies and exact call pins"] --> D
     D --> R
     D --> E["Replay candidate counterexamples"]

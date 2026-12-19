@@ -68,6 +68,18 @@ See [recursive and higher-order contract generator](RECURSIVE-GENERATOR.md) for 
 
 [Case schema](case.schema.json), [taxonomy](taxonomy.json), [experiment protocol](EXPERIMENT-PROTOCOL.md), and [human case template](../RT-33/PROOF-OBLIGATION-BENCHMARK-TEMPLATE.md). Each case has a stable ID/revision, contract, assumptions, scope, obligation IDs/dependencies, variants and independent expected outcomes. Preserve old revisions and change logs before replacing an accepted oracle. The current Python runner checks the v1 finite-seed subset and dependency closure; the JSON schema documents the interchange shape, not a normative Contract IR. New oracle implementations require independent review of contract and mutant, at least one distinguishing counterexample, alternative valid implementations where meaningful, and explicit bound/assumption reporting. Do not silently expand a model's claimed scope.
 
+## Native VCG migration cohort (planned)
+
+Add the required [native VCG evaluation families](../RT-33/NATIVE-VCG-RESEARCH.md#paired-benchmark-requirements) under [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md). Existing corpus counts and results remain scoped historical observations. The new cohort compares native generation and direct SMT against optional Boogie/Why3 with an independent source oracle, exact proof binding, cache invalidation and dependency-free core admission. No new measurements or implemented cases are claimed.
+
+## Native SAT/SMT and certified checker cohort (planned)
+
+[ADR-083](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) requires a [solver/checker evaluation cohort](../RT-33/SELF-HOSTED-SMT-RESEARCH.md#required-solver-and-checker-benchmark-cohort) spanning search, mathematical theories, independent certificates/models, mutated evidence and incremental/cache controls. Preserve existing corpus counts and historical observations; no new executable cases or measurements are claimed.
+
+## Kernel binary/security cohort (planned)
+
+The [SEL4-X64-B01–B12 requirements](../../runtime-and-systems/RT-38/RT-38-SEL4-X64-END-TO-END.md#5-required-benchmark-cohort-sel4-x64-planned) extend this corpus with privileged ISA, linked correspondence, policy, concurrency, virtualization and DMA assumptions and mutations. Reuse case identity, reference oracle and evidence composition rules; no new executable fixtures or coverage totals are claimed.
+
 ## Remaining work
 
 - [#394: corpus expansion and independent oracle adjudication](https://github.com/aivibeflow/LLMLang/issues/394).

@@ -1,5 +1,9 @@
 # RT-36 — Formal Verification Assumptions, Trust Boundaries and Conditional Proof Management
 
+> [ADR-083](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) adds a native solver/checker trust boundary; checked query evidence does not by itself prove an executable or discharge foreign assumptions. Audit checker independence, theory composition, proof parser, solver-only policy and build/TCB identities. See [solver research](../RT-33/SELF-HOSTED-SMT-RESEARCH.md).
+
+> [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md) adds native VCG soundness and exact source/VIR/query correspondence to the verification boundary. Track the generator, lowering, parser, checker, solver policy and explicit assumptions per claim. Independent certificate validity alone cannot discharge source correspondence or foreign premises; a theorem with open assumptions remains conditional. See [native VCG research](../RT-33/NATIVE-VCG-RESEARCH.md).
+
 **Status:** Candidate general trust architecture; scoped native assumptions and verification-run rules are accepted
 **Priority:** P0  
 **Date:** 2026-11-24  

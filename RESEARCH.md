@@ -557,6 +557,15 @@ The [balanced recursion pilot](research/formal-verification/RT-34/RT-34-MERGE-RE
 - Verify a bounded table lookup in Dafny with two Z3 versions and compare its generated caller with four native C/ABI routes on 1,836 input triples per configuration. The exact bridge matches all inputs. Three incompatible providers or bindings leave the Dafny verification result unchanged and alter native observations. Production C and binary correspondence, hardware assumptions and adoption remain open. [Dafny kernel-style lookup and foreign boundary](research/formal-verification/RT-07/RT-07-DAFNY-KERNEL-FOREIGN-BOUNDARY-2026-11-25.md)
 
 **Status:** scoped experiments cover a foreign-provider boundary, an SPG-to-Dafny copy contract, concurrent frames and observed histories, and modular source proof closure with Lean and Logos comparisons. The broader construct mapping, candidate source syntax, general translation validation and transfer decision remain open.
+### 2.7 Native Verification IR and certified VCG
+
+- [ADR-082](draft/adr/082-native-verification-ir-and-vcg.md) adopts the target architecture and amends the original Boogie-first decision. Native generation, proof of soundness, independent certificate admission and dependency-free migration have not been demonstrated.
+- [RT-33 native VCG research protocol](research/formal-verification/RT-33/NATIVE-VCG-RESEARCH.md) defines the open experiments and benchmark gates; [plan §2.7](PLAN.md#27-native-verification-ir-and-certified-vcg) tracks them. Existing scoped relational IR, Lean and Boogie/Why3 experiments remain evidence only for their pinned subjects.
+
+### 2.8 Self-hosted SAT/SMT solver and certified proof checking
+
+[ADR-083](draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) adopts the strategic native solver and checker goal. The [research protocol](research/formal-verification/RT-33/SELF-HOSTED-SMT-RESEARCH.md) and [plan-smt.md](plan-smt.md) define open work. Prior typed-query/Lean/CPC experiments remain scoped; no implementation or newly checked theorem is claimed.
+
 ## Stage 3 — Dependency graph, incremental computation, and cache
 
 ### 3.1 Semantic dependency model
@@ -801,10 +810,11 @@ The [balanced recursion pilot](research/formal-verification/RT-34/RT-34-MERGE-RE
 **Status:** partially researched; selection semantics and policy remain open.
 ### 6.5 OS kernels and verified microkernel feasibility (RT-38)
 
-- The [RV64 cohort audit](research/research-management/RT-00/RT-00-RV64-COHORT-REPLAY-2026-11-25.md) reproduces the ordered observations for 25 single-hart guest configurations on Linux 6.18.64. The audit compares allocation and IPC traces and records proposed physical timing, SMP and DMA replay cases.
+**Planned extension (not a result):** [X64 end-to-end verification research](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-END-TO-END.md) defines X64-M0–M7 and benchmark families for proof preservation, binary correctness, policy, SMP and virtualization/DMA. Existing RV64 evidence remains scoped; no new result is claimed.
 
 **Status:** Bounded RV64 boot, scheduling, local Sv39 visibility and isolated IPC checked in QEMU. **Priority:** P1. [Research brief](research/runtime-and-systems/RT-38/README.md) · [Issue #441](https://github.com/aivibeflow/LLMLang/issues/441).
 
+- The [RV64 cohort audit](research/research-management/RT-00/RT-00-RV64-COHORT-REPLAY-2026-11-25.md) reproduces the ordered observations for 25 single-hart guest configurations on Linux 6.18.64. The audit compares allocation and IPC traces and records proposed physical timing, SMP and DMA replay cases.
 - Compare RV64 bare PMP and Sv39 protections in five exact single-hart QEMU images. The same U-mode code distinguishes a protected read, a store to an RX page and trap recovery. Split PMP and correct Sv39 deny both accesses. An exposed Sv39 leaf restores the protected read. [RV64 PMP and Sv39 isolation](research/runtime-and-systems/RT-38/RT-38-RV64-PMP-SV39-TRAP-ISOLATION-2026-11-24.md).
 - Compare Sv39 remap and revoke with full, correct-address, wrong-address and missing translation fences. Ordinary memory ordering leaves stale reads in QEMU. Pinned QEMU overinvalidates, so exact linked operand checking distinguishes the wrong-address control. Selective hardware behavior and remote shootdown remain open. [Sv39 remap and revocation](research/runtime-and-systems/RT-38/RT-38-SV39-REMAP-REVOKE-2026-11-24.md).
 - Compare zero-on-allocation and zero-on-release using a three-frame RV64 Sv39 fixture, a separate ownership proof model and an independent operation trace. Dirty publication, leaked reservation and aliased mapping controls diverge. The checked allocation transactions run before translation is enabled. [RV64 frame ownership and rollback](research/runtime-and-systems/RT-38/RT-38-RV64-FRAME-ALLOCATOR-2026-11-24.md).

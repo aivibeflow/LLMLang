@@ -97,6 +97,14 @@ Start with [Research State 2026-11-19](research-management/RESEARCH-STATE-2026-1
 - [RT-34 — Automatic Complexity Inference, Resource Contracts, and Algorithm Optimality Verification](formal-verification/RT-34/RT-34-AUTOMATIC-COMPLEXITY-INFERENCE.md) — research goal, computational models, typed resource contracts, compositional inference, problem lower bounds, independent proof checking, cost-preserving lowering and 20 work packages.
 - [RT-34 complexity benchmark plan](formal-verification/RT-34/RT-34-COMPLEXITY-BENCHMARK.md) — 32 proposed cases across contract formalization, proof obligations, problem lower bounds and finite measurement; not an executed corpus. [Issue #412](https://github.com/aivibeflow/LLMLang/issues/412).
 
+## Native verification IR and certified VCG
+
+[ADR-082](../draft/adr/082-native-verification-ir-and-vcg.md) sets the target architecture; [RT-33 native VCG protocol](formal-verification/RT-33/NATIVE-VCG-RESEARCH.md) and [PLAN §2.7](../PLAN.md#27-native-verification-ir-and-certified-vcg) track open work. Existing Boogie/Why3 results remain scoped comparative evidence.
+
+## Self-hosted SAT/SMT and certified proof checking
+
+[ADR-083](../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) adds a strategic native solver and independently certified checker. [Research protocol](formal-verification/RT-33/SELF-HOSTED-SMT-RESEARCH.md) and [plan-smt.md](../plan-smt.md) track the open work.
+
 ## Formal verification assumptions and trust boundaries
 
 - [RT-36 — Formal Verification Assumptions, Trust Boundaries and Conditional Proof Management](formal-verification/RT-36/RT-36-FORMAL-VERIFICATION-ASSUMPTIONS-AND-TRUST.md) — P0 research on typed assumptions, foreign bindings, proof closure and discharge, independent evidence/status dimensions, policy-controlled admission and adversarial benchmark. [Issue #436](https://github.com/aivibeflow/LLMLang/issues/436).
@@ -106,6 +114,7 @@ Start with [Research State 2026-11-19](research-management/RESEARCH-STATE-2026-1
 - [RT-37 — Freestanding, embedded and real-time firmware](runtime-and-systems/RT-37/README.md) — shared low-level profile, hardware contracts, timing/resource analysis, and bootable firmware pilot. [Issue #440](https://github.com/aivibeflow/LLMLang/issues/440).
 - [RT-38 — Operating-system kernels and verified microkernel feasibility](runtime-and-systems/RT-38/README.md) — privileged memory and IPC, isolation, scheduler, conditional proofs and a bootable microkernel pilot building on RT-37. [Issue #441](https://github.com/aivibeflow/LLMLang/issues/441). Both are proposed, not validated.
 - [seL4 specification reuse and Isabelle/HOL evaluation](runtime-and-systems/RT-38/README.md#8-research-plan-for-implementing-against-an-existing-specification) — planned RT-38 / RT-07 study of implementing an LLMLang fragment against an existing formal contract and checking it with Isabelle/HOL.
+- [RT-38 X64 end-to-end verification roadmap](runtime-and-systems/RT-38/RT-38-SEL4-X64-END-TO-END.md) — planned proof-preservation and binary, security, SMP and virtualization extension; existing RT-38 remains the owner.
 
 ## Contract formalization evaluation corpus
 

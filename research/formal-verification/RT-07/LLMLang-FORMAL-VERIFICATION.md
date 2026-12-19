@@ -50,9 +50,32 @@ The generator MUST construct the model from LLMLang's canonical semantic model r
 
 ### 4.2. Other Backends
 
-TLA+ must not be the only verification mechanism. SMT/Why3, Lean, Coq, and other systems may be used for suitable classes of problems.
+TLA+ must not be the only verification mechanism. Direct SMT adapters, Lean, Coq and optional frameworks such as Why3 may serve suitable classes of problems. The core architecture is governed by [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md).
 
 Backend selection is the responsibility of the LLMLang toolchain. The absence of a suitable backend must not prevent the execution of a correctly typed program, but it must limit the guarantees that can be claimed.
+
+### 4.3. Native verification conditions and independent proof checking
+
+Generate a typed, versioned Verification IR (VIR) from the exact resolved SPG and contract model. The LLMLang VCG owns obligation enumeration and source binding; the canonical typed query is independent of solver syntax. See [Scenario 32](RESEARCH-SCENARIO-32-CANONICAL-TYPED-RELATIONAL-QUERY-IR.md) and [Scenario 34](RESEARCH-SCENARIO-34-SOURCE-TO-QUERY-SEMANTIC-CORRESPONDENCE.md) for scoped existing foundations, not general proofs.
+
+```mermaid
+flowchart LR
+    S[Source semantics and SPG] --> V[Typed VIR]
+    V --> G[LLMLang VCG]
+    G --> C[Typed VCs]
+    C --> Q[Exact backend query]
+    Q --> E[Verdict or proof]
+    E --> A[Evidence admission]
+    C --> K[Independent checker]
+    E --> K
+    K --> A
+```
+
+The native route is the target core and external VCG frameworks are optional. Preserve the legacy Boogie route until parity and managed-runtime-free core CI are demonstrated. The required soundness theorem must connect validity of all generated VCs under explicit assumptions to the exact source property, including complete enumeration, lowering and query correspondence. Independently check certificates against the exact query; retain solver-only trust as a distinct evidence level. Termination and source-to-machine preservation remain separate claims. See the [native VCG research protocol](../RT-33/NATIVE-VCG-RESEARCH.md).
+
+### 4.4. Self-hosted SAT/SMT solver and proof checking
+
+[ADR-083](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) extends the native VCG with a strategic LLMLang-authored solver and independently certified checker, using canonical typed queries. The checker verifies exact models/refutations, independent of search; VCG correspondence and source-to-binary preservation remain separate. External Z3/cvc5 routes remain eligible and do not block independent checker or VCG rollout. [Research protocol](../RT-33/SELF-HOSTED-SMT-RESEARCH.md) defines theory, proof and migration scope.
 
 ## 5. Preventing Semantic Divergence
 
