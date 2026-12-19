@@ -9,6 +9,7 @@
 - [T33 typed transitions](../language-design/RT-01/RT-01-T33-NATIVE-TRANSITIONS.md), [T42 native copy](../language-design/RT-01/RT-01-T42-TYPED-COPY-REPLAY.md), and [T51 joint receipt](../language-design/RT-01/RT-01-T51-JOINT-LEDGER.md) qualify distinct runtime, native and proof scopes in RT-01/07/33/36.
 - [Shipped length migration](../language-design/RT-01/RT-01-SHIPPED-LENGTH-MIGRATION.md) and [exact native package reuse](../toolchain-and-collaboration/RT-11/RT-11-NATIVE-PACKAGE-REUSE.md) extend the measured RT-01/11/12/13 workloads.
 - [Lean proof-field replay](../formal-verification/RT-32/RT-32-PROOF-FIELD-REPLAY.md) adds RT-04/07/32/36 applicability comparisons for renderer, verifier, semantic fields and exact closure. [SGLang frontend replay](../language-design/RT-01/RT-01-SGLANG-FRONTEND-REPLAY.md) extends scoped RT-01/31 authoring measurements with scripted outputs.
+- [Ten public T04 variant controls](../language-design/RT-01/RT-01-T04-VARIANT-CALIBRATION.md) check two observed entry points and seeded faults for the five RT-01 development changes. [Branch receipt provenance](RT-00/RT-00-BRANCH-RECEIPT-PROVENANCE.md) preserves exact source roles and repaired RT-00 evidence.
 - [Current receipt review](RT-00/RT-00-CONTINUATION-CLAIM-REVIEW.md) and [relationship delta](RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md) record exact evidence and authority under RT-00.
 
 

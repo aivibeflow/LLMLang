@@ -241,8 +241,9 @@
     }
   ],
   "source_sha256": {
-    "boundaries.lean": "1f3ef42eb661eac0c0b0b14fefe2fbb308d7b757f5d89fb0b6a56b71d9aa01d6",
-    "evidence.json": "42182828c3ab70f1f2e111513159b877116c69b18dd114aa43d4ff487e0f4864",
-    "run.py": "5b088f3e4b579ee39cce88d10dfe7ec7cc32f651b36c3328649f41cd896c38de"
+    "research/formal-verification/RT-34/INFERENCE-ADJUDICATION-01/boundaries.lean": "1f3ef42eb661eac0c0b0b14fefe2fbb308d7b757f5d89fb0b6a56b71d9aa01d6",
+    "research/formal-verification/RT-34/INFERENCE-ADJUDICATION-01/run.py": "61a2c1309be7a78e6e9f7fc6367faa82e573134f11caf0a10c3733202273da3f",
+    "research/formal-verification/RT-34/INFERENCE-VECTORS-01/evidence.json": "42182828c3ab70f1f2e111513159b877116c69b18dd114aa43d4ff487e0f4864",
+    "research/formal-verification/RT-34/INFERENCE-VECTORS-01/run.py": "d673ae804b57515469a78672f5011caabc8bd4218aa3357c34bb29a344dced34"
   }
 }

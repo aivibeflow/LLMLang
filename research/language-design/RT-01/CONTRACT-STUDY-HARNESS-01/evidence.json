@@ -2,11 +2,11 @@
   "kind": "synthetic_harness_only",
   "python": "3.12.14",
   "sources": {
-    "run.py": "1e38f75d896d15dd636b44dc493d78672eabb0b819e4828261a78c2cbc081c77",
-    "trace.py": "f2a7be6d6ed9dbe9304a4ca7e3a550a344bbc3c806204626018d46b80a03e8c2",
-    "synthetic.jsonl": "d1168e63d061bcb84dff90dd00c95a74bb7394be6b4180b4027b2d6cb15efd4d",
-    "evidence.json": "b9aa819a1a70f1f423c42a1504137c444ac71a931ea68286bf2412c0f3221e78",
-    "CONTRACT-STUDY.md": "11bee82b058cbea188f5b21e31263abcd45a4c6910d5184b2c079f16a75c9b37"
+    "research/language-design/RT-01/CONTRACT-STUDY-HARNESS-01/run.py": "fdac7d019ec93c357fc05fe20f3ccf12abce3e32c32ae0c31cd952bd7d2773cd",
+    "agent-test-tasks/trace.py": "f2a7be6d6ed9dbe9304a4ca7e3a550a344bbc3c806204626018d46b80a03e8c2",
+    "agent-test-tasks/examples/synthetic.jsonl": "d1168e63d061bcb84dff90dd00c95a74bb7394be6b4180b4027b2d6cb15efd4d",
+    "research/language-design/RT-01/T04-NATIVE-QUALIFICATION-01/evidence.json": "b9aa819a1a70f1f423c42a1504137c444ac71a931ea68286bf2412c0f3221e78",
+    "agent-test-tasks/CONTRACT-STUDY.md": "11bee82b058cbea188f5b21e31263abcd45a4c6910d5184b2c079f16a75c9b37"
   },
   "invented_rates": {
     "label": "synthetic-calibration",

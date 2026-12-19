@@ -141,7 +141,7 @@ def run(lean):
         "baseline": SOURCE,
         "python": sys.version.split()[0],
         "lean": subprocess.check_output([lean, "--version"], text=True, timeout=15).strip(),
-        "source_sha256": {path.name: sha256_file(path) for path in (
+        "source_sha256": {path.relative_to(ROOT).as_posix(): sha256_file(path) for path in (
             PILOT / "evidence.json", PILOT / "run.py", HERE / "boundaries.lean", Path(__file__),
         )},
         "rows": rows,

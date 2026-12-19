@@ -21,6 +21,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 import zlib
 
 HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[3]
 PRIOR = HERE.parent / "PUBLIC-SNAPSHOT-REPLAY-01/run.py"
 API = runpy.run_path(str(PRIOR))
 SIZES = (16, 128, 1024)
@@ -198,7 +199,7 @@ def main():
         "python": platform.python_version(), "sqlite": sqlite3.sqlite_version, "zlib": zlib.ZLIB_RUNTIME_VERSION,
         "kernel": platform.release(), "cpus": sorted(os.sched_getaffinity(0)), "seed": SEED,
         "bytes_per_object": BYTES_PER_OBJECT, "repetitions": args.repetitions,
-        "input_sha256": {path.name: sha256(path.read_bytes()).hexdigest() for path in inputs},
+        "input_sha256": {path.relative_to(ROOT).as_posix(): sha256(path.read_bytes()).hexdigest() for path in inputs},
         **audit_suite(args.repetitions),
     }, indent=2))
 

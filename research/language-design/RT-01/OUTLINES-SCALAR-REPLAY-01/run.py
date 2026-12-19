@@ -14,6 +14,7 @@ from outlines_core.json_schema import build_regex_from_schema
 from pydantic import BaseModel, ConfigDict, ValidationError
 
 HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[3]
 PRIOR = HERE.parent / "XGRAMMAR-SCALAR-REPLAY-01"
 SCHEMA = PRIOR / "edit.schema.json"
 CORPUS = PRIOR / "evidence.json"
@@ -103,7 +104,8 @@ def main():
     print(json.dumps({
         "python": platform.python_version(),
         "packages": {name: version(name) for name in ("outlines", "outlines-core", "pydantic", "pydantic-core")},
-        "source_sha256": {item.name: digest(item.read_bytes()) for item in (SCHEMA, CORPUS, Path(__file__))},
+        "source_sha256": {item.relative_to(ROOT).as_posix(): digest(item.read_bytes())
+                          for item in (SCHEMA, CORPUS, Path(__file__))},
         "stop": STOP, "schemas": schemas, "regex_sha256": {name: digest(regex.encode()) for name, regex in regexes.items()},
         "by_family": counts, "records": records,
     }, indent=2))

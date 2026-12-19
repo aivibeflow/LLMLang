@@ -15,10 +15,11 @@
     "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00"
   },
   "source_sha256": {
-    "run.py": "daebd792d77e2cbd72e3506ff10144829f34bf2a62a5b027d9468be943e9feac",
-    "Overlap.lean": "ddc12228fba828a44e47615254325444e694cbdd34f112f36be6fc5a75269816",
-    "copy.llmlang": "a9420b1a67e66f4976a9219938e0ddf527999553a92243eb2e7ebf1e993de654",
-    "Cases.dfy": "c3a431ec3431ef3459dc000c12e4e8b08ddb0dc7edc0ad6c396f4c572d7d4afb"
+    "research/formal-verification/RT-07/DAFNY-P01-OVERLAP-01/run.py": "97dc30f3e3a6eccbe0378b469618bf224f9593e046057f63f59c615dc6985ac9",
+    "research/formal-verification/RT-07/DAFNY-P01-OVERLAP-01/Overlap.lean": "ddc12228fba828a44e47615254325444e694cbdd34f112f36be6fc5a75269816",
+    "research/formal-verification/RT-07/DAFNY-P01-OVERLAP-01/copy.llmlang": "8994b7aa89f38dbafdb562f432bcf3aa6a68f15fa760a7ad978e30f908824adb",
+    "research/formal-verification/RT-07/DAFNY-ACCEPTANCE-01/Cases.dfy": "c3a431ec3431ef3459dc000c12e4e8b08ddb0dc7edc0ad6c396f4c572d7d4afb",
+    "research/language-design/RT-01/T42-TYPED-COPY-REPLAY-01/copy.llmlang": "a9420b1a67e66f4976a9219938e0ddf527999553a92243eb2e7ebf1e993de654"
   },
   "runs": {
     "reference": {

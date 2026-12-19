@@ -224,8 +224,9 @@ def main():
             shutdown_suite_daemons()
     print(json.dumps({
         "python": platform.python_version(), "kernel": platform.release(), "server_sha256": digest(args.server),
-        "sources": {path.name: digest(path) for path in (Path(__file__), HERE / "step.llmlang",
-                                                        REFERENCE / "oracle.py", REFERENCE / "evidence.json")},
+        "sources": {path.relative_to(ROOT).as_posix(): digest(path) for path in (
+            Path(__file__), HERE / "step.llmlang", REFERENCE / "oracle.py", REFERENCE / "evidence.json",
+        )},
         "native": subject, "artifacts": {level: elf for level, (_, elf) in builds.items()}, "check": check,
     }, indent=2))
 

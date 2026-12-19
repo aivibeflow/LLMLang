@@ -140,7 +140,9 @@ def main():
     print(json.dumps({
         "kind": "synthetic_harness_only",
         "python": platform.python_version(),
-        "sources": {path.name: file_pin(path) for path in (Path(__file__), TRACE, FORMAT, T04, CONTRACT)},
+        "sources": {path.relative_to(ROOT).as_posix(): file_pin(path) for path in (
+            Path(__file__), TRACE, FORMAT, T04, CONTRACT,
+        )},
         "invented_rates": RATE, "real_t04_inputs": native, "negative_control": negative,
         "traces": [events for events, _ in generated], "assessments": assessments, "summary": summary,
     }, indent=2))

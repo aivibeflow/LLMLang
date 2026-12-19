@@ -118,7 +118,7 @@ def main():
     print(json.dumps({
         "python": platform.python_version(), "kernel": platform.release(), "model": lean,
         "tools_sha256": {key: digest(path) for key, path in vars(args).items()},
-        "source_sha256": {path.name: digest(path) for path in (Path(__file__), HERE / "Overlap.lean",
+        "source_sha256": {path.relative_to(ROOT).as_posix(): digest(path) for path in (Path(__file__), HERE / "Overlap.lean",
                            HERE / "copy.llmlang", HERE.parent / "DAFNY-ACCEPTANCE-01/Cases.dfy",
                            T42 / "copy.llmlang")}, "runs": builds,
     }, indent=2))
