@@ -35,6 +35,8 @@ All 317,824 native calls across the two variants and two optimization levels pre
 
 The result supports carrying distinct ordering, multiplicity and frame obligations through a typed bounded-memory adapter. It leaves reusable source extraction, production raw memory proof and the general source-to-proof relation open. No latency, human readability or agent repair data were measured.
 
+The [ordered-pass follow-up](RT-07-DAFNY-P03-ORDERED-PASSES.md) relates the exact typed subjects to the minimum scan, ordered physical stores and a budgeted trace under a scoped memory interpretation.
+
 ## Reproduce
 
 Use the locked Toolchain server at revision `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1`, LanguageVersion `2.5.8.1.1`, Rust 1.85.1, CPython 3.12.14 and Lean 4.36.0 at `611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9` on Linux x86-64. Configure the server's pinned solver environment. The [typed body](DAFNY-P03-NATIVE-SORT-01/sort.llmlang), [Lean proof](DAFNY-P03-NATIVE-SORT-01/Range.lean), [runner](DAFNY-P03-NATIVE-SORT-01/run.py) and [ledger](DAFNY-P03-NATIVE-SORT-01/evidence.json) retain the tools, exact bodies, checked assumptions and finite observations. The result digest encodes length, start, end and completed passes as big-endian U32 values, followed by the observed signed I32 cells. Two Python hash seeds reproduce the ledger. The diagram was checked against the runner, and hosted rendering was not tested.
