@@ -27,6 +27,8 @@ The [continuation claim review](research/research-management/RT-00/RT-00-CONTINU
 
 ## Stage 0 — Research inventory and evidence hygiene
 
+- [Native comparative claim audit](research/research-management/RT-00/RT-00-NATIVE-COMPARATIVE-CLAIMS.md) independently checks eight continuation claims, including F64 result digests, Dafny native-domain combinatorics and the exact T33 cancellation boundary.
+
 - [Baseline pin audit](research/research-management/RT-00/RT-00-RESEARCH-BASELINE-PINS.md) checks 133 distinct references and verifies where two archived studies gained executable fixtures. It reproduces 24 RT-11 action-count rows and all seven RT-24 tests.
 
 - [ADR status reference review](research/research-management/RT-00/RT-00-ADR-STATUS-REFERENCES.md) distinguishes dated and live decision references across 19 occurrences, repairs six, and reproduces 18 prototype tests at the recovered RT-19 publication parent.
