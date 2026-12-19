@@ -69,6 +69,8 @@ This direction groups related research studies without changing their RT identif
 - [T24 distributed reservations](RT-01/RT-01-T24-DISTRIBUTED-RESERVATIONS.md) checks 1,016 persisted coordinator and participant histories, including loss, duplicate delivery and restart after local commits.
 - [T25 hierarchical quotas](RT-01/RT-01-T25-HIERARCHICAL-QUOTAS.md) compares 28,828 sequential observations and 30 real overlapping admissions against ticket-derived subtree usage.
 - [T26 transitive rebate migration](RT-01/RT-01-T26-TRANSITIVE-REBATE.md) checks the shared zero adapter, immutable client guarantees and both transitive native paths.
+- [T27 many consumers](RT-01/RT-01-T27-MANY-CONSUMERS.md) checks exact role-sensitive references and exhaustive native outputs for 36 packages.
+- [T28 historical migration](RT-01/RT-01-T28-HISTORICAL-MIGRATION.md) checks original-policy decomposition, ordered refusal and recovery through 59 real worker exits.
 - [RT-02 source-blind reconstruction routing](RT-02/RT-02-SOURCE-BLIND-RECONSTRUCTION-ROUTING-2026-11-25.md) — compares checked deterministic rendering, independent check and fallback on seeded drafts.
 - [RT-02 scoped clarification overrides](RT-02/RT-02-SCOPED-CLARIFICATION-OVERRIDES-2026-11-25.md) — checks overlapping sources and exact local supersession across a finite scope.
 - [Scenario 03 — Requirement impact](RT-02/RESEARCH-SCENARIO-03-REQUIREMENT-IMPACT.md)
