@@ -660,7 +660,7 @@ struct ReadFrame {
 
 /// Result values admitted by a registered byte-count operation. Success is
 /// between zero and the smaller of the requested extent and the cap.
-#[derive(Clone, Copy, Serialize)]
+#[derive(Clone, Copy, PartialEq, Eq, Serialize)]
 pub(super) struct ByteCountResult {
     success_cap: u32,
     errno_range: (i64, i64),
@@ -685,7 +685,7 @@ impl ByteCountResult {
 
 /// A dependent result domain attributed to an exact provider and ABI premise.
 /// Positions identify the provider's declared parameters.
-#[derive(Serialize)]
+#[derive(PartialEq, Eq, Serialize)]
 pub(super) struct ByteTransferPremise {
     pub buffer_parameter: usize,
     pub count_parameter: usize,
@@ -699,7 +699,7 @@ pub(super) struct ByteTransferPremise {
 }
 
 /// The primitive dependency selected for this provider's byte-count body.
-#[derive(Deserialize, Serialize)]
+#[derive(Deserialize, PartialEq, Eq, Serialize)]
 pub(super) struct PrimitiveCallEvidence {
     pub callee_impl_hash: String,
     pub caller_required_contract_hash: String,
@@ -1380,8 +1380,11 @@ mod tests {
             assert_eq!(premise.result.success_cap, cap as u32);
             assert_eq!(premise.requires_writable_buffer, name == "read");
             assert_eq!(premise.successful_read_prefix, name == "read");
-            use llmlang_spg::canonical_ast::dependent_call::{ExtentAccess, ExtentObligation};
-            use super::super::dependent_buffer_source::{forward_premise, ForwardedFrame};
+            use llmlang_spg::canonical_ast::{
+                dependent_call::{CallSite, ExtentAccess, ExtentObligation, SiteScope},
+                PackageCall,
+            };
+            use super::super::dependent_buffer_source::{forward_premise, ForwardedFrame, TransferQuery};
             let slots = [1, 0, 3];
             let loan = ExtentObligation {
                 callee_parameter: 1, callee_extent_parameter: 2,
@@ -1393,6 +1396,48 @@ mod tests {
                 },
             };
             let attributed = forward_premise(&premise, &slots, std::slice::from_ref(&loan)).unwrap();
+            let (body_hash, signature_hash, contract_hash) = ("aa".repeat(32), "bb".repeat(32), "cc".repeat(32));
+            let scope = SiteScope {
+                caller_package: "transfer_fixture", body_hash: &body_hash,
+                function_signature_hash: &signature_hash, provided_contract_hash: &contract_hash,
+                arch: "x86_64", os: "linux", call_site: 0,
+            };
+            let qualified_interface = format!("syscalls.{name}");
+            let site = CallSite {
+                path_conditions: Vec::new(),
+                requirement: PackageCall {
+                    required_interface_hash: llmlang_spg::semantic_identity::interface_hash(
+                        &qualified_interface, &contract_hash, &signature_hash,
+                    ).unwrap(),
+                    qualified_interface, package_slot: "syscalls".into(),
+                    required_contract_hash: contract_hash.clone(), function_signature_hash: signature_hash.clone(),
+                },
+                argument_parameters: slots.into(),
+                extent_obligations: vec![loan.clone()],
+            };
+            let provider = json!({
+                "version_hash": "dd".repeat(32), "implementation_hash": id,
+                "provider_imports": {"builtin:native_package": "ee".repeat(32)},
+            });
+            let query = TransferQuery { scope, site: &site, provider: &provider, premise: &premise };
+            let evidence = query.identity(&attributed).unwrap();
+            query.check(&attributed, &evidence).unwrap();
+            let mut repinned = provider.clone();
+            repinned["provider_imports"]["builtin:native_package"] = json!("ff".repeat(32));
+            assert!(TransferQuery { provider: &repinned, ..query }.check(&attributed, &evidence).is_err());
+            assert!(TransferQuery { scope: SiteScope { call_site: 1, ..scope }, ..query }
+                .check(&attributed, &evidence).is_err());
+            let mut wrong = forward_premise(&premise, &slots, std::slice::from_ref(&loan)).unwrap();
+            wrong.caller_result.domain.success_cap -= 1;
+            assert!(query.check(&wrong, &query.identity(&wrong).unwrap()).is_err());
+            wrong.caller_result.domain = premise.result;
+            wrong.caller_result.domain.errno_range.1 = -2;
+            assert!(query.check(&wrong, &query.identity(&wrong).unwrap()).is_err());
+            wrong.caller_result.domain = premise.result;
+            wrong.successful_read_frame = Some(ForwardedFrame::PreserveReadSuffix {
+                buffer_parameter: 2, count_parameter: 3,
+            });
+            assert!(query.check(&wrong, &query.identity(&wrong).unwrap()).is_err());
             let reported = serde_json::to_value(&attributed).unwrap();
             assert_eq!(reported["status"], "ASSUMED");
             assert_eq!(reported["provider_premise"]["syscall_contract_hash"], model.assumption_hash);

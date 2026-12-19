@@ -1400,10 +1400,27 @@ assumption:
 | `provider_selection.contract_match` | Object with `status`, `required_contract_hash` and `public_contract_hash`. The hashes are the retained caller requirement and selected public contract. Status is `EXACT` when the selected interface and both provider contract identities match, or `REFINEMENT_REQUIRED` when they differ. The selected implementation contract remains in `provided_contract_hash`. |
 | `provider_premise.primitive_call` | Object with four exact digest strings: `callee_impl_hash`, `caller_required_contract_hash`, `obligation_hash` and `verification_context_hash`. Each value comes from the matching retained call-compatibility row, scoped to the selected wrapper and its primitive. |
 | `transfer_premise.canonical_site` | Object containing the canonical candidate `body_hash` (lowercase SHA-256) and `call_site` (zero-based ordinal in the decoded body). Present only with an attributed premise. |
+| `transfer_premise.substitution_query_hash` | Lowercase SHA-256 digest of the exact positive substitution query. Present only with a checked, conditional transfer premise. |
 | `caller_result.count_parameter` | Zero-based caller parameter index of the mapped `USize` extent |
 | `caller_result.success_cap` | Unsigned 32-bit cap from the selected provider fact. Success is in the inclusive interval from zero to the smaller of this cap and the mapped extent. |
 | `caller_result.errno_range` | Inclusive ordered pair of signed 64-bit endpoints from the selected boundary. The Linux byte-count model uses `[-4095, -1]`. |
 | `successful_read_frame` | `null` when no successful-read frame was registered. Otherwise an object containing `kind: preserve_read_suffix` and the zero-based caller `buffer_parameter` and `count_parameter`. On success, every index in `[result, count)` retains its prior byte. |
+
+The substitution checker reads the buffer and count positions from the
+decoded argument map. It checks that the caller's count and frame use
+those positions and that the conclusion preserves the provider's cap
+and errno interval. Hash the compact JSON tuple containing
+`llmlang-dependent-transfer-substitution/v1` followed by
+`scope`, `site`, `provider_selection`, `provider_premise` and
+`forwarded`. Here `scope` is the same as for the
+extent check, `site` is the decoded call site, and
+`provider_selection` contains the selection fields before adding
+`transfer_premise`. The `forwarded` object is the transfer premise
+before adding `canonical_site` and `substitution_query_hash`.
+The binding identifies the selected implementation and its exact
+imports, including a changed import pin under a stable VersionHash.
+This check trusts the decoded tail call and the selected premises and
+leaves provider conformance and caller-contract checking open.
 
 The result domain contains the union of the success and errno intervals.
 The read frame applies only to the success interval, including the empty

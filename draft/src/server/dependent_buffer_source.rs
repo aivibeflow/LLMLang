@@ -8,7 +8,7 @@ use super::{
 use llmlang_spg::{
     canonical_ast::{
         decode_body, encode_body,
-        dependent_call::{self, BooleanOperand, BranchCondition, CallSite, ExtentAccess, ExtentObligation},
+        dependent_call::{self, BooleanOperand, BranchCondition, CallSite, ExtentAccess, ExtentObligation, SiteScope},
         dependent_call::{extent, reachability},
         AstEnvelope, BodyType, Expression, PackageCall, PackageCallSignature,
         ScalarBody, Statement, AST_ENCODING_VERSION,
@@ -223,14 +223,23 @@ pub(super) fn with_provider_selection(server: &Server, caller: &Program, mut err
         return error;
     };
     let (arch, os) = (arch.to_owned(), os.to_owned());
+    let mut transfer = report["transfer"].take();
     let candidate = &report["canonical_candidate"];
     let sites = serde_json::from_value::<Vec<CallSite>>(candidate["call_sites"].clone()).ok();
-    let body_hash = candidate["body_hash"].as_str().map(str::to_owned);
     let mut sites = sites.as_deref().unwrap_or_default().iter().enumerate();
-    annotate_transfer(&mut report["transfer"], &mut sites, &|reference, pin, canonical_site| {
-        let site = body_hash.as_deref().zip(canonical_site).map(|(hash, (index, site))| (hash, index, site));
+    annotate_transfer(&mut transfer, &mut sites, &|reference, pin, canonical_site| {
+        let site = canonical_site.and_then(|(call_site, site)| Some((SiteScope {
+            caller_package: report["caller_package"].as_str()?,
+            body_hash: candidate["body_hash"].as_str()?,
+            function_signature_hash: report["function_signature_hash"].as_str()?,
+            provided_contract_hash: report["provided_contract_hash"].as_str()?,
+            arch: &arch,
+            os: &os,
+            call_site,
+        }, site)));
         selected_provider(server, caller, reference, pin, (&arch, &os), site)
     });
+    report["transfer"] = transfer;
     error
 }
 
@@ -278,7 +287,7 @@ fn selected_provider(
     reference: &PackageCall,
     pin: &str,
     target: super::native::Target<'_>,
-    site: Option<(&str, usize, &CallSite)>,
+    site: Option<(SiteScope<'_>, &CallSite)>,
 ) -> Result<Value> {
     reference.validate().map_err(validation)?;
     let import = Import {
@@ -304,30 +313,7 @@ fn selected_provider(
     }
     let exact_contract = selected.interface_hash == reference.required_interface_hash
         && public == reference.required_contract_hash && provided == public;
-    let premise = if exact_contract {
-        match super::syscall_contracts::selected_transfer_premise(
-            server, provider, selected.implementation_hash, target,
-        ).and_then(|premise| {
-            let Some(premise) = premise.as_ref() else { return Ok(None) };
-            let (body_hash, ordinal, site) = site
-                .filter(|(_, _, site)| &site.requirement == reference)
-                .ok_or_else(|| validation("missing matching canonical dependent call site"))?;
-            let mut forwarded = serde_json::to_value(forward_premise(
-                premise, &site.argument_parameters, &site.extent_obligations,
-            )?)?;
-            forwarded["canonical_site"] = json!({"body_hash": body_hash, "call_site": ordinal});
-            Ok(Some(forwarded))
-        }) {
-            Ok(Some(premise)) => premise,
-            Ok(None) => json!({"status": "UNAVAILABLE"}),
-            Err(error) => json!({
-                "status": "UNAVAILABLE", "code": error.code, "message": error.message,
-            }),
-        }
-    } else {
-        json!({"status": "UNAVAILABLE", "message": "selected transfer requires caller contract refinement"})
-    };
-    Ok(json!({
+    let mut selection = json!({
         "status": "SELECTED",
         "version_hash": pin,
         "provider_imports": provider.publication_inputs()?["imports"],
@@ -341,8 +327,35 @@ fn selected_provider(
             "required_contract_hash": reference.required_contract_hash,
             "public_contract_hash": public,
         },
-        "transfer_premise": premise,
-    }))
+    });
+    let premise = if exact_contract {
+        match super::syscall_contracts::selected_transfer_premise(
+            server, provider, selected.implementation_hash, target,
+        ).and_then(|premise| {
+            let Some(premise) = premise.as_ref() else { return Ok(None) };
+            let (scope, site) = site
+                .filter(|(_, site)| &site.requirement == reference)
+                .ok_or_else(|| validation("missing matching canonical dependent call site"))?;
+            let conclusion = forward_premise(premise, &site.argument_parameters, &site.extent_obligations)?;
+            let query = TransferQuery { scope, site, provider: &selection, premise };
+            let evidence = query.identity(&conclusion)?;
+            query.check(&conclusion, &evidence)?;
+            let mut forwarded = serde_json::to_value(&conclusion)?;
+            forwarded["canonical_site"] = json!({"body_hash": scope.body_hash, "call_site": scope.call_site});
+            forwarded["substitution_query_hash"] = json!(evidence);
+            Ok(Some(forwarded))
+        }) {
+            Ok(Some(premise)) => premise,
+            Ok(None) => json!({"status": "UNAVAILABLE"}),
+            Err(error) => json!({
+                "status": "UNAVAILABLE", "code": error.code, "message": error.message,
+            }),
+        }
+    } else {
+        json!({"status": "UNAVAILABLE", "message": "selected transfer requires caller contract refinement"})
+    };
+    selection["transfer_premise"] = premise;
+    Ok(selection)
 }
 
 /// Substitute the exact call operands in the registered transfer premise.
@@ -373,6 +386,51 @@ pub(super) fn forward_premise<'a>(
     })
 }
 
+/// Positive implication from a selected provider's byte-transfer premise
+/// to the result and frame of one direct returning call.
+pub(super) struct TransferQuery<'a> {
+    pub scope: SiteScope<'a>,
+    pub site: &'a CallSite,
+    pub provider: &'a Value,
+    pub premise: &'a ByteTransferPremise,
+}
+
+impl TransferQuery<'_> {
+    /// Commit to the exact caller, resolved provider and proposed conclusion.
+    pub(super) fn identity(&self, conclusion: &ForwardedTransferPremise<'_>) -> Result<String> {
+        self.scope.validate().map_err(validation)?;
+        hash(&(
+            "llmlang-dependent-transfer-substitution/v1",
+            self.scope, self.site, self.provider, self.premise, conclusion,
+        ))
+    }
+
+    /// Replay the substitution directly from the call operands. The
+    /// provider's result and frame remain explicit assumptions.
+    pub(super) fn check(&self, conclusion: &ForwardedTransferPremise<'_>, evidence: &str) -> Result<()> {
+        if evidence != self.identity(conclusion)? {
+            return Err(validation("dependent transfer evidence belongs to a different query"));
+        }
+        let premise = self.premise;
+        let operand = |slot| self.site.argument_parameters.get(slot).copied()
+            .ok_or_else(|| validation("dependent transfer requires the selected provider operand"));
+        let buffer = operand(premise.buffer_parameter)?;
+        let count = operand(premise.count_parameter)?;
+        let frame = premise.successful_read_prefix.then_some(ForwardedFrame::PreserveReadSuffix {
+            buffer_parameter: buffer,
+            count_parameter: count,
+        });
+        if conclusion.status != "ASSUMED" || conclusion.provider_premise != premise
+            || conclusion.caller_buffer_parameter != buffer || conclusion.caller_count_parameter != count
+            || conclusion.caller_result.count_parameter != count || conclusion.caller_result.domain != premise.result
+            || conclusion.successful_read_frame != frame
+        {
+            return Err(validation("dependent transfer conclusion differs from the selected provider premise"));
+        }
+        Ok(())
+    }
+}
+
 /// The selected provider's premise substituted into the caller's parameter
 /// space. This projection carries an open assumption for each returning call.
 #[derive(Serialize)]
@@ -394,7 +452,7 @@ pub(super) struct ForwardedByteCount {
 
 /// The successful-read frame preserves in-bounds indices at or after the
 /// returned byte count. The result domain must admit that count as success.
-#[derive(Serialize)]
+#[derive(PartialEq, Eq, Serialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub(super) enum ForwardedFrame {
     PreserveReadSuffix { buffer_parameter: usize, count_parameter: usize },

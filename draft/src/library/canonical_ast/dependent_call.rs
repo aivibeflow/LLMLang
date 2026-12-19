@@ -26,7 +26,7 @@ pub struct SiteScope<'a> {
 
 impl SiteScope<'_> {
     /// Check the structural scope shared by the dependent-call queries.
-    fn validate(self) -> Result<()> {
+    pub fn validate(self) -> Result<()> {
         for digest in [self.body_hash, self.function_signature_hash, self.provided_contract_hash] {
             crate::check_hash(digest)?;
         }

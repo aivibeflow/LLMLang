@@ -1973,7 +1973,13 @@ closure. The derived compatibility rows must equal those retained in
 the provider's SPG. Substitute the premise using the ordered decoded
 call site only after matching its requirement, guards, operand map and
 extent obligations to the source leaf. The premise records the
-candidate BodyHash and zero-based call-site ordinal. A provider
+candidate BodyHash and zero-based call-site ordinal. The substitution
+checker uses the decoded operand map to replay the caller's buffer and
+count positions and checks that the success cap, errno interval and
+successful-read frame match the selected premise. Its query digest
+binds the caller scope, decoded site, selected provider and its exact
+import pins, provider premise and substituted conclusion. The check
+establishes the implication under the provider premise. A provider
 selection can still be reported when a matching site is unavailable.
 A byte-count premise identifies the primitive
 implementation, required contract, obligation and verification context

@@ -2545,6 +2545,14 @@ writable. Shared ranges may overlap. The independent bounded oracle
 covers zero-length ranges, overlapping addresses and a nonempty
 writable argument passed twice. Entry separation remains a premise.
 
+The conditional result and frame substitution has a separate replay
+check. Its positive query binds the decoded call site, exact selected
+provider resolution, declared premise and projected conclusion. A
+change to an import pin, branch ordinal, byte-count cap, errno interval
+or frame operand fails replay. The independent historical read/write
+oracle covers short results, EOF, an excessive count and suffix bytes.
+Provider conformance remains an open premise.
+
 The remaining steps include deriving the same call sites from the resolved
 SPG in the typed Verification IR, borrow lifetimes and extent evidence,
 verified outcome and frame composition, native lowering, and cold
