@@ -3648,6 +3648,8 @@ flowchart LR
     Entry --> Evidence["Bind conditional result and frame evidence"]
     Edge --> Evidence
     Premise --> Evidence
+    Evidence --> Coverage["Cover every reachable leaf of the decoded body"]
+    Entry --> Coverage
     Evidence --> Replay["Check result and read suffix in native trace"]
     Native["O0 and O3 calls with captured buffer bytes"] --> Replay
 ```
@@ -3657,7 +3659,14 @@ entry capabilities, Linux kernel facts and absence of return
 interposition remain premises. A missing approved provider or exact
 binding leaves the diagnostic without composed evidence. The positive
 replay currently uses isolated comparison rows for the active read and
-write implementations. Ordinary provider admission, use of the result
+write implementations. The coverage query retains each ordered leaf's
+transfer query identity, or a checked guard contradiction for an
+unreachable leaf. It replays entry evidence against the decoded body
+and suppresses the whole-body coverage claim when a reachable leaf
+lacks evidence. Swapping two checked leaves fails even when both use
+the same caller signature. The coverage result is conditional on the
+provider premises and does not establish the caller's declared contract.
+Ordinary provider admission, use of the result
 and frame in a behavioral caller proof, and cold publication of the
 fully resolved stdlib component remain open. At O0 and O3 the test
 captures the raw result and the eight buffer bytes before and after each

@@ -243,13 +243,22 @@ pub(super) fn comparison(
     package.tables.get_mut("functions").expect("function table").insert(caller.impl_hash.clone(), row.clone());
     let lower = |bindings: &CallBindings, target| super::super::dependent_tail::lower(&package, &row, bindings, target);
     let projection = super::super::dependent_tail::resolve(&package, &row, &bindings, LINUX_X86_64)?;
+    use llmlang_spg::canonical_ast::{Expression, Statement};
     use dependent_call::{extent, reachability::{Assignment, Witness}, BooleanOperand, BranchCondition, ExtentAccess, SiteScope};
     assert_eq!(projection.sites.len(), 2);
+    let mut forced_body = projection.envelope.body.clone();
+    let [Statement::If { condition, .. }] = forced_body.statements.as_mut_slice() else {
+        return Err(validation("expected the fixture's two-way branch"));
+    };
+    *condition = Expression::Bool { value: true };
+    let forced_hash = forced_body.body_hash().map_err(validation)?;
+    let forced_sites = dependent_call::call_sites_from_body(&forced_body).map_err(validation)?;
     let entry = extent::entry_loans(&projection.signature).map_err(validation)?;
     let (_, emitted) = lower(&bindings, LINUX_X86_64)?;
     let obligations = crate::obligations::rows(&package, &BTreeMap::from([(caller.impl_hash.clone(), emitted.clone())]))?;
     assert_eq!(server.call_rows(&program, &package)?, obligations);
     let mut observed_sites = Vec::new();
+    let mut checked_sites = Vec::new();
     for (ordinal, (arguments, requires)) in [
         ([4, 0, 2], ExtentAccess::ExclusiveWritableRange),
         ([4, 1, 2], ExtentAccess::InitializedReadableRange),
@@ -301,6 +310,16 @@ pub(super) fn comparison(
         composed.check(&evidence, &outcome)?;
         let candidate = query.compose(&package.manifest, &edge, &projection.signature, &outcome)?;
         assert!(candidate == evidence);
+        checked_sites.push(Some(evidence.clone()));
+        if ordinal == 0 {
+            let forced_scope = SiteScope { body_hash: &forced_hash, ..scope };
+            let forced_query = TransferQuery { scope: forced_scope, site: &forced_sites[0], ..query };
+            let forced_evidence = forced_query.compose(&package.manifest, &edge, &projection.signature, &outcome)?;
+            let covered = crate::dependent_buffer_source::forwarding_coverage(
+                &package.manifest, forced_scope, &forced_body, &projection.signature, &[Some(forced_evidence), None],
+            )?.ok_or_else(|| validation("the literal-false branch requires no provider evidence"))?;
+            assert_eq!(covered["leaves"][1]["unreachable"]["witness"], json!({"kind": "contradictory_literal", "guard": 0}));
+        }
         observed_sites.push(ObservedSite {
             query_hash: evidence.query_hash.clone(),
             domain: outcome.caller_result.domain,
@@ -407,6 +426,27 @@ pub(super) fn comparison(
         let error = another.check(&wrong_site, &outcome).expect_err("wrong branch ordinal");
         assert!(error.message.contains("different caller occurrence"), "{error}");
     }
+    let scope = SiteScope {
+        caller_package: &program.name, body_hash: &caller.body_hash,
+        function_signature_hash: &caller.function_signature_hash,
+        provided_contract_hash: &caller.provided_contract_hash,
+        arch: LINUX_X86_64.0, os: LINUX_X86_64.1, call_site: 0,
+    };
+    let coverage = |checked: &[Option<_>]| crate::dependent_buffer_source::forwarding_coverage(
+        &package.manifest, scope, &projection.envelope.body, &projection.signature, checked,
+    );
+    let covered = coverage(&checked_sites)?.ok_or_else(|| validation("both native branches require checked coverage"))?;
+    assert_eq!(covered["status"], "CONDITIONAL");
+    assert_eq!(covered["leaves"], json!([
+        {"call_site": 0, "resolved_query_hash": observed_sites[0].query_hash},
+        {"call_site": 1, "resolved_query_hash": observed_sites[1].query_hash},
+    ]));
+    assert!(coverage(&checked_sites[..1]).is_err());
+    checked_sites.swap(0, 1);
+    assert!(coverage(&checked_sites).is_err());
+    checked_sites.swap(0, 1);
+    checked_sites[1] = None;
+    assert!(coverage(&checked_sites)?.is_none());
     let resolved = emitted;
     assert_eq!(resolved.iter().map(|edge| &edge.callee_impl_hash).collect::<BTreeSet<_>>(),
         links.values().collect());

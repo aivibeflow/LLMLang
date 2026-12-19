@@ -232,22 +232,36 @@ pub(super) fn with_provider_selection(server: &Server, caller: &Program, mut err
     let candidate = &report["canonical_candidate"];
     let comparison = comparison_inputs(&caller.manifest, report).ok();
     let sites = comparison.as_ref().map_or(&[][..], |(sites, _)| sites.as_slice());
+    let scope = (|| Some(SiteScope {
+        caller_package: report["caller_package"].as_str()?,
+        body_hash: candidate["body_hash"].as_str()?,
+        function_signature_hash: report["function_signature_hash"].as_str()?,
+        provided_contract_hash: report["provided_contract_hash"].as_str()?,
+        arch: &arch,
+        os: &os,
+        call_site: 0,
+    }))();
+    let mut checked = vec![None; sites.len()];
     let mut sites = sites.iter().enumerate();
-    annotate_transfer(&mut transfer, &mut sites, &|reference, pin, canonical_site| {
-        let site = canonical_site.and_then(|(call_site, site)| Some((SiteScope {
-            caller_package: report["caller_package"].as_str()?,
-            body_hash: candidate["body_hash"].as_str()?,
-            function_signature_hash: report["function_signature_hash"].as_str()?,
-            provided_contract_hash: report["provided_contract_hash"].as_str()?,
-            arch: &arch,
-            os: &os,
-            call_site,
-        }, site)));
-        selected_provider(server, caller, reference, pin, (&arch, &os),
-            site.zip(comparison.as_ref()).map(|((scope, site), (_, signature))| {
-                ProjectedSite { scope, site, signature }
-            }))
+    annotate_transfer(&mut transfer, &mut sites, &mut |reference, pin, canonical_site| {
+        let projection = canonical_site.zip(scope).zip(comparison.as_ref())
+            .map(|(((call_site, site), scope), (_, signature))| ProjectedSite {
+                scope: SiteScope { call_site, ..scope }, site, signature,
+            });
+        let selected = selected_provider(server, caller, reference, pin, (&arch, &os), projection)?;
+        if let Some((index, _)) = canonical_site {
+            checked[index] = selected.evidence;
+        }
+        Ok(selected.report)
     });
+    if let Some((scope, (_, signature))) = scope.zip(comparison.as_ref()) {
+        let body = serde_json::from_value::<AstEnvelope>(candidate["ast"].clone());
+        if let Ok(body) = body {
+            if let Ok(Some(coverage)) = forwarding_coverage(&caller.manifest, scope, &body.body, signature, &checked) {
+                report["conditional_coverage"] = coverage;
+            }
+        }
+    }
     report["transfer"] = transfer;
     error
 }
@@ -283,7 +297,7 @@ pub(super) fn comparison_inputs(manifest: &Manifest, report: &Value) -> Result<(
 fn annotate_transfer<'a>(
     transfer: &mut Value,
     sites: &mut impl Iterator<Item = (usize, &'a CallSite)>,
-    select: &impl Fn(&PackageCall, &str, Option<(usize, &CallSite)>) -> Result<Value>,
+    select: &mut impl FnMut(&PackageCall, &str, Option<(usize, &CallSite)>) -> Result<Value>,
 ) {
     match transfer["kind"].as_str() {
         Some("if") => {
@@ -322,6 +336,11 @@ struct ProjectedSite<'a> {
     signature: &'a FunctionSignature,
 }
 
+struct ProviderSelection {
+    report: Value,
+    evidence: Option<ResolvedTransferEvidence>,
+}
+
 /// Select the same published implementation used by the target build.
 fn selected_provider(
     server: &Server,
@@ -330,7 +349,7 @@ fn selected_provider(
     pin: &str,
     target: super::native::Target<'_>,
     site: Option<ProjectedSite<'_>>,
-) -> Result<Value> {
+) -> Result<ProviderSelection> {
     reference.validate().map_err(validation)?;
     let import = Import {
         library: reference.package_slot.clone(),
@@ -371,7 +390,7 @@ fn selected_provider(
             "public_contract_hash": public,
         },
     });
-    let premise = if exact_contract {
+    let (premise, evidence) = if exact_contract {
         match super::syscall_contracts::selected_transfer_premise(
             server, provider, selected.implementation_hash, target,
         ).and_then(|premise| {
@@ -390,20 +409,20 @@ fn selected_provider(
             let mut forwarded = serde_json::to_value(&conclusion)?;
             forwarded["canonical_site"] = json!({"body_hash": scope.body_hash, "call_site": scope.call_site});
             forwarded["substitution_query_hash"] = json!(query.identity(&conclusion)?);
-            forwarded["resolved_candidate_evidence"] = serde_json::to_value(evidence)?;
-            Ok(Some(forwarded))
+            forwarded["resolved_candidate_evidence"] = serde_json::to_value(&evidence)?;
+            Ok(Some((forwarded, evidence)))
         }) {
-            Ok(Some(premise)) => premise,
-            Ok(None) => json!({"status": "UNAVAILABLE"}),
-            Err(error) => json!({
+            Ok(Some((premise, evidence))) => (premise, Some(evidence)),
+            Ok(None) => (json!({"status": "UNAVAILABLE"}), None),
+            Err(error) => (json!({
                 "status": "UNAVAILABLE", "code": error.code, "message": error.message,
-            }),
+            }), None),
         }
     } else {
-        json!({"status": "UNAVAILABLE", "message": "selected transfer requires caller contract refinement"})
+        (json!({"status": "UNAVAILABLE", "message": "selected transfer requires caller contract refinement"}), None)
     };
     selection["transfer_premise"] = premise;
-    Ok(selection)
+    Ok(ProviderSelection { report: selection, evidence })
 }
 
 /// Substitute the exact call operands in the registered transfer premise.
@@ -588,6 +607,54 @@ pub(super) struct ResolvedTransferEvidence {
     pub obligation_hash: String,
     pub verification_context_hash: String,
     pub query_hash: String,
+}
+
+/// Bind individually replayed transfer queries to every reachable leaf of the exact forwarding body.
+pub(super) fn forwarding_coverage(
+    manifest: &Manifest, scope: SiteScope<'_>, body: &ScalarBody, signature: &FunctionSignature,
+    checked: &[Option<ResolvedTransferEvidence>],
+) -> Result<Option<Value>> {
+    scope.validate().map_err(validation)?;
+    if scope.call_site != 0 || body.body_hash().map_err(validation)? != scope.body_hash {
+        return Err(validation("forwarding coverage has a different caller body"));
+    }
+    let text = llmlang_spg::function_signature_text(&signature.typed).map_err(validation)?;
+    resolve_function_signature(manifest, scope.function_signature_hash, &text).map_err(validation)?;
+    let prototype = dependent_call::prototype(signature).map_err(validation)?
+        .ok_or_else(|| validation("missing forwarding coverage prototype"))?;
+    if prototype.parameters != body.parameters || BodyType::Scalar(prototype.result) != body.result {
+        return Err(validation("forwarding coverage has a different caller prototype"));
+    }
+    let sites = dependent_call::call_sites_from_body(body).map_err(validation)?;
+    if sites.len() != checked.len() {
+        return Err(validation("forwarding coverage requires one entry per decoded leaf"));
+    }
+    let loans = extent::entry_loans(signature).map_err(validation)?;
+    let caller = llmlang_spg::semantic_identity::implementation_hash(
+        scope.function_signature_hash, scope.body_hash, scope.provided_contract_hash, scope.arch, scope.os,
+    ).map_err(validation)?;
+    let mut leaves = Vec::new();
+    for (call_site, (site, evidence)) in sites.iter().zip(checked).enumerate() {
+        let scope = SiteScope { call_site, ..scope };
+        let path = reachability::construct(scope, &site.path_conditions).map_err(validation)?;
+        reachability::check(scope, &site.path_conditions, &path).map_err(validation)?;
+        if !matches!(path.witness, reachability::Witness::SatisfyingAssignment { .. }) {
+            leaves.push(json!({"call_site": call_site, "unreachable": path}));
+            continue;
+        }
+        let Some(evidence) = evidence else { return Ok(None) };
+        if evidence.caller_impl_hash != caller {
+            return Err(validation("forwarding coverage has evidence for a different caller"));
+        }
+        evidence.entry.check(scope, &loans, site).map_err(validation)?;
+        llmlang_spg::check_hash(&evidence.query_hash).map_err(validation)?;
+        leaves.push(json!({"call_site": call_site, "resolved_query_hash": evidence.query_hash}));
+    }
+    Ok(Some(json!({
+        "status": "CONDITIONAL",
+        "coverage_hash": hash(&("llmlang-dependent-forwarding-coverage/v1", scope, &leaves))?,
+        "leaves": leaves,
+    })))
 }
 
 #[cfg(test)]
@@ -863,22 +930,22 @@ mod tests {
         let tree = json!({
             "kind": "if", "then_transfer": leaf(&sites[0]), "else_transfer": leaf(&sites[1]),
         });
-        let select = |_: &PackageCall, _: &str, site: Option<(usize, &CallSite)>| {
+        let mut select = |_: &PackageCall, _: &str, site: Option<(usize, &CallSite)>| {
             Ok(json!(site.map(|(index, _)| index)))
         };
         let mut matched = tree.clone();
-        annotate_transfer(&mut matched, &mut sites.iter().enumerate(), &select);
+        annotate_transfer(&mut matched, &mut sites.iter().enumerate(), &mut select);
         assert_eq!(matched["then_transfer"]["provider_selection"], 0);
         assert_eq!(matched["else_transfer"]["provider_selection"], 1);
 
         let mut swapped = tree.clone();
-        annotate_transfer(&mut swapped, &mut sites.iter().rev().enumerate(), &select);
+        annotate_transfer(&mut swapped, &mut sites.iter().rev().enumerate(), &mut select);
         assert!(swapped["then_transfer"]["provider_selection"].is_null());
         assert!(swapped["else_transfer"]["provider_selection"].is_null());
 
         let mut altered = tree;
         altered["then_transfer"]["argument_parameters"] = json!([1, 0]);
-        annotate_transfer(&mut altered, &mut sites.iter().enumerate(), &select);
+        annotate_transfer(&mut altered, &mut sites.iter().enumerate(), &mut select);
         assert!(altered["then_transfer"]["provider_selection"].is_null());
         assert_eq!(altered["else_transfer"]["provider_selection"], 1);
     }
@@ -910,7 +977,7 @@ mod tests {
             required_contract_hash: interface["public_contract_hash"].as_str().unwrap().into(),
             function_signature_hash: interface["function_signature_hash"].as_str().unwrap().into(),
         };
-        assert_eq!(selected_provider(&server, caller, &reference, &pin, ("x86_64", "linux"), None).unwrap(), json!({
+        assert_eq!(selected_provider(&server, caller, &reference, &pin, ("x86_64", "linux"), None).unwrap().report, json!({
             "status": "SELECTED", "version_hash": pin, "provider_imports": {}, "interface_hash": interface_hash,
             "implementation_hash": implementation,
             "binding_arch": "", "binding_os": "",
@@ -928,7 +995,7 @@ mod tests {
         ).unwrap();
         let changed_requirement = PackageCall { required_contract_hash, required_interface_hash, ..reference.clone() };
         let selected = selected_provider(&server, caller, &changed_requirement, &pin,
-            ("x86_64", "linux"), None).unwrap();
+            ("x86_64", "linux"), None).unwrap().report;
         assert_eq!(selected["implementation_hash"], implementation.as_str());
         assert_eq!(selected["contract_match"], json!({
             "status": "REFINEMENT_REQUIRED",
@@ -1001,7 +1068,7 @@ mod tests {
         let select = |server: &Server| {
             let caller = &server.state.workspaces[workspace_id].program;
             let target = super::super::native::LINUX_X86_64;
-            let diagnostic = selected_provider(server, caller, &reference, version, target, None).unwrap();
+            let diagnostic = selected_provider(server, caller, &reference, version, target, None).unwrap().report;
             let provider = &server.state.snapshots[&slot];
             let selected = super::super::publication::select_package_binding(
                 provider, &reference, &reference.qualified_interface, target,
