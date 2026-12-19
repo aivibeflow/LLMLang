@@ -31,6 +31,8 @@ The forward model performs the actual ordered pair of mathematical read and writ
 
 The [operational proof](T42-OPERATIONAL-COPY-01/Operational.lean) uses the standard Lean axioms displayed in the receipt. The matcher refuses unrecognized programs even when they may be semantically equivalent. Those refusals bound the exact translation admitted to the proof. This check supplies a source-specific interpretation and independently checked trace equality. It leaves correctness of the matcher relative to LLMLang's complete parser and semantics, correspondence to compiled machine accesses, and the validity of concrete borrowed pointers as separate premises. The production server retained its `unsafe_source` assumption. No draft change, general verifier support or live agent qualification follows.
 
+The [organizer-control replay](RT-01-T42-ORGANIZER-CONTROLS.md) qualifies all ten public rows, including adjacent disjoint windows, two observed but restored guard writes, and a real immediate-return body with a different evidence binding.
+
 ## Reproduce
 
 Use CPython 3.12.14 and Lean 4.36.0. The [runner](T42-OPERATIONAL-COPY-01/run.py) checks both Lean modules and generates the exact proof source. Hash seeds 37 and 91 reproduced the generated file and receipt. The earlier native replay was also run with the locked Toolchain, GCC 14.2.0 and the command in its [reproduction section](RT-01-T42-TYPED-COPY-REPLAY.md#reproduce). The diagram was checked against the runner. Hosted rendering was not exercised. The observed results are theorem checks and categorical reflections of the archived and rerun trials.
