@@ -179,6 +179,8 @@ mod unit_simd_store;
 mod unified_native;
 mod unified_resolution;
 mod errno_framing_proof;
+#[cfg(test)]
+mod errno_framing_comparison;
 mod suffix_proof;
 mod pointer_origin;
 mod syscall_contracts;

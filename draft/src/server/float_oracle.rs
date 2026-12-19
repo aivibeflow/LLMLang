@@ -5511,6 +5511,8 @@ mod published_rows_tests {
                     .expect("published SIMD additions and splats"),
                 "packages/stdlib" => crate::stdlib_projection::compare(&package)
                     .expect("published stdlib sequence operations"),
+                "packages/libc" => crate::errno_framing_comparison::compare(&package)
+                    .expect("published signed decimal diagnostic"),
                 "packages/linux_net" => crate::layout_projection::compare(&package)
                     .expect("published exact layout query and record construction"),
                 "packages/bootstrap_rust_compiller" => crate::bootstrap_direct::compiler(&package)

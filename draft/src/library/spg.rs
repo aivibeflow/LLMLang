@@ -647,6 +647,9 @@ fn check_semantic_record(
                 if function.canonical_body["body"]["kind"] == "owned_c_string" {
                     return Err(invalid("functions: owned C-string conversion is available only for comparison"));
                 }
+                if function.canonical_body["body"]["kind"] == "errno_framing" {
+                    return Err(invalid("functions: signed diagnostic framing is available only for comparison"));
+                }
                 if function.canonical_body["body"]["kind"] == "checked_c_string"
                     && (manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
                         || (function.arch.as_str(), function.os.as_str()) != ("x86_64", "linux")

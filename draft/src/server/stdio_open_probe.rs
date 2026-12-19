@@ -6,9 +6,10 @@ use super::{
     stdio_entry_projection::{load_dependencies, STDLIB, SYSCALLS},
     validation, Result, Server,
 };
+use proc_macro2::Literal;
 use quote::{format_ident, quote, ToTokens};
 use std::{collections::BTreeMap, fs, os::unix::net::UnixListener, path::Path, process::Command};
-use syn::{parse_quote, File, ItemFn};
+use syn::{parse_quote, Arm, Block, Expr, File, Ident, Item, ItemFn, Pat, Stmt};
 
 const OPEN: &str = "3ee9d60d9bc755e416bb90c2cb7aa370f359e599c55cef3a140342782e929449";
 const OPTIONS: &str = "febd06e3ed1a6f90e91dd2c36e5cb035894a6dcd87f4d1c3e514c607379267d1";
@@ -41,6 +42,8 @@ const SYSCALL_EDGES: [(&str, &str, u16, usize); 3] = [
 
 const STAT_WORDS: usize = 18;
 const STAT_MODE_WORD: usize = 3;
+const STAT_BYTES: usize = 144;
+const STAT_ALIGNMENT: usize = 8;
 
 /// Compare the archived metadata buffer with the installed x86-64 Linux UAPI.
 fn check_stat_layout(directory: &Path) -> Result<()> {
@@ -57,8 +60,8 @@ fn check_stat_layout(directory: &Path) -> Result<()> {
 
 _Static_assert(__NR_stat == EXPECTED_STAT, "stat number");
 _Static_assert(__NR_fstat == EXPECTED_FSTAT, "fstat number");
-_Static_assert(sizeof(struct stat) == WORDS * sizeof(uint64_t), "stat buffer size");
-_Static_assert(_Alignof(struct stat) == _Alignof(uint64_t), "stat buffer alignment");
+_Static_assert(sizeof(struct stat) == BYTES, "stat buffer size");
+_Static_assert(_Alignof(struct stat) == ALIGNMENT, "stat buffer alignment");
 _Static_assert(offsetof(struct stat, st_mode) == MODE_WORD * sizeof(uint64_t), "st_mode offset");
 _Static_assert(sizeof(((struct stat *)0)->st_mode) == sizeof(uint32_t), "st_mode width");
 "#)?;
@@ -66,12 +69,122 @@ _Static_assert(sizeof(((struct stat *)0)->st_mode) == sizeof(uint32_t), "st_mode
         .args(["-x", "c", "-std=c11", "-fsyntax-only"])
         .arg(format!("-DEXPECTED_STAT={}", SYSCALL_EDGES[1].2))
         .arg(format!("-DEXPECTED_FSTAT={}", SYSCALL_EDGES[2].2))
-        .arg(format!("-DWORDS={STAT_WORDS}"))
+        .arg(format!("-DBYTES={STAT_BYTES}"))
+        .arg(format!("-DALIGNMENT={STAT_ALIGNMENT}"))
         .arg(format!("-DMODE_WORD={STAT_MODE_WORD}"))
         .arg(&source)
         .output()?;
     assert!(compiled.status.success(), "Linux stat UAPI: {}", String::from_utf8_lossy(&compiled.stderr));
     Ok(())
+}
+
+/// Match the metadata allocation, call and guarded reads in the closed File-open caller.
+fn check_metadata_sites(body: &Block, stat: Expr, fstat: Expr) -> Result<()> {
+    let words = Literal::usize_unsuffixed(STAT_WORDS);
+    let mode_word = Literal::usize_unsuffixed(STAT_MODE_WORD);
+    let error = format_ident!("Constant_{ERROR}");
+    let allocation: Stmt = parse_quote!(let mut metadata = [0u64; #words];);
+    let classify: Stmt = parse_quote! {
+        if metadata[#mode_word] & 0o170000u64 != 0o100000u64 {
+            return Err(#error::NotRegularFile);
+        }
+    };
+    let finish = Stmt::Expr(parse_quote!(Ok(file)), None);
+    let fstat: Stmt = parse_quote!(let status = #fstat;);
+    let error_return: Stmt = parse_quote! {
+        if status < 0i64 {
+            return Err(match status {
+                -1i64 | -13i64 | -30i64 => #error::PermissionDenied,
+                -4i64 => #error::Interrupted,
+                -28i64 | -122i64 => #error::StorageFull,
+                -38i64 | -95i64 => #error::Unsupported,
+                _ => #error::Other,
+            });
+        }
+    };
+    let same = |actual: &Stmt, expected: &Stmt| {
+        actual.to_token_stream().to_string() == expected.to_token_stream().to_string()
+    };
+    let [.., Stmt::Local(file), buffer, call, reject, read, done] = body.stmts.as_slice() else {
+        return Err(validation("missing archived File-open metadata sequence"));
+    };
+    if !matches!(&file.pat, Pat::Ident(binding) if binding.ident == "file") {
+        return Err(validation("missing archived File-open resource binding"));
+    }
+    for (part, actual, expected) in [
+        ("buffer", buffer, &allocation),
+        ("call", call, &fstat),
+        ("error return", reject, &error_return),
+        ("mode read", read, &classify),
+        ("success return", done, &finish),
+    ] {
+        if !same(actual, expected) {
+            return Err(validation(format!("archived fstat {part} differs: {}", actual.to_token_stream())));
+        }
+    }
+
+    let Some(Expr::Match(acquire)) = file.init.as_ref().map(|init| init.expr.as_ref()) else {
+        return Err(validation("missing archived File-open acquisition match"));
+    };
+    let err_opened: Pat = parse_quote!(Err(opened));
+    let failure = acquire.arms.iter().find(|arm| {
+        arm.guard.is_none()
+            && arm.pat.to_token_stream().to_string() == err_opened.to_token_stream().to_string()
+    });
+    let Some(Expr::Return(ret)) = failure.map(|arm| arm.body.as_ref()) else {
+        return Err(validation("missing archived File-open failure return"));
+    };
+    let Some(Expr::Call(error_call)) = ret.expr.as_deref() else {
+        return Err(validation("missing archived File-open failure result"));
+    };
+    let (Some(Expr::Match(errors)), 1) = (error_call.args.first(), error_call.args.len()) else {
+        return Err(validation("missing archived File-open errno match"));
+    };
+    if !matches!(error_call.func.as_ref(), Expr::Path(path) if path.path.is_ident("Err"))
+        || !matches!(errors.expr.as_ref(), Expr::Path(path) if path.path.is_ident("opened"))
+    {
+        return Err(validation("changed archived File-open errno dispatch"));
+    }
+    let fallback: Arm = parse_quote! {
+        -6i64 => {
+            #allocation
+            let status = #stat;
+            if status == 0 && metadata[#mode_word] & 0o170000u64 != 0o100000u64 {
+                #error::NotRegularFile
+            } else {
+                #error::Other
+            }
+        },
+    };
+    let fallback_text = fallback.body.to_token_stream().to_string();
+    let matches = errors.arms.iter().filter(|arm| {
+        arm.guard.is_none()
+            && arm.pat.to_token_stream().to_string() == fallback.pat.to_token_stream().to_string()
+            && arm.body.to_token_stream().to_string() == fallback_text
+    });
+    if matches.count() != 1 {
+        return Err(validation("archived stat allocation, loan or ENXIO mode guard differs"));
+    }
+    Ok(())
+}
+
+/// Find the emitted File-open body, including its owner module when lowering groups records.
+fn emitted_open<'a>(file: &'a File, symbol: &Ident) -> Result<&'a ItemFn> {
+    let grouped = file.items.iter().filter_map(|item| {
+        let Item::Mod(module) = item else { return None };
+        if !module.ident.to_string().starts_with("llmlang_record_owner_") {
+            return None;
+        }
+        module.content.as_ref().map(|(_, items)| items)
+    }).flatten();
+    let mut matching = file.items.iter().chain(grouped).filter_map(|item| match item {
+        Item::Fn(function) if function.sig.ident == *symbol => Some(function),
+        _ => None,
+    });
+    match (matching.next(), matching.next()) {
+        (Some(function), None) => Ok(function),
+        _ => Err(validation("missing or duplicated emitted File-open body")),
+    }
 }
 
 /// Match the archived wrapper's raw number, complete ABI words and signed return channel.
@@ -110,34 +223,38 @@ pub(super) fn metadata_witness(stat: syn::Path, fstat: syn::Path) -> proc_macro2
             const CANARY: u64 = 0x5b5b5b5b5b5b5b5b;
             const WORDS: usize = #STAT_WORDS;
             const MODE_WORD: usize = #STAT_MODE_WORD;
+            type Metadata = [u64; WORDS];
+            const _: () = assert!(core::mem::size_of::<Metadata>() == #STAT_BYTES);
+            const _: () = assert!(core::mem::align_of::<Metadata>() == #STAT_ALIGNMENT);
+            fn invoke<R>(call: unsafe fn(usize, usize) -> R, input: usize, words: &mut [u64]) -> R {
+                let metadata: &mut Metadata = words.try_into().unwrap();
+                unsafe { call(input, metadata.as_mut_ptr() as usize) }
+            }
             let mut by_path = [CANARY; WORDS + 2];
             let mut by_descriptor = [CANARY; WORDS + 2];
             symlink("regular", "lookup").unwrap();
             let file = fs::File::open("regular").unwrap();
             let expected_mode = file.metadata().unwrap().mode();
             // Bracket the aligned metadata buffer with a guard word on each side.
-            let path_buffer = by_path[1..=WORDS].as_mut_ptr() as usize;
-            let descriptor_buffer = by_descriptor[1..=WORDS].as_mut_ptr() as usize;
-            assert_eq!(unsafe { #stat(c"lookup".as_ptr() as usize, path_buffer) }, 0);
-            assert_eq!(unsafe { #fstat(file.as_raw_fd() as usize, descriptor_buffer) }, 0);
+            assert_eq!(invoke(#stat, c"lookup".as_ptr() as usize, &mut by_path[1..=WORDS]), 0);
+            assert_eq!(invoke(#fstat, file.as_raw_fd() as usize, &mut by_descriptor[1..=WORDS]), 0);
             for words in [by_path, by_descriptor] {
                 assert_eq!((words[0], words[WORDS + 1]), (CANARY, CANARY));
                 assert_eq!(words[1 + MODE_WORD] as u32, expected_mode);
             }
             let mut rejected = [CANARY; WORDS + 2];
-            let buffer = rejected[1..=WORDS].as_mut_ptr() as usize;
-            assert_eq!(unsafe { #stat(c"missing".as_ptr() as usize, buffer) }, -2);
+            assert_eq!(invoke(#stat, c"missing".as_ptr() as usize, &mut rejected[1..=WORDS]), -2);
             assert_eq!(rejected, [CANARY; WORDS + 2]);
-            assert_eq!(unsafe { #fstat(usize::MAX, buffer) }, -9);
+            assert_eq!(invoke(#fstat, usize::MAX, &mut rejected[1..=WORDS]), -9);
             assert_eq!(rejected, [CANARY; WORDS + 2]);
 
             fs::remove_file("lookup").unwrap();
             symlink("directory", "lookup").unwrap();
             let directory_mode = fs::metadata("directory").unwrap().mode();
             assert_ne!(expected_mode & 0o170000, directory_mode & 0o170000);
-            assert_eq!(unsafe { #stat(c"lookup".as_ptr() as usize, buffer) }, 0);
+            assert_eq!(invoke(#stat, c"lookup".as_ptr() as usize, &mut rejected[1..=WORDS]), 0);
             assert_eq!(rejected[1 + MODE_WORD] as u32, directory_mode);
-            assert_eq!(unsafe { #fstat(file.as_raw_fd() as usize, buffer) }, 0);
+            assert_eq!(invoke(#fstat, file.as_raw_fd() as usize, &mut rejected[1..=WORDS]), 0);
             assert_eq!(rejected[1 + MODE_WORD] as u32, expected_mode);
             assert_eq!((rejected[0], rejected[WORDS + 1]), (CANARY, CANARY));
         }
@@ -221,6 +338,45 @@ fn archived_linux_open_preserves_path_errors_and_closes_rejected_owners() -> Res
     let error = format_ident!("Constant_{ERROR}");
     let stat = format_ident!("llmlang_syscall_stat__{}", SYSCALL_EDGES[1].1);
     let fstat = format_ident!("llmlang_syscall_fstat__{}", SYSCALL_EDGES[2].1);
+    let archived = owner.tables["functions"][OPEN]["canonical_body"].as_str()
+        .ok_or_else(|| validation("missing archived File-open body"))?;
+    let body: Block = syn::parse_str(archived).map_err(validation)?;
+    let named_stat: Expr = parse_quote!(unsafe { syscalls::stat(native_path, &mut metadata) });
+    let named_fstat: Expr = parse_quote!(unsafe {
+        syscalls::fstat(resource::get(&file) as U32, &mut metadata)
+    } as I64);
+    check_metadata_sites(&body, named_stat.clone(), named_fstat.clone())?;
+    let tokens = body.to_token_stream().to_string();
+    for (original, changed) in [
+        ("[0u64 ; 18]", "[0u64 ; 17]"),
+        ("[0u64 ; 18]", "[0u32 ; 18]"),
+        ("& mut metadata", "& metadata"),
+        ("status == 0 &&", "status != 0 &&"),
+        ("status < 0i64", "status == 0i64"),
+        ("metadata [3]", "metadata [4]"),
+    ] {
+        assert!(tokens.contains(original), "missing metadata mutation input: {original}");
+        let mutation = syn::parse_str(&tokens.replacen(original, changed, 1)).map_err(validation)?;
+        assert!(check_metadata_sites(&mutation, named_stat.clone(), named_fstat.clone()).is_err());
+    }
+    check_metadata_sites(
+        &emitted_open(&file, &open)?.block,
+        parse_quote!(unsafe {
+            match (&(native_path), (&mut metadata) as *mut _ as *mut u8 as usize,) {
+                (__llmlang_syscall_arg_0, __llmlang_syscall_arg_1,) => unsafe {
+                    #stat(
+                        core::convert::AsRef::<core::ffi::CStr>::as_ref(__llmlang_syscall_arg_0).as_ptr() as usize,
+                        __llmlang_syscall_arg_1
+                    )
+                }
+            }
+        }),
+        parse_quote!(unsafe {
+            unsafe {
+                #fstat(((&file).__llmlang_resource_get() as u32) as usize, (&mut metadata) as *mut _ as *mut u8 as usize)
+            }
+        } as i64),
+    )?;
     let metadata = metadata_witness(parse_quote!(archived::#stat), parse_quote!(archived::#fstat));
     let driver = quote! {
         use archived::{#open, #options, #access, #creation, #error};

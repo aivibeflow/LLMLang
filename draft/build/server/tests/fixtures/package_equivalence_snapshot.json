@@ -30,10 +30,11 @@
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "562a1901e08aef1150fe38cda7d01ee61187afcf330f634b788b76165713b1a1",
       "impl_hash": "03e62404d54ea7b0815325c20941753665c0e69a2441ba521c67a6856c4f1d27",
       "package": "packages/libc",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "329234ef9632912ecea8337c9bc849207e718caa25cd1af565d55ccec1b4a9d8",
