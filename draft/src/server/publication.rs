@@ -432,9 +432,8 @@ pub(super) fn target_members(
     Ok(members)
 }
 
-/// Exercise the same target walk for explicit verification roots, including
+/// Use the same target walk for explicit verification roots, including
 /// unbound continuations. A verification root never creates a build binding.
-#[cfg(test)]
 pub(super) fn verification_members(
     server: &Server, program: &Program, target: (&str, &str), roots: &BTreeSet<&str>,
 ) -> Result<ClosureMembers> {
