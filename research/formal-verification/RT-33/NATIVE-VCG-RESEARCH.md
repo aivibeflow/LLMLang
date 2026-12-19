@@ -22,6 +22,8 @@ The [frozen scalar baseline](RT-33-NATIVE-VCG-BASELINE.md) replays selected exac
 
 ## Candidate algorithm and proof work
 
+The [scalar predicate-transformer study](RT-33-NATIVE-VCG-TRANSFORMERS.md) compares forward and backward generation with explicit paths and checks one guarded join with a shared continuation.
+
 Compare weakest precondition (WP), strongest postcondition (SP), SSA/passification
 and typed transition relations for exact semantic coverage and query size.
 Reuse the existing typed relational query layer where appropriate; choose

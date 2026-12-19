@@ -1,0 +1,57 @@
+{
+  "base_revision": "476593d3fbfb856f378bd2292cc734c3f3363186",
+  "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "lean_sha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+  "path_module_sha256": "bec26903a7a8e14c66e2360dbee37fe768c5823d616541b778e73a609f4f93ce",
+  "proof_module_sha256": "80aece35bae2cf7a82c71370ee8b3038b97e37f8055469eca7511c08de2e7be4",
+  "python": "3.12.14",
+  "theorems": {
+    "empty_assumption": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "failure_after_write": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "forward_admits": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "forward_backward": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "join_exact": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "matches_paths": [
+      "propext",
+      "Quot.sound"
+    ],
+    "overflow_refuses_return_only": [
+      "propext",
+      "Quot.sound"
+    ],
+    "strongest_exact": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "unguarded_join_admits_wrong_result": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "weakest_exact": [
+      "propext",
+      "Quot.sound"
+    ]
+  }
+}
