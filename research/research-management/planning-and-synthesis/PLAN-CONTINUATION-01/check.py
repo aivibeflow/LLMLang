@@ -10,6 +10,7 @@ import runpy
 HERE = Path(__file__).resolve().parent
 BASE = runpy.run_path(str(HERE.parent / "PLAN-RECONCILIATION-01/check.py"))
 PIN = "6e5c95cd83b8eba15e2f17280db3244a39c764f3"
+OPEN_SCOPE_COUNTS = "<!-- reconciliation: count only unchecked entries in open_by_scope -->"
 OPEN = {
     "Rebuild the inventory": "corpus-review",
     "Map each material claim": "corpus-review",
@@ -38,6 +39,7 @@ ROADMAP_CLOSURES = {
     "VCG-03:": "research/formal-verification/RT-33/RT-33-VCG-SOURCE-ATTRIBUTION.md",
     "VCG-04:": "research/formal-verification/RT-33/RT-33-VCG-PROJECTED-CALL.md",
     "VCG-05:": "research/formal-verification/RT-33/RT-33-VCG-SMT-WIRE-AUDIT.md",
+    "VCG-06:": "research/formal-verification/RT-33/RT-33-VCG-CHECKER-PDG.md",
     "VCG-08:": "research/formal-verification/RT-33/RT-33-VCG-WHY3-DIFFERENTIAL.md",
     "VCG-09:": "research/formal-verification/RT-33/RT-33-VCG-COMPLETE-ARTIFACT.md",
 }
@@ -57,7 +59,8 @@ def main():
             _, kind, identity = metadata.split()
             inventory[path] = {"kind": kind, "identity": identity}
 
-    items = BASE["collect"](git("show", f"{pin}:PLAN.md"))
+    plan = git("show", f"{pin}:PLAN.md")
+    items = BASE["collect"](plan)
     checked = sum(item["plan_checked"] for item in items)
     roadmap_rows = [item for item in items if item["text"].startswith(tuple(ROADMAPS))]
     assert len(roadmap_rows) in (0, len(ROADMAPS))
@@ -87,8 +90,14 @@ def main():
             row.update({"open_scope": disposition, "match_prefix": prefix})
         output.append(row)
     assert Counter(open_labels) == Counter(labels.keys() - closed)
+    # Earlier immutable receipts include initial roadmap scopes even after closure.
+    if OPEN_SCOPE_COUNTS in plan:
+        scope_counts = Counter(labels[prefix] for prefix in open_labels)
+        assert scope_counts.total() == len(items) - checked
+    else:
+        scope_counts = Counter(labels.values())
     print(json.dumps({"pin": pin, "plan": inventory["PLAN.md"]["identity"], "checklist_entries": len(items),
-                      "checked": checked, "open": len(items) - checked, "open_by_scope": Counter(labels.values()),
+                      "checked": checked, "open": len(items) - checked, "open_by_scope": scope_counts,
                       "references": references, "items": output}, ensure_ascii=False, indent=2, sort_keys=True))
 
 

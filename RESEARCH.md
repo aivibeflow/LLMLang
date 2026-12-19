@@ -18,7 +18,7 @@ The register is textual because its primary purpose is to locate evidence by wor
 
 ## Current compatibility evidence
 
-The [plan reconciliation](research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md#continuation-evidence-and-external-prerequisites) inventories 103 checklist entries. With the initial VCG-01 through VCG-05 and VCG-08 through VCG-09 profiles checked, 74 items are checked and 29 are open. The [architecture recommendations](research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md) cover all 29 numbered LL questions while leaving them open for separate project decisions.
+The [plan reconciliation](research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md#continuation-evidence-and-external-prerequisites) inventories 103 checklist entries. With the initial VCG-01 through VCG-06 and VCG-08 through VCG-09 profiles checked, 75 items are checked and 28 are open. The [architecture recommendations](research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md) cover all 29 numbered LL questions while leaving them open for separate project decisions.
 
 
 The [feature audit](research/research-management/planning-and-synthesis/FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md) assesses the pinned 144-feature registry, 18 material pairs and 26 higher-order interactions. The [parsed profile comparison](research/research-management/planning-and-synthesis/PARSED-PROFILE-PUBLICATION-COMPARISON.md) checks the shared source corpus through 24,576 exact local publication cases. Each conclusion has a stated compatibility scope and outline of unresolved evidence.
@@ -572,6 +572,7 @@ The [balanced recursion pilot](research/formal-verification/RT-34/RT-34-MERGE-RE
 - The [projected exclusive call study](research/formal-verification/RT-33/RT-33-VCG-PROJECTED-CALL.md) completes the initial modular VCG-04 profiles by comparing a checked ordered frame and boundary model with 39 exact Toolchain rows and two native optimization levels.
 - The [complete emitted artifact proof](research/formal-verification/RT-33/RT-33-VCG-COMPLETE-ARTIFACT.md) completes the initial scalar VCG-09 fragment with eight exact path bindings and a full-observation postcondition transfer, including terminal tags and final cells.
 - The [Why3 differential follow-up](research/formal-verification/RT-33/RT-33-VCG-WHY3-DIFFERENTIAL.md) completes the initial VCG-08 comparison with six named exported goals, six fresh direct witnesses and measurements for 72 command invocations.
+- The [checker dependency graph](research/formal-verification/RT-33/RT-33-VCG-CHECKER-PDG.md) completes VCG-06 for the initial scalar routes by recording 12 independent kernel closures and the separate unresolved trust premise of 24 bound CPC runtime checks.
 
 ### 2.8 Self-hosted SAT/SMT solver and certified proof checking
 
