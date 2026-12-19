@@ -80,6 +80,7 @@ stated decidable profile and no unsupported cutoff. Even a correctly
 checked proof of the query cannot bypass the VCG/source correspondence.
 
 The [Alethe closure cohort](RT-33-ALETHE-CERTIFICATE-SCOPE.md) checks 48 external exports from twelve independently rederived scalar queries and identifies unresolved holes and rewrite rules.
+The [bounded LRAT checker baseline](RT-33-LRAT-CHECKER-BASELINE.md) compares three exact certificate action streams against a verified Lean checker and independent kernel truth-table proofs.
 
 ## Required solver and checker benchmark cohort
 
