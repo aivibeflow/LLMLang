@@ -56,6 +56,7 @@ This direction groups related research studies without changing their RT identif
 - [I64 public contract refinement](RT-33/RT-33-I64-PUBLIC-REFINEMENT.md) compares 45 emitted predicate groups with independent relations and checks publication across five real bindings.
 - [I64 binding proof reuse](RT-33/RT-33-I64-BINDING-REUSE.md) tests actual verifier work, partial reuse and publication across five revisions of the same workspace.
 - [I64 error refinement](RT-33/RT-33-I64-ERROR-REFINEMENT.md) checks the emitted overflow relations, source and contract counterexamples, and the interaction between body verification and compatibility when a provider outcome is missing.
+- [I64 two-error order](RT-33/RT-33-I64-TWO-ERROR-ORDER.md) independently checks captured overflow and division-by-zero precedence and compares source with contract witnesses.
 - [I64 call error confirmation](RT-33/RT-33-I64-CALL-ERROR.md) replays four source-pinned calls and distinguishes confirmed violations from an unconfirmed counterexample under a weaker required guarantee.
 - [I64 call premise reuse](RT-33/RT-33-I64-CALL-PREMISE-REUSE.md) distinguishes adding an unused declaration from changing the exact declaration consumed by the caller.
 - [Production backend correspondence replays](RT-33/RT-33-SCALAR-BACKEND-CORRESPONDENCE.md) — exact scalar Boogie capture with native checks and a [direct Z3 F64 companion](RT-33/RT-33-F64-BACKEND-CORRESPONDENCE.md) with a finite bit-pattern oracle.
