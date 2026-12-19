@@ -1,0 +1,35 @@
+# RT-00 — Replay of current research paths and heading anchors
+
+The [earlier main-tree scan](RT-00-A-CURRENT-MAIN-LINK-ANCHOR-AUDIT-2026-11-25.md) observed 82 offline errors in the intentionally partial third-party snapshots. The [newer inventory](RT-00-BRANCH-INVENTORY-AND-CONCEPT-REVIEW.md#latest-checkpoint-and-repeated-proof-inputs) checks local path existence, including targets reached through directories. This follow-up tests resolved file links and their fragments with the same Lychee version as the repository workflow. It includes `PLAN.md` and `RESEARCH.md` alongside all research Markdown and MDX. This extends the local-navigation evidence for [PLAN §0.1](../../../PLAN.md#01-reconcile-the-research-corpus).
+
+## Method and results
+
+The runner checks the archived tree at `b7399a9f85fcb7378280ee67e04304bffec51612`, then applies only the two exact reference repairs to the same tree. This controls for subsequently added documents. Each scan runs offline and includes Markdown fragments. The runner compares the unresolved occurrences by source, target, and source position. It keeps the upstream snapshot findings separate from locally authored references.
+
+```mermaid
+flowchart LR
+    P["Exact branch tree"] --> A["Check local paths and fragments"]
+    A --> F["Repair two stale authored heading links"]
+    F --> R["Recheck the same document set"]
+    R --> C["Verify that only the two stale fragment failures disappear"]
+```
+
+The diagram follows the baseline and repaired scans. Both cover 1,391 research documents and two root pages. Of 13,990 link occurrences, 11,216 pass and 2,690 are excluded in the initial offline scan. There are 84 errors and 5,819 unique targets. The two authored errors concern fragments of existing local files and are repaired as follows:
+
+| Source | Restored target |
+| --- | --- |
+| The hosted C import paragraph in PLAN §6.6 | The current [Hosted C imports](../../../draft/build/server/README.md#hosted-c-imports) heading documents static archives and the supported ABI boundary. |
+| The closing scope paragraph of the [Scenario 133 generated Rust report](../../compiler-and-translation/RT-13/RESEARCH-SCENARIO-133-GENERATED-RUST-OWNED-RESULTS.md) | The current ADR-016 [Implementation validation](../../../draft/adr/016-compiler-bootstrap.md#implementation-validation) section states the exact clean-machine and conformance criteria. |
+
+The repaired scan accepts 11,218 occurrences and leaves exactly 82 errors, all with the same third-party snapshot origins and target fragments as before the repair. Lychee still returns exit 2 because of those occurrences. Their upstream file identities and the one renderer-specific fragment uncertainty are recorded in the [pinned route audit](RT-00-PINNED-SNAPSHOT-ROUTES-2026-11-25.md). The reference edits preserve the research dispositions and navigate to the current headings. The offline scan cannot establish the contents of external targets or correctness of the material claims a working link supports.
+
+## Reproduction
+
+Use CPython 3.12.14, Git 2.56.1 and the Linux x86-64 GNU release of Lychee 0.24.2. The [runner](LATEST-LINK-ANCHORS-01/check.py) checks both exact scans and the presence of the repaired links in the working tree. The [receipt](LATEST-LINK-ANCHORS-01/evidence.json) preserves the executable digest, counts and every unresolved occurrence. Runs with hash seeds 37 and 91 produce the same receipt. The diagram was checked against the two-pass procedure. Hosted rendering was not exercised.
+
+```sh
+fixture=research/research-management/RT-00/LATEST-LINK-ANCHORS-01
+out=$(mktemp)
+PYTHONHASHSEED=91 python3 -B "$fixture/check.py" "$LYCHEE" > "$out"
+cmp "$fixture/evidence.json" "$out"
+```
