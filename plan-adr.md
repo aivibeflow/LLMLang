@@ -3887,6 +3887,8 @@ flowchart LR
     Rust --> Native["Assembled owning module and Drop"]
     Close --> Native
     Native --> ArtifactCheck["Check actual helper, Drop, disposer and close return"]
+    ArtifactCheck --> Publication["Commit or cold import with checked source and exact obligation"]
+    Stored["Named FUNCTIONS row, associated binding, pin and carried obligation"] --> Publication
 ```
 
 The diagnostic query checks the candidate identity against the same
@@ -3934,7 +3936,7 @@ the wrapper produces the ABI status inside Ok. These source checks
 apply to the hosted Linux fragment with a flat, host-order File layout.
 
 The O0 and O3 probe invokes the ordinary native output path on the
-staged package. A test entry into the generated owning module
+cold-imported cleanup publication. A test entry into the generated owning module
 constructs the emitted File record. Scope exit with a real socket
 produces peer EOF and an invalid descriptor. Automatic cleanup of an
 already closed descriptor completes on a returned EBADF. The comparison
@@ -3947,13 +3949,19 @@ the owning stdlib signature or record dependencies to the selected
 associated cleanup, including when a package-call edge reaches the
 stdlib implementation. The implicit edge resolves `syscalls.close`
 from stdlib's own import and retains the exact provider publication.
-The archive codec and commit gate still reject File release rows.
-Publication requires closing the remaining package admission checks,
-including a cold import and a compiled dependent-package run.
-The local membership graph excludes call obligations with external
-endpoints. The archive format can carry them. Cold admission has to
-re-derive the cleanup obligation against the restored owner and exact
-pinned providers before build can use the carried row.
+The archive codec requires the named Linux operation, an associated
+`stdlib.File.dispose` binding, an exact `syscalls` import and one
+call-compatibility obligation for the retained contract. The local
+membership graph excludes obligations with external endpoints. The
+archive carries the row, and cold admission re-derives it against the
+restored owner and exact provider publications. Commit and cold import
+both replay the checked native output before installing the publication.
+The probe rejects an unbound draft, an archive without an obligation,
+a missing provider and a re-keyed substituted obligation. It builds the
+restored library and checks that its emitted
+source and selected call edges match the workspace. The kernel premises
+remain conditional. A dependent package using ordinary File acquisition
+and the complete active stdlib I/O pipeline still require their own run.
 
 The correspondence query now carries the conditional byte-transfer
 model under the ordinary ImplHash. It derives the result domain and

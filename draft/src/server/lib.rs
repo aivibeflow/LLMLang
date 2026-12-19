@@ -1475,6 +1475,23 @@ impl Server {
         )
     }
 
+    /// Replay the emitted Linux cleanup for each File release owned by a publication.
+    fn check_file_cleanup_output(&self, program: &Program, package: &Package) -> Result<()> {
+        let mut cleanups = program.tables["functions"].iter()
+            .filter(|(_, row)| row["canonical_body"]["body"]["kind"] == "file_release").peekable();
+        if cleanups.peek().is_none() {
+            return Ok(());
+        }
+        let (output, _) = self.native_output_for(program, &mut package.clone(), native::LINUX_X86_64, false,
+            RuntimeProfile::Auto, None, #[cfg(test)] None)?;
+        for (implementation, _) in cleanups {
+            if !output.calls.get(implementation).is_some_and(|calls| calls.len() == 1) {
+                return Err(validation("File release publication requires its checked associated cleanup in the Linux output"));
+            }
+        }
+        Ok(())
+    }
+
     fn selected_providers(&self, members: &publication::ClosureMembers) -> Result<BTreeMap<String, &Program>> {
         let mut dependencies = BTreeMap::new();
         for id in &members.providers {
@@ -3244,25 +3261,32 @@ impl Server {
             Some(attempt) => json!({"report": attempt.caller_report}),
             None => self.backend("verify", program, &package, None)?,
         };
-        // File release rows are verified as drafts and remain closed to the executable path.
+        // Replay the conditional obligation and require the checked associated output for publication.
         let mut local = None;
         let mut staged_cleanups = BTreeMap::new();
+        let mut all_bound = true;
         for (implementation, row) in &program.tables["functions"] {
             if row["canonical_body"]["body"]["kind"] != "file_release" {
                 continue;
             }
             let local = local.get_or_insert_with(|| program.package());
-            if let Some((replay, _)) = native_resource::stdio_shape::replay_staged(self, program, local, implementation, row)? {
+            if let Some((replay, selected)) = native_resource::stdio_shape::replay_staged(self, program, local, implementation, row)? {
                 native_resource::stdio_shape::check_staged_obligation(local, implementation, &replay)?;
+                all_bound &= selected.is_some();
                 staged_cleanups.insert(implementation, replay);
             }
         }
         if !staged_cleanups.is_empty() {
             report["report"]["file_cleanup"] = json!(staged_cleanups);
             if report["ok"] == true {
-                report["ok"] = json!(false);
-                report["report"]["status"] = json!("UNSUPPORTED");
-                report["message"] = json!("File release publication requires executable cleanup admission");
+                if all_bound {
+                    self.check_file_cleanup_output(program, &package)?;
+                    report["report"]["file_cleanup_native_source"] = json!("CHECKED");
+                } else {
+                    report["ok"] = json!(false);
+                    report["report"]["status"] = json!("UNSUPPORTED");
+                    report["message"] = json!("File release publication requires its checked associated binding");
+                }
             }
         }
         if report["ok"] == true
@@ -3597,7 +3621,7 @@ impl Server {
             return Err(validation("package catalog key mismatch"));
         }
         self.check_replacement(&program, expected)?;
-        run_timing::measure("mcp-stage", "import_package/validate loaded program", || {
+        let package = run_timing::measure("mcp-stage", "import_package/validate loaded program", || {
             self.validate(&program)
         })?;
         // Plan item 062: an imported unified package reconstructs its
@@ -3608,6 +3632,7 @@ impl Server {
         run_timing::measure("mcp-stage", "import_package/reconstruct published selection", || {
             publication::check_import(self, &program)
         })?;
+        self.check_file_cleanup_output(&program, &package)?;
         if program.unified {
             let previous = self.active_unified(&program.name)?.map_or("", |(id, _)| id.as_str());
             if let Some(gate) = dependency_upgrade::check(self, &program, previous)? {

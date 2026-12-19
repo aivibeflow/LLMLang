@@ -1,4 +1,4 @@
-//! Canonical comparison form for the checked Linux File release.
+//! Canonical form and archive metadata for the checked Linux File release.
 
 use super::{PackageCall, AST_ENCODING_VERSION};
 use crate::{invalid, Result};
@@ -69,21 +69,39 @@ impl FileRelease {
     }
 }
 
-/// Admit the exact named draft form while keeping archives gated on executable cleanup.
+/// Admit only the exact named Linux form in the unified function codec.
 pub(crate) fn check_admission(
-    manifest: &crate::Manifest, function: &crate::semantic_identity::SemanticFunction, published: bool,
+    manifest: &crate::Manifest, function: &crate::semantic_identity::SemanticFunction,
 ) -> Result<()> {
     if function.canonical_body["body"]["kind"] != "file_release" {
         return Ok(());
-    }
-    if published {
-        return Err(invalid("functions: File release publication requires executable cleanup admission"));
     }
     if manifest.language_version != crate::CALLABLE_EFFECTS_LANGUAGE_VERSION
         || (function.arch.as_str(), function.os.as_str()) != ("x86_64", "linux")
         || function.named_text.is_none()
     {
-        return Err(invalid("functions: File release drafts require exact named Linux x86-64 cleanup"));
+        return Err(invalid("functions: File release requires exact named Linux x86-64 cleanup"));
+    }
+    Ok(())
+}
+
+/// Verify the local metadata carried for replay of an archived cleanup.
+pub(crate) fn check_archive(package: &crate::Package, implementation: &str, close: &PackageCall) -> Result<()> {
+    let pinned = package.tables["imports"].values().any(|row| {
+        row["library"] == close.package_slot && row["type"] == "native_package" && row["version"].is_string()
+    });
+    let bound = package.tables["bindings"].values().any(|row| {
+        row["impl_hash"] == implementation && row["arch"] == "x86_64" && row["os"] == "linux"
+            && row["interface_hash"].as_str().and_then(|key| package.tables["interfaces"].get(key))
+                .is_some_and(|interface| interface["name"] == "stdlib.File.dispose")
+    });
+    let mut edges = package.tables["verification_obligations"].values().filter(|row| {
+        row["kind"] == "call_compatibility" && row["caller_impl_hash"] == implementation
+    });
+    if !pinned || !bound || !edges.next().is_some_and(|row| {
+        row["caller_required_contract_hash"] == close.required_contract_hash
+    }) || edges.next().is_some() {
+        return Err(invalid("File release archive requires its associated binding, pinned close import and one call obligation"));
     }
     Ok(())
 }
@@ -93,7 +111,7 @@ mod tests {
     use super::*;
     use crate::{canonical_ast::{decode_body, encode_body}, semantic_identity::{interface_hash, SemanticFunction}};
 
-    /// Exercise the independent codec and keep release comparisons out of both FUNCTIONS views.
+    /// Exercise the independent codec and reject an unattached archive cleanup.
     #[test]
     fn file_release_rejects_mutated_ownership_and_interface() {
         let manifest = crate::Manifest {
@@ -168,8 +186,10 @@ mod tests {
         assert!(wrong_receiver.validate().is_err());
         crate::check_semantic_record(crate::WireProfile::Unified, &manifest,
             "functions", &function.impl_hash, &row, false).unwrap();
-        let error = crate::check_semantic_record(crate::WireProfile::Unified, &manifest,
-            "functions", &function.impl_hash, &row, true).unwrap_err();
-        assert!(error.to_string().contains("requires executable cleanup admission"), "{error}");
+        crate::check_semantic_record(crate::WireProfile::Unified, &manifest,
+            "functions", &function.impl_hash, &row, true).unwrap();
+        let package = package.as_unified_profile().unwrap();
+        let error = check_archive(&package, &function.impl_hash, &release.close).unwrap_err();
+        assert!(error.to_string().contains("requires its associated binding"), "{error}");
     }
 }

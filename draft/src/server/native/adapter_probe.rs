@@ -375,7 +375,7 @@ fn exercise_io(
     let close_return = check_native_close_return(&native_source, &native_close, &builtin_impl)?;
     let (cleanup_source, caller_symbol, native_file_source) = check_file_cleanup_provider(&mut cold,
         loaded["version_hash"].as_str().expect("syscalls version"),
-        close, &builtin_impl, &ordinary[close], &close_return)?;
+        close, &builtin_impl, &ordinary[close], &close_return, [archive, Path::new(published_path)])?;
     let close_symbol = super::source_symbol(close);
     let IoAdapter { symbol: read, wrapper: read_wrapper, .. } = &io["read"];
     let IoAdapter { symbol: write, wrapper: write_wrapper, .. } = &io["write"];
@@ -599,6 +599,7 @@ fn check_native_close_return(source: &str, close: &syn::Ident, builtin: &str) ->
 /// Replay the shipped cleanup shape against the cold ordinary close provider.
 fn check_file_cleanup_provider(
     server: &mut Server, version: &str, close: &str, builtin: &str, expected: &Value, close_return: &str,
+    dependencies: [&Path; 2],
 ) -> Result<(String, syn::Ident, String)> {
     let workspace = server.call("create_package", json!({
         "name": "stdlib", "unified": true, "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
@@ -641,21 +642,24 @@ fn check_file_cleanup_provider(
     let request = |revision: &Value, key: &str, operations: Vec<Value>| json!({
         "workspace_id": id, "expected_revision": revision, "idempotency_key": key, "operations": operations,
     });
-    let staged = server.call("apply_change_set", request(&layout["revision"], "cleanup-exact", vec![
-        proposal(body),
+    let unbound = server.call("apply_change_set", request(&layout["revision"], "cleanup-unbound", vec![proposal(body)]))?;
+    let pending = server.call("verify_workspace", json!({"workspace_id": id, "expected_revision": unbound["revision"]}))?;
+    assert_eq!(pending["report"]["ok"], false, "{pending}");
+    assert_eq!(pending["report"]["message"], "File release publication requires its checked associated binding");
+    let staged = server.call("apply_change_set", request(&unbound["revision"], "cleanup-exact", vec![
         json!({"op": "bind_structure_type", "name": "stdlib.File",
             "target_abi_profile": {"abi": "linux-x86_64-sysv", "version": 1},
             "chosen_type": layout["identities"]["record_type"], "expected_type": null}),
         json!({"op": "put_interface", "id": "dispose_interface", "name": "stdlib.File.dispose",
             "signature": signature, "public_contract": prepared["identities"]["plain"]}),
-        json!({"op": "bind", "interface": {"local": "dispose_interface"}, "implementation": {"local": "dispose"},
+        json!({"op": "bind", "interface": {"local": "dispose_interface"}, "implementation": unbound["identities"]["dispose"],
             "expected_implementation": null, "arch": "x86_64", "os": "linux"}),
     ]))?;
     let revision = &staged["revision"];
-    let cleanup = staged["identities"]["dispose"].as_str().expect("cleanup identity");
+    let cleanup = unbound["identities"]["dispose"].as_str().expect("cleanup identity");
     let verify = server.call("verify_workspace", json!({"workspace_id": id, "expected_revision": revision}))?;
-    assert_eq!(verify["report"]["ok"], false, "{verify}");
-    assert_eq!(verify["report"]["message"], "File release publication requires executable cleanup admission");
+    assert_eq!(verify["report"]["ok"], true, "{verify}");
+    assert_eq!(verify["report"]["report"]["file_cleanup_native_source"], "CHECKED");
     let report = &verify["report"]["report"]["file_cleanup"][cleanup];
     assert_eq!(report["status"], "STAGED", "{report}");
     let selection = &report["selected_cleanup"];
@@ -771,9 +775,6 @@ fn check_file_cleanup_provider(
     ])).unwrap_err();
     assert!(async_callback.message.contains("exact unmodified release callback"), "{async_callback}");
     assert!(async_callback.verification.is_none());
-    let unpublished = server.call("commit_workspace", json!({"workspace_id": id, "expected_revision": revision})).unwrap_err();
-    assert_eq!(unpublished.code, "VerificationFailed", "{unpublished}");
-    assert!(unpublished.message.contains("requires executable cleanup admission"), "{unpublished}");
     assert!(server.active_unified("stdlib")?.is_none());
     let workspace = server.workspace(id.as_str().expect("workspace id"))?;
     assert_eq!(workspace.revision, revision.as_u64().expect("cleanup revision"));
@@ -825,8 +826,44 @@ fn check_file_cleanup_provider(
             .expect_err("the emitted File cleanup mutation must be rejected");
         assert!(rejected.message.contains("differs from the checked owner, take and close path"), "{rejected}");
     }
-    let compiled = expose_file_acquire(&native.source, pin, access)?;
-    let preview = server.call("apply_change_set", request(revision, "cleanup-reachability", vec![
+    let published = server.call("commit_workspace", json!({"workspace_id": id, "expected_revision": revision}))?;
+    let cold_root = crate::tests::private_state_directory();
+    let mut cold = Server::open_with_store(cold_root.path(), crate::StateStore::File)?;
+    let archive = json!({"path": published["package_path"]});
+    let missing = cold.call("import_package", archive.clone()).unwrap_err();
+    assert_eq!(missing.code, "MissingDependency", "{missing}");
+    for path in dependencies {
+        cold.call("import_package", json!({"path": path}))?;
+    }
+    let mut incomplete = tampered.package();
+    incomplete.tables.get_mut("verification_obligations").expect("verification table")
+        .retain(|_, row| row["caller_impl_hash"] != cleanup);
+    let options = llmlang_spg::SaveOptions { write_text_dump: false };
+    let missing = llmlang_spg::save(&cold_root.path().join("incomplete-file-release"), &incomplete, options).unwrap_err();
+    assert!(missing.to_string().contains("requires its associated binding, pinned close import and one call obligation"), "{missing}");
+    let substituted = cold_root.path().join("substituted-file-release");
+    llmlang_spg::save(&substituted, &tampered.package(), options).map_err(validation)?;
+    crate::publication_storage::write_package_metadata(&substituted, &tampered)?;
+    let refused = cold.call("import_package", json!({"path": substituted})).unwrap_err();
+    assert!(refused.message.contains("call obligations disagree with the resolved source"), "{refused}");
+    assert!(cold.active_unified("stdlib")?.is_none());
+    let restored = cold.call("import_package", archive)?;
+    assert_eq!(restored["version_hash"], published["version_hash"]);
+    assert_eq!(restored["imports"], json!({"syscalls:native_package": version}));
+    let built = cold.call("build_package", json!({"package_name": "stdlib", "target": "linux-x86_64",
+        "expected_version_hash": restored["version_hash"], "expected_imports": restored["imports"]}))?;
+    assert!(Path::new(built["artifact"].as_str().expect("cold native artifact")).is_file());
+    assert!(built["exports"].get("stdlib.File.dispose").is_none());
+    let (_, program) = cold.active_unified("stdlib")?.expect("cold File cleanup publication");
+    assert_eq!(program.tables["verification_obligations"][obligation_id], *row);
+    let (restored_native, _) = cold.native_output_for(program, &mut cold.combined_package(program)?, LINUX_X86_64,
+        false, crate::RuntimeProfile::Auto, None, None)?;
+    assert_eq!(restored_native.source, native.source);
+    assert_eq!(restored_native.calls, native.calls);
+    let compiled = expose_file_acquire(&restored_native.source, pin, access)?;
+    let reopened = cold.call("open_workspace", json!({"package_name": "stdlib"}))?;
+    let preview = cold.call("apply_change_set", json!({"workspace_id": reopened["workspace_id"],
+        "expected_revision": reopened["revision"], "idempotency_key": "cleanup-reachability", "operations": [
         json!({"op": "put_import", "library": "file_probe", "type": "static_library_only"}),
         json!({"op": "put_function", "id": "with_file", "arch": "x86_64", "os": "linux",
             "signature": format!(r#"unsafe (file: {{"struct_impl_hash":"{pin}"}}) -> I32"#),
@@ -836,9 +873,9 @@ fn check_file_cleanup_provider(
         json!({"op": "put_function", "id": "scalar", "arch": "x86_64", "os": "linux",
             "signature": "() -> I32", "provided_contract": prepared["identities"]["plain"],
             "canonical_body": "{ return 0i32; }"}),
-    ]))?;
-    let program = &server.workspace(id.as_str().expect("workspace id"))?.program;
-    let walk = |name: &str| crate::publication::verification_members(server, program, LINUX_X86_64,
+    ]}))?;
+    let program = &cold.workspace(reopened["workspace_id"].as_str().expect("workspace id"))?.program;
+    let walk = |name: &str| crate::publication::verification_members(&cold, program, LINUX_X86_64,
         &BTreeSet::from([preview["identities"][name].as_str().expect("reachability root")]));
     let reached = walk("with_file")?;
     let requirement: PackageCall = serde_json::from_value(report["required_release"].clone())?;
