@@ -6,7 +6,7 @@ use llmlang_spg::canonical_ast::{
 use llmlang_spg::{semantic_identity::SemanticFunction, FunctionSignature};
 
 /// Match a decoded dependent body without changing the FUNCTIONS gate.
-pub(super) fn is_body(body: &Value) -> bool {
+pub(crate) fn is_body(body: &Value) -> bool {
     body["body"]["parameters"].as_array().into_iter().flatten().filter_map(Value::as_str)
         .any(|name| name.starts_with("ReadBuffer<") || name.starts_with("WriteBuffer<"))
 }
@@ -29,6 +29,7 @@ pub(super) fn parameter_type(ty: &BodyType) -> Result<Type> {
 pub(super) struct ResolvedSite {
     pub site: CallSite,
     pub implementation: String,
+    binding: super::super::obligations::ResolvedBinding,
 }
 
 /// Decoded statements, exact caller signature and ordered call occurrences.
@@ -54,25 +55,36 @@ pub(super) fn resolve(
     let signature = package.function_signature(row).map_err(validation)?;
     let mut links = BTreeMap::new();
     let sites = dependent_call::call_sites(&envelope.body, &signature, |reference| {
-        let implementation = bindings.package_links.get(&(caller.to_owned(), reference.clone()))
+        let key = (caller.to_owned(), reference.clone());
+        let implementation = bindings.package_links.get(&key)
             .ok_or_else(|| llmlang_spg::Error::Invalid("missing exact dependent native link".into()))?;
+        let binding = bindings.dependent_bindings.get(&key)
+            .ok_or_else(|| llmlang_spg::Error::Invalid("missing exact dependent native binding".into()))?;
+        llmlang_spg::check_hash(&binding.interface.version_hash)?;
         let provider = package.tables["functions"].get(implementation)
             .ok_or_else(|| llmlang_spg::Error::Invalid("missing exact dependent native provider".into()))?;
         let function = SemanticFunction::from_row(implementation, provider)?;
         if function.function_signature_hash != reference.function_signature_hash
             || function.provided_contract_hash != reference.required_contract_hash
+            || binding.interface.name != reference.qualified_interface
+            || binding.interface.interface_hash != reference.required_interface_hash
+            || binding.interface.required_contract_hash != reference.required_contract_hash
         {
             return Err(llmlang_spg::Error::Invalid("dependent native link requires the exact prototype and contract".into()));
         }
-        if !llmlang_spg::target_matches(llmlang_spg::target_scope(provider)?, target) {
+        let selected_target = (binding.binding_arch.as_str(), binding.binding_os.as_str());
+        if (binding.target_arch.as_str(), binding.target_os.as_str()) != target
+            || !llmlang_spg::target_matches(selected_target, target)
+            || !llmlang_spg::target_matches(llmlang_spg::target_scope(provider)?, target)
+        {
             return Err(llmlang_spg::Error::Invalid("dependent native provider has the wrong target".into()));
         }
-        links.insert(reference.clone(), implementation);
+        links.insert(reference.clone(), (implementation, binding));
         package.function_signature(provider)
     }).map_err(validation)?;
-    let sites = sites.into_iter().map(|site| ResolvedSite {
-        implementation: links[&site.requirement].clone(),
-        site,
+    let sites = sites.into_iter().map(|site| {
+        let (implementation, binding) = links[&site.requirement];
+        ResolvedSite { implementation: implementation.clone(), binding: binding.clone(), site }
     }).collect();
     Ok(ResolvedTail { envelope, signature, sites })
 }
@@ -92,10 +104,10 @@ pub(super) fn lower(
     if ordered.next().is_some() {
         return Err(validation("unused resolved dependent native call"));
     }
-    let calls = sites.into_iter().map(|ResolvedSite { site, implementation }| ResolvedCall {
+    let calls = sites.into_iter().map(|ResolvedSite { site, implementation, binding }| ResolvedCall {
         callee_impl_hash: implementation,
         required_contract_hash: site.requirement.required_contract_hash,
-        binding: None,
+        binding: Some(binding),
     }).collect();
     Ok((parse_quote!({ #tail }), calls))
 }

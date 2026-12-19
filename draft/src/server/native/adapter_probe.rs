@@ -55,6 +55,7 @@ pub(crate) fn compile_bound(
     converted: &Program,
     links: &Links,
     provider_archive: &Path,
+    transfer_provider: &Program,
     premises: &BTreeMap<String, ByteTransferPremise>,
 ) -> Result<()> {
     let catalog = Server::native_catalog(converted)?;
@@ -175,7 +176,7 @@ pub(crate) fn compile_bound(
         compile(&output, &path, LINUX_X86_64, false, optimize, None)?;
         assert!(fs::metadata(path)?.len() > 0);
     }
-    exercise_io(provider_archive, &binding.pin.version_hash, &target, &io, premises)
+    exercise_io(provider_archive, &binding.pin.version_hash, &target, &io, transfer_provider, premises)
 }
 
 /// Restore the actual converted provider in a cold catalog. The consumer
@@ -186,6 +187,7 @@ fn exercise_io(
     version: &str,
     target: &syn::Ident,
     io: &BTreeMap<String, IoAdapter>,
+    transfer_provider: &Program,
     premises: &BTreeMap<String, ByteTransferPremise>,
 ) -> Result<()> {
     let directory = crate::tests::private_state_directory();
@@ -242,7 +244,7 @@ fn exercise_io(
     let IoAdapter { symbol: read, wrapper: read_wrapper, .. } = &io["read"];
     let IoAdapter { symbol: write, wrapper: write_wrapper, .. } = &io["write"];
     let dependent = dependent_tail::comparison(
-        &server.state.snapshots[&unified_key(BUILTIN)], version, &builtin_impl, io, premises,
+        &mut server, transfer_provider, version, &builtin_impl, io, premises,
     )?;
     let source = directory.path().join("io-probe.rs");
     let output = directory.path().join("io-probe");

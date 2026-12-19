@@ -91,7 +91,7 @@ fn retain_builtin(local: &mut Package, converted: &Program, provider: &Provider)
 /// Resolve only the approved active transfers against the real target walk.
 fn replay_approved_transfers(
     source: &Program, facts: &Package, converted: &Program, provider: &Provider,
-) -> Result<BTreeMap<String, syscall_contracts::ByteTransferPremise>> {
+) -> Result<(Program, BTreeMap<String, syscall_contracts::ByteTransferPremise>)> {
     let mut local = facts.clone().as_unified_profile().map_err(validation)?;
     retain_builtin(&mut local, converted, provider)?;
     for row in facts.tables["functions"].values() {
@@ -101,6 +101,7 @@ fn replay_approved_transfers(
         local.tables.get_mut("contracts").expect("contract table")
             .insert(contract.into(), retained.clone());
     }
+    stamp_transfer_comparison(&mut local)?;
     let program = Program {
         name: source.name.clone(),
         manifest: local.manifest,
@@ -126,9 +127,49 @@ fn replay_approved_transfers(
     let reachable = roots.iter().copied().chain([primitive]).collect();
     let edges = roots.iter().map(|&wrapper| (wrapper, vec![primitive])).collect();
     let primitives = primitive_contracts::resolve(&linked, &reachable, &edges, TARGET)?;
-    syscall_contracts::projection::check_approved_transfer_models(
+    let premises = syscall_contracts::projection::check_approved_transfer_models(
         &linked, &roots, &reachable, &primitives, &calls,
-    )
+    )?;
+    Ok((program, premises))
+}
+
+/// Derive a comparison-only publication with the two approved active
+/// wrapper bindings and their retained primitive requirements.
+fn stamp_transfer_comparison(package: &mut Package) -> Result<()> {
+    use llmlang_spg::selected_manifest::{ContractRequest, FunctionBinding, SelectedManifest};
+    let mut bindings = Vec::new();
+    let mut interfaces = BTreeMap::new();
+    for (implementation, row) in &package.tables["functions"] {
+        let name = match row["canonical_body"]["body"]["number_operand"].as_u64() {
+            Some(0) => "syscalls.read",
+            Some(1) => "syscalls.write",
+            _ => return Err(validation("unexpected transfer in the comparison provider")),
+        };
+        let contract = field(row, "provided_contract_hash")?;
+        let signature = field(row, "function_signature_hash")?;
+        let interface_hash = interface_hash(name, contract, signature).map_err(validation)?;
+        interfaces.insert(interface_hash.clone(),
+            json!({"interface_hash":interface_hash, "name":name, "public_contract_hash":contract,
+                "function_signature_hash":signature}));
+        bindings.push(FunctionBinding {
+            interface_hash, impl_hash: implementation.clone(), arch: TARGET.0.into(), os: TARGET.1.into(),
+        });
+    }
+    package.tables.get_mut("interfaces").expect("interface table").extend(interfaces);
+    let manifest = SelectedManifest {
+        profile: package.manifest.language_version.clone(),
+        implementations: package.tables["functions"].keys().cloned().collect(),
+        interfaces: package.tables["interfaces"].keys().cloned().collect(),
+        imports: llmlang_spg::unified_imports::from_rows(&package.tables["imports"], true).map_err(validation)?,
+        bindings,
+        contract_requests: package.tables["contracts"].iter().map(|(contract, row)| {
+            Ok(ContractRequest { contract_hash: contract.clone(),
+                user_request_texts: serde_json::from_value(row["user_request_texts"].clone())? })
+        }).collect::<Result<Vec<_>>>()?,
+        roots: vec![], structure_bindings: vec![], exports: vec![], constants: vec![],
+        structures: vec![], static_variables: vec![],
+    };
+    selection::stamp(package, manifest)
 }
 
 fn resolve_sites(
@@ -355,7 +396,7 @@ pub(super) fn replay(
     let evidence = provider_evidence(&server, converted, provider)?;
     let callers = check_primitives(&linked, &roots, &calls, provider, &evidence)?;
     if controls {
-        let _premises = replay_approved_transfers(source, transfer_facts, converted, provider)?;
+        let (_transfer_provider, _premises) = replay_approved_transfers(source, transfer_facts, converted, provider)?;
         let bound = source.tables["bindings"]
             .values()
             .map(|row| {
@@ -374,7 +415,7 @@ pub(super) fn replay(
                 && pin == &provider.selected["builtin.syscall"]));
         #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
         native::adapter_probe::compile_bound(
-            source, functions, converted, &ordinary.links, &conversion.archive, &_premises,
+            source, functions, converted, &ordinary.links, &conversion.archive, &_transfer_provider, &_premises,
         )?;
         // All sites reach the scalar gate, which cannot prove either
         // primitive. The separate assumption replay does not grant a proof.

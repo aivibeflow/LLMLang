@@ -308,6 +308,7 @@ pub(super) struct ClosureMembers {
     pub(super) foreign: BTreeMap<String, super::unified_native::ForeignSlot>,
     required: super::unified_resolution::RequiredPins,
     pub(super) links: BTreeMap<(String, PackageCall), String>,
+    pub(super) dependent_bindings: BTreeMap<(String, PackageCall), obligations::ResolvedBinding>,
     receipts: BTreeMap<(String, String), Value>,
     bindings: BTreeSet<(String, String, String)>,
     implementations: BTreeMap<String, BTreeSet<String>>,
@@ -611,9 +612,17 @@ fn visit_implementation<'a>(
         let selected = select_package_binding(provider, reference, name, target)?;
         let implementation = selected.implementation_hash;
         if provider.unified {
+            let key = (impl_hash.to_owned(), reference.clone());
+            if super::native::dependent_tail::is_body(&function["canonical_body"]) {
+                let binding = selected.resolved_binding(target);
+                if members.dependent_bindings.insert(key.clone(), binding.clone())
+                    .is_some_and(|earlier| earlier != binding)
+                {
+                    return Err(validation("ambiguous binding for the dependent call"));
+                }
+            }
             members.bindings.insert((provider.name.clone(),
                 selected.interface_hash, implementation.to_owned()));
-            let key = (impl_hash.to_owned(), reference.clone());
             if members.links.insert(key, implementation.to_owned())
                 .is_some_and(|earlier| earlier != implementation)
             {
@@ -638,6 +647,20 @@ pub(super) struct SelectedPackageBinding<'a> {
     pub interface_hash: String,
     pub implementation_hash: &'a str,
     pub binding_target: (String, String),
+    pin: super::native::InterfacePin,
+}
+
+impl SelectedPackageBinding<'_> {
+    /// Keep the selected interface and publication in the call obligation.
+    pub(super) fn resolved_binding(&self, target: super::native::Target<'_>) -> obligations::ResolvedBinding {
+        obligations::ResolvedBinding {
+            target_arch: target.0.into(),
+            target_os: target.1.into(),
+            binding_arch: self.binding_target.0.clone(),
+            binding_os: self.binding_target.1.clone(),
+            interface: self.pin.clone(),
+        }
+    }
 }
 
 /// Select the target implementation and check its prototype against the
@@ -672,6 +695,7 @@ pub(super) fn select_package_binding<'a>(
         interface_hash: interface_hash.clone(),
         implementation_hash: implementation,
         binding_target: (binding_target.0.to_owned(), binding_target.1.to_owned()),
+        pin: binding.pin.clone(),
     })
 }
 

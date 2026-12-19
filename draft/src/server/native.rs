@@ -11,7 +11,7 @@ use super::{
     validation, Package, Path, Result, ServerError, BUILTIN,
 };
 mod direct_await;
-mod dependent_tail;
+pub(super) mod dependent_tail;
 mod hosted_main;
 #[cfg(all(test, target_os = "linux", target_arch = "x86_64"))]
 pub(crate) mod adapter_probe;
@@ -457,6 +457,7 @@ fn collection_operation(name: &str) -> Option<(&'static str, usize)> {
 pub(super) struct CallBindings {
     pub foreign: Option<BTreeMap<String, super::unified_native::ForeignSlot>>,
     pub package_links: BTreeMap<(String, llmlang_spg::canonical_ast::PackageCall), String>,
+    pub dependent_bindings: BTreeMap<(String, llmlang_spg::canonical_ast::PackageCall), super::obligations::ResolvedBinding>,
     pub interfaces: BTreeMap<String, std::sync::Arc<Catalog>>,
     pub syscall_contracts: super::syscall_contracts::Catalogs,
 }

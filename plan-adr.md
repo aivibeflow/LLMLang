@@ -3445,6 +3445,15 @@ version fails replay, including when the caller's substitution query is
 hashed again. Historical evidence without a resolved builtin version
 carries no version premise.
 
+The dependent caller's target walk also retains the selected wrapper's
+publication, interface and binding scope. Native lowering checks that
+binding against the retained requirement and carries it into the
+call-compatibility obligation. The comparison selects the two reviewed
+wrapper rows through the same target walk against the cold builtin
+catalog. Replacing only the wrapper version in the derived edge changes
+both the verification context and obligation identities. The two wrapper
+bindings are staged only in the isolated comparison.
+
 The remaining steps include deriving the same call sites from the resolved
 SPG in the typed Verification IR, borrow lifetimes and extent evidence,
 verified outcome and frame composition, native lowering, and cold

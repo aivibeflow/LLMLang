@@ -6,7 +6,7 @@ use llmlang_spg::{canonical_ast::dependent_call, named_function_text::NamedFunct
 /// Build the comparison caller around the selected offline syscall wrappers.
 /// The bridges give the raw words their checked slice and descriptor types.
 pub(super) fn comparison(
-    provider: &Program, version: &str, builtin_impl: &str, io: &BTreeMap<String, IoAdapter>,
+    server: &mut Server, provider: &Program, version: &str, builtin_impl: &str, io: &BTreeMap<String, IoAdapter>,
     premises: &BTreeMap<String, ByteTransferPremise>,
 ) -> Result<TokenStream> {
     let mut package = provider.package();
@@ -54,8 +54,12 @@ pub(super) fn comparison(
             package_slot: "syscalls".into(), qualified_interface, required_interface_hash,
             required_contract_hash: contract.clone(), function_signature_hash,
         }, function.impl_hash.clone());
-        package.tables.get_mut("functions").expect("function table")
-            .insert(function.impl_hash.clone(), serde_json::to_value(function)?);
+        let selected = package.tables["functions"].get(&function.impl_hash)
+            .ok_or_else(|| validation("missing approved transfer comparison row"))?;
+        let selected = SemanticFunction::from_row(&function.impl_hash, selected).map_err(validation)?;
+        if selected.canonical_body != function.canonical_body || selected.body_hash != function.body_hash {
+            return Err(validation("selected transfer differs from the reviewed canonical body"));
+        }
     }
 
     let signature = llmlang_spg::parse_authored_function_signature(&package.manifest,
@@ -81,12 +85,31 @@ pub(super) fn comparison(
         "x86_64", "linux",
     ).map_err(validation)?;
     let row = serde_json::to_value(&caller)?;
+    let provider_version = Server::unified_version_hash(provider)?;
+    let mut candidate = Package::empty(package.manifest.clone());
+    use llmlang_spg::unified_imports::{self, Import, ImportType};
+    candidate.tables.insert("imports".into(), unified_imports::to_rows(&[Import {
+        library: provider.name.clone(), kind: ImportType::NativePackage, version: Some(provider_version.into()),
+    }], true).map_err(validation)?);
+    candidate.tables.get_mut("functions").expect("function table").insert(caller.impl_hash.clone(), row.clone());
+    let program = Program { name: "dependent_tail_probe".into(), manifest: candidate.manifest,
+        tables: candidate.tables, selection: Default::default(), unified: true };
+    server.state.snapshots.insert(unified_key(&provider.name), provider.clone());
+    let roots = BTreeSet::from([caller.impl_hash.as_str()]);
+    let members = crate::publication::verification_members(server, &program, LINUX_X86_64, &roots)?;
+    let mut repinned = program.clone();
+    repinned.tables.insert("imports".into(), unified_imports::to_rows(&[Import {
+        library: provider.name.clone(), kind: ImportType::NativePackage, version: Some("ff".repeat(32)),
+    }], true).map_err(validation)?);
+    let refused = crate::publication::verification_members(server, &repinned, LINUX_X86_64, &roots)
+        .err().expect("repinned wrapper unavailable");
+    assert_eq!(refused.code, "MissingDependency");
     let bindings = CallBindings {
-        package_links: links.iter().map(|(requirement, implementation)| {
-            ((caller.impl_hash.clone(), requirement.clone()), implementation.clone())
-        }).collect(),
+        package_links: members.links,
+        dependent_bindings: members.dependent_bindings,
         ..CallBindings::default()
     };
+    package.tables.get_mut("functions").expect("function table").insert(caller.impl_hash.clone(), row.clone());
     let lower = |bindings: &CallBindings, target| super::super::dependent_tail::lower(&package, &row, bindings, target);
     let projection = super::super::dependent_tail::resolve(&package, &row, &bindings, LINUX_X86_64)?;
     use dependent_call::{extent, reachability::{Assignment, Witness}, BooleanOperand, BranchCondition, ExtentAccess, SiteEvidence, SiteScope};
@@ -110,7 +133,7 @@ pub(super) fn comparison(
         assert_eq!((extent.buffer_parameter, extent.extent_parameter, extent.requires),
             (arguments[1], arguments[2], requires));
         let scope = SiteScope {
-            caller_package: "dependent_tail_probe",
+            caller_package: &program.name,
             body_hash: &caller.body_hash,
             function_signature_hash: &caller.function_signature_hash,
             provided_contract_hash: &caller.provided_contract_hash,
@@ -182,7 +205,32 @@ pub(super) fn comparison(
     let (tail, resolved) = lower(&bindings, LINUX_X86_64)?;
     assert_eq!(resolved.iter().map(|edge| &edge.callee_impl_hash).collect::<BTreeSet<_>>(),
         links.values().collect());
+    for edge in &resolved {
+        let pin = &edge.binding.as_ref().expect("dependent call binding").interface;
+        assert_eq!(pin.version_hash, provider_version);
+        assert_eq!(pin.required_contract_hash, edge.required_contract_hash);
+    }
+    let obligation = |edges| crate::obligations::rows(&package, &BTreeMap::from([(caller.impl_hash.clone(), edges)]));
+    let original = obligation(resolved.clone())?;
+    let repinned = resolved.into_iter().map(|mut edge| {
+        edge.binding.as_mut().expect("transfer binding").interface.version_hash = "ff".repeat(32);
+        edge
+    }).collect();
+    let repinned = obligation(repinned)?;
+    assert_eq!(original.len(), 2);
+    assert_eq!(repinned.len(), original.len());
+    for row in original.values() {
+        let changed = repinned.values().find(|candidate| candidate["callee_impl_hash"] == row["callee_impl_hash"])
+            .expect("same selected implementation");
+        assert_ne!(changed["verification_context_hash"], row["verification_context_hash"]);
+        assert_ne!(changed["obligation_hash"], row["obligation_hash"]);
+    }
     assert!(lower(&CallBindings::default(), LINUX_X86_64).is_err());
+    let missing_binding = CallBindings { package_links: bindings.package_links.clone(), ..Default::default() };
+    let Err(error) = lower(&missing_binding, LINUX_X86_64) else {
+        return Err(validation("native lowering accepted missing selected binding evidence"));
+    };
+    assert!(error.message.contains("missing exact dependent native binding"), "{error}");
     assert!(lower(&bindings, MACOS_AARCH64).is_err());
     let mut stale = package.clone();
     stale.tables.get_mut("functions").expect("function table").get_mut(&links[&requirements[0]])

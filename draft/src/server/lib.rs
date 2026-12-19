@@ -1541,6 +1541,7 @@ impl Server {
         let (owners, bindings) = if let Some((dependencies, members)) = selected {
             let mut catalog = self.selected_catalogs(program, dependencies)?;
             catalog.package_links = members.links;
+            catalog.dependent_bindings = members.dependent_bindings;
             catalog.foreign = Some(members.foreign);
             (Self::selected_owners(program, package, dependencies)?, catalog)
         } else {
