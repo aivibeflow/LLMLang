@@ -40,6 +40,8 @@ The [direct scalar SMT replay](RT-33-NATIVE-VCG-DIRECT-SMT.md) carries the exact
 
 The [checked Lean decoder](RT-33-NATIVE-VIR-LEAN-DECODER.md) checks the exact archived signatures and canonical bodies before constructing the scalar model. It compares the decoded projections and proves semantic equivalence for the admitted shape.
 
+The [versioned subject admission replay](RT-33-VIR-SUBJECT-BINDING.md) completes the initial VCG-02 profile by checking exact authority, typing, profile and identity mutations against freshly captured production subjects.
+
 ## Reproduction
 
 Use Lean 4.36.0 at `611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9`, CPython 3.12.14 and the [locked Toolchain environment](../../language-design/RT-01/RT-01-T05-T06-PROVIDER-REPLAY.md#reproduce). The [checker](NATIVE-VIR-SPG-01/check.py) binds the exact stored object fields, generates the checked Lean terms and reads both normal ABI builds. The [receipt](NATIVE-VIR-SPG-01/evidence.json) retains the envelopes, tool identities, generated theorem text, observed and unsupported cases, with the baseline at `31a373fbef295421980d19d8aeef02a22ad869ed`.
