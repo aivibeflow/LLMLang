@@ -27,6 +27,8 @@ At O0 and O3, the ordinary and instrumented routes agree on all 30,030 sorted-ar
 
 The native negative control runs the same loop with `lo = middle` after a below-key comparison. Lean checks that the lower update repeats [0,1) on a singleton, while the reference reaches [1,1). With input [1] and key 2, the isolated native control reaches the call and exceeds its 1.5-second deadline at both optimizations. The repeated model state establishes nonprogress for this input. The native deadline is a bounded observation, without a timing comparison.
 
+The [organizer-control replay](RT-01-T43-ORGANIZER-CONTROLS.md) covers all ten public key rows and checks both permitted central choices on the tied boundary, a real incorrect bound update and the repeated-interval control.
+
 ## Reproduce
 
 Use Linux x86-64, CPython 3.12.14, Lean 4.36.0 and Toolchain revision `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1` with the [pinned verifier environment](RT-01-T05-T06-PROVIDER-REPLAY.md#reproduce). The [runner](T43-UNSIGNED-SEARCH-01/run.py), [source template](T43-UNSIGNED-SEARCH-01/search.llmlang) and [receipt](T43-UNSIGNED-SEARCH-01/evidence.json) retain the exact tool and subject identities, axiom sets, counts, representative traces and ordered observation digests. Lean reports only `propext`, `Classical.choice` and `Quot.sound` where needed. Counts are exhaustive within the finite domain.
