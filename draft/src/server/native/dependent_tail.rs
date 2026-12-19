@@ -30,7 +30,8 @@ pub(super) fn parameter_type(ty: &BodyType) -> Result<Type> {
 pub(super) fn lower_transfer_comparison(
     package: &Package, row: &Value, edge: &ResolvedCall, target: Target<'_>,
 ) -> Result<syn::Block> {
-    use crate::dependent_syscall::{Call, Operand};
+    use crate::dependent_syscall::Call;
+    use llmlang_spg::canonical_ast::{AbiOperand, PackageCallSignature};
 
     let call = Call::from_comparison(package, row)?;
     let binding = edge.binding.as_ref().ok_or_else(|| validation("missing comparison primitive binding"))?;
@@ -59,32 +60,45 @@ pub(super) fn lower_transfer_comparison(
     }
 
     let signature = package.function_signature(row).map_err(validation)?;
+    let ordinary = call.ordinary_body(&signature)?;
+    let [Statement::Return { value: Expression::PackageCall {
+        signature: PackageCallSignature::ScopedAbi { abi_operands, .. }, arguments, ..
+    } }] = ordinary.body.statements.as_slice() else {
+        return Err(validation("missing checked ordinary ABI call"));
+    };
     let parameters = signature.typed["parameters"].as_array().ok_or_else(|| validation("missing ABI call parameters"))?;
     let parameters = parameters.iter().map(|parameter| {
         let name = parameter["name"].as_str().ok_or_else(|| validation("missing ABI operand name"))?;
         syn::parse_str::<syn::Ident>(name).map_err(validation)
     }).collect::<Result<Vec<_>>>()?;
-    let parameter = |slot: u8| parameters.get(usize::from(slot))
+    let parameter = |slot: u32| parameters.get(slot as usize)
         .ok_or_else(|| validation("byte-transfer ABI operand is out of scope"));
     let mut guards = Vec::new();
-    let arguments = call.arguments.iter().map(|operand| Ok(match *operand {
-        Operand::Literal { value } => quote!(#value as usize),
-        Operand::Unsigned { parameter: slot, .. } => {
-            let value = parameter(slot)?;
+    let words = abi_operands.iter().zip(arguments).map(|(adaptation, operand)| Ok(match (adaptation, operand) {
+        (AbiOperand::Word, Expression::Integer { ty: ScalarType::Usize, value }) => {
+            let value = value.parse::<u64>().map_err(validation)?;
             quote!(#value as usize)
         }
-        Operand::BufferAddress { parameter: slot, extent_parameter, writable } => {
-            let buffer = parameter(slot)?;
-            let count = parameter(extent_parameter)?;
+        (AbiOperand::Word | AbiOperand::ZeroExtendU32, Expression::Binding { id }) => {
+            let value = parameter(*id)?;
+            quote!(#value as usize)
+        }
+        (AbiOperand::BufferAddress { extent_operand, role }, Expression::Binding { id }) => {
+            let buffer = parameter(*id)?;
+            let Some(Expression::Binding { id: count }) = arguments.get(usize::from(*extent_operand)) else {
+                return Err(validation("scoped byte-transfer address requires a direct count operand"));
+            };
+            let count = parameter(*count)?;
             guards.push(quote!(assert!(#count <= #buffer.len() as u64);));
-            if writable { quote!(#buffer.as_mut_ptr() as usize) }
+            if *role == BorrowRole::Exclusive { quote!(#buffer.as_mut_ptr() as usize) }
             else { quote!(#buffer.as_ptr() as usize) }
         }
+        _ => return Err(validation("unsupported scoped byte-transfer operand")),
     })).collect::<Result<Vec<_>>>()?;
     let builtin = source_symbol(&edge.callee_impl_hash);
     Ok(parse_quote!({
         #(#guards)*
-        core::result::Result::Ok(unsafe { #builtin(#(#arguments),*) })
+        core::result::Result::Ok(unsafe { #builtin(#(#words),*) })
     }))
 }
 

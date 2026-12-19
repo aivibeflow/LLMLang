@@ -4,10 +4,11 @@ use super::{hash, native, obligations, publication, unified_source, validation, 
 use llmlang_spg::{
     canonical_ast::{
         syscall_adapter::{Integer, SyscallAdapter, SyscallTail, Transfer, Word},
-        PackageCall,
+        dependent_call, AbiOperand, AstEnvelope, BodyType, BorrowRole, Expression, PackageCall, PackageCallSignature,
+        ScalarBody, ScalarType, Statement, AST_ENCODING_VERSION,
     },
     semantic_identity::SemanticFunction,
-    FunctionSignature, Manifest,
+    FunctionSignature,
 };
 use serde::Serialize;
 use serde_json::{json, Value};
@@ -64,6 +65,46 @@ pub(super) fn resolve_builtin(provider: &Program, reference: &PackageCall) -> Re
 }
 
 impl Call {
+    /// Represent the scoped operands inside one ordinary returning package call.
+    pub(super) fn ordinary_body(&self, signature: &FunctionSignature) -> Result<AstEnvelope> {
+        let prototype = dependent_call::prototype(signature).map_err(validation)?
+            .ok_or_else(|| validation("missing ordinary byte-transfer prototype"))?;
+        let mut abi_operands = [AbiOperand::Word; 7];
+        let mut arguments = Vec::with_capacity(abi_operands.len());
+        for (adaptation, operand) in abi_operands.iter_mut().zip(self.arguments) {
+            let argument = match operand {
+                Operand::Literal { value } => Expression::Integer { ty: ScalarType::Usize, value: value.to_string() },
+                Operand::Unsigned { parameter, width } => {
+                    if width == Width::U32 {
+                        *adaptation = AbiOperand::ZeroExtendU32;
+                    }
+                    Expression::Binding { id: u32::from(parameter) }
+                }
+                Operand::BufferAddress { parameter, extent_parameter, writable } => {
+                    if self.arguments[3] != (Operand::Unsigned { parameter: extent_parameter, width: Width::USize }) {
+                        return Err(validation("ordinary byte-transfer address has a different count operand"));
+                    }
+                    let role = if writable { BorrowRole::Exclusive } else { BorrowRole::Shared };
+                    *adaptation = AbiOperand::BufferAddress { extent_operand: 3, role };
+                    Expression::Binding { id: u32::from(parameter) }
+                }
+            };
+            arguments.push(argument);
+        }
+        let body = ScalarBody {
+            callable_form: Default::default(), callable_kind: Default::default(),
+            parameters: prototype.parameters, result: BodyType::Scalar(prototype.result),
+            statements: vec![Statement::Return { value: Expression::PackageCall {
+                reference: self.requirement.clone(),
+                signature: PackageCallSignature::ScopedAbi { abi_operands, result: prototype.result },
+                arguments,
+            } }],
+        };
+        let envelope = AstEnvelope { encoding_version: AST_ENCODING_VERSION, body };
+        envelope.validate().map_err(validation)?;
+        Ok(envelope)
+    }
+
     /// Project the ordered ABI operands using the authored names and resolved loans.
     fn project(
         tail: &SyscallTail,
@@ -181,14 +222,24 @@ impl Call {
     }
 
     /// Record ABI correspondence for the selected primitive on an authoring refusal.
-    pub(super) fn diagnostic(&self, manifest: &Manifest, row: &Value, edge: &obligations::ResolvedCall) -> Result<Value> {
+    pub(super) fn diagnostic(&self, package: &Package, row: &Value, edge: &obligations::ResolvedCall) -> Result<Value> {
         let binding = edge.binding.as_ref().ok_or_else(|| validation("missing byte-transfer primitive binding"))?;
         let version = &binding.interface.version_hash;
         let primitive = &edge.callee_impl_hash;
         let caller = row["impl_hash"].as_str().ok_or_else(|| validation("missing byte-transfer implementation"))?;
         let contract = row["provided_contract_hash"].as_str().ok_or_else(|| validation("missing byte-transfer contract"))?;
         let (_, obligation) = obligations::compatibility_row(
-            manifest, caller, contract, &binding.interface.required_contract_hash, edge,
+            &package.manifest, caller, contract, &binding.interface.required_contract_hash, edge,
+        )?;
+        let signature = package.function_signature(row).map_err(validation)?;
+        let ordinary = self.ordinary_body(&signature)?;
+        let ordinary_hash = ordinary.body.body_hash().map_err(validation)?;
+        let signature_hash = row["function_signature_hash"].as_str().ok_or_else(|| validation("missing byte-transfer signature"))?;
+        let ordinary_impl = llmlang_spg::semantic_identity::implementation_hash(
+            signature_hash, &ordinary_hash, contract, native::LINUX_X86_64.0, native::LINUX_X86_64.1,
+        ).map_err(validation)?;
+        let (_, ordinary_obligation) = obligations::compatibility_row(&package.manifest,
+            &ordinary_impl, contract, &binding.interface.required_contract_hash, edge,
         )?;
         let mut result = json!({
             "status": "ABI_PROJECTION_CHECKED",
@@ -198,6 +249,10 @@ impl Call {
             "builtin_version_hash": version,
             "builtin_impl_hash": primitive,
             "call": self,
+            "ordinary_candidate": {
+                "body": ordinary, "body_hash": ordinary_hash, "implementation_hash": ordinary_impl,
+                "call_compatibility": ordinary_obligation,
+            },
             "primitive_call": edge,
             "call_compatibility": obligation,
         });

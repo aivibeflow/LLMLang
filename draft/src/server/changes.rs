@@ -3038,7 +3038,7 @@ pub(super) fn apply_with_provider_check<'a>(
             .ok_or_else(|| invalid("dependent read/write requires an exact builtin version pin"))?;
         let edge = check_builtin(&import, &reference)?;
         let call = super::dependent_syscall::Call::from_comparison(&candidate, function)?;
-        let evidence = call.diagnostic(&candidate.manifest, function, &edge)?;
+        let evidence = call.diagnostic(&candidate, function, &edge)?;
         llmlang_spg::canonical_ast::syscall_adapter::check_admission(ast).map_err(|error| {
             crate::validation(error).with_verification(json!({"dependent_syscall_abi": evidence}))
         })?;

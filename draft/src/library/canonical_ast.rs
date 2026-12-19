@@ -36,7 +36,7 @@ pub use direct_call::{
     BOOTSTRAP_DECIMAL_RENDERER, BOOTSTRAP_JSON_RENDERER, BOOTSTRAP_VARINT, BOOTSTRAP_FIELD_SPAN, BOOTSTRAP_IDENTIFIER, BOOTSTRAP_LENGTH_CONTRACT, BOOTSTRAP_LENGTH_FIELD, BOOTSTRAP_VERIFY_MATERIAL, BOOTSTRAP_WIRE_FIELD, BOOTSTRAP_WIRE_SPAN,
 };
 pub(crate) mod package_call;
-pub use package_call::PackageCallSignature;
+pub use package_call::{AbiOperand, PackageCallSignature};
 mod guarded_byte_range;
 pub use guarded_byte_range::GuardedByteRange;
 

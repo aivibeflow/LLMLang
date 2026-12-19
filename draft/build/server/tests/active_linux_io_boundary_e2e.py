@@ -494,6 +494,18 @@ def check_active_adapter_gate(client, *, provider_body, expected_boundary):
                                  sort_keys=True, separators=(",", ":")).encode()
             assert obligation["obligation_hash"] == sha256(encoded).hexdigest()
             assert evidence["call"]["requirement"]["qualified_interface"] == "builtin.syscall"
+            ordinary = evidence["ordinary_candidate"]
+            encoded_body = json.dumps(ordinary["body"], sort_keys=True, separators=(",", ":")).encode()
+            assert ordinary["body_hash"] == sha256(b"llmlang-semantic-ast/v1\0" + encoded_body).hexdigest()
+            assert ordinary["implementation_hash"] != evidence["caller_impl_hash"]
+            ordinary_call = ordinary["body"]["body"]["statements"][0]["value"]
+            assert ordinary_call["kind"] == "package_call"
+            assert ordinary_call["reference"] == evidence["call"]["requirement"]
+            assert ordinary_call["signature"]["abi_operands"][2] == {
+                "kind": "buffer_address", "extent_operand": 3, "role": "exclusive" if name == "read" else "shared",
+            }
+            assert ordinary["call_compatibility"]["caller_impl_hash"] == ordinary["implementation_hash"]
+            assert ordinary["call_compatibility"]["callee_impl_hash"] == primitive
             assert evidence["call"]["arguments"] == [
                 {"kind": "literal", "value": number},
                 {"kind": "unsigned", "parameter": 0, "width": "u32"},

@@ -1,7 +1,7 @@
 //! Comparison typing for ordinary tail calls with dependent byte borrows.
 
 use super::{
-    BodyType, BorrowRole, Expression, PackageCall, PackageCallSignature, ScalarBody, ScalarCallableForm,
+    AbiOperand, BodyType, BorrowRole, Expression, PackageCall, PackageCallSignature, ScalarBody, ScalarCallableForm,
     ScalarCallableKind, ScalarType, Statement,
 };
 use crate::{check_forwarded_byte_buffers, invalid, ByteBufferAccess, DependentByteBuffer, FunctionSignature, Result};
@@ -217,7 +217,51 @@ fn loans(parameters: &[BodyType]) -> Result<Vec<DependentByteBuffer>> {
 
 /// Check all returning paths in the ordinary synchronous comparison form.
 pub(super) fn validate_body(body: &ScalarBody) -> Result<()> {
+    if let [Statement::Return { value: Expression::PackageCall {
+        reference, signature: PackageCallSignature::ScopedAbi { abi_operands, result }, arguments,
+    } }] = body.statements.as_slice() {
+        return validate_scoped_abi(body, reference, abi_operands, *result, arguments);
+    }
     validate_with(body, &mut |_| Ok(()))
+}
+
+/// Validate the returning raw read/write call and bind the borrowed address to its count operand.
+fn validate_scoped_abi(
+    body: &ScalarBody, reference: &PackageCall, abi_operands: &[AbiOperand; 7],
+    result: ScalarType, arguments: &[Expression],
+) -> Result<()> {
+    reference.validate()?;
+    if body.callable_form != ScalarCallableForm::Ordinary || body.callable_kind != ScalarCallableKind::Synchronous
+        || result != ScalarType::I64 || body.result != BodyType::Scalar(result)
+        || reference.package_slot != "builtin" || reference.qualified_interface != "builtin.syscall"
+        || reference.required_interface_hash != crate::semantic_identity::interface_hash(
+            &reference.qualified_interface, &reference.required_contract_hash, &reference.function_signature_hash,
+        )?
+    {
+        return Err(invalid("scoped ABI comparison requires the exact returning syscall prototype"));
+    }
+    let [Expression::Integer { ty: ScalarType::Usize, value }, Expression::Binding { id: fd },
+        Expression::Binding { id: buffer }, Expression::Binding { id: count }, padding @ ..] = arguments
+    else {
+        return Err(invalid("scoped ABI comparison requires ordered direct byte-transfer operands"));
+    };
+    let role = match value.as_str() {
+        "0" => BorrowRole::Exclusive,
+        "1" => BorrowRole::Shared,
+        _ => return Err(invalid("scoped ABI comparison requires a returning read or write")),
+    };
+    if *abi_operands != [
+        AbiOperand::Word, AbiOperand::ZeroExtendU32, AbiOperand::BufferAddress { extent_operand: 3, role },
+        AbiOperand::Word, AbiOperand::Word, AbiOperand::Word, AbiOperand::Word,
+    ] || padding.len() != 3
+        || !padding.iter().all(|operand| matches!(operand, Expression::Integer { ty: ScalarType::Usize, value } if value == "0"))
+        || body.parameters.get(*fd as usize) != Some(&BodyType::Scalar(ScalarType::U32))
+        || body.parameters.get(*count as usize) != Some(&BodyType::Scalar(ScalarType::Usize))
+        || body.parameters.get(*buffer as usize) != Some(&BodyType::DependentBytes { extent_parameter: *count, role })
+    {
+        return Err(invalid("scoped ABI comparison differs from the exact buffer extent or word types"));
+    }
+    Ok(())
 }
 
 /// Bind a decoded body to the caller and the exact signatures authorized
@@ -374,6 +418,53 @@ mod tests {
 
     use crate::canonical_ast::{decode_body, encode_body};
     use crate::semantic_identity::{body_hash, SemanticFunction};
+
+    /// Check the independent wire shape and preserve the FUNCTIONS gate for scoped ABI calls.
+    #[test]
+    fn scoped_abi_call_round_trips_without_admission() {
+        let contract = "cd".repeat(32);
+        let builtin_signature = "ab".repeat(32);
+        let interface = crate::semantic_identity::interface_hash("builtin.syscall", &contract, &builtin_signature).unwrap();
+        let ast = json!({"encoding_version": 1, "body": {
+            "parameters": ["u32", "WriteBuffer<2>", "usize"], "result": "i64",
+            "statements": [{"kind": "return", "value": {
+                "kind": "package_call", "reference": {
+                    "package_slot": "builtin", "qualified_interface": "builtin.syscall",
+                    "required_interface_hash": interface, "required_contract_hash": contract,
+                    "function_signature_hash": builtin_signature,
+                },
+                "signature": {"abi_operands": [
+                    {"kind": "word"}, {"kind": "zero_extend_u32"},
+                    {"kind": "buffer_address", "extent_operand": 3, "role": "exclusive"},
+                    {"kind": "word"}, {"kind": "word"}, {"kind": "word"}, {"kind": "word"},
+                ], "result": "i64"},
+                "arguments": [{"kind": "integer", "ty": "usize", "value": "0"},
+                    {"kind": "binding", "id": 0}, {"kind": "binding", "id": 1}, {"kind": "binding", "id": 2},
+                    {"kind": "integer", "ty": "usize", "value": "0"},
+                    {"kind": "integer", "ty": "usize", "value": "0"},
+                    {"kind": "integer", "ty": "usize", "value": "0"}],
+            }}],
+        }});
+        assert_eq!(decode_body(&encode_body(&ast).unwrap()).unwrap(), ast);
+        let mut escaping = ast.clone();
+        escaping["body"]["parameters"][1] = json!("usize");
+        assert!(body_hash(&escaping).is_err());
+        let mut dirty_padding = ast.clone();
+        dirty_padding["body"]["statements"][0]["value"]["arguments"][6]["value"] = json!("1");
+        assert!(body_hash(&dirty_padding).is_err());
+        let manifest = crate::Manifest {
+            language_version: crate::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: crate::language_component_registry_digest(),
+            dependencies: Default::default(),
+        };
+        let function = SemanticFunction::new(&"de".repeat(32), ast, &contract, "x86_64", "linux").unwrap();
+        let row = serde_json::to_value(&function).unwrap();
+        for published in [false, true] {
+            let refused = crate::check_semantic_record(crate::WireProfile::Unified, &manifest,
+                "functions", &function.impl_hash, &row, published).unwrap_err();
+            assert!(refused.to_string().contains("require checked extent, outcome and frame evidence"), "{refused}");
+        }
+    }
 
     /// The independently encoded vector keeps ordinary branches and positional loans.
     #[test]

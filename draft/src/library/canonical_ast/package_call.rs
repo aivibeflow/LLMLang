@@ -19,12 +19,26 @@ pub enum PackageCallSignature {
         dependent_parameters: Vec<BodyType>,
         result: ScalarType,
     },
+    /// The scoped native operand adaptations of one returning comparison call.
+    ScopedAbi {
+        abi_operands: [AbiOperand; 7],
+        result: ScalarType,
+    },
     Specialized {
         type_arguments: [ScalarType; 1],
         parameters: Vec<BodyType>,
         argument_roles: Vec<ArgumentRole>,
         result: BodyType,
     },
+}
+
+/// Interpret a call operand as a native word without exposing buffer addresses as values.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
+pub enum AbiOperand {
+    Word,
+    ZeroExtendU32,
+    BufferAddress { extent_operand: u8, role: BorrowRole },
 }
 
 impl PackageCallSignature {

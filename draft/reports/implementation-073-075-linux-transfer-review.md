@@ -44,13 +44,25 @@ and implementation alongside the candidate's body identity. The
 projection is a derived compiler view. It adds no field to the
 published FUNCTIONS record.
 
+The same projection also encodes an ordinary `return package_call` AST
+as a comparison candidate. Its signature records the seven native word
+adaptations, including explicit descriptor widening and a scoped buffer
+address linked to the count operand. The arguments retain the direct
+caller bindings and the literal syscall number and padding. The address
+is an adaptation of that one call operand. It is unavailable as a general
+expression or stored value. The candidate has its own BodyHash,
+ImplHash and primitive call obligation. Native comparison emission uses
+this ordinary AST. The historical approval still identifies the reviewed
+adapter bytes, and the ordinary candidate still fails the FUNCTIONS gate.
+
 ```mermaid
 flowchart LR
     Source["Named source and dependent prototype"] --> Operands["Typed ABI operand vector"]
     Operands --> Compare["Compare reconstructed adapter bytes"]
+    Operands --> Ordinary["Encode an ordinary returning call with scoped operands"]
     Binding["Exact selected builtin"] --> Diagnostic["ABI correspondence diagnostic"]
     Compare --> Diagnostic
-    Operands --> Probe["Native package lowering and compilation at O0 and O3"]
+    Ordinary --> Probe["Native package lowering and compilation at O0 and O3"]
     Compare --> Probe
     Binding --> Probe
     Probe --> Replay["Check captured result and read suffix"]

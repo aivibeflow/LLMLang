@@ -131,8 +131,21 @@ pub(super) fn comparison(
         }
         let call = AbiCall::from_comparison(&package, selected)?;
         let edge = crate::dependent_syscall::resolve_builtin(builtin, &call.requirement)?;
-        let diagnostic = call.diagnostic(&package.manifest, selected, &edge)?;
+        let diagnostic = call.diagnostic(&package, selected, &edge)?;
         assert_eq!(diagnostic["matching_reviewed_catalog"], approved["proposed_catalog"]["digest"]);
+        let ordinary = &diagnostic["ordinary_candidate"];
+        let body = &ordinary["body"];
+        let encoded = llmlang_spg::canonical_ast::encode_body(body).map_err(validation)?;
+        assert_eq!(llmlang_spg::canonical_ast::decode_body(&encoded).map_err(validation)?, *body);
+        assert_ne!(ordinary["implementation_hash"], function.impl_hash);
+        assert_eq!(ordinary["call_compatibility"]["caller_impl_hash"], ordinary["implementation_hash"]);
+        let mut wrong_extent = body.clone();
+        wrong_extent["body"]["statements"][0]["value"]["signature"]["abi_operands"][2]["extent_operand"] = json!(1);
+        assert!(llmlang_spg::canonical_ast::encode_body(&wrong_extent).is_err());
+        let mut wrong_access = body.clone();
+        wrong_access["body"]["statements"][0]["value"]["signature"]["abi_operands"][2]["role"] =
+            json!(if name == "read" { "shared" } else { "exclusive" });
+        assert!(llmlang_spg::canonical_ast::encode_body(&wrong_access).is_err());
         let premise = &premises[&function.impl_hash];
         assert_eq!(diagnostic["call_compatibility"]["obligation_hash"], premise.primitive_call.obligation_hash);
         assert_eq!(diagnostic["call_compatibility"]["verification_context_hash"], premise.primitive_call.verification_context_hash);

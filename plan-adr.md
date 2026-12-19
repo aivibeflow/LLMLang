@@ -3622,6 +3622,16 @@ and emits the call from the same operand vector. The dedicated adapter
 and the conditional result and frame proofs retain their existing
 admission boundaries.
 
+The ABI projection encodes an ordinary returning package-call candidate
+with explicit native operand roles. The scoped address role links the
+buffer binding to the direct count operand. The codec checks the access
+mode, operand order, widening and zero padding. The candidate receives
+distinct function and primitive-obligation identities, and the native
+comparison uses its decoded operands for emission. The codec round trip
+and both FUNCTIONS refusals are checked independently. Catalog approval
+and publication for the ordinary candidate still require their own
+checks.
+
 Authoring and the native comparison derive the same primitive
 call-compatibility obligation from the normal target selector and the
 builtin publication's import fingerprint. Unified transfer evidence
