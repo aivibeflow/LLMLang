@@ -1,5 +1,10 @@
 # Language design, requirements and contracts
 
+- [RT-04 owned receiver and provider composition](RT-04/RT-04-OWNED-RECEIVER-PROVIDERS.md) compares normal invariant and native ownership outcomes, including refusals of their combination.
+- [RT-03 native ownership and cleanup](RT-03/RT-03-PARSED-OWNERSHIP-CLEANUP.md) exercises real unwind, cancellation, ownership movement and bounded observation of divergence.
+
+- [RT-03 combined cancellation and cleanup failure](RT-03/RT-03-PROFILE-FAILURE-CANCELLATION.md) checks ordered effects, pending ownership and queue progress across four parsed candidate profiles.
+
 - [RT-04 matched capability issuers](RT-04/RT-04-MATCHED-ISSUERS.md) compares grant, transfer and revocation across issuer and trust policies with independent durable-state observations.
 
 - [RT-04 worker migration and cleanup](RT-04/RT-04-RUNTIME-MIGRATION-CLEANUP.md) checks cancellation between writes with real worker handoff, injected logical cleanup failure and an independent effects and ownership trace.

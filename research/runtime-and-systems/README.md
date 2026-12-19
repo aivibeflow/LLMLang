@@ -1,5 +1,7 @@
 # Runtime, resources, embedded and operating systems
 
+- [RT-38 exact PC99 timer interrupt and return](RT-38/RT-38-SEL4-X64-PC99-TIMER-IRQ.md) checks the linked interrupt gate and restoration on both archived kernel images.
+
 - [RT-25 parallel LLMLang packet allocation](RT-25/RT-25-LLMLANG-PARALLEL-PACKETS.md) observes file-pinned allocator selection and same-address frees across worker transfers.
 - [RT-26 shared read budget in the native executor](RT-26/RT-26-EXECUTOR-SHARED-READ-BUDGET.md) checks task cancellation and actual reads with separate research provider accounting.
 

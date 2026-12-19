@@ -1,5 +1,7 @@
 # Research management and audits
 
+- [Typed caller and publication compatibility](planning-and-synthesis/TYPED-CALLER-PUBLICATION-COMPATIBILITY.md) compares exact structural pin retention and supporting evidence across four synthesis profiles.
+
 - [Recent implementation claim census](RT-00/RT-00-RECENT-IMPLEMENTATION-CLAIM-CENSUS.md) checks 30 claim groups in a pinned five-report delta, including reports without structural warnings.
 
 - [Post-evidence exact inventory reconciliation](RT-00/RT-00-A-POST-THEMATIC-INVENTORY-REFRESH-2026-11-24.md)

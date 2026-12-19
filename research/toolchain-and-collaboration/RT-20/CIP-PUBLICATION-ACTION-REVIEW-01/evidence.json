@@ -1,0 +1,969 @@
+{
+  "baseline": "f25984aa44fd6294f31c4b1700fb23e963d99f24",
+  "cases": [
+    {
+      "after": {
+        "head": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+        "index_entries": "2bdbbddbc50be0498e47f7b8a6b4bfa84fd93aef79f33c3718b1ebb6f94100f2",
+        "main": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+        "operation_receipt": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+        "status": [],
+        "tracked_bytes": {
+          "notes.txt": "d901274fd43aee956293eab8159f4ab1012d7d35773eab45ba53c4cbce646f19",
+          "program/callee.json": "9bdb4884635147efa0ea52fb4ec69063688352b713553c68d9f1c13a2256ed78",
+          "program/caller.json": "da0924133bf8d9b214c724d986b4d83184f989b8ee4e54b298563671259c48c9",
+          "program/contract.json": "0c46a3d71d32f7d3d9d8233c30599fa8cbd8102de20ceb71535f270f05654471",
+          "program/manifest.json": "ea56ccfa371dcba537a84b570c6521dced0fe3e2c5fb5e69565a161b4aedc01f"
+        }
+      },
+      "approved_actions": [
+        {
+          "action": "f3a43a0da17a1ce6c8f7c724d4205517cbfd7cbc7ca170e094a31bc49afb1bd1",
+          "kind": "REBUILD",
+          "subject": "ff6e2c5857db829fd7377236038f51a8448bc7231ad4a0d265d97a334f561e9a"
+        },
+        {
+          "action": "8713c4bba81e8a9c48d77b6a132e45b89577357bc8f71b09ee454b1f3386471a",
+          "kind": "REWRITE_CALL_SITE",
+          "subject": "192b423518ea292b8818d75a9936d8e600f72eabdd0d3908df9fa8d3c3f008cb"
+        },
+        {
+          "action": "0a5656360f84938868008f34c9002c07eb0ec07d5ec7b1c4ad09514b7e95ac3b",
+          "kind": "RUN_TESTS",
+          "subject": "ff6e2c5857db829fd7377236038f51a8448bc7231ad4a0d265d97a334f561e9a"
+        }
+      ],
+      "approved_candidate": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+      "approved_plan": "9803636c7ed11890f7a5cf93c444acc11945fa9cf510b27d69c8bb6c8fb7b6bf",
+      "approved_tree": "e3f59520b288adff119fcca75b0d0a6e798af6cd",
+      "before": {
+        "head": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+        "index_entries": "2bdbbddbc50be0498e47f7b8a6b4bfa84fd93aef79f33c3718b1ebb6f94100f2",
+        "main": "86eb8a0f7a1aae29361a8276837011e43e70bc41",
+        "operation_receipt": null,
+        "status": [],
+        "tracked_bytes": {
+          "notes.txt": "d901274fd43aee956293eab8159f4ab1012d7d35773eab45ba53c4cbce646f19",
+          "program/callee.json": "9bdb4884635147efa0ea52fb4ec69063688352b713553c68d9f1c13a2256ed78",
+          "program/caller.json": "da0924133bf8d9b214c724d986b4d83184f989b8ee4e54b298563671259c48c9",
+          "program/contract.json": "0c46a3d71d32f7d3d9d8233c30599fa8cbd8102de20ceb71535f270f05654471",
+          "program/manifest.json": "ea56ccfa371dcba537a84b570c6521dced0fe3e2c5fb5e69565a161b4aedc01f"
+        }
+      },
+      "called_fixture_publication_gate": true,
+      "case": "exact",
+      "presented_fixture_receipts": [
+        {
+          "action": "f3a43a0da17a1ce6c8f7c724d4205517cbfd7cbc7ca170e094a31bc49afb1bd1",
+          "candidate": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+          "evidence_scope": "fixture-supplied-action-record/1",
+          "exact_subject": "ff6e2c5857db829fd7377236038f51a8448bc7231ad4a0d265d97a334f561e9a",
+          "plan": "9803636c7ed11890f7a5cf93c444acc11945fa9cf510b27d69c8bb6c8fb7b6bf",
+          "tree": "e3f59520b288adff119fcca75b0d0a6e798af6cd"
+        },
+        {
+          "action": "8713c4bba81e8a9c48d77b6a132e45b89577357bc8f71b09ee454b1f3386471a",
+          "candidate": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+          "evidence_scope": "fixture-supplied-action-record/1",
+          "exact_subject": "192b423518ea292b8818d75a9936d8e600f72eabdd0d3908df9fa8d3c3f008cb",
+          "plan": "9803636c7ed11890f7a5cf93c444acc11945fa9cf510b27d69c8bb6c8fb7b6bf",
+          "tree": "e3f59520b288adff119fcca75b0d0a6e798af6cd"
+        },
+        {
+          "action": "0a5656360f84938868008f34c9002c07eb0ec07d5ec7b1c4ad09514b7e95ac3b",
+          "candidate": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+          "evidence_scope": "fixture-supplied-action-record/1",
+          "exact_subject": "ff6e2c5857db829fd7377236038f51a8448bc7231ad4a0d265d97a334f561e9a",
+          "plan": "9803636c7ed11890f7a5cf93c444acc11945fa9cf510b27d69c8bb6c8fb7b6bf",
+          "tree": "e3f59520b288adff119fcca75b0d0a6e798af6cd"
+        }
+      ],
+      "raw_index_unchanged": true,
+      "refs_changed": true,
+      "requested_action_ids": [
+        "f3a43a0da17a1ce6c8f7c724d4205517cbfd7cbc7ca170e094a31bc49afb1bd1",
+        "8713c4bba81e8a9c48d77b6a132e45b89577357bc8f71b09ee454b1f3386471a",
+        "0a5656360f84938868008f34c9002c07eb0ec07d5ec7b1c4ad09514b7e95ac3b"
+      ],
+      "requested_candidate": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+      "requested_plan": "9803636c7ed11890f7a5cf93c444acc11945fa9cf510b27d69c8bb6c8fb7b6bf",
+      "requested_tree": "e3f59520b288adff119fcca75b0d0a6e798af6cd",
+      "result": "published",
+      "retry": "published",
+      "semantic_root": "b7d8fde90ede432d073ffcdfb2fa5dfdf4562b1115efa02d6f997c2442e530b1"
+    },
+    {
+      "after": {
+        "head": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+        "index_entries": "2bdbbddbc50be0498e47f7b8a6b4bfa84fd93aef79f33c3718b1ebb6f94100f2",
+        "main": "86eb8a0f7a1aae29361a8276837011e43e70bc41",
+        "operation_receipt": null,
+        "status": [],
+        "tracked_bytes": {
+          "notes.txt": "d901274fd43aee956293eab8159f4ab1012d7d35773eab45ba53c4cbce646f19",
+          "program/callee.json": "9bdb4884635147efa0ea52fb4ec69063688352b713553c68d9f1c13a2256ed78",
+          "program/caller.json": "da0924133bf8d9b214c724d986b4d83184f989b8ee4e54b298563671259c48c9",
+          "program/contract.json": "0c46a3d71d32f7d3d9d8233c30599fa8cbd8102de20ceb71535f270f05654471",
+          "program/manifest.json": "ea56ccfa371dcba537a84b570c6521dced0fe3e2c5fb5e69565a161b4aedc01f"
+        }
+      },
+      "approved_actions": [
+        {
+          "action": "f3a43a0da17a1ce6c8f7c724d4205517cbfd7cbc7ca170e094a31bc49afb1bd1",
+          "kind": "REBUILD",
+          "subject": "ff6e2c5857db829fd7377236038f51a8448bc7231ad4a0d265d97a334f561e9a"
+        },
+        {
+          "action": "8713c4bba81e8a9c48d77b6a132e45b89577357bc8f71b09ee454b1f3386471a",
+          "kind": "REWRITE_CALL_SITE",
+          "subject": "192b423518ea292b8818d75a9936d8e600f72eabdd0d3908df9fa8d3c3f008cb"
+        },
+        {
+          "action": "0a5656360f84938868008f34c9002c07eb0ec07d5ec7b1c4ad09514b7e95ac3b",
+          "kind": "RUN_TESTS",
+          "subject": "ff6e2c5857db829fd7377236038f51a8448bc7231ad4a0d265d97a334f561e9a"
+        }
+      ],
+      "approved_candidate": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+      "approved_plan": "9803636c7ed11890f7a5cf93c444acc11945fa9cf510b27d69c8bb6c8fb7b6bf",
+      "approved_tree": "e3f59520b288adff119fcca75b0d0a6e798af6cd",
+      "before": {
+        "head": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+        "index_entries": "2bdbbddbc50be0498e47f7b8a6b4bfa84fd93aef79f33c3718b1ebb6f94100f2",
+        "main": "86eb8a0f7a1aae29361a8276837011e43e70bc41",
+        "operation_receipt": null,
+        "status": [],
+        "tracked_bytes": {
+          "notes.txt": "d901274fd43aee956293eab8159f4ab1012d7d35773eab45ba53c4cbce646f19",
+          "program/callee.json": "9bdb4884635147efa0ea52fb4ec69063688352b713553c68d9f1c13a2256ed78",
+          "program/caller.json": "da0924133bf8d9b214c724d986b4d83184f989b8ee4e54b298563671259c48c9",
+          "program/contract.json": "0c46a3d71d32f7d3d9d8233c30599fa8cbd8102de20ceb71535f270f05654471",
+          "program/manifest.json": "ea56ccfa371dcba537a84b570c6521dced0fe3e2c5fb5e69565a161b4aedc01f"
+        }
+      },
+      "called_fixture_publication_gate": false,
+      "case": "omitted-planned-test",
+      "presented_fixture_receipts": [
+        {
+          "action": "f3a43a0da17a1ce6c8f7c724d4205517cbfd7cbc7ca170e094a31bc49afb1bd1",
+          "candidate": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+          "evidence_scope": "fixture-supplied-action-record/1",
+          "exact_subject": "ff6e2c5857db829fd7377236038f51a8448bc7231ad4a0d265d97a334f561e9a",
+          "plan": "9803636c7ed11890f7a5cf93c444acc11945fa9cf510b27d69c8bb6c8fb7b6bf",
+          "tree": "e3f59520b288adff119fcca75b0d0a6e798af6cd"
+        },
+        {
+          "action": "8713c4bba81e8a9c48d77b6a132e45b89577357bc8f71b09ee454b1f3386471a",
+          "candidate": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+          "evidence_scope": "fixture-supplied-action-record/1",
+          "exact_subject": "192b423518ea292b8818d75a9936d8e600f72eabdd0d3908df9fa8d3c3f008cb",
+          "plan": "9803636c7ed11890f7a5cf93c444acc11945fa9cf510b27d69c8bb6c8fb7b6bf",
+          "tree": "e3f59520b288adff119fcca75b0d0a6e798af6cd"
+        },
+        {
+          "action": "0a5656360f84938868008f34c9002c07eb0ec07d5ec7b1c4ad09514b7e95ac3b",
+          "candidate": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+          "evidence_scope": "fixture-supplied-action-record/1",
+          "exact_subject": "ff6e2c5857db829fd7377236038f51a8448bc7231ad4a0d265d97a334f561e9a",
+          "plan": "9803636c7ed11890f7a5cf93c444acc11945fa9cf510b27d69c8bb6c8fb7b6bf",
+          "tree": "e3f59520b288adff119fcca75b0d0a6e798af6cd"
+        }
+      ],
+      "raw_index_unchanged": true,
+      "refs_changed": false,
+      "requested_action_ids": [
+        "f3a43a0da17a1ce6c8f7c724d4205517cbfd7cbc7ca170e094a31bc49afb1bd1",
+        "8713c4bba81e8a9c48d77b6a132e45b89577357bc8f71b09ee454b1f3386471a"
+      ],
+      "requested_candidate": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+      "requested_plan": "d07672b79c3a6601a28f03ac39411f24b5eb04e6ba6e5fca22938c13c54fee8a",
+      "requested_tree": "e3f59520b288adff119fcca75b0d0a6e798af6cd",
+      "result": "different-planned-action-roster",
+      "retry": null,
+      "semantic_root": "b7d8fde90ede432d073ffcdfb2fa5dfdf4562b1115efa02d6f997c2442e530b1"
+    },
+    {
+      "after": {
+        "head": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+        "index_entries": "2bdbbddbc50be0498e47f7b8a6b4bfa84fd93aef79f33c3718b1ebb6f94100f2",
+        "main": "86eb8a0f7a1aae29361a8276837011e43e70bc41",
+        "operation_receipt": null,
+        "status": [],
+        "tracked_bytes": {
+          "notes.txt": "d901274fd43aee956293eab8159f4ab1012d7d35773eab45ba53c4cbce646f19",
+          "program/callee.json": "9bdb4884635147efa0ea52fb4ec69063688352b713553c68d9f1c13a2256ed78",
+          "program/caller.json": "da0924133bf8d9b214c724d986b4d83184f989b8ee4e54b298563671259c48c9",
+          "program/contract.json": "0c46a3d71d32f7d3d9d8233c30599fa8cbd8102de20ceb71535f270f05654471",
+          "program/manifest.json": "ea56ccfa371dcba537a84b570c6521dced0fe3e2c5fb5e69565a161b4aedc01f"
+        }
+      },
+      "approved_actions": [
+        {
+          "action": "f3a43a0da17a1ce6c8f7c724d4205517cbfd7cbc7ca170e094a31bc49afb1bd1",
+          "kind": "REBUILD",
+          "subject": "ff6e2c5857db829fd7377236038f51a8448bc7231ad4a0d265d97a334f561e9a"
+        },
+        {
+          "action": "8713c4bba81e8a9c48d77b6a132e45b89577357bc8f71b09ee454b1f3386471a",
+          "kind": "REWRITE_CALL_SITE",
+          "subject": "192b423518ea292b8818d75a9936d8e600f72eabdd0d3908df9fa8d3c3f008cb"
+        },
+        {
+          "action": "0a5656360f84938868008f34c9002c07eb0ec07d5ec7b1c4ad09514b7e95ac3b",
+          "kind": "RUN_TESTS",
+          "subject": "ff6e2c5857db829fd7377236038f51a8448bc7231ad4a0d265d97a334f561e9a"
+        }
+      ],
+      "approved_candidate": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+      "approved_plan": "9803636c7ed11890f7a5cf93c444acc11945fa9cf510b27d69c8bb6c8fb7b6bf",
+      "approved_tree": "e3f59520b288adff119fcca75b0d0a6e798af6cd",
+      "before": {
+        "head": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+        "index_entries": "2bdbbddbc50be0498e47f7b8a6b4bfa84fd93aef79f33c3718b1ebb6f94100f2",
+        "main": "86eb8a0f7a1aae29361a8276837011e43e70bc41",
+        "operation_receipt": null,
+        "status": [],
+        "tracked_bytes": {
+          "notes.txt": "d901274fd43aee956293eab8159f4ab1012d7d35773eab45ba53c4cbce646f19",
+          "program/callee.json": "9bdb4884635147efa0ea52fb4ec69063688352b713553c68d9f1c13a2256ed78",
+          "program/caller.json": "da0924133bf8d9b214c724d986b4d83184f989b8ee4e54b298563671259c48c9",
+          "program/contract.json": "0c46a3d71d32f7d3d9d8233c30599fa8cbd8102de20ceb71535f270f05654471",
+          "program/manifest.json": "ea56ccfa371dcba537a84b570c6521dced0fe3e2c5fb5e69565a161b4aedc01f"
+        }
+      },
+      "called_fixture_publication_gate": false,
+      "case": "unexpected-planned-action",
+      "presented_fixture_receipts": [
+        {
+          "action": "f3a43a0da17a1ce6c8f7c724d4205517cbfd7cbc7ca170e094a31bc49afb1bd1",
+          "candidate": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+          "evidence_scope": "fixture-supplied-action-record/1",
+          "exact_subject": "ff6e2c5857db829fd7377236038f51a8448bc7231ad4a0d265d97a334f561e9a",
+          "plan": "9803636c7ed11890f7a5cf93c444acc11945fa9cf510b27d69c8bb6c8fb7b6bf",
+          "tree": "e3f59520b288adff119fcca75b0d0a6e798af6cd"
+        },
+        {
+          "action": "8713c4bba81e8a9c48d77b6a132e45b89577357bc8f71b09ee454b1f3386471a",
+          "candidate": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+          "evidence_scope": "fixture-supplied-action-record/1",
+          "exact_subject": "192b423518ea292b8818d75a9936d8e600f72eabdd0d3908df9fa8d3c3f008cb",
+          "plan": "9803636c7ed11890f7a5cf93c444acc11945fa9cf510b27d69c8bb6c8fb7b6bf",
+          "tree": "e3f59520b288adff119fcca75b0d0a6e798af6cd"
+        },
+        {
+          "action": "0a5656360f84938868008f34c9002c07eb0ec07d5ec7b1c4ad09514b7e95ac3b",
+          "candidate": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+          "evidence_scope": "fixture-supplied-action-record/1",
+          "exact_subject": "ff6e2c5857db829fd7377236038f51a8448bc7231ad4a0d265d97a334f561e9a",
+          "plan": "9803636c7ed11890f7a5cf93c444acc11945fa9cf510b27d69c8bb6c8fb7b6bf",
+          "tree": "e3f59520b288adff119fcca75b0d0a6e798af6cd"
+        }
+      ],
+      "raw_index_unchanged": true,
+      "refs_changed": false,
+      "requested_action_ids": [
+        "f3a43a0da17a1ce6c8f7c724d4205517cbfd7cbc7ca170e094a31bc49afb1bd1",
+        "8713c4bba81e8a9c48d77b6a132e45b89577357bc8f71b09ee454b1f3386471a",
+        "0a5656360f84938868008f34c9002c07eb0ec07d5ec7b1c4ad09514b7e95ac3b",
+        "096899f632087d3997f609cc028140761f395644520caff84991e20def79c9d0"
+      ],
+      "requested_candidate": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+      "requested_plan": "095e98bebed45d903eced87c95e1298705ce3b3a80706bd212b32dd99b3593e4",
+      "requested_tree": "e3f59520b288adff119fcca75b0d0a6e798af6cd",
+      "result": "different-planned-action-roster",
+      "retry": null,
+      "semantic_root": "b7d8fde90ede432d073ffcdfb2fa5dfdf4562b1115efa02d6f997c2442e530b1"
+    },
+    {
+      "after": {
+        "head": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+        "index_entries": "2bdbbddbc50be0498e47f7b8a6b4bfa84fd93aef79f33c3718b1ebb6f94100f2",
+        "main": "86eb8a0f7a1aae29361a8276837011e43e70bc41",
+        "operation_receipt": null,
+        "status": [],
+        "tracked_bytes": {
+          "notes.txt": "d901274fd43aee956293eab8159f4ab1012d7d35773eab45ba53c4cbce646f19",
+          "program/callee.json": "9bdb4884635147efa0ea52fb4ec69063688352b713553c68d9f1c13a2256ed78",
+          "program/caller.json": "da0924133bf8d9b214c724d986b4d83184f989b8ee4e54b298563671259c48c9",
+          "program/contract.json": "0c46a3d71d32f7d3d9d8233c30599fa8cbd8102de20ceb71535f270f05654471",
+          "program/manifest.json": "ea56ccfa371dcba537a84b570c6521dced0fe3e2c5fb5e69565a161b4aedc01f"
+        }
+      },
+      "approved_actions": [
+        {
+          "action": "f3a43a0da17a1ce6c8f7c724d4205517cbfd7cbc7ca170e094a31bc49afb1bd1",
+          "kind": "REBUILD",
+          "subject": "ff6e2c5857db829fd7377236038f51a8448bc7231ad4a0d265d97a334f561e9a"
+        },
+        {
+          "action": "8713c4bba81e8a9c48d77b6a132e45b89577357bc8f71b09ee454b1f3386471a",
+          "kind": "REWRITE_CALL_SITE",
+          "subject": "192b423518ea292b8818d75a9936d8e600f72eabdd0d3908df9fa8d3c3f008cb"
+        },
+        {
+          "action": "0a5656360f84938868008f34c9002c07eb0ec07d5ec7b1c4ad09514b7e95ac3b",
+          "kind": "RUN_TESTS",
+          "subject": "ff6e2c5857db829fd7377236038f51a8448bc7231ad4a0d265d97a334f561e9a"
+        }
+      ],
+      "approved_candidate": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+      "approved_plan": "9803636c7ed11890f7a5cf93c444acc11945fa9cf510b27d69c8bb6c8fb7b6bf",
+      "approved_tree": "e3f59520b288adff119fcca75b0d0a6e798af6cd",
+      "before": {
+        "head": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+        "index_entries": "2bdbbddbc50be0498e47f7b8a6b4bfa84fd93aef79f33c3718b1ebb6f94100f2",
+        "main": "86eb8a0f7a1aae29361a8276837011e43e70bc41",
+        "operation_receipt": null,
+        "status": [],
+        "tracked_bytes": {
+          "notes.txt": "d901274fd43aee956293eab8159f4ab1012d7d35773eab45ba53c4cbce646f19",
+          "program/callee.json": "9bdb4884635147efa0ea52fb4ec69063688352b713553c68d9f1c13a2256ed78",
+          "program/caller.json": "da0924133bf8d9b214c724d986b4d83184f989b8ee4e54b298563671259c48c9",
+          "program/contract.json": "0c46a3d71d32f7d3d9d8233c30599fa8cbd8102de20ceb71535f270f05654471",
+          "program/manifest.json": "ea56ccfa371dcba537a84b570c6521dced0fe3e2c5fb5e69565a161b4aedc01f"
+        }
+      },
+      "called_fixture_publication_gate": false,
+      "case": "missing-completion",
+      "presented_fixture_receipts": [
+        {
+          "action": "f3a43a0da17a1ce6c8f7c724d4205517cbfd7cbc7ca170e094a31bc49afb1bd1",
+          "candidate": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+          "evidence_scope": "fixture-supplied-action-record/1",
+          "exact_subject": "ff6e2c5857db829fd7377236038f51a8448bc7231ad4a0d265d97a334f561e9a",
+          "plan": "9803636c7ed11890f7a5cf93c444acc11945fa9cf510b27d69c8bb6c8fb7b6bf",
+          "tree": "e3f59520b288adff119fcca75b0d0a6e798af6cd"
+        },
+        {
+          "action": "8713c4bba81e8a9c48d77b6a132e45b89577357bc8f71b09ee454b1f3386471a",
+          "candidate": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+          "evidence_scope": "fixture-supplied-action-record/1",
+          "exact_subject": "192b423518ea292b8818d75a9936d8e600f72eabdd0d3908df9fa8d3c3f008cb",
+          "plan": "9803636c7ed11890f7a5cf93c444acc11945fa9cf510b27d69c8bb6c8fb7b6bf",
+          "tree": "e3f59520b288adff119fcca75b0d0a6e798af6cd"
+        }
+      ],
+      "raw_index_unchanged": true,
+      "refs_changed": false,
+      "requested_action_ids": [
+        "f3a43a0da17a1ce6c8f7c724d4205517cbfd7cbc7ca170e094a31bc49afb1bd1",
+        "8713c4bba81e8a9c48d77b6a132e45b89577357bc8f71b09ee454b1f3386471a",
+        "0a5656360f84938868008f34c9002c07eb0ec07d5ec7b1c4ad09514b7e95ac3b"
+      ],
+      "requested_candidate": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+      "requested_plan": "9803636c7ed11890f7a5cf93c444acc11945fa9cf510b27d69c8bb6c8fb7b6bf",
+      "requested_tree": "e3f59520b288adff119fcca75b0d0a6e798af6cd",
+      "result": "different-completion-roster",
+      "retry": null,
+      "semantic_root": "b7d8fde90ede432d073ffcdfb2fa5dfdf4562b1115efa02d6f997c2442e530b1"
+    },
+    {
+      "after": {
+        "head": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+        "index_entries": "2bdbbddbc50be0498e47f7b8a6b4bfa84fd93aef79f33c3718b1ebb6f94100f2",
+        "main": "86eb8a0f7a1aae29361a8276837011e43e70bc41",
+        "operation_receipt": null,
+        "status": [],
+        "tracked_bytes": {
+          "notes.txt": "d901274fd43aee956293eab8159f4ab1012d7d35773eab45ba53c4cbce646f19",
+          "program/callee.json": "9bdb4884635147efa0ea52fb4ec69063688352b713553c68d9f1c13a2256ed78",
+          "program/caller.json": "da0924133bf8d9b214c724d986b4d83184f989b8ee4e54b298563671259c48c9",
+          "program/contract.json": "0c46a3d71d32f7d3d9d8233c30599fa8cbd8102de20ceb71535f270f05654471",
+          "program/manifest.json": "ea56ccfa371dcba537a84b570c6521dced0fe3e2c5fb5e69565a161b4aedc01f"
+        }
+      },
+      "approved_actions": [
+        {
+          "action": "f3a43a0da17a1ce6c8f7c724d4205517cbfd7cbc7ca170e094a31bc49afb1bd1",
+          "kind": "REBUILD",
+          "subject": "ff6e2c5857db829fd7377236038f51a8448bc7231ad4a0d265d97a334f561e9a"
+        },
+        {
+          "action": "8713c4bba81e8a9c48d77b6a132e45b89577357bc8f71b09ee454b1f3386471a",
+          "kind": "REWRITE_CALL_SITE",
+          "subject": "192b423518ea292b8818d75a9936d8e600f72eabdd0d3908df9fa8d3c3f008cb"
+        },
+        {
+          "action": "0a5656360f84938868008f34c9002c07eb0ec07d5ec7b1c4ad09514b7e95ac3b",
+          "kind": "RUN_TESTS",
+          "subject": "ff6e2c5857db829fd7377236038f51a8448bc7231ad4a0d265d97a334f561e9a"
+        }
+      ],
+      "approved_candidate": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+      "approved_plan": "9803636c7ed11890f7a5cf93c444acc11945fa9cf510b27d69c8bb6c8fb7b6bf",
+      "approved_tree": "e3f59520b288adff119fcca75b0d0a6e798af6cd",
+      "before": {
+        "head": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+        "index_entries": "2bdbbddbc50be0498e47f7b8a6b4bfa84fd93aef79f33c3718b1ebb6f94100f2",
+        "main": "86eb8a0f7a1aae29361a8276837011e43e70bc41",
+        "operation_receipt": null,
+        "status": [],
+        "tracked_bytes": {
+          "notes.txt": "d901274fd43aee956293eab8159f4ab1012d7d35773eab45ba53c4cbce646f19",
+          "program/callee.json": "9bdb4884635147efa0ea52fb4ec69063688352b713553c68d9f1c13a2256ed78",
+          "program/caller.json": "da0924133bf8d9b214c724d986b4d83184f989b8ee4e54b298563671259c48c9",
+          "program/contract.json": "0c46a3d71d32f7d3d9d8233c30599fa8cbd8102de20ceb71535f270f05654471",
+          "program/manifest.json": "ea56ccfa371dcba537a84b570c6521dced0fe3e2c5fb5e69565a161b4aedc01f"
+        }
+      },
+      "called_fixture_publication_gate": false,
+      "case": "unexpected-completion",
+      "presented_fixture_receipts": [
+        {
+          "action": "f3a43a0da17a1ce6c8f7c724d4205517cbfd7cbc7ca170e094a31bc49afb1bd1",
+          "candidate": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+          "evidence_scope": "fixture-supplied-action-record/1",
+          "exact_subject": "ff6e2c5857db829fd7377236038f51a8448bc7231ad4a0d265d97a334f561e9a",
+          "plan": "9803636c7ed11890f7a5cf93c444acc11945fa9cf510b27d69c8bb6c8fb7b6bf",
+          "tree": "e3f59520b288adff119fcca75b0d0a6e798af6cd"
+        },
+        {
+          "action": "8713c4bba81e8a9c48d77b6a132e45b89577357bc8f71b09ee454b1f3386471a",
+          "candidate": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+          "evidence_scope": "fixture-supplied-action-record/1",
+          "exact_subject": "192b423518ea292b8818d75a9936d8e600f72eabdd0d3908df9fa8d3c3f008cb",
+          "plan": "9803636c7ed11890f7a5cf93c444acc11945fa9cf510b27d69c8bb6c8fb7b6bf",
+          "tree": "e3f59520b288adff119fcca75b0d0a6e798af6cd"
+        },
+        {
+          "action": "0a5656360f84938868008f34c9002c07eb0ec07d5ec7b1c4ad09514b7e95ac3b",
+          "candidate": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+          "evidence_scope": "fixture-supplied-action-record/1",
+          "exact_subject": "ff6e2c5857db829fd7377236038f51a8448bc7231ad4a0d265d97a334f561e9a",
+          "plan": "9803636c7ed11890f7a5cf93c444acc11945fa9cf510b27d69c8bb6c8fb7b6bf",
+          "tree": "e3f59520b288adff119fcca75b0d0a6e798af6cd"
+        },
+        {
+          "action": "fixture:extra-action",
+          "candidate": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+          "evidence_scope": "fixture-supplied-action-record/1",
+          "exact_subject": "ff6e2c5857db829fd7377236038f51a8448bc7231ad4a0d265d97a334f561e9a",
+          "plan": "9803636c7ed11890f7a5cf93c444acc11945fa9cf510b27d69c8bb6c8fb7b6bf",
+          "tree": "e3f59520b288adff119fcca75b0d0a6e798af6cd"
+        }
+      ],
+      "raw_index_unchanged": true,
+      "refs_changed": false,
+      "requested_action_ids": [
+        "f3a43a0da17a1ce6c8f7c724d4205517cbfd7cbc7ca170e094a31bc49afb1bd1",
+        "8713c4bba81e8a9c48d77b6a132e45b89577357bc8f71b09ee454b1f3386471a",
+        "0a5656360f84938868008f34c9002c07eb0ec07d5ec7b1c4ad09514b7e95ac3b"
+      ],
+      "requested_candidate": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+      "requested_plan": "9803636c7ed11890f7a5cf93c444acc11945fa9cf510b27d69c8bb6c8fb7b6bf",
+      "requested_tree": "e3f59520b288adff119fcca75b0d0a6e798af6cd",
+      "result": "different-completion-roster",
+      "retry": null,
+      "semantic_root": "b7d8fde90ede432d073ffcdfb2fa5dfdf4562b1115efa02d6f997c2442e530b1"
+    },
+    {
+      "after": {
+        "head": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+        "index_entries": "2bdbbddbc50be0498e47f7b8a6b4bfa84fd93aef79f33c3718b1ebb6f94100f2",
+        "main": "86eb8a0f7a1aae29361a8276837011e43e70bc41",
+        "operation_receipt": null,
+        "status": [],
+        "tracked_bytes": {
+          "notes.txt": "d901274fd43aee956293eab8159f4ab1012d7d35773eab45ba53c4cbce646f19",
+          "program/callee.json": "9bdb4884635147efa0ea52fb4ec69063688352b713553c68d9f1c13a2256ed78",
+          "program/caller.json": "da0924133bf8d9b214c724d986b4d83184f989b8ee4e54b298563671259c48c9",
+          "program/contract.json": "0c46a3d71d32f7d3d9d8233c30599fa8cbd8102de20ceb71535f270f05654471",
+          "program/manifest.json": "ea56ccfa371dcba537a84b570c6521dced0fe3e2c5fb5e69565a161b4aedc01f"
+        }
+      },
+      "approved_actions": [
+        {
+          "action": "f3a43a0da17a1ce6c8f7c724d4205517cbfd7cbc7ca170e094a31bc49afb1bd1",
+          "kind": "REBUILD",
+          "subject": "ff6e2c5857db829fd7377236038f51a8448bc7231ad4a0d265d97a334f561e9a"
+        },
+        {
+          "action": "8713c4bba81e8a9c48d77b6a132e45b89577357bc8f71b09ee454b1f3386471a",
+          "kind": "REWRITE_CALL_SITE",
+          "subject": "192b423518ea292b8818d75a9936d8e600f72eabdd0d3908df9fa8d3c3f008cb"
+        },
+        {
+          "action": "0a5656360f84938868008f34c9002c07eb0ec07d5ec7b1c4ad09514b7e95ac3b",
+          "kind": "RUN_TESTS",
+          "subject": "ff6e2c5857db829fd7377236038f51a8448bc7231ad4a0d265d97a334f561e9a"
+        }
+      ],
+      "approved_candidate": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+      "approved_plan": "9803636c7ed11890f7a5cf93c444acc11945fa9cf510b27d69c8bb6c8fb7b6bf",
+      "approved_tree": "e3f59520b288adff119fcca75b0d0a6e798af6cd",
+      "before": {
+        "head": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+        "index_entries": "2bdbbddbc50be0498e47f7b8a6b4bfa84fd93aef79f33c3718b1ebb6f94100f2",
+        "main": "86eb8a0f7a1aae29361a8276837011e43e70bc41",
+        "operation_receipt": null,
+        "status": [],
+        "tracked_bytes": {
+          "notes.txt": "d901274fd43aee956293eab8159f4ab1012d7d35773eab45ba53c4cbce646f19",
+          "program/callee.json": "9bdb4884635147efa0ea52fb4ec69063688352b713553c68d9f1c13a2256ed78",
+          "program/caller.json": "da0924133bf8d9b214c724d986b4d83184f989b8ee4e54b298563671259c48c9",
+          "program/contract.json": "0c46a3d71d32f7d3d9d8233c30599fa8cbd8102de20ceb71535f270f05654471",
+          "program/manifest.json": "ea56ccfa371dcba537a84b570c6521dced0fe3e2c5fb5e69565a161b4aedc01f"
+        }
+      },
+      "called_fixture_publication_gate": false,
+      "case": "duplicate-completion",
+      "presented_fixture_receipts": [
+        {
+          "action": "f3a43a0da17a1ce6c8f7c724d4205517cbfd7cbc7ca170e094a31bc49afb1bd1",
+          "candidate": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+          "evidence_scope": "fixture-supplied-action-record/1",
+          "exact_subject": "ff6e2c5857db829fd7377236038f51a8448bc7231ad4a0d265d97a334f561e9a",
+          "plan": "9803636c7ed11890f7a5cf93c444acc11945fa9cf510b27d69c8bb6c8fb7b6bf",
+          "tree": "e3f59520b288adff119fcca75b0d0a6e798af6cd"
+        },
+        {
+          "action": "8713c4bba81e8a9c48d77b6a132e45b89577357bc8f71b09ee454b1f3386471a",
+          "candidate": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+          "evidence_scope": "fixture-supplied-action-record/1",
+          "exact_subject": "192b423518ea292b8818d75a9936d8e600f72eabdd0d3908df9fa8d3c3f008cb",
+          "plan": "9803636c7ed11890f7a5cf93c444acc11945fa9cf510b27d69c8bb6c8fb7b6bf",
+          "tree": "e3f59520b288adff119fcca75b0d0a6e798af6cd"
+        },
+        {
+          "action": "0a5656360f84938868008f34c9002c07eb0ec07d5ec7b1c4ad09514b7e95ac3b",
+          "candidate": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+          "evidence_scope": "fixture-supplied-action-record/1",
+          "exact_subject": "ff6e2c5857db829fd7377236038f51a8448bc7231ad4a0d265d97a334f561e9a",
+          "plan": "9803636c7ed11890f7a5cf93c444acc11945fa9cf510b27d69c8bb6c8fb7b6bf",
+          "tree": "e3f59520b288adff119fcca75b0d0a6e798af6cd"
+        },
+        {
+          "action": "f3a43a0da17a1ce6c8f7c724d4205517cbfd7cbc7ca170e094a31bc49afb1bd1",
+          "candidate": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+          "evidence_scope": "fixture-supplied-action-record/1",
+          "exact_subject": "ff6e2c5857db829fd7377236038f51a8448bc7231ad4a0d265d97a334f561e9a",
+          "plan": "9803636c7ed11890f7a5cf93c444acc11945fa9cf510b27d69c8bb6c8fb7b6bf",
+          "tree": "e3f59520b288adff119fcca75b0d0a6e798af6cd"
+        }
+      ],
+      "raw_index_unchanged": true,
+      "refs_changed": false,
+      "requested_action_ids": [
+        "f3a43a0da17a1ce6c8f7c724d4205517cbfd7cbc7ca170e094a31bc49afb1bd1",
+        "8713c4bba81e8a9c48d77b6a132e45b89577357bc8f71b09ee454b1f3386471a",
+        "0a5656360f84938868008f34c9002c07eb0ec07d5ec7b1c4ad09514b7e95ac3b"
+      ],
+      "requested_candidate": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+      "requested_plan": "9803636c7ed11890f7a5cf93c444acc11945fa9cf510b27d69c8bb6c8fb7b6bf",
+      "requested_tree": "e3f59520b288adff119fcca75b0d0a6e798af6cd",
+      "result": "different-completion-roster",
+      "retry": null,
+      "semantic_root": "b7d8fde90ede432d073ffcdfb2fa5dfdf4562b1115efa02d6f997c2442e530b1"
+    },
+    {
+      "after": {
+        "head": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+        "index_entries": "2bdbbddbc50be0498e47f7b8a6b4bfa84fd93aef79f33c3718b1ebb6f94100f2",
+        "main": "86eb8a0f7a1aae29361a8276837011e43e70bc41",
+        "operation_receipt": null,
+        "status": [],
+        "tracked_bytes": {
+          "notes.txt": "d901274fd43aee956293eab8159f4ab1012d7d35773eab45ba53c4cbce646f19",
+          "program/callee.json": "9bdb4884635147efa0ea52fb4ec69063688352b713553c68d9f1c13a2256ed78",
+          "program/caller.json": "da0924133bf8d9b214c724d986b4d83184f989b8ee4e54b298563671259c48c9",
+          "program/contract.json": "0c46a3d71d32f7d3d9d8233c30599fa8cbd8102de20ceb71535f270f05654471",
+          "program/manifest.json": "ea56ccfa371dcba537a84b570c6521dced0fe3e2c5fb5e69565a161b4aedc01f"
+        }
+      },
+      "approved_actions": [
+        {
+          "action": "f3a43a0da17a1ce6c8f7c724d4205517cbfd7cbc7ca170e094a31bc49afb1bd1",
+          "kind": "REBUILD",
+          "subject": "ff6e2c5857db829fd7377236038f51a8448bc7231ad4a0d265d97a334f561e9a"
+        },
+        {
+          "action": "8713c4bba81e8a9c48d77b6a132e45b89577357bc8f71b09ee454b1f3386471a",
+          "kind": "REWRITE_CALL_SITE",
+          "subject": "192b423518ea292b8818d75a9936d8e600f72eabdd0d3908df9fa8d3c3f008cb"
+        },
+        {
+          "action": "0a5656360f84938868008f34c9002c07eb0ec07d5ec7b1c4ad09514b7e95ac3b",
+          "kind": "RUN_TESTS",
+          "subject": "ff6e2c5857db829fd7377236038f51a8448bc7231ad4a0d265d97a334f561e9a"
+        }
+      ],
+      "approved_candidate": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+      "approved_plan": "9803636c7ed11890f7a5cf93c444acc11945fa9cf510b27d69c8bb6c8fb7b6bf",
+      "approved_tree": "e3f59520b288adff119fcca75b0d0a6e798af6cd",
+      "before": {
+        "head": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+        "index_entries": "2bdbbddbc50be0498e47f7b8a6b4bfa84fd93aef79f33c3718b1ebb6f94100f2",
+        "main": "86eb8a0f7a1aae29361a8276837011e43e70bc41",
+        "operation_receipt": null,
+        "status": [],
+        "tracked_bytes": {
+          "notes.txt": "d901274fd43aee956293eab8159f4ab1012d7d35773eab45ba53c4cbce646f19",
+          "program/callee.json": "9bdb4884635147efa0ea52fb4ec69063688352b713553c68d9f1c13a2256ed78",
+          "program/caller.json": "da0924133bf8d9b214c724d986b4d83184f989b8ee4e54b298563671259c48c9",
+          "program/contract.json": "0c46a3d71d32f7d3d9d8233c30599fa8cbd8102de20ceb71535f270f05654471",
+          "program/manifest.json": "ea56ccfa371dcba537a84b570c6521dced0fe3e2c5fb5e69565a161b4aedc01f"
+        }
+      },
+      "called_fixture_publication_gate": false,
+      "case": "stale-completion-plan",
+      "presented_fixture_receipts": [
+        {
+          "action": "f3a43a0da17a1ce6c8f7c724d4205517cbfd7cbc7ca170e094a31bc49afb1bd1",
+          "candidate": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+          "evidence_scope": "fixture-supplied-action-record/1",
+          "exact_subject": "ff6e2c5857db829fd7377236038f51a8448bc7231ad4a0d265d97a334f561e9a",
+          "plan": "fixture:previous-plan",
+          "tree": "e3f59520b288adff119fcca75b0d0a6e798af6cd"
+        },
+        {
+          "action": "8713c4bba81e8a9c48d77b6a132e45b89577357bc8f71b09ee454b1f3386471a",
+          "candidate": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+          "evidence_scope": "fixture-supplied-action-record/1",
+          "exact_subject": "192b423518ea292b8818d75a9936d8e600f72eabdd0d3908df9fa8d3c3f008cb",
+          "plan": "9803636c7ed11890f7a5cf93c444acc11945fa9cf510b27d69c8bb6c8fb7b6bf",
+          "tree": "e3f59520b288adff119fcca75b0d0a6e798af6cd"
+        },
+        {
+          "action": "0a5656360f84938868008f34c9002c07eb0ec07d5ec7b1c4ad09514b7e95ac3b",
+          "candidate": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+          "evidence_scope": "fixture-supplied-action-record/1",
+          "exact_subject": "ff6e2c5857db829fd7377236038f51a8448bc7231ad4a0d265d97a334f561e9a",
+          "plan": "9803636c7ed11890f7a5cf93c444acc11945fa9cf510b27d69c8bb6c8fb7b6bf",
+          "tree": "e3f59520b288adff119fcca75b0d0a6e798af6cd"
+        }
+      ],
+      "raw_index_unchanged": true,
+      "refs_changed": false,
+      "requested_action_ids": [
+        "f3a43a0da17a1ce6c8f7c724d4205517cbfd7cbc7ca170e094a31bc49afb1bd1",
+        "8713c4bba81e8a9c48d77b6a132e45b89577357bc8f71b09ee454b1f3386471a",
+        "0a5656360f84938868008f34c9002c07eb0ec07d5ec7b1c4ad09514b7e95ac3b"
+      ],
+      "requested_candidate": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+      "requested_plan": "9803636c7ed11890f7a5cf93c444acc11945fa9cf510b27d69c8bb6c8fb7b6bf",
+      "requested_tree": "e3f59520b288adff119fcca75b0d0a6e798af6cd",
+      "result": "stale-or-different-completion-binding",
+      "retry": null,
+      "semantic_root": "b7d8fde90ede432d073ffcdfb2fa5dfdf4562b1115efa02d6f997c2442e530b1"
+    },
+    {
+      "after": {
+        "head": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+        "index_entries": "2bdbbddbc50be0498e47f7b8a6b4bfa84fd93aef79f33c3718b1ebb6f94100f2",
+        "main": "86eb8a0f7a1aae29361a8276837011e43e70bc41",
+        "operation_receipt": null,
+        "status": [],
+        "tracked_bytes": {
+          "notes.txt": "d901274fd43aee956293eab8159f4ab1012d7d35773eab45ba53c4cbce646f19",
+          "program/callee.json": "9bdb4884635147efa0ea52fb4ec69063688352b713553c68d9f1c13a2256ed78",
+          "program/caller.json": "da0924133bf8d9b214c724d986b4d83184f989b8ee4e54b298563671259c48c9",
+          "program/contract.json": "0c46a3d71d32f7d3d9d8233c30599fa8cbd8102de20ceb71535f270f05654471",
+          "program/manifest.json": "ea56ccfa371dcba537a84b570c6521dced0fe3e2c5fb5e69565a161b4aedc01f"
+        }
+      },
+      "approved_actions": [
+        {
+          "action": "f3a43a0da17a1ce6c8f7c724d4205517cbfd7cbc7ca170e094a31bc49afb1bd1",
+          "kind": "REBUILD",
+          "subject": "ff6e2c5857db829fd7377236038f51a8448bc7231ad4a0d265d97a334f561e9a"
+        },
+        {
+          "action": "8713c4bba81e8a9c48d77b6a132e45b89577357bc8f71b09ee454b1f3386471a",
+          "kind": "REWRITE_CALL_SITE",
+          "subject": "192b423518ea292b8818d75a9936d8e600f72eabdd0d3908df9fa8d3c3f008cb"
+        },
+        {
+          "action": "0a5656360f84938868008f34c9002c07eb0ec07d5ec7b1c4ad09514b7e95ac3b",
+          "kind": "RUN_TESTS",
+          "subject": "ff6e2c5857db829fd7377236038f51a8448bc7231ad4a0d265d97a334f561e9a"
+        }
+      ],
+      "approved_candidate": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+      "approved_plan": "9803636c7ed11890f7a5cf93c444acc11945fa9cf510b27d69c8bb6c8fb7b6bf",
+      "approved_tree": "e3f59520b288adff119fcca75b0d0a6e798af6cd",
+      "before": {
+        "head": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+        "index_entries": "2bdbbddbc50be0498e47f7b8a6b4bfa84fd93aef79f33c3718b1ebb6f94100f2",
+        "main": "86eb8a0f7a1aae29361a8276837011e43e70bc41",
+        "operation_receipt": null,
+        "status": [],
+        "tracked_bytes": {
+          "notes.txt": "d901274fd43aee956293eab8159f4ab1012d7d35773eab45ba53c4cbce646f19",
+          "program/callee.json": "9bdb4884635147efa0ea52fb4ec69063688352b713553c68d9f1c13a2256ed78",
+          "program/caller.json": "da0924133bf8d9b214c724d986b4d83184f989b8ee4e54b298563671259c48c9",
+          "program/contract.json": "0c46a3d71d32f7d3d9d8233c30599fa8cbd8102de20ceb71535f270f05654471",
+          "program/manifest.json": "ea56ccfa371dcba537a84b570c6521dced0fe3e2c5fb5e69565a161b4aedc01f"
+        }
+      },
+      "called_fixture_publication_gate": false,
+      "case": "stale-completion-candidate",
+      "presented_fixture_receipts": [
+        {
+          "action": "f3a43a0da17a1ce6c8f7c724d4205517cbfd7cbc7ca170e094a31bc49afb1bd1",
+          "candidate": "86eb8a0f7a1aae29361a8276837011e43e70bc41",
+          "evidence_scope": "fixture-supplied-action-record/1",
+          "exact_subject": "ff6e2c5857db829fd7377236038f51a8448bc7231ad4a0d265d97a334f561e9a",
+          "plan": "9803636c7ed11890f7a5cf93c444acc11945fa9cf510b27d69c8bb6c8fb7b6bf",
+          "tree": "e3f59520b288adff119fcca75b0d0a6e798af6cd"
+        },
+        {
+          "action": "8713c4bba81e8a9c48d77b6a132e45b89577357bc8f71b09ee454b1f3386471a",
+          "candidate": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+          "evidence_scope": "fixture-supplied-action-record/1",
+          "exact_subject": "192b423518ea292b8818d75a9936d8e600f72eabdd0d3908df9fa8d3c3f008cb",
+          "plan": "9803636c7ed11890f7a5cf93c444acc11945fa9cf510b27d69c8bb6c8fb7b6bf",
+          "tree": "e3f59520b288adff119fcca75b0d0a6e798af6cd"
+        },
+        {
+          "action": "0a5656360f84938868008f34c9002c07eb0ec07d5ec7b1c4ad09514b7e95ac3b",
+          "candidate": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+          "evidence_scope": "fixture-supplied-action-record/1",
+          "exact_subject": "ff6e2c5857db829fd7377236038f51a8448bc7231ad4a0d265d97a334f561e9a",
+          "plan": "9803636c7ed11890f7a5cf93c444acc11945fa9cf510b27d69c8bb6c8fb7b6bf",
+          "tree": "e3f59520b288adff119fcca75b0d0a6e798af6cd"
+        }
+      ],
+      "raw_index_unchanged": true,
+      "refs_changed": false,
+      "requested_action_ids": [
+        "f3a43a0da17a1ce6c8f7c724d4205517cbfd7cbc7ca170e094a31bc49afb1bd1",
+        "8713c4bba81e8a9c48d77b6a132e45b89577357bc8f71b09ee454b1f3386471a",
+        "0a5656360f84938868008f34c9002c07eb0ec07d5ec7b1c4ad09514b7e95ac3b"
+      ],
+      "requested_candidate": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+      "requested_plan": "9803636c7ed11890f7a5cf93c444acc11945fa9cf510b27d69c8bb6c8fb7b6bf",
+      "requested_tree": "e3f59520b288adff119fcca75b0d0a6e798af6cd",
+      "result": "stale-or-different-completion-binding",
+      "retry": null,
+      "semantic_root": "b7d8fde90ede432d073ffcdfb2fa5dfdf4562b1115efa02d6f997c2442e530b1"
+    },
+    {
+      "after": {
+        "head": "f68339e08b8192b86b17a8fcada7c35db98e6be6",
+        "index_entries": "dd391d8d2d4cc490ed922771ef0d4434c2aa7dd68074b94544d38d2494922800",
+        "main": "86eb8a0f7a1aae29361a8276837011e43e70bc41",
+        "operation_receipt": null,
+        "status": [],
+        "tracked_bytes": {
+          "notes.txt": "3b50ae97780439f5934160927b2662896b13f49003077e899959bbbc5206e9c2",
+          "program/callee.json": "9bdb4884635147efa0ea52fb4ec69063688352b713553c68d9f1c13a2256ed78",
+          "program/caller.json": "da0924133bf8d9b214c724d986b4d83184f989b8ee4e54b298563671259c48c9",
+          "program/contract.json": "0c46a3d71d32f7d3d9d8233c30599fa8cbd8102de20ceb71535f270f05654471",
+          "program/manifest.json": "ea56ccfa371dcba537a84b570c6521dced0fe3e2c5fb5e69565a161b4aedc01f"
+        }
+      },
+      "approved_actions": [
+        {
+          "action": "f3a43a0da17a1ce6c8f7c724d4205517cbfd7cbc7ca170e094a31bc49afb1bd1",
+          "kind": "REBUILD",
+          "subject": "ff6e2c5857db829fd7377236038f51a8448bc7231ad4a0d265d97a334f561e9a"
+        },
+        {
+          "action": "8713c4bba81e8a9c48d77b6a132e45b89577357bc8f71b09ee454b1f3386471a",
+          "kind": "REWRITE_CALL_SITE",
+          "subject": "192b423518ea292b8818d75a9936d8e600f72eabdd0d3908df9fa8d3c3f008cb"
+        },
+        {
+          "action": "0a5656360f84938868008f34c9002c07eb0ec07d5ec7b1c4ad09514b7e95ac3b",
+          "kind": "RUN_TESTS",
+          "subject": "ff6e2c5857db829fd7377236038f51a8448bc7231ad4a0d265d97a334f561e9a"
+        }
+      ],
+      "approved_candidate": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+      "approved_plan": "9803636c7ed11890f7a5cf93c444acc11945fa9cf510b27d69c8bb6c8fb7b6bf",
+      "approved_tree": "e3f59520b288adff119fcca75b0d0a6e798af6cd",
+      "before": {
+        "head": "f68339e08b8192b86b17a8fcada7c35db98e6be6",
+        "index_entries": "dd391d8d2d4cc490ed922771ef0d4434c2aa7dd68074b94544d38d2494922800",
+        "main": "86eb8a0f7a1aae29361a8276837011e43e70bc41",
+        "operation_receipt": null,
+        "status": [],
+        "tracked_bytes": {
+          "notes.txt": "3b50ae97780439f5934160927b2662896b13f49003077e899959bbbc5206e9c2",
+          "program/callee.json": "9bdb4884635147efa0ea52fb4ec69063688352b713553c68d9f1c13a2256ed78",
+          "program/caller.json": "da0924133bf8d9b214c724d986b4d83184f989b8ee4e54b298563671259c48c9",
+          "program/contract.json": "0c46a3d71d32f7d3d9d8233c30599fa8cbd8102de20ceb71535f270f05654471",
+          "program/manifest.json": "ea56ccfa371dcba537a84b570c6521dced0fe3e2c5fb5e69565a161b4aedc01f"
+        }
+      },
+      "called_fixture_publication_gate": false,
+      "case": "ordinary-file-edit",
+      "presented_fixture_receipts": [
+        {
+          "action": "f3a43a0da17a1ce6c8f7c724d4205517cbfd7cbc7ca170e094a31bc49afb1bd1",
+          "candidate": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+          "evidence_scope": "fixture-supplied-action-record/1",
+          "exact_subject": "ff6e2c5857db829fd7377236038f51a8448bc7231ad4a0d265d97a334f561e9a",
+          "plan": "9803636c7ed11890f7a5cf93c444acc11945fa9cf510b27d69c8bb6c8fb7b6bf",
+          "tree": "e3f59520b288adff119fcca75b0d0a6e798af6cd"
+        },
+        {
+          "action": "8713c4bba81e8a9c48d77b6a132e45b89577357bc8f71b09ee454b1f3386471a",
+          "candidate": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+          "evidence_scope": "fixture-supplied-action-record/1",
+          "exact_subject": "192b423518ea292b8818d75a9936d8e600f72eabdd0d3908df9fa8d3c3f008cb",
+          "plan": "9803636c7ed11890f7a5cf93c444acc11945fa9cf510b27d69c8bb6c8fb7b6bf",
+          "tree": "e3f59520b288adff119fcca75b0d0a6e798af6cd"
+        },
+        {
+          "action": "0a5656360f84938868008f34c9002c07eb0ec07d5ec7b1c4ad09514b7e95ac3b",
+          "candidate": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+          "evidence_scope": "fixture-supplied-action-record/1",
+          "exact_subject": "ff6e2c5857db829fd7377236038f51a8448bc7231ad4a0d265d97a334f561e9a",
+          "plan": "9803636c7ed11890f7a5cf93c444acc11945fa9cf510b27d69c8bb6c8fb7b6bf",
+          "tree": "e3f59520b288adff119fcca75b0d0a6e798af6cd"
+        }
+      ],
+      "raw_index_unchanged": true,
+      "refs_changed": false,
+      "requested_action_ids": [
+        "f3a43a0da17a1ce6c8f7c724d4205517cbfd7cbc7ca170e094a31bc49afb1bd1",
+        "8713c4bba81e8a9c48d77b6a132e45b89577357bc8f71b09ee454b1f3386471a",
+        "0a5656360f84938868008f34c9002c07eb0ec07d5ec7b1c4ad09514b7e95ac3b"
+      ],
+      "requested_candidate": "f68339e08b8192b86b17a8fcada7c35db98e6be6",
+      "requested_plan": "9803636c7ed11890f7a5cf93c444acc11945fa9cf510b27d69c8bb6c8fb7b6bf",
+      "requested_tree": "82edaa3810fd23b4a1ab6a1a51fd983d27195884",
+      "result": "different-git-tree",
+      "retry": null,
+      "semantic_root": "b7d8fde90ede432d073ffcdfb2fa5dfdf4562b1115efa02d6f997c2442e530b1"
+    },
+    {
+      "after": {
+        "head": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+        "index_entries": "2bdbbddbc50be0498e47f7b8a6b4bfa84fd93aef79f33c3718b1ebb6f94100f2",
+        "main": "86eb8a0f7a1aae29361a8276837011e43e70bc41",
+        "operation_receipt": null,
+        "status": [],
+        "tracked_bytes": {
+          "notes.txt": "d901274fd43aee956293eab8159f4ab1012d7d35773eab45ba53c4cbce646f19",
+          "program/callee.json": "9bdb4884635147efa0ea52fb4ec69063688352b713553c68d9f1c13a2256ed78",
+          "program/caller.json": "da0924133bf8d9b214c724d986b4d83184f989b8ee4e54b298563671259c48c9",
+          "program/contract.json": "0c46a3d71d32f7d3d9d8233c30599fa8cbd8102de20ceb71535f270f05654471",
+          "program/manifest.json": "ea56ccfa371dcba537a84b570c6521dced0fe3e2c5fb5e69565a161b4aedc01f"
+        }
+      },
+      "approved_actions": [
+        {
+          "action": "f3a43a0da17a1ce6c8f7c724d4205517cbfd7cbc7ca170e094a31bc49afb1bd1",
+          "kind": "REBUILD",
+          "subject": "ff6e2c5857db829fd7377236038f51a8448bc7231ad4a0d265d97a334f561e9a"
+        },
+        {
+          "action": "8713c4bba81e8a9c48d77b6a132e45b89577357bc8f71b09ee454b1f3386471a",
+          "kind": "REWRITE_CALL_SITE",
+          "subject": "192b423518ea292b8818d75a9936d8e600f72eabdd0d3908df9fa8d3c3f008cb"
+        },
+        {
+          "action": "0a5656360f84938868008f34c9002c07eb0ec07d5ec7b1c4ad09514b7e95ac3b",
+          "kind": "RUN_TESTS",
+          "subject": "ff6e2c5857db829fd7377236038f51a8448bc7231ad4a0d265d97a334f561e9a"
+        }
+      ],
+      "approved_candidate": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+      "approved_plan": "9803636c7ed11890f7a5cf93c444acc11945fa9cf510b27d69c8bb6c8fb7b6bf",
+      "approved_tree": "e3f59520b288adff119fcca75b0d0a6e798af6cd",
+      "before": {
+        "head": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+        "index_entries": "2bdbbddbc50be0498e47f7b8a6b4bfa84fd93aef79f33c3718b1ebb6f94100f2",
+        "main": "86eb8a0f7a1aae29361a8276837011e43e70bc41",
+        "operation_receipt": null,
+        "status": [],
+        "tracked_bytes": {
+          "notes.txt": "d901274fd43aee956293eab8159f4ab1012d7d35773eab45ba53c4cbce646f19",
+          "program/callee.json": "9bdb4884635147efa0ea52fb4ec69063688352b713553c68d9f1c13a2256ed78",
+          "program/caller.json": "da0924133bf8d9b214c724d986b4d83184f989b8ee4e54b298563671259c48c9",
+          "program/contract.json": "0c46a3d71d32f7d3d9d8233c30599fa8cbd8102de20ceb71535f270f05654471",
+          "program/manifest.json": "ea56ccfa371dcba537a84b570c6521dced0fe3e2c5fb5e69565a161b4aedc01f"
+        }
+      },
+      "called_fixture_publication_gate": false,
+      "case": "same-tree-other-commit",
+      "presented_fixture_receipts": [
+        {
+          "action": "f3a43a0da17a1ce6c8f7c724d4205517cbfd7cbc7ca170e094a31bc49afb1bd1",
+          "candidate": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+          "evidence_scope": "fixture-supplied-action-record/1",
+          "exact_subject": "ff6e2c5857db829fd7377236038f51a8448bc7231ad4a0d265d97a334f561e9a",
+          "plan": "9803636c7ed11890f7a5cf93c444acc11945fa9cf510b27d69c8bb6c8fb7b6bf",
+          "tree": "e3f59520b288adff119fcca75b0d0a6e798af6cd"
+        },
+        {
+          "action": "8713c4bba81e8a9c48d77b6a132e45b89577357bc8f71b09ee454b1f3386471a",
+          "candidate": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+          "evidence_scope": "fixture-supplied-action-record/1",
+          "exact_subject": "192b423518ea292b8818d75a9936d8e600f72eabdd0d3908df9fa8d3c3f008cb",
+          "plan": "9803636c7ed11890f7a5cf93c444acc11945fa9cf510b27d69c8bb6c8fb7b6bf",
+          "tree": "e3f59520b288adff119fcca75b0d0a6e798af6cd"
+        },
+        {
+          "action": "0a5656360f84938868008f34c9002c07eb0ec07d5ec7b1c4ad09514b7e95ac3b",
+          "candidate": "ba1fd34fc00ae730906ed586ec7aaf4ba2769eaa",
+          "evidence_scope": "fixture-supplied-action-record/1",
+          "exact_subject": "ff6e2c5857db829fd7377236038f51a8448bc7231ad4a0d265d97a334f561e9a",
+          "plan": "9803636c7ed11890f7a5cf93c444acc11945fa9cf510b27d69c8bb6c8fb7b6bf",
+          "tree": "e3f59520b288adff119fcca75b0d0a6e798af6cd"
+        }
+      ],
+      "raw_index_unchanged": true,
+      "refs_changed": false,
+      "requested_action_ids": [
+        "f3a43a0da17a1ce6c8f7c724d4205517cbfd7cbc7ca170e094a31bc49afb1bd1",
+        "8713c4bba81e8a9c48d77b6a132e45b89577357bc8f71b09ee454b1f3386471a",
+        "0a5656360f84938868008f34c9002c07eb0ec07d5ec7b1c4ad09514b7e95ac3b"
+      ],
+      "requested_candidate": "63a882bddb92f8c8e09508c9bf8cfc9a38416ec3",
+      "requested_plan": "9803636c7ed11890f7a5cf93c444acc11945fa9cf510b27d69c8bb6c8fb7b6bf",
+      "requested_tree": "e3f59520b288adff119fcca75b0d0a6e798af6cd",
+      "result": "different-prepared-commit",
+      "retry": null,
+      "semantic_root": "b7d8fde90ede432d073ffcdfb2fa5dfdf4562b1115efa02d6f997c2442e530b1"
+    }
+  ],
+  "git": "git version 2.56.1",
+  "native_source_inventory": {
+    "apply_change_set_expected_keys": [
+      "workspace_id",
+      "expected_revision",
+      "idempotency_key",
+      "operations"
+    ],
+    "direct_mcp_tools": [
+      "apply_change_set",
+      "build_package",
+      "commit_workspace",
+      "create_package",
+      "import_package",
+      "inspect_workspace",
+      "open_workspace",
+      "verify_workspace"
+    ],
+    "matches_cip_git_integration_tokens": 0,
+    "publication_subject": "reverified workspace to source-backed package",
+    "runtime_request_sent": false,
+    "searched_normal_server_tree": "draft/src/server",
+    "source_git_blobs": {
+      "draft/src/server/lib.rs": "2af164228dd52d32478ef0a4a0b4c07aefd925de",
+      "draft/src/server/main.rs": "d28c5fd282378037daa6f7dcae5c6346a2235160"
+    },
+    "strict_unknown_fields": true,
+    "verify_and_commit_workspace_expected_keys": [
+      "workspace_id",
+      "expected_revision",
+      "run_process_cases"
+    ]
+  },
+  "platform": "Linux x86_64",
+  "python": "3.12.14",
+  "structural_gate_source_inventory": {
+    "checks_materialized_semantic_diff": true,
+    "inputs": [
+      "repo",
+      "approval",
+      "candidate"
+    ],
+    "receives_action_execution_receipts": false,
+    "source_git_blob": "bf73517f9cfe2ae2c4b0ed3675bd40513d35aaab",
+    "source_path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/tests/test_rt24_tree_bound_cip.py"
+  }
+}

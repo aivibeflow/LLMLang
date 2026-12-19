@@ -7,7 +7,8 @@
       "status": "partial",
       "reports": {
         "r1": "research/language-design/RT-04/RT-04-TYPE-CONTRACT-RELATION-2026-11-25.md",
-        "r2": "research/language-design/RT-04/RT-04-OWNED-PROVIDER-CONTRACT-REPLAY-2026-11-24.md"
+        "r2": "research/language-design/RT-04/RT-04-OWNED-PROVIDER-CONTRACT-REPLAY-2026-11-24.md",
+        "r3": "research/language-design/RT-04/RT-04-OWNED-RECEIVER-PROVIDERS.md"
       },
       "criteria": [
         {
@@ -23,7 +24,9 @@
           "id": "c2",
           "test": "Test an owned record with an explicit receiver and invariant. Compare admission, inferred effects, ownership transfer and typestate across alternative representations and provider changes.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r3"
+          ]
         },
         {
           "id": "c3",

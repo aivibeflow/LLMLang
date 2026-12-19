@@ -708,7 +708,8 @@
         "r3": "research/toolchain-and-collaboration/RT-20/RT-20-REVERSE-COVERAGE-BY-CALL-KIND-2026-11-25.md",
         "r4": "research/toolchain-and-collaboration/RT-20/RT-20-NATIVE-CALLER-PROPAGATION-2026-11-25.md",
         "r5": "research/toolchain-and-collaboration/RT-20/RT-20-EXACT-TREE-ACCEPTANCE-2026-11-25.md",
-        "r6": "research/toolchain-and-collaboration/RT-20/RT-20-COMPLETION-OUTBOX-2026-11-25.md"
+        "r6": "research/toolchain-and-collaboration/RT-20/RT-20-COMPLETION-OUTBOX-2026-11-25.md",
+        "r7": "research/toolchain-and-collaboration/RT-20/RT-20-CIP-ACTION-REVIEW-AND-PUBLICATION-BOUNDARY.md"
       },
       "criteria": [
         {
@@ -747,7 +748,9 @@
           "id": "c4",
           "test": "Exercise the complete Toolchain Server workflow in a disposable repository. Reject incomplete plans before mutation and block omitted actions, unexpected edits, stale evidence and candidate substitution before committing.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r7"
+          ]
         }
       ]
     },

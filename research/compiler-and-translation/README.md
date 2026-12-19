@@ -1,5 +1,7 @@
 # Compilers, backends and translation
 
+- [RT-13 raw Linux descriptor lifecycle](RT-13/RT-13-REAL-DESCRIPTOR-RAW-LINUX.md) exercises native x86-64 and emulated AArch64 system call conventions without libc.
+
 - [RT-13 real descriptor lifecycle under Linux user emulation](RT-13/RT-13-REAL-DESCRIPTOR-LINUX-USER.md) matches AArch64 and RV64GC guest effects with native Linux results.
 
 - [RT-13 real descriptor lifecycle](RT-13/RT-13-REAL-DESCRIPTOR-LIFECYCLE.md) compares real descriptor effects on native Linux and Wasm32/WASI.

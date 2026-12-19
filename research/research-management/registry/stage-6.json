@@ -64,7 +64,8 @@
         "r2": "research/compiler-and-translation/RT-13/RT-13-ORDERED-ROLLBACK-CROSS-BACKEND-2026-11-25.md",
         "r3": "research/compiler-and-translation/RT-13/RT-13-TARGET-SUPPORT-EVIDENCE-MATRIX-2026-11-25.md",
         "r4": "research/compiler-and-translation/RT-13/RT-13-REAL-DESCRIPTOR-LIFECYCLE.md",
-        "r5": "research/compiler-and-translation/RT-13/RT-13-REAL-DESCRIPTOR-LINUX-USER.md"
+        "r5": "research/compiler-and-translation/RT-13/RT-13-REAL-DESCRIPTOR-LINUX-USER.md",
+        "r6": "research/compiler-and-translation/RT-13/RT-13-REAL-DESCRIPTOR-RAW-LINUX.md"
       },
       "criteria": [
         {
@@ -83,7 +84,8 @@
           "status": "open",
           "evidence": [
             "r4",
-            "r5"
+            "r5",
+            "r6"
           ]
         }
       ]
@@ -294,7 +296,8 @@
         "r6": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-BOCHS-YIELD.md",
         "r7": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-PC99-PAGE-WALK.md",
         "r8": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-PC99-INVPCID.md",
-        "r9": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-XSAVE-BOOT.md"
+        "r9": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-XSAVE-BOOT.md",
+        "r10": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-PC99-TIMER-IRQ.md"
       },
       "criteria": [
         {
@@ -332,7 +335,8 @@
           "test": "Bind a checked system model to the admitted instruction and feature set. Cover or explicitly exclude each reachable instruction, fault, privilege transition, trap, context and MMU or TLB behavior.",
           "status": "open",
           "evidence": [
-            "r9"
+            "r9",
+            "r10"
           ]
         },
         {
@@ -340,7 +344,8 @@
           "test": "Check boot, ELF and ABI closure against independent negative cases and simulator or hardware observations, including actual invalidation effects.",
           "status": "open",
           "evidence": [
-            "r9"
+            "r9",
+            "r10"
           ]
         }
       ]

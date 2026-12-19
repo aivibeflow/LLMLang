@@ -3912,10 +3912,12 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-03 source-bound route feasibility under solver work limits](research/language-design/RT-03/RT-03-SOURCE-ROUTE-RESOURCE-GATE-2026-11-25.md)
   - [Research Scenario 103 — Real Solver Timeout and Worker Isolation](research/semantic-representation/RT-06/RESEARCH-SCENARIO-103-REAL-SOLVER-TIMEOUT-ISOLATION.md)
   - [Research Scenario 104 — Mutable Values and Predicate Identity](research/semantic-representation/RT-06/RESEARCH-SCENARIO-104-MUTABLE-PREDICATE-IDENTITY.md)
-- **execution-profile-oracles** (partial) — Cross-check profile observations against an independent model and identify when each evaluation order and effect model is defensible.
+  - [Parsed native ownership return, unwind and cleanup](research/language-design/RT-03/RT-03-PARSED-OWNERSHIP-CLEANUP.md)
+- **execution-profile-oracles** (completed) — Cross-check profile observations against an independent model and identify when each evaluation order and effect model is defensible.
   - [RT-03 — One parsed resource program across four semantic profiles](research/language-design/RT-03/RT-03-PARSED-RESOURCE-PROFILES.md)
   - [RT-03/04 hosted semantics, resource observations and evidence recheck](research/language-design/RT-03/RT-03-04-HOSTED-SEMANTIC-EVIDENCE-RECHECK.md)
   - [RT-03 semantic profile vectors for whole-specification synthesis](research/language-design/RT-03/RT-03-SEMANTIC-PROFILES-FOR-SYNTHESIS-2026-11-25.md)
+  - [RT-03 cancellation and cleanup failures across four execution profiles](research/language-design/RT-03/RT-03-PROFILE-FAILURE-CANCELLATION.md)
 - **capability-issuers** (completed) — Compare capability issuers and trust policies during grant, transfer and concurrent revocation.
   - [RT-04 — Capability issuer and revocation at Linux and Cortex-M3 boundaries](research/language-design/RT-04/RT-04-PLATFORM-ISSUER-REPLAY.md)
   - [RT-04 matched issuer trust and revocation schedules](research/language-design/RT-04/RT-04-MATCHED-ISSUERS.md)
@@ -4101,6 +4103,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
 - **type-provider-composition** (partial) — Compare type and ownership extensions at a provider boundary.
   - [RT-04 provider type compatibility and separate behavior guarantees](research/language-design/RT-04/RT-04-TYPE-CONTRACT-RELATION-2026-11-25.md)
   - [RT-04 — Distinguish owned-return contracts on cleanup failure](research/language-design/RT-04/RT-04-OWNED-PROVIDER-CONTRACT-REPLAY-2026-11-24.md)
+  - [RT-04 owned receiver invariants and provider handoff](research/language-design/RT-04/RT-04-OWNED-RECEIVER-PROVIDERS.md)
 - **runtime-migration-cleanup** (completed) — Check ownership and visible state when a migrating task is cancelled during an update.
   - [RT-04 cancellation between two related writes](research/language-design/RT-04/RT-04-CANCELLATION-VISIBILITY.md)
   - [RT-01 — Protected T33 cleanup after native worker handoff](research/language-design/RT-01/RT-01-T33-COOPERATIVE-HANDOFF.md)
@@ -4130,6 +4133,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-13 — Backend target support evidence matrix](research/compiler-and-translation/RT-13/RT-13-TARGET-SUPPORT-EVIDENCE-MATRIX-2026-11-25.md)
   - [RT-13 real descriptor lifecycle across native Linux and WASI](research/compiler-and-translation/RT-13/RT-13-REAL-DESCRIPTOR-LIFECYCLE.md)
   - [RT-13 real descriptor lifecycle on AArch64 and RV64GC Linux](research/compiler-and-translation/RT-13/RT-13-REAL-DESCRIPTOR-LINUX-USER.md)
+  - [RT-13 real descriptor lifecycle through raw Linux syscalls](research/compiler-and-translation/RT-13/RT-13-REAL-DESCRIPTOR-RAW-LINUX.md)
 - **llvm-workload-coverage** (completed) — Build a reproducible LLVM benchmark that covers repository applications and generated boundary cases.
   - [RT-13 — Shared LLVM code generation and mode-specific JITs](research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md)
   - [RT-13 repository workloads and generated LLVM boundaries](research/compiler-and-translation/RT-13/RT-13-REPOSITORY-LLVM-WORKLOADS.md)
@@ -4160,6 +4164,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-38 independently reconstructed PC99 user page walks](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-PC99-PAGE-WALK.md)
   - [RT-38 boot-time INVPCID on both pinned PC99 images](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-PC99-INVPCID.md)
   - [RT-38 boot-time XSAVE admission on both pinned PC99 images](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-XSAVE-BOOT.md)
+  - [RT-38 local APIC timer entry and IRETQ on both pinned PC99 images](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-PC99-TIMER-IRQ.md)
 - **x64-m2-source-refinement** (partial) — Establish source refinement for the admitted kernel components and then for all reachable operations.
   - [RT-38 linked seL4_Yield dispatch on both exact PC99 images](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-YIELD-DISPATCH.md)
 - **x64-m3-binary-refinement** (partial) — Connect checked kernel source semantics to the exact linked and loaded single-core image.
@@ -4319,6 +4324,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-20. Native caller migration across chains, splits and joins](research/toolchain-and-collaboration/RT-20/RT-20-NATIVE-CALLER-PROPAGATION-2026-11-25.md)
   - [RT-20. Exact-tree acceptance and retry in Git](research/toolchain-and-collaboration/RT-20/RT-20-EXACT-TREE-ACCEPTANCE-2026-11-25.md)
   - [RT-20. Exact completion across SQLite, Git and filesystem export](research/toolchain-and-collaboration/RT-20/RT-20-COMPLETION-OUTBOX-2026-11-25.md)
+  - [RT-20 — Planned action coverage at the Git publication boundary](research/toolchain-and-collaboration/RT-20/RT-20-CIP-ACTION-REVIEW-AND-PUBLICATION-BOUNDARY.md)
 - **knowledge-context-coverage** (completed) — Measure how accurately a bounded Knowledge Context selects the required authorized facts.
   - [RT-14 — Context sufficiency and task revision checks on pinned Git sources](research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md)
 - **task-context-lifecycle** (completed) — Check whether delegation, revision and cancellation preserve the current task obligations.
@@ -4343,6 +4349,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
 - **synthesis-vector-compatibility** (partial) — Normalize candidate vectors and assess interactions beyond the first feature audit.
   - [LLMLang feature compatibility and feasibility audit](research/research-management/planning-and-synthesis/FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md)
   - [Compatibility audit for exact publication across four source profiles](research/research-management/planning-and-synthesis/PROFILE-PUBLICATION-COMPATIBILITY-AUDIT.md)
+  - [Typed caller, verification and publication compatibility across four candidate profiles](research/research-management/planning-and-synthesis/TYPED-CALLER-PUBLICATION-COMPATIBILITY.md)
 - **synthesis-specification-space** (partial) — Construct complete candidate specifications from compatible vectors.
   - [Integrated candidate enumeration for a bounded owned-result workflow](research/research-management/planning-and-synthesis/INTEGRATED-SOURCE-PUBLICATION-CANDIDATES-2026-11-25.md)
 - **synthesis-candidate-comparison** (partial) — Determine whether complete candidates can be ranked on common workloads.
